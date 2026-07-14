@@ -1,0 +1,29 @@
+# Operating-system and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.venv/
+
+# Language and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+target/
+
+# Local autoTQFT runtime state; committed fixtures belong under tests/fixtures/
+.autotqft/
+*.sqlite
+*.sqlite3
+
+# External reference retained locally pending provenance/licensing review
+/slides.pdf

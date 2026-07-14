@@ -1,0 +1,28 @@
+* text=auto
+
+# Stable checkout representation for source, schemas, manifests, and fixtures
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.xml text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.jl text eol=lf
+*.rs text eol=lf
+*.sh text eol=lf
+
+# Binary reference and generated-media formats
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.npy binary
+*.npz binary
+*.h5 binary
+*.hdf5 binary

@@ -1,11 +1,24 @@
 # Architecture
 
+**Audience:** system implementers and architecture reviewers
+**Status:** draft exploratory reference design; not an implementation contract
+**Purpose:** explore logical boundaries to test through vertical slices
+
+The mechanisms below are revisable and become authoritative only if a released
+machine-readable contract and conformance evidence adopt them.
+
 ## 1. Architectural intent
 
 This document defines the logical architecture and scientific trust boundaries
 of the project. It deliberately does not select a database product, symbolic
 algebra system, numerical library, workflow engine, or user-interface stack.
 Those are replaceable implementation choices.
+
+The planes, modules, edges, and workflows below are a logical reference
+decomposition, not a permanent code topology or deployment prescription. They
+must satisfy the constitutional and released scientific contracts, but their
+detailed boundaries are design hypotheses to be challenged by competing
+prototypes, conformance fixtures, migrations, and real workloads.
 
 The architecture is **artifact-first** and **database-centered**. Search,
 verification, derivation, lattice proposal, numerical simulation, and human or
@@ -32,6 +45,13 @@ Hamiltonians, numerical run plans, competing hypotheses, and analysis plans.
 Everything produced here is untrusted until processed by an appropriate
 authority. Proposal methods may be nondeterministic.
 
+Proposal depth is governed by scientific adequacy and expected information
+gain, not by monetary or LLM-token cost. A versioned operational policy may use
+multiple models, agents, continuations, critics, retrieval strategies, or
+alternative generators. All attempts and selection history needed to interpret
+coverage and selection bias remain recorded; more proposal computation never
+confers scientific authority.
+
 ### Scientific computation plane
 
 This plane contains versioned generic engines:
@@ -41,7 +61,8 @@ This plane contains versioned generic engines:
 - equivalence and construction checkers;
 - Hamiltonian validation and compilation;
 - numerical simulation and observable extraction; and
-- deterministic execution of declared analysis specifications.
+- replayable execution of declared analysis specifications, with randomness
+  and optimization state explicit when present.
 
 The plane produces structured results and evidence. It does not receive
 scientific authority merely from being computational; the claim type and trust
@@ -60,6 +81,12 @@ This plane exposes typed programmatic interfaces, structured queries, graph
 navigation, human-readable theory dossiers, mathematical rendering, provenance
 views, and reports. It does not create a second source of scientific truth;
 pages and reports are rendered from knowledge-plane records.
+
+Raw scientific artifacts remain non-lossy in the knowledge plane. The access
+plane may produce purpose-specific summaries, plots, logs and previews, but
+each binds its source digest and omission semantics and cannot replace the
+underlying evidence. Decision-relevant LLM work uses lossless retrieval,
+streaming or exhaustive chunk coverage rather than a clipped prompt projection.
 
 ## 3. Trust model
 
@@ -83,14 +110,45 @@ For a closed, formalized verification task, the authoritative path is:
 \text{atomic claims and residues/certificates}.
 \]
 
-The checker must operate without an LLM at runtime. Large solvers may synthesize
-witnesses or infeasibility certificates, but a smaller checker should validate
-their outputs wherever a checkable certificate form exists.
+The final exact accept/reject function and certificate replay MUST operate
+without an LLM. This does not restrict extensive LLM use around that kernel for
+problem decomposition, witness generation, alternative construction, missing-
+case discovery, code critique, or adversarial review. Large solvers and LLMs may
+synthesize witnesses or infeasibility certificates, but every authoritative
+exact proof or refutation requires a checker separated from synthesis. Higher
+risk paths additionally require an independent representation, implementation,
+or formally checked kernel under the released assurance policy.
+
+The highest-assurance exact path is a hybrid proof-carrying architecture, not a
+requirement that every algorithm be written in one language. Lean 4 owns the
+initial formal-authority boundary. Python/SageMath, Rust, CAS, SAT/SMT, and LLM
+components may search and emit exact witnesses or compact certificates outside
+that boundary. Lean then checks the canonical-input binding, certificate
+semantics, coverage, and resulting theorem or refutation. If a computation
+cannot yet be reconstructed or certified in Lean, its exact result remains a
+lower-assurance claim rather than blocking its storage or being promoted by
+terminology.
+
+Four identities remain distinct in this hybrid path: the untrusted
+search/synthesis producer; an admitted separated exact certificate checker that
+may create lower-assurance `RELEASED_EXACT_ENGINE` claims; the Lean formal
+checker; and the independent Lean proof rechecker required by the highest
+formal view. Shared components reduce recorded independence. Lean supplies the
+highest-assurance formalization and checking path, while the released
+mathematical presentation/profile contracts remain the backend-independent
+owners of scientific meaning.
 
 Determinism alone is insufficient: a deterministic checker can contain a bug.
 Trust is strengthened by conformance suites, corrupted fixtures, metamorphic
 tests, differential implementations, auditability, and eventual formalization
 of the smallest critical kernel.
+
+Every authority-changing component binds an `EvaluationIdentity` covering its
+code/build, transitive verdict-changing dependencies, parsers, fixtures,
+thresholds, policies, and relevant environment. Required evidence must be
+affirmatively present and identity-matched; missing output is not success. Real
+CLI, service, batch, import, migration, report, and API paths are tested to prove
+that the gate is actually invoked before publication.
 
 ### 3.3 Numerical evidence path
 
@@ -113,6 +171,16 @@ refutation artifacts, disputes, and curation operations. They may not mutate a
 machine claim in place or directly confer a machine-exact status. A natural
 language assertion remains a human- or LLM-sourced claim until it is connected
 to an accepted evidence path.
+
+An LLM provider's finish signal is not a declaration that the scientific task
+contract is complete. Context omissions, truncated output, missing chunks,
+unexecuted planned calls, and selective retention of only a winning answer are
+explicit proposal-process states. The system continues or partitions work when
+scientifically required; otherwise it retains partial outputs with an
+incomplete/resource-limited run state and makes no coverage claim. Invocation
+auditability is distinct from scientific replay: admitted exact and numerical
+evidence paths remain replayable after the LLM is removed or replaced while
+their required evidence remains available.
 
 ## 4. Scientific dependency graph
 
@@ -143,16 +211,22 @@ SearchScope / ConstructionSpec / ProvenanceRecord
  new completed CategoricalPresentation  EquivalenceCertificate
              |                           |
              v                           |
-       exact profile checker              |
+       exact profile engine               |
              |                           |
              v                           |
-      ExecutionRunRecord                  |
-        /             \                   |
-       v               v                  |
-ProofCertificate   RefutationCertificate  |
-       \               /                  /
-        \             /                  /
-         v           v                  v
+ ProofCertificate / RefutationCertificate|
+             |                           |
+             v                           v
+ separated exact checker       formal input, challenge, coverage,
+             |                 environment, and declaration evidence
+             |                           |
+             |                           v
+             |              Lean kernel checker + independent rechecker
+             |                           |
+             v                           v
+ ExecutionRunRecord + MethodAssuranceEvidence (per method route)
+                         |
+                         v
                    ScientificClaim
                     /             \
                    v               v
@@ -164,6 +238,19 @@ ProofCertificate   RefutationCertificate  |
                    v
           profile/catalog views
 
+ScientificClaim + policy/profile + declared cutoff
+                         |
+                         v
+          purpose-specific AcceptanceRecord
+                         |
+                         v
+             release/publication/view decision
+
+ScientificClaim + ExecutionRunRecord + evidence artifacts
+                         |
+                         v
+              WriteIntent / CommitReceipt
+
 Profile-qualified CategoricalPresentation + ConstructionSpec
                            |
                            v
@@ -173,30 +260,55 @@ Profile-qualified CategoricalPresentation + ConstructionSpec
                  TQFTPresentation
                            |
                            v
-          ScientificClaim (typed TQFT construction/profile)
-
-Profile-qualified TQFTPresentation + RealizationTargetSpec + TopologicalData
+        ScientificClaim (exact construction relation)
                            |
                            v
-              RealizationSearchSpec
+       TypedTQFTConstructionProfile exact checker
+                           |
+                           v
+        ScientificClaim (static profile membership)
+
+Profile-qualified TQFTPresentation + profile-membership claim
+ + RealizationTargetSpec + HypothesisSetSnapshot
+ + TopologicalDataManifest + LatticeBackendContract
+                           |
+                           v
+          LatticeRealizationAdmissionProfile
+                           |
+                           v
+                    AcceptanceRecord
+                           |
+                           v
+                 RealizationSearchSpec
                            |
                            v
                  HamiltonianProposal
                            |
                            v
+              HamiltonianAssemblySpec
+                           |
+                           v
                     HamiltonianSpec
+                           |
+                           v
+             HamiltonianInstantiationSpec
                      /            \
                     /              \
-       implementation checker    compiler(s)
+ ImplementationConformanceSpec   CompilationSpec
                     |              |
-                    v              v
- ImplementationConformanceReport  CompiledHamiltonian
-                    |              |
-                    v              |
-  ScientificClaim(s) for scoped    |
-  implementation propositions      |
+                    |              v
+                    |       CompiledHamiltonian
                     \              /
                      v            v
+          ImplementationConformanceReport
+                           |
+                           v
+ ScientificClaim(s) for scoped implementation propositions
+                           |
+                           v
+ NumericalCampaignSpec + ReproducibilityPolicy
+                           |
+                           v
                  NumericalRunSpec
                            |
                            v
@@ -204,6 +316,9 @@ Profile-qualified TQFTPresentation + RealizationTargetSpec + TopologicalData
                            |
                            v
                   RawNumericalRun
+                           |
+                           v
+              ConvergenceAssessment
                  /          |          \
                 /           |           \
       ExtractorSpec  ExtractorSpec  ExtractorSpec
@@ -232,7 +347,10 @@ than ingested as truth. Multiple exact presentations may refer to one proposed
 theory entity; multiple analyses must be able to consume the same raw numerical
 run; and one TQFT may have zero, one, or many lattice realization claims. Every
 executable edge creates an `ExecutionRunRecord`, even where the diagram omits it
-for readability.
+for readability. A purpose-specific `AcceptanceRecord` is not an evidentiary
+prerequisite of every scientific claim and is not a substitute for
+`MethodAssuranceEvidence`; authoritative claim writes instead pass the atomic
+write/closure protocol and receive a distinct `CommitReceipt`.
 
 ### Future material extension
 
@@ -295,10 +413,15 @@ proof.
 **Responsibility:** evaluate atomic predicates of a versioned profile using exact
 arithmetic.
 
-For the initial semisimple categorical lane, predicates include the complete
+The full semisimple categorical lane targets the complete
 `FusionCategoryPresentationSpec@v1` contract defined in
-[THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md), then
-applicable extensions such as:
+[THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md).
+Its independent root checker targets `BasedRingPresentationSpec@v1` and
+`BasedRingProfile@v1`; categorifiability is a later proposition, not part of
+based-ring validity. An earlier fusion checker release may implement a
+separately named narrower profile; its applicability and conformance coverage
+must expose every restriction. The full lane and applicable extensions include
+predicates such as:
 
 - based-ring unit, duality, nonnegative integrality, associativity, and
   Frobenius reciprocity;
@@ -319,8 +442,9 @@ algebraic numbers cannot be identified solely by decimal approximations.
 
 The checker records orthogonal status axes rather than one mixed enum. The
 scientific outcome is `PROVED`, `DISPROVED`, or `UNRESOLVED`; run status,
-applicability, evidence validity, current-policy coverage, and agreement are
-recorded separately according to [CORE_MODEL.md](CORE_MODEL.md) and
+applicability, evidence validity, evidence availability, current-policy
+coverage, and agreement are recorded separately according to
+[CORE_MODEL.md](CORE_MODEL.md) and
 [SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md).
 Failure output should contain a minimal or localized exact counterexample
 whenever possible, such as equation indices and a nonzero residue.
@@ -338,11 +462,18 @@ The checker distinguishes:
 **Responsibility:** derive exact observables and structural invariants only from
 profile-qualified exact data.
 
-Potential outputs include quantum dimensions, total quantum dimension,
-topological twists, modular matrices, multiplicative central charge, fusion
-representations, Frobenius--Schur indicators, mapping-class-group data,
-link/manifold invariants, transparent center, condensable algebras, boundaries,
-defects, and autoequivalences.
+Potential outputs include object Frobenius--Perron dimensions; separate left
+and right pivotal dimensions with trace, dual, and orientation conventions;
+spherical object dimensions and spherical global dimension; and, under a
+registered unitary convention, object quantum dimensions and positive total
+quantum dimension \(\mathcal D\). Matrix-valued outputs distinguish the
+unnormalized categorical
+\(S\) matrix, normalized modular \(\mathcal S\), topological twists, and a
+framing-dependent modular \(T\). A multiplicative central-charge phase is also
+distinct from a chosen real lift of chiral central charge. Other outputs may
+include fusion representations, Frobenius--Schur indicators,
+mapping-class-group data, link/manifold invariants, transparent center,
+condensable algebras, boundaries, defects, and autoequivalences.
 
 The database stores finite primitive data and computation specifications; it
 need not eagerly enumerate infinite families of observables. Each datum uses a
@@ -383,12 +514,17 @@ equivalences require claims and, where possible, certificates. Agreement of
 Novelty is evaluated relative to a named catalog snapshot and an explicit set
 of equivalence procedures. It can remain unresolved.
 
-A constructed `TQFTPresentation` enters the lattice plane only after
-`TypedTQFTConstructionProfile@v1` proves its required type fields, construction
-premises, exact output relation, and anomaly/invertible conventions. A later
-backend-specific `LatticeRealizationAdmissionProfile` also checks the
-`RealizationTargetSpec`, topological-data coverage policy, and applicability.
-Neither admission claim asserts that a lattice realization exists.
+A constructed `TQFTPresentation` is statically ready for lattice consideration
+only after a `TypedTQFTConstructionProfile@v1` membership claim checks its
+required type fields and anomaly/invertible conventions and verifies that a
+referenced external `PROVED` construction claim binds the exact premises and
+output relation. The profile aggregates those requirements but is not the
+source of the construction proof. A backend-specific
+`LatticeRealizationAdmissionProfile`
+then checks current eligibility, the `RealizationTargetSpec`, topological-data
+coverage, applicability, and operational gates and emits an immutable
+`AcceptanceRecord`. Neither the static profile claim nor operational admission
+asserts that a lattice realization exists.
 
 ### 5.6 Lattice realization proposal
 
@@ -397,17 +533,21 @@ typed `RealizationTargetSpec` using known constructions, search, optimization,
 humans, or LLMs. A scoped search that produces no candidate remains a recorded
 search outcome, not fulfillment of the realization goal.
 
-Every backend declares its required profiles, microscopic model class, actual
-output TQFT, anomaly/chirality limitations, exact guarantees, numerical
-obligations, and refusal predicates. In particular, a construction producing
-$Z(\mathcal C)$ may not claim that its bulk output is the input
-$\mathcal C$.
+Every versioned `LatticeBackendContract` declares its required profiles,
+microscopic model class, actual output TQFT, anomaly/chirality limitations,
+exact guarantees, numerical obligations, and refusal predicates. In
+particular, a construction producing $Z(\mathcal C)$ may not claim that its bulk
+output is the input $\mathcal C$.
 
-The module outputs a declarative `HamiltonianSpec` with lattice and geometry,
-local Hilbert spaces or graded degrees of freedom, local operators, interaction
-supports, coefficients and parameter domains, boundary conditions, constraints,
-and symmetries. The canonical specification, not generated backend code, is the
-scientific definition of the model.
+The proposal module outputs `HamiltonianProposal` artifacts. A versioned
+`HamiltonianAssemblySpec` records how a complete declarative `HamiltonianSpec`
+is assembled from proposed and reviewed fields, including units, signs,
+ordering, geometry, boundary, and parameter conventions. The canonical
+specification, not generated backend code or a prose description of intent, is
+the scientific definition of the model. A separate
+`HamiltonianInstantiationSpec` binds a parameterized family to the exact finite
+size, topology, boundary, sector, parameter point, and ordering compiled for a
+run.
 
 ### 5.7 Hamiltonian implementation checker and compiler
 
@@ -419,12 +559,15 @@ and bond enumeration, boundary terms, fermionic sign conventions, gauge
 constraints, exact symmetries, small-system matrix elements, and cross-backend
 small-system spectra or matrices.
 
-The result is an `ImplementationConformanceReport`, followed by separate scoped
+The `CompilationSpec` and compiler release produce the compiled artifact. A
+separate `ImplementationConformanceSpec` identifies the independent oracle,
+comparison semantics, finite scope, properties, and tolerances. Its result is an
+`ImplementationConformanceReport`, followed by separate scoped
 `ScientificClaim`s for each implementation proposition. Report existence is
 not itself acceptance, and it must not be confused with evidence that the
-Hamiltonian realizes the target phase. A versioned admission policy states which
-conformance claims are required before numerical evidence enters an
-authoritative realization view.
+Hamiltonian realizes the target phase. A versioned admission policy states
+which identity-matched conformance claims are required before numerical
+evidence enters an authoritative realization view.
 
 If a requested operator or geometry primitive is unsupported, the compiler
 returns an explicit unsupported result. New primitives enter through a reviewed,
@@ -435,17 +578,25 @@ generic extension with their own conformance fixtures.
 **Responsibility:** execute immutable `NumericalRunSpec`s and extract declared
 finite-size observables.
 
-A `NumericalRunSpec` binds both the authoritative `HamiltonianSpec` and the exact
+A `NumericalCampaignSpec` and `ReproducibilityPolicy` declare discovery,
+validation and held-out partitions, run grid, stopping rules, required
+observables, missingness, replicate policy, and reproducibility level. Each
+`NumericalRunSpec` binds both the authoritative `HamiltonianSpec` and the exact
 `CompiledHamiltonian` digest actually executed. It also records parameters,
 geometry, boundary and topological sector, solver and control parameters,
 precision and tolerances, initialization, seeds, convergence criteria,
 environment identity, and applicable implementation-conformance claims.
 
-A `RawNumericalRun` artifact preserves raw outputs and convergence traces. An
-`ObservableEstimate` records the extractor version, finite numerical controls,
-uncertainties, and dependencies. Randomness and degenerate-subspace conventions
-must be explicit. For nearly degenerate ground states, subspaces and projectors
-are often more canonical than individual eigenvectors.
+A `RawNumericalRun` artifact preserves raw outputs and convergence traces. A
+solver-specific `ConvergenceAssessment` records residual, variance,
+truncation/bond-dimension, sampling, sector-completeness, and metastability
+evidence as applicable. An `ObservableEstimate` records the extractor version,
+finite numerical controls, uncertainties, covariance, and dependencies.
+Extractors are declarative, versioned, and replayable; they need not pretend to
+be deterministic when their registered method is stochastic or optimization
+dependent. Randomness and degenerate-subspace conventions must be explicit. For
+nearly degenerate ground states, subspaces and projectors are often more
+canonical than individual eigenvectors.
 
 ### 5.9 Numerical analysis and evidence assessment
 
@@ -470,11 +621,13 @@ branches. A named aggregation policy may summarize:
 - unsupported/out-of-distribution use.
 
 Target fingerprints can include ground-state sectors, gaps and splittings,
-topological entanglement quantities, quantum dimensions, modular data,
-topological spins, central charge, quantized responses, spin/parity sectors,
-fusion or braiding observables, and boundary behavior. Required observables are
-chosen to distinguish the target from explicit competitors; no fixed small set
-is sufficient for every pair of TQFTs.
+topological entanglement quantities, registered estimators for unitary object
+quantum dimensions and \(\mathcal D\), normalized modular \(\mathcal S\) or
+framed/projective \(T\) data under declared conventions, topological twists,
+the central-charge phase or a declared lift, quantized responses, spin/parity
+sectors, fusion or braiding observables, and boundary behavior. Required
+observables are chosen to distinguish the target from explicit competitors; no
+fixed small set is sufficient for every pair of TQFTs.
 
 If target, hypothesis-set, proposal, parameter, observable, geometry, stopping,
 analysis, or evidence/aggregation-policy selection used numerical feedback, the
@@ -482,6 +635,14 @@ complete adaptive history, optimization objective, exposures, attempt count,
 selection/stopping rule, and held-out data are mandatory artifacts. The evidence
 policy distinguishes post-selection exploratory from confirmatory claims; a
 frozen final snapshot alone is not preregistration.
+
+For an authoritative supported-within-scope summary, the evidence profile
+requires a predeclared nontrivial analysis family, calibration on known and
+ambiguous cases, covariance-aware aggregation, explicit cross-axis consistency,
+and held-out or registered selective-inference treatment of adaptive choices.
+There is no universal deterministic phase classifier; the deterministic object
+is execution of a frozen conditional analysis, not an assumption-free physical
+truth function.
 
 ### 5.10 Human and agent curation
 
@@ -496,8 +657,8 @@ Each operation becomes an auditable event.
 Human verification-degree labels are not edits to machine outcomes. They are
 new scoped claims or reviews. A versioned aggregation policy derives the
 human-readable status only after applying lifecycle, evidence-validity,
-current-policy-coverage, review, and conflict rules; “nonretracted” alone is
-insufficient.
+evidence-availability, current-policy-coverage, review, and conflict rules;
+“nonretracted” alone is insufficient.
 
 ## 6. Knowledge-base model
 
@@ -550,12 +711,14 @@ numerical outcomes use the four canonical evidence axes. Operational states such
 as unsupported, incomplete input, resource exhaustion, and software error are
 not scientific refutations and do not emit an exact outcome.
 
-### 6.4 Verification profiles as a dependency graph
+### 6.4 Mathematical verification profiles as a dependency graph
 
-An acceptance profile declares prerequisites, required artifact fields, atomic
-predicates, acceptance logic, certificate forms, and a version. The normative
-initial prerequisite graph is maintained only in
-[CORE_MODEL.md](CORE_MODEL.md). The architecture supports a versioned DAG with
+Each mathematical `VerificationProfile` declares prerequisites, required
+artifact fields, atomic predicates, mathematical aggregation logic,
+backend-neutral evidence semantics, and a version. Method assurance and
+purpose-specific acceptance policy are separate bindings. The proposed initial
+prerequisite graph, and the authoritative graph once its L1 version is released,
+is maintained only in [CORE_MODEL.md](CORE_MODEL.md). The architecture supports a versioned DAG with
 multiple parents, so sphericality, unitarity, braiding, ribbon structure,
 nondegeneracy, and the transparent sector remain separately registered
 predicates rather than a scalar level.
@@ -607,8 +770,8 @@ or conflict records rather than mutating the claim. Historical outcomes are
 never deleted.
 
 Revalidation creates a new run and new claims. Current views choose among them
-using explicit evidence-validity, review, current-policy-coverage, and
-aggregation policies.
+using explicit evidence-validity, evidence-availability, review,
+current-policy-coverage, and aggregation policies.
 
 ### 6.8 Dynamic collection governance
 
@@ -627,8 +790,9 @@ Every published collection or catalog-view snapshot is an immutable manifest.
 Policy-permitted exclusion from a test or benchmark collection uses an audited
 event and a successor snapshot. The proposal archive is inclusion-only. A
 catalog view changes when any declared input changes—new claims, lifecycle,
-evidence-validity, review/dispute/conflict or policy-coverage records, or a
-versioned view policy—and is then re-derived. Claims themselves are not mutated.
+evidence-validity, evidence-availability, review/dispute/conflict or
+policy-coverage records, or a versioned view policy—and is then re-derived.
+Claims themselves are not mutated.
 Deprecation, retraction, and tombstones preserve history. A score is identified
 by system version, benchmark snapshot, and evaluation policy.
 
@@ -652,16 +816,20 @@ or other coverage certificate is stored as evidence.
    completed presentation.
 6. Proof certificates and atomic claims enter the ledger.
 7. A profile assessment is derived; unsupported predicates remain explicit.
-8. Exact `TopologicalData` are derived and receive their own structured-value
-   claims.
-9. A request/manifest and coverage claim expose required, optional, missing,
-   and unsupported topological data.
+8. Profile-appropriate categorical `TopologicalData` are derived and receive
+   their own structured-value claims.
+9. A categorical data request/manifest exposes required, optional, missing, and
+   unsupported categorical data without claiming target-specific coverage.
 10. Identity, equivalence, and novelty claims are evaluated separately.
 11. A registered construction may produce a dimension- and
    tangential-structure-bearing `TQFTPresentation`; the category itself is not
    relabeled as the TQFT.
-12. `TypedTQFTConstructionProfile@v1` evaluates deterministic TQFT admission.
-13. Versioned catalog views expose each layer separately.
+12. `TypedTQFTConstructionProfile@v1` evaluates deterministic admission of the
+    already proved construction; it is not the construction proof itself.
+13. Construction/TQFT-qualified data are derived or checked, and a later
+    `RealizationTargetSpec` receives its own target-specific request and
+    manifest.
+14. Versioned catalog views expose each layer separately.
 
 ### 7.2 Exact negative path
 
@@ -669,27 +837,35 @@ or other coverage certificate is stored as evidence.
    proposed against a fully scoped `CompletionProblemSpec`.
 2. The checker emits an exact counterexample or validates a negative
    certificate.
-3. The claim records the exact negated proposition and quantifier scope.
+3. The claim records the exact negated proposition, subject/domain scope, and
+   logical quantifier.
 4. Search systems may consume the negative result as a no-good constraint only
    at the proven scope.
 5. The candidate remains queryable in refuted and historical views.
 
 ### 7.3 Lattice evidence path
 
-1. A profile-qualified `TQFTPresentation`, `RealizationTargetSpec`, and exact
-   discriminating data are selected.
-2. Applicable backend contracts produce one or more `HamiltonianProposal`s and
-   declarative `HamiltonianSpec`s, with the actual output TQFT stated.
-3. Compilation, implementation-conformance claims, and independent small-system
-   cross-checks run.
-4. Each `NumericalRunSpec` binds the exact `CompiledHamiltonian` digest and
-   generates an immutable `RawNumericalRun`.
-5. Deterministic extractors produce finite-control observable estimates.
-6. Multiple declared analyses compare target and competing hypotheses while
+1. A profile-qualified `TQFTPresentation`, `RealizationTargetSpec`, exact
+   discriminating data, and `HypothesisSetSnapshot` are selected.
+2. An admitted `LatticeBackendContract` produces one or more
+   `HamiltonianProposal`s with the actual output TQFT stated.
+3. Controlled assembly and review produce a canonical `HamiltonianSpec`; an
+   instantiation binds one finite geometry, sector, boundary, and parameter
+   point.
+4. Compilation, implementation-conformance claims, mutation tests, and
+   independent small-system operator cross-checks run.
+5. A `NumericalCampaignSpec` freezes the run grid, stopping, validation,
+   reproducibility, observable, and analysis obligations.
+6. Each `NumericalRunSpec` binds the exact `CompiledHamiltonian` digest and
+   generates an immutable `RawNumericalRun` plus convergence/data-quality
+   assessment.
+7. Versioned replayable extractors produce finite-control observable estimates
+   with uncertainty and covariance.
+8. Multiple declared analyses compare target and competing hypotheses while
    preserving any adaptive search/selection history.
-7. Evidence assessment records the four numerical axes and named aggregate
-   summaries.
-8. Separate scoped `ScientificClaim`s state finite-observable compatibility,
+9. Evidence assessment records the four numerical axes and named aggregate
+   summaries under cross-axis consistency rules.
+10. Separate scoped `ScientificClaim`s state finite-observable compatibility,
    gap evidence, intrinsic-order evidence, TQFT discrimination, stable-region
    evidence, or counterevidence without strengthening one into another.
 
@@ -708,7 +884,8 @@ The architecture requires the canonical orthogonal axes in
 [CORE_MODEL.md](CORE_MODEL.md). Illustrative values below deliberately remain in
 their own namespaces:
 
-- run status: `NOT_RUN`, `INPUT_INCOMPLETE`, `UNSUPPORTED`, or
+- requested-check view state: `NOT_RUN` when no execution record exists;
+- finalized run status: `INPUT_INCOMPLETE`, `UNSUPPORTED`, or
   `EXECUTION_ERROR`;
 - exact scientific outcome: `UNRESOLVED` or `DISPROVED`;
 - numerical discrimination/robustness: `TARGET_NOT_COMPATIBLE` or
@@ -761,18 +938,52 @@ The following invariants are mandatory:
 9. no silent fallback, omitted predicate, or changed evidence threshold;
 10. no current status that cannot be rebuilt from the ledger and named policy;
 11. no trusted candidate-specific generated code without formal promotion; and
-12. no unscoped claims of novelty, completeness, or realization.
+12. no unscoped claims of novelty, completeness, or realization;
+13. no authoritative acceptance without explicit current evidence for every
+    required gate and its complete evaluation identity;
+14. no lossy projection used as a substitute for privacy-admitted raw evidence,
+    and no live replay claim after governed evidence loss; and
+15. no publication entry point that bypasses the registered admission path.
 
-## 11. Initial implementation slice and extensibility
+## 11. Initial implementation slices and extensibility
 
-The first vertical slice should be deliberately small: a versioned corpus of
-known positive, negative, incomplete, gauge-transformed, relabeled, and
-nonunitary/degenerate examples; exact checking for initial based-ring and
-the complete v1 fusion-category predicate contract; profile-appropriate typed
-exact-data derivation; database ingestion; human-readable verification matrices;
-and replay. Braided and unitary-modular categorical profiles, followed by typed
-TQFT construction claims, are planned expansions rather than implicit
-assumptions of the initial checker.
+After repository, reference-data, semantic, governance, storage, and checker
+qualification, authoritative scientific implementation begins with a BasedRing
+foundation and then three distinct vertical slices whose propositions and
+quantifiers MUST NOT be conflated. Experimental implementations may begin
+earlier but carry no release authority:
+
+- **P3a, based-ring foundation:** a source-bound T0b corpus of known positive,
+  targeted negative, incomplete, malformed, unsupported, relabeled, and
+  noncommutative/non-self-dual examples; exact BasedRing checking,
+  independently replayed certificates, database ingestion, human-readable
+  matrices, and cold replay. A successful result is a categorification
+  candidate, not a fusion category or TQFT.
+
+- **VS-A, concrete-presentation verification:** a versioned corpus of known
+  positive, negative, incomplete, gauge-transformed, relabeled, and
+  nonunitary/degenerate examples; exact FusionCategory checking for the
+  explicitly declared presentation applicability scope; certificates,
+  database ingestion, human-readable matrices, and replay. If multiplicity,
+  non-self-duality, scalar, or other cases are not covered, the profile name
+  and release scope say so rather than claiming a generic full v1.
+- **VS-B, completion and global obstruction:** a separate
+  `CompletionProblemSpec`, a claim-owned logical quantifier,
+  solver/certificate boundary, gauge-orbit coverage, and global or bounded
+  no-completion claims. A concrete failed presentation is not this slice's
+  conclusion.
+- **VS-C, categorical input to typed TQFT:** a registered construction produces
+  a dimension-, tangential-structure-, anomaly-, and invertible-sector-bearing
+  `TQFTPresentation`; the categorical object is never relabeled in place.
+
+Braided, ribbon, modular, and unitary-modular profiles are incremental profile
+releases. Their profile-appropriate exact topological data are delivered with
+the relevant profile rather than deferred to one later monolithic stage.
+
+Its focus exists to expose incorrect abstractions and make end-to-end failures
+legible, not to minimize compute or establish a permanent architecture. Search,
+LLM, storage, Hamiltonian, and numerical experiments MAY run in parallel as
+non-authoritative probes and feed design evidence back into the spine.
 
 The ontology must already distinguish categorical and TQFT presentations so
 that slightly degenerate, unitary super-modular, spin, nonsemisimple, and
@@ -780,7 +991,9 @@ higher-dimensional extensions can be added without redefining prior claims.
 Initial support can be narrow; unknown structures remain explicit and
 unsupported rather than being forced into a bosonic schema.
 
-Only after the exact artifact and database loop is stable should search breadth
-and lattice numerical workflows scale. The future material layer consumes
-versioned theory, enrichment, lattice, and evidence artifacts through new
-profiles and relations; it does not require rewriting the TQFT core.
+Only after the exact artifact and database loop is stable should broad search or
+lattice numerical output be promoted at scale into authoritative views.
+Exploratory work is not prohibited by that promotion order. The future material
+layer consumes versioned theory, enrichment, lattice, and evidence artifacts
+through new profiles and relations; it does not require rewriting the TQFT
+core.

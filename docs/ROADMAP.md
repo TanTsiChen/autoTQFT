@@ -1,162 +1,114 @@
 # Capability roadmap
 
-The roadmap is capability-based rather than date-based. A milestone is complete
-only when its scientific artifacts are replayable and its failure modes are
-represented in tests.
+**Audience:** scientific and engineering contributors
+**Status:** active direction; detailed sequencing remains revisable
+**Purpose:** order project capabilities by scientific dependency
 
-## M0: Design and trust baseline
+This roadmap describes scientific outcomes and their important dependencies.
+It is not a fixed implementation script: experiments may begin early, while an
+authoritative capability is promoted only after its own contracts and evidence
+are ready.
 
-- Freeze a versioned project constitution.
-- Define scientific claim, proof, refutation, and numerical-evidence semantics.
-- Define the categorical/TQFT type boundary, completion-domain contract, and
-  lattice `RealizationTargetSpec`.
-- Define the logical artifact graph and knowledge-base governance.
-- Define atomic writes, canonical bytes, concurrency, historical cutoffs,
-  retention, backup, and recovery.
-- Establish the initial benchmark strategy and risk register.
-- Identify the smallest normative vocabularies and acceptance profiles.
+## Foundation: repository D0
 
-No scientific implementation result is official before M0 semantics exist.
+D0 establishes the documentation and repository floor needed to develop the
+scientific system:
 
-## M1: Knowledge substrate and artifact envelope
+- a clear document hierarchy and Project Continuity mechanism;
+- concise principles, scientific/system overviews and roadmap;
+- a lightweight repository privacy lint with a focused synthetic test;
+- a short CI workflow that runs the same privacy test and repository/history
+  scan; and
+- documented commit/push discipline using standard Git.
 
-- Implement immutable artifact identities and a shared provenance envelope.
-- Implement versioned entities, typed presentations, `ExecutionRunRecord`s,
-  claims, relations, events, and collection manifests through the atomic write
-  protocol.
-- Support staging, supersession, retraction, evidence invalidation,
-  current-policy coverage, and historical replay.
-- Provide typed ingestion and basic machine and human query views.
-- Define exact-number and tensor serialization requirements without assuming a
-  single mathematical profile.
+D0 is complete when its documents are coherent, the focused privacy test and
+declared worktree/index/reachable-history profile pass, the foundation commit
+is coherent, the milestone is pushed and CI passes for that commit. D0 produces
+no scientific TQFT verdict.
 
-## M2: Exact-verification vertical slice
+After the D0 push, the project will review FunSearch for applicable ideas about
+candidate-program evolution, archive diversity and deterministic evaluation.
 
-- Ingest a small positive, negative, and metamorphic conformance suite.
-- Verify the full `FusionCategoryPresentationSpec@v1` predicate contract,
-  including associator dimensions/invertibility, coherence, rigidity, and
-  simple-unit assumptions, with exact arithmetic.
-- Produce replayable positive and negative certificates.
-- Record atomic outcomes and derive profile summaries without a global boolean
-  `verified` field.
-- Generate a first human-readable theory dossier from database records.
+## Next: known examples and the first exact slice
 
-The first slice should prove the entire artifact-to-claim-to-query path before
-large-scale search begins.
+### Literature-grounded reference set (T0)
 
-## M3: Braiding, typed TQFT constructions, and non-bosonic profiles
+Build a versioned source collection of well-known, strictly established
+examples with primary literature references. It includes positive cases,
+negative cases and obstructions, and is not conceptually limited to bosonic
+theories.
 
-- Add exact braiding, ribbon, and nondegeneracy predicates.
-- Add modular, slightly-degenerate ribbon, unitary modular, and unitary
-  super-modular categorical branches without using an ambiguous bare
-  super-modular label.
-- Add `TQFTPresentation` and registered constructions with explicit spacetime
-  dimension, tangential structure, anomaly, and invertible-sector data.
-- Implement `TypedTQFTConstructionProfile@v1` as the deterministic admission
-  gate for constructed TQFT presentations.
-- Keep spin-TQFT proved labels disabled until their extension/shadow,
-  spin-tangential, and anomaly contracts have exact schemas and predicates.
-- Represent tangential structure, local transparent sectors, invertible data,
-  and exact complex embeddings explicitly.
-- Expand conformance to non-self-dual and fusion-multiplicity examples.
+The first executable subset will target fusion rules and based rings. Source
+facts, curated expectations and verifier-produced results remain distinct.
 
-Support is added through versioned profiles rather than hidden assumptions in a
-single universal checker.
+### Minimal knowledge record
 
-## M4: Candidate discovery and witness synthesis
+Use T0 to implement the first end-to-end record for candidate identity, claim,
+evidence, status, citation, verifier identity and history. Provide one query and
+one generated human-readable dossier. This real workload will test the data
+model before a general database implementation is fixed.
 
-- Enumerate bounded fusion-rule candidates with canonical presentation-level
-  deduplication.
-- Apply inexpensive exact necessary conditions and obstruction filters.
-- Synthesize exact `F` witnesses and later `R` witnesses.
-- Assemble a witness plus partial input through `PresentationAssemblySpec` into
-  a new immutable presentation before independent checking.
-- Check positive witnesses independently of the synthesis mechanism.
-- Store failed presentations, global obstructions, unresolved searches, and
-  bounded coverage claims.
-- Feed certified negative knowledge back into search-space pruning.
+### Lean-backed based-ring verifier
 
-## M5: Topological data, equivalence, and catalog intelligence
+Define canonical exact inputs and verify the initial fusion-rule/based-ring
+obligations. The slice must produce replayable acceptance and refutation
+evidence and pass both positive and negative T0 fixtures. Lean 4 is the highest
+assurance target; auxiliary code may propose or compute data but cannot replace
+the checked result.
 
-- Generate typed exact topological data from profile-qualified primitive
-  structures and emit structured-value claims.
-- Instantiate `TopologicalDataRequest`/manifest records and exact coverage
-  claims for required, optional, missing, and unsupported data.
-- Track dependencies so affected claim evidence is invalidated and new data is
-  derived without mutating old artifacts.
-- Represent gauge, monoidal, braided, Morita, and Witt equivalence as distinct
-  claims with their own evidence.
-- Build novelty reports relative to explicit catalog snapshots and equivalence
-  profiles.
-- Expose programmatic queries and complete human-readable dossiers.
+## Then: discovery and richer exact structures
 
-## M6: Hamiltonian representation and construction backends
+### Bounded fusion-rule search
 
-- Define `RealizationTargetSpec` before any lattice proposal, including
-  dimension, microscopic class, local sector, chirality, anomaly, equivalence
-  quotient, stability goal, and competing hypotheses.
-- Implement backend-specific `LatticeRealizationAdmissionProfile` checks over
-  typed TQFT, target, data coverage, and applicability.
-- Define a typed, declarative `HamiltonianSpec` representation.
-- Separate the authoritative Hamiltonian specification from backend code.
-- Implement structural checks for dimensions, Hermiticity, locality, grading,
-  constraints, symmetries, and boundary construction.
-- Cross-check small-system compiled operators with independent paths.
-- Add known construction backends as explicitly typed relations. A center or
-  other transformed output must never be conflated with the input theory.
-- Permit multiple lattice proposals for one TQFT and multiple phase claims for a
-  parameterized model.
+Enumerate or propose candidates within explicit bounds and send every candidate
+through the same exact verifier. Store accepted, refuted and unresolved results
+with their search provenance.
 
-## M7: Numerical evidence and inference
+### Fusion categories and braided profiles
 
-- Store complete run specifications and immutable raw numerical artifacts.
-- Bind every numerical run to the exact `CompiledHamiltonian` digest and scoped
-  implementation-conformance claims.
-- Implement deterministic low-level observable extractors.
-- Represent finite-size, bond-dimension, and other analyses as versioned
-  `AnalysisSpec` artifacts.
-- Compare multiple admissible analyses and competing physical hypotheses.
-- Preserve adaptive candidate/query history and distinguish exploratory from
-  confirmatory evidence.
-- Report robustness, sensitivity, conflict, insufficiency, and
-  out-of-distribution status.
-- Select informative follow-up calculations without converting finite evidence
-  into exact proof.
+Add categorification witnesses and obstructions, then selected braided, ribbon,
+unitary and modular profiles. Verify the applicable coherence equations exactly
+and extend T0 and the regression sets as each profile becomes executable.
 
-## M8: Integrated discovery-to-lattice operation
+### Exact topological data and typed TQFT constructions
 
-- Run profile-qualified `TQFTPresentation` records with declared
-  `RealizationTargetSpec` objects through multiple applicable lattice-proposal
-  backends.
-- Schedule numerical calculations under explicit evidence profiles.
-- Store separate registered realization propositions, counterevidence, and
-  unresolved cases in the same knowledge base.
-- Produce replayable machine and human reports without making the report the
-  source of truth.
+Derive exact data with explicit premises. Register constructions that state
+spacetime dimension, tangential structure and anomaly information rather than
+equating a category with an unspecified TQFT.
 
-## Future major version: Material proposals
+### Catalog and query capabilities
 
-The current system preserves extension points for physical enrichment,
-symmetry, filling, response, local degrees of freedom, parameter scales, and
-experimental signatures. A later version may add material candidates and
-material-realization claims without changing the identity of the underlying
-TQFT or lattice artifacts.
+Grow the knowledge base to support equivalence claims, novelty relative to
+snapshots, dependency-aware invalidation, dynamic collections, schema
+migration, APIs and generated dossiers.
 
-## First implementation slice
+## Later: lattice realization
 
-The recommended first implementation is intentionally smaller than the full
-roadmap:
+### Hamiltonian specification and implementation conformance
 
-1. Create immutable artifacts, atomic claims, and snapshot-aware queries.
-2. Ingest `Vec`, one nontrivial unitary fusion-category fixture, one exact
-   negative presentation, and one global obstruction fixture.
-3. Run exact schema, based-ring, associator invertibility, triangle, pentagon,
-   rigidity, and zig-zag checks.
-4. Save both proof and refutation certificates.
-5. Generate a verification matrix and human-readable dossier.
-6. Re-run after a profile or verifier version change and demonstrate historical
-   replay, evidence invalidation, and policy-only re-evaluation as distinct
-   paths.
+Represent a lattice proposal independently of the program that simulates it.
+Test that implementations realize the declared Hamiltonian before interpreting
+their numerical output.
 
-This slice tests the project's distinctive scientific and database semantics
-before optimizing algebra or launching large searches.
+### Numerical evidence
+
+Run reproducible finite-system calculations and compare target-relevant
+observables under versioned analysis plans. Preserve raw data, uncertainty,
+finite-size assumptions and competing interpretations. The outcome is scoped
+evidence, not exact proof.
+
+### Complete realization studies
+
+For selected verified TQFT targets, combine exact data, one or more Hamiltonian
+proposals, implementation evidence and numerical analyses into queryable
+scientific dossiers.
+
+## Scale and future extension
+
+Only after the vertical slices work should the project optimize broad search,
+parallel verification, independent implementations, large numerical studies,
+disaster recovery and public release qualification.
+
+A future major version may add material proposals. The current system preserves
+the provenance and type boundaries needed for that extension but does not
+implement material search, synthesis ranking or experimental claims.

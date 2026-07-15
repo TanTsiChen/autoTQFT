@@ -1,59 +1,32 @@
-# Living risk register
+# Risk register
 
-This register records scientific, epistemic, data, and engineering failure modes.
-Every confirmed incident should produce a minimal regression artifact and, when
-appropriate, a policy or specification revision.
+**Audience:** project maintainers and component owners
+**Status:** active living index
+**Purpose:** expose cross-cutting failure modes and their current control owner
 
-| ID | Risk | Consequence | Required containment | Status |
-|---|---|---|---|---|
-| R-001 | Different structures are collapsed into a generic `TQFT` record. | A category check is reported as a field theory with unspecified dimension, tangential structure, or anomaly. | Separate `CategoricalPresentation`, registered construction claim, `TQFTPresentation`, and `RealizationTargetSpec`; no implicit casts. | Open |
-| R-002 | A failed presentation is treated as a global obstruction. | Valid fusion rings or alternative braidings are incorrectly discarded. | Store quantified propositions; distinguish counterexample, no-completion proof, and unresolved search. | Open |
-| R-003 | Failure to find a witness is treated as disproof. | Search incompleteness becomes false mathematics. | `DISPROVED` requires replayable exact evidence; timeout/resource exhaustion is a run status and emits no exact outcome; open-frontier state remains queryable. | Open |
-| R-004 | Candidate-specific LLM-generated verifier code enters the trusted path. | Results depend on hallucinated or unreviewed logic. | Declarative `CategoricalPresentation`/`CompletionProblemSpec`, fixed generic checker, fail-closed unsupported features, and code-promotion gates. | Open |
-| R-005 | Exact complex embeddings or conjugation are underspecified. | Equality, unitarity, positivity, or topological phases are checked in the wrong embedding. | Common exact number-field representation, chosen embeddings, exact conjugation, and embedding fixtures. | Open |
-| R-006 | Gauge, basis, relabeling, metric, or multiplicity conventions are hard-coded. | Equivalent presentations fail, or a unitary category fails after a nonorthogonal gauge change. | Explicit fusion-space bases, dualities, and Hermitian Gram matrices; transform metrics with tensors; gauge/relabeling metamorphic tests and multiplicity fixtures. | Open |
-| R-007 | A deterministic checker bug is mistaken for mathematical certainty. | Reproducibly incorrect catalog entries. | Small trusted kernel, independent checks for critical paths, certificate replay, differential and property tests. | Open |
-| R-008 | Human or LLM annotations overwrite machine claims. | Provenance and trust levels become unrecoverable. | Separate computed, curated, and workflow namespaces; append-only reviews and disputes. | Open |
-| R-009 | Records are merged using incomplete invariants such as `S,T`. | Inequivalent theories lose identity and history. | Presentation identity by content; mathematical equivalence only through typed evidence-bearing claims. | Open |
-| R-010 | Schema or ontology is frozen prematurely. | Bosonic, multiplicity-free, or low-dimensional assumptions become permanent. | Freeze versioned snapshots, not future evolution; migrations, profiles, and old-reader replay. | Open |
-| R-011 | Dynamic datasets are edited in place. | Historical metrics, novelty, and verification claims cannot be reproduced. | Immutable manifests, tombstones, supersession, retraction, and snapshot-bound reports. | Open |
-| R-012 | Golden data is generated and checked by the same implementation. | Common-mode errors appear as successful validation. | Independent sources, representations, backends, and circularity reviews. | Open |
-| R-013 | Search is overfit to a visible benchmark. | Benchmark success is mistaken for discovery capability. | Separate collection roles, held-out snapshots where useful, and explicit leakage history. | Open |
-| R-014 | Finite-size numerical data is converted into a binary phase verdict. | Crossover, critical, or symmetry-breaking behavior is overclaimed as a TQFT realization. | Evidence rather than proof; competing hypotheses, analysis families, sensitivity, and abstention. | Open |
-| R-015 | Targets, hypotheses, Hamiltonians, parameters, stopping rules, observables, analyses, or evidence policies are selected after seeing favorable results. | Winner's curse, cherry-picking, and uncalibrated confidence. | Preserve the full adaptive query/policy history and attempt count; distinguish exploratory from confirmatory evidence; use held-out validation or selective inference. | Open |
-| R-016 | The implemented Hamiltonian differs from its declared model. | Numerics may be internally reproducible but scientifically irrelevant. | Authoritative typed `HamiltonianSpec`, exact `CompiledHamiltonian` binding, scoped conformance claims, and independent small-system comparisons. | Open |
-| R-017 | Upstream corrections are not propagated to dependent evidence. | Invalidated invariants and realization claims remain admitted by current views. | Explicit dependency graph, relation-aware impact analysis, evidence-validity assessments, and revalidation scheduling. | Open |
-| R-018 | Novelty or completeness is stated without a bounded scope. | Database coverage is overstated. | Snapshot- and equivalence-profile-relative novelty; bounded, certificate-bearing coverage claims. | Open |
-| R-019 | Numerical reproducibility is equated with correct interpretation. | A stable but biased analysis receives excessive confidence. | Separate raw data, estimates, analyses, and assessments; evaluate robustness across admissible analyses. | Open |
-| R-020 | Tool, hardware, or environment drift makes results irreproducible. | Historical numerical or symbolic runs cannot be reconstructed. | Versioned run manifests, dependency and environment identities, seeds, precision, and relevant hardware metadata. | Open |
-| R-021 | Large artifacts or search growth overwhelm the catalog. | Query latency or storage pressure encourages destructive cleanup. | Separate immutable artifact storage from indexed metadata; lifecycle policies that preserve referenced evidence. | Open |
-| R-022 | Reports cite paths or prose rather than structured claims. | Correct artifacts can be misquoted or silently moved. | Claim IDs, artifact hashes, field-level lineage, and generated human views. | Open |
-| R-023 | Canonical serialization is ambiguous or differs between implementations. | Equal scientific payloads hash differently, or distinct payloads alias accidentally. | Versioned domain-separated canonical bytes, cross-implementation fixtures, collision quarantine, and digest migration policy. | Open |
-| R-024 | Metadata and artifact storage publish only part of a logical write. | Claims reference missing evidence, or uncommitted data enters authoritative views. | Atomic `WriteIntent`, staging plus durable commit marker, all-or-nothing reader visibility, and crash-injection tests. | Open |
-| R-025 | Concurrent writers or retries overwrite a collection head or duplicate a scientific action. | History and provenance are lost or counted twice. | Global idempotency keys, request digests, compare-and-swap heads, immutable competing successors, and concurrency conformance tests. | Open |
-| R-026 | Ledger or backup corruption is detected only after evidence is needed. | Historical cutoffs, claims, or snapshots cannot be trusted or reconstructed. | Tamper-evident ordering, protected backups, periodic integrity audits, restore drills, and deterministic view rebuilding. | Open |
-| R-027 | Garbage collection or retention policy removes the sole copy of referenced evidence. | A formally recorded claim becomes non-replayable. | Retain evidence for every non-tombstoned claim; collect only uncommitted staging data and rebuildable non-authoritative caches. | Open |
-| R-028 | A new profile, policy, catalog, or hypothesis set is confused with evidence invalidation. | Historically valid scoped claims are mislabeled or silently erased from interpretation. | Separate evidence validity from current-policy coverage; preserve original scope and schedule new evaluation without rewriting the claim. | Open |
-| R-029 | A lattice construction reports its categorical input as its bulk output. | A string-net/state-sum backend claims to realize $\mathcal C$ when its bulk theory is associated with $Z(\mathcal C)$. | Versioned backend contract with required input profile, exact output mapping, construction relation, and applicability/refusal predicates. | Open |
-| R-030 | The fusion-category profile omits invertibility, simple-unit, rigidity, or finite-semisimple requirements. | Shape-correct tensors pass pentagon yet do not define the claimed category. | Freeze `FusionCategoryPresentationSpec@v1`, atomic predicate coverage, negative fixtures, and fail-closed multi-fusion/nonsemisimple branches. | Open |
-| R-031 | A lattice search lacks a typed physical target. | Nonunitary, anomalous, fermionic, chiral, or orientation-reversed data enter an inapplicable backend or are compared under the wrong equivalence. | Mandatory `RealizationTargetSpec` with dimension, microscopic class, local sector, anomaly, chirality, equivalence quotient, stability goal, and competitors. | Open |
-| R-032 | Topological data with different prerequisites or normalizations share one field. | FP, categorical, and physical dimensions or categorical $S$, modular $\mathcal S$, twist, and framed $T$ are compared incorrectly. | Versioned datum registry with prerequisite profile, exact domain, embedding, normalization, ambiguity group, transformation law, and allowed numerical consumers. | Open |
-| R-033 | Algebraic UNSAT escapes its declared domain or gauge ansatz. | Failure in one completion problem is promoted to a global no-categorification theorem. | Mandatory `CompletionProblemSpec` binding fields, embeddings, inequations/saturation, conjugation/positivity, gauge-orbit coverage, bounds, and certificate checker. | Open |
-| R-034 | A claim cites an unrelated completed run, certificate, or output artifact. | Referentially valid records create a scientifically false provenance chain. | Enforce claim--run closure at write time and test adversarial mismatches of method, inputs, outputs, subjects, objects, and evidence roles. | Open |
-| R-035 | A synthesized witness is treated as a completed presentation. | Missing-slot, basis, field, or convention mismatches bypass exact checking. | Deterministic `PresentationAssemblySpec` creates a new immutable presentation; the generic checker independently verifies it. | Open |
-| R-036 | Ambient scalar field and exact field of definition are conflated. | Rank, simple objects, semisimplicity, or unitarity changes after scalar extension. | v1 fixes a split semisimple $\mathbb C$-linear target, algebraic number field of definition and embedding, absolute-simple conditions, and additive/Karoubi completion. | Open |
-| R-037 | Framing dependence, chiral response, boundary gravitational anomaly, and inflow-requiring global anomaly share one flag. | Valid chiral 2D models are refused or anomalous boundary theories are accepted as standalone phases. | Typed anomaly components, registered obstruction semantics, and backend applicability by symmetry/microscopic class. | Open |
-| R-038 | A nonempty topological-data bundle is called complete. | Required discriminating data are silently absent when a lattice claim is assessed. | Versioned `TopologicalDataRequest` and manifest; separate accounted-for and all-required-available coverage claims. | Open |
-| R-039 | A view policy relabels human or literature assertions as machine-exact. | The strict exact catalog ceases to be replayable by non-LLM deterministic machinery. | Non-overridable strict machine-exact admission invariant; human/literature claims require translation and exact replay into a new claim. | Open |
+This is a concise living index of known project risks. Detailed failure
+fixtures belong with the component that can test them; future task and risk
+state should be stored as structured records rather than an ever-growing prose
+table.
 
-## Review process
+| Risk | Consequence | Current control | Status |
+|---|---|---|---|
+| A proposer, LLM or candidate-specific program is treated as authority | False scientific acceptance | Separate proposal artifacts from released exact checkers and evidence | Open |
+| Floating-point agreement is used to establish an algebraic identity | Incorrect exact claim | Exact representations and replay; Lean 4 as the highest assurance target | Open |
+| Failure to find a witness is reported as a refutation | False no-go result | Distinct unresolved, refuted and operational-failure states | Open |
+| A category is identified with an unspecified TQFT | Ill-typed scientific claim | Typed constructions record dimension, tangential structure, anomaly and premises | Open |
+| A verifier or its production path is wrong | Systematic false results | Literature-backed positive/negative fixtures, independent replay and verifier release evidence | Open |
+| Numerical lattice evidence is promoted to exact proof | Overstated physical conclusion | Separate Hamiltonian conformance, runs, analyses, uncertainty and exact claims | Open |
+| Dynamic test or catalog membership changes evaluation meaning silently | Irreproducible comparison | Versioned collection snapshots and provenance-bound results | Open |
+| Records, memory, prompts or model inputs are truncated for convenience | Decisions are made from hidden partial evidence | Preserve full sources; use reference-backed views, exhaustive chunking and explicit incomplete states | Open |
+| Scientific records lose provenance or cannot migrate | Unreliable long-term database | Early identity/version/history boundaries; vertical-slice migration tests | Open |
+| Credentials, personal paths or private endpoints enter Git or CI output | Privacy or security incident | Lightweight deterministic repository lint, safe diagnostics and history audit | Mitigated in D0 |
+| A later deletion commit is mistaken for privacy remediation | Prohibited bytes remain reachable | Rewrite earliest affected commit and descendants; rescan replacement history | Mitigated by policy |
+| A push occurs without the declared full suite | Broken remote milestone | Clean-tree review plus all documented commands and matching CI | Mitigated in D0 |
+| Recent operational incidents dominate the scientific architecture | Scope drift and unreadable design | Short high-level spine; operational details remain with their owner | Mitigated in D0 |
+| Speculative machinery is built before a real workload tests it | High complexity with weak confidence | Small end-to-end scientific slices and explicit revisit conditions | Open |
+| Simplification defers schema, provenance or migration foundations | Expensive integrity-breaking retrofit | Long-horizon invariant review alongside practice-driven implementation | Open |
 
-At each milestone review:
-
-1. identify new failure modes and near misses;
-2. update affected entries and ownership;
-3. add regression and adversarial fixtures;
-4. record which claims or datasets require revalidation;
-5. close a risk only when its containment is implemented and tested.
-
-Risk closure never deletes the historical entry.
+Risks are not scientific verdicts. A risk closes only when the owning component
+has evidence appropriate to the stated failure mode; rewriting prose alone does
+not close it.

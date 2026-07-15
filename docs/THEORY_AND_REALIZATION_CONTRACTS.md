@@ -1,6 +1,9 @@
 # Theory and Realization Contracts
 
-Status: normative design specification  
+**Audience:** theorists, verifier authors and realization contributors
+**Status:** draft scientific-contract candidate; not released
+**Purpose:** explore typed boundaries from fusion rules through lattice targets
+
 Scope: scientific type boundaries, the initial categorical lane, construction
 claims, exact completion problems, topological data, and lattice-realization
 targets
@@ -64,17 +67,21 @@ bulk_invertible_response_data
 boundary_gravitational_anomaly_data
 global_or_tHooft_anomaly_and_symmetry_scope
 relative_theory_and_inflow_bulk
-proved_realizability_or_obstruction_claims
 invertible_sector_or_stacking_ambiguity
 defining_construction_or_axiomatic_spec
 source_categorical_or_other_presentations
-construction_claim_refs
 boundary_and_defect_scope
 normalization_and_framing_conventions
 ```
 
 Unknown fields are explicit registered values, not omitted booleans. A profile
 requiring one of these fields cannot pass while it is unknown.
+
+Construction, realizability, obstruction, equivalence, review, and profile
+claims are external immutable ledger relations whose subject or output may be
+this presentation. They MUST NOT be embedded in the content-identified
+presentation: later evidence must not change its identity, and a construction
+claim cannot be a prerequisite for serializing the output it names.
 
 ### 2.3 Construction claims
 
@@ -96,43 +103,117 @@ and theorem premises. It MUST also state what is *not* preserved.
 For example, a center or Turaev--Viro/string-net-style construction from a
 fusion category has an output whose bulk braided theory is associated with the
 center $Z(\mathcal C)$; it MUST NOT silently label the input $\mathcal C$ as the
-bulk anyon theory. A Reshetikhin--Turaev-style construction from modular data
-must record the framing/tangential and anomaly convention of the actual output.
+bulk anyon theory. A Reshetikhin--Turaev-style construction consumes a fully
+specified profile-qualified modular tensor category, not merely its displayed
+\((\mathcal S,T)\) matrices, and must record the framing/tangential and anomaly
+convention of the actual output.
 
-### 2.4 Initial typed-TQFT acceptance profile
+### 2.4 Initial typed-TQFT construction-readiness profile
 
-`TypedTQFTConstructionProfile@v1` closes the deterministic gate between a
-construction output and a lattice target. Its atomic predicates require:
+The exact construction checker first produces a distinct construction
+`ScientificClaim` whose output is the immutable `TQFTPresentation`. It is the
+construction proposition, not a profile summary, that proves the registered
+relation.
+
+`TypedTQFTConstructionProfile@v1` is then a deterministic exact profile of the
+construction result. Its atomic predicates require:
 
 1. a concrete `TQFTPresentation` rather than the abstract envelope;
 2. explicit spacetime dimension and tangential structure;
 3. registered bosonic/fermionic local-sector, anomaly, framing, and
    invertible-stacking semantics;
-4. a versioned construction or axiomatic specification with an exact output
-   type;
-5. every theorem premise represented by an active, evidence-valid claim admitted
-   by the selected strict policy;
-6. a `PROVED` construction claim whose output is this exact presentation; and
-7. consistency of the output conventions with the source presentation and
-   generated `TopologicalData`.
+4. a versioned registered construction specification with an exact output type;
+5. every theorem premise represented by a referenced exact claim with the
+   proposition, subject, scope, and outcome required by the construction spec;
+6. an external `PROVED` exact construction claim whose output is this exact
+   presentation and whose premises match items 1--5; and
+7. consistency of output conventions with the source presentation and, only
+   when the construction declares particular generated data as outputs, those
+   already generated data claims.
 
-Passing this profile proves only the registered typed construction. It does not
-prove lattice realizability, anomaly cancellation beyond the stated
-construction, or uniqueness of the TQFT.
+Passing this profile establishes only that the already proved construction and
+typed presentation satisfy the static versioned profile under the recorded
+premises. It is not the source of the construction proof and does not prove
+lattice realizability, anomaly cancellation beyond the stated construction, or
+uniqueness of the TQFT. Lifecycle and evidence validity of the profile claim and
+its dependencies remain separate axes.
+
+A backend-specific `LatticeRealizationAdmissionProfile` is a further
+operational policy gate over current eligibility of those claims, target-schema
+validity, target-specific data coverage, backend applicability, and required
+integrity/privacy controls. It emits an `AcceptanceRecord`; it does not emit a
+mathematical or realization `ScientificClaim` merely by passing.
+
+The general `TQFTPresentation` type permits an independent axiomatic definition,
+but this initial construction profile does not admit one by analogy. A future
+axiomatic lane must register its own validity proposition, exact evidence and
+checker, profile, fixtures, and relation to construction-based presentations
+before such an object can enter lattice admission.
 
 ## 3. Initial categorical input contract
 
-The first exact lane uses `FusionCategoryPresentationSpec@v1`. Schema validity
-and mathematical validity are deliberately separate.
+The full fusion-category lane targets `FusionCategoryPresentationSpec@v1`.
+Schema validity and mathematical validity are deliberately separate. An earlier
+released implementation MAY use an explicitly narrower profile whose name and
+applicability declare restrictions such as multiplicity-free or selected exact
+domains. Such a release MUST NOT claim generic v1 coverage. The presentation
+schema SHOULD nevertheless represent multiplicity, non-self-duality, explicit
+bases, and nonorthogonal Hermitian metrics from the start so unsupported
+features remain typed rather than erased.
 
-### 3.1 Schema-level requirements
+### 3.1 Based-ring input and `BasedRingProfile@v1`
+
+Fusion-rule search begins from a concrete
+`CategoricalPresentation(presentation_kind=BASED_RING)` satisfying
+`BasedRingPresentationSpec@v1`. Its canonical payload contains:
+
+```text
+finite ordered basis_labels
+distinguished simple unit_label
+nonnegative integer coefficients N[a,b,c]
+dual_label involution
+schema and convention versions
+```
+
+`BasedRingProfile@v1` checks, exactly:
+
+1. finiteness, unique ordered labels, nonnegative integral coefficients, and
+   index closure;
+2. left and right unit equations
+   $N_{\mathbf1 a}^{b}=N_{a\mathbf1}^{b}=\delta_{ab}$;
+3. associativity
+   $\sum_eN_{ab}^{e}N_{ec}^{d}=\sum_eN_{bc}^{e}N_{ae}^{d}$;
+4. $\mathbf1^*=\mathbf1$, $(a^*)^*=a$, and the simple-unit pairing
+   $N_{ab}^{\mathbf1}=\delta_{b,a^*}$;
+5. compatibility of the dual anti-involution with multiplication; and
+6. the registered Frobenius-reciprocity identities, including
+   $N_{ab}^{c}=N_{a^*c}^{b}=N_{cb^*}^{a}$ under the declared convention.
+
+Commutativity is not required: a fusion category need not have a commutative
+Grothendieck ring. A later braided profile checks the corresponding
+commutativity consequence. The simple basis element $\mathbf1$ is required, so
+multi-fusion rings whose tensor unit decomposes do not pass this profile; they
+need a separately named successor contract.
+
+A `FUSION_CATEGORY` presentation references an immutable based-ring
+presentation and must use exactly its labels, ordering, unit, duals, and fusion
+multiplicities. A deterministic projection from a legacy embedded form creates
+that separate artifact and a provenance relation; it does not silently change
+the full presentation. `BasedRingProfile: PROVED` states only that the finite
+based ring axioms hold. It neither proves categorifiability nor supplies an
+associator. Categorifiability, bounded search coverage, and global obstruction
+remain separate quantified claims.
+
+### 3.2 Fusion-presentation schema-level requirements
 
 The presentation schema MUST represent explicitly:
 
-- a finite simple-object label set and a distinguished tensor unit;
-- ambient scalar field and exact field of definition as separate fields, with
-  chosen embedding and exact conjugation;
-- finite-dimensional fusion spaces with dimensions $N_{ab}^{c}$;
+- an immutable `BASED_RING` presentation reference whose labels, ordering,
+  tensor unit, dual map, and fusion coefficients govern the full presentation;
+- ambient scalar field and effective exact field of definition as separate
+  fields, with chosen embedding and exact conjugation;
+- finite-dimensional fusion spaces with dimensions exactly
+  $N_{ab}^{c}$ from that based-ring artifact;
 - bases and deterministic index ordering for every fusion space;
 - a dual-object map and all evaluation/coevaluation conventions;
 - associator and unitor blocks with their exact domains and codomains;
@@ -143,38 +224,72 @@ The presentation schema MUST represent explicitly:
 Malformed shapes, absent required blocks, ambiguous bases, or unsupported exact
 number domains are input failures. They are not mathematical refutations.
 
-### 3.2 Atomic predicates for `FusionCategoryProfile@v1`
+The v1 payload is not an arbitrary generators-and-relations description with
+unspecified Hom spaces. It binds a registered split semisimple skeletal
+reconstruction contract:
+
+```text
+Hom(a,b) = 0 for distinct listed simples
+End(a) = K for each listed simple before declared scalar extension
+general objects = finite formal direct sums of listed simples
+morphisms = compatible block matrices over K
+identity and composition = canonical identity and matrix composition
+tensor product on simples = declared fusion spaces and ordered bases
+tensor product on objects/morphisms = bilinear extension
+associator, unitors, duality maps = supplied typed structure maps
+```
+
+The presentation records the reconstruction-contract ID and every premise
+needed for scalar extension to the claimed split semisimple
+$\mathbb C$-linear target. Additive and idempotent completion are interpreted
+through a registered theorem for this skeleton: under its checked split and
+absolute-simplicity premises, finite direct sums and splitting idempotents do
+not create undeclared simple isomorphism classes. A verifier either checks those
+premises and a theorem-application certificate or returns `UNSUPPORTED`; it
+MUST NOT infer them from absent general Hom/composition data.
+
+### 3.3 Atomic predicates for `FusionCategoryProfile@v1`
 
 The v1 scientific target is a split, finite semisimple, rigid,
 $\mathbb C$-linear category with absolutely simple tensor unit and a complete
 finite list of absolutely simple objects. Computation uses a declared algebraic
 number field $K$ of definition in characteristic zero with a chosen embedding
-$K\hookrightarrow\mathbb C$; exact tensors live in $K$ (or an explicitly
-registered finite compositum), while the claimed category is obtained by the
-declared scalar extension. The schema MUST NOT confuse a $K$-linear form with
-its $\mathbb C$-linear target.
+$K\hookrightarrow\mathbb C$. Here $K$ is the **effective field of definition**
+for the reconstructed skeleton: every associator, unitor, duality, pivotal,
+metric, braiding, twist, and other exact structure-map entry present in the
+artifact lies in $K$. Source components may arrive over smaller fields, but
+assembly must construct a registered compatible finite compositum, call that
+effective field $K$, and coerce every entry and embedding into it before
+canonical identity or checking. A tensor entry may not remain in an undeclared
+extension $L\ne K$. The claimed category is obtained by the declared scalar
+extension $K\hookrightarrow\mathbb C$; the schema MUST NOT confuse the
+$K$-linear form with its $\mathbb C$-linear target.
 
-The completion convention is fixed: the supplied skeleton generates finite
-direct sums followed by the declared idempotent/Karoubi completion, and the
-listed simples must remain complete and absolutely simple after scalar
-extension. Exact predicates verify endomorphism fields, stability of fusion
-multiplicities, and that completion introduces no undeclared simple sectors.
-Other ambient fields, positive characteristic, nonsplit forms, or relative
-scalar-extension questions require new profiles.
+Within `FusionCategoryProfile@v1`, the completion convention is fixed by that
+registered skeletal reconstruction and theorem application: the supplied
+skeleton generates finite direct sums followed by the declared
+idempotent/Karoubi completion, and the listed simples must remain complete and
+absolutely simple after scalar extension. Exact predicates verify or
+certificate-check the reconstruction premises, endomorphism/scalar-extension
+conditions, stability of fusion multiplicities, and the completion theorem's
+applicability. Other ambient fields, positive characteristic,
+nonsplit forms, or relative scalar-extension questions require new profiles;
+future successor profiles are not constrained to reuse the v1 convention.
 
 The released profile MUST include, at minimum, exact predicates for:
 
-1. finite simple-object set, nonnegative integral fusion multiplicities, and a
-   simple tensor unit;
-2. unit, duality, associativity, and Frobenius-reciprocity constraints on the
-   based ring;
+1. an immutable referenced based-ring presentation with
+   `BasedRingProfile@v1: PROVED`, plus exact agreement of its labels, order,
+   unit, duals, and multiplicities with every categorical structure map;
+2. all additional registered reconstruction and scalar-extension premises not
+   already established by the based-ring profile;
 3. dimension agreement of every associator block;
 4. exact invertibility of associators and unitors;
 5. triangle and pentagon coherence;
 6. dual involution and the declared $N_{ab}^{\mathbf 1}$ pairing;
 7. evaluation/coevaluation type correctness and zig-zag identities; and
-8. the registered additive/Karoubi completion, absolute-simplicity, and
-   scalar-extension conditions above.
+8. the registered skeletal reconstruction, additive/Karoubi completion theorem,
+   absolute-simplicity, and scalar-extension premises above.
 
 The profile MUST state which facts are guaranteed by canonical construction and
 which are independently checked. Checking pentagon while omitting invertibility
@@ -182,7 +297,7 @@ is not sufficient. A multi-fusion category, non-simple unit, nonsemisimple
 category, or infinite-simple-object theory requires a different profile and
 MUST NOT pass this profile by permissive parsing.
 
-### 3.3 Witness assembly
+### 3.4 Witness assembly
 
 A `WitnessCandidate` is not a completed presentation. A deterministic assembly
 step consumes:
@@ -226,15 +341,19 @@ The following propositions MUST remain distinct:
 SUPPLIED_DAGGER_STRUCTURE_VALID
 SUPPLIED_HERMITIAN_FUSION_SPACE_METRICS_POSITIVE
 SUPPLIED_ASSOCIATOR_AND_BRAIDING_UNITARY_IN_DECLARED_METRICS
-CATEGORY_ADMITS_COMPATIBLE_UNITARY_STRUCTURE
+CANDIDATE_UNITARY_STRUCTURE_SATISFIES_COMPATIBILITY
 ```
 
-The last proposition is existential and requires its own witness or theorem; it
-does not follow merely because the displayed $F$ matrices happen to be unitary
-in one basis. Under a general exact change of fusion-space basis, Hermitian Gram
-matrices MUST transform together with $F$ and $R$. A metamorphic test may demand
-raw matrix unitarity only for gauge transformations preserving the declared
-orthonormal metrics.
+All four IDs denote unquantified predicates. For a supplied structure they are
+`GROUND` claims. Unitarizability instead uses a `CompletionProblemSpec` whose
+variables and exact domains describe candidate dagger and Hermitian data, the
+last predicate above, and `quantifier_spec=EXISTS`; the proposition name itself
+does not encode existence. That claim requires its own witness, checked theorem,
+or scoped obstruction and does not follow merely because displayed $F$
+matrices happen to be unitary in one basis. Under a general exact change of
+fusion-space basis, Hermitian Gram matrices MUST transform together with $F$
+and $R$. A metamorphic test may demand raw matrix unitarity only for gauge
+transformations preserving the declared orthonormal metrics.
 
 ### 4.3 Modular and slightly degenerate branches
 
@@ -251,6 +370,15 @@ The initial vocabulary distinguishes:
   compatible unitary structure and an explicitly identified transparent simple
   fermion, including its order, twist, braiding, and local-sector role.
 
+For either combined unitary profile, compatibility is a required atomic
+contract, not merely simultaneous membership in two parent profiles. The
+structures bind the same exact presentation, field and embedding, fusion-space
+bases, dagger, and Hermitian Gram metrics. Associator, unitors, braiding,
+duality, twist, and ribbon maps satisfy the registered dagger/metric
+compatibility and exact unitarity equations. A theorem that derives unitary
+braiding or a canonical ribbon structure may replace direct equations only via
+a theorem-application certificate whose applicability premises are checked.
+
 The ambiguous bare label `SuperModularCategoryProfile` is not released in v1.
 
 ### 4.4 Spin-TQFT release restriction
@@ -258,9 +386,9 @@ The ambiguous bare label `SuperModularCategoryProfile` is not released in v1.
 Super-modular line data are not by themselves a complete generic spin-TQFT
 presentation. Until concrete schemas and predicates exist for the chosen
 modular extension or shadow construction, spin tangential data, anomaly, and
-invertible spin sector, the system MUST NOT publish `SPIN_TQFT_PROFILE_PROVED`.
-It may publish the narrower categorical claims and an unresolved construction
-task.
+invertible spin sector, v1 registers no spin-TQFT profile ID and therefore can
+derive no corresponding `PROFILE_PROVED(profile_id, profile_version)` label. It
+may publish the narrower categorical claims and an unresolved construction task.
 
 ## 5. Exact completion and global obstruction contract
 
@@ -277,7 +405,7 @@ invertibility_and_nonzero_constraints
 conjugation_and_positivity_constraints
 gauge_fixing_and_proof_of_orbit_coverage
 ansatz_and_exhaustiveness_scope
-bounds_and_quantifiers
+variable_bounds_and_domain_restrictions
 allowed_equivalence
 certificate_system_and_checker_version
 ```
@@ -287,6 +415,14 @@ UNSAT certificate proves only the registered problem over its declared domain.
 No solution in one gauge-fixed ansatz becomes "no categorification" unless the
 coverage proof is itself checked. Timeout, resource exhaustion, and failure to
 reconstruct an exact witness produce no global refutation.
+
+`CompletionProblemSpec` declares variables, domains, bounds, constraints, and
+coverage but contains no logical claim quantifier. The referencing
+`ScientificClaim.quantifier_spec` alone binds `GROUND`, `EXISTS`, or `FOR_ALL`
+over those declared variables. The proposition ID denotes the unquantified
+satisfaction predicate. For example, `DISPROVED` with `EXISTS` means that no
+declared completion satisfies it; the same outcome with `GROUND` refutes only
+one supplied completion.
 
 ## 6. Typed topological data
 
@@ -301,16 +437,40 @@ datum type MUST declare:
 - transformation law under gauge, relabeling, mirror, and stacking; and
 - which numerical estimators and realization propositions may consume it.
 
-The registry MUST distinguish at least Frobenius--Perron dimension,
-pivotal/categorical dimension, spherical/global dimension, and unitary physical
-quantum dimension. It MUST likewise distinguish an unnormalized categorical
-$S$ matrix from normalized modular $\mathcal S$, topological twists from a
-framing-dependent modular $T$, and multiplicative central charge from a chosen
-real lift of chiral central charge.
+The registry MUST distinguish at least object Frobenius--Perron dimensions;
+left and right pivotal dimensions with their trace, dual, and orientation
+conventions; spherical object dimensions after the equality of the two traces
+is proved; spherical global dimension $\operatorname{Dim}(\mathcal C)$; and,
+under the registered unitary convention, unitary object quantum dimensions and
+the positive total quantum dimension
+$\mathcal D=\sqrt{\operatorname{Dim}(\mathcal C)}$. A generic pivotal profile
+MUST NOT publish one unqualified `categorical_dimension` field. The registry
+MUST likewise distinguish an unnormalized categorical $S$ matrix from
+normalized modular $\mathcal S$, topological twists from a framing-dependent
+modular $T$, and multiplicative central-charge phase from a chosen real lift of
+chiral central charge.
 
 Orientation reversal and stacking with invertible phases are typed relations,
 not default nuisance freedoms. For example, a central-charge phase modulo its
 period is not silently promoted to a unique real-valued lift.
+
+Data publication has three dependency layers:
+
+1. **Categorical data** depend only on a `CategoricalPresentation` and the
+   exact categorical profiles and conventions required by the datum type.
+2. **Construction- or TQFT-qualified data** depend on the output
+   `TQFTPresentation`, its external exact construction claim, and any additional
+   dimension, framing, tangential, anomaly, or invertible-sector conventions.
+   They are derived after the construction claim unless they were explicit
+   checked outputs of that construction.
+3. **Target-specific data coverage** is a `TopologicalDataRequest` and manifest
+   over one `RealizationTargetSpec`. It selects the categorical and
+   TQFT-qualified data needed to discriminate the target from its frozen
+   competitors.
+
+A categorical manifest cannot be reused as though it were target-specific
+TQFT coverage. The dependency layer and intended consumers are part of every
+datum and request identity.
 
 ### 6.1 Relevant-data request and coverage
 
@@ -318,25 +478,48 @@ period is not silently promoted to a unique real-valued lift.
 request. A `TopologicalDataRequest` instantiates a profile/target policy and
 lists required and optional datum type IDs, source presentation, conventions,
 bounds for finite families, and intended consumers. A `TopologicalDataManifest`
-maps every requested item to:
+binds a ledger cutoff and a versioned attempt/value-resolution policy, then maps
+every requested item through one tagged entry, never a mixed bare status:
 
-- a `TopologicalData` digest and its structured-value claim;
-- `INAPPLICABLE` with an applicability assessment;
-- an operational state such as `UNSUPPORTED`, `NOT_RUN`, or `RESOURCE_LIMIT`;
-  or
-- an open item with no exact claim.
+```text
+VALUE(data_digest, structured_value_claim_ref)
+INAPPLICABLE(applicability_assessment_ref)
+REQUEST_NOT_RUN                         # no ExecutionRunRecord exists
+RUN_NO_VALUE(selected_run_ref, final_run_status,
+             optional_exact_unresolved_claim_ref, relevant_attempt_refs[])
+```
+
+`REQUEST_NOT_RUN` is a requested-check view state; `RUN_NO_VALUE` must reference
+an actual run and use its canonical final status. A `COMPLETED` selected run in
+that tag requires a method-scoped exact `UNRESOLVED` claim; operational statuses
+such as `UNSUPPORTED` or `RESOURCE_LIMIT` carry no exact outcome.
+`INAPPLICABLE` is a separate assessment. The resolution policy deterministically
+selects an admitted eligible `VALUE` first, otherwise a controlling
+`INAPPLICABLE` assessment, otherwise the declared selected attempt, and only
+then `REQUEST_NOT_RUN`; it records all relevant attempts so a later failed run
+cannot hide an earlier value. None is a mathematical refutation.
+
+`OPEN_FRONTIER` is not a fifth entry tag. It is a derived query state for an
+applicable item whose manifest has no eligible `VALUE`, computed from the entry,
+claims, validity, availability, and policy at the requested cutoff.
 
 Two coverage propositions remain distinct: `REQUEST_ACCOUNTED_FOR` means every
 item has an explicit entry, while `ALL_REQUIRED_DATA_AVAILABLE` means every
-required item has an admitted, evidence-valid structured-value claim. Missing
+required item has an admitted, evidence-valid and evidence-available
+structured-value claim in the declared consumer context. Missing
 or unsupported data do not become mathematical refutations. The manifest,
 request, and optional `CoverageCertificate` make the coverage assertion
 replayable.
 
+Both are `GROUND` predicates over one content-addressed request/manifest pair.
+Their “every item” semantics is a checked deterministic finite fold over that
+fixed member list, not a claim-level `FOR_ALL` over an open domain.
+
 ## 7. Lattice realization target
 
-Before any Hamiltonian is proposed, a `RealizationTargetSpec` MUST bind one
-`TQFTPresentation` and state:
+Before a Hamiltonian proposal is registered, compiled, simulated, admitted to a
+realization backend, or used as scientific evidence, a
+`RealizationTargetSpec` MUST bind one `TQFTPresentation` and state:
 
 ```text
 spatial_and_spacetime_dimension
@@ -355,6 +538,16 @@ competing_hypothesis_snapshot
 backend_applicability_constraints
 ```
 
+`competing_hypothesis_snapshot` resolves to an immutable
+`HypothesisSetSnapshot`, not a mutable list embedded in a report. Target,
+hypothesis, equivalence, and required-observable changes create successor
+specifications and do not reinterpret earlier evidence.
+
+Exploratory Hamiltonian sketches MAY precede this contract when used to learn
+the appropriate representation or physical target. They remain unregistered,
+non-authoritative design/proposal artifacts until the target is bound and every
+downstream admission requirement is satisfied.
+
 The defaults are conservative: orientation reversal is a competing target, not
 an equivalence, and stacking with an invertible phase is not quotiented. Framing
 dependence or nonzero bulk chiral central charge alone is not labeled an
@@ -369,16 +562,19 @@ gapped equilibrium backend unless a registered construction explains that
 mapping. Inapplicability is recorded as `INAPPLICABLE`, not as search failure.
 
 Before a target enters a backend, a versioned
-`LatticeRealizationAdmissionProfile` MUST combine
-`TypedTQFTConstructionProfile`, target-schema validity, the declared
-`TopologicalDataRequest`/manifest coverage policy, and that backend's
-applicability predicates. It may admit a deliberately partial data request for
-exploratory work, but the missing discriminators remain visible and the
-resulting claim scope cannot be strengthened.
+`LatticeRealizationAdmissionProfile` MUST combine current eligibility of its
+`TypedTQFTConstructionProfile` claim and dependencies, target-schema validity,
+the declared `TopologicalDataRequest`/manifest coverage policy, that backend's
+applicability predicates, and required integrity/privacy gates. It emits an
+immutable `AcceptanceRecord` for the attempt. It may admit a deliberately
+partial data request for exploratory work, but the missing discriminators
+remain visible and no later scientific claim scope can be strengthened from
+that admission.
 
 ## 8. Lattice-construction backend contract
 
-Every proposal backend MUST publish a versioned contract containing:
+Every proposal backend MUST publish a versioned `LatticeBackendContract`
+containing:
 
 ```text
 required_input_profiles
@@ -395,6 +591,32 @@ For each proposal, the backend records the contract version and an exact output
 mapping. A backend that takes $\mathcal C$ and constructs a phase with bulk
 $Z(\mathcal C)$ MUST expose that transformation; it cannot claim to realize
 $\mathcal C$ as though the input and output were the same scientific type.
+
+A backend emits `HamiltonianProposal` artifacts, not an authoritative model by
+fiat. Promotion to a canonical model uses a versioned
+`HamiltonianAssemblySpec` that records field mapping, units, coefficients,
+signs, operator and site ordering, geometry, boundary conditions, constraints,
+automatic transformations, and human judgments. Machine validation establishes
+the final specification's declared semantics; fidelity to an unstated human
+intention remains a separately reviewable claim.
+
+For each finite computation, a `HamiltonianInstantiationSpec` binds the
+parameterized `HamiltonianSpec` to size, lattice instance, topology, boundary,
+sector, parameter point, site ordering, and constraint projection. A
+`CompilationSpec` binds that instance to a compiler release and expected output
+representation. An `ImplementationConformanceSpec` separately identifies the
+independent oracle, comparison method, exact or numerical scope, properties,
+tolerances, and required mutation coverage. Compiler identity never substitutes
+for conformance-checker identity.
+
+Before authoritative simulation, a `NumericalCampaignSpec` and
+`ReproducibilityPolicy` bind the discovery/validation/held-out partitions, run
+grid, stopping rule, required observables, analysis family, admissible
+missingness, replicate policy, and reproducibility semantics. Solver-specific
+`ConvergenceAssessment` artifacts report residual, variance, truncation,
+sampling, sector completeness, and metastability diagnostics as applicable.
+These implementation and numerical contracts are versioned scientific inputs,
+not free-form run metadata.
 
 ## 9. Realization proposition vocabulary
 

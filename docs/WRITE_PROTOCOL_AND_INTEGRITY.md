@@ -1,8 +1,16 @@
 # Write Protocol and Integrity
 
-Status: normative design specification  
+**Audience:** knowledge-base, storage and integrity contributors
+**Status:** draft future design; no write protocol has been released
+**Purpose:** explore durable-write invariants without selecting an implementation
+
 Scope: durable ingestion, concurrency, ordering, publication, recovery, and
 preservation of the autoTQFT knowledge base
+
+References below to privacy admission describe a possible future artifact or
+database boundary. They do not extend the D0 repository scanner, whose narrow
+scope is owned by
+[PRIVACY_AND_INFORMATION_POLICY.md](PRIVACY_AND_INFORMATION_POLICY.md).
 
 ## 1. Purpose
 
@@ -12,8 +20,14 @@ transaction engine. An implementation MAY distribute these roles physically,
 but it MUST preserve the logical guarantees below.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
-normative. Schema-valid ingestion is not scientific verification; it only makes
-a well-formed record durable.
+candidate requirements in this draft and become binding only when the
+referenced L1 integrity contract is `RELEASED`. Schema-valid ingestion is not
+scientific verification; it only makes a well-formed record durable.
+
+`CommitReceipt` in this document always means a knowledge-ledger atomic-write
+receipt. It is not a Git commit, push result, CI result, or software release;
+repository operations are governed separately by
+[REPOSITORY_GOVERNANCE.md](REPOSITORY_GOVERNANCE.md).
 
 ## 2. Atomic write unit
 
@@ -25,26 +39,32 @@ WriteIntent
   operation_id
   actor_ref
   submitted_at
+  destination_surface_and_profile_ref
+  authority_base_cutoff
+  authority_read_set_and_expected_heads[]
   expected_heads[]                # omitted only when no named head is mutated
   artifact_registrations[]
   immutable_record_assertions[]   # claims, runs, relations, reviews
   events[]
   dependency_edges[]
   snapshot_publications[]
+  information_classification_inputs[]  # existing refs or canonical proposals
   request_digest
 ```
 
-One accepted intent produces one durable `CommitReceipt` containing its
-`operation_id`, request digest, commit identifier, ledger cutoff, record IDs,
-and resulting heads. The following MUST be atomic from a reader's perspective:
+One accepted intent produces one durable, versioned `CommitReceipt` for the
+exact admitted envelope and assigned ledger commit. The following MUST be
+atomic from a reader's perspective:
 
 1. all new metadata records and events become visible;
 2. all referenced artifact bytes are durably available or explicitly governed
    external references are resolvable;
-3. all dependency edges become traversable; and
-4. every named-head update in the intent takes effect.
+3. all dependency edges become traversable;
+4. system-generated classifications and privacy-admission receipts cover every
+   new subject and bundled member for the declared destination; and
+5. every named-head update in the intent takes effect.
 
-Either all four occur or none occur. Scientific computation and large artifact
+Either all five occur or none occur. Scientific computation and large artifact
 upload MAY happen before the transaction. Implementations without cross-store
 transactions MUST use staging plus a durable commit marker, or an equivalent
 protocol, so that uncommitted blobs and metadata are invisible to authoritative
@@ -52,16 +72,127 @@ queries.
 
 `request_digest` is computed over the canonical `WriteIntent`, excluding the
 digest field itself. Its canonicalization rule is part of the protocol version.
+Privacy receipts are deliberately absent from the intent and its digest: they
+are generated only after the exact request digest exists and bind that digest,
+so no receipt-ID/request-digest content cycle is possible.
+
+After privacy admission, the trusted writer constructs:
+
+```text
+AdmittedWriteEnvelope
+  envelope_schema_id_and_version
+  write_intent_content_ref
+  write_request_digest
+  privacy_admission_receipt_bindings[]
+    receipt_ref
+    receipt_content_digest
+  admission_control_metadata_profile_basis
+  envelope_digest
+```
+
+`write_intent_content_ref` resolves to the exact canonical intent bytes; the
+envelope never nests or copies an intent whose fields could evade admission.
+The envelope is system-created and cannot change the intent's scientific
+payload, destination, classification inputs, expected heads, or request digest.
+`envelope_digest` is domain-separated and computed over every preceding
+envelope field, including the ordered receipt IDs and exact receipt content
+digests, while excluding only itself. The covered classifications and receipts
+may be created in the same atomic transaction as their subjects. They are
+visible together or not at all.
 
 Any intent that mutates a named head MUST supply its expected current value,
 including an explicit absent/genesis value when creating the head. An intent
-that does not mutate a named head MAY omit `expected_heads`.
+that does not mutate a named head MAY omit `expected_heads`. Every intent still
+declares the authority-policy, classification, endpoint, risk, waiver, and
+approval heads whose current values authorize the new write in
+`authority_read_set_and_expected_heads`. Immediately before atomic visibility,
+the writer revalidates that read set, expiry conditions, and eligibility against
+the current serializable governance snapshot. A historical cutoff may explain
+or replay an old decision but cannot by itself authorize a new write after a
+relevant head changed.
 
 Validation before commit MUST check schema versions, canonical digests,
 authorization, referenced IDs, relation domain/range rules, required provenance,
-profile/policy existence, and declared head preconditions. A failed validation
-produces no ledger event that looks like a successful scientific write; the
-attempt MAY be retained in a separate operational audit log.
+profile/policy existence, declared head preconditions, classification scope,
+destination compatibility, privacy scanner identities, and admission-receipt
+closure. Each new payload field or archive member must be covered by a matching
+classification and a `PrivacyAdmissionReceipt` whose decision is exactly
+`ADMIT`; `REJECT` and `QUARANTINE` receipts cannot satisfy an authoritative
+intent. A receipt for another request digest, destination, subject content,
+policy, scanner version, or member scope is invalid.
+
+The classifications, receipts, and envelope *framing fields* used to enforce
+this gate are not recursively included in their own subject closure. The
+referenced `WriteIntent` and its ordinary payloads remain fully covered by the
+receipts. The framing records MUST conform to the closed, versioned
+`AdmissionControlMetadataProfile` defined by PRIVACY: only canonical enums,
+logical IDs, digests, admitted refs, bounded timestamps, redacted decision
+metadata, and role-constrained references to exactly digest-bound subjects and
+controls in the same `AdmittedWriteEnvelope` are allowed; arbitrary or
+unresolved cross-envelope refs, text, raw paths, matched values, and
+unrestricted evidence are forbidden. The profile and deterministic scanner
+validate the control metadata itself. Expanding that profile is a
+privacy-contract change with adversarial self-admission tests, not an
+implementation shortcut.
+
+A failed validation produces no ledger event that looks like a successful
+scientific write; the attempt MAY be retained in a separate privacy-admitted
+operational audit log.
+
+After admission and before atomic visibility, the writer allocates the commit
+position and constructs the closed ledger frame:
+
+```text
+LedgerCommitFrame
+  schema_id_and_version
+  ledger_identity
+  ledger_commit_id
+  previous_ledger_commit_id_or_genesis
+  ledger_cutoff
+  admitted_write_envelope_digest
+  committed_record_digest_manifest
+  named_head_transition_manifest
+  writer_attestation
+```
+
+`ledger_commit_id` is the registered domain-separated digest of every canonical
+frame field except itself and `writer_attestation`; the attestation covers that
+ID plus the domain-separated canonical frame fields excluding
+`writer_attestation`, in the registered order. The committed records and head
+transitions therefore cannot change without changing the ledger commit ID. The
+frame is the durable commit marker and participates in the tamper-evident chain;
+no receipt is hashed back into this frame.
+
+After that commit succeeds, the writer deterministically returns:
+
+```text
+CommitReceipt
+  schema_id_and_version
+  ledger_identity
+  ledger_commit_id
+  operation_id
+  write_request_digest
+  admitted_write_envelope_ref
+  admitted_write_envelope_digest
+  privacy_admission_receipt_bindings[]
+  admission_control_metadata_profile_basis
+  ledger_cutoff
+  committed_record_ids[]
+  resulting_named_heads[]
+  receipt_digest
+  writer_attestation
+```
+
+`receipt_digest` excludes itself and `writer_attestation` and covers every other
+field in canonical order; the attestation covers the receipt digest and exact
+`ledger_commit_id`. The receipt is a durable canonical WRITE control record,
+not an input to the ledger frame and not a scientific artifact. It binds which
+of potentially several admission envelopes for the same request actually
+committed. `LedgerCommitFrame` and `CommitReceipt` are generated only by the
+trusted writer after admission-dependent fields are known, so both must satisfy
+the closed `AdmissionControlMetadataProfile`; neither may contain free-form
+diagnostics or physical locators. Reconstructing the receipt from the immutable
+frame and envelope MUST reproduce the same canonical fields and digest.
 
 ## 3. Idempotency and concurrent writers
 
@@ -156,19 +287,29 @@ At commit time:
 For a run-produced `ScientificClaim`, commit validation MUST enforce the
 claim--run closure defined in `CORE_MODEL.md`: the referenced
 `ExecutionRunRecord` is the producer; method/producer semantics agree; declared
-subjects occupy allowed declared input/output roles; pre-existing dependencies
-are declared run inputs; every ordinary `evidence_ref` is a role-appropriate
-run input or output; newly produced object/value, certificate, report, and
-assessment artifacts are declared run outputs; and the proposition schema
-permits each reference role. Pre-existing evidence that supplies a logical
-premise is also a declared dependency. Reference existence alone is
-insufficient.
+mathematical profiles and the method-assurance profile match the run and
+epistemic route; a profile requiring machine assurance has a mandatory
+`MethodAssuranceEvidence`, while an absent reference is accepted only for an
+explicitly unassured profile/epistemic route that no machine-authoritative view
+may admit; any present assurance evidence binds the exact claim statement,
+outcome, profiles, method, evaluator identities, and required replay runs and
+satisfies its profile's aggregation rule; all assurance-role artifacts occupy
+declared run roles; subjects occupy allowed declared input/output roles;
+pre-existing dependencies are declared run inputs; every ordinary
+`evidence_ref` is a role-appropriate run input or output; newly produced
+object/value, certificate, report, and assessment artifacts are declared run
+outputs; and the proposition schema permits each reference role. Pre-existing
+evidence that supplies a logical premise is also a declared dependency.
+Reference existence alone is insufficient.
 
-For a `STRUCTURED_VALUE_ASSERTION` about `TopologicalData`, the exact data digest
-MUST occur in `object_refs_or_exact_value`, the claim's `run_ref` MUST identify
-the producing run, and that run MUST list the digest in
+For a run-produced `STRUCTURED_VALUE_ASSERTION` about `TopologicalData`, the
+exact data digest MUST occur in `object_refs_or_exact_value`, the claim's
+`run_ref` MUST identify the producing run, and that run MUST list the digest in
 `output_artifact_refs`. Equivalent closure rules apply to other registered
-derived-value artifact families.
+run-produced derived-value artifact families. Human or literature assertions
+use their own epistemic class and evidence without a fictional run; they require
+a separate admitted import/derivation and replay run before a corresponding
+claim may enter the strict machine-exact view.
 
 For a compiler-conformance proposition, the claim subjects MUST include the
 exact `HamiltonianSpec` and `CompiledHamiltonian` digests. The claim's
@@ -176,8 +317,9 @@ exact `HamiltonianSpec` and `CompiledHamiltonian` digests. The claim's
 not the compiler being checked. The `CompiledHamiltonian` and
 `ImplementationConformanceReport` MUST separately bind the compiler/backend
 release and compilation-run provenance, and the report MUST be an output of the
-referenced implementation-checking run. The claim's quantifier scope MUST cover
-the declared size, geometry, boundary, parameter, and convention domain. A
+referenced implementation-checking run. The claim's subject/domain scope and
+logical quantifier MUST cover the declared size, geometry, boundary, parameter,
+and convention domain. A
 numerical-run admission check MUST reject a conformance claim whose subjects,
 scope, compiled digest, report, or provenance bindings do not match the
 compiled artifact and run specification being admitted.
@@ -190,6 +332,69 @@ analysis identifies every dependent record.
 Schema validation MUST NOT claim that equations, proofs, Hamiltonians, numerical
 convergence, or physical interpretations are scientifically correct. Those are
 separate claims produced by the appropriate evidence path.
+
+An `AcceptanceRecord` MUST enumerate every required gate and role-bind that
+gate's `EvaluationIdentity`, expected-output contract, observed artifacts, runs
+or receipts, evidence validity and availability, and explicit result. One
+immutable attempt is accepted only when every required gate has
+identity-matching affirmative evidence at its recorded cutoff. Current live
+eligibility is re-derived from that record plus later validity, availability,
+privacy, release, exposure, risk-control, waiver, approval, and policy events.
+Missing, empty, skipped, stale-at-attempt, unavailable, unparsable,
+cross-paired, or wrong-identity results cannot default to acceptance.
+
+### 6.1 Proposal, deliberation, and partial-task writes
+
+One LLM or other proposal invocation may commit its safe input references,
+outputs, provenance, and `ExecutionRunRecord` atomically without waiting for an
+entire multi-call task. The parent task or batch is a separate versioned
+manifest whose completion assertion depends on every required call, chunk,
+continuation, critique, and selection step. A provider finish signal, a
+successfully committed partial output, or the existence of one selected winner
+MUST NOT mark that parent task complete.
+
+Externally interrupted or resource-limited partial outputs MAY be retained as
+proposal artifacts and fed independently to an applicable verifier when
+structurally valid. Their unfinished remainder, run status and missing coverage
+remain explicit, and they cannot support a task- or search-completeness claim.
+The project does not intentionally clip records, memory, prompts or inputs to
+fit a convenience limit. Omitting planned calls for cost changes the task
+specification rather than completing the old one; such a change requires a new
+version and preserves the unfinished predecessor.
+
+Prompt, response, tool trace, retrieved context, and diagnostic payloads pass
+the same privacy, information-classification, and egress/admission controls as
+other artifacts before durable commit. Credentials and prohibited operational
+context are never made durable merely for provenance. Raw and redacted views
+must remain distinguishable without weakening claim--run closure.
+
+### 6.2 Raw artifacts and bounded projections
+
+Privacy-admitted raw scientific output MUST be committed non-lossily whenever
+it is the evidence for a claim or is needed to reproduce a registered
+extraction, analysis, or certificate. Large payloads are streamed or staged
+into artifact storage rather than retained only in process memory or replaced
+by a truncated log. Evidence that cannot pass admission cannot support an
+authoritative claim merely to satisfy retention.
+
+A `ProjectionArtifact` records:
+
+```text
+source_artifact_digests[]
+projection_spec_and_version
+selected_ranges_or_fields
+omitted_content_summary
+output_digest
+intended_consumer_and_information_class
+```
+
+Previews, plots, summaries and redacted views are projections. They MAY select
+declared fields for a purpose that does not depend on the omitted material, but
+the complete source and a lossless route back to it remain available. When an
+LLM or other consumer needs complete coverage, use retrieval, streaming or an
+exhaustive chunk manifest and multiple calls rather than clipping its prompt or
+input. Deleting a rebuildable projection does not affect source evidence;
+losing the source cannot be repaired from a lossy projection.
 
 ## 7. Canonical bytes and content hashing
 
@@ -252,7 +457,8 @@ presence. A restored system must pass:
 Periodic online audits MUST perform the same checks incrementally and create an
 incident record for discrepancies.
 
-Committed evidence referenced by a non-tombstoned claim MUST be retained.
+Privacy-admitted committed evidence referenced by a non-tombstoned,
+currently-replayable claim MUST be retained.
 Uncommitted staging objects may be garbage-collected after the documented retry
 window. Derived caches may be discarded only when they are not the sole evidence
 and can be regenerated from retained, versioned inputs. Legal, privacy, or
@@ -286,6 +492,11 @@ Recovery behavior is phase-specific:
 - **Revalidation execution failure:** record its run status and retry policy. It
   is not a contradiction or refutation unless a completed run supplies valid
   contrary evidence.
+- **Cold restart or resume:** reconstruct authority, task identity,
+  permissions, completed outputs, and remaining obligations from durable typed
+  records. Discard or quarantine stale process-local objectives, session
+  summaries, scratch state, and incompatible checkpoints. A resumed task cannot
+  publish until its input and policy identities are revalidated.
 
 Materialized views, search indexes, queues, and reports are disposable
 projections. They MAY be rebuilt after failure and MUST NOT be used to reconstruct
@@ -304,10 +515,15 @@ suite MUST demonstrate:
 - rejection of dangling or type-invalid references;
 - rejection of claims bound to unrelated runs, evidence, output artifacts, or
   out-of-scope Hamiltonian conformance claims;
+- rejection of missing, empty, stale, skipped, or wrong-identity gate evidence;
 - cross-implementation canonical-byte and digest agreement;
+- preservation of raw evidence when logs and human/LLM projections are bounded;
 - snapshot rebuild equality;
 - detection of deliberately corrupted artifacts and ledger segments; and
-- successful backup restoration and dependency-aware failure recovery.
+- successful backup restoration and dependency-aware failure recovery;
+- cold-restart and partial-write recovery without stale authority; and
+- end-to-end enforcement by every real CLI, API, import, migration, and
+  publication entry path.
 
 Any unsupported guarantee MUST fail closed and keep the attempted write outside
 authoritative views.

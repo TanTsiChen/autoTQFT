@@ -1,0 +1,241 @@
+# Project continuity
+
+**Audience:** future human and automated contributors
+**Status:** living, curated working knowledge
+**Purpose:** preserve how to work on autoTQFT without repeating avoidable
+mistakes or losing the project's scientific direction
+
+## Meaning
+
+Project continuity is the durable knowledge needed for a new contributor to
+reason and work well without access to private conversation history. It carries
+working style, proof boundaries, accepted experience and decision discipline.
+
+It is not current task status. Changed files, transient blockers, next commands
+and unfinished edits belong in a task record or status view. It is also not a
+second constitution: project principles own durable philosophy, while this file
+explains how accumulated experience applies that philosophy in practice.
+
+## Value hierarchy
+
+Preserve continuity information in this order:
+
+1. the scientific goal and working style;
+2. proof, evidence and claim boundaries;
+3. accepted experience that prevents repeated mistakes;
+4. design and review heuristics;
+5. references to the evidence behind those lessons.
+
+Chronological activity and current operational status do not belong here unless
+they teach a reusable causal lesson.
+
+## Accepted experience
+
+An accepted experience is a lesson supported by reviewed evidence and useful
+beyond the immediate task. It should state:
+
+- **Lesson:** the rule or insight to carry forward;
+- **Evidence basis:** what kind of reviewed result supports it;
+- **Why:** the durable failure mode or goal it addresses;
+- **Affected surface:** where it changes future reasoning or work;
+- **Boundary:** what it does not imply and where it should not be generalized;
+- **Practice:** what a future contributor should do; and
+- **Reference:** the owning principle, contract, test, decision or artifact.
+
+Do not copy raw incident narratives, private context, speculative diagnoses or
+obsolete implementations into continuity guidance. Distill the causal lesson
+so the example cannot be mistaken for a pattern to reproduce. Keep detailed
+evidence addressable by reference when it remains useful.
+
+A local failure normally produces a focused test or design correction. Promote
+it here only when the lesson is reusable and its boundary is understood.
+Promotion to a project principle requires a stronger, cross-project invariant.
+
+## Maintain the scientific center
+
+The project exists to search for TQFT candidates, verify or refute precise
+claims, generate exact data, investigate lattice realizations and preserve the
+results in a reliable knowledge base. The
+[scientific overview](docs/SCIENCE_OVERVIEW.md) owns that research map.
+Repository, CI, privacy and orchestration support that goal; they must not
+become the main architecture merely because they are the current problem.
+
+When a local mechanism grows, ask:
+
+- Which scientific or database obligation does it serve?
+- Is that obligation part of the current milestone?
+- Is the mechanism owned by the component responsible for the obligation?
+- Would a smaller real vertical slice give better design evidence?
+
+If those questions have no clear answer, stop expanding the mechanism and
+recheck the project-level design.
+
+## Separate proposals from authority
+
+Humans, LLMs, search algorithms, symbolic packages and numerical solvers are
+valuable proposers and critics. None becomes trustworthy by producing plausible
+output.
+
+Authoritative paths use stable, versioned code over declarative inputs.
+Candidate-specific generated code remains exploratory until it passes ordinary
+review and conformance. Lean 4 is the intended highest assurance layer for
+exact claims; lower symbolic layers are useful when their narrower assurance is
+explicit. The [project principles](docs/PROJECT_CONSTITUTION.md) own the
+authority boundary and the [system overview](docs/SYSTEM_OVERVIEW.md) maps the
+roles.
+
+Use LLM effort generously for discovery and critique, but place confidence in
+replayable artifacts, deterministic tests and independently checked results.
+
+## Match the method to the claim
+
+Exact categorical consistency requires exact symbolic checking. Numerical
+agreement may locate or reconstruct an exact witness, but it does not establish
+an algebraic identity.
+
+Lattice realization is different. It is supported by reproducible numerical
+evidence, finite-size analysis and explicit assumptions; it is not expected to
+be a formal proof. Preserve analysis choices, alternatives and uncertainty
+rather than hiding them behind one automatic label.
+
+Always distinguish category consistency, a typed TQFT construction,
+Hamiltonian specification, implementation conformance, numerical realization
+evidence and human interpretation.
+
+## Preserve negative and incomplete results
+
+Proof and refutation are equally valuable. Obstructions, failed exact checks
+and counterexamples should be queryable scientific outputs.
+
+Failure to find a witness is only a scoped search outcome. Timeout, unsupported
+input and implementation failure are operational states. Do not collapse any
+of them into refutation or acceptance.
+
+## Let known examples drive the first implementation
+
+Build the initial reference set from well-known examples with precise primary
+literature sources. Include positive cases, negative cases and obstructions.
+The first executable slice may focus on bosonic UMTC-related data, but the
+source collection should not be conceptually limited to bosonic theories.
+
+Keep literature assertions, curated expectations and verifier-produced results
+separate so the test set does not become circular evidence for its own checker.
+Start with a small end-to-end slice and expand after the representation and
+verifier survive real examples.
+
+Test-set and benchmark membership must be versioned because humans will add,
+correct and remove entries over time.
+
+The [roadmap](docs/ROADMAP.md) owns the ordered T0 and first-verifier work.
+
+## Design the database for history, not a final label
+
+The long-term product is a queryable scientific memory. Preserve candidates,
+claims, evidence, dependencies, citations, verifier versions, human actions and
+history. A single mutable `verified` flag cannot represent the project.
+
+Verification is scoped and multidimensional. Current views may change when a
+checker, policy, dataset or dependency changes; underlying records should remain
+interpretable under the version that created them.
+
+Identity, provenance, status history, versioning, collection snapshots and
+migration are hard to retrofit and deserve early attention. Replaceable
+storage or orchestration mechanisms should still be learned from real
+scientific slices.
+
+## Avoid both over-design and false simplicity
+
+More detail is not automatically more rigorous. Large prose specifications,
+test harnesses and defensive state machines do not create confidence when their
+claims are unnecessary or cannot be independently checked.
+
+Use complexity when it protects a present obligation or a known long-term
+integrity boundary. Keep it with the responsible component and state what
+evidence would justify retaining it. Do not generalize this into “always choose
+the smallest immediate design”: database foundations that are costly to
+retrofit still need early consideration.
+
+When implementation experience contradicts a detailed design, change the
+design. Principles should remain stable; schemas, libraries, workflows and
+internal architecture are hypotheses until real workloads support them.
+
+## Keep documentation layered
+
+High-level documents are maps. They use plain language, state clear boundaries
+and remain easy to follow. They do not accumulate fields, exhaustive edge cases,
+commands or recent incident detail.
+
+Precise definitions belong in machine-readable contracts and tests. Design
+choices belong in design notes or ADRs. Procedures belong in runbooks. Dynamic
+state belongs in task records, the database or generated views.
+
+Give each rule one owner and link to it instead of copying it. Default reading
+paths should reflect the scientific program, not whichever engineering issue
+was most recently difficult. Follow the
+[documentation guide](docs/DOCUMENTATION.md) when adding or promoting material.
+
+## Preserve information without truncation
+
+Do not optimize records, evidence, memory or LLM context by silently dropping
+content. Token cost, storage cost and implementation convenience are not
+permission to shorten an input and then reason as if the complete source was
+seen.
+
+Optimize dynamic information through:
+
+- canonical structured records and stable identities;
+- indexes and queryable relations over the complete retained layer;
+- reference-backed views that expose what exists and how to restore it;
+- lossless deduplication that keeps provenance and occurrence counts;
+- pagination or streaming as a transport view, never deletion of the source;
+- exhaustive chunking with coverage tracking when one operation cannot consume
+  the whole input; and
+- multiple LLM calls when full decision-relevant context does not fit one call.
+
+A compact view is acceptable only when the complete layer remains retained and
+addressable, the view says what it covers, and the consumer can retrieve every
+omitted detail before making a decision that depends on it. A hidden `top-k`,
+character cap, prompt clipping or “recent items only” memory is truncation, not
+optimization.
+
+If an external platform prevents complete processing, preserve the unprocessed
+remainder and mark the result incomplete. Do not claim completeness, proof,
+refutation or adequate review from a partial input.
+
+## Keep the repository foundation light
+
+D0 is primarily a documentation and project-foundation milestone. Its code is
+only a small privacy scanner, a focused synthetic test and CI wiring.
+
+The scanner checks common accidental plaintext leaks such as credentials,
+personal paths, API configuration and private endpoints. It is not a general
+DLP system, archive parser, credential broker or publication-security runtime.
+If a real leak enters Git history, rewrite the earliest affected commit and its
+descendants; a later deletion commit is insufficient.
+
+Commit coherent changes after focused validation. Push at milestone completion
+or when 15 local commits have accumulated, never allowing more than 20. Run all
+available tests before a push. These are execution rules, not a reason to build
+a custom commit or push framework.
+
+The scanner boundary and history remediation are owned by the
+[privacy policy](docs/PRIVACY_AND_INFORMATION_POLICY.md); commit, push and CI
+rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md). The
+focused executable evidence is
+[`scripts/test_privacy_scan.sh`](scripts/test_privacy_scan.sh).
+
+When waiting for a test or CI result, do useful independent work only if it
+cannot mutate the running job's inputs or materially interfere with its
+resources. Otherwise wait rather than invalidating the evidence.
+
+## Maintaining continuity
+
+Integrate accepted experience into the relevant section instead of appending a
+chronological log. Review nearby guidance for duplication and contradiction.
+If new evidence invalidates a lesson, correct or remove the current guidance;
+Git preserves its history.
+
+Keep the guidance causal and actionable, with references to retained evidence.
+Organization means an index over preserved knowledge, not silent loss of
+information. No arbitrary length limit applies, but the file must remain
+navigable and useful to a new contributor.

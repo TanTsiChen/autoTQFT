@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+
+# Lightweight deterministic lint for common plaintext privacy leaks.
+# This is intentionally not a language parser, archive inspector or DLP system.
+
+set -u
+shopt -s nocasematch
+
+mode=${1:-all}
+case "$mode" in
+  worktree|staged|history|all) ;;
+  *)
+    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all]' >&2
+    exit 2
+    ;;
+esac
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || {
+  printf '%s\n' 'privacy_scan=ERROR reason=not_a_git_repository' >&2
+  exit 2
+}
+cd "$root" || exit 2
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+
+items=0
+findings=0
+errors=0
+
+scan_name() {
+  local scope=$1
+  local logical_name=$2
+  local ordinal=$3
+
+  if [[ "$logical_name" =~ (^|/)(\.env(\.|$)|\.netrc$|id_rsa$|credentials?(\.|$)|secrets?(\.|$)) ]]; then
+    printf 'privacy_finding scope=%s file_ordinal=%d line=0 rule=sensitive_filename\n' \
+      "$scope" "$ordinal" >&2
+    findings=$((findings + 1))
+  fi
+}
+
+scan_blob() {
+  local scope=$1
+  local ordinal=$2
+  local status=0
+
+  perl - "$scope" "$ordinal" 3<&0 <<'PERL' || status=$?
+use strict;
+use warnings;
+
+my ($scope, $ordinal) = @ARGV;
+open my $blob, '<&=3' or die "cannot read scan input\n";
+my %seen;
+my $found = 0;
+
+sub finding {
+  my ($line, $rule) = @_;
+  return if $seen{"$line:$rule"}++;
+  print STDERR "privacy_finding scope=$scope file_ordinal=$ordinal line=$line rule=$rule\n";
+  $found = 1;
+}
+
+sub value {
+  my ($raw) = @_;
+  $raw =~ s/^\s+|\s+$//g;
+  $raw =~ s/[;,]\s*$//;
+  $raw = $1 if $raw =~ /^['"]([^'"\r\n]*)['"]$/;
+  return $raw;
+}
+
+sub safe_value {
+  my ($raw) = @_;
+  my $v = value($raw);
+  return 1 if $v eq q{} || $v =~ /^(?:REDACTED|PLACEHOLDER|DUMMY|TEST_ONLY|NOT_A_SECRET)$/i;
+  return 1 if $v =~ /^\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/;
+  return 1 if $v =~ /^\$\{\{\s*(?:secrets|env|vars)\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}$/;
+  return 1 if $v =~ /^process\.env\.[A-Za-z_][A-Za-z0-9_]*$/;
+  return 1 if $v =~ /^os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)$/;
+  return 1 if $v =~ /^os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]$/;
+  return 0;
+}
+
+sub safe_endpoint {
+  my ($raw) = @_;
+  my $v = value($raw);
+  return 1 if safe_value($v);
+  return 1 if $v =~ m{^https?://(?:[^/]+\.)?example\.(?:invalid|test|com|net|org)(?::\d+)?(?:/.*)?$}i;
+  return 1 if $v =~ m{^(?:https?://)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}(?::\d+)?(?:/.*)?$}i;
+  return 0;
+}
+
+my $line_number = 0;
+while (my $line = <$blob>) {
+  $line_number++;
+
+  if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^#\r\n]*)/) {
+    my ($key, $raw) = ($1, $2);
+    $key =~ s/([a-z0-9])([A-Z])/$1_$2/g;
+    $key = lc($key);
+    $key =~ s/[^a-z0-9]+/_/g;
+    finding($line_number, 'credential_literal')
+      if $key =~ /(?:^|_)(?:api_key|api_token|access_token|auth_token|session_token|client_secret|private_key|password|passwd|secret|credentials?)$/
+        && $key ne 'persist_credentials' && !safe_value($raw);
+    finding($line_number, 'private_api_or_endpoint')
+      if $key =~ /(?:^|_)(?:api_base|api_base_url|base_url|api_endpoint|service_endpoint|private_endpoint|internal_endpoint|database_url|remote_url)$/
+        && !safe_endpoint($raw);
+    finding($line_number, 'operational_dump')
+      if $key =~ /^(?:raw_env|raw_environment|environment_dump|argv_dump|command_line_dump|stack_trace|traceback)$/
+        && !safe_value($raw);
+  }
+
+  finding($line_number, 'private_key_material')
+    if $line =~ /-----BEGIN\s+(?:[A-Z0-9]+\s+)?PRIVATE\s+KEY-----/i;
+  finding($line_number, 'known_credential_format')
+    if $line =~ /(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk[-_](?:proj[-_])?[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}/;
+  finding($line_number, 'authorization_material')
+    if $line =~ /Authorization\s*[:=]\s*(?:Basic|Bearer|Token|ApiKey)\s+(?!REDACTED|PLACEHOLDER|DUMMY|\$)[^\s"',;]+/i;
+  finding($line_number, 'local_absolute_path')
+    if $line =~ m{/(?:Users|home)/[A-Za-z0-9._-]{2,}(?:/|$)}
+      || $line =~ m{[A-Za-z]:\\Users\\[A-Za-z0-9._ -]{2,}(?:\\|$)};
+  finding($line_number, 'private_network_endpoint')
+    if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
+
+  while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
+    my $mail = $1;
+    finding($line_number, 'personal_email')
+      unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i;
+  }
+}
+
+exit($found ? 1 : 0);
+PERL
+
+  case "$status" in
+    0) ;;
+    1) findings=$((findings + 1)) ;;
+    *)
+      errors=$((errors + 1))
+      printf 'privacy_scan_error scope=%s file_ordinal=%d\n' "$scope" "$ordinal" >&2
+      ;;
+  esac
+}
+
+scan_worktree() {
+  git ls-files -co --exclude-standard -z >"$tmp/list" || {
+    errors=$((errors + 1)); return;
+  }
+  while IFS= read -r -d '' path; do
+    items=$((items + 1))
+    scan_name worktree "$path" "$items"
+    if [ -L "$path" ]; then
+      readlink "$path" >"$tmp/blob" 2>/dev/null || {
+        errors=$((errors + 1)); continue;
+      }
+      scan_blob worktree "$items" <"$tmp/blob"
+    elif [ -f "$path" ]; then
+      cp "./$path" "$tmp/blob" 2>/dev/null || {
+        errors=$((errors + 1)); continue;
+      }
+      scan_blob worktree "$items" <"$tmp/blob"
+    fi
+  done <"$tmp/list"
+}
+
+scan_staged() {
+  git ls-files --cached -z >"$tmp/list" || { errors=$((errors + 1)); return; }
+  while IFS= read -r -d '' path; do
+    items=$((items + 1))
+    scan_name staged "$path" "$items"
+    if git show ":$path" >"$tmp/blob" 2>/dev/null; then
+      scan_blob staged "$items" <"$tmp/blob"
+    else
+      errors=$((errors + 1))
+    fi
+  done <"$tmp/list"
+}
+
+scan_history() {
+  git log --all --format= --name-only -z >"$tmp/history_paths" || {
+    errors=$((errors + 1)); return;
+  }
+  while IFS= read -r -d '' path; do
+    [ -n "$path" ] || continue
+    items=$((items + 1))
+    scan_name history "$path" "$items"
+  done <"$tmp/history_paths"
+
+  git rev-list --objects --all >"$tmp/objects" || {
+    errors=$((errors + 1)); return;
+  }
+  while IFS=' ' read -r object_id _; do
+    printf '%s\n' "$object_id"
+  done <"$tmp/objects" >"$tmp/object_ids"
+  git cat-file --batch-check='%(objectname) %(objecttype)' \
+    <"$tmp/object_ids" >"$tmp/object_types" || {
+      errors=$((errors + 1)); return;
+    }
+  while IFS=' ' read -r object_id object_type; do
+    [ "$object_type" = blob ] || continue
+    items=$((items + 1))
+    if git cat-file blob "$object_id" >"$tmp/blob" 2>/dev/null; then
+      scan_blob history "$items" <"$tmp/blob"
+    else
+      errors=$((errors + 1))
+    fi
+  done <"$tmp/object_types"
+}
+
+case "$mode" in
+  worktree) scan_worktree ;;
+  staged) scan_staged ;;
+  history) scan_history ;;
+  all) scan_worktree; scan_staged; scan_history ;;
+esac
+
+if [ "$errors" -ne 0 ]; then
+  printf 'privacy_scan=ERROR items=%d errors=%d\n' "$items" "$errors" >&2
+  exit 2
+fi
+if [ "$findings" -ne 0 ]; then
+  printf 'privacy_scan=FINDING items=%d findings=%d\n' "$items" "$findings" >&2
+  exit 1
+fi
+printf 'privacy_scan=PASS items=%d\n' "$items"

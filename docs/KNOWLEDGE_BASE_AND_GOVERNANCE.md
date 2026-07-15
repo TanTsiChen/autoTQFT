@@ -1,6 +1,9 @@
 # Knowledge Base and Scientific Data Governance
 
-Status: design policy  
+**Audience:** scientific-data, API and storage contributors
+**Status:** draft exploratory governance and reference design
+**Purpose:** identify long-term record invariants for testing in real workloads
+
 Scope: all scientific records produced, imported, reviewed, or used by autoTQFT
 
 ## 1. Purpose
@@ -39,7 +42,8 @@ while the historical record remains reproducible.
 claim MUST state its scope, evidence, dependencies, and governing specification. For
 example:
 
-> Certificate C passes acceptance profile P using verifier release V.
+> Exact predicate Q is proved under mathematical `VerificationProfile` P by
+> method V with `MethodAssuranceProfile` M and replayable evidence E.
 
 is meaningful, whereas an unqualified `verified: true` is not.
 
@@ -60,17 +64,37 @@ that two TQFTs are equivalent. The system MUST preserve this distinction.
 
 ### 2.5 Every derived claim is traceable and replayable
 
-Formal and numerical conclusions MUST be traceable to immutable inputs, an engine
-release, a versioned profile or analysis specification, and an execution record. Human
-or LLM-generated prose may explain a claim but is not its evidence.
+Run-produced formal and numerical conclusions MUST be traceable to immutable
+inputs, an engine release, a versioned profile or analysis specification, and
+an execution record. Human mathematical arguments and literature imports may
+create separately typed reviewed/curated claims with their own evidence and no
+fictional execution run; they enter a strict machine view only through a new
+admitted replay run and machine claim. Human- or LLM-generated explanatory
+prose is not evidence for a machine claim.
 
-### 2.6 Ambiguity and absence are first-class outcomes
+### 2.6 Ambiguity and absence are first-class states and results
 
 `UNRESOLVED`, `UNSUPPORTED`, `ANALYSIS_SENSITIVE`,
 `CONFLICTING_ANALYSES`, and `CONFLICTING_CLAIMS` are legitimate values on their
 respective axes; `INCONCLUSIVE` is a legitimate derived numerical summary.
 Failure to find a witness is not a refutation, and failure to find a lattice
 realization is not evidence that none exists.
+
+### 2.7 Durable state is not only a prompt, cache, or status narrative
+
+Canonical scientific state lives in typed durable records and immutable
+artifacts. Session context, LLM summaries, worker scratch, dashboard prose,
+issue text, and process-local status may help resume or explain work, but they
+cannot create, modify, or recover scientific authority on their own. Reusable
+context and unprocessed remainder are retained rather than treated as
+disposable merely because one session cannot consume them at once.
+
+Raw evidence and purpose-specific projections are separate artifacts. A
+projection MUST bind its source digest, method and version, selected fields and
+an omission summary. A decision requiring full context must restore complete
+coverage through retrieval, streaming or exhaustive chunking. Losing a
+rebuildable projection is recoverable; losing the sole raw evidence for an
+active claim is an integrity incident.
 
 ## 3. Core logical objects
 
@@ -101,6 +125,8 @@ Artifacts include, but are not limited to:
 - raw numerical runs, solver logs, and convergence traces;
 - observable estimates, analysis specifications, and analysis results;
 - realization-evidence assessments;
+- evaluation identities, raw execution outputs, and declared projections;
+- diagnostic hypotheses, repair proposals, and justified no-change assessments;
 - dataset manifests;
 - imported literature records and curated annotations.
 
@@ -155,9 +181,9 @@ object relabeling, gauge changes, mirror/reverse, or exact Hamiltonian rewrites.
 A claim is a structured assertion and MUST conform exactly to the canonical
 immutable envelope in [CORE_MODEL.md](CORE_MODEL.md). This document does not
 define another field list. Contrary evidence is another claim or assessment;
-lifecycle, review, dispute, evidence-validity, and current-policy-coverage
-records are append-only records linked to the claim rather than fields edited
-inside it.
+lifecycle, review, dispute, evidence-validity, evidence-availability, and
+current-policy-coverage records are append-only records linked to the claim
+rather than fields edited inside it.
 
 `claim_class_id_and_version` identifies the registered semantic proposition
 family and outcome scheme. `epistemic_class_id_and_version` identifies how the
@@ -174,6 +200,10 @@ edited into curated or numerical evidence; a new claim may cite it instead.
 The event ledger is append-only. Events record state transitions and governance acts,
 including:
 
+`DiagnosticHypothesis`, `RepairProposal`, and `NoChangeAssessment` are immutable
+payload artifacts. Events may support, retract, execute, verify, or supersede
+them, but an event is not a second mutable copy of their content.
+
 - artifact registration or quarantine;
 - claim assertion, review, confirmation, challenge, supersession, retraction, or
   refutation;
@@ -182,12 +212,16 @@ including:
 - dataset-snapshot publication or withdrawal;
 - engine, schema, acceptance-profile, or analysis-policy release;
 - bug discovery and impact assessment;
+- diagnostic support, retraction, repair verification, and justified no-change;
+- evaluator exposure, acceptance, quarantine, and release-state changes;
 - revalidation request, completion, or failure;
 - human curation decisions;
 - import, export, or provenance correction.
 
-An event MUST identify its actor, reason, affected records, and evidence. Existing
-events are never rewritten; an erroneous event is corrected by a later event.
+An event MUST identify its actor, role, reason, affected records, and evidence.
+High-impact event types declare authorization, independence, and review
+requirements in their registry. Existing events are never rewritten; an
+erroneous event is corrected by a later event.
 
 ## 4. Identity, equivalence, and novelty
 
@@ -251,7 +285,7 @@ The vocabulary is extensible and versioned. Its initial relation types SHOULD in
 
 - `has_presentation`;
 - `categorifies` and `has_fusion_ring`;
-- `admits_braiding` and `has_braided_structure`;
+- `has_braided_structure(category_ref, braiding_presentation_ref)`;
 - `center_of` and `state_sum_from`;
 - `mirror_of`, `stacking_of`, and `condenses_to`;
 - `has_exact_certificate` and `fails_profile`;
@@ -270,6 +304,13 @@ The vocabulary is extensible and versioned. Its initial relation types SHOULD in
 Every relation type MUST declare its domain, range, symmetry/transitivity properties,
 permitted evidence classes, and invalidation behavior.
 
+An `admits_braiding` convenience edge, if exposed by a query API, is derived
+only from an eligible exact claim whose unquantified candidate-braiding
+predicate is bound by `quantifier_spec=EXISTS` over a declared
+`CompletionProblemSpec`. It is not a second authoritative unary predicate and
+cannot be inserted independently. The binary `has_braided_structure` relation
+is a ground relation to one supplied, checked structure.
+
 ## 6. Exact labels, numerical assessments, and curated labels
 
 ### 6.1 Exact outcomes and derived profile labels
@@ -277,26 +318,39 @@ permitted evidence classes, and invalidation behavior.
 A released exact checker emits an `ExecutionRunRecord`, certificate evidence,
 and scoped atomic claims with scientific outcome `PROVED`, `DISPROVED`, or, for
 a completed registered method, `UNRESOLVED`. Applicability is evaluated for the
-predicate and subject; evidence validity and current-policy coverage are linked
-records; agreement is derived over a proposition-equivalence set. A single
+predicate and subject; evidence validity, evidence availability, and
+current-policy coverage are linked records; agreement is derived over a
+proposition-equivalence set. A single
 checker does not emit those view axes. Human-readable profile labels are derived
-from the resulting records by a versioned aggregation policy. Examples include:
+from the resulting records by a versioned aggregation policy. The machine label
+is parameterized by the canonical profile registry ID rather than inventing a
+parallel enum:
 
 ```text
-FUSION_RING_PROFILE_PROVED
-FUSION_CATEGORY_PROFILE_PROVED
-UNITARY_SPHERICAL_PROFILE_PROVED
-BRAIDED_CATEGORY_PROFILE_PROVED
-UMTC_PROFILE_PROVED
-SLIGHTLY_DEGENERATE_RIBBON_PROFILE_PROVED
-UNITARY_SUPERMODULAR_PROFILE_PROVED
-EXACT_OBSTRUCTION_PROVED
+PROFILE_PROVED(profile_id, profile_version)
+PROFILE_DISPROVED(profile_id, profile_version)
+PROFILE_UNRESOLVED(profile_id, profile_version)
 ```
+
+`PROFILE_UNRESOLVED` is derivable only when a completed registered method has
+emitted an explicit exact `UNRESOLVED` profile-membership claim with the required
+scope and evidence. A missing run, missing predicate, partial profile matrix,
+inapplicable predicate, `UNSUPPORTED`, or `RESOURCE_LIMIT` is shown through the
+requested-check, applicability, run, and coverage axes and cannot produce this
+label.
+
+For example, `profile_id` may be `BasedRingProfile`,
+`FusionCategoryProfile`, `SphericalFusionCategoryProfile`,
+`BraidedFusionCategoryProfile`, or `UnitaryModularTensorCategoryProfile` as
+registered in [CORE_MODEL.md](CORE_MODEL.md). A product view may render friendly
+phrasing, but it cannot create an unregistered combination profile such as a
+unitary-spherical node merely for display. An exact obstruction remains a
+separate proposition and claim, not a profile-label value.
 
 The derived label MUST bind to the artifact digest, checker release, profile
 version, aggregation-policy version, and full result artifacts. `DISPROVED`
 requires a replayable failed equation or checked obstruction with explicit
-quantifier scope. Timeout or resource exhaustion yields run status
+subject/domain scope and logical quantifier. Timeout or resource exhaustion yields run status
 `RESOURCE_LIMIT` and no new exact outcome; `UNSUPPORTED` is likewise a run
 status, not a negative mathematical label.
 
@@ -347,6 +401,23 @@ LLM involvement is provenance, not evidence. LLM-authored code may become part o
 released engine only through the same review, test, and release process as any other
 code. Candidate-specific generated code MUST NOT issue authoritative exact labels.
 
+For a consequential LLM or multi-agent proposal process, provenance includes
+the versioned task and orchestration policy, resolved input and retrieval
+snapshots, model/release identifiers, every attempt and continuation, critiques
+and disagreements, provider/task completion distinction, and the selection or
+aggregation history. Keeping only a final winner creates invisible selection
+bias. Scientifically useful calls are not omitted merely for token or monetary
+cost; an actually unfinished task remains queryable as unfinished.
+
+Model deprecation, provider drift, or inability to reproduce the same stochastic
+proposal does not invalidate a downstream exact claim that has independent
+replayable evidence. It may affect proposal-process studies or re-execution
+coverage and is recorded there. Conversely, agreement among many models remains
+proposal metadata and cannot substitute for evidence. Endpoint profiles,
+credentials, local paths, and restricted prompt content obey the separate
+privacy and information-classification policy rather than being exposed as
+ordinary public provenance.
+
 Imported data MUST preserve the original citation, version, retrieval date, license,
 and any transformation applied during import. A transcription into project format is
 a new artifact linked to, not substituted for, the source.
@@ -363,10 +434,13 @@ as one of:
 - a dataset inclusion/exclusion event;
 - an entity merge/split proposal.
 
-The action MUST record the actor, rationale, evidence, and affected downstream records.
-High-impact actions, including retracting a profile-qualified catalog entry, changing an
-equivalence identification, or altering a benchmark's gold label, SHOULD require an
-independent review event.
+The action MUST record the actor, rationale, evidence, and affected downstream
+records. High-impact actions, including releasing a scientific contract,
+retracting a profile-qualified catalog entry, changing an equivalence
+identification, altering a benchmark's gold label, changing strict-view
+admission, or approving privacy deletion, MUST satisfy a registered risk-tier
+review policy. The policy identifies independent reviewer or quorum
+requirements and rejects unauthorized self-approval.
 
 Administrative deletion is reserved for legal, privacy, or security requirements. A
 tombstone MUST remain whenever permitted, explaining that an artifact existed and why
@@ -383,16 +457,22 @@ The following versions are independent and MUST NOT be conflated:
 - Hamiltonian compiler/backend release;
 - numerical analysis-policy version;
 - individual dataset-snapshot version;
-- report/view generator version.
+- report/view generator version;
+- `EvaluationIdentity` and `AcceptanceRecord` schema/policy versions;
+- privacy and information-classification policy version.
 
 A schema migration produces new presentation artifacts or a reversible migration
 record; it does not mutate old artifacts. A change in a scientific definition or
 acceptance condition requires a new profile version even if the data schema is
 unchanged.
 
-Old claims MUST remain replayable under their original versions. Current views MAY
-prefer newer results, but MUST expose the historical result and the reason it was
-superseded.
+Old claims MUST remain replayable under their original versions while their
+required evidence is privacy-admitted and available to the replaying role.
+After governed deletion or irrecoverable loss, the claim identity, historical
+asserted outcome, tombstone, availability state, and dependency impact remain
+reconstructable, but the system MUST NOT claim that the unavailable evidence can
+still be replayed. Current views MAY prefer newer results, but MUST expose the
+historical result and the reason it was superseded or lost replay eligibility.
 
 ## 10. Dependency graph, revalidation, and invalidation
 
@@ -423,8 +503,9 @@ Revalidation SHOULD be scheduled when:
 
 - an engine bug is found;
 - a dependency is retracted or corrected;
-- a newer acceptance profile is published and a current-policy view requires
-  evaluation under it;
+- a newer mathematical `VerificationProfile`, method-assurance profile, or
+  purpose-specific acceptance policy is published and a current-policy view
+  requires evaluation under it;
 - a schema migration changes semantics;
 - an equivalence or identity claim changes;
 - a numerical extractor or analysis policy changes;
@@ -449,9 +530,12 @@ The old claim remains valid under its recorded proposition, evidence, and
 policy unless that evidence is specifically invalidated or the claim is
 retracted. A newer policy may instead leave it
 `NOT_EVALUATED_UNDER_CURRENT_POLICY`. A successful rerun creates a new claim. A
-failed revalidation job records `EXECUTION_ERROR`, `RESOURCE_LIMIT`, or another
-run status; it creates a contradiction or refutation only when it produces the
-corresponding scientific evidence.
+failed revalidation job has revalidation-job status `FAILED`. If an execution
+attempt occurred, the job links its separate `ExecutionRunRecord` and that
+record may have `EXECUTION_ERROR`, `RESOURCE_LIMIT`, or another final run
+status; orchestration failure may leave no scientific run at all. Neither case
+creates a contradiction or refutation without corresponding scientific
+evidence.
 
 Invalidation propagation MUST be relation-aware. For example, correcting a display
 alias does not invalidate an exact certificate, while correcting an $F$-symbol
@@ -492,6 +576,12 @@ The project MUST distinguish at least:
 Benchmark governance MUST record exposure and leakage. A discovery produced after
 repeated tuning on a visible benchmark cannot be counted as an independent benchmark
 discovery. It may enter the next regression or benchmark version with that provenance.
+
+Public exact-conformance collections and protected generator-evaluation
+collections have different roles. Mathematical acceptance must remain publicly
+replayable; protected fixtures assess proposal/search generalization only. An
+exposure event, evaluator change, gold correction, parser change, or threshold
+change creates a new evaluation identity and may require a successor snapshot.
 
 Where collection policy permits exclusion, it MUST use an event with a reason,
 not silent deletion. An incorrect fixture remains discoverable as deprecated or
@@ -552,7 +642,8 @@ absence of success into a negative claim.
 Materialized views are cached answers derived from the ledger and artifacts. Examples
 include:
 
-- the current profile-qualified TQFT catalog under a chosen acceptance profile;
+- the current profile-qualified TQFT catalog under a chosen mathematical
+  `VerificationProfile` and view-acceptance policy;
 - all known presentations of one entity;
 - all lattice proposals and evidence grades for a target TQFT;
 - unresolved candidates or active contradictions;
@@ -585,12 +676,13 @@ The logical API MUST support:
 - discovery of evidence-invalidated, under-review, or policy-impacted
   downstream claims;
 - exact-value queries without conversion to floating point;
-- filtering by theory class, tangential structure, unitarity, semisimplicity, rank,
-  fusion multiplicity, and acceptance profile;
+- filtering by theory class, tangential structure, unitarity, semisimplicity,
+  rank, fusion multiplicity, mathematical `VerificationProfile`, and
+  method-assurance profile;
 - retrieval of required, optional, available, missing, unsupported, and
   inapplicable topological data for a named request/target;
 - queries over unresolved, refuted, retracted, or contradictory records;
-- export of a complete replay bundle for any formal or numerical claim;
+- export of a complete replay bundle for any exact or numerical claim;
 - stable pagination and machine-readable error semantics;
 - explicit `unknown`, `unsupported`, and `not assessed` responses rather than missing
   fields being interpreted as false.
@@ -610,7 +702,9 @@ without requiring source-code inspection:
 - claim lifecycle, exact or numerical outcome, evidence validity,
   current-policy coverage, and disagreement shown as separate axes;
 - supporting evidence and separately asserted contrary claims or assessments;
-- acceptance profile, engine, dataset snapshot, and analysis versions;
+- mathematical verification profile, method-assurance profile,
+  purpose-specific acceptance policy, engine, dataset snapshot, and analysis
+  versions;
 - complete provenance and direct artifact links;
 - known equivalences and the strength of their evidence;
 - topological-data request coverage, including required missing or unsupported
@@ -663,6 +757,11 @@ Before a record enters a published view, the system MUST be able to answer:
    current-policy coverage, and disagreement states?
 7. Was a human inclusion, exclusion, merge, or relabeling decision involved?
 8. What reasonable alternative interpretations or possible duplicates remain?
+9. What `EvaluationIdentity` and immutable `AcceptanceRecord` governed the
+   decision, and is every required gate represented by explicit evidence in
+   that acceptance attempt and still eligible at the query cutoff?
+10. Did the real publication entry path preserve raw evidence and pass privacy,
+    authorization, and claim--run closure checks?
 
 If these questions cannot be answered, the record may remain exploratory but MUST NOT
 enter an authoritative catalog or benchmark view.

@@ -1,57 +1,85 @@
-# Design documents
+# Documentation map
 
-This directory is the initial design baseline for autoTQFT. The documents are
-intended to be operational: they define the meaning of scientific claims,
-trusted boundaries, artifacts, database records, collections, and completion
-criteria before implementation begins.
+**Audience:** all readers
+**Status:** active navigation page
+**Purpose:** route each reader to the smallest relevant document set
 
-## Document order
+The documentation is organized by question, not as one mandatory reading
+sequence. High-level pages explain the project; precise contracts and tests own
+the details; dynamic scientific state will come from structured records and
+generated views.
 
-1. [DESIGN_BASELINE.md](DESIGN_BASELINE.md) identifies this review candidate,
-   its members, authority, release gate, and change classes.
-2. [PROJECT_CONSTITUTION.md](PROJECT_CONSTITUTION.md) defines the durable design
-   philosophy and priority order used to resolve future trade-offs.
-3. [CORE_MODEL.md](CORE_MODEL.md) is the single canonical vocabulary for claim
-   envelopes, status axes, core artifacts, collections, and initial profiles.
-4. [THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md)
-   separates categorical objects, typed TQFT constructions, topological data,
-   and lattice targets and fixes the initial scientific contracts.
-5. [SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) defines
-   proof, refutation, partial verification, numerical evidence, and human review.
-6. [WRITE_PROTOCOL_AND_INTEGRITY.md](WRITE_PROTOCOL_AND_INTEGRITY.md) defines
-   atomic writes, concurrency, canonical bytes, snapshots, recovery, and
-   retention.
-7. [KNOWLEDGE_BASE_AND_GOVERNANCE.md](KNOWLEDGE_BASE_AND_GOVERNANCE.md) defines
-   identity, storage semantics, labels, claims, collections, and history.
-8. [ARCHITECTURE.md](ARCHITECTURE.md) defines system boundaries, modules,
-   workflows, and the scientific dependency graph under those contracts.
-9. [BENCHMARK_STRATEGY.md](BENCHMARK_STRATEGY.md) defines conformance, regression,
-   evaluation, and numerical challenge sets.
-10. [ROADMAP.md](ROADMAP.md) gives capability milestones and the first vertical
-   slice.
-11. [RISK_REGISTER.md](RISK_REGISTER.md) records known failure modes and the
-   policies intended to contain them.
+## Project map
 
-## Normative precedence
+| Question | Start here |
+|---|---|
+| What is autoTQFT trying to discover? | [Scientific overview](SCIENCE_OVERVIEW.md) |
+| What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
+| How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
+| What happens next? | [Roadmap](ROADMAP.md) |
+| What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
+| How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
+| How do I change, validate, commit or push the repository? | [Contributing](../CONTRIBUTING.md) |
 
-The precise authority and conflict protocol are defined in
-[DESIGN_BASELINE.md](DESIGN_BASELINE.md). In short: the constitution owns project
-purpose and trust, the core model owns canonical vocabulary, the theory contract
-owns scientific type boundaries, the claims policy owns epistemic meaning, and
-the write protocol owns integrity. Architecture and roadmap convenience cannot
-weaken them. Implementations fail closed on an unresolved normative conflict.
+## By role
 
-## Change policy
+- Theory and verifier work: scientific overview, then
+  [theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md),
+  [claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md), and the relevant
+  executable contract or test-set manifest.
+- Lattice and numerical work: scientific overview, then the realization and
+  numerical-evidence sections of those same domain notes and the relevant
+  benchmark snapshot.
+- Knowledge-base and API work: system overview, then the
+  [core model](CORE_MODEL.md),
+  [knowledge-base notes](KNOWLEDGE_BASE_AND_GOVERNANCE.md), and
+  [write-integrity notes](WRITE_PROTOCOL_AND_INTEGRITY.md).
+- Repository and release work: Contributing, then
+  [repository governance](REPOSITORY_GOVERNANCE.md),
+  [privacy policy](PRIVACY_AND_INFORMATION_POLICY.md), and the relevant
+  executable runbook.
+- Benchmark work: [benchmark strategy](BENCHMARK_STRATEGY.md) and the actual
+  versioned dataset manifest.
 
-These documents are living specifications, not immutable doctrine. A released
-snapshot is immutable and replayable, while later versions may evolve through
-reviewed changes. Material semantic changes must identify:
+No role is expected to read every design note before starting.
 
-- the affected claims and artifacts;
-- compatibility and migration behavior;
-- required revalidation;
-- benchmark or catalog impact;
-- new risks and regression tests.
+## Kinds of information
 
-Architecture decisions that narrow or reinterpret a scientific claim should be
-recorded explicitly rather than hidden in code.
+- **Principles** explain durable scientific and trust boundaries.
+- **Machine-readable contracts** will own schemas, profiles, predicates,
+  manifests and released identities.
+- **Design notes** record the current best hypothesis and may be replaced after
+  implementation evidence.
+- **Project continuity** carries accepted working experience and proof
+  boundaries across people, agents and sessions.
+- **Runbooks and scripts** own operational steps.
+- **Decision, experiment, risk and incident records** preserve history without
+  becoming default guidance.
+- **Generated views** will present database, test, release and task state while
+  pointing back to their exact source version.
+
+One fact should have one authoritative representation. Other documents may
+summarize it briefly and link to its owner, but should not redefine it.
+
+## Current detailed design notes
+
+The existing detailed notes cover:
+
+- [design snapshot](DESIGN_BASELINE.md)
+- [core scientific vocabulary](CORE_MODEL.md)
+- [theory and realization boundaries](THEORY_AND_REALIZATION_CONTRACTS.md)
+- [scientific claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md)
+- [knowledge-base governance](KNOWLEDGE_BASE_AND_GOVERNANCE.md)
+- [write integrity](WRITE_PROTOCOL_AND_INTEGRITY.md)
+- [architecture experiments](ARCHITECTURE.md)
+- [benchmark strategy](BENCHMARK_STRATEGY.md)
+- [privacy and information policy](PRIVACY_AND_INFORMATION_POLICY.md)
+- [verifier trust and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md)
+- [repository governance](REPOSITORY_GOVERNANCE.md)
+- [design lessons](DESIGN_LESSONS.md)
+- [risk register](RISK_REGISTER.md)
+
+These are draft inputs to future contracts, not one monolithic released
+specification. When an executable scientific capability is released, its exact
+machine-readable contract and conformance evidence will identify what is
+authoritative for that capability.

@@ -1,6 +1,9 @@
 # Scientific Claims and Evidence Policy
 
-Status: normative design specification  
+**Audience:** theorists, verifier authors and lattice-evidence contributors
+**Status:** draft scientific-policy candidate; not a released contract
+**Purpose:** explore how claims, evidence, uncertainty and refutation remain distinct
+
 Scope: categorical and typed-TQFT claims, Hamiltonian implementation, and
 lattice-realization evidence
 
@@ -15,21 +18,23 @@ The central rule is:
 Exact mathematical consistency and lattice-realization evidence have different epistemic standards:
 
 - Categorical consistency and typed-TQFT construction are exact mathematical
-  questions once the scientific type, proposition, and acceptance profile are
-  formalized.
+  questions once the scientific type, proposition, mathematical
+  `VerificationProfile`, and separate method-assurance route are specified.
 - A lattice realization inferred from finite numerical data is an evidence assessment, not a general mathematical proof of the thermodynamic phase.
 - Correct implementation of a Hamiltonian is a separate claim from both of the above.
 
 The database MUST preserve these distinctions. A user-facing summary MAY be concise, but it MUST be derivable from the underlying claims and MUST link back to their scope, evidence, and provenance.
 
-The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** describe normative project policy.
+The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY**
+describe candidate policy in this draft. They become binding only for the
+referenced L0/L1 version after it is `RELEASED`.
 
 ## 2. Epistemic layers
 
 The project separates at least the following layers:
 
 1. **Proposal**: a candidate fusion rule, categorical presentation, Hamiltonian, analysis plan, or interpretation.
-2. **Formal specification**: a machine-readable proposition with explicit assumptions, domains, and quantifiers.
+2. **Exact specification**: a machine-readable proposition with explicit assumptions, domains, and quantifiers.
 3. **Computation**: exact checking, symbolic derivation, simulation, observable extraction, or statistical analysis.
 4. **Evidence**: a replayable certificate, counterexample, raw numerical artifact, or analysis result.
 5. **Scientific claim**: a scoped assertion supported, contradicted, proved, disproved, or left unresolved by that evidence.
@@ -46,13 +51,14 @@ No transition between these layers is implicit. In particular:
 
 ## 3. The proposition is the unit of verification
 
-Every formal claim MUST identify the exact proposition being evaluated and MUST
+Every machine-specified claim MUST identify the exact proposition being evaluated and MUST
 conform to the immutable `ScientificClaim` envelope in
 [CORE_MODEL.md](CORE_MODEL.md); this policy does not define a second claim
 schema. In particular, the canonical fields encode the subject, versioned
-proposition and parameters, quantifier scope, assumptions, outcome scheme and
-payload, method, evidence, dependencies, producer, and provenance. Reviews,
-disputes, lifecycle, evidence-validity, and current-policy-coverage records are
+proposition and parameters, subject/domain scope, logical quantifier,
+assumptions, outcome scheme and payload, method, evidence, dependencies,
+producer, and provenance. Reviews, disputes, lifecycle, evidence-validity,
+evidence-availability, and current-policy-coverage records are
 linked append-only records, not mutable fields inside the claim.
 
 The proposition and outcome-scheme definitions MUST be versioned. The
@@ -84,18 +90,36 @@ Likewise:
 - finding no solution within a bounded search does not prove global nonexistence outside that bound;
 - numerically disfavoring one Hamiltonian parameter point does not rule out the Hamiltonian family or all lattice realizations of the TQFT.
 
-Every claim MUST therefore state one of the following kinds of scope, or a more precise registered extension:
+Every claim MUST therefore state a subject/domain scope, a separate logical
+quantifier, and the registered proposition kind. Initial domain-scope examples
+include:
 
 ```text
 CONCRETE_PRESENTATION
-EXISTENCE_OVER_DECLARED_COMPLETIONS
-ALL_PRESENTATIONS_IN_ENUMERATED_DOMAIN
-THEORY_PROFILE_MEMBERSHIP
+DECLARED_COMPLETION_PROBLEM
+ENUMERATED_PRESENTATION_DOMAIN
 BOUNDED_PARAMETER_REGION
 FINITE_NUMERICAL_DATASET
 ```
 
-The scope MUST include relevant bounds, domains, equivalence conventions, assumptions, and exclusions. A downstream system MUST NOT strengthen the quantifiers of an upstream claim.
+The quantifier is independently `GROUND`, `EXISTS`, or `FOR_ALL` and binds its
+variables and exact domains. For example, membership of one supplied object in
+`FusionCategoryProfile@v1` is a `GROUND` profile-membership proposition with
+`CONCRETE_PRESENTATION` scope; a no-completion conclusion is `DISPROVED` applied
+to an `EXISTS` claim over a `DECLARED_COMPLETION_PROBLEM`. The scope MUST include relevant
+bounds, domains, equivalence conventions, assumptions, and exclusions. A
+downstream system MUST NOT strengthen the quantifier or domain of an upstream
+claim.
+
+The canonical `quantifier_spec` is the only logical quantifier. Proposition IDs
+name unquantified predicate schemas, and a `CompletionProblemSpec` supplies
+variables, domains, bounds, and constraints without repeating `EXISTS` or
+`FOR_ALL`. Claim admission rejects proposition names or parameters whose
+registered semantics duplicate or conflict with the canonical quantifier.
+A deterministic finite conjunction over the fully enumerated members of one
+immutable subject is instead a registered `GROUND` predicate; profile
+membership and manifest coverage use this rule only when member coverage is
+itself checked.
 
 ### 3.2 Absence is not a negative result
 
@@ -115,10 +139,13 @@ Categorical and field-theoretic claims are never interchangeable. A
 modular profile. A separate registered construction with checked premises is
 required to produce a dimension-, tangential-structure-, and anomaly-bearing
 `TQFTPresentation`. Lattice evidence targets the latter through a
-`RealizationTargetSpec`. `TypedTQFTConstructionProfile@v1` evaluates the former
-construction, and a backend-specific `LatticeRealizationAdmissionProfile`
-evaluates target, data-coverage, and applicability prerequisites; neither is a
-lattice-realization claim. The normative contracts are in
+`RealizationTargetSpec`. `TypedTQFTConstructionProfile@v1` evaluates static
+exact construction-readiness without becoming the construction proof. A
+backend-specific `LatticeRealizationAdmissionProfile` evaluates current claim
+eligibility, target, data-coverage, applicability, and operational gates and
+emits an `AcceptanceRecord`; neither its passage nor the static profile claim
+is a lattice-realization claim. The candidate contracts, normative for claims only
+after the referenced L0/L1 versions are released, are in
 [THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md).
 
 ## 4. Orthogonal status axes
@@ -127,9 +154,14 @@ A single status field cannot faithfully represent scientific outcome, execution
 state, applicability, evidence validity, current-policy coverage, and
 disagreement. The project therefore uses separate axes.
 
+CORE owns the canonical enums and status/outcome schemes reproduced in this
+section for scientific interpretation. These lists are explanatory mirrors, not
+parallel schema definitions; released machine-readable values are generated
+from or checked against the CORE registry, and any extension is made there.
+
 ### 4.1 Exact scientific outcome
 
-For a formal mathematical proposition, the atomic scientific outcome is one of:
+For an exact mathematical proposition, the atomic scientific outcome is one of:
 
 ```text
 PROVED
@@ -152,7 +184,6 @@ new exact outcome; a view may still show the proposition on the open frontier.
 Execution state is recorded independently:
 
 ```text
-NOT_RUN
 COMPLETED
 INPUT_INCOMPLETE
 INPUT_INVALID
@@ -162,7 +193,13 @@ EXECUTION_ERROR
 CANCELLED
 ```
 
-Only a completed run with valid evidence may establish an exact scientific outcome. `UNSUPPORTED`, `RESOURCE_LIMIT`, and `EXECUTION_ERROR` MUST NOT be mapped to `DISPROVED`.
+`NOT_RUN` is not a finalized execution status. It is a derived requested-check
+view state when no `ExecutionRunRecord` exists. Only a completed run with valid
+evidence may establish a run-produced machine exact outcome. A human argument
+or literature import may assert an exact proposition in its own epistemic class
+without a run, but it cannot enter the strict machine-exact view until a new
+admitted replay run produces a corresponding machine claim. `UNSUPPORTED`,
+`RESOURCE_LIMIT`, and `EXECUTION_ERROR` MUST NOT be mapped to `DISPROVED`.
 
 ### 4.3 Applicability
 
@@ -199,7 +236,21 @@ A relevant checker bug, corrupted input, or retracted dependency can invalidate
 the evidence path without rewriting the historical outcome. A profile or policy
 update alone does not invalidate evidence for an older scoped claim.
 
-### 4.6 Current-policy coverage
+### 4.6 Evidence availability
+
+```text
+AVAILABLE
+ACCESS_RESTRICTED
+GOVERNED_UNAVAILABLE
+MISSING_OR_CORRUPT
+```
+
+Availability is evaluated at a declared cutoff and access context. Restricted
+evidence may remain valid and replayable by authorized roles. Governed deletion
+or missing/corrupt bytes remove live replay eligibility without rewriting the
+claim's historical outcome or automatically deciding mathematical truth.
+
+### 4.7 Current-policy coverage
 
 ```text
 EVALUATED_UNDER_CURRENT_POLICY
@@ -210,7 +261,7 @@ This axis states whether an active claim has been assessed under the policy,
 profile, catalog, or hypothesis snapshot selected by a current view. It is not a
 truth value. An older claim remains interpretable under its recorded scope.
 
-### 4.7 Agreement
+### 4.8 Agreement
 
 Disagreement is a property of a set of claims, not an atomic checker outcome:
 
@@ -221,7 +272,7 @@ CONFLICTING_CLAIMS
 
 Conflicting claims MUST coexist until resolved. A view MUST NOT silently select the preferred result without displaying the policy used.
 
-### 4.8 Revalidation job
+### 4.9 Revalidation job
 
 ```text
 NOT_REQUESTED
@@ -240,23 +291,38 @@ new immutable claim.
 
 There is no universal scalar "verification level." Different mathematical structures branch, and one object may satisfy several profiles simultaneously.
 
-A verification profile is a versioned, declarative object containing:
+A verification profile uses the CORE-owned shared envelope reproduced here for
+readability. This policy defines its scientific interpretation; it does not own
+a parallel schema. Domain owners register typed requirement payloads referenced
+by the envelope:
 
 ```text
 VerificationProfile
+  schema_id_and_version
   profile_id_and_version
-  intended_structure
-  prerequisites
-  required_input_fields
-  atomic_predicates
-  acceptance_rule
-  allowed_certificate_kinds
-  nonacceptance_semantics
-  derived_profiles
+  profile_owner_id
+  intended_structure_id_and_version
+  prerequisite_profile_refs[]
+  required_input_contract_refs[]
+  applicability_contract_ref
+  atomic_predicate_refs[]
+  predicate_aggregation_rule_ref
+  allowed_mathematical_evidence_semantics_refs[]
+  nonacceptance_semantics_ref
+  domain_requirement_payload_refs[]
 ```
 
-The single normative initial prerequisite graph is maintained in
-[CORE_MODEL.md](CORE_MODEL.md). This policy fixes how that graph is interpreted:
+The aggregation rule and allowed evidence semantics are mathematical and
+backend-neutral. Concrete certificate formats, proof-assistant identity,
+replay requirements, trusted dependencies, and assurance thresholds are bound
+through the separate CORE-owned shared `MethodAssuranceProfile` and
+`MethodAssuranceEvidence` envelopes and the TRUST-owned named profile instances
+and assurance payload policies.
+
+The single proposed initial prerequisite graph is maintained in
+[CORE_MODEL.md](CORE_MODEL.md); once released, that version is the normative
+graph for claims that bind it. Upon release, this policy fixes how that graph is
+interpreted:
 actual prerequisites are registered edges; unitarity, pivotality, sphericality,
 braiding, ribbon structure, nondegeneracy, and the transparent sector remain
 separate predicates; and profiles may have multiple parents. A center is a
@@ -282,7 +348,11 @@ Profiles aggregate atomic propositions such as:
 - the Müger center has the structure required by the target profile;
 - additional tangential-structure or invertible-sector data satisfy their registered conditions.
 
-Profile membership for a concrete presentation may be `PROVED` only when every required predicate is proved under the profile's acceptance rule. A disproved required predicate disproves membership of that presentation in that profile. It does not automatically disprove the existence of a different completion or presentation.
+Profile membership for a concrete presentation may be `PROVED` only when every
+required predicate is proved under the mathematical profile's registered
+predicate-aggregation rule. A disproved required predicate disproves membership
+of that presentation in that profile. It does not automatically disprove the
+existence of a different completion or presentation.
 
 ### 5.2 Verification frontier
 
@@ -291,18 +361,26 @@ Human-readable pages MAY show a **verification frontier**: the set of maximal pr
 For example:
 
 ```text
-PROVED:      UNITARY_SPHERICAL_FUSION_CATEGORY@v1
+PROVED:      SphericalFusionCategoryProfile@v1
+PROVED:      UnitaryFusionCategoryProfile@v1
 DISPROVED:   SUPPLIED_R_SATISFIES_HEXAGON@v1
-UNRESOLVED:  EXISTS_ANY_MODULAR_BRAIDING@v1
+UNRESOLVED:  MODULAR_BRAIDING_SATISFIES_PROFILE@v1
+             quantifier=EXISTS over CompletionProblemSpec B@v1
 ```
 
 This is more informative than either `partially verified` or `verification level = 3`.
+The mathematical frontier is not an assurance summary. Each displayed frontier
+claim MUST also expose its separately bound method-assurance profile, evidence,
+and derived achieved assurance; claims with the same mathematical proposition
+but external level-2, external level-3, and Lean-formal routes remain separate.
 
 ## 6. Exact proof and exact refutation
 
 ### 6.1 Exactness policy
 
-Formal TQFT-consistency claims MUST use exact representations and exact predicates. Floating-point tolerances MUST NOT establish algebraic equality, unitarity, nondegeneracy, positivity, or a coherence identity.
+Exact TQFT-consistency claims MUST use exact representations and exact
+predicates. Floating-point tolerances MUST NOT establish algebraic equality,
+unitarity, nondegeneracy, positivity, or a coherence identity.
 
 The exact representation MUST identify enough structure to make the claim unambiguous, including as applicable:
 
@@ -326,7 +404,26 @@ Accepted proof evidence may include:
 - a complete enumeration certificate for a finite domain;
 - a composition of already accepted claims under a registered inference rule.
 
-A certificate-producing symbolic solver is not automatically part of the trusted decision path. When practical, a smaller independent checker SHOULD validate the certificate. The accepted conclusion is always relative to the profile definition, checker version, exact arithmetic implementation, and recorded assumptions.
+A certificate-producing symbolic solver is not automatically part of the
+trusted decision path. Every authoritative exact proof MUST be accepted by a
+checker separated from the search or synthesis algorithm. The bound
+`MethodAssuranceProfile` may additionally require an independent
+representation, implementation, or formally checked kernel. The accepted
+conclusion is always relative to the mathematical `VerificationProfile`,
+proposition and predicate registry, method-assurance profile, checker and
+evaluation identity, exact arithmetic implementation, and recorded assumptions.
+
+The path requires affirmative evidence: a zero exit code, a solver's `SAT`
+message, an empty error list, or a missing certificate-check result is not proof.
+Certificate bytes, checker output, coverage, and the completed execution record
+must be persisted and bound before a claim can be admitted.
+
+For a batch predicate, the admitted checker independently reconstructs the
+complete equation-instance manifest from the canonical subject and released
+predicate/profile definitions, or checks a separate coverage certificate from
+an admitted enumerator. The proof/refutation binds that manifest digest and the
+expected and executed counts. It cannot trust the synthesis engine's own list
+of equations as evidence that no required instance was omitted.
 
 ### 6.3 Refutation certificates
 
@@ -356,10 +453,15 @@ conjugation/positivity conditions, gauge fixing and orbit-coverage proof, ansatz
 scope, bounds, and certificate checker required by
 [THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md).
 Unsatisfiability of an uncovered gauge-fixed ansatz is not a global obstruction.
+An authoritative refutation certificate is subject to the same separated
+checker and identity requirements as a proof certificate.
 
 ### 6.4 Generic checkers, not candidate-specific code
 
-Formal verdicts MUST be produced by versioned generic engines operating on declared artifacts. Candidate-specific code written ad hoc by a human or language model MUST NOT directly produce a publishable exact verdict.
+Authoritative machine-exact verdicts MUST be produced by versioned generic
+engines operating on declared artifacts. Candidate-specific code written ad hoc
+by a human or language model MUST NOT directly produce a publishable exact
+verdict.
 
 New code may become part of a trusted engine only after the normal promotion process: a mathematical specification, review, conformance tests, negative and metamorphic tests, versioning, and release. The provenance of the source code does not by itself grant or remove trust; promotion evidence does.
 
@@ -386,7 +488,14 @@ For a run-produced datum, its digest MUST be the claim's
 `ExecutionRunRecord`, and that record MUST list the digest as an output. A datum
 and an unrelated completed run cannot be paired by ingestion.
 
-Examples include quantum dimensions, total quantum dimension, topological twists, modular data, Frobenius-Schur indicators, mapping-class-group representations, link or manifold invariants, condensable algebras, and boundary data.
+Examples include object Frobenius--Perron dimensions, separate left and right
+pivotal dimensions, spherical object and global dimensions, unitary object
+quantum dimensions and \(\mathcal D\), unnormalized categorical \(S\), normalized modular
+\(\mathcal S\), topological twists, framed/projective \(T\), a multiplicative
+central-charge phase or declared real lift, Frobenius--Schur indicators,
+mapping-class-group representations, link or manifold invariants, condensable
+algebras, and boundary data. Each name denotes a registered datum type rather
+than an interchangeable display label.
 
 If an upstream claim is retracted or its evidence is invalidated, dependent
 data MUST be discoverable by dependency traversal and MUST NOT remain silently
@@ -427,10 +536,20 @@ Illustrative method families (not a second epistemic-class enum) include:
 ```text
 EXACT_CERTIFICATE_CHECKER
 FORMAL_PROOF_ASSISTANT_KERNEL
+LEAN4_KERNEL_CHECKER
 HUMAN_ARGUMENT_SUBMISSION
 LITERATURE_IMPORT_PIPELINE
 NUMERICAL_ANALYSIS_PIPELINE
 ```
+
+The generic formal method family MUST name its concrete backend profile. The
+initial highest-assurance instance is `Lean4FormalKernelProfile@v1`. Its method
+assurance evidence means that the canonical subject binding and the scoped
+theorem or refutation were checked by the admitted Lean 4 kernel and completed
+every fresh, trusted-statement, and independent replay required by that profile;
+it does not merely mean that Lean appeared somewhere in a pipeline. An external
+symbolic package may be recorded as a certificate producer or independent exact
+checker, but its success status cannot supply this `MethodAssuranceEvidence`.
 
 Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe review, not truth.
 
@@ -438,16 +557,54 @@ Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe
 
 A language model MAY propose candidates, proof strategies, analysis specifications, competing hypotheses, annotations, or code changes. Such outputs MUST be marked with provenance such as `LLM_PROPOSED` and treated as untrusted until processed through the appropriate exact, software, numerical, or human review path.
 
+The scientific task definition, not token or monetary cost, determines the
+required breadth of LLM proposal and critique. Independent calls, alternative
+models, multi-agent deliberation, continuation, and full-context coverage MAY be
+used whenever they improve candidate diversity, error discovery, or analysis
+planning. Model agreement, vote count, call count, and response length remain
+proposal-process observations; they do not increase the epistemic class of a
+claim.
+
+Every consequential LLM task MUST bind a versioned operational specification
+that declares its scientific purpose, required outputs or coverage, allowed
+inputs and tools, downstream admission path, and completion/stopping policy.
+The invocation record binds the resolved input and prompt/template digests,
+model/provider release identity, decoding and tool policy, retrieval snapshot,
+all output and continuation references, provider finish reasons, selection
+history, and privacy/egress assessment. Raw credentials, local paths, or
+deployment endpoints are not valid provenance.
+
+Provider completion and task completion MUST NOT be conflated. If context was
+omitted, output or a chunk set was truncated, planned calls were skipped, or a
+declared output schema remains incomplete, the proposal task is incomplete.
+The system SHOULD continue, partition, or retry it without economizing away
+scientifically required work. If an actual limit prevents completion, the run
+records the appropriate resource or execution status and retains safe partial
+proposal artifacts; it emits no search-coverage or task-completeness claim.
+
+LLM invocation repeatability is not deterministic scientific replay. A model
+may drift or resampling may change its proposal. The authoritative downstream
+exact checker, software-conformance path, or versioned numerical analysis must
+remain independently replayable without reproducing the LLM output. All
+privacy-admitted attempts, rejected alternatives, critiques, and aggregation
+choices required by the declared adaptive-selection assessment MUST be retained
+rather than saving only the winner. If governed deletion makes that required
+history unavailable, the affected coverage or confirmatory claim loses live
+eligibility.
+
 A language model MUST NOT:
 
 - declare a TQFT consistent from natural-language inspection;
 - promote an approximate equality to an exact one;
-- strengthen the quantifier scope of a negative result;
+- strengthen the logical quantifier or subject/domain scope of a negative result;
 - select favorable numerical analyses after seeing results without recording that selection;
 - overwrite machine evidence or human review;
 - issue an authoritative realization label from a plot or prose summary.
 
-Removal or replacement of the language model MUST leave exact certificate replay and numerical analysis replay possible from saved artifacts.
+Removal or replacement of the language model MUST leave exact certificate replay
+and numerical analysis replay possible from saved artifacts while the required
+privacy-admitted evidence remains available; later governed loss changes
+availability and live eligibility explicitly.
 
 ## 9. Hamiltonian specification and implementation claims
 
@@ -480,6 +637,12 @@ Implementation checking consists of several different propositions:
 6. `SOLVER_OUTPUT_SATISFIES_RESIDUAL_TESTS`: returned eigenstates or tensor-network states meet registered residual and convergence checks.
 
 Each claim MUST state whether it is exact for all allowed instances, exact only for enumerated finite instances, or numerical within a tolerance and scope. Agreement on small systems does not prove compiler correctness for arbitrary system size unless an additional proof establishes that implication.
+
+Implementation propositions use the registered
+`IMPLEMENTATION_CONFORMANCE_OUTCOME` rather than borrowing the formal
+mathematical or realization-evidence outcome schemes. The conformance record
+binds the specification, finite-instance or symbolic scope, checker and
+`EvaluationIdentity`, required raw comparisons, and any tolerance policy.
 
 In particular, `COMPILER_CONFORMS_TO_SPEC` MUST name the exact
 `HamiltonianSpec` and `CompiledHamiltonian` digests as subjects, bind the
@@ -524,17 +687,23 @@ The numerical evidence dependency graph MUST keep the following artifacts and
 records distinct:
 
 ```text
-RealizationTargetSpec
+RealizationTargetSpec + HypothesisSetSnapshot
+  -> LatticeBackendContract and admission
   -> HamiltonianProposal
-  -> HamiltonianSpec
+  -> HamiltonianAssemblySpec
+  -> HamiltonianSpec + HamiltonianInstantiationSpec
+       |-> CompilationSpec
        |-> CompiledHamiltonian
+       |-> ImplementationConformanceSpec
        |-> ImplementationConformanceReport
               -> ScientificClaim(s) for scoped implementation propositions
+  -> NumericalCampaignSpec + ReproducibilityPolicy
   -> NumericalRunSpec
        # binds HamiltonianSpec, actual CompiledHamiltonian digest,
        # and applicable conformance claims
   -> ExecutionRunRecord
   -> RawNumericalRun
+  -> ConvergenceAssessment
   -> ObservableEstimate
   -> AnalysisSpec
   -> AnalysisResult
@@ -553,6 +722,15 @@ RealizationTargetSpec
 - The realization `ScientificClaim` states only what those artifacts support within its
   explicit dataset, parameter, analysis-family, hypothesis-set, and evidence
   scope.
+
+Privacy-admitted raw runs and convergence traces are non-lossy evidence
+artifacts. Logs,
+plots, dashboards and summaries are purpose-specific derived views; they cannot
+replace raw evidence and must bind their source digests and omitted content.
+LLM work that requires complete source coverage uses retrieval, streaming or
+an exhaustive chunk manifest rather than clipping a prompt. Extraction and
+analysis remain reproducible after removing any LLM or interactive session that
+proposed them.
 
 ### 10.1 Realization proposition vocabulary
 
@@ -606,13 +784,29 @@ default; they become equivalences only when the target policy explicitly says
 so. Central-charge comparisons MUST distinguish a multiplicative phase, a value
 modulo a declared period, and a chosen real lift.
 
-Potential observables include ground-state-sector structure, bulk gaps, local indistinguishability, total and individual quantum dimensions, topological entanglement entropy, modular transformations, topological twists, braiding or fusion observables, chiral central charge, quantized responses, and spin-structure or fermion-parity sectors. No fixed subset is universally sufficient.
+Potential observables include ground-state-sector structure, bulk gaps, local
+indistinguishability, estimators of unitary object quantum dimensions and
+\(\mathcal D\), topological entanglement entropy, modular transformations
+compared with registered normalized \(\mathcal S\) and framed/projective
+\(T\) targets, topological twists, braiding or fusion observables, a
+central-charge phase or declared chiral-central-charge lift, quantized
+responses, and spin-structure or fermion-parity sectors. No fixed subset is
+universally sufficient.
 
-A matching set MUST be justified relative to the competing hypotheses. Ground-state degeneracy and total quantum dimension, for example, may fail to distinguish different TQFTs. Matching \(S\) and \(T\) also need not distinguish every inequivalent category. Lack of a measured contradiction is not unique identification.
+A matching set MUST be justified relative to the competing hypotheses.
+Ground-state degeneracy and unitary total quantum dimension \(\mathcal D\), for
+example, may fail to distinguish different TQFTs. Matching a declared
+normalized \(\mathcal S\) and framed/projective \(T\) pair also need not
+distinguish every inequivalent category. Lack of a measured contradiction is
+not unique identification.
 
 ### 10.4 Analysis multiverse
 
-Because reasonable analysis choices can change an inference, the system SHOULD evaluate a registered family of analyses rather than a single favored fit. An `AnalysisFamily` may vary:
+Because reasonable analysis choices can change an inference, the system SHOULD
+evaluate a registered family of analyses rather than a single favored fit. An
+authoritative `TARGET_SUPPORTED_WITHIN_SCOPE` assessment MUST use the minimum
+analysis family required by its evidence profile; registering a singleton after
+seeing the data does not establish robustness. An `AnalysisFamily` may vary:
 
 - finite-size or bond-dimension windows;
 - exponential, power-law, or corrected scaling ansatzes;
@@ -626,6 +820,11 @@ Because reasonable analysis choices can change an inference, the system SHOULD e
 Every member MUST be represented by an explicit `AnalysisSpec`. The family construction rule and any exclusions MUST be recorded. Analyses chosen after viewing the results MUST be marked `POST_HOC`; they may be scientifically useful but MUST NOT be presented as preregistered confirmation.
 
 The assessment MUST report whether conclusions are robust across the registered family or depend on a narrow choice. It MUST NOT silently select the analysis most favorable to the target.
+
+Observable estimates and analyses derived from shared raw runs MUST retain
+their covariance and common dependency structure. An aggregation policy MUST
+NOT multiply or count them as independent evidence merely because they are
+stored as separate artifacts.
 
 ### 10.5 Competing hypotheses and open-world inference
 
@@ -645,7 +844,9 @@ When the target, competing-hypothesis snapshot, Hamiltonian, parameters,
 observables, geometries, stopping rule, analysis choices, or evidence and
 aggregation policies were adapted using numerical feedback, the full
 candidate/query/policy history, optimization objective, data exposures, attempt
-count, selection and stopping rules, and held-out portions MUST be retained.
+count, selection and stopping rules, and held-out portions required by the
+declared assessment MUST be retained subject to privacy admission. Governed
+loss of required history removes live confirmatory or coverage eligibility.
 Freezing only the final snapshot is post-selection, not preregistration. The
 evidence policy MUST label it exploratory unless selective inference or
 independent validation data accounts for every adaptive choice. Held-out sizes,
@@ -708,7 +909,13 @@ INSUFFICIENT_DATA
 OUT_OF_DOMAIN
 ```
 
-`TARGET_SUPPORTED_WITHIN_SCOPE` MUST require adequate data under the declared protocol, robustness across the registered analyses, and discrimination against the registered alternatives. It MUST still display the dataset, analysis-family, hypothesis-set, and evidence-profile scope.
+`TARGET_SUPPORTED_WITHIN_SCOPE` MUST require
+`direction = SUPPORTS_TARGET`, adequate data under the declared protocol,
+robustness across the registered analyses, and discrimination against the
+registered alternatives. It MUST still display the dataset, analysis-family,
+hypothesis-set, and evidence-profile scope. Every aggregation policy MUST
+define and test cross-axis consistency rules; contradictory or unassessed axes
+cannot be hidden behind a favorable summary.
 
 The labels `NUMERICALLY_VERIFIED_TQFT` and `PROVED_LATTICE_REALIZATION` MUST NOT be used for generic finite-data inference. If a particular lattice construction has an exact analytic proof, that proof belongs in the exact-claim system as a separate proposition.
 
@@ -757,8 +964,9 @@ Top-level status is a materialized view, not stored truth. A view is computed fr
 =
 \operatorname{Aggregate}(
   \text{claims at a declared ledger cutoff},
-  \text{profile and proposition registries},
-  \text{lifecycle and evidence-validity records},
+  \text{mathematical-profile, proposition, and method-assurance registries},
+  \text{statement-bound method-assurance evidence and achieved assurance},
+  \text{lifecycle, evidence-validity, and evidence-availability records},
   \text{selected-policy coverage},
   \text{review, dispute, conflict, and agreement policy},
   \text{collection and hypothesis snapshots},
@@ -773,17 +981,25 @@ exposes every referenced version. This is the canonical derivation rule in
 Every human-readable theory page SHOULD display at least:
 
 - proved, disproved, and unresolved propositions;
-- quantifier scope;
+- subject/domain scope and logical quantifier;
 - method and certificate or evidence link;
-- verifier or analysis version;
-- evidence validity and current-policy coverage;
+- mathematical verification profile, method-assurance profile, achieved
+  assurance, and verifier or analysis version;
+- evidence validity, evidence availability, and current-policy coverage;
 - human review and disputes;
 - profile frontier;
 - lattice implementation-conformance status;
 - numerical evidence axes and scope;
 - known contradictions and missing checks.
 
-A concise badge MAY say `Verified as a unitary spherical fusion category` or `Target supported within tested numerical scope`. It MUST NOT say merely `Verified` without naming the proposition or profile.
+A concise exact summary MAY display separate badges such as
+`SphericalFusionCategoryProfile@v1: PROVED` and
+`UnitaryFusionCategoryProfile@v1: PROVED`, but each badge links or expands to
+the method-assurance profile and achieved route and MUST NOT invent an
+unregistered combined profile. A numerical badge may say `Target supported
+within tested numerical scope`. No badge may say merely `Verified` without
+naming the proposition or registered mathematical and method-assurance
+profiles.
 
 ## 14. Required system invariants
 
@@ -803,28 +1019,37 @@ The following are project-wide invariants:
     downstream evidence; policy changes can require re-evaluation without
     changing the old scoped claim.
 12. **Abstention is valid.** Unknown, unsupported, inconclusive, analysis-sensitive, and conflicting states are expected scientific outputs.
+13. **Affirmative admission evidence is required.** Missing, empty, skipped,
+    stale, or wrong-identity gate output cannot be treated as passing.
+14. **Raw evidence is not a projection.** A log, summary, plot, prompt, or
+    bounded view cannot be the sole evidence for a scientific claim.
+15. **Real entry paths enforce the contract.** No CLI, API, import, migration,
+    report, or database writer may bypass the required scientific gates.
 
 ## 15. Illustrative examples
 
 ### 15.1 A supplied associator fails
 
 ```text
-subject:             CategoricalPresentation P@v1 (kind=FUSION_CATEGORY)
-proposition:         supplied F satisfies pentagon
-scope:               CONCRETE_PRESENTATION
-scientific_outcome:  DISPROVED
-run_status:          COMPLETED
-evidence:            exact nonzero residue and equation indices
+subject:                 CategoricalPresentation P@v1 (kind=FUSION_CATEGORY)
+proposition:             supplied F satisfies pentagon
+subject_domain_scope:    CONCRETE_PRESENTATION
+quantifier_spec:         GROUND
+scientific_outcome:      DISPROVED
+run_status:              COMPLETED
+evidence:                exact nonzero residue and equation indices
 ```
 
 A separate existence proposition remains on the open frontier unless a
 completed registered global method emits an outcome:
 
 ```text
-subject:             CategoricalPresentation R@v1 (kind=BASED_RING)
-proposition:         exists some categorification
-scope:               EXISTENCE_OVER_DECLARED_COMPLETIONS
-current_global_result: no PROVED or DISPROVED claim
+subject:                 CompletionProblemSpec C@v1 for
+                         CategoricalPresentation R@v1 (kind=BASED_RING)
+proposition:             completion satisfies constraints and target profile of C@v1
+subject_domain_scope:    DECLARED_COMPLETION_PROBLEM(C@v1)
+quantifier_spec:         EXISTS(completion variables in C@v1 exact domains)
+current_frontier_view:   no PROVED or DISPROVED claim
 ```
 
 ### 15.2 A category fails a unitary target profile
@@ -836,7 +1061,11 @@ globally `invalid` nor a member of the declared unitary profile.
 
 ### 15.3 A lattice candidate matches partial topological data
 
-Suppose finite-size data are compatible with the target's ground-state count and total quantum dimension, but the same data are compatible with another TQFT and the modular data have not been extracted. A valid assessment is:
+Suppose finite-size data are compatible with the target's ground-state count
+and registered unitary total quantum dimension \(\mathcal D\), but the same
+data are compatible with another TQFT and the requested normalized modular
+\(\mathcal S\) and framed/projective \(T\) data have not been extracted. A
+valid assessment is:
 
 ```text
 evidence_direction:  SUPPORTS_TARGET

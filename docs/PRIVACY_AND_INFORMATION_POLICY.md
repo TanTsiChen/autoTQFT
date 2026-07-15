@@ -1,0 +1,106 @@
+# Privacy and information policy
+
+**Audience:** repository, data, runtime and publication-boundary contributors
+**Status:** active for the D0 repository profile; later-surface policy is draft
+**Purpose:** separate repository leak lint from future information controls
+
+The project must preserve scientific provenance without publishing credentials,
+personal workstation details, private infrastructure or restricted scientific
+content. Different surfaces require different controls; the D0 repository lint
+is only the first of them.
+
+## Information classes
+
+- **Secret:** credentials, private keys, session material and authentication
+  tokens. These never belong in repository or scientific artifacts.
+- **Private operational information:** personal paths, personal addresses,
+  private endpoints, internal hosts and raw environment or command dumps.
+- **Restricted scientific information:** embargoed data, licensed inputs or
+  collaborator material whose distribution is not authorized.
+- **Public:** information reviewed and admitted for its intended publication
+  surface.
+
+Classification depends on both content and destination. A value safe in a
+private runtime is not automatically safe in Git, logs, an export or a public
+database view.
+
+## D0 repository profile
+
+D0 implements a small deterministic lint for common accidental disclosures in
+repository text. It checks credential-shaped assignments and known token forms,
+private-key markers, authorization material, user-specific paths and email,
+private API or network endpoints, operational dumps and sensitive filenames.
+
+The matcher accepts explicit placeholders, runtime environment references and
+reserved example domains or addresses. Its rules and positive/negative corpus
+are versioned together.
+
+The script enumerates non-ignored working-tree files, index blobs and reachable
+Git-history blobs. It does not parse programming languages, inspect archives
+recursively, decrypt content or prove the absence of every possible disclosure.
+Those limitations are part of its claim, not hidden failures.
+
+D0 applies this profile directly through the local script and the same CI
+workflow; there is no generic repository validator or admission framework.
+Diagnostics contain only the phase, rule, logical file ordinal and line; they
+must not echo the matched value or a physical workspace path.
+
+## Other project surfaces
+
+Future capabilities need controls owned by their actual boundary:
+
+- runtime configuration and egress policy for external services;
+- artifact admission for prompts, tool traces, numerical outputs and archives;
+- write-time classification for the scientific knowledge base;
+- export and public-release review for generated datasets and dossiers; and
+- retention, deletion and tombstone policy for governed scientific records.
+
+These controls may reuse simple matchers, but they are not responsibilities of
+the D0 repository scanner. Their contracts will be designed and tested with the
+capability that creates the surface.
+
+## Development and diagnostics
+
+Tests use only synthetic values, explicit placeholders and reserved example
+names. Real secrets, private endpoints and personal paths are never copied into
+a fixture to prove that a rule works.
+
+Programs should avoid collecting raw environment, prompts, command lines or
+provider responses unless the scientific or operational purpose requires them.
+When retention is necessary, the receiving artifact declares its information
+class and admission result. Redaction is a presentation rule, not evidence that
+the underlying retained artifact is safe.
+
+## Findings and exceptions
+
+A finding or scanner error blocks the corresponding repository operation.
+Ordinary false positives are resolved by improving a narrowly specified rule or
+using a documented synthetic placeholder, with regression tests. A waiver must
+not admit a real credential.
+
+Restricted scientific data may eventually require a versioned, scoped human
+authorization at its actual storage or export boundary. Such authorization does
+not weaken the repository's secret rules or silently reclassify historical
+artifacts.
+
+## History remediation
+
+Once prohibited information enters Git history, deleting it at the tip leaves
+the original object reachable. Remediation therefore begins at the earliest
+affected commit and rewrites every descendant that depends on it. The complete
+replacement history is rescanned before publication.
+
+If a credential was exposed, rotate it regardless of whether history was
+rewritten. Remote caches, forks, logs and provider-retained copies require
+separate incident assessment; a clean local scan is not proof of erasure.
+
+History rewrite is exceptional and must not be hidden inside an ordinary repair
+commit. D0 enforces the rule and applies it when an actual repository leak is
+found, but does not build a universal rewrite transaction platform.
+
+## Evolution
+
+Privacy rules change with a focused positive and negative fixture. New surfaces
+are assigned to the component that owns their data and publication boundary.
+The policy should grow from observed project needs rather than turning the
+repository lint into a general security system.

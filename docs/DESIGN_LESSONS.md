@@ -1,0 +1,63 @@
+# Design lessons
+
+**Audience:** contributors deciding whether a lesson should affect future work
+**Status:** curated non-normative summary
+**Purpose:** preserve reusable observations and route accepted ones to their owner
+
+This is a cleaned, non-normative record of reusable lessons. Project principles,
+machine contracts and tests remain the authoritative places for rules.
+
+## Scientific reasoning
+
+- Candidate generation and verification authority must remain separate.
+- A claim is useful only when its proposition, scope, assumptions and evidence
+  are explicit.
+- Exact verification, numerical evidence, human interpretation and LLM output
+  are different epistemic layers.
+- Proof, refutation, obstruction and unresolved work must remain distinct.
+- Known examples should challenge a verifier before novel-search results depend
+  on it; literature facts and verifier-produced evidence must not be circular.
+
+## Scientific memory
+
+- The durable product is an artifact and claim history, not a mutable status
+  table or a one-shot pipeline report.
+- Identity, provenance, versioning and migration are hard to retrofit and
+  deserve early attention.
+- Test sets, benchmarks and catalogs are dynamic collections whose membership
+  history affects the meaning of evaluations.
+- Human curation is useful when represented as attributed data rather than an
+  invisible override.
+
+## Engineering
+
+- High-level documents are maps. Precise definitions belong in executable
+  contracts; current state belongs in structured records; procedures belong in
+  runbooks.
+- Complexity must be owned by the requirement it serves. A future possibility
+  alone does not justify absorbing adjacent responsibilities into the current
+  component.
+- A repository privacy lint should make a narrow, testable leak-prevention
+  claim. Git enumeration, artifact admission, runtime security and incident
+  response have different owners.
+- A later deletion commit does not remove a leak from history; remediation must
+  rewrite the affected history and revalidate it.
+- Focused checks support coherent commits. All current checks support milestone
+  publication. Neither creates scientific authority.
+- Work performed while a test or CI job runs must not mutate its inputs or
+  compete for resources in a way that invalidates the result.
+
+## Project continuity
+
+Accepted experience is promoted into Project Continuity only when it is
+reusable, evidence-supported and bounded. It is integrated by topic and cleaned
+of obsolete or misleading implementation examples. Current task state remains
+separate.
+
+## From lesson to rule
+
+A local failure normally produces a focused regression test or a design-note
+correction. Promotion to a project principle requires a genuinely cross-cutting
+invariant, counterexample review and explicit consideration of long-term
+scientific data integrity. A memorable incident alone is not constitutional
+evidence.

@@ -1,0 +1,98 @@
+# Documentation guide
+
+**Audience:** everyone who writes, reviews or consumes project information
+**Status:** active D0 working convention
+**Purpose:** keep documentation readable, correctly scoped and continuous
+
+## Core rule
+
+One fact has one authoritative representation and may have several
+human-readable views. A summary links to the owner instead of redefining it.
+
+High-level prose builds a shared mental model. Exact definitions belong in
+machine-readable contracts and tests. Dynamic scientific or task state belongs
+in structured records and generated views as those systems become available.
+
+## Document types
+
+| Type | Purpose | Primary audience | Expected form |
+|---|---|---|---|
+| Landing page | Explain the project and where to start | New readers | Short, plain language, links |
+| Principles | Preserve durable scientific and trust boundaries | All decision makers | Few memorable instructions and trade-offs |
+| Scientific overview | Explain the research program and epistemic boundaries | Physicists and scientific developers | Concepts, main flow, selected examples |
+| System overview | Explain components, data flow and trust boundaries | Developers and reviewers | Logical architecture, not implementation internals |
+| Project continuity | Preserve working style, proof boundaries and accepted experience across people, agents and sessions | Future contributors | Curated causal guidance with evidence and boundaries |
+| Contract/reference | Define an implemented interface exactly | Implementers and verifiers | Scope, types, inputs, outputs, invariants, failures, version and conformance evidence |
+| Design note/ADR | Record a replaceable decision or experiment | Developers and reviewers | Context, alternatives, evidence, decision, consequences and revisit trigger |
+| Guide/runbook | Help someone complete an operation | Task performer | Prerequisites, actions, expected result, failure and recovery |
+| Roadmap/plan | Show outcomes, dependencies and priority | Contributors | Now/next/later; details live with the active task |
+| Task status | Report what is changed, verified, pending or blocked now | Current collaborators | Short structured or generated view |
+| Lesson/risk/incident | Preserve reviewed evidence without redefining policy | Maintainers and auditors | Structured record, outside the default reading path |
+| Generated view | Present database, schema, test or release state | Users and auditors | Source identity, snapshot/version and no manual edits |
+
+Detailed references and historical records may be long. They are never placed
+in the universal reading path merely because they exist.
+
+## Common header
+
+A project document other than the root landing page makes these facts apparent:
+
+- **Audience:** who needs it;
+- **Status:** `draft`, `active`, `released`, `superseded` or `generated`;
+- **Purpose:** the one main question it answers.
+
+`Released` is reserved for a versioned immutable contract or snapshot.
+`Generated` names its canonical source and must not be edited by hand. A draft
+does not acquire authority because it uses formal language such as `MUST`.
+
+## Writing style
+
+- Lead with the conclusion or scientific relationship.
+- Use plain language and define unavoidable specialist terms.
+- Keep one primary purpose per document.
+- Put mechanisms, fields, exhaustive edge cases and commands in their owning
+  contract or runbook, not in principles or overviews.
+- Prefer a link over copied normative text.
+- Separate current guidance, current status and historical evidence.
+- Weight high-level coverage by long-term scientific importance, not by the
+  most recent engineering incident.
+- Remove superseded prose from the default path; Git preserves normal editing
+  history.
+
+Length is a review signal, not a mechanical limit. A high-level page that needs
+hundreds of lines to establish context probably owns too many concerns.
+
+## Project continuity and accepted experience
+
+The root [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable
+working knowledge. It must allow a future contributor to reconstruct how to
+reason, what proof boundaries to respect, what mistakes to avoid and how to
+apply the project principles without private chat history.
+
+Only reusable, evidence-supported lessons enter it. Each accepted experience
+states its lesson, evidence basis, why, affected surface, boundary, future
+practice and reference. Integrate lessons by topic rather than appending a
+chronological incident log.
+
+Do not put current branch state, dirty files, next commands or transient
+blockers in Project Continuity. Those belong in task status. Do not copy raw
+private context, unverified diagnosis or obsolete mechanisms into accepted
+guidance.
+
+## No-truncation rule
+
+Documentation and generated views never optimize by silently dropping reusable
+information. Preserve the complete source and use structured indexes, stable
+references, lossless deduplication, pagination or streaming, exhaustive
+chunking and multiple model calls as needed.
+
+A compact view says what it covers and how to restore the complete layer. If a
+real platform limit prevents complete processing, retain the remainder and mark
+the result incomplete instead of presenting a partial view as complete.
+
+## Evolution
+
+Change this guide when actual use reveals a missing document type, reader path
+or continuity need. D0 does not build a documentation registry, generator or
+style linter. Machine-readable contracts and generated views arrive with the
+scientific capability that needs them.

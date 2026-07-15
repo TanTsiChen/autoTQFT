@@ -1,0 +1,25 @@
+name: repository checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check scripts
+        run: bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
+      - name: Test privacy rules
+        run: ./scripts/test_privacy_scan.sh
+      - name: Scan repository and history
+        run: ./scripts/privacy_scan.sh all

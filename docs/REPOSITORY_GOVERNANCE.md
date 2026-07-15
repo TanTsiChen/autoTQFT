@@ -83,5 +83,5 @@ remain easy to inspect.
 
 [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable working
 experience and proof boundaries. It is not a branch-status report. Current
-repository state, pending work and blockers belong in a separate task record or
-generated status view. Neither type of document creates scientific authority.
+project coordination, pending work and blockers belong in
+[Project Status](../STATUS.md). Neither document creates scientific authority.

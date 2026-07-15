@@ -1,13 +1,15 @@
-# Current design snapshot
+# Design maturity baseline
 
 **Audience:** contributors reviewing the repository as a whole
-**Status:** active foundation orientation; no scientific contract has been released
-**Purpose:** distinguish current foundation from exploratory future design
+**Status:** active design-authority orientation
+**Purpose:** distinguish stable direction, exploratory design and released authority
 
 ## Purpose
 
-This page states what the current repository snapshot represents. It is not a
-second project constitution and does not make every design note authoritative.
+This page explains design maturity and authority. It is not a second project
+constitution, a current-task report or a reason to treat every design note as
+authoritative. [Project Status](../STATUS.md) owns milestone completion and
+active work.
 
 ## Stable project direction
 
@@ -22,11 +24,11 @@ The durable direction is summarized by the
 - scientific records preserve provenance, versions and history; and
 - detailed architecture is learned from real vertical slices.
 
-## Current engineering baseline
+## Foundation authority
 
-D0 established only the repository foundation described in the
-[roadmap](ROADMAP.md) and [contributing guide](../CONTRIBUTING.md). Its
-validation and CI results are engineering evidence, not TQFT evidence.
+The repository foundation is described in the [roadmap](ROADMAP.md) and
+[contributing guide](../CONTRIBUTING.md). Its validation and CI results are
+engineering evidence, not TQFT evidence.
 
 The detailed Markdown files in this directory are design inputs. They contain
 scientific requirements and possible mechanisms that will be tested as their

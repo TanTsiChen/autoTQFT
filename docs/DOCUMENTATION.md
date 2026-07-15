@@ -25,13 +25,39 @@ in structured records and generated views as those systems become available.
 | Contract/reference | Define an implemented interface exactly | Implementers and verifiers | Scope, types, inputs, outputs, invariants, failures, version and conformance evidence |
 | Design note/ADR | Record a replaceable decision or experiment | Developers and reviewers | Context, alternatives, evidence, decision, consequences and revisit trigger |
 | Guide/runbook | Help someone complete an operation | Task performer | Prerequisites, actions, expected result, failure and recovery |
-| Roadmap/plan | Show outcomes, dependencies and priority | Contributors | Now/next/later; details live with the active task |
-| Task status | Report what is changed, verified, pending or blocked now | Current collaborators | Short structured or generated view |
+| Capability roadmap | Order durable outcomes and scientific dependencies | Contributors | Milestone graph and promotion order, not live task state |
+| Project status | Report completed evidence, current stage, ordered work, blockers and immediate next actions | Current collaborators | One root dynamic view; later generated from structured task state |
+| Milestone plan or record | Expand one milestone's decomposition or preserve its completed evidence when needed | Milestone contributors and reviewers | Scoped detail linked from project status; never a second live queue |
 | Lesson/risk/incident | Preserve reviewed evidence without redefining policy | Maintainers and auditors | Structured record, outside the default reading path |
 | Generated view | Present database, schema, test or release state | Users and auditors | Source identity, snapshot/version and no manual edits |
 
 Detailed references and historical records may be long. They are never placed
 in the universal reading path merely because they exist.
+
+## Project status, roadmap and task-like records
+
+The root [Project Status](../STATUS.md) is the single owner for current project
+coordination. It records completed milestones and evidence, the active stage,
+ordered accepted tasks, blockers, open execution decisions and immediate next
+work. The repository does not maintain a separate `TODO.md`.
+
+The capability roadmap owns long-horizon outcomes and dependency order. It does
+not say which task is active now. A milestone plan may expand acceptance
+criteria or implementation decomposition, but every live state change is
+reconciled into Project Status. A completed milestone record may preserve
+details moved out of the active view; the move is lossless and remains linked.
+
+Risk status, design maturity, scientific verification status and task status
+are different domains. A risk or design note may link an action in Project
+Status, but neither becomes a parallel task queue. External issue trackers,
+agent plans and session notes are working views and have no independent status
+authority.
+
+Current tasks use stable identities, explicit dependencies, declared states and
+completion evidence. They are never silently deleted: completion, blockage or
+supersession remains visible, and growing history is reorganized through linked
+milestone records rather than truncation. When a structured task ledger is
+implemented, it becomes canonical and Project Status becomes a generated view.
 
 ## Common header
 
@@ -75,9 +101,10 @@ practice and reference. Integrate lessons by topic rather than appending a
 chronological incident log.
 
 Do not put current branch state, dirty files, next commands or transient
-blockers in Project Continuity. Those belong in task status. Do not copy raw
-private context, unverified diagnosis or obsolete mechanisms into accepted
-guidance.
+blockers in Project Continuity. Material project state belongs in
+[Project Status](../STATUS.md); command-level session state remains ephemeral.
+Do not copy raw private context, unverified diagnosis or obsolete mechanisms
+into accepted guidance.
 
 ## No-truncation rule
 

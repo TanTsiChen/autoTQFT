@@ -34,8 +34,9 @@ their respective rules.
 ## Engineering
 
 - High-level documents are maps. Precise definitions belong in executable
-  contracts; current state belongs in structured records; procedures belong in
-  runbooks.
+  contracts; current project coordination belongs in
+  [Project Status](../STATUS.md), later generated from structured records;
+  procedures belong in runbooks.
 - Complexity must be owned by the requirement it serves. A future possibility
   alone does not justify absorbing adjacent responsibilities into the current
   component.
@@ -54,7 +55,7 @@ their respective rules.
 Accepted experience is promoted into Project Continuity only when it is
 reusable, evidence-supported and bounded. It is integrated by topic and cleaned
 of obsolete or misleading implementation examples. Current task state remains
-separate.
+separate in Project Status.
 
 ## From lesson to rule
 

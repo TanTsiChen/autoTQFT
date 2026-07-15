@@ -7,7 +7,8 @@
 This roadmap describes scientific outcomes and their important dependencies.
 It is not a fixed implementation script: experiments may begin early, while an
 authoritative capability is promoted only after its own contracts and evidence
-are ready.
+are ready. [Project Status](../STATUS.md) separately owns which stage and task
+are active, completed or blocked now.
 
 ## Foundation: repository D0
 
@@ -21,17 +22,13 @@ scientific system:
   scan; and
 - documented commit/push discipline using standard Git.
 
-D0 is complete. Its completion required coherent documents, the focused privacy
-test and declared worktree/index/reachable-history profile, a coherent
-foundation commit, a milestone push and successful CI. It produced no
-scientific TQFT verdict.
+D0 exits when those documents are coherent, the focused privacy test and
+declared worktree/index/reachable-history profile pass, the foundation commit
+is coherent, and the milestone push has successful CI. D0 produces no
+scientific TQFT verdict. Its actual completion evidence belongs in Project
+Status.
 
-The post-D0 FunSearch review motivates one later candidate-program experiment,
-without moving search ahead of T0 or the first exact verifier. Its hypotheses
-and non-adoptions are recorded in
-[Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
-
-## Next: known examples and the first exact slice
+## First scientific slice: known examples and exact based rings
 
 ### Literature-grounded reference set (T0)
 
@@ -69,7 +66,8 @@ with their search provenance.
 Compare direct bounded enumeration with restricted generator-program evolution
 under the same verifier. Only an independently checked enumeration certificate
 may support completeness within declared bounds; heuristic evolution supplies
-proposals, not completeness.
+proposals, not completeness. The experiment hypothesis and non-adoptions are
+recorded in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
 
 ### Fusion categories and braided profiles
 

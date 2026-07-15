@@ -6,8 +6,8 @@
 
 The documentation is organized by question, not as one mandatory reading
 sequence. High-level pages explain the project; precise contracts and tests own
-the details; dynamic scientific state will come from structured records and
-generated views.
+the details; [Project Status](../STATUS.md) owns current coordination; dynamic
+scientific state will come from structured records and generated views.
 
 ## Project map
 
@@ -17,7 +17,8 @@ generated views.
 | What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
 | How will candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
-| What happens next? | [Roadmap](ROADMAP.md) |
+| What has been completed, what is active and what comes next? | [Project status](../STATUS.md) |
+| In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
 | How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
 | How do I change, validate, commit or push the repository? | [Contributing](../CONTRIBUTING.md) |
@@ -49,6 +50,10 @@ No role is expected to read every design note before starting.
 ## Kinds of information
 
 - **Principles** explain durable scientific and trust boundaries.
+- **Project status** owns completed evidence, current coordination, ordered
+  tasks and blockers.
+- **The roadmap** owns capability dependencies and long-horizon order, not live
+  task state.
 - **Machine-readable contracts** will own schemas, profiles, predicates,
   manifests and released identities.
 - **Design notes** record the current best hypothesis and may be replaced after
@@ -65,16 +70,21 @@ One fact should have one authoritative representation. Other documents may
 summarize it briefly and link to its owner, but should not redefine it.
 
 Current prose authority is routed explicitly: the Constitution owns project
-principles; the Roadmap owns capability order; the Documentation guide owns
-writing conventions; Repository Governance owns commit and push policy; the
-Privacy policy owns the repository scanner's claim; and Project Continuity owns
-accepted working experience. Exploratory drafts own no released semantics.
+principles; Project Status owns current coordination; the Roadmap owns
+capability order; the Documentation guide owns writing conventions; Repository
+Governance owns commit and push policy; the Privacy policy owns the repository
+scanner's claim; and Project Continuity owns accepted working experience.
+Exploratory drafts own no released semantics.
 
-## Current document groups
+## Document groups
+
+### Dynamic coordination
+
+- [project status](../STATUS.md)
 
 ### Active foundation and policy
 
-- [design snapshot](DESIGN_BASELINE.md)
+- [design maturity baseline](DESIGN_BASELINE.md)
 - [privacy and information policy](PRIVACY_AND_INFORMATION_POLICY.md)
 - [repository governance](REPOSITORY_GOVERNANCE.md)
 

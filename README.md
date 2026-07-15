@@ -40,23 +40,16 @@ search is not part of the current implementation.
 - The durable object is the scientific record: claims, evidence, provenance,
   versions and history remain available even when current views change.
 
-## Current stage
+## Current status
 
-The D0 repository foundation is complete: it established the documentation and
-continuity structure plus a lightweight privacy leak lint and CI check. Passing
-these checks says only that repository checks passed; it says nothing about
-TQFT consistency.
-
-The current scientific milestone, T0, is a literature-grounded reference set of
-well-known positive and negative examples. That set will drive the first
-machine-readable knowledge records and the first Lean-backed exact verifier
-slice, beginning with fusion rules and based rings.
-
-See the [roadmap](docs/ROADMAP.md) for the ordered capability path.
+The [project status](STATUS.md) records completed evidence, the active stage,
+ordered next work and blockers. The [roadmap](docs/ROADMAP.md) separately owns
+the long-horizon capability and dependency order.
 
 ## Start here
 
 - [Project principles](docs/PROJECT_CONSTITUTION.md)
+- [Project status: completed, current and next work](STATUS.md)
 - [Scientific overview](docs/SCIENCE_OVERVIEW.md)
 - [System overview](docs/SYSTEM_OVERVIEW.md)
 - [Project continuity: accumulated working knowledge](PROJECT_CONTINUITY.md)

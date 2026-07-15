@@ -12,9 +12,10 @@ frameworks for unimplemented capabilities.
 
 Read the [project principles](docs/PROJECT_CONSTITUTION.md), the relevant
 scientific or system overview, and only the detailed document that owns your
-task. Read [Project Continuity](PROJECT_CONTINUITY.md) for accumulated working
-guidance and follow the [documentation guide](docs/DOCUMENTATION.md). Check the
-working tree before editing and preserve unrelated work.
+task. Check [Project Status](STATUS.md) for current ordering and dependencies.
+Read [Project Continuity](PROJECT_CONTINUITY.md) for accumulated working guidance
+and follow the [documentation guide](docs/DOCUMENTATION.md). Check the working
+tree before editing and preserve unrelated work.
 
 Scientific additions should state:
 
@@ -94,8 +95,11 @@ applicable, and coordinate any remote cleanup separately.
 
 High-level documents explain the scientific map in plain language. Precise
 definitions belong in executable contracts, schemas and tests; operational
-steps belong in runbooks; dynamic state belongs in structured records and
-generated views. Link to a canonical owner instead of copying its rules.
+steps belong in runbooks. Current coordination belongs in Project Status and
+will become a generated view when a structured task ledger exists. Reconcile a
+material task-state, ordering, blocker or completion change there in the same
+coherent change when practical. Link to a canonical owner instead of copying
+its rules.
 
 Implementation lessons normally update a focused test, design note or ADR.
 Only repeated cross-cutting evidence or a fundamental long-term invariant

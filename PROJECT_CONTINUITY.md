@@ -12,9 +12,10 @@ reason and work well without access to private conversation history. It carries
 working style, proof boundaries, accepted experience and decision discipline.
 
 It is not current task status. Changed files, transient blockers, next commands
-and unfinished edits belong in a task record or status view. It is also not a
-second constitution: project principles own durable philosophy, while this file
-explains how accumulated experience applies that philosophy in practice.
+and unfinished edits do not belong here; material coordination state belongs in
+[Project Status](STATUS.md). It is also not a second constitution: project
+principles own durable philosophy, while this file explains how accumulated
+experience applies that philosophy in practice.
 
 ## Value hierarchy
 
@@ -115,8 +116,9 @@ of them into refutation or acceptance.
 
 Build the initial reference set from well-known examples with precise primary
 literature sources. Include positive cases, negative cases and obstructions.
-The first executable slice may focus on bosonic UMTC-related data, but the
-source collection should not be conceptually limited to bosonic theories.
+The first executable slice starts with exact fusion-rule and based-ring data;
+its cases may include bosonic or UMTC examples, but the source collection is
+not conceptually restricted to them.
 
 Keep literature assertions, curated expectations and verifier-produced results
 separate so the test set does not become circular evidence for its own checker.
@@ -126,7 +128,9 @@ verifier survive real examples.
 Test-set and benchmark membership must be versioned because humans will add,
 correct and remove entries over time.
 
-The [roadmap](docs/ROADMAP.md) owns the ordered T0 and first-verifier work.
+The [roadmap](docs/ROADMAP.md) owns the capability dependency order;
+[Project Status](STATUS.md) owns the current ordering and state of T0 and
+first-verifier tasks.
 
 ## Design the database for history, not a final label
 
@@ -166,8 +170,9 @@ and remain easy to follow. They do not accumulate fields, exhaustive edge cases,
 commands or recent incident detail.
 
 Precise definitions belong in machine-readable contracts and tests. Design
-choices belong in design notes or ADRs. Procedures belong in runbooks. Dynamic
-state belongs in task records, the database or generated views.
+choices belong in design notes or ADRs. Procedures belong in runbooks. Current
+project coordination belongs in [Project Status](STATUS.md); dynamic scientific
+state belongs in the database or generated views.
 
 Give each rule one owner and link to it instead of copying it. Default reading
 paths should reflect the scientific program, not whichever engineering issue

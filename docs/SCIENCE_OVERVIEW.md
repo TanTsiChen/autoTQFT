@@ -54,8 +54,9 @@ exact procedure that derived it.
 The first scientific dataset is a literature-grounded reference set. It will
 contain familiar positive examples, negative examples and known obstructions,
 with exact citations and a declared verification profile for every expected
-fact. Bosonic UMTC examples are the initial executable target, but the source
-set is not conceptually limited to bosonic theories.
+fact. The first executable subset starts with exact fusion-rule and based-ring
+data. Its source cases may include bosonic or UMTC examples, but the collection
+is not restricted to them.
 
 Source-level facts and executable expectations are kept separate. A paper may
 justify entering an example into the source collection; the project verifier

@@ -21,13 +21,15 @@ scientific system:
   scan; and
 - documented commit/push discipline using standard Git.
 
-D0 is complete when its documents are coherent, the focused privacy test and
-declared worktree/index/reachable-history profile pass, the foundation commit
-is coherent, the milestone is pushed and CI passes for that commit. D0 produces
-no scientific TQFT verdict.
+D0 is complete. Its completion required coherent documents, the focused privacy
+test and declared worktree/index/reachable-history profile, a coherent
+foundation commit, a milestone push and successful CI. It produced no
+scientific TQFT verdict.
 
-After the D0 push, the project will review FunSearch for applicable ideas about
-candidate-program evolution, archive diversity and deterministic evaluation.
+The post-D0 FunSearch review motivates one later candidate-program experiment,
+without moving search ahead of T0 or the first exact verifier. Its hypotheses
+and non-adoptions are recorded in
+[Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
 
 ## Next: known examples and the first exact slice
 
@@ -63,6 +65,11 @@ the checked result.
 Enumerate or propose candidates within explicit bounds and send every candidate
 through the same exact verifier. Store accepted, refuted and unresolved results
 with their search provenance.
+
+Compare direct bounded enumeration with restricted generator-program evolution
+under the same verifier. Only an independently checked enumeration certificate
+may support completeness within declared bounds; heuristic evolution supplies
+proposals, not completeness.
 
 ### Fusion categories and braided profiles
 

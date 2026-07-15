@@ -12,15 +12,16 @@ to implement the model wholesale before a real slice tests it.
 
 ## 1. Authority and extension
 
-This document defines the single core vocabulary used by autoTQFT schemas and
-APIs. The project constitution and scientific-evidence policy remain
+This document proposes a candidate shared vocabulary for future autoTQFT
+schemas and APIs. The project constitution and scientific-evidence policy remain
 higher-level authorities. A canonical type has exactly one registered schema
-owner. This document owns shared envelopes, cross-domain identifiers, outcome
-schemes, status axes, and the ownership registry; a delegated owner may define
-the fields of its registered domain type. Other documents MUST reference that
-owner rather than define a parallel envelope or enum.
+owner. In this proposal, the core model would own shared envelopes,
+cross-domain identifiers, outcome schemes, status axes and the ownership
+registry; a delegated owner may define the fields of its registered domain
+type. Other documents MUST reference that owner rather than define a parallel
+envelope or enum.
 
-The initial schema-ownership registry is:
+The proposed schema-ownership registry is:
 
 | Owner | Canonical scope |
 |---|---|

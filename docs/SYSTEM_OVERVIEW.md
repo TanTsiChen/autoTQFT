@@ -32,6 +32,12 @@ Enumerators, symbolic solvers, numerical reconstruction, LLMs and humans create
 candidates and possible witnesses. This layer is intentionally flexible and
 may be nondeterministic. It has no authority to accept its own output.
 
+A deterministic search scorer or ranker still belongs to this proposal layer;
+only the released exact-verifier path can establish an exact scientific claim.
+Operational search populations are replaceable views over retained proposal
+records, not the scientific archive itself. See
+[Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+
 ### Exact verification layer
 
 Versioned exact checkers consume canonical inputs and produce replayable proof,

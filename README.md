@@ -42,12 +42,12 @@ search is not part of the current implementation.
 
 ## Current stage
 
-The repository's D0 foundation is a clear documentation and
+The D0 repository foundation is complete: it established the documentation and
 continuity structure plus a lightweight privacy leak lint and CI check. Passing
-these checks says only that the D0 repository checks passed; it says nothing
-about TQFT consistency.
+these checks says only that repository checks passed; it says nothing about
+TQFT consistency.
 
-The first scientific milestone is a literature-grounded reference test set of
+The current scientific milestone, T0, is a literature-grounded reference set of
 well-known positive and negative examples. That set will drive the first
 machine-readable knowledge records and the first Lean-backed exact verifier
 slice, beginning with fusion rules and based rings.
@@ -68,7 +68,7 @@ Detailed design notes are exploratory unless a released machine-readable
 contract explicitly adopts them. New contributors should read only the
 overview and the documents relevant to their task.
 
-## D0 checks
+## Repository checks
 
 Run the small privacy-rule test and scan the working tree, index and reachable
 history:

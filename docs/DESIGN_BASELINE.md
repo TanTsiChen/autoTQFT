@@ -1,7 +1,7 @@
 # Current design snapshot
 
 **Audience:** contributors reviewing the repository as a whole
-**Status:** active D0 orientation; no scientific contract has been released
+**Status:** active foundation orientation; no scientific contract has been released
 **Purpose:** distinguish current foundation from exploratory future design
 
 ## Purpose
@@ -24,7 +24,7 @@ The durable direction is summarized by the
 
 ## Current engineering baseline
 
-D0 covers only the repository foundation described in the
+D0 established only the repository foundation described in the
 [roadmap](ROADMAP.md) and [contributing guide](../CONTRIBUTING.md). Its
 validation and CI results are engineering evidence, not TQFT evidence.
 

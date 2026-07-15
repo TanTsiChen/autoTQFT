@@ -2,7 +2,7 @@
 
 **Audience:** project maintainers and component owners
 **Status:** active living index
-**Purpose:** expose cross-cutting failure modes and their current control owner
+**Purpose:** expose cross-cutting failure modes and their current controls
 
 This is a concise living index of known project risks. Detailed failure
 fixtures belong with the component that can test them; future task and risk
@@ -20,10 +20,10 @@ table.
 | Dynamic test or catalog membership changes evaluation meaning silently | Irreproducible comparison | Versioned collection snapshots and provenance-bound results | Open |
 | Records, memory, prompts or model inputs are truncated for convenience | Decisions are made from hidden partial evidence | Preserve full sources; use reference-backed views, exhaustive chunking and explicit incomplete states | Open |
 | Scientific records lose provenance or cannot migrate | Unreliable long-term database | Early identity/version/history boundaries; vertical-slice migration tests | Open |
-| Credentials, personal paths or private endpoints enter Git or CI output | Privacy or security incident | Lightweight deterministic repository lint, safe diagnostics and history audit | Mitigated in D0 |
-| A later deletion commit is mistaken for privacy remediation | Prohibited bytes remain reachable | Rewrite earliest affected commit and descendants; rescan replacement history | Mitigated by policy |
-| A push occurs without the declared full suite | Broken remote milestone | Clean-tree review plus all documented commands and matching CI | Mitigated in D0 |
-| Recent operational incidents dominate the scientific architecture | Scope drift and unreadable design | Short high-level spine; operational details remain with their owner | Mitigated in D0 |
+| Credentials, personal paths or private endpoints enter Git or CI output | Privacy or security incident | Lightweight deterministic repository lint, safe diagnostics and history audit | Open; D0 control exists |
+| A later deletion commit is mistaken for privacy remediation | Prohibited bytes remain reachable | Rewrite earliest affected commit and descendants; rescan replacement history | Open; policy defined |
+| A push occurs without the declared full suite | Broken remote milestone | Clean-tree review plus all documented commands and matching CI | Open; current control exists |
+| Recent operational incidents dominate the scientific architecture | Scope drift and unreadable design | Short high-level spine; operational details remain with their owner | Open; current control exists |
 | Speculative machinery is built before a real workload tests it | High complexity with weak confidence | Small end-to-end scientific slices and explicit revisit conditions | Open |
 | Simplification defers schema, provenance or migration foundations | Expensive integrity-breaking retrofit | Long-horizon invariant review alongside practice-driven implementation | Open |
 

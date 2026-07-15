@@ -1,13 +1,13 @@
 # Privacy and information policy
 
 **Audience:** repository, data, runtime and publication-boundary contributors
-**Status:** active for the D0 repository profile; later-surface policy is draft
+**Status:** active for the repository profile; later-surface policy is draft
 **Purpose:** separate repository leak lint from future information controls
 
 The project must preserve scientific provenance without publishing credentials,
 personal workstation details, private infrastructure or restricted scientific
-content. Different surfaces require different controls; the D0 repository lint
-is only the first of them.
+content. Different surfaces require different controls; the current repository
+lint is only the first of them.
 
 ## Information classes
 
@@ -24,12 +24,13 @@ Classification depends on both content and destination. A value safe in a
 private runtime is not automatically safe in Git, logs, an export or a public
 database view.
 
-## D0 repository profile
+## Repository profile
 
-D0 implements a small deterministic lint for common accidental disclosures in
-repository text. It checks credential-shaped assignments and known token forms,
-private-key markers, authorization material, user-specific paths and email,
-private API or network endpoints, operational dumps and sensitive filenames.
+The current profile implements a small deterministic lint for common accidental
+disclosures in repository text. It checks credential-shaped assignments and
+known token forms, private-key markers, authorization material, user-specific
+paths and email, private API or network endpoints, operational dumps and
+sensitive filenames.
 
 The matcher accepts explicit placeholders, runtime environment references and
 reserved example domains or addresses. Its rules and positive/negative corpus
@@ -40,8 +41,8 @@ Git-history blobs. It does not parse programming languages, inspect archives
 recursively, decrypt content or prove the absence of every possible disclosure.
 Those limitations are part of its claim, not hidden failures.
 
-D0 applies this profile directly through the local script and the same CI
-workflow; there is no generic repository validator or admission framework.
+The project applies this profile directly through the local script and the same
+CI workflow; there is no generic repository validator or admission framework.
 Diagnostics contain only the phase, rule, logical file ordinal and line; they
 must not echo the matched value or a physical workspace path.
 
@@ -56,7 +57,7 @@ Future capabilities need controls owned by their actual boundary:
 - retention, deletion and tombstone policy for governed scientific records.
 
 These controls may reuse simple matchers, but they are not responsibilities of
-the D0 repository scanner. Their contracts will be designed and tested with the
+the repository scanner. Their contracts will be designed and tested with the
 capability that creates the surface.
 
 ## Development and diagnostics
@@ -95,8 +96,9 @@ rewritten. Remote caches, forks, logs and provider-retained copies require
 separate incident assessment; a clean local scan is not proof of erasure.
 
 History rewrite is exceptional and must not be hidden inside an ordinary repair
-commit. D0 enforces the rule and applies it when an actual repository leak is
-found, but does not build a universal rewrite transaction platform.
+commit. Project policy requires it when an actual repository leak is found;
+the scanner then checks the replacement history. The repository does not build
+a universal rewrite transaction platform.
 
 ## Evolution
 

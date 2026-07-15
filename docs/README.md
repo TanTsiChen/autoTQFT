@@ -16,6 +16,7 @@ generated views.
 | What is autoTQFT trying to discover? | [Scientific overview](SCIENCE_OVERVIEW.md) |
 | What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
+| How will candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
 | What happens next? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
 | How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
@@ -27,6 +28,8 @@ generated views.
   [theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md),
   [claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md), and the relevant
   executable contract or test-set manifest.
+- Candidate-search work: [candidate search design](CANDIDATE_SEARCH_DESIGN.md),
+  then the exact verifier contract and relevant benchmark snapshot.
 - Lattice and numerical work: scientific overview, then the realization and
   numerical-evidence sections of those same domain notes and the relevant
   benchmark snapshot.
@@ -61,11 +64,22 @@ No role is expected to read every design note before starting.
 One fact should have one authoritative representation. Other documents may
 summarize it briefly and link to its owner, but should not redefine it.
 
-## Current detailed design notes
+Current prose authority is routed explicitly: the Constitution owns project
+principles; the Roadmap owns capability order; the Documentation guide owns
+writing conventions; Repository Governance owns commit and push policy; the
+Privacy policy owns the repository scanner's claim; and Project Continuity owns
+accepted working experience. Exploratory drafts own no released semantics.
 
-The existing detailed notes cover:
+## Current document groups
+
+### Active foundation and policy
 
 - [design snapshot](DESIGN_BASELINE.md)
+- [privacy and information policy](PRIVACY_AND_INFORMATION_POLICY.md)
+- [repository governance](REPOSITORY_GOVERNANCE.md)
+
+### Exploratory design drafts
+
 - [core scientific vocabulary](CORE_MODEL.md)
 - [theory and realization boundaries](THEORY_AND_REALIZATION_CONTRACTS.md)
 - [scientific claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md)
@@ -73,13 +87,15 @@ The existing detailed notes cover:
 - [write integrity](WRITE_PROTOCOL_AND_INTEGRITY.md)
 - [architecture experiments](ARCHITECTURE.md)
 - [benchmark strategy](BENCHMARK_STRATEGY.md)
-- [privacy and information policy](PRIVACY_AND_INFORMATION_POLICY.md)
+- [candidate search design](CANDIDATE_SEARCH_DESIGN.md)
 - [verifier trust and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md)
-- [repository governance](REPOSITORY_GOVERNANCE.md)
+
+### Supporting indexes
+
 - [design lessons](DESIGN_LESSONS.md)
 - [risk register](RISK_REGISTER.md)
 
-These are draft inputs to future contracts, not one monolithic released
-specification. When an executable scientific capability is released, its exact
-machine-readable contract and conformance evidence will identify what is
-authoritative for that capability.
+The exploratory drafts are inputs to future contracts, not one monolithic
+released specification. When an executable scientific capability is released,
+its exact machine-readable contract and conformance evidence will identify what
+is authoritative for that capability.

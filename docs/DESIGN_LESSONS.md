@@ -1,11 +1,13 @@
 # Design lessons
 
 **Audience:** contributors deciding whether a lesson should affect future work
-**Status:** curated non-normative summary
-**Purpose:** preserve reusable observations and route accepted ones to their owner
+**Status:** active supporting index; non-normative
+**Purpose:** index reusable observations and route authoritative rules to their owners
 
-This is a cleaned, non-normative record of reusable lessons. Project principles,
-machine contracts and tests remain the authoritative places for rules.
+This is a cleaned, non-normative index of reusable lessons. Accepted working
+guidance belongs in [Project Continuity](../PROJECT_CONTINUITY.md); project
+principles, machine contracts and tests remain the authoritative places for
+their respective rules.
 
 ## Scientific reasoning
 

@@ -8,7 +8,7 @@ Scope: durable ingestion, concurrency, ordering, publication, recovery, and
 preservation of the autoTQFT knowledge base
 
 References below to privacy admission describe a possible future artifact or
-database boundary. They do not extend the D0 repository scanner, whose narrow
+database boundary. They do not extend the repository scanner, whose narrow
 scope is owned by
 [PRIVACY_AND_INFORMATION_POLICY.md](PRIVACY_AND_INFORMATION_POLICY.md).
 

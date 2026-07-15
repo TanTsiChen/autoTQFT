@@ -1,7 +1,7 @@
 # Repository governance
 
 **Audience:** contributors changing or publishing repository content
-**Status:** active D0 working policy
+**Status:** active repository policy
 **Purpose:** define commit, push, CI and privacy boundaries without creating a
 repository automation framework
 
@@ -20,7 +20,7 @@ committing:
 5. use an outcome-oriented message.
 
 A commit does not require every repository test when focused coverage is clear.
-D0 does not implement a custom commit program.
+The repository does not implement a custom commit program.
 
 ## Pushes
 
@@ -37,18 +37,19 @@ Every push requires:
 
 - a clean working tree;
 - all tests and CI-equivalent checks that currently exist;
-- an ordinary fast-forward update to the intended branch; and
+- an ordinary fast-forward update to the intended branch, unless an explicitly
+  reviewed privacy-history replacement is required; such a replacement uses
+  lease protection and verifies the remote replacement; and
 - confirmation that the remote branch contains the pushed commit.
 
-The project uses standard Git and the user's existing authentication. D0 does
+The project uses standard Git and the user's existing authentication. It does
 not implement a push gate, credential broker, process supervisor or
-provider-specific transaction protocol. D0 completion also confirms that the
-remote repository is private and CI passed for the pushed commit.
+provider-specific transaction protocol.
 
-## D0 validation
+## Current repository validation
 
-D0 contains only a privacy scanner and its focused synthetic test. Before the
-D0 milestone push, run:
+The current repository code contains only a privacy scanner and its focused
+synthetic test. Before a push, run:
 
 ```bash
 git diff --check
@@ -58,7 +59,7 @@ bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
 ```
 
 Review the final diff and documentation links as part of the milestone review.
-There is no generic repository-validator framework in D0.
+There is no generic repository-validator framework.
 
 ## Privacy and history
 
@@ -68,9 +69,9 @@ matched value or a physical local path. It is not a general DLP system.
 
 If private information enters a commit, deleting it at the tip is not
 remediation. Rewrite the earliest affected commit and every descendant, then
-rerun the complete D0 checks. Credential rotation and cleanup of remote copies
-are separate incident actions. D0 does not build a universal automated history
-rewrite service.
+rerun all current repository checks. Credential rotation and cleanup of remote
+copies are separate incident actions. The repository does not build a universal
+automated history-rewrite service.
 
 ## CI
 

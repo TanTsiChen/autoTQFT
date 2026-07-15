@@ -1,7 +1,7 @@
 # Project continuity
 
 **Audience:** future human and automated contributors
-**Status:** living, curated working knowledge
+**Status:** active living, curated working knowledge
 **Purpose:** preserve how to work on autoTQFT without repeating avoidable
 mistakes or losing the project's scientific direction
 

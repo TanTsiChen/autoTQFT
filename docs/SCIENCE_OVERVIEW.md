@@ -78,6 +78,12 @@ fusion rules and witnesses. Enumeration, constructive algorithms, stochastic
 search, FunSearch-like program evolution, LLMs and human insight are all
 possible proposal methods.
 
+Search may propose isolated objects or programs that generate candidate
+families. A fitness score is only proposal feedback: it is neither exact
+evidence nor a coverage certificate, and checking finitely many generated
+objects does not prove a universal family claim. The experimental boundary is
+defined in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+
 Every proposal enters the same verifier path. Search strategy affects coverage
 and priority, not the acceptance standard. The database retains accepted,
 refuted and unresolved candidates together with their search scope and

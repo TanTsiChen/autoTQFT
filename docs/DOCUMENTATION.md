@@ -1,7 +1,7 @@
 # Documentation guide
 
 **Audience:** everyone who writes, reviews or consumes project information
-**Status:** active D0 working convention
+**Status:** active documentation convention
 **Purpose:** keep documentation readable, correctly scoped and continuous
 
 ## Core rule
@@ -93,6 +93,6 @@ the result incomplete instead of presenting a partial view as complete.
 ## Evolution
 
 Change this guide when actual use reveals a missing document type, reader path
-or continuity need. D0 does not build a documentation registry, generator or
-style linter. Machine-readable contracts and generated views arrive with the
-scientific capability that needs them.
+or continuity need. The current repository does not need a documentation
+registry, generator or style linter. Machine-readable contracts and generated
+views arrive with the scientific capability that needs them.

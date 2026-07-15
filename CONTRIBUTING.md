@@ -1,7 +1,7 @@
 # Contributing
 
 **Audience:** contributors changing code, data or documentation
-**Status:** active D0 working guide
+**Status:** active working guide
 **Purpose:** summarize the ordinary contribution path and link its policy owners
 
 This repository is in an early scientific-development phase. Prefer small,
@@ -25,13 +25,14 @@ Scientific additions should state:
 
 ## Validation
 
-Run the focused test for the surface being changed. For the D0 privacy check:
+Run the focused test for the surface being changed. For the current privacy
+check:
 
 ```bash
 ./scripts/test_privacy_scan.sh
 ```
 
-Before the D0 milestone push, run every check that currently exists:
+Before any push, run every check that currently exists:
 
 ```bash
 git diff --check
@@ -69,7 +70,7 @@ A push is due when either:
 
 The branch must never accumulate more than 20 unpushed commits. Every push
 requires a clean working tree and all currently available checks. Use standard
-Git; D0 does not implement a push framework.
+Git; the repository does not implement a custom push framework.
 
 ## Privacy
 

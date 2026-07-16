@@ -17,9 +17,9 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | First based-ring vertical slice landed as a prototype; formal T0 scope and sourced curation still owed |
-| Active scientific task | Prototype slice landed (substance of `TASK-0003`/`TASK-0005`); next accepted formal task is `TASK-0001` (T0 scope) |
-| Last completed milestone | Based-ring prototype slice — exact (E2) engine + Lean (E4) lane, replayable, pushed |
+| Current stage | Exact (E2) verifier ladder built to the UMTC (TQFT object) and the TQFT boundary / realization design fixed (ADR 0004/0005); formal T0 scope, sourced curation and the E4 lattice/Lean climb still owed |
+| Active scientific task | Categorical E2 ladder landed (based ring → pentagon → hexagon → modular); next: thicken fixtures (Ising), the E4 climb, and formal `TASK-0001` (T0 scope) |
+| Last completed milestone | Categorical E2 ladder to the UMTC — pentagon/hexagon/modular checkers; Fibonacci and semion verified UMTCs (c=14/5, c=1), pushed |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
 | Blockers | None |
 
@@ -77,6 +77,38 @@ authoritative-source locators and independent curation review for the fixtures
 non-simple-unit boundary, and the release admission bar. The two engines check
 the same axioms and agree on their overlap, so the `EXACT_CERTIFIED` → `VERIFIED`
 elevation is sound for the based-ring layer.
+
+### Categorical ladder to the UMTC (exact / E2)
+
+The exact verifier ladder now runs from a based ring up to the terminal object of
+[ADR 0004](docs/decisions/0004-tqft-boundary-and-realizations.md) — a unitary
+modular tensor category (a (2+1)d TQFT object) — each rung a necessary condition
+checked before the next:
+
+- `verify_fusion_category.py` — the pentagon equations (F-symbols) over a number
+  field (sympy, exact); multiplicity N>1 → UNSUPPORTED;
+- `verify_braided.py` — the two hexagon equations (R-symbols); a robust
+  `.equals(0)` zero-test decides nested algebraic numbers (e.g. √φ with roots of
+  unity) that `simplify` leaves unreduced;
+- `verify_modular.py` — derives the quantum dimensions, twists, S-matrix and the
+  chiral central charge `c` (Gauss sum) from `(N, F, R)` and checks modularity.
+
+Validated on two structures with the physical invariants reproduced exactly:
+Fibonacci (UMTC, `S = (1/D)[[1,φ],[φ,-1]]`, **c = 14/5**) and the semion (UMTC,
+`θ_s = i`, **c = 1**); perturbed inputs → DISPROVED with localized residues.
+
+Alongside the ladder, the TQFT boundary and realization design were fixed:
+[ADR 0004](docs/decisions/0004-tqft-boundary-and-realizations.md) (object = UMTC + c;
+lattice = the primary realization; action = a field-theory presentation) and
+[ADR 0005](docs/decisions/0005-realization-production-topology.md) (parallel
+discovery streams joining at the object; identity/realization factorization),
+with the `EFT_CORROBORATED` / `EFT_DERIVED` non-Lean rungs added to
+[credibility grading](docs/CREDIBILITY_GRADING.md) §4.
+
+Evidence: commits `a2d02c4`, `9ba0d9a`, `509972d` (ladder) and `66c80e9`,
+`dd677ec` (design). Still a prototype: the E4 (Lean) lane covers only the
+based-ring rung; the categorical ladder above it is E2 (exact, sympy). Ising and
+broader fixtures, the E4 climb, and sourced curation remain owed.
 
 ## Current execution direction
 

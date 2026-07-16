@@ -15,6 +15,7 @@ Hexagon (multiplicity-free), for all a,b,c,d and internal e,g (sum over f):
 import sympy
 
 import verify_fusion_category as FC
+import numberfield as NF
 
 PROFILE = "BraidedFusionCategoryProfile@v1-draft"
 CHECKER = "prototype-hexagon-checker@v0"
@@ -112,19 +113,9 @@ def check(spec):
                                         for f in labels), sympy.Integer(0))
                             for tag, lhs, rhs in (("hexR", lhs1, rhs1), ("hexRinv", lhs2, rhs2)):
                                 diff = sympy.expand(lhs - rhs)
-                                if diff == 0:
-                                    continue
-                                # robust zero test: `.equals` combines high-precision
-                                # numerics with symbolic reasoning, so it decides nested
-                                # algebraic numbers (e.g. sqrt(GoldenRatio) with roots of
-                                # unity) that `simplify` alone leaves unreduced.
-                                verdict = diff.equals(0)
-                                if verdict is True:
+                                if NF.is_zero(diff):
                                     continue
                                 where = ",".join([a, b, c, d, e, g])
-                                if verdict is None:
-                                    return _res(UNRESOLVED, tag,
-                                                "could not decide at (a,b,c,d,e,g)=(%s)" % where)
                                 return _res(DISPROVED, tag,
                                             "(a,b,c,d,e,g)=(%s): residue=%s"
                                             % (where, sympy.nsimplify(diff)))

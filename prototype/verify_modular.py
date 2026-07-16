@@ -23,6 +23,7 @@ The PROVED result carries the derived (d, theta, D, S, central_charge_gauss).
 import sympy
 
 import verify_braided as BR
+import numberfield as NF
 
 PROFILE = "ModularTensorCategoryProfile@v1-draft"
 CHECKER = "prototype-modular-checker@v0"
@@ -134,16 +135,8 @@ def check(spec):
     # not merely a non-degenerate S. These are matrix identities on already-derived
     # data, so they are cheap; they harden the checker and cross-check c.
     def _zero(x):
-        # High-precision numerical zero test. The admissibility identities are
-        # cross-checks over bounded algebraic numbers, so a nonzero value cannot be
-        # < 1e-25; this is fast and reliable, while the exact rigor of the verdict
-        # lives in the lower rungs (pentagon/hexagon/modularity).
-        if x == 0:
-            return True
-        try:
-            return abs(complex(sympy.N(x, 40))) < sympy.Float("1e-25")
-        except (TypeError, ValueError):
-            return x.equals(0) is True
+        # Exact zero test via the number-field substrate (minimal polynomial).
+        return NF.is_zero(x)
 
     ix = {lab: i for i, lab in enumerate(labels)}
     u = ix[unit]

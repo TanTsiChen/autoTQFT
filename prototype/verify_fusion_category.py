@@ -25,6 +25,7 @@ Outcomes:
 import sympy
 
 import verify_based_ring as VBR
+import numberfield as NF
 
 PROFILE = "FusionCategoryProfile@v1-draft"
 CHECKER = "prototype-pentagon-checker@v0"
@@ -116,18 +117,9 @@ def check(spec):
                                              * F(b, c, d, k, h, l) for h in labels),
                                             sympy.Integer(0))
                                         diff = sympy.expand(lhs - rhs)
-                                        if diff == 0:
-                                            continue
-                                        # robust zero test (see verify_braided): `.equals`
-                                        # decides nested algebraic numbers that `simplify`
-                                        # leaves unreduced.
-                                        verdict = diff.equals(0)
-                                        if verdict is True:
+                                        if NF.is_zero(diff):
                                             continue
                                         where = ",".join([a, b, c, d, e, f, g, k, l])
-                                        if verdict is None:
-                                            return _res(UNRESOLVED, "pentagon",
-                                                        "could not decide at (a,b,c,d,e,f,g,k,l)=(%s)" % where)
                                         return _res(DISPROVED, "pentagon",
                                                     "(a,b,c,d,e,f,g,k,l)=(%s): residue=%s"
                                                     % (where, sympy.nsimplify(diff)))

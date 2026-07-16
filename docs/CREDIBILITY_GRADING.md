@@ -133,6 +133,25 @@ frozen hypothesis set × robust across the registered analyses × adequate data 
 snapshot, analysis family, sizes) and is never promoted to an exact proof. An
 exact lattice-construction theorem, if one exists, is a separate L1 claim.
 
+**(3c) effective-theory consilience** — an optional strengthening of the L3
+inference beyond the numerical axes alone, per
+[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md):
+
+| Rung | Achieved when |
+|---|---|
+| `NUMERICALLY_SUPPORTED` | (3a) established and (3b) at its top — the numerical floor above |
+| `EFT_CORROBORATED` | additionally, a rigid effective action (Chern–Simons / BF / K-matrix …) reproduces the measured invariants **including the discriminating ones** (chiral central charge, edge), tying independent observables into one over-constrained structure |
+| `EFT_DERIVED` | additionally, that action is produced by a **machine-checked derivation** through an audited paradigm kernel (`paradigm@v`: parton, flux-attachment/CSGL, coupled-wire, …) applied to declared ansatz data, with the non-rigor quarantined to two explicit, numerically-tested premises: the paradigm+ansatz choice and the faithfulness of the mean-field to H's IR |
+
+These stay within L3: **non-proof, scope-bound, never `VERIFIED`.** `EFT_DERIVED`'s
+faithfulness premise is its irreducible ceiling — an L3 residual analogous to the
+§7 crosswalk, but **per-result and physical** rather than per-profile and
+reviewed. Where the lattice is **exactly solvable** (commuting-projector ⟺
+`c = 0`), the lattice→object relation is instead a **theorem** and moves to **L1**
+(the Drinfeld-center / quantum-double construction bridge), not L3. The paradigm
+kernels are part of the released rule/checker library whose growth raises the
+reachable ceiling (§6); an unformalized paradigm is a first-class **blocker**.
+
 ### L4 — Judgment
 
 Human mathematical argument, literature assertion, LLM-assisted analysis, and

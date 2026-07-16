@@ -30,7 +30,10 @@ certificate establishes impossibility.
 The word “TQFT” is used with a type. A claim records the spacetime dimension,
 tangential structure, anomaly or invertible data and the construction that
 connects its categorical input to the field theory. A UMTC alone is not
-silently treated as every TQFT it might help construct.
+silently treated as every TQFT it might help construct. The affirmative boundary
+— what earns the type, the object/realization split, and the realization-evidence
+grades — is fixed in
+[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md).
 
 ## Exact verification
 

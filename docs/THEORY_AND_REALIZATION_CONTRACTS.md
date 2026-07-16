@@ -16,6 +16,11 @@ A deterministic checker can be perfectly correct about a category while a user
 interface incorrectly promotes that result to an unspecified TQFT. Strong typing
 must prevent that failure.
 
+[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) fixes the
+*affirmative* side of this boundary: what earns the TQFT type (a (2+1)d UMTC plus
+its chiral central charge `c`), the object/realization split, and how each
+realization route is evidenced and graded.
+
 The initial scientific path is therefore:
 
 ```text

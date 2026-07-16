@@ -10,6 +10,13 @@ authoritative capability is promoted only after its own contracts and evidence
 are ready. [Project Status](../STATUS.md) separately owns which stage and task
 are active, completed or blocked now.
 
+The settled affirmative design — the terminal object (a UMTC + chiral central
+charge `c`), the object/presentation/realization split, and lattice as the
+primary realization — is fixed in
+[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) through
+[ADR 0006](decisions/0006-verification-engine.md); this roadmap orders the
+capabilities that build toward it.
+
 ## Foundation: repository D0
 
 D0 establishes the documentation and repository floor needed to develop the

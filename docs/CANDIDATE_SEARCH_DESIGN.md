@@ -14,6 +14,11 @@ The [project principles](PROJECT_CONSTITUTION.md) own this authority boundary.
 This note applies it to replaceable search experiments; it does not redefine
 scientific claim or archive semantics.
 
+The accepted candidate-search decisions are
+[ADR 0002](decisions/0002-candidate-search.md); the propose/verify engine that
+turns proposals into certified results — or into checkable non-existence
+certificates — is [ADR 0006](decisions/0006-verification-engine.md).
+
 The first search experiment will begin only after T0 and the first exact
 fusion-rule/based-ring verifier slice work end to end. It will compare bounded
 direct enumeration with a restricted generator-program lane while holding the

@@ -17,9 +17,9 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | Exact (E2) verifier ladder built to the UMTC (TQFT object) and the TQFT boundary / realization design fixed (ADR 0004/0005); formal T0 scope, sourced curation and the E4 lattice/Lean climb still owed |
-| Active scientific task | Categorical E2 ladder landed (based ring → pentagon → hexagon → modular); next: thicken fixtures (Ising), the E4 climb, and formal `TASK-0001` (T0 scope) |
-| Last completed milestone | Categorical E2 ladder to the UMTC — pentagon/hexagon/modular checkers; Fibonacci and semion verified UMTCs (c=14/5, c=1), pushed |
+| Current stage | Exact (E2) verifier ladder built to the UMTC (TQFT object); TQFT boundary, realization and verification-engine design fixed (ADR 0004/0005/0006); the E4 (Lean) climb above based-ring, the L3 lattice lane, formal T0 scope and sourced curation still owed |
+| Active scientific task | Categorical E2 ladder + thickened fixtures landed; next: productize the categorification solver (ADR 0006), the E4 (Lean) climb, and formal `TASK-0001` (T0 scope) |
+| Last completed milestone | ADR 0006 (verification-engine design) and the thickened categorical test set — four UMTCs (Fibonacci c=14/5, Ising c=1/2, semion c=1, toric code c=0), a `NOT_MODULAR` case, and pentagon/hexagon refutations, pushed |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
 | Blockers | None |
 
@@ -93,9 +93,13 @@ checked before the next:
 - `verify_modular.py` — derives the quantum dimensions, twists, S-matrix and the
   chiral central charge `c` (Gauss sum) from `(N, F, R)` and checks modularity.
 
-Validated on two structures with the physical invariants reproduced exactly:
-Fibonacci (UMTC, `S = (1/D)[[1,φ],[φ,-1]]`, **c = 14/5**) and the semion (UMTC,
-`θ_s = i`, **c = 1**); perturbed inputs → DISPROVED with localized residues.
+Validated on four UMTCs with the physical invariants reproduced exactly: Fibonacci
+(`S = (1/D)[[1,φ],[φ,-1]]`, **c = 14/5**), Ising (`d_σ = √2`, `θ_σ = e^{iπ/8}`,
+**c = 1/2**), the semion (`θ_s = i`, **c = 1**) and the toric code (**c = 0**);
+plus a symmetric category Rep(Z₂) → `NOT_MODULAR` (degenerate S), and
+pentagon/hexagon refutations → DISPROVED with localized residues. The Ising and
+toric-code F/R data were pinned by solving the pentagon/hexagon with the checkers
+used as an oracle — no external input.
 
 Alongside the ladder, the TQFT boundary and realization design were fixed:
 [ADR 0004](docs/decisions/0004-tqft-boundary-and-realizations.md) (object = UMTC + c;
@@ -105,10 +109,25 @@ discovery streams joining at the object; identity/realization factorization),
 with the `EFT_CORROBORATED` / `EFT_DERIVED` non-Lean rungs added to
 [credibility grading](docs/CREDIBILITY_GRADING.md) §4.
 
-Evidence: commits `a2d02c4`, `9ba0d9a`, `509972d` (ladder) and `66c80e9`,
-`dd677ec` (design). Still a prototype: the E4 (Lean) lane covers only the
-based-ring rung; the categorical ladder above it is E2 (exact, sympy). Ising and
-broader fixtures, the E4 climb, and sourced curation remain owed.
+Evidence: commits `a2d02c4`, `9ba0d9a`, `509972d` (ladder), `ca31935`, `19a81ad`
+(thickened fixtures), and `66c80e9`, `dd677ec`, `354c73b` (design — ADR
+0004/0005/0006). Still a prototype: the E4 (Lean) lane covers only the based-ring
+rung; the categorical ladder above it is E2 (exact, sympy). Owed: the E4 climb
+above based-ring, productizing the categorification solver (ADR 0006), the L3
+lattice lane, and sourced curation.
+
+### Verification-engine design and the categorification solver
+
+The long-term verification architecture is fixed by
+[ADR 0006](docs/decisions/0006-verification-engine.md): a solver *proposes*
+(untrusted, any method) and a checker *certifies* (trusted, exact → Lean); no
+external database is ever a dependency; certificates form a cascade graded by
+trust basis; completeness and highest-credibility are graded "highest-reachable +
+blocker" targets, lane-relative; and the lattice realization stays the primary
+target (ADR 0004/0005). A **categorification solver** (fusion ring → F-symbols, by
+solving the pentagon) is prototyped: from the Fibonacci fusion rules alone it
+returns the two categorifications — unitary Fibonacci and non-unitary Yang–Lee, a
+Galois orbit — not yet productized behind the checker.
 
 ## Current execution direction
 
@@ -159,6 +178,11 @@ defines its requirements.
 | 5 | `TASK-0005` | `in_progress` | Implement the Lean-backed based-ring verifier slice | `TASK-0003`, `TASK-0004` | Representative acceptance, exact-refutation, malformed/input-failure, incomplete and unsupported/nonapplicable cases replay deterministically with the correct scoped outcome, while the boundary between Lean authority and auxiliary computation remains explicit |
 | 6 | `TASK-0006` | `in_progress` | Define and implement the minimal knowledge record, one query and one dossier | `TASK-0002`, `TASK-0003`; iterates with `TASK-0004` and may run alongside `TASK-0005` | Records bound to the same T0 snapshot distinguish candidate identity, source fact, curated expectation, observed evidence, verifier identity, profile, status and history; one query and one provenance-linked dossier use those records |
 | 7 | `TASK-0007` | `queued` | Complete and review the end-to-end stage milestone | `TASK-0004`, `TASK-0005`, `TASK-0006` | A fresh snapshot replay reaches stored evidence, query and dossier across acceptance, refutation, malformed/input-failure, incomplete and unsupported/nonapplicable paths; authority and limitations are explicit, all declared validation passes, and the milestone is pushed with successful CI |
+
+`TASK-0003`–`TASK-0006` are `in_progress` because the prototype vertical slice
+advanced their substance ahead of the formal `TASK-0001`/`TASK-0002` scoping (see
+the completed-work entries above); the states track *release-grade* completion,
+which those tasks still gate.
 
 ## Open decisions
 

@@ -124,6 +124,8 @@ NUMERICALLY_SUPPORTED        scoped numerics (TEE, degeneracy, S/T, c), L3 floor
                                invariants, including the discriminating ones (c, edge)
   < EFT_DERIVED              + that action is produced by a machine-checked paradigm
                                derivation, modulo the two flagged premises (§5)
+ ── L3 ceiling (non-proof) ── the two rungs below are separate L1 claims for the
+    same target, not a promotion of the L3 grade (cf. CREDIBILITY_GRADING §3) ──
   < rigorous neighbourhood   formalized stability (e.g. Bravyi–Hastings–Michalakis)
                                over a phase — an L1 claim
   < exactly-solvable bridge  the Lean L1 apex (commuting-projector ⟺ c = 0)

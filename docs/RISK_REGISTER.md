@@ -53,7 +53,10 @@ The adversarial assumptions to make explicit before those controls are built out
 | Circular trust in the first release with no prior ledger | one-time genesis bootstrap | the first authoritative ledger is actually released |
 
 Single-operator, pre-release scientific development does not exhibit these
-adversaries. The first based-ring slice should declare its **minimum viable
-persistence** (owned by [Project Status](../STATUS.md)) rather than implement the
-full ledger and genesis path; that boundary is currently unstated and is itself a
-consistency gap to close.
+adversaries. Accordingly the first based-ring slice uses a **migratable
+pre-ledger store** rather than the full ledger and genesis path, as decided in
+[ADR 0003](decisions/0003-pre-ledger-persistence.md): content-addressed
+artifacts, an append-only record trail and replay are kept, while the one-time
+genesis, tamper-evident hash-linking and admission control are deferred until a
+shared/multi-writer ledger or a first authoritative release actually requires
+them.

@@ -1,0 +1,12 @@
+# Decision records (ADRs)
+
+Numbered, immutable records of *why* a design choice was made. Each is `accepted`
+unless noted; a material change creates a successor ADR rather than editing an
+accepted one.
+
+- [0001 — Design review](0001-design-review.md): the design-review decisions D1–D8.
+- [0002 — Candidate search](0002-candidate-search.md): search proposes, the verifier decides; proof and refutation both yield; non-existence needs a certificate.
+- [0003 — Pre-ledger persistence](0003-pre-ledger-persistence.md): the first slice uses a migratable pre-ledger store; the full ledger and one-time genesis are deferred.
+- [0004 — TQFT boundary and realizations](0004-tqft-boundary-and-realizations.md): the terminal object is a (2+1)d UMTC + chiral central charge `c`; an action is a *presentation* of the object; the lattice is the *primary realization*.
+- [0005 — Realization production topology](0005-realization-production-topology.md): the knowledge base is object-spined; parallel discovery streams join at the object; identity (exact) vs realization (numerical) factorization.
+- [0006 — Verification engine](0006-verification-engine.md): a solver proposes (untrusted) and a checker certifies (trusted, exact → Lean); a self-implemented certificate cascade graded by trust basis; completeness and highest-credibility are graded, lane-relative "highest-reachable + blocker" targets; no external database is ever a dependency.

@@ -611,6 +611,12 @@ fixed member list, not a claim-level `FOR_ALL` over an open domain.
 
 ## 7. Lattice realization target
 
+The lattice realization is the **primary realization target** of the project
+([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §3,
+[ADR 0006](decisions/0006-verification-engine.md) §6): the object's field-theory
+*action* is a presentation, not a realization, and the microscopic lattice model
+is what large-scale numerics verify and what materials realize.
+
 Before a Hamiltonian proposal is registered, compiled, simulated, admitted to a
 realization backend, or used as scientific evidence, a
 `RealizationTargetSpec` MUST bind one `TQFTPresentation` and state:

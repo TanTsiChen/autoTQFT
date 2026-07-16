@@ -35,6 +35,14 @@ silently treated as every TQFT it might help construct. The affirmative boundary
 grades — is fixed in
 [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md).
 
+Concretely (ADR 0004/0005): the terminal object is the UMTC together with its
+chiral central charge `c` — that pair *is* the "TQFT object." A continuum action
+is a *presentation* of the object (alongside the categorical data), **not** a
+realization; the realization is a lattice model, which is the **primary target**
+(what large-scale numerics verify and what materials realize). The knowledge base
+is spined by the object, with presentations and realizations attached as
+separately-graded claims ([ADR 0005](decisions/0005-realization-production-topology.md)).
+
 ## Exact verification
 
 Exact consistency means that required equations are evaluated in exact
@@ -58,8 +66,9 @@ The first scientific dataset is a literature-grounded reference set. It will
 contain familiar positive examples, negative examples and known obstructions,
 with exact citations and a declared verification profile for every expected
 fact. The first executable subset starts with exact fusion-rule and based-ring
-data. Its source cases may include bosonic or UMTC examples, but the collection
-is not restricted to them.
+data. Its source cases sit within the v1 scope — (2+1)d, bosonic, unitary,
+semisimple ([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §7);
+later versions extend beyond it (fermionic/spin, non-unitary, higher-dimensional).
 
 Source-level facts and executable expectations are kept separate. A paper may
 justify entering an example into the source collection; the project verifier

@@ -31,8 +31,9 @@ The difference between a verified theory result and a verified lattice result is
 
 - the **theory** (exact-algebraic) module's bar is a Lean formal-kernel proof
   (`Lean4FormalKernelProfile@v1`);
-- the **lattice** (numerical-realization) module's bar is a scoped numerical
-  evidence assessment at its top (`TARGET_SUPPORTED_WITHIN_SCOPE`).
+- the **lattice** (numerical-realization) module's bar is `LatticeNumericalBar@v1`,
+  a scoped numerical evidence assessment met at its top outcome
+  (`TARGET_SUPPORTED_WITHIN_SCOPE`).
 
 Each module sets its bar at the highest standard achievable for the kind of
 proposition it decides. "Verified" is therefore lane-relative by construction
@@ -126,8 +127,9 @@ grade has two facets, both required for the lattice bar:
   `discrimination`, `robustness`, `data_adequacy`) evaluated across a registered
   analysis family.
 
-The lattice assurance bar is `VERIFIED` (lattice, within scope) = (3a
-established) **and** (3b at top: `SUPPORTS_TARGET` × distinguishes within the
+The lattice assurance bar is `LatticeNumericalBar@v1`; it is met — `VERIFIED`
+(lattice, within scope) — when (3a established) **and** (3b at top:
+`SUPPORTS_TARGET` × distinguishes within the
 frozen hypothesis set × robust across the registered analyses × adequate data =
 `TARGET_SUPPORTED_WITHIN_SCOPE`). It is **always scope-bound** (hypothesis-set
 snapshot, analysis family, sizes) and is never promoted to an exact proof. An
@@ -253,7 +255,8 @@ grade vector, including that crosswalk.
 ## 8. Ownership and build discipline
 
 - `CORE` owns this cross-cutting taxonomy, the `VERIFIED` derivation, and the
-  `assurance_bar` binding, alongside the epistemic classes, outcome schemes and
+  `assurance_bar` binding (to be registered in the `CORE_MODEL` registry),
+  alongside the epistemic classes, outcome schemes and
   the §7 derivation rule it assembles.
 - `TYPE` owns the theory module's assurance bar; the realization owner owns the
   lattice module's bar. Each bar is a released, versioned policy.

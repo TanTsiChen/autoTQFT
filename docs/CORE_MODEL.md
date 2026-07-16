@@ -907,6 +907,12 @@ compatibility predicates for braiding, twist, duality, and ribbon data. A
 registered theorem may discharge those predicates only through an explicit
 theorem-application certificate with checked premises.
 
+Per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md), a
+`UnitaryModularTensorCategoryProfile` together with the chiral central charge `c`
+*is* the (2+1)d TQFT object; the `TypedTQFTConstructionProfile` /
+`TQFTPresentation` below are its field-theory *presentation* layer, and a lattice
+model is its *realization* (the primary target, ADR 0004 §3 / ADR 0006 §6).
+
 The categorical DAG is not the lattice-entry gate. A separate static
 `TypedTQFTConstructionProfile@v1` requires a concrete `TQFTPresentation`, known
 dimension and tangential structure, registered anomaly/invertible-sector

@@ -24,6 +24,16 @@ The durable direction is summarized by the
 - scientific records preserve provenance, versions and history; and
 - detailed architecture is learned from real vertical slices.
 
+The accepted decisions that fix this direction in detail are the numbered
+[decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
+the candidate-search boundary ([ADR 0002](decisions/0002-candidate-search.md)),
+pre-ledger persistence ([ADR 0003](decisions/0003-pre-ledger-persistence.md)), the
+TQFT type boundary and object/presentation/realization split
+([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md)), the object-spined
+realization topology ([ADR 0005](decisions/0005-realization-production-topology.md)),
+and the verification engine ([ADR 0006](decisions/0006-verification-engine.md)).
+These are `accepted` design baselines, not released capability.
+
 ## Foundation authority
 
 The repository foundation is described in the [roadmap](ROADMAP.md) and

@@ -30,13 +30,19 @@ API:
 """
 import itertools
 
+import sympy
+
 import verify_based_ring as VBR
+import verify_modular as MOD
+import numberfield as NF
 
 PROFILE = "FusionRingIdentity@v0-draft"
 
 SAME = "SAME"
 DISTINCT = "DISTINCT"
 INPUT_INVALID = "INPUT_INVALID"
+MODULAR_EQUIVALENT = "MODULAR_EQUIVALENT"
+NOT_UMTC = "NOT_UMTC"
 
 
 def _parse(spec):
@@ -182,6 +188,80 @@ def are_isomorphic(specA, specB):
             "detail": "no fusion-ring isomorphism exists (exhaustive search)"}
 
 
+# ---------------------------------------------------------------------------
+# R3b: modular-data equivalence -- the refinement of the fusion-ring sieve.
+# ---------------------------------------------------------------------------
+
+def _modular_data(check_result):
+    """The (twists, S-matrix, Gauss sum) of a PROVED UMTC, reparsed to sympy."""
+    data = check_result["data"]
+    theta = {a: sympy.sympify(v) for a, v in data["twists"].items()}
+    S = {}
+    for k, v in data["S_matrix"].items():
+        a, b = k.split(",")
+        S[(a, b)] = sympy.sympify(v)
+    return theta, S, sympy.sympify(data["central_charge_gauss"])
+
+
+def modular_equivalent(specA, specB):
+    """Refine fusion-ring identity with the gauge-invariant modular data (S, T).
+
+    Both inputs must be verified UMTCs (verify_modular PROVED). A UMTC equivalence
+    is in particular a fusion-ring isomorphism that carries the modular data, so we
+    scan the R3a isomorphisms and keep those under which BOTH the twists T and the
+    S-matrix coincide (exactly, via the number-field zero test).
+
+    Grading (honest about sufficiency):
+      DISTINCT           -- no relabeling matches (S, T): rigorously inequivalent
+                            UMTCs, because modular data is gauge-invariant. If the
+                            fusion rings already differ, that is the certificate.
+      MODULAR_EQUIVALENT -- some relabeling matches the full (S, T). This is strong
+                            evidence, NOT a proof: modular data is a complete
+                            invariant for UMTCs except for known exceptions
+                            (Mignard-Schauenburg). A rigorous SAME needs the explicit
+                            gauge equivalence on (F, R) -- R3c (future). The matching
+                            relabeling is returned as the candidate for that witness.
+      NOT_UMTC           -- a spec is not a verified UMTC; R3b compares two UMTCs.
+    """
+    ca, cb = MOD.check(specA), MOD.check(specB)
+    for tag, c in (("A", ca), ("B", cb)):
+        if c["outcome"] != MOD.PROVED:
+            return {"outcome": NOT_UMTC, "profile": PROFILE,
+                    "detail": "spec %s is not a verified UMTC (%s: %s); R3b compares two UMTCs"
+                              % (tag, c["outcome"], c["detail"])}
+
+    isos = isomorphisms(specA, specB)
+    if not isos:
+        return {"outcome": DISTINCT, "profile": PROFILE,
+                "certificate": "fusion rings are not isomorphic (R3a)",
+                "detail": "distinct already at the fusion-ring level"}
+
+    thA, SA, gA = _modular_data(ca)
+    thB, SB, gB = _modular_data(cb)
+    obj = list(thA)
+    matching = [sig for sig in isos
+                if all(NF.is_zero(thA[a] - thB[sig[a]]) for a in obj)
+                and all(NF.is_zero(SA[(a, b)] - SB[(sig[a], sig[b])])
+                        for a in obj for b in obj)]
+
+    if matching:
+        return {"outcome": MODULAR_EQUIVALENT, "profile": PROFILE,
+                "n_matches": len(matching), "witness_relabeling": matching[0],
+                "sufficiency": "modular data (S, T) coincide under this relabeling; a "
+                               "complete invariant for UMTCs except for known exceptions "
+                               "(Mignard-Schauenburg). A rigorous equivalence certificate is "
+                               "the explicit gauge equivalence on (F, R) -- R3c (future).",
+                "detail": "indistinguishable by modular data under %d relabeling(s)"
+                          % len(matching)}
+
+    # Fusion-isomorphic, but no relabeling carries the modular data: rigorously
+    # distinct UMTCs (same fusion ring, different (S, T)).
+    return {"outcome": DISTINCT, "profile": PROFILE,
+            "certificate": "fusion-isomorphic but no relabeling matches the modular data (S, T)",
+            "central_charge_gauss": [str(gA), str(gB)],
+            "detail": "distinct UMTCs: identical fusion ring, inequivalent modular data"}
+
+
 if __name__ == "__main__":
     import json
     import os
@@ -235,3 +315,46 @@ if __name__ == "__main__":
         "canonical key must separate non-isomorphic rings"
 
     print("all R3a identity self-tests passed")
+
+    # ---- R3b: modular-data equivalence (on the braided/modular fixtures) ----
+    def loadb(name):
+        with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
+            return json.load(fh)
+
+    bfib, bising, bsem, btoric = (loadb("fibonacci"), loadb("ising"),
+                                  loadb("semion"), loadb("toric_code"))
+    # toric code sharpens the coarse sieve: fusion-ring Aut = S_3 (6), but only the
+    # twist-preserving Z_2 (f has theta=-1, so it is pinned; e,m may swap) is a
+    # modular auto-equivalence -> n_matches must be 2, not 6.
+    cases = [
+        ("fib   vs fib",   bfib,  bfib,  MODULAR_EQUIVALENT, 1),
+        ("ising vs ising", bising, bising, MODULAR_EQUIVALENT, 1),
+        ("toric vs toric", btoric, btoric, MODULAR_EQUIVALENT, 2),
+        ("fib   vs ising", bfib,  bising, DISTINCT, None),
+        ("semion vs fib",  bsem,  bfib,  DISTINCT, None),
+    ]
+    print("\nmodular-data equivalence (R3b):")
+    for label, A, B, exp_out, exp_n in cases:
+        r = modular_equivalent(A, B)
+        n = r.get("n_matches")
+        note = ("%d modular match(es)" % n) if n is not None else r.get("certificate", "")
+        print("  %-15s -> %-18s %s" % (label, r["outcome"], note))
+        assert r["outcome"] == exp_out, (label, r)
+        if exp_n is not None:
+            assert n == exp_n, (label, "got", n, "expected", exp_n)
+
+    # Pure modular discrimination: semion vs anti-semion share the fusion ring (Z_2)
+    # and the (real) S-matrix, but differ in the twist (theta_s = i vs -i; c = 1 vs
+    # -1). R3a cannot separate them; R3b must, via the T-matrix -> DISTINCT.
+    anti_semion = dict(bsem)
+    anti_semion["r_symbols"] = {"s|s|1": "-I"}
+    r = modular_equivalent(bsem, anti_semion)
+    print("  %-15s -> %-18s %s" % ("semion vs anti", r["outcome"], r.get("certificate", "")))
+    assert r["outcome"] == DISTINCT and "modular data" in r["certificate"], r
+    assert len(isomorphisms(bsem, anti_semion)) == 1, "fusion rings ARE isomorphic (both Z_2)"
+
+    # The headline refinement, stated as an assertion: R3a(toric)=6, R3b(toric)=2.
+    assert len(automorphisms(btoric)) == 6
+    assert modular_equivalent(btoric, btoric)["n_matches"] == 2
+
+    print("all R3b modular-equivalence self-tests passed")

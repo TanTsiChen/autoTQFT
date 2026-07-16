@@ -51,20 +51,32 @@ Each higher checker runs the lower one first as a necessary condition.
   H³(Z₃, U(1)) associator cocycles); multiplicity → `UNSUPPORTED`. This is the
   discovery direction (produce the data), atop the checkers (verify the data).
 
-## Object identity (R3a, ADR 0007)
+## Object identity — the linchpin (R3, ADR 0007)
 
-- `identity.py` — the linchpin primitive: when are two objects THE SAME? At the
-  fusion-ring level this is a **fusion-ring isomorphism** — a unit-preserving basis
-  bijection preserving every fusion coefficient — decided exactly in integer
+- `identity.py` — the linchpin primitive: when are two objects THE SAME? Two graded
+  layers, each rigorous.
+
+  **R3a — fusion-ring identity.** A **fusion-ring isomorphism** (a unit-preserving
+  basis bijection preserving every fusion coefficient), decided exactly in integer
   arithmetic, rigorous both ways: an isomorphism is a checked witness (`SAME`), an
   exhaustive search finding none is a certificate (`DISTINCT`, with the
   distinguishing invariant). `canonical_form` gives a relabel-invariant key — the
-  join primitive for dedup / novelty. Validated against the hand-derived
-  automorphism groups: Vec 1, semion/Fibonacci/Ising 1, Z₃ 2 (`Aut(Z₃)`), toric
-  code 6 (`S₃`, permuting e,m,f), Vec_S₃ 6 (`Aut(S₃)`). This identity is only
-  *necessary* for UMTC equivalence — the toric code's fusion-automorphism S₃
-  collapses to Z₂ once the twists are imposed — so it is the coarse first sieve
-  the modular-data refinement (R3b) will sharpen.
+  join primitive for dedup / novelty. Validated against hand-derived automorphism
+  groups: Vec/Fibonacci/Ising 1, Z₃ 2 (`Aut(Z₃)`), toric code 6 (`S₃`, permuting
+  e,m,f), Vec_S₃ 6 (`Aut(S₃)`).
+
+  **R3b — modular-data refinement.** Fusion-ring identity is only *necessary* for
+  UMTC equivalence, so `modular_equivalent` sharpens it with the gauge-invariant
+  modular data: it scans the R3a isomorphisms and keeps those carrying both the
+  twists **T** and the **S-matrix** (exactly, via the number-field zero test).
+  `DISTINCT` when none match (rigorously inequivalent UMTCs — modular data is
+  gauge-invariant); `MODULAR_EQUIVALENT` when some relabeling matches (strong
+  evidence, *not* a proof — modular data is complete for UMTCs except for the known
+  Mignard–Schauenburg exceptions; a rigorous certificate is the R3c gauge witness,
+  future). The refinement is concrete: the toric code's fusion-automorphism S₃ (6)
+  collapses to the twist-preserving Z₂ (2), and semion vs anti-semion — identical
+  fusion ring and S-matrix — are separated by the twist alone (θ_s = i vs −i,
+  c = 1 vs −1).
 
 ## The Lean (E4) lane — based-ring rung
 

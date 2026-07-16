@@ -29,6 +29,17 @@ profile predicates, the topological data and the record model — are what matte
 
 Each higher checker runs the lower one first as a necessary condition.
 
+## Cheap obstructions (the cascade's cheap tier, ADR 0006 §3)
+
+- `obstructions.py` — rigorous NECESSARY conditions that rule out a braided/modular
+  categorification of a fusion ring *without* the pentagon/hexagon solve:
+  **commutative fusion** (braided ⇒ a commutative Grothendieck ring; self-contained)
+  and **FPdim(C) is a d-number** (Etingof–Nikshych–Ostrik). A failure is a cheap
+  non-existence certificate — e.g. `Vec_S₃ → OBSTRUCTED` (non-commutative, so not
+  braidable) — while passing every condition is *not* existence. Each condition
+  records its trust basis (a directly-proved condition is more self-contained than
+  one resting on a cited theorem).
+
 ## The Lean (E4) lane — based-ring rung
 
 - `lean/BasedRing.lean` — the audited generic kernel (`BasedRingProfile@v1` as a

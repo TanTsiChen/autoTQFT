@@ -1,0 +1,18 @@
+{
+  "schema_version": "BasedRingPresentationSpec@v1",
+  "convention_version": "autotqft-basedring-conventions@v0-draft",
+  "basis_labels": ["1", "w", "w2"],
+  "unit_label": "1",
+  "dual": { "1": "1", "w": "w2", "w2": "w" },
+  "fusion_coefficients": [
+    { "a": "1", "b": "1", "c": "1", "n": 1 },
+    { "a": "1", "b": "w", "c": "w", "n": 1 },
+    { "a": "1", "b": "w2", "c": "w2", "n": 1 },
+    { "a": "w", "b": "1", "c": "w", "n": 1 },
+    { "a": "w", "b": "w", "c": "w", "n": 1 },
+    { "a": "w", "b": "w2", "c": "1", "n": 1 },
+    { "a": "w2", "b": "1", "c": "w2", "n": 1 },
+    { "a": "w2", "b": "w", "c": "1", "n": 1 },
+    { "a": "w2", "b": "w2", "c": "w", "n": 1 }
+  ]
+}

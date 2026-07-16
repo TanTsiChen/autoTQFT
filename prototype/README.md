@@ -51,6 +51,21 @@ Each higher checker runs the lower one first as a necessary condition.
   H³(Z₃, U(1)) associator cocycles); multiplicity → `UNSUPPORTED`. This is the
   discovery direction (produce the data), atop the checkers (verify the data).
 
+## Object identity (R3a, ADR 0007)
+
+- `identity.py` — the linchpin primitive: when are two objects THE SAME? At the
+  fusion-ring level this is a **fusion-ring isomorphism** — a unit-preserving basis
+  bijection preserving every fusion coefficient — decided exactly in integer
+  arithmetic, rigorous both ways: an isomorphism is a checked witness (`SAME`), an
+  exhaustive search finding none is a certificate (`DISTINCT`, with the
+  distinguishing invariant). `canonical_form` gives a relabel-invariant key — the
+  join primitive for dedup / novelty. Validated against the hand-derived
+  automorphism groups: Vec 1, semion/Fibonacci/Ising 1, Z₃ 2 (`Aut(Z₃)`), toric
+  code 6 (`S₃`, permuting e,m,f), Vec_S₃ 6 (`Aut(S₃)`). This identity is only
+  *necessary* for UMTC equivalence — the toric code's fusion-automorphism S₃
+  collapses to Z₂ once the twists are imposed — so it is the coarse first sieve
+  the modular-data refinement (R3b) will sharpen.
+
 ## The Lean (E4) lane — based-ring rung
 
 - `lean/BasedRing.lean` — the audited generic kernel (`BasedRingProfile@v1` as a

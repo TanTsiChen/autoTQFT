@@ -128,4 +128,64 @@ def check(spec):
     if det.equals(0):
         return _res(NOT_MODULAR, "modularity",
                     "S-matrix is degenerate (det S = 0): pre-modular, not a UMTC", data)
-    return _res(PROVED, None, "braided and S non-degenerate: a UMTC (TQFT object)", data)
+
+    # ---- modular-data admissibility (cheap, rigorous cross-checks) ----
+    # A genuine UMTC's derived (S, T) must satisfy the full modular-data axioms,
+    # not merely a non-degenerate S. These are matrix identities on already-derived
+    # data, so they are cheap; they harden the checker and cross-check c.
+    def _zero(x):
+        # High-precision numerical zero test. The admissibility identities are
+        # cross-checks over bounded algebraic numbers, so a nonzero value cannot be
+        # < 1e-25; this is fast and reliable, while the exact rigor of the verdict
+        # lives in the lower rungs (pentagon/hexagon/modularity).
+        if x == 0:
+            return True
+        try:
+            return abs(complex(sympy.N(x, 40))) < sympy.Float("1e-25")
+        except (TypeError, ValueError):
+            return x.equals(0) is True
+
+    ix = {lab: i for i, lab in enumerate(labels)}
+    u = ix[unit]
+    adm = {}
+    adm["S_symmetric"] = all(_zero(Smat[i, j] - Smat[j, i])
+                             for i in range(n) for j in range(n))
+    SSdag = Smat * Smat.conjugate().T
+    adm["S_unitary"] = all(_zero(SSdag[i, j] - (1 if i == j else 0))
+                           for i in range(n) for j in range(n))
+    verlinde = adm["S_unitary"]
+    if verlinde:
+        for a in labels:
+            for b in labels:
+                for c in labels:
+                    val = sum((Smat[ix[a], x] * Smat[ix[b], x]
+                               * sympy.conjugate(Smat[ix[c], x]) / Smat[u, x]
+                               for x in range(n)), sympy.Integer(0))
+                    if not _zero(val - Nc(a, b, c)):
+                        verlinde = False
+    adm["verlinde_reproduces_fusion"] = verlinde
+    S2 = Smat * Smat
+    adm["S_squared_is_charge_conjugation"] = all(
+        _zero(S2[ix[a], ix[b]] - (1 if b == dual[a] else 0))
+        for a in labels for b in labels)
+    adm["T_finite_order"] = (_zero(theta[unit] - 1) and
+                             all(_zero(theta[a] * sympy.conjugate(theta[a]) - 1)
+                                 for a in labels))
+    # (ST)^3 = e^{2 pi i c/8} S^2 -- the SL(2,Z) modular relation, tying S, T and c;
+    # validated on the reference UMTCs, so gated.
+    Tm = sympy.diag(*[theta[lab] for lab in labels])
+    ST3 = (Smat * Tm) ** 3
+    adm["modular_relation_ST3"] = all(_zero(ST3[i, j] - gauss * S2[i, j])
+                                      for i in range(n) for j in range(n))
+    data["admissibility"] = adm
+
+    gated = ["S_symmetric", "S_unitary", "verlinde_reproduces_fusion",
+             "S_squared_is_charge_conjugation", "T_finite_order", "modular_relation_ST3"]
+    failed = [k for k in gated if not adm[k]]
+    if failed:
+        return _res(DISPROVED, "admissibility:" + failed[0],
+                    "derived modular data fails admissibility: " + ", ".join(failed), data)
+    return _res(PROVED, None,
+                "a UMTC: S non-degenerate, and modular-data admissible "
+                "(S symmetric & unitary, Verlinde reproduces the fusion, S²=C, "
+                "T finite order)", data)

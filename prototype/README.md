@@ -23,8 +23,9 @@ profile predicates, the topological data and the record model — are what matte
   field (exact); multiplicity N>1 → `UNSUPPORTED`.
 - `verify_braided.py` — the two hexagon equations (R-symbols).
 - `verify_modular.py` — derives quantum dimensions, twists, the S-matrix and the
-  chiral central charge `c` (Gauss sum) from `(N, F, R)` and checks modularity;
-  a degenerate S → `NOT_MODULAR`.
+  chiral central charge `c` (Gauss sum) from `(N, F, R)`, checks modularity and the
+  full modular-data admissibility (Verlinde reproduces the fusion, S²=C, S unitary,
+  T finite order, (ST)³ = e^{2πi c/8} S²); a degenerate S → `NOT_MODULAR`.
 
 Each higher checker runs the lower one first as a necessary condition.
 

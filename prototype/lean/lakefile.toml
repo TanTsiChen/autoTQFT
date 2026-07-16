@@ -1,0 +1,9 @@
+name = "autotqft-basedring"
+defaultTargets = ["BasedRing"]
+
+# No dependencies: the based-ring profile needs only Lean 4 core (finite
+# decidable arithmetic). mathlib enters later, at the fusion-category /
+# number-field layer, not here.
+
+[[lean_lib]]
+name = "BasedRing"

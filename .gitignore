@@ -19,6 +19,7 @@ __pycache__/
 .ruff_cache/
 node_modules/
 target/
+.lake/
 
 # Local autoTQFT runtime state; committed fixtures belong under tests/fixtures/
 .autotqft/

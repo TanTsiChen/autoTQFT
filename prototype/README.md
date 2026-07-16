@@ -40,6 +40,17 @@ Each higher checker runs the lower one first as a necessary condition.
   records its trust basis (a directly-proved condition is more self-contained than
   one resting on a cited theorem).
 
+## Categorification solver (L1, ADR 0006)
+
+- `categorify.py` — given a fusion ring (no F-symbols), *propose* F-symbols by
+  solving the pentagon equations (sympy, untrusted), then *certify* each candidate
+  with the L0 pentagon checker plus a non-degeneracy check — trust rests on the
+  checker, not the solver. A cheap d-number obstruction can refute categorifiability
+  first. From the fusion rules alone it returns every categorification: Fibonacci →
+  2 branches (unitary + non-unitary Yang–Lee, a Galois orbit), Z₃ → 3 (the
+  H³(Z₃, U(1)) associator cocycles); multiplicity → `UNSUPPORTED`. This is the
+  discovery direction (produce the data), atop the checkers (verify the data).
+
 ## The Lean (E4) lane — based-ring rung
 
 - `lean/BasedRing.lean` — the audited generic kernel (`BasedRingProfile@v1` as a

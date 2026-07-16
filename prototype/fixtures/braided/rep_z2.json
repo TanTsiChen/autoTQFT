@@ -1,0 +1,46 @@
+{
+  "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft",
+  "convention_version": "autotqft-braided-conventions@v0-draft",
+  "number_field": "Q",
+  "basis_labels": [
+    "1",
+    "e"
+  ],
+  "unit_label": "1",
+  "dual": {
+    "1": "1",
+    "e": "e"
+  },
+  "fusion_coefficients": [
+    {
+      "a": "1",
+      "b": "1",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "e",
+      "c": "e",
+      "n": 1
+    },
+    {
+      "a": "e",
+      "b": "1",
+      "c": "e",
+      "n": 1
+    },
+    {
+      "a": "e",
+      "b": "e",
+      "c": "1",
+      "n": 1
+    }
+  ],
+  "f_symbols": {
+    "e|e|e|e|1|1": "1"
+  },
+  "r_symbols": {
+    "e|e|1": "1"
+  }
+}

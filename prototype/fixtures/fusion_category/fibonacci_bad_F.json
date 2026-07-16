@@ -1,0 +1,23 @@
+{
+  "schema_version": "FusionCategoryPresentationSpec@v1-draft",
+  "convention_version": "autotqft-fusioncat-conventions@v0-draft",
+  "derived_from": "fusion_category/fibonacci.json (F^{ttt}_t sign flipped on the tau,tau entry)",
+  "number_field": "Q(GoldenRatio) and its sqrt",
+  "basis_labels": ["1", "tau"],
+  "unit_label": "1",
+  "dual": { "1": "1", "tau": "tau" },
+  "fusion_coefficients": [
+    { "a": "1", "b": "1", "c": "1", "n": 1 },
+    { "a": "1", "b": "tau", "c": "tau", "n": 1 },
+    { "a": "tau", "b": "1", "c": "tau", "n": 1 },
+    { "a": "tau", "b": "tau", "c": "1", "n": 1 },
+    { "a": "tau", "b": "tau", "c": "tau", "n": 1 }
+  ],
+  "f_symbols": {
+    "tau|tau|tau|tau|1|1": "1/GoldenRatio",
+    "tau|tau|tau|tau|1|tau": "1/sqrt(GoldenRatio)",
+    "tau|tau|tau|tau|tau|1": "1/sqrt(GoldenRatio)",
+    "tau|tau|tau|tau|tau|tau": "1/GoldenRatio",
+    "tau|tau|tau|1|tau|tau": "1"
+  }
+}

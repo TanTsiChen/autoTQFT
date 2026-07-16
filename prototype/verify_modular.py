@@ -177,10 +177,15 @@ def check(spec):
     ST3 = (Smat * Tm) ** 3
     adm["modular_relation_ST3"] = all(_zero(ST3[i, j] - gauss * S2[i, j])
                                       for i in range(n) for j in range(n))
+    # ribbon: the twist of the dual equals the twist (theta_a = theta_{a*}).
+    adm["twist_dual_symmetric"] = all(_zero(theta[a] - theta[dual[a]]) for a in labels)
+    # anomaly: the central charge is well-defined, |gauss| = 1 (p+ p- = D^2).
+    adm["central_charge_welldefined"] = _zero(gauss * sympy.conjugate(gauss) - 1)
     data["admissibility"] = adm
 
     gated = ["S_symmetric", "S_unitary", "verlinde_reproduces_fusion",
-             "S_squared_is_charge_conjugation", "T_finite_order", "modular_relation_ST3"]
+             "S_squared_is_charge_conjugation", "T_finite_order", "modular_relation_ST3",
+             "twist_dual_symmetric", "central_charge_welldefined"]
     failed = [k for k in gated if not adm[k]]
     if failed:
         return _res(DISPROVED, "admissibility:" + failed[0],

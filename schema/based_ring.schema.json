@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotqft.invalid/schema/based_ring.schema.json",
+  "title": "BasedRingPresentationSpec@v1",
+  "description": "DRAFT STUB, not released. Canonical input payload for BasedRingProfile@v1 per docs/THEORY_AND_REALIZATION_CONTRACTS.md section 3.1. Validates shape only; the profile checks (finiteness, unit, associativity, duality, Frobenius reciprocity) and canonical-byte rules (docs/WRITE_PROTOCOL_AND_INTEGRITY.md section 7) are enforced elsewhere.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "convention_version",
+    "basis_labels",
+    "unit_label",
+    "dual",
+    "fusion_coefficients"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "BasedRingPresentationSpec@v1"
+    },
+    "convention_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registered convention-profile id and version governing labels, ordering, duality and multiplicity conventions."
+    },
+    "basis_labels": {
+      "type": "array",
+      "description": "Finite, ordered, unique simple-object labels. Array order is canonical and significant.",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "unit_label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The distinguished simple tensor unit. Must be a member of basis_labels (checked by the verifier, not by this schema)."
+    },
+    "dual": {
+      "type": "object",
+      "description": "Duality involution on labels: label -> dual label. Must be a permutation of basis_labels with dual(dual(a))=a and dual(unit)=unit (checked by BasedRingProfile@v1).",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "fusion_coefficients": {
+      "type": "array",
+      "description": "Sparse nonnegative integer coefficients N[a,b,c] = multiplicity of c in a*b. Entries with multiplicity 0 are omitted. Canonicalization rule (not enforced here): entries sorted lexicographically by the basis-index of (a,b,c).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["a", "b", "c", "n"],
+        "properties": {
+          "a": { "type": "string", "minLength": 1, "description": "left factor label" },
+          "b": { "type": "string", "minLength": 1, "description": "right factor label" },
+          "c": { "type": "string", "minLength": 1, "description": "fusion outcome label" },
+          "n": { "type": "integer", "minimum": 1, "description": "multiplicity; nonzero by sparsity convention" }
+        }
+      }
+    }
+  }
+}

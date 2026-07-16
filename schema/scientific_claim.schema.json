@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotqft.invalid/schema/scientific_claim.schema.json",
+  "title": "ScientificClaim",
+  "description": "DRAFT STUB, not released. The immutable claim envelope of docs/CORE_MODEL.md section 2. Faithful to the current field list; adds no fields. The required/optional split below is provisional: the true conditional-required rules depend on claim_class and epistemic route and are owned by CORE.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id_and_version",
+    "claim_id",
+    "claim_class_id_and_version",
+    "subject_refs",
+    "proposition_id_and_version",
+    "subject_domain_scope",
+    "quantifier_spec",
+    "asserted_outcome",
+    "epistemic_class_id_and_version",
+    "method_ref",
+    "method_assurance_profile_ref",
+    "producer_ref",
+    "provenance_ref",
+    "created_at"
+  ],
+  "properties": {
+    "schema_id_and_version": { "type": "string", "minLength": 1 },
+    "claim_id": { "type": "string", "minLength": 1 },
+    "claim_class_id_and_version": {
+      "type": "string",
+      "description": "Registered claim class, e.g. PREDICATE_EVALUATION@v1; identifies semantic content and permitted outcome scheme."
+    },
+    "subject_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "description": "Immutable artifacts or versioned presentations the claim ranges over. A mutable display name is not a subject."
+    },
+    "proposition_id_and_version": { "type": "string", "minLength": 1 },
+    "proposition_parameters": {
+      "description": "Optional parameters of the open predicate.",
+      "type": ["object", "null"]
+    },
+    "object_refs_or_exact_value": {
+      "description": "Present when the predicate has an object/value; for a run-produced structured value this is the exact data digest."
+    },
+    "subject_domain_scope": {
+      "type": "string",
+      "description": "What the assertion ranges over, e.g. CONCRETE_PRESENTATION, DECLARED_COMPLETION_PROBLEM, ENUMERATED_PRESENTATION_DOMAIN, BOUNDED_PARAMETER_REGION, FINITE_NUMERICAL_DATASET."
+    },
+    "quantifier_spec": {
+      "type": "object",
+      "description": "Sole owner of the logical quantifier.",
+      "additionalProperties": true,
+      "required": ["quantifier"],
+      "properties": {
+        "quantifier": { "enum": ["GROUND", "EXISTS", "FOR_ALL"] },
+        "bound_variables": { "type": "array", "items": { "type": "string" } },
+        "exact_domain_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "asserted_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome_scheme_id_and_version", "value_or_axes"],
+      "properties": {
+        "outcome_scheme_id_and_version": {
+          "type": "string",
+          "description": "e.g. EXACT_SCIENTIFIC_OUTCOME@v1 or NUMERICAL_EVIDENCE_ASSESSMENT@v1."
+        },
+        "value_or_axes": {
+          "description": "A scalar outcome (e.g. PROVED) for exact schemes, or an axes object for the numerical scheme.",
+          "type": ["string", "object"]
+        }
+      }
+    },
+    "epistemic_class_id_and_version": {
+      "type": "string",
+      "description": "Assertion route, e.g. RELEASED_EXACT_ENGINE, FORMAL_PROOF_ASSISTANT, LITERATURE_IMPORT. Must not encode the same dimension as claim_class."
+    },
+    "mathematical_verification_profile_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "method_ref": {
+      "type": "string",
+      "description": "Versioned algorithm or submission route. Does not imply an assurance level."
+    },
+    "method_assurance_profile_ref": {
+      "type": "string",
+      "description": "The one explicit method-assurance profile bound by every claim (the assurance bar in CREDIBILITY_GRADING terms)."
+    },
+    "method_assurance_evidence_ref": {
+      "type": ["string", "null"],
+      "description": "Absent only when the assurance profile explicitly represents an unassured proposal/import/human route."
+    },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } },
+    "run_ref": {
+      "type": ["string", "null"],
+      "description": "ExecutionRunRecord; required when run-produced."
+    },
+    "governance_refs": { "type": "array", "items": { "type": "string" } },
+    "dependency_claim_refs": { "type": "array", "items": { "type": "string" } },
+    "dependency_artifact_refs": { "type": "array", "items": { "type": "string" } },
+    "producer_ref": { "type": "string", "minLength": 1 },
+    "provenance_ref": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "minLength": 1 }
+  }
+}

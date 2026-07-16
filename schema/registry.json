@@ -1,0 +1,23 @@
+{
+  "registry_status": "draft-stub",
+  "description": "Stub of the schema-ownership registry in docs/CORE_MODEL.md section 1. Each entry binds one type id to one owner document and one schema file. A released registry additionally binds a schema content digest per docs/WRITE_PROTOCOL_AND_INTEGRITY.md section 7; digests are omitted here because these schemas are not released.",
+  "owners": {
+    "CORE": "docs/CORE_MODEL.md",
+    "TYPE": "docs/THEORY_AND_REALIZATION_CONTRACTS.md",
+    "BENCH": "docs/BENCHMARK_STRATEGY.md"
+  },
+  "types": [
+    {
+      "type_id": "BasedRingPresentationSpec@v1",
+      "owner": "TYPE",
+      "schema": "based_ring.schema.json",
+      "status": "draft"
+    },
+    {
+      "type_id": "ScientificClaim",
+      "owner": "CORE",
+      "schema": "scientific_claim.schema.json",
+      "status": "draft"
+    }
+  ]
+}

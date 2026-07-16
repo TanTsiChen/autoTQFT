@@ -30,3 +30,30 @@ table.
 Risks are not scientific verdicts. A risk closes only when the owning component
 has evidence appropriate to the stated failure mode; rewriting prose alone does
 not close it.
+
+## Threat model and deferred adversarial controls
+
+The risks above are scientific and operational. Several drafted mechanisms —
+the ledger-genesis bootstrap
+([verifier trust](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) §9.1), Byzantine
+tamper-evidence and privacy-receipt acyclicity
+([write protocol](WRITE_PROTOCOL_AND_INTEGRITY.md) §2, §4), and benchmark
+anti-cheating ([benchmark strategy](BENCHMARK_STRATEGY.md)) — instead address an
+**adversarial** threat model the project has not yet stated. Until it is stated
+and shown to apply, that depth is scope-tangential (ADR
+[0001](decisions/0001-design-review.md) D7) and is retained as a design sketch,
+not a current-milestone obligation.
+
+The adversarial assumptions to make explicit before those controls are built out:
+
+| Assumed adversary | Control it justifies | Activates when |
+|---|---|---|
+| A writer forging or reordering committed history | hash-linked tamper-evident ledger, writer attestation | a shared/multi-party ledger with untrusted writers exists |
+| A self-improving generator gaming its own evaluator | protected holdout, anti-cheating gate, evaluator isolation | an automated generator is scored against a protected benchmark |
+| Circular trust in the first release with no prior ledger | one-time genesis bootstrap | the first authoritative ledger is actually released |
+
+Single-operator, pre-release scientific development does not exhibit these
+adversaries. The first based-ring slice should declare its **minimum viable
+persistence** (owned by [Project Status](../STATUS.md)) rather than implement the
+full ledger and genesis path; that boundary is currently unstated and is itself a
+consistency gap to close.

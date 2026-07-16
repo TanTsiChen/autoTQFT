@@ -63,15 +63,22 @@ identified reliably.
 
 ## Push policy
 
-Pushes may be automatic, but are milestone-oriented rather than continuous.
-A push is due when either:
+The [repository governance policy](docs/REPOSITORY_GOVERNANCE.md) owns the push
+rules — milestone- or commit-count-triggered, with the unpushed-commit ceiling.
+Use standard Git; the repository implements no custom push framework.
 
-- a declared milestone is complete; or
-- the branch has accumulated 15 local commits since its upstream point.
+## Repository layout
 
-The branch must never accumulate more than 20 unpushed commits. Every push
-requires a clean working tree and all currently available checks. Use standard
-Git; the repository does not implement a custom push framework.
+- `docs/` — principles, overviews, contracts and design drafts;
+  `docs/decisions/` holds ADRs; `docs/README.md` is the map.
+- `schema/` — machine-readable schema stubs and examples (draft, not released).
+- `scripts/` — the repository privacy lint and its test.
+- root — the landing `README.md`, `STATUS.md`, `PROJECT_CONTINUITY.md` and this
+  guide.
+
+Scientific code and released contracts get their own top-level directories when
+the first slice needs them; the layout is learned from real slices, not fixed up
+front.
 
 ## Privacy
 

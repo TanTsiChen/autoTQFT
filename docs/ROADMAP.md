@@ -114,6 +114,15 @@ Only after the vertical slices work should the project optimize broad search,
 parallel verification, independent implementations, large numerical studies,
 disaster recovery and public release qualification.
 
+The roadmap decomposes into two enterprises that scale differently and are
+planned separately: **populating the database to the current ceiling** — an
+automated activity bounded by compute once the rules exist — and **raising the
+ceiling** by authoring new profiles and formal checkers, a human
+formal-methods effort. The reachable verification level of any result equals the
+coverage of the released rule and checker library, so building that library is
+the critical path, not compute or candidate volume (ADR
+[0001](decisions/0001-design-review.md) D6).
+
 A future major version may add material proposals. The current system preserves
 the provenance and type boundaries needed for that extension but does not
 implement material search, synthesis ranking or experimental claims.

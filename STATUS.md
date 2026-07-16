@@ -111,7 +111,15 @@ These are inputs to the tasks above, not current blockers or settled design:
 - the amount of independent fixture reconstruction required for the first
   executable snapshot; and
 - the minimum admission evidence required before the exact slice may be called
-  a released scientific capability rather than a prototype.
+  a released scientific capability rather than a prototype;
+- the first slice's **minimum viable persistence**: whether based-ring claims are
+  stored in a simplified pre-ledger form or must first implement the full write
+  protocol and one-time genesis — the task order and the integrity drafts
+  currently disagree (see the [risk register](docs/RISK_REGISTER.md) threat
+  model); and
+- the **north-star success metric** for the autonomous goal — for example
+  verified entries per human-review-hour, the fraction of entries at their
+  reachable ceiling, and human events per entry trending to zero.
 
 Exploratory design documents contain candidate answers. An item becomes current
 direction only when its owning task reviews and adopts it.

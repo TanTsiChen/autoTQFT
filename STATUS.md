@@ -17,11 +17,11 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | T0 reference asset and the first exact based-ring vertical slice |
-| Active scientific task | None; `TASK-0001` is the next accepted task |
-| Last completed milestone | D0 repository foundation |
-| Released scientific capability | None; no TQFT consistency profile or scientific dataset has been released |
-| Blockers | None; the open T0 choices below must be resolved by their owning tasks |
+| Current stage | First based-ring vertical slice landed as a prototype; formal T0 scope and sourced curation still owed |
+| Active scientific task | Prototype slice landed (substance of `TASK-0003`/`TASK-0005`); next accepted formal task is `TASK-0001` (T0 scope) |
+| Last completed milestone | Based-ring prototype slice — exact (E2) engine + Lean (E4) lane, replayable, pushed |
+| Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
+| Blockers | None |
 
 ## Completed work
 
@@ -52,6 +52,32 @@ authority routing.
 Evidence: commit `014f255`. The search design remains a hypothesis to test only
 after T0 and the first exact verifier slice.
 
+### Based-ring prototype vertical slice
+
+A thin end-to-end scientific slice now exists, built as a user-directed tracer
+bullet ahead of the formal `TASK-0001`/`TASK-0002` scoping:
+
+- an exact `BasedRingProfile@v1` engine (`prototype/verify_based_ring.py`)
+  returning PROVED / DISPROVED / INPUT_INVALID / INPUT_INCOMPLETE with a
+  localized counterexample, at `EXACT_CERTIFIED`;
+- a Lean 4 counterpart (`prototype/lean/BasedRing.lean`) certifying the same
+  axioms in the kernel (`decide` / `native_decide`), which raises a presentation
+  to `VERIFIED` for the theory lane; reproducible `lake` target, toolchain pinned;
+- an 11-example test set (7 positive, 2 refutation, 2 input-failure) spanning the
+  physics-chosen cases, each with the expected outcome and replayable;
+- a pre-ledger content-addressed store, append-only records and replay
+  (`prototype/store.py`, per [ADR 0003](docs/decisions/0003-pre-ledger-persistence.md)),
+  with one query/dossier.
+
+Evidence: commits `35e4a21`, `78bb39b`, `ff78f90`, `94af487`.
+
+This is a PROTOTYPE, not a released capability. Still owed for release grade:
+authoritative-source locators and independent curation review for the fixtures
+(`TASK-0002`), the formal T0 scope document (`TASK-0001`), the UNSUPPORTED /
+non-simple-unit boundary, and the release admission bar. The two engines check
+the same axioms and agree on their overlap, so the `EXACT_CERTIFIED` → `VERIFIED`
+elevation is sound for the based-ring layer.
+
 ## Current execution direction
 
 - Build known examples before novel search. The
@@ -79,8 +105,12 @@ based rings. Source assertions, curated expectations and observed verifier
 results remain separate. The minimal knowledge record and verifier are
 coordinated deliverables of the same stage, but they are not themselves T0.
 
-The milestone is not complete. No initial fixture list, machine-readable T0
-snapshot or exact verifier has yet been released.
+The milestone is not complete as a RELEASED capability. A prototype exact
+verifier, a Lean certificate lane and an 11-example fixture set now exist (see
+the completed-work entry above), but they are not yet release-graded: the formal
+T0 scope, authoritative-source curation and independent review remain owed. The
+prototype was built as a vertical slice ahead of the formal task dependency
+order; `TASK-0001`/`TASK-0002` will retro-fit it toward release grade.
 
 ## Ordered work
 
@@ -92,10 +122,10 @@ defines its requirements.
 |---:|---|---|---|---|---|
 | 1 | `TASK-0001` | `queued` | Define and review the T0 v0 scope and stage exit criteria | — | The document selects the reference roles, executable based-ring scope, source and convention requirements, positive/negative/boundary coverage, versioning rule, coordinated slice boundary and explicit exclusions |
 | 2 | `TASK-0002` | `queued` | Curate the initial source inventory and select seed cases | `TASK-0001` | Every selected case has an authoritative exact source and locator, assumptions and object type, recorded conventions, an independent curation review and a declared collection role |
-| 3 | `TASK-0003` | `queued` | Define the canonical based-ring input and first exact verification profile | `TASK-0001`; iterates with `TASK-0002` | Applicable exact obligations, convention choices, supported scope, input failures, refutations and unresolved outcomes are explicit and scientifically reviewed; success is not promoted to a fusion-category or TQFT claim |
-| 4 | `TASK-0004` | `queued` | Produce the first executable T0 snapshot | `TASK-0002`, `TASK-0003` | One versioned manifest separates the broad inventory, executable fixtures and challenge or unsupported entries; every executable or derived fixture binds its applicable exact payload, source or derivation, convention translation and atomic curated expectation |
-| 5 | `TASK-0005` | `queued` | Implement the Lean-backed based-ring verifier slice | `TASK-0003`, `TASK-0004` | Representative acceptance, exact-refutation, malformed/input-failure, incomplete and unsupported/nonapplicable cases replay deterministically with the correct scoped outcome, while the boundary between Lean authority and auxiliary computation remains explicit |
-| 6 | `TASK-0006` | `queued` | Define and implement the minimal knowledge record, one query and one dossier | `TASK-0002`, `TASK-0003`; iterates with `TASK-0004` and may run alongside `TASK-0005` | Records bound to the same T0 snapshot distinguish candidate identity, source fact, curated expectation, observed evidence, verifier identity, profile, status and history; one query and one provenance-linked dossier use those records |
+| 3 | `TASK-0003` | `in_progress` | Define the canonical based-ring input and first exact verification profile | `TASK-0001`; iterates with `TASK-0002` | Applicable exact obligations, convention choices, supported scope, input failures, refutations and unresolved outcomes are explicit and scientifically reviewed; success is not promoted to a fusion-category or TQFT claim |
+| 4 | `TASK-0004` | `in_progress` | Produce the first executable T0 snapshot | `TASK-0002`, `TASK-0003` | One versioned manifest separates the broad inventory, executable fixtures and challenge or unsupported entries; every executable or derived fixture binds its applicable exact payload, source or derivation, convention translation and atomic curated expectation |
+| 5 | `TASK-0005` | `in_progress` | Implement the Lean-backed based-ring verifier slice | `TASK-0003`, `TASK-0004` | Representative acceptance, exact-refutation, malformed/input-failure, incomplete and unsupported/nonapplicable cases replay deterministically with the correct scoped outcome, while the boundary between Lean authority and auxiliary computation remains explicit |
+| 6 | `TASK-0006` | `in_progress` | Define and implement the minimal knowledge record, one query and one dossier | `TASK-0002`, `TASK-0003`; iterates with `TASK-0004` and may run alongside `TASK-0005` | Records bound to the same T0 snapshot distinguish candidate identity, source fact, curated expectation, observed evidence, verifier identity, profile, status and history; one query and one provenance-linked dossier use those records |
 | 7 | `TASK-0007` | `queued` | Complete and review the end-to-end stage milestone | `TASK-0004`, `TASK-0005`, `TASK-0006` | A fresh snapshot replay reaches stored evidence, query and dossier across acceptance, refutation, malformed/input-failure, incomplete and unsupported/nonapplicable paths; authority and limitations are explicit, all declared validation passes, and the milestone is pushed with successful CI |
 
 ## Open decisions
@@ -112,11 +142,11 @@ These are inputs to the tasks above, not current blockers or settled design:
   executable snapshot; and
 - the minimum admission evidence required before the exact slice may be called
   a released scientific capability rather than a prototype;
-- the first slice's **minimum viable persistence**: whether based-ring claims are
-  stored in a simplified pre-ledger form or must first implement the full write
-  protocol and one-time genesis — the task order and the integrity drafts
-  currently disagree (see the [risk register](docs/RISK_REGISTER.md) threat
-  model); and
+- ~~the first slice's **minimum viable persistence**~~ — RESOLVED by
+  [ADR 0003](docs/decisions/0003-pre-ledger-persistence.md): the prototype stores
+  based-ring claims in a migratable pre-ledger form (content-addressed artifacts,
+  append-only records, replay), deferring the full write protocol and one-time
+  genesis; and
 - the **north-star success metric** for the autonomous goal — for example
   verified entries per human-review-hour, the fraction of entries at their
   reachable ceiling, and human events per entry trending to zero.

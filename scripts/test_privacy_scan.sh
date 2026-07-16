@@ -27,6 +27,12 @@ if ! output=$(cd "$repo" && "$scanner" all 2>&1); then
   exit 1
 fi
 
+# Leak fixtures. Each value that matches a scanner rule is written to a TEMP repo
+# at runtime and must trip that rule there. In THIS source file the same values
+# are split (e.g. "AK""IA"...) only so the test's own fixtures do not make the
+# test file itself a finding. The scanner still scans this file: a real secret
+# pasted normally (contiguous) IS caught. Deliberately splitting a secret evades
+# this lightweight lint by design; never place a real secret here — synthetic only.
 secret_value='unsafe-literal-value'
 fallback_value='${API_TOKEN:-fallback-literal}'
 process_value='process.env.CLIENT_SECRET || fallback-literal'
@@ -34,6 +40,11 @@ json_value='json-literal-value'
 path_value='/Us''ers/private-user/project'
 mail_value='person''@private-domain.invalid'
 endpoint_value='https://service''.internal/v1'
+dump_value='dumped-literal-value'
+pkey_value="-----BEGIN ""PRIVATE KEY-----"
+cred_value="AK""IA""FAKEFAKEFAKEFAKEFAKE"
+authz_value="Authoriz""ation: Bearer faketoken0987654321"
+netloc_value="http://""localhost:9999/x"
 {
   printf 'api%s=%s\n' 'Key' "$secret_value"
   printf 'api%s=%s\n' 'Token' "$fallback_value"
@@ -42,6 +53,11 @@ endpoint_value='https://service''.internal/v1'
   printf 'workspace=%s\n' "$path_value"
   printf 'contact=%s\n' "$mail_value"
   printf 'OPENAI_API_%s=%s\n' 'BASE' "$endpoint_value"
+  printf 'raw_%s=%s\n' 'env' "$dump_value"
+  printf '%s\n' "$pkey_value"
+  printf 'aws_%s=%s\n' 'key' "$cred_value"
+  printf '%s\n' "$authz_value"
+  printf 'endpoint=%s\n' "$netloc_value"
 } >"$repo/leak.txt"
 git -C "$repo" add leak.txt || exit 2
 
@@ -52,13 +68,19 @@ if [ "$status" -ne 1 ] || [ "$credential_count" -lt 4 ] ||
   ! printf '%s' "$output" | grep -q 'rule=credential_literal' ||
   ! printf '%s' "$output" | grep -q 'rule=local_absolute_path' ||
   ! printf '%s' "$output" | grep -q 'rule=personal_email' ||
-  ! printf '%s' "$output" | grep -q 'rule=private_api_or_endpoint'; then
+  ! printf '%s' "$output" | grep -q 'rule=private_api_or_endpoint' ||
+  ! printf '%s' "$output" | grep -q 'rule=operational_dump' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_key_material' ||
+  ! printf '%s' "$output" | grep -q 'rule=known_credential_format' ||
+  ! printf '%s' "$output" | grep -q 'rule=authorization_material' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_network_endpoint'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=rules' >&2
   exit 1
 fi
 for value in "$secret_value" "$fallback_value" "$process_value" "$json_value" \
-  "$path_value" "$mail_value" "$endpoint_value" "$repo"; do
-  if printf '%s' "$output" | grep -Fq "$value"; then
+  "$path_value" "$mail_value" "$endpoint_value" "$dump_value" "$pkey_value" \
+  "$cred_value" "$authz_value" "$netloc_value" "$repo"; do
+  if printf '%s' "$output" | grep -Fq -e "$value"; then
     printf '%s\n' 'privacy_scan_selftest=FAIL case=diagnostic_disclosure' >&2
     exit 1
   fi

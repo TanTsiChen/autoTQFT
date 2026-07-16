@@ -115,19 +115,21 @@ def check(spec):
                                             (F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
                                              * F(b, c, d, k, h, l) for h in labels),
                                             sympy.Integer(0))
-                                        if lhs == rhs:
-                                            continue
-                                        diff = sympy.simplify(lhs - rhs)
+                                        diff = sympy.expand(lhs - rhs)
                                         if diff == 0:
                                             continue
-                                        if diff.free_symbols:
+                                        # robust zero test (see verify_braided): `.equals`
+                                        # decides nested algebraic numbers that `simplify`
+                                        # leaves unreduced.
+                                        verdict = diff.equals(0)
+                                        if verdict is True:
+                                            continue
+                                        where = ",".join([a, b, c, d, e, f, g, k, l])
+                                        if verdict is None:
                                             return _res(UNRESOLVED, "pentagon",
-                                                        "sympy could not decide at "
-                                                        "(a,b,c,d,e,f,g,k,l)=(%s)"
-                                                        % ",".join([a, b, c, d, e, f, g, k, l]))
-                                        return _res(
-                                            DISPROVED, "pentagon",
-                                            "(a,b,c,d,e,f,g,k,l)=(%s): LHS=%s != RHS=%s"
-                                            % (",".join([a, b, c, d, e, f, g, k, l]), lhs, rhs))
+                                                        "could not decide at (a,b,c,d,e,f,g,k,l)=(%s)" % where)
+                                        return _res(DISPROVED, "pentagon",
+                                                    "(a,b,c,d,e,f,g,k,l)=(%s): residue=%s"
+                                                    % (where, sympy.nsimplify(diff)))
 
     return _res(PROVED, None, "all pentagon equations hold in the given field")

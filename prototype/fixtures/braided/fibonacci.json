@@ -1,0 +1,26 @@
+{
+  "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft",
+  "convention_version": "autotqft-braided-conventions@v0-draft",
+  "number_field": "cyclotomic (5th roots) and Q(GoldenRatio) with its sqrt",
+  "basis_labels": ["1", "tau"],
+  "unit_label": "1",
+  "dual": { "1": "1", "tau": "tau" },
+  "fusion_coefficients": [
+    { "a": "1", "b": "1", "c": "1", "n": 1 },
+    { "a": "1", "b": "tau", "c": "tau", "n": 1 },
+    { "a": "tau", "b": "1", "c": "tau", "n": 1 },
+    { "a": "tau", "b": "tau", "c": "1", "n": 1 },
+    { "a": "tau", "b": "tau", "c": "tau", "n": 1 }
+  ],
+  "f_symbols": {
+    "tau|tau|tau|tau|1|1": "1/GoldenRatio",
+    "tau|tau|tau|tau|1|tau": "1/sqrt(GoldenRatio)",
+    "tau|tau|tau|tau|tau|1": "1/sqrt(GoldenRatio)",
+    "tau|tau|tau|tau|tau|tau": "-1/GoldenRatio",
+    "tau|tau|tau|1|tau|tau": "1"
+  },
+  "r_symbols": {
+    "tau|tau|1": "exp(-4*I*pi/5)",
+    "tau|tau|tau": "exp(3*I*pi/5)"
+  }
+}

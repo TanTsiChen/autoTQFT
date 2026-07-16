@@ -1,0 +1,101 @@
+{
+  "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft",
+  "convention_version": "autotqft-braided-conventions@v0-draft",
+  "number_field": "Q(zeta_16) (Ising, c=1/2)",
+  "basis_labels": [
+    "1",
+    "sigma",
+    "psi"
+  ],
+  "unit_label": "1",
+  "dual": {
+    "1": "1",
+    "sigma": "sigma",
+    "psi": "psi"
+  },
+  "fusion_coefficients": [
+    {
+      "a": "1",
+      "b": "1",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "sigma",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "1",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "psi",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "1",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "sigma",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "sigma",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "psi",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "sigma",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "psi",
+      "c": "1",
+      "n": 1
+    }
+  ],
+  "f_symbols": {
+    "sigma|sigma|sigma|sigma|1|1": "sqrt(2)/2",
+    "sigma|sigma|sigma|sigma|1|psi": "sqrt(2)/2",
+    "sigma|sigma|sigma|sigma|psi|1": "sqrt(2)/2",
+    "sigma|sigma|sigma|sigma|psi|psi": "-sqrt(2)/2",
+    "sigma|sigma|psi|1|psi|sigma": "1",
+    "sigma|sigma|psi|psi|1|sigma": "1",
+    "sigma|psi|sigma|1|sigma|sigma": "1",
+    "sigma|psi|sigma|psi|sigma|sigma": "-1",
+    "sigma|psi|psi|sigma|sigma|1": "1",
+    "psi|sigma|sigma|1|sigma|psi": "1",
+    "psi|sigma|sigma|psi|sigma|1": "1",
+    "psi|sigma|psi|sigma|sigma|sigma": "-1",
+    "psi|psi|sigma|sigma|1|sigma": "1",
+    "psi|psi|psi|psi|1|1": "1"
+  },
+  "r_symbols": {
+    "sigma|sigma|1": "exp(-I*pi/8)",
+    "sigma|sigma|psi": "exp(3*I*pi/8)",
+    "psi|psi|1": "-1",
+    "sigma|psi|sigma": "-I",
+    "psi|sigma|sigma": "-I"
+  }
+}

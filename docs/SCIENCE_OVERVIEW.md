@@ -76,7 +76,7 @@ without erasing the history used by earlier evaluations.
 
 Once an exact slice works on known examples, bounded search can propose new
 fusion rules and witnesses. Enumeration, constructive algorithms, stochastic
-search, FunSearch-like program evolution, LLMs and human insight are all
+search, program evolution, LLMs and human insight are all
 possible proposal methods.
 
 Search may propose isolated objects or programs that generate candidate

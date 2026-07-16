@@ -26,29 +26,48 @@ search score != profile-scoped exact verdict
 search success != coverage or completeness certificate
 ```
 
-## Why test program search
+## What program-guided search can and cannot contribute
 
-Searching directly over isolated fusion tables is natural, but it may hide the
-structure shared by a family of candidates. A short program can instead encode
-a construction, priority rule or ansatz that generates many canonical
-candidates. Such a program may be easier for a human to inspect and may reveal
-symmetries worth formulating mathematically.
+Enumerating isolated fusion tables is natural but blind to the structure a family
+of candidates shares. Search can instead propose the ordering, gauge choices and
+construction parameters that drive a fixed constructor and the exact verifier —
+the parts that decide *what to try and in what order*, never whether an object is
+consistent. What is proposed is the search strategy, not the category; the axioms
+and coherence equations stay enforced by the fixed constructor and the released
+verifier.
 
-FunSearch demonstrated this pattern by evolving a critical function inside a
-human-written program skeleton, evaluating its outputs and maintaining diverse
-operational populations. Its reported mathematical value came partly from
-searching for interpretable programs that generate constructions, rather than
-only returning a long object instance. See the
-[Nature paper](https://www.nature.com/articles/s41586-023-06924-6) and the
-[official illustrative implementation](https://github.com/google-deepmind/funsearch).
+Three properties make this workable here, each in the project's own terms:
 
-This is motivation for an autoTQFT experiment, not evidence that the same
-method will work for fusion categories or TQFTs.
+- **Checks run cheapest-exact-first, and each is a recorded result.** A proposal
+  is checked against the based-ring profile (integer arithmetic), then the
+  fusion-category profile (number-field pentagon and hexagon), then the
+  formal-kernel layer — sensible use of an expensive verifier. Every check that
+  runs is a durable scoped claim at its assurance level, so a candidate that
+  passes based-ring and fails fusion-category holds two real results. The order
+  follows the grading lanes, the project's epistemic ladder; search rides that
+  ladder, it does not reduce it to a ranking.
+- **The counterexample is the feedback.** A refuted proposal returns its
+  localized counterexample — the failed equation and its nonzero residue — or its
+  obstruction certificate to the proposer. This is a rich, exact signal to act on
+  while the verdict stays binary; it guides the next proposal without softening
+  the refutation. There is therefore no need, and no licence, to manufacture a
+  soft “consistency score”.
+- **Both outcomes are results; diversity spans them.** A decided candidate is a
+  result whether consistent or refuted, so accepted, refuted and unresolved
+  candidates all stay in the inclusion-only proposal archive with their verdict
+  and exact evidence — here a failure is a theorem, not noise to discard. Results
+  are keyed by exact invariants — rank, Frobenius–Perron dimension, Galois orbit,
+  and for refutations the obstruction type — so search maps distinct consistent
+  families and distinct failure modes. A refutation constrains later search only
+  within its certified scope; steering away from merely similar candidates is a
+  proposal heuristic, not a proven exclusion.
 
-FunSearch reports its best fit when evaluation is efficient, feedback is rich
-rather than merely binary, and the evolvable logic can be isolated in a
-skeleton. TQFT consistency does not automatically have those properties. We
-must not manufacture a soft “consistency score” merely to fit the method.
+A concrete refutation is itself a valuable search output; a search that merely
+found nothing is not. Establishing that a fusion ring has no categorification is a
+global claim requiring the checked coverage certificate of the completion-problem
+contract ([theory](THEORY_AND_REALIZATION_CONTRACTS.md) §5). The authority,
+feedback and diversity choices here are recorded in ADR
+[0002](decisions/0002-candidate-search.md).
 
 ## Roles and authority
 
@@ -148,24 +167,23 @@ and outputs, resource bounds, isolation and failure semantics. Prefer a small
 declarative language or pure restricted function when it can express the
 scientific proposal space.
 
-The public FunSearch repository explicitly omits the untrusted-code sandbox and
-distributed infrastructure used internally. Its example pipeline therefore
-cannot be treated as a ready trust boundary for this project.
+A research implementation that illustrates a search method is not a trust
+boundary: it typically omits the sandbox and isolation that running generated
+code safely requires. Any generated-code lane must supply those before it runs.
 
 ## Deliberate non-decisions
 
-This note does not select:
+This note does not select the concrete search harness:
 
-- an island count, reset schedule or clustering formula;
-- a scalar objective or aggregation rule;
-- a prompt exemplar count or model provider;
-- a distributed worker topology;
-- a sandbox implementation; or
-- a stopping rule for future scientific search campaigns.
+- how a diverse population of candidates is organised and refreshed;
+- the objective or aggregation used to prioritise proposals;
+- the proposer's model, prompting, or degree of parallelism;
+- the sandbox and isolation for any generated-code lane; or
+- the stopping rule for a search campaign.
 
-Those mechanisms remain replaceable hypotheses. They will be selected only by
-experiments that preserve the boundaries above. Cost and throughput may be
-recorded as telemetry but do not lower scientific adequacy.
+These are replaceable mechanisms, chosen only by experiments that preserve the
+boundaries above. Cost and throughput may be recorded as telemetry but never
+lower scientific adequacy.
 
 ## Revisit conditions
 

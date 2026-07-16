@@ -16,6 +16,8 @@ scientific state will come from structured records and generated views.
 | What is autoTQFT trying to discover? | [Scientific overview](SCIENCE_OVERVIEW.md) |
 | What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
+| What does "verified" mean, and how is credibility graded? | [Credibility grading](CREDIBILITY_GRADING.md) |
+| Why were the core design decisions made? | [Decision records](decisions/) |
 | How will candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
 | What has been completed, what is active and what comes next? | [Project status](../STATUS.md) |
 | In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
@@ -73,8 +75,10 @@ Current prose authority is routed explicitly: the Constitution owns project
 principles; Project Status owns current coordination; the Roadmap owns
 capability order; the Documentation guide owns writing conventions; Repository
 Governance owns commit and push policy; the Privacy policy owns the repository
-scanner's claim; and Project Continuity owns accepted working experience.
-Exploratory drafts own no released semantics.
+scanner's claim; and Project Continuity owns accepted working experience. The Credibility grading
+draft holds the current *design* of the `VERIFIED`-label mechanism, not released
+authority. Decision records own the rationale for a choice, not its normative
+content. Exploratory drafts own no released semantics.
 
 ## Document groups
 
@@ -90,20 +94,43 @@ Exploratory drafts own no released semantics.
 
 ### Exploratory design drafts
 
+These are inputs to future contracts, tiered by how central they are to the
+current milestone (T0 and the first based-ring slice). The tiering routes
+attention; it is not a claim that a lower-tier draft is wrong. See ADR
+[0001](decisions/0001-design-review.md) D7.
+
+Central to the current slice:
+
 - [core scientific vocabulary](CORE_MODEL.md)
 - [theory and realization boundaries](THEORY_AND_REALIZATION_CONTRACTS.md)
+- [credibility grading](CREDIBILITY_GRADING.md)
 - [scientific claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md)
-- [knowledge-base governance](KNOWLEDGE_BASE_AND_GOVERNANCE.md)
-- [write integrity](WRITE_PROTOCOL_AND_INTEGRITY.md)
-- [architecture experiments](ARCHITECTURE.md)
-- [benchmark strategy](BENCHMARK_STRATEGY.md)
+- [knowledge-base governance](KNOWLEDGE_BASE_AND_GOVERNANCE.md) — the dependency
+  and revalidation machinery is the auto-climbing engine
 - [candidate search design](CANDIDATE_SEARCH_DESIGN.md)
-- [verifier trust and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md)
+- [architecture experiments](ARCHITECTURE.md)
+
+Deferred (drafted ahead of need; retained as sketches, see the
+[risk register](RISK_REGISTER.md) threat model):
+
+- [write integrity](WRITE_PROTOCOL_AND_INTEGRITY.md) — the atomic-write and
+  claim–run closure are central; the Byzantine tamper-evidence and
+  privacy-receipt acyclicity are deferred
+- [verifier trust and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) — the
+  assurance ladder is central; the one-time genesis bootstrap is deferred
+- [benchmark strategy](BENCHMARK_STRATEGY.md) — the T0 reference-set design is
+  central; the anti-cheating/protected-evaluator machinery is deferred
 
 ### Supporting indexes
 
 - [design lessons](DESIGN_LESSONS.md)
 - [risk register](RISK_REGISTER.md)
+
+### Decision records
+
+- [decisions/](decisions/) — numbered ADRs recording why a choice was made, what
+  was rejected, and what would reopen it. Rationale only; normative content stays
+  with its owner.
 
 The exploratory drafts are inputs to future contracts, not one monolithic
 released specification. When an executable scientific capability is released,

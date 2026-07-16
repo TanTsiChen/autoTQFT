@@ -10,6 +10,13 @@ Discover candidate TQFTs, verify or refute precise consistency claims, generate
 exact topological data, seek lattice realizations, and preserve all results in
 a growing, queryable and human-readable scientific knowledge base.
 
+The framework's aim is to **produce this knowledge base autonomously** and to
+carry every result to the **highest verification level it can reach** for its
+kind. Humans review and release the rules — profiles, formal checkers, semantic
+crosswalks and evidence policies — once; the machine then applies them to each
+candidate without a per-result human step. The rate-limiting resource is the
+released rule and checker library, not compute.
+
 The current project ends at lattice proposals and numerical evidence. Material
 proposals belong to a later version.
 
@@ -25,6 +32,35 @@ then long-term data integrity, then coverage, then performance and convenience.
 Use any scientifically useful method to generate candidates, including humans,
 LLMs, search programs, symbolic solvers and numerical methods. A proposer never
 accepts its own output; authority comes from an independent declared verifier.
+
+### "Verified" is lane-relative
+
+"Verified" is one project-wide derived label whose bar is set by the module that
+owns the result: an exact-algebraic (theory) result is verified only by a Lean
+formal-kernel proof; a lattice-realization result is verified by a scoped
+numerical evidence assessment. The label is uniform; the difference lives in each
+module's versioned assurance bar and in the outcome scheme it carries, never in a
+bare word. Each module places its bar at the highest standard achievable for the
+kind of proposition it decides. [Credibility grading](CREDIBILITY_GRADING.md)
+owns the mechanism.
+
+### Push judgment into versioned policy
+
+Where a step cannot be settled deterministically — the faithfulness of a
+formalization, the adequacy of an analysis family, the completeness of a
+hypothesis set — move the judgment upstream into a human-reviewed, versioned,
+immutable policy, so that per-result checking stays deterministic against that
+policy. This is what lets verification be both rigorous and automated: a human
+reviews the rule once, and the machine applies it to every candidate. An LLM may
+propose or critique such policy, but never issues the verdict.
+
+### Grade reflects evidence, not effort
+
+More candidates checked, more compute spent, or an LLM's completion signal do not
+raise a result's grade. Automation accelerates the application of human-reviewed
+rules and the discovery, memory and revalidation around them; it does not lower
+the evidence standard. A result that stops below the highest level it can reach
+records the blocker, so a later released capability can promote it automatically.
 
 ### Say exactly what the evidence establishes
 

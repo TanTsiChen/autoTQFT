@@ -71,6 +71,10 @@ A project document other than the root landing page makes these facts apparent:
 `Generated` names its canonical source and must not be edited by hand. A draft
 does not acquire authority because it uses formal language such as `MUST`.
 
+An Architecture Decision Record uses the ADR lifecycle `proposed`, `accepted`,
+`superseded` or `deprecated` in place of the values above, since it records the
+state of a decision rather than the maturity of a specification.
+
 ## Writing style
 
 - Lead with the conclusion or scientific relationship.

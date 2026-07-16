@@ -1,34 +1,58 @@
 # Lean checks -- E4 / VERIFIED lane (prototype)
 
-Draft prototype. Lean 4 formalization of `BasedRingProfile@v1`, the E4
-(Lean-VERIFIED) counterpart of the Python exact engine in
-`../verify_based_ring.py`.
+Draft prototype. The E4 (Lean-VERIFIED) counterpart of the Python exact engine
+(`../verify_based_ring.py`). The design is **generalizable**: one audited generic
+kernel, and per-candidate certificates **generated from data** -- no candidate is
+ever hand-written in Lean.
 
-The based-ring axioms (`docs/THEORY_AND_REALIZATION_CONTRACTS.md` section 3.1)
-are bounded quantifications over a finite basis, so membership is a computable
-Boolean check; a concrete presentation is certified in the Lean kernel by
-`decide`, or by compiled evaluation with `native_decide` for larger fusion
-tables. No mathlib -- finite integer arithmetic only.
+## Architecture
 
-- `BasedRing.lean` -- the profile as a decidable predicate, plus certificates:
-  - `fibonacci_isBasedRing`, `toricCode_isBasedRing` -- PROVED (is a based ring);
-  - `toricBroken_not_isBasedRing` -- a certified refutation (is NOT a based
-    ring), mirroring the exact engine's DISPROVED outcome.
+- **`BasedRing.lean` -- the audited kernel (hand-written, reviewed once).**
+  - `Presentation n` -- a candidate as data (fusion table, unit, dual);
+  - `Axioms P` -- the based-ring axioms of
+    `docs/THEORY_AND_REALIZATION_CONTRACTS.md` section 3.1 as **Props** (the
+    mathematical claim);
+  - `checkAll P` -- a computable Boolean decision procedure;
+  - `checkAll_iff : checkAll P = true ↔ IsBasedRing P` -- **soundness and
+    completeness**, proved once and generically. So a `checkAll = true`
+    certificate implies the real axioms, and a failing check refutes them -- the
+    Boolean procedure is not taken on faith.
+
+  No mathlib: finite integer arithmetic only. mathlib enters at the
+  fusion-category / number-field layer, not here.
+
+- **`../gen_lean_cert.py` -- the generator.** Reads a `BasedRingPresentationSpec@v1`
+  JSON -- the *same artifact* the exact engine and the store consume -- decides
+  the outcome with the exact engine, and emits a `certs/<name>.lean` that builds
+  the `Presentation` literal from the data and proves, against the kernel:
+  - PROVED -> `IsBasedRing cand` via `isBasedRing_of_check _ (by decide)`;
+  - DISPROVED -> `¬ IsBasedRing cand` via `not_isBasedRing_of_check _ (by decide)`;
+  - INPUT_INVALID / INPUT_INCOMPLETE / UNSUPPORTED -> skipped (an input-layer
+    failure the typed `Presentation` cannot represent, so not an E4 claim).
+
+  Each cert header carries the spec's **content digest** -- the same identity the
+  store uses -- so the E4 certificate provably concerns the E2-verified artifact.
+  Small tables use the pure kernel (`decide`); larger tables fall back to
+  `native_decide` (compiled evaluation, which additionally trusts the compiler
+  via the `Lean.ofReduceBool` axiom).
 
 ## Check
 
 ```
-lake build          # reproducible; pins the toolchain via lean-toolchain
-# or, single-file:
-lean BasedRing.lean
+./check_certs.sh        # regenerate every cert from its fixture and check it
+# or manually:
+lake build                       # build the kernel
+python3 ../gen_lean_cert.py ../fixtures/fibonacci.json
+lake env lean certs/fibonacci.lean
 ```
 
-A successful build / typecheck IS the proof: every `theorem` above is checked.
+A green run IS the proof: every generated theorem type-checks.
 
 ## Grading
 
 A Lean certificate raises a based-ring presentation from `EXACT_CERTIFIED` (the
 Python engine: exact and replayable, but not Lean) to `VERIFIED` for the theory
-lane, per `docs/CREDIBILITY_GRADING.md`. `native_decide` additionally trusts the
-compiler (the `Lean.ofReduceBool` axiom); `decide` stays inside the kernel --
-prefer `decide` where the table size allows.
+lane, per `docs/CREDIBILITY_GRADING.md`.
+
+`certs/` is generated (gitignored), like the runtime `.store/`. The durable,
+digest-bound certificate artifact belongs in the store / ledger, not in git.

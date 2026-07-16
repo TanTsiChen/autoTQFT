@@ -24,6 +24,7 @@ target/
 # Local autoTQFT runtime state; committed fixtures belong under tests/fixtures/
 .autotqft/
 prototype/.store/
+prototype/lean/certs/
 *.sqlite
 *.sqlite3
 

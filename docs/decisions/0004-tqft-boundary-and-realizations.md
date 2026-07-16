@@ -2,7 +2,7 @@
 
 **Audience:** theorists, verifier and realization authors, knowledge-base and grading designers
 **Status:** accepted (design baseline; refined against real cases during implementation)
-**Purpose:** fix the affirmative TQFT type boundary, the object/realization split, and how each realization route is evidenced and graded
+**Purpose:** fix the affirmative TQFT type boundary, the object / presentation / realization split, and how each realization is evidenced and graded
 
 ## Context
 
@@ -43,28 +43,41 @@ string-net / Turaev–Viro construction realizes its Drinfeld center `Z(𝒞)`, 
 - **TQFT object (candidate):** attaches at the **UMTC + `c`** level. A
   profile-qualified UMTC plus its framing/anomaly data determines a (2+1)d TQFT in
   the Reshetikhin–Turaev sense; this categorical object is exact/Lean-reachable
-  (grading lane L1).
-- **Realized TQFT:** the object **plus at least one checked realization**.
-  Realizations are **separate, separately-graded claims about the object**, never
-  part of its definition or content identity.
-- A concrete **action (Lagrangian) is NOT required** for TQFT-hood. An action is
-  one realization route, not the definition. Requiring it would (a) exclude UMTCs
-  that are rigorous RT TQFTs with no known Lagrangian, and (b) make type
-  membership hinge on the generally **undecidable** "admits an action" — fatal for
-  an automated, verifiable database.
+  (grading lane L1). The object **may carry more than one presentation** (§3): the
+  categorical data always, and a **field-theory action when the object is
+  Lagrangian**.
+- **Realized TQFT:** the object **plus at least one checked lattice realization**
+  (§3). A realization is a **separate, separately-graded claim about the object**,
+  never part of its definition or content identity.
+- A concrete **action (Lagrangian) is NOT required** for TQFT-hood, and is **not a
+  realization** — it is a *presentation* of the object (§3). Requiring an action
+  would (a) exclude UMTCs that are rigorous RT TQFTs with no known Lagrangian, and
+  (b) make type membership hinge on the generally **undecidable** "admits an
+  action" — fatal for an automated, verifiable database.
 
-### 3. Realizations: two complementary routes
+### 3. Presentations vs the realization (object / action / lattice)
 
-The two routes are a **lattice (Hamiltonian)** realization and a **continuum
-action (field-theory)** realization; each is a claim "*realization R realizes
-object X*".
+These are **not** three co-equal things. Two are **presentations of the object**;
+one is its **realization**.
+
+- **Presentations of the object** — different faces of the same TQFT, object-side:
+  the **categorical** data (UMTC + `c`, always) and, when the object is Lagrangian,
+  a **continuum action** (Chern–Simons / BF / K-matrix …). `{action}` ⟷
+  `{UMTC + c}` are linked by (mostly exact) maps; an action **is** the TQFT written
+  as a field theory, not a distinct physical system. Not every object is
+  Lagrangian, so the action presentation is a separate, exact (L1) claim.
+- **The realization** — a **microscopic lattice model** whose IR is the object: a
+  genuinely distinct (UV) system that *hosts* the topological order. This is the
+  **primary realization target** — what large-scale numerics verify (L3) and what
+  materials / quantum simulators implement (even "simulating an action" first
+  discretizes it to a lattice). Many lattices host the same object; the object is
+  universal, its lattice hosts many and non-unique.
 
 The physical relation **"the action is the low-energy (IR) effective theory of the
-lattice"** is, **at the topological level, a corollary** of both realizing the
-same object `X` — not a separately-proved RG statement. What is verifiable is the
-two "realizes `X`" claims; their IR-equivalence at the topological level then
-follows. The full dynamical effective action beyond topological data is neither
-needed nor claimed.
+lattice"** then reads: the lattice's effective field theory **is the object's
+action presentation**. At the topological level this is a **corollary** of the
+lattice realizing the object — not a separately-proved RG statement. The full
+dynamical effective action beyond topological data is neither needed nor claimed.
 
 ### 4. The exact-solvability boundary governs the reachable evidence
 
@@ -157,6 +170,7 @@ irreducible ceiling.
 
 ## Revisit trigger
 
-Refine when the first realization claim (lattice or action) is implemented, when
-the first paradigm kernel is formalized, or when a case outside the v1 scope
-(fermionic, non-unitary, higher-dimensional) is admitted.
+Refine when the first lattice realization or action presentation is implemented,
+when the first paradigm kernel is formalized, or when a case outside the v1 scope
+(fermionic, non-unitary, higher-dimensional) is admitted. The realization
+production topology is [ADR 0005](0005-realization-production-topology.md).

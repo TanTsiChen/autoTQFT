@@ -1,0 +1,77 @@
+{
+  "schema_version": "BasedRingPresentationSpec@v1",
+  "convention_version": "autotqft-basedring-conventions@v0-draft",
+  "basis_labels": [
+    "1",
+    "sigma",
+    "psi"
+  ],
+  "unit_label": "1",
+  "dual": {
+    "1": "1",
+    "sigma": "sigma",
+    "psi": "psi"
+  },
+  "fusion_coefficients": [
+    {
+      "a": "1",
+      "b": "1",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "sigma",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "psi",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "1",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "sigma",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "sigma",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "sigma",
+      "b": "psi",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "1",
+      "c": "psi",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "sigma",
+      "c": "sigma",
+      "n": 1
+    },
+    {
+      "a": "psi",
+      "b": "psi",
+      "c": "1",
+      "n": 1
+    }
+  ]
+}

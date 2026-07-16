@@ -233,6 +233,47 @@ When waiting for a test or CI result, do useful independent work only if it
 cannot mutate the running job's inputs or materially interfere with its
 resources. Otherwise wait rather than invalidating the evidence.
 
+## Machine-readable lessons and resumable state
+
+The prose above is the human-curated distillation. For an autonomous,
+agent-driven project the transfer must also be machine-readable and
+agent-writable, so experience compounds without waiting for a human editor.
+
+### The `Lesson` record class
+
+A `Lesson` is a typed, versioned, append-only knowledge-base record (registered
+in [core model](docs/CORE_MODEL.md) §4). It carries the accepted-experience
+fields above — lesson, evidence basis, why, affected surface, boundary, practice,
+reference — plus a stable `lesson_id` and version, a `status`
+(`active`, `superseded`, `retracted`), and a `supersedes` reference when it
+replaces an earlier one.
+
+Lessons are **never edited in place or deleted**: a correction supersedes, a
+wrong lesson is retracted, and both remain queryable — the discipline the project
+already applies to scientific claims. The prose sections of this file are a
+curated view over the active lessons, not a second source of truth. An agent that
+finds a reusable, evidence-supported, bounded lesson writes a `Lesson` record;
+promotion into the curated prose stays a reviewed step.
+
+### Rule-authorship craft
+
+Because the database ceiling equals the released rule/checker library
+([mission](docs/PROJECT_CONSTITUTION.md)), the highest-value experience is how to
+author rules. Lessons carry a `rule_authorship` tag for craft that speeds
+building a profile, formal checker, semantic crosswalk or evidence policy — a
+convention-translation trap from a source, a gotcha in formalizing a coherence
+equation. This lane is first-class, not a footnote.
+
+### Lightweight resumable checkpoint (pre-ledger)
+
+Until the `TaskStateRecord`/`ExecutionCheckpoint` machinery
+([core model](docs/CORE_MODEL.md) §4) exists, in-progress multi-step work leaves
+a minimal resumable note — the task, its completed and remaining obligations, and
+the base commit — so a fresh session resumes from durable state rather than
+guesswork. Current coordination still belongs in [project status](STATUS.md);
+this note is only the resumable remainder and is authoritative only until
+reconciled there.
+
 ## Maintaining continuity
 
 Integrate accepted experience into the relevant section instead of appending a

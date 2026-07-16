@@ -408,6 +408,7 @@ ProjectionArtifact
 DiagnosticHypothesis
 RepairProposal
 NoChangeAssessment
+Lesson
 CollectionManifest
 ReferenceSourceRecord
 ConventionTranslation

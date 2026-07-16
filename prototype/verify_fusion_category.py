@@ -1,0 +1,133 @@
+"""Exact pentagon checker for a multiplicity-free fusion category (prototype).
+
+Stage-2 verifier. Given a based-ring-consistent presentation plus its F-symbols
+(exact algebraic numbers), it checks the pentagon equations exactly, in a chosen
+number field, via sympy. It builds ON the based-ring checker: a based ring is a
+necessary condition, so the fusion input is first run through
+`verify_based_ring` and only then the pentagon.
+
+F-symbol convention (multiplicity-free): `[F^{abc}_d]_{ef}` is the associator
+matrix element for reassociating `(ab)c -> d` through `e in a*b` into
+`a(bc) -> d` through `f in b*c`. F-symbols with a unit external leg take the
+standard gauge value (a Kronecker delta), so a fixture only lists the all-nonunit
+symbols. Missing or fusion-forbidden symbols are 0.
+
+Pentagon (summed over h):
+  [F^{fcd}_e]_{gl} [F^{abl}_e]_{fk}
+     = sum_h [F^{abc}_g]_{fh} [F^{ahd}_e]_{gk} [F^{bcd}_k]_{hl}
+
+Outcomes:
+  PROVED / DISPROVED         -- exact scientific outcome
+  INPUT_INVALID / INPUT_INCOMPLETE -- input failures, not refutations
+  UNSUPPORTED                -- out of v1 scope (e.g. multiplicity N>1)
+  UNRESOLVED                 -- an equation sympy could not exactly decide
+"""
+import sympy
+
+import verify_based_ring as VBR
+
+PROFILE = "FusionCategoryProfile@v1-draft"
+CHECKER = "prototype-pentagon-checker@v0"
+
+PROVED = "PROVED"
+DISPROVED = "DISPROVED"
+INPUT_INVALID = "INPUT_INVALID"
+INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
+UNSUPPORTED = "UNSUPPORTED"
+UNRESOLVED = "UNRESOLVED"
+
+_SYMS = {"GoldenRatio": sympy.GoldenRatio}
+
+
+def _res(outcome, predicate, detail):
+    return {"outcome": outcome, "profile": PROFILE, "checker": CHECKER,
+            "predicate": predicate, "detail": detail}
+
+
+def _val(s):
+    return sympy.sympify(s, locals=_SYMS)
+
+
+def check(spec):
+    # ---- necessary condition: a valid based ring ----
+    br = VBR.check(spec)
+    if br["outcome"] in (VBR.INPUT_INVALID, VBR.INPUT_INCOMPLETE):
+        return _res(br["outcome"], "based_ring:" + br["predicate"], br["detail"])
+    if br["outcome"] == VBR.DISPROVED:
+        return _res(DISPROVED, "based_ring:" + br["predicate"],
+                    "fails the based-ring necessary condition: " + br["detail"])
+
+    labels = spec["basis_labels"]
+    unit = spec["unit_label"]
+
+    # ---- multiplicity-free scope ----
+    N = {}
+    for e in spec["fusion_coefficients"]:
+        N[(e["a"], e["b"], e["c"])] = e["n"]
+        if e["n"] > 1:
+            return _res(UNSUPPORTED, "multiplicity",
+                        "N[%s,%s,%s]=%d; v1 pentagon is multiplicity-free"
+                        % (e["a"], e["b"], e["c"], e["n"]))
+
+    def Nc(a, b, c):
+        return N.get((a, b, c), 0)
+
+    # ---- F-symbols ----
+    if "f_symbols" not in spec:
+        return _res(INPUT_INCOMPLETE, "f_symbols", "missing required field: f_symbols")
+    Ftab = {}
+    for key, v in spec["f_symbols"].items():
+        parts = key.split("|")
+        if len(parts) != 6 or any(p not in labels for p in parts):
+            return _res(INPUT_INVALID, "f_symbols",
+                        "bad F-symbol key %r (want a|b|c|d|e|f over basis)" % key)
+        try:
+            Ftab[tuple(parts)] = _val(v)
+        except Exception as exc:                       # noqa: BLE001
+            return _res(INPUT_INVALID, "f_symbols", "unparseable value %r: %s" % (v, exc))
+
+    def allowed(a, b, c, d, e, f):
+        return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
+
+    def F(a, b, c, d, e, f):
+        if not allowed(a, b, c, d, e, f):
+            return sympy.Integer(0)
+        if a == unit:
+            return sympy.Integer(1) if (e == b and f == d) else sympy.Integer(0)
+        if b == unit:
+            return sympy.Integer(1) if (e == a and f == c) else sympy.Integer(0)
+        if c == unit:
+            return sympy.Integer(1) if (e == d and f == b) else sympy.Integer(0)
+        return Ftab.get((a, b, c, d, e, f), sympy.Integer(0))
+
+    # ---- pentagon ----
+    for a in labels:
+        for b in labels:
+            for c in labels:
+                for d in labels:
+                    for e in labels:
+                        for f in labels:
+                            for g in labels:
+                                for k in labels:
+                                    for l in labels:
+                                        lhs = F(f, c, d, e, g, l) * F(a, b, l, e, f, k)
+                                        rhs = sum(
+                                            (F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
+                                             * F(b, c, d, k, h, l) for h in labels),
+                                            sympy.Integer(0))
+                                        if lhs == rhs:
+                                            continue
+                                        diff = sympy.simplify(lhs - rhs)
+                                        if diff == 0:
+                                            continue
+                                        if diff.free_symbols:
+                                            return _res(UNRESOLVED, "pentagon",
+                                                        "sympy could not decide at "
+                                                        "(a,b,c,d,e,f,g,k,l)=(%s)"
+                                                        % ",".join([a, b, c, d, e, f, g, k, l]))
+                                        return _res(
+                                            DISPROVED, "pentagon",
+                                            "(a,b,c,d,e,f,g,k,l)=(%s): LHS=%s != RHS=%s"
+                                            % (",".join([a, b, c, d, e, f, g, k, l]), lhs, rhs))
+
+    return _res(PROVED, None, "all pentagon equations hold in the given field")

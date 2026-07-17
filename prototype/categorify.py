@@ -16,6 +16,14 @@ Outcomes:
                         Gröbner non-existence certificate is future work).
   UNSUPPORTED        -- multiplicity N>1 (v1 is multiplicity-free).
   INPUT_INVALID / INPUT_INCOMPLETE -- not a valid based ring.
+
+NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE. This is a proposer: sympy.solve can
+silently under-enumerate, so `n_solutions`/`witnesses` are NOT a complete list (every
+result carries completeness_certified=False). It fails honest (a no-solution outcome is
+UNRESOLVED, never a false NOT_CATEGORIFIABLE), but the discovery loop and any
+completeness claim must use `completeness.enumerate_categorifications`, which carries a
+0-dim Groebner certificate + Singular cross-check. This module is for development /
+self-tests only.
 """
 import sympy
 
@@ -35,8 +43,12 @@ INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
 
 
 def _res(outcome, detail, **extra):
+    # completeness_certified is always False: this is a PROPOSER (untrusted sympy.solve),
+    # its n_solutions/witnesses are NOT a completeness certificate. The pipeline must use
+    # completeness.enumerate_categorifications (0-dim Groebner + Singular vdim) for a
+    # certified count. See the module banner.
     d = {"outcome": outcome, "profile": PROFILE, "solver": SOLVER,
-         "certified_by": FC.CHECKER, "detail": detail}
+         "certified_by": FC.CHECKER, "completeness_certified": False, "detail": detail}
     d.update(extra)
     return d
 
@@ -128,7 +140,10 @@ def solve(spec):
             return _res(CATEGORIFIABLE, "trivial (no non-unit F-symbols)",
                         n_solutions=1, witnesses=[{}])
 
-    sols = sympy.solve(list(eqs), list(X), dict=True) if eqs else [{}]
+    try:
+        sols = sympy.solve(list(eqs), list(X), dict=True) if eqs else [{}]
+    except Exception as exc:                            # noqa: BLE001
+        return _res(UNRESOLVED, "pentagon solve failed/did not terminate: %s" % exc)
 
     verified = []
     for s in sols:

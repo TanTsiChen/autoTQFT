@@ -20,6 +20,7 @@ Outcomes:
 import sympy
 
 import verify_based_ring as VBR
+import numberfield as NF
 
 PROFILE = "CheapObstructions@v0-draft"
 
@@ -47,23 +48,34 @@ def _quantum_dims(labels, unit, Nc):
     for _val, _mult, vecs in Nsum.eigenvects():
         for v in vecs:
             ent = [sympy.simplify(x) for x in v]
+            if any(e.is_real is False for e in ent):     # the Perron eigenvector is real
+                continue
             try:
-                fs = [complex(e.evalf()) for e in ent]
+                signs = [NF.exact_sign(e) for e in ent]  # exact sign, not a float threshold
             except (TypeError, ValueError):
                 continue
-            if any(abs(f.imag) > 1e-9 for f in fs):
+            if 0 in signs:
                 continue
-            if all(f.real > 1e-9 for f in fs) or all(f.real < -1e-9 for f in fs):
+            if all(s > 0 for s in signs) or all(s < 0 for s in signs):
                 u = ent[labels.index(unit)]
                 return {lab: sympy.simplify(ent[i] / u) for i, lab in enumerate(labels)}
     return None
 
 
+def _minpoly(x, t):
+    """minimal_polynomial(x) exactly; sympy.nsimplify only as a FALLBACK when the raw
+    (already-exact) value defeats minimal_polynomial -- so an exact algebraic input is
+    never silently replaced by a heuristic guess."""
+    try:
+        return sympy.minimal_polynomial(x, t)
+    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
+        return sympy.minimal_polynomial(sympy.nsimplify(x), t)
+
+
 def _is_algebraic_integer(x):
     """True iff x is an algebraic integer (monic integer minimal polynomial)."""
     t = sympy.Symbol("t")
-    p = sympy.Poly(sympy.minimal_polynomial(sympy.nsimplify(x), t), t)
-    cs = p.all_coeffs()
+    cs = sympy.Poly(_minpoly(x, t), t).all_coeffs()
     return cs[0] == 1 and all(c.is_integer for c in cs)
 
 
@@ -72,9 +84,8 @@ def _is_d_number(x):
     algebraic integer for every Galois conjugate sigma(x). FPdim(C) of a fusion
     category is a d-number (Etingof-Nikshych-Ostrik). Returns True/False/None."""
     try:
-        x = sympy.nsimplify(x)
         t = sympy.Symbol("t")
-        conj = sympy.Poly(sympy.minimal_polynomial(x, t), t).all_roots()
+        conj = sympy.Poly(_minpoly(x, t), t).all_roots()
         for r in conj:
             if not _is_algebraic_integer(sympy.simplify(x / r)):
                 return False

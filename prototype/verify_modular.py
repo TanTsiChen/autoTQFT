@@ -55,8 +55,10 @@ def _res(outcome, predicate, detail, data=None):
 
 
 def _quantum_dims(labels, unit, Nc):
-    """Frobenius-Perron dimensions as the positive common eigenvector of the
-    fusion matrices, normalised to d_unit = 1. Returns a dict label -> exact value."""
+    """Frobenius-Perron dimensions as the positive common eigenvector of the fusion
+    matrices, normalised to d_unit = 1. Returns a dict label -> exact value. The Perron
+    eigenvector is the unique one with all-real, same-sign entries; the sign is decided
+    exactly (numberfield.exact_sign), not by a float threshold."""
     n = len(labels)
     Nsum = sympy.zeros(n, n)
     for a in labels:
@@ -66,13 +68,15 @@ def _quantum_dims(labels, unit, Nc):
     for _val, _mult, vecs in Nsum.eigenvects():
         for v in vecs:
             ent = [sympy.simplify(x) for x in v]
+            if any(e.is_real is False for e in ent):     # a non-real eigenvector is not FP
+                continue
             try:
-                fs = [complex(e.evalf()) for e in ent]
+                signs = [NF.exact_sign(e) for e in ent]
             except (TypeError, ValueError):
                 continue
-            if any(abs(f.imag) > 1e-9 for f in fs):
+            if 0 in signs:
                 continue
-            if all(f.real > 1e-9 for f in fs) or all(f.real < -1e-9 for f in fs):
+            if all(s > 0 for s in signs) or all(s < 0 for s in signs):
                 u = ent[labels.index(unit)]
                 return {lab: sympy.simplify(ent[i] / u) for i, lab in enumerate(labels)}
     return None

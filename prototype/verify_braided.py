@@ -145,11 +145,17 @@ def check(spec):
                                 rhs1 += fac * R(c, f, d)
                                 rhs2 += fac * Rinv(f, c, d)
                             for tag, lhs, rhs in (("hexR", lhs1, rhs1), ("hexRinv", lhs2, rhs2)):
-                                if NF.is_zero(sympy.expand(lhs - rhs)):
+                                resid = sympy.expand(lhs - rhs)
+                                status = NF.zero_status(resid)
+                                if status == "zero":
                                     continue
                                 where = ",".join([a, b, c, d, e, g])
+                                if status == "unknown":     # exact test inconclusive -> never guess
+                                    return _res(UNRESOLVED, tag,
+                                                "(a,b,c,d,e,g)=(%s): hexagon residue could not be "
+                                                "exactly decided zero or nonzero" % where)
                                 return _res(DISPROVED, tag,
                                             "(a,b,c,d,e,g)=(%s): residue=%s"
-                                            % (where, sympy.nsimplify(sympy.expand(lhs - rhs))))
+                                            % (where, sympy.nsimplify(resid)))
 
     return _res(PROVED, None, "both hexagon equations hold in the given field")

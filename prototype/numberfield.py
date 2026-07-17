@@ -52,6 +52,25 @@ def is_zero(x):
 is_zero_exact = is_zero
 
 
+def zero_status(x):
+    """Three-valued exact zero test: "zero", "nonzero", or "unknown".
+
+    `is_zero` collapses "unknown" to False (via the `.equals(0)` fallback when
+    `minimal_polynomial` raises), which would let a checker emit a false DISPROVED on a
+    genuinely-zero-but-hard residue. A checker that must never emit a wrong verdict uses
+    this instead and maps "unknown" to UNRESOLVED rather than guessing nonzero."""
+    x = sympy.expand(x)
+    if x == 0:
+        return "zero"
+    if getattr(x, "free_symbols", set()):
+        return "zero" if sympy.simplify(x) == 0 else "nonzero"
+    try:
+        return "zero" if sympy.minimal_polynomial(x, _T) == _T else "nonzero"
+    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
+        eq = x.equals(0)
+        return {True: "zero", False: "nonzero"}.get(eq, "unknown")
+
+
 class Field:
     """A fixed number field Q(theta) for exact, fast arithmetic on a known set of
     algebraic quantities.
@@ -107,6 +126,23 @@ class Field:
             return self.K.from_sympy(x) == self.zero
         except Exception:                                  # noqa: BLE001
             return is_zero(x)
+
+
+def exact_sign(x):
+    """Sign (+1 / -1 / 0) of a real algebraic number, decided EXACTLY where sympy can
+    (is_positive / is_negative / the exact zero test), with a high-precision evaluation
+    only as a last resort. Callers that select by sign (e.g. the Frobenius-Perron
+    eigenvector) use this instead of a float threshold; when the last-resort numeric
+    step is reached it fails safe (a mis-sign only mis-selects a candidate that an exact
+    downstream check then rejects)."""
+    x = sympy.sympify(x)
+    if x.is_positive:
+        return 1
+    if x.is_negative:
+        return -1
+    if x.is_zero or is_zero(x):
+        return 0
+    return 1 if sympy.re(sympy.N(x, 40)) > 0 else -1
 
 
 def minpoly(x):

@@ -395,23 +395,28 @@ def _gauge_equations(specA, specB, sigma):
     return eqs
 
 
-def _solve_gauge(specA, specB, sigma):
-    """Propose a gauge u by branch-free multiplicative elimination -- every
-    exponent is +/-1, so each variable is solved by a division, no roots -- then
-    verify it exactly. The verified u dict (as strings), or None.
+def _nth_roots(rest, e0):
+    """Every solution x of x**e0 = rest (e0 may be negative): the principal root times
+    the |e0| roots of unity. Only candidates -- the exact _verify_gauge re-check picks
+    the right branch, so all are enumerated and none trusted."""
+    n = abs(e0)
+    principal = sympy.simplify(rest ** sympy.Rational(1, e0))
+    if n == 1:
+        return [principal]
+    return [sympy.simplify(principal * sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(j, n)))
+            for j in range(n)]
 
-    Trust rests on the exact re-check (_verify_gauge); the elimination is only a
-    proposal, so any free-gauge choice or numeric slip is caught, never trusted."""
-    eqs = _gauge_equations(specA, specB, sigma)
-    if eqs is None:
-        return None
 
-    solved = {}
-    pending = list(range(len(eqs)))
-    while pending:
-        progressed, still = False, []
-        for idx in pending:
-            expo, k = eqs[idx]
+def _eliminate(eqs, solved):
+    """Complete the vertex-gauge assignment by multiplicative elimination. A single-
+    unknown equation with exponent |e|=1 is a unique division; with |e|>1 (coincident
+    F-law vertices, e.g. e=+/-2 giving a genuine two-valued root) it BRANCHES over all
+    e-th roots and recurses -- so no valid gauge on a non-principal branch is missed.
+    Returns a full {vertex: value} dict, or None if no branch closes."""
+    solved = dict(solved)
+    while True:
+        progressed, branch = False, None
+        for expo, k in eqs:
             unsolved = [v for v in expo if v not in solved]
             if not unsolved:                             # fully assigned: consistency check
                 lhs = sympy.Integer(1)
@@ -419,24 +424,47 @@ def _solve_gauge(specA, specB, sigma):
                     lhs *= solved[v] ** n
                 if not NF.is_zero(lhs - k):
                     return None
-                progressed = True
             elif len(unsolved) == 1:
                 v0, e0 = unsolved[0], expo[unsolved[0]]
                 rest = k
                 for v, n in expo.items():
                     if v != v0:
                         rest = rest / solved[v] ** n
-                solved[v0] = sympy.simplify(rest ** sympy.Rational(1, e0))
-                progressed = True
-            else:
-                still.append(idx)
-        pending = still
-        if pending and not progressed:                   # gauge freedom: fix one vertex to 1
-            idx = min(pending, key=lambda i: len([v for v in eqs[i][0] if v not in solved]))
-            solved[next(v for v in eqs[idx][0] if v not in solved)] = sympy.Integer(1)
+                if abs(e0) == 1:
+                    solved[v0] = sympy.simplify(rest ** e0)   # unique
+                    progressed = True
+                elif branch is None:
+                    branch = (v0, rest, e0)               # defer the multi-root step
+        if progressed:
+            continue                                     # applied forced divisions; re-scan
+        if branch is not None:                           # only multi-root steps remain: branch
+            v0, rest, e0 = branch
+            for r in _nth_roots(rest, e0):
+                out = _eliminate(eqs, {**solved, v0: r})
+                if out is not None:
+                    return out
+            return None
+        remaining = [v for eq in eqs for v in eq[0] if v not in solved]
+        if not remaining:
+            return solved
+        solved[remaining[0]] = sympy.Integer(1)          # gauge freedom: fix one vertex to 1
 
-    u = {v: solved.get(v, sympy.Integer(1))
-         for eq in eqs for v in eq[0]}                   # every referenced vertex
+
+def _solve_gauge(specA, specB, sigma):
+    """Propose a gauge u by multiplicative elimination (branching over root branches
+    when a variable is pinned by an exponent |e|>1), then verify it exactly. The
+    verified u dict (as strings), or None.
+
+    Trust rests on the exact re-check (_verify_gauge); the elimination is only a
+    proposal, so any free-gauge choice, branch, or numeric slip is caught, never
+    trusted."""
+    eqs = _gauge_equations(specA, specB, sigma)
+    if eqs is None:
+        return None
+    solved = _eliminate(eqs, {})
+    if solved is None:
+        return None
+    u = {v: solved.get(v, sympy.Integer(1)) for eq in eqs for v in eq[0]}
     if any(val == 0 for val in u.values()):
         return None
     if _verify_gauge(specA, specB, sigma, u):

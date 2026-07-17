@@ -14,6 +14,14 @@ Outcomes:
                     non-commutative, so no braiding can exist).
   UNSUPPORTED    -- multiplicity N>1 (v1 is multiplicity-free).
   INPUT_*        -- not a valid fusion category (surfaced from the pentagon checker).
+
+NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE. This is a proposer: sympy.solve can
+silently under-enumerate, so `n_braidings`/`witnesses` are NOT a complete list (every
+result carries completeness_certified=False), and a no-solution outcome is UNRESOLVED
+(never a false NOT_BRAIDABLE) unless the fusion is non-commutative. The discovery loop
+and any completeness claim must use `braid_completeness.enumerate_braidings`, which
+carries a 0-dim Groebner certificate + Singular cross-check. This module is for
+development / self-tests only.
 """
 import sympy
 
@@ -34,8 +42,12 @@ UNRESOLVED = "UNRESOLVED"
 
 
 def _res(outcome, detail, **extra):
+    # completeness_certified is always False: this is a PROPOSER (untrusted sympy.solve),
+    # its n_braidings/witnesses are NOT a completeness certificate. The pipeline must use
+    # braid_completeness.enumerate_braidings (0-dim Groebner + Singular vdim) for a
+    # certified count. See the module banner.
     d = {"outcome": outcome, "profile": PROFILE, "solver": SOLVER,
-         "certified_by": BR.CHECKER, "detail": detail}
+         "certified_by": BR.CHECKER, "completeness_certified": False, "detail": detail}
     d.update(extra)
     return d
 
@@ -144,9 +156,16 @@ def solve(spec):
         n_mod = sum(1 for w in verified if w["modular"])
         return _res(BRAIDABLE, "%d checker-verified braiding(s), %d modular"
                     % (len(verified), n_mod), n_braidings=len(verified), witnesses=verified)
-    return _res(NOT_BRAIDABLE,
-                "no non-degenerate checker-verified braiding (the fusion may be "
-                "non-commutative, or no hexagon solution exists)")
+    # No braiding found. Only NON-COMMUTATIVE fusion lets us claim none EXISTS (sound);
+    # otherwise sympy.solve may simply have under-enumerated, so the honest verdict is
+    # UNRESOLVED, never a false NOT_BRAIDABLE. (braid_completeness gives the certified
+    # verdict via a 0-dim Groebner basis; this solver is a proposer, not an oracle.)
+    if any(Nc(a, b, c) != Nc(b, a, c) for a in labels for b in labels for c in labels):
+        return _res(NOT_BRAIDABLE, "the fusion ring is non-commutative; no braiding exists")
+    return _res(UNRESOLVED,
+                "no checker-verified braiding found, but sympy.solve is not a completeness "
+                "certificate (it can silently under-enumerate); use braid_completeness for a "
+                "certified verdict")
 
 
 def _witness(rsyms, cand):

@@ -10,12 +10,16 @@ authoritative capability is promoted only after its own contracts and evidence
 are ready. [Project Status](../STATUS.md) separately owns which stage and task
 are active, completed or blocked now.
 
-The settled affirmative design — the terminal object (a UMTC + chiral central
-charge `c`), the object/presentation/realization split, and lattice as the
-primary realization — is fixed in
-[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) through
-[ADR 0006](decisions/0006-verification-engine.md); this roadmap orders the
-capabilities that build toward it.
+The settled affirmative design — the **v1** terminal object (a UMTC + chiral
+central charge `c`; the bootstrap member of an open, typed profile family, revisable
+per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §7), the
+object/presentation/realization split, and lattice as the primary realization — is
+fixed in ADR 0004 through
+[ADR 0006](decisions/0006-verification-engine.md); the discovery engine (two coupled
+search+verify loops), the layered search and the tooling ladder are fixed in
+[ADR 0007](decisions/0007-discovery-engine.md)/[ADR 0008](decisions/0008-layered-search-tooling-assurance.md).
+This roadmap orders the capabilities that build toward the goal; the long-term scope
+is every mathematically-well-defined topological phase, not UMTC alone.
 
 ## Foundation: repository D0
 
@@ -64,17 +68,25 @@ the checked result.
 
 ## Then: discovery and richer exact structures
 
-### Bounded fusion-rule search
+### Layered generative search
 
-Enumerate or propose candidates within explicit bounds and send every candidate
-through the same exact verifier. Store accepted, refuted and unresolved results
-with their search provenance.
+The object search is layered ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §3),
+each layer an untrusted solver + exact verification + completeness: **L0** enumerate
+fusion rings from integer bounds (deduped by fusion-ring isomorphism) → **L1**
+categorify (built) → **L2** braid → **L3** invariant index. Three entry points (a
+given fusion rule / integer constraints / a target invariant) enter at the matching
+layer. The search is **coupled** to the verifier — its localized residue is the
+search's fitness and its identity verdict the novelty signal (ADR 0007 §4) — so
+search quality is bounded by verifier quality, not the other way round.
 
-Compare direct bounded enumeration with restricted generator-program evolution
-under the same verifier. Only an independently checked enumeration certificate
-may support completeness within declared bounds; heuristic evolution supplies
-proposals, not completeness. The experiment hypothesis and non-adoptions are
-recorded in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+Every candidate goes through the same exact verifier; accepted/refuted/unresolved
+results are stored with search provenance. Only an independently checked enumeration
+certificate supports completeness within declared bounds (R4). **Gating milestone:
+reproduce the known low-rank classifications (AnyonWiki / small-rank
+fusion-category data, used as non-authoritative regression oracles) before asserting
+any new object** — the genuine frontier is mid-to-high rank, where no complete
+classification exists. The experiment hypotheses and non-adoptions are recorded in
+[Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
 
 ### Fusion categories and braided profiles
 

@@ -146,8 +146,11 @@ irreducible ceiling.
 ## Consequences
 
 - **Typed entries.** A knowledge-base entry is one of {based ring, fusion
-  category, braided FC, UMTC (= TQFT object), realized TQFT}. The word "TQFT" is
-  reserved for the UMTC + `c` object; realizations hang off it as graded claims.
+  category, braided FC, UMTC (= the **v1** TQFT object), realized TQFT, **and future
+  profile kinds per §7**}. **In v1**, the word "TQFT" is reserved for the UMTC + `c`
+  object; realizations hang off it as graded claims. "TQFT object" is an open, typed
+  profile family — UMTC+c is its bootstrap member, not a closed definition
+  ([ADR 0008](0008-layered-search-tooling-assurance.md) §1).
 - **Honest coverage of the whole landscape.** Exactly-solvable / non-chiral cases
   reach the Lean L1 bridge; chiral / general cases reach `EFT_DERIVED` — each at
   its apex, so chiral FQHE (where Lean is unreachable) still receives its

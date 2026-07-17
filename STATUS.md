@@ -17,9 +17,9 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | Exact (E2) verifier ladder built to the UMTC (TQFT object); TQFT boundary, realization and verification-engine design fixed (ADR 0004/0005/0006); the E4 (Lean) climb above based-ring, the L3 lattice lane, formal T0 scope and sourced curation still owed |
-| Active scientific task | Categorical E2 ladder + thickened fixtures landed; next: productize the categorification solver (ADR 0006), the E4 (Lean) climb, and formal `TASK-0001` (T0 scope) |
-| Last completed milestone | ADR 0006 (verification-engine design) and the thickened categorical test set — four UMTCs (Fibonacci c=14/5, Ising c=1/2, semion c=1, toric code c=0), a `NOT_MODULAR` case, and pentagon/hexagon refutations, pushed |
+| Current stage | Exact E2 verifier ladder to the UMTC **plus the discovery-engine core** — R3 object identity, R4 categorification completeness (Singular E3 cross-check), exact number-field arithmetic; design fixed ADR 0004–0008. Object is a typed profile family (UMTC+c = v1). Still owed: the layered search L0/L2/L3, multiplicity (N>1), the E4 (Lean) climb above based-ring, the L3 lattice lane, formal T0 scope + sourced curation |
+| Active scientific task | Discovery-engine core landed; next: build the **layered generative search** — L0 (enumerate fusion rings) → L1 (built) → L2 (braid) — to **reproduce existing low-rank databases** (AnyonWiki, as regression oracle) before novelty; then multiplicity (N>1) and the E4 climb |
+| Last completed milestone | The discovery engine on `main`: [ADR 0007](docs/decisions/0007-discovery-engine.md)/[0008](docs/decisions/0008-layered-search-tooling-assurance.md), R3 identity (`identity.py`), R4 completeness (`completeness.py`) with Singular E3 `vdim`, exact number-field arithmetic (`numberfield.py`), pentagon/hexagon domain arithmetic + pruning — pushed |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
 | Blockers | None |
 
@@ -85,13 +85,15 @@ The exact verifier ladder now runs from a based ring up to the terminal object o
 modular tensor category (a (2+1)d TQFT object) — each rung a necessary condition
 checked before the next:
 
-- `verify_fusion_category.py` — the pentagon equations (F-symbols) over a number
-  field (sympy, exact); multiplicity N>1 → UNSUPPORTED;
-- `verify_braided.py` — the two hexagon equations (R-symbols); a robust
-  `.equals(0)` zero-test decides nested algebraic numbers (e.g. √φ with roots of
-  unity) that `simplify` leaves unreduced;
+- `verify_fusion_category.py` — the pentagon equations (F-symbols); domain
+  arithmetic in the F-symbols' number field + fusion pruning; multiplicity N>1 → UNSUPPORTED;
+- `verify_braided.py` — the two hexagon equations (R-symbols), with the same pruning;
 - `verify_modular.py` — derives the quantum dimensions, twists, S-matrix and the
-  chiral central charge `c` (Gauss sum) from `(N, F, R)` and checks modularity.
+  chiral central charge `c` (Gauss sum) from `(N, F, R)` and checks modularity, as
+  **exact arithmetic in the modular data's number field** (`numberfield.Field`).
+
+All zero tests are **exact** — `numberfield.is_zero` via the minimal polynomial / a
+fixed algebraic-field domain — never a numerical threshold (ADR 0006 §7).
 
 Validated on four UMTCs with the physical invariants reproduced exactly: Fibonacci
 (`S = (1/D)[[1,φ],[φ,-1]]`, **c = 14/5**), Ising (`d_σ = √2`, `θ_σ = e^{iπ/8}`,
@@ -124,10 +126,32 @@ The long-term verification architecture is fixed by
 external database is ever a dependency; certificates form a cascade graded by
 trust basis; completeness and highest-credibility are graded "highest-reachable +
 blocker" targets, lane-relative; and the lattice realization stays the primary
-target (ADR 0004/0005). A **categorification solver** (fusion ring → F-symbols, by
-solving the pentagon) is prototyped: from the Fibonacci fusion rules alone it
-returns the two categorifications — unitary Fibonacci and non-unitary Yang–Lee, a
-Galois orbit — not yet productized behind the checker.
+target (ADR 0004/0005). A **categorification solver** (`categorify.py`: fusion ring →
+F-symbols, by solving the pentagon) is prototyped and productized behind the checker:
+from the Fibonacci fusion rules alone it returns the two categorifications — unitary
+Fibonacci and non-unitary Yang–Lee, a Galois orbit — each independently
+checker-verified; cheap obstructions (`obstructions.py`) can refute categorifiability first.
+
+### Discovery engine: identity, completeness, exact substrate
+
+[ADR 0007](docs/decisions/0007-discovery-engine.md)/[0008](docs/decisions/0008-layered-search-tooling-assurance.md)
+fix the discovery engine (two coupled search+verify loops; the verifier's four
+decisions R2/R3/R4/R5; the layered L0–L3 search; the tooling ladder; the object as a
+typed profile family). Built on `main`:
+
+- **R3 object identity** (`identity.py`) — the linchpin: fusion-ring isomorphism
+  (`canonical_form` join key), modular-data refinement (compare twists), and an
+  explicit gauge-equivalence witness, validated against hand-derived automorphism groups;
+- **R4 categorification completeness** (`completeness.py`) — Gröbner 0-dimensional
+  certification of the gauge-fixed pentagon ideal, with the optional **Singular** backend
+  (`singular_backend.py`) supplying an E3 `EXACT_CROSS_CHECKED` `vdim` count; validated
+  Vec 1 / Fibonacci 2 / Z₃ 3 / Ising 2;
+- **exact number-field arithmetic** (`numberfield.py`) — the exact `is_zero` substrate
+  the whole ladder rests on (the old numerical zero test is gone).
+
+Evidence: commits `0214935`, `39883f5`, `2f56f8c`, `d307329`, `0f105cc`, `9e50e52`,
+`9dc7d9f`. Prototype, not release-graded. Owed: the layered search L0/L2/L3,
+multiplicity (N>1), richer/extended profiles, and the E4 (Lean) climb.
 
 ## Current execution direction
 

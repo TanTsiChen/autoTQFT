@@ -95,7 +95,7 @@ independence of the re-check, not on who produced the witness:
 | E0 | `PROPOSED` | asserted with no independent replay — a human/literature/LLM assertion, or an engine reporting "UNSAT/no solution found" with no re-checkable certificate |
 | E1 | `SELF_REPLAYED` | the producing engine rechecks its own serialized result from persisted inputs |
 | E2 | `EXACT_CERTIFIED` | a checker independent of the synthesis re-verifies a re-checkable certificate (`SeparatedExactCertificateCheckerProfile@v1`, assurance level 2) |
-| E3 | `EXACT_CROSS_CHECKED` | an independent representation/implementation differentially confirms the result (`IndependentExactCrossCheckProfile@v1`, level 3) |
+| E3 | `EXACT_CROSS_CHECKED` | an independent representation/implementation differentially confirms the result (`IndependentExactCrossCheckProfile@v1`, level 3) — now realized by the optional **Singular** backend (its `vdim` confirms R4 completeness counts). N-version cross-check is **development-stage error-correction scaffolding**, not permanent architecture; its permanent counterpart is the §7 encoding-common-mode audit ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §6) |
 | **E4** | **`VERIFIED` (theory)** | `Lean4FormalKernelProfile@v1` (level 4): kernel proof plus fresh and independent replay, bound to the canonical input |
 
 The theory assurance bar is **E4**. E2–E3 are first-class, citable results
@@ -240,7 +240,16 @@ raising the ceiling **auto-promotes the affected backlog** across the whole
 database. The reachable ceiling for a lane is itself a function of the released
 rule/checker library, not of compute.
 
-## 7. The residual the apex still carries
+## 7. The encoding common-mode: a permanent, lane-general audit gate
+
+This is the **irreducible trust floor no tool removes**, and it is a **standing
+per-profile gate independent of the rung achieved** — not merely a residual at the
+Lean apex. Every method — a single checker, N independent backends, or a Lean kernel
+— consumes the same *encoding* of the intended mathematics into checked predicates;
+feed them all a faithful-looking but wrong encoding and they agree on the wrong
+answer. So while N-version cross-check (the E3 rung) is retirable development-stage
+scaffolding, the encoding audit is **permanent** and applies across all lanes and
+rungs ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §6).
 
 `VERIFIED` at E4 is a mechanical proof under recorded definitions; it does not by
 itself prove that those definitions faithfully encode the intended mathematics.

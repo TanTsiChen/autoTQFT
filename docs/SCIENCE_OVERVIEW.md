@@ -35,8 +35,13 @@ silently treated as every TQFT it might help construct. The affirmative boundary
 grades — is fixed in
 [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md).
 
-Concretely (ADR 0004/0005): the terminal object is the UMTC together with its
-chiral central charge `c` — that pair *is* the "TQFT object." A continuum action
+The "TQFT object" is a **typed, open, extensible family of profiles**, and the
+long-term scope is every topological phase with a well-defined mathematical
+definition, entered through its topological data ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §1).
+Concretely, in the **v1 scope** (ADR 0004/0005) the terminal object is the UMTC
+together with its chiral central charge `c` — that pair is the "TQFT object" *in
+v1*, the bootstrap profile; later profiles (fermionic/spin, non-unitary,
+non-semisimple, higher-dimensional) extend it. A continuum action
 is a *presentation* of the object (alongside the categorical data), **not** a
 realization; the realization is a lattice model, which is the **primary target**
 (what large-scale numerics verify and what materials realize). The knowledge base
@@ -49,6 +54,12 @@ Exact consistency means that required equations are evaluated in exact
 representations. Examples include integrality and duality conditions on fusion
 rules, associativity, pentagon and hexagon equations, ribbon compatibility,
 unitarity and non-degeneracy in the profiles where they apply.
+
+The verifier decides four typed questions **from the axioms** — so it applies to
+candidates *known and unknown*, never a catalog lookup — each graded and
+certificate-backed: **consistency** (R2), **identity/equivalence** (R3),
+**completeness** (R4) and **characterization** (R5). It certifies supplied data; it
+does not search. Search proposes (untrusted); the verifier certifies (ADR 0006/0007).
 
 Numerical solvers and computer algebra systems are valuable for finding or
 reconstructing possible witnesses. Their output becomes an exact result only

@@ -143,11 +143,18 @@ identity / dedup, ADR 0005).
 
 ## Left to implementation (not settled here)
 
-- the concrete number-field representation library and its Lean bridge;
+- ~~the concrete number-field representation library~~ — landed (`numberfield.py`:
+  exact `is_zero` via minimal polynomial, and a fixed algebraic-field domain `ℚ(θ)`);
+  its Lean bridge is still owed;
 - which obstruction theorems to implement first, and their formalization order;
-- the Gröbner / certificate toolchain (own vs an external CAS used only as an
-  untrusted proposer whose certificate we independently check);
-- gauge-canonical-form and object-equivalence algorithms;
+- ~~the Gröbner / certificate toolchain (own vs external CAS)~~ — settled by the
+  **tooling ladder** ([ADR 0008](0008-layered-search-tooling-assurance.md) §5):
+  sympy is the pure-Python default core; heavier tools (Singular, installed) are
+  **untrusted, pluggable** backends whose certificate the exact checker re-verifies,
+  escalated per wall. Cross-check strength scales with independence
+  (implementation < algorithm < formulation);
+- ~~gauge-canonical-form and object-equivalence algorithms~~ — landed as R3
+  (`identity.py`: fusion-ring iso / canonical form, modular data, gauge witness);
 - the multiplicity extension of the checkers.
 
 ## Revisit trigger

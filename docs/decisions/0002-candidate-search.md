@@ -1,7 +1,9 @@
 # ADR 0002 — Candidate search: authority, feedback and diversity under the exact verifier
 
 **Audience:** scientific search designers and verifier authors
-**Status:** accepted
+**Status:** accepted; **enclosed and refined by [ADR 0007](0007-discovery-engine.md)
+(coupled search+verify) and [ADR 0008](0008-layered-search-tooling-assurance.md)
+(layered L0–L3 search, entry points, tooling ladder)**
 **Purpose:** fix how candidate search relates to the exact verifier
 
 This record fixes the authority, feedback and diversity choices for the

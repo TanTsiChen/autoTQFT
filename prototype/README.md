@@ -29,6 +29,20 @@ profile predicates, the topological data and the record model — are what matte
 
 Each higher checker runs the lower one first as a necessary condition.
 
+## Exact substrate
+
+- `numberfield.py` — the exact-arithmetic foundation every checker verdict rests on.
+  `is_zero` is **exact** (0 iff the minimal polynomial over ℚ is `t`) — never a
+  numerical threshold; `Field` exposes the exact algebraic-field domain `K = ℚ(θ)`
+  for hot-loop domain arithmetic (coefficient vectors, `== field.zero`), which is how
+  `verify_modular` runs the admissibility (exact AND fast). Lean-portable
+  (minimal-polynomial representation), per [ADR 0006](../docs/decisions/0006-verification-engine.md) §7.
+- `singular_backend.py` — an **optional, untrusted** [Singular](https://www.singular.uni-kl.de/)
+  backend (per-wall escalation, [ADR 0008](../docs/decisions/0008-layered-search-tooling-assurance.md) §5):
+  when on PATH it re-computes an ideal's dimension and 0-dimensional `vdim`,
+  differentially confirming R4 completeness at E3 (`EXACT_CROSS_CHECKED`); absent, the
+  core stays pure-Python at E2 and records the missing capability as a blocker.
+
 ## Cheap obstructions (the cascade's cheap tier, ADR 0006 §3)
 
 - `obstructions.py` — rigorous NECESSARY conditions that rule out a braided/modular

@@ -19,6 +19,16 @@ The accepted candidate-search decisions are
 turns proposals into certified results — or into checkable non-existence
 certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 
+> **Superseding framing.** The current controlling design for search is
+> [ADR 0007](decisions/0007-discovery-engine.md) (search and verifier are one
+> coupled system — the verifier's localized residue is the search's fitness) and
+> [ADR 0008](decisions/0008-layered-search-tooling-assurance.md) (the **layered**
+> search L0 enumerate fusion rings → L1 categorify → L2 braid → L3 invariant index,
+> with three entry points; the tooling ladder; reproduce existing low-rank databases
+> before novelty). The "two proposal lanes" below (direct enumeration vs.
+> generator-program evolution) are an implementation choice *within L0*, not the
+> top-level architecture. Read this note's specifics through ADR 0007/0008.
+
 The first search experiment will begin only after T0 and the first exact
 fusion-rule/based-ring verifier slice work end to end. It will compare bounded
 direct enumeration with a restricted generator-program lane while holding the

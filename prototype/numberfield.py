@@ -119,6 +119,44 @@ def galois_conjugates(x):
     return minpoly(x).all_roots()
 
 
+def as_root_of_unity(v):
+    """If the algebraic number v is a root of unity, return it canonically as
+    exp(2*I*pi*k/n) in lowest terms; otherwise None.
+
+    Exact, not a numerical guess. v's minimal polynomial over Q is compared against
+    the cyclotomic polynomials Phi_m: a match PROVES v is a primitive m-th root of
+    unity -- one of the phi(m) roots of Phi_m (only finitely many m have
+    phi(m) = deg, all below a small bound). Those roots are separated on the unit
+    circle by >= 2*pi/m, so evaluating v to 30 digits selects which one
+    unambiguously (nearest candidate agrees to < 1e-18, next is > 1e-6 away); if the
+    selection is ever ambiguous we return None rather than guess.
+
+    R/F-symbols of a modular category lie in a cyclotomic field, so this
+    canonicalises a bloated solver expression (nested radicals in GoldenRatio, a
+    solved braiding eigenvalue, ...) into the clean form the exact checkers evaluate
+    quickly -- turning a minutes-long is_zero on the hexagon residues into seconds,
+    with no loss of rigor. Returns None for anything not a root of unity (a real
+    quantum dimension, a general algebraic R), so callers keep the exact value."""
+    v = sympy.sympify(v)
+    if v == 0 or getattr(v, "free_symbols", set()):
+        return None
+    try:
+        p = sympy.Poly(sympy.minimal_polynomial(v, _T), _T)
+    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
+        return None
+    d = p.degree()
+    m = next((k for k in range(1, 4 * d * d + 6)
+              if sympy.totient(k) == d
+              and sympy.Poly(sympy.cyclotomic_poly(k, _T), _T) == p), None)
+    if m is None:                                          # minimal polynomial not cyclotomic
+        return None
+    diffs = sorted((abs(sympy.N(sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(k, m)) - v, 30)), k)
+                   for k in range(m) if sympy.igcd(k, m) == 1)
+    if diffs[0][0] > sympy.Rational(1, 10 ** 18) or (len(diffs) > 1 and diffs[1][0] < sympy.Rational(1, 10 ** 6)):
+        return None                                        # no clean match / ambiguous -> do not guess
+    return sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(diffs[0][1], m))
+
+
 def field_of(generators):
     """A number field Q(theta) containing all `generators`.
 

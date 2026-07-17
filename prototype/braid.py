@@ -20,6 +20,7 @@ import sympy
 import verify_fusion_category as FC
 import verify_braided as BR
 import verify_modular as MOD
+import numberfield as NF
 
 PROFILE = "BraidingSolver@v0-draft"
 SOLVER = "prototype-hexagon-solver@v0"
@@ -39,18 +40,13 @@ def _res(outcome, detail, **extra):
     return d
 
 
-def solve(spec):
-    fc = FC.check(spec)
-    if fc["outcome"] in (FC.INPUT_INVALID, FC.INPUT_INCOMPLETE):
-        return _res(fc["outcome"], "not a valid fusion category: " + fc["detail"])
-    if fc["outcome"] == FC.UNSUPPORTED:
-        return _res(UNSUPPORTED, fc["detail"])
-    if fc["outcome"] == FC.DISPROVED:
-        return _res(INPUT_INVALID, "not a valid fusion category: " + fc["detail"])
-
-    labels, unit, Nc, F = BR._fusion_and_F(spec)
-
-    # ---- unknown R-symbols: R^{ab}_c for a,b non-unit, c in a*b (unit-leg R = 1) ----
+def _build_hexagon(labels, unit, Nc, F):
+    """The unknown R-symbols and the hexagon equations of a fusion category (N + F
+    fixed). Returns (keys, X, U, R, Rinv, eqs): the R-symbol vertex keys R^{ab}_c
+    (a,b non-unit, c in a*b; unit-leg R = 1), the sympy unknowns X, the key->symbol
+    map U, the R / R^{-1} accessors, and the set of hexagon residues (each must
+    vanish). Shared by the solver (`solve`) and the completeness enumerator
+    (`braid_completeness`) -- the L2 analogue of `categorify._build_pentagon`."""
     keys = [(a, b, c) for a in labels if a != unit for b in labels if b != unit
             for c in labels if Nc(a, b, c)]
     X = sympy.symbols("r0:%d" % max(len(keys), 1))
@@ -67,7 +63,6 @@ def solve(spec):
         v = R(a, b, c)
         return sympy.Integer(0) if v == 0 else 1 / v
 
-    # ---- hexagon equations (F known, R unknown) ----
     eqs = set()
     for a in labels:
         for b in labels:
@@ -94,6 +89,20 @@ def solve(spec):
                                 num = sympy.numer(r) if r.is_rational_function() else r
                                 if num != 0:
                                     eqs.add(num)
+    return keys, X, U, R, Rinv, eqs
+
+
+def solve(spec):
+    fc = FC.check(spec)
+    if fc["outcome"] in (FC.INPUT_INVALID, FC.INPUT_INCOMPLETE):
+        return _res(fc["outcome"], "not a valid fusion category: " + fc["detail"])
+    if fc["outcome"] == FC.UNSUPPORTED:
+        return _res(UNSUPPORTED, fc["detail"])
+    if fc["outcome"] == FC.DISPROVED:
+        return _res(INPUT_INVALID, "not a valid fusion category: " + fc["detail"])
+
+    labels, unit, Nc, F = BR._fusion_and_F(spec)
+    keys, X, U, R, Rinv, eqs = _build_hexagon(labels, unit, Nc, F)
 
     if not keys:                                        # nothing to brace (rank-1)
         cand = dict(spec)
@@ -120,6 +129,7 @@ def solve(spec):
             if val == 0:                                # a zero braiding eigenvalue is degenerate
                 ok = False
                 break
+            val = NF.as_root_of_unity(val) or val       # canonicalise (R is cyclotomic): fast exact verify
             rsyms["%s|%s|%s" % k] = str(val)
         if not ok:
             continue

@@ -5,30 +5,30 @@ produce every fusion ring (based ring) of a given rank within a multiplicity bou
 deduped up to fusion-ring isomorphism. This is where *new* fusion rings first appear
 -- categorify (L1) and the rest build on a *given* ring.
 
-Method (exact, complete within the bound): enumerate candidate integer tables, keep
-the ones the exact based-ring checker (`verify_based_ring`) proves are fusion rings,
-and dedup by a fusion-ring canonical form (`identity.canonical_form`, R3a). Two
-reductions cut the raw search enormously and losslessly:
+Method (exact, complete within the bound):
   - the unit rows/cols and the c=0 entries are fixed by the unit and duality axioms,
     so only N^c_{ab} with a,b,c non-unit is free, indexed by the chosen dual involution;
   - the Frobenius relations (N[a,b,c] = N[b*,a*,c*] = N[a*,c,b] = N[c,b*,a], which the
-    checker enforces) hold for every fusion ring, so N is constant on their orbits --
-    one free variable per orbit.
-Bounded => finite => exhaustive => COMPLETE for (rank, m): an R4-style completeness
-by exhaustion.
+    checker enforces for every fusion ring) hold identically, so N is constant on their
+    orbits -- one free variable per orbit;
+  - the free orbits are assigned by BACKTRACKING with associativity FORWARD-CHECKING:
+    each associativity equation is checked exactly once, at the moment its last
+    dependency orbit is assigned (equations grouped by max dependency index), so a
+    partial table that already breaks associativity is pruned immediately;
+  - each surviving full table is certified by the exact `verify_based_ring` (the
+    backtracking is an untrusted solver; the checker is the trust anchor) and deduped
+    by fusion-ring canonical form (`identity`, R3a).
+Bounded => finite => exhaustive => COMPLETE for (rank, m): an R4-style completeness.
 
-Blocker (recorded, not hidden): this is still brute over the orbit assignments
-(sum over dual involutions of 2^{#orbits}); it clears rank <= 4 fast but the
-assignment count walls at rank ~5. Reaching rank >= 5 needs **associativity
-forward-checking** during a backtracking assignment (prune partial tables that
-already violate associativity), which is the next increment.
-
-Validation: reproduces AnyonWiki's multiplicity-free fusion-ring lists exactly at
-rank 1/2/3/4 = 1/2/4/10 (Vec; Z2, Fib; Ising, Rep(S3), PSU(2)5, Z3; and the ten
-rank-4 rings Z2xZ2, SU(2)3, Rep(D5), PSU(2)6, FibxFib, PSU(2)7, Z4, TY(Z3),
-Fib(Z3), Pseudo-PSU(2)6).
+Validation: reproduces AnyonWiki's multiplicity-free fusion-ring classification
+exactly at rank 1..6 = 1/2/4/10/16/39 (verified against AnyonWiki's explicit lists /
+counts -- two independent enumerations agreeing). rank<=5 is fast (<5 s); rank 6 is
+~10 min; rank>=7 grows further and is the current frontier (stronger pruning / a
+smarter representative enumeration is future work).
 """
+import collections
 import itertools
+import sys
 
 import verify_based_ring as VBR
 import identity as ID
@@ -36,9 +36,6 @@ import identity as ID
 PROFILE = "FusionRingEnumeration@v0-draft"
 
 COMPLETE = "COMPLETE"
-UNSUPPORTED = "UNSUPPORTED"
-
-_ASSIGNMENT_CAP = 1 << 17               # brute wall; above this, backtracking is owed
 
 
 def _involutions(items):
@@ -100,39 +97,86 @@ def _spec(labels, dual, N):
                                     for (a, b, c), n in N.items()]}
 
 
+def _candidates_for_dual(labels, non, dual, mult_bound):
+    """Backtrack over the Frobenius-orbit values for a fixed dual involution,
+    forward-checking associativity, yielding every full table that satisfies it."""
+    orbs = _frobenius_orbits(non, dual)
+    orbit_of = {t: i for i, orb in enumerate(orbs) for t in orb}
+    n_orb = len(orbs)
+    av = [None] * n_orb
+
+    def Nval(a, b, c):
+        if a == "0":
+            return 1 if b == c else 0
+        if b == "0":
+            return 1 if a == c else 0
+        if c == "0":
+            return 1 if b == dual[a] else 0
+        return av[orbit_of[(a, b, c)]]
+
+    # group each associativity equation (a,b,c,d) by the max orbit index it depends on;
+    # it is checkable exactly when that orbit is assigned.
+    by_maxdep = collections.defaultdict(list)
+    for a in labels:
+        for b in labels:
+            for c in labels:
+                for d in labels:
+                    deps = set()
+                    for e in labels:
+                        for (x, y, z) in ((a, b, e), (e, c, d), (b, c, e), (a, e, d)):
+                            if x != "0" and y != "0" and z != "0":
+                                deps.add(orbit_of[(x, y, z)])
+                    by_maxdep[max(deps) if deps else -1].append((a, b, c, d))
+
+    def holds(eq):
+        a, b, c, d = eq
+        lhs = rhs = 0
+        for e in labels:
+            lhs += Nval(a, b, e) * Nval(e, c, d)
+            rhs += Nval(b, c, e) * Nval(a, e, d)
+        return lhs == rhs
+
+    if not all(holds(eq) for eq in by_maxdep.get(-1, [])):   # constant equations
+        return
+
+    out = []
+
+    def bt(k):
+        if k == n_orb:
+            N = {}
+            for a in labels:
+                N[("0", a, a)] = 1
+                N[(a, "0", a)] = 1
+            for a in non:
+                N[(a, dual[a], "0")] = 1
+            for oi, orb in enumerate(orbs):
+                if av[oi]:
+                    for (a, b, c) in orb:
+                        N[(a, b, c)] = av[oi]
+            out.append(_spec(labels, dual, N))
+            return
+        for v in range(mult_bound + 1):
+            av[k] = v
+            if all(holds(eq) for eq in by_maxdep.get(k, [])):
+                bt(k + 1)
+        av[k] = None
+
+    bt(0)
+    return out
+
+
 def enumerate_fusion_rings(rank, mult_bound=1):
     """Every fusion ring of the given rank with N <= mult_bound, up to fusion-ring
     isomorphism. Returns the deduped list of based-ring specs and a completeness grade."""
     labels = [str(i) for i in range(rank)]
     non = labels[1:]
-
-    plan = [(dual, _frobenius_orbits(non, dual))
-            for dual in ({"0": "0", **inv} for inv in _involutions(non))]
-    assignments = sum((mult_bound + 1) ** len(orbs) for _dual, orbs in plan)
-    if assignments > _ASSIGNMENT_CAP:
-        return {"outcome": UNSUPPORTED, "profile": PROFILE,
-                "detail": "orbit-assignment space %d exceeds the brute cap; rank>=5 needs "
-                          "associativity forward-checking" % assignments,
-                "blocker": {"capability": "associativity forward-checking backtracking",
-                            "detail": "brute over Frobenius-orbit assignments walls at rank ~5"}}
-
     seen, keys = [], set()
-    for dual, orbs in plan:
-        for vals in itertools.product(range(mult_bound + 1), repeat=len(orbs)):
-            N = {}
-            for a in labels:                            # unit axiom
-                N[("0", a, a)] = 1
-                N[(a, "0", a)] = 1
-            for a in non:                               # duality-fixed c=0 entries
-                N[(a, dual[a], "0")] = 1
-            for orb, v in zip(orbs, vals):
-                if v:
-                    for (a, b, c) in orb:
-                        N[(a, b, c)] = v
-            spec = _spec(labels, dual, N)
-            if VBR.check(spec)["outcome"] != VBR.PROVED:
+    for inv in _involutions(non):
+        dual = {"0": "0", **inv}
+        for spec in _candidates_for_dual(labels, non, dual, mult_bound) or ():
+            if VBR.check(spec)["outcome"] != VBR.PROVED:      # trusted final certification
                 continue
-            key = ID.canonical_form(spec)[1]             # dedup by fusion-ring canonical form
+            key = ID.canonical_form(spec)[1]                  # dedup by fusion-ring canonical form
             if key in keys:
                 continue
             keys.add(key)
@@ -140,22 +184,23 @@ def enumerate_fusion_rings(rank, mult_bound=1):
 
     return {"outcome": COMPLETE, "profile": PROFILE, "rank": rank, "mult_bound": mult_bound,
             "n_fusion_rings": len(seen), "rings": seen,
-            "detail": "exhaustive over N<=%d (unit/duality fixed, Frobenius orbits reduced), "
-                      "checker-verified, deduped up to isomorphism -- complete for "
-                      "(rank=%d, mult<=%d)" % (mult_bound, rank, mult_bound),
+            "detail": "exhaustive over N<=%d (unit/duality fixed, Frobenius orbits reduced, "
+                      "associativity-pruned backtracking), checker-verified, deduped up to "
+                      "isomorphism -- complete for (rank=%d, mult<=%d)" % (mult_bound, rank, mult_bound),
             "trust_basis": "exhaustive integer enumeration + verify_based_ring + R3a canonical form"}
 
 
 if __name__ == "__main__":
-    # AnyonWiki multiplicity-free fusion-ring lists (regression oracle, non-authoritative):
-    #   rank 1/2/3/4 = 1/2/4/10 (verified against the explicit AnyonWiki lists).
-    expected = {1: 1, 2: 2, 3: 4, 4: 10}
+    # AnyonWiki multiplicity-free fusion-ring counts (regression oracle, non-authoritative;
+    # verified against the explicit AnyonWiki lists). rank 6 is slow (~10 min): --full.
+    expected = {1: 1, 2: 2, 3: 4, 4: 10, 5: 16, 6: 39}
+    ranks = (1, 2, 3, 4, 5, 6) if "--full" in sys.argv else (1, 2, 3, 4, 5)
     print("L0 fusion-ring enumeration (m=1); AnyonWiki counts in [ ]:")
-    for r in (1, 2, 3, 4):
+    for r in ranks:
         res = enumerate_fusion_rings(r, mult_bound=1)
-        k = res.get("n_fusion_rings")
-        ok = "OK" if (res["outcome"] == COMPLETE and k == expected[r]) else "MISMATCH"
-        print("  rank %d -> %s fusion rings  [%s exp %d]" % (r, k, ok, expected[r]))
-        assert res["outcome"] == COMPLETE and k == expected[r], (r, k, res["outcome"])
+        k = res["n_fusion_rings"]
+        ok = "OK" if k == expected[r] else "MISMATCH"
+        print("  rank %d -> %d fusion rings  [%s exp %d]" % (r, k, ok, expected[r]))
+        assert res["outcome"] == COMPLETE and k == expected[r], (r, k)
 
-    print("all L0 self-tests passed (reproduces AnyonWiki rank 1-4)")
+    print("all L0 self-tests passed (reproduces AnyonWiki rank 1-%d)" % ranks[-1])

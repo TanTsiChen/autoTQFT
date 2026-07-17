@@ -134,16 +134,17 @@ Each higher checker runs the lower one first as a necessary condition.
 
 - `fusion_rings.py` — the coarsest generative layer (L0): from integer constraints
   alone (rank, multiplicity bound) enumerate **every fusion ring** of that rank,
-  checker-verified (`verify_based_ring`) and deduped up to fusion-ring isomorphism
-  (R3a canonical form). This is where *new* fusion rings first appear — L1/categorify
-  only fills in a *given* ring. The search is cut losslessly by fixing the unit /
-  duality entries and reducing the free `N^c_{ab}` by their Frobenius orbits; bounded
-  ⟹ finite ⟹ exhaustive ⟹ **complete** for (rank, m). It **reproduces AnyonWiki's
-  multiplicity-free lists exactly at rank 1/2/3/4 = 1/2/4/10** (Vec; Z₂ & Fibonacci;
-  Ising, Rep(S₃), PSU(2)₅, Z₃; and the ten rank-4 rings incl. Z₄, TY(Z₃), Fib×Fib,
-  PSU(2)₆,₇) — the first passes of the "reproduce existing databases" milestone.
-  Blocker (recorded): still brute over the orbit assignments, walling at rank ≈5;
-  rank ≥5 needs **associativity forward-checking** during a backtracking assignment.
+  checker-verified (`verify_based_ring`) and deduped up to fusion-ring canonical form
+  (R3a). This is where *new* fusion rings first appear — L1/categorify only fills in a
+  *given* ring. The search is cut losslessly (fix the unit/duality entries, reduce the
+  free `N^c_{ab}` by their Frobenius orbits) and solved by **backtracking with
+  associativity forward-checking** — each associativity equation is checked once, when
+  its last dependency orbit is assigned, so a partial table that breaks associativity
+  is pruned immediately. Bounded ⟹ finite ⟹ exhaustive ⟹ **complete** for (rank, m).
+  It **reproduces AnyonWiki's multiplicity-free classification exactly at rank 1..6 =
+  1/2/4/10/16/39** (two independent enumerations agreeing) — the reproduce-existing-
+  databases milestone. rank ≤5 is fast (<5 s), rank 6 ~10 min (`--full`); rank ≥7 is
+  the frontier (stronger pruning / representative enumeration is future work).
 
 ## The Lean (E4) lane — based-ring rung
 

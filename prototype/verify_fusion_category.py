@@ -45,6 +45,46 @@ def _res(outcome, predicate, detail):
             "predicate": predicate, "detail": detail}
 
 
+def _singular_over_K(rows, K):
+    """Is the square matrix `rows` (K-domain entries) singular? Exact Gaussian
+    elimination; K is a field so every nonzero pivot inverts."""
+    n = len(rows)
+    rows = [list(r) for r in rows]
+    for col in range(n):
+        piv = next((r for r in range(col, n) if rows[r][col] != K.zero), None)
+        if piv is None:
+            return True
+        rows[col], rows[piv] = rows[piv], rows[col]
+        inv = K.one / rows[col][col]
+        for r in range(col + 1, n):
+            fac = rows[r][col] * inv
+            if fac != K.zero:
+                rows[r] = [rows[r][cc] - fac * rows[col][cc] for cc in range(n)]
+    return False
+
+
+def _noninvertible_F(labels, unit, Nc, FK, K):
+    """The associator of a fusion category is an ISOMORPHISM, so every F-matrix
+    [F^{abc}_d]_{ef} (a,b,c non-unit) must be invertible -- a necessary condition the
+    pentagon equations alone do not force (degenerate pentagon solutions exist on lower
+    strata). Returns the first (a,b,c,d) whose F-block is non-square or singular (an
+    exact test over K), or None if all associator blocks are invertible."""
+    non = [x for x in labels if x != unit]
+    for a in non:
+        for b in non:
+            for c in non:
+                for d in labels:
+                    es = [e for e in labels if Nc(a, b, e) and Nc(e, c, d)]
+                    fs = [f for f in labels if Nc(b, c, f) and Nc(a, f, d)]
+                    if not es:
+                        continue
+                    if len(es) != len(fs):
+                        return (a, b, c, d)                # non-square: cannot be an iso
+                    if _singular_over_K([[FK(a, b, c, d, e, f) for f in fs] for e in es], K):
+                        return (a, b, c, d)
+    return None
+
+
 def _val(s):
     return sympy.sympify(s, locals=_SYMS)
 
@@ -89,6 +129,18 @@ def check(spec):
 
     def allowed(a, b, c, d, e, f):
         return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
+
+    # ---- coverage: every all-non-unit allowed F-channel must be provided ----
+    # A missing key would silently default to 0 (an unspecified associator entry), so
+    # PROVED would certify a table the input never fully gave. Require them all present.
+    non = [x for x in labels if x != unit]
+    missing = next(((a, b, c, d, e, f) for a in non for b in non for c in non
+                    for d in labels for e in labels for f in labels
+                    if allowed(a, b, c, d, e, f) and (a, b, c, d, e, f) not in Ftab), None)
+    if missing is not None:
+        return _res(INPUT_INCOMPLETE, "f_symbols",
+                    "missing F-symbol for the allowed channel %s|%s|%s|%s|%s|%s (it would "
+                    "silently default to 0, an unspecified associator entry)" % missing)
 
     def F(a, b, c, d, e, f):                       # sympy, for the (rare) failure message
         if not allowed(a, b, c, d, e, f):
@@ -157,4 +209,12 @@ def check(spec):
                                                     "(a,b,c,d,e,f,g,k,l)=(%s): residue=%s"
                                                     % (where, sympy.nsimplify(diff)))
 
-    return _res(PROVED, None, "all pentagon equations hold in the given field")
+    # ---- associator invertibility (a fusion-category axiom beyond the pentagon) ----
+    bad = _noninvertible_F(labels, unit, Nc, FK, K)
+    if bad is not None:
+        return _res(DISPROVED, "associator_invertible",
+                    "the F-matrix [F^{%s%s%s}_%s] is singular: the associator is not an "
+                    "isomorphism (a degenerate pentagon solution, not a fusion category)" % bad)
+
+    return _res(PROVED, None,
+                "all pentagon equations hold and every associator F-matrix is invertible")

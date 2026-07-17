@@ -22,7 +22,11 @@ real). This is exact AND fast -- a bare minimal_polynomial on the un-reduced
 (S~ T)^3 blows up, whereas domain arithmetic keeps every coefficient vector bounded.
 
 Outcomes:
-  PROVED       -- braided, and S is non-degenerate: a UMTC (TQFT object)
+  PROVED       -- braided, S non-degenerate, and the modular data (built on the
+                  Frobenius-Perron dimensions) is admissible: a unitary MTC UNDER the
+                  recorded pseudo-unitarity assumption (categorical dim = FP dim; the
+                  pivotal/spherical + ribbon structure is assumed, not reconstructed
+                  from (N,F,R)). Surfaced in the result's data.assumptions.
   NOT_MODULAR  -- braided but S is degenerate (pre-modular, not a UMTC)
   DISPROVED    -- fails a lower rung (surfaced from the hexagon/pentagon checkers)
   INPUT_* / UNSUPPORTED / UNRESOLVED as usual
@@ -233,7 +237,17 @@ def check(spec):
     if failed:
         return _res(DISPROVED, "admissibility:" + failed[0],
                     "derived modular data fails admissibility: " + ", ".join(failed), data)
+    # What is certified vs assumed: the quantum dimensions are the Frobenius-Perron
+    # dimensions throughout, so the S/T data and this verdict are the UNITARY (pseudo-
+    # unitary) modular data. The pivotal/spherical structure and the ribbon/balancing
+    # axiom are not independently reconstructed from (N,F,R); "unitary" rests on that
+    # assumption, recorded here as a first-class item rather than silently claimed.
+    data["assumptions"] = [
+        "pseudo-unitarity: quantum dimensions taken as the Frobenius-Perron dimensions "
+        "(categorical dim = FP dim); pivotal/spherical structure and the ribbon/balancing "
+        "axiom assumed, not independently verified from (N,F,R)"]
     return _res(PROVED, None,
-                "a UMTC: S non-degenerate, and modular-data admissible "
-                "(S symmetric & unitary, Verlinde reproduces the fusion, S²=C, "
-                "T finite order)", data)
+                "modular (S non-degenerate) with admissible modular data on the Frobenius-"
+                "Perron dimensions (S symmetric & unitary, Verlinde reproduces the fusion, "
+                "S²=C, T finite order, (ST)³, |Gauss|=D) -- a unitary MTC under the recorded "
+                "pseudo-unitarity assumption (data.assumptions)", data)

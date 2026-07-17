@@ -87,6 +87,24 @@ def check(spec):
         except Exception as exc:                       # noqa: BLE001
             return _res(INPUT_INVALID, "r_symbols", "unparseable value %r: %s" % (v, exc))
 
+    # ---- coverage + non-degeneracy: every all-non-unit allowed R-channel must be
+    # provided (a missing key would silently default to 0) and nonzero (a braiding
+    # eigenvalue is invertible), else PROVED would certify an under-specified braiding.
+    non = [x for x in labels if x != unit]
+    for a in non:
+        for b in non:
+            for c in labels:
+                if not Nc(a, b, c):
+                    continue
+                if (a, b, c) not in Rtab:
+                    return _res(INPUT_INCOMPLETE, "r_symbols",
+                                "missing R-symbol for the allowed channel %s|%s|%s (it would "
+                                "silently default to 0)" % (a, b, c))
+                if NF.is_zero(Rtab[(a, b, c)]):
+                    return _res(DISPROVED, "braiding_nondegenerate",
+                                "R^{%s%s}_%s = 0: a degenerate (non-invertible) braiding "
+                                "eigenvalue, not a braiding" % (a, b, c))
+
     def R(a, b, c):                                     # sympy, for the failure message
         if not Nc(a, b, c):
             return sympy.Integer(0)

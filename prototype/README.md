@@ -67,16 +67,27 @@ Each higher checker runs the lower one first as a necessary condition.
 
   **R3b — modular-data refinement.** Fusion-ring identity is only *necessary* for
   UMTC equivalence, so `modular_equivalent` sharpens it with the gauge-invariant
-  modular data: it scans the R3a isomorphisms and keeps those carrying both the
-  twists **T** and the **S-matrix** (exactly, via the number-field zero test).
-  `DISTINCT` when none match (rigorously inequivalent UMTCs — modular data is
-  gauge-invariant); `MODULAR_EQUIVALENT` when some relabeling matches (strong
-  evidence, *not* a proof — modular data is complete for UMTCs except for the known
-  Mignard–Schauenburg exceptions; a rigorous certificate is the R3c gauge witness,
-  future). The refinement is concrete: the toric code's fusion-automorphism S₃ (6)
-  collapses to the twist-preserving Z₂ (2), and semion vs anti-semion — identical
-  fusion ring and S-matrix — are separated by the twist alone (θ_s = i vs −i,
-  c = 1 vs −1).
+  modular data. It scans the R3a isomorphisms and keeps those carrying the twists
+  **T** (exactly): the S-matrix is a fixed function `S = f(N, θ, d)` of the fusion
+  ring and the twists, so a fusion-ring iso that carries **T** carries **S** too —
+  comparing twists is *necessary and sufficient*. `DISTINCT` when none match
+  (rigorously inequivalent UMTCs — modular data is gauge-invariant);
+  `MODULAR_EQUIVALENT` when some relabeling matches (strong evidence, *not* a proof
+  — modular data is complete for UMTCs except for the known Mignard–Schauenburg
+  exceptions; the rigorous certificate is R3c). Concretely: the toric code's
+  fusion-automorphism S₃ (6) collapses to the twist-preserving Z₂ (2), and semion
+  vs anti-semion — identical fusion ring and S-matrix — are separated by the twist
+  alone (θ_s = i vs −i, c = 1 vs −1).
+
+  **R3c — explicit gauge witness.** `gauge_equivalent` upgrades a modular-data match
+  to a rigorous `SAME` by exhibiting the vertex gauge `u` and relabeling `σ` and
+  checking *exactly* that gauge-transforming `(F, R)` and relabeling reproduces
+  `(F', R')` on every symbol (propose the gauge by branch-free multiplicative
+  elimination — all gauge-law exponents are ±1 — then verify; trust rests on the
+  re-check, not the solver). `equivalent` orchestrates the whole ladder R3a → R3b →
+  R3c into one verdict. Validated by gauge-and-recover: gauging Fibonacci's F and the
+  toric code's R yields a still-valid UMTC (a non-circular guard on the gauge law)
+  that R3c recovers as `EQUIVALENT`.
 
 ## The Lean (E4) lane — based-ring rung
 

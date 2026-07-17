@@ -5,7 +5,7 @@ tensor category = a (2+1)d TQFT object. Given a braided fusion category (checked
 by the hexagon verifier), it derives the topological data exactly from (N, F, R)
 and checks modularity.
 
-Derived data (all exact, via sympy):
+Derived data (all exact):
   d_a          Frobenius-Perron dimension (Perron eigenvector of the fusion matrices)
   theta_a      = (1/d_a) sum_c N_{aa}^c d_c R^{aa}_c            (ribbon twist)
   D            = sqrt(sum_a d_a^2)                              (total dimension)
@@ -13,12 +13,20 @@ Derived data (all exact, via sympy):
   modular  <=>  S is non-degenerate (invertible)
   e^{2 pi i c / 8} = (1/D) sum_a d_a^2 theta_a                  (Gauss sum -> c mod 8)
 
+The modularity and admissibility checks run as exact arithmetic in the modular
+data's number field K = Q(theta) (numberfield.Field): the axioms are phrased on
+the *unnormalised* S~ = D*S and G~ = D*gauss so they never leave K for the nested
+radical D = sqrt(D2). Complex conjugation is the field reciprocal theta -> 1/theta
+(licensed by first checking, exactly, that the twists are roots of unity; d_a is
+real). This is exact AND fast -- a bare minimal_polynomial on the un-reduced
+(S~ T)^3 blows up, whereas domain arithmetic keeps every coefficient vector bounded.
+
 Outcomes:
   PROVED       -- braided, and S is non-degenerate: a UMTC (TQFT object)
   NOT_MODULAR  -- braided but S is degenerate (pre-modular, not a UMTC)
   DISPROVED    -- fails a lower rung (surfaced from the hexagon/pentagon checkers)
   INPUT_* / UNSUPPORTED / UNRESOLVED as usual
-The PROVED result carries the derived (d, theta, D, S, central_charge_gauss).
+The PROVED result carries the derived (d, theta, D2, central_charge_gauss).
 """
 import sympy
 
@@ -66,6 +74,24 @@ def _quantum_dims(labels, unit, Nc):
     return None
 
 
+def _singular_over_K(labels, M, K):
+    """Is the matrix M (dict (a,b) -> K element) singular over the field K? Exact
+    Gaussian elimination; K is a field so every nonzero pivot inverts."""
+    n = len(labels)
+    rows = [[M[(labels[i], labels[j])] for j in range(n)] for i in range(n)]
+    for col in range(n):
+        piv = next((r for r in range(col, n) if rows[r][col] != K.zero), None)
+        if piv is None:
+            return True
+        rows[col], rows[piv] = rows[piv], rows[col]
+        inv = K.one / rows[col][col]
+        for r in range(col + 1, n):
+            f = rows[r][col] * inv
+            if f != K.zero:
+                rows[r] = [rows[r][c] - f * rows[col][c] for c in range(n)]
+    return False
+
+
 def check(spec):
     # ---- necessary condition: a valid braided fusion category (hexagon) ----
     br = BR.check(spec)
@@ -99,81 +125,105 @@ def check(spec):
         theta[a] = sympy.simplify(
             sum((Nc(a, a, c) * d[c] * R(a, a, c) for c in labels), sympy.Integer(0)) / d[a])
 
-    D2 = sum((d[a] ** 2 for a in labels), sympy.Integer(0))
+    # ---- exact arithmetic in the modular data's number field K = Q(theta) ----
+    # d, theta, S~ and G~ all live in one number field. Doing the admissibility as
+    # domain arithmetic (coefficient vectors, auto-reduced and bounded) makes every
+    # zero test exact AND fast: a bare minimal_polynomial on the un-reduced matrix
+    # powers (e.g. (S~T)^3, mixing GoldenRatio with a root of unity) blows up.
+    #
+    # The S-matrix is kept unnormalised, S~ = D*S: the normalisation D = sqrt(D2)
+    # is a nested radical that would leave K, so every axiom is phrased on S~ and
+    # divides by the field element D2 = D^2 instead.
+    K = NF.Field(list(d.values()) + list(theta.values()))
+    dK = {a: K(d[a]) for a in labels}
+    thK = {a: K(theta[a]) for a in labels}
+    thI = {a: K.one / thK[a] for a in labels}                  # 1/theta_a
+
+    def Ksum(terms):
+        s = K.zero
+        for t in terms:
+            s = s + t
+        return s
+
+    # T finite order: the twists must be roots of unity (Vafa). Checked exactly in K
+    # (theta^m = 1 for some m up to the field's root-of-unity bound). This both gates
+    # the result and licenses complex conjugation on the modular data to be the field
+    # reciprocal theta -> 1/theta below (d_a is real, so conj(d_a) = d_a).
+    maxord = max((m for m in range(1, 2 * K.degree * K.degree + 3)
+                  if sympy.totient(m) <= K.degree), default=1)
+
+    def _is_root_of_unity(xk):
+        p = K.one
+        for _ in range(maxord):
+            p = p * xk
+            if p == K.one:
+                return True
+        return False
+
+    t_finite = (thK[unit] == K.one) and all(_is_root_of_unity(thK[a]) for a in labels)
+    twist_dual = all(thK[a] == thK[dual[a]] for a in labels)
+
+    D2K = Ksum(dK[a] * dK[a] for a in labels)
+    # S~_{ab} = sum_c N(a*,b,c) (theta_c/(theta_a theta_b)) d_c   and its conjugate
+    St = {(a, b): Ksum(K(Nc(dual[a], b, c)) * thK[c] * thI[a] * thI[b] * dK[c] for c in labels)
+          for a in labels for b in labels}
+    cSt = {(a, b): Ksum(K(Nc(dual[a], b, c)) * thI[c] * thK[a] * thK[b] * dK[c] for c in labels)
+           for a in labels for b in labels}
+    GtilK = Ksum(dK[a] * dK[a] * thK[a] for a in labels)
+    cGtilK = Ksum(dK[a] * dK[a] * thI[a] for a in labels)
+
+    # ---- display data (strings only; all comparisons happen in K) ----
+    D2 = sympy.expand(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
     D = sympy.sqrt(D2)
-
-    # ---- modular S-matrix ----
-    S = {}
-    for a in labels:
-        for b in labels:
-            S[(a, b)] = sympy.simplify(
-                sum((Nc(dual[a], b, c) * (theta[c] / (theta[a] * theta[b])) * d[c]
-                     for c in labels), sympy.Integer(0)) / D)
-
-    n = len(labels)
-    Smat = sympy.Matrix(n, n, lambda i, j: S[(labels[i], labels[j])])
-    det = sympy.simplify(Smat.det())
-
-    # ---- chiral central charge (Gauss sum) ----
-    gauss = sympy.simplify(sum((d[a] ** 2 * theta[a] for a in labels), sympy.Integer(0)) / D)
-
+    Gtil = sympy.expand(sum((d[a] ** 2 * theta[a] for a in labels), sympy.Integer(0)))
     data = {
         "quantum_dimensions": {a: str(d[a]) for a in labels},
         "twists": {a: str(theta[a]) for a in labels},
-        "total_dimension": str(sympy.simplify(D)),
-        "S_matrix": {"%s,%s" % k: str(v) for k, v in S.items()},
-        "central_charge_gauss": str(gauss),
-        "det_S": str(det),
+        "total_dimension": str(D),
+        "dim_squared": str(D2),
+        "gauss_tilde": str(Gtil),
+        "central_charge_gauss": str(Gtil / D),
     }
 
-    if det.equals(0):
+    if _singular_over_K(labels, St, K):                        # det S = det S~ / D^n
         return _res(NOT_MODULAR, "modularity",
                     "S-matrix is degenerate (det S = 0): pre-modular, not a UMTC", data)
 
-    # ---- modular-data admissibility (cheap, rigorous cross-checks) ----
-    # A genuine UMTC's derived (S, T) must satisfy the full modular-data axioms,
-    # not merely a non-degenerate S. These are matrix identities on already-derived
-    # data, so they are cheap; they harden the checker and cross-check c.
-    def _zero(x):
-        # Exact zero test via the number-field substrate (minimal polynomial).
-        return NF.is_zero(x)
+    # ---- modular-data admissibility (rigorous, exact in K) ----
+    def matmul(P, Q):
+        return {(a, b): Ksum(P[(a, x)] * Q[(x, b)] for x in labels)
+                for a in labels for b in labels}
 
-    ix = {lab: i for i, lab in enumerate(labels)}
-    u = ix[unit]
     adm = {}
-    adm["S_symmetric"] = all(_zero(Smat[i, j] - Smat[j, i])
-                             for i in range(n) for j in range(n))
-    SSdag = Smat * Smat.conjugate().T
-    adm["S_unitary"] = all(_zero(SSdag[i, j] - (1 if i == j else 0))
-                           for i in range(n) for j in range(n))
+    adm["S_symmetric"] = all(St[(a, b)] == St[(b, a)] for a in labels for b in labels)
+    # S unitary  <=>  S~ S~^dagger = D2 I
+    adm["S_unitary"] = all(
+        Ksum(St[(a, x)] * cSt[(b, x)] for x in labels) == (D2K if a == b else K.zero)
+        for a in labels for b in labels)
+    # Verlinde: D2 N_{ab}^c = sum_x S~_ax S~_bx conj(S~_cx)/S~_0x   (S~_0x = d_x)
     verlinde = adm["S_unitary"]
     if verlinde:
         for a in labels:
             for b in labels:
                 for c in labels:
-                    val = sum((Smat[ix[a], x] * Smat[ix[b], x]
-                               * sympy.conjugate(Smat[ix[c], x]) / Smat[u, x]
-                               for x in range(n)), sympy.Integer(0))
-                    if not _zero(val - Nc(a, b, c)):
+                    val = Ksum(St[(a, x)] * St[(b, x)] * cSt[(c, x)] / St[(unit, x)]
+                               for x in labels)
+                    if val != D2K * K(Nc(a, b, c)):
                         verlinde = False
     adm["verlinde_reproduces_fusion"] = verlinde
-    S2 = Smat * Smat
+    # S^2 = C  <=>  S~^2 = D2 C
+    S2 = matmul(St, St)
     adm["S_squared_is_charge_conjugation"] = all(
-        _zero(S2[ix[a], ix[b]] - (1 if b == dual[a] else 0))
-        for a in labels for b in labels)
-    adm["T_finite_order"] = (_zero(theta[unit] - 1) and
-                             all(_zero(theta[a] * sympy.conjugate(theta[a]) - 1)
-                                 for a in labels))
-    # (ST)^3 = e^{2 pi i c/8} S^2 -- the SL(2,Z) modular relation, tying S, T and c;
-    # validated on the reference UMTCs, so gated.
-    Tm = sympy.diag(*[theta[lab] for lab in labels])
-    ST3 = (Smat * Tm) ** 3
-    adm["modular_relation_ST3"] = all(_zero(ST3[i, j] - gauss * S2[i, j])
-                                      for i in range(n) for j in range(n))
-    # ribbon: the twist of the dual equals the twist (theta_a = theta_{a*}).
-    adm["twist_dual_symmetric"] = all(_zero(theta[a] - theta[dual[a]]) for a in labels)
-    # anomaly: the central charge is well-defined, |gauss| = 1 (p+ p- = D^2).
-    adm["central_charge_welldefined"] = _zero(gauss * sympy.conjugate(gauss) - 1)
+        S2[(a, b)] == (D2K if b == dual[a] else K.zero) for a in labels for b in labels)
+    adm["T_finite_order"] = t_finite
+    # (ST)^3 = e^{2 pi i c/8} S^2  <=>  (S~ T)^3 = G~ S~^2   (T diagonal, (S~T)_ab = S~_ab theta_b)
+    ST = {(a, b): St[(a, b)] * thK[b] for a in labels for b in labels}
+    ST3 = matmul(matmul(ST, ST), ST)
+    adm["modular_relation_ST3"] = all(ST3[(a, b)] == GtilK * S2[(a, b)]
+                                      for a in labels for b in labels)
+    adm["twist_dual_symmetric"] = twist_dual
+    # anomaly: |gauss| = 1 (p+ p- = D^2)  <=>  G~ conj(G~) = D2.
+    adm["central_charge_welldefined"] = (GtilK * cGtilK == D2K)
     data["admissibility"] = adm
 
     gated = ["S_symmetric", "S_unitary", "verlinde_reproduces_fusion",

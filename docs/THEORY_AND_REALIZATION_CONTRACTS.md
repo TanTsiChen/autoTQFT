@@ -365,11 +365,19 @@ contracts control its interpretation.
 
 - Pivotal and spherical structures are separate exact propositions.
 - Braiding requires typed natural isomorphisms and exact hexagon checks.
+- Every braiding eigenvalue $R^{ab}_c$ on an allowed channel MUST be exactly
+  nonzero (invertible): a braiding isomorphism has no zero component, and, as
+  with the associator (§3.3 predicate 4), the hexagon equations alone do not
+  force it. This invertibility is a distinct atomic predicate from the hexagon
+  coherence; checking the hexagon while omitting it is not sufficient.
 - Ribbon structure requires a compatible twist, braiding, and duality.
 - A registered ribbon theorem may derive a canonical pivotal/spherical
   structure, but that inference MUST emit explicit dependent claims; it is not
   obtained from a display label.
-- Nondegeneracy is a separate predicate on a braided/ribbon presentation.
+- Modular non-degeneracy (an invertible/non-degenerate $S$ matrix, equivalently
+  the trivial-Müger-center predicate) is a separate predicate on a
+  braided/ribbon presentation, distinct from the per-eigenvalue $R$
+  invertibility above.
 
 ### 4.2 Unitary presentation versus unitarizability
 
@@ -416,6 +424,28 @@ duality, twist, and ribbon maps satisfy the registered dagger/metric
 compatibility and exact unitarity equations. A theorem that derives unitary
 braiding or a canonical ribbon structure may replace direct equations only via
 a theorem-application certificate whose applicability premises are checked.
+
+Pseudo-unitarity is **verified, not assumed**, and is a distinct — weaker —
+proposition from the full unitarizability of §4.2. The modular profile checks two
+**gauge-invariant** exact predicates *intrinsically*, without a supplied dagger
+structure or a solved existential: (i) the categorical dimension $|d_a|$ read
+from the associator bubble $[F^{a a^* a}_a]_{\mathbf 1,\mathbf 1}$ equals the
+Frobenius–Perron dimension — tested through the gauge-invariant product
+$\mathrm{bubble}(a)\,\mathrm{bubble}(a^*)$, so the Frobenius–Schur $\pm1$ remains
+a legitimate invariant — and (ii) the braiding is unitarisable, tested through
+the gauge-invariant monodromy $|R^{ab}_c\,R^{ba}_c| = 1$. These two predicates
+are a required gate on any modular `PROVED` verdict, so a proved modular result
+certifies a *pseudo-unitary* MTC and rejects genuinely non-unitary theories
+(e.g. Yang–Lee); it is not merely a categorical statement silent on unitarity.
+This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential:
+the two predicates are read in the presented gauge (unitary for standard and
+solver-produced presentations), and that a unitary gauge exists for an
+*arbitrary* presentation — full unitarizability, the `EXISTS`
+`CompletionProblemSpec` of §4.2 — is a separate, stronger claim that is not
+discharged by these checks and remains an explicit recorded residual. The
+`UnitaryModularTensorCategoryProfile` (modular predicates plus a compatible
+proved unitary structure) is therefore the full-unitarizability profile above
+this verified-pseudo-unitary floor.
 
 The ambiguous bare label `SuperModularCategoryProfile` is not released in v1.
 

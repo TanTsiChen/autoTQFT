@@ -17,9 +17,20 @@ object/presentation/realization split, and lattice as the primary realization �
 fixed in ADR 0004 through
 [ADR 0006](decisions/0006-verification-engine.md); the discovery engine (two coupled
 search+verify loops), the layered search and the tooling ladder are fixed in
-[ADR 0007](decisions/0007-discovery-engine.md)/[ADR 0008](decisions/0008-layered-search-tooling-assurance.md).
-This roadmap orders the capabilities that build toward the goal; the long-term scope
-is every mathematically-well-defined topological phase, not UMTC alone.
+[ADR 0007](decisions/0007-discovery-engine.md)/[ADR 0008](decisions/0008-layered-search-tooling-assurance.md);
+and the verifier's four certified decisions (R2/R3/R4/R5), the requirement that
+unitarity be **verified** not assumed, and the phased build order are fixed in
+[ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md). This roadmap orders
+the capabilities that build toward the goal; the long-term scope is every
+mathematically-well-defined topological phase, not UMTC alone.
+
+The capability ordering below aligns with the [ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md)
+phases: **P0** architecture (fixed) → **P1** the v1 verifier exact-complete (the four
+decisions, L0–L5 with unitarity verified, R4 stratified, at E2) → **P2** cross-checking
+and reach (E3 wherever feasible, search past the current Gröbner frontier, multiplicity
+N>1) → **P3** the Lean apex (E4 per rung) → **P4** open scope (new profile instances).
+Realization is a parallel track. [Project Status](../STATUS.md) owns which phase and
+item are active, done or blocked now.
 
 ## Foundation: repository D0
 
@@ -73,7 +84,10 @@ the checked result.
 The object search is layered ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §3),
 each layer an untrusted solver + exact verification + completeness: **L0** enumerate
 fusion rings from integer bounds (deduped by fusion-ring isomorphism) → **L1**
-categorify (built) → **L2** braid → **L3** invariant index. Three entry points (a
+categorify → **L2** braid → **L3** invariant index. The coupled complete-and-verify
+engine now drives all four decisions (R2/R3/R4/R5); `discover` already reproduces the
+rank-2 RSW classification (four UMTCs, fully E3 cross-confirmed) and the rank-3 Ising
+sector of the 16-fold way, characterizing each distinct object. Three entry points (a
 given fusion rule / integer constraints / a target invariant) enter at the matching
 layer. The search is **coupled** to the verifier — its localized residue is the
 search's fitness and its identity verdict the novelty signal (ADR 0007 §4) — so
@@ -81,24 +95,34 @@ search quality is bounded by verifier quality, not the other way round.
 
 Every candidate goes through the same exact verifier; accepted/refuted/unresolved
 results are stored with search provenance. Only an independently checked enumeration
-certificate supports completeness within declared bounds (R4). **Gating milestone:
-reproduce the known low-rank classifications (AnyonWiki / small-rank
-fusion-category data, used as non-authoritative regression oracles) before asserting
-any new object** — the genuine frontier is mid-to-high rank, where no complete
-classification exists. The experiment hypotheses and non-adoptions are recorded in
-[Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+certificate supports completeness within declared bounds (R4); the P2 reach beyond the
+current Gröbner frontier (Singular as primary solver, higher rank, multiplicity N>1)
+extends this. **Gating milestone: reproduce the known low-rank classifications
+(AnyonWiki / Gannon–Höhn / small-rank fusion-category data, used as non-authoritative
+regression oracles) before asserting any new object** — the genuine frontier is
+mid-to-high rank, where no complete classification exists. The experiment hypotheses and
+non-adoptions are recorded in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
 
 ### Fusion categories and braided profiles
 
-Add categorification witnesses and obstructions, then selected braided, ribbon,
-unitary and modular profiles. Verify the applicable coherence equations exactly
-and extend T0 and the regression sets as each profile becomes executable.
+The categorification witnesses and obstructions, and the braided and modular
+(UMTC) profiles, are built: the pentagon, both hexagons and modularity are verified
+exactly (E2), and **unitarity (L5) is verified, not assumed** — the categorical
+quantum dimensions are certified equal to the Frobenius–Perron dimensions via the
+gauge-invariant F-bubble product, and the braiding monodromy is certified unitary
+(ADR 0009 D2). The ribbon/pivotal rung (L3) is partial. R5 characterization
+(invariants, type flags, and Deligne-primality / Galois-orbit / named-family
+relations) certifies what each verified object is. Ongoing work extends these
+profiles and the regression sets, and stratifies the R4 completeness count, as each
+case becomes executable.
 
 ### Exact topological data and typed TQFT constructions
 
-Derive exact data with explicit premises. Register constructions that state
-spacetime dimension, tangential structure and anomaly information rather than
-equating a category with an unspecified TQFT.
+The modular checker already derives the exact topological data — quantum
+dimensions, twists, the S-matrix and the chiral central charge `c` — from
+`(N, F, R)` with explicit premises. Extend this to register constructions that
+state spacetime dimension, tangential structure and anomaly information rather
+than equating a category with an unspecified TQFT.
 
 ### Catalog and query capabilities
 

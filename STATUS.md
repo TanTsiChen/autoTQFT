@@ -17,11 +17,11 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | Exact E2 verifier ladder to the UMTC **plus the discovery-engine core** — R3 object identity, R4 categorification completeness (Singular E3 cross-check), exact number-field arithmetic; design fixed ADR 0004–0008. Object is a typed profile family (UMTC+c = v1). Still owed: the layered search L0/L2/L3, multiplicity (N>1), the E4 (Lean) climb above based-ring, the L3 lattice lane, formal T0 scope + sourced curation |
-| Active scientific task | Discovery-engine core landed; next: build the **layered generative search** — L0 (enumerate fusion rings) → L1 (built) → L2 (braid) — to **reproduce existing low-rank databases** (AnyonWiki, as regression oracle) before novelty; then multiplicity (N>1) and the E4 climb |
-| Last completed milestone | The discovery engine on `main`: [ADR 0007](docs/decisions/0007-discovery-engine.md)/[0008](docs/decisions/0008-layered-search-tooling-assurance.md), R3 identity (`identity.py`), R4 completeness (`completeness.py`) with Singular E3 `vdim`, exact number-field arithmetic (`numberfield.py`), pentagon/hexagon domain arithmetic + pruning — pushed |
+| Current stage | **P1 (Bar 1) — v1 verifier exact-complete, 4 of 5 items done** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness, R5 characterization — exact + E-graded + certificate + blocker, all inside the one complete-and-verify engine. **L5 unitarity is VERIFIED, not assumed**; **R5 is built** (Tier A+B+C); Singular now supports **number-field (algebraic-coefficient) ideals**, so radical-coefficient counts reach E3. Object is a typed profile family (UMTC+c = v1). Still owed: R4 stratification (the one remaining P1 item — a latent gap, no fixture triggers it), then P2 (E3 + reach: multiplicity N>1, discover past the Gröbner frontier), P3 (E4/Lean above based-ring), the L3 lattice lane, formal T0 scope + sourced curation |
+| Active scientific task | Finish **P1 item (d): R4 completeness stratification** — the last exact-complete gap, latent (no tested fixture triggers it yet). Then P2 reach: **layered generative search** (L0 enumerate fusion rings → L1 built → L2 braid → L3 index) to **reproduce existing low-rank databases** (AnyonWiki / Gannon–Höhn as regression oracles) before novelty, plus multiplicity (N>1); then P3 the E4/Lean climb |
+| Last completed milestone | On `main`: **L5 unitarity verified** in `verify_modular.py` (gauge-invariant pseudo-unitarity via the F-bubble product + |R| = 1 monodromy — PROVED now means a *verified* unitary MTC); **R5 characterization** (`characterize.py`, Tier A invariants + B type-flags + C relations — Deligne primality/Galois-orbit/named-family+NOVEL); **Singular number-field support** (`singular_backend.py` Q(a)/minpoly ring) lifting radical-coefficient hexagons to E3; the **acceptance manifest** (`run_manifest.py`, 26/26 fixture cases). Preceded by the discovery-engine core: R3 identity (`identity.py`), R4 completeness (`completeness.py` pentagon + `braid_completeness.py` hexagon) with Singular `vdim_radical` E3 distinct-counting, exact number-field arithmetic (`numberfield.py`) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
-| Blockers | None |
+| Blockers | None active. One **latent** exact gap: R4 count stratification (P1 item d) — the honest `count_certified` flag already reports E2/UNRESOLVED rather than over-claiming, so it is not blocking any current entry; and a number-field ideal Singular cannot handle degrades that count to E2 + a first-class blocker (recorded, not silent) |
 
 ## Completed work
 
@@ -153,6 +153,60 @@ Evidence: commits `0214935`, `39883f5`, `2f56f8c`, `d307329`, `0f105cc`, `9e50e5
 `9dc7d9f`. Prototype, not release-graded. Owed: the layered search L0/L2/L3,
 multiplicity (N>1), richer/extended profiles, and the E4 (Lean) climb.
 
+### The four verifier decisions, verified unitarity, and R5 (P1 / Bar 1)
+
+[ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md) pins that the
+verifier is ONE complete-and-verify engine making **four certified decisions**, all
+inside it, and fixes the phased roadmap. All four are now built on `main`, each exact +
+E-graded + certificate + first-class blocker:
+
+- **R2 consistency** — the exact rung ladder `verify_based_ring` → `verify_fusion_category`
+  (pentagon) → `verify_braided` (hexagon) → `verify_modular` (UMTC);
+- **R3 identity** (`identity.py`) — R3a fusion-ring iso / R3b modular-data / R3c gauge
+  witness; dedup at the **(S,T)** level, with the Mignard–Schauenburg
+  necessary-not-sufficient caveat surfaced (an (S,T)-collision is a lower bound on distinct
+  UMTCs, not a proof of equality);
+- **R4 completeness** (`completeness.py` pentagon + `braid_completeness.py` hexagon) — the
+  COUNT is certified via Singular `vdim_radical` (the number of DISTINCT solutions):
+  `k == vdim_radical` → **E3**; `vdim_radical > k` PROVES sympy under-enumerated → **UNRESOLVED**
+  (never a silent short count); a number-field ideal Singular cannot handle → **E2** + a
+  first-class blocker; an honest `count_certified` flag on every result;
+- **R5 characterization** (`characterize.py`) — Tier A invariants (rank, FPdim, D, central
+  charge, (S,T), quantum dims, twists, R3a fusion fingerprint) + Tier B type-flags (pointed
+  / abelian / (weakly-)integral / self-dual / has-fermion / has-condensable-boson) + Tier C
+  relations (Deligne primality via a Müger-centraliser search, named-family placement with a
+  **NOVEL** flag, cyclotomic Galois orbit). Tier C-hard (Drinfeld-center recognition,
+  gauging / anyon-condensation edges) is deferred (ADR 0009 D3).
+
+**L5 unitarity is now VERIFIED, not assumed.** `verify_modular` gates two gauge-invariant
+tests before PROVED: `pseudo_unitary` — the categorical |d_a| (read from the F-bubble
+`[F^{a a* a}_a]_{1,1}` product, which cancels the gauge factor) equals the Frobenius–Perron
+dim; and `unitary_braiding` — the monodromy `|R^{ab}_c R^{ba}_c| = 1`. A PROVED modular
+result is therefore a **verified unitary MTC**; `data.assumptions` no longer claims
+pseudo-unitarity, only a residual caveat that the checks are read in the presented gauge
+(full unitarizability of an arbitrary presentation is not separately certified). Complete
+consistency = the UMTC axiom set L0–L5 (the RT bridge: UMTC + c ⟺ (2+1)d unitary TQFT); L3
+ribbon is partial, L5 verified.
+
+The Singular backend now supports **number-field (algebraic-coefficient) ideals** — a Q(a)
+ring with a primitive element and minimal polynomial (`singular_backend.py`) — so
+radical-coefficient hexagons reach E3 and `discover` rank-2 is fully E3 cross-confirmed. The
+E-ladder: E2 exact is solid; E3 is via Singular `vdim_radical` on both rational **and**
+number-field ideals; E4 (Lean) remains the based-ring rung only.
+
+`discover.py` reproduces the rank-2 RSW classification (4 UMTCs — semion c=1, toric code
+c=0, Fibonacci c=14/5, Ising-type — fully E3-certified) and the rank-3 Ising sector of the
+16-fold way (8 distinct), emitting a characterized catalog with per-ring honest
+E2/E3/UNRESOLVED grading. The acceptance manifest (`run_manifest.py`) runs every designed
+example through its rung — 26/26 fixture cases matching expected outcome, plus the
+R3/R4/R5 generative self-tests.
+
+This is P1 (Bar 1 — exact-complete) **4 of 5 done** (ADR 0009): item (a) Singular
+number-field support — done; (b) L5 unitarity verification — done; (c) R5 Tier C — done;
+(e) `run_manifest` test-set closure — done; (d) R4 completeness stratification — the one
+remaining item, a latent gap (no tested fixture triggers it). Still a prototype, not
+release-graded.
+
 ## Current execution direction
 
 - Build known examples before novel search. The
@@ -172,6 +226,13 @@ multiplicity (N>1), richer/extended profiles, and the E4 (Lean) climb.
   guided by [Project Continuity](PROJECT_CONTINUITY.md).
 
 ## Current stage: T0 and the first exact slice
+
+The `TASK-000x` ledger below tracks the **release-grade** admission of the
+based-ring slice (formal T0 scope, sourced curation, independent review) — a
+distinct axis from the verifier's exact-capability phasing (P0–P4, ADR 0009).
+The prototype has already advanced well past based-ring in capability (the four
+decisions, up to the UMTC, are built); these tasks gate when that work counts as
+a *released* scientific capability, not whether the code exists.
 
 T0 will be a versioned, literature-grounded collection of well-established
 positive, negative and boundary examples. It is not conceptually limited to
@@ -236,11 +297,16 @@ direction only when its owning task reviews and adopts it.
 
 ## Recognized later work
 
-After the current slice, the [roadmap](docs/ROADMAP.md) orders bounded
-fusion-rule search, richer categorical and typed-TQFT profiles, catalog and
-query growth, lattice realization and numerical evidence. Material proposals
-remain a future-major-version extension. These are recognized dependencies,
-not active tasks in this status view.
+After the current slice, the [roadmap](docs/ROADMAP.md), aligned with the phased
+plan of [ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)
+(P1 exact-complete → P2 E3 + reach → P3 Lean apex → P4 open scope, with
+realization a parallel track), orders R4 stratification, bounded fusion-rule
+search, richer categorical and typed-TQFT profiles, catalog and query growth,
+lattice realization and numerical evidence. New profile instances (non-unitary /
+fermionic / non-modular / non-semisimple / higher-dimensional) plug in without
+rewriting the existing ones (ADR 0009 D4); material proposals remain a
+future-major-version extension. These are recognized dependencies, not active
+tasks in this status view.
 
 ## Maintenance rules
 

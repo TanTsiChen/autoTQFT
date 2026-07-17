@@ -426,13 +426,16 @@ predicates such as:
 - based-ring unit, duality, nonnegative integrality, associativity, and
   Frobenius reciprocity;
 - unit and triangle constraints;
-- pentagon equations;
+- pentagon equations and associator (F-matrix) invertibility;
 - rigidity and evaluation/coevaluation consistency;
 - pivotal and spherical consistency;
-- hexagon and braiding constraints;
+- hexagon and braiding constraints, including braiding-eigenvalue
+  invertibility;
 - ribbon and balancing relations;
-- supplied unitary-structure validity or the distinct existential
-  unitarizability proposition;
+- verified pseudo-unitarity (a gauge-invariant predicate: the categorical
+  quantum dimension read from the associator equals the Frobenius--Perron
+  dimension, and the monodromy has unit modulus), supplied unitary-structure
+  validity, or the distinct existential unitarizability proposition;
 - target-dependent transparent-sector and nondegeneracy conditions; and
 - typed TQFT-construction premises in a separate construction checker.
 

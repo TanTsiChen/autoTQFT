@@ -116,12 +116,15 @@ independent and may interleave; P3 (Lean) follows a stable exact verifier.
 
 ## Current state (snapshot; [Project Status](../STATUS.md) is authoritative)
 
-- **R2:** L0–L2 + L4 exact (E2), audit-hardened; **L3 partial, L5 assumed** (recorded).
+_Refreshed after P1-a/b/c/e (2026-07-18); the decisions D1–D6 above are unchanged._
+
+- **R2:** L0–L2 + L4 exact (E2), audit-hardened; **L5 unitarity VERIFIED** (pseudo_unitary via the gauge-invariant F-bubble + unitary_braiding via the monodromy — no longer assumed); L3 ribbon partial.
 - **R3:** a/b/c present; dedup at the **(S,T)** level (Mignard–Schauenburg caveat surfaced).
-- **R4:** pentagon + hexagon counts certified via Singular `vdim_radical` (E2/E3); **stratification pending**.
-- **R5:** **Tier A+B done**; Tier C pending.
-- **Engine/search:** L0 (fusion rings rank 1–6) · L1 · L2 · `discover` reproduces the rank-2 RSW classification and the rank-3 Ising sector of the 16-fold way.
-- **E-ladder:** E2 solid; E3 for R4 rational-coefficient counts; **E4 (Lean) = based-ring only**.
+- **R4:** pentagon + hexagon counts certified via Singular `vdim_radical` (E2/E3); **stratification pending** (the only remaining P1 item, a latent gap — no tested fixture triggers a lower stratum).
+- **R5:** **Tier A+B+C-doable done** (`characterize.py`: invariants + type-flags + Deligne primality / named-family+NOVEL / Galois orbit; wired into `discover`); Tier C-hard deferred.
+- **Engine/search:** L0 (fusion rings rank 1–6) · L1 · L2 · `discover` reproduces the rank-2 RSW classification and the rank-3 Ising sector of the 16-fold way, and emits a characterized catalog.
+- **E-ladder:** E2 solid; **E3 via Singular `vdim_radical` over BOTH rational and number-field ideals** (P1-a: radical-coefficient hexagons now reach E3; `discover 2` is fully E3-cross-confirmed); **E4 (Lean) = based-ring only**.
+- **P1 status:** a/b/c/e done; **only P1-d (R4 stratification) remains**. Acceptance manifest `run_manifest.py` = 26/26.
 
 ## Consequences
 

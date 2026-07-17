@@ -9,14 +9,15 @@ Three tiers, added incrementally:
                    relabel-invariant fusion fingerprint (R3a canonical form).
   B type flags  -- pointed / abelian / (weakly-)integral / self-dual / has-fermion /
                    has-condensable-boson: exact structural predicates on (N, d, theta).
-  C relations   -- Galois orbit, Deligne factorisation (prime?), named-family placement
-                   (with a NOVEL flag when no known family matches). Needs the DB context;
-                   added later. [not in this tracer]
+  C relations   -- Galois orbit (theta_a -> theta_a^k), Deligne factorisation (prime? via
+                   Mueger), named-family placement (with a NOVEL flag when no known family
+                   matches -- the candidate-new-object signal). Implemented below.
 
 Deferred (C-hard, not v1): Drinfeld-center recognition, gauging / anyon-condensation edges.
 
-Every fact is exact (E2), derived from the verified modular data; it inherits that data's
-pseudo-unitarity assumption until L5 unitarity is verified upstream.
+Every fact is exact (E2), derived from the verified modular data (which now includes
+verified L5 unitarity -- categorical |d| = FP dim and |R| = 1 -- so the characterization
+rests on a verified unitary MTC, not an assumption).
 """
 import itertools
 

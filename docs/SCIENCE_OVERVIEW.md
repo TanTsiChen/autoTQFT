@@ -40,8 +40,11 @@ long-term scope is every topological phase with a well-defined mathematical
 definition, entered through its topological data ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §1).
 Concretely, in the **v1 scope** (ADR 0004/0005) the terminal object is the UMTC
 together with its chiral central charge `c` — that pair is the "TQFT object" *in
-v1*, the bootstrap profile; later profiles (fermionic/spin, non-unitary,
-non-semisimple, higher-dimensional) extend it. A continuum action
+v1*, the bootstrap profile and the **first instance** of the open family; later
+profiles (fermionic/spin, non-unitary, non-semisimple, higher-dimensional) plug
+in as new instances **without rewriting** the existing ones. What is unified is
+the four-decision, complete-and-verify **interface**, not the per-profile data
+schema or axiom set ([ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md) §D4). A continuum action
 is a *presentation* of the object (alongside the categorical data), **not** a
 realization; the realization is a lattice model, which is the **primary target**
 (what large-scale numerics verify and what materials realize). The knowledge base
@@ -51,15 +54,35 @@ separately-graded claims ([ADR 0005](decisions/0005-realization-production-topol
 ## Exact verification
 
 Exact consistency means that required equations are evaluated in exact
-representations. Examples include integrality and duality conditions on fusion
-rules, associativity, pentagon and hexagon equations, ribbon compatibility,
-unitarity and non-degeneracy in the profiles where they apply.
+representations. For the v1 (2+1)d unitary object, the complete consistency
+checklist **is** the UMTC axiom set `L0`–`L5` — by the Reshetikhin–Turaev bridge
+a UMTC together with a chiral central charge `c` is a (2+1)d unitary TQFT, with
+**no extra TQFT-level condition** ([ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md) §D2):
+
+- **L0 fusion ring** — integrality and duality conditions on the fusion rules;
+- **L1 fusion category** — pentagon plus every F-matrix invertible;
+- **L2 braided** — both hexagons plus every R invertible;
+- **L3 ribbon / pivotal** — spherical / balancing compatibility (partial);
+- **L4 modular** — non-degeneracy, admissibility (S²=C, Verlinde, |Gauss|=D) and `c`;
+- **L5 unitarity** — **verified, not assumed** (see below).
 
 The verifier decides four typed questions **from the axioms** — so it applies to
 candidates *known and unknown*, never a catalog lookup — each graded and
 certificate-backed: **consistency** (R2), **identity/equivalence** (R3),
-**completeness** (R4) and **characterization** (R5). It certifies supplied data; it
-does not search. Search proposes (untrusted); the verifier certifies (ADR 0006/0007).
+**completeness** (R4) and **characterization** (R5). All four decisions live
+**inside the one complete-and-verify engine**; R5 is a certified verifier
+decision (structural facts, each a theorem-level claim), not a downstream
+analysis. It certifies supplied data and completes partial data over the exact
+number field; it does not search. Search proposes (untrusted); the verifier
+certifies (ADR 0006/0007/0009).
+
+Unitarity (`L5`) is **verified**, not assumed. A proved modular result is a
+verified *unitary* MTC: the checker reads the categorical dimension `|d_a|`
+gauge-invariantly from the F-bubble product and certifies it equals the
+Frobenius–Perron dimension (pseudo-unitarity), and certifies every monodromy
+`|R^{ab}_c R^{ba}_c| = 1` (unitary braiding). This catches genuinely non-unitary
+theories (for example Yang–Lee). The one residual is a gauge caveat — the tests
+are read in the presented gauge — not an assumption that the object is unitary.
 
 Numerical solvers and computer algebra systems are valuable for finding or
 reconstructing possible witnesses. Their output becomes an exact result only

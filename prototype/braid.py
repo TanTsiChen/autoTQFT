@@ -1,0 +1,172 @@
+"""Braiding solver (prototype, L2): does a fusion category admit R-symbols? (ADR 0008)
+
+Given a fusion category (N + F, verified by the pentagon checker), PROPOSE R-symbols
+by solving the hexagon equations (untrusted: sympy.solve), then have each candidate
+independently CERTIFIED by the exact hexagon checker (`verify_braided`) and, where it
+holds, the modular checker (`verify_modular`). Trust rests on the checkers, not the
+solver -- the L2 analogue of `categorify` (which solves the pentagon for F). This is
+the step from a fusion category to a braided / modular category (a UMTC + c).
+
+Outcomes:
+  BRAIDABLE      -- >= 1 checker-verified braiding; returns the R-symbol witnesses,
+                    each tagged modular (a UMTC, with its central charge c) or not.
+  NOT_BRAIDABLE  -- no non-degenerate checker-verified braiding (e.g. the fusion is
+                    non-commutative, so no braiding can exist).
+  UNSUPPORTED    -- multiplicity N>1 (v1 is multiplicity-free).
+  INPUT_*        -- not a valid fusion category (surfaced from the pentagon checker).
+"""
+import sympy
+
+import verify_fusion_category as FC
+import verify_braided as BR
+import verify_modular as MOD
+
+PROFILE = "BraidingSolver@v0-draft"
+SOLVER = "prototype-hexagon-solver@v0"
+
+BRAIDABLE = "BRAIDABLE"
+NOT_BRAIDABLE = "NOT_BRAIDABLE"
+UNSUPPORTED = "UNSUPPORTED"
+INPUT_INVALID = "INPUT_INVALID"
+INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
+UNRESOLVED = "UNRESOLVED"
+
+
+def _res(outcome, detail, **extra):
+    d = {"outcome": outcome, "profile": PROFILE, "solver": SOLVER,
+         "certified_by": BR.CHECKER, "detail": detail}
+    d.update(extra)
+    return d
+
+
+def solve(spec):
+    fc = FC.check(spec)
+    if fc["outcome"] in (FC.INPUT_INVALID, FC.INPUT_INCOMPLETE):
+        return _res(fc["outcome"], "not a valid fusion category: " + fc["detail"])
+    if fc["outcome"] == FC.UNSUPPORTED:
+        return _res(UNSUPPORTED, fc["detail"])
+    if fc["outcome"] == FC.DISPROVED:
+        return _res(INPUT_INVALID, "not a valid fusion category: " + fc["detail"])
+
+    labels, unit, Nc, F = BR._fusion_and_F(spec)
+
+    # ---- unknown R-symbols: R^{ab}_c for a,b non-unit, c in a*b (unit-leg R = 1) ----
+    keys = [(a, b, c) for a in labels if a != unit for b in labels if b != unit
+            for c in labels if Nc(a, b, c)]
+    X = sympy.symbols("r0:%d" % max(len(keys), 1))
+    U = dict(zip(keys, X))
+
+    def R(a, b, c):
+        if not Nc(a, b, c):
+            return sympy.Integer(0)
+        if a == unit or b == unit:
+            return sympy.Integer(1)
+        return U.get((a, b, c), sympy.Integer(0))
+
+    def Rinv(a, b, c):
+        v = R(a, b, c)
+        return sympy.Integer(0) if v == 0 else 1 / v
+
+    # ---- hexagon equations (F known, R unknown) ----
+    eqs = set()
+    for a in labels:
+        for b in labels:
+            for c in labels:
+                for d in labels:
+                    for e in labels:
+                        if not Nc(e, b, d):
+                            continue
+                        for g in labels:
+                            if not Nc(a, g, d):
+                                continue
+                            F0 = F(a, c, b, d, e, g)
+                            lhs1 = R(c, a, e) * F0 * R(c, b, g)
+                            lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
+                            rhs1 = rhs2 = sympy.Integer(0)
+                            for f in labels:
+                                fac = F(c, a, b, d, e, f) * F(a, b, c, d, f, g)
+                                if fac == 0:
+                                    continue
+                                rhs1 += fac * R(c, f, d)
+                                rhs2 += fac * Rinv(f, c, d)
+                            for lhs, rhs in ((lhs1, rhs1), (lhs2, rhs2)):
+                                r = sympy.expand(sympy.together(lhs - rhs))
+                                num = sympy.numer(r) if r.is_rational_function() else r
+                                if num != 0:
+                                    eqs.add(num)
+
+    if not keys:                                        # nothing to brace (rank-1)
+        cand = dict(spec)
+        cand["r_symbols"] = {}
+        if BR.check(cand)["outcome"] == BR.PROVED:
+            return _res(BRAIDABLE, "trivial (no non-unit R-symbols)", n_braidings=1,
+                        witnesses=[_witness({}, cand)])
+        return _res(NOT_BRAIDABLE, "the trivial braiding fails the hexagon checker")
+
+    try:
+        sols = sympy.solve(list(eqs), list(X), dict=True) if eqs else [{}]
+    except Exception as exc:                            # noqa: BLE001
+        return _res(UNRESOLVED, "hexagon solve failed: %s" % exc)
+
+    verified = []
+    for s in sols:
+        rsyms = {}
+        ok = True
+        for k in keys:
+            val = sympy.simplify(s.get(U[k], U[k]))
+            if getattr(val, "free_symbols", set()):     # undetermined -> skip this branch
+                ok = False
+                break
+            if val == 0:                                # a zero braiding eigenvalue is degenerate
+                ok = False
+                break
+            rsyms["%s|%s|%s" % k] = str(val)
+        if not ok:
+            continue
+        cand = dict(spec)
+        cand["r_symbols"] = rsyms
+        if BR.check(cand)["outcome"] != BR.PROVED:
+            continue
+        if rsyms not in [w["r_symbols"] for w in verified]:
+            verified.append(_witness(rsyms, cand))
+
+    if verified:
+        n_mod = sum(1 for w in verified if w["modular"])
+        return _res(BRAIDABLE, "%d checker-verified braiding(s), %d modular"
+                    % (len(verified), n_mod), n_braidings=len(verified), witnesses=verified)
+    return _res(NOT_BRAIDABLE,
+                "no non-degenerate checker-verified braiding (the fusion may be "
+                "non-commutative, or no hexagon solution exists)")
+
+
+def _witness(rsyms, cand):
+    """Tag a verified braiding with whether it is modular (a UMTC) and its c."""
+    m = MOD.check(cand)
+    modular = m["outcome"] == MOD.PROVED
+    return {"r_symbols": rsyms, "modular": modular,
+            "central_charge_gauss": m["data"].get("central_charge_gauss") if modular else None}
+
+
+if __name__ == "__main__":
+    import json
+    import os
+
+    here = os.path.dirname(os.path.abspath(__file__))
+
+    def load(name):
+        with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
+            return json.load(fh)
+
+    # Strip the R-symbols from a braided fixture -> a bare fusion category -> re-solve
+    # the hexagon and check the known braiding is recovered.
+    print("L2 braiding solver (hexagon):")
+    for name in ["fibonacci", "semion", "ising"]:
+        spec = load(name)
+        fc = {k: v for k, v in spec.items() if k != "r_symbols"}
+        r = solve(fc)
+        n, nm = r.get("n_braidings"), sum(1 for w in r.get("witnesses", []) if w["modular"])
+        print("  %-10s %-14s braidings=%s modular=%s" % (name, r["outcome"], n, nm))
+        assert r["outcome"] == BRAIDABLE and n and n >= 1, (name, r)
+        assert nm >= 1, (name, "expected a modular braiding")
+
+    print("all L2 braiding self-tests passed")

@@ -130,7 +130,23 @@ Each higher checker runs the lower one first as a necessary condition.
   core stays pure-Python at E2 and records the missing capability as a blocker.
   (Fibonacci/Z₃/Ising reach E3 with `vdim` = 2/3/2, matching the counts.)
 
-## Generative search — L0: enumerate fusion rings (ADR 0008)
+## Generative search — L0 → L1 → L2 (ADR 0008)
+
+The object pipeline: **L0** enumerate fusion rings → **L1** categorify (fusion ring →
+F-symbols, `categorify` + `completeness`) → **L2** braid (fusion category → R-symbols)
+→ a braided / modular category (a UMTC + c). Each layer is an untrusted solver whose
+proposals the exact checkers certify.
+
+- `braid.py` — the **L2** braiding solver: given a fusion category (N + F), propose
+  R-symbols by solving the hexagon equations (untrusted, sympy) and certify each by the
+  exact hexagon checker (`verify_braided`), tagging those that are modular (`verify_modular`,
+  a UMTC) with their central charge `c` — the analogue of `categorify` (pentagon → F).
+  From the bare fusion category alone it recovers the braidings: Fibonacci → 2 modular
+  (c = ±14/5), semion → 2 (c = ±1), Ising → 4. `BRAIDABLE` (found some, checker-verified,
+  each modular-tagged) / `NOT_BRAIDABLE` (e.g. non-commutative fusion) / `UNSUPPORTED`
+  (multiplicity). Completeness of braidings up to gauge is the L2 R4-analogue (future).
+
+
 
 - `fusion_rings.py` — the coarsest generative layer (L0): from integer constraints
   alone (rank, multiplicity bound) enumerate **every fusion ring** of that rank,

@@ -30,3 +30,7 @@ prototype/lean/certs/
 
 # External reference retained locally pending provenance/licensing review
 /slides.pdf
+# Third-party tool (Schellekens' Kac) kept local; invoked via subprocess if adopted,
+# never vendored into the repo (binary + licensing).
+/Kac8.zip
+/kac8_linux.gz

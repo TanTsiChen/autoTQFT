@@ -137,6 +137,15 @@ F-symbols, `categorify` + `completeness`) → **L2** braid (fusion category → 
 → a braided / modular category (a UMTC + c). Each layer is an untrusted solver whose
 proposals the exact checkers certify.
 
+- `discover.py` — the end-to-end driver: **give a rank, get all its UMTCs.** It runs
+  L0 → L1 → L2 over a rank and emits the catalog of every UMTC found, each
+  checker-certified with its central charge, deduped by object identity (R3). At rank
+  2 it produces exactly the **four unitary rank-2 UMTCs** — semion (c=1), anti-semion
+  (c=−1), Fibonacci (c=14/5), Fibonacci-conjugate (c=−14/5) — reproducing the
+  Rowell–Stong–Wang rank-2 classification (Yang–Lee, non-unitary, is correctly out of
+  the v1 unitary scope). rank ≥3 is slow (the L1/L2 `sympy.solve`); faster/complete
+  L1/L2 (Gröbner, Singular, an L2 completeness pass) is future work.
+
 - `braid.py` — the **L2** braiding solver: given a fusion category (N + F), propose
   R-symbols by solving the hexagon equations (untrusted, sympy) and certify each by the
   exact hexagon checker (`verify_braided`), tagging those that are modular (`verify_modular`,

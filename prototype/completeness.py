@@ -1,0 +1,186 @@
+"""Completeness of categorification (prototype, R4).
+
+`categorify.solve` finds categorifications of a fusion ring but does not certify
+the list is *complete*. This enumerates them with a completeness certificate:
+
+  1. the pentagon equations (`categorify._build_pentagon`) constrain the F-symbols;
+  2. the continuous gauge freedom is removed by a TRANSVERSE gauge-fix. The gauge
+     acts on log F linearly through an exponent matrix M (rows = F-symbols, cols =
+     non-unit vertices, entries +/-1 from
+     [F~^{abc}_d]_{ef} = (u^{ab}_e u^{ec}_d / u^{bc}_f u^{af}_d) F). Fixing a set of
+     F-symbols whose M-rows are independent (a rank-r subset) to 1 removes exactly
+     the r-dimensional gauge;
+  3. a Groebner basis certifies the gauge-fixed ideal is 0-DIMENSIONAL -- finitely
+     many solutions, so the enumeration in the slice is COMPLETE;
+  4. each solution is checker-verified (pentagon PROVED + non-degenerate) and the
+     survivors are quotiented by gauge equivalence
+     (`identity.fusion_gauge_equivalent`) into distinct categories.
+
+Outcomes:
+  COMPLETE      -- k categorifications, Groebner-0-dim-certified complete in the slice.
+  NONE          -- a cheap obstruction (FPdim not a d-number) rules out ALL: k = 0.
+  UNRESOLVED    -- the gauge-fixed ideal is not 0-dimensional (a residual positive-
+                   dimensional component), so completeness is not certified.
+  UNSUPPORTED   -- multiplicity N > 1 (v1 is multiplicity-free).
+  INPUT_INVALID / INPUT_INCOMPLETE.
+
+Honest ceiling: the transverse slice {fixed F = 1} reaches every category whose
+gauge-fixed F-symbols are nonzero. A category with a gauge-fixed F-symbol forced to
+0 would lie on a lower stratum not enumerated here -- a first-class completeness
+blocker. Validated on the known counts (Fibonacci 2, Z3 3, Ising 2, Vec 1), where no
+such stratum occurs. The count itself is read off sympy.solve over the
+Groebner-certified-finite variety; a Groebner quotient-dimension cross-check (the
+rigorous solution count) is a future strengthening.
+"""
+import sympy
+
+import verify_based_ring as VBR
+import verify_fusion_category as FC
+import obstructions as OB
+import categorify as CAT
+import identity as ID
+
+PROFILE = "CategorificationCompleteness@v0-draft"
+
+COMPLETE = "COMPLETE"
+NONE = "NONE"
+UNRESOLVED = "UNRESOLVED"
+UNSUPPORTED = "UNSUPPORTED"
+INPUT_INVALID = "INPUT_INVALID"
+INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
+
+
+def _res(outcome, detail, **extra):
+    d = {"outcome": outcome, "profile": PROFILE, "detail": detail}
+    d.update(extra)
+    return d
+
+
+def _gauge_matrix(keys, labels, unit, Nc):
+    """Exponent matrix M of the gauge action on log F (rows = F-symbol keys, cols =
+    non-unit vertices), with the returned vertex list. Entries are +/-1."""
+    non = [x for x in labels if x != unit]
+    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
+    vidx = {v: i for i, v in enumerate(verts)}
+    M = sympy.zeros(len(keys), max(len(verts), 1))
+    for r, (a, b, c, d, e, f) in enumerate(keys):
+        for vv, s in (((a, b, e), 1), ((e, c, d), 1), ((b, c, f), -1), ((a, f, d), -1)):
+            if vv[0] != unit and vv[1] != unit and vv in vidx:
+                M[r, vidx[vv]] += s
+    return M, verts
+
+
+def enumerate_categorifications(spec):
+    """Certified-complete count of the fusion-category structures on a fusion ring."""
+    br = VBR.check(spec)
+    if br["outcome"] in (VBR.INPUT_INVALID, VBR.INPUT_INCOMPLETE):
+        return _res(br["outcome"], "not a valid based ring: " + br["detail"])
+    if br["outcome"] == VBR.DISPROVED:
+        return _res(INPUT_INVALID, "not a valid based ring: " + br["detail"])
+
+    labels = spec["basis_labels"]
+    unit = spec["unit_label"]
+    N = {(e["a"], e["b"], e["c"]): e["n"] for e in spec["fusion_coefficients"]}
+    for e in spec["fusion_coefficients"]:
+        if e["n"] > 1:
+            return _res(UNSUPPORTED, "multiplicity N>1 at (%s,%s,%s); v1 is multiplicity-free"
+                        % (e["a"], e["b"], e["c"]))
+
+    def Nc(a, b, c):
+        return N.get((a, b, c), 0)
+
+    # cheap non-existence: FPdim not a d-number rules out every categorification.
+    ob = OB.check(spec)
+    dn = next((c for c in ob.get("conditions", []) if c["name"] == "fpdim_is_d_number"), None)
+    if dn is not None and dn["passed"] is False:
+        return _res(NONE, "FPdim(C) is not a d-number (Etingof-Nikshych-Ostrik): "
+                          "no categorification exists", n_categorifications=0, certificate=dn)
+
+    keys, non, X, U, F, eqs = CAT._build_pentagon(labels, unit, Nc)
+
+    if not keys:                                        # trivial ring (e.g. Vec)
+        cand = dict(spec)
+        cand["f_symbols"] = {}
+        if FC.check(cand)["outcome"] == FC.PROVED:
+            return _res(COMPLETE, "trivial ring: the unique categorification (no non-unit "
+                                  "F-symbols)", n_categorifications=1, witnesses=[{}],
+                        zero_dimensional=True, gauge_rank=0)
+        return _res(UNRESOLVED, "trivial ring but the empty F fails the pentagon checker")
+
+    # transverse gauge-fix: set a full-row-rank set of F-symbols to 1.
+    M, _verts = _gauge_matrix(keys, labels, unit, Nc)
+    rank = M.rank()
+    _rref, pivots = M.T.rref()                          # independent rows of M
+    fixed = list(pivots)[:rank]
+    gauge_fix = [U[keys[i]] - 1 for i in fixed]
+
+    polys = list(eqs) + gauge_fix
+    try:
+        G = sympy.groebner(polys, *X, order="lex")
+        zero_dim = bool(G.is_zero_dimensional)
+    except Exception as exc:                            # noqa: BLE001
+        return _res(UNRESOLVED, "Groebner basis computation failed: %s" % exc)
+    if not zero_dim:
+        return _res(UNRESOLVED,
+                    "gauge-fixed pentagon ideal is not 0-dimensional (a residual "
+                    "positive-dimensional component remains); completeness not certified",
+                    gauge_rank=rank, n_fixed=len(fixed))
+
+    # enumerate the (finite) solutions, checker-verify, quotient by gauge equivalence.
+    sols = sympy.solve(polys, list(X), dict=True)
+    valid = []
+    for s in sols:
+        subs = {x: sympy.simplify((s.get(x, x)).subs({y: 1 for y in X})) for x in X}
+        if any(getattr(v, "free_symbols", set()) for v in subs.values()):
+            continue
+        fsyms = {"%s|%s|%s|%s|%s|%s" % k: str(subs[U[k]]) for k in keys}
+        cand = dict(spec)
+        cand["f_symbols"] = fsyms
+        if FC.check(cand)["outcome"] != FC.PROVED:
+            continue
+        if not CAT._nondegenerate(labels, unit, Nc, subs, U, keys):
+            continue
+        valid.append(cand)
+
+    classes = []
+    for cand in valid:
+        if not any(ID.fusion_gauge_equivalent(cand, rep) for rep in classes):
+            classes.append(cand)
+
+    k = len(classes)
+    return _res(COMPLETE,
+                "%d categorification(s): Groebner-certified 0-dimensional after a transverse "
+                "gauge-fix, pairwise gauge-inequivalent and each pentagon-verified" % k,
+                n_categorifications=k,
+                witnesses=[c["f_symbols"] for c in classes],
+                zero_dimensional=True, gauge_rank=rank,
+                trust_basis="pentagon 0-dim (Groebner is_zero_dimensional) + transverse gauge "
+                            "slice + gauge quotient + FC pentagon check; complete for categories "
+                            "with the gauge-fixed F-symbols nonzero")
+
+
+if __name__ == "__main__":
+    import json
+    import os
+
+    here = os.path.dirname(os.path.abspath(__file__))
+
+    def load(name):
+        with open(os.path.join(here, "fixtures", name + ".json")) as fh:
+            return json.load(fh)
+
+    # Hand-known categorification counts:
+    #   Vec: 1 (trivial). Fibonacci: 2 (unitary + non-unitary Yang-Lee, a Galois orbit).
+    #   Z3 = C[Z3]: 3 (the H^3(Z3, U(1)) = Z3 associator cocycles). Ising: 2.
+    expected = {"vec": 1, "fibonacci": 2, "z3": 3, "ising": 2}
+    print("categorification completeness (R4):")
+    for name in ["vec", "fibonacci", "z3", "ising"]:
+        r = enumerate_categorifications(load(name))
+        k = r.get("n_categorifications")
+        ok = "OK" if (r["outcome"] in (COMPLETE, NONE) and k == expected[name]) else "MISMATCH"
+        print("  %-11s %-9s n=%-3s 0dim=%-5s [%s exp %d]"
+              % (name, r["outcome"], k, r.get("zero_dimensional"), ok, expected[name]))
+        assert r["outcome"] in (COMPLETE, NONE), (name, r)
+        assert k == expected[name], (name, "got", k, "expected", expected[name])
+
+    print("all R4 completeness self-tests passed")

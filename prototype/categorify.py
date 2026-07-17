@@ -41,6 +41,56 @@ def _res(outcome, detail, **extra):
     return d
 
 
+def _build_pentagon(labels, unit, Nc):
+    """The unknown all-non-unit F-symbols and the pentagon equations of a fusion
+    ring. Returns (keys, non, X, U, F, eqs): the vertex keys, the non-unit labels,
+    the sympy unknowns X, the key->symbol map U, the F-symbol accessor F, and the
+    set of pentagon residues (each must vanish). Shared by the solver and the
+    completeness enumerator (R4)."""
+    keys = []
+    non = [x for x in labels if x != unit]
+    for a in non:
+        for b in non:
+            for c in non:
+                for d in labels:
+                    for e in labels:
+                        for f in labels:
+                            if Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d):
+                                keys.append((a, b, c, d, e, f))
+    X = sympy.symbols("x0:%d" % max(len(keys), 1))
+    U = dict(zip(keys, X))
+
+    def F(a, b, c, d, e, f):
+        if not (Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)):
+            return sympy.Integer(0)
+        if a == unit:
+            return sympy.Integer(1) if (e == b and f == d) else sympy.Integer(0)
+        if b == unit:
+            return sympy.Integer(1) if (e == a and f == c) else sympy.Integer(0)
+        if c == unit:
+            return sympy.Integer(1) if (e == d and f == b) else sympy.Integer(0)
+        return U.get((a, b, c, d, e, f), sympy.Integer(0))
+
+    eqs = set()
+    for a in labels:
+        for b in labels:
+            for c in labels:
+                for d in labels:
+                    for e in labels:
+                        for f in labels:
+                            for g in labels:
+                                for k in labels:
+                                    for ll in labels:
+                                        lhs = F(f, c, d, e, g, ll) * F(a, b, ll, e, f, k)
+                                        rhs = sum((F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
+                                                   * F(b, c, d, k, h, ll) for h in labels),
+                                                  sympy.Integer(0))
+                                        r = sympy.expand(lhs - rhs)
+                                        if r != 0:
+                                            eqs.add(r)
+    return keys, non, X, U, F, eqs
+
+
 def solve(spec):
     br = VBR.check(spec)
     if br["outcome"] in (VBR.INPUT_INVALID, VBR.INPUT_INCOMPLETE):
@@ -68,49 +118,8 @@ def solve(spec):
                     "cheap refutation: FPdim(C) is not a d-number (Etingof-Nikshych-Ostrik)",
                     certificate=dn)
 
-    # ---- unknown all-non-unit F-symbols ----
-    keys = []
-    non = [x for x in labels if x != unit]
-    for a in non:
-        for b in non:
-            for c in non:
-                for d in labels:
-                    for e in labels:
-                        for f in labels:
-                            if Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d):
-                                keys.append((a, b, c, d, e, f))
-    X = sympy.symbols("x0:%d" % max(len(keys), 1))
-    U = dict(zip(keys, X))
-
-    def F(a, b, c, d, e, f):
-        if not (Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)):
-            return sympy.Integer(0)
-        if a == unit:
-            return sympy.Integer(1) if (e == b and f == d) else sympy.Integer(0)
-        if b == unit:
-            return sympy.Integer(1) if (e == a and f == c) else sympy.Integer(0)
-        if c == unit:
-            return sympy.Integer(1) if (e == d and f == b) else sympy.Integer(0)
-        return U.get((a, b, c, d, e, f), sympy.Integer(0))
-
-    # ---- pentagon equations ----
-    eqs = set()
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
-                    for e in labels:
-                        for f in labels:
-                            for g in labels:
-                                for k in labels:
-                                    for ll in labels:
-                                        lhs = F(f, c, d, e, g, ll) * F(a, b, ll, e, f, k)
-                                        rhs = sum((F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
-                                                   * F(b, c, d, k, h, ll) for h in labels),
-                                                  sympy.Integer(0))
-                                        r = sympy.expand(lhs - rhs)
-                                        if r != 0:
-                                            eqs.add(r)
+    # ---- unknown all-non-unit F-symbols and the pentagon equations ----
+    keys, non, X, U, F, eqs = _build_pentagon(labels, unit, Nc)
 
     if not keys:                                        # pointed rank-1: trivial
         cand = dict(spec)

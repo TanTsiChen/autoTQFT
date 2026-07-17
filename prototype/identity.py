@@ -482,6 +482,19 @@ def gauge_equivalent(specA, specB):
                       "pair or a solver limitation"}
 
 
+def fusion_gauge_equivalent(specA, specB):
+    """Are two fusion categories on the SAME fusion ring (same labels) gauge-
+    equivalent? F-only, identity relabeling -- the R4 completeness enumerator uses
+    it to quotient the categorifications of a ring into distinct categories.
+    Returns True iff an explicit gauge on the F-symbols is exhibited and verified."""
+    a = dict(specA)
+    a.setdefault("r_symbols", {})
+    b = dict(specB)
+    b.setdefault("r_symbols", {})
+    sigma = {lab: lab for lab in a["basis_labels"]}
+    return _solve_gauge(a, b, sigma) is not None
+
+
 # ---------------------------------------------------------------------------
 # The linchpin, orchestrated: the single object-identity verdict (R3).
 # ---------------------------------------------------------------------------

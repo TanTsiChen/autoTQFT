@@ -89,6 +89,25 @@ Each higher checker runs the lower one first as a necessary condition.
   toric code's R yields a still-valid UMTC (a non-circular guard on the gauge law)
   that R3c recovers as `EQUIVALENT`.
 
+## Categorification completeness (R4, ADR 0007)
+
+- `completeness.py` — does a fusion ring have EXACTLY *k* fusion-category structures?
+  `enumerate_categorifications` turns `categorify`'s "found some" into a **complete**
+  count: the gauge freedom (a torus acting on the F-symbols) is removed by a
+  **transverse gauge-fix** — the gauge acts on `log F` through an exponent matrix
+  `M` (entries ±1), so fixing a full-row-rank set of F-symbols to 1 kills exactly
+  the continuous gauge; a **Gröbner basis certifies the gauge-fixed pentagon ideal
+  is 0-dimensional** (finitely many solutions ⟹ the enumeration is complete); each
+  solution is pentagon-verified and the survivors are quotiented by gauge
+  equivalence (`identity.fusion_gauge_equivalent`, R3c F-only) into distinct
+  categories. Outcomes `COMPLETE` (k, 0-dim-certified) / `NONE` (a cheap d-number
+  obstruction rules out all, k=0) / `UNRESOLVED` (residual positive-dimensional
+  component) / `UNSUPPORTED` (multiplicity). Validated against the known counts:
+  Vec 1, Fibonacci 2 (unitary + Yang–Lee), Z₃ 3 (H³(Z₃,U(1))), Ising 2. Honest
+  ceiling: the slice reaches every category whose gauge-fixed F-symbols are
+  nonzero; an F-symbol forced to 0 lies on a lower stratum not enumerated — a
+  first-class completeness blocker.
+
 ## The Lean (E4) lane — based-ring rung
 
 - `lean/BasedRing.lean` — the audited generic kernel (`BasedRingProfile@v1` as a

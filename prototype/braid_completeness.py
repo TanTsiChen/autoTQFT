@@ -233,13 +233,12 @@ if __name__ == "__main__":
         assert r["outcome"] == COMPLETE, (name, r)
         assert r.get("n_modular") == expected_modular[name], (name, "modular", r.get("n_modular"))
 
-    # Singular's E3 vdim cross-check currently covers rational-coefficient hexagons
-    # (e.g. semion); radical-coefficient ones (fibonacci, ising) await number-field
-    # (minpoly) support in singular_backend, so they certify complete at E2 -- the
-    # sympy 0-dim certificate + per-solution exact verify -- with the missing
-    # cross-check recorded as a first-class blocker, not a silent gap.
+    # With Singular's number-field (minpoly) support, the radical-coefficient hexagons
+    # (fibonacci, ising) reach E3 too -- Singular's vdim_radical independently confirms
+    # the braiding count over Q(a), not just the rational-coefficient case (semion).
     if SB.available():
-        semion_fc = {kk: vv for kk, vv in load("semion").items() if kk != "r_symbols"}
-        assert enumerate_braidings(semion_fc)["rung"] == "E3", "semion (rational) -> E3"
+        for name in ["semion", "fibonacci", "ising"]:
+            fcat = {kk: vv for kk, vv in load(name).items() if kk != "r_symbols"}
+            assert enumerate_braidings(fcat)["rung"] == "E3", "%s -> E3 (number-field vdim)" % name
 
     print("all L2 braiding-completeness self-tests passed")

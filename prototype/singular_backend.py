@@ -17,6 +17,8 @@ import subprocess
 
 import sympy
 
+import numberfield as NF
+
 _SINGULAR = shutil.which("Singular")
 
 
@@ -45,6 +47,46 @@ def _rational_ideal(polys, gens):
     return True
 
 
+def _coeff_atoms(polys, gens):
+    """The non-rational coefficients appearing in `polys` as polynomials in `gens`."""
+    atoms = []
+    for p in polys:
+        pol = sympy.Poly(sympy.expand(p), *gens, domain="EX")
+        for c in pol.coeffs():
+            ce = c.as_expr() if hasattr(c, "as_expr") else sympy.sympify(c)
+            if not ce.is_rational and ce not in atoms:
+                atoms.append(ce)
+    return atoms
+
+
+def _anp_in_a(elt, a="a"):
+    """A K-domain element (its power-basis rational coordinates, highest degree first)
+    as a Singular polynomial in the algebraic generator `a`."""
+    rep = [sympy.Rational(int(x.numerator), int(x.denominator)) for x in elt.rep]
+    n = len(rep)
+    parts = []
+    for i, r in enumerate(rep):
+        if r == 0:
+            continue
+        power = n - 1 - i
+        mono = ("*%s^%d" % (a, power)) if power > 1 else (("*" + a) if power == 1 else "")
+        parts.append("(%s)%s" % (r, mono))
+    return "+".join(parts) if parts else "0"
+
+
+def _poly_over_K(p, gens, K, a="a"):
+    """`p` (a sympy polynomial in `gens` with number-field coefficients) as a Singular
+    polynomial string over Q(a): each coefficient rewritten in Q(theta)-coordinates."""
+    pol = sympy.Poly(sympy.expand(p), *gens, domain="EX")
+    terms = []
+    for monom, coeff in pol.terms():
+        ce = coeff.as_expr() if hasattr(coeff, "as_expr") else sympy.sympify(coeff)
+        cstr = _anp_in_a(K.from_sympy(ce), a)
+        mono = "*".join("%s^%d" % (g, e) for g, e in zip(gens, monom) if e) or "1"
+        terms.append("(%s)*%s" % (cstr, mono))
+    return "+".join(terms) if terms else "0"
+
+
 def _run(script, timeout=180):
     out = subprocess.run([_SINGULAR, "-q"], input=script,
                          capture_output=True, text=True, timeout=timeout)
@@ -66,28 +108,40 @@ def zero_dimensional_count(polys, gens, nondeg=None):
     that found k distinct solutions is complete iff k == vdim_radical (whereas vdim >
     vdim_radical merely signals multiplicity, not a missed solution).
 
+    A number-field (non-rational-coefficient) ideal is handled by building a Singular
+    ring over Q(a) with a primitive element a for the coefficients (minpoly support), so
+    e.g. the hexagon ideal after F is substituted is now cross-checkable.
+
     Returns one of:
       {available: False}                              -- Singular not on PATH.
-      {available: True, supported: False, reason}     -- number-field coefficients;
-                                                         this Q-backend cannot cross-
-                                                         check the ideal (NOT a
-                                                         disagreement -- a capability gap).
+      {available: True, supported: False, reason}     -- a Q(a) ring could not be built.
       {available: True, supported: True, dim, vdim, vdim_radical}
                                                       -- computed (values None only on a
                                                          genuine Singular failure)."""
     if not available():
         return {"available": False}
-    if not _rational_ideal(list(polys) + list(nondeg or []), gens):
-        return {"available": True, "supported": False,
-                "reason": "ideal has number-field (non-rational) coefficients; the "
-                          "Singular-over-Q backend cannot cross-check it (needs minpoly "
-                          "support)"}
+    polys, nondeg = list(polys), list(nondeg or [])
     varnames = ",".join(str(g) for g in gens)
-    ideal = ",".join(_poly(p) for p in polys) or "0"
-    lines = ['LIB "primdec.lib";', 'LIB "elim.lib";',
-             "ring r=0,(%s),dp;" % varnames, "ideal I=%s;" % ideal]
+
+    if _rational_ideal(polys + nondeg, gens):
+        ring, emit = "ring r=0,(%s),dp;" % varnames, _poly
+    else:
+        try:                                             # number field: Q(a), a = primitive element
+            F = NF.Field(_coeff_atoms(polys + nondeg, gens))
+            if F.theta is None:
+                raise ValueError("no primitive element for the coefficients")
+            minpoly = str(sympy.Poly([sympy.Rational(int(c.numerator), int(c.denominator))
+                                      for c in F.K.mod.to_list()], sympy.Symbol("a")).as_expr())
+            ring = "ring r=(0,a),(%s),dp; minpoly=%s;" % (varnames, minpoly.replace("**", "^"))
+            emit = lambda p: _poly_over_K(p, gens, F.K)   # noqa: E731
+        except Exception as exc:                          # noqa: BLE001
+            return {"available": True, "supported": False,
+                    "reason": "number-field ideal; could not build a Singular Q(a) ring: %s" % exc}
+
+    ideal = ",".join(emit(p) for p in polys) or "0"
+    lines = ['LIB "primdec.lib";', 'LIB "elim.lib";', ring, "ideal I=%s;" % ideal]
     if nondeg:
-        prod = "*".join("(%s)" % _poly(d) for d in nondeg)
+        prod = "*".join("(%s)" % emit(d) for d in nondeg)
         lines += ["I=sat(I, ideal(%s))[1];" % prod]
     lines += ['ideal G=std(I);', '"DIM",dim(G);',
               'if(dim(G)==0){"VDIM",vdim(G); "VDIMRAD",vdim(std(radical(I)));}', "exit;"]

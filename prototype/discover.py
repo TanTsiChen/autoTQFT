@@ -35,6 +35,7 @@ import fusion_rings as L0
 import completeness as L1
 import braid_completeness as L2
 import identity as ID
+import characterize as R5
 
 
 def _fusion_key(spec):
@@ -128,7 +129,17 @@ def discover(rank, mult_bound=1, time_budget=180):
             continue
         distinct.append((fkey, spec))
 
-    return {"rank": rank, "mult_bound": mult_bound,
+    # R5: characterize each distinct UMTC (invariants + type flags + relations).
+    catalog = []
+    for fkey, spec in distinct:
+        ch = R5.characterize(spec)
+        rel = ch.get("relations") or {}
+        catalog.append({"fusion": fkey, "central_charge": ch["invariants"]["central_charge"],
+                        "named_family": rel.get("named_family"),
+                        "prime": rel.get("factorization", {}).get("prime"),
+                        "galois_orbit_size": rel.get("galois_orbit", {}).get("orbit_size")})
+
+    return {"rank": rank, "mult_bound": mult_bound, "catalog": catalog,
             "n_fusion_rings": len(rings), "n_rings_unresolved": n_unresolved,
             "n_rings_count_uncertified": n_uncertified,
             "complete": n_unresolved == 0,

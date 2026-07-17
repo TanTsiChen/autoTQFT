@@ -18,10 +18,13 @@ Deferred (C-hard, not v1): Drinfeld-center recognition, gauging / anyon-condensa
 Every fact is exact (E2), derived from the verified modular data; it inherits that data's
 pseudo-unitarity assumption until L5 unitarity is verified upstream.
 """
+import itertools
+
 import sympy
 
 import verify_modular as MOD
 import identity as ID
+import numberfield as NF
 
 PROFILE = "Characterization@v0-draft"
 
@@ -32,6 +35,80 @@ NOT_APPLICABLE = "NOT_APPLICABLE"
 def _is_int(x):
     """True iff the algebraic number x is (provably) a rational integer."""
     return bool(sympy.sympify(x).is_integer)
+
+
+def _stilde(labels, unit, Nc, dual, d, th):
+    """The unnormalised S-matrix S~_{ab} = D*S_{ab} = sum_c N[a*,b,c] (theta_c/theta_a theta_b) d_c
+    (D-free -- avoids the nested radical D). Its submatrix non-degeneracy detects a
+    modular subcategory."""
+    return {(a, b): sympy.expand(sum((Nc(dual[a], b, c) * th[c] / (th[a] * th[b]) * d[c]
+                                      for c in labels), sympy.Integer(0)))
+            for a in labels for b in labels}
+
+
+def _factorization(labels, unit, Nc, dual, S):
+    """Deligne primality (Mueger): a modular category is PRIME iff its only modular
+    subcategories are the trivial one and itself. Search the fusion-closed subsets D
+    (unit in D; closed under fusion and dual) whose S~ submatrix is non-degenerate; a
+    proper nontrivial one witnesses a factorisation C = D (x) centraliser(D)."""
+    non = [x for x in labels if x != unit]
+    for r in range(1, len(non)):                         # proper, nontrivial subsets
+        for combo in itertools.combinations(non, r):
+            sub = (unit,) + combo
+            subset = set(sub)
+            if not all(dual[a] in subset for a in sub):
+                continue
+            if not all(c in subset for a in sub for b in sub for c in labels if Nc(a, b, c)):
+                continue
+            M = sympy.Matrix([[S[(a, b)] for b in sub] for a in sub])
+            if not NF.is_zero(M.det()):                  # a modular subcategory -> not prime
+                return {"prime": False, "factor_labels": sorted(combo)}
+    return {"prime": True, "factor_labels": None}
+
+
+def _order(x, bound=840):
+    """The multiplicative order of a root of unity x (smallest m>=1 with x^m = 1)."""
+    p = sympy.Integer(1)
+    for m in range(1, bound + 1):
+        p = p * x
+        if NF.is_zero(p - 1):
+            return m
+    return None
+
+
+def _galois_orbit(labels, th):
+    """The cyclotomic Galois orbit of the twist vector: theta_a -> theta_a^k for
+    k in (Z/N)*, N = lcm of the twist orders. Returns the conductor N, the Galois group
+    order phi(N), and the orbit size (distinct conjugate twist-vectors up to relabelling);
+    orbit_size 1 = Galois-stable, >1 = the entry has (possibly non-unitary) Galois cousins."""
+    orders = [_order(th[a]) for a in labels]
+    if None in orders:
+        return {"conductor": None, "note": "a twist is not a root of unity within the bound"}
+    N = sympy.ilcm(*[sympy.Integer(o) for o in orders]) if orders else sympy.Integer(1)
+    orbit = set()
+    for k in range(1, int(N) + 1):
+        if sympy.igcd(k, int(N)) != 1:
+            continue
+        orbit.add(tuple(sorted(str(NF.as_root_of_unity(sympy.expand(th[a] ** k)) or th[a] ** k)
+                               for a in labels)))
+    return {"conductor": int(N), "galois_group_order": int(sympy.totient(N)),
+            "orbit_size": len(orbit)}
+
+
+def _family(rank, tf, Nc, labels, unit):
+    """Lightweight named-family placement against a small catalogue; NOVEL otherwise --
+    the candidate-new-object signal. Honest: a small catalogue, not exhaustive; a NOVEL
+    result means "not in this catalogue", not "provably new"."""
+    if rank == 1:
+        return "Vec (trivial)"
+    if tf["abelian"]:
+        return "abelian anyons (pointed, order %d)" % rank
+    non = [x for x in labels if x != unit]
+    if rank == 2 and Nc(non[0], non[0], unit) and Nc(non[0], non[0], non[0]):
+        return "Fibonacci-type"                          # X^2 = 1 + X
+    if rank == 3 and tf["has_fermion"]:
+        return "Ising-type"                              # sigma^2 = 1 + psi
+    return "NOVEL (no known-family match in the catalogue)"
 
 
 def characterize(spec):
@@ -86,13 +163,20 @@ def characterize(spec):
         "has_condensable_boson": boson is not None, "boson": boson,
     }
 
+    # ---- Tier C: relations (the static map) ----
+    S = _stilde(labels, unit, Nc, dual, d, th)
+    relations = {
+        "factorization": _factorization(labels, unit, Nc, dual, S),   # prime? / Deligne factors
+        "galois_orbit": _galois_orbit(labels, th),                    # cyclotomic Galois cousins
+        "named_family": _family(len(labels), type_flags, Nc, labels, unit),  # catalogue or NOVEL
+    }
+
     return {"outcome": CHARACTERIZED, "profile": PROFILE, "rung": "E2",
-            "invariants": invariants, "type_flags": type_flags,
-            "relations": None,                           # Tier C (Galois / factorisation / family): future
-            "blockers": [{"capability": "Tier C relations (Galois orbit, Deligne factorisation, "
-                          "named-family placement)", "detail": "static-map relations not yet computed"},
-                         {"capability": "unitarity verification (L5)",
-                          "detail": "invariants inherit verify_modular's pseudo-unitarity assumption"}],
+            "invariants": invariants, "type_flags": type_flags, "relations": relations,
+            "blockers": [{"capability": "Tier C-hard relations (Drinfeld-center recognition, "
+                          "gauging / anyon-condensation edges)", "detail": "deferred (ADR 0009 D3)"},
+                         {"capability": "named-family catalogue coverage",
+                          "detail": "a small catalogue; NOVEL means 'not catalogued', not 'provably new'"}],
             "assurance": "exact characterization from verified modular data (E2)"}
 
 
@@ -128,4 +212,22 @@ if __name__ == "__main__":
     assert (not isg["pointed"]) and isg["weakly_integral"] and isg["self_dual"] and isg["has_fermion"], isg
     fib = characterize(loadb("fibonacci"))["type_flags"]
     assert (not fib["weakly_integral"]) and (not fib["has_fermion"]), fib
-    print("all R5 (Tier A+B) characterization self-tests passed")
+
+    # ---- Tier C: relations ----
+    print("\nR5 characterization (Tier C relations):")
+    for name in ["semion", "fibonacci", "ising", "toric_code"]:
+        rel = characterize(loadb(name))["relations"]
+        print("  %-11s prime=%-5s family=%-32s galois(N=%s, orbit=%s)"
+              % (name, rel["factorization"]["prime"], rel["named_family"],
+                 rel["galois_orbit"]["conductor"], rel["galois_orbit"]["orbit_size"]))
+    # Hand-known relations: all four fixtures are PRIME modular categories.
+    for name in ["semion", "fibonacci", "ising", "toric_code"]:
+        assert characterize(loadb(name))["relations"]["factorization"]["prime"], name
+    # named families
+    assert characterize(loadb("fibonacci"))["relations"]["named_family"] == "Fibonacci-type"
+    assert characterize(loadb("ising"))["relations"]["named_family"] == "Ising-type"
+    assert characterize(loadb("semion"))["relations"]["named_family"].startswith("abelian")
+    # Galois orbits: semion <-> anti-semion are conjugate (orbit 2); toric is Galois-stable (orbit 1).
+    assert characterize(loadb("semion"))["relations"]["galois_orbit"]["orbit_size"] == 2
+    assert characterize(loadb("toric_code"))["relations"]["galois_orbit"]["orbit_size"] == 1
+    print("all R5 (Tier A+B+C) characterization self-tests passed")

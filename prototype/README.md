@@ -130,6 +130,19 @@ Each higher checker runs the lower one first as a necessary condition.
   core stays pure-Python at E2 and records the missing capability as a blocker.
   (Fibonacci/Z₃/Ising reach E3 with `vdim` = 2/3/2, matching the counts.)
 
+## Generative search — L0: enumerate fusion rings (ADR 0008)
+
+- `fusion_rings.py` — the coarsest generative layer (L0): from integer constraints
+  alone (rank, multiplicity bound) enumerate **every fusion ring** of that rank,
+  checker-verified (`verify_based_ring`) and deduped up to fusion-ring isomorphism
+  (R3a). This is where *new* fusion rings first appear — L1/categorify only fills in
+  a *given* ring. Bounded ⟹ finite ⟹ exhaustive ⟹ **complete** for (rank, m). It
+  **reproduces AnyonWiki's multiplicity-free counts exactly at rank 1/2/3 = 1/2/4**
+  (Vec; Z₂ & Fibonacci; Ising, Rep(D₃)=Rep(S₃), PSU(2)₅, Z₃) — the first pass of the
+  "reproduce existing databases" milestone. Blocker (recorded): brute enumeration is
+  `m^((r-1)²·r)` and stops at rank ≈3; rank ≥4 needs a backtracking enumerator with
+  incremental associativity/duality pruning.
+
 ## The Lean (E4) lane — based-ring rung
 
 - `lean/BasedRing.lean` — the audited generic kernel (`BasedRingProfile@v1` as a

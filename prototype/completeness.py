@@ -120,7 +120,8 @@ def enumerate_categorifications(spec):
     dn = next((c for c in ob.get("conditions", []) if c["name"] == "fpdim_is_d_number"), None)
     if dn is not None and dn["passed"] is False:
         return _res(NONE, "FPdim(C) is not a d-number (Etingof-Nikshych-Ostrik): "
-                          "no categorification exists", n_categorifications=0, certificate=dn)
+                          "no categorification exists", n_categorifications=0, certificate=dn,
+                    count_certified=True)                 # a proof of non-existence, not enumeration
 
     keys, non, X, U, F, eqs = CAT._build_pentagon(labels, unit, Nc)
 
@@ -130,7 +131,7 @@ def enumerate_categorifications(spec):
         if FC.check(cand)["outcome"] == FC.PROVED:
             return _res(COMPLETE, "trivial ring: the unique categorification (no non-unit "
                                   "F-symbols)", n_categorifications=1, witnesses=[{}],
-                        zero_dimensional=True, gauge_rank=0)
+                        zero_dimensional=True, gauge_rank=0, count_certified=True)  # unique by construction
         return _res(UNRESOLVED, "trivial ring but the empty F fails the pentagon checker")
 
     # transverse gauge-fix: set a full-row-rank set of F-symbols to 1.
@@ -174,41 +175,72 @@ def enumerate_categorifications(spec):
             classes.append(cand)
 
     k = len(classes)
+    # distinct slice solutions sympy actually enumerated, BEFORE the gauge quotient --
+    # this is what an independent distinct-count (Singular vdim_radical) certifies
+    # complete. sympy.solve is not guaranteed to enumerate every point of a certified
+    # 0-dim variety, so the count is only certified when a second engine confirms it.
+    k_raw = len({tuple(sorted(c["f_symbols"].items())) for c in valid})
 
-    # E3 cross-check + rigorous count via the independent Singular backend: the
-    # non-degenerate gauge-fixed ideal's vdim is the exact solution count. Absent
-    # Singular, the count rests on the sympy.solve enumeration (E2).
     blockers = [{"capability": "transverse-gauge-slice completeness",
                  "detail": "the gauge slice {fixed F = 1} reaches only categories whose "
                            "gauge-fixed F-symbols are nonzero; a category with a gauge-fixed "
                            "F-symbol forced to 0 lies on a lower stratum not enumerated "
                            "(resolve by stratification or primary decomposition)"}]
-    rung = "E2"
+
+    # Independent count via Singular: vdim_radical is the number of DISTINCT solutions of
+    # the non-degenerate gauge-fixed ideal. k_raw == vdim_radical certifies sympy's
+    # enumeration complete (E3); vdim_radical > k_raw PROVES sympy missed solutions ->
+    # UNRESOLVED (never a silent short COMPLETE); a number-field ideal Singular cannot
+    # handle, or its absence, leaves the count resting on sympy (E2), recorded as a
+    # first-class blocker -- not disguised as a disagreement.
+    rung, count_certified, unresolved = "E2", False, None
     cross_check = {"backend": None}
     xc = SB.zero_dimensional_count(polys, X, nondeg=_nondeg_dets(labels, unit, Nc, U))
-    if xc.get("available"):
-        cross_check = {"backend": "singular", "dim": xc.get("dim"), "vdim": xc.get("vdim")}
-        if xc.get("dim") == 0 and xc.get("vdim") == k:
-            rung = "E3"                                   # an independent implementation confirms
-        else:
-            cross_check["disagreement"] = ("Singular dim=%s vdim=%s vs sympy count %d"
-                                           % (xc.get("dim"), xc.get("vdim"), k))
+    if not xc.get("available"):
+        blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
+                         "detail": "Singular not installed; count rests on sympy.solve over the "
+                                   "certified 0-dim variety, not independently confirmed (E2)"})
+    elif not xc.get("supported"):
+        cross_check = {"backend": "singular", "supported": False, "reason": xc.get("reason")}
+        blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
+                         "detail": xc.get("reason") + "; count rests on sympy.solve (E2)"})
     else:
-        blockers.append({"capability": "rigorous count (Groebner vdim) / E3 cross-check",
-                         "detail": "count rests on sympy.solve over the 0-dim variety; install "
-                                   "Singular to read the exact vdim and cross-confirm"})
+        nd = xc.get("vdim_radical")
+        cross_check = {"backend": "singular", "dim": xc.get("dim"),
+                       "vdim": xc.get("vdim"), "vdim_radical": nd}
+        if xc.get("dim") not in (0, None):
+            unresolved = ("Singular reports dim=%s but sympy certified 0-dim; the backends "
+                          "disagree, completeness not certified" % xc.get("dim"))
+        elif nd is None:
+            blockers.append({"capability": "independent distinct-count / E3 cross-check",
+                             "detail": "Singular could not compute the radical vdim; count rests "
+                                       "on sympy.solve (E2)"})
+        elif nd > k_raw:
+            unresolved = ("sympy.solve enumerated %d of %d distinct solutions (Singular "
+                          "vdim_radical=%d); the categorification list is INCOMPLETE" % (k_raw, nd, nd))
+        elif nd < k_raw:
+            unresolved = ("count inconsistency: sympy enumerated %d distinct solutions but "
+                          "Singular vdim_radical=%d" % (k_raw, nd))
+        else:
+            rung, count_certified = "E3", True
 
-    confirmed = rung == "E3"
+    if unresolved:
+        return _res(UNRESOLVED, unresolved + " -- not certified complete",
+                    n_categorifications=k, n_enumerated=k_raw,
+                    witnesses=[c["f_symbols"] for c in classes], gauge_rank=rank,
+                    rung="E2", count_certified=False, cross_check=cross_check, blockers=blockers)
+
     return _res(COMPLETE,
                 "%d categorification(s): 0-dimensional after a transverse gauge-fix, pairwise "
-                "gauge-inequivalent and each pentagon-verified%s"
-                % (k, "; Singular vdim cross-confirms (E3)" if confirmed else ""),
-                n_categorifications=k, witnesses=[c["f_symbols"] for c in classes],
-                zero_dimensional=True, gauge_rank=rank, rung=rung,
+                "gauge-inequivalent and each pentagon-verified; count %s"
+                % (k, "Singular radical-vdim cross-confirmed (E3)" if count_certified
+                   else "via sympy.solve enumeration, not independently certified (E2)"),
+                n_categorifications=k, n_enumerated=k_raw, witnesses=[c["f_symbols"] for c in classes],
+                zero_dimensional=True, gauge_rank=rank, rung=rung, count_certified=count_certified,
                 cross_check=cross_check, blockers=blockers,
                 trust_basis="pentagon 0-dim + transverse gauge slice + gauge quotient + FC "
-                            "pentagon check" + ("; Singular vdim cross-confirms the count (E3)"
-                            if confirmed else "; count via sympy.solve (E2)"))
+                            "pentagon check" + ("; Singular radical-vdim cross-confirms the count "
+                            "(E3)" if count_certified else "; count via sympy.solve (E2)"))
 
 
 if __name__ == "__main__":

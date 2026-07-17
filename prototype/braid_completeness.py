@@ -91,7 +91,7 @@ def enumerate_braidings(spec):
                     return _res(NONE, "the fusion ring is non-commutative "
                                 "(N[%s,%s,%s]=%d != N[%s,%s,%s]=%d); no braiding exists"
                                 % (a, b, c, Nc(a, b, c), b, a, c, Nc(b, a, c)),
-                                n_braidings=0, witnesses=[])
+                                n_braidings=0, witnesses=[], count_certified=True)  # proof, not enumeration
 
     keys, X, U, R, Rinv, eqs = L2._build_hexagon(labels, unit, Nc, F)
 
@@ -100,8 +100,9 @@ def enumerate_braidings(spec):
         cand["r_symbols"] = {}
         if BR.check(cand)["outcome"] == BR.PROVED:
             return _res(COMPLETE, "trivial ring: the unique (empty) braiding",
-                        n_braidings=1, witnesses=[_witness({}, spec)],
-                        zero_dimensional=True, rung="E2", cross_check={"backend": None})
+                        n_braidings=1, n_modular=sum(1 for w in [_witness({}, spec)] if w["modular"]),
+                        witnesses=[_witness({}, spec)], zero_dimensional=True, rung="E2",
+                        count_certified=True, cross_check={"backend": None})  # unique by construction
         return _res(UNRESOLVED, "trivial ring but the empty braiding fails the hexagon checker")
 
     # Clear the R-denominators (the hexagon carries 1/R from inverse braidings; with
@@ -147,37 +148,61 @@ def enumerate_braidings(spec):
         if rsyms not in [w["r_symbols"] for w in verified]:
             verified.append(_witness(rsyms, spec))
 
-    k = len(verified)
+    k = len(verified)                                   # distinct braidings (deduped by R above)
     n_mod = sum(1 for w in verified if w["modular"])
 
-    # E3 cross-check: Singular independently reads the hexagon ideal's dim and its
-    # vdim (saturated by the R-non-degeneracy each R^{ab}_c != 0) -- the exact count.
+    # Independent count via Singular: vdim_radical is the number of DISTINCT braidings of
+    # the R-non-degenerate hexagon ideal. k == vdim_radical certifies the enumeration
+    # complete (E3); vdim_radical > k PROVES sympy missed braidings -> UNRESOLVED. The
+    # hexagon ideal carries the substituted F-symbols, so its coefficients are usually a
+    # number field Singular-over-Q cannot read: that is reported as an un-cross-checkable
+    # ideal (E2 + first-class blocker), NOT as a disagreement.
     blockers = []
-    rung = "E2"
+    rung, count_certified, unresolved = "E2", False, None
     cross_check = {"backend": None}
     xc = SB.zero_dimensional_count(polys, X, nondeg=[U[key] for key in keys])
-    if xc.get("available"):
-        cross_check = {"backend": "singular", "dim": xc.get("dim"), "vdim": xc.get("vdim")}
-        if xc.get("dim") == 0 and xc.get("vdim") == k:
-            rung = "E3"
-        else:
-            cross_check["disagreement"] = ("Singular dim=%s vdim=%s vs sympy count %d"
-                                           % (xc.get("dim"), xc.get("vdim"), k))
+    if not xc.get("available"):
+        blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
+                         "detail": "Singular not installed; count rests on sympy.solve over the "
+                                   "certified 0-dim variety, not independently confirmed (E2)"})
+    elif not xc.get("supported"):
+        cross_check = {"backend": "singular", "supported": False, "reason": xc.get("reason")}
+        blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
+                         "detail": xc.get("reason") + "; count rests on sympy.solve (E2)"})
     else:
-        blockers.append({"capability": "rigorous count (Groebner vdim) / E3 cross-check",
-                         "detail": "count rests on sympy.solve over the 0-dim variety; install "
-                                   "Singular to read the exact vdim and cross-confirm"})
+        nd = xc.get("vdim_radical")
+        cross_check = {"backend": "singular", "dim": xc.get("dim"),
+                       "vdim": xc.get("vdim"), "vdim_radical": nd}
+        if xc.get("dim") not in (0, None):
+            unresolved = ("Singular reports dim=%s but sympy certified 0-dim; the backends "
+                          "disagree, completeness not certified" % xc.get("dim"))
+        elif nd is None:
+            blockers.append({"capability": "independent distinct-count / E3 cross-check",
+                             "detail": "Singular could not compute the radical vdim; count rests "
+                                       "on sympy.solve (E2)"})
+        elif nd > k:
+            unresolved = ("sympy.solve enumerated %d of %d distinct braidings (Singular "
+                          "vdim_radical=%d); the braiding list is INCOMPLETE" % (k, nd, nd))
+        elif nd < k:
+            unresolved = ("count inconsistency: sympy enumerated %d distinct braidings but "
+                          "Singular vdim_radical=%d" % (k, nd))
+        else:
+            rung, count_certified = "E3", True
 
-    confirmed = rung == "E3"
+    if unresolved:
+        return _res(UNRESOLVED, unresolved + " -- not certified complete",
+                    n_braidings=k, n_modular=n_mod, witnesses=verified, zero_dimensional=True,
+                    rung="E2", count_certified=False, cross_check=cross_check, blockers=blockers)
+
     outcome = COMPLETE if k else NONE
     return _res(outcome,
                 "%d braiding(s) (%d modular): hexagon ideal 0-dimensional, each "
-                "hexagon-verified%s" % (k, n_mod, "; Singular vdim cross-confirms (E3)"
-                                        if confirmed else ""),
-                n_braidings=k, n_modular=n_mod, witnesses=verified,
-                zero_dimensional=True, rung=rung, cross_check=cross_check, blockers=blockers,
+                "hexagon-verified; count %s" % (k, n_mod, "Singular radical-vdim cross-confirmed "
+                "(E3)" if count_certified else "via sympy.solve, not independently certified (E2)"),
+                n_braidings=k, n_modular=n_mod, witnesses=verified, zero_dimensional=True,
+                rung=rung, count_certified=count_certified, cross_check=cross_check, blockers=blockers,
                 trust_basis="hexagon 0-dim (Groebner) + per-solution verify_braided" +
-                            ("; Singular vdim cross-confirms the count (E3)" if confirmed
+                            ("; Singular radical-vdim cross-confirms the count (E3)" if count_certified
                              else "; count via sympy.solve (E2)"))
 
 

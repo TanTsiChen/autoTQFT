@@ -51,7 +51,8 @@ def _resolve_ring(ring):
     entry = {"fusion": _fusion_key(ring), "categorify": cat["outcome"],
              "categorify_rung": cat.get("rung"), "braidings": [],
              "n_categorifications": cat.get("n_categorifications", 0),
-             "umtc_charges": [], "unresolved": cat["outcome"] == L1.UNRESOLVED}
+             "umtc_charges": [], "unresolved": cat["outcome"] == L1.UNRESOLVED,
+             "count_certified": bool(cat.get("count_certified", False))}
     umtcs = []
     for f in cat.get("witnesses", []):
         fc = dict(ring)
@@ -59,9 +60,12 @@ def _resolve_ring(ring):
         br = L2.enumerate_braidings(fc)
         entry["braidings"].append({"outcome": br["outcome"], "rung": br.get("rung"),
                                    "n_braidings": br.get("n_braidings", 0),
-                                   "n_modular": br.get("n_modular", 0)})
+                                   "n_modular": br.get("n_modular", 0),
+                                   "count_certified": bool(br.get("count_certified", False))})
         if br["outcome"] == L2.UNRESOLVED:
             entry["unresolved"] = True
+        # the ring's count is independently certified only if L1 AND every L2 count is.
+        entry["count_certified"] = entry["count_certified"] and bool(br.get("count_certified", False))
         for w in br.get("witnesses", []):
             if not w["modular"]:
                 continue
@@ -85,6 +89,7 @@ def discover(rank, mult_bound=1, time_budget=180):
     entries = []
     umtcs = []                                          # (fusion_key, c, spec) per UMTC found
     n_unresolved = 0
+    n_uncertified = 0                                    # resolved but count not independently certified
     ctx = mp.get_context("fork")
     for ring in rings:
         if time_budget is None:
@@ -99,15 +104,23 @@ def discover(rank, mult_bound=1, time_budget=180):
                 p.join()
                 entry = {"fusion": _fusion_key(ring), "categorify": "UNRESOLVED (time budget)",
                          "categorify_rung": None, "braidings": [], "n_categorifications": 0,
-                         "umtc_charges": [], "unresolved": True}
+                         "umtc_charges": [], "unresolved": True, "count_certified": False}
                 ring_umtcs = []
             else:
                 entry, ring_umtcs = q.get()
         umtcs.extend(ring_umtcs)
-        n_unresolved += bool(entry["unresolved"])
+        if entry["unresolved"]:
+            n_unresolved += 1
+        elif not entry["count_certified"]:
+            n_uncertified += 1                            # resolved, but count rests on sympy (E2)
         entries.append(entry)
 
-    # dedup UMTCs by object identity (R3): same fusion ring AND same twists.
+    # Dedup UMTCs by modular data (R3b): same fusion ring AND same twists (S,T). This is
+    # NECESSARY but NOT SUFFICIENT for UMTC equivalence -- inequivalent categories can
+    # share (S,T) (Mignard-Schauenburg), so this count MERGES such isotopes and is a
+    # LOWER bound on the true number of distinct UMTCs. It is exact for the current
+    # rank<=6 fixtures (no isotopes occur there); the rigorous refinement is the R3c
+    # gauge witness (identity.gauge_equivalent). The caveat is surfaced, never dropped.
     distinct = []
     for fkey, c, spec in umtcs:
         if any(fkey == fk and ID.modular_equivalent(spec, s)["outcome"] == ID.MODULAR_EQUIVALENT
@@ -117,8 +130,13 @@ def discover(rank, mult_bound=1, time_budget=180):
 
     return {"rank": rank, "mult_bound": mult_bound,
             "n_fusion_rings": len(rings), "n_rings_unresolved": n_unresolved,
+            "n_rings_count_uncertified": n_uncertified,
             "complete": n_unresolved == 0,
-            "n_umtcs_found": len(umtcs), "n_umtcs_distinct": len(distinct), "entries": entries}
+            "fully_certified": n_unresolved == 0 and n_uncertified == 0,
+            "n_umtcs_found": len(umtcs), "n_umtcs_distinct_up_to_ST": len(distinct),
+            "distinct_dedup": "up to modular data (S,T); a lower bound on distinct UMTCs "
+                              "(merges any Mignard-Schauenburg isotopes), exact for rank<=6",
+            "entries": entries}
 
 
 if __name__ == "__main__":
@@ -126,11 +144,20 @@ if __name__ == "__main__":
 
     for rank in (int(a) for a in (sys.argv[1:] or ["2"])):
         cat = discover(rank)
-        status = "COMPLETE" if cat["complete"] else "%d ring(s) UNRESOLVED" % cat["n_rings_unresolved"]
-        print("rank %d: %d fusion rings -> %d UMTCs found (%d distinct up to identity)  [%s]"
-              % (rank, cat["n_fusion_rings"], cat["n_umtcs_found"], cat["n_umtcs_distinct"], status))
+        if not cat["complete"]:
+            status = "%d ring(s) UNRESOLVED" % cat["n_rings_unresolved"]
+        elif cat["fully_certified"]:
+            status = "COMPLETE (E3 cross-confirmed)"
+        else:
+            status = "COMPLETE (E2; %d ring counts not independently certified)" % cat["n_rings_count_uncertified"]
+        print("rank %d: %d fusion rings -> %d UMTCs found (%d distinct up to (S,T))  [%s]"
+              % (rank, cat["n_fusion_rings"], cat["n_umtcs_found"],
+                 cat["n_umtcs_distinct_up_to_ST"], status))
         for e in cat["entries"]:
-            tag = "UNRESOLVED" if e["unresolved"] else "%s (%d cat)" % (e["categorify"],
-                                                                        e["n_categorifications"])
-            print("    fusion %-10s %-22s UMTC c(Gauss)=%s"
+            if e["unresolved"]:
+                tag = "UNRESOLVED"
+            else:
+                tag = "%s (%d cat%s)" % (e["categorify"], e["n_categorifications"],
+                                         "" if e["count_certified"] else ", E2")
+            print("    fusion %-10s %-24s UMTC c(Gauss)=%s"
                   % (e["fusion"][:10], tag, [str(c)[:16] for c in e["umtc_charges"]]))

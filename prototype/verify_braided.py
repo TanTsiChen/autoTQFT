@@ -87,7 +87,7 @@ def check(spec):
         except Exception as exc:                       # noqa: BLE001
             return _res(INPUT_INVALID, "r_symbols", "unparseable value %r: %s" % (v, exc))
 
-    def R(a, b, c):
+    def R(a, b, c):                                     # sympy, for the failure message
         if not Nc(a, b, c):
             return sympy.Integer(0)
         if a == unit or b == unit:
@@ -99,25 +99,39 @@ def check(spec):
         return sympy.Integer(0) if val == 0 else 1 / val
 
     # ---- hexagon equations ----
+    # Both sides carry the factor F(a,c,b,d,e,g), and the rhs the factors
+    # F(c,a,b,d,e,f) / F(a,b,c,d,f,g), so N(e,b,d) and N(a,g,d) are necessary for a
+    # non-trivial equation; pruning the rest removes the dominant 0 = 0 bulk (esp.
+    # for higher-rank inputs). The (F, R) field here is often a high-degree
+    # cyclotomic-times-radical field, where domain arithmetic is slower than sympy's
+    # lazy evaluation on the small surviving residues, so this keeps sympy + the
+    # exact NF.is_zero.
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
                     for e in labels:
+                        if not Nc(e, b, d):
+                            continue
                         for g in labels:
-                            lhs1 = R(c, a, e) * F(a, c, b, d, e, g) * R(c, b, g)
-                            rhs1 = sum((F(c, a, b, d, e, f) * R(c, f, d) * F(a, b, c, d, f, g)
-                                        for f in labels), sympy.Integer(0))
-                            lhs2 = Rinv(a, c, e) * F(a, c, b, d, e, g) * Rinv(b, c, g)
-                            rhs2 = sum((F(c, a, b, d, e, f) * Rinv(f, c, d) * F(a, b, c, d, f, g)
-                                        for f in labels), sympy.Integer(0))
+                            if not Nc(a, g, d):
+                                continue
+                            F0 = F(a, c, b, d, e, g)
+                            lhs1 = R(c, a, e) * F0 * R(c, b, g)
+                            lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
+                            rhs1 = rhs2 = sympy.Integer(0)
+                            for f in labels:
+                                fac = F(c, a, b, d, e, f) * F(a, b, c, d, f, g)
+                                if fac == 0:
+                                    continue
+                                rhs1 += fac * R(c, f, d)
+                                rhs2 += fac * Rinv(f, c, d)
                             for tag, lhs, rhs in (("hexR", lhs1, rhs1), ("hexRinv", lhs2, rhs2)):
-                                diff = sympy.expand(lhs - rhs)
-                                if NF.is_zero(diff):
+                                if NF.is_zero(sympy.expand(lhs - rhs)):
                                     continue
                                 where = ",".join([a, b, c, d, e, g])
                                 return _res(DISPROVED, tag,
                                             "(a,b,c,d,e,g)=(%s): residue=%s"
-                                            % (where, sympy.nsimplify(diff)))
+                                            % (where, sympy.nsimplify(sympy.expand(lhs - rhs))))
 
     return _res(PROVED, None, "both hexagon equations hold in the given field")

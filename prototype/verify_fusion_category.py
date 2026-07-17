@@ -90,7 +90,7 @@ def check(spec):
     def allowed(a, b, c, d, e, f):
         return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
 
-    def F(a, b, c, d, e, f):
+    def F(a, b, c, d, e, f):                       # sympy, for the (rare) failure message
         if not allowed(a, b, c, d, e, f):
             return sympy.Integer(0)
         if a == unit:
@@ -101,24 +101,57 @@ def check(spec):
             return sympy.Integer(1) if (e == d and f == b) else sympy.Integer(0)
         return Ftab.get((a, b, c, d, e, f), sympy.Integer(0))
 
+    # Exact, fast domain arithmetic in the F-symbols' number field: `==` is a
+    # coefficient-vector comparison, so the pentagon loop never builds a sympy
+    # expression or calls minimal_polynomial per equation.
+    K = NF.Field(list(Ftab.values()))
+    FtabK = {key: K(v) for key, v in Ftab.items()}
+
+    def FK(a, b, c, d, e, f):
+        if not allowed(a, b, c, d, e, f):
+            return K.zero
+        if a == unit:
+            return K.one if (e == b and f == d) else K.zero
+        if b == unit:
+            return K.one if (e == a and f == c) else K.zero
+        if c == unit:
+            return K.one if (e == d and f == b) else K.zero
+        return FtabK.get((a, b, c, d, e, f), K.zero)
+
     # ---- pentagon ----
+    # Both sides vanish unless N(a,b,f), N(g,d,e), N(a,k,e) and N(c,d,l) are all
+    # nonzero -- each appears in an F-symbol on *both* sides -- so the (dominant)
+    # trivial equations are pruned early; the survivors are decided exactly in K.
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
                     for e in labels:
                         for f in labels:
+                            if not Nc(a, b, f):
+                                continue
                             for g in labels:
+                                if not Nc(g, d, e):
+                                    continue
                                 for k in labels:
+                                    if not Nc(a, k, e):
+                                        continue
                                     for l in labels:
-                                        lhs = F(f, c, d, e, g, l) * F(a, b, l, e, f, k)
-                                        rhs = sum(
-                                            (F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
-                                             * F(b, c, d, k, h, l) for h in labels),
-                                            sympy.Integer(0))
-                                        diff = sympy.expand(lhs - rhs)
-                                        if NF.is_zero(diff):
+                                        if not Nc(c, d, l):
                                             continue
+                                        lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
+                                        rhs = K.zero
+                                        for h in labels:
+                                            rhs = rhs + (FK(a, b, c, g, f, h)
+                                                         * FK(a, h, d, e, g, k)
+                                                         * FK(b, c, d, k, h, l))
+                                        if lhs == rhs:
+                                            continue
+                                        diff = sympy.expand(
+                                            F(f, c, d, e, g, l) * F(a, b, l, e, f, k)
+                                            - sum((F(a, b, c, g, f, h) * F(a, h, d, e, g, k)
+                                                   * F(b, c, d, k, h, l) for h in labels),
+                                                  sympy.Integer(0)))
                                         where = ",".join([a, b, c, d, e, f, g, k, l])
                                         return _res(DISPROVED, "pentagon",
                                                     "(a,b,c,d,e,f,g,k,l)=(%s): residue=%s"

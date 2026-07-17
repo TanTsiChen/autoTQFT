@@ -106,7 +106,15 @@ Each higher checker runs the lower one first as a necessary condition.
   Vec 1, Fibonacci 2 (unitary + Yang–Lee), Z₃ 3 (H³(Z₃,U(1))), Ising 2. Honest
   ceiling: the slice reaches every category whose gauge-fixed F-symbols are
   nonzero; an F-symbol forced to 0 lies on a lower stratum not enumerated — a
-  first-class completeness blocker.
+  first-class completeness blocker (recorded in the result).
+- `singular_backend.py` — an **optional** [Singular](https://www.singular.uni-kl.de/)
+  backend. Singular is an independent CAS; when on PATH it re-computes the ideal's
+  dimension and the 0-dimensional `vdim` (exact solution count), **differentially
+  confirming** the completeness count and raising it from E2 (`EXACT_CERTIFIED`,
+  sympy alone) to **E3 (`EXACT_CROSS_CHECKED`)**. It is untrusted — it only
+  cross-checks; the categories are still pentagon-verified. Absent Singular the
+  core stays pure-Python at E2 and records the missing capability as a blocker.
+  (Fibonacci/Z₃/Ising reach E3 with `vdim` = 2/3/2, matching the counts.)
 
 ## The Lean (E4) lane — based-ring rung
 

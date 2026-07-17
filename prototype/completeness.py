@@ -24,13 +24,18 @@ Outcomes:
   UNSUPPORTED   -- multiplicity N > 1 (v1 is multiplicity-free).
   INPUT_INVALID / INPUT_INCOMPLETE.
 
-Honest ceiling: the transverse slice {fixed F = 1} reaches every category whose
-gauge-fixed F-symbols are nonzero. A category with a gauge-fixed F-symbol forced to
-0 would lie on a lower stratum not enumerated here -- a first-class completeness
-blocker. Validated on the known counts (Fibonacci 2, Z3 3, Ising 2, Vec 1), where no
-such stratum occurs. The count itself is read off sympy.solve over the
-Groebner-certified-finite variety; a Groebner quotient-dimension cross-check (the
-rigorous solution count) is a future strengthening.
+Assurance (docs/CREDIBILITY_GRADING.md §4): the sympy path is E2. When the optional
+Singular backend is present it independently re-computes the ideal's dimension and,
+for the non-degenerate 0-dimensional ideal, its `vdim` -- the exact solution count
+-- differentially confirming the count and raising the result to E3
+(EXACT_CROSS_CHECKED). Singular is UNTRUSTED: it only cross-checks; the categories
+are still pentagon-verified by the exact checker.
+
+Honest ceiling (a first-class blocker, recorded in the result): the transverse
+slice {fixed F = 1} reaches every category whose gauge-fixed F-symbols are nonzero.
+A category with a gauge-fixed F-symbol forced to 0 lies on a lower stratum not
+enumerated here -- resolve by stratification or primary decomposition. Validated on
+the known counts (Fibonacci 2, Z3 3, Ising 2, Vec 1), where no such stratum occurs.
 """
 import sympy
 
@@ -39,6 +44,7 @@ import verify_fusion_category as FC
 import obstructions as OB
 import categorify as CAT
 import identity as ID
+import singular_backend as SB
 
 PROFILE = "CategorificationCompleteness@v0-draft"
 
@@ -68,6 +74,26 @@ def _gauge_matrix(keys, labels, unit, Nc):
             if vv[0] != unit and vv[1] != unit and vv in vidx:
                 M[r, vidx[vv]] += s
     return M, verts
+
+
+def _nondeg_dets(labels, unit, Nc, U):
+    """The F-matrix determinants [F^{abc}_d] (a,b,c non-unit) as polynomials in the
+    unknowns; a categorification needs each nonzero (every F-matrix invertible)."""
+    non = [x for x in labels if x != unit]
+    out = []
+    for a in non:
+        for b in non:
+            for c in non:
+                for d in labels:
+                    es = [e for e in labels if Nc(a, b, e) and Nc(e, c, d)]
+                    fs = [f for f in labels if Nc(b, c, f) and Nc(a, f, d)]
+                    if es and len(es) == len(fs):
+                        Mx = sympy.Matrix([[U.get((a, b, c, d, e, f), sympy.Integer(0))
+                                            for f in fs] for e in es])
+                        det = sympy.expand(Mx.det())
+                        if det not in (sympy.Integer(0), sympy.Integer(1)) and det not in out:
+                            out.append(det)
+    return out
 
 
 def enumerate_categorifications(spec):
@@ -148,15 +174,41 @@ def enumerate_categorifications(spec):
             classes.append(cand)
 
     k = len(classes)
+
+    # E3 cross-check + rigorous count via the independent Singular backend: the
+    # non-degenerate gauge-fixed ideal's vdim is the exact solution count. Absent
+    # Singular, the count rests on the sympy.solve enumeration (E2).
+    blockers = [{"capability": "transverse-gauge-slice completeness",
+                 "detail": "the gauge slice {fixed F = 1} reaches only categories whose "
+                           "gauge-fixed F-symbols are nonzero; a category with a gauge-fixed "
+                           "F-symbol forced to 0 lies on a lower stratum not enumerated "
+                           "(resolve by stratification or primary decomposition)"}]
+    rung = "E2"
+    cross_check = {"backend": None}
+    xc = SB.zero_dimensional_count(polys, X, nondeg=_nondeg_dets(labels, unit, Nc, U))
+    if xc.get("available"):
+        cross_check = {"backend": "singular", "dim": xc.get("dim"), "vdim": xc.get("vdim")}
+        if xc.get("dim") == 0 and xc.get("vdim") == k:
+            rung = "E3"                                   # an independent implementation confirms
+        else:
+            cross_check["disagreement"] = ("Singular dim=%s vdim=%s vs sympy count %d"
+                                           % (xc.get("dim"), xc.get("vdim"), k))
+    else:
+        blockers.append({"capability": "rigorous count (Groebner vdim) / E3 cross-check",
+                         "detail": "count rests on sympy.solve over the 0-dim variety; install "
+                                   "Singular to read the exact vdim and cross-confirm"})
+
+    confirmed = rung == "E3"
     return _res(COMPLETE,
-                "%d categorification(s): Groebner-certified 0-dimensional after a transverse "
-                "gauge-fix, pairwise gauge-inequivalent and each pentagon-verified" % k,
-                n_categorifications=k,
-                witnesses=[c["f_symbols"] for c in classes],
-                zero_dimensional=True, gauge_rank=rank,
-                trust_basis="pentagon 0-dim (Groebner is_zero_dimensional) + transverse gauge "
-                            "slice + gauge quotient + FC pentagon check; complete for categories "
-                            "with the gauge-fixed F-symbols nonzero")
+                "%d categorification(s): 0-dimensional after a transverse gauge-fix, pairwise "
+                "gauge-inequivalent and each pentagon-verified%s"
+                % (k, "; Singular vdim cross-confirms (E3)" if confirmed else ""),
+                n_categorifications=k, witnesses=[c["f_symbols"] for c in classes],
+                zero_dimensional=True, gauge_rank=rank, rung=rung,
+                cross_check=cross_check, blockers=blockers,
+                trust_basis="pentagon 0-dim + transverse gauge slice + gauge quotient + FC "
+                            "pentagon check" + ("; Singular vdim cross-confirms the count (E3)"
+                            if confirmed else "; count via sympy.solve (E2)"))
 
 
 if __name__ == "__main__":
@@ -173,14 +225,21 @@ if __name__ == "__main__":
     #   Vec: 1 (trivial). Fibonacci: 2 (unitary + non-unitary Yang-Lee, a Galois orbit).
     #   Z3 = C[Z3]: 3 (the H^3(Z3, U(1)) = Z3 associator cocycles). Ising: 2.
     expected = {"vec": 1, "fibonacci": 2, "z3": 3, "ising": 2}
-    print("categorification completeness (R4):")
+    print("categorification completeness (R4):  Singular backend: %s"
+          % ("present" if SB.available() else "absent"))
     for name in ["vec", "fibonacci", "z3", "ising"]:
         r = enumerate_categorifications(load(name))
         k = r.get("n_categorifications")
         ok = "OK" if (r["outcome"] in (COMPLETE, NONE) and k == expected[name]) else "MISMATCH"
-        print("  %-11s %-9s n=%-3s 0dim=%-5s [%s exp %d]"
-              % (name, r["outcome"], k, r.get("zero_dimensional"), ok, expected[name]))
+        xc = r.get("cross_check", {})
+        print("  %-11s %-9s n=%-3s rung=%-3s vdim=%-4s [%s exp %d]"
+              % (name, r["outcome"], k, r.get("rung", "-"), xc.get("vdim"), ok, expected[name]))
         assert r["outcome"] in (COMPLETE, NONE), (name, r)
         assert k == expected[name], (name, "got", k, "expected", expected[name])
+
+    # with Singular present, the non-trivial rings must reach E3 (independent confirm).
+    if SB.available():
+        for name in ["fibonacci", "z3", "ising"]:
+            assert enumerate_categorifications(load(name))["rung"] == "E3", name
 
     print("all R4 completeness self-tests passed")

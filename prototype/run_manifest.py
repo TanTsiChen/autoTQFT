@@ -47,6 +47,7 @@ CASES = [
 
 SELF_TESTS = ["identity.py (R3)", "fusion_rings.py (L0)", "completeness.py (R4 pentagon)",
               "braid_completeness.py (R4 hexagon)", "characterize.py (R5 A+B+C)",
+              "oracle.py (object-level oracle regression: c vs literature + Kac)",
               "discover.py 2 (end-to-end -> RSW rank-2)"]
 
 

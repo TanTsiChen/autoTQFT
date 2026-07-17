@@ -34,3 +34,6 @@ prototype/lean/certs/
 # never vendored into the repo (binary + licensing).
 /Kac8.zip
 /kac8_linux.gz
+
+# Kac oracle backend runtime cache (extracted from Kac8.zip)
+/prototype/.kac_cache/

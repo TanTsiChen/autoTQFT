@@ -1,0 +1,170 @@
+{
+  "schema": "KacReference@v0",
+  "generated_by": "Kac (Schellekens, NIKHEF) via KAC_BIN; run prototype/gen_kac_reference.py locally -- the Kac binary is NOT redistributed with this repo",
+  "note": "deterministic, independent recomputation of known low-rank WZW UMTC modular data (NOT copied from a published table). Conformal weights h are EXACT (rational); the topological twists are theta_a = exp(2 pi i h_a). The verifier's oracle regression cross-checks our own exact (c, twists) against these.",
+  "entries": [
+    {
+      "name": "SU(2)_1",
+      "wzw": [
+        "A",
+        1,
+        1
+      ],
+      "central_charge": 1.0,
+      "n_primaries": 2,
+      "conformal_weights": [
+        "0",
+        "1/4"
+      ]
+    },
+    {
+      "name": "SU(2)_2",
+      "wzw": [
+        "A",
+        1,
+        2
+      ],
+      "central_charge": 1.5,
+      "n_primaries": 3,
+      "conformal_weights": [
+        "0",
+        "1/2",
+        "3/16"
+      ]
+    },
+    {
+      "name": "SU(2)_3",
+      "wzw": [
+        "A",
+        1,
+        3
+      ],
+      "central_charge": 1.8,
+      "n_primaries": 4,
+      "conformal_weights": [
+        "0",
+        "3/4",
+        "2/5",
+        "3/20"
+      ]
+    },
+    {
+      "name": "SU(2)_4",
+      "wzw": [
+        "A",
+        1,
+        4
+      ],
+      "central_charge": 2.0,
+      "n_primaries": 5,
+      "conformal_weights": [
+        "0",
+        "1",
+        "1/8",
+        "5/8",
+        "1/3"
+      ]
+    },
+    {
+      "name": "SU(3)_1",
+      "wzw": [
+        "A",
+        2,
+        1
+      ],
+      "central_charge": 2.0,
+      "n_primaries": 3,
+      "conformal_weights": [
+        "0",
+        "1/3",
+        "1/3"
+      ]
+    },
+    {
+      "name": "SU(4)_1",
+      "wzw": [
+        "A",
+        3,
+        1
+      ],
+      "central_charge": 3.0,
+      "n_primaries": 4,
+      "conformal_weights": [
+        "0",
+        "3/8",
+        "1/2",
+        "3/8"
+      ]
+    },
+    {
+      "name": "(G2)_1",
+      "wzw": [
+        "G",
+        2,
+        1
+      ],
+      "central_charge": 2.8,
+      "n_primaries": 2,
+      "conformal_weights": [
+        "0",
+        "2/5"
+      ]
+    },
+    {
+      "name": "(F4)_1",
+      "wzw": [
+        "F",
+        4,
+        1
+      ],
+      "central_charge": 5.2,
+      "n_primaries": 2,
+      "conformal_weights": [
+        "0",
+        "3/5"
+      ]
+    },
+    {
+      "name": "(E6)_1",
+      "wzw": [
+        "E",
+        6,
+        1
+      ],
+      "central_charge": 6.0,
+      "n_primaries": 3,
+      "conformal_weights": [
+        "0",
+        "2/3",
+        "2/3"
+      ]
+    },
+    {
+      "name": "(E7)_1",
+      "wzw": [
+        "E",
+        7,
+        1
+      ],
+      "central_charge": 7.0,
+      "n_primaries": 2,
+      "conformal_weights": [
+        "0",
+        "3/4"
+      ]
+    },
+    {
+      "name": "(E8)_1",
+      "wzw": [
+        "E",
+        8,
+        1
+      ],
+      "central_charge": 8.0,
+      "n_primaries": 1,
+      "conformal_weights": [
+        "0"
+      ]
+    }
+  ]
+}

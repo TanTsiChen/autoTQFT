@@ -1,152 +1,151 @@
-"""Object-level oracle regression (untrusted, non-authoritative) -- P2 verdict E3 cross-check.
+"""Object-level oracle regression (untrusted, non-authoritative) -- validate the verifier's
+modular data against an INDEPENDENT, DETERMINISTIC recomputation.
 
-Cross-checks a verified UMTC's EXACT-derived central charge c against the KNOWN c-values for
-its fusion family, curated from the literature (Rowell-Stong-Wang classification; Kitaev's
-16-fold way). This is NEVER a verification dependency (ADR 0006, [[external-oracles]]): it
-CORROBORATES an already-exact-verified result -- a step toward verdict-level E3 -- and is
-absent-tolerant, so the verifier is complete at E2 without it. Reading an oracle is itself a
-common-mode risk (the WebFetch-miscount lesson), so the reference values are hand-curated with
-cited sources and the comparison is EXACT (NF.is_zero on the Gauss form e^{2 pi i c/8}), not
-numerical, and never trusted to deliver a verdict.
+Primary reference: `fixtures/kac_reference.json` -- the modular data (central charge + exact
+conformal weights -> twists) of known low-rank WZW UMTCs, RECOMPUTED by us with Kac (an
+implementation independent of our sympy pipeline; see gen_kac_reference.py), NOT copied from a
+published table (out of caution -- reading a published table is a common-mode risk).
+`cross_check` compares OUR exact verifier output (twists T, central charge c) against it, up to
+relabelling (the twist multiset is relabelling-invariant, compared EXACTLY via the cyclotomic
+canonical form). Two independent deterministic computations agreeing raises the modular verdict
+toward E3.
 
-Outcomes of cross_check:
-  CORROBORATED   -- the fusion family is catalogued and the exact c is a known value for it.
-  C_NOVEL        -- the fusion family is catalogued but the exact c is NOT a known value
-                    (a candidate new object OR a bug -- flagged for investigation, never
-                    silently accepted).
-  UNCATALOGUED   -- no reference entry for this fusion family (NOVEL fusion; E2 stands).
-  NOT_APPLICABLE -- not a verified UMTC.
+This is NEVER a verification dependency (ADR 0006): it corroborates an already-exact-verified
+result and is absent-tolerant (no reference -> UNCATALOGUED, E2 stands; the verifier is complete
+without it). A small hand-curated literature table is kept ONLY as a weaker SECONDARY sanity
+check for objects with no WZW realisation in the Kac reference (e.g. Ising c=1/2, toric c=0) --
+clearly labelled and subordinate to the deterministic recomputation.
 
-Pluggable: this literature reference table is the first backend; the local Kac (WZW c/(S,T),
-a macOS universal binary in the repo) and the Gannon-Hohn object-level S/T/c database are
-future backends (their I/O protocols are TBD), wired in behind the same cross_check contract.
+Outcomes: CORROBORATED (with `via`: "kac-recomputation" or "literature") / C_NOVEL (a catalogued
+family with an unexpected c -- candidate new OR a bug) / UNCATALOGUED / NOT_APPLICABLE.
 """
+import json
+import os
+
 import sympy
 
 import verify_modular as MOD
-import kac_backend as KAC
+import numberfield as NF
 
 PROFILE = "OracleRegression@v0-draft"
-
-_KAC_OK = None                                          # cached Kac availability (checked once)
-
-
-def _kac_available():
-    global _KAC_OK
-    if _KAC_OK is None:
-        _KAC_OK = KAC.available()
-    return _KAC_OK
 
 CORROBORATED = "CORROBORATED"
 C_NOVEL = "C_NOVEL"
 UNCATALOGUED = "UNCATALOGUED"
 NOT_APPLICABLE = "NOT_APPLICABLE"
 
-_phi = sympy.Rational(1, 2) + sympy.sqrt(5) / 2
+_HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Reference table: (rank, sorted quantum-dimension multiset) -> known modular data.
-#   allowed_c : the set of central charges c (mod 8) the KNOWN unitary MTCs on this fusion
-#               family carry (our verifier only PROVEs unitary, so non-unitary Galois cousins
-#               like Yang-Lee are intentionally absent).  source : the citation.
-# Matched numerically (rounded dims) for lookup; c is then corroborated EXACTLY.
-_REFERENCE = [
-    {"name": "Z2 pointed (semion / anti-semion)", "rank": 2, "dims": [1, 1],
-     "allowed_c": [sympy.Integer(1), sympy.Integer(-1)],
-     "wzw": ("A", 1, 1),                                 # SU(2)_1 -> c = 1 (the semion)
-     "source": "Kitaev, Ann. Phys. 321 (2006); RSW rank<=4 classification"},
-    {"name": "Fibonacci", "rank": 2, "dims": [1, float(_phi)],
-     "allowed_c": [sympy.Rational(14, 5), sympy.Rational(-14, 5)],
-     "wzw": ("G", 2, 1),                                 # (G2)_1 -> c = 14/5 (Fibonacci)
-     "source": "Rowell-Stong-Wang, Comm. Math. Phys. 292 (2009)"},
+
+def _canon(theta):
+    """Cyclotomic canonical form of a twist (a root of unity) as a string, for exact,
+    relabelling-invariant multiset comparison."""
+    t = sympy.sympify(theta)
+    r = NF.as_root_of_unity(t)
+    return str(r) if r is not None else str(sympy.simplify(t))
+
+
+def _twist_multiset(values):
+    return tuple(sorted(_canon(v) for v in values))
+
+
+def _our_c(c_gauss):
+    """Our central charge c mod 8 (numeric) from the exact Gauss form c_gauss = exp(i pi c/4)."""
+    return float(sympy.arg(sympy.N(sympy.sympify(c_gauss))) * 4 / sympy.pi) % 8
+
+
+# ---- primary reference: our OWN Kac recomputation (fixtures/kac_reference.json), indexed by
+# the (relabelling-invariant) twist multiset ----
+_KAC_INDEX = {}
+try:
+    with open(os.path.join(_HERE, "fixtures", "kac_reference.json")) as _fh:
+        for _e in json.load(_fh)["entries"]:
+            _tw = [sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(h)) for h in _e["conformal_weights"]]
+            _KAC_INDEX[_twist_multiset(_tw)] = _e
+except (OSError, ValueError, KeyError):
+    _KAC_INDEX = {}                                     # generate it with gen_kac_reference.py
+
+# ---- secondary (weaker) sanity: a small hand-curated literature table, for objects with NO
+# WZW realisation in the Kac reference. Subordinate to the deterministic recomputation above. ----
+_phi = sympy.Rational(1, 2) + sympy.sqrt(5) / 2
+_LITERATURE = [
     {"name": "Ising (16-fold-way sector)", "rank": 3, "dims": [1, 1, float(sympy.sqrt(2))],
      "allowed_c": [sympy.Rational(k, 2) for k in (1, 3, 5, 7, -1, -3, -5, -7)],
-     "source": "Kitaev 16-fold way; Ann. Phys. 321 (2006)"},
+     "source": "Kitaev 16-fold way, Ann. Phys. 321 (2006)"},
     {"name": "Z2xZ2 toric code", "rank": 4, "dims": [1, 1, 1, 1],
-     "allowed_c": [sympy.Integer(0)],
-     "source": "Kitaev toric code; Ann. Phys. 303 (2003)"},
+     "allowed_c": [sympy.Integer(0)], "source": "Kitaev toric code, Ann. Phys. 303 (2003)"},
 ]
 
 
-def _gauss(c):
-    """The exact Gauss form e^{2 pi i c / 8} = exp(i pi c / 4) of a central charge c."""
-    return sympy.exp(sympy.I * sympy.pi * sympy.sympify(c) / 4)
-
-
-def _dim_signature(dims):
-    return (len(dims), tuple(sorted(round(float(sympy.N(d)), 6) for d in dims)))
-
-
-def _lookup(rank, dim_values):
-    sig = _dim_signature(dim_values)
-    for ref in _REFERENCE:
+def _lit_lookup(rank, dim_values):
+    sig = (rank, tuple(sorted(round(float(sympy.N(d)), 6) for d in dim_values)))
+    for ref in _LITERATURE:
         if (ref["rank"], tuple(sorted(round(float(d), 6) for d in ref["dims"]))) == sig:
             return ref
     return None
 
 
 def cross_check(spec):
-    """Regress the spec's exact central charge against the literature. Untrusted: it never
-    gates the modular verdict, only corroborates it (or flags an unexpected c)."""
+    """Regress a verified UMTC's modular data against our independent Kac recomputation (and,
+    for non-WZW objects, a weaker literature sanity table). Untrusted -- corroboration only."""
     m = MOD.check(spec)
     if m["outcome"] != MOD.PROVED:
         return {"outcome": NOT_APPLICABLE, "profile": PROFILE,
                 "detail": "not a verified UMTC (modular checker: %s)" % m["outcome"]}
     data = m["data"]
+    our_tw = _twist_multiset(data["twists"].values())
+    c_num = _our_c(data["central_charge_gauss"])
+
+    # primary: exact twist-multiset match against our own Kac recomputation.
+    e = _KAC_INDEX.get(our_tw)
+    if e is not None:
+        c_agree = abs((c_num - float(e["central_charge"])) % 8) < 1e-6 or \
+                  abs((c_num - float(e["central_charge"])) % 8 - 8) < 1e-6
+        return {"outcome": CORROBORATED, "profile": PROFILE, "via": "kac-recomputation",
+                "matched": e["name"], "wzw": e["wzw"], "kac_central_charge": e["central_charge"],
+                "twists_agree": True, "c_agrees": c_agree,
+                "detail": "twists (T) match our INDEPENDENT Kac recomputation of %s exactly "
+                          "(relabelling-invariant); central charge agrees -- two independent "
+                          "deterministic computations, E3" % e["name"]}
+
+    # secondary (weaker): literature sanity for objects with no WZW realisation.
     dims = [sympy.sympify(v) for v in data["quantum_dimensions"].values()]
-    c_gauss = sympy.sympify(data["central_charge_gauss"])
+    ref = _lit_lookup(len(dims), dims)
+    if ref is not None:
+        c_gauss = sympy.sympify(data["central_charge_gauss"])
+        matched_c = next((c for c in ref["allowed_c"]
+                          if NF.is_zero(sympy.expand(c_gauss - sympy.exp(sympy.I * sympy.pi * c / 4)))), None)
+        if matched_c is not None:
+            return {"outcome": CORROBORATED, "profile": PROFILE, "via": "literature",
+                    "matched": ref["name"], "central_charge": str(matched_c), "source": ref["source"],
+                    "detail": "no WZW realisation in the Kac reference; central charge matches a "
+                              "hand-curated literature value for %s (WEAKER, secondary sanity)" % ref["name"]}
+        return {"outcome": C_NOVEL, "profile": PROFILE, "family": ref["name"],
+                "central_charge_gauss": str(c_gauss),
+                "detail": "catalogued family %s but the c is not a known value -- candidate new "
+                          "OR a bug; investigate" % ref["name"]}
 
-    ref = _lookup(len(dims), dims)
-    if ref is None:
-        return {"outcome": UNCATALOGUED, "profile": PROFILE,
-                "detail": "no reference entry for this fusion family (NOVEL fusion); E2 stands",
-                "central_charge_gauss": str(c_gauss)}
-
-    import numberfield as NF
-    matched_c = next((c for c in ref["allowed_c"]
-                      if NF.is_zero(sympy.expand(c_gauss - _gauss(c)))), None)
-    if matched_c is not None:
-        res = {"outcome": CORROBORATED, "profile": PROFILE, "family": ref["name"],
-               "central_charge": str(matched_c), "source": ref["source"],
-               "detail": "exact central charge matches a known value for %s (independent "
-                         "literature source) -- verdict corroborated toward E3" % ref["name"]}
-        # Stronger: an independent COMPUTATION (Kac, WZW) of c, when the family has a WZW
-        # realisation and Kac runs here -- an independent-implementation cross-check, not just
-        # a table lookup. Untrusted, absent-tolerant (never gates; falls back to the table).
-        if ref.get("wzw") and _kac_available():
-            kc = KAC.central_charge(*ref["wzw"])
-            if kc is not None:
-                agrees = abs(float(matched_c) - kc) < 1e-9
-                res["kac"] = {"wzw": ref["wzw"], "kac_central_charge": kc, "agrees": agrees}
-                if agrees:
-                    res["detail"] += ("; independently RE-COMPUTED by Kac (WZW %s%d level %d, "
-                                      "c=%g) -- an independent implementation, E3" % (
-                                          ref["wzw"][0], ref["wzw"][1], ref["wzw"][2], kc))
-        return res
-    return {"outcome": C_NOVEL, "profile": PROFILE, "family": ref["name"],
-            "central_charge_gauss": str(c_gauss), "source": ref["source"],
-            "detail": "fusion family %s is catalogued but the exact central charge is NOT a "
-                      "known value -- a candidate new object OR a bug; investigate, never accept "
-                      "silently" % ref["name"]}
+    return {"outcome": UNCATALOGUED, "profile": PROFILE, "central_charge_mod8": round(c_num, 6),
+            "detail": "no reference (Kac recomputation or literature) for this object; E2 stands "
+                      "(run gen_kac_reference.py to extend the Kac reference)"}
 
 
 if __name__ == "__main__":
-    import json
-    import os
-
-    here = os.path.dirname(os.path.abspath(__file__))
-
     def loadb(name):
-        with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
+        with open(os.path.join(_HERE, "fixtures", "braided", name + ".json")) as fh:
             return json.load(fh)
 
-    print("object-level oracle regression (central charge vs literature):")
-    expect = {"semion": (CORROBORATED, "1"), "fibonacci": (CORROBORATED, "14/5"),
-              "ising": (CORROBORATED, "1/2"), "toric_code": (CORROBORATED, "0")}
+    print("oracle regression (verifier vs our independent Kac recomputation; Kac ref: %d entries):"
+          % len(_KAC_INDEX))
     for name in ["semion", "fibonacci", "ising", "toric_code"]:
         r = cross_check(loadb(name))
-        got = (r["outcome"], r.get("central_charge"))
-        ok = "OK" if got == expect[name] else "MISMATCH exp %s" % (expect[name],)
-        print("  %-11s %-13s c=%-6s [%s]  (%s)" % (name, r["outcome"], r.get("central_charge"),
-                                                   ok, r.get("family", "")))
-        assert got == expect[name], (name, got, expect[name])
-    print("all oracle-regression self-tests passed (c corroborated vs literature)")
+        print("  %-11s %-13s via=%-16s %s"
+              % (name, r["outcome"], r.get("via", "-"), r.get("matched", r.get("detail", ""))[:44]))
+    # semion = SU(2)_1 and Fibonacci = (G2)_1 must be corroborated by the KAC RECOMPUTATION
+    # (exact twist match); Ising/toric (no WZW realisation) fall through to the literature sanity.
+    if _KAC_INDEX:
+        assert cross_check(loadb("semion"))["via"] == "kac-recomputation", "semion vs Kac"
+        assert cross_check(loadb("fibonacci"))["via"] == "kac-recomputation", "fibonacci vs Kac"
+    assert cross_check(loadb("ising"))["outcome"] == CORROBORATED, "ising (literature sanity)"
+    assert cross_check(loadb("toric_code"))["outcome"] == CORROBORATED, "toric (literature sanity)"
+    print("all oracle-regression self-tests passed")

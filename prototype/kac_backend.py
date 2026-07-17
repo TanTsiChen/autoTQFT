@@ -1,53 +1,48 @@
-"""Untrusted Kac oracle backend -- Schellekens' Kac program (WZW / affine-Lie-algebra CFT).
+"""Local Kac driver (Schellekens' Kac program) -- a DEVELOPMENT-TIME test-set generator, NOT a
+runtime dependency, and NOT redistributed with this repo.
 
-An INDEPENDENT implementation (affine Lie algebra / Kac-Peterson, not our sympy Gauss sum)
-that computes the central charge (and conformal weights, modular data) of WZW-model CFTs.
-Used ONLY as an untrusted, non-authoritative oracle regression (like `singular_backend` /
-`oracle`): it CORROBORATES an already-exact-verified UMTC's central charge for WZW-realizable
-objects, and NEVER gates a verdict (ADR 0006). Absent-tolerant: `available()` is False -- and
-the pipeline falls back to the literature reference table / E2 -- whenever the binary cannot be
-set up or run here.
+Kac is third-party software (Bert Schellekens, NIKHEF; https://www.nikhef.nl/~t58/kac.html); we
+do not have the right to bundle it. It is invoked from a LOCAL copy -- set the KAC_BIN
+environment variable to your Kac executable -- to DETERMINISTICALLY COMPUTE the modular data
+(central charge, exact conformal weights -> twists, ...) of the known low-rank WZW/coset UMTCs.
+That computed data, written to `fixtures/kac_reference.json` by `gen_kac_reference.py`, becomes
+our reference TEST SET: we recompute the public/literature numbers OURSELVES with an independent
+deterministic tool rather than trust them. The runtime oracle regression reads that committed
+DATA, never this binary -- so nothing here is a verification dependency (ADR 0006).
 
-The binary ships in the repo as `Kac8.zip` (gitignored; a macOS/Linux universal executable).
-Setup: extract it, clear `com.apple.quarantine` + ad-hoc codesign (macOS SIGKILLs an unsigned
-quarantined binary), cache. It is driven interactively over a pty (from the Kac manual):
-  Algebra <T> <rank> <level>   create the affine CFT (T in A..G, e.g. `Algebra A 1 1` = SU(2)_1)
+macOS note: a downloaded Kac binary is SIGKILLed as an unsigned quarantined file; this driver
+clears com.apple.quarantine + ad-hoc-codesigns the KAC_BIN copy in place (idempotent).
+
+Protocol (from the Kac manual, driven over a pty): interactive '>' prompt;
+  Algebra <T> <rank> <level>   create the affine CFT (T in A..G; e.g. `Algebra A 1 1` = SU(2)_1)
+  Display                      label / Dynkin / real weight / RATIONAL conformal weight (Wts.)
   Browse Central charge        print c
   Quit
 """
 import os
 import re
-import subprocess
-import zipfile
 
-_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_ZIP = os.path.join(_REPO, "Kac8.zip")
-_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".kac_cache")
-_BIN = os.path.join(_CACHE, "Kac8")
+_BIN = os.environ.get("KAC_BIN")
 
 
-def _setup():
-    """Extract + de-quarantine + ad-hoc-sign the Kac binary into a cache; True on success."""
-    if os.path.exists(_BIN):
-        return True
-    if not os.path.exists(_ZIP):
+def _runnable():
+    """True iff a local Kac binary is configured (KAC_BIN) and made runnable (de-quarantined
+    + ad-hoc-signed in place, macOS). Never touches the repo."""
+    if not _BIN or not os.path.exists(_BIN):
         return False
     try:
-        os.makedirs(_CACHE, exist_ok=True)
-        with zipfile.ZipFile(_ZIP) as z, open(_BIN, "wb") as dst:
-            dst.write(z.read("Kac8"))
+        import subprocess
         os.chmod(_BIN, 0o755)
-        subprocess.run(["xattr", "-c", _BIN], capture_output=True)      # clear quarantine (macOS)
-        subprocess.run(["codesign", "--force", "-s", "-", _BIN], capture_output=True)  # ad-hoc sign
+        subprocess.run(["xattr", "-c", _BIN], capture_output=True)
+        subprocess.run(["codesign", "--force", "-s", "-", _BIN], capture_output=True)
         return True
-    except Exception:                                                   # noqa: BLE001
+    except Exception:                                                  # noqa: BLE001
         return False
 
 
-def central_charge(algtype, rank, level, timeout=10):
-    """The central charge Kac computes for the affine CFT (algtype, rank, level), as a float,
-    or None if Kac cannot run. Untrusted -- corroboration only."""
-    if not _setup():
+def _run_session(cmds, per_cmd=1.5):
+    """Drive Kac over a pty with the command list; return its full text output, or None."""
+    if not _runnable():
         return None
     try:
         import pty
@@ -60,7 +55,7 @@ def central_charge(algtype, rank, level, timeout=10):
         if pid == 0:                                                    # child: run Kac in the pty
             os.environ["TERM"] = "xterm"
             os.execv(_BIN, [_BIN])
-        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 80, 200, 0, 0))
 
         def rd(sec):
             b, t = b"", time.time()
@@ -78,34 +73,69 @@ def central_charge(algtype, rank, level, timeout=10):
 
         rd(2)                                                          # startup banner
         out = b""
-        for cmd in ["Algebra %s %d %d" % (algtype, rank, level),
-                    "Browse Central charge", "OK", "Quit"]:
+        for cmd in cmds:
             try:
                 os.write(fd, (cmd + "\n").encode())
             except OSError:
                 break
             time.sleep(0.2)
-            out += rd(min(2.0, timeout / 4.0))
+            out += rd(per_cmd)
         try:
             os.kill(pid, 9)
         except Exception:                                              # noqa: BLE001
             pass
-        m = re.search(r"Central charge\s+([0-9.]+)", out.decode("utf-8", "replace"))
-        return float(m.group(1)) if m else None
+        return out.decode("utf-8", "replace")
     except Exception:                                                  # noqa: BLE001
         return None
 
 
+def central_charge(algtype, rank, level):
+    """Kac's central charge for the affine CFT (algtype, rank, level) as a float, or None."""
+    out = _run_session(["Algebra %s %d %d" % (algtype, rank, level),
+                        "Browse Central charge", "OK", "Quit"])
+    if out is None:
+        return None
+    m = re.search(r"Central charge\s+([0-9.]+)", out)
+    return float(m.group(1)) if m else None
+
+
+def conformal_weights(algtype, rank, level):
+    """The EXACT (rational) conformal weights h of the primaries, as sympy Rationals, from the
+    `Wts.` column of Kac's `Display`. Topological twists are theta = exp(2 pi i h). None on
+    failure."""
+    out = _run_session(["Algebra %s %d %d" % (algtype, rank, level), "Display", "Quit"], per_cmd=2.0)
+    if out is None:
+        return None
+    import sympy
+    weights = []
+    for line in out.splitlines():
+        toks = line.split()
+        if len(toks) >= 4 and toks[0].isdigit() and re.fullmatch(r"-?\d+(/\d+)?", toks[-1]):
+            weights.append(sympy.Rational(toks[-1]))
+    return weights or None
+
+
+def twists(algtype, rank, level):
+    """Topological twists theta_a = exp(2 pi i h_a) from Kac's exact conformal weights, or None."""
+    import sympy
+    hs = conformal_weights(algtype, rank, level)
+    if hs is None:
+        return None
+    return [sympy.exp(2 * sympy.I * sympy.pi * h) for h in hs]
+
+
 def available():
-    """True iff Kac can be set up AND runs here (test: SU(2)_1 -> c = 1)."""
+    """True iff a local Kac (KAC_BIN) runs here (test: SU(2)_1 -> c = 1)."""
     c = central_charge("A", 1, 1)
     return c is not None and abs(c - 1.0) < 1e-9
 
 
 if __name__ == "__main__":
-    print("Kac backend available:", available())
-    for (t, r, l, name, exp) in [("A", 1, 1, "SU(2)_1 = semion", 1.0),
-                                  ("G", 2, 1, "(G2)_1 = Fibonacci", 2.8),
-                                  ("A", 1, 2, "SU(2)_2", 1.5)]:
-        c = central_charge(t, r, l)
-        print("  Algebra %s %d %d  (%s):  Kac c = %-8s  expect %s" % (t, r, l, name, c, exp))
+    if not _BIN:
+        print("KAC_BIN is not set. Kac is Schellekens' software, kept LOCAL and not bundled.")
+        print("Set KAC_BIN to your local Kac executable to use this dev-time generator driver.")
+    else:
+        print("Kac (KAC_BIN=%s) available:" % _BIN, available())
+        for (t, r, l, name) in [("A", 1, 1, "SU(2)_1"), ("G", 2, 1, "(G2)_1"), ("A", 1, 2, "SU(2)_2")]:
+            print("  Algebra %s %d %d (%s): c=%s  h=%s" % (
+                t, r, l, name, central_charge(t, r, l), conformal_weights(t, r, l)))

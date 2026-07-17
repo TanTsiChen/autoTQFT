@@ -35,5 +35,5 @@ prototype/lean/certs/
 /Kac8.zip
 /kac8_linux.gz
 
-# Kac oracle backend runtime cache (extracted from Kac8.zip)
+# Local Kac binary cache (Kac is Schellekens' software, kept local via KAC_BIN, not bundled)
 /prototype/.kac_cache/

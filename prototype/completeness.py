@@ -181,11 +181,8 @@ def enumerate_categorifications(spec):
     # 0-dim variety, so the count is only certified when a second engine confirms it.
     k_raw = len({tuple(sorted(c["f_symbols"].items())) for c in valid})
 
-    blockers = [{"capability": "transverse-gauge-slice completeness",
-                 "detail": "the gauge slice {fixed F = 1} reaches only categories whose "
-                           "gauge-fixed F-symbols are nonzero; a category with a gauge-fixed "
-                           "F-symbol forced to 0 lies on a lower stratum not enumerated "
-                           "(resolve by stratification or primary decomposition)"}]
+    blockers = []
+    ndets = _nondeg_dets(labels, unit, Nc, U)
 
     # Independent count via Singular: vdim_radical is the number of DISTINCT solutions of
     # the non-degenerate gauge-fixed ideal. k_raw == vdim_radical certifies sympy's
@@ -195,7 +192,7 @@ def enumerate_categorifications(spec):
     # first-class blocker -- not disguised as a disagreement.
     rung, count_certified, unresolved = "E2", False, None
     cross_check = {"backend": None}
-    xc = SB.zero_dimensional_count(polys, X, nondeg=_nondeg_dets(labels, unit, Nc, U))
+    xc = SB.zero_dimensional_count(polys, X, nondeg=ndets)
     if not xc.get("available"):
         blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
                          "detail": "Singular not installed; count rests on sympy.solve over the "
@@ -205,24 +202,55 @@ def enumerate_categorifications(spec):
         blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
                          "detail": xc.get("reason") + "; count rests on sympy.solve (E2)"})
     else:
-        nd = xc.get("vdim_radical")
+        vr = xc.get("vdim_radical")
         cross_check = {"backend": "singular", "dim": xc.get("dim"),
-                       "vdim": xc.get("vdim"), "vdim_radical": nd}
+                       "vdim": xc.get("vdim"), "vdim_radical": vr}
         if xc.get("dim") not in (0, None):
             unresolved = ("Singular reports dim=%s but sympy certified 0-dim; the backends "
                           "disagree, completeness not certified" % xc.get("dim"))
-        elif nd is None:
+        elif vr is None:
             blockers.append({"capability": "independent distinct-count / E3 cross-check",
                              "detail": "Singular could not compute the radical vdim; count rests "
                                        "on sympy.solve (E2)"})
-        elif nd > k_raw:
+        elif vr > k_raw:
             unresolved = ("sympy.solve enumerated %d of %d distinct solutions (Singular "
-                          "vdim_radical=%d); the categorification list is INCOMPLETE" % (k_raw, nd, nd))
-        elif nd < k_raw:
+                          "vdim_radical=%d); the categorification list is INCOMPLETE" % (k_raw, vr, vr))
+        elif vr < k_raw:
             unresolved = ("count inconsistency: sympy enumerated %d distinct solutions but "
-                          "Singular vdim_radical=%d" % (k_raw, nd))
+                          "Singular vdim_radical=%d" % (k_raw, vr))
         else:
             rung, count_certified = "E3", True
+
+    # ---- R4 stratification: does the transverse slice miss a lower stratum? ----
+    # The slice {fixed F = 1} reaches a category iff NONE of its gauge-fixed F-symbols is 0
+    # (F_i = 0 is gauge-invariant: gauge only rescales F_i). So the enumeration is complete
+    # ACROSS STRATA iff no non-degenerate pentagon solution has any fixed F_i = 0 -- i.e.
+    # each ideal (eqs + <F_i>) saturated by non-degeneracy is empty (Krull dim = -1). We
+    # CHECK this exactly via Singular (the pentagon ideal is rational); if some (eqs + <F_i>)
+    # is non-empty a lower stratum exists and the count may be incomplete (-> UNRESOLVED).
+    if xc.get("available") and xc.get("supported"):
+        sdims = []
+        for i in fixed:
+            di = SB.zero_dimensional_count(list(eqs) + [U[keys[i]]], X, nondeg=ndets)
+            sdims.append(di.get("dim") if di.get("supported") else None)
+        if None in sdims:
+            blockers.append({"capability": "stratification (no missed lower stratum)",
+                             "detail": "could not certify via Singular that no non-degenerate "
+                                       "category lies on a lower stratum (a gauge-fixed F = 0)"})
+        else:
+            missed = [str(keys[fixed[j]]) for j, dm in enumerate(sdims) if dm != -1]
+            if missed:
+                unresolved = unresolved or (
+                    "a lower stratum exists -- a non-degenerate pentagon solution with the "
+                    "gauge-fixed F-symbol(s) %s = 0 is not reached by the transverse slice, so the "
+                    "count is INCOMPLETE (enumerate by primary decomposition)" % ", ".join(missed))
+            else:
+                cross_check["stratification"] = ("complete: no non-degenerate category has a "
+                                                 "gauge-fixed F-symbol = 0 (Singular, dim=-1 each)")
+    else:
+        blockers.append({"capability": "stratification (no missed lower stratum)",
+                         "detail": "Singular unavailable/unsupported; a category on a lower "
+                                   "stratum (a gauge-fixed F forced to 0) may be unenumerated"})
 
     if unresolved:
         return _res(UNRESOLVED, unresolved + " -- not certified complete",
@@ -230,17 +258,22 @@ def enumerate_categorifications(spec):
                     witnesses=[c["f_symbols"] for c in classes], gauge_rank=rank,
                     rung="E2", count_certified=False, cross_check=cross_check, blockers=blockers)
 
+    stratified = "stratification" in cross_check
     return _res(COMPLETE,
                 "%d categorification(s): 0-dimensional after a transverse gauge-fix, pairwise "
-                "gauge-inequivalent and each pentagon-verified; count %s"
+                "gauge-inequivalent and each pentagon-verified; count %s%s"
                 % (k, "Singular radical-vdim cross-confirmed (E3)" if count_certified
-                   else "via sympy.solve enumeration, not independently certified (E2)"),
+                   else "via sympy.solve enumeration, not independently certified (E2)",
+                   "; stratification-complete (no lower stratum missed)" if stratified else ""),
                 n_categorifications=k, n_enumerated=k_raw, witnesses=[c["f_symbols"] for c in classes],
                 zero_dimensional=True, gauge_rank=rank, rung=rung, count_certified=count_certified,
+                stratification_complete=stratified,
                 cross_check=cross_check, blockers=blockers,
                 trust_basis="pentagon 0-dim + transverse gauge slice + gauge quotient + FC "
                             "pentagon check" + ("; Singular radical-vdim cross-confirms the count "
-                            "(E3)" if count_certified else "; count via sympy.solve (E2)"))
+                            "(E3)" if count_certified else "; count via sympy.solve (E2)")
+                            + ("; stratification-complete (each fixed F != 0 on every non-degenerate "
+                               "solution)" if stratified else ""))
 
 
 if __name__ == "__main__":
@@ -269,9 +302,13 @@ if __name__ == "__main__":
         assert r["outcome"] in (COMPLETE, NONE), (name, r)
         assert k == expected[name], (name, "got", k, "expected", expected[name])
 
-    # with Singular present, the non-trivial rings must reach E3 (independent confirm).
+    # with Singular present, the non-trivial rings must reach E3 (independent count) AND be
+    # certified stratification-complete (no non-degenerate category on a lower gauge stratum).
     if SB.available():
         for name in ["fibonacci", "z3", "ising"]:
-            assert enumerate_categorifications(load(name))["rung"] == "E3", name
+            r = enumerate_categorifications(load(name))
+            assert r["rung"] == "E3", name
+            assert r.get("stratification_complete") is True, (name, "stratification not certified")
+            assert not r.get("blockers"), (name, "unexpected blockers", r.get("blockers"))
 
-    print("all R4 completeness self-tests passed")
+    print("all R4 completeness self-tests passed (counts E3-cross-confirmed + stratification-complete)")

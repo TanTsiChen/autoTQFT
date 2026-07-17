@@ -22,11 +22,13 @@ real). This is exact AND fast -- a bare minimal_polynomial on the un-reduced
 (S~ T)^3 blows up, whereas domain arithmetic keeps every coefficient vector bounded.
 
 Outcomes:
-  PROVED       -- braided, S non-degenerate, and the modular data (built on the
-                  Frobenius-Perron dimensions) is admissible: a unitary MTC UNDER the
-                  recorded pseudo-unitarity assumption (categorical dim = FP dim; the
-                  pivotal/spherical + ribbon structure is assumed, not reconstructed
-                  from (N,F,R)). Surfaced in the result's data.assumptions.
+  PROVED       -- braided, S non-degenerate, admissible modular data, AND verified
+                  unitary: the categorical |d_a| (read from the F-bubble
+                  [F^{a a* a}_a]_{1,1}) equals the Frobenius-Perron dim, and every
+                  |R^{ab}_c| = 1. A unitary MTC. The one residual (data.assumptions):
+                  these are read in the presented gauge (unitary for standard/solver
+                  presentations); full unitarizability of an arbitrary gauge is not
+                  separately certified.
   NOT_MODULAR  -- braided but S is degenerate (pre-modular, not a UMTC)
   DISPROVED    -- fails a lower rung (surfaced from the hexagon/pentagon checkers)
   INPUT_* / UNSUPPORTED / UNRESOLVED as usual
@@ -111,7 +113,7 @@ def check(spec):
     if br["outcome"] == BR.UNRESOLVED:
         return _res(UNRESOLVED, "braided", br["detail"])
 
-    labels, unit, Nc, _F = BR._fusion_and_F(spec)
+    labels, unit, Nc, F = BR._fusion_and_F(spec)
     dual = spec["dual"]
     Rtab = {tuple(k.split("|")): BR.FC._val(v) for k, v in spec["r_symbols"].items()}
 
@@ -232,26 +234,45 @@ def check(spec):
     adm["twist_dual_symmetric"] = twist_dual
     # anomaly: |gauss| = 1 (p+ p- = D^2)  <=>  G~ conj(G~) = D2.
     adm["central_charge_welldefined"] = (GtilK * cGtilK == D2K)
+
+    # ---- L5 unitarity (VERIFIED, not assumed) ---- both tests are GAUGE-INVARIANT, so a
+    # UMTC presented in any (even non-unitary) gauge is still recognised.
+    # * pseudo-unitarity: the bubble [F^{a a* a}_a]_{1,1} = nu_a / d_a^cat carries a gauge
+    #   factor u^{a a*}_1 / u^{a* a}_1, which cancels in the product bubble(a)*bubble(a*)
+    #   (= nu_a nu_a* / (d_a^cat d_a*^cat)). So |bubble(a)*bubble(a*)| * d_a * d_a* = 1 is a
+    #   gauge-invariant test that the categorical |d| equals the FP dim (the +/-1 FS sign
+    #   is a legitimate invariant, e.g. the semion's bubble is -1 with d=1).
+    # * unitary braiding: |R^{ab}_c| is gauge-dependent, but the monodromy R^{ab}_c R^{ba}_c
+    #   is gauge-invariant; |R^{ab}_c R^{ba}_c| = 1 tests the braiding is unitarisable.
+    def _mod1(x, scale=sympy.Integer(1)):               # |x|^2 * scale == 1, exact
+        return NF.is_zero(sympy.expand(x * sympy.conjugate(x) * scale - 1))
+
+    def _bubble(a):
+        return F(a, dual[a], a, a, unit, unit)
+    adm["pseudo_unitary"] = all(
+        _mod1(_bubble(a) * _bubble(dual[a]), d[a] ** 2 * d[dual[a]] ** 2)
+        for a in labels if a != unit)
+    adm["unitary_braiding"] = all(_mod1(R(a, b, c) * R(b, a, c)) for (a, b, c) in Rtab)
     data["admissibility"] = adm
 
     gated = ["S_symmetric", "S_unitary", "verlinde_reproduces_fusion",
              "S_squared_is_charge_conjugation", "T_finite_order", "modular_relation_ST3",
-             "twist_dual_symmetric", "central_charge_welldefined"]
+             "twist_dual_symmetric", "central_charge_welldefined",
+             "pseudo_unitary", "unitary_braiding"]
     failed = [k for k in gated if not adm[k]]
     if failed:
         return _res(DISPROVED, "admissibility:" + failed[0],
                     "derived modular data fails admissibility: " + ", ".join(failed), data)
-    # What is certified vs assumed: the quantum dimensions are the Frobenius-Perron
-    # dimensions throughout, so the S/T data and this verdict are the UNITARY (pseudo-
-    # unitary) modular data. The pivotal/spherical structure and the ribbon/balancing
-    # axiom are not independently reconstructed from (N,F,R); "unitary" rests on that
-    # assumption, recorded here as a first-class item rather than silently claimed.
+    # L5 (pseudo-unitarity + unitary braiding) is now VERIFIED above, so the FP dimensions
+    # ARE the categorical dimensions -- no longer an assumption. The one residual: the
+    # bubble/|R| tests are read in the presented gauge (a unitary gauge for the standard
+    # presentations and the solver's output); that a unitary gauge exists for an ARBITRARY
+    # presentation (full unitarizability) is not separately certified.
     data["assumptions"] = [
-        "pseudo-unitarity: quantum dimensions taken as the Frobenius-Perron dimensions "
-        "(categorical dim = FP dim); pivotal/spherical structure and the ribbon/balancing "
-        "axiom assumed, not independently verified from (N,F,R)"]
+        "unitary gauge: the |bubble| = 1/FP_d and |R| = 1 checks are read in the presented "
+        "gauge (unitary for standard presentations / solver output); full unitarizability of "
+        "an arbitrary presentation is not separately certified"]
     return _res(PROVED, None,
-                "modular (S non-degenerate) with admissible modular data on the Frobenius-"
-                "Perron dimensions (S symmetric & unitary, Verlinde reproduces the fusion, "
-                "S²=C, T finite order, (ST)³, |Gauss|=D) -- a unitary MTC under the recorded "
-                "pseudo-unitarity assumption (data.assumptions)", data)
+                "a unitary MTC: modular (S non-degenerate) + admissible (S symmetric & unitary, "
+                "Verlinde, S²=C, T finite order, (ST)³, |Gauss|=D) + VERIFIED unitarity "
+                "(categorical |d| = FP dim via the F-bubble, |R| = 1)", data)

@@ -98,6 +98,49 @@ def _run(script, timeout=180):
     return vals, out.stdout
 
 
+def lex_groebner(polys, gens, timeout=180):
+    """The LEX Groebner basis of <polys> in Q[gens] via Singular `stdfglm` (compute a fast
+    degrevlex basis, then FGLM-convert to lex).  Singular's compiled Buchberger handles the
+    tens-of-variables pentagon/hexagon systems in seconds where sympy.groebner's pure-Python lex
+    engine stalls for minutes -- this is the tooling-ladder escalation for the solver, mirroring
+    the count cross-check that already runs on these same ideals.
+
+    Returns {available: False} | {available: True, supported: False, reason} |
+    {available: True, supported: True, dim, basis: [generator strings, Singular `^` syntax]}.
+    In shape position the caller reads a univariate g(x_last) (its roots enumerate the solutions)
+    and each other x_i = r_i(x_last) straight off `basis`.  Only the rational-coefficient case is
+    wired here (the pentagon/hexagon ideals are over Q); a number-field ideal returns supported:False."""
+    if not available():
+        return {"available": False}
+    polys = list(polys)
+    if not _rational_ideal(polys, gens):
+        return {"available": True, "supported": False,
+                "reason": "number-field ideal; lex_groebner is wired for Q[gens] only"}
+    varnames = ",".join(str(g) for g in gens)
+    ideal = ",".join(_poly(p) for p in polys) or "0"
+    lines = ["ring r=0,(%s),lp;" % varnames, "ideal I=%s;" % ideal, "ideal G=stdfglm(I);",
+             '"DIM",dim(G);', '"BEGINBASIS";', "for(int i=1;i<=size(G);i++){G[i];}", '"ENDBASIS";',
+             "exit;"]
+    try:
+        out = subprocess.run([_SINGULAR, "-q"], input=" ".join(lines),
+                             capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"available": True, "supported": False, "reason": "Singular stdfglm timed out"}
+    dim, basis, collecting = None, [], False
+    for line in out.stdout.splitlines():
+        s = line.strip()
+        if s.startswith("DIM"):
+            tok = s.split()
+            dim = int(tok[1]) if len(tok) == 2 and tok[1].lstrip("-").isdigit() else None
+        elif s == "BEGINBASIS":
+            collecting = True
+        elif s == "ENDBASIS":
+            collecting = False
+        elif collecting and s:
+            basis.append(s)
+    return {"available": True, "supported": True, "dim": dim, "basis": basis}
+
+
 def zero_dimensional_count(polys, gens, nondeg=None):
     """Krull dimension of the ideal <polys> in Q[gens], and -- if 0-dimensional --
     both `vdim` (the Q-vector-space dimension: solution count WITH multiplicity over

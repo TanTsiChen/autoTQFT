@@ -96,6 +96,45 @@ def _nondeg_dets(labels, unit, Nc, U):
     return out
 
 
+def _solutions_from_lex_gb(basis, X):
+    """Enumerate the solutions of a 0-dimensional ideal from its LEX Groebner basis (Singular),
+    when the basis is in SHAPE POSITION: one univariate g(x_last) whose roots enumerate the
+    solutions, and for every other variable a generator that pins it to a polynomial in x_last
+    (x_i = r_i(x_last)) or a constant.  Returns a list of {var: exact value} dicts (values are exact
+    CRootOf / algebraic numbers -- no radical expansion), or None if the basis is not in shape
+    position (the caller then falls back to sympy or reports UNRESOLVED -- never a silent miss)."""
+    xlast = X[-1]
+    polys = [sympy.sympify(g.replace("^", "**")) for g in basis]
+    g_uni, pinned = None, {}
+    for p in polys:
+        fs = p.free_symbols
+        if not fs:
+            continue
+        if fs == {xlast}:
+            g_uni = p
+            continue
+        if xlast in fs and len(fs) == 2:
+            other = (fs - {xlast}).pop()
+        elif xlast not in fs and len(fs) == 1:
+            other = next(iter(fs))
+        else:
+            return None                              # >1 non-last variable: not shape position
+        pd = sympy.Poly(p, other)
+        if pd.degree() != 1:
+            return None                              # non-linear in its lead variable: not shape
+        a1, a0 = pd.all_coeffs()
+        pinned[other] = sympy.expand(-a0 / a1)       # other = -a0/a1 (a polynomial in x_last)
+    if g_uni is None or any(x not in pinned for x in X[:-1]):
+        return None                                  # some variable is unpinned / no univariate tail
+    sols = []
+    for rho in sympy.Poly(g_uni, xlast).all_roots():
+        sub = {xlast: rho}
+        for x in X[:-1]:
+            sub[x] = pinned[x].subs(xlast, rho)
+        sols.append(sub)
+    return sols
+
+
 def enumerate_categorifications(spec):
     """Certified-complete count of the fusion-category structures on a fusion ring."""
     br = VBR.check(spec)
@@ -142,19 +181,35 @@ def enumerate_categorifications(spec):
     gauge_fix = [U[keys[i]] - 1 for i in fixed]
 
     polys = list(eqs) + gauge_fix
-    try:
-        G = sympy.groebner(polys, *X, order="lex")
-        zero_dim = bool(G.is_zero_dimensional)
-    except Exception as exc:                            # noqa: BLE001
-        return _res(UNRESOLVED, "Groebner basis computation failed: %s" % exc)
-    if not zero_dim:
-        return _res(UNRESOLVED,
-                    "gauge-fixed pentagon ideal is not 0-dimensional (a residual "
-                    "positive-dimensional component remains); completeness not certified",
-                    gauge_rank=rank, n_fixed=len(fixed))
 
-    # enumerate the (finite) solutions, checker-verify, quotient by gauge equivalence.
-    sols = sympy.solve(polys, list(X), dict=True)
+    # Solve the gauge-fixed 0-dim pentagon ideal.  Singular's stdfglm (compiled Buchberger + FGLM)
+    # returns the lex Groebner basis in seconds where sympy.groebner/solve stall on the larger
+    # systems (tens of F-variables / degree>=3 solution fields, e.g. FR_3_1_0_3's 64-variable,
+    # cubic-field pentagon); solutions are read off the shape-position basis as exact CRootOf
+    # values.  We fall back to sympy when Singular is absent, unsupported, or the basis is not in
+    # shape position -- never a silent miss.
+    sols, zero_dim = None, None
+    gb = SB.lex_groebner(polys, X)
+    if gb.get("supported"):
+        zero_dim = (gb["dim"] == 0)
+        if not zero_dim:
+            return _res(UNRESOLVED,
+                        "gauge-fixed pentagon ideal is not 0-dimensional (a residual "
+                        "positive-dimensional component remains); completeness not certified",
+                        gauge_rank=rank, n_fixed=len(fixed))
+        sols = _solutions_from_lex_gb(gb["basis"], list(X))     # None if not shape position
+    if sols is None:                                           # Singular absent/unsupported/non-shape
+        try:
+            G = sympy.groebner(polys, *X, order="lex")
+            zero_dim = bool(G.is_zero_dimensional)
+        except Exception as exc:                               # noqa: BLE001
+            return _res(UNRESOLVED, "Groebner basis computation failed: %s" % exc)
+        if not zero_dim:
+            return _res(UNRESOLVED,
+                        "gauge-fixed pentagon ideal is not 0-dimensional (a residual "
+                        "positive-dimensional component remains); completeness not certified",
+                        gauge_rank=rank, n_fixed=len(fixed))
+        sols = sympy.solve(polys, list(X), dict=True)
     valid = []
     for s in sols:
         subs = {x: sympy.simplify((s.get(x, x)).subs({y: 1 for y in X})) for x in X}

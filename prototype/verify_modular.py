@@ -57,31 +57,32 @@ def _res(outcome, predicate, detail, data=None):
 
 
 def _quantum_dims(labels, unit, Nc):
-    """Frobenius-Perron dimensions as the positive common eigenvector of the fusion
-    matrices, normalised to d_unit = 1. Returns a dict label -> exact value. The Perron
-    eigenvector is the unique one with all-real, same-sign entries; the sign is decided
-    exactly (numberfield.exact_sign), not by a float threshold."""
+    """Frobenius-Perron dimensions, normalised d_unit = 1. Returns a dict label -> exact value.
+
+    d_a is the Perron eigenvalue of the fusion matrix N_a -- the largest real root of N_a's INTEGER
+    characteristic polynomial, kept as a `CRootOf` (an implicit root of an integer polynomial). This
+    is exact and, unlike `sympy.eigenvects` (which expands a degree>=3 char-poly into nested
+    radicals whose `minimal_polynomial` blows up in Hensel lifting), keeps every downstream zero/sign
+    test cheap -- so the modular checker works in any-degree number fields, not only quadratic ones.
+    (Perron-Frobenius: an irreducible non-negative N_a has a real, positive, strictly-largest
+    eigenvalue; N_unit = I gives d_unit = 1.)"""
     n = len(labels)
-    Nsum = sympy.zeros(n, n)
+    lam = sympy.Symbol("_fp_lam")
+    dims = {}
     for a in labels:
+        Na = sympy.zeros(n, n)
         for j, b in enumerate(labels):
             for k, c in enumerate(labels):
-                Nsum[j, k] += Nc(a, b, c)
-    for _val, _mult, vecs in Nsum.eigenvects():
-        for v in vecs:
-            ent = [sympy.simplify(x) for x in v]
-            if any(e.is_real is False for e in ent):     # a non-real eigenvector is not FP
-                continue
-            try:
-                signs = [NF.exact_sign(e) for e in ent]
-            except (TypeError, ValueError):
-                continue
-            if 0 in signs:
-                continue
-            if all(s > 0 for s in signs) or all(s < 0 for s in signs):
-                u = ent[labels.index(unit)]
-                return {lab: sympy.simplify(ent[i] / u) for i, lab in enumerate(labels)}
-    return None
+                Na[j, k] += Nc(a, b, c)
+        try:
+            roots = sympy.real_roots(sympy.Poly(Na.charpoly(lam).as_expr(), lam))
+        except (sympy.PolynomialError, NotImplementedError):
+            return None
+        if not roots:
+            return None
+        dims[a] = max(roots)
+    d_unit = dims[unit]
+    return {lab: dims[lab] / d_unit for lab in labels}
 
 
 def _singular_over_K(labels, M, K):

@@ -37,29 +37,34 @@ def _res(outcome, detail, conditions):
 
 
 def _quantum_dims(labels, unit, Nc):
-    """Frobenius-Perron dimensions: the positive common eigenvector of the fusion
-    matrices, normalised d_unit = 1."""
+    """Frobenius-Perron dimensions, normalised d_unit = 1.
+
+    d_a is the Perron eigenvalue of the fusion matrix N_a -- computed as the largest real root of
+    N_a's INTEGER characteristic polynomial, represented as a `CRootOf` (an implicit root of an
+    integer polynomial).  This is exact AND, unlike `sympy.eigenvects` (which expands the roots of
+    a degree>=3 characteristic polynomial into nested radicals), it keeps every downstream zero/sign
+    test cheap: `minimal_polynomial` of a CRootOf composite is a resultant of integer polynomials,
+    not an attempt to un-nest cube roots -- so the whole pipeline works in any-degree number fields,
+    not just quadratic ones.  (Perron-Frobenius: an irreducible non-negative N_a has a real, positive,
+    strictly-largest eigenvalue, so `max(real_roots)` is the FP-dimension; N_unit = I gives d_unit = 1.)
+    """
     n = len(labels)
-    Nsum = sympy.zeros(n, n)
+    lam = sympy.Symbol("_fp_lam")
+    dims = {}
     for a in labels:
+        Na = sympy.zeros(n, n)
         for j, b in enumerate(labels):
             for k, c in enumerate(labels):
-                Nsum[j, k] += Nc(a, b, c)
-    for _val, _mult, vecs in Nsum.eigenvects():
-        for v in vecs:
-            ent = [sympy.simplify(x) for x in v]
-            if any(e.is_real is False for e in ent):     # the Perron eigenvector is real
-                continue
-            try:
-                signs = [NF.exact_sign(e) for e in ent]  # exact sign, not a float threshold
-            except (TypeError, ValueError):
-                continue
-            if 0 in signs:
-                continue
-            if all(s > 0 for s in signs) or all(s < 0 for s in signs):
-                u = ent[labels.index(unit)]
-                return {lab: sympy.simplify(ent[i] / u) for i, lab in enumerate(labels)}
-    return None
+                Na[j, k] += Nc(a, b, c)                   # (N_a)_{b,c} = N^c_{a,b}
+        try:
+            roots = sympy.real_roots(sympy.Poly(Na.charpoly(lam).as_expr(), lam))
+        except (sympy.PolynomialError, NotImplementedError):
+            return None
+        if not roots:
+            return None                                   # no real (Perron) eigenvalue -> not a valid d
+        dims[a] = max(roots)                              # Perron root: real, positive, largest
+    d_unit = dims[unit]
+    return {lab: dims[lab] / d_unit for lab in labels}    # d_unit = 1 (N_unit = I) -> already normalised
 
 
 def _minpoly(x, t):

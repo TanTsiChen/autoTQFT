@@ -183,23 +183,36 @@ def recognize_minpoly_hp(re_s, im_s, maxdeg=8, dps=70):
     mpmath.mp.dps = dps
     try:
         re, im = mpmath.mpf(re_s), mpmath.mpf(im_s)
+        z = mpmath.mpc(re, im)
         tol = mpmath.mpf(10) ** -50   # matched to ~63-digit DB precision
-        if abs(im) >= tol:
-            return None                                   # complex: handled separately (TODO)
+        if abs(z) < tol:
+            return {"rat": [0, 1]}                        # exact zero
+        is_real = abs(im) < tol
+        # integer relation among the powers 1, z, ..., z^deg. A complex algebraic number has a REAL
+        # integer minimal polynomial, i.e. sum c_k z^k = 0 needs Re AND Im to vanish together; feeding
+        # PSLQ the weighted x_k = Re(z^k) + M*Im(z^k) (M huge) forces both. Reduces to plain real PSLQ
+        # when Im = 0, so this one path recognises real AND complex values at full precision.
+        M = mpmath.mpf(10) ** 30
         for deg in range(1, maxdeg + 1):
-            p = mpmath.findpoly(re, deg, maxcoeff=10 ** 12, tol=tol)
-            if not p:
+            powers = [z ** k for k in range(deg + 1)]
+            xs = [p.real + M * p.imag for p in powers]
+            if any(abs(x) < mpmath.mpf(10) ** -55 for x in xs):
+                continue                                  # a (near-)zero coordinate breaks PSLQ
+            try:
+                c = mpmath.pslq(xs, maxcoeff=10 ** 12, maxsteps=10 ** 5, tol=mpmath.mpf(10) ** -40)
+            except (ValueError, ZeroDivisionError):
                 continue
-            asc = [int(c) for c in p][::-1]               # findpoly is descending -> ascending
-            resid = abs(sum(mpmath.mpf(asc[k]) * re ** k for k in range(len(asc))))
+            if not c or not any(c):
+                continue
+            resid = abs(sum(mpmath.mpf(c[k]) * powers[k] for k in range(len(c))))
             if resid >= tol:
                 continue
-            # drop a spurious leading zero / normalise
+            asc = [int(x) for x in c]                     # ascending integer minpoly
             while len(asc) > 1 and asc[-1] == 0:
                 asc = asc[:-1]
-            if len(asc) == 2:                             # a1*x + a0 = 0  ->  x = -a0/a1
+            if len(asc) == 2 and is_real:                 # a1*x + a0 = 0  ->  x = -a0/a1 rational
                 return {"rat": [-asc[0], asc[1]]}
-            return {"coeffs": asc, "re": float(re), "im": 0.0}
+            return {"coeffs": asc, "re": float(re), "im": (0.0 if is_real else float(im))}
         return None
     finally:
         mpmath.mp.dps = old

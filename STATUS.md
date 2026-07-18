@@ -19,7 +19,7 @@ future ledger will become canonical and generate this view.
 |---|---|
 | Current stage | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **L5 unitarity VERIFIED**; **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = v1) |
 | Active scientific task | **The closed-loop DB→object** (the linchpin, [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md)): take a DB entry (N + S/T/c, no F/R) → **complete** the missing F/R → **verify** the full (N,F,R) is consistent AND its derived S/T **reproduces the DB's S/T** → a certified object. Needs: **typed-open object-level (S/T) input**, the **number-field-TOWER arithmetic** (the cubic braid blocker — Singular solves the Q(a) hexagon but exact `is_zero` over the resulting Q(a,ζ) tower blows up), and **full Kac data (S, N)** in the local DB. In parallel: multiplicity N>1, Gannon–Höhn as 2nd source |
-| Last completed milestone | On `main` (pushed): **number-field-degree frontier broken at categorification** — CRootOf Perron quantum dims (`9428bc6`) + Singular `stdfglm`/shape-position pentagon solve (`08f59a8`); braid hexagon 0-dim via Singular Q(a) (`b741727`). **DB-as-verifier-test infrastructure** (`db_anyonwiki`/`db_crosscheck`/`verified_local_db`, `b533e36`) + **multi-dimensional test campaign** (`verifier_test_harness`/`metamorphic_test`/`negative_test`, `54f0ccc`). Preceded by P1 complete (L5 unitarity, R5, R4 stratification `46bcd4a`, Singular number-field, `run_manifest` 26/26) |
+| Last completed milestone | On `main` (pushed): **DB round-trip capability envelope banked** (ranks 1–5: 27 ROUNDTRIP_CONFIRMED / 14 correct-REJECTED / 16 MULTIPLICITY / 31 TIMEOUT — honest graded degradation, no false PROVED) + **exact `is_zero` on Sage QQbar** (`15c391a`, dissolves number-field-TOWER is_zero); the residual TIMEOUTs are the **VERIFY-path primitive-element field-build wall** (tool-independent — sympy AND Sage stall), a scoped focused effort. Prior: **number-field-degree frontier broken at categorification** — CRootOf Perron quantum dims (`9428bc6`) + Singular `stdfglm`/shape-position pentagon solve (`08f59a8`); braid hexagon 0-dim via Singular Q(a) (`b741727`). **DB-as-verifier-test infrastructure** (`db_anyonwiki`/`db_crosscheck`/`verified_local_db`, `b533e36`) + **multi-dimensional test campaign** (`verifier_test_harness`/`metamorphic_test`/`negative_test`, `54f0ccc`). Preceded by P1 complete (L5 unitarity, R5, R4 stratification `46bcd4a`, Singular number-field, `run_manifest` 26/26) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
 | Blockers | None release-blocking. **Active exact-verify boundary:** number-field **tower** arithmetic — `is_zero` over Q(a,ζ) towers (composite algebraic elements) blows up in sympy's per-element minimal-polynomial, so the cubic **braid** solve completes but its solutions can't yet be exactly verified (the categorification/pentagon layer is fixed via CRootOf; the tower is the next foundational piece). Honest degradation everywhere: `count_certified` reports E2/UNRESOLVED rather than over-claim |
 
@@ -238,6 +238,24 @@ verifier, never a deliverable.** Built on `main` (pushed):
   (`08f59a8`). FR_3_1_0_3 (cubic Q(cos 2π/7)) categorify **hang>90s → COMPLETE, 3 categorifications,
   E3**; bonus: Fibonacci categorify 22s→0.6s, Ising 1.4s, toric 11s. `lex_groebner` extended to Q(a)
   and the braid hexagon 0-dim check routed through Singular (`b741727`).
+- **Closed-loop round-trip campaign — the capability envelope** (`verify_db_roundtrip.py`): feed each
+  DB ring's recognised F/R, run the full exact VERIFY (pentagon → hexagon → modular), derive S/T, and
+  match the DB's own twist multiset. **Ranks 1–5 (26 rings / 95 categorifications): 27 ROUNDTRIP_CONFIRMED**
+  (closed loop end-to-end on rational/quadratic-field rings, FR_1_1_0_1 … FR_6_1_0_1), **14 REJECTED**
+  (correct — e.g. non-unitary braidings at the L5 gate), **16 MULTIPLICITY** (R matrix-valued, the N>1
+  boundary), **31 TIMEOUT** + 4 UNRECOGNISED + 3 UNRESOLVED — **no false PROVED; honest graded
+  degradation; the ledger only goes up.**
+- **is_zero on Sage QQbar; the VERIFY-path field-build frontier characterised** (`15c391a`): migrated
+  the trust-core exact `is_zero` onto **Sage QQbar** (battery-validated, sympy fallback), dissolving the
+  number-field-**TOWER** `is_zero` where sympy's `minimal_polynomial` stalls. The round-trip TIMEOUTs are
+  the **degree≥3 F-symbol frontier on the VERIFY path** — distinct from the SOLVER path (Singular Q(a)
+  Gröbner already handles it): here the wall is **building a primitive-element number field for the
+  pentagon's exact arithmetic, and `sympy.primitive_element` AND Sage's `number_field_elements_from_algebraics`
+  BOTH stall (>200s), tool-independent.** QQbar `is_zero` does NOT reach it, and the F-symbol fields are
+  often **non-cyclotomic** (7/15 FR_3_1_0_3 F-values ∉ Q(ζ₇)), so the fix is a **focused effort**
+  (algdep-lightweight algebraic-number reps — validated ~1–4s — + per-ring field structure), not a
+  substrate swap. (An earlier "QQbar branch bug" in this investigation was a double-precision
+  misdiagnosis; coercion is faithful.)
 
 **Remaining in P2 / the linchpin ([ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md)):** the **closed-loop DB→object** (complete + round-trip verify → certified object),
 which needs **object-level (S/T) input** (typed-open), the **number-field-TOWER `is_zero`** (the cubic

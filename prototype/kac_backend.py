@@ -57,10 +57,13 @@ def _run_session(cmds, per_cmd=1.5):
             os.execv(_BIN, [_BIN])
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 80, 200, 0, 0))
 
-        def rd(sec):
-            b, t = b"", time.time()
+        def rd(sec, idle=0.5):
+            """Read until `idle` seconds pass with no new data (Kac finished the reply), capped at
+            `sec`.  Returning on idle instead of always waiting the full window keeps the output
+            complete but makes each command ~instant against the local binary."""
+            b, t, last = b"", time.time(), time.time()
             while time.time() - t < sec:
-                r, _, _ = select.select([fd], [], [], 0.25)
+                r, _, _ = select.select([fd], [], [], 0.1)
                 if r:
                     try:
                         d = os.read(fd, 65536)
@@ -69,6 +72,9 @@ def _run_session(cmds, per_cmd=1.5):
                     if not d:
                         break
                     b += d
+                    last = time.time()
+                elif time.time() - last > idle:
+                    break
             return b
 
         rd(2)                                                          # startup banner
@@ -89,14 +95,47 @@ def _run_session(cmds, per_cmd=1.5):
         return None
 
 
+def _parse_c(out):
+    m = re.search(r"Central charge\s+([0-9.]+)", out or "")
+    return float(m.group(1)) if m else None
+
+
+def _parse_weights(out):
+    import sympy
+    weights = []
+    for line in (out or "").splitlines():
+        toks = line.split()
+        if len(toks) >= 4 and toks[0].isdigit() and re.fullmatch(r"-?\d+(/\d+)?", toks[-1]):
+            weights.append(sympy.Rational(toks[-1]))
+    return weights or None
+
+
+def _parse_qdims(out):
+    """Quantum dimensions d_a = S(0,a)/S(0,0) from Kac's `S` command (row 0 is real positive)."""
+    row0 = {}
+    for m in re.finditer(r"S\(0,(\d+)\)\s*=\s*(-?[0-9.]+)", out or ""):
+        row0[int(m.group(1))] = float(m.group(2))
+    if 0 not in row0 or abs(row0[0]) < 1e-12:
+        return None
+    return [row0[a] / row0[0] for a in sorted(row0)] or None
+
+
+def modular_data(algtype, rank, level):
+    """Central charge, exact conformal weights, AND quantum dimensions of (algtype, rank, level) in
+    ONE Kac session.  Returns (c_float, [sympy.Rational h], [float d]) (any component None on
+    failure).  Topological twists theta_a = exp(2 pi i h_a)."""
+    out = _run_session(["Algebra %s %d %d" % (algtype, rank, level),
+                        "Display", "S", "Browse Central charge", "OK", "Quit"], per_cmd=2.0)
+    if out is None:
+        return (None, None, None)
+    return (_parse_c(out), _parse_weights(out), _parse_qdims(out))
+
+
 def central_charge(algtype, rank, level):
     """Kac's central charge for the affine CFT (algtype, rank, level) as a float, or None."""
     out = _run_session(["Algebra %s %d %d" % (algtype, rank, level),
                         "Browse Central charge", "OK", "Quit"])
-    if out is None:
-        return None
-    m = re.search(r"Central charge\s+([0-9.]+)", out)
-    return float(m.group(1)) if m else None
+    return _parse_c(out) if out is not None else None
 
 
 def conformal_weights(algtype, rank, level):
@@ -104,15 +143,7 @@ def conformal_weights(algtype, rank, level):
     `Wts.` column of Kac's `Display`. Topological twists are theta = exp(2 pi i h). None on
     failure."""
     out = _run_session(["Algebra %s %d %d" % (algtype, rank, level), "Display", "Quit"], per_cmd=2.0)
-    if out is None:
-        return None
-    import sympy
-    weights = []
-    for line in out.splitlines():
-        toks = line.split()
-        if len(toks) >= 4 and toks[0].isdigit() and re.fullmatch(r"-?\d+(/\d+)?", toks[-1]):
-            weights.append(sympy.Rational(toks[-1]))
-    return weights or None
+    return _parse_weights(out) if out is not None else None
 
 
 def twists(algtype, rank, level):

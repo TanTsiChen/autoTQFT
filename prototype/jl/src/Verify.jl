@@ -139,11 +139,13 @@ function verify_modular(path)
     bub = Dict(a => FK(a, dual[a], a, a, unit, unit) for a in labels)
     any(iszero(bub[a]) for a in labels) && return (:UNRESOLVED, "degenerate F-bubble")
     dcat = Dict(a => O / bub[a] for a in labels)                     # 1/bubble = nu_a * d_a (FS-signed)
-    # Pseudo-unitary iff |categorical dim| == FP dim -- compared as d^2 == d_FP^2 to be robust to the
-    # Frobenius-Schur sign nu_a = +-1 (1/bubble carries it). When pseudo-unitary the TRUE dims are the
-    # FP ones (positive), so use THEM for twist/S/c: 1/bubble's FS sign would flip theta (semion i -> -i,
-    # c=1 -> -1). Only a genuinely non-pseudo-unitary category uses the categorical dims.
-    pseudo_unitary = all(dcat[a]^2 == dFP[a]^2 for a in labels)
+    # Pseudo-unitary iff |categorical dim| == FP dim -- compared as |d_cat|^2 = d_cat*conj(d_cat) ==
+    # d_FP^2, robust BOTH to the Frobenius-Schur sign nu_a = +-1 (1/bubble carries it) AND to a complex
+    # bubble from a non-spherical pivotal (where d_cat is genuinely complex; d_cat^2 would then wrongly
+    # fail). When pseudo-unitary the TRUE dims are the FP ones (positive), used for twist/S/c: 1/bubble's
+    # FS sign would flip theta (semion i -> -i, c=1 -> -1). Only a genuine non-pseudo-unitary category
+    # uses the categorical dims.
+    pseudo_unitary = all(dcat[a] * conj(dcat[a]) == dFP[a]^2 for a in labels)
     d = pseudo_unitary ? dFP : dcat
     su(tag) = pseudo_unitary ? tag : Symbol(string(tag) * "_nonunitary")
 
@@ -165,6 +167,7 @@ function verify_modular(path)
         return (:braided_nonribbon, "rank=$n braided; twist not a root of unity (non-spherical pivotal)")
 
     D2 = sum(d[a]^2 for a in labels); Dtot = sqrt(D2)
+    iszero(Dtot) && return (:UNRESOLVED, "total quantum dimension D^2 = 0 (degenerate / non-spherical pivotal)")
     Sij(a, b) = sum(Nv(dual[a], b, c) * theta[c] / (theta[a] * theta[b]) * d[c] for c in labels) / Dtot
     S = matrix(QQBAR, [Sij(labels[i], labels[j]) for i in 1:n, j in 1:n])
     Cmat = matrix(QQBAR, [labels[j] == dual[labels[i]] ? O : Z for i in 1:n, j in 1:n])

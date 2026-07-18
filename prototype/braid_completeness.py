@@ -112,16 +112,28 @@ def enumerate_braidings(spec):
     # removed by the non-degeneracy filter (below) and Singular's R!=0 saturation.
     polys = [sympy.fraction(sympy.together(e))[0] for e in eqs]
 
-    # 0-dimensionality: certify finitely many braidings (do NOT assume it).
-    try:
-        G = sympy.groebner(polys, *X, order="lex")
-        zero_dim = bool(G.is_zero_dimensional)
-    except Exception as exc:                            # noqa: BLE001
-        return _res(UNRESOLVED, "Groebner basis computation failed/did not terminate: %s" % exc)
-    if not zero_dim:
-        return _res(UNRESOLVED,
-                    "hexagon ideal is not 0-dimensional (a residual positive-dimensional "
-                    "component remains); braiding completeness not certified")
+    # 0-dimensionality: certify finitely many braidings (do NOT assume it). Use Singular, which
+    # correctly reads the substituted number-field (Q(a)) coefficients: sympy's is_zero_dimensional
+    # mistakes the algebraic constant a for a free direction and falsely reports the hexagon
+    # positive-dimensional (observed on FR_3_1_0_3, where Singular gives dim=0, vdim_radical=2).
+    # Computed once here (with the R-non-degeneracy saturation) and reused for the count below.
+    xc = SB.zero_dimensional_count(polys, X, nondeg=[U[key] for key in keys])
+    if xc.get("available") and xc.get("supported"):
+        if xc.get("dim") not in (0, None):
+            return _res(UNRESOLVED,
+                        "hexagon ideal is not 0-dimensional (Singular dim=%s); a residual "
+                        "positive-dimensional component remains; braiding completeness not certified"
+                        % xc.get("dim"))
+    else:                                               # Singular absent/unsupported: sympy fallback
+        try:
+            G = sympy.groebner(polys, *X, order="lex")
+            zero_dim = bool(G.is_zero_dimensional)
+        except Exception as exc:                        # noqa: BLE001
+            return _res(UNRESOLVED, "Groebner basis computation failed/did not terminate: %s" % exc)
+        if not zero_dim:
+            return _res(UNRESOLVED,
+                        "hexagon ideal is not 0-dimensional (a residual positive-dimensional "
+                        "component remains); braiding completeness not certified")
 
     # enumerate the (finite) solutions and checker-verify each.
     try:
@@ -160,7 +172,7 @@ def enumerate_braidings(spec):
     blockers = []
     rung, count_certified, unresolved = "E2", False, None
     cross_check = {"backend": None}
-    xc = SB.zero_dimensional_count(polys, X, nondeg=[U[key] for key in keys])
+    # xc was computed above (0-dim check); reuse it for the independent distinct-count.
     if not xc.get("available"):
         blockers.append({"capability": "independent distinct-count (Singular) / E3 cross-check",
                          "detail": "Singular not installed; count rests on sympy.solve over the "

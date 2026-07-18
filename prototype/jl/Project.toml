@@ -1,0 +1,4 @@
+name = "autoTQFTVerify"
+[deps]
+Nemo = "2edaba10-b0f1-5616-af89-8c11ac63239a"
+Hecke = "3e1990a7-5d81-5526-99ce-9115b1f5d24c"

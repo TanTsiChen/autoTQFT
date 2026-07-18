@@ -49,3 +49,4 @@ prototype/lean/certs/
 /prototype/fixtures/verifier_test_report.json
 /prototype/fixtures/metamorphic_report.json
 /prototype/fixtures/negative_report.json
+/prototype/fixtures/db_roundtrip_report.json

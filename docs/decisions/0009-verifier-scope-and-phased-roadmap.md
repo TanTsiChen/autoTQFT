@@ -116,15 +116,16 @@ independent and may interleave; P3 (Lean) follows a stable exact verifier.
 
 ## Current state (snapshot; [Project Status](../STATUS.md) is authoritative)
 
-_Refreshed after P1-a/b/c/e (2026-07-18); the decisions D1–D6 above are unchanged._
+_Refreshed after P1 COMPLETE and P2 first stretch (2026-07-18); the decisions D1–D6 above are unchanged. [ADR 0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) records the P2 decisions (DB-as-answer-key + closed-loop + tower frontier)._
 
-- **R2:** L0–L2 + L4 exact (E2), audit-hardened; **L5 unitarity VERIFIED** (pseudo_unitary via the gauge-invariant F-bubble + unitary_braiding via the monodromy — no longer assumed); L3 ribbon partial.
+- **R2:** L0–L2 + L4 exact (E2), audit-hardened; **L5 unitarity VERIFIED**; L3 ribbon partial.
 - **R3:** a/b/c present; dedup at the **(S,T)** level (Mignard–Schauenburg caveat surfaced).
-- **R4:** pentagon + hexagon counts certified via Singular `vdim_radical` (E2/E3); **stratification pending** (the only remaining P1 item, a latent gap — no tested fixture triggers a lower stratum).
-- **R5:** **Tier A+B+C-doable done** (`characterize.py`: invariants + type-flags + Deligne primality / named-family+NOVEL / Galois orbit; wired into `discover`); Tier C-hard deferred.
-- **Engine/search:** L0 (fusion rings rank 1–6) · L1 · L2 · `discover` reproduces the rank-2 RSW classification and the rank-3 Ising sector of the 16-fold way, and emits a characterized catalog.
-- **E-ladder:** E2 solid; **E3 via Singular `vdim_radical` over BOTH rational and number-field ideals** (P1-a: radical-coefficient hexagons now reach E3; `discover 2` is fully E3-cross-confirmed); **E4 (Lean) = based-ring only**.
-- **P1 status:** a/b/c/e done; **only P1-d (R4 stratification) remains**. Acceptance manifest `run_manifest.py` = 26/26.
+- **R4:** counts certified via Singular `vdim_radical` (E2/E3); **stratification DONE** (`46bcd4a`).
+- **R5:** **Tier A+B+C-doable done** (`characterize.py`); Tier C-hard deferred.
+- **P1 (Bar 1): COMPLETE** — a/b/c/d/e all done; `run_manifest.py` = 26/26.
+- **P2 (Bar 2) in progress:** (1) **DB-as-verifier-test** — `db_anyonwiki`/`db_crosscheck` (353/353 rings PROVED as based rings by our verifier), `verified_local_db` (union + Kac re-verification, 40-WZW Kac reference), and a multi-dimensional test campaign (`metamorphic_test` 18/18, `negative_test` 80/80). (2) **Number-field-degree frontier broken at categorification** — **CRootOf** Perron quantum dims + **Singular `stdfglm` + shape-position** pentagon solve; FR_3_1_0_3 (cubic) now COMPLETE, all categorifications far faster. (3) `lex_groebner` extended to Q(a); braid hexagon 0-dim via Singular.
+- **Open (the P2 linchpin, ADR 0010):** the **closed-loop DB→object** (complete + round-trip verify) needs **object-level S/T input** (typed-open), **number-field-TOWER `is_zero`** (the cubic braid solve completes but exact verification over Q(a,ζ) blows up), and **full Kac data (S, N)**; plus multiplicity N>1 and Gannon–Höhn.
+- **E-ladder:** E2 solid; **E3 via Singular over rational AND Q(a) ideals**; **E4 (Lean) = based-ring only**.
 
 ## Consequences
 

@@ -17,11 +17,11 @@ future ledger will become canonical and generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | **P1 (Bar 1) — v1 verifier exact-complete, 4 of 5 items done** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness, R5 characterization — exact + E-graded + certificate + blocker, all inside the one complete-and-verify engine. **L5 unitarity is VERIFIED, not assumed**; **R5 is built** (Tier A+B+C); Singular now supports **number-field (algebraic-coefficient) ideals**, so radical-coefficient counts reach E3. Object is a typed profile family (UMTC+c = v1). Still owed: R4 stratification (the one remaining P1 item — a latent gap, no fixture triggers it), then P2 (E3 + reach: multiplicity N>1, discover past the Gröbner frontier), P3 (E4/Lean above based-ring), the L3 lattice lane, formal T0 scope + sourced curation |
-| Active scientific task | Finish **P1 item (d): R4 completeness stratification** — the last exact-complete gap, latent (no tested fixture triggers it yet). Then P2 reach: **layered generative search** (L0 enumerate fusion rings → L1 built → L2 braid → L3 index) to **reproduce existing low-rank databases** (AnyonWiki / Gannon–Höhn as regression oracles) before novelty, plus multiplicity (N>1); then P3 the E4/Lean climb |
-| Last completed milestone | On `main`: **L5 unitarity verified** in `verify_modular.py` (gauge-invariant pseudo-unitarity via the F-bubble product + |R| = 1 monodromy — PROVED now means a *verified* unitary MTC); **R5 characterization** (`characterize.py`, Tier A invariants + B type-flags + C relations — Deligne primality/Galois-orbit/named-family+NOVEL); **Singular number-field support** (`singular_backend.py` Q(a)/minpoly ring) lifting radical-coefficient hexagons to E3; the **acceptance manifest** (`run_manifest.py`, 26/26 fixture cases). Preceded by the discovery-engine core: R3 identity (`identity.py`), R4 completeness (`completeness.py` pentagon + `braid_completeness.py` hexagon) with Singular `vdim_radical` E3 distinct-counting, exact number-field arithmetic (`numberfield.py`) |
+| Current stage | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **L5 unitarity VERIFIED**; **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = v1) |
+| Active scientific task | **The closed-loop DB→object** (the linchpin, [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md)): take a DB entry (N + S/T/c, no F/R) → **complete** the missing F/R → **verify** the full (N,F,R) is consistent AND its derived S/T **reproduces the DB's S/T** → a certified object. Needs: **typed-open object-level (S/T) input**, the **number-field-TOWER arithmetic** (the cubic braid blocker — Singular solves the Q(a) hexagon but exact `is_zero` over the resulting Q(a,ζ) tower blows up), and **full Kac data (S, N)** in the local DB. In parallel: multiplicity N>1, Gannon–Höhn as 2nd source |
+| Last completed milestone | On `main` (pushed): **number-field-degree frontier broken at categorification** — CRootOf Perron quantum dims (`9428bc6`) + Singular `stdfglm`/shape-position pentagon solve (`08f59a8`); braid hexagon 0-dim via Singular Q(a) (`b741727`). **DB-as-verifier-test infrastructure** (`db_anyonwiki`/`db_crosscheck`/`verified_local_db`, `b533e36`) + **multi-dimensional test campaign** (`verifier_test_harness`/`metamorphic_test`/`negative_test`, `54f0ccc`). Preceded by P1 complete (L5 unitarity, R5, R4 stratification `46bcd4a`, Singular number-field, `run_manifest` 26/26) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
-| Blockers | None active. One **latent** exact gap: R4 count stratification (P1 item d) — the honest `count_certified` flag already reports E2/UNRESOLVED rather than over-claiming, so it is not blocking any current entry; and a number-field ideal Singular cannot handle degrades that count to E2 + a first-class blocker (recorded, not silent) |
+| Blockers | None release-blocking. **Active exact-verify boundary:** number-field **tower** arithmetic — `is_zero` over Q(a,ζ) towers (composite algebraic elements) blows up in sympy's per-element minimal-polynomial, so the cubic **braid** solve completes but its solutions can't yet be exactly verified (the categorification/pentagon layer is fixed via CRootOf; the tower is the next foundational piece). Honest degradation everywhere: `count_certified` reports E2/UNRESOLVED rather than over-claim |
 
 ## Completed work
 
@@ -201,11 +201,47 @@ E2/E3/UNRESOLVED grading. The acceptance manifest (`run_manifest.py`) runs every
 example through its rung — 26/26 fixture cases matching expected outcome, plus the
 R3/R4/R5 generative self-tests.
 
-This is P1 (Bar 1 — exact-complete) **4 of 5 done** (ADR 0009): item (a) Singular
-number-field support — done; (b) L5 unitarity verification — done; (c) R5 Tier C — done;
-(e) `run_manifest` test-set closure — done; (d) R4 completeness stratification — the one
-remaining item, a latent gap (no tested fixture triggers it). Still a prototype, not
-release-graded.
+This is P1 (Bar 1 — exact-complete) **COMPLETE** (ADR 0009): (a) Singular number-field
+support, (b) L5 unitarity verification, (c) R5 Tier C, (d) R4 completeness stratification
+(`46bcd4a` — F_i=0 is gauge-invariant, so the transverse slice is complete across strata iff
+each `(eqs+<F_i>)` saturated is empty/dim −1, checked via Singular), and (e) `run_manifest`
+test-set closure — all done. Still a prototype, not release-graded.
+
+### P2 (Bar 2 — E3 + reach): DB-as-verifier-test, and the number-field frontier
+
+Reframed (this stage's driver): **the external DBs are a graded ANSWER KEY to TEST our
+verifier, never a deliverable.** Built on `main` (pushed):
+
+- **Mechanical DB validation** (`db_anyonwiki.py`, `db_crosscheck.py`): a deterministic parser
+  for the AnyonWiki machine-readable corpus (a LOCAL third-party input via `ANYONWIKI_DIR`, never
+  vendored) + a reproducible self-check — **353/353 fusion rings PROVED valid based rings by our
+  exact `verify_based_ring`**, and all 46 modular entries pass S unitary / S²=C / Verlinde /
+  Gauss + (ST)³ central charge. The checks are committed code, never an LLM comparing numbers.
+- **Verified-local-DB** (`verified_local_db.py` + `gen_kac_reference.py`): union of source modular
+  data (dedup by relabelling-invariant twist fingerprint) + intersection cross-check + **Kac
+  re-verification** (our own deterministic Kac recomputation, 40 WZW UMTCs; single-WZW / conjugate /
+  Deligne-product-of-Kac-verified, with a quantum-dims isotope guard). Evidence-tagged per element
+  (status / provenance / cross_check / kac); 137/216 union elements Kac-VERIFIED, 0 discrepant.
+  Untrusted regression oracle, never a verification dependency (ADR 0006).
+- **Multi-dimensional test campaign**: `verifier_test_harness.py` (feed each DB ring's exact tensor
+  to the solver; capability / correctness / completeness / stability vs the answer key),
+  `metamorphic_test.py` (relabel / gauge / conjugate invariance — **18/18** hold), `negative_test.py`
+  (axiom-breaking perturbations must be rejected — **80/80**, 0 checker holes, and a valid
+  alternative ring correctly PROVED). Finding: the verifier is CORRECT + ROBUST where it solves;
+  the dominant capability wall is the **number-field DEGREE of the quantum dims, not rank**.
+- **Number-field-degree frontier broken at categorification**: two precisely-diagnosed walls
+  (faulthandler) — (1) `obstructions`/`verify_modular._quantum_dims` used `sympy.eigenvects` → nested
+  radicals → `minimal_polynomial` blow-up ⟹ now **CRootOf** (Perron root of the integer char poly),
+  cheap zero/sign in any-degree fields (`9428bc6`); (2) `sympy.groebner` stalls on the 64-variable
+  cubic pentagon ⟹ route to **Singular `stdfglm` + shape-position solution extraction**
+  (`singular_backend.lex_groebner`, `completeness._solutions_from_lex_gb`; complete by construction)
+  (`08f59a8`). FR_3_1_0_3 (cubic Q(cos 2π/7)) categorify **hang>90s → COMPLETE, 3 categorifications,
+  E3**; bonus: Fibonacci categorify 22s→0.6s, Ising 1.4s, toric 11s. `lex_groebner` extended to Q(a)
+  and the braid hexagon 0-dim check routed through Singular (`b741727`).
+
+**Remaining in P2 / the linchpin ([ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md)):** the **closed-loop DB→object** (complete + round-trip verify → certified object),
+which needs **object-level (S/T) input** (typed-open), the **number-field-TOWER `is_zero`** (the cubic
+braid blocker), and **full Kac data (S, N)** in the local DB; plus multiplicity N>1 and Gannon–Höhn.
 
 ## Current execution direction
 

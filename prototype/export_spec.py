@@ -15,18 +15,25 @@ def export(ring_id, out, cat=None):
     labels = sorted({int(t) for row in sc for t in row[:3]})
     N = [[str(int(a)), str(int(b)), str(int(c)), 1] for a, b, c in (row[:3] for row in sc)]
     cid = os.path.basename(cdir).replace("cat_", "")
-    F, unrec = {}, []
+    F, R, unrec = {}, {}, []
     for row in DNC._rows(os.path.join(cdir, cid + "_pentsol.txt")):
         if len(row) < 8:
             continue
         key = "|".join(row[:6]); r = DNC.recognize_minpoly_hp(row[6], row[7])
-        (unrec.append(key) if r is None else F.__setitem__(key, r))
+        (unrec.append("F[%s]" % key) if r is None else F.__setitem__(key, r))
+    hexp = os.path.join(cdir, cid + "_hexsol.txt")                    # R-symbols (for hexagon)
+    if os.path.exists(hexp):
+        for row in DNC._rows(hexp):
+            if len(row) < 5:
+                continue
+            key = "|".join(row[:3]); r = DNC.recognize_minpoly_hp(row[3], row[4])
+            (unrec.append("R[%s]" % key) if r is None else R.__setitem__(key, r))
     o = {"ring": ring_id, "labels": [str(a) for a in labels], "unit": "1", "N": N,
-         "F": F, "unrecognised": unrec}
+         "F": F, "R": R, "unrecognised": unrec}
     json.dump(o, open(out, "w"))
     nalg = sum(1 for x in F.values() if "coeffs" in x)
-    print("exported %s cat=%s -> %d F (%d alg, %d rat), %d unrecognised"
-          % (ring_id, os.path.basename(cdir), len(F), nalg, len(F) - nalg, len(unrec)))
+    print("exported %s cat=%s -> %d F (%d alg), %d R, %d unrecognised"
+          % (ring_id, os.path.basename(cdir), len(F), nalg, len(R), len(unrec)))
     return len(unrec)
 
 if __name__ == "__main__":

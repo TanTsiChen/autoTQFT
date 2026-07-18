@@ -19,6 +19,33 @@ import sympy
 
 _T = sympy.Symbol("_nf_t")
 
+# Compiled exact-arithmetic backend (Sage QQbar), used by `is_zero` when available. QQbar decides
+# equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
+# construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
+# sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `is_zero` it is
+# the exact test itself; it is validated against the sympy path on a battery (`is_zero_battery.py`)
+# and, ultimately, against Lean. Absent (not running under the Sage env) -> None -> sympy fallback.
+_QQBAR = None
+
+
+def _qqbar_is_zero(x):
+    """Exact zero test of the concrete (symbol-free) algebraic number x via Sage QQbar, or None if
+    Sage is unavailable or x is not coercible to an algebraic number (then the caller falls back)."""
+    global _QQBAR
+    if _QQBAR is None:
+        try:
+            from sage.all import QQbar, SR                             # noqa: E402
+            _QQBAR = (QQbar, SR)
+        except Exception:                                             # noqa: BLE001
+            _QQBAR = False
+    if not _QQBAR:
+        return None
+    QQbar, SR = _QQBAR
+    try:
+        return bool(QQbar(SR(x)).is_zero())
+    except Exception:                                                 # noqa: BLE001
+        return None                                                  # not algebraic / uncoercible
+
 
 def is_zero(x):
     """Exact zero test: x = 0 iff its minimal polynomial over Q is `t`.
@@ -41,6 +68,9 @@ def is_zero(x):
     if getattr(x, "free_symbols", set()):
         # symbolic (e.g. the categorification solver's unknowns): identically zero
         return bool(sympy.simplify(x) == 0)
+    z = _qqbar_is_zero(x)           # compiled exact backend (Sage QQbar): exact AND tower-robust,
+    if z is not None:               # where sympy's minimal_polynomial blows up (deg>=3 composites).
+        return z
     try:
         return sympy.minimal_polynomial(x, _T) == _T
     except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):

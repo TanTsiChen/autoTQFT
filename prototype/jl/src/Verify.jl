@@ -116,69 +116,75 @@ function perron_dims(labels, Nd)
     return Dict(a => d[a] / du for a in labels)
 end
 
+# ---- The modular-rung CLASSIFIER (ADR 0011). Returns a TYPE tag, not a UMTC yes/no. `DISPROVED`
+# is reserved for INCONSISTENT data (fails a universal axiom); every self-consistent object is
+# classified in the lattice  fusion -> braided -> {symmetric | pre-modular | modular}  x  {unitary |
+# non-unitary}. The unitary flag is pseudo-unitarity (d_cat == d_FP), a gauge-invariant criterion.
 function verify_modular(path)
-    br = verify_braided(path)
-    br[1] == :PROVED || return br
     labels, unit, Nd, Ftab, Rtab = load_spec(path)
+    n = length(labels)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     Nv(a, b, c) = QQb(get(Nd, (a, b, c), 0))
     FK, _, Z, O = fk_closure(labels, unit, Nc, Ftab)
-    R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
     dual = Dict{String,String}()                                    # a* : the unique b with N(a,b,1)=1
     for a in labels
         st = [b for b in labels if get(Nd, (a, b, unit), 0) == 1]
         dual[a] = length(st) == 1 ? st[1] : a
     end
+    dFP = perron_dims(labels, Nd)
+    dFP === nothing && return (:UNRESOLVED, "no positive Perron eigenvector")
+    # CATEGORICAL (pivotal) dims d_cat[a] = 1 / [F^{a a* a}_a]_{1,1} -- NOT Frobenius-Perron. These
+    # carry the ribbon/modular data; d_cat == d_FP iff the category is pseudo-unitary. (Using FP for a
+    # non-unitary category gives |theta| != 1, a FALSE Vafa violation -- the bug that motivated ADR 0011.)
+    bub = Dict(a => FK(a, dual[a], a, a, unit, unit) for a in labels)
+    any(iszero(bub[a]) for a in labels) && return (:UNRESOLVED, "degenerate F-bubble")
+    dcat = Dict(a => O / bub[a] for a in labels)                     # 1/bubble = nu_a * d_a (FS-signed)
+    # Pseudo-unitary iff |categorical dim| == FP dim -- compared as d^2 == d_FP^2 to be robust to the
+    # Frobenius-Schur sign nu_a = +-1 (1/bubble carries it). When pseudo-unitary the TRUE dims are the
+    # FP ones (positive), so use THEM for twist/S/c: 1/bubble's FS sign would flip theta (semion i -> -i,
+    # c=1 -> -1). Only a genuinely non-pseudo-unitary category uses the categorical dims.
+    pseudo_unitary = all(dcat[a]^2 == dFP[a]^2 for a in labels)
+    d = pseudo_unitary ? dFP : dcat
+    su(tag) = pseudo_unitary ? tag : Symbol(string(tag) * "_nonunitary")
 
-    d = perron_dims(labels, Nd)
-    d === nothing && return (:UNRESOLVED, "no positive Perron eigenvector")
+    # ---- fusion rung: no braiding data -> a fusion category (not braided) ----
+    if isempty(Rtab)
+        pv = verify_fusion_category(path)
+        pv[1] == :PROVED || return pv
+        return (su(:fusion), "rank=$n fusion category (no braiding data); pseudo_unitary=$pseudo_unitary")
+    end
+
+    # ---- braided rung: pentagon + hexagon ----
+    br = verify_braided(path)
+    br[1] == :PROVED || return br
+    R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
     theta = Dict(a => (sum(Nv(a, a, c) * d[c] * R(a, a, c) for c in labels) / d[a]) for a in labels)
-
+    # a braided category whose (categorical) twist is not a root of unity is braided-but-not-ribbon
+    # (a non-spherical pivotal): a valid TYPE, NOT an inconsistency.
     all(is_root_of_unity(theta[a]) for a in labels) ||
-        return (:DISPROVED, "a twist is not a root of unity (violates Vafa)")
+        return (:braided_nonribbon, "rank=$n braided; twist not a root of unity (non-spherical pivotal)")
 
-    D2 = sum(d[a]^2 for a in labels); D = sqrt(D2)
-    n = length(labels); idx = Dict(labels[i] => i for i in 1:n)
-    Sij(a, b) = sum(Nv(dual[a], b, c) * theta[c] / (theta[a] * theta[b]) * d[c] for c in labels) / D
+    D2 = sum(d[a]^2 for a in labels); Dtot = sqrt(D2)
+    Sij(a, b) = sum(Nv(dual[a], b, c) * theta[c] / (theta[a] * theta[b]) * d[c] for c in labels) / Dtot
     S = matrix(QQBAR, [Sij(labels[i], labels[j]) for i in 1:n, j in 1:n])
-    iszero(det(S)) && return (:NOT_MODULAR, "S-matrix degenerate (pre-modular, not a UMTC)")
-
-    Sd = matrix(QQBAR, [conj(S[i, j]) for i in 1:n, j in 1:n])       # S^dagger = conj transpose
-    Sdag = transpose(Sd)
-    Id = identity_matrix(QQBAR, n)
     Cmat = matrix(QQBAR, [labels[j] == dual[labels[i]] ? O : Z for i in 1:n, j in 1:n])
     Tv = [theta[labels[i]] for i in 1:n]
+    cc = sum(d[a]^2 * theta[a] for a in labels) / Dtot               # e^{2πic/8} (Gauss sum)
 
-    checks = Dict{String,Bool}()
-    checks["S_symmetric"] = (S == transpose(S))
-    checks["S_unitary"] = (S * Sdag == Id)
-    checks["S_squared_is_C"] = (S * S == Cmat)
-    checks["twist_dual"] = all(theta[a] == theta[dual[a]] for a in labels)
-    # Verlinde: sum_x S_ax S_bx conj(S_cx)/S_1x == N_ab^c
-    verl = true
-    for a in labels, b in labels, c in labels
-        val = sum(S[idx[a], idx[x]] * S[idx[b], idx[x]] * conj(S[idx[c], idx[x]]) / S[idx[unit], idx[x]]
-                  for x in labels)
-        iszero(val - Nv(a, b, c)) || (verl = false)
+    # ---- pre-modular (S degenerate): distinguish symmetric (trivial monodromy) ----
+    if iszero(det(S))
+        symmetric = all(!Nc(a, b, c) ? true : isone(R(a, b, c) * R(b, a, c))
+                        for a in labels, b in labels, c in labels)
+        return (su(symmetric ? :symmetric : :premodular),
+                "rank=$n $(symmetric ? "symmetric" : "pre-modular") (S degenerate); pseudo_unitary=$pseudo_unitary")
     end
-    checks["verlinde"] = verl
-    # (ST)^3 = e^{2πic/8} S^2 ; e^{2πic/8} = (1/D) sum d^2 theta (Gauss sum)
-    cc = sum(d[a]^2 * theta[a] for a in labels) / D
+    # ---- modular consistency (UNIVERSAL, unitary OR not): S symmetric, S^2 = C, (ST)^3 = cc S^2, |Gauss|=1 ----
+    S == transpose(S)            || return (:DISPROVED, "modular: S not symmetric")
+    S * S == Cmat                || return (:DISPROVED, "modular: S^2 != charge conjugation")
     ST = S * diagonal_matrix(Tv)
-    checks["modular_ST3"] = (ST * ST * ST == cc * (S * S))
-    checks["central_charge_welldefined"] = iszero(cc * conj(cc) - O)
-    # L5 unitarity (gauge-invariant): |bubble(a) bubble(a*)| d_a d_a* = 1 ; |R_ab^c R_ba^c| = 1
-    bubble(a) = FK(a, dual[a], a, a, unit, unit)
-    pu = all(iszero(bubble(a) * conj(bubble(a)) * bubble(dual[a]) * conj(bubble(dual[a])) * d[a]^2 * d[dual[a]]^2 - O)
-             for a in labels)
-    ur = all(!Nc(a, b, c) ? true :
-             iszero(R(a, b, c) * R(b, a, c) * conj(R(a, b, c) * R(b, a, c)) - O)
-             for a in labels, b in labels, c in labels)
-    checks["pseudo_unitary"] = pu
-    checks["unitary_braiding"] = ur
-
-    failed = [k for (k, v) in checks if !v]
-    isempty(failed) || return (:DISPROVED, "modular admissibility failed: " * join(sort(failed), ", "))
-    return (:PROVED, "UMTC: modular, admissible, unitary; e^{2πic/8}=$(cc)")
+    ST * ST * ST == cc * (S * S) || return (:DISPROVED, "modular: (ST)^3 != e^{2πic/8} S^2")
+    iszero(cc * conj(cc) - O)    || return (:DISPROVED, "modular: |Gauss| != 1 (central charge ill-defined)")
+    return (pseudo_unitary ? :UMTC : :MTC_nonunitary,               # unitary MTC = UMTC (v1 terminal)
+            "rank=$n e^{2πic/8}=$(cc) unitary=$pseudo_unitary")
 end
 end

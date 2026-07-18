@@ -44,3 +44,8 @@ prototype/lean/certs/
 # recomputation (fixtures/kac_reference.json); regenerate this locally:
 #   ANYONWIKI_DIR=... python3 prototype/verified_local_db.py
 /prototype/fixtures/verified_local_db.json
+
+# Regenerable verifier-test-campaign reports (derived; embed DB-derived data)
+/prototype/fixtures/verifier_test_report.json
+/prototype/fixtures/metamorphic_report.json
+/prototype/fixtures/negative_report.json

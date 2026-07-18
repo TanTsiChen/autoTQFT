@@ -169,3 +169,37 @@ if __name__ == "__main__":
             c = "  c_gauss=%s" % md["data"]["central_charge_gauss"]
         print("  %-10s pentagon=%s hexagon=%s modular=%s%s"
               % (os.path.basename(cdir), fc, br, md["outcome"] if md else "-", c))
+
+
+def recognize_minpoly_hp(re_s, im_s, maxdeg=8, dps=70):
+    """High-precision recognition to a (minimal polynomial, value) pair -- the Julia bridge form.
+
+    The DB gives ~63-digit values; the loose `recognize` (tol 1e-22, double-precision confirm)
+    accepts a FIT integer polynomial (large height) whose exact root violates the axioms by ~1e-30.
+    Here findpoly runs at the FULL precision with a TIGHT tolerance, so only the TRUE minimal
+    polynomial (small height) fits.  Returns {"rat":[p,q]} for a rational, {"coeffs":[ascending ints],
+    "re":float, "im":0.0} for a real algebraic, or None (complex / unrecognised -> honest skip)."""
+    old = mpmath.mp.dps
+    mpmath.mp.dps = dps
+    try:
+        re, im = mpmath.mpf(re_s), mpmath.mpf(im_s)
+        tol = mpmath.mpf(10) ** -50   # matched to ~63-digit DB precision
+        if abs(im) >= tol:
+            return None                                   # complex: handled separately (TODO)
+        for deg in range(1, maxdeg + 1):
+            p = mpmath.findpoly(re, deg, maxcoeff=10 ** 12, tol=tol)
+            if not p:
+                continue
+            asc = [int(c) for c in p][::-1]               # findpoly is descending -> ascending
+            resid = abs(sum(mpmath.mpf(asc[k]) * re ** k for k in range(len(asc))))
+            if resid >= tol:
+                continue
+            # drop a spurious leading zero / normalise
+            while len(asc) > 1 and asc[-1] == 0:
+                asc = asc[:-1]
+            if len(asc) == 2:                             # a1*x + a0 = 0  ->  x = -a0/a1
+                return {"rat": [-asc[0], asc[1]]}
+            return {"coeffs": asc, "re": float(re), "im": 0.0}
+        return None
+    finally:
+        mpmath.mp.dps = old

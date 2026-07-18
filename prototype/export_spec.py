@@ -1,31 +1,33 @@
-"""Export an AnyonWiki category spec to JSON for the Julia/Oscar verifier (Phase 0 bridge).
-Each F/R value is emitted either as an exact rational {"rat":[p,q]} or as an algebraic number
-{"coeffs":[ascending int minpoly], "re":.., "im":..} -- Julia rebuilds it exactly via Exact.qqbar_from
-(roots of the minpoly, nearest the numeric value). Recognition/minpoly stays in Python (untrusted
-propose); the exact verify happens in Julia."""
-import json, os, glob, sys, sympy
-import db_anyonwiki as AW, db_numeric_categories as DNC, verify_fusion_category as FC
-X = sympy.Symbol('X')
+"""Export an AnyonWiki category to JSON for the Julia/Oscar verifier (Phase 0 bridge).
+Reads the RAW ~63-digit pentagon-solution data and recognises each F-symbol at FULL precision
+(`db_numeric_categories.recognize_minpoly_hp`) to the TRUE minimal polynomial + value -- NOT the
+loose-tolerance fit that violates the axioms by ~1e-30. Each value is {"rat":[p,q]} or
+{"coeffs":[ascending int minpoly],"re":..,"im":0.0}; Julia rebuilds it exactly. Recognition is
+untrusted (propose); the exact verify happens in Julia."""
+import json, os, glob, sys
+import db_anyonwiki as AW, db_numeric_categories as DNC
 
-def val_to_json(vstr):
-    v = sympy.sympify(FC._val(vstr))
-    if v.is_rational:
-        r = sympy.Rational(v); return {"rat": [int(r.p), int(r.q)]}
-    mp = sympy.Poly(sympy.minimal_polynomial(v, X), X)
-    coeffs = [int(c) for c in reversed(mp.all_coeffs())]      # ascending
-    z = complex(sympy.N(v, 40))
-    return {"coeffs": coeffs, "re": z.real, "im": z.imag}
-
-def export(ring_id, out):
-    root = AW.corpus_dir(); ncdir = os.path.join(root,'data','NumericCategories',ring_id)
-    cdir = sorted(glob.glob(os.path.join(ncdir,'cat_*')))[0]
-    spec,_ = DNC.parse_category(ncdir, cdir)
-    N = [[d['a'],d['b'],d['c'],int(d['n'])] for d in spec['fusion_coefficients']]
-    F = {k: val_to_json(v) for k,v in spec['f_symbols'].items()}
-    o = {"ring":ring_id,"labels":spec['basis_labels'],"unit":spec['unit_label'],"N":N,"F":F}
-    json.dump(o, open(out,'w'))
-    nalg = sum(1 for x in F.values() if 'coeffs' in x)
-    print("exported %s -> %s | %d F-symbols (%d algebraic)" % (ring_id, out, len(F), nalg))
+def export(ring_id, out, cat=None):
+    root = AW.corpus_dir()
+    ncdir = os.path.join(root, "data", "NumericCategories", ring_id)
+    cdir = os.path.join(ncdir, cat) if cat else sorted(glob.glob(os.path.join(ncdir, "cat_*")))[0]
+    sc = DNC._rows(os.path.join(ncdir, ring_id + "_structconst.txt"))         # labels/N (cheap)
+    labels = sorted({int(t) for row in sc for t in row[:3]})
+    N = [[str(int(a)), str(int(b)), str(int(c)), 1] for a, b, c in (row[:3] for row in sc)]
+    cid = os.path.basename(cdir).replace("cat_", "")
+    F, unrec = {}, []
+    for row in DNC._rows(os.path.join(cdir, cid + "_pentsol.txt")):
+        if len(row) < 8:
+            continue
+        key = "|".join(row[:6]); r = DNC.recognize_minpoly_hp(row[6], row[7])
+        (unrec.append(key) if r is None else F.__setitem__(key, r))
+    o = {"ring": ring_id, "labels": [str(a) for a in labels], "unit": "1", "N": N,
+         "F": F, "unrecognised": unrec}
+    json.dump(o, open(out, "w"))
+    nalg = sum(1 for x in F.values() if "coeffs" in x)
+    print("exported %s cat=%s -> %d F (%d alg, %d rat), %d unrecognised"
+          % (ring_id, os.path.basename(cdir), len(F), nalg, len(F) - nalg, len(unrec)))
+    return len(unrec)
 
 if __name__ == "__main__":
-    export(sys.argv[1], sys.argv[2])
+    export(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

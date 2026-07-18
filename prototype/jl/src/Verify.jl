@@ -35,6 +35,14 @@ function verify_fusion_category(path)
         c==unit && return (e==d && f==b) ? O : Z
         return get(Ftab,(a,b,c,d,e,f),Z)
     end
+    # coverage: every all-non-unit allowed F-channel must be present. A missing key would default
+    # to 0 and let PROVED certify a table the input never gave (or a false DISPROVED); an incomplete
+    # input is INPUT_INCOMPLETE, not a verdict. (Unrecognised values -> missing keys land here.)
+    nonunit = [x for x in labels if x != unit]
+    for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
+        allowed(a,b,c,d,e,f) || continue
+        haskey(Ftab,(a,b,c,d,e,f)) || return (:INPUT_INCOMPLETE, "missing F-symbol ($a|$b|$c|$d|$e|$f)")
+    end
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
         Nc(a,b,f) || continue
         for g in labels; Nc(g,d,e) || continue

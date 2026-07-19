@@ -1,0 +1,207 @@
+{
+ "schema": "R4Completeness@v0",
+ "run": "in-process R4 completeness certification (Solve.pentagon_completeness: Singular.jl degrevlex std + vdim; vdim-of-radical only on mismatch) for EVERY solved ring of the campaign: ranks 1-5 (19 rings) + the 4 solved rank-8/9 targets",
+ "artifact_class": "verifier-regression baseline (debug-phase stable checkpoint); upgrades the campaign's enumeration counts from VALIDATED (match the corpus) to CERTIFIED-COMPLETE (proven equal to the gauge-fixed pentagon ideal's solution count)",
+ "pins": {
+  "corpus": {
+   "source": "AnyonWiki",
+   "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"
+  },
+  "engine": {
+   "stack": "Singular.jl in-process (std/vdim/LibPrimdec.radical available; ADR 0012 -- the last banned subprocess-string path is out of active use)",
+   "project": "prototype/jl (pinned)"
+  }
+ },
+ "results": [
+  {
+   "ring": "FR_1_1_0_1",
+   "certified": true,
+   "extracted": 1,
+   "vdim": 1,
+   "method": "trivial ring",
+   "seconds": 0.3
+  },
+  {
+   "ring": "FR_2_1_0_1",
+   "certified": true,
+   "extracted": 2,
+   "vdim": 2,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.6
+  },
+  {
+   "ring": "FR_2_1_0_2",
+   "certified": true,
+   "extracted": 2,
+   "vdim": 2,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.9
+  },
+  {
+   "ring": "FR_3_1_0_1",
+   "certified": true,
+   "extracted": 4,
+   "vdim": 4,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.7
+  },
+  {
+   "ring": "FR_3_1_0_2",
+   "certified": true,
+   "extracted": 6,
+   "vdim": 6,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.7
+  },
+  {
+   "ring": "FR_3_1_0_3",
+   "certified": true,
+   "extracted": 3,
+   "vdim": 3,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 3.4
+  },
+  {
+   "ring": "FR_3_1_2_1",
+   "certified": true,
+   "extracted": 3,
+   "vdim": 3,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.6
+  },
+  {
+   "ring": "FR_4_1_0_1",
+   "certified": true,
+   "extracted": 8,
+   "vdim": 8,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.7
+  },
+  {
+   "ring": "FR_4_1_0_2",
+   "certified": true,
+   "extracted": 8,
+   "vdim": 8,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.9
+  },
+  {
+   "ring": "FR_4_1_0_3",
+   "certified": true,
+   "extracted": 20,
+   "vdim": 20,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 3.4
+  },
+  {
+   "ring": "FR_4_1_0_4",
+   "certified": true,
+   "extracted": 4,
+   "vdim": 4,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 56.6
+  },
+  {
+   "ring": "FR_4_1_2_1",
+   "certified": true,
+   "extracted": 8,
+   "vdim": 8,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 3.1
+  },
+  {
+   "ring": "FR_4_1_2_2",
+   "certified": true,
+   "extracted": 12,
+   "vdim": 12,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.7
+  },
+  {
+   "ring": "FR_4_1_2_4",
+   "certified": true,
+   "extracted": 8,
+   "vdim": 8,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 119.6
+  },
+  {
+   "ring": "FR_5_1_0_3",
+   "certified": true,
+   "extracted": 4,
+   "vdim": 4,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 62.8
+  },
+  {
+   "ring": "FR_5_1_0_4",
+   "certified": true,
+   "extracted": 56,
+   "vdim": 56,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 27.9
+  },
+  {
+   "ring": "FR_5_1_2_1",
+   "certified": true,
+   "extracted": 32,
+   "vdim": 32,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 5.3
+  },
+  {
+   "ring": "FR_5_1_2_3",
+   "certified": true,
+   "extracted": 4,
+   "vdim": 4,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 73.0
+  },
+  {
+   "ring": "FR_5_1_4_1",
+   "certified": true,
+   "extracted": 5,
+   "vdim": 5,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 2.7
+  },
+  {
+   "ring": "FR_8_1_0_1",
+   "certified": true,
+   "extracted": 128,
+   "vdim": 128,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 66.3
+  },
+  {
+   "ring": "FR_8_1_4_1",
+   "certified": true,
+   "extracted": 64,
+   "vdim": 64,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 56.9
+  },
+  {
+   "ring": "FR_8_1_6_2",
+   "certified": true,
+   "extracted": 16,
+   "vdim": 16,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 20.0
+  },
+  {
+   "ring": "FR_9_1_8_2",
+   "certified": true,
+   "extracted": 27,
+   "vdim": 27,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 147.8
+  }
+ ],
+ "findings": [
+  "23/23 rings certified=true, every one via the FAST path vdim == extracted -- zero multiplicity anywhere, the radical was never needed",
+  "includes the rank-8/9 frontier ideals (343-512 pentagon variables): FR_8_1_0_1 vdim=128 in 66s, FR_9_1_8_2 vdim=27 in 148s -- in-process counting scales where the extraction does",
+  "combined with the 100% checker certification and the class/orbit reconciliation, every enumeration of the campaign is now PROVEN to have found ALL solutions of the (raw) gauge-fixed ideal",
+  "the certificates mirror the solver's fast path; saturated-ideal certificates for the on-demand-saturation retry rings (FR_4_1_0_5/FR_5_1_0_1, both UNRESOLVED anyway) remain pending with the triangular-decomposition work"
+ ]
+}

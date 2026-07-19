@@ -57,9 +57,9 @@ end
 
 """The pentagon residues as Singular polynomials in a fresh lex QQ[x_1..x_k]. Returns (R, vars, gens):
 the ring, the key-indexed variables, and the ideal generators (pentagon residues + the gauge-fix)."""
-function pentagon_system(labels, unit, Nc, keys, fixed)
+function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
     n = max(length(keys), 1)
-    R, vars = Singular.polynomial_ring(Singular.QQ, ["x$i" for i in 1:n]; ordering = :lex)
+    R, vars = Singular.polynomial_ring(Singular.QQ, ["x$i" for i in 1:n]; ordering = ordering)
     U = Dict(k => vars[i] for (i, k) in enumerate(keys))
     Z = zero(R); O = one(R)
     function F(a, b, c, d, e, f)
@@ -223,6 +223,45 @@ function solve_pentagon(labels, unit, Nc)
     raw = solutions_from_gb(G, length(keys))
     raw === nothing && return nothing
     [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
+end
+
+# ---- R4: in-process completeness certification of the pentagon enumeration (ADR 0009) ----
+
+"""Certify the pentagon enumeration COMPLETE: the number of DISTINCT solutions of the gauge-fixed
+pentagon ideal must equal the number of extracted solutions.  In-process Singular (ADR 0012 -- this
+retires the last banned subprocess-string path): a degrevlex `std` + `vdim` (count WITH multiplicity);
+`vdim == extracted` already certifies (zero multiplicity), and only on a mismatch is the RADICAL
+computed to separate multiplicity (vdim_radical == extracted) from PROVEN under-enumeration
+(vdim_radical > extracted -- never silently absorbed).  Mirrors the solver's FAST path (the raw
+gauge-fixed ideal); rings that needed the on-demand saturation retry are reported not-certified here
+(their certificate belongs to the saturated ideal -- pending with the triangular-decomposition work)."""
+function pentagon_completeness(labels, unit, Nc, extracted::Int)
+    keys = pentagon_keys(labels, unit, Nc)
+    if isempty(keys)
+        return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
+                                "certified" => extracted == 1, "method" => "trivial ring")
+    end
+    fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed; ordering = :degrevlex)
+    I = Singular.Ideal(R, gens)
+    G = Singular.std(I)
+    d = Singular.dimension(G)
+    d == -1 && return Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
+                                       "certified" => extracted == 0, "method" => "inconsistent (no solutions)")
+    d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
+                                      "method" => "positive-dimensional (saturated-ideal certificate pending)")
+    vd = Singular.vdim(G)
+    if vd == extracted
+        return Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
+                                "method" => "vdim == extracted (no multiplicity; radical not needed)")
+    end
+    rad = Singular.LibPrimdec.radical(I)
+    Gr = Singular.std(rad)
+    vr = Singular.vdim(Gr)
+    return Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
+                            "certified" => vr == extracted,
+                            "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+                                        "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
 end
 
 # ---- the hexagon solve over a cyclotomic coefficient field (tier 1 of the single-field ladder) ----

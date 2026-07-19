@@ -143,6 +143,183 @@ def ingest_families(gh_grades_path):
 
 
 
+def _make_twist_matcher():
+    """The optional closed-loop grade: derived twist fingerprint vs the ring's own DB twistfactors.
+    Returns None (production mode: no external data) unless ANYONWIKI_DIR is set (answer-key mode)."""
+    if not os.environ.get("ANYONWIKI_DIR"):
+        return None
+    import db_anyonwiki as AW
+    import verify_db_roundtrip as RT
+    import db_roundtrip_julia as RJ
+    root = AW.corpus_dir()
+    db_fps = {}
+
+    def matcher(ring, tw):
+        if ring not in db_fps:
+            try:
+                db_fps[ring] = [RJ._canon(x) for x in RT._db_structures(
+                    AW.parse_ring(os.path.join(root, "data", "FusionRings", ring)))]
+            except Exception:                              # noqa: BLE001
+                db_fps[ring] = []
+        fps = db_fps[ring]
+        if not fps:
+            return "VERIFIED_NO_DB_DATA"
+        fp = RJ._canon(tw)
+        hit = any(len(d) == len(fp) and all(abs(a - b) < 1e-4 for a, b in zip(fp, d)) for d in fps)
+        return "ROUNDTRIP_CONFIRMED" if hit else "NONUNITARY_BEYOND_DB"
+    return matcher
+
+
+_ENGINE_PIN = "prototype/jl Project+Manifest"
+
+
+def ingest_ring_result(result_path, specs_dir):
+    """The ring_pipeline tail: ONE ring_result@v1 artifact -> KB.  Native artifact consumption (the
+    mechanization rule: no log parsing in the production path).  Creates SOLVED parents for certified
+    F-classes (gauge class recorded), attaches the R4 completeness grade, creates braided CHILD
+    entries per classified braiding (normalized: R payload + parent-F sha256), and mints a NOCAT
+    theorem entry for a definitive EMPTY (dim=-1: the ring admits no categorification -- product
+    content, not a failure).  Idempotent per object file; intent event first."""
+    import db_schema
+    doc = db_schema.validate_ring_result(json.load(open(result_path)))
+    ring = doc["ring"]
+    status = doc["pipeline_status"]
+    if status not in ("OK", "EMPTY"):
+        print("ingest-ring-result: %s is %s -- nothing to ingest" % (ring, status))
+        return
+    run = _run_pin(result_path, "ring_pipeline single-ring artifact (ring_result@v1)")
+    seq = _next_seq()
+    with open(EVENTS, "a") as fh:                          # INTENT first: no entries without an event
+        fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result.intent", "run": run,
+                             "ring": ring}, sort_keys=True) + "\n")
+    objdir = os.path.join(KB, "objects")
+    changed = []
+    src = {k: v for k, v in doc.get("source", {}).items()
+           if k in ("corpus", "git_sha", "spec_sha256")}   # only schema-known source fields pass through
+
+    if status == "EMPTY":
+        fn = "NOCAT__%s.json" % ring
+        if not os.path.exists(os.path.join(objdir, fn)):
+            entry = {
+                "schema": "kb-entry@v1", "id": "NOCAT:%s" % ring, "phase": "debug",
+                "object": doc["object"],
+                "classification": {"type": "no_categorification",
+                                   "detail": "pentagon ideal inconsistent (Singular dim = -1): this based "
+                                             "ring admits NO categorification (definitive theorem)"},
+                "grades": {},
+                "provenance": {"f_r_origin": "none",
+                               "engine": {"stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline",
+                                          "pin": _ENGINE_PIN}},
+            }
+            if src:
+                entry["provenance"]["source"] = src
+            _save_entry(fn, entry)
+            changed.append(entry["id"])
+    else:
+        gauge = doc.get("gauge", {})
+        nclasses = gauge.get("n_classes")
+        # 1) SOLVED parents for every certified F-class
+        for row in doc["f_classes"]:
+            if row["verdict"] != "PROVED":
+                continue
+            k = row["k"]
+            fn = "SOLVED__%s__%s.json" % (ring, k)
+            if os.path.exists(os.path.join(objdir, fn)):
+                continue                                   # idempotent
+            spath = os.path.join(specs_dir, row["spec"])
+            if not os.path.exists(spath):
+                continue
+            spec = json.load(open(spath))
+            gcls = row.get("gauge_class")
+            detail = "certified by ring_pipeline (rung-0 gate + pentagon + M1)"
+            if gcls is not None and nclasses:
+                detail += "; gauge class %d of %d (kernel invariants)" % (gcls, nclasses)
+            entry = {
+                "schema": "kb-entry@v1", "id": "SOLVED:%s/%s" % (ring, k), "phase": "debug",
+                "object": {"rank": len(spec["labels"]), "labels": spec["labels"], "unit": spec["unit"],
+                           "N": spec["N"], "F": spec["F"], "R": spec.get("R", {})},
+                "classification": {"type": "pentagon_PROVED", "detail": detail},
+                "grades": {},
+                "provenance": {"f_r_origin": "solver",
+                               "engine": {"stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
+                                                   "Verify.verify_fusion_category",
+                                          "pin": _ENGINE_PIN}},
+            }
+            if src:
+                entry["provenance"]["source"] = src
+            _save_entry(fn, entry)
+            changed.append(entry["id"])
+        # 2) R4 completeness grade on the ring's SOLVED parents
+        cert = doc.get("r4", {})
+        if cert.get("certified"):
+            cstat = ("CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == %d (%s)"
+                     % (cert["extracted"], cert["method"]))
+            prefix = "SOLVED__%s__" % ring
+            for fn in sorted(os.listdir(objdir)):
+                if not fn.startswith(prefix) or fn.count("__R") > 0:
+                    continue
+                e = json.load(open(os.path.join(objdir, fn)))
+                if e.get("grades", {}).get("completeness") == cstat:
+                    continue                               # idempotent
+                e.setdefault("grades", {})["completeness"] = cstat
+                e.setdefault("history", []).append({"seq": seq, "changed": ["grades.completeness"], "run": run})
+                _save_entry(fn, e)
+                if e["id"] not in changed:
+                    changed.append(e["id"])
+        # 3) braided children per classified braiding
+        matcher = _make_twist_matcher()
+        parents = {}
+        for row in doc["braidings"]:
+            if "verdict" not in row or "k" not in row:
+                continue                                   # honest lanes (UNRESOLVED_FIELD/...) make no entries
+            fk, m = row["f_k"], row["k"]
+            pfile = "SOLVED__%s__%s.json" % (ring, fk)
+            cfile = "SOLVED__%s__%s__R%s.json" % (ring, fk, m)
+            if os.path.exists(os.path.join(objdir, cfile)):
+                continue                                   # idempotent
+            if pfile not in parents:
+                ppath = os.path.join(objdir, pfile)
+                if not os.path.exists(ppath):
+                    continue
+                pe = json.load(open(ppath))
+                fsha = hashlib.sha256(json.dumps(pe["object"].get("F", {}), sort_keys=True).encode()).hexdigest()
+                parents[pfile] = (pe, fsha)
+            pe, fsha = parents[pfile]
+            rtab = {}
+            spath = os.path.join(specs_dir, row.get("spec", ""))
+            if row.get("spec") and os.path.exists(spath):
+                rtab = json.load(open(spath)).get("R", {})
+            entry = {
+                "schema": "kb-entry@v1",
+                "id": "SOLVED:%s/%s/R%s" % (ring, fk, m), "phase": "debug", "parent": pe["id"],
+                "object": {"rank": pe["object"]["rank"], "labels": pe["object"]["labels"],
+                           "unit": pe["object"]["unit"], "N": pe["object"]["N"], "R": rtab},
+                "classification": {"type": row["verdict"]},
+                "grades": {},
+                "provenance": {"f_r_origin": "solver",
+                               "source": pe["provenance"].get("source", {}),
+                               "engine": {"stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
+                                                   "Verify.verify_modular classifier",
+                                          "pin": _ENGINE_PIN},
+                               "parent_payload_sha256": fsha},
+            }
+            tw = row.get("twist_h")
+            if tw is not None:
+                entry["derived"] = {"twist_h": tw}
+                if matcher and row["verdict"] in ("UMTC", "MTC_nonunitary"):
+                    entry["grades"]["closed_loop"] = matcher(ring, tw)
+            _save_entry(cfile, entry)
+            changed.append(entry["id"])
+
+    if changed:
+        with open(EVENTS, "a") as fh:
+            fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result", "run": run, "ring": ring,
+                                 "pipeline_status": status, "n_changed": len(changed),
+                                 "changed": sorted(changed)}, sort_keys=True) + "\n")
+    print("ingest-ring-result: %s -> %d entries (event seq %d)" % (ring, len(changed), seq) if changed
+          else "ingest-ring-result: %s -> nothing new (idempotent)" % ring)
+
+
 def ingest_braidings(log_path, outdir):
     """Braided-object CHILD entries from a hexagon sweep: per (parent, Rk) -- classification + twist
     from the sweep log, the R payload from the emitted spec, labels/unit/N inherited from the parent
@@ -153,28 +330,7 @@ def ingest_braidings(log_path, outdir):
     import re
     run = _run_pin(log_path, "braided children from a hexagon sweep (normalized: R + parent-F sha)")
     seq = _next_seq()
-    # DB twistfactor matcher (optional)
-    db_fps = {}
-    matcher = None
-    if os.environ.get("ANYONWIKI_DIR"):
-        import db_anyonwiki as AW
-        import verify_db_roundtrip as RT
-        import db_roundtrip_julia as RJ
-        root = AW.corpus_dir()
-
-        def matcher(ring, tw):
-            if ring not in db_fps:
-                try:
-                    db_fps[ring] = [RJ._canon(x) for x in RT._db_structures(
-                        AW.parse_ring(os.path.join(root, "data", "FusionRings", ring)))]
-                except Exception:                          # noqa: BLE001
-                    db_fps[ring] = []
-            fps = db_fps[ring]
-            if not fps:
-                return "VERIFIED_NO_DB_DATA"
-            fp = RJ._canon(tw)
-            hit = any(len(d) == len(fp) and all(abs(a - b) < 1e-4 for a, b in zip(fp, d)) for d in fps)
-            return "ROUNDTRIP_CONFIRMED" if hit else "NONUNITARY_BEYOND_DB"
+    matcher = _make_twist_matcher()
     # INTENT event first (interruption must never produce entries without an event)
     with open(EVENTS, "a") as fh:
         fh.write(json.dumps({"seq": seq, "op": "ingest-braidings.intent", "run": run}, sort_keys=True) + "\n")
@@ -248,7 +404,8 @@ def ingest_braidings(log_path, outdir):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("usage: kb_ingest.py r4|families <artifact.json> | braidings <sweep.log> <outdir>"); raise SystemExit(2)
+        print("usage: kb_ingest.py r4|families <artifact.json> | braidings <sweep.log> <outdir> | "
+              "ring-result <ring_result.json> <specs_dir>"); raise SystemExit(2)
     cmd = sys.argv[1]
     if cmd == "r4":
         ingest_r4(sys.argv[2])
@@ -256,5 +413,7 @@ if __name__ == "__main__":
         ingest_families(sys.argv[2])
     elif cmd == "braidings":
         ingest_braidings(sys.argv[2], sys.argv[3])
+    elif cmd == "ring-result":
+        ingest_ring_result(sys.argv[2], sys.argv[3])
     else:
         print("unknown command:", cmd); raise SystemExit(2)

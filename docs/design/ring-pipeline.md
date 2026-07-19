@@ -1,7 +1,11 @@
 # The ring pipeline — one mechanical chain from intake to DB
 
-Status: agreed design (2026-07-20). Every station below exists and is individually validated; the
-orchestrator that welds them into one command (`ring_pipeline`) is the next build. Governing rule
+Status: agreed design (2026-07-20); orchestrator v0 BUILT the same day (`prototype/ring_pipeline.py`
++ `prototype/jl/ring_runner.jl`, contract `schemas/ring_result.schema.json`, ingest tail
+`kb_ingest.ingest_ring_result`) and smoke-validated end to end (N-only intake -> 4 certified
+F-classes -> R4 certificate -> 2 gauge classes -> 16 classified braidings -> 20 KB entries;
+gate-failure intake -> quarantine; re-run fully idempotent). Not yet wired: ledger/report refresh
+station, F_PRESENT-lane ingest, batch parallelism. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role
 inside it, **including data transfer**. Stage boundaries are versioned structured artifacts
 (`spec@v1`, `verdicts@v1`, `kb-entry@v1`), never prose or logs.

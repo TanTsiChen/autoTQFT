@@ -1,0 +1,147 @@
+#!/usr/bin/env julia
+# ring_runner: the Julia loop body of ring_pipeline (docs/design/ring-pipeline.md) -- ONE ring end to
+# end IN PROCESS: rung-0 gate -> verify the PRESENT layers -> solve the MISSING layers (pentagon ->
+# certify each F -> R4 completeness -> gauge classes -> hexagons per certified F -> classify each R)
+# -> ONE ring_result@v1 artifact.  stdout is human narration only; ring_result.json is the data
+# (mechanization rule: logs are never data carriers).
+# Lanes: N-only (solve both layers) | N+F (certify F, solve R) | N+F+R (verify-only ladder).
+# Usage: julia --project=<env> ring_runner.jl <intake-spec.json> <out_dir>
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
+using .Solve, .GaugeClasses
+import JSON
+
+function main(specpath, outdir)
+    t0 = time()
+    mkpath(outdir)
+    j = JSON.parsefile(specpath)
+    ring = String(get(j, "ring", replace(basename(specpath), ".json" => "")))
+    labels = String.(j["labels"]); unit = String(j["unit"])
+    Nd = Dict{Tuple{String,String,String},Int}()
+    for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+    res = Dict{String,Any}(
+        "schema" => "ring_result@v1", "ring" => ring,
+        "source" => get(j, "source", Dict{String,Any}()),
+        "object" => Dict("rank" => length(labels), "labels" => labels, "unit" => unit,
+                         "N" => [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]),
+        "f_classes" => Any[], "braidings" => Any[])
+    function emit(status)
+        res["pipeline_status"] = status
+        res["timings"] = Dict("total_seconds" => round(time() - t0, digits = 2))
+        open(joinpath(outdir, "ring_result.json"), "w") do fh; JSON.print(fh, res); end
+        println("ring_runner: ", ring, " -> ", status)
+    end
+
+    # ---- intake gate: UNSUPPORTED lane, then rung 0 on the N layer ----
+    if any(v > 1 for v in values(Nd))
+        res["gate"] = Dict("outcome" => "UNSUPPORTED", "detail" => "multiplicity N>1 (v1 solver is multiplicity-free)")
+        return emit("UNSUPPORTED")
+    end
+    br = Solve.Verify.verify_based_ring(labels, unit, Nd)
+    res["gate"] = Dict("outcome" => String(br[1]), "detail" => br[2])
+    br[1] == :PROVED || return emit("GATE_FAILED")
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    haveF = !isempty(get(j, "F", Dict())); haveR = !isempty(get(j, "R", Dict()))
+
+    # ---- full-data lane: nothing to solve; the classifier IS the whole ladder ----
+    if haveF && haveR
+        tv = @elapsed v = Solve.Verify.verify_modular(specpath)
+        res["pentagon"] = Dict("status" => "FULL_DATA", "seconds" => 0.0)
+        data = length(v) >= 3 ? v[3] : Dict{String,Any}()
+        push!(res["braidings"], Dict("f_k" => 1, "k" => 1, "spec" => basename(specpath),
+                                     "verdict" => String(v[1]), "detail" => v[2],
+                                     "twist_h" => get(data, "twist_h", nothing),
+                                     "seconds" => round(tv, digits = 2)))
+        return emit(v[1] == :DISPROVED ? "GATE_FAILED" : "OK")
+    end
+
+    # ---- F layer: certify the given F, or solve the pentagon from N alone ----
+    ftabs = nothing
+    if haveF
+        tv = @elapsed pv = Solve.Verify.verify_fusion_category(specpath)
+        res["pentagon"] = Dict("status" => "F_PRESENT", "n_solutions" => 1,
+                               "n_certified" => pv[1] == :PROVED ? 1 : 0,
+                               "seconds" => round(tv, digits = 2))
+        push!(res["f_classes"], Dict("k" => 1, "spec" => basename(specpath),
+                                     "verdict" => String(pv[1]), "detail" => pv[2]))
+        pv[1] == :PROVED || return emit(pv[1] == :DISPROVED ? "GATE_FAILED" : "UNRESOLVED")
+        ftabs = [Solve.Verify.load_spec(specpath)[4]]
+    else
+        ts = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
+        if sols isa Tuple                                  # unreachable (gate passed) -- fail closed
+            res["pentagon"] = Dict("status" => "INVALID", "seconds" => round(ts, digits = 2))
+            return emit("GATE_FAILED")
+        elseif sols === nothing
+            res["pentagon"] = Dict("status" => "UNRESOLVED", "seconds" => round(ts, digits = 2))
+            return emit("UNRESOLVED")
+        elseif isempty(sols)
+            res["pentagon"] = Dict("status" => "EMPTY", "n_solutions" => 0, "seconds" => round(ts, digits = 2))
+            return emit("EMPTY")                           # definitive: NO categorification (a theorem)
+        end
+        ncert = 0
+        for (k, ft) in enumerate(sols)
+            p = joinpath(outdir, "solved_$(ring)_$k.json")
+            Solve.emit_spec(labels, unit, Nd, ft, p; ring = ring, cat = "$k")
+            v = Solve.Verify.verify_fusion_category(p)
+            ncert += (v[1] == :PROVED ? 1 : 0)
+            push!(res["f_classes"], Dict("k" => k, "spec" => basename(p),
+                                         "verdict" => String(v[1]), "detail" => v[2]))
+        end
+        res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
+                               "n_certified" => ncert, "seconds" => round(ts, digits = 2))
+        tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols))
+        cert["seconds"] = round(tr, digits = 2)
+        res["r4"] = cert                                   # completeness: "these k are ALL" is proved, not asserted
+        certidx = [Int(r["k"]) for r in res["f_classes"] if r["verdict"] == "PROVED"]
+        if !isempty(certidx)                               # R3c: gauge classes of the certified tables
+            ks = Solve.pentagon_keys(labels, unit, Nc)
+            tg = @elapsed classes = GaugeClasses.classify_tables([sols[i] for i in certidx], ks, labels, unit, Nc)
+            cls = [[certidx[i] for i in c] for c in classes]
+            res["gauge"] = Dict("n_classes" => length(cls), "classes" => cls, "seconds" => round(tg, digits = 2))
+            byk = Dict(k => ci for (ci, c) in enumerate(cls) for k in c)
+            for r in res["f_classes"]
+                haskey(byk, Int(r["k"])) && (r["gauge_class"] = byk[Int(r["k"])])
+            end
+        end
+        ftabs = sols
+    end
+
+    # ---- R layer: hexagons per certified F, classifier per braiding ----
+    for r in res["f_classes"]
+        r["verdict"] == "PROVED" || continue
+        k = Int(r["k"])
+        ft = ftabs[haveF ? 1 : k]
+        th = @elapsed hs = try
+            Solve.solve_hexagon(labels, unit, Nd, ft)
+        catch err
+            (:ERRVAL, sprint(showerror, err))              # flag-and-continue INSIDE the ring too
+        end
+        secs = round(th, digits = 2)
+        if hs isa Tuple && hs[1] === :ERRVAL
+            push!(res["braidings"], Dict("f_k" => k, "status" => "ERROR", "detail" => hs[2], "seconds" => secs))
+        elseif hs isa Tuple
+            push!(res["braidings"], Dict("f_k" => k, "status" => "INVALID", "detail" => hs[2], "seconds" => secs))
+        elseif hs === :nonfield
+            push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED_FIELD",
+                                         "detail" => "non-cyclotomic F-values (Hecke tier-2 pending)", "seconds" => secs))
+        elseif hs === nothing
+            push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED",
+                                         "detail" => "hexagon ideal not 0-dim / not triangular", "seconds" => secs))
+        else
+            for (m, rt) in enumerate(hs)
+                p = joinpath(outdir, "solved_$(ring)_$(k)_R$m.json")
+                Solve.emit_spec(labels, unit, Nd, ft, p; rtab = rt, ring = ring, cat = "$(k)_R$m")
+                v = Solve.Verify.verify_modular(p)
+                data = length(v) >= 3 ? v[3] : Dict{String,Any}()
+                push!(res["braidings"], Dict("f_k" => k, "k" => m, "spec" => basename(p),
+                                             "verdict" => String(v[1]), "detail" => v[2],
+                                             "twist_h" => get(data, "twist_h", nothing),
+                                             "seconds" => secs))
+            end
+        end
+    end
+    emit("OK")
+end
+
+length(ARGS) == 2 || (println("usage: ring_runner.jl <intake-spec.json> <out_dir>"); exit(2))
+main(ARGS[1], ARGS[2])

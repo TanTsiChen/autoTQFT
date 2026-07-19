@@ -21,6 +21,7 @@ import jsonschema
 _HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC_V1 = "spec@v1"
 VERDICTS_V1 = "verdicts@v1"
+RING_RESULT_V1 = "ring_result@v1"
 
 
 @functools.lru_cache(maxsize=None)
@@ -38,6 +39,13 @@ def validate_spec(doc):
 def validate_verdicts(doc):
     """Validate a verdicts@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("verdicts.schema.json"))
+    return doc
+
+
+def validate_ring_result(doc):
+    """Validate a ring_result@v1 document (ring_runner.jl -> ring_pipeline.py); raise
+    jsonschema.ValidationError on violation.  Returns the doc."""
+    jsonschema.validate(doc, schema("ring_result.schema.json"))
     return doc
 
 

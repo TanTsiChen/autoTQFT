@@ -50,6 +50,7 @@ def verify_phase(batch_dir, out_json):
 
 def aggregate(out_json):
     res = json.load(open(out_json))
+    res = res.get("results", res)                            # verdicts@v1 envelope (or a legacy flat dict)
     agg = Counter(v["verdict"] for v in res.values())
     print("\n=== capability envelope (%d categorifications) ===" % len(res))
     for k, v in sorted(agg.items(), key=lambda kv: -kv[1]):

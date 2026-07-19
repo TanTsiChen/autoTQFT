@@ -18,6 +18,7 @@ for f in files
     spec = JSON.parsefile(path)
     haskey(spec, "labels") || continue                       # belt-and-suspenders: skip non-spec json
     verdict, detail, t = "", "", 0.0
+    data = Dict{String,Any}()                                # structured payload (ADR 0012 boundary)
     if !get(spec, "multiplicity_free", true)
         verdict, detail = "UNSUPPORTED", "matrix-valued R (multiplicity>1)"
     elseif !isempty(get(spec, "unrecognised", String[]))
@@ -26,13 +27,16 @@ for f in files
         try
             t = @elapsed r = verify_modular(path)
             verdict, detail = String(r[1]), r[2]
+            data = length(r) >= 3 ? r[3] : Dict{String,Any}()   # twist_h/rank/gauss/... when braided+
         catch e
             verdict, detail = "ERROR", sprint(showerror, e)[1:min(end, 150)]
         end
     end
-    results[f] = Dict("verdict" => verdict, "detail" => detail, "time" => round(t, digits=2))
+    results[f] = merge(Dict{String,Any}("verdict" => verdict, "detail" => detail,
+                                        "time" => round(t, digits=2)), data)
     println("  ", rpad(f, 26), " -> ", rpad(verdict, 17), "  $(round(t, digits=1))s")
     flush(stdout)
-    open(out, "w") do fh; JSON.print(fh, results); end       # write incrementally (resumable view)
+    # verdicts@v1: a versioned envelope, structured fields per record (never re-parsed from `detail`)
+    open(out, "w") do fh; JSON.print(fh, Dict("schema" => "verdicts@v1", "results" => results)); end
 end
 println("DONE ", length(files), " specs -> ", out)

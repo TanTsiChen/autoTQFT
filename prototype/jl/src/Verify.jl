@@ -173,17 +173,19 @@ function verify_modular(path)
     Cmat = matrix(QQBAR, [labels[j] == dual[labels[i]] ? O : Z for i in 1:n, j in 1:n])
     Tv = [theta[labels[i]] for i in 1:n]
     cc = sum(d[a]^2 * theta[a] for a in labels) / Dtot               # e^{2πic/8} (Gauss sum)
-    # the DERIVED S/T signature: the twist multiset h_a = arg(theta_a)/2pi mod 1 (numeric), for the
-    # closed-loop round-trip -- does the object's own derived S/T reproduce the DB's listed S/T?
+    # the DERIVED S/T signature: the twist multiset h_a = arg(theta_a)/2pi mod 1 (numeric), emitted as a
+    # STRUCTURED field for the closed-loop round-trip (ADR 0012: cross-stack data is a defined structure,
+    # never a prose string the other stack must re-parse) -- does the derived S/T reproduce the DB's S/T?
     twh = sort([mod(angle(cnum(theta[a])) / (2 * pi), 1.0) for a in labels])
-    tfp = "twist_h=[" * join((string(round(x, digits=6)) for x in twh), ",") * "]"
+    braided_data = Dict{String,Any}("rank" => n, "twist_h" => twh, "pseudo_unitary" => pseudo_unitary)
 
     # ---- pre-modular (S degenerate): distinguish symmetric (trivial monodromy) ----
     if iszero(det(S))
         symmetric = all(!Nc(a, b, c) ? true : isone(R(a, b, c) * R(b, a, c))
                         for a in labels, b in labels, c in labels)
         return (su(symmetric ? :symmetric : :premodular),
-                "rank=$n $(symmetric ? "symmetric" : "pre-modular") (S degenerate); pseudo_unitary=$pseudo_unitary $tfp")
+                "rank=$n $(symmetric ? "symmetric" : "pre-modular") (S degenerate); pseudo_unitary=$pseudo_unitary",
+                braided_data)
     end
     # ---- modular consistency (UNIVERSAL, unitary OR not): S symmetric, S^2 = C, (ST)^3 = cc S^2, |Gauss|=1 ----
     S == transpose(S)            || return (:DISPROVED, "modular: S not symmetric")
@@ -191,7 +193,9 @@ function verify_modular(path)
     ST = S * diagonal_matrix(Tv)
     ST * ST * ST == cc * (S * S) || return (:DISPROVED, "modular: (ST)^3 != e^{2πic/8} S^2")
     iszero(cc * conj(cc) - O)    || return (:DISPROVED, "modular: |Gauss| != 1 (central charge ill-defined)")
+    gz = cnum(cc)
     return (pseudo_unitary ? :UMTC : :MTC_nonunitary,               # unitary MTC = UMTC (v1 terminal)
-            "rank=$n e^{2πic/8}=$(cc) unitary=$pseudo_unitary $tfp")
+            "rank=$n e^{2πic/8}=$(cc) unitary=$pseudo_unitary",
+            merge(braided_data, Dict{String,Any}("gauss" => [real(gz), imag(gz)])))
 end
 end

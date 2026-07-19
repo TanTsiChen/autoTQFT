@@ -8,8 +8,9 @@ classifier, which verifies all rank-1..5 categorifications with 0 ERROR:
     ->  require the derived twists to REPRODUCE one of the DB's own listed modular structures
         (AnyonWiki `FusionRings/<ring>/twistfactors`).
 
-It reads the classifier's `verdicts.json` (`verify_batch.jl` emits `twist_h=[...]` in every braided
-verdict's detail) and grades each categorification.  This is the TEST tier: a numeric twist-multiset
+It reads the classifier's `verdicts.json` (`verdicts@v1`: `verify_batch.jl` emits `twist_h` as a
+STRUCTURED array field per braided object, ADR 0012) and grades each categorification.  This is the
+TEST tier: a numeric twist-multiset
 match (tolerance `TOL`), the same tier as `verify_db_roundtrip`; the CERTIFICATE tier (exact S/T
 equality) follows the exact recognition of the DB's own S/T.
 
@@ -74,6 +75,16 @@ def _parse_twist_h(detail):
     return _canon(float(x) for x in m.group(1).split(","))
 
 
+def _twist_fp(v):
+    """The derived twist fingerprint from the STRUCTURED verdict field `twist_h` (ADR 0012: the
+    Julia->Python boundary is structured data, not a prose string to re-parse).  The regex over
+    `detail` is a fallback for legacy pre-`verdicts@v1` files only."""
+    tw = v.get("twist_h")
+    if tw is not None:
+        return _canon(tw) if tw else None
+    return _parse_twist_h(v.get("detail", ""))
+
+
 def _match(our, db_fps):
     """`our` (a canon tuple) matches a DB fingerprint if same length and all sorted pairs within TOL."""
     for fp in db_fps:
@@ -104,21 +115,22 @@ def _db_fps_for(ring, root, cache):
 
 def roundtrip(verdicts_path, root):
     verdicts = json.load(open(verdicts_path))
+    verdicts = verdicts.get("results", verdicts)            # verdicts@v1 envelope (or a legacy flat dict)
     cache = {}
     out = OrderedDict()
     for spec_file in sorted(verdicts):
-        if "__" not in spec_file:                           # a stray non-spec key (e.g. a prior verdicts.json)
+        if "__cat" not in spec_file:                        # skip any non-categorification key (e.g. schema)
             continue
         v = verdicts[spec_file]
         verdict, detail = v.get("verdict", ""), v.get("detail", "")
         ring, cat = _ring_of(spec_file)
         rec = {"ring": ring, "cat": cat, "classifier": verdict}
         if verdict in _MODULAR:
-            our = _parse_twist_h(detail)
+            our = _twist_fp(v)
             db_fps = _db_fps_for(ring, root, cache)
             if our is None:
                 rec["grade"] = "ERROR"
-                rec["detail"] = "modular verdict but no twist_h in detail"
+                rec["detail"] = "modular verdict but no twist_h field (verdicts@v1 contract violated)"
             elif not db_fps:
                 rec["grade"] = "VERIFIED_NO_DB_DATA"
                 rec["roundtrip"] = {"our_twist_fp": list(our), "n_db_structures": 0}

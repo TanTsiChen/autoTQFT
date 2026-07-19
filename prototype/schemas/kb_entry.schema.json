@@ -195,6 +195,10 @@
               "description": "e.g. 'prototype/jl Project+Manifest @ repo commit'"
             }
           }
+        },
+        "parent_payload_sha256": {
+          "type": "string",
+          "description": "sha256 of the parent entry's F payload (canonical sorted JSON) -- integrity pin for NORMALIZED child records that reference instead of copying the parent F-table"
         }
       }
     },

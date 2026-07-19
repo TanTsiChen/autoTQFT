@@ -46,6 +46,16 @@ function verify_fusion_category(path)
         allowed(a, b, c, d, e, f) || continue
         haskey(Ftab, (a, b, c, d, e, f)) || return (:INPUT_INCOMPLETE, "missing F-symbol ($a|$b|$c|$d|$e|$f)")
     end
+    # M1: associator non-degeneracy -- every F-matrix [F^{abc}_d]_{e,f} must be INVERTIBLE (a
+    # degenerate pentagon solution with vanishing blocks is NOT a fusion category; the Python checker
+    # has this check, and without it the solver's degenerate branches certify falsely).
+    for a in labels, b in labels, c in labels, d in labels
+        es = [e for e in labels if Nc(a, b, e) && Nc(e, c, d)]
+        fs = [f for f in labels if Nc(b, c, f) && Nc(a, f, d)]
+        (isempty(es) || length(es) != length(fs)) && continue
+        Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
+        iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+    end
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
         Nc(a, b, f) || continue
         for g in labels; Nc(g, d, e) || continue

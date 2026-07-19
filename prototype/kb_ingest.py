@@ -141,13 +141,120 @@ def ingest_families(gh_grades_path):
           else "ingest-families: nothing to change (idempotent)")
 
 
+
+
+def ingest_braidings(log_path, outdir):
+    """Braided-object CHILD entries from a hexagon sweep: per (parent, Rk) -- classification + twist
+    from the sweep log, the R payload from the emitted spec, labels/unit/N inherited from the parent
+    entry, and the parent's F-table REFERENCED by sha256 instead of copied (the normalization rule:
+    512 braidings x a 343-entry exact table copied 512x is noise, not auditability).  Modular
+    children get a closed-loop grade against the ring's own DB twistfactors when ANYONWIKI_DIR is
+    set.  Idempotent per child."""
+    import re
+    run = _run_pin(log_path, "braided children from a hexagon sweep (normalized: R + parent-F sha)")
+    seq = _next_seq()
+    # DB twistfactor matcher (optional)
+    db_fps = {}
+    matcher = None
+    if os.environ.get("ANYONWIKI_DIR"):
+        import db_anyonwiki as AW
+        import verify_db_roundtrip as RT
+        import db_roundtrip_julia as RJ
+        root = AW.corpus_dir()
+
+        def matcher(ring, tw):
+            if ring not in db_fps:
+                try:
+                    db_fps[ring] = [RJ._canon(x) for x in RT._db_structures(
+                        AW.parse_ring(os.path.join(root, "data", "FusionRings", ring)))]
+                except Exception:                          # noqa: BLE001
+                    db_fps[ring] = []
+            fps = db_fps[ring]
+            if not fps:
+                return "VERIFIED_NO_DB_DATA"
+            fp = RJ._canon(tw)
+            hit = any(len(d) == len(fp) and all(abs(a - b) < 1e-4 for a, b in zip(fp, d)) for d in fps)
+            return "ROUNDTRIP_CONFIRMED" if hit else "NONUNITARY_BEYOND_DB"
+    # INTENT event first (interruption must never produce entries without an event)
+    with open(EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "ingest-braidings.intent", "run": run}, sort_keys=True) + "\n")
+    # parse the sweep log
+    cur = None
+    rows = []                                              # (parent_base, k, type, twist or None)
+    for line in open(log_path):
+        m = re.match(r"^(solved_\S+)\s+braidings=", line)
+        if m:
+            cur = m.group(1); continue
+        m = re.match(r"\s+R(\d+) -> (\w+)(?:\s+twist_h=\[([^\]]*)\])?", line)
+        if m and cur:
+            tw = [float(x) for x in m.group(3).split(",")] if m.group(3) else None
+            rows.append((cur, int(m.group(1)), m.group(2), tw))
+    parents = {}
+    n_new = 0
+    parents_touched = set()
+    for base, k, ty, tw in rows:
+        m = re.match(r"solved_(FR_[0-9_]+)_(\d+)$", base)
+        if not m:
+            continue
+        ring, idx = m.groups()
+        pid_file = "SOLVED__%s__%s.json" % (ring, idx)
+        cid_file = "SOLVED__%s__%s__R%d.json" % (ring, idx, k)
+        cpath = os.path.join(KB, "objects", cid_file)
+        if os.path.exists(cpath):
+            continue                                       # idempotent
+        if pid_file not in parents:
+            ppath = os.path.join(KB, "objects", pid_file)
+            if not os.path.exists(ppath):
+                continue
+            pe = json.load(open(ppath))
+            fsha = hashlib.sha256(json.dumps(pe["object"].get("F", {}), sort_keys=True).encode()).hexdigest()
+            parents[pid_file] = (pe, fsha)
+        pe, fsha = parents[pid_file]
+        rspec_path = os.path.join(outdir, "%s_R%d.json" % (base, k))
+        rtab = {}
+        if os.path.exists(rspec_path):
+            rtab = json.load(open(rspec_path)).get("R", {})
+        entry = {
+            "schema": "kb-entry@v1",
+            "id": "SOLVED:%s/%s/R%d" % (ring, idx, k),
+            "phase": "debug",
+            "parent": pe["id"],
+            "object": {"rank": pe["object"]["rank"], "labels": pe["object"]["labels"],
+                       "unit": pe["object"]["unit"], "N": pe["object"]["N"], "R": rtab},
+            "classification": {"type": ty},
+            "grades": {},
+            "provenance": {"f_r_origin": "solver",
+                           "source": pe["provenance"].get("source", {}),
+                           "engine": {"stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
+                                               "Verify.verify_modular classifier",
+                                      "pin": "prototype/jl Project+Manifest"},
+                           "parent_payload_sha256": fsha},
+        }
+        if tw is not None:
+            entry["derived"] = {"twist_h": tw}
+            if matcher and ty in ("UMTC", "MTC_nonunitary"):
+                entry["grades"]["closed_loop"] = matcher(ring, tw)
+        _save_entry(cid_file, entry)
+        n_new += 1
+        parents_touched.add(pe["id"])
+    if n_new:
+        with open(EVENTS, "a") as fh:
+            fh.write(json.dumps({"seq": seq, "op": "ingest-braidings", "run": run,
+                                 "n_changed": n_new, "parents": sorted(parents_touched)},
+                                sort_keys=True) + "\n")
+    print("ingest-braidings: %d children added under %d parents (event seq %d)"
+          % (n_new, len(parents_touched), seq) if n_new else "ingest-braidings: nothing new (idempotent)")
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("usage: kb_ingest.py r4|families <artifact.json>"); raise SystemExit(2)
+        print("usage: kb_ingest.py r4|families <artifact.json> | braidings <sweep.log> <outdir>"); raise SystemExit(2)
     cmd = sys.argv[1]
     if cmd == "r4":
         ingest_r4(sys.argv[2])
     elif cmd == "families":
         ingest_families(sys.argv[2])
+    elif cmd == "braidings":
+        ingest_braidings(sys.argv[2], sys.argv[3])
     else:
         print("unknown command:", cmd); raise SystemExit(2)

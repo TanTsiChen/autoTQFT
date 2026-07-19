@@ -167,7 +167,17 @@ function solve_pentagon(labels, unit, Nc)
     isempty(keys) && return [Dict{NTuple{6,String},Nemo.QQBarFieldElem}()]   # trivial ring: unique empty F
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
     R, vars, gens = pentagon_system(labels, unit, Nc, keys, fixed)
-    G = Singular.std(Singular.Ideal(R, gens))
+    # stdfglm = degrevlex std + FGLM conversion to the ring's lex ordering -- orders of magnitude
+    # faster than a direct lex std on the larger pentagon systems (e.g. FR_3_1_0_3's 64 variables:
+    # lex-direct grinds >15 min, stdfglm is seconds -- same escalation the Python Singular path used).
+    # Requires 0-dim (ours are by gauge-fix design); fall back to direct std if it errors.
+    G = try
+        Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
+        Gf.isGB = true       # library procs return plain ideals; the result IS a lex GB -- mark it
+        Gf
+    catch
+        Singular.std(Singular.Ideal(R, gens))
+    end
     Singular.dimension(G) == 0 || return nothing
     raw = solutions_from_gb(G, length(keys))
     raw === nothing && return nothing

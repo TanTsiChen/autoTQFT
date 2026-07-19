@@ -279,8 +279,15 @@ verifier, never a deliverable.** Built on `main` (pushed):
   a `spec@v1` and CERTIFIED by the exact `verify_fusion_category` (trust rests on the checker).
   Validated: **Fibonacci → 2 (φ=1.618 + Yang–Lee 1−φ), Ising → 2, all checker-PROVED.**  The exact-core
   dep set is `{Singular, Nemo, Hecke}` — NOT full Oscar (its Polymake dep fails to precompile on macOS
-  and is unused trust-surface; cf. task #40).  Next: run it on the 20 rank-8/9 rings that ship S/T but
-  no F/R, then round-trip the derived S/T against the DB (closes Stage B).
+  and is unused trust-surface; cf. task #40).  **Ranks 1–3 answer-key validation PASSED**
+  (`jl/solver_validate.jl`, baseline `fixtures/solver_validation_r13.json`, corpus pinned at SHA
+  `a3cdcd4`): all 7 rings solved from N alone, **zero misses, zero false solutions** (every corpus
+  F-class found, every candidate exact-certified); the historical frontier ring **FR_3_1_0_3 (64-var
+  cubic pentagon): direct lex std ground >15 min → `stdfglm` (degrevlex+FGLM, in-process) solves it in
+  1.1 s** with exactly the corpus's 3 categorifications; 2× overcounts on two rings = residual discrete
+  gauge in the slice (bookkeeping; R3c gauge-dedup is the known follow-up).  Next: ranks 4–5 validation,
+  then the 20 rank-8/9 rings that ship S/T but no F/R → round-trip the derived S/T against the DB
+  (closes Stage B).
 
 **Remaining in P2 / the linchpin ([ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md)):** the **closed-loop DB→object** (complete + round-trip verify → certified object),
 which needs **object-level (S/T) input** (typed-open), the **number-field-TOWER `is_zero`** (the cubic

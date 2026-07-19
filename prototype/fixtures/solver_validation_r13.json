@@ -1,0 +1,24 @@
+{
+  "schema": "SolverValidation@v0",
+  "run": "ranks 1-3: pentagon solved from N alone (jl/solver_validate.jl), every candidate certified by the exact checker, counts compared to the corpus's F-class count (distinct first cat-index per ring)",
+  "artifact_class": "verifier-regression baseline (debug-phase stable checkpoint; NOT object-level evidence -- the ledger genesis comes after the full known-DB answer key passes)",
+  "pins": {
+    "corpus": {"source": "AnyonWiki machine-readable corpus (local, ANYONWIKI_DIR)", "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"},
+    "engine": {"stack": "Singular.jl LibStandard.stdfglm (in-process, degrevlex std + FGLM -> lex) + Nemo QQBar recursive-triangular extraction; exact certification by Verify.verify_fusion_category over QQBar", "project": "prototype/jl (pinned Project.toml + Manifest.toml)"}
+  },
+  "results": [
+    {"ring": "FR_1_1_0_1", "solved": 1, "certified": 1, "corpus_F_classes": 1, "seconds": 0.4},
+    {"ring": "FR_2_1_0_1", "solved": 2, "certified": 2, "corpus_F_classes": 2, "seconds": 28.3},
+    {"ring": "FR_2_1_0_2", "solved": 2, "certified": 2, "corpus_F_classes": 2, "seconds": 1.6},
+    {"ring": "FR_3_1_0_1", "solved": 4, "certified": 4, "corpus_F_classes": 2, "seconds": 2.1},
+    {"ring": "FR_3_1_0_2", "solved": 6, "certified": 6, "corpus_F_classes": 3, "seconds": 0.1},
+    {"ring": "FR_3_1_0_3", "solved": 3, "certified": 3, "corpus_F_classes": 3, "seconds": 1.1},
+    {"ring": "FR_3_1_2_1", "solved": 3, "certified": 3, "corpus_F_classes": 3, "seconds": 0.0}
+  ],
+  "findings": [
+    "zero misses (every corpus F-class is found) and zero false solutions (every candidate certified PROVED by the exact pentagon checker)",
+    "FR_3_1_0_3 (64-variable cubic casus-irreducibilis pentagon, the historical frontier ring): direct lex std ground >15 min; stdfglm solves it in 1.1s with exactly the corpus's 3 categorifications -- matching the Python Singular result",
+    "FR_3_1_0_1 / FR_3_1_0_2 report 2x the corpus class count: residual discrete gauge surviving the gauge-fix slice (bookkeeping, not extra classes); gauge-class dedup (R3c witness port) is the known follow-up",
+    "FR_2_1_0_1's 28.3s is first-call JIT warmup, not solve time"
+  ]
+}

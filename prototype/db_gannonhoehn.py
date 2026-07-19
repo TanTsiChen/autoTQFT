@@ -145,6 +145,56 @@ def crosscheck(recs, report_path=None):
     return rows
 
 
+
+
+def load_our_modular_fps(kb_dir):
+    """Our verified modular fingerprints from the committed KB: (rank, h-multiset) -> [(id, type)]."""
+    fps = {}
+    for path in glob.glob(os.path.join(kb_dir, "objects", "*.json")):
+        e = json.load(open(path))
+        tw = (e.get("derived") or {}).get("twist_h")
+        ty = e.get("classification", {}).get("type")
+        if tw and ty in ("UMTC", "MTC_nonunitary"):
+            key = (e["object"]["rank"], tuple(sorted(round(float(x) % 1, 5) for x in tw)))
+            fps.setdefault(key, []).append((e["id"], ty))
+    return fps
+
+
+def grade_all(recs, kb_dir, full_lo=1, full_hi=5):
+    """The ONE-BY-ONE grading of EVERY GH entry (the #42 union-bar direction GH -> ours): each entry
+    gets its own verdict -- nothing sampled, nothing skipped.  Grades:
+      SELFCHECK_FAIL         internal inconsistency (listed issues)
+      REPRODUCED_BY_OURS     (rank, h-multiset) matches a verified modular entry in our KB
+      IN_REACH_UNMATCHED     rank within our full-coverage window but no match -> a FINDING bucket
+                             (candidate explanations: multiplicity>1 ring / conjugate convention /
+                             coverage hole -- to investigate, never silently absorbed)
+      BEYOND_CURRENT_REACH   rank beyond current coverage -- honest, upgradeable as coverage grows
+    Deterministic; re-run as coverage grows (the KB pin dates the snapshot)."""
+    ours = load_our_modular_fps(kb_dir)
+    rows = []
+    for rid in sorted(recs):
+        r = recs[rid]
+        issues = []
+        if not (r["rank"] == len(r["weights"]) and (not r["qdims"] or r["rank"] == len(r["qdims"]))):
+            issues.append("rank != #weights/#qdims")
+        if all(h % 1 != 0 for h in r["weights"]):
+            issues.append("no vacuum weight")
+        hit = ours.get((r["rank"], _h_fp(r["weights"])), [])
+        if issues:
+            grade = "SELFCHECK_FAIL"
+        elif hit:
+            grade = "REPRODUCED_BY_OURS"
+        elif full_lo <= r["rank"] <= full_hi:
+            grade = "IN_REACH_UNMATCHED"
+        else:
+            grade = "BEYOND_CURRENT_REACH"
+        rows.append({"id": rid, "rank": r["rank"], "grade": grade, "issues": issues,
+                     "matched_ours": sorted(i for i, _ in hit),
+                     "kac_common_mode": r["kac_common_mode"]})
+    return rows
+
+
+
 if __name__ == "__main__":
     root = corpus_dir()
     if not root:
@@ -162,6 +212,25 @@ if __name__ == "__main__":
         print("self-check: %d conjugate pairs checked; %d FAILURES" % (n_conj, len(bad)))
         for rid, why in bad[:10]:
             print("   FAIL %-20s %s" % (rid, why))
+    if mode == "grade":
+        kb = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
+        rows = grade_all(recs, kb)
+        from collections import Counter
+        agg = Counter(r["grade"] for r in rows)
+        print("one-by-one grades over %d entries: %s" % (len(rows), dict(agg)))
+        for r in rows:
+            if r["grade"] == "SELFCHECK_FAIL":
+                print("   FAIL %-20s %s" % (r["id"], r["issues"]))
+        by_rank = Counter((r["rank"], r["grade"]) for r in rows)
+        for rk in sorted({r["rank"] for r in rows}):
+            parts = ", ".join("%s=%d" % (g, by_rank[(rk, g)]) for g in
+                              ("REPRODUCED_BY_OURS", "IN_REACH_UNMATCHED", "BEYOND_CURRENT_REACH", "SELFCHECK_FAIL")
+                              if by_rank.get((rk, g)))
+            print("   rank %-3d %s" % (rk, parts))
+        import sys as _s
+        if len(_s.argv) > 2:
+            json.dump({"schema": "GHOneByOne@v0", "n": len(rows), "rows": rows}, open(_s.argv[2], "w"), indent=1)
+            print("wrote", _s.argv[2])
     if mode in ("cross", "both"):
         rows = crosscheck(recs)
         matched = [r for r in rows if r["gh_matches"]]

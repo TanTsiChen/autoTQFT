@@ -1,0 +1,4107 @@
+{
+ "schema": "GHOneByOne@v0",
+ "run": "the ONE-BY-ONE grading of EVERY Gannon-Hoehn entry (the #42 union-bar direction GH -> ours): 476/476 entries, each with its own verdict; nothing sampled, nothing skipped",
+ "artifact_class": "verifier-regression / union-bar baseline (debug-phase); DETERMINISTIC -- re-run as coverage grows (rank 6-7 chain running, rank 8-9 in progress)",
+ "pins": {
+  "gh_mirror": "local ~ (gannon-hoehn mirror, 476 .std records; per-file sha256 manifest pending task #41)",
+  "kb": "kb/ @ repo (ranks 1-5 modular fingerprints; coverage window full_lo=1..full_hi=5)"
+ },
+ "aggregate": {
+  "REPRODUCED_BY_OURS": 85,
+  "IN_REACH_UNMATCHED": 3,
+  "BEYOND_CURRENT_REACH": 387,
+  "SELFCHECK_FAIL": 1
+ },
+ "findings": [
+  "85 REPRODUCED_BY_OURS (ranks 1-5), 387 BEYOND_CURRENT_REACH (ranks 6-100+, honest + upgradeable), 1 SELFCHECK_FAIL (lee_yang-.qu2, the known by-hand inconsistency), 3 IN_REACH_UNMATCHED -- ALL THREE resolved onto KNOWN capability walls:",
+  "kmE8_3 (h={0,2/11,5/11,9/11,10/11}, c=72/11) and kmF4_2 (h={0,1/11,2/11,6/11,9/11}, c=16/11) are EXACTLY FR_5_1_0_10's two DB structures -- the 11th-root recognition frontier (recognize_minpoly_hp maxdeg 8 < phi(11)=10); the maxdeg 8->16 upgrade resolves both",
+  "5fieldsx (h={0,1/7,3/7,6/7,6/7}, c=18/7, qdims ~ (1, 2.247, 2.247, 2.802, 4.049), 'mentioned by E. Rowell, G.H. by Hand'): its qdims match NO multiplicity-free rank-5 ring (AnyonWiki's mult-free enumeration is complete and L0-cross-matched) => a MULTIPLICITY>1 fusion ring -- outside the v1 multiplicity-free scope; upgrades when the multiplicity capability (inside the theory-completion bar, ADR 0013 D3.4) lands. N-level confirmation pending (its .std has no %fusion block; the .m Magma file may carry the tensor)",
+  "zero unexplained mismatches: the GH direction of the union bar is now green modulo the two known walls"
+ ],
+ "rows": [
+  {
+   "id": "3fieldsx",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_3/cat_1_2_1"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "4fieldsx",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_6/cat_1_2_1"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "5fieldsx",
+   "rank": 5,
+   "grade": "IN_REACH_UNMATCHED",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "N1min1",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "e6double",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-1-1-1",
+   "rank": 1,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_1_1_0_1/cat_1_1_1"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-10-16-1",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-12-14-1",
+   "rank": 14,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-12-32-1",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-12-32-2",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-120-39-1",
+   "rank": 39,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-14-28-1",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-16-46-1",
+   "rank": 46,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-16-46-2",
+   "rank": 46,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-16-46-3",
+   "rank": 46,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-168-32-1",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-168-54-1",
+   "rank": 54,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-18-44-1",
+   "rank": 44,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-18-44-2",
+   "rank": 44,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-2-4-1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_4_1",
+    "AW:FR_4_1_0_1/cat_2_4_2",
+    "AW:FR_4_1_0_1/cat_2_4_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-20-22-1",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-21-25-1",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-24-21-1",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-24-42-1",
+   "rank": 42,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-24-56-1",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-3-9-1",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-36-36-1",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-4-16-1",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-4-16-2",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-42-44-1",
+   "rank": 44,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-48-56-1",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-48-56-2",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-5-25-1",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-52-58-1",
+   "rank": 58,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-55-49-1",
+   "rank": 49,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-56-58-1",
+   "rank": 58,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-6-36-1",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-6-8-1",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-60-22-1",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-7-49-1",
+   "rank": 49,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-72-32-1",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-72-60-1",
+   "rank": 60,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-8-22-1",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "finiteGr-8-22-2",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "haagerup12",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_1_1",
+    "AW:FR_3_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising1-",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_4_1",
+    "AW:FR_3_1_0_1/cat_1_4_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising2",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_3_1",
+    "AW:FR_3_1_0_1/cat_2_3_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising3",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_1_1",
+    "AW:FR_3_1_0_1/cat_2_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising4",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_3_1",
+    "AW:FR_3_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "ising4.lee_yang-",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "kmA10_1",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA10_2",
+   "rank": 66,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA10_3",
+   "rank": 286,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA11_1",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA11_2",
+   "rank": 78,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA11_3",
+   "rank": 364,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA12_1",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA12_2",
+   "rank": 91,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA13_1",
+   "rank": 14,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA13_2",
+   "rank": 105,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA14_1",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA14_2",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA15_1",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA15_2",
+   "rank": 136,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA16_1",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA16_2",
+   "rank": 153,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA17_1",
+   "rank": 18,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA17_2",
+   "rank": 171,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA18_1",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA18_2",
+   "rank": 190,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA19_1",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA19_2",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_1",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_1/cat_1_1_1",
+    "AW:FR_2_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_10",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_2",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_3_1",
+    "AW:FR_3_1_0_1/cat_2_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_3",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_2/cat_1_1_1",
+    "AW:FR_4_1_0_2/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_4",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_0_3/cat_2_2_1",
+    "AW:FR_5_1_0_3/cat_2_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_5",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_6",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_7",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_8",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA1_9",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA20_1",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA20_2",
+   "rank": 231,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA21_1",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA21_2",
+   "rank": 253,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA22_1",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA22_2",
+   "rank": 276,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA23_1",
+   "rank": 24,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA23_2",
+   "rank": 300,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA24_1",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA24_2",
+   "rank": 325,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_2_1/cat_1_1_1",
+    "AW:FR_3_1_2_1/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_10",
+   "rank": 66,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_2",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_3",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_4",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_5",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_6",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_7",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_8",
+   "rank": 45,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA2_9",
+   "rank": 55,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_1_1",
+    "AW:FR_4_1_2_1/cat_1_1_2",
+    "AW:FR_4_1_2_1/cat_1_1_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_10",
+   "rank": 286,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_2",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_3",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_4",
+   "rank": 35,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_5",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_6",
+   "rank": 84,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_7",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_8",
+   "rank": 165,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA3_9",
+   "rank": 220,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_1",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_4_1/cat_1_1_1",
+    "AW:FR_5_1_4_1/cat_1_1_2",
+    "AW:FR_5_1_4_1/cat_1_1_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_2",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_3",
+   "rank": 35,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_4",
+   "rank": 70,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_5",
+   "rank": 126,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_6",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_7",
+   "rank": 330,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA4_8",
+   "rank": 495,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA5_1",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA5_2",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA5_3",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA5_4",
+   "rank": 126,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA5_5",
+   "rank": 252,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA6_1",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA6_2",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA6_3",
+   "rank": 84,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA6_4",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA6_5",
+   "rank": 462,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA7_1",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA7_2",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA7_3",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA7_4",
+   "rank": 330,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA7_5",
+   "rank": 792,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA8_1",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA8_2",
+   "rank": 45,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA8_3",
+   "rank": 165,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA8_4",
+   "rank": 495,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA9_1",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA9_2",
+   "rank": 55,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmA9_3",
+   "rank": 220,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB10_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_1_1",
+    "AW:FR_3_1_0_1/cat_2_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB10_2",
+   "rank": 14,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB10_3",
+   "rank": 34,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB11_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_3_1",
+    "AW:FR_3_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB11_2",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB11_3",
+   "rank": 37,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB12_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_2_1",
+    "AW:FR_3_1_0_1/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB12_2",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB12_3",
+   "rank": 40,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB13_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_4_1",
+    "AW:FR_3_1_0_1/cat_2_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB13_2",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB13_3",
+   "rank": 43,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB14_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_2_1",
+    "AW:FR_3_1_0_1/cat_2_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB14_2",
+   "rank": 18,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB14_3",
+   "rank": 46,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB15_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_4_1",
+    "AW:FR_3_1_0_1/cat_1_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB15_2",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB16_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_1_1",
+    "AW:FR_3_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB16_2",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB17_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_3_1",
+    "AW:FR_3_1_0_1/cat_2_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB17_2",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB18_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_1_1",
+    "AW:FR_3_1_0_1/cat_2_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB18_2",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB19_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_3_1",
+    "AW:FR_3_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB19_2",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB20_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_2_1",
+    "AW:FR_3_1_0_1/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB20_2",
+   "rank": 24,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB21_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_4_1",
+    "AW:FR_3_1_0_1/cat_2_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB21_2",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB22_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_2_1",
+    "AW:FR_3_1_0_1/cat_2_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB22_2",
+   "rank": 26,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB23_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_4_1",
+    "AW:FR_3_1_0_1/cat_1_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB23_2",
+   "rank": 27,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB24_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_1_1",
+    "AW:FR_3_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB24_2",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_1_1",
+    "AW:FR_3_1_0_1/cat_2_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_10",
+   "rank": 66,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_2",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_3",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_4",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_5",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_6",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_7",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_8",
+   "rank": 45,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB2_9",
+   "rank": 55,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_3_1",
+    "AW:FR_3_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_10",
+   "rank": 161,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_2",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_3",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_4",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_5",
+   "rank": 34,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_6",
+   "rank": 50,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_7",
+   "rank": 70,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_8",
+   "rank": 95,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB3_9",
+   "rank": 125,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_2_1",
+    "AW:FR_3_1_0_1/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_10",
+   "rank": 336,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_2",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_3",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_4",
+   "rank": 30,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_5",
+   "rank": 50,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_6",
+   "rank": 80,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_7",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_8",
+   "rank": 175,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB4_9",
+   "rank": 245,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB5_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_4_1",
+    "AW:FR_3_1_0_1/cat_2_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB5_2",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB5_3",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB5_4",
+   "rank": 39,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB5_5",
+   "rank": 69,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB6_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_2_1",
+    "AW:FR_3_1_0_1/cat_2_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB6_2",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB6_3",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB6_4",
+   "rank": 49,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB6_5",
+   "rank": 91,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB7_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_4_1",
+    "AW:FR_3_1_0_1/cat_1_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB7_2",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB7_3",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB7_4",
+   "rank": 60,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB7_5",
+   "rank": 116,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB8_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_1_1",
+    "AW:FR_3_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB8_2",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB8_3",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB8_4",
+   "rank": 72,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB8_5",
+   "rank": 144,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB9_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_2_3_1",
+    "AW:FR_3_1_0_1/cat_2_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB9_2",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB9_3",
+   "rank": 31,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB9_4",
+   "rank": 85,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmB9_5",
+   "rank": 175,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC10_1",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC10_2",
+   "rank": 66,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC10_3",
+   "rank": 286,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC11_1",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC11_2",
+   "rank": 78,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC11_3",
+   "rank": 364,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC12_1",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC12_2",
+   "rank": 91,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC12_3",
+   "rank": 455,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC13_1",
+   "rank": 14,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC13_2",
+   "rank": 105,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC14_1",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC14_2",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC15_1",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC15_2",
+   "rank": 136,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC16_1",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC16_2",
+   "rank": 153,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC17_1",
+   "rank": 18,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC17_2",
+   "rank": 171,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC18_2",
+   "rank": 190,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC19_1",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC19_2",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC20_1",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC20_2",
+   "rank": 231,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC21_1",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC21_2",
+   "rank": 253,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC22_1",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC22_2",
+   "rank": 276,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC23_1",
+   "rank": 24,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC23_2",
+   "rank": 300,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC24_1",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC24_2",
+   "rank": 325,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_2/cat_1_2_1",
+    "AW:FR_4_1_0_2/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_10",
+   "rank": 286,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_2",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_3",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_4",
+   "rank": 35,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_5",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_6",
+   "rank": 84,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_7",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC3_8",
+   "rank": 165,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_1",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_0_3/cat_2_1_1",
+    "AW:FR_5_1_0_3/cat_2_1_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_2",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_3",
+   "rank": 35,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_4",
+   "rank": 70,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_5",
+   "rank": 126,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_6",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC4_7",
+   "rank": 330,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC5_1",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC5_2",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC5_3",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC5_4",
+   "rank": 126,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC5_5",
+   "rank": 252,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC6_1",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC6_2",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC6_3",
+   "rank": 84,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC6_4",
+   "rank": 210,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC7_1",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC7_2",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC7_3",
+   "rank": 120,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC7_4",
+   "rank": 330,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC8_1",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC8_2",
+   "rank": 45,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC8_3",
+   "rank": 165,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC9_1",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC9_2",
+   "rank": 55,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmC9_3",
+   "rank": 220,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD10_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_1_4_1",
+    "AW:FR_4_1_0_1/cat_1_4_2",
+    "AW:FR_4_1_0_1/cat_1_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD10_2",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD10_3",
+   "rank": 48,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD11_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_1_1",
+    "AW:FR_4_1_2_1/cat_1_1_2",
+    "AW:FR_4_1_2_1/cat_1_1_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD11_2",
+   "rank": 18,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD11_3",
+   "rank": 52,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD12_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_5_1",
+    "AW:FR_4_1_0_1/cat_2_5_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD12_2",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD12_3",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD13_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_2_1",
+    "AW:FR_4_1_2_1/cat_1_2_2",
+    "AW:FR_4_1_2_1/cat_1_2_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD13_2",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD13_3",
+   "rank": 60,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD14_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_1_2_2",
+    "AW:FR_4_1_0_1/cat_1_3_1",
+    "AW:FR_4_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD14_2",
+   "rank": 21,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD14_3",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD15_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_4_1",
+    "AW:FR_4_1_2_1/cat_1_4_2",
+    "AW:FR_4_1_2_1/cat_1_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD15_2",
+   "rank": 22,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD16_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_4_1",
+    "AW:FR_4_1_0_1/cat_2_4_2",
+    "AW:FR_4_1_0_1/cat_2_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD16_2",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD17_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_3_1",
+    "AW:FR_4_1_2_1/cat_1_3_2",
+    "AW:FR_4_1_2_1/cat_1_3_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD17_2",
+   "rank": 24,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD18_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_1_4_1",
+    "AW:FR_4_1_0_1/cat_1_4_2",
+    "AW:FR_4_1_0_1/cat_1_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD18_2",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD19_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_1_1",
+    "AW:FR_4_1_2_1/cat_1_1_2",
+    "AW:FR_4_1_2_1/cat_1_1_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD19_2",
+   "rank": 26,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD20_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_5_1",
+    "AW:FR_4_1_0_1/cat_2_5_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD20_2",
+   "rank": 27,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD21_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_2_1",
+    "AW:FR_4_1_2_1/cat_1_2_2",
+    "AW:FR_4_1_2_1/cat_1_2_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD21_2",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD22_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_1_2_2",
+    "AW:FR_4_1_0_1/cat_1_3_1",
+    "AW:FR_4_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD22_2",
+   "rank": 29,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD23_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_4_1",
+    "AW:FR_4_1_2_1/cat_1_4_2",
+    "AW:FR_4_1_2_1/cat_1_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD23_2",
+   "rank": 30,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD24_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_4_1",
+    "AW:FR_4_1_0_1/cat_2_4_2",
+    "AW:FR_4_1_0_1/cat_2_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD24_2",
+   "rank": 31,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_5_1",
+    "AW:FR_4_1_0_1/cat_2_5_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_2",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_3",
+   "rank": 24,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_4",
+   "rank": 46,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_5",
+   "rank": 80,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_6",
+   "rank": 130,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_7",
+   "rank": 200,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD4_8",
+   "rank": 295,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD5_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_2_1",
+    "AW:FR_4_1_2_1/cat_1_2_2",
+    "AW:FR_4_1_2_1/cat_1_2_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD5_2",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD5_3",
+   "rank": 28,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD5_4",
+   "rank": 58,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD5_5",
+   "rank": 108,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD6_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_1_2_2",
+    "AW:FR_4_1_0_1/cat_1_3_1",
+    "AW:FR_4_1_0_1/cat_1_3_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD6_2",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD6_3",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD6_4",
+   "rank": 71,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD6_5",
+   "rank": 140,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD7_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_4_1",
+    "AW:FR_4_1_2_1/cat_1_4_2",
+    "AW:FR_4_1_2_1/cat_1_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD7_2",
+   "rank": 14,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD7_3",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD7_4",
+   "rank": 85,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD7_5",
+   "rank": 176,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD8_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_4_1",
+    "AW:FR_4_1_0_1/cat_2_4_2",
+    "AW:FR_4_1_0_1/cat_2_4_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD8_2",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD8_3",
+   "rank": 40,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD8_4",
+   "rank": 100,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD8_5",
+   "rank": 216,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD9_1",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_3_1",
+    "AW:FR_4_1_2_1/cat_1_3_2",
+    "AW:FR_4_1_2_1/cat_1_3_3"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD9_2",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD9_3",
+   "rank": 44,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD9_4",
+   "rank": 116,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmD9_5",
+   "rank": 260,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE6_1",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_2_1/cat_1_2_1",
+    "AW:FR_3_1_2_1/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE6_2",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE6_3",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE6_4",
+   "rank": 42,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE6_5",
+   "rank": 78,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE7_1",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_1/cat_1_2_1",
+    "AW:FR_2_1_0_1/cat_1_2_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE7_2",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE7_3",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE7_4",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE7_5",
+   "rank": 44,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE8_1",
+   "rank": 1,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_1_1_0_1/cat_1_1_1"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE8_2",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_0_1/cat_1_4_1",
+    "AW:FR_3_1_0_1/cat_1_4_2"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE8_3",
+   "rank": 5,
+   "grade": "IN_REACH_UNMATCHED",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE8_4",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmE8_5",
+   "rank": 15,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_1",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_2/cat_1_2_1"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_10",
+   "rank": 147,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_2",
+   "rank": 5,
+   "grade": "IN_REACH_UNMATCHED",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_3",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_4",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_5",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_6",
+   "rank": 39,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_7",
+   "rank": 56,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_8",
+   "rank": 80,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmF4_9",
+   "rank": 109,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_1",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_2/cat_1_1_1"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_10",
+   "rank": 36,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_2",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_6/cat_1_1_1"
+   ],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_3",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_4",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_5",
+   "rank": 12,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_6",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_7",
+   "rank": 20,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_8",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "kmG2_9",
+   "rank": 30,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": true
+  },
+  {
+   "id": "lee_yang",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_2/cat_1_1_1"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "lee_yang-.qu2",
+   "rank": 6,
+   "grade": "SELFCHECK_FAIL",
+   "issues": [
+    "rank != #weights/#qdims"
+   ],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "lee_yang.3fieldsx-",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "lee_yang.min3fac5",
+   "rank": 10,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "min3fac5",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_0_3/cat_1_1_1",
+    "AW:FR_5_1_0_3/cat_1_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn13",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn16",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn16-",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn17",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn25",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn29",
+   "rank": 29,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn32",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn32-",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn37",
+   "rank": 37,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn4",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_2_1",
+    "AW:FR_4_1_2_1/cat_1_2_2",
+    "AW:FR_4_1_2_1/cat_1_2_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn4-",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_1_1",
+    "AW:FR_4_1_2_1/cat_1_1_2",
+    "AW:FR_4_1_2_1/cat_1_1_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn41",
+   "rank": 41,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn5",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_4_1/cat_1_1_1",
+    "AW:FR_5_1_4_1/cat_1_1_2",
+    "AW:FR_5_1_4_1/cat_1_1_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn64",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn64-",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn8",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qn8-",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs11",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs11-",
+   "rank": 11,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs13",
+   "rank": 13,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs16",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs16-",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs17",
+   "rank": 17,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs19",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs19-",
+   "rank": 19,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs2",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_1/cat_1_1_1",
+    "AW:FR_2_1_0_1/cat_1_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs2-",
+   "rank": 2,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_2_1_0_1/cat_1_2_1",
+    "AW:FR_2_1_0_1/cat_1_2_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs2-.lee_yang",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_2/cat_1_1_1",
+    "AW:FR_4_1_0_2/cat_1_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs23",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs23-",
+   "rank": 23,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs25",
+   "rank": 25,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs27",
+   "rank": 27,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs27-",
+   "rank": 27,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs29",
+   "rank": 29,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs3",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_2_1/cat_1_1_1",
+    "AW:FR_3_1_2_1/cat_1_1_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs3-",
+   "rank": 3,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_3_1_2_1/cat_1_2_1",
+    "AW:FR_3_1_2_1/cat_1_2_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs3-.lee_yang",
+   "rank": 6,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs3.3fieldsx-",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs31",
+   "rank": 31,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs31-",
+   "rank": 31,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs32",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs32-",
+   "rank": 32,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs37",
+   "rank": 37,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs4",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_3_1",
+    "AW:FR_4_1_2_1/cat_1_3_2",
+    "AW:FR_4_1_2_1/cat_1_3_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs4-",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_2_1/cat_1_4_1",
+    "AW:FR_4_1_2_1/cat_1_4_2",
+    "AW:FR_4_1_2_1/cat_1_4_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs41",
+   "rank": 41,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs43",
+   "rank": 43,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs43-",
+   "rank": 43,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs47",
+   "rank": 47,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs47-",
+   "rank": 47,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs49",
+   "rank": 49,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs49-",
+   "rank": 49,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs5",
+   "rank": 5,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_5_1_4_1/cat_1_2_1",
+    "AW:FR_5_1_4_1/cat_1_2_2",
+    "AW:FR_5_1_4_1/cat_1_2_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs64",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs64-",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs7",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs7-",
+   "rank": 7,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs8",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs8-",
+   "rank": 8,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs9",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qs9-",
+   "rank": 9,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qu2",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_4_1",
+    "AW:FR_4_1_0_1/cat_2_4_2",
+    "AW:FR_4_1_0_1/cat_2_4_3"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qu4",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qu8",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qv2",
+   "rank": 4,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_4_1_0_1/cat_2_5_1",
+    "AW:FR_4_1_0_1/cat_2_5_2"
+   ],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qv4",
+   "rank": 16,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "qv8",
+   "rank": 64,
+   "grade": "BEYOND_CURRENT_REACH",
+   "issues": [],
+   "matched_ours": [],
+   "kac_common_mode": false
+  },
+  {
+   "id": "trivial",
+   "rank": 1,
+   "grade": "REPRODUCED_BY_OURS",
+   "issues": [],
+   "matched_ours": [
+    "AW:FR_1_1_0_1/cat_1_1_1"
+   ],
+   "kac_common_mode": false
+  }
+ ]
+}

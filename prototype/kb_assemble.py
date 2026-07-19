@@ -85,6 +85,46 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
                       "type": entry["classification"]["type"],
                       "grade": entry["grades"].get("closed_loop", ""), "file": "objects/" + fn})
 
+    return index
+
+
+def assemble_solved(solved_dir, out_dir, note, corpus_sha):
+    """SOLVER-produced candidates -> SOLVED:<ring>/<k> entries (f_r_origin=solver, pre-gauge-dedup).
+    The F-data here exists in NO external DB -- the first fully-ours records (storage ruling)."""
+    os.makedirs(os.path.join(out_dir, "objects"), exist_ok=True)
+    index = []
+    for path in sorted(glob.glob(os.path.join(solved_dir, "solved_*.json"))):
+        stem = os.path.basename(path)[len("solved_"):-len(".json")]
+        ring, k = stem.rsplit("_", 1)
+        raw = open(path, "rb").read()
+        spec = json.loads(raw)
+        entry = {
+            "schema": "kb-entry@v1",
+            "id": "SOLVED:%s/%s" % (ring, k),
+            "phase": "debug",
+            "object": {"rank": len(spec["labels"]), "labels": spec["labels"], "unit": spec["unit"],
+                       "N": spec["N"], "F": spec["F"], "R": spec.get("R", {})},
+            "classification": {"type": "pentagon_PROVED", "detail": note},
+            "grades": {"notes": ["pre-gauge-dedup slice candidate (class dedup pending the R3c port)"]},
+            "provenance": {
+                "f_r_origin": "solver",
+                "source": {"corpus": "AnyonWiki", "git_sha": corpus_sha,
+                           "spec_sha256": hashlib.sha256(raw).hexdigest()},
+                "engine": {"stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
+                                    "Verify.verify_fusion_category",
+                           "pin": "prototype/jl Project+Manifest"},
+            },
+        }
+        jsonschema.validate(entry, KB_SCHEMA)
+        fn = "SOLVED__%s__%s.json" % (ring, k)
+        with open(os.path.join(out_dir, "objects", fn), "w") as fh:
+            json.dump(entry, fh, indent=1, sort_keys=True)
+        index.append({"id": entry["id"], "rank": entry["object"]["rank"],
+                      "type": "pentagon_PROVED", "grade": "", "file": "objects/" + fn})
+    return index
+
+
+def write_index(out_dir, index):
     with open(os.path.join(out_dir, "index.json"), "w") as fh:
         json.dump({"schema": "kb-index@v1", "phase": "debug", "n": len(index), "entries": index},
                   fh, indent=1, sort_keys=True)
@@ -97,4 +137,9 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print(__doc__.strip().splitlines()[-4].strip()); raise SystemExit(2)
-    assemble(sys.argv[1], sys.argv[2], os.environ.get("CORPUS_SHA", "unpinned"))
+    sha = os.environ.get("CORPUS_SHA", "unpinned")
+    idx = assemble(sys.argv[1], sys.argv[2], sha)
+    if os.environ.get("SOLVED_DIR"):
+        idx += assemble_solved(os.environ["SOLVED_DIR"], sys.argv[2],
+                               os.environ.get("SOLVED_NOTE", "solver-produced candidate"), sha)
+    write_index(sys.argv[2], sorted(idx, key=lambda e: e["id"]))

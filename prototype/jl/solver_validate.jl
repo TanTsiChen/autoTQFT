@@ -19,9 +19,11 @@ function main(lo, hi)
     for f in files
         push!(get!(rings, split(f, "__")[1], String[]), f)
     end
+    only = filter(!isempty, split(get(ENV, "RINGS", ""), ","))   # optional per-ring filter (budgeted drivers)
     for ring in sort(collect(keys(rings)))
         rk = parse(Int, split(ring, "_")[2])
         lo <= rk <= hi || continue
+        (isempty(only) || ring in only) || continue
         fs = rings[ring]
         firsts = Set{String}()
         for f in fs

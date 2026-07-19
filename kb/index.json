@@ -1275,76 +1275,6 @@
    "type": "fusion_nonunitary"
   },
   {
-   "file": "objects/FR_5_1_0_10__cat_1_1_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_1_1_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_1_2_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_1_2_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_2_1_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_2_1_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_2_2_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_2_2_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_3_1_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_3_1_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_3_2_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_3_2_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_4_1_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_4_1_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_4_2_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_4_2_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_5_1_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_5_1_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
-   "file": "objects/FR_5_1_0_10__cat_5_2_1.json",
-   "grade": "UNRECOGNISED",
-   "id": "AW:FR_5_1_0_10/cat_5_2_1",
-   "rank": 5,
-   "type": "INPUT_INCOMPLETE"
-  },
-  {
    "file": "objects/FR_5_1_0_1__cat_1_1_1.json",
    "grade": "NOT_MODULAR",
    "id": "AW:FR_5_1_0_1/cat_1_1_1",
@@ -1623,6 +1553,76 @@
    "id": "AW:FR_5_1_0_1/cat_4_6_2",
    "rank": 5,
    "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_1_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_1_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_1_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_1_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_2_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_2_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_2_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_2_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_3_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_3_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_3_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_3_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_4_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_4_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_4_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_4_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_5_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_5_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_5_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_5_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
   },
   {
    "file": "objects/FR_5_1_0_3__cat_1_1_1.json",
@@ -1952,9 +1952,1654 @@
    "id": "AW:FR_5_1_4_1/cat_3_0_3",
    "rank": 5,
    "type": "fusion"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__1.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/1",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__10.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/10",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__100.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/100",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__101.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/101",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__102.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/102",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__103.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/103",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__104.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/104",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__105.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/105",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__106.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/106",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__107.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/107",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__108.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/108",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__109.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/109",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__11.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/11",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__110.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/110",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__111.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/111",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__112.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/112",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__113.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/113",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__114.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/114",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__115.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/115",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__116.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/116",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__117.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/117",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__118.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/118",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__119.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/119",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__12.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/12",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__120.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/120",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__121.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/121",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__122.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/122",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__123.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/123",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__124.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/124",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__125.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/125",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__126.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/126",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__127.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/127",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__128.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/128",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__13.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/13",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__14.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/14",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__15.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/15",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__16.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/16",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__17.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/17",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__18.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/18",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__19.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/19",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__2.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/2",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__20.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/20",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__21.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/21",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__22.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/22",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__23.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/23",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__24.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/24",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__25.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/25",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__26.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/26",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__27.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/27",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__28.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/28",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__29.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/29",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__3.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/3",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__30.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/30",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__31.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/31",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__32.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/32",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__33.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/33",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__34.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/34",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__35.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/35",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__36.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/36",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__37.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/37",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__38.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/38",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__39.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/39",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__4.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/4",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__40.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/40",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__41.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/41",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__42.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/42",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__43.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/43",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__44.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/44",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__45.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/45",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__46.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/46",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__47.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/47",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__48.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/48",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__49.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/49",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__5.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/5",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__50.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/50",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__51.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/51",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__52.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/52",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__53.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/53",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__54.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/54",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__55.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/55",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__56.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/56",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__57.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/57",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__58.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/58",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__59.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/59",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__6.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/6",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__60.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/60",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__61.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/61",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__62.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/62",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__63.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/63",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__64.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/64",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__65.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/65",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__66.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/66",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__67.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/67",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__68.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/68",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__69.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/69",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__7.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/7",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__70.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/70",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__71.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/71",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__72.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/72",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__73.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/73",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__74.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/74",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__75.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/75",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__76.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/76",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__77.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/77",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__78.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/78",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__79.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/79",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__8.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/8",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__80.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/80",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__81.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/81",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__82.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/82",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__83.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/83",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__84.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/84",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__85.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/85",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__86.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/86",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__87.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/87",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__88.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/88",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__89.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/89",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__9.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/9",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__90.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/90",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__91.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/91",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__92.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/92",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__93.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/93",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__94.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/94",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__95.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/95",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__96.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/96",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__97.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/97",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__98.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/98",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_0_1__99.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_0_1/99",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__1.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/1",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__10.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/10",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__11.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/11",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__12.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/12",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__13.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/13",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__14.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/14",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__15.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/15",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__16.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/16",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__17.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/17",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__18.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/18",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__19.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/19",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__2.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/2",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__20.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/20",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__21.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/21",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__22.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/22",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__23.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/23",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__24.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/24",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__25.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/25",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__26.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/26",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__27.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/27",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__28.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/28",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__29.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/29",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__3.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/3",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__30.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/30",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__31.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/31",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__32.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/32",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__33.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/33",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__34.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/34",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__35.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/35",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__36.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/36",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__37.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/37",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__38.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/38",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__39.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/39",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__4.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/4",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__40.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/40",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__41.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/41",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__42.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/42",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__43.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/43",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__44.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/44",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__45.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/45",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__46.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/46",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__47.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/47",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__48.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/48",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__49.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/49",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__5.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/5",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__50.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/50",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__51.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/51",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__52.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/52",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__53.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/53",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__54.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/54",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__55.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/55",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__56.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/56",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__57.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/57",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__58.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/58",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__59.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/59",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__6.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/6",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__60.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/60",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__61.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/61",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__62.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/62",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__63.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/63",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__64.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/64",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__7.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/7",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__8.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/8",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_4_1__9.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_4_1/9",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__1.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/1",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__10.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/10",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__11.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/11",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__12.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/12",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__13.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/13",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__14.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/14",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__15.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/15",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__16.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/16",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__2.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/2",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__3.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/3",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__4.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/4",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__5.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/5",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__6.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/6",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__7.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/7",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__8.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/8",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_8_1_6_2__9.json",
+   "grade": "",
+   "id": "SOLVED:FR_8_1_6_2/9",
+   "rank": 8,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__1.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/1",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__10.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/10",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__11.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/11",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__12.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/12",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__13.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/13",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__14.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/14",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__15.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/15",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__16.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/16",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__17.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/17",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__18.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/18",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__19.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/19",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__2.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/2",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__20.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/20",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__21.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/21",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__22.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/22",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__23.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/23",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__24.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/24",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__25.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/25",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__26.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/26",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__27.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/27",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__3.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/3",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__4.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/4",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__5.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/5",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__6.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/6",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__7.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/7",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__8.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/8",
+   "rank": 9,
+   "type": "pentagon_PROVED"
+  },
+  {
+   "file": "objects/SOLVED__FR_9_1_8_2__9.json",
+   "grade": "",
+   "id": "SOLVED:FR_9_1_8_2/9",
+   "rank": 9,
+   "type": "pentagon_PROVED"
   }
  ],
- "n": 279,
+ "n": 514,
  "phase": "debug",
  "schema": "kb-index@v1"
 }

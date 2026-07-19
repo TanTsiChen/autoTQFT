@@ -1,0 +1,24 @@
+{
+  "schema": "SolverProbe@v0",
+  "run": "rank-8/9 pentagon probe, tranche 1: the 7 smallest of the 20 S/T-only target rings (rings with DB modular data but NO shipped F/R anywhere), solved from N alone, every candidate certified by the exact checker; 900s/ring budget via per-process alarm",
+  "artifact_class": "verifier-regression / capability-envelope baseline (debug-phase stable checkpoint)",
+  "pins": {
+    "corpus": {"source": "AnyonWiki", "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"},
+    "engine": {"stack": "Solve.jl: Singular.jl LibStandard.stdfglm (in-process) + Nemo QQBar recursive-triangular extraction + on-demand nondegeneracy saturation; certification by Verify.verify_fusion_category (incl. M1 associator invertibility) over QQBar", "project": "prototype/jl (pinned Project.toml + Manifest.toml)"}
+  },
+  "results": [
+    {"ring": "FR_8_1_0_1", "n_pentagon_keys": 343, "outcome": "SOLVED", "solved": 128, "certified": 128, "seconds": 172.0},
+    {"ring": "FR_8_1_4_1", "n_pentagon_keys": 343, "outcome": "SOLVED", "solved": 64, "certified": 64, "seconds": 130.0},
+    {"ring": "FR_8_1_6_2", "n_pentagon_keys": 343, "outcome": "SOLVED", "solved": 16, "certified": 16, "seconds": 66.3},
+    {"ring": "FR_9_1_8_1", "n_pentagon_keys": 512, "outcome": "TIMEOUT", "budget_seconds": 900},
+    {"ring": "FR_9_1_8_2", "n_pentagon_keys": 512, "outcome": "SOLVED", "solved": 27, "certified": 27, "seconds": 217.3},
+    {"ring": "FR_8_1_0_2", "n_pentagon_keys": 743, "outcome": "TIMEOUT", "budget_seconds": 900},
+    {"ring": "FR_9_1_0_3", "n_pentagon_keys": 1022, "outcome": "TIMEOUT", "budget_seconds": 900}
+  ],
+  "findings": [
+    "the rank-8/9 pentagon wall is BROKEN: 4/7 target rings solved from N alone with every candidate exact-certified (235 total) -- F-data that exists in NO external DB (the first Stage-B production output)",
+    "cohomology matches: FR_8_1_0_1 gives 128 = |H^3((Z2)^3,U(1))| and FR_9_1_8_2 gives 27 = |H^3((Z3)^2,U(1))| -- pointed-ring slice counts matching group cohomology exactly (zero residual gauge); a systematic pointed<->H^3 cross-check is a planned validation",
+    "difficulty is STRUCTURAL, not size-monotone: FR_9_1_8_1 (512 keys) times out while same-size FR_9_1_8_2 solves in 217s; 743- and 1022-key rings time out at 900s",
+    "TIMEOUT rows are honest and upgradeable (bigger budgets / msolve / symmetry reduction), never silent; counts are pre-gauge-dedup slice counts (class dedup pending the R3c port)"
+  ]
+}

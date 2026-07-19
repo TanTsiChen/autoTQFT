@@ -23,7 +23,11 @@ function main()
         name = replace(basename(path), ".json" => "")
         labels, unit, Nd, Ftab, _ = Solve.Verify.load_spec(path)
         t = @elapsed sols = Solve.solve_hexagon(labels, unit, Nd, Ftab)
-        if sols === :nonfield
+        if sols isa Tuple && sols[1] === :INVALID_RING     # rung-0 gate fired: N is not a based ring
+            println(rpad(name, 30), " INPUT_INVALID (", sols[2], ")")
+            _emit(Dict("input" => name, "status" => "INPUT_INVALID", "why" => sols[2], "seconds" => round(t, digits = 2)))
+            flush(stdout); continue
+        elseif sols === :nonfield
             println(rpad(name, 30), " UNRESOLVED_FIELD (non-cyclotomic F-values; Hecke tier-2 pending)")
             _emit(Dict("input" => name, "status" => "UNRESOLVED_FIELD", "seconds" => round(t, digits = 2)))
             flush(stdout); continue

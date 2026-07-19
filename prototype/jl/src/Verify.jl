@@ -6,7 +6,7 @@ module Verify
 include(joinpath(@__DIR__, "Exact.jl"))
 using .Exact, Nemo
 import JSON
-export verify_fusion_category, verify_braided, verify_modular
+export verify_based_ring, verify_fusion_category, verify_braided, verify_modular
 
 const QQBAR = QQBarField()
 rebuild(x) = haskey(x, "rat") ? QQb(Nemo.QQ(x["rat"][1], x["rat"][2])) :
@@ -24,6 +24,58 @@ function load_spec(path)
     return labels, unit, Nd, F, R
 end
 
+# ---- Rung 0: based-ring axioms (faithful port of the Python BasedRingProfile@v1 checker). ----
+# THE intake gate: every N entering the system -- from the search enumerator, an external-DB adapter,
+# or a human -- is an UNTRUSTED proposal until this passes (propose/verify at every layer, layer 0
+# included). The dual is DERIVED from the pairing (search proposes only N), so a broken pairing is a
+# DISPROVED here, not a missing input. Integer arithmetic throughout; first violated predicate reported.
+function verify_based_ring(labels, unit, Nd)
+    isempty(labels) && return (:INPUT_INVALID, "based_ring/shape: empty basis")
+    length(Set(labels)) == length(labels) || return (:INPUT_INVALID, "based_ring/shape: duplicate basis labels")
+    unit in labels || return (:INPUT_INVALID, "based_ring/shape: unit not in basis")
+    for ((a, b, c), n) in Nd
+        (a in labels && b in labels && c in labels) ||
+            return (:INPUT_INVALID, "based_ring/index_closure: ($a,$b,$c) outside basis")
+        n >= 0 || return (:INPUT_INVALID, "based_ring/integrality: N[$a,$b,$c]=$n < 0")
+    end
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    for a in labels, b in labels                       # unit equations N[1,a,b] = N[a,1,b] = delta_ab
+        want = a == b ? 1 : 0
+        Nv(unit, a, b) == want || return (:DISPROVED, "based_ring/unit: N[1,$a,$b]=$(Nv(unit,a,b)) != $want")
+        Nv(a, unit, b) == want || return (:DISPROVED, "based_ring/unit: N[$a,1,$b]=$(Nv(a,unit,b)) != $want")
+    end
+    dual = Dict{String,String}()                       # simple-unit pairing N[a,b,1] = delta_{b,a*}
+    for a in labels
+        st = String[]
+        for b in labels
+            v = Nv(a, b, unit)
+            v in (0, 1) || return (:DISPROVED, "based_ring/pairing: N[$a,$b,1]=$v not in {0,1}")
+            v == 1 && push!(st, b)
+        end
+        length(st) == 1 || return (:DISPROVED, "based_ring/pairing: $a has $(length(st)) duals (want exactly 1)")
+        dual[a] = st[1]
+    end
+    dual[unit] == unit || return (:DISPROVED, "based_ring/duality: dual(1)=$(dual[unit]) != 1")
+    for a in labels
+        dual[dual[a]] == a || return (:DISPROVED, "based_ring/duality: dual(dual($a))=$(dual[dual[a]]) != $a")
+    end
+    for a in labels, b in labels, c in labels, d in labels   # associativity
+        lhs = sum(Nv(a, b, e) * Nv(e, c, d) for e in labels)
+        rhs = sum(Nv(b, c, e) * Nv(a, e, d) for e in labels)
+        lhs == rhs || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$lhs != RHS=$rhs")
+    end
+    for a in labels, b in labels, c in labels
+        v = Nv(a, b, c)
+        v == Nv(dual[b], dual[a], dual[c]) ||          # dual anti-involution vs multiplication
+            return (:DISPROVED, "based_ring/dual_anti_mult: N[$a,$b,$c]=$v != N[$(dual[b]),$(dual[a]),$(dual[c])]")
+        v == Nv(dual[a], c, b) ||                      # Frobenius reciprocity
+            return (:DISPROVED, "based_ring/frobenius: N[$a,$b,$c]=$v != N[$(dual[a]),$c,$b]")
+        v == Nv(c, dual[b], a) ||
+            return (:DISPROVED, "based_ring/frobenius: N[$a,$b,$c]=$v != N[$c,$(dual[b]),$a]")
+    end
+    return (:PROVED, "all BasedRingProfile@v1 predicates hold")
+end
+
 fk_closure(labels, unit, Nc, Ftab) = begin
     Z = QQb(0); O = QQb(1)
     allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
@@ -39,6 +91,8 @@ end
 
 function verify_fusion_category(path)
     labels, unit, Nd, Ftab, _ = load_spec(path)
+    br = verify_based_ring(labels, unit, Nd)           # the ladder: rung 0 before the pentagon rung
+    br[1] == :PROVED || return br
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
     nonunit = [x for x in labels if x != unit]

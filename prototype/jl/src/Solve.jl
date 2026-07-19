@@ -177,6 +177,16 @@ end
 """Solve + return the F-symbol tables (Dict key -> QQBarFieldElem) proposed for a based ring, or
 `nothing` if the gauge-fixed pentagon ideal is not 0-dim / not shape position (honest UNRESOLVED)."""
 function solve_pentagon(labels, unit, Nc)
+    # Rung-0 gate, fail-closed at the trust boundary: the solver refuses any N the checker has not
+    # certified as a based ring (the search enumerator is an untrusted proposer like everything else;
+    # verify the PRESENT layers before solving the missing ones).  The 0/1 reconstruction is exact in
+    # the solver's multiplicity-free domain (drivers reject N>1 upstream as UNSUPPORTED).
+    Nd01 = Dict{Tuple{String,String,String},Int}()
+    for a in labels, b in labels, c in labels
+        Nc(a, b, c) && (Nd01[(a, b, c)] = 1)
+    end
+    br = Verify.verify_based_ring(labels, unit, Nd01)
+    br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return [Dict{NTuple{6,String},Nemo.QQBarFieldElem}()]   # trivial ring: unique empty F
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
@@ -314,6 +324,8 @@ construction).  Coefficients live in the cyclotomic home of the F-values (tier 1
 of R-tables (Dict{NTuple{3,String},QQBarFieldElem}); `:nonfield` when the F-values are not cyclotomic
 (tier 2 pending); `nothing` when the system is not 0-dim / not triangular (honest UNRESOLVED)."""
 function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
+    br = Verify.verify_based_ring(labels, unit, Nd)     # rung-0 gate (same trust boundary as pentagon)
+    br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
     non = [x for x in labels if x != unit]

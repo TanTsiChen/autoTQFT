@@ -45,7 +45,7 @@ function classify_tables(tabs, keys, labels, unit, Nc)
     end
     classes = Vector{Vector{Int}}()
     for (p, members) in sort(collect(groups); by = g -> minimum(g[2]))
-        support = [i for (i, b) in enumerate(p) if b]
+        support = Int[i for (i, b) in enumerate(p) if b]   # typed: empty support (trivial ring) stays Int[]
         K = Nemo.kernel(M[support, :])                    # rows v with v' * M_support = 0
         nk = Nemo.nrows(K)
         local_classes = Vector{Tuple{Vector{Nemo.QQBarFieldElem},Vector{Int}}}()

@@ -95,7 +95,7 @@ function pentagon_system(labels, unit, Nc, keys, fixed)
     for i in fixed
         push!(gens, vars[i] - O)                          # gauge-fix: x_fixed = 1
     end
-    R, vars, gens
+    R, vars, U, gens
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -121,36 +121,49 @@ already-solved higher variables into x_i's generator to get a univariate over QQ
 closed) and BRANCH on its roots -- so a degree>1 generator at ANY level (e.g. Ising's √2 at a middle
 variable, not just x_n) multiplies the solution set.  `nothing` if `G` is not in triangular form."""
 function solutions_from_gb(G, nvars)
-    lead = Dict{Int,Any}()                                 # var-index i -> the generator leading x_i
+    bylead = Dict{Int,Vector{Any}}()                       # var-index i -> ALL generators leading x_i
     for i in 1:Singular.ngens(G)
         p = G[i]; vs = _vars_in(p)
         isempty(vs) && continue
         li = minimum(vs)
         all(j > li for j in vs if j != li) || return nothing   # a generator spans two non-lead vars
-        haskey(lead, li) && return nothing                 # two generators lead the same variable
-        lead[li] = p
+        push!(get!(bylead, li, Any[]), p)
     end
     for i in 1:nvars
-        haskey(lead, i) || return nothing                  # some variable is undetermined
+        haskey(bylead, i) || return nothing                # some variable is undetermined
     end
     Ry, y = Nemo.polynomial_ring(QQBAR, "y")
+    # specialize p at `sub` (all vars > i known) to a univariate in x_i over QQBar
+    function _specialize(p, i, sub)
+        coeffs = Dict{Int,Nemo.QQBarFieldElem}()
+        for (ev, c) in zip(Singular.exponent_vectors(p), Singular.coefficients(p))
+            monval = QQBAR(1)
+            for (j, e) in enumerate(ev)
+                (j == i || e == 0) && continue
+                monval *= sub[j]^e                         # j > i: already solved
+            end
+            coeffs[ev[i]] = get(coeffs, ev[i], QQBAR(0)) + QQBAR(_qq(c)) * monval
+        end
+        sum((get(coeffs, k, QQBAR(0)) * y^k for k in 0:maximum(keys(coeffs))); init = zero(Ry))
+    end
     sols = [Dict{Int,Nemo.QQBarFieldElem}()]
     for i in nvars:-1:1
-        p = lead[i]
-        next = Dict{Int,Nemo.QQBarFieldElem}[]
+        gens_i = sort(bylead[i]; by = p -> _deg(p, i))     # branch on the LOWEST-degree generator;
+        next = Dict{Int,Nemo.QQBarFieldElem}[]             # the rest act as FILTERS (all must vanish)
         for sub in sols
-            coeffs = Dict{Int,Nemo.QQBarFieldElem}()       # x_i-power -> QQBar coeff (higher vars subst.)
-            for (ev, c) in zip(Singular.exponent_vectors(p), Singular.coefficients(p))
-                monval = QQBAR(1)
-                for (j, e) in enumerate(ev)
-                    (j == i || e == 0) && continue
-                    monval *= sub[j]^e                     # j > i: already solved
-                end
-                coeffs[ev[i]] = get(coeffs, ev[i], QQBAR(0)) + QQBAR(_qq(c)) * monval
-            end
-            poly = sum((get(coeffs, k, QQBAR(0)) * y^k for k in 0:maximum(keys(coeffs))); init = zero(Ry))
+            poly = _specialize(gens_i[1], i, sub)
+            iszero(poly) && return nothing                 # degenerate specialization: not triangular here
             for rho in Nemo.roots(poly)
-                s2 = copy(sub); s2[i] = rho; push!(next, s2)
+                ok = true
+                for q in gens_i[2:end]
+                    qq = _specialize(q, i, sub)
+                    if !iszero(Nemo.evaluate(qq, rho))
+                        ok = false; break
+                    end
+                end
+                if ok
+                    s2 = copy(sub); s2[i] = rho; push!(next, s2)
+                end
             end
         end
         sols = next
@@ -166,19 +179,45 @@ function solve_pentagon(labels, unit, Nc)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return [Dict{NTuple{6,String},Nemo.QQBarFieldElem}()]   # trivial ring: unique empty F
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
-    R, vars, gens = pentagon_system(labels, unit, Nc, keys, fixed)
+    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed)
     # stdfglm = degrevlex std + FGLM conversion to the ring's lex ordering -- orders of magnitude
     # faster than a direct lex std on the larger pentagon systems (e.g. FR_3_1_0_3's 64 variables:
     # lex-direct grinds >15 min, stdfglm is seconds -- same escalation the Python Singular path used).
-    # Requires 0-dim (ours are by gauge-fix design); fall back to direct std if it errors.
-    G = try
-        Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
-        Gf.isGB = true       # library procs return plain ideals; the result IS a lex GB -- mark it
-        Gf
-    catch
-        Singular.std(Singular.Ideal(R, gens))
+    # Fall back to direct std if it errors (stdfglm requires 0-dim).
+    function _gb(I)
+        try
+            Gf = Singular.LibStandard.stdfglm(I)
+            Gf.isGB = true   # library procs return plain ideals; the result IS a lex GB -- mark it
+            Gf
+        catch
+            Singular.std(I)
+        end
     end
-    Singular.dimension(G) == 0 || return nothing
+    G = _gb(Singular.Ideal(R, gens))
+    if Singular.dimension(G) != 0
+        # ON-DEMAND nondegeneracy saturation: a positive-dimensional component usually means a
+        # DEGENERATE pentagon branch (vanishing F-blocks -- not a fusion category; a genuine one has
+        # every bubble F^{a a* a}_a nonzero, since 1/bubble = the FS-signed dimension).  Saturating by
+        # the bubbles' product removes it.  Saturation is EXPENSIVE (it ground FR_3_1_0_3's 64-var
+        # ideal for >10 min while the unsaturated solve is 1.1s), so it runs ONLY on this retry path;
+        # on the fast path the exact checker's M1 invertibility test rejects any degenerate candidate,
+        # keeping the certified count honest.
+        bub = one(R)
+        for a in labels
+            a == unit && continue
+            da = nothing
+            for b in labels
+                if Nc(a, b, unit); da = b; break; end    # a* : the dual
+            end
+            da === nothing && continue
+            k = (a, da, a, a, unit, unit)
+            haskey(U, k) && (bub *= U[k])
+        end
+        if !isone(bub)
+            G = _gb(Singular.saturation(Singular.Ideal(R, gens), Singular.Ideal(R, bub))[1])
+        end
+        Singular.dimension(G) == 0 || return nothing
+    end
     raw = solutions_from_gb(G, length(keys))
     raw === nothing && return nothing
     [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]

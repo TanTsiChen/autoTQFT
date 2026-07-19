@@ -1,0 +1,151 @@
+# 0013 — Ultimate scope as three axes; v1 = a certified-complete classification; master ordering: theory-complete (multiplicity included) → realization → demand-pulled extensions; E4 via single-field certificates
+
+**Status:** accepted
+**Date:** 2026-07-19
+**Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (terminal object; lattice = primary realization), [0005](0005-realization-production-topology.md) (realization topology; object-spined KB), [0006](0006-verification-engine.md) (propose/verify; no external-DB dependency), [0007](0007-discovery-engine.md) (**two coupled loops: TQFT objects first, then realizations** — this ADR confirms that order), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions; E-ladder bars), [0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) (closed loop), [0011](0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) (classifier; scope hierarchy; Julia engine), [0012](0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md) (exact core; structured contracts)
+
+## Context
+
+The classifier (0011), the Stage-A closed loop (83/83 unitary round-trips), and the Singular-native
+solver (Fibonacci + Ising solved from N alone, all checker-certified) are now demonstrated facts, and
+the trust question was sharpened ("the arithmetic frontier lives in C" — FLINT/Antic/Calcium/Singular;
+Hecke's high-level number-field algorithms are the Julia-native exception). On that evidence the
+project lead re-fixed the scope and the program order, with two explicit clarifications: (1) the
+solver's completion bar is not only *completing* missing data but **autonomously searching / proposing
+NEW topological data**; (2) after the theory side of the *categorifiable narrow-TQFT* region is
+complete, the program moves to the **physical-realization side FIRST** — not to further well-defined
+theory extensions. A further ruling: **multiplicity N>1 is inside the theory-side completion bar**
+(sequenced after the multiplicity-free search loop demonstrates). This ADR records all of it.
+
+## Decisions
+
+### D1 — The ultimate scope is three orthogonal axes, not one line
+
+```
+axis A · object breadth      any mathematically well-defined topological theory
+                             (bosonic/fermionic × any dimension × semisimple or not × gapped
+                              (+ boundary data as invariants)) + the model→theory realization map
+axis B · verification depth  E2 exact → E3 independently cross-checked → E4 Lean
+axis C · autonomy            human-driven scripts → semi-automatic pipeline → autonomous production
+                             (humans only review rules)
+```
+
+The picture is functorial — `physical models --realize--> theories --classify--> invariants` — and the
+framework's job is to make every arrow an exactly machine-verified judgement. "Well-defined" is
+operationalized by the open profile registry (0008/0011): a type is in scope iff its axioms can be
+written as decidable exact checks; the ultimate scope is the registry's closure, not a fixed set. Any
+release is a point in the product of the three axes; the axes advance independently.
+
+### D2 — The v1 terminal deliverable is a certified-complete classification, not a checker
+
+> **v1 = the certified-complete classification catalogue of low-rank, multiplicity-free,
+> categorifiable topological orders (bosonic, semisimple, unitary AND non-unitary), every entry
+> exactly verified, fully classified on the type lattice, evidence-graded, and closed-loop-validated
+> against external DBs used strictly as oracles.**
+
+- **Certified-complete claims at rank ≤ 6** (the interval where our L0 enumeration is cross-matched
+  ring-by-ring with the corpus); graded *coverage* claims at ranks 7–9; rank walls are honest
+  TIMEOUT/UNRESOLVED grades, never silent.
+- Completeness counts (R4, `vdim_radical`) are what elevate a catalogue to a *classification*.
+- The release gate stays the north star's: **DB max grade = released rule-set coverage** — rule set
+  frozen + documented + versioned, T0/curation done, independent review. Having run ≠ released.
+- Until D3.4 lands, every claim carries an explicit **multiplicity-free qualifier**.
+
+### D3 — Theory-side completion bar (the gate to the realization phase)
+
+"Done" for the categorifiable narrow-TQFT stage means, over the FULL narrow region:
+
+1. **Verifier**: all four decisions (R2/R3/R4/R5) exact + graded + certificate-bearing.
+2. **Solver**: the full ladder (pentagon + hexagon) natively on the exact core, with in-process
+   completeness certification.
+3. **The autonomous search loop, productized** — `L0 enumerate rings → L1 categorify (ALL solutions,
+   certified-complete) → L2 braid → classify → R5 characterize (NOVEL flag) → KB` — able to (a)
+   re-derive the known classification as a regression, and (b) produce the first certified-complete
+   claims at **(rank, multiplicity) coordinates beyond the published/corpus frontier**. That is the
+   operational meaning of "propose new topological data".
+4. **Multiplicity N>1 is INSIDE this bar** (project-lead ruling): sequence = multiplicity-free search
+   loop architecture first → the matrix-valued F/R capability (tensor pentagon, GL gauge, data-model
+   rev) → full-region search. Only then is the theory side "complete".
+
+### D4 — Master ordering: theory-complete → realization side → demand-pulled extensions
+
+This confirms 0007's loop order and fixes the program sequence:
+
+- **After D3's bar, activate the realization track** per 0004/0005 (lattice = the primary realization):
+  - **R1 · theory→model factory (constructive, first)**: every *unitary* fusion-category entry yields a
+    Levin–Wen string-net model (commuting-projector) realizing its Drinfeld center `Z(C)` (for modular
+    `C`, `Z(C) ≅ C ⊠ C̄` — doubled orders). The verified `(N, F)` data IS the construction input: the
+    KB becomes a model factory. Non-chiral first.
+  - **R2 · model→theory extraction (numerical)**: extract `(S, T, c)` from ground states (MES overlaps,
+    topological entanglement entropy, momentum polarization, entanglement spectra) and identify the
+    theory by the SAME twist/S fingerprint matching as the Stage-A closed loop. The numerical stack
+    (ED/tensor networks) is an **untrusted proposer** (0006) entering through **structured contracts**
+    (0012). The lattice lane's "verified" is numerical-within-scoped-claims — **lane-relative** (its own
+    apex), never conflated with exact.
+  - **R3 · chiral program (later)**: no commuting-projector realization is expected at `c ≠ 0` (partial
+    no-go results); coupled-wire / parton constructions + scoped numerics.
+  - **Non-unitary entries** (Yang–Lee, …) stay theory-only in the initial realization scope.
+- **Theory extensions come AFTER the realization phase starts and are demand-pulled by it** —
+  fermionic/super-MTC expected first (pulled by Majorana/topological-superconductor realization work),
+  then SET/G-crossed, then higher-dimensional / non-semisimple. **No supply-push extensions**: the
+  realization side tells us which extension is needed next; it also hardens the registry interfaces as
+  the KB's first real consumer before the registry widens.
+
+### D5 — E4 strategy: single-field integer certificates (certify artifacts, not engines)
+
+The exact core's `iszero` bottoms out today in C arithmetic (FLINT/Calcium `qqbar`); re-implementing
+that in Lean is not a plan. Instead, per verified object:
+
+1. **Hecke `compositum`** (the demonstrated 0.5s field-builder) expresses ALL of the object's F/R
+   values in ONE number field `Q(a)` with an integer minimal polynomial;
+2. pentagon/hexagon/modular checks then reduce to **integer-polynomial identities in
+   `Z[a]/(minpoly)`** — decidable, fast, kernel-friendly;
+3. **Lean checks the certificate** (`native_decide`-style integer arithmetic) — the C arithmetic exits
+   the trusted base **per object**.
+
+This converges with the post-verifier minimal-dependence review (task #40): the trusted base tends to
+`{Lean kernel + the certificate checker}`, with every CAS demoted to an untrusted certificate
+producer. Full engine re-derivation in Lean stays a long-term ideal, not a planned phase.
+
+### D6 — Post-completion stack review: OPTIMAL path for the engineering layers, minimal only for the trusted base; multi-stack coexistence permitted when safe
+
+At the D3 gate (theory-side verifier + solver complete), run a stack-and-dependency review with TWO
+distinct objective functions — previously conflated, now separated (project-lead ruling):
+
+1. **Trusted base (the certify path) → MINIMAL.** Every dependency inside it is common-mode risk;
+   with D5 the endpoint is `{Lean kernel + the certificate checker}`. Minimality applies here and
+   ONLY here.
+2. **Engineering layers (solver, search loop, recognition, glue, realization-side numerics — every
+   layer that only PROPOSES) → the OPTIMAL path, explicitly NOT the minimal one:** judged by
+   capability, **maintainability, extensibility, community activity/health, and upgrade path** —
+   never by dependency count or weight. The review's input is the **operation census** that exists
+   only post-completion (exactly which exact-arithmetic operations the system uses), mapped
+   per-operation to best-in-class providers on those axes.
+3. **Multi-stack coexistence is permitted — and expected — when SAFE**, operationalized as:
+   (i) the 0012 contract regime (no interleaved cross-stack string calls; versioned, validated,
+   structured contracts at every boundary); (ii) stacks interact only via contract handoffs or
+   verdict-level comparison (the E3-oracle pattern); (iii) **provenance** — every artifact records
+   its producing engine + version; (iv) **upgrade re-validation** — any engine change re-passes the
+   full regression harness (the fixture suite + the corpus closed loop) before its artifacts are
+   admitted. Under these rules a second stack is an asset (independent cross-checks, per-wall
+   best-tool escalation), not a hazard.
+4. **D5 is the decoupler:** once trust rests on independently checked certificates, engine/stack
+   choice carries zero trust weight and becomes a pure engineering-optimality question — including
+   the realization phase's numerics stack, chosen by the same criteria. 0012's "exact core is ONE
+   stack" remains the CURRENT-PHASE discipline (build-out coherence); this review may re-open lane
+   assignments inside the safety regime. Refines, does not reverse, 0012.
+
+## Consequences
+
+- **The path** (from the current state): `S` Stage-B close (validate the solver on the known low-rank
+  corpus, then the 20 rank-8/9 S/T-only rings; recognition maxdeg; hexagon on Singular.jl; in-process
+  vdim) → `J` KB join (one object spine; Gannon–Höhn 2nd source) → `F` v1 freeze + release → `C`
+  single-field certificates (parallel) → `A` autonomous search productized (mult-free → multiplicity
+  capability → full region) → **theory side DONE** → **stack review (D6: trusted-minimal /
+  engineering-optimal / multi-stack-if-safe; feeds the realization numerics choice)** → `R`
+  realization (R1 → R2 → R3) → demand-pulled extensions.
+- v1 language carries the multiplicity-free qualifier until D3.4 lands.
+- The realization phase activates the 0004/0005 designs (and 0009's realization track) rather than
+  inventing new ones; the Stage-A fingerprint matcher is reused as the model→theory identifier.
+- My earlier informal sketch that put profile extensions (fermionic/SET/higher-dim) before the
+  realization phase is overridden by D4.

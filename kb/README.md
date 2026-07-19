@@ -33,6 +33,14 @@ artifact sequence. `kb_assemble.py` remains the from-scratch snapshot builder; t
 baselines are derived views. At the ledger genesis the event log replays into the ADR 0003 store
 and every entry re-grades under the frozen rule set.
 
+## Storage architecture (ADR 0014)
+
+Canonical = THIS git-text ledger (objects + events: audit, diffs, replay, exact payloads).
+Query = a DERIVED SQLite index (`index.sqlite`, gitignored, deterministically rebuilt; the
+relational skeleton only). Audits and the autonomous loop query the index; every assertion cites
+the canonical records. Binary-as-canon is rejected (kills diff/audit/merge; native types cannot
+hold minpoly+root payloads).
+
 ## Regeneration (deterministic)
 
 ```

@@ -1,0 +1,37 @@
+{
+  "schema": "SolverValidation@v0",
+  "run": "ranks 4-5: pentagon solved from N alone (jl/solver_validate.jl, 600s/ring budget after the unbudgeted FR_4_1_0_6 ground >1h), every candidate certified by the exact checker (incl. M1 associator invertibility), counts compared to the corpus",
+  "artifact_class": "verifier-regression baseline (debug-phase stable checkpoint; NOT object-level evidence)",
+  "count_semantics": "IMPORTANT (per the FR_4_1_0_3 resolution, fixtures/fr_4_1_0_3_gauge_classes.json): `solved` counts LABELED slice solutions = sum over automorphism orbits of |orbit| x residual-gauge multiplicity; `corpus_F_classes` counts categorifications UP TO FUSION-RING AUTOMORPHISM (#orbits). A systematic class/orbit re-baseline via GaugeClasses.jl is the planned follow-up.",
+  "pins": {
+    "corpus": {"source": "AnyonWiki", "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"},
+    "engine": {"stack": "Solve.jl (Singular stdfglm + on-demand nondegeneracy saturation + Nemo QQBar recursive-triangular extraction); certification by Verify.verify_fusion_category over QQBar", "project": "prototype/jl (pinned)"}
+  },
+  "results": [
+    {"ring": "FR_4_1_0_1", "outcome": "SOLVED", "solved": 8,  "certified": 8,  "corpus_F_classes": 4, "seconds": 29.8},
+    {"ring": "FR_4_1_0_2", "outcome": "SOLVED", "solved": 8,  "certified": 8,  "corpus_F_classes": 4, "seconds": 2.4},
+    {"ring": "FR_4_1_0_3", "outcome": "SOLVED", "solved": 20, "certified": 20, "corpus_F_classes": 3, "seconds": 7.7, "note": "RESOLVED: 5 labeled classes x uniform 4; 3 automorphism orbits = corpus exactly (Rep(D5))"},
+    {"ring": "FR_4_1_0_4", "outcome": "SOLVED", "solved": 4,  "certified": 4,  "corpus_F_classes": 2, "seconds": 48.4},
+    {"ring": "FR_4_1_0_5", "outcome": "UNRESOLVED", "seconds": 23.6, "note": "extractor limitation: lex GB with multiple generators leading one variable; filter-back-substitution fix planned"},
+    {"ring": "FR_4_1_0_6", "outcome": "TIMEOUT", "budget_seconds": 600, "note": "ground >1h unbudgeted before; structurally hard"},
+    {"ring": "FR_4_1_2_1", "outcome": "SOLVED", "solved": 8,  "certified": 8,  "corpus_F_classes": 4, "seconds": 29.9},
+    {"ring": "FR_4_1_2_2", "outcome": "SOLVED", "solved": 12, "certified": 12, "corpus_F_classes": 4, "seconds": 34.8},
+    {"ring": "FR_4_1_2_4", "outcome": "SOLVED", "solved": 8,  "certified": 8,  "corpus_F_classes": 4, "seconds": 171.7},
+    {"ring": "FR_5_1_0_1", "outcome": "UNRESOLVED", "seconds": 11.4, "note": "same extractor limitation as FR_4_1_0_5"},
+    {"ring": "FR_5_1_0_3", "outcome": "SOLVED", "solved": 4,  "certified": 4,  "corpus_F_classes": 2, "seconds": 96.5},
+    {"ring": "FR_5_1_0_4", "outcome": "SOLVED", "solved": 56, "certified": 56, "corpus_F_classes": 3, "seconds": 87.5, "note": "large labeled/orbit ratio; dedup via GaugeClasses.jl planned"},
+    {"ring": "FR_5_1_0_6", "outcome": "TIMEOUT", "budget_seconds": 600},
+    {"ring": "FR_5_1_0_7", "outcome": "TIMEOUT", "budget_seconds": 600},
+    {"ring": "FR_5_1_0_10", "outcome": "TIMEOUT", "budget_seconds": 600, "note": "also the 11th-root recognition-frontier ring"},
+    {"ring": "FR_5_1_2_1", "outcome": "SOLVED", "solved": 32, "certified": 32, "corpus_F_classes": 4, "seconds": 36.7},
+    {"ring": "FR_5_1_2_3", "outcome": "SOLVED", "solved": 4,  "certified": 4,  "corpus_F_classes": 2, "seconds": 109.2},
+    {"ring": "FR_5_1_2_4", "outcome": "TIMEOUT", "budget_seconds": 600},
+    {"ring": "FR_5_1_4_1", "outcome": "SOLVED", "solved": 5,  "certified": 5,  "corpus_F_classes": 3, "seconds": 32.8, "note": "non-integer ratio like FR_4_1_0_3; orbit resolution planned"}
+  ],
+  "findings": [
+    "every solved ring certifies 100% (12/12 rings, 169 candidates) -- zero false solutions across ranks 4-5",
+    "count semantics resolved by the FR_4_1_0_3 investigation: labeled slice vs automorphism orbits (see count_semantics)",
+    "2 UNRESOLVED share one extractor limitation (multi-generator leading variables in the lex GB) -- a concrete, planned fix, not a solver wall",
+    "5 TIMEOUTs are structural (not size-monotone), upgradeable via budgets/msolve; FR_4_1_0_6 honestly bounded at 600s after grinding >1h unbudgeted"
+  ]
+}

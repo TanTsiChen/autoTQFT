@@ -93,6 +93,14 @@ Nemo/Arb PSLQ), leaving Python as pure DB-IO + orchestration + the independent o
   migration; it is not a new exact-core dependency.
 - The twist fingerprint is now a **structured** `verdicts@v1` field, removing the self-inflicted
   string-scrape in the closed-loop matcher.
+- Both contracts are **enforced**, validated against ONE canonical schema file per contract
+  (`prototype/schemas/{spec,verdicts}.schema.json`): the Python side is authoritative via `jsonschema`
+  (`db_schema.py`) — the spec's PRODUCER (`export_spec`) validates before writing, the verdicts' CONSUMER
+  (`db_roundtrip_julia` / `db_verify_julia`) validates on read; the Julia side does a defensive
+  version-route + shape check (`jl/verify_batch.jl::spec_errors` → a malformed spec is `INPUT_INVALID`,
+  a clean verdict, never a silent skip or a mid-verify crash). A regression test (`db_schema_test.py`)
+  locks the positives and every off-contract mutation. Not yet done: full JSON-Schema parity on the
+  Julia side (JSONSchema.jl) — the defensive subset is sufficient because the producer is authoritative.
 - No change to verdicts' scientific content: the rank-1..5 closed-loop result is unchanged (83/83
   unitary UMTC ROUNDTRIP_CONFIRMED; 25 non-unitary derived beyond the DB); only its provenance is now
   structured end-to-end.

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verdicts@v1",
+  "title": "autoTQFT classifier verdicts (Julia exact verify/classify -> Python), ADR 0012 D3",
+  "description": "The Julia->Python data contract: a versioned envelope of per-categorification verdicts. Machine-consumed invariants are STRUCTURED fields (twist_h a numeric array, gauss [re,im]); `detail` is human-readable and is NEVER machine-parsed. Records may carry extra fields (forward-compatible); the core fields are required.",
+  "type": "object",
+  "required": ["schema", "results"],
+  "properties": {
+    "schema": {"const": "verdicts@v1"},
+    "results": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["verdict", "detail", "time"],
+        "properties": {
+          "verdict": {"type": "string"},
+          "detail": {"type": "string"},
+          "time": {"type": "number"},
+          "rank": {"type": "integer"},
+          "twist_h": {
+            "description": "the derived twist multiset h_a = arg(theta_a)/2pi mod 1 (present for braided+ objects)",
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "gauss": {
+            "description": "the Gauss sum e^{2pi i c/8} as [re, im] (present for modular objects)",
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "pseudo_unitary": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

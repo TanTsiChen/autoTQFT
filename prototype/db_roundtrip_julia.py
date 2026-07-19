@@ -40,6 +40,7 @@ import sys
 from collections import Counter, OrderedDict
 
 import db_anyonwiki as AW
+import db_schema as DBS
 import verify_db_roundtrip as RT
 
 TOL = 1e-4                                                   # < min gap between distinct p/q twists (q<=60)
@@ -114,8 +115,7 @@ def _db_fps_for(ring, root, cache):
 
 
 def roundtrip(verdicts_path, root):
-    verdicts = json.load(open(verdicts_path))
-    verdicts = verdicts.get("results", verdicts)            # verdicts@v1 envelope (or a legacy flat dict)
+    verdicts = DBS.load_verdicts(verdicts_path)             # consumer-authoritative: validate verdicts@v1
     cache = {}
     out = OrderedDict()
     for spec_file in sorted(verdicts):

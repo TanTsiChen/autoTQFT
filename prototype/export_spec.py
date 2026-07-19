@@ -6,6 +6,7 @@ loose-tolerance fit that violates the axioms by ~1e-30. Each value is {"rat":[p,
 untrusted (propose); the exact verify happens in Julia."""
 import json, os, glob, sys
 import db_anyonwiki as AW, db_numeric_categories as DNC
+import db_schema as DBS
 
 def export(ring_id, out, cat=None):
     root = AW.corpus_dir()
@@ -31,8 +32,10 @@ def export(ring_id, out, cat=None):
             r = DNC.recognize_minpoly_hp(row[3], row[4])
             (unrec.append("R[%s]" % key) if r is None else R.__setitem__(key, r))
     mult_free = all(v <= 1 for v in seen.values())                   # a repeated key => matrix-valued
-    o = {"ring": ring_id, "cat": os.path.basename(cdir), "labels": [str(a) for a in labels],
-         "unit": "1", "N": N, "F": F, "R": R, "unrecognised": unrec, "multiplicity_free": mult_free}
+    o = {"schema": DBS.SPEC_V1, "ring": ring_id, "cat": os.path.basename(cdir),
+         "labels": [str(a) for a in labels], "unit": "1", "N": N, "F": F, "R": R,
+         "unrecognised": unrec, "multiplicity_free": mult_free}
+    DBS.validate_spec(o)                          # producer-authoritative: never write an off-contract spec
     json.dump(o, open(out, "w"))
     return {"ring": ring_id, "cat": os.path.basename(cdir), "nF": len(F), "nR": len(R),
             "unrecognised": len(unrec), "multiplicity_free": mult_free}

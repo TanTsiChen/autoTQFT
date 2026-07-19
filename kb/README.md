@@ -23,6 +23,16 @@ external DBs. External corpora themselves stay LOCAL (no redistribution); entrie
 Exact values here are OUR verified reconstructions (an external 63-digit decimal is an approximate
 claim; the entry's minpoly+root is an exactly verified fact) — different epistemic status, source cited.
 
+## Dynamic semantics (the living database)
+
+The KB is DYNAMIC, not a snapshot: run artifacts flow in as incremental upgrades via
+`prototype/kb_ingest.py`. Every change appends an event to [`events.jsonl`](events.jsonl)
+(committed; run-pinned by artifact sha256) and the touched entries accumulate `history` items —
+**supersession, never erasure**. Ingestions are idempotent and deterministic given the same
+artifact sequence. `kb_assemble.py` remains the from-scratch snapshot builder; the union ledger and
+baselines are derived views. At the ledger genesis the event log replays into the ADR 0003 store
+and every entry re-grades under the frozen rule set.
+
 ## Regeneration (deterministic)
 
 ```

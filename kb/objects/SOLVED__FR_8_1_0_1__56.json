@@ -4,10 +4,24 @@
   "type": "pentagon_PROVED"
  },
  "grades": {
+  "completeness": "CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == 128 (vdim == extracted (no multiplicity; radical not needed))",
   "notes": [
    "pre-gauge-dedup slice candidate (class dedup pending the R3c port)"
   ]
  },
+ "history": [
+  {
+   "changed": [
+    "grades.completeness"
+   ],
+   "run": {
+    "artifact": "r4_completeness_certificates.json",
+    "note": "R4 completeness certificates (vdim == extracted per ring)",
+    "sha256": "a655e2763a712deeacae3e47fa5be6da7deef86327609cd123246e506ad4b586"
+   },
+   "seq": 1
+  }
+ ],
  "id": "SOLVED:FR_8_1_0_1/56",
  "object": {
   "F": {

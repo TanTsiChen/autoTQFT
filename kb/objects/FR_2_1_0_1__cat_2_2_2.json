@@ -1,0 +1,134 @@
+{
+ "classification": {
+  "detail": "rank=2 symmetric (S degenerate); pseudo_unitary=true",
+  "type": "symmetric"
+ },
+ "grades": {
+  "closed_loop": "NOT_MODULAR"
+ },
+ "id": "AW:FR_2_1_0_1/cat_2_2_2",
+ "object": {
+  "F": {
+   "1|1|1|1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|1|2|2|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|1|2|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|2|1|2|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|1|2|2|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|2|1|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|1|1|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|2|2|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   }
+  },
+  "N": [
+   [
+    "1",
+    "1",
+    "1",
+    1
+   ],
+   [
+    "1",
+    "2",
+    "2",
+    1
+   ],
+   [
+    "2",
+    "1",
+    "2",
+    1
+   ],
+   [
+    "2",
+    "2",
+    "1",
+    1
+   ]
+  ],
+  "R": {
+   "1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|1": {
+    "rat": [
+     -1,
+     1
+    ]
+   }
+  },
+  "labels": [
+   "1",
+   "2"
+  ],
+  "rank": 2,
+  "unit": "1"
+ },
+ "phase": "debug",
+ "provenance": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Julia Verify.jl classifier (exact over Nemo QQBar)"
+  },
+  "f_r_origin": "recognized",
+  "source": {
+   "corpus": "AnyonWiki",
+   "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+   "spec_sha256": "9a99692119f23b863404b2d7d6186a897b234e7ea0eada32f0a624f744f7140a"
+  }
+ },
+ "schema": "kb-entry@v1"
+}

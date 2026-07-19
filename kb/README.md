@@ -1,0 +1,35 @@
+# kb/ — the structured knowledge base (the object-spined verified DB)
+
+**Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
+The verifier is still being validated against the known third-party answer key; every entry here is
+re-graded at the **ledger genesis** (defined as: the verifier passes the ENTIRE known answer key —
+AnyonWiki + Gannon–Höhn + Kac — and the rule set freezes; ADR 0003's one-time genesis, ADR 0013).
+
+## What this is
+
+ONE complete, self-contained record per object (`objects/<ring>__<cat>.json`, schema
+[`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json)) + an [`index.json`](index.json):
+
+- the **full exact data payload** — fusion ring `N`, F/R symbols as exact algebraic numbers
+  (minpoly + root, the `spec@v1` convention) — *in* the record, regardless of origin;
+- **derived invariants** (twist multiset `h_a`), the **classification** on the type lattice
+  (ADR 0011), **grades** (closed-loop round-trip vs the DB oracles; Gannon–Höhn third-oracle
+  matches with Kac-independence flags);
+- **provenance** — where each datum came from (`recognized` from a corpus's numerics, pinned by the
+  corpus git SHA + the spec's sha256, or `solver`-produced by our engine) and the engine pin.
+
+Provenance **tags origins; it never limits coverage** — this is a complete database, not a delta on
+external DBs. External corpora themselves stay LOCAL (no redistribution); entries cite them by pin.
+Exact values here are OUR verified reconstructions (an external 63-digit decimal is an approximate
+claim; the entry's minpoly+root is an exactly verified fact) — different epistemic status, source cited.
+
+## Regeneration (deterministic)
+
+```
+python3 prototype/kb_assemble.py <specs_dir> kb
+  env: CORPUS_SHA (AnyonWiki git SHA), REPORT (closed-loop report), GANNONHOEHN_DIR (optional)
+```
+
+Sorted keys, content-derived hashes, no timestamps — re-assembly of unchanged inputs is a zero-diff.
+Evidence-commit cadence: debug phase = stable checkpoints only; post-genesis = every completed run
+(append-only supersession, errata not erasure).

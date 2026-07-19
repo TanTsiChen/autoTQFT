@@ -1,0 +1,1960 @@
+{
+ "entries": [
+  {
+   "file": "objects/FR_1_1_0_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_1_1_0_1/cat_1_1_1",
+   "rank": 1,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_1/cat_1_1_1",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_1/cat_1_1_2",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_1/cat_1_2_1",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_1/cat_1_2_2",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_2_1_0_1/cat_2_1_1",
+   "rank": 2,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_2_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_2_1_0_1/cat_2_1_2",
+   "rank": 2,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_2_1_0_1/cat_2_2_1",
+   "rank": 2,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_2_1_0_1__cat_2_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_2_1_0_1/cat_2_2_2",
+   "rank": 2,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_2_1_0_2__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_2/cat_1_1_1",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_2__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_2_1_0_2/cat_1_2_1",
+   "rank": 2,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_2_1_0_2__cat_2_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_2_1_0_2/cat_2_1_1",
+   "rank": 2,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_2_1_0_2__cat_2_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_2_1_0_2/cat_2_2_1",
+   "rank": 2,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_1_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_1_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_2_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_2_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_3_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_3_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_3_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_4_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_1_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_1_4_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_1_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_1_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_2_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_2_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_3_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_3_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_3_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_4_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_1__cat_2_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_1/cat_2_4_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_2__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_3_1_0_2/cat_1_1_1",
+   "rank": 3,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_3_1_0_2__cat_1_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_3_1_0_2/cat_1_2_1",
+   "rank": 3,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_3_1_0_2__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_3_1_0_2/cat_1_3_1",
+   "rank": 3,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_3_1_0_2__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_0_2/cat_2_0_1",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_3_1_0_2__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_0_2/cat_3_0_1",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_3/cat_1_1_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_0_3/cat_1_2_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_2_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_3_1_0_3/cat_2_1_1",
+   "rank": 3,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_2_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_3_1_0_3/cat_2_2_1",
+   "rank": 3,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_3_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_3_1_0_3/cat_3_1_1",
+   "rank": 3,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_3_1_0_3__cat_3_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_3_1_0_3/cat_3_2_1",
+   "rank": 3,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_2_1/cat_1_1_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_2_1/cat_1_1_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_2_1/cat_1_2_1",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_3_1_2_1/cat_1_2_2",
+   "rank": 3,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_3_1_2_1/cat_1_3_1",
+   "rank": 3,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_1_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_3_1_2_1/cat_1_3_2",
+   "rank": 3,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_2_1/cat_2_0_1",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_2_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_2_1/cat_2_0_2",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_2_1/cat_3_0_1",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_3_1_2_1__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_3_1_2_1/cat_3_0_2",
+   "rank": 3,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_1_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_1_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_1_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_1_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_2_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_2_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_3_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_3_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_3_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_4_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_4_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_1_4_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_1_4_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_1_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_1_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_1_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_1_3",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_2_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_2_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_2_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_2_3",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_2_4.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_2_4",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_3_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_3_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_3_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_3_3",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_2_4_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_2_4_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_4_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_2_4_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_5_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_2_5_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_5_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_1/cat_2_5_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_5_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_5_3",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_5_4.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_5_4",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_6_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_6_1",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_6_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_6_2",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_2_6_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_1/cat_2_6_3",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_1/cat_3_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_1/cat_3_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_3_0_3.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_1/cat_3_0_3",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_4_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_1/cat_4_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_1__cat_4_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_1/cat_4_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_1_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_1_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_2_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_2_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_3_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_3_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_3_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_4_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_1_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_2/cat_1_4_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_1_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_1_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_2_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_2_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_3_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_3_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_4_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_2_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_2_4_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_1_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_1_2.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_1_2",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_2_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_2_2.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_2_2",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_3_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_3_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_3_2.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_3_2",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_4_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_4_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_3_4_2.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_2/cat_3_4_2",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_1_1",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_1_2",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_2_1",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_2_2",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_3_1",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_3_2",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_4_1",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_2__cat_4_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_2/cat_4_4_2",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_3__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_3/cat_1_1_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_3__cat_1_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_3/cat_1_2_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_3__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_3/cat_1_3_1",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_0_3__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_3/cat_2_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_3__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_0_3/cat_3_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_0_4__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_4/cat_1_1_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_0_4__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_0_4/cat_2_1_1",
+   "rank": 4,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_5/cat_1_1_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_5/cat_1_2_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_1_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_5/cat_1_3_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_2_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_2_1_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_2_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_2_2_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_2_3_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_2_3_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_2_4_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_2_4_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_3_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_3_1_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_3_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_3_2_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_5__cat_3_3_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_5/cat_3_3_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_6/cat_1_1_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_0_6/cat_1_2_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_2_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_6/cat_2_1_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_2_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_6/cat_2_2_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_3_1_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_6/cat_3_1_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_0_6__cat_3_2_1.json",
+   "grade": "NONUNITARY_BEYOND_DB",
+   "id": "AW:FR_4_1_0_6/cat_3_2_1",
+   "rank": 4,
+   "type": "MTC_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_1_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_1_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_1_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_1_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_2_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_2_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_2_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_2_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_3_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_3_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_3_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_3_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_3_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_3_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_4_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_4_1",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_4_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_4_2",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_1_4_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_4_1_2_1/cat_1_4_3",
+   "rank": 4,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_1_1",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_1_2",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_1_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_1_3",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_2_1",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_2_2",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_2_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_2_3",
+   "rank": 4,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_3_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_3_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_3_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_3_3",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_4_1",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_4_2",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_2_4_3.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_4_1_2_1/cat_2_4_3",
+   "rank": 4,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_3_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_3_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_3_0_3.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_3_0_3",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_4_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_4_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_4_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_4_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_1__cat_4_0_3.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_1/cat_4_0_3",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_1_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_1_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_1_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_1_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_2_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_2_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_2_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_3_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_3_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_4_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_4_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_2__cat_4_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_2/cat_4_0_2",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_4__cat_1_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_4/cat_1_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_4__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_4/cat_2_0_1",
+   "rank": 4,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_4_1_2_4__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_4/cat_3_0_1",
+   "rank": 4,
+   "type": "fusion_nonunitary"
+  },
+  {
+   "file": "objects/FR_4_1_2_4__cat_4_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_4_1_2_4/cat_4_0_1",
+   "rank": 4,
+   "type": "fusion_nonunitary"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_1_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_1_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_1_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_1_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_2_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_2_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_2_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_2_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_3_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_3_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_3_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_3_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_4_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_4_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_4_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_4_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_5_1_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_5_1_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_10__cat_5_2_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_10/cat_5_2_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_1_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_2_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_3_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_3_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_4_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_1_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_1_4_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_1_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_2_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_3_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_3_2",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_4_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_2_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_2_4_2",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_1_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_2_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_3_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_3_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_4_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_4_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_5_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_5_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_5_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_5_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_6_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_6_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_3_6_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_3_6_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_1_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_1_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_2_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_2_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_3_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_3_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_4_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_4_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_4_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_4_2",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_5_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_5_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_5_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_5_2",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_6_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_6_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_1__cat_4_6_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_1/cat_4_6_2",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_1_1_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_1_1_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_1_2_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_1_2_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_2_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_2_1_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_2_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_2_1_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_2_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_2_2_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_3__cat_2_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_0_3/cat_2_2_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_0_4__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_4/cat_1_1_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_4__cat_1_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_4/cat_1_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_4__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_4/cat_1_3_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_4__cat_2_0_1.json",
+   "grade": "MULTIPLICITY",
+   "id": "AW:FR_5_1_0_4/cat_2_0_1",
+   "rank": 5,
+   "type": "UNSUPPORTED"
+  },
+  {
+   "file": "objects/FR_5_1_0_4__cat_3_0_1.json",
+   "grade": "UNRECOGNISED",
+   "id": "AW:FR_5_1_0_4/cat_3_0_1",
+   "rank": 5,
+   "type": "INPUT_INCOMPLETE"
+  },
+  {
+   "file": "objects/FR_5_1_0_6__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_6/cat_1_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_6__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_6/cat_2_1_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_0_7__cat_1_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_7/cat_1_1_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_7__cat_1_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_7/cat_1_2_1",
+   "rank": 5,
+   "type": "premodular"
+  },
+  {
+   "file": "objects/FR_5_1_0_7__cat_2_1_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_7/cat_2_1_1",
+   "rank": 5,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_5_1_0_7__cat_2_2_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_0_7/cat_2_2_1",
+   "rank": 5,
+   "type": "premodular_nonunitary"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_1_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_1_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_1_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_1_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_2_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_2_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_2_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_3_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_3_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_4_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_4_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_1__cat_4_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_1/cat_4_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_3__cat_1_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_3/cat_1_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_3__cat_1_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_3/cat_1_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_3__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_3/cat_2_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_3__cat_2_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_3/cat_2_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_4__cat_1_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_4/cat_1_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_2_4__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_2_4/cat_2_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_1_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_1_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_1_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_1_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_1_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_1_3",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_2_1.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_2_1",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_2_2.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_2_2",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_2_3.json",
+   "grade": "ROUNDTRIP_CONFIRMED",
+   "id": "AW:FR_5_1_4_1/cat_1_2_3",
+   "rank": 5,
+   "type": "UMTC"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_3_1.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_4_1/cat_1_3_1",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_1_3_2.json",
+   "grade": "NOT_MODULAR",
+   "id": "AW:FR_5_1_4_1/cat_1_3_2",
+   "rank": 5,
+   "type": "symmetric"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_2_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_2_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_2_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_2_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_2_0_3.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_2_0_3",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_3_0_1.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_3_0_1",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_3_0_2.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_3_0_2",
+   "rank": 5,
+   "type": "fusion"
+  },
+  {
+   "file": "objects/FR_5_1_4_1__cat_3_0_3.json",
+   "grade": "NOT_BRAIDED",
+   "id": "AW:FR_5_1_4_1/cat_3_0_3",
+   "rank": 5,
+   "type": "fusion"
+  }
+ ],
+ "n": 279,
+ "phase": "debug",
+ "schema": "kb-index@v1"
+}

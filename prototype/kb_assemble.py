@@ -1,0 +1,100 @@
+"""Deterministic assembler for the STRUCTURED KB (kb-entry@v1) -- the object-spined verified DB.
+
+Joins the existing evidence artifacts into ONE complete record per object (the answer to "do we have
+a database or just evidence records"):
+
+    spec@v1 payloads (exact N/F/R)  x  the closed-loop report (classification + grade + twist fp)
+    x  the GH third-oracle cross-check (matches + Kac-independence)   ->   kb/objects/<id>.json + index
+
+Every record is complete and self-contained (the full exact payload lives IN the record; provenance
+TAGS its origin, never limits coverage). Deterministic: sorted keys, content-derived hashes, no
+timestamps -- re-assembly of unchanged inputs is a zero-diff. Debug-phase snapshots carry
+phase="debug" and are re-graded at the ledger genesis (full answer key + rule freeze).
+
+Usage: python3 kb_assemble.py <specs_dir> <kb_out_dir>
+  env: CORPUS_SHA (AnyonWiki git SHA pin), REPORT (default fixtures/db_roundtrip_julia_report.json),
+       GANNONHOEHN_DIR (optional -> GH match grades)
+"""
+import glob
+import hashlib
+import json
+import os
+import sys
+
+import jsonschema
+
+import db_schema as DBS
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+KB_SCHEMA = json.load(open(os.path.join(_HERE, "schemas", "kb_entry.schema.json")))
+
+
+def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
+    report_path = report_path or os.path.join(_HERE, "fixtures", "db_roundtrip_julia_report.json")
+    report = json.load(open(report_path))["results"]
+
+    ghmap = {}
+    if os.environ.get("GANNONHOEHN_DIR"):
+        import db_gannonhoehn as GH
+        recs, _ = GH.load_all(GH.corpus_dir())
+        for row in GH.crosscheck(recs, report_path):
+            ghmap[row["ours"]] = row
+
+    os.makedirs(os.path.join(out_dir, "objects"), exist_ok=True)
+    index = []
+    for path in sorted(glob.glob(os.path.join(specs_dir, "*__cat*.json"))):
+        fname = os.path.basename(path)
+        raw = open(path, "rb").read()
+        spec = json.loads(raw)
+        DBS.validate_spec(spec)
+        ring, cat = spec["ring"], spec["cat"]
+        okey = "%s/%s" % (ring, cat)
+        res = report.get(fname, {})
+        entry = {
+            "schema": "kb-entry@v1",
+            "id": "AW:" + okey,
+            "phase": "debug",
+            "object": {"rank": len(spec["labels"]), "labels": spec["labels"], "unit": spec["unit"],
+                       "N": spec["N"], "F": spec["F"], "R": spec["R"]},
+            "classification": {"type": res.get("classifier", "UNCLASSIFIED")},
+            "grades": {},
+            "provenance": {
+                "f_r_origin": "recognized",
+                "source": {"corpus": "AnyonWiki", "git_sha": corpus_sha,
+                           "spec_sha256": hashlib.sha256(raw).hexdigest()},
+                "engine": {"stack": "Julia Verify.jl classifier (exact over Nemo QQBar)",
+                           "pin": "prototype/jl Project+Manifest"},
+            },
+        }
+        if res.get("detail"):
+            entry["classification"]["detail"] = res["detail"]
+        if res.get("grade"):
+            entry["grades"]["closed_loop"] = res["grade"]
+        rt = res.get("roundtrip") or {}
+        if "our_twist_fp" in rt:
+            entry["derived"] = {"twist_h": [float(x) for x in rt["our_twist_fp"]]}
+        g = ghmap.get(okey)
+        if g and g["gh_matches"]:
+            entry["grades"]["gh_matches"] = g["gh_matches"]
+            entry["grades"]["gh_kac_independent"] = not all(g["gh_kac_common_mode"])
+        jsonschema.validate(entry, KB_SCHEMA)
+        fn = "%s__%s.json" % (ring, cat)
+        with open(os.path.join(out_dir, "objects", fn), "w") as fh:
+            json.dump(entry, fh, indent=1, sort_keys=True)
+        index.append({"id": entry["id"], "rank": entry["object"]["rank"],
+                      "type": entry["classification"]["type"],
+                      "grade": entry["grades"].get("closed_loop", ""), "file": "objects/" + fn})
+
+    with open(os.path.join(out_dir, "index.json"), "w") as fh:
+        json.dump({"schema": "kb-index@v1", "phase": "debug", "n": len(index), "entries": index},
+                  fh, indent=1, sort_keys=True)
+    print("KB assembled: %d entries -> %s" % (len(index), out_dir))
+    from collections import Counter
+    for k, v in sorted(Counter(e["type"] for e in index).items(), key=lambda kv: -kv[1]):
+        print("  %-22s %d" % (k, v))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print(__doc__.strip().splitlines()[-4].strip()); raise SystemExit(2)
+    assemble(sys.argv[1], sys.argv[2], os.environ.get("CORPUS_SHA", "unpinned"))

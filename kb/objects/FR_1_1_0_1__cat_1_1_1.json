@@ -1,0 +1,65 @@
+{
+ "classification": {
+  "type": "UMTC"
+ },
+ "derived": {
+  "twist_h": [
+   0.0
+  ]
+ },
+ "grades": {
+  "closed_loop": "ROUNDTRIP_CONFIRMED",
+  "gh_kac_independent": true,
+  "gh_matches": [
+   "finiteGr-1-1-1",
+   "kmE8_1",
+   "trivial"
+  ]
+ },
+ "id": "AW:FR_1_1_0_1/cat_1_1_1",
+ "object": {
+  "F": {
+   "1|1|1|1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   }
+  },
+  "N": [
+   [
+    "1",
+    "1",
+    "1",
+    1
+   ]
+  ],
+  "R": {
+   "1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   }
+  },
+  "labels": [
+   "1"
+  ],
+  "rank": 1,
+  "unit": "1"
+ },
+ "phase": "debug",
+ "provenance": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Julia Verify.jl classifier (exact over Nemo QQBar)"
+  },
+  "f_r_origin": "recognized",
+  "source": {
+   "corpus": "AnyonWiki",
+   "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+   "spec_sha256": "dde5759029e3a179abb6fe8b6d68d9f1bbd645fafa3ab5275d31cacbb3748590"
+  }
+ },
+ "schema": "kb-entry@v1"
+}

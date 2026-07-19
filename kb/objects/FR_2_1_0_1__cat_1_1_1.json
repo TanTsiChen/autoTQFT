@@ -1,0 +1,147 @@
+{
+ "classification": {
+  "type": "UMTC"
+ },
+ "derived": {
+  "twist_h": [
+   0.0,
+   0.25
+  ]
+ },
+ "grades": {
+  "closed_loop": "ROUNDTRIP_CONFIRMED",
+  "gh_kac_independent": true,
+  "gh_matches": [
+   "kmA1_1",
+   "qs2"
+  ]
+ },
+ "id": "AW:FR_2_1_0_1/cat_1_1_1",
+ "object": {
+  "F": {
+   "1|1|1|1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|1|2|2|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|1|2|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|2|1|2|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|1|2|2|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|2|1|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|1|1|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|2|2|1|1": {
+    "rat": [
+     -1,
+     1
+    ]
+   }
+  },
+  "N": [
+   [
+    "1",
+    "1",
+    "1",
+    1
+   ],
+   [
+    "1",
+    "2",
+    "2",
+    1
+   ],
+   [
+    "2",
+    "1",
+    "2",
+    1
+   ],
+   [
+    "2",
+    "2",
+    "1",
+    1
+   ]
+  ],
+  "R": {
+   "1|1|1": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "1|2|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|1|2": {
+    "rat": [
+     -1,
+     -1
+    ]
+   },
+   "2|2|1": {
+    "coeffs": [
+     1,
+     0,
+     1
+    ],
+    "im": 1.0,
+    "re": 0.0
+   }
+  },
+  "labels": [
+   "1",
+   "2"
+  ],
+  "rank": 2,
+  "unit": "1"
+ },
+ "phase": "debug",
+ "provenance": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Julia Verify.jl classifier (exact over Nemo QQBar)"
+  },
+  "f_r_origin": "recognized",
+  "source": {
+   "corpus": "AnyonWiki",
+   "git_sha": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+   "spec_sha256": "d7a1faf2386f8f5c12d45ab27355f356cadabde9da0a93c7e7df40979b1744ef"
+  }
+ },
+ "schema": "kb-entry@v1"
+}

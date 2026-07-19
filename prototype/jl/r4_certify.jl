@@ -9,6 +9,14 @@ include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON
 
+function _emit(row)
+    out = get(ENV, "RESULTS_JSONL", "")
+    isempty(out) && return
+    open(out, "a") do fh
+        JSON.print(fh, row); write(fh, "\n")
+    end
+end
+
 function main()
     counts = JSON.parsefile(ENV["COUNTS"])
     for path in ARGS
@@ -24,6 +32,8 @@ function main()
                 " extracted=", r["extracted"], " vdim=", get(r, "vdim", "-"),
                 haskey(r, "vdim_radical") ? " vdim_radical=" * string(r["vdim_radical"]) : "",
                 "  [", r["method"], "]  $(round(t, digits=1))s")
+        row = Dict{String,Any}(r); row["ring"] = ring; row["seconds"] = round(t, digits = 2)
+        _emit(row)
         flush(stdout)
     end
     println("R4 CERTIFY DONE")

@@ -12,6 +12,14 @@ include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON
 
+function _emit(row)
+    out = get(ENV, "RESULTS_JSONL", "")
+    isempty(out) && return
+    open(out, "a") do fh
+        JSON.print(fh, row); write(fh, "\n")
+    end
+end
+
 function main(lo, hi)
     dir = ENV["BATCH"]
     files = sort(filter(f -> endswith(f, ".json") && occursin("__cat", f), readdir(dir)))
@@ -35,12 +43,14 @@ function main(lo, hi)
         for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
         if any(v > 1 for v in values(Nd))
             println(rpad(ring, 14), " UNSUPPORTED (multiplicity N>1; v1 solver is multiplicity-free)")
+            _emit(Dict("ring" => ring, "outcome" => "UNSUPPORTED"))
             flush(stdout); continue
         end
         Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
         t = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
         if sols === nothing
             println(rpad(ring, 14), " UNRESOLVED (not 0-dim / not triangular)  $(round(t, digits=1))s")
+            _emit(Dict("ring" => ring, "outcome" => "UNRESOLVED", "seconds" => round(t, digits = 2)))
             flush(stdout); continue
         end
         ncert = 0
@@ -52,6 +62,9 @@ function main(lo, hi)
         end
         println(rpad(ring, 14), " solved=", length(sols), " certified=", ncert,
                 " corpus_F_classes=", length(firsts), "  $(round(t, digits=1))s")
+        _emit(Dict("ring" => ring, "outcome" => "SOLVED", "solved" => length(sols),
+                   "certified" => ncert, "corpus_F_classes" => length(firsts),
+                   "seconds" => round(t, digits = 2)))
         flush(stdout)
     end
     println("VALIDATION DONE")

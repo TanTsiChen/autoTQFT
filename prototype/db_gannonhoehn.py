@@ -1,0 +1,175 @@
+"""Gannon-Hoehn-Yamauchi MTC/VOA database: deterministic parser + mechanical self-check + the
+third-oracle fingerprint cross-check (task #37; ADR 0010 answer-key program).
+
+The GH database is a LOCAL third-party mirror (env `GANNONHOEHN_DIR`, never vendored/committed --
+no redistribution right; the mirror's per-file hashes go into the committed source manifest).  Each
+object `X` ships `X.std` (machine-readable: %-tagged fields), `X.html` (summary), `X.m` (Magma).
+The `.std` carries the OBJECT-LEVEL fingerprint we already match on everywhere else: rank, the
+conformal-weight multiset h_a (RATIONAL, mod 1 -> twists), quantum dims, central charge c (mod 8),
+conjugate id, and -- crucially -- a machine-readable `%source` line, so the Kac COMMON-MODE tag
+(GH's `km*` entries are generated from Schellekens' Kac; NOT an independent edge vs our Kac
+recomputation) is applied mechanically, never guessed.
+
+Self-checks are GH-INTERNAL consistency only (rank/lengths, vacuum, conjugate pairing h -> -h mod 1
+and c -> -c mod 8).  The cross-check matches GH entries against OUR classifier's derived twist
+fingerprints (fixtures/db_roundtrip_julia_report.json) -- the same twist-multiset machinery as the
+Stage-A closed loop.  GH stays a regression ORACLE, never a dependency; a mismatch is a FINDING.
+
+Usage: python3 db_gannonhoehn.py [selfcheck|cross|both]     (env: GANNONHOEHN_DIR)
+"""
+import glob
+import json
+import os
+import sys
+from fractions import Fraction
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def corpus_dir():
+    return os.environ.get("GANNONHOEHN_DIR")
+
+
+def _parse_std(path):
+    """A .std file as {tag: [lines]} / {tag: {subtag: [lines]}} (tags = %..., subtags = %%...)."""
+    rec, tag, sub = {}, None, None
+    for raw in open(path, encoding="utf-8", errors="replace"):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("%%"):
+            sub = line[2:].strip()
+            if not isinstance(rec.get(tag), dict):
+                rec[tag] = {}
+            rec[tag].setdefault(sub, [])
+        elif line.startswith("%"):
+            tag, sub = line[1:].strip(), None
+            rec.setdefault(tag, [])
+        elif tag is not None:
+            (rec[tag][sub] if sub is not None else rec[tag]).append(line)
+    return rec
+
+
+def _fractions(lines):
+    toks = [t.strip() for t in ",".join(lines).split(",") if t.strip()]
+    return [Fraction(t) for t in toks]
+
+
+def _floats(lines):
+    toks = [t.strip() for t in ",".join(lines).split(",") if t.strip()]
+    return [float(t) for t in toks]
+
+
+def record(path):
+    """One GH object as a structured record; None (with reason) if it lacks the simple-object data."""
+    r = _parse_std(path)
+    simple = r.get("simple")
+    if not isinstance(simple, dict) or "weights" not in simple:
+        return None, "no %simple/%%weights block"
+    try:
+        rid = r.get("id", ["?"])[0]
+        weights = _fractions(simple["weights"])
+        num = int(simple.get("number", [str(len(weights))])[0])
+        cc = Fraction(r.get("central_charge", ["0"])[0])
+    except Exception as exc:                               # noqa: BLE001  (malformed -> skip, listed)
+        return None, "parse: %s" % exc
+    try:                                                   # qdims may be SYMBOLIC (Sqrt[2], 2*Cos[Pi/7]);
+        qdims = _floats(simple.get("qdims", []))           # the fingerprint match doesn't need them --
+    except Exception:                                      # noqa: BLE001  keep the record, qdims raw
+        qdims = []
+    src = " ".join(r.get("source", []))
+    return {
+        "id": rid, "file": os.path.basename(path), "rank": num,
+        "weights": weights, "qdims": qdims, "c": cc,
+        "conjugate": r.get("conjugate", [""])[0].split()[0] if r.get("conjugate") else "",
+        "properties": r.get("properties", []),
+        "kac_common_mode": ("Kac" in src) or ("Schelleken" in src) or rid.startswith("km"),
+        "source": src,
+    }, None
+
+
+def load_all(root):
+    recs, skipped = {}, []
+    for path in sorted(glob.glob(os.path.join(root, "*.std"))):
+        rec, why = record(path)
+        if rec is None:
+            skipped.append((os.path.basename(path), why))
+        else:
+            recs[rec["id"]] = rec
+    return recs, skipped
+
+
+def _h_fp(weights):
+    """Twist fingerprint: sorted multiset of h mod 1 (rounded 5dp) -- the shared matcher convention."""
+    return tuple(sorted(round(float(h % 1), 5) for h in weights))
+
+
+def selfcheck(recs):
+    """GH-internal mechanical consistency; every failure is listed, never silently dropped."""
+    bad = []
+    n_conj = 0
+    for rid, r in recs.items():
+        if not (r["rank"] == len(r["weights"]) and (not r["qdims"] or r["rank"] == len(r["qdims"]))):
+            bad.append((rid, "rank=%d != #weights=%d / #qdims=%d"
+                        % (r["rank"], len(r["weights"]), len(r["qdims"]))))
+        if all(h % 1 != 0 for h in r["weights"]):
+            bad.append((rid, "no vacuum (no weight = 0 mod 1)"))
+        cj = r["conjugate"]
+        if cj and cj in recs:
+            n_conj += 1
+            q = recs[cj]
+            if _h_fp([-h for h in r["weights"]]) != _h_fp(q["weights"]):
+                bad.append((rid, "conjugate %s weights != -h mod 1" % cj))
+            if (r["c"] + q["c"]) % 8 != 0:
+                bad.append((rid, "conjugate %s c != -c mod 8 (%s + %s)" % (cj, r["c"], q["c"])))
+    return bad, n_conj
+
+
+def crosscheck(recs, report_path=None):
+    """Match OUR classifier's derived twist fingerprints against GH's (rank, h-multiset)."""
+    report_path = report_path or os.path.join(_HERE, "fixtures", "db_roundtrip_julia_report.json")
+    ours = json.load(open(report_path))["results"]
+    gh_by_key = {}
+    for rid, r in recs.items():
+        gh_by_key.setdefault((r["rank"], _h_fp(r["weights"])), []).append(rid)
+    rows = []
+    for f, res in sorted(ours.items()):
+        rt = res.get("roundtrip")
+        if not rt or "our_twist_fp" not in rt:
+            continue
+        fp = tuple(round(float(x), 5) for x in rt["our_twist_fp"])
+        hits = gh_by_key.get((len(fp), fp), [])
+        rows.append({"ours": "%s/%s" % (res["ring"], res["cat"]), "classifier": res["classifier"],
+                     "fp": list(fp), "gh_matches": sorted(hits),
+                     "gh_kac_common_mode": [recs[h]["kac_common_mode"] for h in sorted(hits)]})
+    return rows
+
+
+if __name__ == "__main__":
+    root = corpus_dir()
+    if not root:
+        print("GANNONHOEHN_DIR not set (local third-party mirror).")
+        raise SystemExit(0)
+    mode = sys.argv[1] if len(sys.argv) > 1 else "both"
+    recs, skipped = load_all(root)
+    n_km = sum(1 for r in recs.values() if r["kac_common_mode"])
+    print("GH corpus: %d parsed records (%d Kac-common-mode, %d independent), %d skipped"
+          % (len(recs), n_km, len(recs) - n_km, len(skipped)))
+    for f, why in skipped[:6]:
+        print("   skipped %-24s %s" % (f, why))
+    if mode in ("selfcheck", "both"):
+        bad, n_conj = selfcheck(recs)
+        print("self-check: %d conjugate pairs checked; %d FAILURES" % (n_conj, len(bad)))
+        for rid, why in bad[:10]:
+            print("   FAIL %-20s %s" % (rid, why))
+    if mode in ("cross", "both"):
+        rows = crosscheck(recs)
+        matched = [r for r in rows if r["gh_matches"]]
+        indep = [r for r in matched if not all(r["gh_kac_common_mode"])]
+        print("cross-check vs OUR derived twists: %d of our modular cats carry a fingerprint; "
+              "%d matched in GH (%d via a Kac-INDEPENDENT GH entry)"
+              % (len(rows), len(matched), len(indep)))
+        for r in matched[:12]:
+            print("   %-28s %-16s -> GH %s%s"
+                  % (r["ours"], r["classifier"], ",".join(r["gh_matches"]),
+                     "" if not all(r["gh_kac_common_mode"]) else "  [all km/Kac-common-mode]"))

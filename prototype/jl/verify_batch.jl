@@ -10,11 +10,13 @@ import JSON
 
 dir, out = ARGS[1], ARGS[2]
 results = Dict{String,Any}()
-files = sort([f for f in readdir(dir) if endswith(f, ".json")])
+# exclude any stray output file (a prior verdicts*.json in the batch dir is NOT a spec)
+files = sort([f for f in readdir(dir) if endswith(f, ".json") && !startswith(f, "verdicts")])
 println("verifying ", length(files), " specs from ", dir)
 for f in files
     path = joinpath(dir, f)
     spec = JSON.parsefile(path)
+    haskey(spec, "labels") || continue                       # belt-and-suspenders: skip non-spec json
     verdict, detail, t = "", "", 0.0
     if !get(spec, "multiplicity_free", true)
         verdict, detail = "UNSUPPORTED", "matrix-valued R (multiplicity>1)"

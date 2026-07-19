@@ -208,6 +208,45 @@
       "items": {
         "type": "object"
       }
+    },
+    "characterization": {
+      "type": "object",
+      "description": "R5 Tier-C characterization (ADR 0009): FAMILY/CONSTRUCTION identities, orthogonal to the consistency lattice (WZW-ness is not an axiom node). An object may carry MANY family tags (aliases). Each tag records its evidence LEVEL (fingerprint-match = twist-multiset, necessary-not-sufficient per Mignard-Schauenburg; stronger levels: S-matrix-match, ring-iso+cat-match) and independence (kac_common_mode).",
+      "additionalProperties": false,
+      "properties": {
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string",
+                "description": "the evidence source (e.g. GH:kmA1_1)"
+              },
+              "level": {
+                "type": "string",
+                "description": "fingerprint-match | S-matrix-match | ring-iso"
+              },
+              "kac_common_mode": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "via",
+              "level"
+            ]
+          }
+        },
+        "novel_candidate": {
+          "type": "boolean",
+          "description": "matches NO named family at the current evidence level -- the auto-search discovery flag"
+        }
+      }
     }
   }
 }

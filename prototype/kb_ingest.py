@@ -81,11 +81,73 @@ def ingest_r4(cert_path):
           else "ingest-r4: nothing to change (idempotent)")
 
 
+
+
+_FAM = [
+    (r"^km([A-G])(\d+)_(\d+)-?$", lambda m: "WZW (Kac-Moody) %s%s level %s" % (m.group(1), m.group(2), m.group(3))),
+    (r"^finiteGr-(\d+)-(\d+)-(\d+)$", lambda m: "finite-group MTC (Drinfeld-double family) [%s-%s-%s]" % m.groups()),
+    (r"^ising(\d+)-?$", lambda m: "Ising family (#%s)" % m.group(1)),
+    (r"^qs(\d+)-?$", lambda m: "abelian quantum-subgroup family qs%s" % m.group(1)),
+    (r"^qn(\d+)-?$", lambda m: "abelian quantum-subgroup family qn%s" % m.group(1)),
+    (r"^lee_yang-?$", lambda m: "Lee-Yang family (GH naming; the unitary member IS Fibonacci)"),
+    (r"^trivial$", lambda m: "trivial MTC"),
+]
+
+
+def _family_name(gh_id):
+    import re
+    for pat, fn in _FAM:
+        m = re.match(pat, gh_id)
+        if m:
+            return fn(m)
+    return "GH:" + gh_id
+
+
+def ingest_families(gh_grades_path):
+    """R5 Tier-C family tags from the committed GH one-by-one grades (REPRODUCED rows carry
+    matched_ours KB ids): each match becomes a family tag at the FINGERPRINT level (necessary-not-
+    sufficient, MS caveat recorded in the schema), with the Kac-common-mode independence flag."""
+    doc = json.load(open(gh_grades_path))
+    run = _run_pin(gh_grades_path, "R5 family tags from GH fingerprint matches (level: fingerprint-match)")
+    seq = _next_seq()
+    changed = []
+    byfile = {}
+    for fn in os.listdir(os.path.join(KB, "objects")):
+        e = json.load(open(os.path.join(KB, "objects", fn)))
+        byfile[e["id"]] = (fn, e)
+    for row in doc["rows"]:
+        if row["grade"] != "REPRODUCED_BY_OURS" or not row.get("matched_ours"):
+            continue
+        tag = {"name": _family_name(row["id"]), "via": "GH:" + row["id"],
+               "level": "fingerprint-match", "kac_common_mode": bool(row["kac_common_mode"])}
+        for kid in row["matched_ours"]:
+            if kid not in byfile:
+                continue
+            fn, e = byfile[kid]
+            fams = e.setdefault("characterization", {}).setdefault("families", [])
+            if any(f["via"] == tag["via"] for f in fams):
+                continue                                   # idempotent
+            fams.append(tag)
+            if kid not in changed:
+                e.setdefault("history", []).append({"seq": seq, "changed": ["characterization.families"], "run": run})
+                changed.append(kid)
+            _save_entry(fn, e)
+    if changed:
+        with open(EVENTS, "a") as fh:
+            fh.write(json.dumps({"seq": seq, "op": "ingest-families", "run": run,
+                                 "field": "characterization.families", "n_changed": len(changed),
+                                 "changed": sorted(changed)}, sort_keys=True) + "\n")
+    print("ingest-families: %d entries tagged (event seq %d)" % (len(changed), seq) if changed
+          else "ingest-families: nothing to change (idempotent)")
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("usage: kb_ingest.py r4 <r4_certificates.json>"); raise SystemExit(2)
+        print("usage: kb_ingest.py r4|families <artifact.json>"); raise SystemExit(2)
     cmd = sys.argv[1]
     if cmd == "r4":
         ingest_r4(sys.argv[2])
+    elif cmd == "families":
+        ingest_families(sys.argv[2])
     else:
         print("unknown command:", cmd); raise SystemExit(2)

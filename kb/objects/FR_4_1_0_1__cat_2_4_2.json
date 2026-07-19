@@ -1,4 +1,38 @@
 {
+ "characterization": {
+  "families": [
+   {
+    "kac_common_mode": false,
+    "level": "fingerprint-match",
+    "name": "finite-group MTC (Drinfeld-double family) [2-4-1]",
+    "via": "GH:finiteGr-2-4-1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D16 level 1",
+    "via": "GH:kmD16_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D24 level 1",
+    "via": "GH:kmD24_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D8 level 1",
+    "via": "GH:kmD8_1"
+   },
+   {
+    "kac_common_mode": false,
+    "level": "fingerprint-match",
+    "name": "GH:qu2",
+    "via": "GH:qu2"
+   }
+  ]
+ },
  "classification": {
   "type": "UMTC"
  },
@@ -21,6 +55,19 @@
    "qu2"
   ]
  },
+ "history": [
+  {
+   "changed": [
+    "characterization.families"
+   ],
+   "run": {
+    "artifact": "gh_one_by_one_grades.json",
+    "note": "R5 family tags from GH fingerprint matches (level: fingerprint-match)",
+    "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
+   },
+   "seq": 2
+  }
+ ],
  "id": "AW:FR_4_1_0_1/cat_2_4_2",
  "object": {
   "F": {

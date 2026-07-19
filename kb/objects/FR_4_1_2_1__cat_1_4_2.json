@@ -1,4 +1,32 @@
 {
+ "characterization": {
+  "families": [
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D15 level 1",
+    "via": "GH:kmD15_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D23 level 1",
+    "via": "GH:kmD23_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D7 level 1",
+    "via": "GH:kmD7_1"
+   },
+   {
+    "kac_common_mode": false,
+    "level": "fingerprint-match",
+    "name": "abelian quantum-subgroup family qs4",
+    "via": "GH:qs4-"
+   }
+  ]
+ },
  "classification": {
   "type": "UMTC"
  },
@@ -20,6 +48,19 @@
    "qs4-"
   ]
  },
+ "history": [
+  {
+   "changed": [
+    "characterization.families"
+   ],
+   "run": {
+    "artifact": "gh_one_by_one_grades.json",
+    "note": "R5 family tags from GH fingerprint matches (level: fingerprint-match)",
+    "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
+   },
+   "seq": 2
+  }
+ ],
  "id": "AW:FR_4_1_2_1/cat_1_4_2",
  "object": {
   "F": {

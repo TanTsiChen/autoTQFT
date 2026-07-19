@@ -1,4 +1,26 @@
 {
+ "characterization": {
+  "families": [
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D14 level 1",
+    "via": "GH:kmD14_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D22 level 1",
+    "via": "GH:kmD22_1"
+   },
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) D6 level 1",
+    "via": "GH:kmD6_1"
+   }
+  ]
+ },
  "classification": {
   "type": "UMTC"
  },
@@ -19,6 +41,19 @@
    "kmD6_1"
   ]
  },
+ "history": [
+  {
+   "changed": [
+    "characterization.families"
+   ],
+   "run": {
+    "artifact": "gh_one_by_one_grades.json",
+    "note": "R5 family tags from GH fingerprint matches (level: fingerprint-match)",
+    "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
+   },
+   "seq": 2
+  }
+ ],
  "id": "AW:FR_4_1_0_1/cat_1_3_2",
  "object": {
   "F": {

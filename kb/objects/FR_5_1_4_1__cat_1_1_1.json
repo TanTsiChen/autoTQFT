@@ -1,4 +1,20 @@
 {
+ "characterization": {
+  "families": [
+   {
+    "kac_common_mode": true,
+    "level": "fingerprint-match",
+    "name": "WZW (Kac-Moody) A4 level 1",
+    "via": "GH:kmA4_1"
+   },
+   {
+    "kac_common_mode": false,
+    "level": "fingerprint-match",
+    "name": "abelian quantum-subgroup family qn5",
+    "via": "GH:qn5"
+   }
+  ]
+ },
  "classification": {
   "type": "UMTC"
  },
@@ -19,6 +35,19 @@
    "qn5"
   ]
  },
+ "history": [
+  {
+   "changed": [
+    "characterization.families"
+   ],
+   "run": {
+    "artifact": "gh_one_by_one_grades.json",
+    "note": "R5 family tags from GH fingerprint matches (level: fingerprint-match)",
+    "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
+   },
+   "seq": 2
+  }
+ ],
  "id": "AW:FR_5_1_4_1/cat_1_1_1",
  "object": {
   "F": {

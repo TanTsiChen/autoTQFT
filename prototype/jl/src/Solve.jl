@@ -14,7 +14,7 @@ Pipeline:  pentagon_keys (unknowns) -> pentagon_system (Singular polys) + gauge_
 module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
 using .Verify
-import Singular, Nemo, JSON
+import Singular, Nemo, Hecke, JSON
 
 const QQBAR = Nemo.QQBarField()
 
@@ -120,7 +120,7 @@ present index), and its other variables are all > i (triangular).  Process i = n
 already-solved higher variables into x_i's generator to get a univariate over QQBar (algebraically
 closed) and BRANCH on its roots -- so a degree>1 generator at ANY level (e.g. Ising's √2 at a middle
 variable, not just x_n) multiplies the solution set.  `nothing` if `G` is not in triangular form."""
-function solutions_from_gb(G, nvars)
+function solutions_from_gb(G, nvars; conv = c -> QQBAR(_qq(c)))
     bylead = Dict{Int,Vector{Any}}()                       # var-index i -> ALL generators leading x_i
     for i in 1:Singular.ngens(G)
         p = G[i]; vs = _vars_in(p)
@@ -133,7 +133,8 @@ function solutions_from_gb(G, nvars)
         haskey(bylead, i) || return nothing                # some variable is undetermined
     end
     Ry, y = Nemo.polynomial_ring(QQBAR, "y")
-    # specialize p at `sub` (all vars > i known) to a univariate in x_i over QQBar
+    # specialize p at `sub` (all vars > i known) to a univariate in x_i over QQBar; `conv` maps a
+    # Singular coefficient to QQBar (QQ by default; a number-field embedding for the hexagon solve)
     function _specialize(p, i, sub)
         coeffs = Dict{Int,Nemo.QQBarFieldElem}()
         for (ev, c) in zip(Singular.exponent_vectors(p), Singular.coefficients(p))
@@ -142,7 +143,7 @@ function solutions_from_gb(G, nvars)
                 (j == i || e == 0) && continue
                 monval *= sub[j]^e                         # j > i: already solved
             end
-            coeffs[ev[i]] = get(coeffs, ev[i], QQBAR(0)) + QQBAR(_qq(c)) * monval
+            coeffs[ev[i]] = get(coeffs, ev[i], QQBAR(0)) + conv(c) * monval
         end
         sum((get(coeffs, k, QQBAR(0)) * y^k for k in 0:maximum(keys(coeffs))); init = zero(Ry))
     end
@@ -194,6 +195,7 @@ function solve_pentagon(labels, unit, Nc)
         end
     end
     G = _gb(Singular.Ideal(R, gens))
+    Singular.dimension(G) == -1 && return Dict{NTuple{6,String},Nemo.QQBarFieldElem}[]  # inconsistent: NO categorification (definitive)
     if Singular.dimension(G) != 0
         # ON-DEMAND nondegeneracy saturation: a positive-dimensional component usually means a
         # DEGENERATE pentagon branch (vanishing F-blocks -- not a fusion category; a genuine one has
@@ -223,6 +225,134 @@ function solve_pentagon(labels, unit, Nc)
     [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
 end
 
+# ---- the hexagon solve over a cyclotomic coefficient field (tier 1 of the single-field ladder) ----
+
+"""Exactly express every non-rational value in ONE cyclotomic field Q(zeta_N): search N <= maxN
+(euler_phi-compatible), and for each value pick the root of its minpoly inside Q(zeta_N) that equals
+the value EXACTLY in QQBar under the fixed embedding zeta_N -> root_of_unity(QQBAR, N).  Returns
+(N, K, zqbar, val2K) with K === nothing when everything is rational, or `nothing` when some value is
+NOT cyclotomic (the Hecke-compositum tier 2 -- the D5 certificate machinery -- is the planned next)."""
+function cyclotomic_home(vals; maxN = 60)
+    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    nonrat = Nemo.QQBarFieldElem[]
+    degs = Int[]
+    for v in vals
+        iszero(v) && continue
+        d = Nemo.degree(Nemo.minpoly(Zx, v))
+        d == 1 && continue
+        v in nonrat || (push!(nonrat, v); push!(degs, d))
+    end
+    isempty(nonrat) && return (1, nothing, nothing, Dict{Nemo.QQBarFieldElem,Any}())
+    for N in 3:maxN
+        phi = Int(Nemo.euler_phi(Nemo.ZZ(N)))
+        all(d -> phi % d == 0, degs) || continue
+        K, _ = Nemo.cyclotomic_field(N)
+        zq = Nemo.root_of_unity(QQBAR, N)
+        k2q(c) = sum(QQBAR(Nemo.coeff(c, i)) * zq^i for i in 0:(Nemo.degree(K) - 1); init = QQBAR(0))
+        val2K = Dict{Nemo.QQBarFieldElem,Any}()
+        ok = true
+        for v in nonrat
+            mpK = Nemo.change_base_ring(K, Nemo.minpoly(Zx, v))
+            hit = nothing
+            for (g, _) in Nemo.factor(mpK)
+                Nemo.degree(g) == 1 || continue
+                r = Nemo.divexact(-Nemo.coeff(g, 0), Nemo.coeff(g, 1))
+                if k2q(r) == v                             # EXACT identification in QQBar
+                    hit = r; break
+                end
+            end
+            hit === nothing && (ok = false; break)
+            val2K[v] = hit
+        end
+        ok && return (N, K, zq, val2K)
+    end
+    nothing
+end
+
+"""Solve BOTH hexagon equations for R-symbols over a certified F-table (QQBar values), with inverse
+variables S and R*S = 1 (so the R^{-1} hexagon stays polynomial and degenerate R = 0 is excluded by
+construction).  Coefficients live in the cyclotomic home of the F-values (tier 1).  Returns a Vector
+of R-tables (Dict{NTuple{3,String},QQBarFieldElem}); `:nonfield` when the F-values are not cyclotomic
+(tier 2 pending); `nothing` when the system is not 0-dim / not triangular (honest UNRESOLVED)."""
+function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
+    non = [x for x in labels if x != unit]
+    rkeys = NTuple{3,String}[]
+    for a in non, b in non, c in labels
+        Nc(a, b, c) && push!(rkeys, (a, b, c))
+    end
+    m = length(rkeys)
+    m == 0 && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
+    home = cyclotomic_home(collect(values(Ftab)); maxN = maxN)
+    home === nothing && return :nonfield
+    N, K, zq, val2K = home
+    rational_only = (K === nothing)
+    SR = rational_only ? Singular.QQ : Singular.CoefficientRing(K)
+    R, vars = Singular.polynomial_ring(SR, vcat(["r$i" for i in 1:m], ["s$i" for i in 1:m]);
+                                       ordering = :lex)
+    ridx = Dict(k => i for (i, k) in enumerate(rkeys))
+    O = one(R); Z = zero(R)
+    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    cocache = Dict{Nemo.QQBarFieldElem,Any}()
+    function co(v)                                         # QQBar F-value -> a constant of R
+        iszero(v) && return Z
+        get!(cocache, v) do
+            mp = Nemo.minpoly(Zx, v)
+            if Nemo.degree(mp) == 1
+                q = Nemo.divexact(-Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
+                return rational_only ? Singular.QQ(Rational{BigInt}(q)) * O : SR(K(q)) * O
+            end
+            SR(val2K[v]) * O
+        end
+    end
+    Rv(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : vars[ridx[(a, b, c)]]
+    Sv(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : vars[m + ridx[(a, b, c)]]
+    gens = Singular.elem_type(R)[]
+    seen = Set{Singular.elem_type(R)}()
+    function push_eq!(e)
+        (!iszero(e) && !(e in seen)) || return
+        push!(seen, e); push!(gens, e)
+    end
+    for a in labels, b in labels, c in labels, d in labels, e in labels
+        Nc(e, b, d) || continue
+        for g in labels
+            Nc(a, g, d) || continue
+            F0 = co(FK(a, c, b, d, e, g))
+            rhs1 = Z; rhs2 = Z
+            for f in labels
+                fac = co(FK(c, a, b, d, e, f)) * co(FK(a, b, c, d, f, g))
+                iszero(fac) && continue
+                rhs1 += fac * Rv(c, f, d)
+                rhs2 += fac * Sv(f, c, d)
+            end
+            push_eq!(Rv(c, a, e) * F0 * Rv(c, b, g) - rhs1)
+            push_eq!(Sv(a, c, e) * F0 * Sv(b, c, g) - rhs2)
+        end
+    end
+    for i in 1:m
+        push!(gens, vars[i] * vars[m + i] - O)             # R * Rinv = 1
+    end
+    G = try
+        Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
+        Gf.isGB = true
+        Gf
+    catch
+        Singular.std(Singular.Ideal(R, gens))
+    end
+    dG = Singular.dimension(G)
+    dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)
+    dG == 0 || return nothing
+    conv = rational_only ? (c -> QQBAR(_qq(c))) :
+           (c -> begin
+                e = K(c)
+                sum(QQBAR(Nemo.coeff(e, i)) * zq^i for i in 0:(Nemo.degree(K) - 1); init = QQBAR(0))
+            end)
+    raw = solutions_from_gb(G, 2m; conv = conv)
+    raw === nothing && return nothing
+    [Dict(rkeys[i] => get(sol, i, QQBAR(0)) for i in 1:m) for sol in raw]
+end
+
 # ---- emit the proposed (N, F) as a spec@v1 for the exact checker (propose -> verify handoff) ----
 
 "An exact QQBar value as a spec@v1 algnum: {rat:[p,q]} when rational, else {coeffs (ascending int
@@ -239,13 +369,17 @@ function _serialize_qqbar(z)
                 "re" => real(w), "im" => imag(w))
 end
 
-"""Write a proposed categorification (labels, unit, N, F-table) as a `spec@v1` JSON (R empty) for the
-exact pentagon checker.  The SOLVER proposes; `Verify.verify_fusion_category` on this file certifies."""
-function emit_spec(labels, unit, Nd, ftab, path)
+"""Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a `spec@v1`
+JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_category` /
+`Verify.verify_modular` on this file certify."""
+function emit_spec(labels, unit, Nd, ftab, path;
+                   rtab = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(),
+                   ring = "solved", cat = "solved")
     N = [Any[a, b, c, n] for ((a, b, c), n) in Nd]
     F = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in ftab)
-    o = Dict("schema" => "spec@v1", "ring" => "solved", "cat" => "solved", "labels" => labels,
-             "unit" => unit, "N" => N, "F" => F, "R" => Dict{String,Any}(),
+    Rr = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in rtab)
+    o = Dict("schema" => "spec@v1", "ring" => ring, "cat" => cat, "labels" => labels,
+             "unit" => unit, "N" => N, "F" => F, "R" => Rr,
              "unrecognised" => String[], "multiplicity_free" => true)
     open(path, "w") do fh; JSON.print(fh, o); end
     path

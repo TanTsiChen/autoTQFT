@@ -1,0 +1,37 @@
+#!/usr/bin/env julia
+# Hexagon driver: for each F-table spec file, solve BOTH hexagon equations (Solve.solve_hexagon,
+# cyclotomic tier), certify every braiding through the exact modular CLASSIFIER, and report the
+# classification + the derived twist fingerprint (the Stage-B closing step: the derived S/T is then
+# matched against the ring's own DB twistfactors).
+# Usage: OUTDIR=<dir> julia --project=<env> hexagon_driver.jl <F-spec.json> [...]
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+using .Solve
+
+function main()
+    outdir = get(ENV, "OUTDIR", ".")
+    for path in ARGS
+        name = replace(basename(path), ".json" => "")
+        labels, unit, Nd, Ftab, _ = Solve.Verify.load_spec(path)
+        t = @elapsed sols = Solve.solve_hexagon(labels, unit, Nd, Ftab)
+        if sols === :nonfield
+            println(rpad(name, 30), " UNRESOLVED_FIELD (non-cyclotomic F-values; Hecke tier-2 pending)")
+            flush(stdout); continue
+        elseif sols === nothing
+            println(rpad(name, 30), " UNRESOLVED (hexagon ideal not 0-dim / not triangular)  $(round(t, digits=1))s")
+            flush(stdout); continue
+        end
+        println(rpad(name, 30), " braidings=", length(sols), "  $(round(t, digits=1))s")
+        for (k, rtab) in enumerate(sols)
+            p = joinpath(outdir, "$(name)_R$k.json")
+            Solve.emit_spec(labels, unit, Nd, Ftab, p; rtab = rtab, ring = name, cat = "R$k")
+            v = Solve.Verify.verify_modular(p)
+            data = length(v) >= 3 ? v[3] : Dict{String,Any}()
+            tw = get(data, "twist_h", nothing)
+            println("    R$k -> ", v[1],
+                    tw === nothing ? "  (" * String(v[2])[1:min(end, 60)] * ")" :
+                                     "  twist_h=" * string(round.(tw, digits = 5)))
+            flush(stdout)
+        end
+    end
+end
+main()

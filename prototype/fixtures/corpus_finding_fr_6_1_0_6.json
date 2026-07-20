@@ -1,0 +1,528 @@
+{
+ "finding": "the published (F,R) pairs of cat_5_* (all 8) and cat_6_{3,4}_* (4) violate the hexagon axioms in the raw corpus numerics themselves (O(1) residuals); the 8 sibling cats of the same ring pass with residual ~0 under the identical evaluation, and the recognition audit is ~1e-16 throughout -- our per-entry DISPROVED grades are correct verdicts about the published pairs",
+ "our_solver_truth": [
+  {
+   "braidings": 4,
+   "input": "FR_6_1_0_6__cat_5_1_1",
+   "results": [
+    {
+     "k": 1,
+     "twist_h": [
+      0.0,
+      0.0,
+      0.28571428571428575,
+      0.28571428571428575,
+      0.42857142857142855,
+      0.42857142857142855
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 2,
+     "twist_h": [
+      0.0,
+      0.0,
+      0.5714285714285714,
+      0.5714285714285714,
+      0.7142857142857142,
+      0.7142857142857142
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 3,
+     "twist_h": [
+      0.0,
+      0.07142857142857142,
+      0.21428571428571427,
+      0.5,
+      0.5714285714285714,
+      0.7142857142857142
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 4,
+     "twist_h": [
+      0.0,
+      0.28571428571428575,
+      0.42857142857142855,
+      0.5,
+      0.7857142857142857,
+      0.9285714285714286
+     ],
+     "verdict": "premodular_nonunitary"
+    }
+   ],
+   "seconds": 50.47
+  },
+  {
+   "braidings": 4,
+   "input": "FR_6_1_0_6__cat_6_3_1",
+   "results": [
+    {
+     "k": 1,
+     "twist_h": [
+      0.0,
+      0.0,
+      0.14285714285714288,
+      0.14285714285714288,
+      0.42857142857142855,
+      0.42857142857142855
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 2,
+     "twist_h": [
+      0.0,
+      0.0,
+      0.5714285714285714,
+      0.5714285714285714,
+      0.8571428571428571,
+      0.8571428571428571
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 3,
+     "twist_h": [
+      0.0,
+      0.07142857142857142,
+      0.35714285714285715,
+      0.5,
+      0.5714285714285714,
+      0.8571428571428571
+     ],
+     "verdict": "premodular_nonunitary"
+    },
+    {
+     "k": 4,
+     "twist_h": [
+      0.0,
+      0.14285714285714288,
+      0.42857142857142855,
+      0.5,
+      0.6428571428571428,
+      0.9285714285714286
+     ],
+     "verdict": "premodular_nonunitary"
+    }
+   ],
+   "seconds": 25.67
+  }
+ ],
+ "precision_dps": 30,
+ "ring": "FR_6_1_0_6",
+ "rows": [
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_1_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_1_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_2_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_2_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_3_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_3_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_4_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_5_4_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "4",
+     "4",
+     "6",
+     "6",
+     "3",
+     "3"
+    ]
+   },
+   "cat": "cat_6_3_1",
+   "group": "broken",
+   "max_hex_residual": 14.36343317725852,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "4",
+     "4",
+     "6",
+     "6",
+     "3",
+     "3"
+    ]
+   },
+   "cat": "cat_6_3_2",
+   "group": "broken",
+   "max_hex_residual": 14.36343317725852,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "4",
+     "4",
+     "6",
+     "6",
+     "3",
+     "3"
+    ]
+   },
+   "cat": "cat_6_4_1",
+   "group": "broken",
+   "max_hex_residual": 14.36343317725852,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "4",
+     "4",
+     "6",
+     "6",
+     "3",
+     "3"
+    ]
+   },
+   "cat": "cat_6_4_2",
+   "group": "broken",
+   "max_hex_residual": 14.36343317725852,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_1_1",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_1_2",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_2_1",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_2_2",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_3_1",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_3_2",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_4_1",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexRinv",
+    "tuple": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "5",
+     "1"
+    ]
+   },
+   "cat": "cat_2_4_2",
+   "group": "control",
+   "max_hex_residual": 2.2049332610827516e-31,
+   "recognition_worst_delta": 4.849382706413347e-17
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "6",
+     "5",
+     "3",
+     "4",
+     "4",
+     "3"
+    ]
+   },
+   "cat": "cat_6_1_1",
+   "group": "control",
+   "max_hex_residual": 1.2472986087803055e-30,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "6",
+     "5",
+     "3",
+     "4",
+     "4",
+     "3"
+    ]
+   },
+   "cat": "cat_6_1_2",
+   "group": "control",
+   "max_hex_residual": 1.2472986087803055e-30,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "6",
+     "5",
+     "3",
+     "4",
+     "4",
+     "3"
+    ]
+   },
+   "cat": "cat_6_2_1",
+   "group": "control",
+   "max_hex_residual": 1.2472986087803055e-30,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "6",
+     "5",
+     "3",
+     "4",
+     "4",
+     "3"
+    ]
+   },
+   "cat": "cat_6_2_2",
+   "group": "control",
+   "max_hex_residual": 1.2472986087803055e-30,
+   "recognition_worst_delta": 1.8251931121889244e-16
+  }
+ ],
+ "schema": "corpus-finding@v1"
+}

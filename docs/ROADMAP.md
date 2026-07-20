@@ -100,7 +100,28 @@ ceiling — authoring profiles, rules, and formal checkers — is the human effo
 path. The reachable grade of any entry equals the coverage of the released rule/checker library
 (ADR 0001 D6); the rate limiter is the rule library, never compute.
 
-## 4. Current position and near-term order
+## 4. The problem register (identified during development; every item named, none unknown)
+
+**Science/capability walls** (window-relative, honest lanes carry them):
+W1 six Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4, FR_7_1_2_12) — knives:
+sysimage, bigger budgets, elimination strategy; W2 deep-real recognition (36 cats,
+probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
+D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
+(96/142) → FP-positivity pruning + partial-exhaustion budgets; W6 multiplicity → S4/#49.
+
+**Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
+→ closed by the witness program (`docs/design/replayable-witnesses.md`); T2 encoding
+common-mode → E3 dual implementations continuing, Lean E4 the final seal; T3 the strata
+certificate's bubble saturation is a CONSERVATIVE lower bound — an honest not-certified is
+possible where full-determinant saturation would certify (sharpening option recorded).
+
+**Engineering debts** (named; none block science): structured gauge-class field (schema
+evolution), quarantine durable archiving, log-bridge retirement, verify_phase →
+verify_parallel, cross-lane rung-0 differential test, canonical JSON serialization in
+emit_spec, timing profile keycount×degree buckets + peak-RSS + contention flags, sysimage +
+Manifest-hash rebuild discipline.
+
+## 5. Current position and near-term order
 
 **Inside Stage I, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the
 instrument is right"* (the validation chapter; the v2 re-verify + convergence wave + FINAL

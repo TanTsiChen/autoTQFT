@@ -9,8 +9,15 @@ every braiding; ONE in-process Julia run per ring) -> ring_result@v1 validation 
 Idempotent resume: a ring whose valid ring_result.json exists with a terminal status is not re-run
 (its ingest IS re-attempted -- ingestion is idempotent); UNRESOLVED/TIMEOUT rings re-run on resume.
 
+Parallelism (--jobs N): the exact-algebra kernels are single-CPU, so rings run as N CONCURRENT
+subprocesses -- process isolation is the correctness grain (Singular's kernel has global state and
+is not thread-safe; per-ring processes are immune by construction).  Workers only produce artifacts;
+quarantine writes and KB ingestion are serialized in the main thread (events.jsonl seq numbering is
+read-modify-write and must never interleave).  Within-ring parallelism is deliberately absent: a
+ring's latency is dominated by one Groebner basis, and campaigns have plenty of rings.
+
 Usage:
-  python3 ring_pipeline.py --run <run_dir> [--budget 1800] [--no-ingest] <spec.json | dir> ...
+  python3 ring_pipeline.py --run <run_dir> [--jobs 1] [--budget 1800] [--no-ingest] <spec.json | dir> ...
 
 Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype/jl)
       JULIA_BIN             julia executable (default: julia); JULIA_DEPOT_PATH passes through
@@ -18,6 +25,7 @@ Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype
                             answer-key closed-loop grade (production runs leave it unset)
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import subprocess
@@ -44,18 +52,23 @@ def _collect(paths):
 
 
 def _quarantine(rundir, ring, reason, detail):
+    """MAIN-THREAD ONLY (append serialization)."""
     with open(os.path.join(rundir, "quarantine.jsonl"), "a") as fh:
         fh.write(json.dumps({"ring": ring, "reason": reason, "detail": str(detail)[:500],
                              "ts": int(time.time())}, sort_keys=True) + "\n")
 
 
-def run_one(spec_path, rundir, budget, julia, project, do_ingest):
-    """One ring through the whole chain.  Returns the ring's status string."""
+def run_one(spec_path, rundir, budget, julia, project):
+    """WORKER: one ring's solve/certify chain -- artifact production only, no shared-state writes
+    (quarantine + ingest happen in the main thread).  Returns
+    {status, ring, quarantine: (reason, detail)|None, ingest: (result_path, outdir)|None}."""
+    def out(status, ring, quarantine=None, ingest=None):
+        return {"status": status, "ring": ring, "quarantine": quarantine, "ingest": ingest}
     try:
         doc = json.load(open(spec_path))
     except Exception as e:                                 # noqa: BLE001
-        _quarantine(rundir, os.path.basename(spec_path), "INPUT_INVALID", "unreadable JSON: %s" % e)
-        return "INPUT_INVALID"
+        ring = os.path.basename(spec_path)
+        return out("INPUT_INVALID", ring, quarantine=("INPUT_INVALID", "unreadable JSON: %s" % e))
     ring = doc.get("ring") or os.path.basename(spec_path).replace(".json", "")
     outdir = os.path.join(rundir, ring)
     rpath = os.path.join(outdir, "ring_result.json")
@@ -63,16 +76,14 @@ def run_one(spec_path, rundir, budget, julia, project, do_ingest):
         try:
             prev = db_schema.validate_ring_result(json.load(open(rpath)))
             if prev["pipeline_status"] in TERMINAL:
-                if do_ingest and prev["pipeline_status"] in ("OK", "EMPTY"):
-                    kb_ingest.ingest_ring_result(rpath, outdir)
-                return "SKIP(%s)" % prev["pipeline_status"]
+                ing = (rpath, outdir) if prev["pipeline_status"] in ("OK", "EMPTY") else None
+                return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
         except (jsonschema.ValidationError, ValueError):
             pass                                           # invalid artifact -> re-run the ring
     try:
         db_schema.validate_spec(doc)                       # the interface: spec@v1 is the ONLY door in
     except jsonschema.ValidationError as e:
-        _quarantine(rundir, ring, "INPUT_INVALID", e.message)
-        return "INPUT_INVALID"
+        return out("INPUT_INVALID", ring, quarantine=("INPUT_INVALID", e.message))
     os.makedirs(outdir, exist_ok=True)
     cmd = [julia, "--project=%s" % project, os.path.join(_HERE, "jl", "ring_runner.jl"),
            os.path.abspath(spec_path), os.path.abspath(outdir)]
@@ -80,28 +91,27 @@ def run_one(spec_path, rundir, budget, julia, project, do_ingest):
         try:
             subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=budget, check=False)
         except subprocess.TimeoutExpired:
-            _quarantine(rundir, ring, "TIMEOUT_BUDGET", "budget %ds exceeded (resumable)" % budget)
-            return "TIMEOUT_BUDGET"
+            return out("TIMEOUT_BUDGET", ring,
+                       quarantine=("TIMEOUT_BUDGET", "budget %ds exceeded (resumable)" % budget))
     if not os.path.exists(rpath):
-        _quarantine(rundir, ring, "RUNNER_ERROR", "no ring_result.json; see %s/runner.log" % ring)
-        return "RUNNER_ERROR"
+        return out("RUNNER_ERROR", ring,
+                   quarantine=("RUNNER_ERROR", "no ring_result.json; see %s/runner.log" % ring))
     try:
         res = db_schema.validate_ring_result(json.load(open(rpath)))
     except (jsonschema.ValidationError, ValueError) as e:
-        _quarantine(rundir, ring, "CONTRACT_BREACH", getattr(e, "message", e))
-        return "CONTRACT_BREACH"
+        return out("CONTRACT_BREACH", ring, quarantine=("CONTRACT_BREACH", getattr(e, "message", e)))
     st = res["pipeline_status"]
     if st in ("GATE_FAILED", "UNSUPPORTED"):               # intake-DISPROVED semantics: annex, source-attributed
-        _quarantine(rundir, ring, st, res.get("gate", {}).get("detail", ""))
-    elif st in ("OK", "EMPTY") and do_ingest:              # EMPTY = a theorem: product content
-        kb_ingest.ingest_ring_result(rpath, outdir)
-    return st
+        return out(st, ring, quarantine=(st, res.get("gate", {}).get("detail", "")))
+    ing = (rpath, outdir) if st in ("OK", "EMPTY") else None   # EMPTY = a theorem: product content
+    return out(st, ring, ingest=ing)
 
 
 def main():
     ap = argparse.ArgumentParser(description="the one-command mechanical ring pipeline")
     ap.add_argument("paths", nargs="+", help="intake spec@v1 files and/or directories of them")
     ap.add_argument("--run", required=True, help="run directory (artifacts, quarantine, summary)")
+    ap.add_argument("--jobs", type=int, default=1, help="concurrent rings (process-per-ring workers)")
     ap.add_argument("--budget", type=int, default=1800, help="per-ring wall-clock budget, seconds")
     ap.add_argument("--no-ingest", action="store_true", help="stop after artifacts (no KB writes)")
     args = ap.parse_args()
@@ -109,16 +119,24 @@ def main():
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
     os.makedirs(args.run, exist_ok=True)
     specs = _collect(args.paths)
-    counts, rows = {}, []
+    counts, rows = {}, {}
     t0 = time.time()
-    for sp in specs:
-        st = run_one(sp, args.run, args.budget, julia, project, not args.no_ingest)
-        counts[st] = counts.get(st, 0) + 1
-        rows.append({"spec": os.path.basename(sp), "status": st})
-        print("%-40s %s" % (os.path.basename(sp), st))
-        sys.stdout.flush()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futs = {pool.submit(run_one, sp, args.run, args.budget, julia, project): sp for sp in specs}
+        for fut in concurrent.futures.as_completed(futs):  # workers compute; main thread ALONE writes
+            sp = futs[fut]
+            r = fut.result()
+            if r["quarantine"]:
+                _quarantine(args.run, r["ring"], *r["quarantine"])
+            if r["ingest"] and not args.no_ingest:
+                kb_ingest.ingest_ring_result(*r["ingest"])  # serialized: events.jsonl seq stays strict
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+            rows[sp] = {"spec": os.path.basename(sp), "status": r["status"]}
+            print("%-40s %s" % (os.path.basename(sp), r["status"]))
+            sys.stdout.flush()
     summary = {"schema": "ring_pipeline_run@v1", "n_specs": len(specs), "counts": counts,
-               "rows": rows, "budget_seconds": args.budget,
+               "rows": [rows[sp] for sp in specs],         # submission order: deterministic summary
+               "jobs": args.jobs, "budget_seconds": args.budget,
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=1, sort_keys=True)

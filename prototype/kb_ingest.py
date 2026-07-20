@@ -179,7 +179,10 @@ def ingest_ring_result(result_path, specs_dir):
     F-classes (gauge class recorded), attaches the R4 completeness grade, creates braided CHILD
     entries per classified braiding (normalized: R payload + parent-F sha256), and mints a NOCAT
     theorem entry for a definitive EMPTY (dim=-1: the ring admits no categorification -- product
-    content, not a failure).  Idempotent per object file; intent event first."""
+    content, not a failure).  PLAN-THEN-COMMIT: the change set is computed first; a no-op ingest
+    writes NO events (idempotent resume stays noise-free), and when there IS work the intent event
+    still precedes every object write (intent-first preserved).  NOT concurrency-safe: callers
+    serialize (ring_pipeline ingests from its main thread only)."""
     import db_schema
     doc = db_schema.validate_ring_result(json.load(open(result_path)))
     ring = doc["ring"]
@@ -188,11 +191,8 @@ def ingest_ring_result(result_path, specs_dir):
         print("ingest-ring-result: %s is %s -- nothing to ingest" % (ring, status))
         return
     run = _run_pin(result_path, "ring_pipeline single-ring artifact (ring_result@v1)")
-    seq = _next_seq()
-    with open(EVENTS, "a") as fh:                          # INTENT first: no entries without an event
-        fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result.intent", "run": run,
-                             "ring": ring}, sort_keys=True) + "\n")
     objdir = os.path.join(KB, "objects")
+    plan = {}                                              # filename -> entry (insertion-ordered)
     changed = []
     src = {k: v for k, v in doc.get("source", {}).items()
            if k in ("corpus", "git_sha", "spec_sha256")}   # only schema-known source fields pass through
@@ -213,12 +213,13 @@ def ingest_ring_result(result_path, specs_dir):
             }
             if src:
                 entry["provenance"]["source"] = src
-            _save_entry(fn, entry)
+            plan[fn] = entry
             changed.append(entry["id"])
     else:
         gauge = doc.get("gauge", {})
         nclasses = gauge.get("n_classes")
-        # 1) SOLVED parents for every certified F-class
+        # 1) SOLVED parents for every certified F-class (planned, not yet written)
+        new_parent_fns = set()
         for row in doc["f_classes"]:
             if row["verdict"] != "PROVED":
                 continue
@@ -247,26 +248,31 @@ def ingest_ring_result(result_path, specs_dir):
             }
             if src:
                 entry["provenance"]["source"] = src
-            _save_entry(fn, entry)
+            plan[fn] = entry
+            new_parent_fns.add(fn)
             changed.append(entry["id"])
-        # 2) R4 completeness grade on the ring's SOLVED parents
+        # 2) R4 completeness grade: planned-new parents get it as part of creation (no history item);
+        #    disk-existing parents get an UPGRADE with a history item (seq filled at commit)
         cert = doc.get("r4", {})
         if cert.get("certified"):
             cstat = ("CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == %d (%s)"
                      % (cert["extracted"], cert["method"]))
             prefix = "SOLVED__%s__" % ring
-            for fn in sorted(os.listdir(objdir)):
-                if not fn.startswith(prefix) or fn.count("__R") > 0:
+            ondisk = [fn for fn in sorted(os.listdir(objdir))
+                      if fn.startswith(prefix) and "__R" not in fn]
+            for fn in sorted(set(ondisk) | new_parent_fns):
+                if fn in plan:
+                    plan[fn].setdefault("grades", {})["completeness"] = cstat
                     continue
                 e = json.load(open(os.path.join(objdir, fn)))
                 if e.get("grades", {}).get("completeness") == cstat:
                     continue                               # idempotent
                 e.setdefault("grades", {})["completeness"] = cstat
-                e.setdefault("history", []).append({"seq": seq, "changed": ["grades.completeness"], "run": run})
-                _save_entry(fn, e)
+                e.setdefault("history", []).append({"seq": None, "changed": ["grades.completeness"], "run": run})
+                plan[fn] = e
                 if e["id"] not in changed:
                     changed.append(e["id"])
-        # 3) braided children per classified braiding
+        # 3) braided children per classified braiding (parents resolved from plan OR disk)
         matcher = _make_twist_matcher()
         parents = {}
         for row in doc["braidings"]:
@@ -275,13 +281,15 @@ def ingest_ring_result(result_path, specs_dir):
             fk, m = row["f_k"], row["k"]
             pfile = "SOLVED__%s__%s.json" % (ring, fk)
             cfile = "SOLVED__%s__%s__R%s.json" % (ring, fk, m)
-            if os.path.exists(os.path.join(objdir, cfile)):
+            if os.path.exists(os.path.join(objdir, cfile)) or cfile in plan:
                 continue                                   # idempotent
             if pfile not in parents:
-                ppath = os.path.join(objdir, pfile)
-                if not os.path.exists(ppath):
-                    continue
-                pe = json.load(open(ppath))
+                pe = plan.get(pfile)
+                if pe is None:
+                    ppath = os.path.join(objdir, pfile)
+                    if not os.path.exists(ppath):
+                        continue
+                    pe = json.load(open(ppath))
                 fsha = hashlib.sha256(json.dumps(pe["object"].get("F", {}), sort_keys=True).encode()).hexdigest()
                 parents[pfile] = (pe, fsha)
             pe, fsha = parents[pfile]
@@ -308,16 +316,27 @@ def ingest_ring_result(result_path, specs_dir):
                 entry["derived"] = {"twist_h": tw}
                 if matcher and row["verdict"] in ("UMTC", "MTC_nonunitary"):
                     entry["grades"]["closed_loop"] = matcher(ring, tw)
-            _save_entry(cfile, entry)
+            plan[cfile] = entry
             changed.append(entry["id"])
 
-    if changed:
-        with open(EVENTS, "a") as fh:
-            fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result", "run": run, "ring": ring,
-                                 "pipeline_status": status, "n_changed": len(changed),
-                                 "changed": sorted(changed)}, sort_keys=True) + "\n")
-    print("ingest-ring-result: %s -> %d entries (event seq %d)" % (ring, len(changed), seq) if changed
-          else "ingest-ring-result: %s -> nothing new (idempotent)" % ring)
+    if not plan:
+        print("ingest-ring-result: %s -> nothing new (idempotent, no event)" % ring)
+        return
+    # COMMIT: intent event, then every planned write, then the completion event
+    seq = _next_seq()
+    with open(EVENTS, "a") as fh:                          # INTENT first: no entries without an event
+        fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result.intent", "run": run,
+                             "ring": ring}, sort_keys=True) + "\n")
+    for fn, e in plan.items():
+        for h in e.get("history", []):
+            if h.get("seq") is None:
+                h["seq"] = seq
+        _save_entry(fn, e)
+    with open(EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "ingest-ring-result", "run": run, "ring": ring,
+                             "pipeline_status": status, "n_changed": len(changed),
+                             "changed": sorted(changed)}, sort_keys=True) + "\n")
+    print("ingest-ring-result: %s -> %d entries (event seq %d)" % (ring, len(changed), seq))
 
 
 def ingest_braidings(log_path, outdir):

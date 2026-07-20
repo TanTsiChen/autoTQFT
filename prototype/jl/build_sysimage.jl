@@ -20,10 +20,11 @@ haskey(Pkg.project().dependencies, "PackageCompiler") || Pkg.add("PackageCompile
 using PackageCompiler, SHA
 
 proj = get(ENV, "PROD_ENV", dirname(Base.active_project()))
+mh = bytes2hex(open(io -> SHA.sha256(io), joinpath(proj, "Manifest.toml")))[1:12]
 out = joinpath(get(ENV, "OUT", "."), "sysimage_$(mh).so")
 precomp = joinpath(@__DIR__, "gate_test.jl")               # exercises load + solve + verify paths
 println("building sysimage for Manifest ", mh, " -> ", out)
-create_sysimage([:Singular, :Nemo, :Hecke, :JSON, :SHA];
+create_sysimage([:Singular, :Nemo, :Hecke, :JSON];       # SHA is a stdlib (already in base; not a project dep)
                 sysimage_path = out,
                 precompile_execution_file = precomp)
 println("SYSIMAGE BUILT: ", out)

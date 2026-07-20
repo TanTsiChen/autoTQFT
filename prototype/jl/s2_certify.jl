@@ -26,7 +26,9 @@ function ring_mode(paths)
         Nd = Dict{Tuple{String,String,String},Int}()
         for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
         Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-        t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc)
+        wd = get(ENV, "WITNESS_DIR", "")                   # optional witness@v1 emission per pivot
+        wdir = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); d)
+        t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc; witness_dir = wdir)
         println(rpad(ring, 14), " strata_certified=", r["certified"], " pivots=", get(r, "pivots", 0),
                 "  $(round(t, digits=1))s")
         row = Dict{String,Any}("ring" => ring, "kind" => "strata", "seconds" => round(t, digits = 2))
@@ -45,7 +47,9 @@ function hex_mode(paths)
             _emit(Dict("input" => name, "kind" => "hexcert", "status" => string(sols)))
             flush(stdout); continue
         end
-        tc = @elapsed r = Solve.hexagon_completeness(labels, unit, Nd, Ftab, length(sols))
+        wd = get(ENV, "WITNESS_DIR", "")                   # optional witness@v1 emission
+        wpath = isempty(wd) ? nothing : (mkpath(wd); joinpath(wd, name * "_hex.json"))
+        tc = @elapsed r = Solve.hexagon_completeness(labels, unit, Nd, Ftab, length(sols); witness = wpath)
         println(rpad(name, 30), " braidings=", length(sols), " certified=", r["certified"],
                 " vdim=", get(r, "vdim", "-"), "  [", r["method"], "]  $(round(ts + tc, digits=1))s")
         row = Dict{String,Any}("input" => name, "kind" => "hexcert", "extracted" => length(sols),

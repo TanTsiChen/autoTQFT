@@ -1,0 +1,128 @@
+"""s2_campaign: the BUDGETED S2 certificate campaign driver (closes the registered debt: the
+serial s2_certify loop had no per-item budget, so one heavy strata ring stalled a whole campaign
+generation for hours).
+
+General-parallelism-rules instantiation (docs/design/ring-pipeline.md):
+  rule 3  process-per-ITEM isolation (Singular kernel per process; the budget grain IS the
+          process -- a timeout is a kill, never a poisoned in-process state);
+  rule 4  disjoint+exhaustive by construction (each input file is one item, submitted once);
+  rule 6  single writer: each child writes its OWN fragment (RESULTS_JSONL=<frag>); the driver's
+          main thread ALONE appends fragments to the campaign results file as children finish;
+  rule 7  row order varies with jobs -- rows are self-identifying, harvest canonicalizes;
+  rule 9  campaign isolation: launch from a code snapshot; this driver takes --code so the
+          julia it runs is the SNAPSHOT's, never the mutable working tree.
+
+Honest lanes: a budget expiry appends a TIMEOUT_BUDGET row (resumable -- rerun with a bigger
+budget; the resume scan treats TIMEOUT rows as not-done).  Resume: items whose key already has a
+non-TIMEOUT row in --results are SKIPPED (idempotent relaunch after a generation swap).
+
+Usage:
+  python3 s2_campaign.py --mode ring|hex --results <results.jsonl> --code <snapshot-prototype-dir>
+                         [--jobs 0] [--budget 1800] <spec.json | dir> ...
+Env: JULIA_BIN, JULIA_VERIFY_PROJECT (the julia env), JULIA_DEPOT_PATH / JULIA_SYSIMAGE /
+     WITNESS_DIR pass through to children.
+"""
+import argparse
+import concurrent.futures
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+_KEY = {"ring": "ring", "hex": "input"}
+
+
+def _collect(paths):
+    out = []
+    for p in paths:
+        if os.path.isdir(p):
+            out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith(".json")]
+        else:
+            out.append(p)
+    return out
+
+
+def _done_keys(results, mode):
+    """keys with a terminal (non-TIMEOUT) row already in the campaign results file."""
+    done = set()
+    if os.path.exists(results):
+        for line in open(results):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("kind") in ("strata", "hexcert") and row.get("status") != "TIMEOUT_BUDGET":
+                k = row.get(_KEY[mode])
+                if k:
+                    done.add(k)
+    return done
+
+
+def run_item(spec, mode, code, budget, julia, project):
+    """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status)."""
+    key = os.path.basename(spec).replace(".json", "")
+    fd, frag = tempfile.mkstemp(suffix=".jsonl", prefix="s2frag_")
+    os.close(fd)
+    env = dict(os.environ, RESULTS_JSONL=frag)
+    cmd = [julia, "--project=%s" % project]
+    if os.environ.get("JULIA_SYSIMAGE"):
+        cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
+    cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
+    status = "OK"
+    try:
+        r = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, timeout=budget)
+        if r.returncode != 0:
+            status = "CHILD_ERROR"
+    except subprocess.TimeoutExpired:
+        status = "TIMEOUT_BUDGET"
+    rows = []
+    if os.path.exists(frag):
+        for line in open(frag):
+            if line.strip():
+                rows.append(line.rstrip("\n"))
+        os.unlink(frag)
+    if status == "TIMEOUT_BUDGET" or (status == "CHILD_ERROR" and not rows):
+        rows.append(json.dumps({_KEY[mode]: key, "kind": {"ring": "strata", "hex": "hexcert"}[mode],
+                                "status": status, "budget_s": budget}, sort_keys=True))
+    return key, rows, status
+
+
+def main():
+    ap = argparse.ArgumentParser(description="budgeted S2 certificate campaign driver")
+    ap.add_argument("paths", nargs="+")
+    ap.add_argument("--mode", required=True, choices=["ring", "hex"])
+    ap.add_argument("--results", required=True, help="campaign results.jsonl (single-writer: this driver)")
+    ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 9: never the working tree)")
+    ap.add_argument("--jobs", type=int, default=0, help="0 = mechanical default min(cpu-2, n_items)")
+    ap.add_argument("--budget", type=int, default=1800, help="per-item wall-clock budget, seconds")
+    args = ap.parse_args()
+    julia = os.environ.get("JULIA_BIN", "julia")
+    project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
+    specs = _collect(args.paths)
+    done = _done_keys(args.results, args.mode)
+    todo = [s for s in specs if os.path.basename(s).replace(".json", "") not in done
+            and json.load(open(s)).get("ring", os.path.basename(s).replace(".json", "")) not in done]
+    jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
+    print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%ds code=%s"
+          % (args.mode, len(todo), len(specs) - len(todo), jobs, args.budget, args.code))
+    sys.stdout.flush()
+    counts = {}
+    t0 = time.time()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        futs = {pool.submit(run_item, s, args.mode, args.code, args.budget, julia, project): s
+                for s in todo}
+        for fut in concurrent.futures.as_completed(futs):  # main thread ALONE writes the sink
+            key, rows, status = fut.result()
+            with open(args.results, "a") as fh:
+                for r in rows:
+                    fh.write(r + "\n")
+            counts[status] = counts.get(status, 0) + 1
+            print("%-30s %s" % (key, status))
+            sys.stdout.flush()
+    print("S2 CAMPAIGN %s DONE: %s  (%.1fs)" % (args.mode, json.dumps(counts, sort_keys=True),
+                                                time.time() - t0))
+
+
+if __name__ == "__main__":
+    main()

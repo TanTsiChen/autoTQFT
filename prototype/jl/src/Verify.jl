@@ -251,12 +251,29 @@ function verify_modular(path)
                 "rank=$n $(symmetric ? "symmetric" : "pre-modular") (S degenerate); pseudo_unitary=$pseudo_unitary",
                 braided_data)
     end
-    # ---- modular consistency (UNIVERSAL, unitary OR not): S symmetric, S^2 = C, (ST)^3 = cc S^2, |Gauss|=1 ----
-    S == transpose(S)            || return (:DISPROVED, "modular: S not symmetric")
-    S * S == Cmat                || return (:DISPROVED, "modular: S^2 != charge conjugation")
+    # ---- modular consistency: S symmetric, S^2 = C, (ST)^3 = cc S^2, |Gauss|=1 ----
+    # SEMANTICS (ADR 0011, corrected 2026-07-20): these are the DEFINING identities of MODULARITY,
+    # NOT universal consistency axioms.  This block is reached ONLY after `verify_braided` PROVED,
+    # so the braided data is already exactly self-consistent (hexagons hold) -- a failure here means
+    # the object is NON-MODULAR, never INCONSISTENT.  Issuing DISPROVED was a false negative (caught
+    # on FR_7_1_2_11: hexagons to 1e-50, yet S^2 != C by O(1)).  The structural cause is a
+    # NON-SPHERICAL pivotal: on a non-self-dual object the categorical dim d_cat[a] can be complex
+    # with d_cat[a] != d_cat[a*], so the naive S-formula is not the true (spherical) modular S.
+    # We CLASSIFY (honest type + evidence), reserving DISPROVED for genuinely inconsistent data.
+    spherical = all(d[a] == d[dual[a]] for a in labels)      # spherical <=> d_a = d_{a*}
     ST = S * diagonal_matrix(Tv)
-    ST * ST * ST == cc * (S * S) || return (:DISPROVED, "modular: (ST)^3 != e^{2πic/8} S^2")
-    iszero(cc * conj(cc) - O)    || return (:DISPROVED, "modular: |Gauss| != 1 (central charge ill-defined)")
+    s_sym = (S == transpose(S)); s2c = (S * S == Cmat)
+    st3 = (ST * ST * ST == cc * (S * S)); gok = iszero(cc * conj(cc) - O)
+    if !(s_sym && s2c && st3 && gok)
+        why = !s_sym ? "S not symmetric" : !s2c ? "S^2 != charge conjugation" :
+              !st3 ? "(ST)^3 != e^{2πic/8} S^2" : "|Gauss| != 1"
+        tag = spherical ? :nonmodular : :braided_nonspherical
+        return (su(tag),
+                "rank=$n self-consistent braided (hexagons hold) but NON-MODULAR " *
+                "($(spherical ? "spherical" : "non-spherical pivotal: d_a != d_{a*}"); $why); " *
+                "pseudo_unitary=$pseudo_unitary",
+                braided_data)
+    end
     gz = cnum(cc)
     return (pseudo_unitary ? :UMTC : :MTC_nonunitary,               # unitary MTC = UMTC (v1 terminal)
             "rank=$n e^{2πic/8}=$(cc) unitary=$pseudo_unitary",

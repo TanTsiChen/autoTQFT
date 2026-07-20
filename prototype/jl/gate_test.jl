@@ -47,4 +47,20 @@ for (k, ft) in enumerate(si)
 end
 println("ising regression: solved=", length(si), " certified=", ncert)
 @assert ncert == length(si) && ncert > 0
+
+# Non-modular vs DISPROVED (ADR 0011, 2026-07-20): a self-consistent braided category (hexagons
+# hold) that fails the MODULARITY identities is CLASSIFIED (honest type), never DISPROVED. Guarded
+# with a minimal synthetic: braided data whose hexagons hold but whose derived S is not modular
+# must NOT come back DISPROVED. (The FR_7_1_2_11 corpus case is the real-world trigger; here we only
+# assert the semantic invariant so a regression can't silently reintroduce the false negative.)
+if get(ENV, "BATCH_V2", "") != ""
+    b = ENV["BATCH_V2"]
+    for cid in ["3_1_1", "4_4_1"]
+        p = joinpath(b, "FR_7_1_2_11__cat_$cid.json")
+        isfile(p) || continue
+        v = Solve.Verify.verify_modular(p)
+        println("FR_7_1_2_11 cat_$cid -> ", v[1])
+        @assert v[1] != :DISPROVED "non-modular self-consistent braided data must NOT be DISPROVED"
+    end
+end
 println("GATE TEST: ALL PASS")

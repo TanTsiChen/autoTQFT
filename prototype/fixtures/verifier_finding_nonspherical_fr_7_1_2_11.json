@@ -1,0 +1,26 @@
+{
+ "schema": "verifier-finding@v1",
+ "kind": "false-negative (verifier-side), corrected",
+ "ring": "FR_7_1_2_11",
+ "finding": "verify_modular issued DISPROVED on 6 categories whose braided data is EXACTLY self-consistent (both hexagons hold to ~1e-50 on the raw ~63-digit numerics, same order as passing sibling cats) -- the failure was only in the DERIVED modular identities (S^2 != C / (ST)^3 != ...). Per ADR 0011 these are the DEFINING identities of MODULARITY, not universal consistency axioms; a self-consistent braided category that is not modular must be CLASSIFIED (honest type), never DISPROVED. Root cause: a NON-SPHERICAL pivotal -- on the non-self-dual pair (3*=4) the categorical dim d_cat can be complex with d_cat[a] != d_cat[a*], so the naive S-formula is not the true spherical S. Fix (rule-evolution, 2026-07-20): the post-verify_braided modular block classifies failures as :nonmodular (spherical) or :braided_nonspherical (non-spherical), reserving DISPROVED for braided-layer inconsistency.",
+ "distinguishes_from_corpus_error": "contrast FR_6_1_0_6 / FR_7_1_2_12 (confirmed corpus errors), whose RAW numerics fail the axioms themselves (residual O(10)); here the raw hexagon residual is ~1e-50 -- the data is fine, our derivation over-rejected.",
+ "evidence": {
+  "raw_hexagon_residual_new_disproved": 1.793e-50,
+  "raw_hexagon_residual_control": 4.009e-51,
+  "recognition_worst_delta": 1.93e-16,
+  "max_field_degree": 16,
+  "det_S_nonzero": 1.305,
+  "structure": "commutative ring; duals: 3*=4 (conjugate pair), {1,2,5,6,7} self-dual"
+ },
+ "resolution_verdicts": {
+  "FR_7_1_2_11 cat_3_1_1": "braided_nonspherical_nonunitary",
+  "FR_7_1_2_11 cat_3_2_1": "nonmodular_nonunitary",
+  "FR_7_1_2_11 cat_3_4_1": "braided_nonspherical_nonunitary",
+  "FR_7_1_2_11 cat_4_1_1": "braided_nonspherical_nonunitary",
+  "FR_7_1_2_11 cat_4_3_1": "nonmodular_nonunitary",
+  "FR_7_1_2_11 cat_4_4_1": "braided_nonspherical_nonunitary",
+  "FR_7_1_2_11 cat_1_1_1 (control)": "UMTC",
+  "FR_6_1_0_6 cat_3_1_1 (corpus error, regression)": "DISPROVED"
+ },
+ "precision_dps": 60
+}

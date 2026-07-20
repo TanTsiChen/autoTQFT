@@ -7,40 +7,65 @@ independent spec files through the batch classifier.  PRIORITY ORDER (the lead's
 SAFETY / CORRECTNESS is the first principle; efficiency is subordinate.  Parallel execution runs
 ONLY through committed rule-embodying machinery -- never ad-hoc per-occasion orchestration.
 
-The rules this instantiation encodes as HARD CHECKS, not comments:
-  1. DISJOINT EXHAUSTIVE PARTITION -- asserted before anything launches (chunk union == input set,
-     no duplicates); round-robin by file size only for balance, never affecting membership.
-  2. ONE OS PROCESS PER CHUNK -- the Singular-isolation correctness grain (kernel global state);
-     chunks share nothing, so results are independent of the chunking by construction.
-  3. PER-CHUNK ARTIFACTS SURVIVE -- each chunk writes its own verdicts + log; a failed chunk
-     names itself instead of losing everything (the single-process design's fragility).
-  4. MERGE REFUSES overlap AND missing coverage -- every input spec must carry exactly one
-     verdict; a crashed chunk can never silently drop entries (merge_verdicts.py + the coverage
-     assert here).
-  5. verdicts@v1 schema validation at every boundary (chunk outputs and the merged result).
+Hard checks (rules 3+4+7+8): disjoint exhaustive partition asserted before launch; one OS process
+per chunk (Singular isolation); per-chunk artifacts survive (verify_batch rewrites its verdicts
+file after EVERY spec, so a budget-killed chunk keeps all completed work); merge refuses overlap
+AND missing coverage; worker count is an efficiency parameter ONLY -- results are invariant under
+jobs/chunking by construction.
 
-Usage: python3 verify_parallel.py <spec_dir> <out_verdicts.json> [jobs]
+BUDGETS (the honest TIMEOUT lane): --chunk-budget kills a chunk at its wall deadline and harvests
+its partial verdicts; every unfinished spec is retried ALONE under --spec-budget; a spec that
+exceeds that too receives a first-class `TIMEOUT` verdict (resumable, never silent).  With no
+budgets the driver waits indefinitely (previous behaviour).
+
+JOBS: default = min(cpu_count - 2, n_specs), explicit value always wins (machine resources are
+the lead's domain); the number actually used is recorded in the run manifest (<out>.run.json).
+
+Usage: python3 verify_parallel.py <spec_dir> <out_verdicts.json> [jobs] [chunk_budget_s] [spec_budget_s]
 Env:   JULIA_VERIFY_PROJECT (default prototype/jl), JULIA_BIN, JULIA_DEPOT_PATH pass through.
 """
 import json
 import os
 import subprocess
 import sys
+import time
 
-import merge_verdicts
+import db_schema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def main(spec_dir, out_json, jobs=6):
+def _auto_jobs(n_items):
+    return max(1, min((os.cpu_count() or 4) - 2, n_items))
+
+
+def _launch(cdir, out, julia, project):
+    log = open(os.path.join(cdir, "classify.log"), "a")
+    p = subprocess.Popen([julia, "--project=%s" % project,
+                          os.path.join(_HERE, "jl", "verify_batch.jl"), cdir, out],
+                         stdout=log, stderr=subprocess.STDOUT)
+    return p, log
+
+
+def _partial_results(vpath):
+    """A chunk's verdicts file is valid verdicts@v1 after every completed spec; absent -> {}."""
+    if not os.path.exists(vpath):
+        return {}
+    try:
+        return json.load(open(vpath))["results"]
+    except (ValueError, KeyError):
+        return {}
+
+
+def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     spec_dir = os.path.abspath(spec_dir)
     specs = sorted(f for f in os.listdir(spec_dir) if f.endswith(".json") and f != "verdicts.json")
     if not specs:
         raise SystemExit("no specs in %s" % spec_dir)
+    jobs = jobs or _auto_jobs(len(specs))
     ordered = sorted(specs, key=lambda f: os.path.getsize(os.path.join(spec_dir, f)), reverse=True)
-    chunks = [ordered[i::jobs] for i in range(jobs)]
-    chunks = [c for c in chunks if c]
-    # rule 1: disjoint exhaustive partition, asserted BEFORE launch
+    chunks = [c for c in (ordered[i::jobs] for i in range(jobs)) if c]
+    # rule 4: disjoint exhaustive partition, asserted BEFORE launch
     flat = [f for c in chunks for f in c]
     assert len(flat) == len(set(flat)) == len(specs) and set(flat) == set(specs), \
         "partition is not a disjoint exhaustive cover -- refusing to launch"
@@ -48,6 +73,10 @@ def main(spec_dir, out_json, jobs=6):
     os.makedirs(croot, exist_ok=True)
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
+    manifest = {"schema": "verify-parallel-run@v1", "jobs": jobs, "n_specs": len(specs),
+                "chunk_budget_s": chunk_budget, "spec_budget_s": spec_budget,
+                "chunks": [], "chunk_timeouts": [], "spec_timeouts": []}
+
     procs = []
     for i, chunk in enumerate(chunks):
         cdir = os.path.join(croot, "chunk_%d" % i)
@@ -56,36 +85,86 @@ def main(spec_dir, out_json, jobs=6):
             os.remove(os.path.join(cdir, f))
         for f in chunk:
             os.symlink(os.path.join(spec_dir, f), os.path.join(cdir, f))
-        log = open(os.path.join(cdir, "classify.log"), "w")
-        p = subprocess.Popen([julia, "--project=%s" % project,
-                              os.path.join(_HERE, "jl", "verify_batch.jl"),
-                              cdir, os.path.join(cdir, "verdicts.json")],
-                             stdout=log, stderr=subprocess.STDOUT)
-        procs.append((i, cdir, p, log))
-        print("chunk %d: %d specs -> %s" % (i, len(chunk), cdir))
-    failed = []
-    for i, cdir, p, log in procs:
-        rc = p.wait()
-        log.close()
-        if rc != 0 or not os.path.exists(os.path.join(cdir, "verdicts.json")):
-            failed.append((i, cdir))
-    if failed:
-        for i, cdir in failed:
-            print("CHUNK %d FAILED -- see %s/classify.log" % (i, cdir))
-        raise SystemExit("refusing to merge: %d chunk(s) failed (coverage would be incomplete)"
-                         % len(failed))
-    # rules 4+5: merge (overlap = hard error, schema-validated) + full-coverage assert
-    merge_verdicts.main(out_json, [os.path.join(c, "verdicts.json")
-                                   for _, c, _, _ in procs])
-    results = json.load(open(out_json))["results"]
+        p, log = _launch(cdir, os.path.join(cdir, "verdicts.json"), julia, project)
+        procs.append({"i": i, "cdir": cdir, "chunk": chunk, "p": p, "log": log})
+        manifest["chunks"].append({"i": i, "n": len(chunk)})
+        print("chunk %d: %d specs" % (i, len(chunk)))
+    deadline = time.time() + chunk_budget if chunk_budget else None
+    for e in procs:
+        if deadline is None:
+            e["p"].wait()
+        else:
+            left = deadline - time.time()
+            try:
+                e["p"].wait(timeout=max(0.1, left))
+            except subprocess.TimeoutExpired:
+                e["p"].kill(); e["p"].wait()
+                manifest["chunk_timeouts"].append(e["i"])
+                print("chunk %d: BUDGET EXPIRED (%ds) -- partial results harvested" % (e["i"], chunk_budget))
+        e["log"].close()
+
+    # harvest: partial chunk results survive by construction (incremental verdicts file)
+    results = {}
+    for e in procs:
+        part = _partial_results(os.path.join(e["cdir"], "verdicts.json"))
+        for k, v in part.items():
+            assert k not in results, "OVERLAP across chunks: %s" % k
+            results[k] = v
+    unfinished = [f for f in specs if f not in results]
+
+    # honest lane: retry every unfinished spec ALONE under the per-spec budget; then TIMEOUT verdicts
+    if unfinished:
+        if not (chunk_budget or spec_budget):
+            for e in procs:
+                if any(f in unfinished for f in e["chunk"]):
+                    print("CHUNK %d incomplete -- see %s/classify.log" % (e["i"], e["cdir"]))
+            raise SystemExit("refusing to merge: %d spec(s) unfinished and no budgets set" % len(unfinished))
+        sb = spec_budget or chunk_budget
+        print("singleton retries: %d unfinished specs, %ds each, %d concurrent" % (len(unfinished), sb, jobs))
+        import concurrent.futures
+
+        def _single(f):
+            sdir = os.path.join(croot, "single_%s" % f.replace(".json", ""))
+            os.makedirs(sdir, exist_ok=True)
+            for g in os.listdir(sdir):
+                os.remove(os.path.join(sdir, g))
+            os.symlink(os.path.join(spec_dir, f), os.path.join(sdir, f))
+            p, log = _launch(sdir, os.path.join(sdir, "verdicts.json"), julia, project)
+            try:
+                p.wait(timeout=sb)
+            except subprocess.TimeoutExpired:
+                p.kill(); p.wait()
+            log.close()
+            return f, _partial_results(os.path.join(sdir, "verdicts.json"))
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            for f, got in pool.map(_single, unfinished):   # threads only WAIT on subprocesses
+                if f in got:
+                    results[f] = got[f]
+                else:
+                    results[f] = {"verdict": "TIMEOUT",
+                                  "detail": "exceeded per-spec budget %ds (resumable)" % sb,
+                                  "time": float(sb)}
+                    manifest["spec_timeouts"].append(f)
+                    print("  %s -> TIMEOUT (%ds, honest lane)" % (f, sb))
+
+    # rules 4+8: full coverage, schema-validated envelope
     missing = [f for f in specs if f not in results]
     if missing:
-        raise SystemExit("COVERAGE HOLE: %d spec(s) have no verdict: %s ..."
-                         % (len(missing), missing[:5]))
-    print("parallel classify COMPLETE: %d specs, %d chunks, coverage verified" % (len(specs), len(chunks)))
+        raise SystemExit("COVERAGE HOLE: %d spec(s) have no verdict: %s ..." % (len(missing), missing[:5]))
+    doc = {"schema": "verdicts@v1", "results": results}
+    db_schema.validate_verdicts(doc)
+    json.dump(doc, open(out_json, "w"))
+    json.dump(manifest, open(out_json + ".run.json", "w"), indent=1, sort_keys=True)
+    print("parallel classify COMPLETE: %d specs, %d chunks (jobs=%d), %d chunk-timeouts, %d TIMEOUT verdicts"
+          % (len(specs), len(chunks), jobs, len(manifest["chunk_timeouts"]), len(manifest["spec_timeouts"])))
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        raise SystemExit("usage: verify_parallel.py <spec_dir> <out_verdicts.json> [jobs]")
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 6)
+        raise SystemExit("usage: verify_parallel.py <spec_dir> <out_verdicts.json> [jobs] [chunk_budget_s] [spec_budget_s]")
+    a = sys.argv + [None] * 6
+    main(a[1], a[2],
+         int(a[3]) if a[3] else None,
+         int(a[4]) if a[4] else None,
+         int(a[5]) if a[5] else None)

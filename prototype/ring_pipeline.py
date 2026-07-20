@@ -111,7 +111,10 @@ def main():
     ap = argparse.ArgumentParser(description="the one-command mechanical ring pipeline")
     ap.add_argument("paths", nargs="+", help="intake spec@v1 files and/or directories of them")
     ap.add_argument("--run", required=True, help="run directory (artifacts, quarantine, summary)")
-    ap.add_argument("--jobs", type=int, default=1, help="concurrent rings (process-per-ring workers)")
+    ap.add_argument("--jobs", type=int, default=0,
+                    help="concurrent rings (process-per-ring workers); 0 = mechanical default "
+                         "min(cpu_count-2, n_specs) -- an efficiency parameter ONLY (results are "
+                         "jobs-invariant by construction); explicit value always wins")
     ap.add_argument("--budget", type=int, default=1800, help="per-ring wall-clock budget, seconds")
     ap.add_argument("--no-ingest", action="store_true", help="stop after artifacts (no KB writes)")
     args = ap.parse_args()
@@ -119,9 +122,10 @@ def main():
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
     os.makedirs(args.run, exist_ok=True)
     specs = _collect(args.paths)
+    jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(specs)))
     counts, rows = {}, {}
     t0 = time.time()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         futs = {pool.submit(run_one, sp, args.run, args.budget, julia, project): sp for sp in specs}
         for fut in concurrent.futures.as_completed(futs):  # workers compute; main thread ALONE writes
             sp = futs[fut]
@@ -136,7 +140,7 @@ def main():
             sys.stdout.flush()
     summary = {"schema": "ring_pipeline_run@v1", "n_specs": len(specs), "counts": counts,
                "rows": [rows[sp] for sp in specs],         # submission order: deterministic summary
-               "jobs": args.jobs, "budget_seconds": args.budget,
+               "jobs": jobs, "jobs_requested": args.jobs, "budget_seconds": args.budget,
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=1, sort_keys=True)

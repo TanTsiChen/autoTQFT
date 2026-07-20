@@ -1,171 +1,112 @@
-# Capability roadmap
+# Scope, stages, status — the canonical map
 
-**Audience:** scientific and engineering contributors
-**Status:** active direction; detailed sequencing remains revisable
-**Purpose:** order project capabilities by scientific dependency
+**Audience:** everyone. **Role:** the single canonical view of the project's ultimate scope, its
+stages, each stage's design anchors, status, and todo. Decision records live in
+`docs/decisions/`; designs in `docs/design/`; this file is the map that places them. It
+supersedes the earlier capability roadmap (P0–P4 framing; its anchors ADR 0004–0009 remain the
+historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the stage map
+(STATUS retains finer phase history).
 
-This roadmap describes scientific outcomes and their important dependencies.
-It is not a fixed implementation script: experiments may begin early, while an
-authoritative capability is promoted only after its own contracts and evidence
-are ready. [Project Status](../STATUS.md) separately owns which stage and task
-are active, completed or blocked now.
+## 1. Ultimate scope and the three axes
 
-The settled affirmative design — the **v1** terminal object (a UMTC + chiral
-central charge `c`; the bootstrap member of an open, typed profile family, revisable
-per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §7), the
-object/presentation/realization split, and lattice as the primary realization — is
-fixed in ADR 0004 through
-[ADR 0006](decisions/0006-verification-engine.md); the discovery engine (two coupled
-search+verify loops), the layered search and the tooling ladder are fixed in
-[ADR 0007](decisions/0007-discovery-engine.md)/[ADR 0008](decisions/0008-layered-search-tooling-assurance.md);
-and the verifier's four certified decisions (R2/R3/R4/R5), the requirement that
-unitarity be **verified** not assumed, and the phased build order are fixed in
-[ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md). This roadmap orders
-the capabilities that build toward the goal; the long-term scope is every
-mathematically-well-defined topological phase, not UMTC alone.
+**Ceiling:** any well-defined topological theory of matter, plus its physical realizations. The
+mathematical object is an OPEN, TYPED profile family; the verifier is a CLASSIFIER over that
+registry (`DISPROVED` = inconsistent only; every self-consistent object is classified), never a
+single-profile checker. The project advances along three independent axes:
 
-The capability ordering below aligns with the [ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md)
-phases: **P0** architecture (fixed) → **P1** the v1 verifier exact-complete (the four
-decisions, L0–L5 with unitarity verified, R4 stratified, at E2) → **P2** cross-checking
-and reach (E3 wherever feasible, search past the current Gröbner frontier, multiplicity
-N>1) → **P3** the Lean apex (E4 per rung) → **P4** open scope (new profile instances).
-Realization is a parallel track. [Project Status](../STATUS.md) owns which phase and
-item are active, done or blocked now.
+| Axis | Meaning | Ladder |
+|---|---|---|
+| Theory breadth | which profiles the classifier covers | (2+1)d bosonic semisimple → fermionic → beyond (higher-d, non-semisimple, …) |
+| Verification depth | the grade of each catalogue entry | exact-certified (E2) → independent cross-checks (E3) → machine-formalized (E4, Lean) |
+| Realization | physical models realizing the theories | lattice (Levin–Wen factory) → numerical extraction → chiral; THEORY ≠ MODEL, separate canon + correspondence edges |
 
-## Foundation: repository D0
+**Master ordering (ADR 0013):** theory side COMPLETE (including multiplicity and the
+auto-search proposing new data) → realization side FIRST → demand-pulled profile extensions
+(fermionic likely first).
 
-D0 establishes the documentation and repository floor needed to develop the
-scientific system:
+**The deliverable is OUR OWN DATABASE** — the certified-complete classification catalogue,
+released as its own open project; every entry self-produced (product/annex separation: no
+external data, no external source tags), at its highest reachable grade.
 
-- a clear document hierarchy and Project Continuity mechanism;
-- concise principles, scientific/system overviews and roadmap;
-- a lightweight repository privacy lint with a focused synthetic test;
-- a short CI workflow that runs the same privacy test and repository/history
-  scan; and
-- documented commit/push discipline using standard Git.
+## 2. Stage map
 
-D0 exits when those documents are coherent, the focused privacy test and
-declared worktree/index/reachable-history profile pass, the foundation commit
-is coherent, and the milestone push has successful CI. D0 produces no
-scientific TQFT verdict. Its actual completion evidence belongs in Project
-Status.
+### Stage I — theory side complete (CURRENT)
 
-## First scientific slice: known examples and exact based rings
+The claim to be earned: *"a certified-complete classification catalogue of (2+1)d bosonic
+semisimple fusion/braided/modular categories (unitary AND non-unitary): every well-defined
+object exactly once under the declared equivalence (ADR 0016), every quantifier of the
+completeness claim constructively certified, produced autonomously."*
 
-### Literature-grounded reference set (T0)
+**Scope precision — NOT "UMTC only":** the catalogue's territory is the FULL type lattice —
+fusion (no braiding) → braided → {symmetric | premodular | modular} × {unitary | non-unitary},
+plus braided-nonribbon and the NOCAT theorems (rings admitting no categorification). UMTC is
+the DEEPEST RUNG, not the scope; the classifier semantics (ADR 0011: every self-consistent
+object classified, DISPROVED = inconsistent only) is what makes this a classification catalogue
+rather than a UMTC checker. Excluded from Stage I (Stage-III material): fermionic,
+non-semisimple, higher dimensions.
 
-Build a versioned source collection of well-known, strictly established
-examples with primary literature references. It includes positive cases,
-negative cases and obstructions, and is not conceptually limited to bosonic
-theories.
+| Phase | Content | Design anchors | Status |
+|---|---|---|---|
+| I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
+| I.b | verifier validation vs the external answer key (union bar, one-by-one, report) | `docs/reports/verifier-validation-report.md`; union ledger; 3 mechanically-evidenced corpus findings | 🔄 ~95%: ranks-6/7 v2 re-verify in flight → convergence wave → FINAL report |
+| I.c | solver: partial data → certified completions (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings) |
+| I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | 🔄 v0 built; remaining: S/T-only + F_PRESENT lanes, ledger/report station, answer-key adapters (#44); E2E clean-room replay (#45) |
+| I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 📐 designed; build not started (#46) |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `registry/profiles.json` + entry-level window stamps | ⏳ (#47, #48) |
+| I.g | multiplicity capability (equivalence@v2 re-key per ADR 0016 D6) | design doc pending | ⏳ (#49) — **genesis-blocking by ruling (2026-07-20): the first public release includes multiplicity** |
+| I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
+| I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
-The first executable subset will target fusion rules and based rings. Source
-facts, curated expectations and verifier-produced results remain distinct.
+**Stage-I DONE gate:** ring list self-enumerated with exhaustion certificate; F-level and
+braiding-level completeness constructive (certificates, not empirics); multiplicity lifted; the
+E2E clean-room replay green; genesis shipped; the external-DB validation archived as the FINAL
+report in the annex. At this gate: the post-completion stack review (#40) and the license
+execution.
 
-### Minimal knowledge record
+### Stage II — realization side (next)
 
-Use T0 to implement the first end-to-end record for candidate identity, claim,
-evidence, status, citation, verifier identity and history. Provide one query and
-one generated human-readable dossier. This real workload will test the data
-model before a general database implementation is fixed.
+Levin–Wen factory from OUR certified F-data (unitary entries route in via the classifier's
+flag) → numerical extraction (modular data from ground states; ITensor/TeNPy as UNTRUSTED
+proposers, two independent implementations as cross-checks; licenses verified Apache-2.0, pin
+`physics-tenpy>=1.0.4`) → chiral realizations. The realization lane's "verified" = scoped
+numerics (the lane-relative bar); its closed loop: exact theory-side Drinfeld-center modular
+data is the self-produced answer key. Realization canon separate from the theory canon;
+correspondence edges are DB content. Cross-stack boundaries follow the same contract discipline
+(model@v1 / extraction@v1 siblings).
 
-### Lean-backed based-ring verifier
+### Stage III — demand-pulled extensions
 
-Define canonical exact inputs and verify the initial fusion-rule/based-ring
-obligations. The slice must produce replayable acceptance and refutation
-evidence and pass both positive and negative T0 fixtures. Lean 4 is the highest
-assurance target; auxiliary code may propose or compute data but cannot replace
-the checked result.
+Fermionic first (likely), then further well-defined profiles. Each extension = a
+profile-registry addition + rule releases + catalogue growth through the SAME machine; the
+general parallel rules, the contracts, and the equivalence-convention versioning are already
+stated generally for this.
 
-## Then: discovery and richer exact structures
+## 3. Cross-stage infrastructure
 
-### Layered generative search
+| Item | Status |
+|---|---|
+| Mechanization (no human/LLM in the data path, incl. transfer; logs never data carriers) | ✅ operative; log-bridge retirement pending |
+| General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
+| Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅; spine minting + kb_index + sources/manifest pending |
+| Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
+| Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
+| Two human gates only (rule evolution; genesis) | ✅ operative |
+| Licensing (engine GPL-forced / trust-face MIT / DB CC-BY) | decided in layers; EXECUTES before repo-public or the first external contribution |
 
-The object search is layered ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §3),
-each layer an untrusted solver + exact verification + completeness: **L0** enumerate
-fusion rings from integer bounds (deduped by fusion-ring isomorphism) → **L1**
-categorify → **L2** braid → **L3** invariant index. The coupled complete-and-verify
-engine now drives all four decisions (R2/R3/R4/R5); `discover` already reproduces the
-rank-2 RSW classification (four UMTCs, fully E3 cross-confirmed) and the rank-3 Ising
-sector of the 16-fold way, characterizing each distinct object. Three entry points (a
-given fusion rule / integer constraints / a target invariant) enter at the matching
-layer. The search is **coupled** to the verifier — its localized residue is the
-search's fitness and its identity verdict the novelty signal (ADR 0007 §4) — so
-search quality is bounded by verifier quality, not the other way round.
+**The two enterprises (kept from the original roadmap — still the governing economics):**
+populating the DB to the current ceiling is an automated, compute-bounded activity; RAISING the
+ceiling — authoring profiles, rules, and formal checkers — is the human effort and the critical
+path. The reachable grade of any entry equals the coverage of the released rule/checker library
+(ADR 0001 D6); the rate limiter is the rule library, never compute.
 
-Every candidate goes through the same exact verifier; accepted/refuted/unresolved
-results are stored with search provenance. Only an independently checked enumeration
-certificate supports completeness within declared bounds (R4); the P2 reach beyond the
-current Gröbner frontier (Singular as primary solver, higher rank, multiplicity N>1)
-extends this. **Gating milestone: reproduce the known low-rank classifications
-(AnyonWiki / Gannon–Höhn / small-rank fusion-category data, used as non-authoritative
-regression oracles) before asserting any new object** — the genuine frontier is
-mid-to-high rank, where no complete classification exists. The experiment hypotheses and
-non-adoptions are recorded in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+## 4. Current position and near-term order
 
-### Fusion categories and braided profiles
+**Inside Stage I, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the
+instrument is right"* (the validation chapter; the v2 re-verify + convergence wave + FINAL
+report close it) to *"the instrument produces OUR catalogue"* (the production chapter; the
+S-track).
 
-The categorification witnesses and obstructions, and the braided and modular
-(UMTC) profiles, are built: the pentagon, both hexagons and modularity are verified
-exactly (E2), and **unitarity (L5) is verified, not assumed** — the categorical
-quantum dimensions are certified equal to the Frobenius–Perron dimensions via the
-gauge-invariant F-bubble product, and the braiding monodromy is certified unitary
-(ADR 0009 D2). The ribbon/pivotal rung (L3) is partial. R5 characterization
-(invariants, type flags, and Deligne-primality / Galois-orbit / named-family
-relations) certifies what each verified object is. Ongoing work extends these
-profiles and the regression sets, and stratifies the R4 completeness count, as each
-case becomes executable.
-
-### Exact topological data and typed TQFT constructions
-
-The modular checker already derives the exact topological data — quantum
-dimensions, twists, the S-matrix and the chiral central charge `c` — from
-`(N, F, R)` with explicit premises. Extend this to register constructions that
-state spacetime dimension, tangential structure and anomaly information rather
-than equating a category with an unspecified TQFT.
-
-### Catalog and query capabilities
-
-Grow the knowledge base to support equivalence claims, novelty relative to
-snapshots, dependency-aware invalidation, dynamic collections, schema
-migration, APIs and generated dossiers.
-
-## Later: lattice realization
-
-### Hamiltonian specification and implementation conformance
-
-Represent a lattice proposal independently of the program that simulates it.
-Test that implementations realize the declared Hamiltonian before interpreting
-their numerical output.
-
-### Numerical evidence
-
-Run reproducible finite-system calculations and compare target-relevant
-observables under versioned analysis plans. Preserve raw data, uncertainty,
-finite-size assumptions and competing interpretations. The outcome is scoped
-evidence, not exact proof.
-
-### Complete realization studies
-
-For selected verified TQFT targets, combine exact data, one or more Hamiltonian
-proposals, implementation evidence and numerical analyses into queryable
-scientific dossiers.
-
-## Scale and future extension
-
-Only after the vertical slices work should the project optimize broad search,
-parallel verification, independent implementations, large numerical studies,
-disaster recovery and public release qualification.
-
-The roadmap decomposes into two enterprises that scale differently and are
-planned separately: **populating the database to the current ceiling** — an
-automated activity bounded by compute once the rules exist — and **raising the
-ceiling** by authoring new profiles and formal checkers, a human
-formal-methods effort. The reachable verification level of any result equals the
-coverage of the released rule and checker library, so building that library is
-the critical path, not compute or candidate volume (ADR
-[0001](decisions/0001-design-review.md) D6).
-
-A future major version may add material proposals. The current system preserves
-the provenance and type boundaries needed for that extension but does not
-implement material search, synthesis ranking or experimental claims.
+Near-term execution order: v2 convergence wave (FINAL report) → #46 enumerator build →
+#47/#48 constructive completeness + registry → #44 finish + #45 E2E → #49 multiplicity →
+genesis. Lean (I.i) proceeds in parallel as grades allow.

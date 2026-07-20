@@ -1,7 +1,13 @@
 # Project status
 
+> **Superseded as the stage map (2026-07-20):** the canonical view of scope, stages, per-stage
+> design anchors, status and todo now lives in [docs/ROADMAP.md](docs/ROADMAP.md). This file
+> retains finer phase-level history; its P1/P2 framing predates the Julia exact-core migration
+> (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
+> Consult ROADMAP first.
+
 **Audience:** current scientific and engineering contributors
-**Status:** active dynamic coordination view
+**Status:** historical phase detail; superseded as the coordination view by docs/ROADMAP.md
 **Purpose:** show what is complete, what is active, what comes next and what is blocked
 
 This is the repository's single human-maintained owner for current project

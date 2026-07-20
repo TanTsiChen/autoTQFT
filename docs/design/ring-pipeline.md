@@ -142,4 +142,6 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 
 `ring_pipeline`: one command running the loop body above with per-stage budgets, quarantine,
 idempotent resume, and native JSONL artifacts at every boundary. First full execution target:
-`FR_8_1_0_1` when its sweep data lands.
+first real campaign execution happened on `FR_7_1_2_12` (N-only intake; honest TIMEOUT at
+budget, resumable — and the run that established corpus finding #2's constructive-truth lane);
+the standing execution targets are the answer-key adapters and the E2E clean-room replay (#45).

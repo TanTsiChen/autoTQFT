@@ -14,7 +14,7 @@ Theory domain:
 | `FusionRing` | the N tensor (labels, duals, rank) | ring id (corpus-relative) + iso-class relation |
 | `Categorification` (F-object) | (ring, F-table) | entry id (labeled, pre-dedup) → spine membership |
 | `BraidedObject` (R-object) | (F-object, R-table); child of an F-object | entry id + `parent` → spine membership |
-| `SpineObject` | the canonical object: an R3 gauge class, with relations to its orbit/reverse/conjugate partners | **spine id = content hash** of (rank, canonical exact serialization of the kernel invariants) |
+| `SpineObject` | the canonical object: an `Aut(N) ⋉ Gauge` ORBIT — the catalogue entry per ADR 0016 (equivalence@v1; = monoidal/braided equivalence in the mult-free skeletal scope); reverse/conjugate/Witt partners are EDGES | **spine id = content hash** per ADR 0016 D5 (canonical N + the orbit's invariant vector [+ R-orbit invariants for children]); representative chosen deterministically |
 | `ModularStructure` | fingerprint-level object (rank, twist multiset, c, optional S) — what external DBs list without F/R | exact rational fingerprint |
 | `Family` | named construction (WZW g_k, Drinfeld double, TY, …) | name; membership edges carry evidence level |
 | `Profile` | an axiom set of the open registry (ADR 0011) | registry key + version |

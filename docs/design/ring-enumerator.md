@@ -47,6 +47,41 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
   time — any diff is a finding on one side or the other (either our prune is unsound or the
   corpus list has a gap; both are results).
 
+## Search technology selection (decided, 2026-07-20): MECHANICAL core, LLM at the rule-evolution gate
+
+The lead asked the question directly (LLM-based vs mechanical); the analysis by the search's four
+functions settles it:
+
+| Function | Nature | Verdict |
+|---|---|---|
+| coverage generation (certified lane) | finite CSP exhaustion | mechanical — completeness certificates only exist for deterministic search trees |
+| frontier scheduling | cost prediction + priority | mechanical execution of a VERSIONED policy (see below); policy authorship is meta-lane |
+| beyond-frontier discovery | interesting objects past certified bounds | construction library (proof-carrying families: pointed, TY, near-group, quantum groups, doubles, gaugings) + exhaustive low-rank — historically the ONLY sources; generative guessing of raw N dies at the constraint density |
+| target-directed entry | invariants → objects | constrained search (mechanical) |
+
+Two decisive arguments: (1) DOMAIN STRUCTURE — hard algebraic constraints, small combinatorial
+core, completeness-as-deliverable, an exact verifier as fitness oracle: the best case for
+mechanical search, the worst case for generative proposals; (2) REPLAYABILITY — the autonomy
+loop must pass the E2E clean-room replay; any runtime LLM call makes proposals unreplayable and
+the determinism assertion unsatisfiable, so LLM has no legal position INSIDE the loop.
+
+LLM's position (irreplaceable, outside the data path, at the rule-evolution gate): author the
+scheduler policy / construction library / pruning lemmas (compiled into versioned code),
+interpret anomalies and outputs into conjectures for the Lean lane, curate the literature list
+of known exotic targets (annex). Admissible hybrid: LLM-AUTHORED heuristics (branch/variable
+order) compiled into code — they affect visit ORDER only, never the exhausted result set.
+Rejected: runtime LLM proposals; any LLM contribution to a completeness claim. This aligns with
+the north-star economics: the rate limiter is the rule/checker library — LLM accelerates rule
+AUTHORSHIP (the critical path), not candidate generation (compute-bounded, already cheap).
+
+## The frontier scheduler (policy versioned, execution mechanical)
+
+The scheduler decides work order, never content: inputs = the DB frontier (what exists, what is
+UNRESOLVED/TIMEOUT, which ranks are exhausted), the cost model (timing profile keyed by
+pentagon-key count × field degree — the telemetry program feeds exactly this), and per-wave
+budgets. Policy (rank order, exhaust-vs-deepen weighting, retry budgets for censored items) is a
+versioned artifact authored at the rule-evolution gate; the loop executes it mechanically.
+
 ## Staging + integration
 
 Ranks 1–5 first (counts small, walls known), then 6–7, then 8–9 (the corpus's own frontier).

@@ -372,6 +372,12 @@ current admission policy.
 
 ### 9.1 One-time genesis release
 
+> Scope note (2026-07-20): this subsection is the deferred adversarial-bootstrap
+> sketch (see RISK_REGISTER threat model). Genesis CONTENT semantics are owned
+> by ADR 0014/0015, ADR 0016 D7 and ROADMAP I.h: the debug KB's evidence REPLAYS
+> into the ledger at the human-gated genesis under frozen rules — a designed
+> gate, not retroactive promotion.
+
 The first release must include the ledger and the minimum semantics and
 governance needed to interpret it. It therefore uses one explicit bootstrap
 root instead of pretending that a prior authoritative ledger cutoff exists.
@@ -499,7 +505,7 @@ for that bundle and basis; retry requires a successor bundle and new basis, so a
 later write cannot shop among conflicting decisions or limitations.
 
 `GenesisReleaseBasisRef` is permitted in `AcceptanceRecord.attempt_basis` only
-for the one P3a-R release that establishes this ledger and its minimum contract,
+for the one genesis release (ROADMAP I.h) that establishes this ledger and its minimum contract,
 governance, storage, collection-input, and checker unit. It cannot accept a
 `ScientificClaim`, publish a strict view, qualify a later release, initialize a
 second ledger under the same project identity, or be reopened by waiver. The
@@ -512,7 +518,7 @@ all later acceptance uses an ordinary authority-qualified ledger cutoff. A
 candidate cutoff before consumption cannot be substituted for such a basis.
 
 Pre-release fixture runs remain candidate or quarantined evidence. The genesis
-release publishes the T0 input/oracle snapshot and the software and contracts,
+release publishes the reference input/oracle snapshot and the software and contracts,
 not observed scientific claims or a future strict view. Fresh post-release runs
 may create the first exact claims, but a conformance snapshot or strict view is
 published only through its own ordinary-cutoff acceptance and collection/view

@@ -47,6 +47,11 @@ criteria or implementation decomposition, but every live state change is
 reconciled into Project Status. A completed milestone record may preserve
 details moved out of the active view; the move is lossless and remains linked.
 
+Update (2026-07-20): `docs/ROADMAP.md` is the canonical map of scope, stages,
+per-stage design anchors, status and todo — it supersedes Project Status as the
+stage map; STATUS retains finer phase-level history. Table rows above
+describing the older split are retained as a record.
+
 Risk status, design maturity, scientific verification status and task status
 are different domains. A risk or design note may link an action in Project
 Status, but neither becomes a parallel task queue. External issue trackers,

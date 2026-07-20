@@ -6,8 +6,9 @@
 
 The documentation is organized by question, not as one mandatory reading
 sequence. High-level pages explain the project; precise contracts and tests own
-the details; [Project Status](../STATUS.md) owns current coordination; dynamic
-scientific state will come from structured records and generated views.
+the details; the [Roadmap](ROADMAP.md) owns the stage map and current
+coordination ([Project Status](../STATUS.md) retains finer phase history);
+dynamic scientific state will come from structured records and generated views.
 
 ## Project map
 
@@ -19,7 +20,7 @@ scientific state will come from structured records and generated views.
 | What does "verified" mean, and how is credibility graded? | [Credibility grading](CREDIBILITY_GRADING.md) |
 | Why were the core design decisions made? | [Decision records](decisions/) |
 | How will candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
-| What has been completed, what is active and what comes next? | [Project status](../STATUS.md) |
+| What has been completed, what is active and what comes next? | [Roadmap](ROADMAP.md) (stage map); [Project status](../STATUS.md) (finer phase history) |
 | In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
 | How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
@@ -52,10 +53,10 @@ No role is expected to read every design note before starting.
 ## Kinds of information
 
 - **Principles** explain durable scientific and trust boundaries.
-- **Project status** owns completed evidence, current coordination, ordered
+- **The roadmap** owns the canonical stage map: scope, stages, per-stage design
+  anchors, status and todo.
+- **Project status** retains finer phase history: completed evidence, ordered
   tasks and blockers.
-- **The roadmap** owns capability dependencies and long-horizon order, not live
-  task state.
 - **Machine-readable contracts** will own schemas, profiles, predicates,
   manifests and released identities.
 - **Design notes** record the current best hypothesis and may be replaced after
@@ -72,8 +73,9 @@ One fact should have one authoritative representation. Other documents may
 summarize it briefly and link to its owner, but should not redefine it.
 
 Current prose authority is routed explicitly: the Constitution owns project
-principles; Project Status owns current coordination; the Roadmap owns
-capability order; the Documentation guide owns writing conventions; Repository
+principles; the Roadmap owns the stage map and current coordination; Project
+Status retains finer phase history; the Documentation guide owns writing
+conventions; Repository
 Governance owns commit and push policy; the Privacy policy owns the repository
 scanner's claim; and Project Continuity owns accepted working experience. The Credibility grading
 draft holds the current *design* of the `VERIFIED`-label mechanism, not released
@@ -84,7 +86,8 @@ content. Exploratory drafts own no released semantics.
 
 ### Dynamic coordination
 
-- [project status](../STATUS.md)
+- [roadmap](ROADMAP.md) — canonical stage map and status
+- [project status](../STATUS.md) — finer phase history
 
 ### Active foundation and policy
 
@@ -95,7 +98,8 @@ content. Exploratory drafts own no released semantics.
 ### Exploratory design drafts
 
 These are inputs to future contracts, tiered by how central they are to the
-current milestone (T0 and the first based-ring slice). The tiering routes
+current milestone (T0 and the first based-ring slice) (milestone framing
+historical; the live map is `docs/ROADMAP.md`). The tiering routes
 attention; it is not a claim that a lower-tier draft is wrong. See ADR
 [0001](decisions/0001-design-review.md) D7.
 
@@ -120,6 +124,11 @@ Deferred (drafted ahead of need; retained as sketches, see the
   assurance ladder is central; the one-time genesis bootstrap is deferred
 - [benchmark strategy](BENCHMARK_STRATEGY.md) — the T0 reference-set design is
   central; the anti-cheating/protected-evaluator machinery is deferred
+
+### Focused design docs
+
+- [design/](design/) — focused design docs (ring-pipeline, ring-enumerator,
+  kb-schema, classifier-and-registry) — the ROADMAP's design anchors
 
 ### Supporting indexes
 

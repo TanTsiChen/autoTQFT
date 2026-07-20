@@ -195,6 +195,7 @@ computations, may enter the broader strict machine-exact view at their
 achieved assurance level but cannot be projected into the Lean-formal view.
 Additional formal backends receive distinct method profiles and evidence; they
 do not overwrite or impersonate a Lean result.
+(Engine set superseded by ADR 0012: the exact core is Julia {Singular.jl, Nemo, Hecke}; sympy remains an E3 oracle.)
 
 Normative terminology reserves **Lean-formal** and **formal-kernel** for claims
 that actually satisfy the corresponding method-assurance profile. The broader
@@ -486,7 +487,7 @@ ExecutionRunRecord
 
 Initial `run_kind` values cover proposal search and LLM deliberation, witness
 synthesis, exact verification, compilation, implementation checking, numerical
-simulation, observable extraction, analysis, and aggregation. Extensions add
+simulation, observable extraction, analysis, and aggregation. (LLM deliberation is a rule-evolution-gate activity, never a data-path run kind — see `docs/design/ring-enumerator.md`.) Extensions add
 versioned values. A finalized run record is immutable; queueing and retry state
 lives in separate operational events.
 
@@ -595,7 +596,7 @@ genesis release manifest and whose selected policy versions are released and
 eligible at that cutoff. A cutoff in a merely candidate ledger prefix is not an
 ordinary basis. Before the atomic genesis-manifest/consumption commit, the only
 permitted acceptance basis is the scoped `GenesisReleaseBasisRef`, and only for
-its registered P3a-R release purposes. The first possible ordinary cutoff basis
+its registered P3a-R release purposes. (Phase id historical; genesis is ROADMAP I.h under ADR 0003/0014/0015/0016.) The first possible ordinary cutoff basis
 is at or after that successful consumption commit.
 
 ```text
@@ -785,6 +786,7 @@ Legacy prose names map as follows and MUST NOT become additional schema types:
 Artifact identity is byte-and-schema identity, not mathematical equivalence.
 Gauge, relabeling, monoidal, braided, Morita, Witt, mirror, and physical-phase
 relations remain separately typed claims.
+(Refined by ADR 0016: `Aut(N) ⋉ Gauge` is the ENTRY-defining equivalence — the spine key; only coarser relations remain edge claims.)
 
 ## 5. Collections, views, and work queues
 

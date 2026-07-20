@@ -59,4 +59,4 @@ pre-ledger store** rather than the full ledger and genesis path, as decided in
 artifacts, an append-only record trail and replay are kept, while the one-time
 genesis, tamper-evident hash-linking and admission control are deferred until a
 shared/multi-writer ledger or a first authoritative release actually requires
-them.
+them (storage architecture since decided in ADR 0014).

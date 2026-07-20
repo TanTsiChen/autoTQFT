@@ -42,14 +42,14 @@ search is not part of the current implementation.
 
 ## Current status
 
-The [project status](STATUS.md) records completed evidence, the active stage,
-ordered next work and blockers. The [roadmap](docs/ROADMAP.md) separately owns
-the long-horizon capability and dependency order.
+The [roadmap](docs/ROADMAP.md) is the canonical map of scope, stages, current
+status and todo. The [project status](STATUS.md) retains finer phase history.
 
 ## Start here
 
 - [Project principles](docs/PROJECT_CONSTITUTION.md)
-- [Project status: completed, current and next work](STATUS.md)
+- [Roadmap: stages, current status and next work](docs/ROADMAP.md);
+  [project status](STATUS.md) holds finer phase history
 - [Scientific overview](docs/SCIENCE_OVERVIEW.md)
 - [System overview](docs/SYSTEM_OVERVIEW.md)
 - [Project continuity: accumulated working knowledge](PROJECT_CONTINUITY.md)
@@ -70,5 +70,7 @@ history:
 ./scripts/test_privacy_scan.sh
 ./scripts/privacy_scan.sh all
 ```
+
+plus the focused suites under `prototype/`.
 
 CI runs the same two scripts after checking their shell syntax.

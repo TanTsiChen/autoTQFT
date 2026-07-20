@@ -31,6 +31,7 @@ typed TQFT construction ----> lattice proposals ----> numerical evidence
 Enumerators, symbolic solvers, numerical reconstruction, LLMs and humans create
 candidates and possible witnesses. This layer is intentionally flexible and
 may be nondeterministic. It has no authority to accept its own output.
+(Superseded for the search core: mechanical proposers only inside the loop — `docs/design/ring-enumerator.md`; LLM sits at the rule-evolution gate.)
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.
@@ -81,6 +82,7 @@ LLMs may participate in the first and third roles and may help plan tests or
 formal proofs. They are not part of the trusted kernel. Generated code is
 treated like any other proposed implementation and must pass independent
 conformance and release gates before its results become authoritative.
+(Superseded for the search core: mechanical proposers only inside the loop — `docs/design/ring-enumerator.md`; LLM sits at the rule-evolution gate.)
 
 Repository CI checks engineering integrity only. It does not verify TQFT
 consistency. Scientific authority begins only when released scientific
@@ -107,6 +109,8 @@ The architecture will be learned through end-to-end vertical slices:
 3. run an exact checker that can both accept and refute;
 4. store the resulting evidence;
 5. query and render a human-readable dossier.
+
+(This build path completed/evolved — `docs/ROADMAP.md` is the stage map.)
 
 Later slices add search, richer categorical profiles, typed TQFT constructions
 and lattice evidence. Long-term invariants such as identity, provenance,

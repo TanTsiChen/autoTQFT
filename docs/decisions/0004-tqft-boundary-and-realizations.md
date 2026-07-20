@@ -2,6 +2,7 @@
 
 **Audience:** theorists, verifier and realization authors, knowledge-base and grading designers
 **Status:** accepted (design baseline; refined against real cases during implementation)
+v1-terminal/unitary-scope framing superseded as stage map by `docs/ROADMAP.md` + ADR 0011 (classifier; non-unitary classified in-scope); the realization design remains governing (ADR 0013 D4).
 **Purpose:** fix the affirmative TQFT type boundary, the object / presentation / realization split, and how each realization is evidenced and graded
 
 ## Context

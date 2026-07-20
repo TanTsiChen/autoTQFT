@@ -1,5 +1,11 @@
 # Knowledge Base and Scientific Data Governance
 
+> Decisions of record (2026-07-20): the storage/federation choices this draft
+> left open are now made — ADR 0014 (canonical git-text ledger + derived query
+> index), ADR 0015 (theory/realization canons, spine identity, schema
+> evolution), `kb-entry@v1` operative in `kb/`. This document is retained as
+> draft invariants.
+
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design
 **Purpose:** identify long-term record invariants for testing in real workloads
@@ -224,6 +230,10 @@ requirements in their registry. Existing events are never rewritten; an
 erroneous event is corrected by a later event.
 
 ## 4. Identity, equivalence, and novelty
+
+Catalogue entry granularity is owned by ADR 0016 (within equivalence@v1,
+identity under `Aut(N) ⋉ Gauge` is decidable and exact); this section's caution
+governs relations BEYOND the declared equivalence.
 
 ### 4.1 Three identities must remain distinct
 

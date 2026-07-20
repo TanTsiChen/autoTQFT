@@ -2,6 +2,13 @@
 
 **Audience:** knowledge-base, storage and integrity contributors
 **Status:** draft future design; no write protocol has been released
+
+> Operative mechanism of record: ADR 0014/0015 (canonical git-text ledger +
+> derived uncommitted index; envelope/payload evolution) and the running
+> `kb-entry@v1` intent-event-first, plan-then-commit, idempotent ingestion
+> (`docs/design/ring-pipeline.md`). This document is the invariant sketch for
+> the genesis-era ledger, not the KB design of record.
+
 **Purpose:** explore durable-write invariants without selecting an implementation
 
 Scope: durable ingestion, concurrency, ordering, publication, recovery, and

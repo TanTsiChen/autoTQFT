@@ -2,9 +2,13 @@
 
 **Status:** prototype; replaceable; not released authority
 
-The project's executable scientific core: one complete-and-verify engine that
-makes the verifier's **four certified decisions** ([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)),
-each exact, E-graded, with a certificate and a first-class blocker:
+This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
+adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
+(ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the
+solver live. Contracts between the lanes are the versioned schemas in `schemas/` (spec@v1,
+verdicts@v1, ring_result@v1, kb-entry@v1). The verifier's **four certified decisions**
+([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
+E-graded, with a certificate and a first-class blocker:
 
 - **R2 consistency** — is it a valid TQFT? (the ladder below)
 - **R3 identity** — is it the same as X? (`identity.py`)
@@ -25,6 +29,13 @@ count reaches **E3** (`EXACT_CROSS_CHECKED`) when the Singular backend confirms 
 based-ring rung additionally has a **Lean (`VERIFIED`, E4)** lane. Python and the
 file-based store are **replaceable prototype choices**; the semantics — the
 profile predicates, the topological data and the record model — are what matter.
+
+## Current drivers (the mechanical chain)
+
+- `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), per-ring budgets, quarantine, idempotent resume, `--jobs`.
+- `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`), chunk budgets → honest TIMEOUT lane.
+- `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
+- `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit, idempotent).
 
 ## The ladder (R2 consistency)
 
@@ -54,7 +65,9 @@ Each higher checker runs the lower one first as a necessary condition.
 
 ## Exact substrate
 
-- `numberfield.py` — the exact-arithmetic foundation every checker verdict rests on.
+- `numberfield.py` — the exact-arithmetic foundation every checker verdict rests on
+  (within the demoted E3-oracle lane — ADR 0012; the trusted verdicts rest on the Julia
+  core's QQBar).
   `is_zero` is **exact** (0 iff the minimal polynomial over ℚ is `t`) — never a
   numerical threshold; `zero_status` is the 3-valued form (`zero` / `nonzero` /
   `unknown`, so an inconclusive exact test is reported, never guessed — used by the
@@ -217,7 +230,8 @@ a hope.
   ring resolves. At rank 2 it produces exactly the **four unitary rank-2 UMTCs** — semion
   (c=1), anti-semion (c=−1), Fibonacci (c=14/5), Fibonacci-conjugate (c=−14/5) —
   reproducing the Rowell–Stong–Wang rank-2 classification (Yang–Lee, non-unitary, is
-  correctly out of the v1 unitary scope), and reaches the rank-3 Ising sector of the
+  correctly out of the v1 unitary scope) (superseded by ADR 0011/0013: non-unitary objects
+  are CLASSIFIED in-scope entries), and reaches the rank-3 Ising sector of the
   16-fold way; the higher-rank Gröbner/number-field frontier (Singular as primary solver)
   is future work.
 

@@ -555,6 +555,8 @@ Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe
 
 ### 8.3 Language-model contributions
 
+Scope (2026-07-20): everything in this subsection applies to rule-evolution/authoring lanes OUTSIDE the data path; runtime LLM proposals inside the autonomous loop are rejected (`docs/design/ring-enumerator.md`, technology selection).
+
 A language model MAY propose candidates, proof strategies, analysis specifications, competing hypotheses, annotations, or code changes. Such outputs MUST be marked with provenance such as `LLM_PROPOSED` and treated as untrusted until processed through the appropriate exact, software, numerical, or human review path.
 
 The scientific task definition, not token or monetary cost, determines the

@@ -1,5 +1,7 @@
 # Scientific overview
 
+> **Superseded as current guidance (2026-07-20):** parts of this document predate the current canon and are retained as a record. Current canon: `docs/ROADMAP.md` (stage map; Stage-I scope = the FULL type lattice, unitary AND non-unitary), ADR 0011 (verifier as CLASSIFIER), ADR 0012 (Julia exact core), ADR 0016 (catalogue equivalence), `docs/design/ring-enumerator.md` §Search technology selection (search core MECHANICAL; LLM at the rule-evolution gate only).
+
 **Audience:** physicists and scientific developers
 **Status:** active research-program overview
 **Purpose:** explain the theory-first program and its evidence boundaries
@@ -83,6 +85,7 @@ Frobenius–Perron dimension (pseudo-unitarity), and certifies every monodromy
 `|R^{ab}_c R^{ba}_c| = 1` (unitary braiding). This catches genuinely non-unitary
 theories (for example Yang–Lee). The one residual is a gauge caveat — the tests
 are read in the presented gauge — not an assumption that the object is unitary.
+(ADR 0011 supersedes the rejection framing: non-unitary self-consistent objects — Yang–Lee included — are CLASSIFIED as catalogue entries; pseudo-unitarity is a lattice axis, not a pass/fail gate.)
 
 Numerical solvers and computer algebra systems are valuable for finding or
 reconstructing possible witnesses. Their output becomes an exact result only

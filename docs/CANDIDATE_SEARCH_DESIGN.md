@@ -28,6 +28,7 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > before novelty). The "two proposal lanes" below (direct enumeration vs.
 > generator-program evolution) are an implementation choice *within L0*, not the
 > top-level architecture. Read this note's specifics through ADR 0007/0008.
+> Technology selection DECIDED 2026-07-20: mechanical core (canonical-form backtracking + proof-carrying construction library); LLM at the rule-evolution gate only; generative runtime proposals rejected — see `docs/design/ring-enumerator.md`.
 
 The first search experiment will begin only after T0 and the first exact
 fusion-rule/based-ring verifier slice work end to end. It will compare bounded

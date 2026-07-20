@@ -2,6 +2,7 @@
 
 **Audience:** verifier and solver authors, knowledge-base and grading designers
 **Status:** accepted (design baseline; refined against real cases during implementation)
+Engine default superseded by ADR 0012 (Julia exact core; sympy demoted to E3 oracle); the 'good-enough-to-feed-realization' completeness posture superseded by ADR 0013 D2/D3 (certified-complete catalogue IS the deliverable). Propose/verify and no-external-dependency remain in force.
 **Purpose:** fix the long-term architecture by which the project *produces and
 certifies* categorical/topological data — and fix its honest limits, so the
 design targets the real scope rather than an unreachable ideal

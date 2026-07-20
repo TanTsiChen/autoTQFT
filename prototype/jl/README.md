@@ -5,13 +5,20 @@ primitive-element number field for the degree≥3 F-symbol frontier stalls in BO
 (`primitive_element`) and Sage (`number_field_elements_from_algebraics`) at >200s, while Hecke's
 `compositum` builds it in ~0.5s and Nemo/Calcium `QQBar` decides `iszero` exactly. The engine is
 UNTRUSTED (propose/verify); Lean stays the E4 apex; sympy is kept as an independent E3 cross-check.
+Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contracts: `../schemas/`).
 
 ## Files
-- `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer
-  minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
-- `src/Verify.jl` — the ladder: `verify_fusion_category` (pentagon), `verify_braided` (hexagon),
-  `verify_modular` (S/T, modularity, admissibility, central charge), all exact over `QQBar`.
+- `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
+- `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag.
+- `src/Solve.jl` — pentagon solver + triang.lib fallback, hexagon tier-1, R4 completeness.
+- `src/GaugeClasses.jl` — kernel-invariant gauge classes, orbits.
 - `verify_batch.jl` — verify every spec in a directory (used by `../db_verify_julia.py`).
+- `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v1` artifact.
+- `hexagon_driver.jl` — per F-table spec, solve both hexagons, classify each braiding, report the derived twist fingerprint.
+- `r4_certify.jl` — certify the solver's extracted count against the gauge-fixed pentagon ideal's distinct-solution count (in-process Singular vdim).
+- `solver_validate.jl` — solve the pentagon from N alone over a rank range and compare counts against the corpus ("prove the known before the frontier").
+- `class_orbit_rebaseline.jl` — partition solved candidates into gauge classes and fusion-ring-automorphism orbits (the corpus's counting semantics).
+- `gate_test.jl` — rung-0 intake-gate tests: `verify_based_ring` verdicts, solver fail-closed behaviour, PROVED-path regression.
 - `Project.toml` / `Manifest.toml` — the pinned environment (Nemo/Hecke/Calcium via FLINT), for
   reproducible certificates.
 - Input: JSON specs from `../export_spec.py` (Python recognition → {rat} | {minpoly, re, im} per symbol).

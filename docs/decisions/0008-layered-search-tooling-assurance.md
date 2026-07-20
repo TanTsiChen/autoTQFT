@@ -2,6 +2,7 @@
 
 **Audience:** search, verifier, tooling and assurance designers; scientific leads
 **Status:** accepted (refines ADR 0002/0004/0006/0007; a design-alignment record)
+§5 tooling default (sympy core) superseded by ADR 0011 D4 + ADR 0012 (Julia exact core); §1's 'non-unitary out of v1 scope' superseded by ADR 0013 D2 (in scope, classified). The layered search structure remains governing.
 **Purpose:** pin down, concretely, three things left implicit after ADR 0007 — the
 *layering* of the search, the *tooling* posture, and a *refinement of the
 assurance model* — and re-state the object scope and the verifier's job so they

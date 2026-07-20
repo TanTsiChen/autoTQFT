@@ -10,6 +10,7 @@ This page explains design maturity and authority. It is not a second project
 constitution, a current-task report or a reason to treat every design note as
 authoritative. [Project Status](../STATUS.md) owns milestone completion and
 active work.
+(`docs/ROADMAP.md` now owns the stage map; STATUS retains finer phase history.)
 
 ## Stable project direction
 
@@ -26,12 +27,7 @@ The durable direction is summarized by the
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-the candidate-search boundary ([ADR 0002](decisions/0002-candidate-search.md)),
-pre-ledger persistence ([ADR 0003](decisions/0003-pre-ledger-persistence.md)), the
-TQFT type boundary and object/presentation/realization split
-([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md)), the object-spined
-realization topology ([ADR 0005](decisions/0005-realization-production-topology.md)),
-and the verification engine ([ADR 0006](decisions/0006-verification-engine.md)).
+ADR 0002–0016 (`docs/ROADMAP.md` places them).
 These are `accepted` design baselines, not released capability.
 
 ## Foundation authority

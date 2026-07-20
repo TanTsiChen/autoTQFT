@@ -12,10 +12,15 @@ frameworks for unimplemented capabilities.
 
 Read the [project principles](docs/PROJECT_CONSTITUTION.md), the relevant
 scientific or system overview, and only the detailed document that owns your
-task. Check [Project Status](STATUS.md) for current ordering and dependencies.
+task. Check the [roadmap](docs/ROADMAP.md) for current ordering and
+dependencies ([Project Status](STATUS.md) retains finer phase history).
 Read [Project Continuity](PROJECT_CONTINUITY.md) for accumulated working guidance
 and follow the [documentation guide](docs/DOCUMENTATION.md). Check the working
 tree before editing and preserve unrelated work.
+
+Licensing: layered decision (engine GPL-forced / trust-face MIT / DB CC-BY)
+executes at its triggers — repo-public or the FIRST external contribution; see
+`docs/ROADMAP.md` §3.
 
 Scientific additions should state:
 
@@ -41,6 +46,8 @@ bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
 ./scripts/test_privacy_scan.sh
 ./scripts/privacy_scan.sh all
 ```
+
+plus the focused suites of the surfaces you changed (see `prototype/`).
 
 CI runs the same privacy test and scan. A passing repository check establishes
 only that the declared engineering checks passed.
@@ -71,14 +78,13 @@ Use standard Git; the repository implements no custom push framework.
 
 - `docs/` — principles, overviews, contracts and design drafts;
   `docs/decisions/` holds ADRs; `docs/README.md` is the map.
+- `kb/` — the dynamic knowledge base: canonical entries + event log.
+- `prototype/` — the scientific system: Julia exact core, drivers, contracts,
+  fixtures.
 - `schema/` — machine-readable schema stubs and examples (draft, not released).
 - `scripts/` — the repository privacy lint and its test.
 - root — the landing `README.md`, `STATUS.md`, `PROJECT_CONTINUITY.md` and this
   guide.
-
-Scientific code and released contracts get their own top-level directories when
-the first slice needs them; the layout is learned from real slices, not fixed up
-front.
 
 ## Privacy
 
@@ -102,8 +108,9 @@ applicable, and coordinate any remote cleanup separately.
 
 High-level documents explain the scientific map in plain language. Precise
 definitions belong in executable contracts, schemas and tests; operational
-steps belong in runbooks. Current coordination belongs in Project Status and
-will become a generated view when a structured task ledger exists. Reconcile a
+steps belong in runbooks. Current stage and ordering belong in
+`docs/ROADMAP.md`; Project Status retains finer phase history and will become
+a generated view when a structured task ledger exists. Reconcile a
 material task-state, ordering, blocker or completion change there in the same
 coherent change when practical. Link to a canonical owner instead of copying
 its rules.

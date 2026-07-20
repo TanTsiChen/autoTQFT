@@ -48,8 +48,9 @@ provider-specific transaction protocol.
 
 ## Current repository validation
 
-The current repository code contains only a privacy scanner and its focused
-synthetic test. Before a push, run:
+The repository-LEVEL checks are the privacy scanner and its focused synthetic
+test; the scientific surfaces (prototype/, kb/) carry their own focused suites.
+Before a push, run:
 
 ```bash
 git diff --check
@@ -84,4 +85,6 @@ remain easy to inspect.
 [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable working
 experience and proof boundaries. It is not a branch-status report. Current
 project coordination, pending work and blockers belong in
-[Project Status](../STATUS.md). Neither document creates scientific authority.
+[Project Status](../STATUS.md); the canonical stage map is `docs/ROADMAP.md`
+(STATUS retains finer phase history). Neither document creates scientific
+authority.

@@ -2,6 +2,7 @@
 
 **Audience:** search, verifier and knowledge-base designers; scientific leads
 **Status:** accepted (design baseline; refined during implementation)
+§3's LLM/ML search interface superseded by `docs/design/ring-enumerator.md` §technology selection (mechanical core; LLM at the rule-evolution gate); §1/§4's coupled search↔verify architecture remains governing (cited by ROADMAP I.e).
 **Purpose:** fix the goal-derived architecture of the discovery engine — what the
 project searches and verifies, and how search and verification couple
 

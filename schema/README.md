@@ -60,3 +60,8 @@ Reality-test outcome so far: the based-ring payload encodes Fibonacci cleanly; t
 `ScientificClaim` envelope is large enough that a stub cannot yet resolve its
 conditional-required rules — evidence that CORE §2 needs a per-claim-class
 required-field table when it is released.
+
+Live contracts of record: the versioned schemas under `prototype/schemas/` — spec@v1
+(exact algebraic-number payloads realized), verdicts@v1, ring_result@v1, kb-entry@v1 —
+enforced producer-side and defensively consumer-side (ADR 0012 D3). This directory
+remains exploratory stubs.

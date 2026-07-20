@@ -128,9 +128,8 @@ verifier survive real examples.
 Test-set and benchmark membership must be versioned because humans will add,
 correct and remove entries over time.
 
-The [roadmap](docs/ROADMAP.md) owns the capability dependency order;
-[Project Status](STATUS.md) owns the current ordering and state of T0 and
-first-verifier tasks.
+`docs/ROADMAP.md` owns the canonical stage map (scope, stages, status, todo);
+Project Status retains finer phase history.
 
 ## Design the database for history, not a final label
 

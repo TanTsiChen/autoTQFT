@@ -63,7 +63,10 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     if not specs:
         raise SystemExit("no specs in %s" % spec_dir)
     jobs = jobs or _auto_jobs(len(specs))
-    ordered = sorted(specs, key=lambda f: os.path.getsize(os.path.join(spec_dir, f)), reverse=True)
+    # SMALLEST-FIRST within every chunk: with budgets, the guillotine must fall on the expensive
+    # tail, never queue the cheap majority behind a front-loaded monster (largest-first burned a
+    # whole chunk phase on six stuck heads). Order affects only scheduling, never results (rule 7).
+    ordered = sorted(specs, key=lambda f: os.path.getsize(os.path.join(spec_dir, f)))
     chunks = [c for c in (ordered[i::jobs] for i in range(jobs)) if c]
     # rule 4: disjoint exhaustive partition, asserted BEFORE launch
     flat = [f for c in chunks for f in c]

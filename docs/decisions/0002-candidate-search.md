@@ -4,6 +4,7 @@
 **Status:** accepted; **enclosed and refined by [ADR 0007](0007-discovery-engine.md)
 (coupled search+verify) and [ADR 0008](0008-layered-search-tooling-assurance.md)
 (layered L0–L3 search, entry points, tooling ladder)**
+LLM-as-proposer latitude superseded by `docs/design/ring-enumerator.md` §technology selection (2026-07-20: mechanical search core; LLM at the rule-evolution gate).
 **Purpose:** fix how candidate search relates to the exact verifier
 
 This record fixes the authority, feedback and diversity choices for the

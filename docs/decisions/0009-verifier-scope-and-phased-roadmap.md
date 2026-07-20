@@ -1,6 +1,7 @@
 # 0009 — Verifier scope: the four decisions, verified unitarity, and the phased roadmap
 
 **Status:** accepted
+The P0–P4 phase plan is superseded as stage map by `docs/ROADMAP.md`; D2's unitary-v1 framing superseded by ADR 0011 (classifier). D1/D3–D6 stand.
 **Date:** 2026-07-18
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (boundary), [0006](0006-verification-engine.md) (verification engine), [0007](0007-discovery-engine.md) (discovery engine), [0008](0008-layered-search-tooling-assurance.md) (layered search; the four decisions)
 
@@ -114,7 +115,7 @@ solving (higher rank).
 Dependencies: P0 and Singular number-field come first; the P1 items are otherwise
 independent and may interleave; P3 (Lean) follows a stable exact verifier.
 
-## Current state (snapshot; [Project Status](../STATUS.md) is authoritative)
+## Current state (snapshot; [Project Status](../../STATUS.md) is authoritative)
 
 _Refreshed after P1 COMPLETE and P2 first stretch (2026-07-18); the decisions D1–D6 above are unchanged. [ADR 0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) records the P2 decisions (DB-as-answer-key + closed-loop + tower frontier)._
 

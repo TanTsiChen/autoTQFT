@@ -1,6 +1,7 @@
 # 0010 — DBs as a graded answer key; the closed-loop DB→object; the number-field-tower frontier
 
 **Status:** accepted
+The per-wall sympy→Singular escalation note superseded by ADR 0011 D4 (Julia engine); D1/D2/D4/D5 stand.
 **Date:** 2026-07-18
 **Builds on:** [0006](0006-verification-engine.md) (propose/verify, no external-DB dependency), [0008](0008-layered-search-tooling-assurance.md) (tooling ladder; reproduce known DBs before novelty), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions; "completion IS verification"; phased roadmap)
 
@@ -83,5 +84,5 @@ the D2 loop.
   (object-level input).** Multiplicity N>1 and a second DB (Gannon–Höhn) extend reach in parallel.
 - No change to ADR 0006's rule: the DB is never a verification dependency; the closed loop uses it
   only as an oracle/answer key, and the certified object rests solely on our exact checkers.
-- The [roadmap](../ROADMAP.md) P2 ("cross-checking and reach") and the [Project Status](../STATUS.md)
+- The [roadmap](../ROADMAP.md) ("cross-checking and reach") and the [Project Status](../../STATUS.md)
   own the live ordering; this ADR owns the four decisions behind it.

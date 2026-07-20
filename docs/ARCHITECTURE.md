@@ -1,5 +1,7 @@
 # Architecture
 
+> **Superseded as current guidance (2026-07-20):** parts of this document predate the current canon and are retained as a record. Current canon: `docs/ROADMAP.md` (stage map; Stage-I scope = the FULL type lattice, unitary AND non-unitary), ADR 0011 (verifier as CLASSIFIER), ADR 0012 (Julia exact core), ADR 0016 (catalogue equivalence), `docs/design/ring-enumerator.md` §Search technology selection (search core MECHANICAL; LLM at the rule-evolution gate only).
+
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract
 **Purpose:** explore logical boundaries to test through vertical slices
@@ -41,6 +43,7 @@ This plane explores possibilities. It includes exhaustive enumerators,
 construction-based generators, constraint solvers, stochastic search, humans,
 and LLM agents. It proposes theory candidates, exact witnesses, lattice
 Hamiltonians, numerical run plans, competing hypotheses, and analysis plans.
+Superseded for the search core: proposers inside the autonomous loop are MECHANICAL (see `docs/design/ring-enumerator.md`, technology selection); humans remain a typed intake producer; LLM participation sits at the rule-evolution gate.
 
 Everything produced here is untrusted until processed by an appropriate
 authority. Proposal methods may be nondeterministic.

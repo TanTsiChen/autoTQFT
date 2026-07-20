@@ -437,6 +437,7 @@ the gauge-invariant monodromy $|R^{ab}_c\,R^{ba}_c| = 1$. These two predicates
 are a required gate on any modular `PROVED` verdict, so a proved modular result
 certifies a *pseudo-unitary* MTC and rejects genuinely non-unitary theories
 (e.g. Yang–Lee); it is not merely a categorical statement silent on unitarity.
+(Superseded by ADR 0011: pseudo-unitarity is a structured classification flag; non-unitary modular objects are catalogue entries, not rejections.)
 This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential:
 the two predicates are read in the presented gauge (unitary for standard and
 solver-produced presentations), and that a unitary gauge exists for an

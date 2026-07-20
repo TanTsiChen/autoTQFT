@@ -2,13 +2,16 @@
 
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against the known third-party answer key; every entry here is
-re-graded at the **ledger genesis** (defined as: the verifier passes the ENTIRE known answer key —
-AnyonWiki + Gannon–Höhn + Kac — and the rule set freezes; ADR 0003's one-time genesis, ADR 0013).
+re-graded at the **ledger genesis** (genesis = the human gate at ROADMAP I.h: after the enumerator,
+constructive completeness certificates, multiplicity, and the E2E clean-room replay; rules frozen,
+evidence replayed into the ledger).
 
 ## What this is
 
 ONE complete, self-contained record per object (`objects/<ring>__<cat>.json`, schema
-[`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json)) + an [`index.json`](index.json):
+[`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json)) (current entries are pre-dedup slice
+candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016 D7) + an
+[`index.json`](index.json):
 
 - the **full exact data payload** — fusion ring `N`, F/R symbols as exact algebraic numbers
   (minpoly + root, the `spec@v1` convention) — *in* the record, regardless of origin;

@@ -3,17 +3,29 @@
  "schema": "timing-profile@v1",
  "stages": {
   "classify_full_ladder": {
-   "6": {
-    "max_s": 116.67,
-    "median_s": 0.3,
-    "n": 519,
-    "p90_s": 3.87
+   "nF<1500": {
+    "max_s": 2700.0,
+    "median_s": 16.0,
+    "n": 289,
+    "p90_s": 76.76
    },
-   "7": {
-    "max_s": 1367.09,
-    "median_s": 0.8,
-    "n": 191,
-    "p90_s": 2.6
+   "nF<3000": {
+    "max_s": 244.5,
+    "median_s": 96.45,
+    "n": 48,
+    "p90_s": 216.78
+   },
+   "nF<500": {
+    "max_s": 29.86,
+    "median_s": 9.78,
+    "n": 347,
+    "p90_s": 12.3
+   },
+   "nF>=3000": {
+    "max_s": 2279.55,
+    "median_s": 0.0,
+    "n": 26,
+    "p90_s": 2259.65
    }
   },
   "pentagon_solve+certify": {
@@ -58,38 +70,6 @@
     "median_s": 217.3,
     "n": 1,
     "p90_s": 217.3
-   }
-  },
-  "pipeline_hexagon+classify": {
-   "3": {
-    "max_s": 11.89,
-    "median_s": 5.62,
-    "n": 35,
-    "p90_s": 11.89
-   }
-  },
-  "pipeline_pentagon": {
-   "3": {
-    "max_s": 34.07,
-    "median_s": 32.22,
-    "n": 3,
-    "p90_s": 34.07
-   }
-  },
-  "pipeline_r4": {
-   "3": {
-    "max_s": 0.14,
-    "median_s": 0.14,
-    "n": 3,
-    "p90_s": 0.14
-   }
-  },
-  "pipeline_total": {
-   "3": {
-    "max_s": 77.63,
-    "median_s": 49.34,
-    "n": 5,
-    "p90_s": 77.63
    }
   },
   "r4_completeness": {

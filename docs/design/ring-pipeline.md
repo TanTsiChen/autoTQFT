@@ -104,6 +104,15 @@ The general rules:
    worker count; anything order-dependent is canonicalized before emission.
 8. **Boundary contracts.** Every parallel boundary passes schema validation, exactly like every
    serial one.
+9. **Campaign isolation.** Long-running campaigns launch from CODE SNAPSHOTS pinned to a commit
+   (`git archive <sha>`), never from the mutable working tree — a multi-phase campaign's later
+   phases start fresh processes that would otherwise load mid-edit code, silently mixing two code
+   versions inside one evidence artifact. Environment mutation (any package operation) happens
+   only in campaign-free windows, and only on OVERLAY copies of the env (the production
+   Project/Manifest never mutates while anything runs under it). Output files are exclusive to
+   one campaign generation: on relaunch, previous writers are confirmed dead by literal PID
+   before a results file is reused, and a mixed-generation file is truncated, never merged.
+   Every campaign artifact records the code snapshot's commit sha.
 
 Current instantiations (examples, not the rules): the categorification ladder's parallel unit is
 `object × branch` with the trust chain serial within a branch (rules 1–2); R4/gauge-class are

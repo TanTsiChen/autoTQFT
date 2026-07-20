@@ -69,6 +69,28 @@ pipeline proves, not asserts. The KB records parent -> children.
   everything lands in the **validation annex** (union ledger, grade fixtures, reports), never the
   product DB.
 
+## Parallelism (agreed principle, 2026-07-20)
+
+**The parallel unit is `object × branch`; the serial unit is the trust chain within one branch;
+set-level certificates are within-ring barriers.**
+
+- **Iron rule (trust construction, not a scheduling preference):** within one object's one branch,
+  layer N+1 never starts before that branch's layer-N CERTIFICATION — the checker's pass is the
+  next layer's entry ticket. Never relaxed.
+- Sibling branches within a layer are mutually independent (a ring's k certified F-tables each
+  license their own hexagon solve; each F's braidings verify independently). Branch-grain
+  parallelism is therefore LEGAL; the current implementation deliberately stops at ring-grain
+  processes (Singular's kernel is not thread-safe; process isolation is the correctness grain,
+  and campaigns have enough rings to saturate cores). Branch-grain subprocesses are the second
+  knife if a single dense ring ever dominates.
+- Pipelining across objects at different layers is legal and is what `--jobs` does.
+- Within-ring barriers: R4 completeness and gauge-class partition are SET-level statements —
+  they wait for ALL of the ring's extracted/certified F's. Conversely hex_i needs only
+  certify_i, not its siblings: the true per-ring structure is a DAG per branch, not a global
+  per-layer barrier.
+- KB ingestion stays serialized in the orchestrator's main thread (events.jsonl seq is
+  read-modify-write); workers only produce artifacts.
+
 ## The autonomy loop and the only human gates
 
 Final coupling: the search enumerator **reads the DB/ledger frontier** to choose its next

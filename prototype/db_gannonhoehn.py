@@ -78,6 +78,8 @@ def record(path):
     except Exception:                                      # noqa: BLE001  keep the record, qdims raw
         qdims = []
     src = " ".join(r.get("source", []))
+    modular = r.get("modular")                             # S-LEVEL data (raw Mathematica strings; the
+    s_raw = modular.get("S") if isinstance(modular, dict) else None    # gh_s_level lane evaluates them)
     return {
         "id": rid, "file": os.path.basename(path), "rank": num,
         "weights": weights, "qdims": qdims, "c": cc,
@@ -85,7 +87,12 @@ def record(path):
         "properties": r.get("properties", []),
         "kac_common_mode": ("Kac" in src) or ("Schelleken" in src) or rid.startswith("km"),
         "source": src,
-    }, None
+        # raw S-level payload (only 7/476 records carry %modular/%%S; 401 carry qdims, 472 discriminant)
+        "s_raw": s_raw,                                    # list of row lines (order = %%weights order)
+        "qdims_raw": simple.get("qdims", []),
+        "discriminant_raw": r.get("discriminant", []),
+        "simple_note": simple.get("note", []),             # GH's own caveats (e.g. 3fieldsx: "order may
+    }, None                                                # be wrong, missprint in RSW")
 
 
 def load_all(root):

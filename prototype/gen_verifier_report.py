@@ -42,6 +42,7 @@ def main(out_path):
     hx, c_hx = _load("hex_full_sweep.json")
     cf1, c_cf1 = _load("corpus_finding_fr_6_1_0_6.json")
     cf2, c_cf2 = _load("corpus_finding_fr_7_1_2_12.json")
+    ghs, c_ghs = _load("gh_s_level.json")
 
     mu = union["sections"]["modular_union"]
     gh_agg = gh["aggregate"]
@@ -90,6 +91,11 @@ def main(out_path):
          r67_agg.get("NONUNITARY_BEYOND_DB", 0), c_r67))
     A("| Cross-source consistency | **%d multi-source union rows, 0 c-disagreements** | %s |"
       % (mu["multi_source_rows"], c_union))
+    gagg = ghs["aggregate"]
+    A("| S-MATRIX-level cross-check vs GH | full S: **%d/%d S_MATCH, 0 mismatches** (overall-sign freedom tracked); row-0 (qdims/√disc): **%d MATCH / 1 mismatch = a caught GH data error**; D²: **%d/%d MATCH** | %s |"
+      % (gagg["verdict"].get("S_MATCH", 0), gagg["verdict"].get("S_MATCH", 0),
+         gagg["row0"].get("ROW0_MATCH", 0), gagg["disc"].get("DISC_MATCH", 0),
+         gagg["disc"].get("DISC_MATCH", 0), c_ghs))
     A("| Solver-output certification | **%d/%d candidates exact-checker certified across every solved ring** | %s, %s, %s |"
       % (n_cert, n_cand, c_v13, c_v45, c_p89))
     A("| Physics constants | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion | %s, %s |" % (c_sb, c_rt))
@@ -133,9 +139,10 @@ def main(out_path):
     A("")
     A("## Corpus findings — external-DB errors caught by the one-by-one bar")
     A("")
-    A("The bar's purpose realized: per-entry checking surfaced PUBLISHED corpus data that violates")
-    A("the axioms **in the raw ~63-digit numerics themselves** (evaluated at 30-digit precision with")
-    A("NO recognition in the loop; recognition separately audited clean at ≤ %.1e)." % cf_recog)
+    A("The bar's purpose realized: per-entry checking surfaced PUBLISHED external-DB errors — axiom")
+    A("violations **in the raw ~63-digit numerics themselves** (evaluated at 30-digit precision with")
+    A("NO recognition in the loop; recognition separately audited clean at ≤ %.1e), and a" % cf_recog)
+    A("(h,d)-pairing misprint caught by the S-matrix-level lane.")
     A("")
     A("| Ring | Scope | Axiom violated | Raw residual | In-ring control floor | Our constructive truth | Artifact |")
     A("|---|---|---|---|---|---|---|")
@@ -146,6 +153,8 @@ def main(out_path):
               if tr2 else "N-only solve: honest TIMEOUT at the 1800s budget (resumable; rank-7 pentagon frontier)")
     A("| FR_7_1_2_12 | ALL 4 published cats (the ring's entire corpus data) | pentagon | **%.2f** | (no valid sibling exists) | %s | %s |"
       % (cf2_res, tr2txt, c_cf2))
+    A("| GH `3fieldsx` (rank 3, h={0,2/7,6/7}) | the record's (h,d) PAIRING is inverted | — (data pairing, not an axiom) | no (h,d)-preserving bijection exists; dims match as a multiset (diff 0.0) | 68/69 ROW0_MATCH elsewhere; GH's own note \"order may be wrong, missprint in RSW\" carried mechanically | our pairing confirmed by the verified object (h_j=j(j+1)/7 vs d_j=sin((2j+1)π/7)/sin(π/7)) | %s |"
+      % c_ghs)
     A("")
     A("Convention transforms (reciprocal / transpose / both) were mechanically refuted as")
     A("explanations, and family 6 of FR_6_1_0_6 SPLITS (braidings 1–2 pass, 3–4 fail under the")

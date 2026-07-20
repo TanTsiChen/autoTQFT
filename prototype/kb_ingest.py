@@ -24,7 +24,37 @@ import jsonschema
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
 KB_SCHEMA = json.load(open(os.path.join(_HERE, "schemas", "kb_entry.schema.json")))
+KB_SCHEMA_V2 = json.load(open(os.path.join(_HERE, "schemas", "kb_entry_v2.schema.json")))
 EVENTS = os.path.join(KB, "events.jsonl")
+
+# the released rule-set this writer stamps into every v2 window; MUST match the registry's
+# `current` (the registry is part of the KB canon -- a missing registry is a hard error, and a
+# drifted one means code and canon disagree about the guarantee vocabulary: fail loudly).
+RULESET = "autotqft-rules@0.1"
+
+
+def _registry_current():
+    reg = json.load(open(os.path.join(KB, "registry", "profiles.json")))
+    cur = reg["current"]
+    if cur != RULESET:
+        raise RuntimeError("registry current=%s != writer RULESET=%s (release the rule-set "
+                           "before ingesting under it)" % (cur, RULESET))
+    return cur
+
+
+def _window(rung, completeness, engine_stack, engine_pin, outcome="full", budget_s=None):
+    """The kb-entry@v2 window stamp: the entry's self-described guarantee (S3)."""
+    return {"ruleset": _registry_current(),
+            "reach": {"rung": rung, "completeness": completeness,
+                      "budget_s": budget_s, "outcome": outcome},
+            "engine": {"stack": engine_stack, "pin": engine_pin},
+            "scope_caveats": ["multiplicity-free", "skeletal"]}
+
+
+def _payload(obj, object_schema="umtc-v1"):
+    """Profile-typed payload + its content hash (envelope/payload split, ADR 0015 D1)."""
+    p = {"object_schema": object_schema, "object": obj}
+    return p, hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()
 
 
 def _next_seq():
@@ -44,7 +74,7 @@ def _run_pin(path, note):
 
 
 def _save_entry(fn, e):
-    jsonschema.validate(e, KB_SCHEMA)
+    jsonschema.validate(e, KB_SCHEMA_V2 if e.get("schema") == "kb-entry@v2" else KB_SCHEMA)
     with open(os.path.join(KB, "objects", fn), "w") as fh:
         json.dump(e, fh, indent=1, sort_keys=True)
 
@@ -200,16 +230,18 @@ def ingest_ring_result(result_path, specs_dir):
     if status == "EMPTY":
         fn = "NOCAT__%s.json" % ring
         if not os.path.exists(os.path.join(objdir, fn)):
+            pay, psha = _payload(doc["object"])
             entry = {
-                "schema": "kb-entry@v1", "id": "NOCAT:%s" % ring, "phase": "debug",
-                "object": doc["object"],
-                "classification": {"type": "no_categorification",
+                "schema": "kb-entry@v2", "id": "NOCAT:%s" % ring, "phase": "debug",
+                "spine_id": None, "gauge_class": None,
+                "classification": {"type": "no_categorification", "profile": "fusion_cat@v1",
                                    "detail": "pentagon ideal inconsistent (Singular dim = -1): this based "
                                              "ring admits NO categorification (definitive theorem)"},
                 "grades": {},
-                "provenance": {"f_r_origin": "none",
-                               "engine": {"stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline",
-                                          "pin": _ENGINE_PIN}},
+                "window": _window("fusion_cat", "engine",
+                                  "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline", _ENGINE_PIN),
+                "provenance": {"f_r_origin": "none"},
+                "payload": pay, "payload_sha256": psha,
             }
             if src:
                 entry["provenance"]["source"] = src
@@ -218,6 +250,8 @@ def ingest_ring_result(result_path, specs_dir):
     else:
         gauge = doc.get("gauge", {})
         nclasses = gauge.get("n_classes")
+        classes = gauge.get("classes", [])
+        r4cert = doc.get("r4", {}).get("certified", False)
         # 1) SOLVED parents for every certified F-class (planned, not yet written)
         new_parent_fns = set()
         for row in doc["f_classes"]:
@@ -233,18 +267,30 @@ def ingest_ring_result(result_path, specs_dir):
             spec = json.load(open(spath))
             gcls = row.get("gauge_class")
             detail = "certified by ring_pipeline (rung-0 gate + pentagon + M1)"
+            gauge_class = None
             if gcls is not None and nclasses:
                 detail += "; gauge class %d of %d (kernel invariants)" % (gcls, nclasses)
+                members = sorted(str(m) for m in classes[gcls - 1]) if 0 < gcls <= len(classes) else [str(k)]
+                gauge_class = {                            # ADR 0016 D7 structured (v2 bundle, RULED)
+                    "representative": min(members, key=int),
+                    "representative_rule": "min-slice-index@v0 (D4 lex-canonical arrives with spine, step 4)",
+                    "members": members, "orbit_size": len(members),
+                    "invariants_sha256": None,             # kernel-invariant vector not in ring_result yet
+                    "residual_gauge": "unresolved"}
+            pay, psha = _payload({"rank": len(spec["labels"]), "labels": spec["labels"],
+                                  "unit": spec["unit"], "N": spec["N"], "F": spec["F"],
+                                  "R": spec.get("R", {})})
             entry = {
-                "schema": "kb-entry@v1", "id": "SOLVED:%s/%s" % (ring, k), "phase": "debug",
-                "object": {"rank": len(spec["labels"]), "labels": spec["labels"], "unit": spec["unit"],
-                           "N": spec["N"], "F": spec["F"], "R": spec.get("R", {})},
-                "classification": {"type": "pentagon_PROVED", "detail": detail},
+                "schema": "kb-entry@v2", "id": "SOLVED:%s/%s" % (ring, k), "phase": "debug",
+                "spine_id": None, "gauge_class": gauge_class,
+                "classification": {"type": "pentagon_PROVED", "profile": "fusion_cat@v1",
+                                   "detail": detail},
                 "grades": {},
-                "provenance": {"f_r_origin": "solver",
-                               "engine": {"stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
-                                                   "Verify.verify_fusion_category",
-                                          "pin": _ENGINE_PIN}},
+                "window": _window("fusion_cat", "engine" if r4cert else "none",
+                                  "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
+                                  "Verify.verify_fusion_category", _ENGINE_PIN),
+                "provenance": {"f_r_origin": "solver"},
+                "payload": pay, "payload_sha256": psha,
             }
             if src:
                 entry["provenance"]["source"] = src
@@ -290,26 +336,32 @@ def ingest_ring_result(result_path, specs_dir):
                     if not os.path.exists(ppath):
                         continue
                     pe = json.load(open(ppath))
-                fsha = hashlib.sha256(json.dumps(pe["object"].get("F", {}), sort_keys=True).encode()).hexdigest()
-                parents[pfile] = (pe, fsha)
-            pe, fsha = parents[pfile]
+                pobj = pe["payload"]["object"] if pe.get("schema") == "kb-entry@v2" else pe["object"]
+                # v2 parent: its payload hash; v1 (pre-migration) parent: sha of object.F
+                # (documented in the v2 schema; the genesis bulk wave normalizes)
+                fsha = pe.get("payload_sha256") or \
+                    hashlib.sha256(json.dumps(pobj.get("F", {}), sort_keys=True).encode()).hexdigest()
+                parents[pfile] = (pe, pobj, fsha)
+            pe, pobj, fsha = parents[pfile]
             rtab = {}
             spath = os.path.join(specs_dir, row.get("spec", ""))
             if row.get("spec") and os.path.exists(spath):
                 rtab = json.load(open(spath)).get("R", {})
+            pay, psha = _payload({"rank": pobj["rank"], "labels": pobj["labels"],
+                                  "unit": pobj["unit"], "N": pobj["N"], "R": rtab})
             entry = {
-                "schema": "kb-entry@v1",
-                "id": "SOLVED:%s/%s/R%s" % (ring, fk, m), "phase": "debug", "parent": pe["id"],
-                "object": {"rank": pe["object"]["rank"], "labels": pe["object"]["labels"],
-                           "unit": pe["object"]["unit"], "N": pe["object"]["N"], "R": rtab},
-                "classification": {"type": row["verdict"]},
+                "schema": "kb-entry@v2",
+                "id": "SOLVED:%s/%s/R%s" % (ring, fk, m), "phase": "debug",
+                "spine_id": None, "gauge_class": None,
+                "parent_id": pe["id"], "parent_payload_sha256": fsha,
+                "classification": {"type": row["verdict"], "profile": "modular@v1"},
                 "grades": {},
+                "window": _window("modular", "none",
+                                  "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
+                                  "Verify.verify_modular classifier", _ENGINE_PIN),
                 "provenance": {"f_r_origin": "solver",
-                               "source": pe["provenance"].get("source", {}),
-                               "engine": {"stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
-                                                   "Verify.verify_modular classifier",
-                                          "pin": _ENGINE_PIN},
-                               "parent_payload_sha256": fsha},
+                               "source": pe["provenance"].get("source", {})},
+                "payload": pay, "payload_sha256": psha,
             }
             tw = row.get("twist_h")
             if tw is not None:

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kb-entry@v2 -- envelope + profile-typed payload (ADR 0015 D1; kb-entry-v2-bundle, RULED 2026-07-21)",
+  "type": "object",
+  "required": ["schema", "id", "phase", "spine_id", "classification", "grades", "window",
+               "provenance", "payload", "payload_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "kb-entry@v2"},
+    "id": {"type": "string", "minLength": 1},
+    "phase": {"type": "string", "enum": ["debug", "T", "R"]},
+    "spine_id": {"type": ["string", "null"],
+                 "description": "null until spine minting (construction step 4) -- explicitly, never absent"},
+    "parent_id": {"type": "string"},
+    "parent_payload_sha256": {
+      "type": "string",
+      "description": "sha256 of the parent's payload (v2 parent) or of its v1 object.F (pre-migration parent; normalized by the genesis bulk wave)"},
+    "classification": {
+      "type": "object",
+      "required": ["type", "profile"],
+      "properties": {"type": {"type": "string"},
+                     "profile": {"type": "string"},
+                     "detail": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "gauge_class": {
+      "description": "ADR 0016 D7 structured orbit data (F-parents); null where inapplicable (NOCAT, braided children)",
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object",
+         "required": ["representative", "members", "orbit_size", "invariants_sha256", "residual_gauge"],
+         "properties": {
+           "representative": {"type": "string"},
+           "representative_rule": {"type": "string"},
+           "members": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+           "orbit_size": {"type": "integer", "minimum": 1},
+           "invariants_sha256": {"type": ["string", "null"]},
+           "residual_gauge": {"type": "string", "pattern": "^(trivial|finite:[0-9]+|unresolved)$"}},
+         "additionalProperties": false}
+      ]
+    },
+    "grades": {"type": "object"},
+    "window": {
+      "type": "object",
+      "required": ["ruleset", "reach", "engine", "scope_caveats"],
+      "additionalProperties": false,
+      "properties": {
+        "ruleset": {"type": "string",
+                    "description": "resolves against kb/registry/profiles.json (append-only)"},
+        "reach": {
+          "type": "object",
+          "required": ["rung", "completeness", "budget_s", "outcome"],
+          "additionalProperties": false,
+          "properties": {
+            "rung": {"type": "string", "enum": ["based_ring", "fusion_cat", "braided", "modular"]},
+            "completeness": {"type": "string", "enum": ["witnessed", "engine", "none"]},
+            "budget_s": {"type": ["number", "null"]},
+            "outcome": {"type": "string", "enum": ["full", "timeout-partial"]}}},
+        "engine": {
+          "type": "object",
+          "required": ["stack", "pin"],
+          "properties": {"stack": {"type": "string"}, "pin": {"type": "string"}},
+          "additionalProperties": false},
+        "scope_caveats": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "provenance": {"type": "object"},
+    "history": {"type": "array"},
+    "derived": {"type": "object"},
+    "characterization": {"type": "object"},
+    "payload": {
+      "type": "object",
+      "required": ["object_schema", "object"],
+      "additionalProperties": false,
+      "properties": {
+        "object_schema": {"type": "string"},
+        "object": {"type": "object"}
+      }
+    },
+    "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

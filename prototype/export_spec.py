@@ -8,10 +8,30 @@ import json, os, glob, sys
 import db_anyonwiki as AW, db_numeric_categories as DNC
 import db_schema as DBS
 
+def export_ring_only(ring_id, out):
+    """N-only spec@v1 (no F/R layers) from the FusionRings LIST alone -- the lane for rings with
+    NO NumericCategories solutions (the rank 8-9 tail): the SOLVER owns the missing layers.
+    Labels '1','2',... with '1' the unit (the catalogue's 0-based labels shifted +1); the fusion
+    tensor is carried exactly INCLUDING multiplicities (the pipeline's UNSUPPORTED gate stays
+    the honest boundary for N>1)."""
+    rec = AW.parse_ring(os.path.join(AW.corpus_dir(), "data", "FusionRings", ring_id))
+    labels = [str(a + 1) for a in range(rec["rank"])]
+    N = [[str(i + 1), str(j + 1), str(k + 1), n] for (i, j, k), n in sorted(rec["N"].items()) if n]
+    mult_free = all(row[3] <= 1 for row in N)
+    o = {"schema": DBS.SPEC_V1, "ring": ring_id, "cat": "", "labels": labels, "unit": "1",
+         "N": N, "F": {}, "R": {}, "unrecognised": [], "multiplicity_free": mult_free}
+    DBS.validate_spec(o)                          # producer-authoritative, same bar as export()
+    json.dump(o, open(out, "w"))
+    return {"ring": ring_id, "cat": None, "nF": 0, "nR": 0, "unrecognised": 0,
+            "multiplicity_free": mult_free, "lane": "N_ONLY"}
+
 def export(ring_id, out, cat=None):
     root = AW.corpus_dir()
     ncdir = os.path.join(root, "data", "NumericCategories", ring_id)
-    cdir = os.path.join(ncdir, cat) if cat else sorted(glob.glob(os.path.join(ncdir, "cat_*")))[0]
+    cdirs = sorted(glob.glob(os.path.join(ncdir, "cat_*")))
+    if cat is None and not cdirs:                 # no numeric solutions exist for this ring
+        return export_ring_only(ring_id, out)     # -> N-only lane, never an IndexError
+    cdir = os.path.join(ncdir, cat) if cat else cdirs[0]
     sc = DNC._rows(os.path.join(ncdir, ring_id + "_structconst.txt"))         # labels/N (cheap)
     labels = sorted({int(t) for row in sc for t in row[:3]})
     N = [[str(int(a)), str(int(b)), str(int(c)), 1] for a, b, c in (row[:3] for row in sc)]

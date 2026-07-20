@@ -1,0 +1,41 @@
+{
+ "schema": "profiles-registry@v1",
+ "current": "autotqft-rules@0.1",
+ "note": "APPEND-ONLY: releasing a new rule-set = adding a key; an existing key is never edited. Every kb-entry@v2 window.ruleset stamp resolves against this registry (S3: the DB self-describes its guarantee). Signed off by the lead 2026-07-21 (kb-entry-v2-bundle gate).",
+ "rulesets": {
+  "autotqft-rules@0.1": {
+   "profiles": {
+    "based_ring@v1": [
+     "based_ring/shape", "based_ring/index_closure", "based_ring/integrality",
+     "based_ring/unit", "based_ring/pairing", "based_ring/duality",
+     "based_ring/dual_anti_mult", "based_ring/frobenius", "based_ring/associativity"
+    ],
+    "fusion_cat@v1": [
+     "based_ring@v1", "fusion_cat/f_coverage", "fusion_cat/associator_invertibility",
+     "fusion_cat/pentagon"
+    ],
+    "braided@v1": [
+     "fusion_cat@v1", "braided/r_coverage", "braided/r_nondegeneracy",
+     "braided/hexagon_R", "braided/hexagon_Rinv"
+    ],
+    "modular@v1": [
+     "braided@v1", "modular/spherical_pivotal", "modular/quantum_dims_categorical",
+     "modular/pseudo_unitarity", "modular/twists_root_of_unity", "modular/s_matrix",
+     "modular/modularity", "modular/verlinde_admissibility", "modular/gauss_central_charge"
+    ]
+   },
+   "verdict_types": {
+    "lanes": ["PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE", "UNRESOLVED",
+              "TIMEOUT", "UNSUPPORTED", "EMPTY"],
+    "classifier": ["UMTC", "MTC_nonunitary", "fusion", "fusion_nonunitary", "braided_nonribbon",
+                   "symmetric", "symmetric_nonunitary", "premodular", "premodular_nonunitary",
+                   "nonmodular", "nonmodular_nonunitary", "braided_nonspherical",
+                   "braided_nonspherical_nonunitary"],
+    "note": "DISPROVED is reserved for braided-layer inconsistency and below (ADR 0011 rule evolution); every self-consistent braided object is CLASSIFIED, never disproved, by its modular-identity outcome."
+   },
+   "equivalence": "adr-0016@v1",
+   "completeness_witness": "witness@v1",
+   "scope": ["(2+1)d bosonic", "semisimple", "multiplicity-free", "skeletal", "unitary and non-unitary (classifier)"]
+  }
+ }
+}

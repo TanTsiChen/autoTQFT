@@ -1,5 +1,19 @@
 {
- "finding": "the published (F,R) pairs of cat_5_* (all 8) and cat_6_{3,4}_* (4) violate the hexagon axioms in the raw corpus numerics themselves (O(1) residuals); the 8 sibling cats of the same ring pass with residual ~0 under the identical evaluation, and the recognition audit is ~1e-16 throughout -- our per-entry DISPROVED grades are correct verdicts about the published pairs",
+ "f_table_identity": [
+  {
+   "f_tables_identical": true,
+   "fail_cat": "cat_6_3_1",
+   "n_values": 784,
+   "pass_cat": "cat_6_1_1"
+  },
+  {
+   "f_tables_identical": true,
+   "fail_cat": "cat_6_4_1",
+   "n_values": 784,
+   "pass_cat": "cat_6_2_1"
+  }
+ ],
+ "finding": "the published (F,R) pairs of cat_3_* (8), cat_5_* (8) and cat_6_{3,4}_* (4) -- 20 of the ring's 32 cats -- violate the hexagon axioms in the raw corpus numerics themselves (O(1) residuals); the 12 sibling cats pass with residual ~0 under the identical evaluation, and the recognition audit is ~1e-16 throughout. DATA-INTERNAL proof for family 6: the passing and failing siblings share BYTE-IDENTICAL F-tables (f_table_identity below), so no consistent reading convention can make both R-sets valid braidings of the same F -- the inconsistency is internal to the corpus, independent of our equation-form choice. Our per-entry DISPROVED grades are correct verdicts about the published pairs.",
  "our_solver_truth": [
   {
    "braidings": 4,
@@ -115,6 +129,142 @@
  "precision_dps": 30,
  "ring": "FR_6_1_0_6",
  "rows": [
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_1_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_1_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_2_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_2_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_3_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_3_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_4_1",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
+  {
+   "argmax": {
+    "kind": "hexR",
+    "tuple": [
+     "3",
+     "3",
+     "4",
+     "6",
+     "6",
+     "6"
+    ]
+   },
+   "cat": "cat_3_4_2",
+   "group": "broken",
+   "max_hex_residual": 37.4005913383681,
+   "recognition_worst_delta": 7.785850102907678e-16
+  },
   {
    "argmax": {
     "kind": "hexR",

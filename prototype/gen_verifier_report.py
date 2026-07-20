@@ -44,6 +44,7 @@ def main(out_path):
     cf2, c_cf2 = _load("corpus_finding_fr_7_1_2_12.json")
     ghs, c_ghs = _load("gh_s_level.json")
     tc, c_tc = _load("solver_validation_triang_close.json")
+    vf, c_vf = _load("verifier_finding_nonspherical_fr_7_1_2_11.json")
 
     mu = union["sections"]["modular_union"]
     gh_agg = gh["aggregate"]
@@ -56,6 +57,7 @@ def main(out_path):
     sb89 = sb["rank89_results"]
     sb_conf = sum(r["umtc_confirmed"] for r in sb89)
     r67_agg = Counter(r["grade"] for r in r67["results"].values())
+    r67_cls = Counter(r.get("classifier", "?") for r in r67["results"].values())
     cf1_broken = [r for r in cf1["rows"] if r["group"] == "broken"]
     cf1_ctrl = [r for r in cf1["rows"] if r["group"] == "control"]
     cf1_min_broken = min(r["max_hex_residual"] for r in cf1_broken)
@@ -123,6 +125,10 @@ def main(out_path):
     A("| One-by-one coverage: ranks 6–7 | **%d/%d cats graded** (%s) | %s |"
       % (len(r67["results"]), len(r67["results"]),
          ", ".join("%s=%d" % kv for kv in sorted(r67_agg.items())), c_r67))
+    A("| Recognition window widened (deg-16 ladder + any-conductor cyclotomic rung) | INPUT_INCOMPLETE **176 → %d** across ranks 6–7 (the 11th-root wall closed: FR_5_1_0_10 145/145 recognized); residual %d = the deep-real field-structure frontier, probe-certified beyond deg 24 | %s |"
+      % (r67_cls.get("INPUT_INCOMPLETE", 0), r67_cls.get("INPUT_INCOMPLETE", 0), c_r67))
+    A("| Honest TIMEOUT lane (budgeted, resumable) | **%d** budget verdicts, all on the single densest ring FR_6_1_0_14 — the guillotine falls on the expensive tail only, never a stalled campaign | %s |"
+      % (r67_cls.get("TIMEOUT", 0), c_r67))
     A("| Rank-8/9 braiding layer CLOSED | **%d/%d certified F-classes swept, %d braidings ALL classified, 0 timeouts, 0 unresolved** (%s) | %s |"
       % (hx["n_f_specs"], hx["n_f_specs"], hx["total_braidings"],
          ", ".join("%s=%d" % kv for kv in sorted(hx["type_totals"].items())), c_hx))
@@ -133,9 +139,17 @@ def main(out_path):
     A("## Pillar 3 — Honesty / calibration (what makes 1 and 2 meaningful)")
     A("")
     A("- `DISPROVED` is issued ONLY on an exact axiom violation; self-consistent objects are")
-    A("  CLASSIFIED, never rejected off-profile (ADR 0011). The ranks 6–7 chain fired 16 DISPROVED —")
-    A("  and ALL 16 are mechanically PROVEN corpus data errors (see Corpus findings below): the")
-    A("  verifier both fires and fires correctly.")
+    A("  CLASSIFIED, never rejected off-profile (ADR 0011). The ranks 6–7 chain fired %d DISPROVED —"
+      % r67_cls.get("DISPROVED", 0))
+    A("  ALL mechanically PROVEN corpus data errors (see Corpus findings below): the verifier both")
+    A("  fires and fires correctly.")
+    A("- **The attribution machinery fires BOTH ways.** The same bar caught a verifier-side FALSE")
+    A("  NEGATIVE: 6 FR_7_1_2_11 cats whose braided data is exactly self-consistent (raw hexagons to")
+    A("  ~1e-50) were DISPROVED at the modular block — root cause a NON-SPHERICAL pivotal (complex")
+    A("  categorical dims on a non-self-dual pair). Fixed under the rule-evolution gate: non-modular")
+    A("  self-consistent braided data now CLASSIFIES (:nonmodular / :braided_nonspherical), with the")
+    A("  UMTC control unchanged and corpus errors still DISPROVING. This is the strongest calibration")
+    A("  evidence in the campaign: the bar tests the verifier too, not only the corpus. (%s)" % c_vf)
     A("- Non-answers are first-class and graded: TIMEOUT (budgeted), UNRESOLVED (named cause),")
     A("  INPUT_INCOMPLETE (recognition), UNSUPPORTED (multiplicity), BEYOND_CURRENT_REACH (window).")
     A("- Discoveries beyond the oracle are reported as findings, not errors: non-unitary MTCs")
@@ -151,8 +165,11 @@ def main(out_path):
     A("")
     A("| Ring | Scope | Axiom violated | Raw residual | In-ring control floor | Our constructive truth | Artifact |")
     A("|---|---|---|---|---|---|---|")
-    A("| FR_6_1_0_6 | 12 cats (all of families 5_*, 6_{3,4}) | hexagon | **≥ %.1f** | ~%.0e (12 sibling cats, identical evaluation) | each broken F-family's actual braiding set: 4 certified premodular_nonunitary | %s |"
-      % (cf1_min_broken, cf1_max_ctrl, c_cf1))
+    fid_ok = all(x.get("f_tables_identical") for x in cf1.get("f_table_identity", [])) and bool(cf1.get("f_table_identity"))
+    A("| FR_6_1_0_6 | **%d of 32 cats** (families 3_*, 5_*, 6_{3,4}) | hexagon | **≥ %.1f** | ~%.0e (%d sibling cats, identical evaluation) | each broken F-family's actual braiding set (4 certified premodular_nonunitary); %s | %s |"
+      % (len(cf1_broken), cf1_min_broken, cf1_max_ctrl, len(cf1_ctrl),
+         ("**DATA-INTERNAL proof**: passing and failing siblings share BYTE-IDENTICAL F-tables — no consistent reading convention can validate both R-sets, independent of our equation-form choice"
+          if fid_ok else "F-identity check recorded"), c_cf1))
     tr2 = cf2.get("our_solver_truth") or {}
     tr2txt = ("%s; pentagon %s" % (tr2.get("pipeline_status"), (tr2.get("pentagon") or {}).get("status"))
               if tr2 else "N-only solve: honest TIMEOUT at the 1800s budget (resumable; rank-7 pentagon frontier)")
@@ -168,11 +185,15 @@ def main(out_path):
     A("")
     A("## Remaining for the FINAL report")
     A("")
-    A("maxdeg 8→16 closes the 11th-root pair + the ranks 6–7 recognition tail (176 INPUT_INCOMPLETE);")
-    A("Kac re-verification over the extended union; then the E2E clean-room replay of the FULL union")
-    A("through ring_pipeline alone (the autonomy test + genesis rehearsal), from which the FINAL")
-    A("version of this report is generated. The reach window's frontier program (high-rank long")
-    A("tail) continues beyond v1.")
+    A("The recognition window is closed to its deep-real frontier (%d cats, probe-certified beyond"
+      % r67_cls.get("INPUT_INCOMPLETE", 0))
+    A("deg 24 — the per-ring field-structure program); the S-track makes every completeness")
+    A("quantifier constructive (hexagon certificates, R4 stratification, replayable witnesses,")
+    A("the L0 enumerator owning the ring list); the spherical-structure capability may upgrade the")
+    A("nonmodular/braided_nonspherical entries to terminal verdicts; then the E2E clean-room replay")
+    A("of the FULL union through ring_pipeline alone (the autonomy test + genesis rehearsal), from")
+    A("which the FINAL version of this report is generated. The reach window's frontier program")
+    A("(high-rank long tail) continues beyond v1.")
     A("")
 
     open(out_path, "w").write("\n".join(L) + "\n")

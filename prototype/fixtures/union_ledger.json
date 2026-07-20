@@ -17,9 +17,9 @@
   "modular_union": {
    "rows": 564,
    "aggregate": {
-    "REPRODUCED_BY_OURS": 74,
+    "REPRODUCED_BY_OURS": 110,
     "IN_REACH_UNMATCHED": 3,
-    "BEYOND_CURRENT_REACH": 487
+    "BEYOND_CURRENT_REACH": 451
    },
    "multi_source_rows": 68,
    "c_disagreements": 0
@@ -1964,8 +1964,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_4_1",
+    "RT67:FR_6_1_0_4/cat_1_4_2"
+   ],
    "known_wall": null
   },
   {
@@ -1987,8 +1990,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_2_1",
+    "RT67:FR_6_1_0_4/cat_1_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -2010,8 +2016,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_8_1",
+    "RT67:FR_6_1_0_4/cat_2_8_2"
+   ],
    "known_wall": null
   },
   {
@@ -2033,8 +2042,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_2_1",
+    "RT67:FR_6_1_0_4/cat_2_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -2056,8 +2068,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_6_1",
+    "RT67:FR_6_1_0_4/cat_2_6_2"
+   ],
    "known_wall": null
   },
   {
@@ -2079,8 +2094,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_4_1",
+    "RT67:FR_6_1_0_4/cat_2_4_2"
+   ],
    "known_wall": null
   },
   {
@@ -2158,8 +2176,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_8_1",
+    "RT67:FR_6_1_0_4/cat_1_8_2"
+   ],
    "known_wall": null
   },
   {
@@ -2243,8 +2264,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_7_1",
+    "RT67:FR_6_1_0_4/cat_1_7_2"
+   ],
    "known_wall": null
   },
   {
@@ -2266,8 +2290,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_6/cat_1_1_1",
+    "RT67:FR_6_1_0_6/cat_1_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -2472,8 +2499,11 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_6/cat_1_2_1",
+    "RT67:FR_6_1_0_6/cat_1_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -2518,8 +2548,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_6/cat_1_3_1",
+    "RT67:FR_6_1_0_6/cat_1_3_2"
+   ],
    "known_wall": null
   },
   {
@@ -2541,8 +2574,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_5_1",
+    "RT67:FR_6_1_0_4/cat_2_5_2"
+   ],
    "known_wall": null
   },
   {
@@ -2587,8 +2623,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_1_1",
+    "RT67:FR_6_1_0_4/cat_1_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -2610,8 +2649,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_5_1",
+    "RT67:FR_6_1_0_4/cat_1_5_2"
+   ],
    "known_wall": null
   },
   {
@@ -2656,8 +2698,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_3_1",
+    "RT67:FR_6_1_0_4/cat_1_3_2"
+   ],
    "known_wall": null
   },
   {
@@ -2741,8 +2786,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_1_1",
+    "RT67:FR_6_1_0_4/cat_2_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -2777,8 +2825,11 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_6/cat_1_4_1",
+    "RT67:FR_6_1_0_6/cat_1_4_2"
+   ],
    "known_wall": null
   },
   {
@@ -2812,8 +2863,11 @@
    },
    "n_sources": 2,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_1_6_1",
+    "RT67:FR_6_1_0_4/cat_1_6_2"
+   ],
    "known_wall": null
   },
   {
@@ -2953,8 +3007,11 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_3_1",
+    "RT67:FR_6_1_0_4/cat_2_3_2"
+   ],
    "known_wall": null
   },
   {
@@ -2976,8 +3033,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_6_1_0_4/cat_2_7_1",
+    "RT67:FR_6_1_0_4/cat_2_7_2"
+   ],
    "known_wall": null
   },
   {
@@ -3062,8 +3122,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_8/cat_1_2_1",
+    "RT67:FR_7_1_0_8/cat_1_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -3101,8 +3164,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_8/cat_2_1_1",
+    "RT67:FR_7_1_0_8/cat_2_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -3140,8 +3206,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_8/cat_1_1_1",
+    "RT67:FR_7_1_0_8/cat_1_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -3216,8 +3285,11 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_8/cat_2_2_1",
+    "RT67:FR_7_1_0_8/cat_2_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -3240,8 +3312,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_1_2_1"
+   ],
    "known_wall": null
   },
   {
@@ -3271,8 +3345,11 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_7/cat_1_3_1",
+    "RT67:FR_7_1_0_7/cat_1_3_2"
+   ],
    "known_wall": null
   },
   {
@@ -3295,8 +3372,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_7/cat_1_2_1",
+    "RT67:FR_7_1_0_7/cat_1_2_2"
+   ],
    "known_wall": null
   },
   {
@@ -3319,8 +3399,11 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_7/cat_1_4_1",
+    "RT67:FR_7_1_0_7/cat_1_4_2"
+   ],
    "known_wall": null
   },
   {
@@ -3343,8 +3426,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_1_4_1"
+   ],
    "known_wall": null
   },
   {
@@ -3391,8 +3476,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_2_4_1"
+   ],
    "known_wall": null
   },
   {
@@ -3415,8 +3502,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_1_1_1"
+   ],
    "known_wall": null
   },
   {
@@ -3463,8 +3552,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_2_1_1"
+   ],
    "known_wall": null
   },
   {
@@ -3523,8 +3614,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_2_3_1"
+   ],
    "known_wall": null
   },
   {
@@ -3560,8 +3653,11 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_0_7/cat_1_1_1",
+    "RT67:FR_7_1_0_7/cat_1_1_2"
+   ],
    "known_wall": null
   },
   {
@@ -3631,8 +3727,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_1_3_1"
+   ],
    "known_wall": null
   },
   {
@@ -3703,8 +3801,10 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
-   "matched_ours": [],
+   "ours": "REPRODUCED_BY_OURS",
+   "matched_ours": [
+    "RT67:FR_7_1_2_11/cat_2_2_1"
+   ],
    "known_wall": null
   },
   {

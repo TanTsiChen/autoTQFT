@@ -22,10 +22,15 @@ import db_numeric_categories as DNC
 
 mp.dps = 30
 RING = "FR_6_1_0_6"
-BROKEN = ["5_1_1", "5_1_2", "5_2_1", "5_2_2", "5_3_1", "5_3_2", "5_4_1", "5_4_2",
+# family 3 joined the broken set once the widened recognition window (deg-16 ladder + cyclotomic
+# rung) made its values recognisable -- v1 graded them INPUT_INCOMPLETE, v2 reached the axioms.
+BROKEN = ["3_1_1", "3_1_2", "3_2_1", "3_2_2", "3_3_1", "3_3_2", "3_4_1", "3_4_2",
+          "5_1_1", "5_1_2", "5_2_1", "5_2_2", "5_3_1", "5_3_2", "5_4_1", "5_4_2",
           "6_3_1", "6_3_2", "6_4_1", "6_4_2"]
 CONTROL = ["2_1_1", "2_1_2", "2_2_1", "2_2_2", "2_3_1", "2_3_2", "2_4_1", "2_4_2",
            "6_1_1", "6_1_2", "6_2_1", "6_2_2"]
+# passing/failing sibling pairs whose F-tables are claimed IDENTICAL (the data-internal argument)
+F_IDENTITY_PAIRS = [("6_1_1", "6_3_1"), ("6_2_1", "6_4_1")]
 
 
 def load_raw(root, cid):
@@ -114,17 +119,37 @@ def main():
         rows.append(row)
         print("%-10s %-8s max|res|=%.3e  %s%s" % (row["cat"], row["group"], row["max_hex_residual"],
                                                   kind, tup if tup else ""))
+    # DATA-INTERNAL argument (the lead's hardening, 2026-07-20): a passing and a failing sibling
+    # share a BYTE-IDENTICAL F-table.  Any consistent reading convention T maps their two (F,R)
+    # files through the SAME T, so if both R-sets were valid braidings of the same F under the
+    # corpus's own semantics, both would land on the same side of ANY equation set.  One passes to
+    # ~1e-31, the other fails by O(10): no consistent semantics makes both valid -- the
+    # inconsistency is INTERNAL to the corpus data, independent of our equation-form choice.
+    fid = []
+    for a, b in F_IDENTITY_PAIRS:
+        Fa = load_raw(root, a)[2]
+        Fb = load_raw(root, b)[2]
+        identical = set(Fa) == set(Fb) and all(Fa[k] == Fb[k] for k in Fa)
+        fid.append({"pass_cat": "cat_" + a, "fail_cat": "cat_" + b,
+                    "f_tables_identical": bool(identical), "n_values": len(Fa)})
+        print("F-identity cat_%s vs cat_%s: %s (%d values)" % (a, b, identical, len(Fa)))
     truth = []
     if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
         for line in open(sys.argv[1]):
             truth.append(json.loads(line))
     out = {"schema": "corpus-finding@v1", "ring": RING,
-           "finding": "the published (F,R) pairs of cat_5_* (all 8) and cat_6_{3,4}_* (4) violate the "
-                      "hexagon axioms in the raw corpus numerics themselves (O(1) residuals); the 8 "
-                      "sibling cats of the same ring pass with residual ~0 under the identical "
-                      "evaluation, and the recognition audit is ~1e-16 throughout -- our per-entry "
-                      "DISPROVED grades are correct verdicts about the published pairs",
+           "finding": "the published (F,R) pairs of cat_3_* (8), cat_5_* (8) and cat_6_{3,4}_* (4) "
+                      "-- 20 of the ring's 32 cats -- violate the hexagon axioms in the raw corpus "
+                      "numerics themselves (O(1) residuals); the 12 sibling cats pass with residual "
+                      "~0 under the identical evaluation, and the recognition audit is ~1e-16 "
+                      "throughout. DATA-INTERNAL proof for family 6: the passing and failing "
+                      "siblings share BYTE-IDENTICAL F-tables (f_table_identity below), so no "
+                      "consistent reading convention can make both R-sets valid braidings of the "
+                      "same F -- the inconsistency is internal to the corpus, independent of our "
+                      "equation-form choice. Our per-entry DISPROVED grades are correct verdicts "
+                      "about the published pairs.",
            "rows": rows,
+           "f_table_identity": fid,
            "our_solver_truth": truth,
            "precision_dps": mp.dps}
     fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "corpus_finding_fr_6_1_0_6.json")

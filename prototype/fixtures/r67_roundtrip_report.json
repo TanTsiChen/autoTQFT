@@ -5,170 +5,170 @@
     "FR_6_1_0_14__cat_1_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_1_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_1_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_1_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_1_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_2_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_2_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_2_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_2_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_2_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_2_3_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_2_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_2_4_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_3_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_3_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_3_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_3_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_3_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_3_3_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_3_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_3_4_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_4_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_4_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_4_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_4_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_4_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_4_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_4_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_4_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 196"
+      "classifier": "TIMEOUT",
+      "grade": "OTHER:TIMEOUT",
+      "detail": "exceeded per-spec budget 2700s (resumable)"
     },
     "FR_6_1_0_14__cat_5_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_5_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_5_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_5_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_5_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_5_3_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_5_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_5_4_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_6_1_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_6_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_6_2_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_6_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_6_3_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_6_3_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_14__cat_6_4_1.json": {
       "ring": "FR_6_1_0_14",
       "cat": "cat_6_4_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 114"
+      "detail": "unrecognised symbols: 16"
     },
     "FR_6_1_0_16__cat_1_1_1.json": {
       "ring": "FR_6_1_0_16",
@@ -203,84 +203,84 @@
       "cat": "cat_1_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 2723"
+      "detail": "unrecognised symbols: 236"
     },
     "FR_6_1_0_18__cat_1_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_1_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 2723"
+      "detail": "unrecognised symbols: 236"
     },
     "FR_6_1_0_18__cat_2_1_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_2_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 181"
+      "detail": "unrecognised symbols: 126"
     },
     "FR_6_1_0_18__cat_2_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_2_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 181"
+      "detail": "unrecognised symbols: 126"
     },
     "FR_6_1_0_18__cat_3_1_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_3_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 23"
     },
     "FR_6_1_0_18__cat_3_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_3_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 23"
     },
     "FR_6_1_0_18__cat_4_1_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_4_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 19"
     },
     "FR_6_1_0_18__cat_4_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_4_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 19"
     },
     "FR_6_1_0_18__cat_5_1_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_5_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 22"
     },
     "FR_6_1_0_18__cat_5_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_5_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 77"
+      "detail": "unrecognised symbols: 21"
     },
     "FR_6_1_0_18__cat_6_1_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_6_1_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 94"
+      "detail": "unrecognised symbols: 42"
     },
     "FR_6_1_0_18__cat_6_2_1.json": {
       "ring": "FR_6_1_0_18",
       "cat": "cat_6_2_1",
       "classifier": "INPUT_INCOMPLETE",
       "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 94"
+      "detail": "unrecognised symbols: 42"
     },
     "FR_6_1_0_1__cat_1_1_1.json": {
       "ring": "FR_6_1_0_1",
@@ -1467,450 +1467,1218 @@
     "FR_6_1_0_4__cat_1_1_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.4,
+          0.5,
+          0.5625,
+          0.9,
+          0.9625
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_1_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.4,
+          0.5,
+          0.5625,
+          0.9,
+          0.9625
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_2_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.1625,
+          0.5,
+          0.5625,
+          0.6
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_2_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.1625,
+          0.5,
+          0.5625,
+          0.6
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_3_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3375,
+          0.4,
+          0.5,
+          0.9,
+          0.9375
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_3_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3375,
+          0.4,
+          0.5,
+          0.9,
+          0.9375
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_4_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.5,
+          0.5375,
+          0.6,
+          0.9375
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_4_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.5,
+          0.5375,
+          0.6,
+          0.9375
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_5_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_5_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.4,
+          0.4375,
+          0.5,
+          0.8375,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_5_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_5_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.4,
+          0.4375,
+          0.5,
+          0.8375,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_6_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_6_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0375,
+          0.1,
+          0.4375,
+          0.5,
+          0.6
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_6_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_6_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0375,
+          0.1,
+          0.4375,
+          0.5,
+          0.6
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_7_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_7_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.4,
+          0.4625,
+          0.5,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_7_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_7_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.4,
+          0.4625,
+          0.5,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_8_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_8_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.1,
+          0.5,
+          0.6,
+          0.6625
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_1_8_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_1_8_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.1,
+          0.5,
+          0.6,
+          0.6625
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_1_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.4,
+          0.5,
+          0.5875,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_1_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.4,
+          0.5,
+          0.5875,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_2_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.1875,
+          0.5,
+          0.6,
+          0.7875
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_2_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.1875,
+          0.5,
+          0.6,
+          0.7875
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_3_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3125,
+          0.4,
+          0.5,
+          0.7125,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_3_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3125,
+          0.4,
+          0.5,
+          0.7125,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_4_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.3125,
+          0.5,
+          0.6,
+          0.9125
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_4_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.3125,
+          0.5,
+          0.6,
+          0.9125
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_5_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_5_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2125,
+          0.4,
+          0.5,
+          0.8125,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_5_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_5_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2125,
+          0.4,
+          0.5,
+          0.8125,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_6_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_6_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.4125,
+          0.5,
+          0.6,
+          0.8125
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_6_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_6_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.4125,
+          0.5,
+          0.6,
+          0.8125
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_7_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_7_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0875,
+          0.4,
+          0.5,
+          0.6875,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_7_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_7_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0875,
+          0.4,
+          0.5,
+          0.6875,
+          0.9
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_8_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_8_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.2875,
+          0.5,
+          0.6,
+          0.6875
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_2_8_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_2_8_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1,
+          0.2875,
+          0.5,
+          0.6,
+          0.6875
+        ],
+        "matched": true,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_1_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.2,
+          0.3875,
+          0.5,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_1_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.2,
+          0.3875,
+          0.5,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_2_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.3,
+          0.5,
+          0.8,
+          0.9875
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_2_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1875,
+          0.3,
+          0.5,
+          0.8,
+          0.9875
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_3_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.3125,
+          0.5,
+          0.5125,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_3_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.3125,
+          0.5,
+          0.5125,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_4_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1125,
+          0.3,
+          0.3125,
+          0.5,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_4_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1125,
+          0.3,
+          0.3125,
+          0.5,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_5_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_5_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0125,
+          0.2,
+          0.5,
+          0.7,
+          0.8125
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_5_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_5_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0125,
+          0.2,
+          0.5,
+          0.7,
+          0.8125
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_6_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_6_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.5,
+          0.6125,
+          0.8,
+          0.8125
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_6_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_6_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.5,
+          0.6125,
+          0.8,
+          0.8125
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_7_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_7_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.5,
+          0.6875,
+          0.7,
+          0.8875
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_7_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_7_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.5,
+          0.6875,
+          0.7,
+          0.8875
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_8_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_8_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.4875,
+          0.5,
+          0.6875,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_3_8_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_3_8_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.4875,
+          0.5,
+          0.6875,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_1_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.2,
+          0.2625,
+          0.5,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_1_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.2,
+          0.2625,
+          0.5,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_2_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.3,
+          0.5,
+          0.8,
+          0.8625
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_2_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0625,
+          0.3,
+          0.5,
+          0.8,
+          0.8625
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_3_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.4375,
+          0.5,
+          0.6375,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_3_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.4375,
+          0.5,
+          0.6375,
+          0.7
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_4_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2375,
+          0.3,
+          0.4375,
+          0.5,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_4_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2375,
+          0.3,
+          0.4375,
+          0.5,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_5_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_5_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1375,
+          0.2,
+          0.5,
+          0.7,
+          0.9375
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_5_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_5_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.1375,
+          0.2,
+          0.5,
+          0.7,
+          0.9375
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_6_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_6_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.5,
+          0.7375,
+          0.8,
+          0.9375
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_6_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_6_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.5,
+          0.7375,
+          0.8,
+          0.9375
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_7_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_7_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.5,
+          0.5625,
+          0.7,
+          0.7625
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_7_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_7_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.2,
+          0.5,
+          0.5625,
+          0.7,
+          0.7625
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_8_1.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_8_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.3625,
+          0.5,
+          0.5625,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_4__cat_4_8_2.json": {
       "ring": "FR_6_1_0_4",
       "cat": "cat_4_8_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 4"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.3,
+          0.3625,
+          0.5,
+          0.5625,
+          0.8
+        ],
+        "matched": false,
+        "n_db_structures": 16,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_5__cat_1_1_1.json": {
       "ring": "FR_6_1_0_5",
@@ -1999,58 +2767,154 @@
     "FR_6_1_0_6__cat_1_1_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.035714,
+          0.285714,
+          0.607143,
+          0.75,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_1_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.035714,
+          0.285714,
+          0.607143,
+          0.75,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_2_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.25,
+          0.392857,
+          0.714286,
+          0.964286
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_2_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.25,
+          0.392857,
+          0.714286,
+          0.964286
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_3_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.464286,
+          0.714286,
+          0.75,
+          0.892857
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_3_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.464286,
+          0.714286,
+          0.75,
+          0.892857
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_4_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.107143,
+          0.25,
+          0.285714,
+          0.535714,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_1_4_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_1_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.107143,
+          0.25,
+          0.285714,
+          0.535714,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_2_1_1.json": {
       "ring": "FR_6_1_0_6",
@@ -2111,114 +2975,210 @@
     "FR_6_1_0_6__cat_3_1_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_1_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_2_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_2_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_3_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_3_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_4_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_3_4_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_3_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "DISPROVED",
+      "grade": "REJECTED",
+      "detail": "hexRinv (2,3,3,6,4,5)"
     },
     "FR_6_1_0_6__cat_4_1_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.25,
+          0.392857,
+          0.428571,
+          0.678571
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_1_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.25,
+          0.392857,
+          0.428571,
+          0.678571
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_2_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.321429,
+          0.571429,
+          0.607143,
+          0.75,
+          0.857143
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_2_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.321429,
+          0.571429,
+          0.607143,
+          0.75,
+          0.857143
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_3_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.107143,
+          0.25,
+          0.571429,
+          0.821429,
+          0.857143
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_3_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.107143,
+          0.25,
+          0.571429,
+          0.821429,
+          0.857143
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_4_1.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.178571,
+          0.428571,
+          0.75,
+          0.892857
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_4_4_2.json": {
       "ring": "FR_6_1_0_6",
       "cat": "cat_4_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 9"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.142857,
+          0.178571,
+          0.428571,
+          0.75,
+          0.892857
+        ],
+        "matched": false,
+        "n_db_structures": 4,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_6_1_0_6__cat_5_1_1.json": {
       "ring": "FR_6_1_0_6",
@@ -4919,310 +5879,752 @@
     "FR_7_1_0_6__cat_1_2_1.json": {
       "ring": "FR_7_1_0_6",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 55"
+      "classifier": "premodular",
+      "grade": "NOT_MODULAR",
+      "detail": "rank=7 pre-modular (S degenerate); pseudo_unitary=true"
     },
     "FR_7_1_0_6__cat_1_3_1.json": {
       "ring": "FR_7_1_0_6",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 55"
+      "classifier": "premodular",
+      "grade": "NOT_MODULAR",
+      "detail": "rank=7 pre-modular (S degenerate); pseudo_unitary=true"
     },
     "FR_7_1_0_6__cat_2_0_1.json": {
       "ring": "FR_7_1_0_6",
       "cat": "cat_2_0_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 192"
+      "classifier": "fusion",
+      "grade": "NOT_BRAIDED",
+      "detail": "rank=7 fusion category (no braiding data); pseudo_unitary=true"
     },
     "FR_7_1_0_6__cat_3_0_1.json": {
       "ring": "FR_7_1_0_6",
       "cat": "cat_3_0_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 192"
+      "classifier": "fusion",
+      "grade": "NOT_BRAIDED",
+      "detail": "rank=7 fusion category (no braiding data); pseudo_unitary=true"
     },
     "FR_7_1_0_7__cat_1_1_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.09375,
+          0.25,
+          0.46875,
+          0.5,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_1_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.09375,
+          0.25,
+          0.46875,
+          0.5,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_2_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.53125,
+          0.75,
+          0.90625,
+          0.90625
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_2_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.53125,
+          0.75,
+          0.90625,
+          0.90625
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_3_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.03125,
+          0.25,
+          0.40625,
+          0.40625,
+          0.5,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_3_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.03125,
+          0.25,
+          0.40625,
+          0.40625,
+          0.5,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_4_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.59375,
+          0.59375,
+          0.75,
+          0.96875
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_1_4_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_1_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.59375,
+          0.59375,
+          0.75,
+          0.96875
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_1_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.59375,
+          0.71875,
+          0.71875,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_1_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.59375,
+          0.71875,
+          0.71875,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_2_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.28125,
+          0.28125,
+          0.40625,
+          0.5,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_2_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.28125,
+          0.28125,
+          0.40625,
+          0.5,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_3_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          0.78125,
+          0.78125,
+          0.90625
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_3_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_3_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          0.78125,
+          0.78125,
+          0.90625
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_4_1.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.21875,
+          0.21875,
+          0.25,
+          0.5,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_7__cat_2_4_2.json": {
       "ring": "FR_7_1_0_7",
       "cat": "cat_2_4_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.21875,
+          0.21875,
+          0.25,
+          0.5,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_1_1_1.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.125,
+          0.428571,
+          0.625,
+          0.714286,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_1_1_2.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_1_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.125,
+          0.428571,
+          0.625,
+          0.714286,
+          0.857143
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_1_2_1.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.142857,
+          0.285714,
+          0.375,
+          0.571429,
+          0.875
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_1_2_2.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_1_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.142857,
+          0.285714,
+          0.375,
+          0.571429,
+          0.875
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_2_1_1.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_2_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.125,
+          0.142857,
+          0.285714,
+          0.571429,
+          0.625
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_2_1_2.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_2_1_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.125,
+          0.142857,
+          0.285714,
+          0.571429,
+          0.625
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_2_2_1.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_2_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.375,
+          0.428571,
+          0.714286,
+          0.857143,
+          0.875
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_0_8__cat_2_2_2.json": {
       "ring": "FR_7_1_0_8",
       "cat": "cat_2_2_2",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 24"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.0,
+          0.375,
+          0.428571,
+          0.714286,
+          0.857143,
+          0.875
+        ],
+        "matched": true,
+        "n_db_structures": 24,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_1_1_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_1_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.46875,
+          0.46875,
+          0.5,
+          0.75,
+          0.84375
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_1_2_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_1_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.03125,
+          0.03125,
+          0.25,
+          0.5,
+          0.65625,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_1_3_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_1_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.15625,
+          0.25,
+          0.5,
+          0.53125,
+          0.53125,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_1_4_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_1_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.34375,
+          0.5,
+          0.75,
+          0.96875,
+          0.96875
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_2_1_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_2_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.28125,
+          0.28125,
+          0.5,
+          0.75,
+          0.90625
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_2_2_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_2_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.21875,
+          0.21875,
+          0.25,
+          0.5,
+          0.59375,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_2_3_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_2_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.25,
+          0.5,
+          0.71875,
+          0.71875,
+          0.75
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_2_4_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_2_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "UMTC",
+      "grade": "ROUNDTRIP_CONFIRMED",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.25,
+          0.40625,
+          0.5,
+          0.75,
+          0.78125,
+          0.78125
+        ],
+        "matched": true,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_3_1_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_3_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "braided_nonspherical_nonunitary",
+      "grade": "OTHER:braided_nonspherical_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (non-spherical pivotal: d_a != d_{a*}; S^2 != charge conj"
     },
     "FR_7_1_2_11__cat_3_2_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_3_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "nonmodular_nonunitary",
+      "grade": "OTHER:nonmodular_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (spherical; (ST)^3 != e^{2\u03c0ic/8} S^2); pseudo_unitary=fal"
     },
     "FR_7_1_2_11__cat_3_3_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_3_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.15625,
+          0.15625,
+          0.25,
+          0.28125,
+          0.5,
+          0.75
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_3_4_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_3_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "braided_nonspherical_nonunitary",
+      "grade": "OTHER:braided_nonspherical_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (non-spherical pivotal: d_a != d_{a*}; S^2 != charge conj"
     },
     "FR_7_1_2_11__cat_4_1_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_4_1_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "braided_nonspherical_nonunitary",
+      "grade": "OTHER:braided_nonspherical_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (non-spherical pivotal: d_a != d_{a*}; S^2 != charge conj"
     },
     "FR_7_1_2_11__cat_4_2_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_4_2_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "MTC_nonunitary",
+      "grade": "NONUNITARY_BEYOND_DB",
+      "roundtrip": {
+        "our_twist_fp": [
+          0.0,
+          0.09375,
+          0.09375,
+          0.25,
+          0.5,
+          0.75,
+          0.96875
+        ],
+        "matched": false,
+        "n_db_structures": 8,
+        "via": "twist-multiset (h mod 1, numeric tol=0.0001) vs the ring's own DB S/T"
+      }
     },
     "FR_7_1_2_11__cat_4_3_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_4_3_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "nonmodular_nonunitary",
+      "grade": "OTHER:nonmodular_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (spherical; (ST)^3 != e^{2\u03c0ic/8} S^2); pseudo_unitary=fal"
     },
     "FR_7_1_2_11__cat_4_4_1.json": {
       "ring": "FR_7_1_2_11",
       "cat": "cat_4_4_1",
-      "classifier": "INPUT_INCOMPLETE",
-      "grade": "UNRECOGNISED",
-      "detail": "unrecognised symbols: 20"
+      "classifier": "braided_nonspherical_nonunitary",
+      "grade": "OTHER:braided_nonspherical_nonunitary",
+      "detail": "rank=7 self-consistent braided (hexagons hold) but NON-MODULAR (non-spherical pivotal: d_a != d_{a*}; S^2 != charge conj"
     },
     "FR_7_1_2_12__cat_1_0_1.json": {
       "ring": "FR_7_1_2_12",

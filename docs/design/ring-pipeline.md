@@ -69,27 +69,47 @@ pipeline proves, not asserts. The KB records parent -> children.
   everything lands in the **validation annex** (union ledger, grade fixtures, reports), never the
   product DB.
 
-## Parallelism (agreed principle, 2026-07-20)
+## Parallelism (agreed rules, 2026-07-20)
 
-**The parallel unit is `object × branch`; the serial unit is the trust chain within one branch;
-set-level certificates are within-ring barriers.**
+**The rules are GENERAL — stated in execution-model terms, independent of any particular DB's
+structure, any particular stage, and of the theory/realization split.** Current drivers are
+INSTANTIATIONS of these rules and must cite this section; new structures (multiplicity lanes,
+the realization side's tensor-network jobs, future external DBs, the search enumerator) get new
+instantiations of the SAME rules, never new rules.
 
-- **Iron rule (trust construction, not a scheduling preference):** within one object's one branch,
-  layer N+1 never starts before that branch's layer-N CERTIFICATION — the checker's pass is the
-  next layer's entry ticket. Never relaxed.
-- Sibling branches within a layer are mutually independent (a ring's k certified F-tables each
-  license their own hexagon solve; each F's braidings verify independently). Branch-grain
-  parallelism is therefore LEGAL; the current implementation deliberately stops at ring-grain
-  processes (Singular's kernel is not thread-safe; process isolation is the correctness grain,
-  and campaigns have enough rings to saturate cores). Branch-grain subprocesses are the second
-  knife if a single dense ring ever dominates.
-- Pipelining across objects at different layers is legal and is what `--jobs` does.
-- Within-ring barriers: R4 completeness and gauge-class partition are SET-level statements —
-  they wait for ALL of the ring's extracted/certified F's. Conversely hex_i needs only
-  certify_i, not its siblings: the true per-ring structure is a DAG per branch, not a global
-  per-layer barrier.
-- KB ingestion stays serialized in the orchestrator's main thread (events.jsonl seq is
-  read-modify-write); workers only produce artifacts.
+**Priority order (lead's ruling): result safety/correctness is the FIRST principle;
+efficiency/speed is subordinate.** Parallel execution runs ONLY through committed
+rule-embodying machinery — never ad-hoc per-occasion orchestration.
+
+The general rules:
+
+1. **Parallel unit = dependency-DAG independence.** Two work items may run concurrently iff
+   neither consumes the other's outputs and they share no mutable state. The DAG — not any
+   corpus's file layout — defines the unit.
+2. **Serial unit = trust edges.** A proposal is consumable downstream only after its
+   certification; certificates ARE the DAG edges. (Verify-before-consume, whatever the layers
+   of the profile at hand are.)
+3. **Isolation grain = evidence, not assumption.** Any engine with global mutable state gets
+   OS-process isolation (Singular's kernel today; any future CAS or TN library is analyzed the
+   same way before threading is ever considered).
+4. **Partition safety.** Disjoint + exhaustive partition of the work set, asserted BEFORE
+   launch; at merge, every item's result present EXACTLY once (overlap = hard error, missing
+   coverage = hard error); failed workers name themselves; partial artifacts survive.
+5. **Set-level operations are barriers.** Any statement quantifying over a whole set
+   (completeness certificates, class partitions, dedup, ledgers, reports) waits for its full
+   input set.
+6. **Ordered mutable sinks have a single writer.** Append-only logs / seq-numbered stores are
+   written by one serialized writer; workers produce immutable artifacts only.
+7. **Determinism.** Results must be invariant under chunking choice, scheduling order, and
+   worker count; anything order-dependent is canonicalized before emission.
+8. **Boundary contracts.** Every parallel boundary passes schema validation, exactly like every
+   serial one.
+
+Current instantiations (examples, not the rules): the categorification ladder's parallel unit is
+`object × branch` with the trust chain serial within a branch (rules 1–2); R4/gauge-class are
+within-ring barriers (rule 5); `ring_pipeline --jobs` = ring-grain worker pool with a serialized
+ingest tail (rules 3, 6); `prototype/verify_parallel.py` + `merge_verdicts.py` = partitioned
+batch classify with coverage-checked merge (rule 4).
 
 ## The autonomy loop and the only human gates
 

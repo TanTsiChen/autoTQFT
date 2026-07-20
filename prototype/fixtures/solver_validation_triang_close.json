@@ -1,0 +1,40 @@
+{
+ "note": "lossless wrap of the drivers' native RESULTS_JSONL (solver_validate.jl + r4_certify.jl) from the lead's independent re-verification of the triang.lib extraction fallback; closes the two extractor-UNRESOLVED rings of solver_validation_r45.json",
+ "results": [
+  {
+   "certified": 8,
+   "corpus_F_classes": 1,
+   "outcome": "SOLVED",
+   "ring": "FR_4_1_0_5",
+   "seconds": 85.85,
+   "solved": 8
+  },
+  {
+   "certified": 64,
+   "corpus_F_classes": 1,
+   "outcome": "SOLVED",
+   "ring": "FR_5_1_0_1",
+   "seconds": 42.57,
+   "solved": 64
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 8,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "ring": "FR_4_1_0_5",
+   "seconds": 38.1,
+   "vdim": 8
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 64,
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "ring": "FR_5_1_0_1",
+   "seconds": 8.6,
+   "vdim": 64
+  }
+ ],
+ "schema": "solver-validation-triang-close@v1"
+}

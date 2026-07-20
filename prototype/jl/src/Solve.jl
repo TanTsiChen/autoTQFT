@@ -9,7 +9,8 @@ Hecke} -- NOT full Oscar (Polymake, an unused polyhedral-geometry dep, fails to 
 AND is pure trust-surface liability; cf. the post-verifier minimal-dependence review).
 
 Pipeline:  pentagon_keys (unknowns) -> pentagon_system (Singular polys) + gauge_fixed_keys (-> 0-dim)
-        -> Singular.std (lex GB) -> shape-position QQBar solutions -> Verify each.
+        -> Singular.std (lex GB) -> triangular QQBar extraction (with a triang.lib decomposition
+           FALLBACK when the lex GB itself is not triangular) -> Verify each.
 """
 module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
@@ -172,10 +173,52 @@ function solutions_from_gb(G, nvars; conv = c -> QQBAR(_qq(c)))
     sols
 end
 
+"""FALLBACK extraction for a 0-dim lex GB that is NOT triangular (some variable led by no generator
+alone, or the branch generator specializing to zero -- e.g. FR_4_1_0_5 / FR_5_1_0_1): decompose the
+variety into TRIANGULAR components with Singular's triang.lib (Lazard's `triangL` on the REDUCED lex
+GB is the standard entry; `triangLfak` / `triangM` are backups), run the regular-chain extractor on
+each component, and UNION the solutions with exact QQBar dedup (components may share points).
+All-or-nothing: if ANY component resists extraction the whole call returns `nothing` -- a partial
+union would silently break the enumeration-completeness accounting -- so UNRESOLVED stays honest.
+Runs only on the fallback path; the fast path never pays for the decomposition."""
+function solutions_via_triang(G, nvars; conv = c -> QQBAR(_qq(c)))
+    Gr = try
+        Singular.std(G; complete_reduction = true)         # triang.lib REQUIRES a reduced lex GB
+    catch
+        return nothing
+    end
+    comps = nothing
+    for decomp in (Singular.LibTriang.triangL, Singular.LibTriang.triangLfak, Singular.LibTriang.triangM)
+        comps = try
+            decomp(Gr)
+        catch
+            nothing
+        end
+        comps isa Vector && !isempty(comps) && break
+        comps = nothing
+    end
+    comps === nothing && return nothing
+    sols = Dict{Int,Nemo.QQBarFieldElem}[]
+    for T in comps
+        T isa Singular.sideal || return nothing
+        # a unit-ideal component (nonzero constant generator) has an EMPTY variety: contributes nothing
+        any(i -> !iszero(T[i]) && isempty(_vars_in(T[i])), 1:Singular.ngens(T)) && continue
+        s = solutions_from_gb(T, nvars; conv = conv)
+        s === nothing && return nothing                    # non-extractable component: stay honest
+        append!(sols, s)
+    end
+    out = Dict{Int,Nemo.QQBarFieldElem}[]
+    for s in sols
+        any(t -> t == s, out) || push!(out, s)             # exact QQBar equality dedup across components
+    end
+    out
+end
+
 # ---- top level ----
 
 """Solve + return the F-symbol tables (Dict key -> QQBarFieldElem) proposed for a based ring, or
-`nothing` if the gauge-fixed pentagon ideal is not 0-dim / not shape position (honest UNRESOLVED)."""
+`nothing` if the gauge-fixed pentagon ideal is not 0-dim, or extraction fails even after the
+triangular-decomposition fallback (honest UNRESOLVED)."""
 function solve_pentagon(labels, unit, Nc)
     # Rung-0 gate, fail-closed at the trust boundary: the solver refuses any N the checker has not
     # certified as a based ring (the search enumerator is an untrusted proposer like everything else;
@@ -231,6 +274,8 @@ function solve_pentagon(labels, unit, Nc)
         Singular.dimension(G) == 0 || return nothing
     end
     raw = solutions_from_gb(G, length(keys))
+    # 0-dim but NOT triangular (the FR_4_1_0_5 / FR_5_1_0_1 shape): triangular-decomposition fallback
+    raw === nothing && (raw = solutions_via_triang(G, length(keys)))
     raw === nothing && return nothing
     [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
 end

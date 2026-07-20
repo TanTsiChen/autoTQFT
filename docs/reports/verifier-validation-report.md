@@ -20,7 +20,7 @@ window-relative claim; the window itself is versioned and grows with the roadmap
 | Closed loop C: ranks 6–7 chain (710 corpus cats) | **56/56 unitary modular ROUNDTRIP_CONFIRMED, 0 unitary mismatches**; +4 non-unitary modular derived beyond the DB | `r67_roundtrip_report.json` (sha256:1f4a282d0957e9bd) |
 | Cross-source consistency | **68 multi-source union rows, 0 c-disagreements** | `union_ledger.json` (sha256:e30c3be2339e1628) |
 | S-MATRIX-level cross-check vs GH | full S: **7/7 S_MATCH, 0 mismatches** (overall-sign freedom tracked); row-0 (qdims/√disc): **68 MATCH / 1 mismatch = a caught GH data error**; D²: **83/83 MATCH** | `gh_s_level.json` (sha256:f2be41fa586b9f54) |
-| Solver-output certification | **425/425 candidates exact-checker certified across every solved ring** | `solver_validation_r13.json` (sha256:c6b5dc3900eab2be), `solver_validation_r45.json` (sha256:030b42390d546428), `solver_probe_89_tranche1.json` (sha256:5b35089800aa2c3d) |
+| Solver-output certification | **497/497 candidates exact-checker certified across every solved ring** (incl. the 2 triang.lib closures: 8/8 + 64/64) | `solver_validation_r13.json` (sha256:c6b5dc3900eab2be), `solver_validation_r45.json` (sha256:030b42390d546428), `solver_probe_89_tranche1.json` (sha256:5b35089800aa2c3d), `solver_validation_triang_close.json` (sha256:0ea05cf221d36632) |
 | Physics constants | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion | `hexagon_stage_b_first_close.json` (sha256:fd55fc174780c032), `db_roundtrip_julia_report.json` (sha256:7fda483509abf506) |
 | Cohomology identities | 128=|H³((Z₂)³)| at |Aut|=168=|GL(3,2)|; 27=|H³((Z₃)²)| at |Aut|=48=|GL(2,3)| | `class_orbit_rebaseline.json` (sha256:7cad10f823b73dca) |
 | Gauge-invariance consistency | gauge-equivalent F-reps yield IDENTICAL braiding sets | `hexagon_stage_b_first_close.json` (sha256:fd55fc174780c032) |
@@ -30,7 +30,7 @@ window-relative claim; the window itself is versioned and grows with the roadmap
 
 | Evidence | Result | Artifact |
 |---|---|---|
-| R4 enumeration certificates | **PASS: every solved ring certified vdim == extracted** (23/23; zero multiplicity) | `r4_completeness_certificates.json` (sha256:a655e2763a712dee) |
+| R4 enumeration certificates | **PASS: every solved ring certified vdim == extracted** (23/23 + the 2 triang.lib closures, vdim 8/64; zero multiplicity) | `r4_completeness_certificates.json` (sha256:a655e2763a712dee), `solver_validation_triang_close.json` (sha256:0ea05cf221d36632) |
 | Corpus class reconciliation | **19/19 rings: automorphism-orbit count == corpus count** (slice = Σ|orbit|×residual) | `class_orbit_rebaseline.json` (sha256:7cad10f823b73dca) |
 | One-by-one coverage: union | **564 rows, EVERY row verdicted** (BEYOND_CURRENT_REACH=487, IN_REACH_UNMATCHED=3, REPRODUCED_BY_OURS=74) | `union_ledger.json` (sha256:e30c3be2339e1628) |
 | One-by-one coverage: GH | **476/476 entries graded**, all 3 in-reach mismatches mechanically explained | `gh_one_by_one_grades.json` (sha256:068a41f5e624a580) |
@@ -72,8 +72,8 @@ cause: an F-gauge/R pairing mismatch in the corpus generation.
 ## Remaining for the FINAL report
 
 maxdeg 8→16 closes the 11th-root pair + the ranks 6–7 recognition tail (176 INPUT_INCOMPLETE);
-Kac re-verification over the extended union; GH %modular S-level checks; triangular
-decomposition (2 UNRESOLVED extractor rings); the reach window's frontier program (high-rank
-long tail). The FINAL version re-generates with the same script when the union ledger's
-in-reach rows are 100% REPRODUCED-or-explained.
+Kac re-verification over the extended union; then the E2E clean-room replay of the FULL union
+through ring_pipeline alone (the autonomy test + genesis rehearsal), from which the FINAL
+version of this report is generated. The reach window's frontier program (high-rank long
+tail) continues beyond v1.
 

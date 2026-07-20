@@ -43,6 +43,7 @@ def main(out_path):
     cf1, c_cf1 = _load("corpus_finding_fr_6_1_0_6.json")
     cf2, c_cf2 = _load("corpus_finding_fr_7_1_2_12.json")
     ghs, c_ghs = _load("gh_s_level.json")
+    tc, c_tc = _load("solver_validation_triang_close.json")
 
     mu = union["sections"]["modular_union"]
     gh_agg = gh["aggregate"]
@@ -61,7 +62,10 @@ def main(out_path):
     cf1_max_ctrl = max(r["max_hex_residual"] for r in cf1_ctrl)
     cf2_res = cf2["rows"][0]["pentagon_residual_at_reported_tuple"]
     cf_recog = max([r.get("recognition_worst_delta") or 0 for r in cf1["rows"] + cf2["rows"]])
-    solved_rings = [r for r in v13["results"] + v45["results"] + p89["results"] if r.get("outcome", "SOLVED") == "SOLVED" and "solved" in r]
+    tc_solve = [r for r in tc["results"] if r.get("outcome") == "SOLVED"]
+    tc_r4 = [r for r in tc["results"] if "method" in r]
+    solved_rings = [r for r in v13["results"] + v45["results"] + p89["results"] + tc_solve
+                    if r.get("outcome", "SOLVED") == "SOLVED" and "solved" in r]
     n_cand = sum(r["solved"] for r in solved_rings)
     n_cert = sum(r.get("certified", r["solved"]) for r in solved_rings)
 
@@ -96,8 +100,8 @@ def main(out_path):
       % (gagg["verdict"].get("S_MATCH", 0), gagg["verdict"].get("S_MATCH", 0),
          gagg["row0"].get("ROW0_MATCH", 0), gagg["disc"].get("DISC_MATCH", 0),
          gagg["disc"].get("DISC_MATCH", 0), c_ghs))
-    A("| Solver-output certification | **%d/%d candidates exact-checker certified across every solved ring** | %s, %s, %s |"
-      % (n_cert, n_cand, c_v13, c_v45, c_p89))
+    A("| Solver-output certification | **%d/%d candidates exact-checker certified across every solved ring** (incl. the 2 triang.lib closures: 8/8 + 64/64) | %s, %s, %s, %s |"
+      % (n_cert, n_cand, c_v13, c_v45, c_p89, c_tc))
     A("| Physics constants | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion | %s, %s |" % (c_sb, c_rt))
     A("| Cohomology identities | 128=|H³((Z₂)³)| at |Aut|=168=|GL(3,2)|; 27=|H³((Z₃)²)| at |Aut|=48=|GL(2,3)| | %s |" % c_co)
     A("| Gauge-invariance consistency | gauge-equivalent F-reps yield IDENTICAL braiding sets | %s |" % c_sb)
@@ -107,8 +111,9 @@ def main(out_path):
     A("")
     A("| Evidence | Result | Artifact |")
     A("|---|---|---|")
-    A("| R4 enumeration certificates | **%s: every solved ring certified vdim == extracted** (23/23; zero multiplicity) | %s |"
-      % ("PASS" if r4_all else "FAIL", c_r4))
+    A("| R4 enumeration certificates | **%s: every solved ring certified vdim == extracted** (23/23 + the 2 triang.lib closures, vdim %s; zero multiplicity) | %s, %s |"
+      % ("PASS" if (r4_all and all(r["certified"] for r in tc_r4)) else "FAIL",
+         "/".join(str(r["vdim"]) for r in tc_r4), c_r4, c_tc))
     A("| Corpus class reconciliation | **%d/%d rings: automorphism-orbit count == corpus count** (slice = Σ|orbit|×residual) | %s |"
       % (orb_ok, len(orb_rows), c_co))
     A("| One-by-one coverage: union | **%d rows, EVERY row verdicted** (%s) | %s |"
@@ -164,10 +169,10 @@ def main(out_path):
     A("## Remaining for the FINAL report")
     A("")
     A("maxdeg 8→16 closes the 11th-root pair + the ranks 6–7 recognition tail (176 INPUT_INCOMPLETE);")
-    A("Kac re-verification over the extended union; GH %modular S-level checks; triangular")
-    A("decomposition (2 UNRESOLVED extractor rings); the reach window's frontier program (high-rank")
-    A("long tail). The FINAL version re-generates with the same script when the union ledger's")
-    A("in-reach rows are 100% REPRODUCED-or-explained.")
+    A("Kac re-verification over the extended union; then the E2E clean-room replay of the FULL union")
+    A("through ring_pipeline alone (the autonomy test + genesis rehearsal), from which the FINAL")
+    A("version of this report is generated. The reach window's frontier program (high-rank long")
+    A("tail) continues beyond v1.")
     A("")
 
     open(out_path, "w").write("\n".join(L) + "\n")

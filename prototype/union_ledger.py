@@ -147,7 +147,18 @@ if __name__ == "__main__":
                                   "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); "
                                           "16 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json)"},
             "modular_union": {"rows": len(rows), "aggregate": dict(agg), "multi_source_rows": multi,
-                              "c_disagreements": len(disagree)},
+                              "c_disagreements": len(disagree),
+                              # epistemic split of REPRODUCED (the lead's precision, 2026-07-20):
+                              # solver_lane = matched by a SOLVED: entry (input was N ONLY -- true
+                              # independent reproduction); recognized_lane = matched only via the
+                              # RT67: recognized-corpus verdicts (their F/R verified + closed-loop
+                              # -- verification of their data, NOT independent reproduction; the
+                              # #50 production campaign upgrades these to solver_lane)
+                              "reproduced_by_provenance": {
+                                  "solver_lane": sum(1 for r in rows if r["ours"] == "REPRODUCED_BY_OURS"
+                                                     and any(not i.startswith("RT67:") for i in r["matched_ours"])),
+                                  "recognized_lane_only": sum(1 for r in rows if r["ours"] == "REPRODUCED_BY_OURS"
+                                                              and all(i.startswith("RT67:") for i in r["matched_ours"]))}},
         },
         "source_counts": src_counts,
         "rows": rows,

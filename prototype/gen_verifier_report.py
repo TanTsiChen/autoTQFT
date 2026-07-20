@@ -118,8 +118,12 @@ def main(out_path):
          "/".join(str(r["vdim"]) for r in tc_r4), c_r4, c_tc))
     A("| Corpus class reconciliation | **%d/%d rings: automorphism-orbit count == corpus count** (slice = Σ|orbit|×residual) | %s |"
       % (orb_ok, len(orb_rows), c_co))
-    A("| One-by-one coverage: union | **%d rows, EVERY row verdicted** (%s) | %s |"
-      % (mu["rows"], ", ".join("%s=%d" % kv for kv in sorted(mu["aggregate"].items())), c_union))
+    prov = mu.get("reproduced_by_provenance", {})
+    A("| One-by-one coverage: union | **%d rows, EVERY row verdicted** (%s)%s | %s |"
+      % (mu["rows"], ", ".join("%s=%d" % kv for kv in sorted(mu["aggregate"].items())),
+         ("; REPRODUCED split honestly: **%d solver-lane (input = N only, true independent reproduction) + %d recognized-lane (their F/R verified + closed-loop; upgrades to solver-lane in the #50 production campaign)**"
+          % (prov.get("solver_lane", 0), prov.get("recognized_lane_only", 0))) if prov else "",
+         c_union))
     A("| One-by-one coverage: GH | **%d/%d entries graded**, all 3 in-reach mismatches mechanically explained | %s |"
       % (len(gh["rows"]), len(gh["rows"]), c_gh))
     A("| One-by-one coverage: ranks 6–7 | **%d/%d cats graded** (%s) | %s |"

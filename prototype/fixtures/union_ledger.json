@@ -22,7 +22,11 @@
     "BEYOND_CURRENT_REACH": 451
    },
    "multi_source_rows": 68,
-   "c_disagreements": 0
+   "c_disagreements": 0,
+   "reproduced_by_provenance": {
+    "solver_lane": 55,
+    "recognized_lane_only": 55
+   }
   }
  },
  "source_counts": {

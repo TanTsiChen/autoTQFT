@@ -72,8 +72,11 @@ calibration evidence of the campaign: the bar tests the verifier too, not only t
 Delta re-verify under the corrected rule; final v2 distribution: **24 DISPROVED (all proven
 corpus errors)**, 136 UMTC, 54 MTC_nonunitary, 4 braided_nonspherical + 2 nonmodular,
 36 deep-real, 8 TIMEOUT (one dense ring, resumable), 6 UNRESOLVED. Union ledger:
-**REPRODUCED_BY_OURS 110/564**, 0 c-disagreements, every non-reproduced row wall-annotated.
-Report regenerated (three pillars + findings + the both-ways calibration bullet).
+**REPRODUCED_BY_OURS 110/564** — split honestly by epistemic lane: **55 solver-lane (input =
+N only: true independent reproduction) + 55 recognized-lane (their F/R verified + closed-loop;
+the #50 production campaign upgrades these)** — 0 c-disagreements, every non-reproduced row
+wall-annotated. Report regenerated (three pillars + findings + the both-ways calibration
+bullet + the provenance split).
 
 ## What this campaign established
 

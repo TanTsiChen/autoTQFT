@@ -1,0 +1,51 @@
+{
+ "all_match": true,
+ "ranks": {
+  "1": {
+   "corpus_count": 1,
+   "corpus_distinct": 1,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 1
+  },
+  "2": {
+   "corpus_count": 2,
+   "corpus_distinct": 2,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 2
+  },
+  "3": {
+   "corpus_count": 4,
+   "corpus_distinct": 4,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 4
+  },
+  "4": {
+   "corpus_count": 10,
+   "corpus_distinct": 10,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 10
+  },
+  "5": {
+   "corpus_count": 16,
+   "corpus_distinct": 16,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 16
+  }
+ },
+ "schema": "enum-reconciliation@v1"
+}

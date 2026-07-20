@@ -8,6 +8,7 @@
     "schema": {"const": "ring_result@v1"},
     "ring": {"type": "string"},
     "source": {"type": "object", "description": "intake source stamp, passed through opaquely"},
+    "env": {"type": "object", "description": "advisory timing-context stamp (julia/arch/threads/engine pin); no machine or user identifiers; never part of the trust chain"},
     "object": {
       "type": "object",
       "required": ["rank", "labels", "unit", "N"],

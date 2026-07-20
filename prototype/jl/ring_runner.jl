@@ -24,6 +24,10 @@ function main(specpath, outdir)
         "source" => get(j, "source", Dict{String,Any}()),
         "object" => Dict("rank" => length(labels), "labels" => labels, "unit" => unit,
                          "N" => [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]),
+        # advisory engineering telemetry (budget calibration / scaling curves / upgrade baselines);
+        # NEVER part of the trust chain, and deliberately free of machine/user identifiers
+        "env" => Dict("julia" => string(VERSION), "arch" => string(Sys.ARCH),
+                      "cpu_threads" => Sys.CPU_THREADS, "engine_pin" => "prototype/jl Project+Manifest"),
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
         res["pipeline_status"] = status

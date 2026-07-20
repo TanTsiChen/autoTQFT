@@ -67,11 +67,21 @@ def main(run_dirs):
         for r in json.load(open(p))["results"]:
             if "seconds" in r:
                 add("r4_completeness", _rank_of_ring(r.get("ring", "")), r["seconds"])
-    # per-cat classifier timings (ranks 6-7 chain verdicts)
+    # per-cat classifier timings (ranks 6-7 chain verdicts); when BATCH_DIR is set the bucket key
+    # upgrades from rank to the PENTAGON-KEY-COUNT band -- the real cost driver (the
+    # FR_7_1_0_14 lesson: density x degree, not rank)
     vp = os.environ.get("R67_VERDICTS", "")
+    bd = os.environ.get("BATCH_DIR", "")
     if vp and os.path.exists(vp):
         for cat, r in json.load(open(vp))["results"].items():
-            add("classify_full_ladder", _rank_of_ring(cat), r.get("time"))
+            key = _rank_of_ring(cat)
+            if bd:
+                sp = os.path.join(bd, cat)
+                if os.path.exists(sp):
+                    nf = len(json.load(open(sp)).get("F", {}))
+                    key = ("nF<500" if nf < 500 else "nF<1500" if nf < 1500 else
+                           "nF<3000" if nf < 3000 else "nF>=3000")
+            add("classify_full_ladder", key, r.get("time"))
     # ring_pipeline artifacts from run dirs
     for d in run_dirs:
         for p in glob.glob(os.path.join(d, "*", "ring_result.json")):

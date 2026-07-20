@@ -340,12 +340,14 @@ def ingest_ring_result(result_path, specs_dir):
 
 
 def ingest_braidings(log_path, outdir):
-    """Braided-object CHILD entries from a hexagon sweep: per (parent, Rk) -- classification + twist
-    from the sweep log, the R payload from the emitted spec, labels/unit/N inherited from the parent
-    entry, and the parent's F-table REFERENCED by sha256 instead of copied (the normalization rule:
-    512 braidings x a 343-entry exact table copied 512x is noise, not auditability).  Modular
-    children get a closed-loop grade against the ring's own DB twistfactors when ANYONWIKI_DIR is
-    set.  Idempotent per child."""
+    """RETIRED TRANSITIONAL BRIDGE (2026-07-21): parses a hexagon sweep LOG -- the pre-JSONL era's
+    data carrier.  All forward ingestion goes through ingest_ring_result (native ring_result@v1
+    artifacts); this command remains ONLY to replay the archived historical sweeps and warns on
+    use.  Original semantics: braided-object CHILD entries per (parent, Rk) -- classification +
+    twist from the sweep log, R payload from the emitted spec, parent F referenced by sha256;
+    closed-loop grade when ANYONWIKI_DIR is set; idempotent per child."""
+    print("WARNING: ingest_braidings is the RETIRED log-bridge; forward ingestion uses "
+          "ingest_ring_result (native artifacts). Proceeding for historical replay only.")
     import re
     run = _run_pin(log_path, "braided children from a hexagon sweep (normalized: R + parent-F sha)")
     seq = _next_seq()

@@ -554,19 +554,31 @@ function _serialize_qqbar(z)
                 "re" => real(w), "im" => imag(w))
 end
 
+"""CANONICAL JSON (sorted object keys, deterministic element order) -- artifact bytes must be a
+pure function of content, independent of Dict iteration order (the e2e byte-determinism debt)."""
+_cjson(x::AbstractString) = JSON.json(x)
+_cjson(x::Bool) = x ? "true" : "false"
+_cjson(x::Real) = JSON.json(x)
+_cjson(::Nothing) = "null"
+_cjson(x::Tuple) = _cjson(collect(x))
+_cjson(x::AbstractVector) = "[" * join((_cjson(v) for v in x), ",") * "]"
+_cjson(d::AbstractDict) = "{" * join(("$(JSON.json(String(k))):$(_cjson(v))"
+                                      for (k, v) in sort!(collect(d); by = p -> String(first(p)))), ",") * "}"
+
 """Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a `spec@v1`
 JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_category` /
-`Verify.verify_modular` on this file certify."""
+`Verify.verify_modular` on this file certify.  CANONICAL serialization: byte-identical output
+for identical content (N rows sorted, object keys sorted)."""
 function emit_spec(labels, unit, Nd, ftab, path;
                    rtab = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(),
                    ring = "solved", cat = "solved")
-    N = [Any[a, b, c, n] for ((a, b, c), n) in Nd]
+    N = [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]
     F = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in ftab)
     Rr = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in rtab)
     o = Dict("schema" => "spec@v1", "ring" => ring, "cat" => cat, "labels" => labels,
              "unit" => unit, "N" => N, "F" => F, "R" => Rr,
              "unrecognised" => String[], "multiplicity_free" => true)
-    open(path, "w") do fh; JSON.print(fh, o); end
+    open(path, "w") do fh; write(fh, _cjson(o)); end
     path
 end
 

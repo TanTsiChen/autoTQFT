@@ -42,11 +42,11 @@ def export_phase(lo, hi, batch_dir, cap_cats=0):
     return n
 
 
-def verify_phase(batch_dir, out_json):
-    jl = os.path.join(_HERE, "jl")
-    proj = os.environ.get("JULIA_VERIFY_PROJECT", jl)
-    subprocess.run(["julia", "--project=%s" % proj, os.path.join(jl, "verify_batch.jl"),
-                    batch_dir, out_json], check=True)
+def verify_phase(batch_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
+    """Classify via the COMMITTED parallel driver (the general-rules instantiation with the
+    honest TIMEOUT lane) -- the serial verify_batch call retired per the parallelism ruling."""
+    import verify_parallel
+    verify_parallel.main(batch_dir, out_json, jobs, chunk_budget, spec_budget)
 
 
 def aggregate(out_json):

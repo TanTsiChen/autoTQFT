@@ -32,7 +32,9 @@ function main(specpath, outdir)
     function emit(status)
         res["pipeline_status"] = status
         res["timings"] = Dict("total_seconds" => round(time() - t0, digits = 2))
-        open(joinpath(outdir, "ring_result.json"), "w") do fh; JSON.print(fh, res); end
+        open(joinpath(outdir, "ring_result.json"), "w") do fh
+            write(fh, Solve._cjson(res))                   # canonical bytes (e2e determinism)
+        end
         println("ring_runner: ", ring, " -> ", status)
     end
 

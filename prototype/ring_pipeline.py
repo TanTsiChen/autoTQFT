@@ -138,12 +138,33 @@ def main():
             rows[sp] = {"spec": os.path.basename(sp), "status": r["status"]}
             print("%-40s %s" % (os.path.basename(sp), r["status"]))
             sys.stdout.flush()
+    try:                                                   # coarse peak-RSS telemetry (advisory):
+        import resource                                    # max across ALL child processes
+        peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        peak_gb = round(peak / (1 << 30 if sys.platform == "darwin" else 1 << 20) *
+                        (1 if sys.platform == "darwin" else 1 / 1024), 3)
+    except Exception:                                      # noqa: BLE001
+        peak_gb = None
     summary = {"schema": "ring_pipeline_run@v1", "n_specs": len(specs), "counts": counts,
                "rows": [rows[sp] for sp in specs],         # submission order: deterministic summary
                "jobs": jobs, "jobs_requested": args.jobs, "budget_seconds": args.budget,
+               "peak_child_rss_gb": peak_gb,               # advisory; never trust-chain
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=1, sort_keys=True)
+    # quarantine + summary are EVIDENCE (annex lane) -- archive durably when the data home is
+    # configured (env AUTOTQFT_DATA), so a scratch-dir run's intake-DISPROVED/TIMEOUT records
+    # survive machine cleanup (the quarantine-durability debt)
+    home = os.environ.get("AUTOTQFT_DATA")
+    if home:
+        dst = os.path.join(os.path.expanduser(home), "run-logs")
+        os.makedirs(dst, exist_ok=True)
+        tag = os.path.basename(os.path.abspath(args.run))
+        for src, name in ((os.path.join(args.run, "quarantine.jsonl"), "quarantine_%s.jsonl" % tag),
+                          (os.path.join(args.run, "run_summary.json"), "run_summary_%s.json" % tag)):
+            if os.path.exists(src):
+                with open(src, "rb") as f, open(os.path.join(dst, name), "wb") as g:
+                    g.write(f.read())
     print("PIPELINE DONE:", json.dumps(counts, sort_keys=True))
 
 

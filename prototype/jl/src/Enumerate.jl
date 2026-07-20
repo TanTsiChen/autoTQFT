@@ -6,32 +6,39 @@ per ring-isomorphism class, with Aut(N) and a deterministic-exhaustion certifica
 
 Method (isomorph-free by construction):
   1. DUALITY FIRST: the self-dual count s is an isomorphism invariant, so duality types are
-     enumerated as canonical layouts (self-dual non-units first, then dual pairs adjacent) --
-     rings of different type are never isomorphic, and within a type the symmetry group is
-     Stab(*) = S_s x (S_p wr Z2)  (permute self-duals; permute pairs; swap within a pair).
+     enumerated as canonical layouts (self-dual non-units first, then dual pairs adjacent);
+     within a type the symmetry group is Stab(*) = S_s x (S_p wr Z2).
   2. FROBENIUS ORBITS AS CELLS: the based-ring symmetries N(a,b,c) = N(a*,c,b) = N(c,b*,a)
      generate an S3 action on non-unit triples; one 0/1 decision per orbit (propagation encodes
-     Frobenius + anti-multiplicativity EXACTLY -- they are structural, not checked after).
+     Frobenius + anti-multiplicativity EXACTLY).
   3. SOUND PRUNING: a branch dies only when a FULLY-DETERMINED associativity instance fails --
-     such a failure can never be repaired by later cells, so no completable table is ever
-     pruned (the exhaustion certificate's soundness rests on exactly this property).
-  4. LEAF: full associativity re-check (defense in depth) + CANONICITY -- keep the table iff it
-     is the lexicographic minimum of its Stab(*) orbit; Aut(N) = the stabilizer, for free.
-  5. Every kept ring is then rung-0 certified by the trusted checker in the driver
-     (propose/verify at layer 0: the enumerator is untrusted like every proposer).
+     unrepairable by later cells, so no completable table is ever pruned (the exhaustion
+     certificate's soundness rests on exactly this property).
+  4. LEAF: full associativity re-check + CANONICITY (lex-min of the Stab(*) orbit; distinct
+     accepted tables are distinct iso classes -- the orbit minimum is unique -- so subtrees
+     never need cross-deduplication). Aut(N) = the stabilizer, for free.
+  5. Every kept ring is rung-0 certified by the trusted checker in the driver.
 
-Certificate: the search is a pure function of (n, cell order, pruning rules) -- counters
-(nodes / prunes / leaves / accepts) per duality type + the emitted list's content hash make the
-run replayable; an independent second implementation is the planned cross-check (design doc).
+PARALLELISM (the general rules of docs/design/ring-pipeline.md, instantiated for TREE work):
+the first PREFIX_DEPTH orbit cells are enumerated serially into the list of consistent prefix
+assignments -- a STATIC partition into independent subtrees (rule 1: subtree independence;
+rule 7: the partition is a fixed function of n alone, never of the thread count, so results and
+certificates are jobs-invariant).  Subtrees run on Julia THREADS: this engine is pure-functional
+integer Julia with no global state -- by rule 3 (isolation grain = ENGINE EVIDENCE, never
+assumption) the thread grain is legal here, unlike the Singular-backed lanes.  Each subtree
+carries its own counters; the exhaustion certificate is per-subtree + the deterministic sum --
+which also gives PARTIAL-EXHAUSTION semantics: a budgeted run that finishes subtrees 1..j holds
+a certified partial cover and a resumable remainder (the completeness-level analog of the
+honest TIMEOUT verdict).  Output is sorted canonically (order independent of scheduling).
 """
 module Enumerate
 
 export enumerate_rings, canonical_key
 
-# ---- duality layouts ----
+const PREFIX_DEPTH = 8                                     # fixed partition rule (jobs-invariant)
 
-"Canonical duality layouts for rank n: for each even pair-count 2p <= n-1, the involution fixing
-1..(n-2p) blockwise and swapping ((n-2p)+1, (n-2p)+2), ... as adjacent pairs."
+# ---- duality layouts + stabilizers ----
+
 function duality_layouts(n::Int)
     outs = Vector{Vector{Int}}()
     for p in 0:div(n - 1, 2)
@@ -47,32 +54,6 @@ function duality_layouts(n::Int)
     outs
 end
 
-"Stab(*) as label permutations of 1..n (unit fixed): S_s on self-duals x (pair permutations +
-within-pair swaps) on the p adjacent pairs."
-function duality_stabilizer(n::Int, dual::Vector{Int})
-    selfd = [a for a in 2:n if dual[a] == a]
-    pairs = [(a, dual[a]) for a in 2:n if dual[a] > a]
-    perms = Vector{Vector{Int}}()
-    sperms = _all_perms(selfd)
-    pperms = _all_perms(collect(1:length(pairs)))
-    nswap = length(pairs)
-    for sp in sperms, pp in pperms, mask in 0:(2^nswap - 1)
-        σ = collect(1:n)
-        for (i, a) in enumerate(selfd)
-            σ[a] = sp[i]
-        end
-        for (i, (a, b)) in enumerate(pairs)
-            (ta, tb) = pairs[pp[i]]
-            if (mask >> (i - 1)) & 1 == 1
-                ta, tb = tb, ta
-            end
-            σ[a] = ta; σ[b] = tb
-        end
-        push!(perms, σ)
-    end
-    perms
-end
-
 function _all_perms(v::Vector{T}) where {T}
     isempty(v) && return [T[]]
     outs = Vector{Vector{T}}()
@@ -85,9 +66,29 @@ function _all_perms(v::Vector{T}) where {T}
     outs
 end
 
-# ---- Frobenius orbits on non-unit triples ----
+function duality_stabilizer(n::Int, dual::Vector{Int})
+    selfd = [a for a in 2:n if dual[a] == a]
+    pairs = [(a, dual[a]) for a in 2:n if dual[a] > a]
+    perms = Vector{Vector{Int}}()
+    for sp in _all_perms(selfd), pp in _all_perms(collect(1:length(pairs)))
+        for mask in 0:(2^length(pairs) - 1)
+            σ = collect(1:n)
+            for (i, a) in enumerate(selfd)
+                σ[a] = sp[i]
+            end
+            for (i, (a, b)) in enumerate(pairs)
+                (ta, tb) = pairs[pp[i]]
+                if (mask >> (i - 1)) & 1 == 1
+                    ta, tb = tb, ta
+                end
+                σ[a] = ta; σ[b] = tb
+            end
+            push!(perms, σ)
+        end
+    end
+    perms
+end
 
-"Orbit of (a,b,c) under the S3 generated by f:(a,b,c)->(a*,c,b) and g:(a,b,c)->(c,b*,a)."
 function frobenius_orbit(t::NTuple{3,Int}, dual::Vector{Int})
     seen = Set{NTuple{3,Int}}()
     stack = [t]
@@ -102,20 +103,154 @@ function frobenius_orbit(t::NTuple{3,Int}, dual::Vector{Int})
     sort!(collect(seen))
 end
 
+# ---- per-subtree search state (thread-local by construction: one state per task) ----
+
+mutable struct SState
+    n::Int
+    dual::Vector{Int}
+    orbits::Vector{Vector{NTuple{3,Int}}}
+    stab::Vector{Vector{Int}}
+    Nv::Array{Int8,3}
+    nodes::Int
+    prunes::Int
+    leaves::Int
+    accepts::Int
+    rings::Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}
+end
+
+function fresh_state(n, dual, orbits, stab)
+    Nv = fill(Int8(-1), n, n, n)
+    for b in 1:n, c in 1:n
+        Nv[1, b, c] = (b == c) ? 1 : 0
+        Nv[b, 1, c] = (b == c) ? 1 : 0
+    end
+    for a in 2:n, b in 2:n
+        Nv[a, b, 1] = (b == dual[a]) ? 1 : 0
+    end
+    SState(n, dual, orbits, stab, Nv, 0, 0, 0, 0,
+           Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}())
+end
+
+function assoc_ok_partial(st::SState)
+    n = st.n; Nv = st.Nv
+    for a in 2:n, b in 2:n, c in 2:n, d in 1:n
+        lhs = 0; det = true
+        for e in 1:n
+            x = Nv[a, b, e]
+            x < 0 && (det = false; break)
+            if x > 0
+                y = Nv[e, c, d]
+                y < 0 && (det = false; break)
+                lhs += Int(y)
+            end
+        end
+        det || continue
+        rhs = 0
+        for e in 1:n
+            x = Nv[b, c, e]
+            x < 0 && (det = false; break)
+            if x > 0
+                y = Nv[a, e, d]
+                y < 0 && (det = false; break)
+                rhs += Int(y)
+            end
+        end
+        det || continue
+        lhs == rhs || return false
+    end
+    true
+end
+
+function assoc_ok_full(st::SState)
+    n = st.n; Nv = st.Nv
+    for a in 1:n, b in 1:n, c in 1:n, d in 1:n
+        lhs = sum(Int(Nv[a, b, e]) * Int(Nv[e, c, d]) for e in 1:n)
+        rhs = sum(Int(Nv[b, c, e]) * Int(Nv[a, e, d]) for e in 1:n)
+        lhs == rhs || return false
+    end
+    true
+end
+
+cellvec(st::SState) = Int8[st.Nv[a, b, c] for a in 2:st.n for b in 2:st.n for c in 2:st.n]
+
+function relabeled_vec(st::SState, σ)
+    n = st.n
+    inv = zeros(Int, n)
+    for a in 1:n
+        inv[σ[a]] = a
+    end
+    Int8[st.Nv[inv[a], inv[b], inv[c]] for a in 2:n for b in 2:n for c in 2:n]
+end
+
+function recurse!(st::SState, i::Int)
+    st.nodes += 1
+    if i > length(st.orbits)
+        st.leaves += 1
+        assoc_ok_full(st) || return
+        v = cellvec(st)
+        aut = 0
+        for σ in st.stab
+            w = relabeled_vec(st, σ)
+            w < v && return                                # not the canonical representative
+            w == v && (aut += 1)
+        end
+        st.accepts += 1
+        Nd = Dict{NTuple{3,Int},Int}()
+        n = st.n
+        for a in 1:n, b in 1:n, c in 1:n
+            st.Nv[a, b, c] == 1 && (Nd[(a, b, c)] = 1)
+        end
+        push!(st.rings, (copy(st.dual), Nd, aut))
+        return
+    end
+    for v in (Int8(0), Int8(1))
+        for t in st.orbits[i]; st.Nv[t...] = v; end
+        if assoc_ok_partial(st)
+            recurse!(st, i + 1)
+        else
+            st.prunes += 1
+        end
+    end
+    for t in st.orbits[i]; st.Nv[t...] = Int8(-1); end
+end
+
+"Serially enumerate the consistent assignments of the first k orbit cells (the subtree prefixes)."
+function consistent_prefixes(n, dual, orbits, stab, k)
+    prefixes = Vector{Vector{Int8}}()
+    st = fresh_state(n, dual, orbits, stab)
+    function walk(i, acc)
+        if i > k
+            push!(prefixes, copy(acc))
+            return
+        end
+        for v in (Int8(0), Int8(1))
+            for t in st.orbits[i]; st.Nv[t...] = v; end
+            push!(acc, v)
+            assoc_ok_partial(st) && walk(i + 1, acc)
+            pop!(acc)
+        end
+        for t in st.orbits[i]; st.Nv[t...] = Int8(-1); end
+    end
+    walk(1, Int8[])
+    prefixes
+end
+
 # ---- the enumerator ----
 
-"""Enumerate all mult-free based rings of rank n. Returns (rings, cert):
-rings = Vector of (dual, Ndict, aut_order); cert = per-layout counters."""
+"""Enumerate all mult-free based rings of rank n. Returns (rings, cert). Deterministic:
+the subtree partition is a fixed function of n; output sorted canonically; certificates are
+per-subtree counters + their sum (partial-exhaustion semantics: a finished subtree's counters
+stand on their own)."""
 function enumerate_rings(n::Int)
     rings = Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}()
     cert = Vector{Dict{String,Any}}()
     if n == 1
         push!(rings, ([1], Dict((1, 1, 1) => 1), 1))
-        push!(cert, Dict("layout" => [1], "nodes" => 1, "prunes" => 0, "leaves" => 1, "accepts" => 1))
+        push!(cert, Dict("layout" => [1], "nodes" => 1, "prunes" => 0, "leaves" => 1,
+                         "accepts" => 1, "subtrees" => 1, "threads" => 1))
         return rings, cert
     end
     for dual in duality_layouts(n)
-        # free cells: orbit representatives of (a,b,c), a,b,c in 2..n
         seen = Set{NTuple{3,Int}}()
         orbits = Vector{Vector{NTuple{3,Int}}}()
         for a in 2:n, b in 2:n, c in 2:n
@@ -126,116 +261,53 @@ function enumerate_rings(n::Int)
         end
         sort!(orbits; by = first)
         stab = duality_stabilizer(n, dual)
-        # N as a dense array over 1..n^3; -1 = undetermined
-        Nv = fill(Int8(-1), n, n, n)
-        for b in 1:n, c in 1:n
-            Nv[1, b, c] = (b == c) ? 1 : 0
-            Nv[b, 1, c] = (b == c) ? 1 : 0
-        end
-        for a in 2:n, b in 2:n
-            Nv[a, b, 1] = (b == dual[a]) ? 1 : 0
-        end
-        nodes = Ref(0); prunes = Ref(0); leaves = Ref(0); accepts = Ref(0)
-
-        # SOUND partial-associativity check on quadruples whose cells are all determined
-        function assoc_ok_partial()
-            for a in 2:n, b in 2:n, c in 2:n, d in 1:n
-                lhs = 0; rhs = 0; det = true
-                for e in 1:n
-                    x = Nv[a, b, e]; y = Nv[e, c, d]
-                    if x < 0 || (x > 0 && y < 0); det = false; break; end
-                    lhs += Int(x) * Int(max(y, Int8(0)))
-                end
-                det || continue
-                for e in 1:n
-                    x = Nv[b, c, e]; y = Nv[a, e, d]
-                    if x < 0 || (x > 0 && y < 0); det = false; break; end
-                    rhs += Int(x) * Int(max(y, Int8(0)))
-                end
-                det || continue
-                lhs == rhs || return false
+        k = min(length(orbits), PREFIX_DEPTH)
+        prefixes = consistent_prefixes(n, dual, orbits, stab, k)
+        states = Vector{SState}(undef, length(prefixes))
+        Threads.@threads for pi in 1:length(prefixes)
+            st = fresh_state(n, dual, orbits, stab)
+            for (i, v) in enumerate(prefixes[pi])
+                for t in orbits[i]; st.Nv[t...] = v; end
             end
-            true
+            recurse!(st, k + 1)
+            states[pi] = st
         end
-
-        function assoc_ok_full()
-            for a in 1:n, b in 1:n, c in 1:n, d in 1:n
-                lhs = sum(Int(Nv[a, b, e]) * Int(Nv[e, c, d]) for e in 1:n)
-                rhs = sum(Int(Nv[b, c, e]) * Int(Nv[a, e, d]) for e in 1:n)
-                lhs == rhs && continue
-                return false
-            end
-            true
+        for st in states
+            append!(rings, st.rings)
         end
-
-        cellvec() = Int8[Nv[a, b, c] for a in 2:n for b in 2:n for c in 2:n]
-
-        function relabeled_vec(σ)
-            Int8[Nv[findfirst(==(a), σ), findfirst(==(b), σ), findfirst(==(c), σ)]
-                 for a in 2:n for b in 2:n for c in 2:n]
-        end
-
-        function recurse(i)
-            nodes[] += 1
-            if i > length(orbits)
-                leaves[] += 1
-                assoc_ok_full() || return
-                v = cellvec()
-                aut = 0
-                for σ in stab
-                    w = relabeled_vec(σ)
-                    if w < v
-                        return                              # not the canonical representative
-                    elseif w == v
-                        aut += 1
-                    end
-                end
-                accepts[] += 1
-                Nd = Dict{NTuple{3,Int},Int}()
-                for a in 1:n, b in 1:n, c in 1:n
-                    Nv[a, b, c] == 1 && (Nd[(a, b, c)] = 1)
-                end
-                push!(rings, (copy(dual), Nd, aut))
-                return
-            end
-            for v in (Int8(0), Int8(1))
-                for t in orbits[i]; Nv[t...] = v; end
-                if assoc_ok_partial()
-                    recurse(i + 1)
-                else
-                    prunes[] += 1
-                end
-            end
-            for t in orbits[i]; Nv[t...] = Int8(-1); end
-        end
-        recurse(1)
         push!(cert, Dict("layout" => copy(dual), "n_orbit_cells" => length(orbits),
-                         "stab_order" => length(stab), "nodes" => nodes[], "prunes" => prunes[],
-                         "leaves" => leaves[], "accepts" => accepts[]))
+                         "stab_order" => length(stab), "prefix_depth" => k,
+                         "subtrees" => length(prefixes), "threads" => Threads.nthreads(),
+                         "nodes" => sum(s.nodes for s in states; init = 0),
+                         "prunes" => sum(s.prunes for s in states; init = 0),
+                         "leaves" => sum(s.leaves for s in states; init = 0),
+                         "accepts" => sum(s.accepts for s in states; init = 0),
+                         "per_subtree_accepts" => [s.accepts for s in states]))
     end
+    sort!(rings; by = r -> (count(a -> r[1][a] != a, 2:n), cellvec_of(n, r[2])))
     rings, cert
 end
 
-# ---- canonical key (shared with the reconciliation: corpus rings map into OUR canon) ----
+cellvec_of(n, Nd) = Int8[get(Nd, (a, b, c), 0) for a in 2:n for b in 2:n for c in 2:n]
 
-"""Canonical key of an arbitrary mult-free based ring given as (n, dual, Ndict on Int labels):
-(pair_count, min over ALL layout-compatible relabelings of the cell vector). Deterministic and
-label-independent; two rings are isomorphic iff keys are equal (mult-free, unit fixed)."""
+# ---- canonical key (shared with the reconciliation) ----
+
 function canonical_key(n::Int, dual::Vector{Int}, Nd::Dict{NTuple{3,Int},Int})
     s = count(a -> dual[a] == a, 2:n)
     p = div((n - 1) - s, 2)
     layout = duality_layouts(n)[p + 1]
-    # relabelings sigma: our-label -> canonical-slot must carry dual to the canonical layout
     best = nothing
     for σ in _layout_perms(n, dual, layout)
-        vec = Int8[get(Nd, (σi(σ, a), σi(σ, b), σi(σ, c)), 0)
+        inv = zeros(Int, n)
+        for a in 1:n
+            inv[σ[a]] = a
+        end
+        vec = Int8[get(Nd, (inv[a], inv[b], inv[c]), 0)
                    for a in 2:n for b in 2:n for c in 2:n]
         (best === nothing || vec < best) && (best = vec)
     end
     (p, best)
 end
-
-σi(σ, a) = findfirst(==(a), σ)
 
 "All bijections of 1..n fixing 1 that transport `dual` onto `layout`."
 function _layout_perms(n, dual, layout)
@@ -244,14 +316,13 @@ function _layout_perms(n, dual, layout)
     selfd_dst = [a for a in 2:n if layout[a] == a]
     pairs_dst = [(a, layout[a]) for a in 2:n if layout[a] > a]
     outs = Vector{Vector{Int}}()
+    length(selfd_src) == length(selfd_dst) || return outs
     for sp in _all_perms(selfd_dst), pp in _all_perms(collect(1:length(pairs_dst)))
         for mask in 0:(2^length(pairs_src) - 1)
-            σ = collect(1:n)                               # σ[src] = dst
+            σ = collect(1:n)
             for (i, a) in enumerate(selfd_src)
                 σ[a] = sp[i]
             end
-            ok = length(selfd_src) == length(selfd_dst)
-            ok || break
             for (i, (a, b)) in enumerate(pairs_src)
                 (ta, tb) = pairs_dst[pp[i]]
                 if (mask >> (i - 1)) & 1 == 1

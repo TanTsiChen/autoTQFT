@@ -82,6 +82,25 @@ pentagon-key count × field degree — the telemetry program feeds exactly this)
 budgets. Policy (rank order, exhaust-vs-deepen weighting, retry budgets for censored items) is a
 versioned artifact authored at the rule-evolution gate; the loop executes it mechanically.
 
+## Parallel instantiation + PARTIAL-EXHAUSTION certificates (added 2026-07-21, lead's catch)
+
+The serial-first build violated our own instantiation discipline; corrected as follows.
+
+- **Tree work reduces to the flat-list pattern**: the first `PREFIX_DEPTH` orbit cells are
+  enumerated serially into the consistent prefix assignments — a STATIC partition into
+  independent subtrees. The partition is a fixed function of n alone (never of the worker
+  count): results and certificates are jobs-invariant (general rule 7).
+- **Thread grain, by evidence (general rule 3)**: `Enumerate.jl` is pure-functional integer
+  Julia — no Singular, no global state — so Julia THREADS are the legal grain here, unlike the
+  Singular-backed lanes (process isolation). Same rules, different engine evidence, different
+  grain: this is what "the rules are general" buys.
+- **PARTIAL-EXHAUSTION semantics (the completeness-level analog of the honest TIMEOUT
+  verdict)**: certificates are PER-SUBTREE counters plus their deterministic sum. A budgeted
+  run that finishes subtrees 1..j holds a *certified partial cover* ("these subtrees are
+  exhausted; here is the resumable remainder") instead of all-or-nothing — window-relative
+  honesty extended to enumeration completeness itself. Full budget/resume machinery lands when
+  ranks 8–9 need it; the certificate shape is in place now.
+
 ## Staging + integration
 
 Ranks 1–5 first (counts small, walls known), then 6–7, then 8–9 (the corpus's own frontier).

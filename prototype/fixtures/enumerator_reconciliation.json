@@ -45,6 +45,15 @@
    "only_ours": 0,
    "only_theirs": [],
    "our_count": 16
+  },
+  "6": {
+   "corpus_count": 39,
+   "corpus_distinct": 39,
+   "corpus_internal_duplicates": [],
+   "match": true,
+   "only_ours": 0,
+   "only_theirs": [],
+   "our_count": 39
   }
  },
  "schema": "enum-reconciliation@v1"

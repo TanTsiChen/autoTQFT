@@ -48,7 +48,7 @@ non-semisimple, higher dimensions.
 | Phase | Content | Design anchors | Status |
 |---|---|---|---|
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
-| I.b | verifier validation vs the external answer key (union bar, one-by-one, report) | `docs/reports/verifier-validation-report.md`; union ledger; 3 mechanically-evidenced corpus findings | 🔄 ~95%: ranks-6/7 v2 re-verify in flight → convergence wave → FINAL report |
+| I.b | verifier validation vs the external answer key (union bar, one-by-one, report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; union ledger; `sources/manifest.json` | ✅ closed at snapshot (2026-07-20): closed loop C 120/120, ledger 110/564 REPRODUCED with every other row wall-annotated, 3 corpus findings (24 entries, one with a DATA-INTERNAL proof) + 1 verifier false-negative caught & fixed (`db8c216`); the FINAL report regenerates at the #45 clean-room replay |
 | I.c | solver: partial data → certified completions (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings) |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | 🔄 v0 built; remaining: S/T-only + F_PRESENT lanes, ledger/report station, answer-key adapters (#44); E2E clean-room replay (#45) |
 | I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 📐 designed; build not started (#46) |
@@ -88,7 +88,7 @@ stated generally for this.
 | Mechanization (no human/LLM in the data path, incl. transfer; logs never data carriers) | ✅ operative; log-bridge retirement pending |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
 | Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
-| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅; spine minting + kb_index + sources/manifest pending |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅; `sources/manifest.json` ✅ (hash-pinned snapshot anchors); spine minting + kb_index pending |
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |

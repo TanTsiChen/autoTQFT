@@ -1,0 +1,27 @@
+{
+ "role": "hash-pinned snapshot anchors for the external answer key (validation ANNEX only; the product DB carries no external data). Corpora stay local -- never redistributed; env vars locate them.",
+ "schema": "sources-manifest@v1",
+ "sources": {
+  "anyonwiki": {
+   "env": "ANYONWIKI_DIR",
+   "git_head": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+   "kind": "git clone",
+   "note": "fusion rings + NumericCategories numerics; 353 rings ranks 1-9",
+   "url": "https://github.com/anyonwiki/anyonwiki.github.io"
+  },
+  "gannon_hoehn": {
+   "env": "GANNONHOEHN_DIR",
+   "kind": "file snapshot",
+   "n_files": 1435,
+   "note": "the online VOA/MTC database (Gannon-Hoehn-Yamauchi), Version 0.5; km* records are Kac-generated (common-mode with the Kac source)",
+   "tree_sha256": "57e497c66118e84427e32f388d99660c605d3656b235ff9ebccaa1350fa2b7f9",
+   "url": "https://www.math.ksu.edu/~gerald/voas/mtc/"
+  },
+  "kac": {
+   "binary_sha256": "cac91b4cbec71b8bfd8b5a1ad91c0147c5189cf7a2b597d9dc1291b0d0479f7b",
+   "env": "KAC_BIN",
+   "kind": "program binary",
+   "note": "Schellekens' Kac; we RECOMPUTE entries locally (a program, not a table) -- fixtures/kac_reference.json is our generated reference"
+  }
+ }
+}

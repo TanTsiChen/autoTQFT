@@ -1,0 +1,62 @@
+#!/usr/bin/env julia
+# S2 certificate driver (task #47): make the middle completeness quantifiers CONSTRUCTIVE.
+#   ring mode : per ring-N spec  -> the R4 STRATIFICATION certificate (slice -> moduli)
+#   hex mode  : per F-table spec -> solve hexagons, then the HEXAGON completeness certificate
+#               (vdim == extracted; nondegeneracy built in; no gauge freedom at this layer)
+# Usage: julia --project=<env> s2_certify.jl ring <ringN-spec.json> ...
+#        julia --project=<env> s2_certify.jl hex  <F-spec.json> ...
+# Native JSONL via RESULTS_JSONL (logs are never data carriers).
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+using .Solve
+import JSON
+
+function _emit(row)
+    out = get(ENV, "RESULTS_JSONL", "")
+    isempty(out) && return
+    open(out, "a") do fh
+        JSON.print(fh, row); write(fh, "\n")
+    end
+end
+
+function ring_mode(paths)
+    for path in paths
+        spec = JSON.parsefile(path)
+        ring = get(spec, "ring", replace(basename(path), ".json" => ""))
+        labels = String.(spec["labels"]); unit = String(spec["unit"])
+        Nd = Dict{Tuple{String,String,String},Int}()
+        for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+        Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+        t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc)
+        println(rpad(ring, 14), " strata_certified=", r["certified"], " pivots=", get(r, "pivots", 0),
+                "  $(round(t, digits=1))s")
+        row = Dict{String,Any}("ring" => ring, "kind" => "strata", "seconds" => round(t, digits = 2))
+        merge!(row, r); _emit(row)
+        flush(stdout)
+    end
+end
+
+function hex_mode(paths)
+    for path in paths
+        name = replace(basename(path), ".json" => "")
+        labels, unit, Nd, Ftab, _ = Solve.Verify.load_spec(path)
+        ts = @elapsed sols = Solve.solve_hexagon(labels, unit, Nd, Ftab)
+        if !(sols isa Vector)
+            println(rpad(name, 30), " UNRESOLVED ($(sols))")
+            _emit(Dict("input" => name, "kind" => "hexcert", "status" => string(sols)))
+            flush(stdout); continue
+        end
+        tc = @elapsed r = Solve.hexagon_completeness(labels, unit, Nd, Ftab, length(sols))
+        println(rpad(name, 30), " braidings=", length(sols), " certified=", r["certified"],
+                " vdim=", get(r, "vdim", "-"), "  [", r["method"], "]  $(round(ts + tc, digits=1))s")
+        row = Dict{String,Any}("input" => name, "kind" => "hexcert", "extracted" => length(sols),
+                               "seconds" => round(ts + tc, digits = 2))
+        merge!(row, r); _emit(row)
+        flush(stdout)
+    end
+end
+
+mode = ARGS[1]
+mode == "ring" ? ring_mode(ARGS[2:end]) :
+mode == "hex"  ? hex_mode(ARGS[2:end])  :
+error("mode must be ring|hex")
+println("S2 CERTIFY DONE")

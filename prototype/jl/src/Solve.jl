@@ -363,14 +363,10 @@ function cyclotomic_home(vals; maxN = 60)
     nothing
 end
 
-"""Solve BOTH hexagon equations for R-symbols over a certified F-table (QQBar values), with inverse
-variables S and R*S = 1 (so the R^{-1} hexagon stays polynomial and degenerate R = 0 is excluded by
-construction).  Coefficients live in the cyclotomic home of the F-values (tier 1).  Returns a Vector
-of R-tables (Dict{NTuple{3,String},QQBarFieldElem}); `:nonfield` when the F-values are not cyclotomic
-(tier 2 pending); `nothing` when the system is not 0-dim / not triangular (honest UNRESOLVED)."""
-function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
-    br = Verify.verify_based_ring(labels, unit, Nd)     # rung-0 gate (same trust boundary as pentagon)
-    br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
+"""Build the hexagon system for a certified F-table: variables r_1..r_m, s_1..s_m with R*S = 1
+(nondegeneracy BUILT IN), coefficients in the cyclotomic home. Returns
+(:nonfield,) | (:trivial,) | (R, vars, gens, m, rkeys, rational_only, K, zq)."""
+function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
     non = [x for x in labels if x != unit]
@@ -379,14 +375,14 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
         Nc(a, b, c) && push!(rkeys, (a, b, c))
     end
     m = length(rkeys)
-    m == 0 && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
+    m == 0 && return (:trivial,)
     home = cyclotomic_home(collect(values(Ftab)); maxN = maxN)
-    home === nothing && return :nonfield
+    home === nothing && return (:nonfield,)
     N, K, zq, val2K = home
     rational_only = (K === nothing)
     SR = rational_only ? Singular.QQ : Singular.CoefficientRing(K)
     R, vars = Singular.polynomial_ring(SR, vcat(["r$i" for i in 1:m], ["s$i" for i in 1:m]);
-                                       ordering = :lex)
+                                       ordering = ordering)
     ridx = Dict(k => i for (i, k) in enumerate(rkeys))
     O = one(R); Z = zero(R)
     Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
@@ -429,6 +425,16 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
     for i in 1:m
         push!(gens, vars[i] * vars[m + i] - O)             # R * Rinv = 1
     end
+    (R, vars, gens, m, rkeys, rational_only, K, zq)
+end
+
+function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
+    br = Verify.verify_based_ring(labels, unit, Nd)     # rung-0 gate (same trust boundary as pentagon)
+    br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
+    sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = maxN)
+    sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
+    sys === (:nonfield,) && return :nonfield
+    R, vars, gens, m, rkeys, rational_only, K, zq = sys
     G = try
         Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
         Gf.isGB = true
@@ -447,6 +453,89 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
     raw = solutions_from_gb(G, 2m; conv = conv)
     raw === nothing && return nothing
     [Dict(rkeys[i] => get(sol, i, QQBAR(0)) for i in 1:m) for sol in raw]
+end
+
+# ---- S2: the HEXAGON completeness certificate (the braiding-level analog of R4) ----
+
+"""Certify the braiding enumeration COMPLETE for a certified F-table: the hexagon system's
+distinct-solution count must equal the extracted braiding count.  Nondegeneracy is BUILT IN
+(R*S = 1), and the hexagon layer has no gauge freedom of its own (the gauge was spent fixing F),
+so unlike R4 this is a MODULI certificate directly -- no strata.  degrevlex std + vdim;
+the radical is computed only on a vdim mismatch (multiplicity vs proven under-enumeration)."""
+function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60)
+    sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :degrevlex, maxN = maxN)
+    sys === (:trivial,) && return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
+                                                   "certified" => extracted == 1, "method" => "trivial (no R-keys)")
+    sys === (:nonfield,) && return Dict{String,Any}("certified" => false,
+                                                    "method" => "non-cyclotomic F-values (Hecke tier-2 pending)")
+    R, vars, gens, m, rkeys, rational_only, K, zq = sys
+    I = Singular.Ideal(R, gens)
+    G = Singular.std(I)
+    d = Singular.dimension(G)
+    d == -1 && return Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
+                                       "certified" => extracted == 0, "method" => "inconsistent (no braidings)")
+    d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
+                                      "method" => "positive-dimensional hexagon ideal")
+    vd = Singular.vdim(G)
+    if vd == extracted
+        return Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
+                                "method" => "vdim == extracted (no multiplicity; radical not needed)")
+    end
+    rad = Singular.LibPrimdec.radical(I)
+    Gr = Singular.std(rad)
+    vr = Singular.vdim(Gr)
+    return Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
+                            "certified" => vr == extracted,
+                            "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+                                        "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+end
+
+# ---- S2: the R4 STRATIFICATION certificate (slice-complete -> moduli-complete) ----
+
+"""Certify that the transverse gauge slice {pivot F = 1} misses NO stratum.  A pivot symbol's
+vanishing is GAUGE-INVARIANT (gauge only rescales each F-symbol by a nonzero factor), so the
+slice reaches every nondegenerate gauge orbit iff for EACH pivot i the locus
+{pentagon, F_i = 0, nondegenerate} is EMPTY -- and a deeper stratum (several pivots zero) lies
+inside a single-pivot locus, so per-pivot emptiness covers all strata (faithful port of the
+Python #31 semantics).  The test runs on the UNGAUGED pentagon ideal (emptiness of a
+gauge-invariant locus needs no slice); nondegeneracy enters as bubble-product saturation --
+STRICTLY WEAKER than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1
+verdict is sound a fortiori, and a surviving component is an honest not-certified, never a
+false certificate."""
+function pentagon_strata_certificate(labels, unit, Nc)
+    keys = pentagon_keys(labels, unit, Nc)
+    isempty(keys) && return Dict{String,Any}("certified" => true, "pivots" => 0, "method" => "trivial ring")
+    fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, Int[]; ordering = :degrevlex)
+    bub = one(R)
+    for a in labels
+        a == unit && continue
+        da = nothing
+        for b in labels
+            if Nc(a, b, unit); da = b; break; end
+        end
+        da === nothing && continue
+        k = (a, da, a, a, unit, unit)
+        haskey(U, k) && (bub *= U[k])
+    end
+    strata = Vector{Dict{String,Any}}()
+    allempty = true
+    for i in fixed
+        I = Singular.Ideal(R, vcat(gens, [vars[i]]))
+        G = Singular.std(I)
+        d = Singular.dimension(G)
+        if d != -1 && !isone(bub)
+            G = Singular.std(Singular.saturation(I, Singular.Ideal(R, bub))[1])
+            d = Singular.dimension(G)
+        end
+        allempty &= (d == -1)
+        push!(strata, Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d))
+    end
+    Dict{String,Any}("certified" => allempty, "pivots" => length(fixed), "strata" => strata,
+                     "method" => allempty ? "every {pentagon, pivot=0} locus empty after bubble saturation: " *
+                                            "the slice reaches every nondegenerate orbit" :
+                                 "a pivot-zero locus survives bubble saturation: lower stratum possible " *
+                                 "(full-determinant saturation or primary decomposition would sharpen)")
 end
 
 # ---- emit the proposed (N, F) as a spec@v1 for the exact checker (propose -> verify handoff) ----

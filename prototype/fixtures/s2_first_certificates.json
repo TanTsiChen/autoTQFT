@@ -1,0 +1,126 @@
+{
+ "note": "lossless wrap of the S2 driver's native RESULTS_JSONL: the first STRATIFICATION certificates (slice -> moduli: Ising 3 pivots + FR_4_1_0_3 12 pivots, every {pentagon, pivot=0} locus empty after bubble saturation) and the first HEXAGON completeness certificates (Ising's 4 F-classes, vdim == extracted == 4 each).",
+ "results": [
+  {
+   "certified": true,
+   "kind": "strata",
+   "method": "every {pentagon, pivot=0} locus empty after bubble saturation: the slice reaches every nondegenerate orbit",
+   "pivots": 3,
+   "ring": "ISING",
+   "seconds": 2.95,
+   "strata": [
+    {
+     "dim": -1,
+     "pivot": "p|p|s|s|1|s"
+    },
+    {
+     "dim": -1,
+     "pivot": "p|s|s|1|s|p"
+    },
+    {
+     "dim": -1,
+     "pivot": "s|p|p|s|s|1"
+    }
+   ]
+  },
+  {
+   "certified": true,
+   "kind": "strata",
+   "method": "every {pentagon, pivot=0} locus empty after bubble saturation: the slice reaches every nondegenerate orbit",
+   "pivots": 12,
+   "ring": "FR_4_1_0_3",
+   "seconds": 84.17,
+   "strata": [
+    {
+     "dim": -1,
+     "pivot": "2|2|3|3|1|3"
+    },
+    {
+     "dim": -1,
+     "pivot": "2|2|4|4|1|4"
+    },
+    {
+     "dim": -1,
+     "pivot": "2|3|3|1|3|2"
+    },
+    {
+     "dim": -1,
+     "pivot": "2|4|4|1|4|2"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|2|2|3|3|1"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|2|4|4|3"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|3|3|1|4"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|3|3|4|1"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|3|4|4|4"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|4|1|4|3"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|4|3|4|4"
+    },
+    {
+     "dim": -1,
+     "pivot": "3|3|4|4|1|4"
+    }
+   ]
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 4,
+   "input": "solved_SMOKE_ISING_1",
+   "kind": "hexcert",
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 45.74,
+   "vdim": 4
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 4,
+   "input": "solved_SMOKE_ISING_2",
+   "kind": "hexcert",
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 17.17,
+   "vdim": 4
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 4,
+   "input": "solved_SMOKE_ISING_3",
+   "kind": "hexcert",
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 24.17,
+   "vdim": 4
+  },
+  {
+   "certified": true,
+   "dim": 0,
+   "extracted": 4,
+   "input": "solved_SMOKE_ISING_4",
+   "kind": "hexcert",
+   "method": "vdim == extracted (no multiplicity; radical not needed)",
+   "seconds": 6.1,
+   "vdim": 4
+  }
+ ],
+ "schema": "s2-first-certificates@v1"
+}

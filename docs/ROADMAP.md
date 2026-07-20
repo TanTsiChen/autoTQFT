@@ -107,7 +107,15 @@ W1 six Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4, FR_7_1_2
 sysimage, bigger budgets, elimination strategy; W2 deep-real recognition (36 cats,
 probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
 D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
-(96/142) → FP-positivity pruning + partial-exhaustion budgets; W6 multiplicity → S4/#49.
+(96/142) → FP-positivity pruning + partial-exhaustion budgets; W6 multiplicity → S4/#49;
+W7 (2026-07-21, gen-2 campaign finding) STRATA scaling — 9 of 23 rings (FR_4_1_0_4/5,
+FR_4_1_2_4, FR_5_1_0_1–4, FR_5_1_2_1/3) blow an 1800s per-ring budget on the UNGAUGED pentagon
+ideal + bubble saturation, and gen-1 evidence (FR_4_1_0_4: 2h07 unfinished) says bigger budgets
+alone won't crack them — a METHOD wall, not a knob: candidate knives = per-pivot process
+parallelism (each pivot locus is an independent ideal), smarter saturation (staged bub factors),
+or replacing the Groebner saturation entirely by the witness-side `bub^s ∈ I` membership search
+(emptiness needs ONE cofactor identity, not a full GB). Honest state: 14/23 certified, 9
+TIMEOUT rows (resumable).
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
 → witness@v1 IMPLEMENTED (emit + engine-free replay, roundtrip-proven with negative controls;

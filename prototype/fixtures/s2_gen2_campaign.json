@@ -1,0 +1,86 @@
+{
+ "coverage": {
+  "hex": "235/235 exactly-once",
+  "strata": "23/23 exactly-once"
+ },
+ "generation": {
+  "budgets": {
+   "hex": 900,
+   "ring": 1800
+  },
+  "code_snapshot": "5a33da2",
+  "consolidated_rows": 10,
+  "generation": 2,
+  "hex_targets": 235,
+  "results": "results_gen2.jsonl",
+  "strata_targets": 23,
+  "sysimage": "sysimage_cf539c961351.so",
+  "witnesses": "witnesses/"
+ },
+ "hex": {
+  "outcomes": {
+   "TIMEOUT_BUDGET": 18,
+   "certified": 217
+  },
+  "timeout_inputs": [
+   "solved_FR_8_1_0_1_102",
+   "solved_FR_8_1_0_1_103",
+   "solved_FR_8_1_0_1_125",
+   "solved_FR_8_1_0_1_128",
+   "solved_FR_8_1_0_1_26",
+   "solved_FR_8_1_0_1_27",
+   "solved_FR_9_1_8_2_1",
+   "solved_FR_9_1_8_2_10",
+   "solved_FR_9_1_8_2_11",
+   "solved_FR_9_1_8_2_12",
+   "solved_FR_9_1_8_2_13",
+   "solved_FR_9_1_8_2_14",
+   "solved_FR_9_1_8_2_15",
+   "solved_FR_9_1_8_2_16",
+   "solved_FR_9_1_8_2_17",
+   "solved_FR_9_1_8_2_18",
+   "solved_FR_9_1_8_2_19",
+   "solved_FR_9_1_8_2_2"
+  ]
+ },
+ "schema": "s2-campaign-harvest@v1",
+ "strata": {
+  "certified_rings": [
+   "FR_1_1_0_1",
+   "FR_2_1_0_1",
+   "FR_2_1_0_2",
+   "FR_3_1_0_1",
+   "FR_3_1_0_2",
+   "FR_3_1_0_3",
+   "FR_3_1_2_1",
+   "FR_4_1_0_1",
+   "FR_4_1_0_2",
+   "FR_4_1_0_3",
+   "FR_4_1_2_1",
+   "FR_4_1_2_2",
+   "FR_4_1_2_3",
+   "FR_5_1_4_1"
+  ],
+  "outcomes": {
+   "TIMEOUT_BUDGET": 9,
+   "certified": 14
+  },
+  "timeout_rings": [
+   "FR_4_1_0_4",
+   "FR_4_1_0_5",
+   "FR_4_1_2_4",
+   "FR_5_1_0_1",
+   "FR_5_1_0_2",
+   "FR_5_1_0_3",
+   "FR_5_1_0_4",
+   "FR_5_1_2_1",
+   "FR_5_1_2_3"
+  ]
+ },
+ "witness_replay": {
+  "failures": [],
+  "note": "every emitted witness replayed through the engine-free SparsePolys chain -- no sampling",
+  "replayed_ok": 262,
+  "total": 262
+ }
+}

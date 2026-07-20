@@ -1,0 +1,89 @@
+{
+ "finding": "ALL 4 published cats of this ring (its entire corpus categorification data) violate the pentagon axiom in the raw corpus numerics themselves; the exact checker's DISPROVED grades are correct verdicts about the published F-tables. The ring's actual certified categorifications are recorded from the ring_pipeline N-only solve (our_solver_truth).",
+ "our_solver_truth": null,
+ "precision_dps": 30,
+ "ring": "FR_7_1_2_12",
+ "rows": [
+  {
+   "cat": "cat_1_0_1",
+   "pentagon_residual_at_reported_tuple": 0.30025686366050114,
+   "recognition_worst_delta": 1.0746192294448035e-16,
+   "tuple": {
+    "abcdef": [
+     "3",
+     "6",
+     "2",
+     "4",
+     "6",
+     "6"
+    ],
+    "gkl": [
+     "7",
+     "7",
+     "4"
+    ]
+   }
+  },
+  {
+   "cat": "cat_1_0_2",
+   "pentagon_residual_at_reported_tuple": 0.30025686366050114,
+   "recognition_worst_delta": 1.0746192294448035e-16,
+   "tuple": {
+    "abcdef": [
+     "3",
+     "6",
+     "2",
+     "4",
+     "6",
+     "6"
+    ],
+    "gkl": [
+     "7",
+     "7",
+     "4"
+    ]
+   }
+  },
+  {
+   "cat": "cat_2_0_1",
+   "pentagon_residual_at_reported_tuple": 0.30025686366050114,
+   "recognition_worst_delta": 1.0746192294448035e-16,
+   "tuple": {
+    "abcdef": [
+     "3",
+     "6",
+     "2",
+     "4",
+     "6",
+     "6"
+    ],
+    "gkl": [
+     "7",
+     "7",
+     "4"
+    ]
+   }
+  },
+  {
+   "cat": "cat_2_0_2",
+   "pentagon_residual_at_reported_tuple": 0.30025686366050114,
+   "recognition_worst_delta": 1.0746192294448035e-16,
+   "tuple": {
+    "abcdef": [
+     "3",
+     "6",
+     "2",
+     "4",
+     "6",
+     "6"
+    ],
+    "gkl": [
+     "7",
+     "7",
+     "4"
+    ]
+   }
+  }
+ ],
+ "schema": "corpus-finding@v1"
+}

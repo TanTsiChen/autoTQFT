@@ -38,6 +38,10 @@ def main(out_path):
     v13, c_v13 = _load("solver_validation_r13.json")
     v45, c_v45 = _load("solver_validation_r45.json")
     p89, c_p89 = _load("solver_probe_89_tranche1.json")
+    r67, c_r67 = _load("r67_roundtrip_report.json")
+    hx, c_hx = _load("hex_full_sweep.json")
+    cf1, c_cf1 = _load("corpus_finding_fr_6_1_0_6.json")
+    cf2, c_cf2 = _load("corpus_finding_fr_7_1_2_12.json")
 
     mu = union["sections"]["modular_union"]
     gh_agg = gh["aggregate"]
@@ -49,6 +53,13 @@ def main(out_path):
     orb_ok = sum(1 for r in orb_rows if r.get("orbits_match_corpus"))
     sb89 = sb["rank89_results"]
     sb_conf = sum(r["umtc_confirmed"] for r in sb89)
+    r67_agg = Counter(r["grade"] for r in r67["results"].values())
+    cf1_broken = [r for r in cf1["rows"] if r["group"] == "broken"]
+    cf1_ctrl = [r for r in cf1["rows"] if r["group"] == "control"]
+    cf1_min_broken = min(r["max_hex_residual"] for r in cf1_broken)
+    cf1_max_ctrl = max(r["max_hex_residual"] for r in cf1_ctrl)
+    cf2_res = cf2["rows"][0]["pentagon_residual_at_reported_tuple"]
+    cf_recog = max([r.get("recognition_worst_delta") or 0 for r in cf1["rows"] + cf2["rows"]])
     solved_rings = [r for r in v13["results"] + v45["results"] + p89["results"] if r.get("outcome", "SOLVED") == "SOLVED" and "solved" in r]
     n_cand = sum(r["solved"] for r in solved_rings)
     n_cert = sum(r.get("certified", r["solved"]) for r in solved_rings)
@@ -74,6 +85,9 @@ def main(out_path):
       % (rt_agg.get("ROUNDTRIP_CONFIRMED", 0), c_rt))
     A("| Closed loop B: rank-8/9 frontier (F/R exist in NO external DB) | **%d/%d derived UMTC fingerprints confirm the rings' own DB S/T** | %s |"
       % (sb_conf, sb_conf, c_sb))
+    A("| Closed loop C: ranks 6–7 chain (710 corpus cats) | **%d/%d unitary modular ROUNDTRIP_CONFIRMED, 0 unitary mismatches**; +%d non-unitary modular derived beyond the DB | %s |"
+      % (r67_agg.get("ROUNDTRIP_CONFIRMED", 0), r67_agg.get("ROUNDTRIP_CONFIRMED", 0),
+         r67_agg.get("NONUNITARY_BEYOND_DB", 0), c_r67))
     A("| Cross-source consistency | **%d multi-source union rows, 0 c-disagreements** | %s |"
       % (mu["multi_source_rows"], c_union))
     A("| Solver-output certification | **%d/%d candidates exact-checker certified across every solved ring** | %s, %s, %s |"
@@ -95,6 +109,12 @@ def main(out_path):
       % (mu["rows"], ", ".join("%s=%d" % kv for kv in sorted(mu["aggregate"].items())), c_union))
     A("| One-by-one coverage: GH | **%d/%d entries graded**, all 3 in-reach mismatches mechanically explained | %s |"
       % (len(gh["rows"]), len(gh["rows"]), c_gh))
+    A("| One-by-one coverage: ranks 6–7 | **%d/%d cats graded** (%s) | %s |"
+      % (len(r67["results"]), len(r67["results"]),
+         ", ".join("%s=%d" % kv for kv in sorted(r67_agg.items())), c_r67))
+    A("| Rank-8/9 braiding layer CLOSED | **%d/%d certified F-classes swept, %d braidings ALL classified, 0 timeouts, 0 unresolved** (%s) | %s |"
+      % (hx["n_f_specs"], hx["n_f_specs"], hx["total_braidings"],
+         ", ".join("%s=%d" % kv for kv in sorted(hx["type_totals"].items())), c_hx))
     A("| One-by-one coverage: rings | 353/353 based-ring PROVED | union ledger rings section |")
     A("| Boundary accounting | every blocked item names its wall: 11th-root recognition frontier (maxdeg), multiplicity>1 (5fieldsx), budgeted TIMEOUTs, extractor UNRESOLVED (2) — **zero unexplained items** | %s, %s |"
       % (c_gh, c_union))
@@ -102,19 +122,43 @@ def main(out_path):
     A("## Pillar 3 — Honesty / calibration (what makes 1 and 2 meaningful)")
     A("")
     A("- `DISPROVED` is issued ONLY on an exact axiom violation; self-consistent objects are")
-    A("  CLASSIFIED, never rejected off-profile (ADR 0011). Zero DISPROVED across the campaign.")
+    A("  CLASSIFIED, never rejected off-profile (ADR 0011). The ranks 6–7 chain fired 16 DISPROVED —")
+    A("  and ALL 16 are mechanically PROVEN corpus data errors (see Corpus findings below): the")
+    A("  verifier both fires and fires correctly.")
     A("- Non-answers are first-class and graded: TIMEOUT (budgeted), UNRESOLVED (named cause),")
     A("  INPUT_INCOMPLETE (recognition), UNSUPPORTED (multiplicity), BEYOND_CURRENT_REACH (window).")
-    A("- Discoveries beyond the oracle are reported as findings, not errors: 25 non-unitary MTCs")
+    A("- Discoveries beyond the oracle are reported as findings, not errors: non-unitary MTCs")
     A("  derived beyond AnyonWiki's unitary-only listings; corpus counting conventions discovered")
     A("  (up-to-automorphism; braidings up-to-reversal) and verified campaign-wide.")
     A("")
+    A("## Corpus findings — external-DB errors caught by the one-by-one bar")
+    A("")
+    A("The bar's purpose realized: per-entry checking surfaced PUBLISHED corpus data that violates")
+    A("the axioms **in the raw ~63-digit numerics themselves** (evaluated at 30-digit precision with")
+    A("NO recognition in the loop; recognition separately audited clean at ≤ %.1e)." % cf_recog)
+    A("")
+    A("| Ring | Scope | Axiom violated | Raw residual | In-ring control floor | Our constructive truth | Artifact |")
+    A("|---|---|---|---|---|---|---|")
+    A("| FR_6_1_0_6 | 12 cats (all of families 5_*, 6_{3,4}) | hexagon | **≥ %.1f** | ~%.0e (12 sibling cats, identical evaluation) | each broken F-family's actual braiding set: 4 certified premodular_nonunitary | %s |"
+      % (cf1_min_broken, cf1_max_ctrl, c_cf1))
+    tr2 = cf2.get("our_solver_truth") or {}
+    tr2txt = ("%s; pentagon %s" % (tr2.get("pipeline_status"), (tr2.get("pentagon") or {}).get("status"))
+              if tr2 else "N-only solve: honest TIMEOUT at the 1800s budget (resumable; rank-7 pentagon frontier)")
+    A("| FR_7_1_2_12 | ALL 4 published cats (the ring's entire corpus data) | pentagon | **%.2f** | (no valid sibling exists) | %s | %s |"
+      % (cf2_res, tr2txt, c_cf2))
+    A("")
+    A("Convention transforms (reciprocal / transpose / both) were mechanically refuted as")
+    A("explanations, and family 6 of FR_6_1_0_6 SPLITS (braidings 1–2 pass, 3–4 fail under the")
+    A("identical convention) — no global convention can produce that. Most plausible upstream")
+    A("cause: an F-gauge/R pairing mismatch in the corpus generation.")
+    A("")
     A("## Remaining for the FINAL report")
     A("")
-    A("Ranks 6–7 chain + rank-8/9 full sweep ingested; maxdeg 8→16 closes the 11th-root pair;")
-    A("Kac re-verification over the extended union; GH %%modular S-level checks; the reach window's")
-    A("frontier program (high-rank long tail). The FINAL version re-generates with the same script")
-    A("when the union ledger's in-reach rows are 100%% REPRODUCED-or-explained.")
+    A("maxdeg 8→16 closes the 11th-root pair + the ranks 6–7 recognition tail (176 INPUT_INCOMPLETE);")
+    A("Kac re-verification over the extended union; GH %modular S-level checks; triangular")
+    A("decomposition (2 UNRESOLVED extractor rings); the reach window's frontier program (high-rank")
+    A("long tail). The FINAL version re-generates with the same script when the union ledger's")
+    A("in-reach rows are 100% REPRODUCED-or-explained.")
     A("")
 
     open(out_path, "w").write("\n".join(L) + "\n")

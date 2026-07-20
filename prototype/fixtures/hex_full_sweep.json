@@ -1,0 +1,1026 @@
+{
+ "n_f_specs": 235,
+ "per_spec": {
+  "solved_FR_8_1_0_1_1": {
+   "braidings": 512,
+   "types": {
+    "premodular": 448,
+    "symmetric": 64
+   }
+  },
+  "solved_FR_8_1_0_1_10": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_100": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_101": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_102": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_103": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_104": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_105": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_106": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_107": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_108": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_109": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_11": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_110": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_111": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_112": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_113": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_114": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_115": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_116": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_117": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_118": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_119": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_12": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_120": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_121": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_122": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_123": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_124": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_125": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_126": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_127": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_128": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_13": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_14": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_15": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_16": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_17": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_18": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_19": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_2": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_20": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_21": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_22": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_23": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_24": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_25": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_26": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_27": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_28": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_29": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_3": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_30": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_31": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_32": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_33": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_34": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_35": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_36": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_37": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_38": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_39": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_4": {
+   "braidings": 512,
+   "types": {
+    "UMTC": 256,
+    "premodular": 256
+   }
+  },
+  "solved_FR_8_1_0_1_40": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_41": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_42": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_43": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_44": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_45": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_46": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_47": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_48": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_49": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_5": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_50": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_51": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_52": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_53": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_54": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_55": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_56": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_57": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_58": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_59": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_6": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_60": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_61": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_62": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_63": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_64": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_65": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_66": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_67": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_68": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_69": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_7": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_70": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_71": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_72": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_73": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_74": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_75": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_76": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_77": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_78": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_79": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_8": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_80": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_81": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_82": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_83": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_84": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_85": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_86": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_87": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_88": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_89": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_9": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_90": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_91": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_92": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_93": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_94": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_95": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_96": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_97": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_98": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_0_1_99": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_1": {
+   "braidings": 32,
+   "types": {
+    "premodular": 24,
+    "symmetric": 8
+   }
+  },
+  "solved_FR_8_1_4_1_10": {
+   "braidings": 32,
+   "types": {
+    "UMTC": 32
+   }
+  },
+  "solved_FR_8_1_4_1_11": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_12": {
+   "braidings": 32,
+   "types": {
+    "UMTC": 32
+   }
+  },
+  "solved_FR_8_1_4_1_13": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_14": {
+   "braidings": 32,
+   "types": {
+    "premodular": 24,
+    "symmetric": 8
+   }
+  },
+  "solved_FR_8_1_4_1_15": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_16": {
+   "braidings": 32,
+   "types": {
+    "premodular": 24,
+    "symmetric": 8
+   }
+  },
+  "solved_FR_8_1_4_1_17": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_18": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_19": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_2": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_20": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_21": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_22": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_23": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_24": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_25": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_26": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_27": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_28": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_29": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_3": {
+   "braidings": 32,
+   "types": {
+    "premodular": 24,
+    "symmetric": 8
+   }
+  },
+  "solved_FR_8_1_4_1_30": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_31": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_32": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_33": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_34": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_35": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_36": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_37": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_38": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_39": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_4": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_40": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_41": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_42": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_43": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_44": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_45": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_46": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_47": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_48": {
+   "braidings": 32,
+   "types": {
+    "premodular": 32
+   }
+  },
+  "solved_FR_8_1_4_1_49": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_5": {
+   "braidings": 32,
+   "types": {
+    "UMTC": 32
+   }
+  },
+  "solved_FR_8_1_4_1_50": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_51": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_52": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_53": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_54": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_55": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_56": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_57": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_58": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_59": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_6": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_60": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_61": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_62": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_63": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_64": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_7": {
+   "braidings": 32,
+   "types": {
+    "UMTC": 32
+   }
+  },
+  "solved_FR_8_1_4_1_8": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_4_1_9": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_1": {
+   "braidings": 8,
+   "types": {
+    "premodular": 6,
+    "symmetric": 2
+   }
+  },
+  "solved_FR_8_1_6_2_10": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_11": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_12": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_13": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_14": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_15": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_16": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_2": {
+   "braidings": 8,
+   "types": {
+    "premodular": 6,
+    "symmetric": 2
+   }
+  },
+  "solved_FR_8_1_6_2_3": {
+   "braidings": 8,
+   "types": {
+    "UMTC": 8
+   }
+  },
+  "solved_FR_8_1_6_2_4": {
+   "braidings": 8,
+   "types": {
+    "UMTC": 8
+   }
+  },
+  "solved_FR_8_1_6_2_5": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_6": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_7": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_8": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_8_1_6_2_9": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_1": {
+   "braidings": 81,
+   "types": {
+    "UMTC": 54,
+    "premodular": 24,
+    "symmetric": 3
+   }
+  },
+  "solved_FR_9_1_8_2_10": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_11": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_12": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_13": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_14": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_15": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_16": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_17": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_18": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_19": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_2": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_20": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_21": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_22": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_23": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_24": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_25": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_26": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_27": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_3": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_4": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_5": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_6": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_7": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_8": {
+   "braidings": 0,
+   "types": {}
+  },
+  "solved_FR_9_1_8_2_9": {
+   "braidings": 0,
+   "types": {}
+  }
+ },
+ "schema": "hex-full-sweep@v1",
+ "total_braidings": 4721,
+ "type_totals": {
+  "UMTC": 1990,
+  "premodular": 2628,
+  "symmetric": 103
+ }
+}

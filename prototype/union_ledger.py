@@ -79,6 +79,15 @@ def collect():
 def build(full_lo=1, full_hi=5):
     rows, n_aw, n_gh, n_kac = collect()
     ours = GH.load_our_modular_fps(os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb")))
+    # ranks 6-7 chain: our classifier's modular fingerprints live in the committed roundtrip fixture
+    # (recognized-lane results, not KB entries pre-genesis) -- merge them as an ours-source
+    r67p = os.path.join(_HERE, "fixtures", "r67_roundtrip_report.json")
+    if os.path.exists(r67p):
+        for cat, r in json.load(open(r67p))["results"].items():
+            fp = (r.get("roundtrip") or {}).get("our_twist_fp")
+            if fp and r.get("classifier") in ("UMTC", "MTC_nonunitary"):
+                key = (len(fp), tuple(sorted(round(float(x) % 1, 5) for x in fp)))
+                ours.setdefault(key, []).append(("RT67:%s/%s" % (r["ring"], r["cat"]), r["classifier"]))
     out = []
     for key in sorted(rows, key=lambda k: (k[0], [str(x) for x in k[1]])):
         rank, hs = key
@@ -134,7 +143,9 @@ if __name__ == "__main__":
         "sections": {
             "rings": {"count": 353, "verdict": "353/353 based-ring PROVED", "artifact": "db_crosscheck (committed result)"},
             "categorifications": {"ranks_1_5": 279, "verdict_artifact": "fixtures/db_roundtrip_julia_report.json",
-                                  "note": "ranks 6-7 chain + rank-8/9 Stage B extend this section; re-run the ledger after"},
+                                  "ranks_6_7": 710, "r67_artifact": "fixtures/r67_roundtrip_report.json",
+                                  "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); "
+                                          "16 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json)"},
             "modular_union": {"rows": len(rows), "aggregate": dict(agg), "multi_source_rows": multi,
                               "c_disagreements": len(disagree)},
         },

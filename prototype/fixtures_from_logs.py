@@ -129,6 +129,25 @@ def main(logdir):
     return bad
 
 
+def emit_hex_full(log_path, out_path):
+    """Mechanically render the FULL hexagon sweep's archived log into a committed fixture (the sweep
+    predates the RESULTS_JSONL retrofit, so its log is the native record; this parser is the bridge)."""
+    per = parse_hex(log_path)
+    total = sum(v["braidings"] for v in per.values())
+    types = {}
+    for v in per.values():
+        for t, n in v["types"].items():
+            types[t] = types.get(t, 0) + n
+    doc = {"schema": "hex-full-sweep@v1", "n_f_specs": len(per), "total_braidings": total,
+           "type_totals": types, "per_spec": per}
+    json.dump(doc, open(out_path, "w"), indent=1, sort_keys=True)
+    print("wrote %s: %d F-specs, %d braidings, %s" % (out_path, len(per), total, types))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--emit-hex-full":
+        emit_hex_full(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else
+                      os.path.join(FIX, "hex_full_sweep.json"))
+        raise SystemExit(0)
     raise SystemExit(1 if main(sys.argv[1] if len(sys.argv) > 1 else
                                os.path.expanduser("~/autoTQFT-data/run-logs")) else 0)

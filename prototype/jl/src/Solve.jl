@@ -14,6 +14,7 @@ Pipeline:  pentagon_keys (unknowns) -> pentagon_system (Singular polys) + gauge_
 """
 module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
+include(joinpath(@__DIR__, "SparsePoly.jl"))
 using .Verify
 import Singular, Nemo, Hecke, JSON
 
@@ -56,13 +57,13 @@ function gauge_fixed_keys(keys, labels, unit, Nc)
     fixed
 end
 
-"""The pentagon residues as Singular polynomials in a fresh lex QQ[x_1..x_k]. Returns (R, vars, gens):
-the ring, the key-indexed variables, and the ideal generators (pentagon residues + the gauge-fix)."""
-function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
-    n = max(length(keys), 1)
-    R, vars = Singular.polynomial_ring(Singular.QQ, ["x$i" for i in 1:n]; ordering = ordering)
+"""BACKEND-GENERIC pentagon generator builder -- the SINGLE SOURCE OF TRUTH for the ideal
+generators f_1..f_r: the same body runs over the Singular backend (solver/witness emitter) and the
+SparsePolys backend (the witness REPLAYER rebuilds the generators from N alone and hash-binds them,
+cf. docs/design/replayable-witnesses.md).  `vars`, `Z`, `O` supply the backend; everything else is
+exact ring arithmetic.  Returns (U, gens) in deterministic loop order."""
+function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     U = Dict(k => vars[i] for (i, k) in enumerate(keys))
-    Z = zero(R); O = one(R)
     function F(a, b, c, d, e, f)
         (Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)) || return Z
         a == unit && return (e == b && f == d) ? O : Z
@@ -70,8 +71,8 @@ function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
         c == unit && return (e == d && f == b) ? O : Z
         return get(U, (a, b, c, d, e, f), Z)
     end
-    gens = Singular.elem_type(R)[]
-    seen = Set{Singular.elem_type(R)}()
+    gens = typeof(Z)[]
+    seen = Set{typeof(Z)}()
     for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
         Nc(a, b, f) || continue
         for g in labels
@@ -96,7 +97,34 @@ function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
     for i in fixed
         push!(gens, vars[i] - O)                          # gauge-fix: x_fixed = 1
     end
+    U, gens
+end
+
+"""The pentagon residues as Singular polynomials in a fresh QQ[x_1..x_k]. Returns (R, vars, U, gens):
+the ring, the key-indexed variables, and the ideal generators (pentagon residues + the gauge-fix)."""
+function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
+    n = max(length(keys), 1)
+    R, vars = Singular.polynomial_ring(Singular.QQ, ["x$i" for i in 1:n]; ordering = ordering)
+    U, gens = _pentagon_gens(labels, unit, Nc, keys, fixed, vars, zero(R), one(R))
     R, vars, U, gens
+end
+
+"""The bubble product Prod_a F^{a a* a}_a over `U` (each factor's vanishing is gauge-invariant;
+the product is the conservative nondegeneracy denominator for strata saturation).  Backend-generic:
+`O` supplies the backend's one."""
+function bubble_product(labels, unit, Nc, U, O)
+    bub = O
+    for a in labels
+        a == unit && continue
+        da = nothing
+        for b in labels
+            if Nc(a, b, unit); da = b; break; end
+        end
+        da === nothing && continue
+        k = (a, da, a, a, unit, unit)
+        haskey(U, k) && (bub *= U[k])
+    end
+    bub
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -290,7 +318,7 @@ computed to separate multiplicity (vdim_radical == extracted) from PROVEN under-
 (vdim_radical > extracted -- never silently absorbed).  Mirrors the solver's FAST path (the raw
 gauge-fixed ideal); rings that needed the on-demand saturation retry are reported not-certified here
 (their certificate belongs to the saturated ideal -- pending with the triangular-decomposition work)."""
-function pentagon_completeness(labels, unit, Nc, extracted::Int)
+function pentagon_completeness(labels, unit, Nc, extracted::Int; witness = nothing)
     keys = pentagon_keys(labels, unit, Nc)
     if isempty(keys)
         return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
@@ -298,25 +326,41 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int)
     end
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
     R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed; ordering = :degrevlex)
+    # optional replayable-witness emission (flag-and-continue: an emission failure is RECORDED,
+    # never allowed to touch the verdict -- the engine-cited certificate stands on its own)
+    wit(f) = witness === nothing ? nothing :
+             (try; f(); catch err; Dict{String,Any}("error" => sprint(showerror, err)); end)
     I = Singular.Ideal(R, gens)
     G = Singular.std(I)
     d = Singular.dimension(G)
-    d == -1 && return Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
-                                       "certified" => extracted == 0, "method" => "inconsistent (no solutions)")
+    if d == -1
+        ret = Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
+                               "certified" => extracted == 0, "method" => "inconsistent (no solutions)")
+        w = wit(() -> Witness.emit_empty(witness, R, gens; system = "pentagon", gauge_fixed = true))
+        w === nothing || (ret["witness"] = w)
+        return ret
+    end
     d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
                                       "method" => "positive-dimensional (saturated-ideal certificate pending)")
     vd = Singular.vdim(G)
     if vd == extracted
-        return Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
-                                "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
+                               "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        w = wit(() -> Witness.emit_gb(witness, R, gens, Dict{String,Any}("vdim" => vd);
+                                      ordering = :degrevlex, system = "pentagon", gauge_fixed = true))
+        w === nothing || (ret["witness"] = w)
+        return ret
     end
     rad = Singular.LibPrimdec.radical(I)
     Gr = Singular.std(rad)
     vr = Singular.vdim(Gr)
-    return Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
-                            "certified" => vr == extracted,
-                            "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
-                                        "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
+                           "certified" => vr == extracted,
+                           "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+                                       "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    witness === nothing ||                                 # honest engine residual, per the witness design
+        (ret["witness"] = Dict{String,Any}("error" => "radical-path claim not witnessable yet (engine-cited)"))
+    return ret
 end
 
 # ---- the hexagon solve over a cyclotomic coefficient field (tier 1 of the single-field ladder) ----
@@ -363,45 +407,16 @@ function cyclotomic_home(vals; maxN = 60)
     nothing
 end
 
-"""Build the hexagon system for a certified F-table: variables r_1..r_m, s_1..s_m with R*S = 1
-(nondegeneracy BUILT IN), coefficients in the cyclotomic home. Returns
-(:nonfield,) | (:trivial,) | (R, vars, gens, m, rkeys, rational_only, K, zq)."""
-function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
-    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
-    non = [x for x in labels if x != unit]
-    rkeys = NTuple{3,String}[]
-    for a in non, b in non, c in labels
-        Nc(a, b, c) && push!(rkeys, (a, b, c))
-    end
-    m = length(rkeys)
-    m == 0 && return (:trivial,)
-    home = cyclotomic_home(collect(values(Ftab)); maxN = maxN)
-    home === nothing && return (:nonfield,)
-    N, K, zq, val2K = home
-    rational_only = (K === nothing)
-    SR = rational_only ? Singular.QQ : Singular.CoefficientRing(K)
-    R, vars = Singular.polynomial_ring(SR, vcat(["r$i" for i in 1:m], ["s$i" for i in 1:m]);
-                                       ordering = ordering)
+"""BACKEND-GENERIC hexagon generator builder (single source of truth, cf. `_pentagon_gens`): the
+same body serves the Singular solve/emit path and the SparsePolys witness-replay path.  `co` embeds
+a QQBar F-value as a backend constant; `vars` = r_1..r_m, s_1..s_m.  Returns the deduplicated
+generator list (both hexagon chains in deterministic loop order + the R*S = 1 rows)."""
+function _hexagon_gens(labels, unit, Nc, FK, rkeys, m, vars, Z, O, co)
     ridx = Dict(k => i for (i, k) in enumerate(rkeys))
-    O = one(R); Z = zero(R)
-    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    cocache = Dict{Nemo.QQBarFieldElem,Any}()
-    function co(v)                                         # QQBar F-value -> a constant of R
-        iszero(v) && return Z
-        get!(cocache, v) do
-            mp = Nemo.minpoly(Zx, v)
-            if Nemo.degree(mp) == 1
-                q = Nemo.divexact(-Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
-                return rational_only ? Singular.QQ(Rational{BigInt}(q)) * O : SR(K(q)) * O
-            end
-            SR(val2K[v]) * O
-        end
-    end
     Rv(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : vars[ridx[(a, b, c)]]
     Sv(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : vars[m + ridx[(a, b, c)]]
-    gens = Singular.elem_type(R)[]
-    seen = Set{Singular.elem_type(R)}()
+    gens = typeof(Z)[]
+    seen = Set{typeof(Z)}()
     function push_eq!(e)
         (!iszero(e) && !(e in seen)) || return
         push!(seen, e); push!(gens, e)
@@ -425,7 +440,45 @@ function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
     for i in 1:m
         push!(gens, vars[i] * vars[m + i] - O)             # R * Rinv = 1
     end
-    (R, vars, gens, m, rkeys, rational_only, K, zq)
+    gens
+end
+
+"""Build the hexagon system for a certified F-table: variables r_1..r_m, s_1..s_m with R*S = 1
+(nondegeneracy BUILT IN), coefficients in the cyclotomic home. Returns
+(:nonfield,) | (:trivial,) | (R, vars, gens, m, rkeys, rational_only, K, zq, N)."""
+function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
+    non = [x for x in labels if x != unit]
+    rkeys = NTuple{3,String}[]
+    for a in non, b in non, c in labels
+        Nc(a, b, c) && push!(rkeys, (a, b, c))
+    end
+    m = length(rkeys)
+    m == 0 && return (:trivial,)
+    home = cyclotomic_home(collect(values(Ftab)); maxN = maxN)
+    home === nothing && return (:nonfield,)
+    N, K, zq, val2K = home
+    rational_only = (K === nothing)
+    SR = rational_only ? Singular.QQ : Singular.CoefficientRing(K)
+    R, vars = Singular.polynomial_ring(SR, vcat(["r$i" for i in 1:m], ["s$i" for i in 1:m]);
+                                       ordering = ordering)
+    O = one(R); Z = zero(R)
+    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    cocache = Dict{Nemo.QQBarFieldElem,Any}()
+    function co(v)                                         # QQBar F-value -> a constant of R
+        iszero(v) && return Z
+        get!(cocache, v) do
+            mp = Nemo.minpoly(Zx, v)
+            if Nemo.degree(mp) == 1
+                q = Nemo.divexact(-Nemo.coeff(mp, 0), Nemo.coeff(mp, 1))
+                return rational_only ? Singular.QQ(Rational{BigInt}(q)) * O : SR(K(q)) * O
+            end
+            SR(val2K[v]) * O
+        end
+    end
+    gens = _hexagon_gens(labels, unit, Nc, FK, rkeys, m, vars, Z, O, co)
+    (R, vars, gens, m, rkeys, rational_only, K, zq, N)
 end
 
 function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
@@ -434,7 +487,7 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
     sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = maxN)
     sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
     sys === (:nonfield,) && return :nonfield
-    R, vars, gens, m, rkeys, rational_only, K, zq = sys
+    R, vars, gens, m, rkeys, rational_only, K, zq, _ = sys
     G = try
         Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
         Gf.isGB = true
@@ -462,32 +515,47 @@ distinct-solution count must equal the extracted braiding count.  Nondegeneracy 
 (R*S = 1), and the hexagon layer has no gauge freedom of its own (the gauge was spent fixing F),
 so unlike R4 this is a MODULI certificate directly -- no strata.  degrevlex std + vdim;
 the radical is computed only on a vdim mismatch (multiplicity vs proven under-enumeration)."""
-function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60)
+function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60, witness = nothing)
     sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :degrevlex, maxN = maxN)
     sys === (:trivial,) && return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
                                                    "certified" => extracted == 1, "method" => "trivial (no R-keys)")
     sys === (:nonfield,) && return Dict{String,Any}("certified" => false,
                                                     "method" => "non-cyclotomic F-values (Hecke tier-2 pending)")
-    R, vars, gens, m, rkeys, rational_only, K, zq = sys
+    R, vars, gens, m, rkeys, rational_only, K, zq, condN = sys
+    wit(f) = witness === nothing ? nothing :
+             (try; f(); catch err; Dict{String,Any}("error" => sprint(showerror, err)); end)
+    Kw = rational_only ? nothing : K
     I = Singular.Ideal(R, gens)
     G = Singular.std(I)
     d = Singular.dimension(G)
-    d == -1 && return Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
-                                       "certified" => extracted == 0, "method" => "inconsistent (no braidings)")
+    if d == -1
+        ret = Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
+                               "certified" => extracted == 0, "method" => "inconsistent (no braidings)")
+        w = wit(() -> Witness.emit_empty(witness, R, gens; system = "hexagon", K = Kw, conductor = condN))
+        w === nothing || (ret["witness"] = w)
+        return ret
+    end
     d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
                                       "method" => "positive-dimensional hexagon ideal")
     vd = Singular.vdim(G)
     if vd == extracted
-        return Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
-                                "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
+                               "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        w = wit(() -> Witness.emit_gb(witness, R, gens, Dict{String,Any}("vdim" => vd);
+                                      ordering = :degrevlex, system = "hexagon", K = Kw, conductor = condN))
+        w === nothing || (ret["witness"] = w)
+        return ret
     end
     rad = Singular.LibPrimdec.radical(I)
     Gr = Singular.std(rad)
     vr = Singular.vdim(Gr)
-    return Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
-                            "certified" => vr == extracted,
-                            "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
-                                        "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
+                           "certified" => vr == extracted,
+                           "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+                                       "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    witness === nothing ||
+        (ret["witness"] = Dict{String,Any}("error" => "radical-path claim not witnessable yet (engine-cited)"))
+    return ret
 end
 
 # ---- S2: the R4 STRATIFICATION certificate (slice-complete -> moduli-complete) ----
@@ -502,34 +570,36 @@ gauge-invariant locus needs no slice); nondegeneracy enters as bubble-product sa
 STRICTLY WEAKER than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1
 verdict is sound a fortiori, and a surviving component is an honest not-certified, never a
 false certificate."""
-function pentagon_strata_certificate(labels, unit, Nc)
+function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}("certified" => true, "pivots" => 0, "method" => "trivial ring")
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
     R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, Int[]; ordering = :degrevlex)
-    bub = one(R)
-    for a in labels
-        a == unit && continue
-        da = nothing
-        for b in labels
-            if Nc(a, b, unit); da = b; break; end
-        end
-        da === nothing && continue
-        k = (a, da, a, a, unit, unit)
-        haskey(U, k) && (bub *= U[k])
-    end
+    bub = bubble_product(labels, unit, Nc, U, one(R))
     strata = Vector{Dict{String,Any}}()
     allempty = true
     for i in fixed
-        I = Singular.Ideal(R, vcat(gens, [vars[i]]))
+        Igens = vcat(gens, [vars[i]])
+        I = Singular.Ideal(R, Igens)
         G = Singular.std(I)
         d = Singular.dimension(G)
+        sat_used = false
         if d != -1 && !isone(bub)
             G = Singular.std(Singular.saturation(I, Singular.Ideal(R, bub))[1])
             d = Singular.dimension(G)
+            sat_used = true
         end
         allempty &= (d == -1)
-        push!(strata, Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d))
+        row = Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d)
+        if d == -1 && witness_dir !== nothing               # emptiness witness: bub^s in the ideal
+            row["witness"] = try
+                Witness.emit_empty(joinpath(witness_dir, "strata_pivot$(i).json"), R, Igens;
+                                   bub = sat_used ? bub : one(R), system = "strata", pivot_index = i)
+            catch err
+                Dict{String,Any}("error" => sprint(showerror, err))
+            end
+        end
+        push!(strata, row)
     end
     Dict{String,Any}("certified" => allempty, "pivots" => length(fixed), "strata" => strata,
                      "method" => allempty ? "every {pentagon, pivot=0} locus empty after bubble saturation: " *
@@ -581,5 +651,7 @@ function emit_spec(labels, unit, Nd, ftab, path;
     open(path, "w") do fh; write(fh, _cjson(o)); end
     path
 end
+
+include(joinpath(@__DIR__, "Witness.jl"))                  # replayable completeness witnesses (S2/D1)
 
 end # module

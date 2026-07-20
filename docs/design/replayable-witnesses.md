@@ -1,9 +1,11 @@
 # Replayable completeness witnesses (S2/D1) — Singular exits the trust base
 
-Status: design (2026-07-21). Problem: EXISTENCE verdicts are checker-certified (trust =
-Nemo/Calcium QQBar only), but COMPLETENESS verdicts (R4 vdim, strata emptiness, hexagon vdim)
-currently trust Singular's `std`/`vdim`/`saturation` — a single Groebner engine sitting inside
-the trust base for one claim class. This note fixes the witness format that removes it.
+Status: IMPLEMENTED (2026-07-21) — `prototype/jl/src/Witness.jl` (emitter + replayer) +
+`prototype/jl/src/SparsePoly.jl` (the replayer's own polynomial layer); roundtrip evidence in
+`prototype/fixtures/witness_roundtrip.json`. Problem this solves: EXISTENCE verdicts are
+checker-certified (trust = Nemo/Calcium QQBar only), but COMPLETENESS verdicts (R4 vdim, strata
+emptiness, hexagon vdim) trusted Singular's `std`/`vdim`/`saturation` — a single Groebner engine
+sitting inside the trust base for one claim class. The witness format below removes it.
 
 ## The witness (per completeness claim)
 
@@ -55,3 +57,28 @@ on-ramp for E4 completeness claims, per ADR 0013's certificate program.
 The enumerator's exhaustion certificates stay separate (tree counters + an independent second
 implementation, per the ring-enumerator design) — Groebner witnesses cover the ALGEBRAIC
 completeness claims; search-tree exhaustion is a different proof obligation.
+
+## Implementation notes (what actually landed)
+
+- **Generator identity is structural, not stored**: `_pentagon_gens` / `_hexagon_gens` in
+  `Solve.jl` are BACKEND-GENERIC (single source of truth); the emitter instantiates them over
+  Singular, the replayer over `SparsePolys` (exponent-dict polynomials over `Rational{BigInt}`,
+  or the Nemo cyclotomic field for hexagon claims). The witness stores only a sha256 of the
+  canonically serialized generators; the replayer rebuilds them from N/F and must reproduce the
+  hash — generators are never trusted input.
+- **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
+  for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
+  criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
+  chain in `Witness._replay`.
+- **Emptiness witnesses are a single identity**: `bub^s = Σ c_i f_i` (with `bub = 1, s = 0` for
+  plain unit-ideal claims). SOUNDNESS BINDING: the replayer rejects any stored `bub` that is
+  neither the constant 1 (the stronger claim `1 ∈ I`) nor the INDEPENDENTLY REBUILT bubble
+  product — a forged saturation element proves nothing and fails `binding_bub`.
+- **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
+  `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
+  — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
+  radical-path claims record an honest `engine-cited` residual until squarefree witnesses land.
+- **Evidence**: 8 positive replays (Ising: R4 vdim 4 + 3 strata empties + hexagon vdim 4 over
+  Q(ζ₈); Fibonacci: R4 vdim 2 + strata + hexagon vdim over Q(ζ₅)) + 2 NEGATIVE controls (a
+  tampered vdim claim fails `claim_vdim`; a forged bub fails `binding_bub`) — the replayer is
+  proven non-vacuous. `witness_roundtrip.jl` regenerates all of it.

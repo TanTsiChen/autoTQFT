@@ -110,7 +110,9 @@ D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumera
 (96/142) → FP-positivity pruning + partial-exhaustion budgets; W6 multiplicity → S4/#49.
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
-→ closed by the witness program (`docs/design/replayable-witnesses.md`); T2 encoding
+→ witness@v1 IMPLEMENTED (emit + engine-free replay, roundtrip-proven with negative controls;
+`docs/design/replayable-witnesses.md`) — residual shrinks to radical-path claims (engine-cited,
+recorded per certificate) until squarefree witnesses land; T2 encoding
 common-mode → E3 dual implementations continuing, Lean E4 the final seal; T3 the strata
 certificate's bubble saturation is a CONSERVATIVE lower bound — an honest not-certified is
 possible where full-determinant saturation would certify (sharpening option recorded).
@@ -119,7 +121,11 @@ possible where full-determinant saturation would certify (sharpening option reco
 evolution), quarantine durable archiving, log-bridge retirement, verify_phase →
 verify_parallel, cross-lane rung-0 differential test, canonical JSON serialization in
 emit_spec, timing profile keycount×degree buckets + peak-RSS + contention flags, sysimage +
-Manifest-hash rebuild discipline.
+Manifest-hash rebuild discipline; NEW (2026-07-21): `s2_certify` per-item budgets — the serial
+campaign driver has no TIMEOUT lane, so one heavy strata ring stalls the whole generation
+(observed: an ungauged rank-4 saturation running 40+ min); the next campaign generation gets
+per-item budgets + resumable skip-done, per the honest-TIMEOUT machinery already in
+`verify_parallel`.
 
 ## 5. Current position and near-term order
 

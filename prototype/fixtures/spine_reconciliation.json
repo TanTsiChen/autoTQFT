@@ -1,0 +1,378 @@
+{
+ "merged_orbits": [
+  {
+   "orbit_size": 2,
+   "ring": "FR_3_1_2_1",
+   "spine_id": "SP-7fccf22cfe557e4a"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_3_1_2_1",
+   "spine_id": "SP-df560f14507c514e"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_3_1_2_1",
+   "spine_id": "SP-fa29bf20f4012ba2"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_4_1_2_1",
+   "spine_id": "SP-170713fa4415a5dc"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_4_1_2_1",
+   "spine_id": "SP-8169867ca3b82f1d"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_4_1_2_1",
+   "spine_id": "SP-a0da3a0a27a8e4fa"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_4_1_2_1",
+   "spine_id": "SP-f56886bc0ea34651"
+  },
+  {
+   "orbit_size": 3,
+   "ring": "FR_5_1_4_1",
+   "spine_id": "SP-82e294ee46926644"
+  },
+  {
+   "orbit_size": 3,
+   "ring": "FR_5_1_4_1",
+   "spine_id": "SP-8fdee3964b6ac522"
+  },
+  {
+   "orbit_size": 3,
+   "ring": "FR_5_1_4_1",
+   "spine_id": "SP-fc846706dc4575dd"
+  },
+  {
+   "orbit_size": 8,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-22a3ac43b8455711"
+  },
+  {
+   "orbit_size": 4,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-40859c802bfa8726"
+  },
+  {
+   "orbit_size": 4,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-5cb5a12ea261ccde"
+  },
+  {
+   "orbit_size": 4,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-5cd6e64c29fb34a7"
+  },
+  {
+   "orbit_size": 8,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-7f57bbd8f9a61e08"
+  },
+  {
+   "orbit_size": 16,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-a90bddcd654a9e17"
+  },
+  {
+   "orbit_size": 4,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-bc05333b51d675a0"
+  },
+  {
+   "orbit_size": 8,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-c7b57c3814ec4a55"
+  },
+  {
+   "orbit_size": 8,
+   "ring": "FR_8_1_4_1",
+   "spine_id": "SP-d5f2f2464117aada"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-08cac529a6e7a05d"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-41f9f820c7c2837d"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-476b545aa16bc93e"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-4ab4e543dd1d04e9"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-6297ad83c896f633"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-a751cf7b903a79a2"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-c2181fcc6c319619"
+  },
+  {
+   "orbit_size": 2,
+   "ring": "FR_8_1_6_2",
+   "spine_id": "SP-f3bc55e33f74b364"
+  }
+ ],
+ "note": "ADR 0016 D7 counting annex: every KB entry of every minted ring sits in exactly one spine tree (F parent or R child orbit); orbit_size>1 rows are GENUINE Aut(N) merges -- incl. AnyonWiki cats merged 2-3x on FR_3_1_2_1/FR_4_1_2_1/FR_5_1_4_1 (their lists are finer than Aut-orbit granularity there), and solver slices merged up to 16x on FR_8_1_4_1. The two pending heavy rings resume loss-free (spine_ring_done markers).",
+ "per_ring": [
+  {
+   "covered": 1,
+   "entries": 1,
+   "exact_cover": true,
+   "f_slices": 1,
+   "f_spines": 1,
+   "ring": "FR_1_1_0_1"
+  },
+  {
+   "covered": 8,
+   "entries": 8,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_2_1_0_1"
+  },
+  {
+   "covered": 4,
+   "entries": 4,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_2_1_0_2"
+  },
+  {
+   "covered": 16,
+   "entries": 16,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_3_1_0_1"
+  },
+  {
+   "covered": 5,
+   "entries": 5,
+   "exact_cover": true,
+   "f_slices": 3,
+   "f_spines": 3,
+   "ring": "FR_3_1_0_2"
+  },
+  {
+   "covered": 6,
+   "entries": 6,
+   "exact_cover": true,
+   "f_slices": 3,
+   "f_spines": 3,
+   "ring": "FR_3_1_0_3"
+  },
+  {
+   "covered": 10,
+   "entries": 10,
+   "exact_cover": true,
+   "f_slices": 6,
+   "f_spines": 3,
+   "ring": "FR_3_1_2_1"
+  },
+  {
+   "covered": 35,
+   "entries": 35,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_4_1_0_1"
+  },
+  {
+   "covered": 32,
+   "entries": 32,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_4_1_0_2"
+  },
+  {
+   "covered": 5,
+   "entries": 5,
+   "exact_cover": true,
+   "f_slices": 3,
+   "f_spines": 3,
+   "ring": "FR_4_1_0_3"
+  },
+  {
+   "covered": 2,
+   "entries": 2,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_4_1_0_4"
+  },
+  {
+   "covered": 10,
+   "entries": 10,
+   "exact_cover": true,
+   "f_slices": 3,
+   "f_spines": 3,
+   "ring": "FR_4_1_0_5"
+  },
+  {
+   "covered": 6,
+   "entries": 6,
+   "exact_cover": true,
+   "f_slices": 3,
+   "f_spines": 3,
+   "ring": "FR_4_1_0_6"
+  },
+  {
+   "covered": 30,
+   "entries": 30,
+   "exact_cover": true,
+   "f_slices": 8,
+   "f_spines": 4,
+   "ring": "FR_4_1_2_1"
+  },
+  {
+   "covered": 8,
+   "entries": 8,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_4_1_2_2"
+  },
+  {
+   "covered": 4,
+   "entries": 4,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_4_1_2_4"
+  },
+  {
+   "covered": 40,
+   "entries": 40,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_5_1_0_1"
+  },
+  {
+   "covered": 10,
+   "entries": 10,
+   "exact_cover": true,
+   "f_slices": 5,
+   "f_spines": 5,
+   "ring": "FR_5_1_0_10"
+  },
+  {
+   "covered": 8,
+   "entries": 8,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_0_3"
+  },
+  {
+   "covered": 5,
+   "entries": 5,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_0_4"
+  },
+  {
+   "covered": 2,
+   "entries": 2,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_0_6"
+  },
+  {
+   "covered": 4,
+   "entries": 4,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_0_7"
+  },
+  {
+   "covered": 8,
+   "entries": 8,
+   "exact_cover": true,
+   "f_slices": 4,
+   "f_spines": 4,
+   "ring": "FR_5_1_2_1"
+  },
+  {
+   "covered": 4,
+   "entries": 4,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_2_3"
+  },
+  {
+   "covered": 2,
+   "entries": 2,
+   "exact_cover": true,
+   "f_slices": 2,
+   "f_spines": 2,
+   "ring": "FR_5_1_2_4"
+  },
+  {
+   "covered": 14,
+   "entries": 14,
+   "exact_cover": true,
+   "f_slices": 9,
+   "f_spines": 3,
+   "ring": "FR_5_1_4_1"
+  },
+  {
+   "covered": 576,
+   "entries": 576,
+   "exact_cover": true,
+   "f_slices": 64,
+   "f_spines": 9,
+   "ring": "FR_8_1_4_1"
+  },
+  {
+   "covered": 48,
+   "entries": 48,
+   "exact_cover": true,
+   "f_slices": 16,
+   "f_spines": 8,
+   "ring": "FR_8_1_6_2"
+  }
+ ],
+ "schema": "spine-reconciliation@v1",
+ "summary": {
+  "all_exact_cover": true,
+  "aut_merged_orbits": 27,
+  "f_spines": 92,
+  "pending_rings": [
+   "FR_8_1_0_1",
+   "FR_9_1_8_2"
+  ],
+  "r_spines": 194,
+  "rings_minted": 28
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "aut_order": 1,
+ "invariant_vector": [
+  {
+   "coeffs": [
+    -1,
+    -1,
+    1
+   ],
+   "im": 0.0,
+   "re": -0.6180339887498949
+  },
+  {
+   "coeffs": [
+    -1,
+    1,
+    1
+   ],
+   "im": 0.0,
+   "re": 0.6180339887498949
+  },
+  {
+   "coeffs": [
+    -1,
+    1,
+    1
+   ],
+   "im": 0.0,
+   "re": 0.6180339887498949
+  },
+  {
+   "rat": [
+    1,
+    1
+   ]
+  }
+ ],
+ "level": "F",
+ "members": [
+  "AW:FR_2_1_0_2/cat_1_1_1",
+  "AW:FR_2_1_0_2/cat_1_2_1"
+ ],
+ "minted_by": {
+  "artifact": "spine_records_g2.jsonl",
+  "note": "spine_mint.jl records (ADR 0016 D5/D7)",
+  "sha256": "03550599f81e0437676edc3e4e62ce98745984716c813b230ad68ddc20230c6c"
+ },
+ "orbit_size": 1,
+ "relations": [],
+ "representative": "AW:FR_2_1_0_2/cat_1_1_1",
+ "ring": "FR_2_1_0_2",
+ "schema": "spine@v1",
+ "spine_id": "SP-7e10f7d88cfa996f"
+}

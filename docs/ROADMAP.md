@@ -57,18 +57,70 @@ non-semisimple, higher dimensions.
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
-**THE MASTER METRIC — the union bar (the lead's quantifier, 2026-07-22, PRECISIFIED):**
-the Stage-I theory-side PASS TEST is BLIND REPRODUCTION + CROSS-CHECK — strictly WEAKER than
-universal enumeration: (1) the production chain runs with ZERO external-DB input (clean-room);
-(2) its output must CONTAIN every cat of the AW∪GH∪Kac union as our own self-produced entries;
-(3) mechanical cross-check leaves every union cat in exactly one of two states — REPRODUCED or
-REFUTED-with-proof — never a third; (4) object-level S/T records (incl. the GH rank-165+ tail)
-take the CHECK lane (admissibility + matching), not the reproduce lane; (5) full-scope
-exhaustion certificates (rings, R4/strata, hexagon) are the CATALOGUE'S OWN content — what
-makes it more than a mirror — but are NOT the gate. Honest lanes must be EMPTY over the union
-at the gate. Current truth: rings 353/353 blind-reproduced+cross-checked; union cats r1-7
-verdicted (16 refutation theorems), r8-9 partial; object-level check lane 113/564, with 452
-rows needing per-row wall attribution and the any-rank admissibility campaign registered.
+**THE MASTER METRIC — chain validation by WINDOWS, full-union clearance by GENESIS (the
+lead's rulings, 2026-07-22, final form):** the external union is the INSTRUMENT that certifies
+the solver-verifier chain; the DB is the chain's product. Three milestones:
+
+- **A (chain validated, current window):** for EVERY union element inside the declared
+  capability window (mult-free × skeletal × solver reach), BLIND reproduction (zero external
+  input) or refutation-with-proof — 100%, zero leaks. Out-of-window rows are NOT debts against
+  A: each carries its named boundary (rank>reach / multiplicity / non-cyclotomic / …) and the
+  capability release that will bring it in-window.
+- **B (window expansions):** each capability release (rank 8–9, D3 multiplicity, Hecke tier-2)
+  re-closes its ENLARGED union∩window at the same 100% bar.
+- **C (genesis):** the FULL union cleared — every element definitive (reproduced / refuted /
+  object-level admissibility-verdicted at ANY rank; the object-level check lane is a NECESSARY
+  chain-validation component, not annex garnish); honest lanes empty; the DB ships, including
+  multiplicity (standing ruling). Out-of-window is SEQUENCING, never permanent exclusion:
+  nothing leaks past genesis.
+
+Current truth: rings 353/353; union∩window cats r1–7 verdicted (16 refutation theorems), the
+blind production run mid-flight; out-of-window rows awaiting per-row boundary annotation (the
+452-row repair, now with the correct vocabulary).
+
+**PRODUCTION vs VALIDATION — the five firewalls (the lead's question, 2026-07-22):**
+construction/discovery and union-validation are separated by MODE (production touches zero
+external data; answer-key is the only place it exists), ARTIFACT (product DB, zero external
+tags, vs annex ledger), CLAIM TYPE (intrinsic completeness certificates vs relational coverage
+verdicts), DATA FLOW (external data never enters NOR STEERS production), and CAUSALITY
+(validation strictly downstream; a chain bug it exposes returns ONLY through the
+rule-evolution human gate, then a from-zero rerun). The decisive clause: the FINAL #45
+clean-room run is union-blind EVEN IN SCHEDULING — its input is scope parameters (profile ×
+rank window) alone, so union coverage is a THEOREM of window-completeness, never a target
+aimed at; development-time union-informed scheduling is legal scaffolding that the final run
+dismantles. The end state: the regenerated DB is checkable ON ITS OUTPUT ALONE (certificate
+replay — witnesses, windows, audits, the annexed validation record), earning the same
+hand-off-able confidence we today grant the external corpora, by a stronger mechanism: every
+claim ships with its independently replayable proof.
+
+**REFUTATION EPISTEMICS (the lead's safeguard, 2026-07-22):** THE PRIOR (lead's calibration): external DBs are
+HIGHLY reliable — beyond a limited number of usually-OBVIOUS typos, their confidence is very
+high. Therefore on ANY mismatch the FIRST hypothesis is OUR-SIDE error (parse / convention /
+recognition / checker — our caught false-negative FR_7_1_2_11 is the standing proof), and the
+self-suspicion checklist runs to exhaustion with recorded artifacts BEFORE a refutation may
+even be drafted. A refutation must additionally fit the TYPO SIGNATURE — localized at the
+CAUSE level (one value, one pairing, one upstream script slip replicating over a family), never
+a diffuse systematic disagreement; diffuse mismatch defaults to "disputed, undecided —
+suspected our-side" even when we cannot find our bug. This prior is also what makes the union a
+certifying instrument: agreement with a high-confidence corpus is strong evidence FOR the
+chain. Refuting external data remains our HEAVIEST claim class. Every refutation carries a machine-generated DOSSIER (refutation-dossier@v1: judged data
++ sha, declared convention mapping, the violated equation instances with all substituted
+values, residual magnitudes vs sibling-pass controls, recognition certificates, the swept
+convention variants) and a CONFIDENCE GRADE: REFUTED-DATA-INTERNAL (convention-independent
+contradiction, e.g. byte-identical F between passing and failing siblings) >
+REFUTED-CONVENTION-ROBUST (fails under every swept conventional variant) > REFUTED-AS-PARSED
+(fails under our declared mapping only — NOT a refutation verdict at all: it is an honest
+disagreement that the MACHINE, at judgment time, must escalate through the ladder
+(data-internal contradiction search, then the full convention-variant sweep); whatever cannot
+climb to the top two grades is MACHINE-classified "disputed, undecided" into the unresolved
+register — never left hanging as "refuted" for a human to finish). The escalation ladder is
+PART OF THE REFUTATION PATH, executed at judgment time, not deferred work. The HUMAN EXPERT
+REVIEW of the findings book at the GENESIS gate (a checklist item, not a new gate) then
+CONFIRMS strong-grade dossiers — if the review has to complete our work, that is itself a
+process defect. Refuted data is never deleted: row + dossier live in the annex permanently.
+IMMEDIATE work (not someday): retrofit dossiers + grades onto the existing findings
+(FR_6_1_0_6 already DATA-INTERNAL; FR_7_1_2_12 and the GH pairing-misprint need their ladders
+run); the convention-sweep station; the dossier emitter in the refutation path.
 
 **Enforcement — the NO-LEAK audit (`prototype/coverage_audit.py`):** every tracked set must
 partition into DEFINITIVE + NAMED-DEFERRED with zero third-state items; the audit is RED until

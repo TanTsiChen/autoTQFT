@@ -31,9 +31,12 @@ import sys
 import tempfile
 import time
 
-_KEY = {"ring": "ring", "hex": "input", "spine": "ring"}
-_TKIND = {"ring": "strata", "hex": "hexcert", "spine": "spine_ring_done"}
-_DONEKINDS = {"ring": ("strata",), "hex": ("hexcert",), "spine": ("spine_ring_done",)}
+_KEY = {"ring": "ring", "hex": "input", "spine": "ring", "edges": "ring"}
+_TKIND = {"ring": "strata", "hex": "hexcert", "spine": "spine_ring_done", "edges": "edges_ring_done"}
+_DONEKINDS = {"ring": ("strata",), "hex": ("hexcert",), "spine": ("spine_ring_done",),
+              "edges": ("edges_ring_done",)}
+_RINGID_MODES = ("spine", "edges")                         # items are RING IDS, not spec files
+_SCRIPT = {"spine": "spine_mint.jl", "edges": "spine_edges.jl"}
 
 
 def _collect(paths):
@@ -64,15 +67,15 @@ def _done_keys(results, mode):
 def run_item(spec, mode, code, budget, julia, project):
     """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status).
     ring|hex items are spec FILES for s2_certify; spine items are RING IDS for spine_mint."""
-    key = spec if mode == "spine" else os.path.basename(spec).replace(".json", "")
+    key = spec if mode in _RINGID_MODES else os.path.basename(spec).replace(".json", "")
     fd, frag = tempfile.mkstemp(suffix=".jsonl", prefix="s2frag_")
     os.close(fd)
     env = dict(os.environ, RESULTS_JSONL=frag)
     cmd = [julia, "--project=%s" % project]
     if os.environ.get("JULIA_SYSIMAGE"):
         cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
-    if mode == "spine":
-        cmd += [os.path.join(code, "jl", "spine_mint.jl"), spec]
+    if mode in _RINGID_MODES:
+        cmd += [os.path.join(code, "jl", _SCRIPT[mode]), spec]
     else:
         cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
@@ -97,8 +100,9 @@ def run_item(spec, mode, code, budget, julia, project):
 def main():
     ap = argparse.ArgumentParser(description="budgeted S2 certificate campaign driver")
     ap.add_argument("paths", nargs="+")
-    ap.add_argument("--mode", required=True, choices=["ring", "hex", "spine"],
-                    help="ring|hex drive s2_certify on spec files; spine drives spine_mint on RING IDS")
+    ap.add_argument("--mode", required=True, choices=["ring", "hex", "spine", "edges"],
+                    help="ring|hex drive s2_certify on spec files; spine|edges drive "
+                         "spine_mint/spine_edges on RING IDS")
     ap.add_argument("--results", required=True, help="campaign results.jsonl (single-writer: this driver)")
     ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 10: never the working tree)")
     ap.add_argument("--jobs", type=int, default=0, help="0 = mechanical default min(cpu-2, n_items)")
@@ -106,7 +110,7 @@ def main():
     args = ap.parse_args()
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
-    if args.mode == "spine":
+    if args.mode in _RINGID_MODES:
         specs = list(args.paths)                           # items ARE ring ids, not files
         done = _done_keys(args.results, args.mode)
         todo = [r for r in specs if r not in done]

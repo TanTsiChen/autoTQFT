@@ -82,5 +82,58 @@ def ingest_spines(records_path):
           % (len(plan_spines), len(plan_entries), len(errors), seq))
 
 
+def ingest_edges(records_path):
+    """Apply spine_edges.jl rows to the spine canon: residual_gauge on F-spines, D4 relation
+    edges on R-spines (deduped; reverse_absent targets recorded with other_present=false --
+    catalogue-coverage information).  Idempotent, intent-first event."""
+    kb = kb_ingest.KB
+    spdir = os.path.join(kb, "spine")
+    run = kb_ingest._run_pin(records_path, "spine_edges.jl records (ADR 0016 D4 + residual gauge)")
+    rows = [json.loads(l) for l in open(records_path) if l.strip()]
+    plan = {}
+    def load(sid):
+        fn = sid + ".json"
+        if fn not in plan:
+            p = os.path.join(spdir, fn)
+            if not os.path.exists(p):
+                return None
+            plan[fn] = json.load(open(p))
+        return plan[fn]
+    changed = set()
+    for r in rows:
+        if r.get("kind") == "spine_residual":
+            s = load(r["spine_id"])
+            if s is not None and s.get("residual_gauge") != r["residual_gauge"]:
+                s["residual_gauge"] = r["residual_gauge"]
+                changed.add(r["spine_id"])
+        elif r.get("kind") == "spine_edge":
+            s = load(r["spine_id"])
+            if s is None:
+                continue
+            edge = {"kind": r["edge"], "other": r["other"], "other_present": bool(r["other_present"])}
+            if edge not in s.setdefault("relations", []):
+                s["relations"].append(edge)
+                changed.add(r["spine_id"])
+    if not changed:
+        print("kb_spine edges: nothing new (idempotent, no event)")
+        return
+    seq = kb_ingest._next_seq()
+    with open(kb_ingest.EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "spine-edges.intent", "run": run,
+                             "n_changed": len(changed)}, sort_keys=True) + "\n")
+    for fn, doc in plan.items():
+        if fn.replace(".json", "") in changed:
+            doc["relations"] = sorted(doc.get("relations", []), key=lambda e: (e["kind"], e["other"]))
+            with open(os.path.join(spdir, fn), "w") as fh:
+                json.dump(doc, fh, indent=1, sort_keys=True)
+    with open(kb_ingest.EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "spine-edges", "run": run,
+                             "n_changed": len(changed)}, sort_keys=True) + "\n")
+    print("kb_spine edges: %d spine files updated (event seq %d)" % (len(changed), seq))
+
+
 if __name__ == "__main__":
-    ingest_spines(sys.argv[1])
+    if len(sys.argv) > 2 and sys.argv[1] == "edges":
+        ingest_edges(sys.argv[2])
+    else:
+        ingest_spines(sys.argv[1])

@@ -10,8 +10,22 @@
   ]
  },
  "grades": {
-  "closed_loop": "ROUNDTRIP_CONFIRMED"
+  "closed_loop": "ROUNDTRIP_CONFIRMED",
+  "strata": "CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble saturation (7 pivots) -- the slice reaches every nondegenerate orbit"
  },
+ "history": [
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_gen2.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "54c80f1e6c936f1c73056c1a9ea934d47e605d42a935435c88913b6edba333d1"
+   },
+   "seq": 10
+  }
+ ],
  "id": "AW:FR_3_1_0_3/cat_1_1_1",
  "object": {
   "F": {

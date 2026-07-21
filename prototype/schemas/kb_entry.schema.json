@@ -1,256 +1,275 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "kb-entry@v1",
-  "title": "autoTQFT knowledge-base entry (the object-spined verified DB record; ADR 0005/0013, task #41)",
-  "description": "ONE complete, self-contained record per object: the full exact data payload (N, F, R in the spec@v1 algnum convention) + derived invariants + classification + grades + provenance. Provenance TAGS origins (recognized-from-corpus vs solver-produced); it never limits coverage -- the KB is a complete database, not a delta on external DBs. phase=debug entries predate the ledger genesis (verifier still under validation) and are re-graded at genesis. Debug-phase additive evolution 2026-07-20: optional parent/history + grades.completeness for the DYNAMIC KB (ingestion + upgrade semantics).",
-  "type": "object",
-  "required": [
-    "schema",
-    "id",
-    "phase",
-    "object",
-    "classification",
-    "grades",
-    "provenance"
-  ],
-  "additionalProperties": false,
-  "properties": {
-    "schema": {
-      "const": "kb-entry@v1"
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "kb-entry@v1",
+ "title": "autoTQFT knowledge-base entry (the object-spined verified DB record; ADR 0005/0013, task #41)",
+ "description": "ONE complete, self-contained record per object: the full exact data payload (N, F, R in the spec@v1 algnum convention) + derived invariants + classification + grades + provenance. Provenance TAGS origins (recognized-from-corpus vs solver-produced); it never limits coverage -- the KB is a complete database, not a delta on external DBs. phase=debug entries predate the ledger genesis (verifier still under validation) and are re-graded at genesis. Debug-phase additive evolution 2026-07-20: optional parent/history + grades.completeness for the DYNAMIC KB (ingestion + upgrade semantics).",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "phase",
+  "object",
+  "classification",
+  "grades",
+  "provenance"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "kb-entry@v1"
+  },
+  "id": {
+   "type": "string",
+   "description": "canonical id, namespaced: AW:<ring>/<cat> (corpus categorification) or SOLVED:<ring>/<k> (solver candidate, pre-gauge-dedup)"
+  },
+  "phase": {
+   "enum": [
+    "debug",
+    "ledger"
+   ]
+  },
+  "object": {
+   "type": "object",
+   "required": [
+    "rank",
+    "labels",
+    "unit",
+    "N"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "rank": {
+     "type": "integer",
+     "minimum": 1
     },
-    "id": {
-      "type": "string",
-      "description": "canonical id, namespaced: AW:<ring>/<cat> (corpus categorification) or SOLVED:<ring>/<k> (solver candidate, pre-gauge-dedup)"
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
     },
-    "phase": {
-      "enum": [
-        "debug",
-        "ledger"
-      ]
+    "unit": {
+     "type": "string"
     },
-    "object": {
-      "type": "object",
-      "required": [
-        "rank",
-        "labels",
-        "unit",
-        "N"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "rank": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "labels": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1
-        },
-        "unit": {
-          "type": "string"
-        },
-        "N": {
-          "type": "array",
-          "items": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "integer"
-              }
-            ],
-            "items": false,
-            "minItems": 4,
-            "maxItems": 4
-          }
-        },
-        "F": {
-          "type": "object",
-          "description": "exact algnum values (spec@v1 convention); may be absent for ring-only entries"
-        },
-        "R": {
-          "type": "object"
-        }
-      }
-    },
-    "derived": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "twist_h": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          }
-        },
-        "gauss": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "minItems": 2,
-          "maxItems": 2
-        },
-        "pseudo_unitary": {
-          "type": "boolean"
-        }
-      }
-    },
-    "classification": {
-      "type": "object",
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "type": {
-          "type": "string",
-          "description": "the classifier's type-lattice tag (UMTC, MTC_nonunitary, premodular, symmetric, fusion, ...) or a rung-limited tag (pentagon_PROVED) for partially-laddered entries"
-        },
-        "detail": {
-          "type": "string"
-        }
-      }
-    },
-    "grades": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "closed_loop": {
-          "type": "string",
-          "description": "ROUNDTRIP_CONFIRMED / NONUNITARY_BEYOND_DB / NOT_MODULAR / ..."
-        },
-        "gh_matches": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "gh_kac_independent": {
-          "type": "boolean",
-          "description": "true iff at least one GH match is NOT Kac-common-mode"
-        },
-        "notes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "completeness": {
-          "type": "string",
-          "description": "R4 completeness status (e.g. ring-level vdim == extracted certificate)"
-        }
-      }
-    },
-    "provenance": {
-      "type": "object",
-      "required": [
-        "f_r_origin"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "f_r_origin": {
-          "enum": [
-            "recognized",
-            "solver",
-            "none"
-          ],
-          "description": "recognized = exact forms recognized from a corpus's numerics; solver = solved from N by our engine; none = ring-only entry"
-        },
-        "source": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "corpus": {
-              "type": "string"
-            },
-            "git_sha": {
-              "type": "string"
-            },
-            "spec_sha256": {
-              "type": "string"
-            }
-          }
-        },
-        "engine": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "stack": {
-              "type": "string"
-            },
-            "pin": {
-              "type": "string",
-              "description": "e.g. 'prototype/jl Project+Manifest @ repo commit'"
-            }
-          }
-        },
-        "parent_payload_sha256": {
-          "type": "string",
-          "description": "sha256 of the parent entry's F payload (canonical sorted JSON) -- integrity pin for NORMALIZED child records that reference instead of copying the parent F-table"
-        }
-      }
-    },
-    "parent": {
-      "type": "string",
-      "description": "parent entry id (e.g. a braided object's F-level parent)"
-    },
-    "history": {
+    "N": {
+     "type": "array",
+     "items": {
       "type": "array",
-      "description": "append-only change log entries {seq, changed, run} -- supersession, never erasure",
-      "items": {
-        "type": "object"
-      }
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+     }
     },
-    "characterization": {
+    "F": {
+     "type": "object",
+     "description": "exact algnum values (spec@v1 convention); may be absent for ring-only entries"
+    },
+    "R": {
+     "type": "object"
+    }
+   }
+  },
+  "derived": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "twist_h": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "gauss": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "pseudo_unitary": {
+     "type": "boolean"
+    }
+   }
+  },
+  "classification": {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "type": "string",
+     "description": "the classifier's type-lattice tag (UMTC, MTC_nonunitary, premodular, symmetric, fusion, ...) or a rung-limited tag (pentagon_PROVED) for partially-laddered entries"
+    },
+    "detail": {
+     "type": "string"
+    }
+   }
+  },
+  "grades": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "closed_loop": {
+     "type": "string",
+     "description": "ROUNDTRIP_CONFIRMED / NONUNITARY_BEYOND_DB / NOT_MODULAR / ..."
+    },
+    "gh_matches": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "gh_kac_independent": {
+     "type": "boolean",
+     "description": "true iff at least one GH match is NOT Kac-common-mode"
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "completeness": {
+     "type": "string",
+     "description": "R4 completeness status (e.g. ring-level vdim == extracted certificate)"
+    },
+    "strata": {
+     "type": "string",
+     "description": "S2 strata certificate: the slice reaches every nondegenerate orbit"
+    },
+    "strata_witnesses": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "per-pivot emptiness witness refs {file, sha256, replayed}"
+    },
+    "braiding_completeness": {
+     "type": "string",
+     "description": "S2 hexagon completeness: vdim == extracted"
+    },
+    "braiding_completeness_witness": {
+     "type": "object",
+     "description": "hexagon-vdim witness ref {file, sha256, replayed}"
+    }
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "f_r_origin"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "f_r_origin": {
+     "enum": [
+      "recognized",
+      "solver",
+      "none"
+     ],
+     "description": "recognized = exact forms recognized from a corpus's numerics; solver = solved from N by our engine; none = ring-only entry"
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "corpus": {
+       "type": "string"
+      },
+      "git_sha": {
+       "type": "string"
+      },
+      "spec_sha256": {
+       "type": "string"
+      }
+     }
+    },
+    "engine": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "stack": {
+       "type": "string"
+      },
+      "pin": {
+       "type": "string",
+       "description": "e.g. 'prototype/jl Project+Manifest @ repo commit'"
+      }
+     }
+    },
+    "parent_payload_sha256": {
+     "type": "string",
+     "description": "sha256 of the parent entry's F payload (canonical sorted JSON) -- integrity pin for NORMALIZED child records that reference instead of copying the parent F-table"
+    }
+   }
+  },
+  "parent": {
+   "type": "string",
+   "description": "parent entry id (e.g. a braided object's F-level parent)"
+  },
+  "history": {
+   "type": "array",
+   "description": "append-only change log entries {seq, changed, run} -- supersession, never erasure",
+   "items": {
+    "type": "object"
+   }
+  },
+  "characterization": {
+   "type": "object",
+   "description": "R5 Tier-C characterization (ADR 0009): FAMILY/CONSTRUCTION identities, orthogonal to the consistency lattice (WZW-ness is not an axiom node). An object may carry MANY family tags (aliases). Each tag records its evidence LEVEL (fingerprint-match = twist-multiset, necessary-not-sufficient per Mignard-Schauenburg; stronger levels: S-matrix-match, ring-iso+cat-match) and independence (kac_common_mode).",
+   "additionalProperties": false,
+   "properties": {
+    "families": {
+     "type": "array",
+     "items": {
       "type": "object",
-      "description": "R5 Tier-C characterization (ADR 0009): FAMILY/CONSTRUCTION identities, orthogonal to the consistency lattice (WZW-ness is not an axiom node). An object may carry MANY family tags (aliases). Each tag records its evidence LEVEL (fingerprint-match = twist-multiset, necessary-not-sufficient per Mignard-Schauenburg; stronger levels: S-matrix-match, ring-iso+cat-match) and independence (kac_common_mode).",
       "additionalProperties": false,
       "properties": {
-        "families": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "via": {
-                "type": "string",
-                "description": "the evidence source (e.g. GH:kmA1_1)"
-              },
-              "level": {
-                "type": "string",
-                "description": "fingerprint-match | S-matrix-match | ring-iso"
-              },
-              "kac_common_mode": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "name",
-              "via",
-              "level"
-            ]
-          }
-        },
-        "novel_candidate": {
-          "type": "boolean",
-          "description": "matches NO named family at the current evidence level -- the auto-search discovery flag"
-        }
-      }
+       "name": {
+        "type": "string"
+       },
+       "via": {
+        "type": "string",
+        "description": "the evidence source (e.g. GH:kmA1_1)"
+       },
+       "level": {
+        "type": "string",
+        "description": "fingerprint-match | S-matrix-match | ring-iso"
+       },
+       "kac_common_mode": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "name",
+       "via",
+       "level"
+      ]
+     }
+    },
+    "novel_candidate": {
+     "type": "boolean",
+     "description": "matches NO named family at the current evidence level -- the auto-search discovery flag"
     }
+   }
   }
+ }
 }

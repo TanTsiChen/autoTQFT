@@ -24,7 +24,8 @@
   "gh_kac_independent": true,
   "gh_matches": [
    "3fieldsx"
-  ]
+  ],
+  "strata": "CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble saturation (7 pivots) -- the slice reaches every nondegenerate orbit"
  },
  "history": [
   {
@@ -37,6 +38,17 @@
     "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
    },
    "seq": 2
+  },
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_gen2.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "54c80f1e6c936f1c73056c1a9ea934d47e605d42a935435c88913b6edba333d1"
+   },
+   "seq": 10
   }
  ],
  "id": "AW:FR_3_1_0_3/cat_1_2_1",

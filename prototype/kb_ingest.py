@@ -79,6 +79,100 @@ def _save_entry(fn, e):
         json.dump(e, fh, indent=1, sort_keys=True)
 
 
+def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
+    """S2 campaign results -> KB grades + witness references (the '证了但库不知道' gap, step 5).
+
+    strata rows  (ring-keyed)  -> grades.strata on every F-carrying entry of the ring, with
+                                  per-pivot witness refs {file, sha256, replayed};
+    hexcert rows (spec-keyed)  -> grades.braiding_completeness on the matching SOLVED parent,
+                                  with its hexagon-vdim witness ref.
+    TIMEOUT/UNRESOLVED rows make NO claim and are skipped (honest lanes).  `replayed` comes
+    from the replay sweep rows (witness_replay.jl) -- a witness is only marked replayed when
+    the engine-free chain verified it.  Idempotent; intent-first event."""
+    import hashlib as _h
+    import re as _re
+    rows = [json.loads(l) for l in open(results_path) if l.strip()]
+    replayed_ok = set()
+    if replay_path and os.path.exists(replay_path):
+        for l in open(replay_path):
+            if l.strip():
+                r = json.loads(l)
+                if r.get("kind") == "witness_replay" and r.get("replayed"):
+                    replayed_ok.add((r.get("ring") or r.get("input"), r["witness"]))
+    run = _run_pin(results_path, "S2 certificate campaign results (strata + hexagon completeness)")
+    objdir = os.path.join(KB, "objects")
+
+    def wref(scope_key, subdir, fname):
+        p = os.path.join(witness_dir or "", subdir, fname) if witness_dir else None
+        if not (p and os.path.exists(p)):
+            return None
+        return {"file": fname, "sha256": _h.sha256(open(p, "rb").read()).hexdigest(),
+                "replayed": (scope_key, fname) in replayed_ok}
+
+    plan, changed = {}, []
+    def touch(fn):
+        if fn not in plan:
+            p = os.path.join(objdir, fn)
+            if not os.path.exists(p):
+                return None
+            plan[fn] = json.load(open(p))
+        return plan[fn]
+
+    for r in rows:
+        if r.get("kind") == "strata" and r.get("certified"):
+            ring = r["ring"]
+            grade = ("CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble "
+                     "saturation (%d pivots) -- the slice reaches every nondegenerate orbit"
+                     % r.get("pivots", 0))
+            wits = []
+            if witness_dir and os.path.isdir(os.path.join(witness_dir, ring)):
+                wits = [w for w in (wref(ring, ring, f)
+                                    for f in sorted(os.listdir(os.path.join(witness_dir, ring))))
+                        if w]
+            for fn in sorted(os.listdir(objdir)):
+                if not (fn.startswith("SOLVED__%s__" % ring) and "__R" not in fn) \
+                        and not fn.startswith("%s__cat_" % ring):
+                    continue
+                e = touch(fn)
+                if e is None or e.get("grades", {}).get("strata") == grade:
+                    continue
+                e.setdefault("grades", {})["strata"] = grade
+                if wits:
+                    e["grades"]["strata_witnesses"] = wits
+                changed.append(e["id"])
+        elif r.get("kind") == "hexcert" and r.get("certified"):
+            m = _re.match(r"^solved_(FR_\d+_\d+_\d+_\d+)_(\d+)$", r.get("input", ""))
+            if not m:
+                continue
+            fn = "SOLVED__%s__%s.json" % (m.group(1), m.group(2))
+            e = touch(fn)
+            grade = ("CERTIFIED: hexagon vdim == extracted == %d (%s)"
+                     % (r["extracted"], r["method"]))
+            if e is None or e.get("grades", {}).get("braiding_completeness") == grade:
+                continue
+            e.setdefault("grades", {})["braiding_completeness"] = grade
+            w = wref(r["input"], "", r["input"] + "_hex.json")
+            if w:
+                e["grades"]["braiding_completeness_witness"] = w
+            changed.append(e["id"])
+
+    if not changed:
+        print("ingest-s2-certs: nothing new (idempotent, no event)")
+        return
+    seq = _next_seq()
+    with open(EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "ingest-s2-certs.intent", "run": run,
+                             "n_entries": len(set(changed))}, sort_keys=True) + "\n")
+    for fn, e in plan.items():
+        if e["id"] in changed:
+            e.setdefault("history", []).append({"seq": seq, "changed": ["grades.s2"], "run": run})
+            _save_entry(fn, e)
+    with open(EVENTS, "a") as fh:
+        fh.write(json.dumps({"seq": seq, "op": "ingest-s2-certs", "run": run,
+                             "n_entries": len(set(changed))}, sort_keys=True) + "\n")
+    print("ingest-s2-certs: %d entries upgraded (event seq %d)" % (len(set(changed)), seq))
+
+
 def ingest_r4(cert_path):
     """Ring-level R4 certificates -> grades.completeness on the ring's SOLVED entries."""
     doc = json.load(open(cert_path))

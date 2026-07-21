@@ -4,8 +4,54 @@
   "type": "fusion"
  },
  "grades": {
-  "closed_loop": "NOT_BRAIDED"
+  "closed_loop": "NOT_BRAIDED",
+  "strata": "CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble saturation (6 pivots) -- the slice reaches every nondegenerate orbit",
+  "strata_witnesses": [
+   {
+    "file": "strata_pivot10.json",
+    "replayed": true,
+    "sha256": "dd7883cb2f7abc4b14cfcf49054e0a218b4164244ec433808dca7a472943e4fa"
+   },
+   {
+    "file": "strata_pivot11.json",
+    "replayed": true,
+    "sha256": "462d569244d19a1b492ac79a8df9ec8a36111e8115f635d8dc2dcb9c721a7d90"
+   },
+   {
+    "file": "strata_pivot2.json",
+    "replayed": true,
+    "sha256": "b72f415075123a4eb1af70e463547f53b54540360a431bb9e235b6ad789503e7"
+   },
+   {
+    "file": "strata_pivot4.json",
+    "replayed": true,
+    "sha256": "a86a1199f36a3d9728407c37b7706a13760dfe574b0048d113abcfb9c771b8e4"
+   },
+   {
+    "file": "strata_pivot5.json",
+    "replayed": true,
+    "sha256": "4eb5cf8cb15d67fe46d457997346daf230ed46d338883dddf74920905455493e"
+   },
+   {
+    "file": "strata_pivot6.json",
+    "replayed": true,
+    "sha256": "eaec10d70bb829600a4c5ffc986ec7a6592c9a2dc01303f6534526d4769cbc97"
+   }
+  ]
  },
+ "history": [
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_gen2.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "54c80f1e6c936f1c73056c1a9ea934d47e605d42a935435c88913b6edba333d1"
+   },
+   "seq": 10
+  }
+ ],
  "id": "AW:FR_4_1_2_1/cat_4_0_1",
  "object": {
   "F": {

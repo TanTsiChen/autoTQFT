@@ -26,6 +26,69 @@
   "gh_kac_independent": true,
   "gh_matches": [
    "qs5"
+  ],
+  "strata": "CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble saturation (12 pivots) -- the slice reaches every nondegenerate orbit",
+  "strata_witnesses": [
+   {
+    "file": "strata_pivot1.json",
+    "replayed": true,
+    "sha256": "d665a9a5dc9f98a9d91057349e74332821dac8fdbf544b1f7fa335904af92407"
+   },
+   {
+    "file": "strata_pivot10.json",
+    "replayed": true,
+    "sha256": "360a40d81602b44129f9544605fc09a31124827168656365b022a3e29a32c437"
+   },
+   {
+    "file": "strata_pivot11.json",
+    "replayed": true,
+    "sha256": "e395975f9254fb9df673fe14eadac818b098c530d131a36e49ec49f3334b161f"
+   },
+   {
+    "file": "strata_pivot12.json",
+    "replayed": true,
+    "sha256": "3704b3ffef667c69e2858a202a69829ea209037e0a08c9a84f28d9b7876843c2"
+   },
+   {
+    "file": "strata_pivot2.json",
+    "replayed": true,
+    "sha256": "ee9009eedf98c1918f4df5c6efb6b18bffc638d2f870655b671a2f9a0c936adb"
+   },
+   {
+    "file": "strata_pivot3.json",
+    "replayed": true,
+    "sha256": "85b5e3d9b518663b423f547ae0ecb4cbc0c1206b6ee3f363553106b68c3a5ed1"
+   },
+   {
+    "file": "strata_pivot4.json",
+    "replayed": true,
+    "sha256": "068371c0e514aa29474203e4a51bd9335005dd4b51de452d89f2547af9f504b5"
+   },
+   {
+    "file": "strata_pivot5.json",
+    "replayed": true,
+    "sha256": "f2ddcbee17baecc88d4283fb208ee94230e8f4517a453ffc74b063b68e5b4f80"
+   },
+   {
+    "file": "strata_pivot6.json",
+    "replayed": true,
+    "sha256": "956212be0c6bcde5c0e8837cbb32db97d1bae386a18347a687f73ad97877fa80"
+   },
+   {
+    "file": "strata_pivot7.json",
+    "replayed": true,
+    "sha256": "693349839e87e6755fa3be3bc9ccb309a93dee3c6361335856962564004367b5"
+   },
+   {
+    "file": "strata_pivot8.json",
+    "replayed": true,
+    "sha256": "9ab019f9c86b0a2bac3a800b9de9a6b908ba920e78592561c96b6238d142cc29"
+   },
+   {
+    "file": "strata_pivot9.json",
+    "replayed": true,
+    "sha256": "453392b4804bdb64d6f1a4df3fb798737eac637454abb6f61208a0de464058d0"
+   }
   ]
  },
  "history": [
@@ -39,6 +102,17 @@
     "sha256": "068a41f5e624a5802e1df2828c7ed5e1abba4bac67d33413fa92049301d39f24"
    },
    "seq": 2
+  },
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_gen2.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "54c80f1e6c936f1c73056c1a9ea934d47e605d42a935435c88913b6edba333d1"
+   },
+   "seq": 10
   }
  ],
  "id": "AW:FR_5_1_4_1/cat_1_2_2",

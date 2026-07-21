@@ -4,6 +4,12 @@
   "type": "pentagon_PROVED"
  },
  "grades": {
+  "braiding_completeness": "CERTIFIED: hexagon vdim == extracted == 0 (inconsistent (no braidings))",
+  "braiding_completeness_witness": {
+   "file": "solved_FR_8_1_0_1_28_hex.json",
+   "replayed": true,
+   "sha256": "3d5c179cd6d31bff37adeb18780abcbfb771eba0412e027c7ded1be1cc1c2307"
+  },
   "completeness": "CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == 128 (vdim == extracted (no multiplicity; radical not needed))",
   "notes": [
    "pre-gauge-dedup slice candidate (class dedup pending the R3c port)"
@@ -20,6 +26,17 @@
     "sha256": "a655e2763a712deeacae3e47fa5be6da7deef86327609cd123246e506ad4b586"
    },
    "seq": 1
+  },
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_gen2.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "54c80f1e6c936f1c73056c1a9ea934d47e605d42a935435c88913b6edba333d1"
+   },
+   "seq": 10
   }
  ],
  "id": "SOLVED:FR_8_1_0_1/28",

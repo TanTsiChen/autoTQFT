@@ -2467,7 +2467,13 @@
  },
  "orbit_size": 8,
  "parent_spine": "SP-5cd6e64c29fb34a7",
- "relations": [],
+ "relations": [
+  {
+   "kind": "reverse_of",
+   "other": "SP-984d474c334caf1c",
+   "other_present": true
+  }
+ ],
  "representative": "SOLVED:FR_8_1_4_1/48/R9",
  "ring": "FR_8_1_4_1",
  "schema": "spine@v1",

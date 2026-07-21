@@ -565,6 +565,7 @@
  "orbit_size": 1,
  "relations": [],
  "representative": "AW:FR_3_1_0_3/cat_2_1_1",
+ "residual_gauge": "trivial",
  "ring": "FR_3_1_0_3",
  "schema": "spine@v1",
  "spine_id": "SP-b0eae06f58b95aee"

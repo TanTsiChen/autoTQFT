@@ -1,0 +1,25 @@
+{
+ "degenerate_R_spines": [
+  "SP-10324e174b47eb68",
+  "SP-2611a8cea2f51692",
+  "SP-4bdb434de9976e07",
+  "SP-7a093d407d426fa7",
+  "SP-a75b3728654cd58a"
+ ],
+ "note": "ADR 0016 D4: the minted braided catalogue is REVERSAL-CLOSED (zero absent reverses across 28 rings). Self-reverse = symmetric braidings (Z2 boson/fermion, group-representation rings). Residual-gauge orders by lattice index via SNF, solutions-free; physics targets all hit (semion<->anti-semion mutual, FR_4_1_0_3 uniform finite:4).",
+ "schema": "spine-edges@v1",
+ "summary": {
+  "f_spine_residuals": {
+   "finite:16": 4,
+   "finite:2": 36,
+   "finite:3": 4,
+   "finite:4": 12,
+   "finite:8": 10,
+   "trivial": 26
+  },
+  "r_spines_no_edge_degenerate_R": 5,
+  "reverse_of_absent": 0,
+  "reverse_of_present": 189,
+  "self_reverse": 45
+ }
+}

@@ -1823,6 +1823,7 @@
  "orbit_size": 4,
  "relations": [],
  "representative": "SOLVED:FR_8_1_4_1/3",
+ "residual_gauge": "finite:4",
  "ring": "FR_8_1_4_1",
  "schema": "spine@v1",
  "spine_id": "SP-bc05333b51d675a0"

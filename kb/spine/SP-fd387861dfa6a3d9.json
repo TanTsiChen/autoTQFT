@@ -1562,7 +1562,13 @@
  },
  "orbit_size": 1,
  "parent_spine": "SP-0fe944e0480536d0",
- "relations": [],
+ "relations": [
+  {
+   "kind": "reverse_of",
+   "other": "SP-fd387861dfa6a3d9",
+   "other_present": true
+  }
+ ],
  "representative": "AW:FR_4_1_0_4/cat_1_1_1",
  "ring": "FR_4_1_0_4",
  "schema": "spine@v1",

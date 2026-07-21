@@ -57,8 +57,9 @@ def _done_keys(results, mode):
             if not line.strip():
                 continue
             row = json.loads(line)
-            if row.get("kind") in _DONEKINDS[mode] and row.get("status") != "TIMEOUT_BUDGET":
-                k = row.get(_KEY[mode])
+            if row.get("kind") in _DONEKINDS[mode] and \
+                    row.get("status") not in ("TIMEOUT_BUDGET", "CHILD_ERROR"):
+                k = row.get(_KEY[mode])                    # error rows are RERUNNABLE, like timeouts
                 if k:
                     done.add(k)
     return done
@@ -79,10 +80,12 @@ def run_item(spec, mode, code, budget, julia, project):
     else:
         cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
+    errtail = ""
     try:
         r = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, timeout=budget)
         if r.returncode != 0:
             status = "CHILD_ERROR"
+            errtail = (r.stderr or r.stdout or "")[-400:]  # the diagnosis must survive the child
     except subprocess.TimeoutExpired:
         status = "TIMEOUT_BUDGET"
     rows = []
@@ -91,9 +94,9 @@ def run_item(spec, mode, code, budget, julia, project):
             if line.strip():
                 rows.append(line.rstrip("\n"))
         os.unlink(frag)
-    if status == "TIMEOUT_BUDGET" or (status == "CHILD_ERROR" and not rows):
-        rows.append(json.dumps({_KEY[mode]: key, "kind": _TKIND[mode],
-                                "status": status, "budget_s": budget}, sort_keys=True))
+    if status != "OK":
+        rows.append(json.dumps({_KEY[mode]: key, "kind": _TKIND[mode], "status": status,
+                                "budget_s": budget, "detail": errtail}, sort_keys=True))
     return key, rows, status
 
 

@@ -22,11 +22,15 @@ def ingest_spines(records_path):
     os.makedirs(spdir, exist_ok=True)
     run = kb_ingest._run_pin(records_path, "spine_mint.jl records (ADR 0016 D5/D7)")
     rows = [json.loads(l) for l in open(records_path) if l.strip()]
-    spines = [r for r in rows if r.get("kind") == "spine"]
+    raw = [r for r in rows if r.get("kind") == "spine"]
     errors = [r for r in rows if r.get("kind") == "spine_error"]
-    ids = [r["spine_id"] for r in spines]
-    if len(ids) != len(set(ids)):
-        raise SystemExit("INGEST REFUSED: duplicate spine ids in records (D5 violation)")
+    byid = {}
+    for r in raw:                                          # identical re-emissions (error-rerun
+        prev = byid.setdefault(r["spine_id"], r)           # overlap) collapse; DIFFERING content
+        if prev != r:                                      # under one id is a D5 violation
+            raise SystemExit("INGEST REFUSED: spine id %s minted with differing content"
+                             % r["spine_id"])
+    spines = list(byid.values())
     entry_files = {json.load(open(os.path.join(objdir, fn)))["id"]: fn
                    for fn in sorted(os.listdir(objdir)) if fn.endswith(".json")}
     plan_spines, plan_entries, changed = {}, {}, []

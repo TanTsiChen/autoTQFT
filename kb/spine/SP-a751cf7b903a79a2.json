@@ -2013,6 +2013,7 @@
  "orbit_size": 2,
  "relations": [],
  "representative": "SOLVED:FR_8_1_6_2/12",
+ "residual_gauge": "finite:2",
  "ring": "FR_8_1_6_2",
  "schema": "spine@v1",
  "spine_id": "SP-a751cf7b903a79a2"

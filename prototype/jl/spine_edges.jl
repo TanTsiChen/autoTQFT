@@ -120,7 +120,15 @@ function main(rings)
         for s in rsp
             e = entryof[s["representative"]]
             obj = Spine._obj(e)
-            F = Spine._table(obj["F"], Val(6))
+            # solver-lane children are NORMALIZED (R + parent ref, no F copy): resolve F
+            # through the parent entry; corpus cat entries carry their own F.
+            F = if haskey(obj, "F") && !isempty(obj["F"])
+                Spine._table(obj["F"], Val(6))
+            else
+                pid = get(e, "parent_id", get(e, "parent", nothing))
+                pid === nothing && continue
+                Spine._table(Spine._obj(entryof[pid])["F"], Val(6))
+            end
             R = Spine._table(get(obj, "R", Dict{String,Any}()), Val(3))
             Rrev = Dict{NTuple{3,String},Nemo.QQBarFieldElem}()
             degen = false

@@ -333,7 +333,8 @@ def ingest_ring_result(result_path, specs_dir):
                                              "ring admits NO categorification (definitive theorem)"},
                 "grades": {},
                 "window": _window("fusion_cat", "engine",
-                                  "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline", _ENGINE_PIN),
+                                  "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline", _ENGINE_PIN,
+                                  budget_s=doc.get("budget_s")),
                 "provenance": {"f_r_origin": "none"},
                 "payload": pay, "payload_sha256": psha,
             }
@@ -341,6 +342,57 @@ def ingest_ring_result(result_path, specs_dir):
                 entry["provenance"]["source"] = src
             plan[fn] = entry
             changed.append(entry["id"])
+    elif doc.get("pentagon", {}).get("status") == "FULL_DATA":
+        # F_PRESENT full-data lane (step 5): an externally supplied, LADDER-VERIFIED (N,F,R)
+        # becomes parent+child entries -- provenance f_r_origin=external_verified carries the
+        # lane; entry shape stays uniform so spine/grade stations treat it like any slice.
+        row = next((b for b in doc.get("braidings", []) if "verdict" in b), None)
+        spath = os.path.join(specs_dir, row["spec"]) if row and row.get("spec") else None
+        if row and spath and os.path.exists(spath):
+            spec = json.load(open(spath))
+            pfn, cfn = "SOLVED__%s__1.json" % ring, "SOLVED__%s__1__R1.json" % ring
+            if not os.path.exists(os.path.join(objdir, pfn)):
+                pay, psha = _payload({"rank": len(spec["labels"]), "labels": spec["labels"],
+                                      "unit": spec["unit"], "N": spec["N"], "F": spec["F"], "R": {}})
+                entry = {
+                    "schema": "kb-entry@v2", "id": "SOLVED:%s/1" % ring, "phase": "debug",
+                    "spine_id": None, "gauge_class": None,
+                    "classification": {"type": "pentagon_PROVED", "profile": "fusion_cat@v1",
+                                       "detail": "external full-data lane: fusion rung held "
+                                                 "inside the verified modular ladder"},
+                    "grades": {},
+                    "window": _window("fusion_cat", "none",
+                                      "Verify.verify_modular full-data ladder via ring_pipeline",
+                                      _ENGINE_PIN, budget_s=doc.get("budget_s")),
+                    "provenance": {"f_r_origin": "external_verified"},
+                    "payload": pay, "payload_sha256": psha,
+                }
+                if src:
+                    entry["provenance"]["source"] = src
+                plan[pfn] = entry
+                changed.append(entry["id"])
+            if not os.path.exists(os.path.join(objdir, cfn)) and cfn not in plan:
+                pe = plan.get(pfn) or json.load(open(os.path.join(objdir, pfn)))
+                pay, psha = _payload({"rank": len(spec["labels"]), "labels": spec["labels"],
+                                      "unit": spec["unit"], "N": spec["N"], "R": spec.get("R", {})})
+                entry = {
+                    "schema": "kb-entry@v2", "id": "SOLVED:%s/1/R1" % ring, "phase": "debug",
+                    "spine_id": None, "gauge_class": None,
+                    "parent_id": pe["id"], "parent_payload_sha256": pe.get("payload_sha256", ""),
+                    "classification": {"type": row["verdict"], "profile": "modular@v1"},
+                    "grades": {},
+                    "window": _window("modular", "none",
+                                      "Verify.verify_modular full-data ladder via ring_pipeline",
+                                      _ENGINE_PIN, budget_s=doc.get("budget_s")),
+                    "provenance": {"f_r_origin": "external_verified",
+                                   "source": pe["provenance"].get("source", {})},
+                    "payload": pay, "payload_sha256": psha,
+                }
+                tw = row.get("twist_h")
+                if tw is not None:
+                    entry["derived"] = {"twist_h": tw}
+                plan[cfn] = entry
+                changed.append(entry["id"])
     else:
         gauge = doc.get("gauge", {})
         nclasses = gauge.get("n_classes")
@@ -382,7 +434,8 @@ def ingest_ring_result(result_path, specs_dir):
                 "grades": {},
                 "window": _window("fusion_cat", "engine" if r4cert else "none",
                                   "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
-                                  "Verify.verify_fusion_category", _ENGINE_PIN),
+                                  "Verify.verify_fusion_category", _ENGINE_PIN,
+                                  budget_s=doc.get("budget_s")),
                 "provenance": {"f_r_origin": "solver"},
                 "payload": pay, "payload_sha256": psha,
             }
@@ -452,7 +505,8 @@ def ingest_ring_result(result_path, specs_dir):
                 "grades": {},
                 "window": _window("modular", "none",
                                   "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
-                                  "Verify.verify_modular classifier", _ENGINE_PIN),
+                                  "Verify.verify_modular classifier", _ENGINE_PIN,
+                                  budget_s=doc.get("budget_s")),
                 "provenance": {"f_r_origin": "solver",
                                "source": pe["provenance"].get("source", {})},
                 "payload": pay, "payload_sha256": psha,
@@ -464,6 +518,41 @@ def ingest_ring_result(result_path, specs_dir):
                     entry["grades"]["closed_loop"] = matcher(ring, tw)
             plan[cfile] = entry
             changed.append(entry["id"])
+        # 4) inline S2: hexagon-completeness grades from the production chain (step 5)
+        for hc in doc.get("hex_completeness", []):
+            if not hc.get("certified"):
+                continue                                   # honest lanes make no claim
+            fn = "SOLVED__%s__%s.json" % (ring, hc["f_k"])
+            e = plan.get(fn)
+            if e is None:
+                p = os.path.join(objdir, fn)
+                if not os.path.exists(p):
+                    continue
+                e = json.load(open(p))
+            grade = ("CERTIFIED: hexagon vdim == extracted == %d (%s)"
+                     % (hc["extracted"], hc["method"]))
+            if e.get("grades", {}).get("braiding_completeness") == grade:
+                continue
+            e.setdefault("grades", {})["braiding_completeness"] = grade
+            w = hc.get("witness")
+            if isinstance(w, dict) and "file" in w:
+                e["grades"]["braiding_completeness_witness"] = {
+                    "file": w["file"], "sha256": w["sha256"],
+                    "replayed": False}                     # the replay STATION flips this, never ingest
+            if fn not in plan:
+                e.setdefault("history", []).append({"seq": None,
+                                                    "changed": ["grades.braiding_completeness"],
+                                                    "run": run})
+            plan[fn] = e
+            if e["id"] not in changed:
+                changed.append(e["id"])
+        cert = doc.get("r4", {})
+        if isinstance(cert.get("witness"), dict) and "file" in cert["witness"]:
+            for fn in list(plan):                          # R4 witness ref rides the new parents
+                if fn.startswith("SOLVED__%s__" % ring) and "__R" not in fn:
+                    plan[fn].setdefault("grades", {})["completeness_witness"] = {
+                        "file": cert["witness"]["file"], "sha256": cert["witness"]["sha256"],
+                        "replayed": False}
 
     if not plan:
         print("ingest-ring-result: %s -> nothing new (idempotent, no event)" % ring)

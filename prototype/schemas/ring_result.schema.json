@@ -1,47 +1,139 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ring_result@v1 -- ring_pipeline single-ring artifact (jl/ring_runner.jl -> ring_pipeline.py)",
-  "type": "object",
-  "required": ["schema", "ring", "object", "gate", "pipeline_status", "f_classes", "braidings", "timings"],
-  "additionalProperties": false,
-  "properties": {
-    "schema": {"const": "ring_result@v1"},
-    "ring": {"type": "string"},
-    "source": {"type": "object", "description": "intake source stamp, passed through opaquely"},
-    "env": {"type": "object", "description": "advisory timing-context stamp (julia/arch/threads/engine pin); no machine or user identifiers; never part of the trust chain"},
-    "object": {
-      "type": "object",
-      "required": ["rank", "labels", "unit", "N"],
-      "properties": {
-        "rank": {"type": "integer", "minimum": 1},
-        "labels": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "unit": {"type": "string"},
-        "N": {"type": "array"}
-      }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "ring_result@v1 -- ring_pipeline single-ring artifact (jl/ring_runner.jl -> ring_pipeline.py)",
+ "type": "object",
+ "required": [
+  "schema",
+  "ring",
+  "object",
+  "gate",
+  "pipeline_status",
+  "f_classes",
+  "braidings",
+  "timings"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "ring_result@v1"
+  },
+  "ring": {
+   "type": "string"
+  },
+  "source": {
+   "type": "object",
+   "description": "intake source stamp, passed through opaquely"
+  },
+  "env": {
+   "type": "object",
+   "description": "advisory timing-context stamp (julia/arch/threads/engine pin); no machine or user identifiers; never part of the trust chain"
+  },
+  "object": {
+   "type": "object",
+   "required": [
+    "rank",
+    "labels",
+    "unit",
+    "N"
+   ],
+   "properties": {
+    "rank": {
+     "type": "integer",
+     "minimum": 1
     },
-    "gate": {
-      "type": "object",
-      "required": ["outcome", "detail"],
-      "properties": {
-        "outcome": {"enum": ["PROVED", "DISPROVED", "INPUT_INVALID", "UNSUPPORTED"]},
-        "detail": {"type": "string"}
-      }
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
     },
-    "pipeline_status": {
-      "enum": ["OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY", "UNRESOLVED"],
-      "description": "OK -> ingest; EMPTY -> NOCAT theorem (product); GATE_FAILED/UNSUPPORTED -> quarantine/annex; UNRESOLVED -> resumable"
+    "unit": {
+     "type": "string"
     },
-    "pentagon": {"type": "object"},
-    "f_classes": {
-      "type": "array",
-      "items": {"type": "object", "required": ["k", "spec", "verdict"]}
+    "N": {
+     "type": "array"
+    }
+   }
+  },
+  "gate": {
+   "type": "object",
+   "required": [
+    "outcome",
+    "detail"
+   ],
+   "properties": {
+    "outcome": {
+     "enum": [
+      "PROVED",
+      "DISPROVED",
+      "INPUT_INVALID",
+      "UNSUPPORTED"
+     ]
     },
-    "gauge": {"type": "object"},
-    "r4": {"type": "object"},
-    "braidings": {
-      "type": "array",
-      "items": {"type": "object", "required": ["f_k"]}
-    },
-    "timings": {"type": "object", "required": ["total_seconds"]}
+    "detail": {
+     "type": "string"
+    }
+   }
+  },
+  "pipeline_status": {
+   "enum": [
+    "OK",
+    "GATE_FAILED",
+    "UNSUPPORTED",
+    "EMPTY",
+    "UNRESOLVED"
+   ],
+   "description": "OK -> ingest; EMPTY -> NOCAT theorem (product); GATE_FAILED/UNSUPPORTED -> quarantine/annex; UNRESOLVED -> resumable"
+  },
+  "pentagon": {
+   "type": "object"
+  },
+  "f_classes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "k",
+     "spec",
+     "verdict"
+    ]
+   }
+  },
+  "gauge": {
+   "type": "object"
+  },
+  "r4": {
+   "type": "object"
+  },
+  "braidings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "f_k"
+    ]
+   }
+  },
+  "timings": {
+   "type": "object",
+   "required": [
+    "total_seconds"
+   ]
+  },
+  "budget_s": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "description": "per-ring wall budget the pipeline ran under (window stamp source)"
+  },
+  "hex_completeness": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "description": "S2 hexagon completeness per certified F-class (inline; witness-emitting)"
   }
+ }
 }

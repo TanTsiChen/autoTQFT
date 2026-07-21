@@ -120,6 +120,7 @@ def main():
     args = ap.parse_args()
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
+    os.environ["RING_BUDGET_S"] = str(args.budget)         # runner records it; the window stamps it
     os.makedirs(args.run, exist_ok=True)
     specs = _collect(args.paths)
     jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(specs)))

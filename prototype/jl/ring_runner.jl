@@ -28,6 +28,7 @@ function main(specpath, outdir)
         # NEVER part of the trust chain, and deliberately free of machine/user identifiers
         "env" => Dict("julia" => string(VERSION), "arch" => string(Sys.ARCH),
                       "cpu_threads" => Sys.CPU_THREADS, "engine_pin" => "prototype/jl Project+Manifest"),
+        "budget_s" => tryparse(Float64, get(ENV, "RING_BUDGET_S", "")),   # window stamp source
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
         res["pipeline_status"] = status
@@ -54,7 +55,9 @@ function main(specpath, outdir)
         tv = @elapsed v = Solve.Verify.verify_modular(specpath)
         res["pentagon"] = Dict("status" => "FULL_DATA", "seconds" => 0.0)
         data = length(v) >= 3 ? v[3] : Dict{String,Any}()
-        push!(res["braidings"], Dict("f_k" => 1, "k" => 1, "spec" => basename(specpath),
+        vspec = joinpath(outdir, "verified_$(ring).json")  # the run's OWN artifact: ingest reads
+        cp(specpath, vspec; force = true)                  # from the run dir, never the intake dir
+        push!(res["braidings"], Dict("f_k" => 1, "k" => 1, "spec" => basename(vspec),
                                      "verdict" => String(v[1]), "detail" => v[2],
                                      "twist_h" => get(data, "twist_h", nothing),
                                      "seconds" => round(tv, digits = 2)))
@@ -95,7 +98,9 @@ function main(specpath, outdir)
         end
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2))
-        tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols))
+        wd = get(ENV, "WITNESS_DIR", "")                   # inline witness@v1 emission (step 5)
+        wp = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "r4.json"))
+        tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols); witness = wp)
         cert["seconds"] = round(tr, digits = 2)
         res["r4"] = cert                                   # completeness: "these k are ALL" is proved, not asserted
         certidx = [Int(r["k"]) for r in res["f_classes"] if r["verdict"] == "PROVED"]
@@ -144,6 +149,14 @@ function main(specpath, outdir)
                                              "twist_h" => get(data, "twist_h", nothing),
                                              "seconds" => secs))
             end
+            # S2 in the PRODUCTION chain: hexagon completeness per certified F (the middle
+            # quantifier is certified inline, not left to a separate campaign)
+            wd = get(ENV, "WITNESS_DIR", "")
+            wh = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "hex_$k.json"))
+            tc = @elapsed hc = Solve.hexagon_completeness(labels, unit, Nd, ft, length(hs); witness = wh)
+            hc["seconds"] = round(tc, digits = 2)
+            hc["f_k"] = k
+            push!(get!(res, "hex_completeness", Any[]), hc)
         end
     end
     emit("OK")

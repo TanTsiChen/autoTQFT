@@ -56,6 +56,24 @@ def main(results, replay, manifest, ringdir, hexdir, out):
                                    "SparsePolys chain -- no sampling"},
     }
     json.dump(doc, open(out, "w"), indent=1, sort_keys=True)
+    # campaign artifacts are EVIDENCE: archive to the durable data home when configured
+    # (scratch dirs die with the machine; the quarantine-durability principle, step 5)
+    home = os.environ.get("AUTOTQFT_DATA")
+    if home:
+        import shutil
+        import tarfile
+        gen = json.load(open(manifest))
+        tag = "s2-gen%s-%s" % (gen.get("generation", "x"), gen.get("code_snapshot", "unknown"))
+        dst = os.path.join(os.path.expanduser(home), "campaigns", tag)
+        os.makedirs(dst, exist_ok=True)
+        for p in (results, replay, manifest, out):
+            if p != "-" and os.path.exists(p):
+                shutil.copy2(p, dst)
+        wdir = os.path.join(os.path.dirname(results), "witnesses")
+        if os.path.isdir(wdir):
+            with tarfile.open(os.path.join(dst, "witnesses.tar.gz"), "w:gz") as tf:
+                tf.add(wdir, arcname="witnesses")
+        print("archived campaign evidence ->", dst)
     print("harvest ->", out)
     print(json.dumps({k: doc[k] for k in ("coverage",)}, sort_keys=True))
     print("strata:", doc["strata"]["outcomes"], " hex:", doc["hex"]["outcomes"],

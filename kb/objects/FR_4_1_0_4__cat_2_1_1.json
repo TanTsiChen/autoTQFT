@@ -4,8 +4,94 @@
   "type": "premodular_nonunitary"
  },
  "grades": {
-  "closed_loop": "NOT_MODULAR"
+  "closed_loop": "NOT_MODULAR",
+  "strata": "CERTIFIED_MODULI: every {pentagon, pivot=0} locus empty after bubble saturation (14 pivots) -- the slice reaches every nondegenerate orbit",
+  "strata_witnesses": [
+   {
+    "file": "strata_pivot10.json",
+    "replayed": true,
+    "sha256": "8a20c673a88b0b95bf33297fe5e1dd4e75e9347111630bff5cd3c164d814635d"
+   },
+   {
+    "file": "strata_pivot18.json",
+    "replayed": true,
+    "sha256": "9b233a26fc35b6760cedc690f7fc46361c1655f73c30c187b5e3df8c63e6a139"
+   },
+   {
+    "file": "strata_pivot19.json",
+    "replayed": true,
+    "sha256": "b928444ec8d6f1ab497586e43c927d609fa33cc1f719977285246a74ee7b62bb"
+   },
+   {
+    "file": "strata_pivot2.json",
+    "replayed": true,
+    "sha256": "5aa9eaa4c6a9e2cea46f1713512ebb0ce5ffd34b8ce043a5a43304ca1d4296eb"
+   },
+   {
+    "file": "strata_pivot20.json",
+    "replayed": true,
+    "sha256": "ed7e3efdf4f47543aac1d4573a2851ac95ba5d9f26399d0c7488dd7d7008f181"
+   },
+   {
+    "file": "strata_pivot21.json",
+    "replayed": true,
+    "sha256": "fc5adaa88c08620c2fa65aea6394d7229cc3200869a90909263b5b7e184d4050"
+   },
+   {
+    "file": "strata_pivot31.json",
+    "replayed": true,
+    "sha256": "81006e20041df7c73cab31b4ad574cf6c48a5d66672c48faa3b208d85b96b6bb"
+   },
+   {
+    "file": "strata_pivot32.json",
+    "replayed": true,
+    "sha256": "5ae24653c963f3696786fae189edc83b3433667489327040da0ba7ff457f4edf"
+   },
+   {
+    "file": "strata_pivot4.json",
+    "replayed": true,
+    "sha256": "3b2869c04785cade9b7ff734f8feec054887fcafbe6f8cf60182e3d196a42a53"
+   },
+   {
+    "file": "strata_pivot5.json",
+    "replayed": true,
+    "sha256": "b0516323f3b229f4ebec872a0a023a5b6920c0bb1715aa0c7c4ff826f500aa92"
+   },
+   {
+    "file": "strata_pivot6.json",
+    "replayed": true,
+    "sha256": "8342644ba284fb2834b2b81f2078cbdcce3500fc7d40d160bf69db848b291acf"
+   },
+   {
+    "file": "strata_pivot7.json",
+    "replayed": true,
+    "sha256": "c981162075fa154a3294f2118b50fabb7a043b7fdc1ded3654232dd973582d4e"
+   },
+   {
+    "file": "strata_pivot8.json",
+    "replayed": true,
+    "sha256": "51e243fc0bc5cfac9c0007a0f0a1ae25559a4af18b8183fefcbd1c6933bc1aa0"
+   },
+   {
+    "file": "strata_pivot9.json",
+    "replayed": true,
+    "sha256": "c140a0f7f685af719988f4c7831d6d21e8e13106c5556107f3626ccdd7d71c0f"
+   }
+  ]
  },
+ "history": [
+  {
+   "changed": [
+    "grades.s2"
+   ],
+   "run": {
+    "artifact": "results_merged.jsonl",
+    "note": "S2 certificate campaign results (strata + hexagon completeness)",
+    "sha256": "e04258bdf282b7b29ff00081f4edc9021ec81c156c6765253f92f5a0bfdda509"
+   },
+   "seq": 14
+  }
+ ],
  "id": "AW:FR_4_1_0_4/cat_2_1_1",
  "object": {
   "F": {

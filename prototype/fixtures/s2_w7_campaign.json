@@ -1,0 +1,82 @@
+{
+ "coverage": {
+  "hex": "235/235 exactly-once",
+  "strata": "23/23 exactly-once"
+ },
+ "generation": {
+  "budgets": {
+   "ring": 5400
+  },
+  "code_snapshot": "2c7d298",
+  "generation": 3,
+  "purpose": "W7 knife campaign: the 9 strata wall rings",
+  "results": "results_gen3.jsonl",
+  "witnesses": "witnesses/"
+ },
+ "hex": {
+  "outcomes": {
+   "TIMEOUT_BUDGET": 18,
+   "certified": 217
+  },
+  "timeout_inputs": [
+   "solved_FR_8_1_0_1_102",
+   "solved_FR_8_1_0_1_103",
+   "solved_FR_8_1_0_1_125",
+   "solved_FR_8_1_0_1_128",
+   "solved_FR_8_1_0_1_26",
+   "solved_FR_8_1_0_1_27",
+   "solved_FR_9_1_8_2_1",
+   "solved_FR_9_1_8_2_10",
+   "solved_FR_9_1_8_2_11",
+   "solved_FR_9_1_8_2_12",
+   "solved_FR_9_1_8_2_13",
+   "solved_FR_9_1_8_2_14",
+   "solved_FR_9_1_8_2_15",
+   "solved_FR_9_1_8_2_16",
+   "solved_FR_9_1_8_2_17",
+   "solved_FR_9_1_8_2_18",
+   "solved_FR_9_1_8_2_19",
+   "solved_FR_9_1_8_2_2"
+  ]
+ },
+ "schema": "s2-campaign-harvest@v1",
+ "strata": {
+  "certified_rings": [
+   "FR_1_1_0_1",
+   "FR_2_1_0_1",
+   "FR_2_1_0_2",
+   "FR_3_1_0_1",
+   "FR_3_1_0_2",
+   "FR_3_1_0_3",
+   "FR_3_1_2_1",
+   "FR_4_1_0_1",
+   "FR_4_1_0_2",
+   "FR_4_1_0_3",
+   "FR_4_1_0_4",
+   "FR_4_1_2_1",
+   "FR_4_1_2_2",
+   "FR_4_1_2_3",
+   "FR_5_1_0_1",
+   "FR_5_1_0_2",
+   "FR_5_1_0_4",
+   "FR_5_1_2_1",
+   "FR_5_1_4_1"
+  ],
+  "outcomes": {
+   "TIMEOUT_BUDGET": 4,
+   "certified": 19
+  },
+  "timeout_rings": [
+   "FR_4_1_0_5",
+   "FR_4_1_2_4",
+   "FR_5_1_0_3",
+   "FR_5_1_2_3"
+  ]
+ },
+ "witness_replay": {
+  "failures": [],
+  "note": "every emitted witness replayed through the engine-free SparsePolys chain -- no sampling",
+  "replayed_ok": 353,
+  "total": 353
+ }
+}

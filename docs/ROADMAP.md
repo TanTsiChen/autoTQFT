@@ -110,13 +110,7 @@ D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumera
 (96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1
 spine minting TIMEOUT at 7200s (128 parents × 4096 children joint sweep; harvested F-orbits are
 final, remainder resumes loss-free; knife = children-sharded minting over the campaign driver); W6 multiplicity → S4/#49;
-W7 (2026-07-21, gen-2 campaign finding) STRATA scaling — 9 of 23 rings (FR_4_1_0_4/5,
-FR_4_1_2_4, FR_5_1_0_1–4, FR_5_1_2_1/3) blow an 1800s per-ring budget on the UNGAUGED pentagon
-ideal + bubble saturation, and gen-1 evidence (FR_4_1_0_4: 2h07 unfinished) says bigger budgets
-alone won't crack them — a METHOD wall, not a knob: candidate knives = per-pivot process
-parallelism (each pivot locus is an independent ideal), smarter saturation (staged bub factors),
-or replacing the Groebner saturation entirely by the witness-side `bub^s ∈ I` membership search
-(emptiness needs ONE cofactor identity, not a full GB). Honest state: 14/23 certified, 9
+W7 STRATA scaling — BROKEN by the bounded-membership knife (2026-07-21): degree-bounded std + lift_std-tracked cofactors certify emptiness in seconds where the full Groebner ran 2h+ (FR_4_1_0_4: 14/14 pivots at degBound=2, s=1; gen-3 campaign broke 5 of the 9 wall rings, every witness engine-free replayed 353/353). RESIDUE (4 rings): FR_4_1_0_5, FR_4_1_2_4, FR_5_1_0_3, FR_5_1_2_3 — knife ladder db<=4 misses and the full-std fallback burns the budget; next: deeper ladder (db 6-8, s to 16) in knife-only mode to separate 'needs deeper bound' from 'honestly surviving stratum' (the latter is catalogue content). Honest state: 14/23 certified, 9
 TIMEOUT rows (resumable).
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base

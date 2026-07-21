@@ -57,6 +57,24 @@ non-semisimple, higher dimensions.
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
+**THE MASTER METRIC — the union bar (the lead's quantifier, 2026-07-22, PRECISIFIED):**
+the Stage-I theory-side PASS TEST is BLIND REPRODUCTION + CROSS-CHECK — strictly WEAKER than
+universal enumeration: (1) the production chain runs with ZERO external-DB input (clean-room);
+(2) its output must CONTAIN every cat of the AW∪GH∪Kac union as our own self-produced entries;
+(3) mechanical cross-check leaves every union cat in exactly one of two states — REPRODUCED or
+REFUTED-with-proof — never a third; (4) object-level S/T records (incl. the GH rank-165+ tail)
+take the CHECK lane (admissibility + matching), not the reproduce lane; (5) full-scope
+exhaustion certificates (rings, R4/strata, hexagon) are the CATALOGUE'S OWN content — what
+makes it more than a mirror — but are NOT the gate. Honest lanes must be EMPTY over the union
+at the gate. Current truth: rings 353/353 blind-reproduced+cross-checked; union cats r1-7
+verdicted (16 refutation theorems), r8-9 partial; object-level check lane 113/564, with 452
+rows needing per-row wall attribution and the any-rank admissibility campaign registered.
+
+**Enforcement — the NO-LEAK audit (`prototype/coverage_audit.py`):** every tracked set must
+partition into DEFINITIVE + NAMED-DEFERRED with zero third-state items; the audit is RED until
+then, red audits block step closures and the DONE gate, and the red list IS the todo inventory
+(no progress claim outranks it).
+
 **Stage-I DONE gate:** ring list self-enumerated with exhaustion certificate; F-level and
 braiding-level completeness constructive (certificates, not empirics); multiplicity lifted; the
 E2E clean-room replay green; genesis shipped; the external-DB validation archived as the FINAL
@@ -88,7 +106,7 @@ stated generally for this.
 | Mechanization (no human/LLM in the data path, incl. transfer; logs never data carriers) | ✅ operative; log-bridge retirement pending |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
 | Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
-| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅; `sources/manifest.json` ✅; SPINE CANON minted (297 spines / 30 rings, 29 exact-cover, D7 reconciled, D4 reversal edges + residual-gauge orders) + kb_index ✅ |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅; `sources/manifest.json` ✅; SPINE CANON machinery ✅ (D5/D7 exact, D4 reversal edges, residual-gauge orders, 353/353 witness replays); coverage ❗OPEN: ring-level 29/30 but ENTRY-level 19.3% (1012/5235 — FR_8_1_0_1 alone holds 4224 entries, 1 covered; its children-sharded mint is the W5 knife). The step CLOSES at 100% entry cover, not before. + kb_index ✅ |
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |

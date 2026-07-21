@@ -113,6 +113,10 @@ The general rules:
    budget and no resume marker, and one ring ground a single core for ~2h.) The construction
    plan names each step's execution harness EXPLICITLY — "which driver" is part of the design,
    never an at-launch improvisation.
+9b. **A step "closes" at its QUANTIFIED claim, counted in the finest unit.** "29/30
+   rings" hid 19.3% entry-level spine coverage (one ring held 81% of all entries). Progress
+   accounting uses the deliverable's own quantifier -- entries, not containers -- and a step
+   with ANY residue stays OPEN; residues move to named walls but never flip the step's state.
 10. **Campaign isolation.** Long-running campaigns launch from CODE SNAPSHOTS pinned to a commit
    (`git archive <sha>`), never from the mutable working tree — a multi-phase campaign's later
    phases start fresh processes that would otherwise load mid-edit code, silently mixing two code

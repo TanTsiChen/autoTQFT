@@ -122,6 +122,13 @@ The general rules:
    one campaign generation: on relaunch, previous writers are confirmed dead by literal PID
    before a results file is reused, and a mixed-generation file is truncated, never merged.
    Every campaign artifact records the code snapshot's commit sha.
+   HOST-SIDE ADDENDUM (2026-07-21, empirically forced): the agent host's task tree reaps
+   long-running background tasks on events unrelated to the task (observed: 16-min tasks
+   killed while a 3.4h sibling completed; no OS memory kills logged). Campaigns expected to
+   run beyond ~10 minutes therefore launch DETACHED from the host task tree (nohup/setsid,
+   reparented to init) with a re-armable sentinel for self-monitoring; host-tree background
+   tasks are for short jobs only. The resume machinery (markers, exclusive sinks) makes any
+   surviving kill a bounded single-item loss, never a campaign loss.
 
 Current instantiations (examples, not the rules): the categorification ladder's parallel unit is
 `object × branch` with the trust chain serial within a branch (rules 1–2); R4/gauge-class are

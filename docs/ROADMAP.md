@@ -107,7 +107,9 @@ W1 six Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4, FR_7_1_2
 sysimage, bigger budgets, elimination strategy; W2 deep-real recognition (36 cats,
 probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
 D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
-(96/142) → FP-positivity pruning + partial-exhaustion budgets; W6 multiplicity → S4/#49;
+(96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1
+spine minting TIMEOUT at 7200s (128 parents × 4096 children joint sweep; harvested F-orbits are
+final, remainder resumes loss-free; knife = children-sharded minting over the campaign driver); W6 multiplicity → S4/#49;
 W7 (2026-07-21, gen-2 campaign finding) STRATA scaling — 9 of 23 rings (FR_4_1_0_4/5,
 FR_4_1_2_4, FR_5_1_0_1–4, FR_5_1_2_1/3) blow an 1800s per-ring budget on the UNGAUGED pentagon
 ideal + bubble saturation, and gen-1 evidence (FR_4_1_0_4: 2h07 unfinished) says bigger budgets

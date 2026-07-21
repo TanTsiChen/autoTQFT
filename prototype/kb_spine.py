@@ -46,6 +46,14 @@ def ingest_spines(records_path):
         old = os.path.join(spdir, fn)
         if os.path.exists(old):
             prev = json.load(open(old))
+            # STATION fields survive a re-mint: the spine id is content-derived, so an
+            # identical id means the same orbit -- edges/residuals computed for it stay valid.
+            # (The bug this fixes: a re-ingest of mint records clobbered every relations[] and
+            # residual_gauge written by the edges station.)
+            if prev.get("relations"):
+                doc["relations"] = prev["relations"]
+            if "residual_gauge" in prev:
+                doc["residual_gauge"] = prev["residual_gauge"]
             prev_cmp = {k: v for k, v in prev.items() if k != "minted_by"}
             new_cmp = {k: v for k, v in doc.items() if k != "minted_by"}
             if prev_cmp == new_cmp:

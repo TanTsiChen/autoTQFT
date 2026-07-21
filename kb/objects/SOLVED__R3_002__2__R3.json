@@ -1,0 +1,170 @@
+{
+ "classification": {
+  "profile": "modular@v1",
+  "type": "premodular"
+ },
+ "derived": {
+  "twist_h": [
+   0.0,
+   0.0,
+   0.33333333333333337
+  ]
+ },
+ "gauge_class": null,
+ "grades": {},
+ "id": "SOLVED:R3_002/2/R3",
+ "parent_id": "SOLVED:R3_002/2",
+ "parent_payload_sha256": "abc72cea9f82b3b1403800498bc2fed5d6247854582a42a987ad838cadabda91",
+ "payload": {
+  "object": {
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "1",
+     "3",
+     "3",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "1",
+     1
+    ],
+    [
+     "2",
+     "3",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "1",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "2",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "1",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "2",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "3",
+     1
+    ]
+   ],
+   "R": {
+    "2|2|1": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "2|3|3": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "3|2|3": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "3|3|1": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": -0.8660254037844386,
+     "re": -0.5
+    },
+    "3|3|2": {
+     "coeffs": [
+      1,
+      -1,
+      1
+     ],
+     "im": 0.8660254037844386,
+     "re": 0.5
+    },
+    "3|3|3": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": 0.8660254037844386,
+     "re": -0.5
+    }
+   },
+   "labels": [
+    "1",
+    "2",
+    "3"
+   ],
+   "rank": 3,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "7fd7b53e552cddfd673af7135a18a5e8679035cda8493d73a0b88742b0ec1a7b",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver",
+  "source": {}
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> Verify.verify_modular classifier"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "none",
+   "outcome": "full",
+   "rung": "modular"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

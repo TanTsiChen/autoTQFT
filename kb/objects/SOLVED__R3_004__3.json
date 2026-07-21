@@ -1,0 +1,188 @@
+{
+ "classification": {
+  "detail": "certified by ring_pipeline (rung-0 gate + pentagon + M1); gauge class 3 of 3 (kernel invariants)",
+  "profile": "fusion_cat@v1",
+  "type": "pentagon_PROVED"
+ },
+ "gauge_class": {
+  "invariants_sha256": null,
+  "members": [
+   "3"
+  ],
+  "orbit_size": 1,
+  "representative": "3",
+  "representative_rule": "min-slice-index@v0 (D4 lex-canonical arrives with spine, step 4)",
+  "residual_gauge": "unresolved"
+ },
+ "grades": {
+  "braiding_completeness": "CERTIFIED: hexagon vdim == extracted == 0 (inconsistent (no braidings))",
+  "braiding_completeness_witness": {
+   "file": "hex_3.json",
+   "replayed": false,
+   "sha256": "5866c0640e8a654273b797d211bbfa1a38c8f1c56ec91d57a6a94787abbb38a7"
+  },
+  "completeness": "CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == 3 (vdim == extracted (no multiplicity; radical not needed))"
+ },
+ "id": "SOLVED:R3_004/3",
+ "payload": {
+  "object": {
+   "F": {
+    "2|2|2|1|3|3": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "2|2|3|2|3|1": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "2|3|2|2|1|1": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": 0.8660254037844386,
+     "re": -0.5
+    },
+    "2|3|3|3|1|2": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": -0.8660254037844386,
+     "re": -0.5
+    },
+    "3|2|2|2|1|3": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": 0.8660254037844386,
+     "re": -0.5
+    },
+    "3|2|3|3|1|1": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": -0.8660254037844386,
+     "re": -0.5
+    },
+    "3|3|2|3|2|1": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": 0.8660254037844386,
+     "re": -0.5
+    },
+    "3|3|3|1|2|2": {
+     "coeffs": [
+      1,
+      1,
+      1
+     ],
+     "im": -0.8660254037844386,
+     "re": -0.5
+    }
+   },
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "1",
+     "3",
+     "3",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "3",
+     1
+    ],
+    [
+     "2",
+     "3",
+     "1",
+     1
+    ],
+    [
+     "3",
+     "1",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "2",
+     "1",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "2",
+     1
+    ]
+   ],
+   "R": {},
+   "labels": [
+    "1",
+    "2",
+    "3"
+   ],
+   "rank": 3,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "f9b0bbc44c1b36258191b43f1e9786506d67cef658473112e854a2d6f112233a",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver"
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by Verify.verify_fusion_category"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "engine",
+   "outcome": "full",
+   "rung": "fusion_cat"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

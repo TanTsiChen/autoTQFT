@@ -1,0 +1,97 @@
+{
+ "classification": {
+  "detail": "certified by ring_pipeline (rung-0 gate + pentagon + M1); gauge class 2 of 2 (kernel invariants)",
+  "profile": "fusion_cat@v1",
+  "type": "pentagon_PROVED"
+ },
+ "gauge_class": {
+  "invariants_sha256": null,
+  "members": [
+   "2"
+  ],
+  "orbit_size": 1,
+  "representative": "2",
+  "representative_rule": "min-slice-index@v0 (D4 lex-canonical arrives with spine, step 4)",
+  "residual_gauge": "unresolved"
+ },
+ "grades": {
+  "braiding_completeness": "CERTIFIED: hexagon vdim == extracted == 2 (vdim == extracted (no multiplicity; radical not needed))",
+  "braiding_completeness_witness": {
+   "file": "hex_2.json",
+   "replayed": false,
+   "sha256": "d98811d32ef5faa0b2d40a233f17eed50e47d50c212898b8ffc9a4a74f27191d"
+  },
+  "completeness": "CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == 2 (vdim == extracted (no multiplicity; radical not needed))"
+ },
+ "id": "SOLVED:R2_001/2",
+ "payload": {
+  "object": {
+   "F": {
+    "2|2|2|2|1|1": {
+     "rat": [
+      -1,
+      1
+     ]
+    }
+   },
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "1",
+     1
+    ]
+   ],
+   "R": {},
+   "labels": [
+    "1",
+    "2"
+   ],
+   "rank": 2,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "83cdb7b8408957c38ca140dad0870f6bb66524ea1cad837324baeba7eacbd077",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver"
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by Verify.verify_fusion_category"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "engine",
+   "outcome": "full",
+   "rung": "fusion_cat"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

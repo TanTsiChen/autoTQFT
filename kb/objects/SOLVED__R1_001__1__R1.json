@@ -1,0 +1,55 @@
+{
+ "classification": {
+  "profile": "modular@v1",
+  "type": "fusion"
+ },
+ "gauge_class": null,
+ "grades": {},
+ "id": "SOLVED:R1_001/1/R1",
+ "parent_id": "SOLVED:R1_001/1",
+ "parent_payload_sha256": "1a995e2356cfe235c05aea7ac1800c446ce5bd3c27be22b345c6c23b160d1a5c",
+ "payload": {
+  "object": {
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ]
+   ],
+   "R": {},
+   "labels": [
+    "1"
+   ],
+   "rank": 1,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "95be983e0d2dc6f37a78e42a6144c577c50b9f9966f054cf38b22f9234ec0d0c",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver",
+  "source": {}
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> Verify.verify_modular classifier"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "none",
+   "outcome": "full",
+   "rung": "modular"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

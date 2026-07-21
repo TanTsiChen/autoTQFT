@@ -1,0 +1,231 @@
+{
+ "classification": {
+  "profile": "modular@v1",
+  "type": "UMTC"
+ },
+ "derived": {
+  "twist_h": [
+   0.0,
+   0.375,
+   0.375,
+   0.5
+  ]
+ },
+ "gauge_class": null,
+ "grades": {},
+ "id": "SOLVED:R4_007/5/R4",
+ "parent_id": "SOLVED:R4_007/5",
+ "parent_payload_sha256": "a7aef70eb93259b689a08f8765b3b084a8ec9829d6006cb1cad15676986cdea9",
+ "payload": {
+  "object": {
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "1",
+     "3",
+     "3",
+     1
+    ],
+    [
+     "1",
+     "4",
+     "4",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "1",
+     1
+    ],
+    [
+     "2",
+     "3",
+     "4",
+     1
+    ],
+    [
+     "2",
+     "4",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "1",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "2",
+     "4",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "2",
+     1
+    ],
+    [
+     "3",
+     "4",
+     "1",
+     1
+    ],
+    [
+     "4",
+     "1",
+     "4",
+     1
+    ],
+    [
+     "4",
+     "2",
+     "3",
+     1
+    ],
+    [
+     "4",
+     "3",
+     "1",
+     1
+    ],
+    [
+     "4",
+     "4",
+     "2",
+     1
+    ]
+   ],
+   "R": {
+    "2|2|1": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "2|3|4": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "2|4|3": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "3|2|4": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "3|3|2": {
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "im": 0.7071067811865476,
+     "re": -0.7071067811865476
+    },
+    "3|4|1": {
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "im": 0.7071067811865476,
+     "re": -0.7071067811865476
+    },
+    "4|2|3": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "4|3|1": {
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "im": -0.7071067811865476,
+     "re": 0.7071067811865476
+    },
+    "4|4|2": {
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "im": 0.7071067811865476,
+     "re": -0.7071067811865476
+    }
+   },
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "rank": 4,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "df6d8c858a76eb88e18c990eef7f52c32a4877d9eadb91bce365336e92ba015a",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver",
+  "source": {}
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> Verify.verify_modular classifier"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "none",
+   "outcome": "full",
+   "rung": "modular"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

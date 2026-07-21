@@ -1,0 +1,136 @@
+{
+ "classification": {
+  "detail": "certified by ring_pipeline (rung-0 gate + pentagon + M1); gauge class 1 of 2 (kernel invariants)",
+  "profile": "fusion_cat@v1",
+  "type": "pentagon_PROVED"
+ },
+ "gauge_class": {
+  "invariants_sha256": null,
+  "members": [
+   "1"
+  ],
+  "orbit_size": 1,
+  "representative": "1",
+  "representative_rule": "min-slice-index@v0 (D4 lex-canonical arrives with spine, step 4)",
+  "residual_gauge": "unresolved"
+ },
+ "grades": {
+  "braiding_completeness": "CERTIFIED: hexagon vdim == extracted == 2 (vdim == extracted (no multiplicity; radical not needed))",
+  "braiding_completeness_witness": {
+   "file": "hex_1.json",
+   "replayed": false,
+   "sha256": "bd41da0e88b4b275303342cde32075e9e7b06872c949aa44a7fc05f68d9bee26"
+  },
+  "completeness": "CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == 2 (vdim == extracted (no multiplicity; radical not needed))"
+ },
+ "id": "SOLVED:R2_002/1",
+ "payload": {
+  "object": {
+   "F": {
+    "2|2|2|1|2|2": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "2|2|2|2|1|1": {
+     "coeffs": [
+      -1,
+      1,
+      1
+     ],
+     "im": 0.0,
+     "re": -1.618033988749895
+    },
+    "2|2|2|2|1|2": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "2|2|2|2|2|1": {
+     "coeffs": [
+      -1,
+      1,
+      1
+     ],
+     "im": 0.0,
+     "re": -1.618033988749895
+    },
+    "2|2|2|2|2|2": {
+     "coeffs": [
+      -1,
+      -1,
+      1
+     ],
+     "im": 0.0,
+     "re": 1.618033988749895
+    }
+   },
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "1",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "2",
+     1
+    ]
+   ],
+   "R": {},
+   "labels": [
+    "1",
+    "2"
+   ],
+   "rank": 2,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "0c67d49a019f10c01a2f90b583ee38414f5594022d52d3136a2a88de163de033",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver"
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by Verify.verify_fusion_category"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "engine",
+   "outcome": "full",
+   "rung": "fusion_cat"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

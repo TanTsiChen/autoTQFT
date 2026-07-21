@@ -1,0 +1,223 @@
+{
+ "classification": {
+  "profile": "modular@v1",
+  "type": "premodular"
+ },
+ "derived": {
+  "twist_h": [
+   0.0,
+   0.25,
+   0.5,
+   0.75
+  ]
+ },
+ "gauge_class": null,
+ "grades": {},
+ "id": "SOLVED:R4_001/5/R2",
+ "parent_id": "SOLVED:R4_001/5",
+ "parent_payload_sha256": "75809db31b1d793004cd3458861b461668dae4d6539907353757864117f46a99",
+ "payload": {
+  "object": {
+   "N": [
+    [
+     "1",
+     "1",
+     "1",
+     1
+    ],
+    [
+     "1",
+     "2",
+     "2",
+     1
+    ],
+    [
+     "1",
+     "3",
+     "3",
+     1
+    ],
+    [
+     "1",
+     "4",
+     "4",
+     1
+    ],
+    [
+     "2",
+     "1",
+     "2",
+     1
+    ],
+    [
+     "2",
+     "2",
+     "1",
+     1
+    ],
+    [
+     "2",
+     "3",
+     "4",
+     1
+    ],
+    [
+     "2",
+     "4",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "1",
+     "3",
+     1
+    ],
+    [
+     "3",
+     "2",
+     "4",
+     1
+    ],
+    [
+     "3",
+     "3",
+     "1",
+     1
+    ],
+    [
+     "3",
+     "4",
+     "2",
+     1
+    ],
+    [
+     "4",
+     "1",
+     "4",
+     1
+    ],
+    [
+     "4",
+     "2",
+     "3",
+     1
+    ],
+    [
+     "4",
+     "3",
+     "2",
+     1
+    ],
+    [
+     "4",
+     "4",
+     "1",
+     1
+    ]
+   ],
+   "R": {
+    "2|2|1": {
+     "coeffs": [
+      1,
+      0,
+      1
+     ],
+     "im": 1.0,
+     "re": 0.0
+    },
+    "2|3|4": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "2|4|3": {
+     "coeffs": [
+      1,
+      0,
+      1
+     ],
+     "im": -1.0,
+     "re": 0.0
+    },
+    "3|2|4": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "3|3|1": {
+     "rat": [
+      -1,
+      1
+     ]
+    },
+    "3|4|2": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "4|2|3": {
+     "coeffs": [
+      1,
+      0,
+      1
+     ],
+     "im": -1.0,
+     "re": 0.0
+    },
+    "4|3|2": {
+     "rat": [
+      1,
+      1
+     ]
+    },
+    "4|4|1": {
+     "coeffs": [
+      1,
+      0,
+      1
+     ],
+     "im": -1.0,
+     "re": 0.0
+    }
+   },
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "rank": 4,
+   "unit": "1"
+  },
+  "object_schema": "umtc-v1"
+ },
+ "payload_sha256": "79d9df80b1d18b2223120fb2de8b9722d34c3aef2e6248325e7b656c97429e05",
+ "phase": "debug",
+ "provenance": {
+  "f_r_origin": "solver",
+  "source": {}
+ },
+ "schema": "kb-entry@v2",
+ "spine_id": null,
+ "window": {
+  "engine": {
+   "pin": "prototype/jl Project+Manifest",
+   "stack": "Solve.solve_hexagon (Singular over Q(zeta_N)) -> Verify.verify_modular classifier"
+  },
+  "reach": {
+   "budget_s": 900.0,
+   "completeness": "none",
+   "outcome": "full",
+   "rung": "modular"
+  },
+  "ruleset": "autotqft-rules@0.1",
+  "scope_caveats": [
+   "multiplicity-free",
+   "skeletal"
+  ]
+ }
+}

@@ -111,21 +111,49 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
 end
 
 """Emit an EMPTINESS witness: find s with bub^s in <gens> (s = 0 / bub = 1 for a plain unit
-ideal), lift the single cofactor row, and re-verify the identity in-engine before writing."""
+ideal), lift the single cofactor row, and re-verify the identity in-engine before writing.
+`degBound`: compute under a Singular degree bound (the W7 knife -- the bounded std is orders of
+magnitude cheaper than the full one, and SOUNDNESS is untouched: the in-engine identity check
+plus the engine-free replay validate the certificate regardless of GB completeness)."""
 function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String,
-                    gauge_fixed::Bool = false, pivot_index = nothing, K = nothing, conductor::Int = 1)
+                    gauge_fixed::Bool = false, pivot_index = nothing, K = nothing,
+                    conductor::Int = 1, degBound = nothing)
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
     I = Singular.Ideal(R, gens)
-    G = Singular.std(I)
+    if degBound === nothing
+        G = Singular.std(I)
+        Tm = nothing
+    else
+        # the W7 pipeline: lift_std TRACKS the transformation (G = I*Tm) during the BOUNDED
+        # computation -- a plain bounded lift() explodes (its internal module GB ignores the
+        # bound's benefit; observed: 90 min without finishing one pivot)
+        G, Tm = Singular.with_degBound(() -> Singular.lift_std(I), degBound)
+    end
     s = nothing
     for cand in 0:(isone(b) ? 0 : smax)
         if iszero(Singular.reduce(b^cand, G)); s = cand; break; end
     end
     s === nothing && error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
     p = b^s
-    row = _lift_rows(I, Singular.Ideal(R, [p]))[1]
+    row = if Tm === nothing
+        _lift_rows(I, Singular.Ideal(R, [p]))[1]
+    else                                                   # cofactors = Tm * division-quotient
+        Q, rest, uu = Singular.division(Singular.Ideal(R, [p]), G)
+        iszero(rest[1]) || error("bounded division left a remainder (raise degBound)")
+        uv = Array(uu[1])
+        isone(uv[1]) || error("division unit != 1 (unsupported normalization)")
+        q = Array(Q[1])
+        [begin
+             acc = zero(R)
+             for j in 1:Singular.ngens(G)
+                 (iszero(q[j]) || iszero(Tm[i, j])) && continue
+                 acc += Tm[i, j] * q[j]
+             end
+             acc
+         end for i in 1:length(gens)]
+    end
     acc = zero(R)
     for (i, c) in enumerate(row); acc += c * gens[i]; end
     acc == p || error("cofactor identity failed in-engine (lift misuse)")

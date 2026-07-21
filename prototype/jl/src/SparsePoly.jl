@@ -53,7 +53,8 @@ function Base.:*(a::SPoly{T}, b::SPoly{T}) where {T}
     end
     SPoly{T}(a.nv, _norm!(d))
 end
-Base.:^(a::SPoly, n::Int) = Base.power_by_squaring(a, n)
+Base.copy(a::SPoly{T}) where {T} = SPoly{T}(a.nv, Dict{Vector{Int},T}(copy(k) => v for (k, v) in a.terms))
+Base.:^(a::SPoly, n::Int) = Base.power_by_squaring(a, n)  # n=1 calls copy (Julia >= 1.12)
 
 "monomial term c*x^e as an SPoly (internal helper for division)."
 _term(nv::Int, e::Vector{Int}, c::T) where {T} = SPoly{T}(nv, Dict{Vector{Int},T}(copy(e) => c))

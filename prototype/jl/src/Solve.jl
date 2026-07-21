@@ -581,20 +581,37 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
     for i in fixed
         Igens = vcat(gens, [vars[i]])
         I = Singular.Ideal(R, Igens)
-        G = Singular.std(I)
-        d = Singular.dimension(G)
-        sat_used = false
-        if d != -1 && !isone(bub)
-            G = Singular.std(Singular.saturation(I, Singular.Ideal(R, bub))[1])
+        # W7 KNIFE, bounded-membership FIRST: a degree-bounded std is orders of magnitude
+        # cheaper than the full one, and finding bub^s (or 1) inside it PROVES the saturated
+        # locus empty outright -- the full Groebner/saturation path below is only the fallback.
+        d = nothing; sat_used = false; knife = nothing
+        for db in (2, 3, 4)
+            Gb = Singular.with_degBound(() -> Singular.std(I), db)
+            for s in (isone(bub) ? (0,) : (1, 2, 4, 8))
+                if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
+                    d = -1; sat_used = !isone(bub); knife = (db, s)
+                    break
+                end
+            end
+            knife === nothing || break
+        end
+        if knife === nothing                               # fallback: the full engine path
+            G = Singular.std(I)
             d = Singular.dimension(G)
-            sat_used = true
+            if d != -1 && !isone(bub)
+                G = Singular.std(Singular.saturation(I, Singular.Ideal(R, bub))[1])
+                d = Singular.dimension(G)
+                sat_used = true
+            end
         end
         allempty &= (d == -1)
         row = Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d)
+        knife === nothing || (row["bounded_membership"] = Dict("degBound" => knife[1], "s" => knife[2]))
         if d == -1 && witness_dir !== nothing               # emptiness witness: bub^s in the ideal
             row["witness"] = try
                 Witness.emit_empty(joinpath(witness_dir, "strata_pivot$(i).json"), R, Igens;
-                                   bub = sat_used ? bub : one(R), system = "strata", pivot_index = i)
+                                   bub = sat_used ? bub : one(R), system = "strata", pivot_index = i,
+                                   degBound = knife === nothing ? nothing : knife[1])
             catch err
                 Dict{String,Any}("error" => sprint(showerror, err))
             end

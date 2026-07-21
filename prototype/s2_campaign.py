@@ -9,7 +9,7 @@ General-parallelism-rules instantiation (docs/design/ring-pipeline.md):
   rule 6  single writer: each child writes its OWN fragment (RESULTS_JSONL=<frag>); the driver's
           main thread ALONE appends fragments to the campaign results file as children finish;
   rule 7  row order varies with jobs -- rows are self-identifying, harvest canonicalizes;
-  rule 9  campaign isolation: launch from a code snapshot; this driver takes --code so the
+  rule 10 campaign isolation: launch from a code snapshot; this driver takes --code so the
           julia it runs is the SNAPSHOT's, never the mutable working tree.
 
 Honest lanes: a budget expiry appends a TIMEOUT_BUDGET row (resumable -- rerun with a bigger
@@ -31,7 +31,9 @@ import sys
 import tempfile
 import time
 
-_KEY = {"ring": "ring", "hex": "input"}
+_KEY = {"ring": "ring", "hex": "input", "spine": "ring"}
+_TKIND = {"ring": "strata", "hex": "hexcert", "spine": "spine_ring_done"}
+_DONEKINDS = {"ring": ("strata",), "hex": ("hexcert",), "spine": ("spine_ring_done",)}
 
 
 def _collect(paths):
@@ -52,7 +54,7 @@ def _done_keys(results, mode):
             if not line.strip():
                 continue
             row = json.loads(line)
-            if row.get("kind") in ("strata", "hexcert") and row.get("status") != "TIMEOUT_BUDGET":
+            if row.get("kind") in _DONEKINDS[mode] and row.get("status") != "TIMEOUT_BUDGET":
                 k = row.get(_KEY[mode])
                 if k:
                     done.add(k)
@@ -60,15 +62,19 @@ def _done_keys(results, mode):
 
 
 def run_item(spec, mode, code, budget, julia, project):
-    """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status)."""
-    key = os.path.basename(spec).replace(".json", "")
+    """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status).
+    ring|hex items are spec FILES for s2_certify; spine items are RING IDS for spine_mint."""
+    key = spec if mode == "spine" else os.path.basename(spec).replace(".json", "")
     fd, frag = tempfile.mkstemp(suffix=".jsonl", prefix="s2frag_")
     os.close(fd)
     env = dict(os.environ, RESULTS_JSONL=frag)
     cmd = [julia, "--project=%s" % project]
     if os.environ.get("JULIA_SYSIMAGE"):
         cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
-    cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
+    if mode == "spine":
+        cmd += [os.path.join(code, "jl", "spine_mint.jl"), spec]
+    else:
+        cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
     try:
         r = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, timeout=budget)
@@ -83,7 +89,7 @@ def run_item(spec, mode, code, budget, julia, project):
                 rows.append(line.rstrip("\n"))
         os.unlink(frag)
     if status == "TIMEOUT_BUDGET" or (status == "CHILD_ERROR" and not rows):
-        rows.append(json.dumps({_KEY[mode]: key, "kind": {"ring": "strata", "hex": "hexcert"}[mode],
+        rows.append(json.dumps({_KEY[mode]: key, "kind": _TKIND[mode],
                                 "status": status, "budget_s": budget}, sort_keys=True))
     return key, rows, status
 
@@ -91,18 +97,24 @@ def run_item(spec, mode, code, budget, julia, project):
 def main():
     ap = argparse.ArgumentParser(description="budgeted S2 certificate campaign driver")
     ap.add_argument("paths", nargs="+")
-    ap.add_argument("--mode", required=True, choices=["ring", "hex"])
+    ap.add_argument("--mode", required=True, choices=["ring", "hex", "spine"],
+                    help="ring|hex drive s2_certify on spec files; spine drives spine_mint on RING IDS")
     ap.add_argument("--results", required=True, help="campaign results.jsonl (single-writer: this driver)")
-    ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 9: never the working tree)")
+    ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 10: never the working tree)")
     ap.add_argument("--jobs", type=int, default=0, help="0 = mechanical default min(cpu-2, n_items)")
     ap.add_argument("--budget", type=int, default=1800, help="per-item wall-clock budget, seconds")
     args = ap.parse_args()
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
-    specs = _collect(args.paths)
-    done = _done_keys(args.results, args.mode)
-    todo = [s for s in specs if os.path.basename(s).replace(".json", "") not in done
-            and json.load(open(s)).get("ring", os.path.basename(s).replace(".json", "")) not in done]
+    if args.mode == "spine":
+        specs = list(args.paths)                           # items ARE ring ids, not files
+        done = _done_keys(args.results, args.mode)
+        todo = [r for r in specs if r not in done]
+    else:
+        specs = _collect(args.paths)
+        done = _done_keys(args.results, args.mode)
+        todo = [s for s in specs if os.path.basename(s).replace(".json", "") not in done
+                and json.load(open(s)).get("ring", os.path.basename(s).replace(".json", "")) not in done]
     jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
     print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%ds code=%s"
           % (args.mode, len(todo), len(specs) - len(todo), jobs, args.budget, args.code))

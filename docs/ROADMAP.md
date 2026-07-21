@@ -135,6 +135,13 @@ campaign driver has no TIMEOUT lane, so one heavy strata ring stalls the whole g
 per-item budgets + resumable skip-done, per the honest-TIMEOUT machinery already in
 `verify_parallel`.
 
+**Execution harnesses of the remaining steps** (parallelism rule 9: named in the plan, never
+improvised at launch): spine minting + witness replays + certificate sweeps → `s2_campaign.py`
+modes (per-item process + budget + resume); #50 production regeneration → `ring_pipeline --jobs`;
+rank-8/9 enumeration → cell-level process sharding over the thread-parallel enumerator with
+per-cell partial-exhaustion budgets; D4 recognition + e2e clean-room → `s2_campaign`/
+`ring_pipeline` respectively. Serial runs only as validation-scale smoke tests.
+
 ## 5. Current position and near-term order
 
 **Inside Stage I, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the

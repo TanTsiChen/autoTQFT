@@ -104,7 +104,16 @@ The general rules:
    worker count; anything order-dependent is canonicalized before emission.
 8. **Boundary contracts.** Every parallel boundary passes schema validation, exactly like every
    serial one.
-9. **Campaign isolation.** Long-running campaigns launch from CODE SNAPSHOTS pinned to a commit
+9. **Stations are BORN parallel (and budgeted).** A new mechanical station that sweeps a corpus
+   (mint, certify, replay, classify, ...) is implemented against the committed budgeted driver
+   from its FIRST full run — per-item process isolation, per-item budgets, resume markers,
+   fragment sinks, single-writer merge. A bare serial sweep is permitted only as a smoke test
+   on validation-scale inputs; launching one against a full corpus is a rule violation, not a
+   shortcut. (Observed failure that fixed this rule: the first spine mint ran serial with no
+   budget and no resume marker, and one ring ground a single core for ~2h.) The construction
+   plan names each step's execution harness EXPLICITLY — "which driver" is part of the design,
+   never an at-launch improvisation.
+10. **Campaign isolation.** Long-running campaigns launch from CODE SNAPSHOTS pinned to a commit
    (`git archive <sha>`), never from the mutable working tree — a multi-phase campaign's later
    phases start fresh processes that would otherwise load mid-edit code, silently mixing two code
    versions inside one evidence artifact. Environment mutation (any package operation) happens

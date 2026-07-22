@@ -220,6 +220,37 @@ def cmd_audit(_args):
     return 0 if doc["green"] else 1
 
 
+def cmd_conformance(_args):
+    """One command, any harness, any model vendor: the full contributor gate."""
+    checks = []
+
+    def run(name, cmd):
+        r = _sh(cmd, cwd=REPO)
+        tail = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()[-3:]
+        checks.append((name, r.returncode == 0, tail))
+
+    run("shell syntax", ["bash", "-n",
+                         os.path.join(REPO, "scripts", "privacy_scan.sh"),
+                         os.path.join(REPO, "scripts", "test_privacy_scan.sh"),
+                         os.path.join(REPO, "scripts", "prepush_suites.sh")])
+    run("prepush suites (gate)", ["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")])
+    run("coverage audit", [sys.executable, os.path.join(_HERE, "coverage_audit.py")])
+    run("adapter drift", [sys.executable,
+                          os.path.join(REPO, "harness", "gen_adapters.py"), "--check"])
+    hooks = _sh(["git", "-C", REPO, "config", "core.hooksPath"]).stdout.strip()
+    ok = all(passed for _, passed, _t in checks)
+    for name, passed, tail in checks:
+        print("%-24s %s" % (name, "PASS" if passed else "FAIL"))
+        if not passed:
+            for l in tail:
+                print("    " + l)
+    if hooks != "scripts/githooks":
+        print("%-24s WARN (run ./scripts/install_githooks.sh for the vendor-neutral"
+              " commit/push gates)" % "git hooksPath")
+    print("CONFORMANCE:", "PASS" if ok else "FAIL")
+    raise SystemExit(0 if ok else 1)
+
+
 def cmd_query(args):
     db = os.path.join(REPO, "kb", "index.sqlite")
     con = sqlite3.connect("file:%s?mode=ro" % db, uri=True)    # READ-ONLY enforced
@@ -241,12 +272,14 @@ def main():
     p = sub.add_parser("ship")
     p.add_argument("-m", "--message", required=True); p.add_argument("files", nargs="+")
     sub.add_parser("audit")
+    sub.add_parser("conformance")
     p = sub.add_parser("query")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--sql"); g.add_argument("--report", choices=sorted(REPORTS))
     args = ap.parse_args()
     {"status": cmd_status, "launch": cmd_launch, "campaign": cmd_campaign,
-     "ship": cmd_ship, "audit": cmd_audit, "query": cmd_query}[args.verb](args)
+     "ship": cmd_ship, "audit": cmd_audit, "query": cmd_query,
+     "conformance": cmd_conformance}[args.verb](args)
 
 
 if __name__ == "__main__":

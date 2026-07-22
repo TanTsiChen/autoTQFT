@@ -1,0 +1,19 @@
+{
+ "body": "campaign-babysitter.md",
+ "description": "Watch a running autoTQFT campaign (ring_pipeline or s2_campaign) via its results file and run directory - report per-item TIMEOUT_BUDGET/MEM_BUDGET/quarantine rows, stalls and crashes as they land, and propose the exact resume command when the run ends. Use whenever a campaign is launched and expected to run more than a few minutes.",
+ "name": "campaign-babysitter",
+ "schema": "harness-profile@v1",
+ "surface": "agent",
+ "tools": [
+  "Read",
+  "Bash",
+  "Glob",
+  "Grep"
+ ],
+ "verbs": [
+  "status",
+  "audit",
+  "query"
+ ],
+ "writable": []
+}

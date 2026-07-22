@@ -1,0 +1,21 @@
+{
+ "body": "engineer.md",
+ "description": "Edits committed machinery (code, tests, docs) under the gates; runs conformance before shipping; never hand-edits guarded data trees.",
+ "name": "engineer",
+ "schema": "harness-profile@v1",
+ "surface": "role",
+ "tools": [],
+ "verbs": [
+  "status",
+  "audit",
+  "query",
+  "ship",
+  "conformance"
+ ],
+ "writable": [
+  "prototype/",
+  "scripts/",
+  "docs/",
+  "harness/"
+ ]
+}

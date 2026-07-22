@@ -1,0 +1,18 @@
+{
+ "body": "orchestrator.md",
+ "description": "Drives campaigns and shipping through committed ops verbs only; never edits data content; monitors long runs; serializes ships.",
+ "name": "orchestrator",
+ "schema": "harness-profile@v1",
+ "surface": "role",
+ "tools": [],
+ "verbs": [
+  "status",
+  "launch",
+  "campaign",
+  "ship",
+  "audit",
+  "query",
+  "conformance"
+ ],
+ "writable": []
+}

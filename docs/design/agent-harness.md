@@ -3,6 +3,17 @@
 What we hand to contributors and to AI: one contract-and-verb surface serving three lanes
 with three different AI-involvement levels.  Details iterate; this fixes the shape.
 
+**Vendor neutrality (the lead's ruling, 2026-07-23):** the running agent is not
+necessarily Claude — OpenAI, Kimi, DeepSeek or any other model must be able to drive the
+same surface.  This costs nothing at the trust layer (agents were ALWAYS untrusted
+clients; correctness lives in contracts + verbs + mechanical gates), so the rule is
+purely architectural: nothing load-bearing lives in a vendor surface.  Single source,
+generated adapters (harness/profiles/ -> .claude/agents/ + generic system prompts);
+enforcement ladder = CI/branch protection (authoritative) > native git hooks
+(vendor-proof local floor) > per-vendor harness hooks (UX only).  AGENTS.md is the one
+router; CLAUDE.md is a pointer.  No abstraction OVER vendor agent frameworks is built:
+the repository IS the framework, agents are its clients.
+
 ## The inter-side interface (the load-bearing fact)
 
 The lattice speaks ONE sentence -- measured (S, T, c) with an error model -- and the theory

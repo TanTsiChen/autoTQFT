@@ -1,0 +1,19 @@
+{
+ "body": "claims-audit.md",
+ "description": "Cross-check the counts and status claims in docs/ROADMAP.md, STATUS.md and recent commit messages against what kb/, rings/, prototype/fixtures/ and the coverage audit actually contain. Use after a harvest/ingest lands, before closing a step, and periodically (the repo's own \"standard audit report\" cadence). Read-only.",
+ "name": "claims-audit",
+ "schema": "harness-profile@v1",
+ "surface": "agent",
+ "tools": [
+  "Read",
+  "Bash",
+  "Glob",
+  "Grep"
+ ],
+ "verbs": [
+  "status",
+  "audit",
+  "query"
+ ],
+ "writable": []
+}

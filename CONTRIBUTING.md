@@ -38,6 +38,10 @@ check:
 ./scripts/test_privacy_scan.sh
 ```
 
+Agent harnesses of ANY vendor start at [AGENTS.md](AGENTS.md) (CLAUDE.md is a pointer to
+it), run `./scripts/install_githooks.sh` once (vendor-neutral commit/push gates), and can
+check everything with one command: `python3 prototype/ops.py conformance`.
+
 Before any push, run the shared gate (both push entrances — the agent-harness
 hook and `ops.py ship` — run this same script mechanically):
 

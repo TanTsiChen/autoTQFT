@@ -1,0 +1,19 @@
+{
+ "schema": "lattice-model@v1",
+ "model": "kitaev-toric-code",
+ "dimension": {"spatial": 2},
+ "lattice": {"type": "square", "cell_sites": ["ex", "ey"],
+             "vectors": [[1.0, 0.0], [0.0, 1.0]]},
+ "hilbert": {"site_dim": 2, "dof": "spin-1/2 on edges"},
+ "terms": [
+  {"name": "vertex", "support": {"kind": "star", "selector": "edges_at_vertex(v)"},
+   "operator": "prod(X, star(v))", "coupling": "Jv"},
+  {"name": "plaquette", "support": {"kind": "plaquette", "selector": "edges_of_plaquette(p)"},
+   "operator": "prod(Z, plaquette(p))", "coupling": "Jp"}
+ ],
+ "couplings": {"Jv": -1, "Jp": -1},
+ "symmetries_nominated": ["Z2_1form_electric", "Z2_1form_magnetic"],
+ "boundary": {"type": "periodic"},
+ "provenance": {"proposer": "harness-example (hand-authored reference, not a search output)",
+                "trail": "canonical exactly-solvable reference model; expected correspondence: toric-code UMTC (c=0), the chain's validated Z2 object"}
+}

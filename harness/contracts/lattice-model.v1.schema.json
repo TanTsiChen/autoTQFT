@@ -1,0 +1,58 @@
+{
+ "$comment": "lattice-model@v1 -- the R-search lane's emission contract (docs/design/agent-harness.md). SKELETON release: structural validation only; the operator grammar and the numerics-plan/extraction/correspondence contracts follow. The code validator (prototype/lattice_contracts.py) is authoritative; this schema documents the shape for any vendor's proposer.",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "lattice-model@v1",
+ "type": "object",
+ "required": ["schema", "model", "dimension", "lattice", "hilbert", "terms", "couplings", "boundary", "provenance"],
+ "properties": {
+  "schema": {"const": "lattice-model@v1"},
+  "model": {"type": "string", "minLength": 1},
+  "dimension": {
+   "type": "object", "required": ["spatial"],
+   "properties": {"spatial": {"enum": [2]}},
+   "$comment": "2+1 now; 3 is a RESERVED enum slot, rejected as UNSUPPORTED until the 3+1 release"
+  },
+  "lattice": {
+   "type": "object", "required": ["type", "cell_sites", "vectors"],
+   "properties": {
+    "type": {"type": "string"},
+    "cell_sites": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "vectors": {"type": "array", "minItems": 2, "maxItems": 2,
+                "items": {"type": "array", "items": {"type": "number"}}}
+   }
+  },
+  "hilbert": {
+   "type": "object", "required": ["site_dim", "dof"],
+   "properties": {"site_dim": {"type": "integer", "minimum": 2},
+                  "dof": {"type": "string"}}
+  },
+  "terms": {
+   "type": "array", "minItems": 1,
+   "items": {
+    "type": "object", "required": ["name", "support", "operator", "coupling"],
+    "properties": {
+     "name": {"type": "string"},
+     "support": {"type": "object", "required": ["kind", "selector"],
+                 "properties": {"kind": {"enum": ["site", "bond", "plaquette", "star", "custom"]},
+                                "selector": {"type": "string"}}},
+     "operator": {"type": "string",
+                  "$comment": "OPAQUE in v1: a declared expression string; the operator grammar and the lossless conversion to numerics input are the next contract iteration, confirmed by round-trip equality"},
+     "coupling": {"type": "string"}
+    }
+   }
+  },
+  "couplings": {"type": "object", "additionalProperties": {"type": ["number", "string"]}},
+  "symmetries_nominated": {
+   "type": "array", "items": {"type": "string"},
+   "$comment": "NOMINATIONS ONLY -- confirmed downstream by mechanical checks ([H,S]=0), never by the proposer"
+  },
+  "boundary": {"type": "object", "required": ["type"],
+               "properties": {"type": {"enum": ["periodic", "open"]}}},
+  "provenance": {
+   "type": "object", "required": ["proposer", "trail"],
+   "properties": {"proposer": {"type": "string"},
+                  "trail": {"type": "string",
+                            "$comment": "the recorded search trail; the search is RECORDED, not replayed"}}
+  }
+ }
+}

@@ -29,6 +29,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 _KEY = {"ring": "ring", "hex": "input", "spine": "ring", "edges": "ring"}
@@ -58,14 +59,61 @@ def _done_keys(results, mode):
                 continue
             row = json.loads(line)
             if row.get("kind") in _DONEKINDS[mode] and \
-                    row.get("status") not in ("TIMEOUT_BUDGET", "CHILD_ERROR"):
+                    row.get("status") not in ("TIMEOUT_BUDGET", "CHILD_ERROR", "MEM_BUDGET"):
                 k = row.get(_KEY[mode])                    # error rows are RERUNNABLE, like timeouts
                 if k:
                     done.add(k)
     return done
 
 
-def run_item(spec, mode, code, budget, julia, project):
+_CHILDREN = {}                                             # pid -> key (watchdog registry)
+_MEM_KILLED = set()                                        # pids the watchdog terminated
+_LOCK = threading.Lock()
+
+
+def _avail_gb():
+    """macOS available memory (free+inactive pages) in GB; None if unparseable."""
+    try:
+        out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=10).stdout
+        page = 16384 if "page size of 16384" in out else 4096
+        free = inact = 0
+        for line in out.splitlines():
+            if line.startswith("Pages free:"):
+                free = int(line.split()[-1].rstrip("."))
+            elif line.startswith("Pages inactive:"):
+                inact = int(line.split()[-1].rstrip("."))
+        return (free + inact) * page / (1 << 30)
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
+def _watchdog(env_gb, floor_gb, admission):
+    """rule 9a: per-child RSS envelope -> kill into MEM_BUDGET; global floor -> pause admission."""
+    while True:
+        time.sleep(15)
+        with _LOCK:
+            pids = list(_CHILDREN)
+        if pids:
+            try:
+                out = subprocess.run(["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
+                                     capture_output=True, text=True, timeout=10).stdout
+                for line in out.splitlines():
+                    parts = line.split()
+                    if len(parts) == 2:
+                        pid, rss_kb = int(parts[0]), int(parts[1])
+                        if env_gb and rss_kb / (1 << 20) > env_gb:
+                            with _LOCK:
+                                _MEM_KILLED.add(pid)
+                            os.kill(pid, 15)
+            except Exception:                              # noqa: BLE001
+                pass
+        if floor_gb:
+            a = _avail_gb()
+            if a is not None:
+                (admission.clear if a < floor_gb else admission.set)()
+
+
+def run_item(spec, mode, code, budget, julia, project, admission=None):
     """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status).
     ring|hex items are spec FILES for s2_certify; spine items are RING IDS for spine_mint."""
     key = spec if mode in _RINGID_MODES else os.path.basename(spec).replace(".json", "")
@@ -75,19 +123,34 @@ def run_item(spec, mode, code, budget, julia, project):
     cmd = [julia, "--project=%s" % project]
     if os.environ.get("JULIA_SYSIMAGE"):
         cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
+    if os.environ.get("JULIA_HEAP_HINT"):
+        cmd += ["--heap-size-hint=%s" % os.environ["JULIA_HEAP_HINT"]]
     if mode in _RINGID_MODES:
         cmd += [os.path.join(code, "jl", _SCRIPT[mode]), spec]
     else:
         cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
     errtail = ""
+    if admission is not None:
+        admission.wait()                                   # rule 9a: global floor pauses admission
+    proc = subprocess.Popen(cmd, cwd=code, env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    with _LOCK:
+        _CHILDREN[proc.pid] = key
     try:
-        r = subprocess.run(cmd, cwd=code, env=env, capture_output=True, text=True, timeout=budget)
-        if r.returncode != 0:
+        out_s, err_s = proc.communicate(timeout=budget)
+        if proc.pid in _MEM_KILLED:
+            status = "MEM_BUDGET"                          # rule 9a honest lane (resumable)
+        elif proc.returncode != 0:
             status = "CHILD_ERROR"
-            errtail = (r.stderr or r.stdout or "")[-400:]  # the diagnosis must survive the child
+            errtail = (err_s or out_s or "")[-400:]        # the diagnosis must survive the child
     except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
         status = "TIMEOUT_BUDGET"
+    finally:
+        with _LOCK:
+            _CHILDREN.pop(proc.pid, None)
     rows = []
     if os.path.exists(frag):
         for line in open(frag):
@@ -110,6 +173,10 @@ def main():
     ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 10: never the working tree)")
     ap.add_argument("--jobs", type=int, default=0, help="0 = mechanical default min(cpu-2, n_items)")
     ap.add_argument("--budget", type=int, default=1800, help="per-item wall-clock budget, seconds")
+    ap.add_argument("--mem-envelope-gb", type=float, default=0,
+                    help="rule 9a per-child peak-RSS ceiling; breach -> MEM_BUDGET row (0 = off)")
+    ap.add_argument("--mem-floor-gb", type=float, default=0,
+                    help="rule 9a global available-memory floor; breach pauses admission (0 = off)")
     args = ap.parse_args()
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
@@ -128,8 +195,15 @@ def main():
     sys.stdout.flush()
     counts = {}
     t0 = time.time()
+    admission = threading.Event()
+    admission.set()
+    if args.mem_envelope_gb or args.mem_floor_gb:          # rule 9a watchdog (daemon)
+        threading.Thread(target=_watchdog,
+                         args=(args.mem_envelope_gb, args.mem_floor_gb, admission),
+                         daemon=True).start()
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        futs = {pool.submit(run_item, s, args.mode, args.code, args.budget, julia, project): s
+        futs = {pool.submit(run_item, s, args.mode, args.code, args.budget, julia, project,
+                            admission): s
                 for s in todo}
         for fut in concurrent.futures.as_completed(futs):  # main thread ALONE writes the sink
             key, rows, status = fut.result()

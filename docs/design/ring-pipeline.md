@@ -113,6 +113,15 @@ The general rules:
    budget and no resume marker, and one ring ground a single core for ~2h.) The construction
    plan names each step's execution harness EXPLICITLY — "which driver" is part of the design,
    never an at-launch improvisation.
+9a. **Memory is a budgeted resource, exactly like wall-clock.** Each campaign class carries a
+   per-worker peak-RSS ENVELOPE from its own telemetry (p95 of recorded peaks); admission sets
+   jobs = min(cpu rule, floor((total RAM - system reserve) / envelope)); workers get a GC
+   heap-size hint; and the driver's WATCHDOG samples child RSS -- a child breaching its
+   envelope is killed into an honest, resumable MEM_BUDGET row (the TIMEOUT lane's sibling;
+   solo retry with the full-machine envelope), and a breached global available-memory floor
+   PAUSES admission, never kills. Forced by the 2026-07-22 OOM crash that took the whole
+   machine and every running campaign with it: a global catastrophe becomes a per-item named
+   verdict.
 9b. **A step "closes" at its QUANTIFIED claim, counted in the finest unit.** "29/30
    rings" hid 19.3% entry-level spine coverage (one ring held 81% of all entries). Progress
    accounting uses the deliverable's own quantifier -- entries, not containers -- and a step

@@ -43,8 +43,11 @@ non-unitary objects are catalogue entries, never rejections.
 
 ## Environment
 
-- Python: `source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`; run
-  `python`, not `python3`.
+The repo commits CONTRACTS, never machines: no interpreter path, venv/conda name, or host
+detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.local`
+(sourced by the gate and ops layer when present; may export `AUTOTQFT_PYTHON`).
+
+- Python: `python3` from PATH (or `AUTOTQFT_PYTHON`); prototype suites are stdlib+sympy.
 - Julia exact core: `prototype/jl` (Manifest-pinned; deps = Singular/Nemo/Hecke, not full
   Oscar). `JULIA_BIN`, `JULIA_VERIFY_PROJECT`, `JULIA_SYSIMAGE` (see
   `prototype/jl/latest_sysimage.sh`).
@@ -56,8 +59,10 @@ non-unitary objects are catalogue entries, never rejections.
 
 ## Commands
 
-- Focused suites (also the pre-push gate): `cd prototype && python db_schema_test.py &&
-  python run_manifest.py && python negative_test.py && python metamorphic_test.py`
+- Ops verbs (orchestration face, docs/design/agent-harness.md): `python3 prototype/ops.py
+  status | launch | campaign | harvest | ship | audit | query`
+- Focused suites (= the pre-push gate, one script, also run by ship):
+  `./scripts/prepush_suites.sh`
 - Coverage: `python prototype/coverage_audit.py [--json out.json]`
 - Privacy: `./scripts/test_privacy_scan.sh`; per-file `./scripts/privacy_scan.sh file <path>`
   (runs automatically after every edit via hook)

@@ -12,8 +12,8 @@ for validation-scale smoke tests only.
 
 Environment (both): `JULIA_BIN` (default julia), `JULIA_VERIFY_PROJECT` (default
 prototype/jl), `JULIA_DEPOT_PATH`/`JULIA_SYSIMAGE` pass through. Sysimage: check
-`prototype/jl/latest_sysimage.sh`. Python side: conda env `instrMCPdev`, `python` not
-`python3`.
+`prototype/jl/latest_sysimage.sh`. Python side: `python3` from PATH (machine-local setup
+lives in gitignored `.autotqft/env.local`, never in committed files).
 
 ## Production chain — `prototype/ring_pipeline.py`
 

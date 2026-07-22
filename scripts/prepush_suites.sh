@@ -1,0 +1,22 @@
+#!/bin/sh
+# prepush_suites: THE focused pre-push gate -- one gate, two entrances.  The Bash-tool hook
+# (scripts/hooks/prepush_gate.py) and the ops layer's ship verb (prototype/ops.py) both run
+# THIS script, so a push made from inside a nested subprocess meets the same gate as one typed
+# at the shell.  Cadence rule owner: docs/REPOSITORY_GOVERNANCE.md.
+#
+# The repo commits CONTRACTS, never machines: any machine-local interpreter/env setup belongs
+# in gitignored .autotqft/env.local (sourced when present, may export AUTOTQFT_PYTHON); the
+# default is python3 from PATH.  Suites needing Julia/Singular or external corpora are
+# deliberately NOT here (env-dependent; their campaign drivers own them).
+set -e
+cd "$(dirname "$0")/.."
+[ -f .autotqft/env.local ] && . .autotqft/env.local
+PY="${AUTOTQFT_PYTHON:-python3}"
+echo "suite: privacy self-test"
+./scripts/test_privacy_scan.sh
+cd prototype
+for t in db_schema_test.py run_manifest.py negative_test.py metamorphic_test.py; do
+    echo "suite: $t"
+    "$PY" "$t"
+done
+echo "prepush suites: ALL PASS"

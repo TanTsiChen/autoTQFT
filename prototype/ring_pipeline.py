@@ -30,6 +30,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 
 import jsonschema
@@ -39,6 +40,31 @@ import kb_ingest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 TERMINAL = {"OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY"}   # UNRESOLVED is resumable, not terminal
+
+_CHILDREN = {}                                             # pid -> ring (rule 9a watchdog registry)
+_MEM_KILLED = set()
+_LOCK = threading.Lock()
+
+
+def _watchdog(env_gb):
+    """rule 9a: kill any child whose RSS breaches the envelope -> honest MEM_BUDGET quarantine."""
+    while True:
+        time.sleep(15)
+        with _LOCK:
+            pids = list(_CHILDREN)
+        if not pids:
+            continue
+        try:
+            out = subprocess.run(["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
+                                 capture_output=True, text=True, timeout=10).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) == 2 and int(parts[1]) / (1 << 20) > env_gb:
+                    with _LOCK:
+                        _MEM_KILLED.add(int(parts[0]))
+                    os.kill(int(parts[0]), 15)
+        except Exception:                                  # noqa: BLE001
+            pass
 
 
 def _collect(paths):
@@ -88,11 +114,22 @@ def run_one(spec_path, rundir, budget, julia, project):
     cmd = [julia, "--project=%s" % project, os.path.join(_HERE, "jl", "ring_runner.jl"),
            os.path.abspath(spec_path), os.path.abspath(outdir)]
     with open(os.path.join(outdir, "runner.log"), "w") as log:   # log = human debris, never data
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        with _LOCK:
+            _CHILDREN[proc.pid] = ring
         try:
-            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=budget, check=False)
+            proc.wait(timeout=budget)
+            if proc.pid in _MEM_KILLED:                    # rule 9a honest lane (resumable)
+                return out("MEM_BUDGET", ring,
+                           quarantine=("MEM_BUDGET", "peak-RSS envelope breached (resumable)"))
         except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
             return out("TIMEOUT_BUDGET", ring,
                        quarantine=("TIMEOUT_BUDGET", "budget %ds exceeded (resumable)" % budget))
+        finally:
+            with _LOCK:
+                _CHILDREN.pop(proc.pid, None)
     if not os.path.exists(rpath):
         return out("RUNNER_ERROR", ring,
                    quarantine=("RUNNER_ERROR", "no ring_result.json; see %s/runner.log" % ring))
@@ -117,6 +154,8 @@ def main():
                          "jobs-invariant by construction); explicit value always wins")
     ap.add_argument("--budget", type=int, default=1800, help="per-ring wall-clock budget, seconds")
     ap.add_argument("--no-ingest", action="store_true", help="stop after artifacts (no KB writes)")
+    ap.add_argument("--mem-envelope-gb", type=float, default=0,
+                    help="rule 9a per-child peak-RSS ceiling; breach -> MEM_BUDGET (0 = off)")
     args = ap.parse_args()
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
@@ -124,6 +163,8 @@ def main():
     os.makedirs(args.run, exist_ok=True)
     specs = _collect(args.paths)
     jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(specs)))
+    if args.mem_envelope_gb:                               # rule 9a watchdog (daemon)
+        threading.Thread(target=_watchdog, args=(args.mem_envelope_gb,), daemon=True).start()
     counts, rows = {}, {}
     t0 = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:

@@ -1,0 +1,247 @@
+"""ops: the AGENT OPERATIONS LAYER (skeleton; the lead's design rulings, 2026-07-22).
+
+The operations analog of "parallel rules live in committed machinery": every orchestration
+action is a committed, deterministic VERB; the agent supplies intent parameters and never
+improvises shell.  State lives in machine-readable REGISTRIES (never parsed from logs);
+verbs are idempotent (agent-crash/compaction safe); the same verb set will drive local and
+cluster backends; and the layer PHYSICALLY contains no verb that edits data content -- the
+mechanization red line as structure, not discipline.
+
+Verbs:
+  status                          one pane: campaigns (live/exited, progress), audit, git
+  campaign launch <kind> ...      snapshot HEAD -> env from the committed manifest ->
+                                  detached launch (+watchdogs) -> registry entry
+  campaign list | kill <id> | log <id>
+  harvest <id>                    kind-dispatched harvest tail (coverage-gated)
+  ship -m <msg> <files...>        privacy scan -> add -> commit -> push, with a serial lock
+  audit                           the no-leak coverage audit
+  query --sql <ro-sql> | --report <name>
+                                  analysis face: free READ-ONLY SQL for exploration; NAMED
+                                  committed reports for conclusions (the lead's ruling)
+
+Registry: <work>/campaigns.json (durable operational state, not canon).
+Env manifest: assembled mechanically -- depot=<work>/depot, project=repo prototype/jl,
+sysimage=latest matching Manifest hash if present, KB=repo kb, witness=<work>/wit_<id>.
+"""
+import argparse
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(_HERE)
+WORK = os.path.expanduser(os.environ.get("AUTOTQFT_WORK", "~/autoTQFT-data/work"))
+REG = os.path.join(WORK, "campaigns.json")
+
+REPORTS = {
+    "classification": "SELECT class_type, COUNT(*) FROM entries GROUP BY class_type ORDER BY 2 DESC",
+    "spine-coverage": "SELECT (SELECT COUNT(DISTINCT entry_id) FROM spine_members)*1.0/COUNT(*) "
+                      "AS entry_cover FROM entries",
+    "windows": "SELECT ruleset, reach_rung, reach_completeness, COUNT(*) FROM entries "
+               "WHERE ruleset IS NOT NULL GROUP BY 1,2,3",
+    "rings-by-status": "SELECT ring, COUNT(*) n FROM entries GROUP BY ring ORDER BY n DESC LIMIT 20",
+}
+
+
+def _reg():
+    return json.load(open(REG)) if os.path.exists(REG) else {"campaigns": {}}
+
+
+def _save(reg):
+    os.makedirs(WORK, exist_ok=True)
+    json.dump(reg, open(REG, "w"), indent=1, sort_keys=True)
+
+
+def _alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except Exception:                                      # noqa: BLE001
+        return False
+
+
+def _sh(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def _env_manifest(cid):
+    env = dict(os.environ)
+    env.update({
+        "JULIA_DEPOT_PATH": os.path.join(WORK, "depot"),
+        "JULIA_VERIFY_PROJECT": os.path.join(REPO, "prototype", "jl"),
+        "KB_DIR": os.path.join(REPO, "kb"),
+        "WITNESS_DIR": os.path.join(WORK, "wit_%s" % cid),
+        "AUTOTQFT_DATA": os.path.dirname(WORK),
+    })
+    r = _sh(["sh", os.path.join(REPO, "prototype", "jl", "latest_sysimage.sh"),
+             env["JULIA_VERIFY_PROJECT"], WORK])
+    if r.stdout.strip():
+        env["JULIA_SYSIMAGE"] = r.stdout.strip()
+    return env
+
+
+def cmd_status(args):
+    reg = _reg()
+    out = {"campaigns": [], "git": {}, "audit": None}
+    for cid, c in sorted(reg["campaigns"].items()):
+        live = _alive(c["pid"])
+        prog = None
+        logp = c.get("log")
+        if logp and os.path.exists(logp):
+            r = _sh(["grep", "-c", "json  ", logp])
+            prog = int(r.stdout.strip() or 0)
+        out["campaigns"].append({"id": cid, "kind": c["kind"], "pid": c["pid"],
+                                 "live": live, "snapshot": c["snapshot"],
+                                 "verdicted": prog, "total": c.get("n_items")})
+    r = _sh(["git", "-C", REPO, "log", "--oneline", "-1"])
+    out["git"]["head"] = r.stdout.strip()
+    r = _sh(["git", "-C", REPO, "status", "--porcelain"])
+    out["git"]["dirty_files"] = len([l for l in r.stdout.splitlines() if l.strip()])
+    try:
+        sys.path.insert(0, _HERE)
+        import coverage_audit
+        doc = coverage_audit.audit()
+        out["audit"] = {"green": doc["green"], "leaks": doc["leaks_total"]}
+    except Exception as e:                                 # noqa: BLE001
+        out["audit"] = {"error": str(e)[:120]}
+    if args.json:
+        print(json.dumps(out, indent=1, sort_keys=True))
+    else:
+        for c in out["campaigns"]:
+            print("%-14s %-10s pid=%-6s %-6s snap=%s  %s/%s" %
+                  (c["id"], c["kind"], c["pid"], "LIVE" if c["live"] else "exited",
+                   c["snapshot"], c["verdicted"], c["total"]))
+        print("git:", out["git"]["head"], " dirty:", out["git"]["dirty_files"])
+        print("audit:", out["audit"])
+
+
+def cmd_launch(args):
+    sha = _sh(["git", "-C", REPO, "rev-parse", "--short", "HEAD"]).stdout.strip()
+    cid = "%s-%s-%d" % (args.kind, sha, int(time.time()) % 100000)
+    snap = os.path.join(WORK, "snap_%s" % cid)
+    os.makedirs(snap, exist_ok=True)
+    tar = subprocess.Popen(["git", "-C", REPO, "archive", "HEAD", "prototype", "kb/registry"],
+                           stdout=subprocess.PIPE)
+    subprocess.run(["tar", "-x", "-C", snap], stdin=tar.stdout, check=True)
+    tar.wait()
+    rundir = os.path.join(WORK, "run_%s" % cid)
+    os.makedirs(rundir, exist_ok=True)
+    log = os.path.join(rundir, "campaign.log")
+    if args.kind == "production":
+        inner = [sys.executable, os.path.join(snap, "prototype", "ring_pipeline.py"),
+                 "--run", rundir, "--jobs", str(args.jobs), "--budget", str(args.budget)]
+        if args.mem_envelope_gb:
+            inner += ["--mem-envelope-gb", str(args.mem_envelope_gb)]
+        inner += args.items
+    elif args.kind in ("s2-ring", "s2-hex", "s2-spine", "s2-edges"):
+        mode = args.kind.split("-", 1)[1]
+        inner = [sys.executable, os.path.join(snap, "prototype", "s2_campaign.py"),
+                 "--mode", mode, "--results", os.path.join(rundir, "results.jsonl"),
+                 "--code", os.path.join(snap, "prototype"),
+                 "--jobs", str(args.jobs), "--budget", str(args.budget)]
+        if args.mem_envelope_gb:
+            inner += ["--mem-envelope-gb", str(args.mem_envelope_gb)]
+        inner += args.items
+    else:
+        raise SystemExit("unknown campaign kind %s" % args.kind)
+    env = _env_manifest(cid)
+    with open(log, "w") as lf:
+        proc = subprocess.Popen(inner, env=env, stdout=lf, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, start_new_session=True)   # detached
+    reg = _reg()
+    reg["campaigns"][cid] = {"kind": args.kind, "pid": proc.pid, "snapshot": sha,
+                             "snap_dir": snap, "run_dir": rundir, "log": log,
+                             "n_items": len(args.items), "budget": args.budget,
+                             "jobs": args.jobs, "launched": int(time.time())}
+    _save(reg)
+    print("launched %s pid=%d snapshot=%s run=%s" % (cid, proc.pid, sha, rundir))
+
+
+def cmd_campaign(args):
+    reg = _reg()
+    if args.action == "list":
+        for cid, c in sorted(reg["campaigns"].items()):
+            print("%-24s %-10s pid=%-6s %s" % (cid, c["kind"], c["pid"],
+                                               "LIVE" if _alive(c["pid"]) else "exited"))
+    elif args.action == "kill":
+        c = reg["campaigns"][args.id]
+        cmdline = _sh(["ps", "-p", str(c["pid"]), "-o", "command="]).stdout
+        if not _alive(c["pid"]):
+            print("already exited")
+        elif "python" not in cmdline and "julia" not in cmdline:
+            raise SystemExit("REFUSED: pid %s cmdline does not look like ours: %s"
+                             % (c["pid"], cmdline[:80]))
+        else:
+            os.kill(c["pid"], 15)
+            print("killed", c["pid"])
+    elif args.action == "log":
+        c = reg["campaigns"][args.id]
+        print(open(c["log"]).read()[-4000:])
+
+
+def cmd_ship(args):
+    lock = os.path.join(WORK, "ops_ship.lock")
+    if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 1800:
+        raise SystemExit("REFUSED: a ship is in flight (lock held); serialize commits")
+    open(lock, "w").write(str(os.getpid()))
+    try:
+        r = _sh([os.path.join(REPO, "scripts", "privacy_scan.sh"), "all"], cwd=REPO)
+        last = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
+        if "PASS" not in last:
+            raise SystemExit("REFUSED: privacy scan did not PASS: %s" % last[-120:])
+        subprocess.run(["git", "-C", REPO, "add"] + args.files, check=True)
+        subprocess.run(["git", "-C", REPO, "commit", "-q", "-m",
+                        args.message + "\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"],
+                       check=True)
+        r = _sh(["git", "-C", REPO, "push", "origin", "main"])
+        print(last)
+        print((r.stdout + r.stderr).strip().splitlines()[-1])
+    finally:
+        os.remove(lock)
+
+
+def cmd_audit(_args):
+    sys.path.insert(0, _HERE)
+    import coverage_audit
+    doc = coverage_audit.audit()
+    for s in doc["sets"]:
+        flag = "OK " if s["unaccounted"] == 0 else "LEAK"
+        print(flag, s["set"], "unaccounted=%d" % s["unaccounted"])
+    print("AUDIT:", "GREEN" if doc["green"] else "RED (%d)" % doc["leaks_total"])
+    return 0 if doc["green"] else 1
+
+
+def cmd_query(args):
+    db = os.path.join(REPO, "kb", "index.sqlite")
+    con = sqlite3.connect("file:%s?mode=ro" % db, uri=True)    # READ-ONLY enforced
+    sql = REPORTS[args.report] if args.report else args.sql
+    for row in con.execute(sql):
+        print("\t".join(str(x) for x in row))
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="autotqft", description="agent operations layer")
+    sub = ap.add_subparsers(dest="verb", required=True)
+    p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("launch")
+    p.add_argument("kind"); p.add_argument("items", nargs="+")
+    p.add_argument("--jobs", type=int, default=2); p.add_argument("--budget", type=int, default=3600)
+    p.add_argument("--mem-envelope-gb", type=float, default=6)
+    p = sub.add_parser("campaign")
+    p.add_argument("action", choices=["list", "kill", "log"]); p.add_argument("id", nargs="?")
+    p = sub.add_parser("ship")
+    p.add_argument("-m", "--message", required=True); p.add_argument("files", nargs="+")
+    sub.add_parser("audit")
+    p = sub.add_parser("query")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--sql"); g.add_argument("--report", choices=sorted(REPORTS))
+    args = ap.parse_args()
+    {"status": cmd_status, "launch": cmd_launch, "campaign": cmd_campaign,
+     "ship": cmd_ship, "audit": cmd_audit, "query": cmd_query}[args.verb](args)
+
+
+if __name__ == "__main__":
+    main()

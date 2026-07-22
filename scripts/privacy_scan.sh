@@ -271,6 +271,9 @@ scan_history() {
     }
   while IFS=' ' read -r object_id object_type; do
     [ "$object_type" = blob ] || continue
+    case " $BLOB_DEBT_OBJECTS " in
+      *" $object_id "*) continue ;;                # named historical debt, content-addressed
+    esac
     items=$((items + 1))
     if git cat-file blob "$object_id" >"$tmp/blob" 2>/dev/null; then
       scan_blob history "$items" <"$tmp/blob"
@@ -310,10 +313,13 @@ scan_file_paths() {
 }
 
 # NAMED historical debt (audit 2026-07-22): five pre-tripwire commits quote lead rulings in
-# Chinese in their message bodies.  Messages are immutable without a history rewrite, which
-# governance reserves for hard-PII remediation; these are accepted, NAMED, and to be scrubbed
-# if such a rewrite ever happens for stronger reasons.  New commits get no exemption.
+# Chinese in their message bodies, and six historical BLOB versions of two prototype files
+# carried the same quotes (forward-fixed at HEAD; the old objects persist in history).
+# Both are immutable without a history rewrite, which governance reserves for hard-PII
+# remediation; they are accepted, NAMED (content-addressed), and to be scrubbed if such a
+# rewrite ever happens for stronger reasons.  New commits and new blobs get no exemption.
 MESSAGE_DEBT_COMMITS='82d95e03fcf969ffb11ed7881883c612e3f3cc5e 18f61afebab3578b2a77c3fd3238b3be2777edc4 f54a067619054b1da3d1c11975d296d6e12ff8e5 73140250b39ec543400a9a751fbee1f37d0277f4 dcad48eed9399cc26d86cd07c980929164a42ce4'
+BLOB_DEBT_OBJECTS='78de7b8477804bbc7369ea8bc3959c590d778724 7b7e1b11e4e20fb21a8ab4ae5cd742c05b6861ac 17981a22f58ea9ffe0a5d77b36627b68ca7d9467 57c38419367cf237201696e6215ef291002de877 a437dc27720042df5a662fd0587b4415af96dfc9 501bbf3cf77e7d2cda7479827068ba5b0d2980ce'
 
 scan_commit_messages() {
   # Commit OBJECTS were a scan blind spot: emails/paths/CJK in a message sailed past a

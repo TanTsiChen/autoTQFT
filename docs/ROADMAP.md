@@ -162,6 +162,7 @@ stated generally for this.
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |
+| Remote/cluster execution (registered 2026-07-22, after the OOM crash showed one machine's ceiling) | 📐 design due BEFORE step 8: the ten parallel rules apply verbatim (scheduler limits REPLACE the local watchdog; walltime = budgets; snapshots/resume/single-writer port as-is); the certificate architecture makes the cluster UNTRUSTED COMPUTE (everything remote is a proposal, replayed locally); control plane = the local agent orchestrating over SSH (submit/poll/harvest), never touching data content — the mechanization red line unchanged |
 | Licensing (engine GPL-forced / trust-face MIT / DB CC-BY) | decided in layers; EXECUTES before repo-public or the first external contribution |
 
 **The two enterprises (kept from the original roadmap — still the governing economics):**
@@ -173,8 +174,12 @@ path. The reachable grade of any entry equals the coverage of the released rule/
 ## 4. The problem register (identified during development; every item named, none unknown)
 
 **Science/capability walls** (window-relative, honest lanes carry them):
-W1 six Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4, FR_7_1_2_12) — knives:
-sysimage, bigger budgets, elimination strategy; W2 deep-real recognition (36 cats,
+W1 Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4; FR_7_1_2_12 de-listed —
+refuted CONVENTION-ROBUST) — knives: bigger budgets, elimination strategy, and (registered
+2026-07-22) HOMOTOPY CONTINUATION as an untrusted proposer: certified numeric path-tracking
+finds the isolated solutions, exactification + the checker certify each, the COUNT still
+settled by algebra/witnesses (Bezout/BKK bound + vdim) — search pays, algebra adjudicates,
+deterministic hence clean-room-admissible; W2 deep-real recognition (36 cats,
 probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
 D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
 (96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1

@@ -70,13 +70,13 @@ KB counts, event tail, rings) — every panel names its canonical source and the
 page states what it does and does not cover:
 
 ```bash
-python scripts/dashboard.py build   # static snapshot -> .autotqft/dashboard.html
-python scripts/dashboard.py serve   # live local view on 127.0.0.1 (default port 8642)
-python scripts/dashboard.py json    # the same state as JSON, for scripting
+python3 scripts/dashboard.py build   # static snapshot -> .autotqft/dashboard.html
+python3 scripts/dashboard.py serve   # live local view on 127.0.0.1 (default port 8642)
+python3 scripts/dashboard.py json    # the same state as JSON, for scripting
 ```
 
 If the coverage panel reports UNAVAILABLE, rebuild the derived index first
-(`python prototype/kb_index.py`) — the dashboard itself never writes into the
+(`python3 prototype/kb_index.py`) — the dashboard itself never writes into the
 canonical trees.
 
 ## Repository checks

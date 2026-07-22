@@ -5,7 +5,7 @@ acting on the summary.
 
 ## Boot order
 
-1. `python scripts/task_ledger.py show` + [tasks/checkpoint.json](tasks/checkpoint.json) —
+1. `python3 scripts/task_ledger.py show` + [tasks/checkpoint.json](tasks/checkpoint.json) —
    where execution stands ([tasks/README.md](tasks/README.md)).
 2. [docs/ROADMAP.md](docs/ROADMAP.md) — THE canonical map: scope, stages, status, the problem
    register (named walls W1–W7, trust residuals, engineering debts).
@@ -35,7 +35,7 @@ non-unitary objects are catalogue entries, never rejections.
 5. **Refutation prior** — on any mismatch vs an external corpus, the first hypothesis is
    our-side error; run the refutation-dossier skill's ladder before drafting any refutation.
    Owner: [docs/ROADMAP.md](docs/ROADMAP.md) §2.
-6. **NO-LEAK coverage** — a red `python prototype/coverage_audit.py` blocks step closures
+6. **NO-LEAK coverage** — a red `python3 prototype/coverage_audit.py` blocks step closures
    and the DONE gate; its red list IS the todo inventory.
 7. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
    they never issue scientific verdicts. Owner:
@@ -63,11 +63,11 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   status | launch | campaign | harvest | ship | audit | query`
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
-- Coverage: `python prototype/coverage_audit.py [--json out.json]`
+- Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
 - Privacy: `./scripts/test_privacy_scan.sh`; per-file `./scripts/privacy_scan.sh file <path>`
   (runs automatically after every edit via hook)
-- Ledger: `python scripts/task_ledger.py show | add | set | note | validate`
-- Dashboard (read-only status view): `python scripts/dashboard.py build | serve | json`
+- Ledger: `python3 scripts/task_ledger.py show | add | set | note | validate`
+- Dashboard (read-only status view): `python3 scripts/dashboard.py build | serve | json`
 
 ## Harness
 

@@ -11,9 +11,9 @@ number is the leak count), execution (tasks/ledger.jsonl + tasks/checkpoint.json
 (kb/ counts, events tail, registry rule-set), rings (rings/rings_rank*.json), repo (git).
 
 Commands:
-  python scripts/dashboard.py build            write .autotqft/dashboard.html (static snapshot)
-  python scripts/dashboard.py serve [--port N] live view on 127.0.0.1 (default port 8642)
-  python scripts/dashboard.py json             state JSON to stdout (scripting / tests)
+  python3 scripts/dashboard.py build            write .autotqft/dashboard.html (static snapshot)
+  python3 scripts/dashboard.py serve [--port N] live view on 127.0.0.1 (default port 8642)
+  python3 scripts/dashboard.py json             state JSON to stdout (scripting / tests)
 
 Maintenance: one collector function per panel feeding ONE state dict; ONE client-side render
 function consumes it (snapshot inlines the state, serve refetches /api/state).  Adding a panel
@@ -60,12 +60,12 @@ def collect_coverage():
                               capture_output=True, text=True, cwd=ROOT, timeout=120)
     except (subprocess.TimeoutExpired, OSError) as exc:
         return {"status": "UNAVAILABLE", "why": exc.__class__.__name__,
-                "repair": "python prototype/coverage_audit.py"}
+                "repair": "python3 prototype/coverage_audit.py"}
     if not os.path.exists(tmp):
         why = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or ["no output"]
         return {"status": "UNAVAILABLE", "why": why[0],
-                "repair": "python prototype/kb_index.py  (rebuild the derived index), then "
-                          "python prototype/coverage_audit.py"}
+                "repair": "python3 prototype/kb_index.py  (rebuild the derived index), then "
+                          "python3 prototype/coverage_audit.py"}
     doc = json.load(open(tmp))
     return {"status": "GREEN" if doc["green"] else "RED", "leaks_total": doc["leaks_total"],
             "sets": doc["sets"], "invariant": doc["invariant"]}
@@ -78,7 +78,7 @@ def collect_ledger():
         tasks = task_ledger._fold(task_ledger._events())
     except SystemExit as exc:
         return {"status": "UNAVAILABLE", "why": str(exc),
-                "repair": "python scripts/task_ledger.py validate"}
+                "repair": "python3 scripts/task_ledger.py validate"}
     order = {"in_progress": 0, "blocked": 1, "queued": 2, "done": 3, "superseded": 4}
     rows = sorted(tasks.values(), key=lambda t: (order[t["state"]], t["task"]))
     ckp_path = os.path.join(ROOT, "tasks", "checkpoint.json")
@@ -244,7 +244,7 @@ function render(s){
 
   <footer class="small muted">Covers: ${esc(s.covers)}<br>
   This view is read-only and derived; on any disagreement the canonical files win. Regenerate:
-  <code>python scripts/dashboard.py build</code> · live: <code>python scripts/dashboard.py serve</code></footer>`;
+  <code>python3 scripts/dashboard.py build</code> · live: <code>python3 scripts/dashboard.py serve</code></footer>`;
 }
 render(STATE);
 if (LIVE) setInterval(async () => {

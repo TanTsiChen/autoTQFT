@@ -184,6 +184,14 @@ while (my $line = <$blob>) {
   finding($line_number, 'private_network_endpoint')
     if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
 
+  # conversation-bleed tripwire: committed content and commit messages are English by
+  # convention; CJK text in either is a verbatim-quote leak from the design conversation
+  # (an operator-identity signal).  Valid-UTF-8 lines only: binary noise never matches.
+  my $decoded = $line;
+  finding($line_number, 'conversation_bleed')
+    if utf8::decode($decoded)
+      && $decoded =~ /[\x{3000}-\x{303F}\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/;
+
   while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
     my $mail = $1;
     finding($line_number, 'personal_email')
@@ -301,6 +309,27 @@ scan_file_paths() {
   done
 }
 
+# NAMED historical debt (audit 2026-07-22): five pre-tripwire commits quote lead rulings in
+# Chinese in their message bodies.  Messages are immutable without a history rewrite, which
+# governance reserves for hard-PII remediation; these are accepted, NAMED, and to be scrubbed
+# if such a rewrite ever happens for stronger reasons.  New commits get no exemption.
+MESSAGE_DEBT_COMMITS='82d95e03fcf969ffb11ed7881883c612e3f3cc5e 18f61afebab3578b2a77c3fd3238b3be2777edc4 f54a067619054b1da3d1c11975d296d6e12ff8e5 73140250b39ec543400a9a751fbee1f37d0277f4 dcad48eed9399cc26d86cd07c980929164a42ce4'
+
+scan_commit_messages() {
+  # Commit OBJECTS were a scan blind spot: emails/paths/CJK in a message sailed past a
+  # blob-only scan.  Args = the revision set (--all, or snapshot --not old-tips for the
+  # incremental delta).  One pseudo-blob per call: findings report scope=commits; locate
+  # the offender by grepping `git log --format='%h %B'` for the finding's content class.
+  items=$((items + 1))
+  git log "$@" --format='commit %H%n%B' >"$tmp/msgs_raw" || { errors=$((errors + 1)); return; }
+  awk -v debt="$MESSAGE_DEBT_COMMITS" '
+    BEGIN { n = split(debt, a, " "); for (i = 1; i <= n; i++) skiplist[a[i]] = 1 }
+    /^commit [0-9a-f]{40}$/ { skip = ($2 in skiplist); next }
+    !skip { print }
+  ' <"$tmp/msgs_raw" >"$tmp/blob"
+  scan_blob commits "$items" <"$tmp/blob"
+}
+
 scan_incremental() {
   # NAMES: full sweep (pure-bash check, no subprocess -- cheap at any tree size).
   # CONTENT: only paths differing from the committed state (unstaged diff, staged diff,
@@ -341,20 +370,24 @@ scan_incremental() {
     frontier_state=warm
     # shellcheck disable=SC2086 -- deliberate word-splitting of validated commit shas
     scan_history $snapshot_tips --not $old_tips
+    # shellcheck disable=SC2086
+    scan_commit_messages $snapshot_tips --not $old_tips
   else
     frontier_state=cold
     # shellcheck disable=SC2086
     scan_history $snapshot_tips
+    # shellcheck disable=SC2086
+    scan_commit_messages $snapshot_tips
   fi
 }
 
 case "$mode" in
   worktree) scan_worktree ;;
   staged) scan_staged ;;
-  history) scan_history --all ;;
+  history) scan_history --all; scan_commit_messages --all ;;
   file) shift; scan_file_paths "$@" ;;
   incremental) scan_incremental ;;
-  all) scan_worktree; scan_staged; scan_history --all ;;
+  all) scan_worktree; scan_staged; scan_history --all; scan_commit_messages --all ;;
 esac
 
 suffix=

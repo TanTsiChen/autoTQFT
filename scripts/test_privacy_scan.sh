@@ -134,6 +134,28 @@ if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_warm' >&2
   exit 1
 fi
+# conversation-bleed tripwire: CJK in committed-content bytes (constructed from hex escapes
+# here -- a literal would make this test file a finding) and in COMMIT MESSAGES (the former
+# commit-object blind spot) must both be caught on the warm incremental path
+cjk_value=$'\xe8\xae\xbe\xe8\xae\xa1'
+printf 'note=%s\n' "$cjk_value" >"$repo2/bleed.txt"
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=conversation_bleed' ||
+  ! printf '%s' "$output" | grep -q 'scope=worktree'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=cjk_content' >&2
+  exit 1
+fi
+rm "$repo2/bleed.txt" || exit 2
+printf 'clean\n' >"$repo2/note.txt"
+git -C "$repo2" add note.txt || exit 2
+git -C "$repo2" commit -qm "note: $cjk_value marker" || exit 2
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=conversation_bleed' ||
+  ! printf '%s' "$output" | grep -q 'scope=commits'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=cjk_commit_message' >&2
+  exit 1
+fi
+
 # incremental content-scans only paths differing from the committed state; an untracked
 # leak is exactly such a path and must be caught on the warm fast path
 printf 'contact=%s\n' "$mail_value" >"$repo2/scratch.txt"
@@ -168,4 +190,4 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=9'
+printf '%s\n' 'privacy_scan_selftest=PASS cases=11'

@@ -80,7 +80,8 @@ def _save_entry(fn, e):
 
 
 def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
-    """S2 campaign results -> KB grades + witness references (the '证了但库不知道' gap, step 5).
+    """S2 campaign results -> KB grades + witness references (closing the certified-but-not-
+    recorded gap: certificates existed that the KB did not know about; step 5).
 
     strata rows  (ring-keyed)  -> grades.strata on every F-carrying entry of the ring, with
                                   per-pivot witness refs {file, sha256, replayed};

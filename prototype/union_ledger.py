@@ -1,6 +1,6 @@
 """The 3-source UNION LEDGER (task #42): AnyonWiki x Gannon-Hoehn x Kac, one row per object-level
 modular structure, EVERY row carrying its own verdict -- the operational form of the verifier test
-bar ("所有DB的并集…one by one check").
+bar (the union of ALL external DBs, checked one by one).
 
 Three entry TYPES cover the sources' granularities (the bar covers all three):
   RING             AnyonWiki's 353 fusion rings      -> 353/353 based-ring PROVED (db_crosscheck)

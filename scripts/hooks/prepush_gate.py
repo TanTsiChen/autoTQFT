@@ -1,12 +1,13 @@
 """PreToolUse hook: the pre-push test gate, mechanized.
 
-Repository governance ("run all available tests before a push", docs/REPOSITORY_GOVERNANCE.md)
-was previously discipline-only; this hook enforces it.  When the agent is about to `git push`,
-the focused suites run first via scripts/prepush_suites.sh -- the SHARED gate script that the
-ops layer's ship verb also runs, so hook and nested-subprocess pushes meet one identical gate
-(one gate, two entrances).  ~30 s total, measured 2026-07-22:
+Repository governance (run the tests and checks that currently exist before a push,
+docs/REPOSITORY_GOVERNANCE.md) was previously discipline-only; this hook enforces it.  When
+the agent is about to `git push`, the focused suites run first via scripts/prepush_suites.sh
+-- the SHARED gate script that the ops layer's ship verb also runs, so hook and
+nested-subprocess pushes meet one identical gate (one gate, two entrances):
 
     scripts/test_privacy_scan.sh          privacy-rule self-test
+    scripts/privacy_scan.sh incremental   content scan against the verified frontier
     prototype/db_schema_test.py           contract schema gate
     prototype/run_manifest.py             26-case fixture manifest (all four R2 rungs)
     prototype/negative_test.py            80-case axiom-perturbation rejection

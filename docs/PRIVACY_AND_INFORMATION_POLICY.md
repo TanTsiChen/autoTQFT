@@ -36,10 +36,21 @@ The matcher accepts explicit placeholders, runtime environment references and
 reserved example domains or addresses. Its rules and positive/negative corpus
 are versioned together.
 
-The script enumerates non-ignored working-tree files, index blobs and reachable
-Git-history blobs. It does not parse programming languages, inspect archives
-recursively, decrypt content or prove the absence of every possible disclosure.
-Those limitations are part of its claim, not hidden failures.
+The script enumerates non-ignored working-tree files, index blobs, reachable
+Git-history blobs and COMMIT MESSAGES (commit objects were a scan blind spot
+until 2026-07-23). Rules include a conversation-bleed tripwire: committed
+content and messages are English by convention, and CJK text on a valid-UTF-8
+line is a finding (a verbatim design-conversation quote is an operator-identity
+signal). The routine pre-push mode is INCREMENTAL against a verified frontier
+(a clean verdict for an immutable blob under a pinned ruleset is permanent;
+ruleset change / missing frontier / missing recorded tip forces the cold full
+rescan); `all` remains the full audit, re-run weekly in CI. Named,
+content-addressed historical debt (exempt commits/blobs accepted by the lead's
+ruling) lives inside the scanner source, visible in review — see the governance
+policy for the rewrite-vs-named-debt rule. The scanner does not parse
+programming languages, inspect archives recursively, decrypt content or prove
+the absence of every possible disclosure. Those limitations are part of its
+claim, not hidden failures.
 
 The project applies this profile directly through the local script and the same
 CI workflow; there is no generic repository validator or admission framework.
@@ -96,9 +107,13 @@ rewritten. Remote caches, forks, logs and provider-retained copies require
 separate incident assessment; a clean local scan is not proof of erasure.
 
 History rewrite is exceptional and must not be hidden inside an ordinary repair
-commit. Project policy requires it when an actual repository leak is found;
-the scanner then checks the replacement history. The repository does not build
-a universal rewrite transaction platform.
+commit. Project policy requires it when an actual repository leak is found
+(credentials, personal identity, machine paths); the scanner then checks the
+replacement history. For soft identity signals judged by the lead not to
+warrant a rewrite, the governed alternative is the scanner's named,
+content-addressed debt list (see REPOSITORY_GOVERNANCE.md, "Privacy and
+history") — never silent suppression. The repository does not build a
+universal rewrite transaction platform.
 
 ## Evolution
 

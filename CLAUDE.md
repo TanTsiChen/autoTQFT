@@ -45,7 +45,8 @@ non-unitary objects are catalogue entries, never rejections.
 
 The repo commits CONTRACTS, never machines: no interpreter path, venv/conda name, or host
 detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.local`
-(sourced by the gate and ops layer when present; may export `AUTOTQFT_PYTHON`).
+(sourced by the gate script when present — ops meets it via ship -> suites; may export
+`AUTOTQFT_PYTHON`).
 
 - Python: `python3` from PATH (or `AUTOTQFT_PYTHON`); prototype suites are stdlib+sympy.
 - Julia exact core: `prototype/jl` (Manifest-pinned; deps = Singular/Nemo/Hecke, not full
@@ -60,7 +61,8 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
 ## Commands
 
 - Ops verbs (orchestration face, docs/design/agent-harness.md): `python3 prototype/ops.py
-  status | launch | campaign | harvest | ship | audit | query`
+  status | launch | campaign | ship | audit | query` (harvest stays with the kb-ingest
+  skill; an ops verb for it is planned, not yet implemented)
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
@@ -68,7 +70,8 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   frontier: only new blobs re-scanned; ruleset change / missing frontier / missing tip ⇒
   cold full rescan; weekly CI re-runs `all`). Scope includes COMMIT MESSAGES and the
   conversation-bleed tripwire (committed content and messages are English-only; CJK is a
-  finding; five pre-tripwire commits are named debt in the scanner). Per-file
+  finding; five pre-tripwire commits + six historical blob versions are named debt in the
+  scanner). Per-file
   `file <path>` via the post-edit hook; self-test `./scripts/test_privacy_scan.sh`. Both
   scans run inside `prepush_suites.sh`, so hook and ship pushes meet them mechanically.
 - Ledger: `python3 scripts/task_ledger.py show | add | set | note | validate`

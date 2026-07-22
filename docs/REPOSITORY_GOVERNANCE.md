@@ -42,23 +42,28 @@ Every push requires:
   lease protection and verifies the remote replacement; and
 - confirmation that the remote branch contains the pushed commit.
 
-The project uses standard Git and the user's existing authentication. It does
-not implement a push gate, credential broker, process supervisor or
-provider-specific transaction protocol.
+The project uses standard Git and the user's existing authentication. There is
+no credential broker, process supervisor or provider-specific transaction
+protocol; the pre-push GATE, however, is committed machinery: the same suites
+script runs from the agent-harness Bash hook (scripts/hooks/prepush_gate.py)
+and from the ops layer's ship verb (prototype/ops.py) — one gate, two
+entrances, standard Git underneath.
 
 ## Current repository validation
 
 The repository-LEVEL checks are the privacy scanner and its focused synthetic
 test; the scientific surfaces (prototype/, kb/) carry their own focused suites.
-Before a push, run:
+The pre-push gate is ONE script and both push entrances run it:
 
 ```bash
-git diff --check
-bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
-./scripts/test_privacy_scan.sh
-./scripts/privacy_scan.sh all
+./scripts/prepush_suites.sh   # privacy self-test -> privacy_scan.sh incremental
+                              # -> the four focused prototype suites
 ```
 
+The content scan is INCREMENTAL against a verified frontier (only new blobs and
+commit messages are re-judged; a ruleset change, missing frontier or missing
+recorded tip forces the cold full rescan automatically).  `privacy_scan.sh all`
+remains the full audit: CI re-runs it weekly and on manual dispatch.
 Review the final diff and documentation links as part of the milestone review.
 There is no generic repository-validator framework.
 
@@ -69,10 +74,18 @@ It checks the working tree, index and reachable history without printing the
 matched value or a physical local path. It is not a general DLP system.
 
 If private information enters a commit, deleting it at the tip is not
-remediation. Rewrite the earliest affected commit and every descendant, then
-rerun all current repository checks. Credential rotation and cleanup of remote
-copies are separate incident actions. The repository does not build a universal
+remediation. For an ACTUAL leak (credentials, personal identity, machine
+paths), rewrite the earliest affected commit and every descendant, then rerun
+all current repository checks. Credential rotation and cleanup of remote copies
+are separate incident actions. The repository does not build a universal
 automated history-rewrite service.
+
+For content judged NOT to warrant a rewrite (the lead's ruling, 2026-07-22:
+soft identity signals such as quoted conversation language, where a rewrite's
+graph cost exceeds the signal's harm), the scanner carries a NAMED,
+content-addressed debt list inside its own source (exempt commits/blobs,
+visible in review, scrubbed if a rewrite ever happens for stronger reasons).
+Silent suppression is forbidden; a debt entry is a documented decision.
 
 ## CI
 

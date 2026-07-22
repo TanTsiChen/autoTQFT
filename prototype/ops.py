@@ -9,11 +9,12 @@ mechanization red line as structure, not discipline.
 
 Verbs:
   status                          one pane: campaigns (live/exited, progress), audit, git
-  campaign launch <kind> ...      snapshot HEAD -> env from the committed manifest ->
+  launch <kind> <items...>        snapshot HEAD -> env from the committed manifest ->
                                   detached launch (+watchdogs) -> registry entry
   campaign list | kill <id> | log <id>
-  harvest <id>                    kind-dispatched harvest tail (coverage-gated)
-  ship -m <msg> <files...>        privacy scan -> add -> commit -> push, with a serial lock
+  ship -m <msg> <files...>        privacy scan -> prepush suites -> add -> commit -> push,
+                                  with a serial lock (harvest stays with the kb-ingest
+                                  skill; an ops verb for it is planned, not implemented)
   audit                           the no-leak coverage audit
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED

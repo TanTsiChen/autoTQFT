@@ -187,7 +187,9 @@ E-graded + certificate + first-class blocker:
   **NOVEL** flag, cyclotomic Galois orbit). Tier C-hard (Drinfeld-center recognition,
   gauging / anyon-condensation edges) is deferred (ADR 0009 D3).
 
-**L5 unitarity is now VERIFIED, not assumed.** `verify_modular` gates two gauge-invariant
+**L5 unitarity is now VERIFIED, not assumed.** *(Superseded by ADR 0011: the verifier
+CLASSIFIES; PROVED does not imply unitary — unitarity is a classifier axis, and non-unitary
+objects are catalogue entries. This paragraph awaits the AUD-10 cleanup pass.)* `verify_modular` gates two gauge-invariant
 tests before PROVED: `pseudo_unitary` — the categorical |d_a| (read from the F-bubble
 `[F^{a a* a}_a]_{1,1}` product, which cancels the gauge factor) equals the Frobenius–Perron
 dim; and `unitary_braiding` — the monodromy `|R^{ab}_c R^{ba}_c| = 1`. A PROVED modular

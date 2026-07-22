@@ -38,16 +38,17 @@ check:
 ./scripts/test_privacy_scan.sh
 ```
 
-Before any push, run every check that currently exists:
+Before any push, run the shared gate (both push entrances — the agent-harness
+hook and `ops.py ship` — run this same script mechanically):
 
 ```bash
-git diff --check
-bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
-./scripts/test_privacy_scan.sh
-./scripts/privacy_scan.sh all
+./scripts/prepush_suites.sh   # privacy self-test -> incremental content scan
+                              # -> ALL four focused prototype suites
 ```
 
-plus the focused suites of the surfaces you changed (see `prototype/`).
+The content scan is incremental against a verified frontier; a scanner-rule
+change or a missing frontier forces the cold full rescan automatically, and CI
+re-runs the full `privacy_scan.sh all` audit weekly.
 
 CI runs the same privacy test and scan. A passing repository check establishes
 only that the declared engineering checks passed.
@@ -72,7 +73,8 @@ identified reliably.
 
 The [repository governance policy](docs/REPOSITORY_GOVERNANCE.md) owns the push
 rules — milestone- or commit-count-triggered, with the unpushed-commit ceiling.
-Use standard Git; the repository implements no custom push framework.
+Use standard Git; the committed pre-push gate (`scripts/prepush_suites.sh`, run
+by the harness hook and by `ops.py ship`) is the only machinery in the path.
 
 ## Repository layout
 

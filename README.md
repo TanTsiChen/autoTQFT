@@ -81,14 +81,13 @@ canonical trees.
 
 ## Repository checks
 
-Run the small privacy-rule test and scan the working tree, index and reachable
-history:
+Run the shared pre-push gate (privacy self-test, incremental content scan
+against the verified frontier, and the focused `prototype/` suites):
 
 ```bash
-./scripts/test_privacy_scan.sh
-./scripts/privacy_scan.sh all
+./scripts/prepush_suites.sh
 ```
 
-plus the focused suites under `prototype/`.
-
-CI runs the same two scripts after checking their shell syntax.
+`./scripts/privacy_scan.sh all` is the full audit (worktree + index + all
+history blobs + all commit messages); CI runs the incremental scan on every
+push/PR and the full audit weekly and on manual dispatch.

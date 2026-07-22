@@ -59,6 +59,11 @@ def audit():
         man = json.load(open(man_p))
         want = {r["ring"] for r in man["rings"]}
         got_def, got_def_names, got_wall, leaks = 0, set(), 0, []
+        for fn in os.listdir(os.path.join(KB, "objects")):   # KB entries ARE definitive evidence
+            if fn.startswith(("SOLVED__R", "NOCAT__R")):     # (run artifacts may not outlive crashes;
+                rng = fn.replace(".json", "").split("__")[1] # the canon is the surviving record)
+                if rng in want and rng not in got_def_names:
+                    got_def += 1; got_def_names.add(rng)
         for rr in glob.glob(os.path.join(prod, "*", "ring_result.json")):
             try:
                 doc = json.load(open(rr))

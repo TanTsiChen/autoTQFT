@@ -1,0 +1,58 @@
+{
+ "cats": {
+  "cat_1_0_1": {
+   "grade": "CONVENTION-ROBUST: all 8 variants violate",
+   "variants": {
+    "abc-reversal": "DISPROVED",
+    "abc-reversal+conjugate": "DISPROVED",
+    "as-declared": "DISPROVED",
+    "conjugate": "DISPROVED",
+    "ef-swap": "INPUT_INCOMPLETE",
+    "ef-swap+conjugate": "INPUT_INCOMPLETE",
+    "ef-swap+value-inverse": "ERROR",
+    "value-inverse": "ERROR"
+   }
+  },
+  "cat_1_0_2": {
+   "grade": "CONVENTION-ROBUST: all 8 variants violate",
+   "variants": {
+    "abc-reversal": "DISPROVED",
+    "abc-reversal+conjugate": "DISPROVED",
+    "as-declared": "DISPROVED",
+    "conjugate": "DISPROVED",
+    "ef-swap": "INPUT_INCOMPLETE",
+    "ef-swap+conjugate": "INPUT_INCOMPLETE",
+    "ef-swap+value-inverse": "ERROR",
+    "value-inverse": "ERROR"
+   }
+  },
+  "cat_2_0_1": {
+   "grade": "CONVENTION-ROBUST: all 8 variants violate",
+   "variants": {
+    "abc-reversal": "DISPROVED",
+    "abc-reversal+conjugate": "DISPROVED",
+    "as-declared": "DISPROVED",
+    "conjugate": "DISPROVED",
+    "ef-swap": "INPUT_INCOMPLETE",
+    "ef-swap+conjugate": "INPUT_INCOMPLETE",
+    "ef-swap+value-inverse": "ERROR",
+    "value-inverse": "ERROR"
+   }
+  },
+  "cat_2_0_2": {
+   "grade": "CONVENTION-ROBUST: all 8 variants violate",
+   "variants": {
+    "abc-reversal": "DISPROVED",
+    "abc-reversal+conjugate": "DISPROVED",
+    "as-declared": "DISPROVED",
+    "conjugate": "DISPROVED",
+    "ef-swap": "INPUT_INCOMPLETE",
+    "ef-swap+conjugate": "INPUT_INCOMPLETE",
+    "ef-swap+value-inverse": "ERROR",
+    "value-inverse": "ERROR"
+   }
+  }
+ },
+ "ring": "FR_7_1_2_12",
+ "schema": "convention-sweep-report@v1"
+}

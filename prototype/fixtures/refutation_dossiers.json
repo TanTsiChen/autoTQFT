@@ -8,10 +8,17 @@
      "sha256": "ae333fe81662b1a806be1aad5c2124c8c2099079f79f09452105a024ebd203f9"
     },
     "controls": "raw residual >= 14.4 vs 1e-31 on passing siblings",
-    "data_internal_proof": "passing and failing sibling cats share BYTE-IDENTICAL F-tables (784/784) -- the failing R must be at fault regardless of ANY convention"
+    "data_internal_proof": "passing and failing sibling cats share BYTE-IDENTICAL F-tables (784/784) -- the failing R must be at fault regardless of ANY convention",
+    "their_own_claim": "the AnyonWiki category list page (pages/Lists/losmffc.md) badges ALL 48 cats of FR_6_1_0_6 -- including every accused cat in families 3/5/6 -- as BRAIDED: the hexsol files are explicitly claimed as valid braiding data, closing the 'files never claimed hexagon validity' escape; their claim contradicts their data (a second convention-independent internal contradiction)"
    },
    "finding": "FR_6_1_0_6 hexagon-violating R-tables (20 cats, families 3/5/6)",
-   "grade": "REFUTED-DATA-INTERNAL"
+   "grade": "REFUTED-DATA-INTERNAL",
+   "ladder_open_rungs": [
+    "Wolfram regeneration: their GenerateFusionCategoryList.wl is in the corpus; no Mathematica on this machine -- rung open, runnable wherever Wolfram exists",
+    "full repo history: the local clone is shallow (single squashed commit); fetch --unshallow to inspect file provenance/errata -- rung open (network)",
+    "paper cross-check of the accused R-values against the cited literature -- review-book item",
+    "upstream responsible disclosure to the AnyonWiki authors -- pre-genesis path"
+   ]
   },
   {
    "cause_shape": "family-wide (all four cats of the ring), consistent residual 0.3003",
@@ -42,5 +49,6 @@
  ],
  "genesis_review_status": "all three findings at the top two grades; ZERO refutations resting at AS-PARSED; the (G2)_3 open case is NOT a refutation (investigation registered)",
  "policy": "ROADMAP refutation epistemics (prior: external DBs highly reliable; machine exhausts the escalation ladder at judgment time; human review at genesis CONFIRMS, never completes)",
+ "prior_context": "the lead's calibration: AnyonWiki data is paper-supported and Wolfram-code-supported -- which STRENGTHENS the dossier's causal story: the mathematics and the generator are presumed right, so the residual cause is an export/commit slip in the repo artifacts; our refutations indict the repo FILES, never the papers or the method",
  "schema": "refutation-dossiers@v1"
 }

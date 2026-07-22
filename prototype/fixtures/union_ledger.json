@@ -18,8 +18,7 @@
    "rows": 564,
    "aggregate": {
     "REPRODUCED_BY_OURS": 110,
-    "NAMED_DEFERRED": 453,
-    "IN_REACH_UNMATCHED": 1
+    "NAMED_DEFERRED": 454
    },
    "multi_source_rows": 68,
    "c_disagreements": 0,
@@ -1994,9 +1993,9 @@
    },
    "n_sources": 2,
    "cross_c": "AGREE",
-   "ours": "IN_REACH_UNMATCHED",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:multiplicity (D3 release, milestone B)"
   },
   {
    "rank": 6,

@@ -81,8 +81,9 @@ _MULT_IDS = None
 
 
 def _mult_gh_ids():
-    """GH ids graded multiplicity>1 by the one-by-one wave (e.g. 5fieldsx) -- consulted so the
-    ledger never re-litigates a determination another station already made."""
+    """GH ids determined multiplicity>1 by another station (the one-by-one wave, and the
+    kac_peterson determination station) -- consulted so the ledger never re-litigates a
+    determination another station already made."""
     global _MULT_IDS
     if _MULT_IDS is None:
         _MULT_IDS = set()
@@ -96,6 +97,13 @@ def _mult_gh_ids():
             for note in doc.get("findings", []):           # determinations recorded as findings
                 if isinstance(note, str) and "MULTIPLICITY" in note:
                     _MULT_IDS.add(note.split()[0].strip())
+        p = os.path.join(_HERE, "fixtures", "kac_peterson_mult.json")
+        if os.path.exists(p):
+            doc = json.load(open(p))
+            if doc.get("determination", {}).get("max_multiplicity", 0) > 1:
+                for oid in doc.get("object", {}).get("ids", []):
+                    if oid.startswith("GH:"):
+                        _MULT_IDS.add(oid.split(":", 1)[1])
     return _MULT_IDS
 
 

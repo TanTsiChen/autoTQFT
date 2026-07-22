@@ -1,0 +1,140 @@
+{
+ "checks": {
+  "gh_identity": {
+   "gh_id": "kmG2_3",
+   "qdims_match": true,
+   "twists_match": true,
+   "twists_mod1_gh": [
+    "0",
+    "0",
+    "1/7",
+    "2/3",
+    "2/7",
+    "4/7"
+   ],
+   "twists_mod1_ours": [
+    "0",
+    "0",
+    "1/7",
+    "2/3",
+    "2/7",
+    "4/7"
+   ]
+  },
+  "precision_dps": 60,
+  "tolerance": "1e-30",
+  "unitarity_maxerr": "4.67e-61",
+  "verlinde_int_maxdev": "9.97e-61"
+ },
+ "determination": {
+  "max_multiplicity": 2,
+  "multiplicity_triples": [
+   [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     2
+    ],
+    2
+   ],
+   [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    2
+   ],
+   [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    2
+   ],
+   [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     2
+    ],
+    2
+   ]
+  ],
+  "nonzero_N": 117,
+  "window_attribution": "out-of-window:multiplicity (D3 release, milestone B)"
+ },
+ "object": {
+  "family": "G2",
+  "ids": [
+   "GH:kmG2_3",
+   "KAC:(G2)_3"
+  ],
+  "level": 3,
+  "rank": 6
+ },
+ "schema": "kac-peterson-mult@v1",
+ "twists": [
+  "0",
+  "2/7",
+  "2/3",
+  "8/7",
+  "4/7",
+  "1"
+ ],
+ "weights": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   1,
+   1
+  ]
+ ]
+}

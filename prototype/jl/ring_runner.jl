@@ -76,6 +76,7 @@ function main(specpath, outdir)
         pv[1] == :PROVED || return emit(pv[1] == :DISPROVED ? "GATE_FAILED" : "UNRESOLVED")
         ftabs = [Solve.Verify.load_spec(specpath)[4]]
     else
+        println("stage: pentagon solve start"); flush(stdout)
         ts = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
         if sols isa Tuple                                  # unreachable (gate passed) -- fail closed
             res["pentagon"] = Dict("status" => "INVALID", "seconds" => round(ts, digits = 2))
@@ -100,6 +101,7 @@ function main(specpath, outdir)
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2))
         wd = get(ENV, "WITNESS_DIR", "")                   # inline witness@v1 emission (step 5)
         wp = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "r4.json"))
+        println("stage: R4 completeness start (", length(sols), " solutions)"); flush(stdout)
         tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols); witness = wp)
         cert["seconds"] = round(tr, digits = 2)
         res["r4"] = cert                                   # completeness: "these k are ALL" is proved, not asserted
@@ -122,6 +124,7 @@ function main(specpath, outdir)
         r["verdict"] == "PROVED" || continue
         k = Int(r["k"])
         ft = ftabs[haveF ? 1 : k]
+        println("stage: hexagon solve start (F-class ", k, ")"); flush(stdout)
         th = @elapsed hs = try
             Solve.solve_hexagon(labels, unit, Nd, ft)
         catch err
@@ -153,6 +156,7 @@ function main(specpath, outdir)
             # quantifier is certified inline, not left to a separate campaign)
             wd = get(ENV, "WITNESS_DIR", "")
             wh = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "hex_$k.json"))
+            println("stage: hexagon completeness start (F-class ", k, ")"); flush(stdout)
             tc = @elapsed hc = Solve.hexagon_completeness(labels, unit, Nd, ft, length(hs); witness = wh)
             hc["seconds"] = round(tc, digits = 2)
             hc["f_k"] = k

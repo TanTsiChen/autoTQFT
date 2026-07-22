@@ -67,6 +67,7 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
 - Privacy: `./scripts/test_privacy_scan.sh`; per-file `./scripts/privacy_scan.sh file <path>`
   (runs automatically after every edit via hook)
 - Ledger: `python scripts/task_ledger.py show | add | set | note | validate`
+- Dashboard (read-only status view): `python scripts/dashboard.py build | serve | json`
 
 ## Harness
 

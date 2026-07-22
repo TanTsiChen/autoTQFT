@@ -179,7 +179,10 @@ refuted CONVENTION-ROBUST) — knives: bigger budgets, elimination strategy, and
 2026-07-22) HOMOTOPY CONTINUATION as an untrusted proposer: certified numeric path-tracking
 finds the isolated solutions, exactification + the checker certify each, the COUNT still
 settled by algebra/witnesses (Bezout/BKK bound + vdim) — search pays, algebra adjudicates,
-deterministic hence clean-room-admissible; W2 deep-real recognition (36 cats,
+deterministic hence clean-room-admissible; ALSO registered: an msolve BENCHMARK (F4/F5
+family, state-of-the-art for 0-dim rational systems, often 1-2 orders over classical std)
+-- an unexplored hole in the Groebner-centrism of the solver, cheap to test as an
+untrusted alternative engine behind the same certify/witness gates; W2 deep-real recognition (36 cats,
 probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
 D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
 (96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1

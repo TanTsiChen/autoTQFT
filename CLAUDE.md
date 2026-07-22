@@ -62,6 +62,7 @@ non-unitary objects are catalogue entries, never rejections.
 - Privacy: `./scripts/test_privacy_scan.sh`; per-file `./scripts/privacy_scan.sh file <path>`
   (runs automatically after every edit via hook)
 - Ledger: `python scripts/task_ledger.py show | add | set | note | validate`
+- Dashboard (read-only status view): `python scripts/dashboard.py build | serve | json`
 
 ## Harness
 

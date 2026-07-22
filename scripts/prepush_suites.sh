@@ -14,6 +14,8 @@ cd "$(dirname "$0")/.."
 PY="${AUTOTQFT_PYTHON:-python3}"
 echo "suite: privacy self-test"
 ./scripts/test_privacy_scan.sh
+echo "suite: privacy scan (incremental, verified frontier)"
+./scripts/privacy_scan.sh incremental
 cd prototype
 for t in db_schema_test.py run_manifest.py negative_test.py metamorphic_test.py; do
     echo "suite: $t"

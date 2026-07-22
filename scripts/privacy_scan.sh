@@ -8,7 +8,7 @@ shopt -s nocasematch
 
 mode=${1:-all}
 case "$mode" in
-  worktree|staged|history|all) ;;
+  worktree|staged|history|all|incremental) ;;
   file)
     [ "$#" -ge 2 ] || {
       printf '%s\n' 'usage: privacy_scan.sh file <path> [<path> ...]' >&2
@@ -16,10 +16,14 @@ case "$mode" in
     }
     ;;
   *)
-    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all] | file <path> ...' >&2
+    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all|incremental] | file <path> ...' >&2
     exit 2
     ;;
 esac
+
+# Absolute path to this script BEFORE any cd -- the incremental mode's ruleset hash is the
+# content hash of the scanner itself (rules + engine as one versioned unit).
+script_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   printf '%s\n' 'privacy_scan=ERROR reason=not_a_git_repository' >&2
@@ -29,6 +33,58 @@ cd "$root" || exit 2
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+
+# VERIFIED FRONTIER (incremental mode).  Invariant preserved: every blob reachable from any
+# ref is either (a) judged clean under the CURRENT ruleset at a recorded frontier, or (b) in
+# the delta scanned now -- exactly-once coverage, never truncation.  Blobs are content-
+# addressed and immutable, so a clean verdict for (ruleset, blob) is permanent; re-scanning
+# verified blobs every push is recomputing a pure function.  Full rescan triggers (fail
+# CLOSED to completeness): ruleset hash mismatch; frontier missing/corrupt; a recorded tip
+# object no longer present.  History REWRITES need no trigger: the delta is set-subtraction
+# (all-reachable MINUS reachable-from-old-tips), so rewritten commits fall in the delta by
+# construction.  Only a PASS advances the frontier; `all` also advances it (a full scan
+# subsumes the incremental claim).  Weekly CI re-runs `all` as an independent re-audit.
+frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$root/.autotqft/privacy_frontier}
+frontier_state=cold
+ruleset=$(git hash-object "$script_self") || exit 2
+old_tips=
+
+# Tip snapshot at scan START: a PASS records THESE tips as the new frontier, never the
+# end-of-scan refs -- a commit landing mid-scan must fall in the NEXT delta, not be claimed
+# verified unscanned.  Incremental enumerates FROM the snapshot (claims = inputs, by
+# construction).  For `all`, --all enumeration at T>snapshot covers the snapshot's reachable
+# set provided no ref is deleted mid-scan; local pushes are serialized (ship lock) and CI
+# scans immutable checkouts.
+snapshot_tips=$({ git for-each-ref --format='%(objectname)'
+                  git rev-parse --verify -q HEAD; } | sort -u)
+
+read_frontier() {
+  [ -f "$frontier_file" ] || return 1
+  grep -q "^ruleset $ruleset\$" "$frontier_file" || return 1
+  local kind val tips=
+  while IFS=' ' read -r kind val; do
+    case "$kind" in
+      ruleset) [ "$val" = "$ruleset" ] || return 1 ;;
+      tip)
+        git cat-file -e "$val^{commit}" 2>/dev/null || return 1
+        tips="$tips $val"
+        ;;
+      *) return 1 ;;
+    esac
+  done <"$frontier_file"
+  old_tips=$tips
+  return 0
+}
+
+write_frontier() {
+  [ -n "$snapshot_tips" ] || return 0
+  mkdir -p "$(dirname "$frontier_file")" 2>/dev/null || return 0
+  {
+    printf 'ruleset %s\n' "$ruleset"
+    # shellcheck disable=SC2086 -- deliberate word-splitting of the sha snapshot
+    printf 'tip %s\n' $snapshot_tips
+  } >"$frontier_file.tmp" 2>/dev/null && mv "$frontier_file.tmp" "$frontier_file"
+}
 
 items=0
 findings=0
@@ -184,7 +240,9 @@ scan_staged() {
 }
 
 scan_history() {
-  git log --all --format= --name-only -z >"$tmp/history_paths" || {
+  # Args = the revision set to enumerate: `--all` for the full audit, or the snapshot tips
+  # (optionally `--not <old tips>`) for the incremental delta.
+  git log "$@" --format= --name-only -z >"$tmp/history_paths" || {
     errors=$((errors + 1)); return;
   }
   while IFS= read -r -d '' path; do
@@ -193,7 +251,7 @@ scan_history() {
     scan_name history "$path" "$items"
   done <"$tmp/history_paths"
 
-  git rev-list --objects --all >"$tmp/objects" || {
+  git rev-list --objects "$@" >"$tmp/objects" || {
     errors=$((errors + 1)); return;
   }
   while IFS=' ' read -r object_id _; do
@@ -243,20 +301,73 @@ scan_file_paths() {
   done
 }
 
+scan_incremental() {
+  # NAMES: full sweep (pure-bash check, no subprocess -- cheap at any tree size).
+  # CONTENT: only paths differing from the committed state (unstaged diff, staged diff,
+  # untracked) -- an unmodified tracked file's bytes ARE its committed blob, covered by
+  # frontier-or-delta below.  Same pure-function argument as the history frontier.
+  git ls-files -co --exclude-standard -z >"$tmp/wt_names" || { errors=$((errors + 1)); return; }
+  while IFS= read -r -d '' path; do
+    items=$((items + 1))
+    scan_name worktree "$path" "$items"
+  done <"$tmp/wt_names"
+  (
+    git diff --name-only -z || exit 9
+    if git rev-parse --verify -q HEAD >/dev/null; then
+      git diff --cached --name-only -z || exit 9
+    else
+      git ls-files --cached -z || exit 9               # unborn HEAD: all of the index is new
+    fi
+    git ls-files --others --exclude-standard -z || exit 9
+  ) >"$tmp/changed_raw" || { errors=$((errors + 1)); return; }
+  sort -zu <"$tmp/changed_raw" >"$tmp/changed"
+  while IFS= read -r -d '' path; do
+    if [ -L "$path" ]; then
+      items=$((items + 1))
+      readlink "$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      scan_blob worktree "$items" <"$tmp/blob"
+    elif [ -f "$path" ]; then
+      items=$((items + 1))
+      cp "./$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      scan_blob worktree "$items" <"$tmp/blob"
+    fi
+    if git show ":$path" >"$tmp/blob" 2>/dev/null; then  # the STAGED version may differ from
+      items=$((items + 1))                               # the worktree bytes; judge it too
+      scan_blob staged "$items" <"$tmp/blob"
+    fi
+  done <"$tmp/changed"                                   # deletions land here and skip: legit
+  [ -n "$snapshot_tips" ] || return 0                    # unborn repo: no committed history yet
+  if read_frontier && [ -n "$old_tips" ]; then
+    frontier_state=warm
+    # shellcheck disable=SC2086 -- deliberate word-splitting of validated commit shas
+    scan_history $snapshot_tips --not $old_tips
+  else
+    frontier_state=cold
+    # shellcheck disable=SC2086
+    scan_history $snapshot_tips
+  fi
+}
+
 case "$mode" in
   worktree) scan_worktree ;;
   staged) scan_staged ;;
-  history) scan_history ;;
+  history) scan_history --all ;;
   file) shift; scan_file_paths "$@" ;;
-  all) scan_worktree; scan_staged; scan_history ;;
+  incremental) scan_incremental ;;
+  all) scan_worktree; scan_staged; scan_history --all ;;
 esac
 
+suffix=
+[ "$mode" = incremental ] && suffix=" frontier=$frontier_state"
 if [ "$errors" -ne 0 ]; then
-  printf 'privacy_scan=ERROR items=%d errors=%d\n' "$items" "$errors" >&2
+  printf 'privacy_scan=ERROR items=%d errors=%d%s\n' "$items" "$errors" "$suffix" >&2
   exit 2
 fi
 if [ "$findings" -ne 0 ]; then
-  printf 'privacy_scan=FINDING items=%d findings=%d\n' "$items" "$findings" >&2
+  printf 'privacy_scan=FINDING items=%d findings=%d%s\n' "$items" "$findings" "$suffix" >&2
   exit 1
 fi
-printf 'privacy_scan=PASS items=%d\n' "$items"
+case "$mode" in
+  incremental|all) write_frontier ;;
+esac
+printf 'privacy_scan=PASS items=%d%s\n' "$items" "$suffix"

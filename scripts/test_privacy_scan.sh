@@ -113,4 +113,59 @@ if printf '%s' "$output" | grep -Fq "$secret_value"; then
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=4'
+# --- verified-frontier (incremental) cases: cold start, warm rerun, history-delta
+# --- detection, ruleset-change invalidation.  Fresh clean repo: frontier advances on PASS only.
+repo2=$tmp/repo2
+git init -q "$repo2" || exit 2
+git -C "$repo2" config user.name 'Automation' || exit 2
+git -C "$repo2" config user.email 'automation@example.invalid' || exit 2
+printf 'contact=%s\n' 'automation@example.invalid' >"$repo2/safe.txt"
+git -C "$repo2" add safe.txt || exit 2
+git -C "$repo2" commit -qm 'safe' || exit 2
+
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
+  [ ! -f "$repo2/.autotqft/privacy_frontier" ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_cold' >&2
+  exit 1
+fi
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_warm' >&2
+  exit 1
+fi
+# incremental content-scans only paths differing from the committed state; an untracked
+# leak is exactly such a path and must be caught on the warm fast path
+printf 'contact=%s\n' "$mail_value" >"$repo2/scratch.txt"
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
+  ! printf '%s' "$output" | grep -q 'scope=worktree'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_worktree' >&2
+  exit 1
+fi
+rm "$repo2/scratch.txt" || exit 2
+
+# a leak committed then deleted at tip lives ONLY in the history delta; the warm
+# incremental pass must still find it (delta covers new blobs, not just the tip tree)
+printf 'workspace=%s\n' "$path_value" >"$repo2/leak.txt"
+git -C "$repo2" add leak.txt || exit 2
+git -C "$repo2" commit -qm 'seed historical fixture' || exit 2
+git -C "$repo2" rm -q leak.txt || exit 2
+git -C "$repo2" commit -qm 'remove tip copy' || exit 2
+output=$(cd "$repo2" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
+  ! printf '%s' "$output" | grep -q 'scope=history'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_delta' >&2
+  exit 1
+fi
+# a byte-different scanner = a different ruleset: the frontier must invalidate (cold rescan)
+cp "$scanner" "$tmp/scanner_v2.sh" || exit 2
+printf '# ruleset drift\n' >>"$tmp/scanner_v2.sh" || exit 2
+chmod +x "$tmp/scanner_v2.sh" || exit 2
+output=$(cd "$repo2" && "$tmp/scanner_v2.sh" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_ruleset' >&2
+  exit 1
+fi
+
+printf '%s\n' 'privacy_scan_selftest=PASS cases=9'

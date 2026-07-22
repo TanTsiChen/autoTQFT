@@ -64,8 +64,11 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
-- Privacy: `./scripts/test_privacy_scan.sh`; per-file `./scripts/privacy_scan.sh file <path>`
-  (runs automatically after every edit via hook)
+- Privacy: `./scripts/privacy_scan.sh incremental` — the pre-push content scan (verified
+  frontier: only new blobs re-scanned; ruleset change / missing frontier / missing tip ⇒
+  cold full rescan; weekly CI re-runs `all`). Per-file `file <path>` via the post-edit
+  hook; self-test `./scripts/test_privacy_scan.sh`. Both scans run inside
+  `prepush_suites.sh`, so hook and ship pushes meet them mechanically.
 - Ledger: `python3 scripts/task_ledger.py show | add | set | note | validate`
 - Dashboard (read-only status view): `python3 scripts/dashboard.py build | serve | json`
 

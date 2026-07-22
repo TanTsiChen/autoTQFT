@@ -188,7 +188,7 @@ def cmd_ship(args):
         raise SystemExit("REFUSED: a ship is in flight (lock held); serialize commits")
     open(lock, "w").write(str(os.getpid()))
     try:
-        r = _sh([os.path.join(REPO, "scripts", "privacy_scan.sh"), "all"], cwd=REPO)
+        r = _sh([os.path.join(REPO, "scripts", "privacy_scan.sh"), "incremental"], cwd=REPO)
         last = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
         if "PASS" not in last:
             raise SystemExit("REFUSED: privacy scan did not PASS: %s"

@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'   # weekly full-history re-verification of the frontier invariant
 
 permissions:
   contents: read
@@ -11,7 +13,7 @@ permissions:
 jobs:
   privacy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,5 +23,20 @@ jobs:
         run: bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
       - name: Test privacy rules
         run: ./scripts/test_privacy_scan.sh
-      - name: Scan repository and history
+      # Verified-frontier cache: keyed by the scanner's own hash, so a ruleset change
+      # misses the cache and forces the cold full-history rescan (fail closed).
+      - name: Restore verified frontier
+        if: github.event_name != 'schedule'
+        uses: actions/cache@v4
+        with:
+          path: .autotqft/privacy_frontier
+          key: privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.sha }}
+          restore-keys: |
+            privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-
+      - name: Scan (incremental against the verified frontier)
+        if: github.event_name != 'schedule'
+        run: ./scripts/privacy_scan.sh incremental
+      # The frontier turns per-push full scans into a low-frequency audit; this is that audit.
+      - name: Scan repository and full history (weekly / manual)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: ./scripts/privacy_scan.sh all

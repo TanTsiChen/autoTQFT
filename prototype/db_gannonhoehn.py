@@ -162,7 +162,8 @@ def load_our_modular_fps(kb_dir):
         tw = (e.get("derived") or {}).get("twist_h")
         ty = e.get("classification", {}).get("type")
         if tw and ty in ("UMTC", "MTC_nonunitary"):
-            key = (e["object"]["rank"], tuple(sorted(round(float(x) % 1, 5) for x in tw)))
+            obj = e["payload"]["object"] if e.get("schema") == "kb-entry@v2" else e["object"]
+            key = (obj["rank"], tuple(sorted(round(float(x) % 1, 5) for x in tw)))
             fps.setdefault(key, []).append((e["id"], ty))
     return fps
 

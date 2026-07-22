@@ -18,14 +18,14 @@
    "rows": 564,
    "aggregate": {
     "REPRODUCED_BY_OURS": 110,
-    "IN_REACH_UNMATCHED": 3,
-    "BEYOND_CURRENT_REACH": 451
+    "NAMED_DEFERRED": 453,
+    "IN_REACH_UNMATCHED": 1
    },
    "multi_source_rows": 68,
    "c_disagreements": 0,
    "reproduced_by_provenance": {
-    "solver_lane": 55,
-    "recognized_lane_only": 55
+    "solver_lane": 56,
+    "recognized_lane_only": 54
    }
   }
  },
@@ -114,7 +114,8 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_2_1_0_1/cat_1_1_1",
-    "AW:FR_2_1_0_1/cat_1_1_2"
+    "AW:FR_2_1_0_1/cat_1_1_2",
+    "SOLVED:R2_001/2/R2"
    ],
    "known_wall": null
   },
@@ -153,7 +154,8 @@
    "cross_c": "AGREE",
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
-    "AW:FR_2_1_0_2/cat_1_1_1"
+    "AW:FR_2_1_0_2/cat_1_1_1",
+    "SOLVED:R2_002/2/R2"
    ],
    "known_wall": null
   },
@@ -193,7 +195,8 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_2_1_0_1/cat_1_2_1",
-    "AW:FR_2_1_0_1/cat_1_2_2"
+    "AW:FR_2_1_0_1/cat_1_2_2",
+    "SOLVED:R2_001/2/R1"
    ],
    "known_wall": null
   },
@@ -227,7 +230,8 @@
    "cross_c": "AGREE",
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
-    "AW:FR_2_1_0_2/cat_1_2_1"
+    "AW:FR_2_1_0_2/cat_1_2_1",
+    "SOLVED:R2_002/2/R1"
    ],
    "known_wall": null
   },
@@ -272,7 +276,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_1_1_1",
-    "AW:FR_3_1_0_1/cat_1_1_2"
+    "AW:FR_3_1_0_1/cat_1_1_2",
+    "SOLVED:R3_001/1/R2",
+    "SOLVED:R3_001/3/R2"
    ],
    "known_wall": null
   },
@@ -312,7 +318,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_2_4_1",
-    "AW:FR_3_1_0_1/cat_2_4_2"
+    "AW:FR_3_1_0_1/cat_2_4_2",
+    "SOLVED:R3_001/2/R3",
+    "SOLVED:R3_001/4/R3"
    ],
    "known_wall": null
   },
@@ -352,7 +360,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_2_2_1",
-    "AW:FR_3_1_0_1/cat_2_2_2"
+    "AW:FR_3_1_0_1/cat_2_2_2",
+    "SOLVED:R3_001/2/R1",
+    "SOLVED:R3_001/4/R1"
    ],
    "known_wall": null
   },
@@ -408,7 +418,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_1_4_1",
-    "AW:FR_3_1_0_1/cat_1_4_2"
+    "AW:FR_3_1_0_1/cat_1_4_2",
+    "SOLVED:R3_001/1/R1",
+    "SOLVED:R3_001/3/R1"
    ],
    "known_wall": null
   },
@@ -454,7 +466,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_1_2_1",
-    "AW:FR_3_1_0_1/cat_1_2_2"
+    "AW:FR_3_1_0_1/cat_1_2_2",
+    "SOLVED:R3_001/1/R3",
+    "SOLVED:R3_001/3/R3"
    ],
    "known_wall": null
   },
@@ -495,7 +509,8 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_2_1/cat_1_1_1",
-    "AW:FR_3_1_2_1/cat_1_1_2"
+    "AW:FR_3_1_2_1/cat_1_1_2",
+    "SOLVED:R3_004/1/R3"
    ],
    "known_wall": null
   },
@@ -517,7 +532,8 @@
    "cross_c": "no-c",
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
-    "AW:FR_3_1_0_3/cat_1_1_1"
+    "AW:FR_3_1_0_3/cat_1_1_1",
+    "SOLVED:R3_003/3/R1"
    ],
    "known_wall": null
   },
@@ -558,7 +574,8 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_2_1/cat_1_2_1",
-    "AW:FR_3_1_2_1/cat_1_2_2"
+    "AW:FR_3_1_2_1/cat_1_2_2",
+    "SOLVED:R3_004/1/R2"
    ],
    "known_wall": null
   },
@@ -587,7 +604,8 @@
    "cross_c": "single-source",
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
-    "AW:FR_3_1_0_3/cat_1_2_1"
+    "AW:FR_3_1_0_3/cat_1_2_1",
+    "SOLVED:R3_003/3/R2"
    ],
    "known_wall": null
   },
@@ -638,7 +656,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_2_3_1",
-    "AW:FR_3_1_0_1/cat_2_3_2"
+    "AW:FR_3_1_0_1/cat_2_3_2",
+    "SOLVED:R3_001/2/R2",
+    "SOLVED:R3_001/4/R2"
    ],
    "known_wall": null
   },
@@ -689,7 +709,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_2_1_1",
-    "AW:FR_3_1_0_1/cat_2_1_2"
+    "AW:FR_3_1_0_1/cat_2_1_2",
+    "SOLVED:R3_001/2/R4",
+    "SOLVED:R3_001/4/R4"
    ],
    "known_wall": null
   },
@@ -740,7 +762,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_3_1_0_1/cat_1_3_1",
-    "AW:FR_3_1_0_1/cat_1_3_2"
+    "AW:FR_3_1_0_1/cat_1_3_2",
+    "SOLVED:R3_001/1/R4",
+    "SOLVED:R3_001/3/R4"
    ],
    "known_wall": null
   },
@@ -798,7 +822,13 @@
    "matched_ours": [
     "AW:FR_4_1_0_1/cat_2_4_1",
     "AW:FR_4_1_0_1/cat_2_4_2",
-    "AW:FR_4_1_0_1/cat_2_4_3"
+    "AW:FR_4_1_0_1/cat_2_4_3",
+    "SOLVED:R4_001/1/R11",
+    "SOLVED:R4_001/1/R13",
+    "SOLVED:R4_001/1/R3",
+    "SOLVED:R4_001/1/R4",
+    "SOLVED:R4_001/1/R5",
+    "SOLVED:R4_001/1/R6"
    ],
    "known_wall": null
   },
@@ -827,7 +857,19 @@
     "AW:FR_4_1_0_1/cat_1_1_1",
     "AW:FR_4_1_0_1/cat_1_1_2",
     "AW:FR_4_1_0_1/cat_1_1_3",
-    "AW:FR_4_1_0_1/cat_1_2_1"
+    "AW:FR_4_1_0_1/cat_1_2_1",
+    "SOLVED:R4_001/4/R1",
+    "SOLVED:R4_001/4/R2",
+    "SOLVED:R4_001/4/R7",
+    "SOLVED:R4_001/4/R8",
+    "SOLVED:R4_001/5/R11",
+    "SOLVED:R4_001/5/R13",
+    "SOLVED:R4_001/5/R3",
+    "SOLVED:R4_001/5/R5",
+    "SOLVED:R4_001/8/R11",
+    "SOLVED:R4_001/8/R13",
+    "SOLVED:R4_001/8/R4",
+    "SOLVED:R4_001/8/R6"
    ],
    "known_wall": null
   },
@@ -905,7 +947,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_4_1_0_1/cat_2_5_1",
-    "AW:FR_4_1_0_1/cat_2_5_2"
+    "AW:FR_4_1_0_1/cat_2_5_2",
+    "SOLVED:R4_001/1/R12",
+    "SOLVED:R4_001/1/R14"
    ],
    "known_wall": null
   },
@@ -947,7 +991,13 @@
    "matched_ours": [
     "AW:FR_4_1_0_1/cat_1_2_2",
     "AW:FR_4_1_0_1/cat_1_3_1",
-    "AW:FR_4_1_0_1/cat_1_3_2"
+    "AW:FR_4_1_0_1/cat_1_3_2",
+    "SOLVED:R4_001/4/R15",
+    "SOLVED:R4_001/4/R9",
+    "SOLVED:R4_001/5/R4",
+    "SOLVED:R4_001/5/R6",
+    "SOLVED:R4_001/8/R3",
+    "SOLVED:R4_001/8/R5"
    ],
    "known_wall": null
   },
@@ -1000,7 +1050,9 @@
    "matched_ours": [
     "AW:FR_4_1_2_1/cat_1_2_1",
     "AW:FR_4_1_2_1/cat_1_2_2",
-    "AW:FR_4_1_2_1/cat_1_2_3"
+    "AW:FR_4_1_2_1/cat_1_2_3",
+    "SOLVED:R4_007/5/R3",
+    "SOLVED:R4_007/6/R3"
    ],
    "known_wall": null
   },
@@ -1047,7 +1099,9 @@
    "matched_ours": [
     "AW:FR_4_1_2_1/cat_1_4_1",
     "AW:FR_4_1_2_1/cat_1_4_2",
-    "AW:FR_4_1_2_1/cat_1_4_3"
+    "AW:FR_4_1_2_1/cat_1_4_3",
+    "SOLVED:R4_007/5/R1",
+    "SOLVED:R4_007/6/R1"
    ],
    "known_wall": null
   },
@@ -1120,7 +1174,13 @@
    "matched_ours": [
     "AW:FR_4_1_0_1/cat_1_4_1",
     "AW:FR_4_1_0_1/cat_1_4_2",
-    "AW:FR_4_1_0_1/cat_1_4_3"
+    "AW:FR_4_1_0_1/cat_1_4_3",
+    "SOLVED:R4_001/4/R10",
+    "SOLVED:R4_001/4/R16",
+    "SOLVED:R4_001/5/R12",
+    "SOLVED:R4_001/5/R14",
+    "SOLVED:R4_001/8/R12",
+    "SOLVED:R4_001/8/R14"
    ],
    "known_wall": null
   },
@@ -1144,7 +1204,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_4_1_0_2/cat_1_3_1",
-    "AW:FR_4_1_0_2/cat_1_3_2"
+    "AW:FR_4_1_0_2/cat_1_3_2",
+    "SOLVED:R4_002/7/R4",
+    "SOLVED:R4_002/8/R4"
    ],
    "known_wall": null
   },
@@ -1168,7 +1230,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_4_1_0_2/cat_1_4_1",
-    "AW:FR_4_1_0_2/cat_1_4_2"
+    "AW:FR_4_1_0_2/cat_1_4_2",
+    "SOLVED:R4_002/7/R1",
+    "SOLVED:R4_002/8/R1"
    ],
    "known_wall": null
   },
@@ -1233,7 +1297,9 @@
    "matched_ours": [
     "AW:FR_4_1_2_1/cat_1_3_1",
     "AW:FR_4_1_2_1/cat_1_3_2",
-    "AW:FR_4_1_2_1/cat_1_3_3"
+    "AW:FR_4_1_2_1/cat_1_3_3",
+    "SOLVED:R4_007/5/R2",
+    "SOLVED:R4_007/6/R2"
    ],
    "known_wall": null
   },
@@ -1328,7 +1394,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_4_1_0_2/cat_1_1_1",
-    "AW:FR_4_1_0_2/cat_1_1_2"
+    "AW:FR_4_1_0_2/cat_1_1_2",
+    "SOLVED:R4_002/7/R3",
+    "SOLVED:R4_002/8/R3"
    ],
    "known_wall": null
   },
@@ -1381,7 +1449,9 @@
    "matched_ours": [
     "AW:FR_4_1_2_1/cat_1_1_1",
     "AW:FR_4_1_2_1/cat_1_1_2",
-    "AW:FR_4_1_2_1/cat_1_1_3"
+    "AW:FR_4_1_2_1/cat_1_1_3",
+    "SOLVED:R4_007/5/R4",
+    "SOLVED:R4_007/6/R4"
    ],
    "known_wall": null
   },
@@ -1418,7 +1488,9 @@
    "ours": "REPRODUCED_BY_OURS",
    "matched_ours": [
     "AW:FR_4_1_0_2/cat_1_2_1",
-    "AW:FR_4_1_0_2/cat_1_2_2"
+    "AW:FR_4_1_0_2/cat_1_2_2",
+    "SOLVED:R4_002/7/R2",
+    "SOLVED:R4_002/8/R2"
    ],
    "known_wall": null
   },
@@ -1598,9 +1670,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "IN_REACH_UNMATCHED",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": "recognition-frontier (h denominator >= 11 > maxdeg window)"
+   "known_wall": "wall:W1 stdfglm-timeout ring ['FR_5_1_0_10'] (escalated-budget retry); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 5,
@@ -1631,7 +1703,9 @@
    "matched_ours": [
     "AW:FR_5_1_4_1/cat_1_2_1",
     "AW:FR_5_1_4_1/cat_1_2_2",
-    "AW:FR_5_1_4_1/cat_1_2_3"
+    "AW:FR_5_1_4_1/cat_1_2_3",
+    "SOLVED:R5_016/1/R2",
+    "SOLVED:R5_016/1/R3"
    ],
    "known_wall": null
   },
@@ -1655,9 +1729,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "IN_REACH_UNMATCHED",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:multiplicity (D3 release, milestone B)"
   },
   {
    "rank": 5,
@@ -1690,9 +1764,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "IN_REACH_UNMATCHED",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": "recognition-frontier (h denominator >= 11 > maxdeg window)"
+   "known_wall": "wall:W1 stdfglm-timeout ring ['FR_5_1_0_10'] (escalated-budget retry); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 5,
@@ -1734,7 +1808,9 @@
    "matched_ours": [
     "AW:FR_5_1_4_1/cat_1_1_1",
     "AW:FR_5_1_4_1/cat_1_1_2",
-    "AW:FR_5_1_4_1/cat_1_1_3"
+    "AW:FR_5_1_4_1/cat_1_1_3",
+    "SOLVED:R5_016/1/R4",
+    "SOLVED:R5_016/1/R5"
    ],
    "known_wall": null
   },
@@ -1918,7 +1994,7 @@
    },
    "n_sources": 2,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "IN_REACH_UNMATCHED",
    "matched_ours": [],
    "known_wall": null
   },
@@ -1945,9 +2021,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "finding:GH-internal inconsistency (one-by-one SELFCHECK_FAIL, data-internal; dossier retrofit pending)"
   },
   {
    "rank": 6,
@@ -2124,9 +2200,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 6,
@@ -2529,9 +2605,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 6,
@@ -2604,9 +2680,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 6,
@@ -2679,9 +2755,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 6,
@@ -2939,9 +3015,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 6,
@@ -2975,7 +3051,9 @@
     "RT67:FR_6_1_4_1/cat_1_1_1",
     "RT67:FR_6_1_4_1/cat_1_1_2",
     "RT67:FR_6_1_4_1/cat_1_1_3",
-    "RT67:FR_6_1_4_1/cat_1_1_4"
+    "RT67:FR_6_1_4_1/cat_1_1_4",
+    "SOLVED:R6_032/7/R4",
+    "SOLVED:R6_032/8/R4"
    ],
    "known_wall": null
   },
@@ -3063,9 +3141,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3087,9 +3165,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3237,9 +3315,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3456,9 +3534,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3532,9 +3610,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3757,9 +3835,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3781,9 +3859,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 7,
@@ -3848,9 +3926,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -3882,9 +3960,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -3935,9 +4013,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -3975,9 +4053,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -4006,9 +4084,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -4040,9 +4118,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5479,9 +5557,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5519,9 +5597,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5550,9 +5628,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5581,9 +5659,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5621,9 +5699,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5695,9 +5773,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5723,9 +5801,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -5791,9 +5869,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -5859,9 +5937,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -5887,9 +5965,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -5963,9 +6041,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -5988,9 +6066,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6013,9 +6091,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6045,9 +6123,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6083,9 +6161,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6108,9 +6186,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6133,9 +6211,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6158,9 +6236,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6183,9 +6261,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6766,9 +6844,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6849,9 +6927,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -6874,9 +6952,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -6899,9 +6977,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -6924,9 +7002,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7065,9 +7143,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7090,9 +7168,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 8,
@@ -7115,9 +7193,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7140,9 +7218,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7165,9 +7243,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7190,9 +7268,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7215,9 +7293,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 8,
@@ -7240,9 +7318,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7354,9 +7432,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7383,9 +7461,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 9,
@@ -7433,9 +7511,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 9,
@@ -7472,9 +7550,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 9,
@@ -7507,9 +7585,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7567,9 +7645,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7620,9 +7698,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7654,9 +7732,9 @@
    },
    "n_sources": 2,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 12 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7683,9 +7761,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7712,9 +7790,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7747,9 +7825,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7782,9 +7860,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7817,9 +7895,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7852,9 +7930,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7887,9 +7965,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7921,9 +7999,9 @@
    },
    "n_sources": 2,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 12 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7956,9 +8034,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -7985,9 +8063,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8038,9 +8116,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8074,9 +8152,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8109,9 +8187,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8138,9 +8216,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8191,9 +8269,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8220,9 +8298,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8249,9 +8327,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8284,9 +8362,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8319,9 +8397,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8361,9 +8439,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8390,9 +8468,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8419,9 +8497,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8454,9 +8532,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8483,9 +8561,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8512,9 +8590,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8538,9 +8616,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8564,9 +8642,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8590,9 +8668,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 19 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8616,9 +8694,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 19 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8649,9 +8727,9 @@
    },
    "n_sources": 2,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8726,9 +8804,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 9,
@@ -8752,9 +8830,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8)"
   },
   {
    "rank": 9,
@@ -8778,9 +8856,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8804,9 +8882,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8830,9 +8908,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8856,9 +8934,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8882,9 +8960,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8908,9 +8986,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8934,9 +9012,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8960,9 +9038,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -8986,9 +9064,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9012,9 +9090,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9038,9 +9116,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9064,9 +9142,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9090,9 +9168,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9116,9 +9194,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9155,9 +9233,9 @@
    },
    "n_sources": 3,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9181,9 +9259,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 9,
@@ -9207,9 +9285,9 @@
    },
    "n_sources": 1,
    "cross_c": "no-c",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>7 (rank-8/9 release, step 8); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9236,9 +9314,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 12 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9265,9 +9343,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 10,
@@ -9294,9 +9372,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9323,9 +9401,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9352,9 +9430,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9381,9 +9459,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9410,9 +9488,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9439,9 +9517,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9468,9 +9546,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9497,9 +9575,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 10,
@@ -9526,9 +9604,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9556,9 +9634,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 16 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9586,9 +9664,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9616,9 +9694,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9646,9 +9724,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9681,9 +9759,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 11,
@@ -9711,9 +9789,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9742,9 +9820,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9773,9 +9851,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9804,9 +9882,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9835,9 +9913,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9866,9 +9944,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9897,9 +9975,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 27 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 12,
@@ -9928,9 +10006,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -9960,9 +10038,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 19 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -9992,9 +10070,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -10024,9 +10102,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -10056,9 +10134,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -10093,9 +10171,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 13,
@@ -10125,9 +10203,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 14,
@@ -10158,9 +10236,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 14,
@@ -10191,9 +10269,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 14,
@@ -10224,9 +10302,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 14,
@@ -10257,9 +10335,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 14,
@@ -10290,9 +10368,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10324,9 +10402,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10358,9 +10436,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10392,9 +10470,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10426,9 +10504,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10460,9 +10538,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 23 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10494,9 +10572,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10528,9 +10606,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10562,9 +10640,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 15,
@@ -10596,9 +10674,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10631,9 +10709,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 16,
@@ -10671,9 +10749,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 16,
@@ -10706,9 +10784,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 16,
@@ -10741,9 +10819,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 25 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10776,9 +10854,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 16,
@@ -10811,9 +10889,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10846,9 +10924,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10881,9 +10959,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10916,9 +10994,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10951,9 +11029,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -10986,9 +11064,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -11021,9 +11099,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -11061,9 +11139,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 16,
@@ -11096,9 +11174,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 68 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 17,
@@ -11132,9 +11210,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 27 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 17,
@@ -11168,9 +11246,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 17,
@@ -11204,9 +11282,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 72 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 17,
@@ -11245,9 +11323,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 17,
@@ -11281,9 +11359,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 17 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 18,
@@ -11318,9 +11396,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 18,
@@ -11355,9 +11433,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 18,
@@ -11392,9 +11470,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 29 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 18,
@@ -11429,9 +11507,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 76 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 19,
@@ -11467,9 +11545,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 19,
@@ -11505,9 +11583,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 19,
@@ -11543,9 +11621,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 31 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 19,
@@ -11586,9 +11664,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 19 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 19,
@@ -11624,9 +11702,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 19 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11663,9 +11741,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 33 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11702,9 +11780,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11741,9 +11819,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11780,9 +11858,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 33 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11819,9 +11897,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 84 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11858,9 +11936,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11897,9 +11975,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 20,
@@ -11936,9 +12014,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -11976,9 +12054,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 21,
@@ -12016,9 +12094,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12056,9 +12134,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12096,9 +12174,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12136,9 +12214,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12176,9 +12254,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 35 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12216,9 +12294,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12256,9 +12334,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 21,
@@ -12296,9 +12374,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12337,9 +12415,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 22,
@@ -12378,9 +12456,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 22,
@@ -12419,9 +12497,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 22,
@@ -12460,9 +12538,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 22,
@@ -12501,9 +12579,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 72 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12542,9 +12620,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12583,9 +12661,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12624,9 +12702,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 37 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12665,9 +12743,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 22,
@@ -12706,9 +12784,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 92 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 23,
@@ -12748,9 +12826,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 23,
@@ -12790,9 +12868,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 23,
@@ -12832,9 +12910,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 39 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 23,
@@ -12874,9 +12952,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 23 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 23,
@@ -12921,9 +12999,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 23 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 24,
@@ -12964,9 +13042,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 41 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 24,
@@ -13007,9 +13085,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 24,
@@ -13050,9 +13128,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 68 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 24,
@@ -13093,9 +13171,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 18 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 24,
@@ -13136,9 +13214,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 100 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13180,9 +13258,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 25,
@@ -13224,9 +13302,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 25,
@@ -13268,9 +13346,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 25 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13317,9 +13395,9 @@
    },
    "n_sources": 1,
    "cross_c": "AGREE",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 25 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13361,9 +13439,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13405,9 +13483,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 72 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13449,9 +13527,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13493,9 +13571,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 43 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13537,9 +13615,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13581,9 +13659,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 25,
@@ -13625,9 +13703,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 26,
@@ -13670,9 +13748,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 26,
@@ -13715,9 +13793,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 76 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 27,
@@ -13761,9 +13839,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 80 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 27,
@@ -13807,9 +13885,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 27 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 27,
@@ -13853,9 +13931,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 27 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 27,
@@ -13899,9 +13977,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 47 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -13946,9 +14024,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 28,
@@ -13993,9 +14071,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 49 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14040,9 +14118,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14087,9 +14165,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 27 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14134,9 +14212,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14181,9 +14259,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14228,9 +14306,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 84 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14275,9 +14353,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 28,
@@ -14322,9 +14400,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 63 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 29,
@@ -14370,9 +14448,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 29,
@@ -14418,9 +14496,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 29 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 29,
@@ -14466,9 +14544,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 29 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 30,
@@ -14515,9 +14593,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 22 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 30,
@@ -14564,9 +14642,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 39 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 30,
@@ -14613,9 +14691,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 92 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 31,
@@ -14663,9 +14741,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 31,
@@ -14713,9 +14791,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 160 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 31,
@@ -14763,9 +14841,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 31 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 31,
@@ -14813,9 +14891,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 31 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 32,
@@ -14864,9 +14942,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 32,
@@ -14915,9 +14993,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 32,
@@ -14966,9 +15044,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 32,
@@ -15017,9 +15095,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 32,
@@ -15068,9 +15146,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 32,
@@ -15119,9 +15197,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 32,
@@ -15170,9 +15248,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 32,
@@ -15221,9 +15299,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 32,
@@ -15272,9 +15350,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 34,
@@ -15325,9 +15403,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 80 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 34,
@@ -15378,9 +15456,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 35,
@@ -15432,9 +15510,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 35,
@@ -15486,9 +15564,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 35,
@@ -15540,9 +15618,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 35,
@@ -15594,9 +15672,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -15649,9 +15727,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 36,
@@ -15704,9 +15782,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 36,
@@ -15759,9 +15837,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 21 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -15814,9 +15892,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -15869,9 +15947,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -15924,9 +16002,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 30 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -15979,9 +16057,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 120 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 36,
@@ -16034,9 +16112,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 160 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 37,
@@ -16090,9 +16168,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 192 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 37,
@@ -16146,9 +16224,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 37 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 37,
@@ -16202,9 +16280,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 37 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 39,
@@ -16260,9 +16338,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 39,
@@ -16318,9 +16396,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 15 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 39,
@@ -16376,9 +16454,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 40,
@@ -16435,9 +16513,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 34 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 40,
@@ -16494,9 +16572,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 41,
@@ -16554,9 +16632,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 41 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 41,
@@ -16614,9 +16692,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 41 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 42,
@@ -16675,9 +16753,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 42,
@@ -16736,9 +16814,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 43,
@@ -16798,9 +16876,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 224 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 43,
@@ -16860,9 +16938,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 43 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 43,
@@ -16922,9 +17000,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 43 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 44,
@@ -16985,9 +17063,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 44,
@@ -17048,9 +17126,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 44,
@@ -17111,9 +17189,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 44,
@@ -17174,9 +17252,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 152 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 44,
@@ -17237,9 +17315,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 92 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 45,
@@ -17301,9 +17379,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 99 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 45,
@@ -17365,9 +17443,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 45,
@@ -17429,9 +17507,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 45,
@@ -17493,9 +17571,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 33 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 46,
@@ -17558,9 +17636,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 46,
@@ -17623,9 +17701,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 46,
@@ -17688,9 +17766,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 46,
@@ -17753,9 +17831,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 20 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 46,
@@ -17818,9 +17896,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 120 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 47,
@@ -17884,9 +17962,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 47 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 47,
@@ -17950,9 +18028,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 47 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 48,
@@ -18017,9 +18095,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 84 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 49,
@@ -18085,9 +18163,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 11 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 49,
@@ -18153,9 +18231,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 49,
@@ -18221,9 +18299,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 49 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 49,
@@ -18289,9 +18367,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 49 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 49,
@@ -18357,9 +18435,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 50,
@@ -18426,9 +18504,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 50,
@@ -18495,9 +18573,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 52,
@@ -18566,9 +18644,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 184 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 54,
@@ -18639,9 +18717,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 55,
@@ -18713,9 +18791,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 55,
@@ -18787,9 +18865,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 55,
@@ -18861,9 +18939,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 55,
@@ -18935,9 +19013,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 240 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19010,9 +19088,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 56,
@@ -19085,9 +19163,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 56,
@@ -19160,9 +19238,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 56,
@@ -19235,9 +19313,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19310,9 +19388,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19385,9 +19463,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19460,9 +19538,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 72 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19535,9 +19613,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 108 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 56,
@@ -19610,9 +19688,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 50 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 58,
@@ -19687,9 +19765,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 58,
@@ -19764,9 +19842,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 13 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 58,
@@ -19841,9 +19919,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 60,
@@ -19920,9 +19998,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 60,
@@ -19999,9 +20077,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 136 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 60,
@@ -20078,9 +20156,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 216 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 64,
@@ -20161,9 +20239,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 64,
@@ -20244,9 +20322,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 64,
@@ -20327,9 +20405,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C)"
   },
   {
    "rank": 64,
@@ -20410,9 +20488,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 64,
@@ -20493,9 +20571,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 64,
@@ -20576,9 +20654,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 64,
@@ -20659,9 +20737,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 116 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 66,
@@ -20744,9 +20822,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 66,
@@ -20829,9 +20907,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 66,
@@ -20914,9 +20992,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 143 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 66,
@@ -20999,9 +21077,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 39 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 69,
@@ -21087,9 +21165,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 70,
@@ -21176,9 +21254,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 70,
@@ -21265,9 +21343,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 70,
@@ -21354,9 +21432,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 45 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 71,
@@ -21444,9 +21522,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 72,
@@ -21535,9 +21613,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 38 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 78,
@@ -21632,9 +21710,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 78,
@@ -21729,9 +21807,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 336 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 78,
@@ -21826,9 +21904,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 51 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 80,
@@ -21925,9 +22003,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 34 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 80,
@@ -22024,9 +22102,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 26 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 80,
@@ -22123,9 +22201,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 22 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 84,
@@ -22226,9 +22304,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 80 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 84,
@@ -22329,9 +22407,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 84,
@@ -22432,9 +22510,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 84,
@@ -22535,9 +22613,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 70 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 85,
@@ -22639,9 +22717,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 168 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 85,
@@ -22743,9 +22821,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 128 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 91,
@@ -22853,9 +22931,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 91,
@@ -22963,9 +23041,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 91,
@@ -23073,9 +23151,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 195 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 95,
@@ -23187,9 +23265,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 100,
@@ -23306,9 +23384,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 105,
@@ -23430,9 +23508,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 105,
@@ -23554,9 +23632,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 448 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 108,
@@ -23681,9 +23759,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 109,
@@ -23809,9 +23887,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 36 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 116,
@@ -23944,9 +24022,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 144 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 116,
@@ -24079,9 +24157,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 160 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24218,9 +24296,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24357,9 +24435,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24496,9 +24574,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24635,9 +24713,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 68 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24774,9 +24852,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -24913,9 +24991,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 176 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 120,
@@ -25052,9 +25130,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 255 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 125,
@@ -25196,9 +25274,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 126,
@@ -25341,9 +25419,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 50 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 126,
@@ -25486,9 +25564,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 126,
@@ -25631,9 +25709,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 126,
@@ -25776,9 +25854,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 120 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 130,
@@ -25925,9 +26003,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 24 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 136,
@@ -26080,9 +26158,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 72 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 136,
@@ -26235,9 +26313,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 576 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 140,
@@ -26394,9 +26472,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 144,
@@ -26557,9 +26635,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 40 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 147,
@@ -26723,9 +26801,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 38 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 153,
@@ -26895,9 +26973,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 76 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 153,
@@ -27067,9 +27145,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 323 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 161,
@@ -27247,9 +27325,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 120 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 165,
@@ -27431,9 +27509,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 165,
@@ -27615,9 +27693,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 165,
@@ -27799,9 +27877,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 165,
@@ -27983,9 +28061,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 108 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 171,
@@ -28173,9 +28251,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 80 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 171,
@@ -28363,9 +28441,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 720 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 175,
@@ -28557,9 +28635,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 30 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 175,
@@ -28751,9 +28829,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 176 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 176,
@@ -28946,9 +29024,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 136 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 190,
@@ -29155,9 +29233,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 84 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 190,
@@ -29364,9 +29442,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 399 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 200,
@@ -29583,9 +29661,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 26 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -29812,9 +29890,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -30041,9 +30119,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -30270,9 +30348,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 88 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -30499,9 +30577,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 55 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -30728,9 +30806,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 77 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 210,
@@ -30957,9 +31035,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 880 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 216,
@@ -31192,9 +31270,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 38 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 220,
@@ -31431,9 +31509,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 52 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 220,
@@ -31670,9 +31748,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 220,
@@ -31909,9 +31987,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 260 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 231,
@@ -32159,9 +32237,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 92 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 231,
@@ -32409,9 +32487,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 483 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 245,
@@ -32673,9 +32751,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 32 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 252,
@@ -32944,9 +33022,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 44 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 252,
@@ -33215,9 +33293,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 132 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 253,
@@ -33487,9 +33565,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 96 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 253,
@@ -33759,9 +33837,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 1056 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 260,
@@ -34038,9 +34116,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 168 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 276,
@@ -34333,9 +34411,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 100 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 276,
@@ -34628,9 +34706,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 575 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 286,
@@ -34933,9 +35011,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 286,
@@ -35238,9 +35316,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 56 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 286,
@@ -35543,9 +35621,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 112 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 286,
@@ -35848,9 +35926,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 154 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 295,
@@ -36162,9 +36240,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 28 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 300,
@@ -36481,9 +36559,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 104 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 300,
@@ -36800,9 +36878,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 1248 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 325,
@@ -37144,9 +37222,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 108 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 325,
@@ -37488,9 +37566,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 675 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 330,
@@ -37837,9 +37915,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 330,
@@ -38186,9 +38264,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 48 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 330,
@@ -38535,9 +38613,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 330,
@@ -38884,9 +38962,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 192 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 336,
@@ -39239,9 +39317,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 34 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 364,
@@ -39622,9 +39700,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 60 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 364,
@@ -40005,9 +40083,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 360 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 455,
@@ -40479,9 +40557,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 64 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 462,
@@ -40960,9 +41038,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 84 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 495,
@@ -41474,9 +41552,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 117 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 495,
@@ -41988,9 +42066,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 65 beyond window; D4/Hecke tier-2, step 9)"
   },
   {
    "rank": 792,
@@ -42799,9 +42877,9 @@
    },
    "n_sources": 1,
    "cross_c": "single-source",
-   "ours": "BEYOND_CURRENT_REACH",
+   "ours": "NAMED_DEFERRED",
    "matched_ours": [],
-   "known_wall": null
+   "known_wall": "out-of-window:rank>9 (object-level check lane, milestone C); wall:W2-recognition (twist conductor 208 beyond window; D4/Hecke tier-2, step 9)"
   }
  ]
 }

@@ -76,6 +76,44 @@ def collect():
     return rows, n_aw, len(recs), len(kac["entries"])
 
 
+_W1_RINGS = {"FR_4_1_0_6", "FR_5_1_0_6", "FR_5_1_0_7", "FR_5_1_0_10", "FR_5_1_2_4"}
+_MULT_IDS = None
+
+
+def _mult_gh_ids():
+    """GH ids graded multiplicity>1 by the one-by-one wave (e.g. 5fieldsx) -- consulted so the
+    ledger never re-litigates a determination another station already made."""
+    global _MULT_IDS
+    if _MULT_IDS is None:
+        _MULT_IDS = set()
+        p = os.path.join(_HERE, "fixtures", "gh_one_by_one_grades.json")
+        if os.path.exists(p):
+            doc = json.load(open(p))
+            for rec in doc.get("rows", []):
+                blob = json.dumps(rec)
+                if ("MULTIPLICITY" in blob or "multiplicity>1" in blob.lower()) and rec.get("id"):
+                    _MULT_IDS.add(rec["id"])
+            for note in doc.get("findings", []):           # determinations recorded as findings
+                if isinstance(note, str) and "MULTIPLICITY" in note:
+                    _MULT_IDS.add(note.split()[0].strip())
+    return _MULT_IDS
+
+
+_SCF_IDS = None
+
+
+def _selfcheck_fail_ids():
+    global _SCF_IDS
+    if _SCF_IDS is None:
+        _SCF_IDS = set()
+        p = os.path.join(_HERE, "fixtures", "gh_one_by_one_grades.json")
+        if os.path.exists(p):
+            for rec in json.load(open(p)).get("rows", []):
+                if rec.get("grade") == "SELFCHECK_FAIL" and rec.get("id"):
+                    _SCF_IDS.add(rec["id"])
+    return _SCF_IDS
+
+
 def build(full_lo=1, full_hi=5):
     rows, n_aw, n_gh, n_kac = collect()
     ours = GH.load_our_modular_fps(os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb")))
@@ -102,17 +140,37 @@ def build(full_lo=1, full_hi=5):
             cross_c = "single-source" if cs else "no-c"
         rounded = tuple(sorted(round(float(h), 5) for h in hs))
         hit = ours.get((rank, rounded), [])
+        # PER-ROW WINDOW-BOUNDARY ANNOTATION (the lead's no-leak + windowed-milestone rulings,
+        # 2026-07-22): every unmatched row names the boundary excluding it and the capability
+        # release that brings it in-window -- aggregate buckets are not auditable debts.
+        wall = None
         if hit:
             verdict = "REPRODUCED_BY_OURS"
-        elif full_lo <= rank <= full_hi:
-            verdict = "IN_REACH_UNMATCHED"
         else:
-            verdict = "BEYOND_CURRENT_REACH"
-        wall = None
-        if verdict == "IN_REACH_UNMATCHED":
-            dens = {Fraction(h).denominator for h in hs}
-            if any(d >= 11 for d in dens):
-                wall = "recognition-frontier (h denominator >= 11 > maxdeg window)"
+            bounds = []
+            aw_rings = {e["id"].split(":", 1)[1].split("/", 1)[0]
+                        for e in src.get("anyonwiki", []) if ":" in e.get("id", "")}
+            gh_ids = {e["id"].split(":", 1)[1] for e in src.get("gh", []) if ":" in e.get("id", "")}
+            if gh_ids & _mult_gh_ids():
+                bounds.append("out-of-window:multiplicity (D3 release, milestone B)")
+            if gh_ids & _selfcheck_fail_ids():
+                bounds.append("finding:GH-internal inconsistency (one-by-one SELFCHECK_FAIL, "
+                              "data-internal; dossier retrofit pending)")
+            if rank > 9:
+                bounds.append("out-of-window:rank>9 (object-level check lane, milestone C)")
+            elif rank > 7:
+                bounds.append("out-of-window:rank>7 (rank-8/9 release, step 8)")
+            hitw = aw_rings & _W1_RINGS
+            if hitw:
+                bounds.append("wall:W1 stdfglm-timeout ring %s (escalated-budget retry)" % sorted(hitw))
+            maxden = max(Fraction(h).denominator for h in hs) if hs else 1
+            if maxden >= 11:
+                bounds.append("wall:W2-recognition (twist conductor %d beyond window; D4/Hecke tier-2, step 9)" % maxden)
+            if not bounds:
+                verdict = "IN_REACH_UNMATCHED"              # a TRUE alarm: nothing excludes it
+            else:
+                verdict = "NAMED_DEFERRED"
+                wall = "; ".join(bounds)
         out.append({
             "rank": rank, "h": [str(h) for h in hs],
             "sources": {k: v for k, v in src.items() if v},

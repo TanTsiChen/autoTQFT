@@ -125,7 +125,8 @@ while (my $line = <$blob>) {
   while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
     my $mail = $1;
     finding($line_number, 'personal_email')
-      unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i;
+      unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i
+        || $mail =~ /^noreply\@anthropic\.com$|\@users\.noreply\.github\.com$/i;
   }
 }
 

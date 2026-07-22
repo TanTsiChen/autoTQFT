@@ -1,0 +1,46 @@
+{
+ "dossiers": [
+  {
+   "cause_shape": "single upstream slip replicated over a family (typo signature at CAUSE level)",
+   "evidence": {
+    "artifact": {
+     "file": "corpus_finding_fr_6_1_0_6.json",
+     "sha256": "ae333fe81662b1a806be1aad5c2124c8c2099079f79f09452105a024ebd203f9"
+    },
+    "controls": "raw residual >= 14.4 vs 1e-31 on passing siblings",
+    "data_internal_proof": "passing and failing sibling cats share BYTE-IDENTICAL F-tables (784/784) -- the failing R must be at fault regardless of ANY convention"
+   },
+   "finding": "FR_6_1_0_6 hexagon-violating R-tables (20 cats, families 3/5/6)",
+   "grade": "REFUTED-DATA-INTERNAL"
+  },
+  {
+   "cause_shape": "family-wide (all four cats of the ring), consistent residual 0.3003",
+   "evidence": {
+    "artifact": {
+     "file": "convention_sweep_FR_7_1_2_12.json",
+     "sha256": "9c0b4705eead07c088e90aaef1afde79b394d11891ab008fa6cbc4befefe2cc2"
+    },
+    "convention_sweep": "all 8 systematic re-readings (e/f swap, conjugation, value inversion, abc reversal, compositions) violate for every cat -- full variant matrix in the sweep fixture"
+   },
+   "finding": "FR_7_1_2_12 pentagon-violating F-tables (4 cats)",
+   "grade": "REFUTED-CONVENTION-ROBUST"
+  },
+  {
+   "cause_shape": "single transposition (the archetypal obvious typo)",
+   "evidence": {
+    "artifact": {
+     "file": "gh_s_level.json",
+     "sha256": "f2be41fa586b9f5429bafcd455eb365fa5b525e9cccf5cff48aeb103e6842d93"
+    },
+    "order_free_check": "dims match as a MULTISET (diff 0.0); no (h,d)-preserving bijection exists -- multiset equality is convention/order independent",
+    "our_confirmation": "the verified object pins the correct pairing h_j=j(j+1)/7 with d_j=sin((2j+1)pi/7)/sin(pi/7)",
+    "self_flag": "the GH record ITSELF carries the note 'order may be wrong, missprint in RSW' -- the accused data self-annotates the doubt"
+   },
+   "finding": "GH 3fieldsx (h,d) pairing inverted",
+   "grade": "REFUTED-DATA-INTERNAL"
+  }
+ ],
+ "genesis_review_status": "all three findings at the top two grades; ZERO refutations resting at AS-PARSED; the (G2)_3 open case is NOT a refutation (investigation registered)",
+ "policy": "ROADMAP refutation epistemics (prior: external DBs highly reliable; machine exhausts the escalation ladder at judgment time; human review at genesis CONFIRMS, never completes)",
+ "schema": "refutation-dossiers@v1"
+}

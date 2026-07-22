@@ -23,11 +23,16 @@ import sys
 GUARDED = ("kb/", "rings/", "prototype/fixtures/", "tasks/ledger.jsonl")
 EXEMPT_BASENAMES = ("README.md",)
 
-WRITE_VERBS = re.compile(
-    r"(?:>>?\s*\S*(?:kb|rings|fixtures|ledger)|\btee\b|\bsed\s+(-\S+\s+)*-i|\bmv\b|\bcp\b|"
-    r"\brm\b|\btruncate\b|\bshutil\b)")
-SANCTIONED = ("kb_ingest", "kb_assemble", "kb_index", "ring_pipeline", "s2_campaign",
-              "kb_spine", "coverage_audit", "task_ledger", "kb/README", "rings/README")
+# The Bash tripwire is CLAUSE-LOCAL: a command is blocked only when a single pipeline clause
+# contains both a write-shaped construct AND a guarded-tree token.  Clause locality keeps
+# read-only uses clean (`grep ... kb/ | tee /tmp/out` writes outside the tree) and closes the
+# mention-a-sanctioned-writer bypass (`kb_ingest ... && rm -rf kb/objects`: the rm clause is
+# judged on its own).  Sanctioned writers need no allowlist -- they are python invocations with
+# no shell write verb in their clause.
+CLAUSE_SPLIT = re.compile(r"\|\||&&|[|;\n]")
+WRITE_VERB = re.compile(
+    r"(?:^|[\s(])(?:mv|cp|rm|tee|truncate|dd|rsync|ln)\b|\bsed\s+(?:-\S+\s+)*-i|>>?")
+GUARD_TOKEN = re.compile(r"(?<![\w.-])(?:kb|rings)/|prototype/fixtures/|tasks/ledger")
 
 
 def repo_root():
@@ -81,18 +86,15 @@ def main():
 
     if tool == "Bash":
         cmd = ti.get("command", "") or ""
-        low = cmd.lower()
-        if not any(g.rstrip("/").lower() in low for g in GUARDED):
-            return 0
-        if any(s in low for s in SANCTIONED):
-            return 0
-        if WRITE_VERBS.search(cmd):
-            sys.stderr.write(
-                "BLOCKED: this command looks like a direct shell write into a mechanized data "
-                "tree (kb/, rings/, prototype/fixtures/, tasks/ledger.jsonl). Use the committed "
-                "writer for that tree instead (see CLAUDE.md 'data path'). If this is a false "
-                "positive (a read-only command), rephrase it without the write-shaped token.\n")
-            return 2
+        for clause in CLAUSE_SPLIT.split(cmd):
+            if GUARD_TOKEN.search(clause) and WRITE_VERB.search(clause):
+                sys.stderr.write(
+                    "BLOCKED: clause %r looks like a direct shell write into a mechanized data "
+                    "tree (kb/, rings/, prototype/fixtures/, tasks/ledger.jsonl). Use the "
+                    "committed writer for that tree instead (see CLAUDE.md 'data path'). If "
+                    "this is a false positive (a read-only clause), rephrase it without the "
+                    "write-shaped token.\n" % clause.strip())
+                return 2
     return 0
 
 

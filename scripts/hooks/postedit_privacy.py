@@ -33,8 +33,11 @@ def main():
     scanner = os.path.join(root, "scripts", "privacy_scan.sh")
     if not os.path.isfile(scanner):
         return 0
-    proc = subprocess.run(["bash", scanner, "file", path],
-                          capture_output=True, text=True, timeout=50, cwd=root)
+    try:
+        proc = subprocess.run(["bash", scanner, "file", path],
+                              capture_output=True, text=True, timeout=50, cwd=root)
+    except (subprocess.TimeoutExpired, OSError):
+        return 0                                   # advisory lint: never crash the edit loop
     if proc.returncode == 1:
         sys.stderr.write("privacy scan FINDING in the file just written (%s):\n%s"
                          "Fix or justify before committing; rules live in scripts/privacy_scan.sh.\n"

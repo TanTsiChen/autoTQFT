@@ -39,7 +39,8 @@ def main():
     if payload.get("tool_name") != "Bash":
         return 0
     cmd = (payload.get("tool_input", {}) or {}).get("command", "") or ""
-    if not PUSH_RE.search(cmd):
+    # `git stash push/pop/apply` is not a remote push; strip before matching
+    if not PUSH_RE.search(re.sub(r"\bstash\s+(?:push|pop|apply)\b", " ", cmd)):
         return 0
     if os.environ.get("AUTOTQFT_SKIP_PREPUSH_GATE") == "1":
         return 0
@@ -52,8 +53,15 @@ def main():
         ("metamorphic_test", CONDA + " && cd prototype && python metamorphic_test.py"),
     ]
     for name, sh in suites:
-        proc = subprocess.run(["bash", "-c", sh], capture_output=True, text=True,
-                              cwd=root, timeout=600)
+        try:
+            proc = subprocess.run(["bash", "-c", sh], capture_output=True, text=True,
+                                  cwd=root, timeout=600)
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            # fail CLOSED: a hung or unrunnable suite must block the push, not slip past it
+            sys.stderr.write("PUSH BLOCKED: pre-push gate could not complete '%s' (%s). "
+                             "Fix the environment or bypass consciously with "
+                             "AUTOTQFT_SKIP_PREPUSH_GATE=1.\n" % (name, exc.__class__.__name__))
+            return 2
         if proc.returncode != 0:
             tail = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip().splitlines()[-25:]
             sys.stderr.write(

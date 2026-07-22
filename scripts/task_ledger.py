@@ -20,6 +20,7 @@ Commands:
   python task_ledger.py validate               exit 0 iff the event log is well-formed
 """
 import argparse
+import fcntl
 import json
 import os
 import sys
@@ -70,11 +71,15 @@ def _fold(events):
 
 
 def _append(ev):
-    events = _events()
-    ev["seq"] = (events[-1]["seq"] + 1) if events else 1
     os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    # exclusive lock across read-seq + write so concurrent sessions cannot duplicate seq
     with open(LEDGER, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        events = _events()
+        ev["seq"] = (events[-1]["seq"] + 1) if events else 1
         fh.write(json.dumps(ev, sort_keys=True) + "\n")
+        fh.flush()
+        fcntl.flock(fh, fcntl.LOCK_UN)
     return ev
 
 
@@ -83,8 +88,11 @@ def cmd_add(a):
     if a.task_id in tasks:
         raise SystemExit("task id %r already exists (ids are never reused; use `set` or a "
                          "successor id)" % a.task_id)
-    if a.state not in STATES:
-        raise SystemExit("state must be one of %s" % (STATES,))
+    if a.state not in OPEN_STATES:
+        raise SystemExit("a task is created open (%s); terminal states go through `set` with "
+                         "their required evidence/successor" % (OPEN_STATES,))
+    if a.state == "blocked" and not a.note:
+        raise SystemExit("`blocked` requires --note (the blocker and its removal condition)")
     ev = {"event": "create", "task": a.task_id, "title": a.title, "state": a.state,
           "depends_on": [d for d in (a.depends or "").split(",") if d]}
     if a.note:
@@ -145,8 +153,9 @@ def cmd_validate(a):
         if kind == "create":
             if ev["task"] in seen:
                 raise SystemExit("FAIL: duplicate create for %r" % ev["task"])
-            if ev.get("state") not in STATES:
-                raise SystemExit("FAIL: bad state in create for %r" % ev["task"])
+            if ev.get("state") not in OPEN_STATES:
+                raise SystemExit("FAIL: create for %r must be an open state %s"
+                                 % (ev["task"], OPEN_STATES))
             seen.add(ev["task"])
         elif kind in ("state", "note"):
             if ev["task"] not in seen:

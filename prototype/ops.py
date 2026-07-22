@@ -191,7 +191,12 @@ def cmd_ship(args):
         r = _sh([os.path.join(REPO, "scripts", "privacy_scan.sh"), "all"], cwd=REPO)
         last = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
         if "PASS" not in last:
-            raise SystemExit("REFUSED: privacy scan did not PASS: %s" % last[-120:])
+            raise SystemExit("REFUSED: privacy scan did not PASS: %s"
+                             % (last or (r.stderr or "").strip()[-200:]))
+        g = _sh(["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")], cwd=REPO)
+        if g.returncode != 0:                              # one gate, two entrances: a push
+            tail = ((g.stdout or "") + (g.stderr or "")).strip().splitlines()[-10:]
+            raise SystemExit("REFUSED: prepush suites failed:\n%s" % "\n".join(tail))
         subprocess.run(["git", "-C", REPO, "add"] + args.files, check=True)
         subprocess.run(["git", "-C", REPO, "commit", "-q", "-m",
                         args.message + "\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"],

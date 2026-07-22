@@ -9,8 +9,14 @@ shopt -s nocasematch
 mode=${1:-all}
 case "$mode" in
   worktree|staged|history|all) ;;
+  file)
+    [ "$#" -ge 2 ] || {
+      printf '%s\n' 'usage: privacy_scan.sh file <path> [<path> ...]' >&2
+      exit 2
+    }
+    ;;
   *)
-    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all]' >&2
+    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all] | file <path> ...' >&2
     exit 2
     ;;
 esac
@@ -208,10 +214,40 @@ scan_history() {
   done <"$tmp/object_types"
 }
 
+scan_file_paths() {
+  # Same rules as the tree scopes, applied to explicitly named files (fast per-file
+  # lint for edit-time hooks; the tree and history scopes remain the complete scan).
+  local path rel
+  for path in "$@"; do
+    case "$path" in
+      "$root"/*) rel=${path#"$root"/} ;;
+      *) rel=$path ;;
+    esac
+    items=$((items + 1))
+    scan_name file "$rel" "$items"
+    if [ -L "$path" ] || [ -L "$rel" ]; then
+      readlink "$path" >"$tmp/blob" 2>/dev/null || readlink "$rel" >"$tmp/blob" 2>/dev/null || {
+        errors=$((errors + 1)); continue;
+      }
+      scan_blob file "$items" <"$tmp/blob"
+    elif [ -f "$path" ]; then
+      cp "$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      scan_blob file "$items" <"$tmp/blob"
+    elif [ -f "$rel" ]; then
+      cp "./$rel" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      scan_blob file "$items" <"$tmp/blob"
+    else
+      errors=$((errors + 1))
+      printf 'privacy_scan_error scope=file file_ordinal=%d reason=unreadable\n' "$items" >&2
+    fi
+  done
+}
+
 case "$mode" in
   worktree) scan_worktree ;;
   staged) scan_staged ;;
   history) scan_history ;;
+  file) shift; scan_file_paths "$@" ;;
   all) scan_worktree; scan_staged; scan_history ;;
 esac
 

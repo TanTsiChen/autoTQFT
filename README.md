@@ -56,6 +56,8 @@ status and todo. The [project status](STATUS.md) retains finer phase history.
 - [Documentation map](docs/README.md)
 - [Documentation guide](docs/DOCUMENTATION.md)
 - [Contributing and repository workflow](CONTRIBUTING.md)
+- Agent sessions boot from [CLAUDE.md](CLAUDE.md) (router) and
+  [tasks/](tasks/README.md) (execution ledger + resumable checkpoint)
 
 Detailed design notes are exploratory unless a released machine-readable
 contract explicitly adopts them. New contributors should read only the

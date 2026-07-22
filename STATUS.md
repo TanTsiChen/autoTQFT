@@ -15,9 +15,12 @@ coordination. It summarizes design direction only to orient execution and links
 to the documents that own the underlying principles, capability order and
 scientific meaning. It creates no scientific verdict.
 
-There is no separate `TODO.md`. Until a structured task ledger exists, accepted
-current work and its order live here. Git versions each state of this file; a
-future ledger will become canonical and generate this view.
+There is no separate `TODO.md`. A minimal machine-readable pre-ledger now exists
+at [`tasks/`](tasks/README.md) (append-only `TaskStateRecord` events + the resumable
+checkpoint, written via `scripts/task_ledger.py`); it records execution state, while
+accepted current work and its order remain owned here until reconciled. Git versions
+each state of this file; at the ledger genesis the events replay into the ADR 0003
+store and a canonical ledger will generate this view.
 
 ## At a glance
 

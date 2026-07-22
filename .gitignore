@@ -11,6 +11,9 @@
 !.env.example
 .venv/
 
+# Per-user Claude Code overrides (shared hooks live in .claude/settings.json, committed)
+.claude/settings.local.json
+
 # Language and tool caches
 __pycache__/
 *.py[cod]

@@ -1,0 +1,8 @@
+{
+  "schema": "checkpoint@v0",
+  "task": null,
+  "base_commit": null,
+  "done": [],
+  "remaining": [],
+  "note": "No task in flight. See tasks/README.md for the convention."
+}

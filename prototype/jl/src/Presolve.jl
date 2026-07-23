@@ -51,7 +51,8 @@ _vars_of(p::SPoly{Q}) = (s = Set{Int}();
                              k != 0 && push!(s, i)
                          end; s)
 
-function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3)
+function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
+                  progress = nothing)
     gs = Vector{Union{Nothing,SPoly{Q}}}([p for p in gens if !isempty(p.terms)])
     nv = isempty(gs) ? 0 : gs[1].nv
     # occurrence index (the sparsity weapon): var -> gen indices containing it, so an
@@ -66,8 +67,14 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3)
     eliminated = falses(nv)
     queue = collect(1:length(gs))
     inqueue = trues(length(gs))
+    pops = 0
     while !isempty(queue)
         gi = popfirst!(queue); inqueue[gi] = false
+        pops += 1
+        # falsifier instrumentation: the R6_012 probe #1 burned its whole budget in
+        # silence (no stats line ever printed), so a capped run yielded NO
+        # elimination-rate reading -- the callback makes every future timeout legible.
+        progress !== nothing && pops % 100_000 == 0 && progress(:pops, pops, length(trace))
         p = gs[gi]
         (p === nothing || length(p.terms) < 2) && continue
         best = 0; bestc = zero(Q)
@@ -97,6 +104,8 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3)
                                       sum(e) == 1)))
         expr = rest * spconst(nv, -1 / c)
         push!(trace, (i, expr))
+        progress !== nothing && length(trace) % 200 == 0 &&
+            progress(:elim, pops, length(trace))
         eliminated[i] = true
         for v in _vars_of(p)
             delete!(occ[v], gi)

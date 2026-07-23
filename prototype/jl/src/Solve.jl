@@ -358,12 +358,27 @@ function solve_pentagon(labels, unit, Nc)
         if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
             # W1 structural-elimination knife (Presolve.jl): exact bijective variable
             # elimination BEFORE the engine; solutions extend by reverse trace.
-            sps = [Presolve.sp_from_terms(nvv,
-                       collect(zip(Singular.exponent_vectors(g),
-                                   (Rational{BigInt}(Singular.QQ(c))
-                                    for c in Singular.coefficients(g)))))
-                   for g in gens]
-            red, trace, inc = Presolve.presolve(sps)
+            # Staged progress lines (flushed) -- probe #1 on R6_012 timed out with no
+            # output at all, leaving the pre-registered falsifier unread; every stage
+            # here must be legible from runner.log even when the budget cap fires.
+            t0 = time()
+            sps = Vector{SparsePolys.SPoly{Rational{BigInt}}}(undef, length(gens))
+            for (k, g) in enumerate(gens)
+                sps[k] = Presolve.sp_from_terms(nvv,
+                             collect(zip(Singular.exponent_vectors(g),
+                                         (Rational{BigInt}(Singular.QQ(c))
+                                          for c in Singular.coefficients(g)))))
+                k % 20000 == 0 && (println("presolve: converted ", k, "/", length(gens),
+                                           " gens  t=", round(time() - t0; digits = 1),
+                                           "s"); flush(stdout))
+            end
+            println("presolve: conversion done, ", length(gens), " gens  t=",
+                    round(time() - t0; digits = 1), "s"); flush(stdout)
+            red, trace, inc = Presolve.presolve(sps;
+                progress = (kind, pops, elims) ->
+                    (println("presolve: ", kind, " pops=", pops, " elims=", elims,
+                             "  t=", round(time() - t0; digits = 1), "s");
+                     flush(stdout)))
             println("presolve: vars ", nvv, " -> ", nvv - length(trace),
                     ", gens ", length(gens), " -> ", length(red),
                     inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)

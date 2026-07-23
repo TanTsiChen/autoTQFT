@@ -60,9 +60,14 @@ published machine-readable matrix F/R exists in our corpora):
 degenerates correctly;
 (2) **(G2)_3 object-level**: modular-data admissibility vs the Kac–Peterson station
 (S/T level; F/R-level for WZW towers is a later self-generation target);
-(3) **a self-built small matrix example** (e.g., an SU(3)-level-2-type construction
-with a genuine N=2 channel, built and cross-checked by hand once): the positive
-control for genuinely matrix-valued pentagon evaluation.
+(3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
+genuine N^{33}_3 = 2 channel (`prototype/mult_control.py`, its committed writer;
+`prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries, matrix pentagon
+PROVED. The control surfaced two CONTRACT clauses now normative for every spec@v2
+producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
+"not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
+canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
+intertwiners is an illegal gauge and breaks every pentagon threading a unit internal).
 
 ### D3.3 Solver (matrix-valued pentagon)
 

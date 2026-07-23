@@ -23,6 +23,14 @@ end
 
 fails = 0
 for path in ARGS
+    if endswith(path, ".v2.json") || occursin("mult_control", path)
+        # direct spec@v2 positive (the genuine-N=2 control): must PROVE as-is
+        got = Verify.verify_fusion_category_v2(path)
+        println(rpad(basename(path), 30), " matrix=", got[1],
+                got[1] == :PROVED ? "  (genuine-multiplicity positive)" : "  UNEXPECTED")
+        global fails += got[1] == :PROVED ? 0 : 1
+        continue
+    end
     ref = Verify.verify_fusion_category(path)
     dir = mktempdir()
     v2p = joinpath(dir, "lift.json")

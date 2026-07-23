@@ -393,6 +393,8 @@ function solve_pentagon(labels, unit, Nc)
                 raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
             else
                 name = Dict(i => "y$j" for (j, i) in enumerate(kept))
+                println("presolve: rendering + handing off to msolve (vars=",
+                        length(kept), ", gens=", length(red), ")"); flush(stdout)
                 r2 = _msolve_solutions(["y$j" for j in 1:length(kept)],
                                        [Presolve.sp_to_string(p, name) for p in red])
                 r2 === nothing && return nothing

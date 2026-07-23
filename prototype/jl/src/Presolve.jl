@@ -113,9 +113,11 @@ function _to_dense(nv::Int, p::SP)
     SPoly{Q}(nv, d)
 end
 
-"""Fixpoint structural elimination.  Returns (reduced, trace, inconsistent, finished)
-where `trace` is the ordered [(i, expr)] with expr in ORIGINAL variable indexing
-(solutions of the reduced system extend by back-substituting the trace in REVERSE).
+"""Fixpoint structural elimination.  Returns (reduced, trace, inconsistent, finished);
+`reduced` is in the module's SPARSE form (render with `sp_to_string`; at rank-6 scale a
+dense round-trip is a multi-GB allocation burst); `trace` is the ordered [(i, expr)]
+as dense SPoly with expr in ORIGINAL variable indexing (solutions of the reduced
+system extend by back-substituting the trace in REVERSE).
 Guards: an elimination fires only when the substituted expression has <= `max_terms`
 terms and the variable's maximal power anywhere is <= `max_pow` (term-growth control).
 
@@ -230,8 +232,12 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
         end
         finished || break
     end
-    red = SPoly{Q}[_to_dense(nv, p) for p in gs if p !== nothing]
-    inconsistent = any(all(isempty(m) for (m, _) in p) for p in gs if p !== nothing)
+    # the reduced system stays SPARSE: probe #4 died SILENTLY (OS kill, no stacktrace)
+    # converting ~155k reduced generators back to dense SPoly -- one 2979-long exponent
+    # vector PER TERM is a ~20 GB allocation burst.  Only the trace (small: <=max_terms
+    # terms per entry) goes dense, for _sp_eval back-substitution compatibility.
+    red = SP[p for p in gs if p !== nothing]
+    inconsistent = any(all(isempty(m) for (m, _) in p) for p in red)
     (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent, finished)
 end
 
@@ -256,6 +262,26 @@ function sp_to_string(p::SPoly{Q}, name::Dict{Int,String})
         mon = String[]
         for (i, k) in enumerate(e)
             k == 0 && continue
+            push!(mon, k == 1 ? name[i] : "$(name[i])^$k")
+        end
+        ac = abs(c)
+        coef = denominator(ac) == 1 ? string(numerator(ac)) :
+               "$(numerator(ac))/$(denominator(ac))"
+        body = isempty(mon) ? coef : coef * "*" * join(mon, "*")
+        s *= first ? (c < 0 ? "-" : "") * body : (c < 0 ? "-" : "+") * body
+        first = false
+    end
+    s
+end
+
+"sparse-form render (same sign-aware contract); deterministic term order"
+function sp_to_string(p::SP, name::Dict{Int,String})
+    isempty(p) && return "0"
+    s = ""
+    first = true
+    for (m, c) in sort(collect(p); by = t -> t[1])
+        mon = String[]
+        for (i, k) in m
             push!(mon, k == 1 ? name[i] : "$(name[i])^$k")
         end
         ac = abs(c)

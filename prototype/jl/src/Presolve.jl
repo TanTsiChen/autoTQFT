@@ -113,14 +113,27 @@ function _to_dense(nv::Int, p::SP)
     SPoly{Q}(nv, d)
 end
 
-"""Fixpoint structural elimination.  Returns (reduced, trace, inconsistent) where
-`trace` is the ordered [(i, expr)] with expr in ORIGINAL variable indexing (solutions of
-the reduced system extend by back-substituting the trace in REVERSE).  Guards: an
-elimination fires only when the substituted expression has <= `max_terms` terms and the
-variable's maximal power anywhere is <= `max_pow` (term-growth control; both recorded
-by the caller)."""
+"""Fixpoint structural elimination.  Returns (reduced, trace, inconsistent, finished)
+where `trace` is the ordered [(i, expr)] with expr in ORIGINAL variable indexing
+(solutions of the reduced system extend by back-substituting the trace in REVERSE).
+Guards: an elimination fires only when the substituted expression has <= `max_terms`
+terms and the variable's maximal power anywhere is <= `max_pow` (term-growth control).
+
+CHEAP-FIRST + BUDGET (probe #3 lessons): elimination cost is dominated by target
+growth -- generators that RECEIVE repeated substitutions densify, and late
+eliminations pay 30x the early ones (measured on R6_012: 12.5s -> 379s per 200
+eliminations).  So candidates pass a substitution-cost gate (estimated
+term-multiplications) that climbs an escalating threshold ladder: harvest every cheap
+elimination system-wide before attempting expensive ones -- after the cheap wave, many
+expensive ones have become cheap.  `budget_s` bounds wall clock; on expiry presolve
+STOPS CLEANLY and returns the partial reduction with finished=false -- every prefix of
+the trace is an exact bijective transformation, so a budget stop is sound, never an
+error.  The final Inf rung restores the plain fixpoint semantics when budget allows."""
 function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
+                  budget_s::Float64 = Inf,
+                  thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
                   progress = nothing)
+    t0 = time()
     nv = isempty(gens) ? 0 : gens[1].nv
     gs = Vector{Union{Nothing,SP}}()
     for p in gens
@@ -136,75 +149,90 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
     end
     trace = Tuple{Int,SP}[]
     eliminated = falses(nv)
-    queue = collect(1:length(gs))
-    inqueue = trues(length(gs))
     pops = 0
-    while !isempty(queue)
-        gi = popfirst!(queue); inqueue[gi] = false
-        pops += 1
-        # falsifier instrumentation: the R6_012 probe #1 burned its whole budget in
-        # silence (no stats line ever printed), so a capped run yielded NO
-        # elimination-rate reading -- the callback makes every future timeout legible.
-        progress !== nothing && pops % 100_000 == 0 && progress(:pops, pops, length(trace))
-        p = gs[gi]
-        (p === nothing || length(p) < 2) && continue
-        best = 0; bestc = zero(Q)
-        for (m, c) in p
-            (length(m) == 1 && m[1][2] == 1) || continue
-            i = m[1][1]
-            eliminated[i] && continue
-            any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) && continue
-            length(p) - 1 <= max_terms || continue
-            # power guard over the OCCURRENCE set only (cheap: |occ| is small)
-            mp = 0
-            for gj in occ[i]
-                q = gs[gj]; q === nothing && continue
-                for (m2, _) in q
-                    for (v, k) in m2
-                        v == i && k > mp && (mp = k)
+    finished = true
+    for thr in thresholds
+        time() - t0 > budget_s && (finished = false; break)
+        queue = [gi for gi in 1:length(gs) if gs[gi] !== nothing]
+        inqueue = falses(length(gs))
+        for gi in queue
+            inqueue[gi] = true
+        end
+        while !isempty(queue)
+            gi = popfirst!(queue); inqueue[gi] = false
+            pops += 1
+            # falsifier instrumentation: the R6_012 probe #1 burned its whole budget in
+            # silence (no stats line ever printed), so a capped run yielded NO
+            # elimination-rate reading -- the callback makes every future timeout legible.
+            progress !== nothing && pops % 100_000 == 0 && progress(:pops, pops, length(trace))
+            if pops % 256 == 0 && time() - t0 > budget_s
+                finished = false
+                break
+            end
+            p = gs[gi]
+            (p === nothing || length(p) < 2) && continue
+            best = 0; bestc = zero(Q)
+            for (m, c) in p
+                (length(m) == 1 && m[1][2] == 1) || continue
+                i = m[1][1]
+                eliminated[i] && continue
+                any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) && continue
+                length(p) - 1 <= max_terms || continue
+                # power guard + cost gate over the OCCURRENCE set only (|occ| is small)
+                mp = 0
+                cost = 0.0
+                for gj in occ[i]
+                    q = gs[gj]; q === nothing && continue
+                    gj != gi && (cost += length(q) * (length(p) - 1))
+                    for (m2, _) in q
+                        for (v, k) in m2
+                            v == i && k > mp && (mp = k)
+                        end
                     end
                 end
+                mp <= max_pow || continue
+                cost <= thr || continue
+                best = i; bestc = c
+                break
             end
-            mp <= max_pow || continue
-            best = i; bestc = c
-            break
-        end
-        best == 0 && continue
-        i, c = best, bestc
-        expr = SP()
-        for (m, v) in p
-            (length(m) == 1 && m[1] == (i, 1)) && continue
-            expr[m] = v * (-1 / c)
-        end
-        push!(trace, (i, expr))
-        progress !== nothing && length(trace) % 200 == 0 &&
-            progress(:elim, pops, length(trace))
-        eliminated[i] = true
-        for v in _vars_of(p)
-            delete!(occ[v], gi)
-        end
-        gs[gi] = nothing
-        for gj in collect(occ[i])
-            q = gs[gj]; q === nothing && continue
-            oldvars = _vars_of(q)
-            q2 = _subst(q, i, expr)
-            newvars = isempty(q2) ? Set{Int}() : _vars_of(q2)
-            for v in setdiff(oldvars, newvars)
-                delete!(occ[v], gj)
+            best == 0 && continue
+            i, c = best, bestc
+            expr = SP()
+            for (m, v) in p
+                (length(m) == 1 && m[1] == (i, 1)) && continue
+                expr[m] = v * (-1 / c)
             end
-            for v in setdiff(newvars, oldvars)
-                push!(occ[v], gj)
+            push!(trace, (i, expr))
+            progress !== nothing && length(trace) % 200 == 0 &&
+                progress(:elim, pops, length(trace))
+            eliminated[i] = true
+            for v in _vars_of(p)
+                delete!(occ[v], gi)
             end
-            gs[gj] = isempty(q2) ? nothing : q2
-            if gs[gj] !== nothing && !inqueue[gj]
-                push!(queue, gj); inqueue[gj] = true
+            gs[gi] = nothing
+            for gj in collect(occ[i])
+                q = gs[gj]; q === nothing && continue
+                oldvars = _vars_of(q)
+                q2 = _subst(q, i, expr)
+                newvars = isempty(q2) ? Set{Int}() : _vars_of(q2)
+                for v in setdiff(oldvars, newvars)
+                    delete!(occ[v], gj)
+                end
+                for v in setdiff(newvars, oldvars)
+                    push!(occ[v], gj)
+                end
+                gs[gj] = isempty(q2) ? nothing : q2
+                if gs[gj] !== nothing && !inqueue[gj]
+                    push!(queue, gj); inqueue[gj] = true
+                end
             end
+            empty!(occ[i])
         end
-        empty!(occ[i])
+        finished || break
     end
     red = SPoly{Q}[_to_dense(nv, p) for p in gs if p !== nothing]
     inconsistent = any(all(isempty(m) for (m, _) in p) for p in gs if p !== nothing)
-    (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent)
+    (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent, finished)
 end
 
 "build an SPoly from Singular-style term data [(exponent_vector, Rational)]"

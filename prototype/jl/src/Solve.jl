@@ -374,13 +374,16 @@ function solve_pentagon(labels, unit, Nc)
             end
             println("presolve: conversion done, ", length(gens), " gens  t=",
                     round(time() - t0; digits = 1), "s"); flush(stdout)
-            red, trace, inc = Presolve.presolve(sps;
+            pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
+            red, trace, inc, fin = Presolve.presolve(sps;
+                budget_s = pbudget,
                 progress = (kind, pops, elims) ->
                     (println("presolve: ", kind, " pops=", pops, " elims=", elims,
                              "  t=", round(time() - t0; digits = 1), "s");
                      flush(stdout)))
             println("presolve: vars ", nvv, " -> ", nvv - length(trace),
                     ", gens ", length(gens), " -> ", length(red),
+                    fin ? "" : "  BUDGET-STOP(partial, exact)",
                     inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
             # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
             inc && return nothing

@@ -15,9 +15,11 @@ Pipeline:  pentagon_keys (unknowns) -> pentagon_system (Singular polys) + gauge_
 module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "SparsePoly.jl"))
+include(joinpath(@__DIR__, "Presolve.jl"))
 include(joinpath(@__DIR__, "MSolveEngine.jl"))
 using .Verify
 import .MSolveEngine
+import .Presolve
 import Singular, Nemo, Hecke, JSON
 
 const QQBAR = Nemo.QQBarField()
@@ -131,6 +133,20 @@ end
 
 # ---- msolve engine lane (UNTRUSTED alternative 0-dim solver; W1 knife candidate) ----
 
+"evaluate an SPoly (original variable indexing) at a QQBar assignment Dict{Int,QQBar}"
+function _sp_eval(p, vals)
+    acc = QQBAR(0)
+    for (e, c) in p.terms
+        t = QQBAR(Nemo.QQ(c))
+        for (i, k) in enumerate(e)
+            k == 0 && continue
+            t *= vals[i]^k
+        end
+        acc += t
+    end
+    acc
+end
+
 "evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
 function _eval_coeffs_at(coeffs, tau)
     acc = QQBAR(0); pw = QQBAR(1)
@@ -148,9 +164,12 @@ is NEVER promoted to the EMPTY theorem)."""
 function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
     r = MSolveEngine.solve_zero_dim(varnames, polys)
     r.kind == :param || return nothing
-    r.vars == varnames || return nothing                   # order surprise: bail, no guessing
     n = length(varnames)
-    # which variable is the parameter t: linform == e_j (generic shape) or none (all in params)
+    # msolve echoes the variables in ITS OWN order -- build the permutation back to the
+    # input positions (same SET required; a different set is a bail, never a guess)
+    perm = [findfirst(==(v), varnames) for v in r.vars]
+    (length(perm) == n && !any(isnothing, perm)) || return nothing
+    # which echoed position is the parameter t: linform == e_j (generic shape) or none
     j = 0
     if length(r.params) == n - 1
         nz = [i for (i, c) in enumerate(r.linform) if c != 0]
@@ -167,11 +186,15 @@ function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
         iszero(wp_tau) && return nothing                   # non-squarefree surprise: bail
         vals = Dict{Int,Nemo.QQBarFieldElem}()
         pos = 0
-        for i in 1:n
-            i == j && (vals[i] = tau; continue)
+        for i in 1:n                                       # i indexes the ECHOED order
+            if i == j
+                vals[perm[i]] = tau
+                continue
+            end
             pos += 1
             coeffs, den = r.params[pos]
-            vals[i] = -_eval_coeffs_at(coeffs, tau) / (QQBAR(Nemo.QQ(Rational{BigInt}(den))) * wp_tau)
+            vals[perm[i]] = -_eval_coeffs_at(coeffs, tau) /
+                            (QQBAR(Nemo.QQ(Rational{BigInt}(den))) * wp_tau)
         end
         push!(sols, vals)
     end
@@ -331,9 +354,46 @@ function solve_pentagon(labels, unit, Nc)
     # downstream like every proposal; STRICT (no silent Singular fallback, so benches
     # measure the engine, not a blend); its emptiness/failure claims -> UNRESOLVED.
     if get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular") == "msolve"
-        raw = _msolve_solutions(["x$i" for i in 1:length(keys)], string.(gens))
+        nvv = length(keys)
+        if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
+            # W1 structural-elimination knife (Presolve.jl): exact bijective variable
+            # elimination BEFORE the engine; solutions extend by reverse trace.
+            sps = [Presolve.sp_from_terms(nvv,
+                       collect(zip(Singular.exponent_vectors(g),
+                                   (Rational{BigInt}(Singular.QQ(c))
+                                    for c in Singular.coefficients(g)))))
+                   for g in gens]
+            red, trace, inc = Presolve.presolve(sps)
+            println("presolve: vars ", nvv, " -> ", nvv - length(trace),
+                    ", gens ", length(gens), " -> ", length(red),
+                    inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
+            # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
+            inc && return nothing
+            kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+            raw0 = nothing
+            if isempty(kept)
+                raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
+            else
+                name = Dict(i => "y$j" for (j, i) in enumerate(kept))
+                r2 = _msolve_solutions(["y$j" for j in 1:length(kept)],
+                                       [Presolve.sp_to_string(p, name) for p in red])
+                r2 === nothing && return nothing
+                raw0 = [Dict(kept[j] => sol[j] for j in 1:length(kept)) for sol in r2]
+            end
+            raw0 === nothing && return nothing
+            full = Dict{Int,Nemo.QQBarFieldElem}[]
+            for sol in raw0
+                s = copy(sol)
+                for (i, expr) in reverse(trace)
+                    s[i] = _sp_eval(expr, s)
+                end
+                push!(full, s)
+            end
+            return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in full]
+        end
+        raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
         raw === nothing && return nothing
-        return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
+        return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in raw]
     end
     G = _gb(Singular.Ideal(R, gens))
     Singular.dimension(G) == -1 && return Dict{NTuple{6,String},Nemo.QQBarFieldElem}[]  # inconsistent: NO categorification (definitive)

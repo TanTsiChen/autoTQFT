@@ -108,6 +108,48 @@ Plus one REVERSE flow: measurements accumulate an ET VALIDITY MAP (which approxi
 holds to where, measured) — a secondary science output of direct value to platform
 experiment design.
 
+**ET trust discipline (the lead's point, 2026-07-24): ET proposing/solving is
+LLM-adjacent and its mathematics is NOT Lean-verified — so ET content lives in the
+untrusted-advisory lane PERMANENTLY (formalizing RG/continuum limits is beyond the
+global formalization frontier; this is priced in, not pending).** Four mechanisms make
+that operational: (1) hop grades are EARNED, never self-declared — a verifier assigns
+them (cluster-PT symbolic check, algebraic-identity check, null-vector/central-charge
+arithmetic, quadratic-solve certificates, mean-field SELF-CONSISTENCY as distinct from
+validity; categorical/CFT-data claims adjudicated exactly by the theory side); whatever
+no verifier reaches is `conjectural` regardless of who produced it. (2) The solve step
+is mechanized wherever algorithmic — the LLM stays in the proposal seat (effective-
+Hamiltonian forms, derivation sketches); committed solvers compute properties. (3)
+Anchors pass an EMPIRICAL gate before any deformation expedition (an F1 probe at the
+anchor point confirms the claimed gap/degeneracy shape) — a wrong ET costs a probe,
+never an expedition. (4) Long-run trust IS the measured track record: per-ET-family
+hit rates and validity windows from the comparison point — epistemically the ET is a
+calibrated instrument like the numerical proxies, never a truth source.
+
+**ET non-uniqueness (the lead's second point, 2026-07-24): for one lattice model there
+are MANY constructions** — parton decompositions carry gauge redundancy (Abrikosov
+fermions vs Schwinger bosons give different mean-field theories of the same spin
+model), dualities mean several mutually dissimilar continuum descriptions are
+simultaneously correct, and different regimes admit different controlled limits — so
+"THE correct ET of model M" is not a mathematical object.  The only well-posed notion
+is ADEQUACY: (construction, claimed window, observable class) -> predictions match
+measurement there.  This makes the Lean barrier PRINCIPLED, not merely practical:
+"E is correct for M" is not a proposition until window/observables are fixed, and even
+then a Lean lane could only prove conditional WITHIN-construction implications — the
+adequacy claim itself is empirical permanently.  Advisory registration is therefore
+the ET's FINAL status, not a placeholder awaiting formalization; the comparison point
+is the only possible court in principle, not merely the best available one.
+Consequences: (a) plurality is first-class — an ET artifact is keyed by (construction,
+window, observable class); several companions per model are legal and expected (dual
+pairs especially); the layer is a many-to-many annotation between models and continuum
+theories, mirroring the theory side's presentation multiplicity (level-rank duality:
+one MTC, many CS/coset presentations).  (b) Two ETs of one model disagreeing is not a
+contradiction: duality (both hit), window partition (each hits its own), or one wrong
+— discriminated mechanically at the comparison point.  (c) Postmortems and track
+records are PER-CONSTRUCTION: a hit confers adequacy-in-window, never canonicity; a
+miss kills that construction only, sibling constructions stay live.  (d) The validity
+map is naturally compatible: it records each construction's measured competence
+domain, never "which ET is true".
+
 **Exact solvability, the three-tier stance (refined 2026-07-24)**: (i) NEW solvable
 FRAMEWORKS beyond LW/QD are not a search target — that would demand human heuristic
 input beyond the current research frontier and a Lean/E4 line for framework-level

@@ -1,0 +1,17 @@
+{
+ "adjudicator": "coverage_audit --json green + events.jsonl seq contiguity",
+ "artifact": "proposals/ops/A-W50-HARVEST__production-a973afc-resume.json",
+ "artifact_sha256": "4357900c49cc8f3e82dc95d29c5d0c4d0e1db152c20b2d465bdb40bbae2d5e7d",
+ "backend": "verb",
+ "kind": "harvest-validate",
+ "model": "verb",
+ "output_sha256": "90ccbf40c6b5778928cf178f737723eb91b8b6f2715b97870e1488c9c47006bb",
+ "profile": "orchestrator",
+ "prompt_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+ "run": "A-W50-HARVEST-1784815035",
+ "schema": "agent-run@v1",
+ "seconds": 0.07,
+ "started": 1784815035,
+ "task": "A-W50-HARVEST",
+ "verdict": "ACCEPTED"
+}

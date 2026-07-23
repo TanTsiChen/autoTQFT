@@ -215,13 +215,20 @@ def main():
         "json.dump({'green': True, 'leaks_total': 0}, open(sys.argv[2], 'w'))\n")
     os.makedirs(os.path.join(root, "kb"), exist_ok=True)
     with open(os.path.join(root, "kb", "events.jsonl"), "w") as fh:
-        fh.write('{"seq": 1}\n{"seq": 2}\n{"seq": 3}\n')
+        # seq 2 SHARED by two lines: the legal intent+commit pair shape
+        fh.write('{"seq": 1}\n{"seq": 2}\n{"seq": 2}\n{"seq": 3}\n')
     r = s.step(backend="fake", task_id="HV1")
     assert r["verdict"] == "ACCEPTED", r
     doc = json.load(open(os.path.join(root, r["artifact"])))
     assert doc["coverage_green"] and doc["events"] == {"count": 3, "contiguous": True}
     assert doc["quarantine_remaining"] == {"TIMEOUT_BUDGET": 1}, doc
-    print("harvest-validate: green audit + contiguous events + quarantine tally")
+    print("harvest-validate: green audit + paired-seq events accepted + tally")
+
+    import tempfile as _tf
+    p_mono = os.path.join(tmp, "events_mono.jsonl")
+    open(p_mono, "w").write('{"seq": 1}\n{"seq": 3}\n{"seq": 2}\n')
+    assert AgentSystem._events_contiguous(p_mono)[1] is False, "monotonicity must fail"
+    print("harvest-validate: seq regression (1,3,2) rejected")
 
     ledger(root, "add", "HV2", "harvest with broken event log", "--note", harv)
     with open(os.path.join(root, "kb", "events.jsonl"), "a") as fh:

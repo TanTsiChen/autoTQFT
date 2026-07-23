@@ -428,17 +428,25 @@ class AgentSystem:
 
     @staticmethod
     def _events_contiguous(path):
-        """(count, True) iff every kb event line is JSON with seq contiguous from 1."""
-        n = 0
-        for i, line in enumerate(open(path), 1):
+        """(distinct-seq count, ok) for kb/events.jsonl's REAL invariant: integer seqs,
+        monotone non-decreasing line to line, and the DISTINCT seq values form the
+        gapless range 1..max.  Consecutive lines legitimately SHARE a seq — the
+        intent+commit pair of the plan-then-commit ingest pattern (kb-ingest playbook);
+        line-number == seq is the task_ledger convention, NOT this file's."""
+        seen, prev, line_no = set(), 0, 0
+        for line in open(path):
             line = line.strip()
             if not line:
                 continue
+            line_no += 1
             ev = json.loads(line)
-            if ev.get("seq") != i:
-                return i, False
-            n = i
-        return n, True
+            s = ev.get("seq")
+            if not isinstance(s, int) or s < 1 or s < prev:
+                return line_no, False
+            prev = s
+            seen.add(s)
+        ok = (not seen) or (seen == set(range(1, max(seen) + 1)))
+        return len(seen), ok
 
     def _exec_harvest_validate(self, task, directive, budget_s):
         params = directive.get("params", {})

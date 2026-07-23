@@ -1,0 +1,14 @@
+{
+ "campaign": "production-a973afc-resume",
+ "coverage_green": true,
+ "coverage_leaks": 0,
+ "events": {
+  "contiguous": true,
+  "count": 54
+ },
+ "kind": "harvest-validate",
+ "quarantine_remaining": {
+  "RUNNER_ERROR": 11,
+  "TIMEOUT_BUDGET": 64
+ }
+}

@@ -132,9 +132,13 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   (no machine paths in canon).
 - **harvest-validate**: mechanizes the kb-ingest playbook's post-ingestion checks
   (production ingest is inline in ring_pipeline): coverage audit must be GREEN (a red
-  list is the todo inventory and BLOCKS harvest) and kb/events.jsonl seq must be
-  contiguous; the artifact records the remaining quarantine tally — the input to the
-  next wave decision.
+  list is the todo inventory and BLOCKS harvest) and kb/events.jsonl must satisfy its
+  REAL seq invariant — monotone non-decreasing with the distinct seqs a gapless
+  1..max range (intent+commit pairs legitimately share a seq; line-number == seq is
+  the task_ledger convention, not this file's — a checker that assumed it false-red
+  flagged a healthy log on first live fire, caught via the refutation prior); the
+  artifact records the remaining quarantine tally — the input to the next wave
+  decision.
 - **The publication boundary (the lead's ruling, 2026-07-23)**: the loop HAS local
   data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
   commits the kb delta through the ordinary native hooks with a mechanically generated

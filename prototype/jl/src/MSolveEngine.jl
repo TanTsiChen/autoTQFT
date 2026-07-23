@@ -40,8 +40,9 @@ function solve_zero_dim(varnames::Vector{String}, polys::Vector{String}; timeout
     open(inp, "w") do fh
         write(fh, join(varnames, ","), "\n0\n", join(polys, ",\n"), "\n")
     end
+    errp = joinpath(dir, "err.txt")
     cmd = `$(msolve_bin()) -f $inp -P 2 -o $outp`
-    proc = run(pipeline(cmd; stdout = devnull, stderr = devnull); wait = false)
+    proc = run(pipeline(cmd; stdout = devnull, stderr = errp); wait = false)
     if timeout_s > 0
         t0 = time()
         while process_running(proc)
@@ -51,7 +52,10 @@ function solve_zero_dim(varnames::Vector{String}, polys::Vector{String}; timeout
     else
         wait(proc)
     end
-    success(proc) || return (kind = :parse_fail, raw = "msolve exit code != 0")
+    if !success(proc)                                      # keep the engine's own words
+        err = try first(strip(read(errp, String)), 400) catch; "" end
+        return (kind = :parse_fail, raw = "msolve exit != 0: " * err)
+    end
     txt = strip(read(outp, String))
     endswith(txt, ":") && (txt = txt[1:end-1])
     arr = try

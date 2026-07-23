@@ -1,0 +1,108 @@
+# Multiplicity capability (D3 / I.g / #49) — design
+
+**Audience:** theory-track builders; the genesis gate
+**Status:** design (first draft 2026-07-24); GENESIS-BLOCKING by the standing ruling
+(2026-07-20: the first public release includes multiplicity). Anchors: ADR 0013 (master
+ordering: mult-free search architecture first → matrix-valued F/R capability →
+full-region search), ADR 0016 D6 (equivalence@v2 re-key), ROADMAP I.g/W6.
+**Test vectors in hand:** the (G2)_3 Kac–Peterson determination (max N = 2, exact-margin
+modular data, `prototype/fixtures/kac_peterson_mult.json`); the 16 corpus MULTIPLICITY
+rows the round-trip campaign honestly deferred; the union ledger's out-of-window
+`multiplicity` boundary annotations (all become in-window at this capability's release —
+milestone B re-closes the enlarged window at the same 100% bar).
+
+## 1. What lifts, mathematically
+
+With fusion multiplicities N^{ab}_c > 1 every hom space Hom(a⊗b, c) carries a basis
+index α ∈ {1..N^{ab}_c}:
+
+- **F-symbols become MATRICES**: [F^{abc}_d]_{(e,α,β),(f,γ,δ)} — block-indexed by the
+  internal channel AND its multiplicity indices; the pentagon becomes matrix identities
+  with sums over internal multiplicity labels.
+- **R-symbols become matrices** [R^{ab}_c]_{α,β} acting on the multiplicity space.
+- **The gauge group becomes CONTINUOUS AND NON-ABELIAN**: a gauge transformation is an
+  element of ∏_{a,b,c} GL(N^{ab}_c) (mult-free: the torus of scalars). This single fact
+  drives every design decision below.
+
+## 2. The five stations
+
+### D3.1 Contracts (spec@v2 + equivalence@v2)
+
+- `spec@v2`: N carried as now (integers, already exact); F/R entries gain multiplicity
+  index tuples. Representation: sparse map key = (a,b,c,d,e,f,α,β,γ,δ) → algnum (same
+  exact-value encoding as v1; the v1 reader embeds as the all-indices-=1 slice, so v1
+  specs REMAIN VALID v2 specs — no migration of existing artifacts).
+- `equivalence@v2` (ADR 0016 D6): the catalogue key must be gauge-orbit-invariant under
+  the enlarged group. v1's key vocabulary (kernel-monomial invariants / twist multisets)
+  survives where gauge-invariant; the D6 re-key adds multiplicity-aware invariants
+  (traces of R-matrices per channel, characters of the induced representations — all
+  basis-independent by construction). Existing mult-free keys are UNCHANGED under the
+  embedding (a compatibility theorem to be checked mechanically at re-key time: every
+  v1 entry's v2 key equals its v1 key).
+
+### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
+
+Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
+multiplicity sums; unitarity classification via singular values / polar decomposition
+predicates (gauge-invariant: |det|, traces of R R†); admissibility unchanged at the
+modular level (S/T are scalar matrices over the label set regardless of N).
+
+Validation vectors, in order: (1) the 16 corpus MULTIPLICITY rows (their published
+matrix F/R verified — the exact analogue of the v1 recognized lane); (2) (G2)_3 modular
+data vs the Kac–Peterson station (object-level); (3) closed loop: derived S/T from
+verified matrix F/R must hit the corpus S/T (the existing twist-fingerprint matcher is
+N-agnostic).
+
+### D3.3 Solver (matrix-valued pentagon)
+
+The variables are now matrix ENTRIES; system size multiplies by ∏ N² factors on top of
+the already-fatal v1 scale (the W1 finding: rank-6 mult-free = 2979 vars OOMs every
+general-purpose engine). CONSEQUENCE: the mult solver is NOT "v1 with more variables" —
+it launches only behind the W1 preprocessing knife (structural elimination /
+component splitting), which is therefore a D3.3 PREREQUISITE, not an optimization.
+Sequencing per ADR 0013 stands: architecture now, capability after the knife.
+
+### D3.4 Completeness certificates under a continuous gauge group (the research core)
+
+THE hard problem, named plainly: v1's R4 certificate counts points (vdim of the
+gauge-fixed 0-dim ideal). With ∏ GL(N) gauge freedom the solution variety is
+POSITIVE-dimensional by construction (orbits), and naive gauge fixing no longer reduces
+to isolated points (non-abelian stabilizers). Candidate routes, to be settled by a
+dedicated mini-trial before D3.3 work begins:
+
+1. **Slice + stabilizer accounting**: fix a partial gauge (echelon form per hom space),
+   certify the residual variety's dimension equals the residual gauge dimension, and
+   count orbits as connected components — component counting via radical/primary
+   decomposition (Singular primdec is in the backend ladder for exactly this).
+2. **Invariant-ring route**: compute gauge-invariant coordinates (the kernel-monomial
+   machinery generalizes: traces of F/R words) and certify completeness in the
+   invariant variety, which IS 0-dimensional; vdim semantics then transfer verbatim.
+3. **Ocneanu-rigidity-backed finite enumeration**: rigidity guarantees finitely many
+   orbits; a certificate of the form "k orbits found + the deformation cohomology
+   H²=0 at each" — requires new checker rules (rule-evolution gate).
+
+Route 2 is the design favorite (it reuses the spine/kernel-invariant machinery and
+keeps R4's vocabulary), but the choice is explicitly OPEN until the mini-trial; the
+losing routes are recorded as rejected-with-reasons.
+
+### D3.5 Window re-close (milestone B)
+
+Release = rules@vNEXT (profiles + equivalence@v2 + the new certificates) through the
+rule-evolution human gate; then the enlarged union∩window (all `multiplicity`-deferred
+rows) re-closes at the 100% bar: blind reproduction or refutation, zero leaks; the
+(G2)_3 row flips from NAMED_DEFERRED to REPRODUCED_BY_OURS as the first scalp.
+
+## 3. What does NOT change
+
+Verdict discipline (TIMEOUT/UNRESOLVED stay operational); the classifier frame (ADR
+0011 — non-unitary mult objects are classified, never rejected); the two human gates
+(D3 rule releases pass gate 1; nothing else new); the honest-lane machinery; the
+KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
+
+## 4. Order of work and current position
+
+D3.1 contracts → D3.2 checker (+ its three validation vectors) → D3.4 mini-trial
+(certificate route decision) → D3.3 solver (behind the W1 preprocessing knife) → D3.5
+release + re-close. D3.1+D3.2 are design/code work with existing test data — startable
+now under the light-compute policy; D3.3/D3.4 computations are bounded mini-trials by
+construction. This document closes the "design doc pending" cell at ROADMAP I.g.

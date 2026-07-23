@@ -46,51 +46,83 @@ the reduced system extend by back-substituting the trace in REVERSE).  Guards: a
 elimination fires only when the substituted expression has <= `max_terms` terms and the
 variable's maximal power anywhere is <= `max_pow` (term-growth control; both recorded
 by the caller)."""
+_vars_of(p::SPoly{Q}) = (s = Set{Int}();
+                         for (e, _) in p.terms, (i, k) in enumerate(e)
+                             k != 0 && push!(s, i)
+                         end; s)
+
 function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3)
-    gs = [p for p in gens if !isempty(p.terms)]
+    gs = Vector{Union{Nothing,SPoly{Q}}}([p for p in gens if !isempty(p.terms)])
     nv = isempty(gs) ? 0 : gs[1].nv
+    # occurrence index (the sparsity weapon): var -> gen indices containing it, so an
+    # elimination touches ONLY the few generators where the variable occurs -- the naive
+    # full-rescan version was O(eliminations x |system|) and burned the whole budget on
+    # the 156k-generator rank-6 systems it exists for.
+    occ = [Set{Int}() for _ in 1:nv]
+    for (gi, p) in enumerate(gs), i in _vars_of(p)
+        push!(occ[i], gi)
+    end
     trace = Tuple{Int,SPoly{Q}}[]
     eliminated = falses(nv)
-    changed = true
-    while changed
-        changed = false
-        # max power per variable across the CURRENT system (guard input)
-        maxp = zeros(Int, nv)
-        for p in gs, (e, _) in p.terms, i in 1:nv
-            e[i] > maxp[i] && (maxp[i] = e[i])
-        end
-        for (gi, p) in enumerate(gs)
-            length(p.terms) < 2 && continue
-            # find a solitary-linear variable in p
-            best = 0; bestc = zero(Q)
-            for (e, c) in p.terms
-                s = findall(!=(0), e)
-                (length(s) == 1 && e[s[1]] == 1) || continue
-                i = s[1]
-                eliminated[i] && continue
-                # x_i must not appear in any OTHER term of p
-                any(e2 !== e && e2[i] != 0 for (e2, _) in p.terms) && continue
-                maxp[i] <= max_pow || continue
-                length(p.terms) - 1 <= max_terms || continue
-                best = i; bestc = c
-                break
+    queue = collect(1:length(gs))
+    inqueue = trues(length(gs))
+    while !isempty(queue)
+        gi = popfirst!(queue); inqueue[gi] = false
+        p = gs[gi]
+        (p === nothing || length(p.terms) < 2) && continue
+        best = 0; bestc = zero(Q)
+        for (e, c) in p.terms
+            s = findall(!=(0), e)
+            (length(s) == 1 && e[s[1]] == 1) || continue
+            i = s[1]
+            eliminated[i] && continue
+            any(e2 !== e && e2[i] != 0 for (e2, _) in p.terms) && continue
+            length(p.terms) - 1 <= max_terms || continue
+            # power guard over the OCCURRENCE set only (cheap: |occ| is small)
+            mp = 0
+            for gj in occ[i]
+                q = gs[gj]; q === nothing && continue
+                for (e2, _) in q.terms
+                    e2[i] > mp && (mp = e2[i])
+                end
             end
-            best == 0 && continue
-            i, c = best, bestc
-            rest = SPoly{Q}(nv, Dict(copy(e) => v for (e, v) in p.terms
-                                     if !(length(findall(!=(0), e)) == 1 && e[i] == 1 &&
-                                          sum(e) == 1)))
-            expr = rest * spconst(nv, -1 / c)
-            push!(trace, (i, expr))
-            eliminated[i] = true
-            gs = [substitute(q, i, expr) for (qi, q) in enumerate(gs) if qi != gi]
-            gs = [q for q in gs if !isempty(q.terms)]
-            changed = true
-            break                                          # rescan with fresh maxp
+            mp <= max_pow || continue
+            best = i; bestc = c
+            break
         end
+        best == 0 && continue
+        i, c = best, bestc
+        rest = SPoly{Q}(nv, Dict(copy(e) => v for (e, v) in p.terms
+                                 if !(length(findall(!=(0), e)) == 1 && e[i] == 1 &&
+                                      sum(e) == 1)))
+        expr = rest * spconst(nv, -1 / c)
+        push!(trace, (i, expr))
+        eliminated[i] = true
+        for v in _vars_of(p)
+            delete!(occ[v], gi)
+        end
+        gs[gi] = nothing
+        for gj in collect(occ[i])
+            q = gs[gj]; q === nothing && continue
+            oldvars = _vars_of(q)
+            q2 = substitute(q, i, expr)
+            newvars = isempty(q2.terms) ? Set{Int}() : _vars_of(q2)
+            for v in setdiff(oldvars, newvars)
+                delete!(occ[v], gj)
+            end
+            for v in setdiff(newvars, oldvars)
+                push!(occ[v], gj)
+            end
+            gs[gj] = isempty(q2.terms) ? nothing : q2
+            if gs[gj] !== nothing && !inqueue[gj]
+                push!(queue, gj); inqueue[gj] = true
+            end
+        end
+        empty!(occ[i])
     end
-    inconsistent = any(all(_isconst(e) for (e, _) in p.terms) && !isempty(p.terms) for p in gs)
-    (gs, trace, inconsistent)
+    red = SPoly{Q}[p for p in gs if p !== nothing]
+    inconsistent = any(all(_isconst(e) for (e, _) in p.terms) for p in red)
+    (red, trace, inconsistent)
 end
 
 "build an SPoly from Singular-style term data [(exponent_vector, Rational)]"

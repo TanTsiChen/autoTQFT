@@ -133,18 +133,98 @@ end
 
 # ---- msolve engine lane (UNTRUSTED alternative 0-dim solver; W1 knife candidate) ----
 
-"evaluate an SPoly (original variable indexing) at a QQBar assignment Dict{Int,QQBar}"
+"""evaluate an SPoly (original variable indexing) at a QQBar assignment Dict{Int,QQBar}.
+Negative exponents (Laurent trace expressions from the unit-monomial binomial rule)
+invert the value; a ZERO value under a negative exponent returns `nothing` -- the
+candidate is spurious (unit variables are provably nonzero on every true solution, so
+only engine-side spurious solutions of the denominator-cleared system land here)."""
 function _sp_eval(p, vals)
     acc = QQBAR(0)
     for (e, c) in p.terms
         t = QQBAR(Nemo.QQ(c))
         for (i, k) in enumerate(e)
             k == 0 && continue
-            t *= vals[i]^k
+            v = vals[i]
+            if k < 0
+                Nemo.iszero(v) && return nothing
+                t *= inv(v)^(-k)
+            else
+                t *= v^k
+            end
         end
         acc += t
     end
     acc
+end
+
+"""Convert the Singular generators to SparsePolys, run the presolve knife (staged,
+flushed progress -- probe #1 on R6_012 burned its budget in silence, so every stage
+must be legible from runner.log even when a cap fires), print the reduction stats.
+Returns (red_sparse, trace_dense, inconsistent, finished)."""
+function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
+    t0 = time()
+    sps = Vector{SparsePolys.SPoly{Rational{BigInt}}}(undef, length(gens))
+    for (k, g) in enumerate(gens)
+        sps[k] = Presolve.sp_from_terms(nvv,
+                     collect(zip(Singular.exponent_vectors(g),
+                                 (Rational{BigInt}(Singular.QQ(c))
+                                  for c in Singular.coefficients(g)))))
+        k % 20000 == 0 && (println("presolve: converted ", k, "/", length(gens),
+                                   " gens  t=", round(time() - t0; digits = 1),
+                                   "s"); flush(stdout))
+    end
+    println("presolve: conversion done, ", length(gens), " gens  t=",
+            round(time() - t0; digits = 1), "s"); flush(stdout)
+    pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
+    red, trace, inc, fin = Presolve.presolve(sps;
+        budget_s = pbudget,
+        units = units,
+        progress = (kind, pops, elims) ->
+            (println("presolve: ", kind, " pops=", pops, " elims=", elims,
+                     "  t=", round(time() - t0; digits = 1), "s");
+             flush(stdout)))
+    println("presolve: vars ", nvv, " -> ", nvv - length(trace),
+            ", gens ", length(gens), " -> ", length(red),
+            ", terms ", sum(length(p) for p in red; init = 0),
+            fin ? "" : "  BUDGET-STOP(partial, exact)",
+            inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
+    (red, trace, inc, fin)
+end
+
+"""indices of keys living in 1x1 F-blocks: invertible by M1 on every genuine fusion
+category, hence UNITS for the binomial-rule localization.  Degenerate branches with a
+vanishing 1x1 block are exactly what the checker's M1 test rejects (and what bubble
+saturation removes on the retry path), so localizing there costs no certified
+solution.  Kill switch: AUTOTQFT_PRESOLVE_UNITS=0."""
+function _unit_keys(keys)
+    get(ENV, "AUTOTQFT_PRESOLVE_UNITS", "1") == "0" && return Set{Int}()
+    cnt = Dict{NTuple{4,String},Int}()
+    for k in keys
+        b = (k[1], k[2], k[3], k[4])
+        cnt[b] = get(cnt, b, 0) + 1
+    end
+    Set{Int}(i for (i, k) in enumerate(keys) if cnt[(k[1], k[2], k[3], k[4])] == 1)
+end
+
+"""extend reduced-system solutions to the full key space by reverse-trace
+back-substitution; a `nothing` from _sp_eval (zero under a negative exponent) marks
+the candidate SPURIOUS -- dropped, with a count printed for the run log."""
+function _extend_by_trace(raw0, trace, keys, nvv)
+    full = Dict{Int,Nemo.QQBarFieldElem}[]
+    spurious = 0
+    for sol in raw0
+        s = copy(sol)
+        ok = true
+        for (i, expr) in reverse(trace)
+            v = _sp_eval(expr, s)
+            v === nothing && (ok = false; break)
+            s[i] = v
+        end
+        ok ? push!(full, s) : (spurious += 1)
+    end
+    spurious > 0 && (println("presolve: dropped ", spurious,
+                             " spurious candidate(s) (unit=0)"); flush(stdout))
+    [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in full]
 end
 
 "evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
@@ -166,16 +246,26 @@ function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
     r.kind == :param || return nothing
     n = length(varnames)
     # msolve echoes the variables in ITS OWN order -- build the permutation back to the
-    # input positions (same SET required; a different set is a bail, never a guess)
-    perm = [findfirst(==(v), varnames) for v in r.vars]
-    (length(perm) == n && !any(isnothing, perm)) || return nothing
-    # which echoed position is the parameter t: linform == e_j (generic shape) or none
-    j = 0
-    if length(r.params) == n - 1
-        nz = [i for (i, c) in enumerate(r.linform) if c != 0]
-        (length(nz) == 1 && r.linform[nz[1]] == 1) || return nothing
-        j = nz[1]
-    elseif length(r.params) != n
+    # input positions.  Two legal shapes: (a) same SET as declared; (b) declared set
+    # plus ONE extra variable msolve appended for a GENERIC linear form parameter (the
+    # not-in-shape-position case, seen on the Ising reduced system: linform all-ones,
+    # every declared variable gets its own param entry).  Anything else bails.
+    perm = Union{Nothing,Int}[findfirst(==(v), varnames) for v in r.vars]
+    extras = findall(isnothing, perm)
+    j = 0                       # echoed index of the parameter variable (0 = none)
+    assign_tau = false          # does tau itself assign to a declared variable?
+    if isempty(extras) && length(perm) == n
+        if length(r.params) == n - 1
+            # parameter is one of the declared variables: linform must be a unit vector
+            nz = [i for (i, c) in enumerate(r.linform) if c != 0]
+            (length(nz) == 1 && r.linform[nz[1]] == 1) || return nothing
+            j = nz[1]; assign_tau = true
+        elseif length(r.params) != n
+            return nothing
+        end
+    elseif length(extras) == 1 && length(r.vars) == n + 1 && length(r.params) == n
+        j = extras[1]           # the appended generic-linform variable IS tau
+    else
         return nothing
     end
     Ry, y = Nemo.polynomial_ring(QQBAR, "y")
@@ -186,9 +276,9 @@ function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
         iszero(wp_tau) && return nothing                   # non-squarefree surprise: bail
         vals = Dict{Int,Nemo.QQBarFieldElem}()
         pos = 0
-        for i in 1:n                                       # i indexes the ECHOED order
+        for i in 1:length(r.vars)                          # i indexes the ECHOED order
             if i == j
-                vals[perm[i]] = tau
+                assign_tau && (vals[perm[i]] = tau)
                 continue
             end
             pos += 1
@@ -358,34 +448,7 @@ function solve_pentagon(labels, unit, Nc)
         if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
             # W1 structural-elimination knife (Presolve.jl): exact bijective variable
             # elimination BEFORE the engine; solutions extend by reverse trace.
-            # Staged progress lines (flushed) -- probe #1 on R6_012 timed out with no
-            # output at all, leaving the pre-registered falsifier unread; every stage
-            # here must be legible from runner.log even when the budget cap fires.
-            t0 = time()
-            sps = Vector{SparsePolys.SPoly{Rational{BigInt}}}(undef, length(gens))
-            for (k, g) in enumerate(gens)
-                sps[k] = Presolve.sp_from_terms(nvv,
-                             collect(zip(Singular.exponent_vectors(g),
-                                         (Rational{BigInt}(Singular.QQ(c))
-                                          for c in Singular.coefficients(g)))))
-                k % 20000 == 0 && (println("presolve: converted ", k, "/", length(gens),
-                                           " gens  t=", round(time() - t0; digits = 1),
-                                           "s"); flush(stdout))
-            end
-            println("presolve: conversion done, ", length(gens), " gens  t=",
-                    round(time() - t0; digits = 1), "s"); flush(stdout)
-            pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
-            red, trace, inc, fin = Presolve.presolve(sps;
-                budget_s = pbudget,
-                progress = (kind, pops, elims) ->
-                    (println("presolve: ", kind, " pops=", pops, " elims=", elims,
-                             "  t=", round(time() - t0; digits = 1), "s");
-                     flush(stdout)))
-            println("presolve: vars ", nvv, " -> ", nvv - length(trace),
-                    ", gens ", length(gens), " -> ", length(red),
-                    ", terms ", sum(length(p) for p in red; init = 0),
-                    fin ? "" : "  BUDGET-STOP(partial, exact)",
-                    inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
+            red, trace, inc, fin = _presolve_reduce(gens, nvv; units = _unit_keys(keys))
             # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
             inc && return nothing
             kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
@@ -421,19 +484,63 @@ function solve_pentagon(labels, unit, Nc)
                 raw0 = [Dict(kept[j] => sol[j] for j in 1:length(kept)) for sol in r2]
             end
             raw0 === nothing && return nothing
-            full = Dict{Int,Nemo.QQBarFieldElem}[]
-            for sol in raw0
-                s = copy(sol)
-                for (i, expr) in reverse(trace)
-                    s[i] = _sp_eval(expr, s)
-                end
-                push!(full, s)
-            end
-            return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in full]
+            return _extend_by_trace(raw0, trace, keys, nvv)
         end
         raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
         raw === nothing && return nothing
         return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in raw]
+    end
+    # Singular reduced lane (AUTOTQFT_PENTAGON_PRESOLVE=1 on the default engine):
+    # presolve -> rebuild the reduced ideal in a fresh lex ring -> stdfglm -> extract
+    # -> extend by trace.  Reads whether the knife moves Singular's TIME wall (the
+    # engine is memory-light where msolve's F4 is memory-bound).  No saturation retry
+    # on this lane: a non-0-dim reduced ideal returns nothing (operational, never a
+    # verdict).  dimension == -1 IS definitive: presolve is an exact bijective
+    # transformation, so reduced-empty == original-empty.
+    if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
+        nvv = length(keys)
+        red, trace, inc, fin = _presolve_reduce(gens, nvv; units = _unit_keys(keys))
+        inc && return nothing
+        kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+        raw0 = nothing
+        if isempty(kept)
+            raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
+            raw0 === nothing && return nothing
+        else
+            S, ys = Singular.polynomial_ring(Singular.QQ,
+                                             ["y$j" for j in 1:length(kept)];
+                                             ordering = :lex)
+            remap = Dict{Int,Int}(i => j for (j, i) in enumerate(kept))
+            println("presolve: building reduced Singular ideal (vars=", length(kept),
+                    ", gens=", length(red), ")"); flush(stdout)
+            buf = zeros(Int, length(kept))
+            sgens = Vector{typeof(zero(S))}(undef, length(red))
+            for (k, p) in enumerate(red)
+                B = Singular.MPolyBuildCtx(S)
+                for (m, c) in p
+                    fill!(buf, 0)
+                    for (v, e) in m
+                        buf[remap[v]] = e
+                    end
+                    Singular.push_term!(B, Singular.QQ(c), buf)
+                end
+                sgens[k] = Singular.finish(B)
+                k % 20000 == 0 && (println("presolve: built ", k, "/", length(red));
+                                   flush(stdout))
+            end
+            println("presolve: singular GB start (stdfglm, vars=", length(kept),
+                    ")"); flush(stdout)
+            G2 = _gb(Singular.Ideal(S, sgens))
+            Singular.dimension(G2) == -1 &&
+                return Dict{NTuple{6,String},Nemo.QQBarFieldElem}[]
+            Singular.dimension(G2) == 0 || return nothing
+            rr = solutions_from_gb(G2, length(kept))
+            rr === nothing && (rr = solutions_via_triang(G2, length(kept)))
+            rr === nothing && return nothing
+            raw0 = [Dict{Int,Nemo.QQBarFieldElem}(kept[j] => get(sol, j, QQBAR(0))
+                                                  for j in 1:length(kept)) for sol in rr]
+        end
+        return _extend_by_trace(raw0, trace, keys, nvv)
     end
     G = _gb(Singular.Ideal(R, gens))
     Singular.dimension(G) == -1 && return Dict{NTuple{6,String},Nemo.QQBarFieldElem}[]  # inconsistent: NO categorification (definitive)

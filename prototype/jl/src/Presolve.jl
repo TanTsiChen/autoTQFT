@@ -31,7 +31,8 @@ const Q = Rational{BigInt}
 const SM = Vector{Tuple{Int,Int}}   # sparse monomial: (var, pow) pairs, sorted by var
 const SP = Dict{SM,Q}               # sparse polynomial
 
-"monomial product: merge two sorted pair lists, summing powers"
+"monomial product: merge two sorted pair lists, summing powers (zero sums drop --
+with the unit-monomial binomial rule, exponents may be NEGATIVE on unit variables)"
 function _mmul(a::SM, b::SM)
     isempty(a) && return b
     isempty(b) && return a
@@ -40,7 +41,9 @@ function _mmul(a::SM, b::SM)
     while i <= length(a) && j <= length(b)
         va, ka = a[i]; vb, kb = b[j]
         if va == vb
-            push!(out, (va, ka + kb)); i += 1; j += 1
+            s = ka + kb
+            s != 0 && push!(out, (va, s))
+            i += 1; j += 1
         elseif va < vb
             push!(out, a[i]); i += 1
         else
@@ -49,6 +52,25 @@ function _mmul(a::SM, b::SM)
     end
     while i <= length(a); push!(out, a[i]); i += 1; end
     while j <= length(b); push!(out, b[j]); j += 1; end
+    out
+end
+
+"""clear negative exponents from a reduced generator by multiplying through with the
+needed unit monomial (negative exponents exist ONLY on unit variables -- provably
+nonzero on every true solution -- so the zero set in the localization is preserved;
+the polynomial ring gains spurious unit=0 solutions, which die at back-substitution
+or at the downstream checker)."""
+function _clear_denoms(p::SP)
+    neg = Dict{Int,Int}()
+    for (m, _) in p, (v, k) in m
+        k < 0 && (neg[v] = max(get(neg, v, 0), -k))
+    end
+    isempty(neg) && return p
+    mul = sort!([(v, k) for (v, k) in neg])
+    out = SP()
+    for (m, c) in p
+        out[_mmul(m, mul)] = c
+    end
     out
 end
 
@@ -135,6 +157,7 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
                   max_target_terms::Int = 64,
                   budget_s::Float64 = Inf,
                   thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
+                  units::Set{Int} = Set{Int}(),
                   progress = nothing)
     t0 = time()
     nv = isempty(gens) ? 0 : gens[1].nv
@@ -174,55 +197,87 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
             end
             p = gs[gi]
             (p === nothing || length(p) < 2) && continue
-            best = 0; bestc = zero(Q)
+            best = 0
+            bestexpr = SP()
+            # shared occurrence-set guards (|occ| is small): power guard; cost gate
+            # (threshold ladder, cheap-first); TARGET-SIZE gate -- the probe #5/#6
+            # lesson: growth sediments in the RECEIVING generators (max_terms only
+            # guards the substituted expression), and a budget-stop then hands the
+            # engine a "reduced" system hiding gigantic generators.  A knife exists
+            # to make the system SMALLER: an elimination that would push any target
+            # past `max_target_terms` (pre-cancellation upper bound) is skipped; the
+            # variable simply stays.  A LAURENT occurrence (negative exponent, unit
+            # variables only) blocks elimination of that variable: substituting into
+            # x^-k would need a multi-term inverse.  Exactness untouched either way.
+            _guards = (i, exprlen) -> begin
+                mp = 0
+                cost = 0.0
+                for gj in occ[i]
+                    q = gs[gj]; q === nothing && continue
+                    gj != gi && (cost += length(q) * exprlen)
+                    nwith = 0
+                    for (m2, _) in q
+                        has = false
+                        for (v, k) in m2
+                            if v == i
+                                has = true
+                                k < 0 && return false
+                                k > mp && (mp = k)
+                            end
+                        end
+                        has && (nwith += 1)
+                    end
+                    if gj != gi &&
+                       (length(q) - nwith) + nwith * exprlen > max_target_terms
+                        return false
+                    end
+                end
+                mp <= max_pow && cost <= thr
+            end
+            # RULE 1 -- solitary linear: x_i occurs in p only as a lone linear term.
             for (m, c) in p
                 (length(m) == 1 && m[1][2] == 1) || continue
                 i = m[1][1]
                 eliminated[i] && continue
                 any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) && continue
                 length(p) - 1 <= max_terms || continue
-                # power guard + cost gate + TARGET-SIZE gate over the OCCURRENCE set
-                # (|occ| is small).  The size gate is the probe #5/#6 lesson: growth
-                # sediments in the RECEIVING generators (max_terms only guards the
-                # substituted expression), and a budget-stop then hands the engine a
-                # "reduced" system hiding gigantic generators -- unrenderable and
-                # unsolvable.  A knife exists to make the system SMALLER: an
-                # elimination that would push any target past `max_target_terms`
-                # (pre-cancellation upper bound) is skipped; the variable simply
-                # stays.  Exactness is untouched either way.
-                mp = 0
-                cost = 0.0
-                grown = false
-                for gj in occ[i]
-                    q = gs[gj]; q === nothing && continue
-                    gj != gi && (cost += length(q) * (length(p) - 1))
-                    nwith = 0
-                    for (m2, _) in q
-                        has = false
-                        for (v, k) in m2
-                            v == i && (has = true; k > mp && (mp = k))
-                        end
-                        has && (nwith += 1)
-                    end
-                    if gj != gi &&
-                       (length(q) - nwith) + nwith * (length(p) - 1) > max_target_terms
-                        grown = true
-                        break
-                    end
+                _guards(i, length(p) - 1) || continue
+                e = SP()
+                for (m2, v) in p
+                    m2 === m && continue
+                    e[m2] = v * (-1 / c)
                 end
-                grown && continue
-                mp <= max_pow || continue
-                cost <= thr || continue
-                best = i; bestc = c
+                best = i; bestexpr = e
                 break
             end
-            best == 0 && continue
-            i, c = best, bestc
-            expr = SP()
-            for (m, v) in p
-                (length(m) == 1 && m[1] == (i, 1)) && continue
-                expr[m] = v * (-1 / c)
+            # RULE 2 -- unit-monomial binomial (the pointed-sector knife): a 2-term
+            # generator c1*x_i*u + c2*v with u a monomial in UNIT variables only
+            # (1x1-block F-symbols: invertible by M1, hence nonzero on every true
+            # solution) gives x_i := (-c2/c1) * v * u^-1 -- a single-Laurent-term
+            # elimination over the localization at the units.  Substituting a 1-term
+            # expression NEVER grows targets, so these cascade for free.
+            if best == 0 && length(p) == 2 && !isempty(units)
+                tp = collect(p)
+                for idx in 1:2
+                    m1, c1 = tp[idx]; m2, c2 = tp[3 - idx]
+                    for (v_, k_) in m1
+                        k_ == 1 || continue
+                        i = v_
+                        eliminated[i] && continue
+                        any(t -> t[1] == i, m2) && continue
+                        all(u[1] == i || u[1] in units for u in m1) || continue
+                        _guards(i, 1) || continue
+                        rest = SM([(u, -k) for (u, k) in m1 if u != i])
+                        best = i
+                        bestexpr = SP(_mmul(m2, rest) => c2 * (-1 / c1))
+                        break
+                    end
+                    best != 0 && break
+                end
             end
+            best == 0 && continue
+            i = best
+            expr = bestexpr
             push!(trace, (i, expr))
             progress !== nothing && length(trace) % 200 == 0 &&
                 progress(:elim, pops, length(trace))
@@ -254,8 +309,10 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
     # the reduced system stays SPARSE: probe #4 died SILENTLY (OS kill, no stacktrace)
     # converting ~155k reduced generators back to dense SPoly -- one 2979-long exponent
     # vector PER TERM is a ~20 GB allocation burst.  Only the trace (small: <=max_terms
-    # terms per entry) goes dense, for _sp_eval back-substitution compatibility.
-    red = SP[p for p in gs if p !== nothing]
+    # terms per entry) goes dense, for _sp_eval back-substitution compatibility; trace
+    # expressions KEEP their Laurent form (back-substitution needs the true inverse),
+    # while reduced generators get denominators cleared for the engines.
+    red = SP[_clear_denoms(p) for p in gs if p !== nothing]
     inconsistent = any(all(isempty(m) for (m, _) in p) for p in red)
     (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent, finished)
 end

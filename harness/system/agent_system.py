@@ -189,6 +189,13 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "ops"),
                 "slug_key": "campaign", "budget_s": 600, "max_attempts": 2,
             },
+            "wall-digest": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_campaign_exited,
+                "execute": self._exec_wall_digest,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "campaign", "budget_s": 300, "max_attempts": 2,
+            },
         }
 
     def _p(self, *parts):
@@ -482,6 +489,24 @@ class AgentSystem:
             raise ValueError("kb/events.jsonl seq NOT contiguous at %d -- event-log "
                              "integrity broken, do not commit" % n_events)
         return doc, "coverage_audit --json green + events.jsonl seq contiguity"
+
+    def _exec_wall_digest(self, task, directive, budget_s):
+        """Mechanical triage of a campaign's unresolved tail (algorithm-evolution lane,
+        first station): every quarantined ring attributed to a named wall or honestly
+        UNATTRIBUTED; the artifact is the knife line's demand queue."""
+        params = directive.get("params", {})
+        cid = params.get("campaign")
+        if not cid:
+            raise ValueError("directive params need 'campaign'")
+        c = self._registry()["campaigns"].get(cid)
+        if c is None:
+            raise ValueError("unknown campaign %r in the ops registry" % cid)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import wall_digest
+        doc = wall_digest.digest(c["run_dir"])
+        doc["campaign"] = cid
+        return doc, "wall_digest.digest (named-wall registry + death signatures; " \
+                    "unattributed stays unattributed)"
 
     # -------------------------------------------------- state advance (committed writers)
 

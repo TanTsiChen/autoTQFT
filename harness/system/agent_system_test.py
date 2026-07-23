@@ -238,6 +238,20 @@ def main():
     assert s._fold_ledger()["HV2"]["state"] == "queued"
     print("harvest-validate: seq gap -> REJECTED_CONTRACT, task stays open")
 
+    wd = 'exec: {"kind": "wall-digest", "params": {"campaign": "c-test"}}'
+    ledger(root, "add", "WD1", "triage the c-test tail", "--note", wd)
+    os.makedirs(os.path.join(tmp, "c-run", "R9_002"), exist_ok=True)
+    open(os.path.join(tmp, "c-run", "R9_002", "runner.log"), "w").close()  # 0-byte
+    with open(os.path.join(tmp, "c-run", "quarantine.jsonl"), "a") as fh:
+        fh.write('{"ring": "R9_002", "reason": "RUNNER_ERROR"}\n')
+    r = s.step(backend="fake", task_id="WD1")
+    assert r["verdict"] == "ACCEPTED", r
+    doc = json.load(open(os.path.join(root, r["artifact"])))
+    assert doc["summary_by_wall"] == {"UNATTRIBUTED_NO_FORENSICS": 1, "memory_wall": 1}, doc
+    assert doc["forensics_gap"]["present"] is True
+    assert doc["per_ring"][1]["attribution_basis"][0].startswith("RUNNER_ERROR + empty")
+    print("wall-digest: startup-death attributed, TIMEOUT honestly unattributed")
+
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")
     assert r["verdict"] == "NOOP", r

@@ -69,15 +69,23 @@ flagship grade. Registered future load: a platform-NATIVE extraction variant (sn
 randomized measurements, interferometry, braiding via pinning — no MES on cold atoms);
 the error-model architecture carries over, the observable set changes.
 
-**The effective-theory layer** (a gap this document previously had):
-`effective-theory@v1` is a typed intermediate artifact between lattice model and
-topological data, recording every derivation hop with a grade (exact /
+**The effective-theory track — PARALLEL to the lattice model, never an intermediate
+layer (the lead's correction, 2026-07-24):** `effective-theory@v1` is a typed COMPANION
+artifact, optional per proposal, recording derivation hops with grades (exact /
 perturbative-to-order-k with cluster-PT mechanical verification / mean-field /
-conjectural — the last two stay advisory, never evidence). The cold-atom flagship
-necessarily has TWO hops (platform Hamiltonian -> superexchange-type effective model ->
-target lattice model -> continuum/gauge-theory limit -> CS-level effective theory ->
-predicted data). P2 mechanism dossiers are this artifact's lightweight precursor; the
-CS-level end connects to the theory side's presentation layer (effective field theory =
+conjectural — the last two advisory, never evidence). The topology is two parallel
+arrows from a lattice model to topological data: the ADJUDICATION path (measurement ->
+RV identification; mechanical, authoritative, never consults the effective theory —
+this is also a bias-architecture requirement: ET predictions are expected-fingerprint
+material, firewalled from extraction) and the ARGUMENT path (model <-> effective theory
+-> predicted entry; guides search, supplies expectations and falsifiers, explains).
+They meet only at the comparison point: prediction-vs-measurement disagreement is a
+finding about the ARGUMENT, never about the identification. Proposals do NOT require an
+effective theory first — the searcher may emit models from typed moves/analogies/the
+platform menu directly. The cold-atom two-hop derivations (platform Hamiltonian ->
+superexchange model; model -> continuum/CS limit) are likewise advisory companions.
+P2 mechanism dossiers are the artifact's lightweight precursor; the CS-level end
+connects to the theory side's presentation layer (effective field theory =
 presentation, lattice model = realization).
 
 **Exact solvability, the three-tier stance (refined 2026-07-24)**: (i) NEW solvable

@@ -21,6 +21,15 @@ measurement protocol, proposal pipeline and search engine. The lane/role frame i
 | exact, quadratic | free-Majorana family (Kitaev-honeycomb type) | solvable: quadratic fermions + static gauge structure (mechanically certifiable) | the 16-fold way: Ising/abelian families at c = nu/2 and stackings |
 | argument-only | coupled-wire, parton + gauge fluctuations, FCI / model wavefunctions, perturbative gadgets | heuristic argument, NO theorem; the model itself is adjudicated numerically | everything else chiral — the search lane's actual territory |
 
+**The LW/QD boundary is a THEOREM line (recorded 2026-07-24):** QD is an LW special case
+(D^w(G) = Z(Vec_G^w)); LW-reachable = Drinfeld centers = Witt-trivial = has a Lagrangian
+algebra = admits a gapped boundary (Davydov-Muger-Nikshych-Ostrik). c = 0 is necessary
+but NOT sufficient (the Witt-group central-charge homomorphism has nontrivial kernel:
+c = 0 Witt-nontrivial phases have protected edges without chirality). The tier-1 test is
+therefore machine-checkable: a per-entry LAGRANGIAN-ALGEBRA SCAN over the catalogue
+(etale-algebra search from S/T/N data; doubles as R5 characterization content) — a
+theory-side deliverable feeding this map.
+
 **The lead's ruling (2026-07-23): exactly-solvable models are CALIBRATION OBJECTS, never
 search targets.** They are the perfect full-chain test objects (exactly known answers);
 searching for NEW exactly-solvable models without a genuinely new structural idea is
@@ -34,6 +43,57 @@ construction family.
 A mechanical **realization-coverage map** partitions the DB: center (factory-automatic) /
 16-fold-way-reachable (Majorana template) / chiral-interacting (search target). The
 search target list is read off this artifact.
+
+## 1b. The final goal (the lead's rulings, 2026-07-24)
+
+**Generic models are the scientific CORE of Track R, not a fallback**: beyond the Witt
+line, exact solvability in strict 2d is dead (Kapustin-Fidkowski for c != 0; conjectured
+for the class), generic models are what makes the closed loop non-circular, and they are
+what materials and quantum simulators ARE. **Final goal = REALIZATION COMPLETENESS
+relative to the catalogue**: per entry, deliver (a) a certified realization at some tier
+(LW/QD | Majorana | possibly Walker-Wang-boundary [admission pending the lead] | generic),
+or (b) generic-model RV evidence PLUS a theorem-backed obstruction certificate
+(impossibility statements are catalogue content, like the NOCAT theorems), or (c) an
+honest NAMED-DEFERRED. Caveat on record: "every bosonic MTC has a few-body generic
+realization" is belief-grade, not a theorem.
+
+**The cold-atom flagship**: the MAIN target within generic models is the
+cold-atom-realizable subclass (bosonic v1 scope matches bosonic platforms; the first
+chiral targets — semion = bosonic nu=1/2 Laughlin — are the field's live experimental
+frontier; this feeds the experimental-intake producer lane). Structural form:
+platform-realizability is a versioned `platform-constraint` profile in the model-profile
+registry (interaction menu contact/dipolar/vdW, <=2-body dominant, Floquet synthetic
+gauge, real geometries), NEVER hard-coded into the goal. Two deliverable grades coexist:
+RV-certified generic realization = the completeness bar; platform-realizable = the
+flagship grade. Registered future load: a platform-NATIVE extraction variant (snapshots,
+randomized measurements, interferometry, braiding via pinning — no MES on cold atoms);
+the error-model architecture carries over, the observable set changes.
+
+**The effective-theory layer** (a gap this document previously had):
+`effective-theory@v1` is a typed intermediate artifact between lattice model and
+topological data, recording every derivation hop with a grade (exact /
+perturbative-to-order-k with cluster-PT mechanical verification / mean-field /
+conjectural — the last two stay advisory, never evidence). The cold-atom flagship
+necessarily has TWO hops (platform Hamiltonian -> superexchange-type effective model ->
+target lattice model -> continuum/gauge-theory limit -> CS-level effective theory ->
+predicted data). P2 mechanism dossiers are this artifact's lightweight precursor; the
+CS-level end connects to the theory side's presentation layer (effective field theory =
+presentation, lattice model = realization).
+
+**Exact solvability, the three-tier stance (refined 2026-07-24)**: (i) NEW solvable
+FRAMEWORKS beyond LW/QD are not a search target — that would demand human heuristic
+input beyond the current research frontier and a Lean/E4 line for framework-level
+theorems; (ii) SINGLE exactly-solvable models ARE an active bounded search lane —
+per-candidate solvability is a DECIDABLE acceptance predicate at E2 (symbolic
+commutation; the Chapman-Flammia frustration-graph criterion for free-fermionizability),
+so commuting-ansatz search and graph-criterion-guided search run on a small quota; a
+hit yields an E2 solvability certificate, a new calibration object, and possibly a
+publishable result; (iii) passive serendipity flags run on EVERY model in the pipeline
+(unclaimed commuting-projector probe, graph criterion, Poisson-vs-Wigner-Dyson level
+statistics piggybacked on P3 screens, bounded-support conserved-quantity counts).
+A pattern across single-model hits goes to the rule-evolution human gate — the
+institutional entry point for the human heuristic input a new framework would need;
+framework-level claims await the Lean lane.
 
 ## 2. Proposal pipeline (P-ladder) and the search engine
 

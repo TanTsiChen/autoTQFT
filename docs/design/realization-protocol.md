@@ -88,6 +88,26 @@ P2 mechanism dossiers are the artifact's lightweight precursor; the CS-level end
 connects to the theory side's presentation layer (effective field theory =
 presentation, lattice model = realization).
 
+The coupling is PORT-LEVEL precise (2026-07-24): four coupling ports — (1) ANCHOR
+SUPPLY: controlled limits (wire limit, strong-coupling superexchange, mean-field
+corners) are where anchor-and-deform anchors COME FROM; anchors carry grades (exact
+solvable > ET-controlled > none) that drive budget ordering, and since the interesting
+regime is usually OUTSIDE the controlled window, the ET's continuation claim is itself
+OPERATIONALIZED by the deformation-path measurement (gap tracked along the path — the
+ET supplies the anchor, the measurement supplies the continuation proof); (2)
+expectation/falsifier supply into P2 dossiers (fingerprint, xi/gap estimates feeding
+the tractability pre-score; firewalled from extraction); (3) the comparison point with
+PER-HOP postmortems on disagreement (exact hops cannot fail; perturbative hops fail by
+higher order, re-checkable; mean-field/conjectural fail freely); (4) presentation
+annotation on correspondence edges.  Five mandatory decouplings — adjudication
+independence; existence independence; VERDICT-VOCABULARY independence (the ET's death
+and the model's death are separate fields: a successful identification with a dead
+argument is a success, recorded as such); trust independence (no ET grade feeds a
+certificate); schedule independence (post-hoc ET arrival is legitimate, labeled).
+Plus one REVERSE flow: measurements accumulate an ET VALIDITY MAP (which approximation
+holds to where, measured) — a secondary science output of direct value to platform
+experiment design.
+
 **Exact solvability, the three-tier stance (refined 2026-07-24)**: (i) NEW solvable
 FRAMEWORKS beyond LW/QD are not a search target — that would demand human heuristic
 input beyond the current research frontier and a Lean/E4 line for framework-level

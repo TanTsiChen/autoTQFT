@@ -3,8 +3,10 @@
 The exact-arithmetic verifier engine. Chosen over sympy/Sage after a layered benchmark: building a
 primitive-element number field for the degree≥3 F-symbol frontier stalls in BOTH sympy
 (`primitive_element`) and Sage (`number_field_elements_from_algebraics`) at >200s, while Hecke's
-`compositum` builds it in ~0.5s and Nemo/Calcium `QQBar` decides `iszero` exactly. The engine is
-UNTRUSTED (propose/verify); Lean stays the E4 apex; sympy is kept as an independent E3 cross-check.
+`compositum` builds it in ~0.5s and Nemo/Calcium `QQBar` decides `iszero` exactly. The SOLVER
+lane is untrusted (propose/verify); the checker (`src/Verify.jl`) is the exact core whose
+verdicts are the trusted E2 lane (ADR 0012); Lean stays the E4 apex; sympy is kept as an
+independent E3 cross-check.
 Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contracts: `../schemas/`).
 
 ## Files

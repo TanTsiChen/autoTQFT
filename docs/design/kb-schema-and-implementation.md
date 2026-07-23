@@ -56,7 +56,8 @@ kb/
 ├── spine/<spine-id>.json         members[], relations[{other, kind}], minted_by (run pin);
 │     characterization/families MIGRATE here when spine lands (family identity is a gauge-class
 │     invariant — its current placement on entries is provisional)
-├── sources/manifest.json         source pins: AnyonWiki git SHA, GH per-file sha256, Kac binary hash
+├── sources/manifest.json         source pins (SHIPPED at repo root as sources/manifest.json,
+│     not under kb/ — the drawn placement here is the original sketch)
 └── events.jsonl                  append-only, run-pinned (exists)
 
 kb-real/   (R phase; same pattern: models/, edges/, events.jsonl; numerical-scoped bar)
@@ -99,12 +100,12 @@ index.
 
 | Missing piece | Lands with |
 |---|---|
-| `spine/` + spine-id minting + `kb_index.py` (the DDL above) | the braided-children ingestion wave (needs the fp lookups anyway; spine is the R-phase prerequisite) |
-| `rings/` records | a small standalone wave |
-| `registry/profiles.json` | small standalone |
+| `spine/` + spine-id minting + `kb_index.py` (the DDL above) | LANDED (spine canon wave; kb/spine/ + kb_index.py exist) |
+| `rings/` records under kb/ | a small standalone wave (still missing; the self-enumerated lists ship at repo-root `rings/`) |
+| `registry/profiles.json` | LANDED (kb/registry/profiles.json, rules@0.1) |
 | explicit `object_schema` payload field | additive schema patch (with the spine wave) |
-| `sources/manifest.json` | task #41 (pins already collected) |
-| `kb-real/` + `edge@v1` | the R phase (designs reuse this document) |
+| `sources/manifest.json` | LANDED at repo root (task #41) |
+| `kb-real/` + `edge@v1` | the R phase (designs reuse this document; now Track R of Stage I) |
 
 ## 6. Independent-review refinements (2026-07-20)
 

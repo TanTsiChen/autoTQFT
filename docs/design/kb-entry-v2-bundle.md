@@ -62,6 +62,10 @@ family placement stays provisional until spine (kb-schema §2 note).
 
 ## registry/profiles.json (materialized, versioned)
 
+*(The implemented `kb/registry/profiles.json` is authoritative and differs
+structurally from this sketch: verdict types split into `lanes` plus a
+classifier vocabulary instead of the flat `CLASSIFIED:*` list below.)*
+
 ```
 {"schema": "profiles-registry@v1",
  "rulesets": {"autotqft-rules@0.1": {

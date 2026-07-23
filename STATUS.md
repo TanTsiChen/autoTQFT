@@ -10,10 +10,11 @@
 **Status:** historical phase detail; superseded as the coordination view by docs/ROADMAP.md
 **Purpose:** show what is complete, what is active, what comes next and what is blocked
 
-This is the repository's single human-maintained owner for current project
-coordination. It summarizes design direction only to orient execution and links
-to the documents that own the underlying principles, capability order and
-scientific meaning. It creates no scientific verdict.
+This is a historical phase record: current coordination lives in
+docs/ROADMAP.md (the canonical stage map) plus the tasks/ ledger. It summarizes
+design direction only to orient execution and links to the documents that own
+the underlying principles, capability order and scientific meaning. It creates
+no scientific verdict.
 
 There is no separate `TODO.md`. A minimal machine-readable pre-ledger now exists
 at [`tasks/`](tasks/README.md) (append-only `TaskStateRecord` events + the resumable
@@ -26,7 +27,7 @@ store and a canonical ledger will generate this view.
 
 | Field | Current state |
 |---|---|
-| Current stage | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **L5 unitarity VERIFIED**; **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = v1) |
+| Stage at last phase-history update (live position: docs/ROADMAP.md §5) | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **Unitarity CLASSIFIED** (ADR 0011); **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = the unitary-branch terminal object) |
 | Active scientific task | **The verifier as a CLASSIFIER over the categorifiable region** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)). Scope is a hierarchy — `topological matter ⊋ TQFT ≈ (broadly) categorifiable ⊋ v1 (fusion/modular = (2+1)d topological order)`; **theory** (classified) vs **model** (physical); ceiling = any well-defined topo matter ↔ its theory. `DISPROVED` = **inconsistent only**; every self-consistent object is **classified** (R5 first-class), never rejected for being off one profile. **Done:** `verify_modular` is a classifier — ranks 1–5 (279 categorifications) classified with **0 DISPROVED, 0 ERROR** (83 UMTC / 66 pre-modular / 49 fusion / 31 symmetric / 25 MTC_nonunitary / 11 premodular_nonunitary / 2 fusion_nonunitary / 11 INCOMPLETE / 1 UNSUPPORTED), central charges matching physics. **Closed loop — Stage A DONE** (ADR 0010 linchpin): `db_closed_loop.py` / `db_roundtrip_julia.py` read the Julia classifier's derived twist fingerprint (`twist_h`, emitted per braided object) and match it against the DB's own S/T (AnyonWiki `twistfactors`). Ranks 1–5 (279 categorifications): **83/83 unitary UMTC → ROUNDTRIP_CONFIRMED** (our exact (N,F,R)→S/T derivation reproduces the DB's own listed S/T), **25 non-unitary MTC → derived beyond the DB** (AnyonWiki lists only unitary/pseudo-unitary modular data; our exact Yang–Lee derivation `h=4/5=−1/5` verified against M(2,5)), **0 unitary mismatches**; the only DB structures not reproduced (`FR_5_1_0_10`) sit behind the recognition frontier (11th-root field > `recognize_minpoly_hp` maxdeg 8 → honestly INPUT_INCOMPLETE, upgradeable). **Stage B in progress:** the Oscar/Singular-native **categorification solver** (`prototype/jl/src/Solve.jl`) is BUILT — solves the pentagon in-process via Singular.jl `std` (no subprocess; ADR 0012) + Nemo QQBar recursive-triangular root extraction, then hands each candidate to the exact checker (propose→verify); validated on **Fibonacci (2: φ + Yang–Lee) and Ising (2), all checker-PROVED**. Next: complete MISSING F/R for the **20 rank-8/9 DB rings that ship N + S/T but no F/R** → emit `spec@v1` → verify → match the DB's S/T. **DB-pipeline reality:** AnyonWiki self-checked + Kac-verified modular-data union (`verified_local_db`, evidence-tagged) is a DIFFERENT object set from the classified F/R categorifications — Stage A joins the *shipped-F/R* corpus to its own S/T, not yet the union DB; Gannon–Höhn (2nd independent source) still pending. **Engine finalised** ([ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)): exact core is ONE stack, Julia/Oscar — sympy is not a co-equal exact engine (empirically it cannot root-find over an algebraic tower: `NotImplementedError` even over Q(√2)), demoted to independent E3 oracle + glue; **cross-stack communication is structured-contract-only** (no interleaved cross-stack string calls in the exact core; `spec@v1` / `verdicts@v1` versioned validated contracts, `twist_h` a structured field not a scraped string). **Scope & path fixed** ([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)): ultimate scope = **three axes** (object breadth × verification depth × autonomy); **v1 deliverable = a certified-complete classification catalogue** (rank ≤ 6 certified-complete, 7–9 coverage; multiplicity-free qualifier until the capability lands); theory-side completion bar INCLUDES **multiplicity N>1** + the productized **autonomous search loop** (NOVEL beyond the published/corpus (rank, multiplicity) frontier); then the **realization side first** (Levin–Wen model factory from verified (N,F) → numerical (S,T,c) extraction identified by the Stage-A fingerprint matcher → chiral later), theory extensions **demand-pulled** (fermionic expected first); **E4 via single-field integer certificates** (Hecke compositum → `Z[a]/(minpoly)` identities → Lean `native_decide`) — which decouples trust from stack choice; at the completion gate a **stack review** (trusted base → minimal `{Lean kernel + cert checker}`; engineering layers → OPTIMAL path by maintainability/extensibility/community/upgrades; **multi-stack coexistence when safe**: contracts + provenance + upgrade re-validation). Architecture: L0 substrate / L1 registry / L2 classifier / L3 KB / L4 model→theory. In parallel: complex-recognition tail, rank 6 |
 | Last completed milestone | On `main` (pushed): **the FULL verifier ladder ported to Julia/Nemo/Hecke/Calcium** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)) — `prototype/jl/` pentagon (`verify_fusion_category`) → hexagon (`verify_braided`) → modular (`verify_modular`), exact over `QQBar`; a **layered benchmark** settled the engine (Hecke `compositum` builds the degree-6 field in ~0.5s where **sympy AND Sage both stall >200s**), so the **degree≥3 casus-irreducibilis frontier is broken end-to-end** (FR_3_1_0_3 verified a UMTC ~11s; central charge matches Vec c=0 / semion c=1 / Ising c=1/2). **High-precision recognition** (`recognize_minpoly_hp`, real+complex) + the **general DB framework** (`db_verify_julia.py`): a full **ranks 1–5 run** = 279 categorifications, 0 TIMEOUT, **83 verified UMTCs** (pinned Julia env `c5687c2`). Lean stays E4; sympy → E3 oracle. A latent bug it surfaced (FP vs categorical dims → false-DISPROVED non-unitary MTCs) drives the **verifier-as-classifier** reframe. Prior: P1 complete (L5 unitarity, R5, R4 stratification), Singular-as-solver, is_zero on QQbar (`15c391a`) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
@@ -187,17 +188,20 @@ E-graded + certificate + first-class blocker:
   **NOVEL** flag, cyclotomic Galois orbit). Tier C-hard (Drinfeld-center recognition,
   gauging / anyon-condensation edges) is deferred (ADR 0009 D3).
 
-**L5 unitarity is now VERIFIED, not assumed.** *(Superseded by ADR 0011: the verifier
-CLASSIFIES; PROVED does not imply unitary — unitarity is a classifier axis, and non-unitary
-objects are catalogue entries. This paragraph awaits the AUD-10 cleanup pass.)* `verify_modular` gates two gauge-invariant
-tests before PROVED: `pseudo_unitary` — the categorical |d_a| (read from the F-bubble
+**Unitarity became a verified classification predicate** (historical framing
+rewritten per ADR 0011: the verifier CLASSIFIES; PROVED does not imply unitary —
+unitarity is a classifier axis, and non-unitary objects are catalogue entries).
+`verify_modular` evaluates two gauge-invariant tests and records them as the
+pseudo-unitarity flag: `pseudo_unitary` — the categorical |d_a| (read from the F-bubble
 `[F^{a a* a}_a]_{1,1}` product, which cancels the gauge factor) equals the Frobenius–Perron
 dim; and `unitary_braiding` — the monodromy `|R^{ab}_c R^{ba}_c| = 1`. A PROVED modular
-result is therefore a **verified unitary MTC**; `data.assumptions` no longer claims
+result is a verified MTC whose unitary/non-unitary placement the flag records;
+`data.assumptions` no longer claims
 pseudo-unitarity, only a residual caveat that the checks are read in the presented gauge
 (full unitarizability of an arbitrary presentation is not separately certified). Complete
-consistency = the UMTC axiom set L0–L5 (the RT bridge: UMTC + c ⟺ (2+1)d unitary TQFT); L3
-ribbon is partial, L5 verified.
+consistency = the axiom set L0–L4 (the RT bridge holds on the unitary branch:
+UMTC + c ⟺ (2+1)d unitary TQFT); L3 ribbon is partial; unitarity is the
+classification axis.
 
 The Singular backend now supports **number-field (algebraic-coefficient) ideals** — a Q(a)
 ring with a primitive element and minimal polynomial (`singular_backend.py`) — so
@@ -232,7 +236,8 @@ verifier, never a deliverable.** Built on `main` (pushed):
   data (dedup by relabelling-invariant twist fingerprint) + intersection cross-check + **Kac
   re-verification** (our own deterministic Kac recomputation, 40 WZW UMTCs; single-WZW / conjugate /
   Deligne-product-of-Kac-verified, with a quantum-dims isotope guard). Evidence-tagged per element
-  (status / provenance / cross_check / kac); 137/216 union elements Kac-VERIFIED, 0 discrepant.
+  (status / provenance / cross_check / kac); 137/216 union elements Kac-VERIFIED, 0 discrepant
+  (historical snapshot of an earlier union; the current union is 564 rows, ROADMAP I.b).
   Untrusted regression oracle, never a verification dependency (ADR 0006).
 - **Multi-dimensional test campaign**: `verifier_test_harness.py` (feed each DB ring's exact tensor
   to the solver; capability / correctness / completeness / stability vs the answer key),
@@ -253,7 +258,8 @@ verifier, never a deliverable.** Built on `main` (pushed):
   DB ring's recognised F/R, run the full exact VERIFY (pentagon → hexagon → modular), derive S/T, and
   match the DB's own twist multiset. **Ranks 1–5 (26 rings / 95 categorifications): 27 ROUNDTRIP_CONFIRMED**
   (closed loop end-to-end on rational/quadratic-field rings, FR_1_1_0_1 … FR_6_1_0_1), **14 REJECTED**
-  (correct — e.g. non-unitary braidings at the L5 gate), **16 MULTIPLICITY** (R matrix-valued, the N>1
+  (historical: includes false-DISPROVED valid non-unitary MTCs at the then-L5 gate — the
+  defect that produced the ADR 0011 classifier reframe), **16 MULTIPLICITY** (R matrix-valued, the N>1
   boundary), **31 TIMEOUT** + 4 UNRECOGNISED + 3 UNRESOLVED — **no false PROVED; honest graded
   degradation; the ledger only goes up.**
 - **is_zero on Sage QQbar; the VERIFY-path field-build frontier characterised** (`15c391a`): migrated
@@ -313,8 +319,8 @@ braid blocker), and **full Kac data (S, N)** in the local DB; plus multiplicity 
   frameworks, following the [capability roadmap](docs/ROADMAP.md). The name T0
   refers only to the reference asset.
 - Keep literature facts, curated expectations and verifier-produced evidence
-  independent. The [scientific overview](docs/SCIENCE_OVERVIEW.md) owns this
-  epistemic boundary.
+  independent (boundary stated in the [scientific overview](docs/SCIENCE_OVERVIEW.md);
+  released semantics live in contracts).
 - Treat Lean 4 as the highest planned exact authority while allowing explicitly
   lower-assurance auxiliary tools. The
   [system overview](docs/SYSTEM_OVERVIEW.md) owns the component boundary.
@@ -322,7 +328,7 @@ braid blocker), and **full Kac data (S, N)** in the local DB; plus multiplicity 
   identity, provenance, versioning and migration boundaries from the start, as
   guided by [Project Continuity](PROJECT_CONTINUITY.md).
 
-## Current stage: T0 and the first exact slice
+## Stage at the time of this section: T0 and the first exact slice (historical)
 
 The `TASK-000x` ledger below tracks the **release-grade** admission of the
 based-ring slice (formal T0 scope, sourced curation, independent review) — a
@@ -347,9 +353,10 @@ order; `TASK-0001`/`TASK-0002` will retro-fit it toward release grade.
 
 ## Ordered work
 
-The order below is authoritative for current execution. Source discovery may
-run alongside `TASK-0001`, but no fixture is admitted before the T0 contract
-defines its requirements.
+This order was authoritative until the 2026-07-20 supersession (current
+execution order: docs/ROADMAP.md §5 + the tasks/ ledger); it is retained as
+history. Source discovery could run alongside `TASK-0001`, but no fixture was
+admitted before the T0 contract defined its requirements.
 
 | Order | ID | State | Outcome | Depends on | Done when |
 |---:|---|---|---|---|---|
@@ -399,8 +406,10 @@ plan of [ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)
 (P1 exact-complete → P2 E3 + reach → P3 Lean apex → P4 open scope, with
 realization a parallel track), orders R4 stratification, bounded fusion-rule
 search, richer categorical and typed-TQFT profiles, catalog and query growth,
-lattice realization and numerical evidence. New profile instances (non-unitary /
-fermionic / non-modular / non-semisimple / higher-dimensional) plug in without
+lattice realization and numerical evidence (realization is now Track R inside
+Stage I, per the ROADMAP stage ruling). New profile instances (fermionic /
+non-modular / non-semisimple / higher-dimensional; non-unitary is already
+classified in v1 per ADR 0011) plug in without
 rewriting the existing ones (ADR 0009 D4); material proposals remain a
 future-major-version extension. These are recognized dependencies, not active
 tasks in this status view.

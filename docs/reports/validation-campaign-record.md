@@ -78,6 +78,15 @@ the #50 production campaign upgrades these)** — 0 c-disagreements, every non-r
 wall-annotated. Report regenerated (three pillars + findings + the both-ways calibration
 bullet + the provenance split).
 
+**Phase 8 — in-reach-unmatched to ZERO + the (G2)_3 multiplicity determination
+(2026-07-22/23).** The Kac-Peterson determination station computed exact-margin WZW
+modular data for (G2)_3 (max fusion multiplicity N = 2), flipping the union row to
+NAMED_DEFERRED (out-of-window: multiplicity) — **IN_REACH_UNMATCHED went to 0** and the
+union account closed with zero unaccounted (aggregate now 110 REPRODUCED + 454
+NAMED_DEFERRED; provenance split 56 solver-lane + 54 recognized-lane after the wave's
+re-attribution). Coverage audit GREEN. The union-ledger fixture note constant was later
+corrected 16 -> 24 DISPROVED (accounting unchanged; ledger ticket AUD-11).
+
 ## What this campaign established
 
 The verifier's every issued verdict is either independently evidenced or was caught and

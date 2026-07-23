@@ -45,19 +45,22 @@ Every push requires:
 The project uses standard Git and the user's existing authentication. There is
 no credential broker, process supervisor or provider-specific transaction
 protocol; the pre-push GATE, however, is committed machinery: the same suites
-script runs from the agent-harness Bash hook (scripts/hooks/prepush_gate.py)
-and from the ops layer's ship verb (prototype/ops.py) — one gate, two
+script runs from the native git pre-push hook (scripts/githooks/, installed via
+core.hooksPath — the vendor-neutral floor that meets ANY process pushing
+through git), from the agent-harness Bash hook (scripts/hooks/prepush_gate.py),
+and from the ops layer's ship verb (prototype/ops.py) — one gate, all
 entrances, standard Git underneath.
 
 ## Current repository validation
 
 The repository-LEVEL checks are the privacy scanner and its focused synthetic
 test; the scientific surfaces (prototype/, kb/) carry their own focused suites.
-The pre-push gate is ONE script and both push entrances run it:
+The pre-push gate is ONE script and every push entrance runs it:
 
 ```bash
 ./scripts/prepush_suites.sh   # privacy self-test -> privacy_scan.sh incremental
-                              # -> the four focused prototype suites
+                              # -> the focused prototype + agent-system suites
+                              #    (the script owns the exact list)
 ```
 
 The content scan is INCREMENTAL against a verified frontier (only new blobs and

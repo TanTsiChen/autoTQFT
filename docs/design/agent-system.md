@@ -76,13 +76,15 @@ inbox (into kb/rings/fixtures) is a separate, downstream, guarded step the loop 
 performs.  The loop never pushes; it commits ONLY via the harvest-commit verb kind under
 the publication ruling below (post-ACCEPTED, through the ordinary native hooks).
 
-## Task kinds (registry as of increment 2)
+## Task kinds (registry as of increment 3)
 
-| kind | profile | tools | adjudicator | destination | attempts |
+| kind | profile | executor | adjudicator | destination | attempts |
 |---|---|---|---|---|---|
-| propose-lattice-model | proposer | none | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
-| audit-claims | claims-audit | Read/Glob/Grep/Bash | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
-| audit-docs-consistency | docs-consistency | Read/Glob/Grep/Bash | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
+| propose-lattice-model | proposer | session (no tools) | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
+| audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
+| audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
+| campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
+| harvest-validate | orchestrator | verb (zero LLM) | coverage audit green + events.jsonl seq contiguity | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a

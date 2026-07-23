@@ -40,11 +40,12 @@ grades — is fixed in
 The "TQFT object" is a **typed, open, extensible family of profiles**, and the
 long-term scope is every topological phase with a well-defined mathematical
 definition, entered through its topological data ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §1).
-Concretely, in the **v1 scope** (ADR 0004/0005) the terminal object is the UMTC
-together with its chiral central charge `c` — that pair is the "TQFT object" *in
-v1*, the bootstrap profile and the **first instance** of the open family; later
-profiles (fermionic/spin, non-unitary, non-semisimple, higher-dimensional) plug
-in as new instances **without rewriting** the existing ones. What is unified is
+Concretely, in the **v1 scope** (ADR 0004/0005; classified deliverable per ADR
+0011/0013 spans unitary AND non-unitary) the unitary-branch terminal object is
+the UMTC together with its chiral central charge `c` — the bootstrap profile and
+the **first instance** of the open family; later profiles (fermionic/spin,
+non-semisimple, higher-dimensional) plug in as new instances **without
+rewriting** the existing ones. What is unified is
 the four-decision, complete-and-verify **interface**, not the per-profile data
 schema or axiom set ([ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md) §D4). A continuum action
 is a *presentation* of the object (alongside the categorical data), **not** a
@@ -66,7 +67,8 @@ a UMTC together with a chiral central charge `c` is a (2+1)d unitary TQFT, with
 - **L2 braided** — both hexagons plus every R invertible;
 - **L3 ribbon / pivotal** — spherical / balancing compatibility (partial);
 - **L4 modular** — non-degeneracy, admissibility (S²=C, Verlinde, |Gauss|=D) and `c`;
-- **L5 unitarity** — **verified, not assumed** (see below).
+- **L5 unitarity** — a profile-specific classification predicate, not a
+  universal consistency rung (ADR 0011; see below).
 
 The verifier decides four typed questions **from the axioms** — so it applies to
 candidates *known and unknown*, never a catalog lookup — each graded and
@@ -78,14 +80,15 @@ analysis. It certifies supplied data and completes partial data over the exact
 number field; it does not search. Search proposes (untrusted); the verifier
 certifies (ADR 0006/0007/0009).
 
-Unitarity (`L5`) is **verified**, not assumed. A proved modular result is a
-verified *unitary* MTC: the checker reads the categorical dimension `|d_a|`
-gauge-invariantly from the F-bubble product and certifies it equals the
-Frobenius–Perron dimension (pseudo-unitarity), and certifies every monodromy
-`|R^{ab}_c R^{ba}_c| = 1` (unitary braiding). This catches genuinely non-unitary
-theories (for example Yang–Lee). The one residual is a gauge caveat — the tests
-are read in the presented gauge — not an assumption that the object is unitary.
-(ADR 0011 supersedes the rejection framing: non-unitary self-consistent objects — Yang–Lee included — are CLASSIFIED as catalogue entries; pseudo-unitarity is a lattice axis, not a pass/fail gate.)
+Unitarity is verified as a classification flag, never assumed and never a
+pass/fail gate (ADR 0011). A proved modular result is a verified MTC whose
+unitary/non-unitary placement the flag records: the checker reads the
+categorical dimension `|d_a|` gauge-invariantly from the F-bubble product and
+tests it against the Frobenius–Perron dimension (pseudo-unitarity), and tests
+every monodromy `|R^{ab}_c R^{ba}_c| = 1` (unitarisable braiding). Genuinely
+non-unitary theories (for example Yang–Lee) are thereby classified as
+non-unitary MTC catalogue entries. The one residual is a gauge caveat — the
+tests are read in the presented gauge — not an assumption about the object.
 
 Numerical solvers and computer algebra systems are valuable for finding or
 reconstructing possible witnesses. Their output becomes an exact result only
@@ -103,9 +106,10 @@ The first scientific dataset is a literature-grounded reference set. It will
 contain familiar positive examples, negative examples and known obstructions,
 with exact citations and a declared verification profile for every expected
 fact. The first executable subset starts with exact fusion-rule and based-ring
-data. Its source cases sit within the v1 scope — (2+1)d, bosonic, unitary,
-semisimple ([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §7);
-later versions extend beyond it (fermionic/spin, non-unitary, higher-dimensional).
+data. Its source cases sit within the v1 scope — (2+1)d, bosonic, semisimple,
+unitary AND non-unitary ([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §7;
+classifier widening per ADR 0011/0013); later versions extend beyond it
+(fermionic/spin, higher-dimensional).
 
 Source-level facts and executable expectations are kept separate. A paper may
 justify entering an example into the source collection; the project verifier

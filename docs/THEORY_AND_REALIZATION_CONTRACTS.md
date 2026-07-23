@@ -18,8 +18,9 @@ must prevent that failure.
 
 [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) fixes the
 *affirmative* side of this boundary: what earns the TQFT type (a (2+1)d UMTC plus
-its chiral central charge `c`), the object/realization split, and how each
-realization route is evidenced and graded.
+its chiral central charge `c` — the unitary-branch terminal object; the classified
+deliverable spans unitary and non-unitary, ADR 0011/0013), the object/realization
+split, and how each realization route is evidenced and graded.
 
 The initial scientific path is therefore:
 
@@ -425,19 +426,19 @@ compatibility and exact unitarity equations. A theorem that derives unitary
 braiding or a canonical ribbon structure may replace direct equations only via
 a theorem-application certificate whose applicability premises are checked.
 
-Pseudo-unitarity is **verified, not assumed**, and is a distinct — weaker —
-proposition from the full unitarizability of §4.2. The modular profile checks two
-**gauge-invariant** exact predicates *intrinsically*, without a supplied dagger
-structure or a solved existential: (i) the categorical dimension $|d_a|$ read
-from the associator bubble $[F^{a a^* a}_a]_{\mathbf 1,\mathbf 1}$ equals the
-Frobenius–Perron dimension — tested through the gauge-invariant product
-$\mathrm{bubble}(a)\,\mathrm{bubble}(a^*)$, so the Frobenius–Schur $\pm1$ remains
-a legitimate invariant — and (ii) the braiding is unitarisable, tested through
-the gauge-invariant monodromy $|R^{ab}_c\,R^{ba}_c| = 1$. These two predicates
-are a required gate on any modular `PROVED` verdict, so a proved modular result
-certifies a *pseudo-unitary* MTC and rejects genuinely non-unitary theories
-(e.g. Yang–Lee); it is not merely a categorical statement silent on unitarity.
-(Superseded by ADR 0011: pseudo-unitarity is a structured classification flag; non-unitary modular objects are catalogue entries, not rejections.)
+Pseudo-unitarity is a verified classification predicate (ADR 0011), distinct
+from and weaker than the full unitarizability of §4.2. The modular profile
+evaluates two **gauge-invariant** exact predicates *intrinsically*, without a
+supplied dagger structure or a solved existential: (i) the categorical dimension
+$|d_a|$ read from the associator bubble $[F^{a a^* a}_a]_{\mathbf 1,\mathbf 1}$
+equals the Frobenius–Perron dimension — tested through the gauge-invariant
+product $\mathrm{bubble}(a)\,\mathrm{bubble}(a^*)$, so the Frobenius–Schur
+$\pm1$ remains a legitimate invariant — and (ii) the braiding is unitarisable,
+tested through the gauge-invariant monodromy $|R^{ab}_c\,R^{ba}_c| = 1$. These
+two predicates are evaluated on every modular object and recorded as its
+pseudo-unitarity classification flag: flag true ⇒ classified pseudo-unitary
+(the UMTC branch); flag false ⇒ classified non-unitary MTC (e.g. Yang–Lee) — a
+catalogue entry, never a rejection.
 This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential:
 the two predicates are read in the presented gauge (unitary for standard and
 solver-produced presentations), and that a unitary gauge exists for an
@@ -446,7 +447,7 @@ solver-produced presentations), and that a unitary gauge exists for an
 discharged by these checks and remains an explicit recorded residual. The
 `UnitaryModularTensorCategoryProfile` (modular predicates plus a compatible
 proved unitary structure) is therefore the full-unitarizability profile above
-this verified-pseudo-unitary floor.
+the pseudo-unitary classification.
 
 The ambiguous bare label `SuperModularCategoryProfile` is not released in v1.
 
@@ -641,6 +642,11 @@ Their “every item” semantics is a checked deterministic finite fold over tha
 fixed member list, not a claim-level `FOR_ALL` over an open domain.
 
 ## 7. Lattice realization target
+
+*(Relations note: the realization track's verification architecture — RV ladder,
+S/T extraction protocol, proposal pipeline — is owned by
+[design/realization-protocol.md](design/realization-protocol.md); this draft
+section predates it and stays as contract-shape background.)*
 
 The lattice realization is the **primary realization target** of the project
 ([ADR 0004](decisions/0004-tqft-boundary-and-realizations.md) §3,

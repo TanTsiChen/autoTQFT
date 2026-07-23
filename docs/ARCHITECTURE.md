@@ -39,11 +39,15 @@ The system is divided logically into four planes.
 
 ### Proposal and planning plane
 
-This plane explores possibilities. It includes exhaustive enumerators,
-construction-based generators, constraint solvers, stochastic search, humans,
-and LLM agents. It proposes theory candidates, exact witnesses, lattice
-Hamiltonians, numerical run plans, competing hypotheses, and analysis plans.
-Superseded for the search core: proposers inside the autonomous loop are MECHANICAL (see `docs/design/ring-enumerator.md`, technology selection); humans remain a typed intake producer; LLM participation sits at the rule-evolution gate.
+This plane explores possibilities. On the theory side it includes exhaustive
+enumerators, construction-based generators, constraint solvers and stochastic
+search — MECHANICAL inside the autonomous loop (see
+`docs/design/ring-enumerator.md`, technology selection), with humans as a typed
+intake producer and LLM participation at the rule-evolution gate. On the
+realization side the R-search lane legitimately adds LLM proposers behind
+contracts (`docs/design/realization-protocol.md`). The plane proposes theory
+candidates, exact witnesses, lattice Hamiltonians, numerical run plans,
+competing hypotheses, and analysis plans.
 
 Everything produced here is untrusted until processed by an appropriate
 authority. Proposal methods may be nondeterministic.

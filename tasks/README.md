@@ -1,9 +1,9 @@
 # tasks/ — the machine-readable coordination ledger (pre-ledger form)
 
-**Status:** operative; the minimal `TaskStateRecord` form anticipated by
-[STATUS.md](../STATUS.md) ("until a structured task ledger exists") and registered in
-[core model](../docs/CORE_MODEL.md) §4. At ledger genesis these events replay into the
-ADR 0003 store like every other record class.
+**Status:** operative; the minimal `TaskStateRecord` form anticipated by the
+documentation guide's "until a structured task ledger exists" conditional and
+registered in [core model](../docs/CORE_MODEL.md) §4. At ledger genesis these
+events replay into the ADR 0003 store like every other record class.
 
 ## Files
 
@@ -20,7 +20,7 @@ ADR 0003 store like every other record class.
 
 ## Session protocol
 
-Boot: `python scripts/task_ledger.py show` + read `checkpoint.json`.
+Boot: `python3 scripts/task_ledger.py show` + read `checkpoint.json`.
 During work: `set <id> in_progress` when starting, `note` for material findings.
 Before ending a session mid-task: update `checkpoint.json`.
 Closing: `set <id> done --evidence "<commit/artifact/test>"`.

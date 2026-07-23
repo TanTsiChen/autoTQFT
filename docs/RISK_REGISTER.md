@@ -22,7 +22,7 @@ table.
 | Scientific records lose provenance or cannot migrate | Unreliable long-term database | Early identity/version/history boundaries; vertical-slice migration tests | Open |
 | Credentials, personal paths or private endpoints enter Git or CI output | Privacy or security incident | Lightweight deterministic repository lint, safe diagnostics and history audit | Open; D0 control exists |
 | A later deletion commit is mistaken for privacy remediation | Prohibited bytes remain reachable | Rewrite earliest affected commit and descendants; rescan replacement history | Open; policy defined |
-| A push occurs without the declared full suite | Broken remote milestone | Clean-tree review plus all documented commands and matching CI | Open; current control exists |
+| A push occurs without the declared full suite | Broken remote milestone | The mechanized shared gate (`scripts/prepush_suites.sh`) at every entrance: native git pre-push hook + harness hook + ship verb, re-run by CI | Mitigated; mechanical control operative |
 | Recent operational incidents dominate the scientific architecture | Scope drift and unreadable design | Short high-level spine; operational details remain with their owner | Open; current control exists |
 | Speculative machinery is built before a real workload tests it | High complexity with weak confidence | Small end-to-end scientific slices and explicit revisit conditions | Open |
 | Simplification defers schema, provenance or migration foundations | Expensive integrity-breaking retrofit | Long-horizon invariant review alongside practice-driven implementation | Open |

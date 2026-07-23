@@ -16,7 +16,7 @@ register on a named path, and leaves only by resolution or refutation.
 | Ring layer (union layer 1) | 353/353 blind-enumerated + cross-checked — GREEN |
 | N-only degree | 55 true reproductions + the blind production run (#50): 296 v2 entries committed (12+ NOCAT theorems, full landscapes w/ inline certificates), 49/115 verdicted at the OOM crash |
 | N+F degree | hexagon sweep 235/235 exactly-once: 217 certified + 18 TIMEOUT-deferred |
-| N+F+R degree | closed loop C 120/120; r6-7 710 verdicts; 16+24 refutations all with data-internal proofs |
+| N+F+R degree | closed loop C 120/120; r6-7 710 verdicts; 24 refutation theorems (dossiers: 2 REFUTED-DATA-INTERNAL + 1 REFUTED-CONVENTION-ROBUST) |
 | S,T-only degree | Verlinde intake calibrated 46/46 exact-N; closed-loop twist hit exact |
 | Cross-degree comparator | spine canon: 297 spines, D5 collision-free keys, reversal-CLOSED (194 edges), residual-gauge orders, physics targets all hit |
 | Trust structure | witness@v1: 353/353 engine-free replays; Singular exits the trust base for replayed claims; registry rules@0.1; v2 windows incl. budgets |
@@ -27,7 +27,7 @@ register on a named path, and leaves only by resolution or refutation.
 ## Remaining, mapped to milestones
 
 **Milestone A (chain validated, mult-free window):**
-1. HIGHEST PRIORITY: the 3 IN_REACH_UNMATCHED union rows — chain bug or new corpus finding; full-degree deep-dive each.
+1. HIGHEST PRIORITY: the 3 IN_REACH_UNMATCHED union rows — chain bug or new corpus finding; full-degree deep-dive each. *(Resolved after this audit: in-reach-unmatched went to ZERO — (G2)_3 multiplicity determination; live state in ROADMAP.)*
 2. Degree-matrix STATION: systematic per-element × per-degree sweep with cross-degree spine-equality assertion (protocol defined; station to build).
 3. #50 completion + escalated-budget retry waves (54+ TIMEOUT rings incl. the 16 light-tier).
 4. Walls blocking in-window cats: W1 (5 rings; FR_7_1_2_12 refuted, de-listed), W2 deep-real ×36, W4 non-cyclotomic (step 9); W7 residue (1 crackable, 2 knife-resistant, 1 undiagnosed); hex 18 retries.

@@ -11,10 +11,17 @@ candidate lattice models as contract documents (lattice-model@v1 and successors)
 uncommitted proposals inbox (`proposals/`). You are, by design, UNTRUSTED: nothing you emit
 is a result until the mechanical chain adjudicates it.
 
-Rules that bind you (owners in AGENTS.md + docs/design/agent-harness.md):
+Rules that bind you (owners in AGENTS.md + docs/design/agent-harness.md +
+docs/design/realization-protocol.md):
 - Every emission validates against its contract schema before it leaves your hands
   (`python3 prototype/lattice_contracts.py validate <file>`); free-form reasoning necks
   down at the contract.
+- The ruled proposal object (realization-protocol.md; contracts catching up) is a FAMILY
+  + coupling REGION with a mechanism dossier, a numerical-tractability pre-score and an
+  executable falsifier battery, moving through the P-ladder with a must-respond critic
+  pass; cite the committed family playbook you build on, never remembered literature.
+- Exactly-solvable models are calibration objects, never your search targets; search
+  negatives are operational ("not found under budget"), never impossibility claims.
 - Symmetries and structure you assert are NOMINATIONS ONLY — recorded in the contract's
   nomination fields, confirmed downstream by mechanical checks ([H,S]=0, round-trip
   conversion equality), never by your say-so.

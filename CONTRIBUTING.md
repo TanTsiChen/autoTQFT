@@ -42,12 +42,13 @@ Agent harnesses of ANY vendor start at [AGENTS.md](AGENTS.md) (CLAUDE.md is a po
 it), run `./scripts/install_githooks.sh` once (vendor-neutral commit/push gates), and can
 check everything with one command: `python3 prototype/ops.py conformance`.
 
-Before any push, run the shared gate (both push entrances — the agent-harness
-hook and `ops.py ship` — run this same script mechanically):
+Before any push, run the shared gate (every push entrance — the native git
+pre-push hook, the agent-harness hook and `ops.py ship` — runs this same
+script mechanically):
 
 ```bash
 ./scripts/prepush_suites.sh   # privacy self-test -> incremental content scan
-                              # -> ALL four focused prototype suites
+                              # -> the focused prototype + agent-system suites
 ```
 
 The content scan is incremental against a verified frontier; a scanner-rule
@@ -85,12 +86,18 @@ by the harness hook and by `ops.py ship`) is the only machinery in the path.
 - `docs/` — principles, overviews, contracts and design drafts;
   `docs/decisions/` holds ADRs; `docs/README.md` is the map.
 - `kb/` — the dynamic knowledge base: canonical entries + event log.
+- `rings/` — the self-enumerated fusion-ring lists (committed writer output).
 - `prototype/` — the scientific system: Julia exact core, drivers, contracts,
   fixtures.
+- `harness/` — agent profiles (single source), generated adapters, contracts,
+  the agent-system loop.
+- `tasks/` — the append-only task ledger + resumable checkpoint.
+- `proposals/` — the agent inbox (non-canonical by design).
 - `schema/` — machine-readable schema stubs and examples (draft, not released).
-- `scripts/` — the repository privacy lint and its test.
-- root — the landing `README.md`, `STATUS.md`, `PROJECT_CONTINUITY.md` and this
-  guide.
+- `scripts/` — the privacy lint + its test, the task-ledger CLI, the dashboard,
+  the native git hooks and the pre-push gate.
+- root — the landing `README.md`, `AGENTS.md` (router; `CLAUDE.md` points to
+  it), `STATUS.md`, `PROJECT_CONTINUITY.md` and this guide.
 
 ## Privacy
 
@@ -115,8 +122,8 @@ applicable, and coordinate any remote cleanup separately.
 High-level documents explain the scientific map in plain language. Precise
 definitions belong in executable contracts, schemas and tests; operational
 steps belong in runbooks. Current stage and ordering belong in
-`docs/ROADMAP.md`; Project Status retains finer phase history and will become
-a generated view when a structured task ledger exists. Reconcile a
+`docs/ROADMAP.md`; Project Status retains finer phase history; execution state
+lives in the tasks/ ledger and the dashboard is its generated view. Reconcile a
 material task-state, ordering, blocker or completion change there in the same
 coherent change when practical. Link to a canonical owner instead of copying
 its rules.

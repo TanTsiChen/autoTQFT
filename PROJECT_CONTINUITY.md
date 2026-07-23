@@ -218,8 +218,9 @@ If a real leak enters Git history, rewrite the earliest affected commit and its
 descendants; a later deletion commit is insufficient.
 
 Commit coherent changes after focused validation. Push at milestone completion
-or when 15 local commits have accumulated, never allowing more than 20. Run all
-available tests before a push. These are execution rules, not a reason to build
+or when 15 local commits have accumulated, never allowing more than 20. Before
+a push, the shared gate (`scripts/prepush_suites.sh`) runs mechanically at
+every entrance. These are execution rules, not a reason to build
 a custom commit or push framework.
 
 The scanner boundary and history remediation are owned by the
@@ -263,15 +264,15 @@ building a profile, formal checker, semantic crosswalk or evidence policy — a
 convention-translation trap from a source, a gotcha in formalizing a coherence
 equation. This lane is first-class, not a footnote.
 
-### Lightweight resumable checkpoint (pre-ledger)
+### Lightweight resumable checkpoint
 
-Until the `TaskStateRecord`/`ExecutionCheckpoint` machinery
-([core model](docs/CORE_MODEL.md) §4) exists, in-progress multi-step work leaves
-a minimal resumable note — the task, its completed and remaining obligations, and
-the base commit — so a fresh session resumes from durable state rather than
-guesswork. Current coordination still belongs in [project status](STATUS.md);
-this note is only the resumable remainder and is authoritative only until
-reconciled there.
+The `TaskStateRecord`/`ExecutionCheckpoint` machinery this section anticipated
+now ships at [tasks/](tasks/README.md) (`tasks/ledger.jsonl` via
+`scripts/task_ledger.py` + `tasks/checkpoint.json`): in-progress multi-step
+work updates the checkpoint — the task, its completed and remaining
+obligations, and the base commit — so a fresh session resumes from durable
+state rather than guesswork. Coordination lives in docs/ROADMAP.md + the
+ledger; the checkpoint is only the resumable remainder.
 
 ## Maintaining continuity
 

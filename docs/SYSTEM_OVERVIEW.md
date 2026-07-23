@@ -28,10 +28,11 @@ typed TQFT construction ----> lattice proposals ----> numerical evidence
 
 ### Proposal layer
 
-Enumerators, symbolic solvers, numerical reconstruction, LLMs and humans create
-candidates and possible witnesses. This layer is intentionally flexible and
+Mechanical enumerators, symbolic solvers and constructive routines create
+candidates and possible witnesses inside the loop; humans are a typed intake;
+LLM participation sits at the rule-evolution gate, never in the data path
+(`docs/design/ring-enumerator.md`). This layer is intentionally flexible and
 may be nondeterministic. It has no authority to accept its own output.
-(Superseded for the search core: mechanical proposers only inside the loop — `docs/design/ring-enumerator.md`; LLM sits at the rule-evolution gate.)
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.
@@ -78,11 +79,14 @@ The system distinguishes three roles:
 - a verifier establishes a precisely scoped machine claim;
 - a view or explainer helps people understand recorded evidence.
 
-LLMs may participate in the first and third roles and may help plan tests or
-formal proofs. They are not part of the trusted kernel. Generated code is
-treated like any other proposed implementation and must pass independent
-conformance and release gates before its results become authoritative.
-(Superseded for the search core: mechanical proposers only inside the loop — `docs/design/ring-enumerator.md`; LLM sits at the rule-evolution gate.)
+LLMs may participate in the third role (views/explainers), in engineering, and
+at the rule-evolution gate; inside the theory-side search loop the proposers
+are mechanical (`docs/design/ring-enumerator.md`) — the LLM-proposer role is
+legitimate only in the realization-side R-search lane, behind contracts
+(`docs/design/realization-protocol.md`). LLMs are never part of the trusted
+kernel. Generated code is treated like any other proposed implementation and
+must pass independent conformance and release gates before its results become
+authoritative.
 
 Repository CI checks engineering integrity only. It does not verify TQFT
 consistency. Scientific authority begins only when released scientific

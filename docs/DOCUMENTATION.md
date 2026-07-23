@@ -36,21 +36,18 @@ in the universal reading path merely because they exist.
 
 ## Project status, roadmap and task-like records
 
-The root [Project Status](../STATUS.md) is the single owner for current project
-coordination. It records completed milestones and evidence, the active stage,
-ordered accepted tasks, blockers, open execution decisions and immediate next
-work. The repository does not maintain a separate `TODO.md`.
-
-The capability roadmap owns long-horizon outcomes and dependency order. It does
-not say which task is active now. A milestone plan may expand acceptance
-criteria or implementation decomposition, but every live state change is
-reconciled into Project Status. A completed milestone record may preserve
-details moved out of the active view; the move is lossless and remains linked.
-
-Update (2026-07-20): `docs/ROADMAP.md` is the canonical map of scope, stages,
-per-stage design anchors, status and todo — it supersedes Project Status as the
-stage map; STATUS retains finer phase-level history. Table rows above
-describing the older split are retained as a record.
+`docs/ROADMAP.md` is the canonical map of scope, stages, per-stage design
+anchors, status and todo (the 2026-07-20 supersession). The root
+[Project Status](../STATUS.md) retains finer phase-level history — completed
+milestones and their evidence — and is no longer a coordination owner.
+Execution state (task ids, states, evidence) lives in the append-only
+[tasks/](../tasks/README.md) ledger, written only via `scripts/task_ledger.py`;
+if the ledger and the human views disagree, reconcile in the human views. The
+repository does not maintain a separate `TODO.md`. A milestone plan may expand
+acceptance criteria or implementation decomposition; a completed milestone
+record may preserve details moved out of the active view — the move is
+lossless and remains linked. (Table rows above describing the older split are
+retained as a record.)
 
 Risk status, design maturity, scientific verification status and task status
 are different domains. A risk or design note may link an action in Project
@@ -61,8 +58,10 @@ authority.
 Current tasks use stable identities, explicit dependencies, declared states and
 completion evidence. They are never silently deleted: completion, blockage or
 supersession remains visible, and growing history is reorganized through linked
-milestone records rather than truncation. When a structured task ledger is
-implemented, it becomes canonical and Project Status becomes a generated view.
+milestone records rather than truncation. The structured task ledger now exists
+(tasks/, `scripts/task_ledger.py`); it records execution state while ROADMAP
+and Project Status remain the human views (tasks/README.md owns the
+reconciliation rule); generated views (the dashboard) point back at both.
 
 ## Common header
 

@@ -12,9 +12,12 @@ a growing, queryable and human-readable scientific knowledge base.
 
 The framework's aim is to **produce this knowledge base autonomously** and to
 carry every result to the **highest verification level it can reach** for its
-kind. Humans review and release the rules — profiles, formal checkers, semantic
-crosswalks and evidence policies — once; the machine then applies them to each
-candidate without a per-result human step. The rate-limiting resource is the
+kind. There are exactly **two human gates**: rule evolution — humans review and
+release the rules (profiles, formal checkers, semantic crosswalks and evidence
+policies) once, and the machine then applies them to each candidate without a
+per-result human step — and **genesis**, the human review that ships the
+product database. LLMs may propose, critique and explain at either gate; they
+never issue the verdict. The rate-limiting resource is the
 released rule and checker library, not compute.
 
 The current project ends at lattice proposals and numerical evidence. Material

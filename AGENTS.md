@@ -15,12 +15,13 @@ harnesses read it directly.
 3. [STATUS.md](STATUS.md) — finer phase history only (superseded as the stage map).
 4. [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md) — working style and proof boundaries.
 
-**Known-stale prose (audit 2026-07-22; ledger AUD-10/AUD-11):** the unitarity-verdict
-semantics suffered retraction bleed in THEORY_AND_REALIZATION_CONTRACTS.md,
-CREDIBILITY_GRADING.md, SCIENCE_OVERVIEW.md and STATUS.md §L5. Authority there is
+**Verdict-semantics authority:**
 [ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) +
 `prototype/jl/src/Verify.jl`: the verifier CLASSIFIES; `DISPROVED` = inconsistent only;
-non-unitary objects are catalogue entries, never rejections.
+non-unitary objects are catalogue entries, never rejections. (The 2026-07-22 retraction
+bleed in THEORY_AND_REALIZATION_CONTRACTS.md, CREDIBILITY_GRADING.md, SCIENCE_OVERVIEW.md,
+STATUS.md §L5 and prototype/README.md was cleaned in the 2026-07-23 full-corpus doc audit;
+the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle behavior.)
 
 ## Invariants (enforced mechanically at commit/push/CI; see "The vendor-neutral frame")
 

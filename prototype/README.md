@@ -16,10 +16,13 @@ E-graded, with a certificate and a first-class blocker:
 - **R5 characterization** — what is it, and how does it relate? (`characterize.py`)
 
 R2 is an exact-checker ladder up the categorical hierarchy from a based ring to a
-unitary modular tensor category (a (2+1)d TQFT object, per
+modular tensor category (a (2+1)d TQFT object, per
 [ADR 0004](../docs/decisions/0004-tqft-boundary-and-realizations.md)), each rung a
-necessary condition checked before the next. Consistency is the complete UMTC axiom
-set L0–L5, and **unitarity (L5) is VERIFIED, not assumed** (ADR 0009 D2). Results are
+necessary condition checked before the next. Consistency is the axiom set L0–L4;
+unitarity is a verified CLASSIFICATION predicate, not a consistency rung — the
+classifier semantics of [ADR 0011](../docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)
+(authority: `jl/src/Verify.jl`) supersede this lane's historical L5 gate: non-unitary
+objects are classified catalogue entries, never rejections. Results are
 stored through the pre-ledger persistence of
 [ADR 0003](../docs/decisions/0003-pre-ledger-persistence.md).
 
@@ -53,13 +56,17 @@ profile predicates, the topological data and the record model — are what matte
   chiral central charge `c` (Gauss sum) from `(N, F, R)`, checks modularity (L4) and the
   full modular-data admissibility (Verlinde reproduces the fusion, S²=C, S unitary,
   S symmetric, T finite order, (ST)³ = e^{2πi c/8} S², |Gauss| = D); a degenerate S →
-  `NOT_MODULAR`. It also **VERIFIES unitarity (L5) rather than assuming it** — both tests
-  are gauge-invariant: pseudo-unitarity via the F-bubble `[F^{a a* a}_a]_{1,1}` (the
-  categorical |d| equals the Frobenius-Perron dim) and unitary braiding via the monodromy
-  `R^{ab}_c R^{ba}_c` (|R| = 1). The one residual (recorded in `data.assumptions`): these
-  are read in the presented gauge; full unitarizability of an arbitrary presentation is not
-  separately certified. The admissibility and L5 comparisons run as exact domain arithmetic
-  in the modular data's number field K = ℚ(θ) (exact AND fast).
+  `NOT_MODULAR`. It also evaluates the two gauge-invariant unitarity tests:
+  pseudo-unitarity via the F-bubble `[F^{a a* a}_a]_{1,1}` (the categorical |d| equals
+  the Frobenius-Perron dim) and unitarisable braiding via the monodromy
+  `R^{ab}_c R^{ba}_c` (|R| = 1). NOTE (ADR 0011): this legacy sympy lane historically
+  folded these into a pass/fail gate — superseded semantics kept only as the E3 oracle;
+  the Julia classifier records them as the unitarity classification flag (non-unitary =
+  classified, never rejected). The one residual (recorded in `data.assumptions`): the
+  tests are read in the presented gauge; full unitarizability of an arbitrary
+  presentation is not separately certified. The admissibility and unitarity comparisons
+  run as exact domain arithmetic in the modular data's number field K = ℚ(θ)
+  (exact AND fast).
 
 Each higher checker runs the lower one first as a necessary condition.
 
@@ -229,11 +236,13 @@ a hope.
   counted separately, never silently dropped, and the rank is `complete` only when every
   ring resolves. At rank 2 it produces exactly the **four unitary rank-2 UMTCs** — semion
   (c=1), anti-semion (c=−1), Fibonacci (c=14/5), Fibonacci-conjugate (c=−14/5) —
-  reproducing the Rowell–Stong–Wang rank-2 classification (Yang–Lee, non-unitary, is
-  correctly out of the v1 unitary scope) (superseded by ADR 0011/0013: non-unitary objects
-  are CLASSIFIED in-scope entries), and reaches the rank-3 Ising sector of the
+  reproducing the Rowell–Stong–Wang rank-2 classification (Yang–Lee, non-unitary, is a
+  CLASSIFIED in-scope entry per ADR 0011/0013 — this early driver predates that
+  widening), and reaches the rank-3 Ising sector of the
   16-fold way; the higher-rank Gröbner/number-field frontier (Singular as primary solver)
-  is future work.
+  is future work for THIS python enumerator — the Julia enumerator has since
+  self-enumerated ranks 1-7 exactly (1/2/4/10/16/39/43, corpus-reconciled; see
+  rings/README.md).
 
 - `braid.py` — the **L2** braiding solver: given a fusion category (N + F), propose
   R-symbols by solving the hexagon equations (untrusted, sympy) and certify each by the

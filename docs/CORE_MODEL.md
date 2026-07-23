@@ -485,9 +485,11 @@ ExecutionRunRecord
   producer_and_provenance_refs
 ```
 
-Initial `run_kind` values cover proposal search and LLM deliberation, witness
+Initial `run_kind` values cover proposal search, witness
 synthesis, exact verification, compilation, implementation checking, numerical
-simulation, observable extraction, analysis, and aggregation. (LLM deliberation is a rule-evolution-gate activity, never a data-path run kind — see `docs/design/ring-enumerator.md`.) Extensions add
+simulation, observable extraction, analysis, and aggregation (LLM deliberation
+is a rule-evolution-gate activity, never a data-path run kind — see
+`docs/design/ring-enumerator.md`). Extensions add
 versioned values. A finalized run record is immutable; queueing and retry state
 lives in separate operational events.
 
@@ -911,7 +913,8 @@ theorem-application certificate with checked premises.
 
 Per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md), a
 `UnitaryModularTensorCategoryProfile` together with the chiral central charge `c`
-*is* the (2+1)d TQFT object; the `TypedTQFTConstructionProfile` /
+*is* the (2+1)d TQFT object on the unitary branch (the classified deliverable
+spans unitary and non-unitary, ADR 0011/0013); the `TypedTQFTConstructionProfile` /
 `TQFTPresentation` below are its field-theory *presentation* layer, and a lattice
 model is its *realization* (the primary target, ADR 0004 §3 / ADR 0006 §6).
 
@@ -948,8 +951,10 @@ specifically named `TQFTPresentation`. No spin-TQFT proved label is released
 until those schemas and predicates exist; this is not a claim that all spin
 TQFTs arise from one universal branch.
 
-Nonsemisimple, nonunitary, higher-categorical, and other future lanes MUST add
-new profiles and explicit prerequisite edges without changing these meanings.
+Nonsemisimple, higher-categorical, and other future lanes MUST add
+new profiles and explicit prerequisite edges without changing these meanings
+(non-unitary profiles are not a future lane: they are classified in v1 per
+ADR 0011).
 
 ## 7. View derivation rule
 

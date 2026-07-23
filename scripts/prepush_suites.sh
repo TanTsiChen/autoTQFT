@@ -1,8 +1,9 @@
 #!/bin/sh
-# prepush_suites: THE focused pre-push gate -- one gate, two entrances.  The Bash-tool hook
-# (scripts/hooks/prepush_gate.py) and the ops layer's ship verb (prototype/ops.py) both run
-# THIS script, so a push made from inside a nested subprocess meets the same gate as one typed
-# at the shell.  Cadence rule owner: docs/REPOSITORY_GOVERNANCE.md.
+# prepush_suites: THE focused pre-push gate -- one gate, all entrances.  The native git
+# pre-push hook (scripts/githooks/), the Bash-tool hook (scripts/hooks/prepush_gate.py) and
+# the ops layer's ship verb (prototype/ops.py) all run THIS script, so a push made from any
+# process meets the same gate as one typed at the shell.  Cadence rule owner:
+# docs/REPOSITORY_GOVERNANCE.md.
 #
 # The repo commits CONTRACTS, never machines: any machine-local interpreter/env setup belongs
 # in gitignored .autotqft/env.local (sourced when present, may export AUTOTQFT_PYTHON); the

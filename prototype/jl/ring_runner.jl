@@ -38,6 +38,20 @@ function main(specpath, outdir)
         end
         println("ring_runner: ", ring, " -> ", status)
     end
+    # STAGE HEARTBEAT (progress.jsonl): operational telemetry for TIMEOUT forensics --
+    # one JSON line per stage boundary, open-append-close per write so a SIGKILL at the
+    # budget leaves the trail intact; the last `start` without a `done` names the stage
+    # that burned the budget (consumer: prototype/wall_digest.py).  Telemetry, never
+    # data: the trust chain reads ring_result.json only.
+    function hb(stage, event; extra...)
+        open(joinpath(outdir, "progress.jsonl"), "a") do fh
+            row = Dict{String,Any}("stage" => stage, "event" => event,
+                                   "t" => round(time() - t0, digits = 1))
+            for (k, v) in extra; row[String(k)] = v; end
+            write(fh, JSON.json(row), "\n")
+        end
+    end
+    hb("run", "start")
 
     # ---- intake gate: UNSUPPORTED lane, then rung 0 on the N layer ----
     if any(v > 1 for v in values(Nd))
@@ -46,6 +60,7 @@ function main(specpath, outdir)
     end
     br = Solve.Verify.verify_based_ring(labels, unit, Nd)
     res["gate"] = Dict("outcome" => String(br[1]), "detail" => br[2])
+    hb("gate", "done"; outcome = String(br[1]))
     br[1] == :PROVED || return emit("GATE_FAILED")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     haveF = !isempty(get(j, "F", Dict())); haveR = !isempty(get(j, "R", Dict()))
@@ -77,7 +92,10 @@ function main(specpath, outdir)
         ftabs = [Solve.Verify.load_spec(specpath)[4]]
     else
         println("stage: pentagon solve start"); flush(stdout)
+        hb("pentagon_solve", "start")
         ts = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
+        hb("pentagon_solve", "done";
+           n = sols isa Union{Tuple,Nothing} ? -1 : length(sols))
         if sols isa Tuple                                  # unreachable (gate passed) -- fail closed
             res["pentagon"] = Dict("status" => "INVALID", "seconds" => round(ts, digits = 2))
             return emit("GATE_FAILED")
@@ -102,7 +120,9 @@ function main(specpath, outdir)
         wd = get(ENV, "WITNESS_DIR", "")                   # inline witness@v1 emission (step 5)
         wp = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "r4.json"))
         println("stage: R4 completeness start (", length(sols), " solutions)"); flush(stdout)
+        hb("r4_completeness", "start"; n = length(sols))
         tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols); witness = wp)
+        hb("r4_completeness", "done"; certified = get(cert, "certified", nothing))
         cert["seconds"] = round(tr, digits = 2)
         res["r4"] = cert                                   # completeness: "these k are ALL" is proved, not asserted
         certidx = [Int(r["k"]) for r in res["f_classes"] if r["verdict"] == "PROVED"]
@@ -125,11 +145,13 @@ function main(specpath, outdir)
         k = Int(r["k"])
         ft = ftabs[haveF ? 1 : k]
         println("stage: hexagon solve start (F-class ", k, ")"); flush(stdout)
+        hb("hexagon_solve", "start"; f_k = k)
         th = @elapsed hs = try
             Solve.solve_hexagon(labels, unit, Nd, ft)
         catch err
             (:ERRVAL, sprint(showerror, err))              # flag-and-continue INSIDE the ring too
         end
+        hb("hexagon_solve", "done"; f_k = k)
         secs = round(th, digits = 2)
         if hs isa Tuple && hs[1] === :ERRVAL
             push!(res["braidings"], Dict("f_k" => k, "status" => "ERROR", "detail" => hs[2], "seconds" => secs))
@@ -157,7 +179,9 @@ function main(specpath, outdir)
             wd = get(ENV, "WITNESS_DIR", "")
             wh = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "hex_$k.json"))
             println("stage: hexagon completeness start (F-class ", k, ")"); flush(stdout)
+            hb("hexagon_completeness", "start"; f_k = k)
             tc = @elapsed hc = Solve.hexagon_completeness(labels, unit, Nd, ft, length(hs); witness = wh)
+            hb("hexagon_completeness", "done"; f_k = k)
             hc["seconds"] = round(tc, digits = 2)
             hc["f_k"] = k
             push!(get!(res, "hex_completeness", Any[]), hc)

@@ -244,13 +244,24 @@ def main():
     open(os.path.join(tmp, "c-run", "R9_002", "runner.log"), "w").close()  # 0-byte
     with open(os.path.join(tmp, "c-run", "quarantine.jsonl"), "a") as fh:
         fh.write('{"ring": "R9_002", "reason": "RUNNER_ERROR"}\n')
+    os.makedirs(os.path.join(tmp, "c-run", "R9_003"), exist_ok=True)
+    with open(os.path.join(tmp, "c-run", "R9_003", "progress.jsonl"), "w") as fh:
+        fh.write('{"stage": "run", "event": "start", "t": 0}\n'
+                 '{"stage": "gate", "event": "done", "t": 1}\n'
+                 '{"stage": "pentagon_solve", "event": "start", "t": 2}\n')
+    with open(os.path.join(tmp, "c-run", "quarantine.jsonl"), "a") as fh:
+        fh.write('{"ring": "R9_003", "reason": "TIMEOUT_BUDGET"}\n')
     r = s.step(backend="fake", task_id="WD1")
     assert r["verdict"] == "ACCEPTED", r
     doc = json.load(open(os.path.join(root, r["artifact"])))
-    assert doc["summary_by_wall"] == {"UNATTRIBUTED_NO_FORENSICS": 1, "memory_wall": 1}, doc
+    assert doc["summary_by_wall"] == {"UNATTRIBUTED_NO_FORENSICS": 1, "memory_wall": 1,
+                                      "W1_class_pentagon_groebner": 1}, doc
     assert doc["forensics_gap"]["present"] is True
-    assert doc["per_ring"][1]["attribution_basis"][0].startswith("RUNNER_ERROR + empty")
-    print("wall-digest: startup-death attributed, TIMEOUT honestly unattributed")
+    hb_ring = [p for p in doc["per_ring"] if p["ring"] == "R9_003"][0]
+    assert hb_ring["attribution_basis"][0].startswith("stage heartbeat"), hb_ring
+    md_ring = [p for p in doc["per_ring"] if p["ring"] == "R9_002"][0]
+    assert md_ring["attribution_basis"][0].startswith("RUNNER_ERROR + empty")
+    print("wall-digest: heartbeat-attributed TIMEOUT + startup-death + honest unattributed")
 
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")

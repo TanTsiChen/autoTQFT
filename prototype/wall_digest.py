@@ -6,13 +6,17 @@ unresolved ring to its named wall class -- or says UNATTRIBUTED honestly.  Attri
 uses only MECHANICAL signals:
 
   reason               TIMEOUT_BUDGET | RUNNER_ERROR | MEM_BUDGET | ... (quarantine row)
+  stage heartbeat      <ring>/progress.jsonl (ring_runner, SIGKILL-safe append): the last
+                       `start` without a matching `done` = the stage that burned the
+                       budget -> a wall CLASS attribution
+  legacy stage line    runner.log "stage: ... start" narration (older debris; secondary)
   death signature      RUNNER_ERROR + empty runner.log = startup death (memory-wall class)
   rank                 parsed from the ring id (R<rank>_<idx> or FR_<rank>_...)
   named-wall registry  the walls register's NAMED ring ids (FR namespace; ROADMAP section 4)
 
-The forensics gap is reported, never papered over: TIMEOUT rings currently leave a
-0-byte runner.log (no stage heartbeats), so per-stage budget attribution is impossible
-until ring_runner emits progress artifacts -- the digest's standing recommendation.
+Attribution is to the COMPUTATION CLASS that burned the budget (a mechanical fact),
+never a claim about which named wall entry the ring belongs to; anything without a
+signal stays UNATTRIBUTED honestly.
 
 CLI: python3 wall_digest.py <run_dir> [--json out.json]
 """
@@ -30,10 +34,53 @@ NAMED_WALLS = {
 
 _RING_RE = re.compile(r"^(?:FR_|R)(\d+)")
 
+# stage -> wall CLASS (the computation family that burned the budget)
+STAGE_WALL = {
+    "pentagon_solve": "W1_class_pentagon_groebner",
+    "r4_completeness": "W7_class_completeness",
+    "hexagon_solve": "W4_class_hexagon",
+    "hexagon_completeness": "W4_class_hexagon",
+    "gate": "gate_class",
+    "run": "startup_class",
+}
+_LEGACY_STAGE = re.compile(r"^stage: (pentagon solve|R4 completeness|hexagon solve|"
+                           r"hexagon completeness) start")
+_LEGACY_MAP = {"pentagon solve": "pentagon_solve", "R4 completeness": "r4_completeness",
+               "hexagon solve": "hexagon_solve", "hexagon completeness": "hexagon_completeness"}
+
 
 def _rank(ring):
     m = _RING_RE.match(ring)
     return int(m.group(1)) if m else None
+
+
+def _burning_stage(ring_dir):
+    """(stage, basis) from heartbeats (preferred) or legacy log lines; (None, None) if no signal."""
+    hb = os.path.join(ring_dir, "progress.jsonl")
+    if os.path.exists(hb):
+        open_stages = []
+        for line in open(hb):
+            line = line.strip()
+            if not line:
+                continue
+            ev = json.loads(line)
+            if ev.get("event") == "start":
+                open_stages.append(ev.get("stage"))
+            elif ev.get("event") == "done" and ev.get("stage") in open_stages:
+                open_stages.remove(ev.get("stage"))
+        if open_stages:
+            return open_stages[-1], "stage heartbeat: budget burned in %r" % open_stages[-1]
+        return None, "heartbeats all closed (death outside a tracked stage)"
+    rlog = os.path.join(ring_dir, "runner.log")
+    if os.path.exists(rlog) and os.path.getsize(rlog) > 0:
+        last = None
+        for line in open(rlog, errors="replace"):
+            m = _LEGACY_STAGE.match(line.strip())
+            if m:
+                last = _LEGACY_MAP[m.group(1)]
+        if last:
+            return last, "legacy runner.log stage line (pre-heartbeat debris)"
+    return None, None
 
 
 def digest(run_dir):
@@ -59,9 +106,13 @@ def digest(run_dir):
         if wall is None and reason == "MEM_BUDGET":
             wall, basis = "memory_wall", ["MEM_BUDGET quarantine (rule 9a watchdog)"]
         if wall is None:
+            stage, sbasis = _burning_stage(os.path.join(run_dir, ring))
+            if stage is not None:
+                wall, basis = STAGE_WALL.get(stage, "stage_" + stage), [sbasis]
+        if wall is None:
             wall = "UNATTRIBUTED_NO_FORENSICS"
-            basis = ["TIMEOUT with 0-byte runner.log: no stage heartbeat to attribute; "
-                     "wall class unknown among {W1,W2,W4,W7,...} until forensics land"]
+            basis = ["no heartbeat, no legacy stage line: wall class unknown among "
+                     "{W1,W2,W4,W7,...} for this run's debris"]
         per_ring.append({"ring": ring, "rank": _rank(ring), "reason": reason,
                          "runner_log_bytes": log_bytes, "wall": wall,
                          "attribution_basis": basis})

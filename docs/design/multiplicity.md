@@ -6,10 +6,15 @@
 ordering: mult-free search architecture first → matrix-valued F/R capability →
 full-region search), ADR 0016 D6 (equivalence@v2 re-key), ROADMAP I.g/W6.
 **Test vectors in hand:** the (G2)_3 Kac–Peterson determination (max N = 2, exact-margin
-modular data, `prototype/fixtures/kac_peterson_mult.json`); the 16 corpus MULTIPLICITY
-rows the round-trip campaign honestly deferred; the union ledger's out-of-window
-`multiplicity` boundary annotations (all become in-window at this capability's release —
-milestone B re-closes the enlarged window at the same 100% bar).
+modular data, `prototype/fixtures/kac_peterson_mult.json`); the union ledger's
+out-of-window `multiplicity` boundary annotations (all become in-window at this
+capability's release — milestone B re-closes the enlarged window at the same 100% bar).
+**Corpus reality check (AUD-13, 2026-07-24):** AnyonWiki carries NO true multiplicity
+F/R data — all 353 rings are multiplicity-free (multtab N>1 rows: zero corpus-wide),
+and the round-trip's lone MULTIPLICITY grade traced to an upstream file shipped with
+unresolved git merge-conflict markers (two mult-free cats spliced; the repeated keys
+were the splice, not matrix entries). Every union multiplicity row is GH/Kac-sourced,
+so matrix-LEVEL F/R validation data must be self-generated (see D3.2).
 
 ## 1. What lifts, mathematically
 
@@ -47,11 +52,17 @@ multiplicity sums; unitarity classification via singular values / polar decompos
 predicates (gauge-invariant: |det|, traces of R R†); admissibility unchanged at the
 modular level (S/T are scalar matrices over the label set regardless of N).
 
-Validation vectors, in order: (1) the 16 corpus MULTIPLICITY rows (their published
-matrix F/R verified — the exact analogue of the v1 recognized lane); (2) (G2)_3 modular
-data vs the Kac–Peterson station (object-level); (3) closed loop: derived S/T from
-verified matrix F/R must hit the corpus S/T (the existing twist-fingerprint matcher is
-N-agnostic).
+Validation vectors, in order (corrected per the AUD-13 corpus reality check — no
+published machine-readable matrix F/R exists in our corpora):
+(1) **the embedding regression**: every v1-verified categorification, lifted via
+`spec_to_v2` (all-indices-1), must reproduce its v1 verdict through the matrix checker
+— hundreds of free test cases, zero new data, and it proves the matrix code path
+degenerates correctly;
+(2) **(G2)_3 object-level**: modular-data admissibility vs the Kac–Peterson station
+(S/T level; F/R-level for WZW towers is a later self-generation target);
+(3) **a self-built small matrix example** (e.g., an SU(3)-level-2-type construction
+with a genuine N=2 channel, built and cross-checked by hand once): the positive
+control for genuinely matrix-valued pentagon evaluation.
 
 ### D3.3 Solver (matrix-valued pentagon)
 

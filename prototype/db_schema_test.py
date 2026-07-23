@@ -17,6 +17,16 @@ def _spec():
             "unrecognised": [], "multiplicity_free": True}
 
 
+def _spec_v2():
+    # a genuine multiplicity-2 channel: N(2,2,2) = 2; F/R entries address it with indices
+    return {"schema": "spec@v2", "ring": "FR_m", "cat": "cat_1", "labels": ["1", "2"], "unit": "1",
+            "N": [["1", "1", "1", 1], ["1", "2", "2", 1], ["2", "1", "2", 1],
+                  ["2", "2", "1", 1], ["2", "2", "2", 2]],
+            "F": {"2|2|2|2|1|2|1|1|2|2": {"rat": [1, 2]}},
+            "R": {"2|2|2|1|2": {"coeffs": [1, 0, 1], "re": 0.0, "im": 1.0}},
+            "unrecognised": [], "multiplicity_free": False}
+
+
 def _verdicts():
     return {"schema": "verdicts@v1", "results": {
         "FR_x__cat_1.json": {"verdict": "UMTC", "detail": "rank=2 ...", "time": 0.5,
@@ -49,6 +59,30 @@ def main():
     for mut, why in spec_negatives:
         s = _spec(); mut(s); _rejects(s, DBS.validate_spec, why)
 
+    DBS.validate_spec_v2(_spec_v2())                               # v2 positive
+    v2 = DBS.spec_to_v2(_spec())                                   # v1 -> v2 embedding
+    assert set(v2["F"]) == {"1|1|1|1|1|1|1|1|1|1"} and set(v2["R"]) == {"1|1|1|1|1"}, v2
+    assert v2["schema"] == "spec@v2"
+    DBS.validate_spec_v2(DBS.spec_to_v2(_spec_v2()))               # v2 passes through
+
+    spec_v2_negatives = [
+        (lambda d: d.__setitem__("schema", "spec@v1"), "v2 wrong version const"),
+        (lambda d: d["F"].__setitem__("2|2|2|2|1|2", {"rat": [1, 2]}),
+         "v1-shaped 6-part F key in a v2 doc (embedding is the reader's job)"),
+        (lambda d: d["F"].__setitem__("2|2|2|2|1|2|1|1|3|2", {"rat": [1, 2]}),
+         "gamma index 3 exceeds N(2,2,2)=2"),
+        (lambda d: d["F"].__setitem__("2|2|2|2|1|2|0|1|2|2", {"rat": [1, 2]}),
+         "multiplicity index 0 (indices are 1-based)"),
+        (lambda d: d["F"].__setitem__("2|2|9|2|1|2|1|1|2|2", {"rat": [1, 2]}),
+         "unknown label in an F key"),
+        (lambda d: d["R"].__setitem__("2|2|2|1|x", {"rat": [1, 2]}),
+         "non-integer multiplicity index"),
+        (lambda d: d["R"].__setitem__("2|2|1|1|2", {"rat": [1, 2]}),
+         "R beta index 2 exceeds N(2,2,1)=1"),
+    ]
+    for mut, why in spec_v2_negatives:
+        s = _spec_v2(); mut(s); _rejects(s, DBS.validate_spec_v2, why)
+
     verdict_negatives = [
         (lambda d: d.__setitem__("schema", "verdicts@v2"), "verdicts wrong version"),
         (lambda d: d.pop("results"), "verdicts missing results"),
@@ -60,8 +94,9 @@ def main():
     for mut, why in verdict_negatives:
         v = _verdicts(); mut(v); _rejects(v, DBS.validate_verdicts, why)
 
-    n = len(spec_negatives) + len(verdict_negatives)
-    print("db_schema_test: all contract assertions pass (2 positives valid, %d off-contract rejected)" % n)
+    n = len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives)
+    print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
+          "%d off-contract rejected)" % n)
 
 
 if __name__ == "__main__":

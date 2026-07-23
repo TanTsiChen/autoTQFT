@@ -211,7 +211,8 @@ if __name__ == "__main__":
             "categorifications": {"ranks_1_5": 279, "verdict_artifact": "fixtures/db_roundtrip_julia_report.json",
                                   "ranks_6_7": 710, "r67_artifact": "fixtures/r67_roundtrip_report.json",
                                   "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); "
-                                          "16 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json)"},
+                                          "24 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json; "
+                                          "FR_6_1_0_6 20 + FR_7_1_2_12 4 after the convergence wave)"},
             "modular_union": {"rows": len(rows), "aggregate": dict(agg), "multi_source_rows": multi,
                               "c_disagreements": len(disagree),
                               # epistemic split of REPRODUCED (the lead's precision, 2026-07-20):

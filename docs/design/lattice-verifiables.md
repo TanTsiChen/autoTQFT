@@ -1,8 +1,12 @@
-# Lattice-verifiable TQFT data × numerical methods (Stage-II design note, 2026-07-22)
+# Lattice-verifiable TQFT data × numerical methods (Stage-I Track-R data note, 2026-07-22)
 
-Seeded during a Stage-I wait by the lead's question; the Stage-II realization lane's data
-inventory and its verification semantics.  The theory-side philosophy transfers wholesale:
-QUANTIZED targets + untrusted extraction + a self-produced exact answer key.
+Seeded during a theory-track wait by the lead's question; the realization track's data
+inventory and its verification semantics (stage naming per ROADMAP: realization is Track R
+INSIDE Stage I).  The theory-side philosophy transfers wholesale: QUANTIZED targets +
+untrusted extraction + a self-produced exact answer key.  The verification ARCHITECTURE
+(RV ladder, S/T extraction protocol, finite-size systematics, bias defenses, search
+engine) is owned by [realization-protocol.md](realization-protocol.md); this note owns
+the datum-by-datum inventory and the bar.
 
 ## The matrix
 
@@ -74,7 +78,7 @@ yields EXACTLY {S, T (= twists), c-, quantum dims/D, GSD} -- N is Verlinde-deriv
 independent; tube/MPO F/R extraction is circular for validation on fixed-point models (the
 data was the INPUT) and heroic elsewhere; experiment has never measured an F.
 
-THEREFORE the Stage-II bar is MODULAR-DATA-LEVEL: LW(C) -> extract (S, T, c) of Z(C) ->
+THEREFORE the Track-R bar is MODULAR-DATA-LEVEL: LW(C) -> extract (S, T, c) of Z(C) ->
 compare to our exact Z(C).  F/R-level lattice extraction is explicitly NOT a goal (the section
 above stands as an in-principle appendix).  The Mignard-Schauenburg non-identifiability of
 modular data is handled as a PRODUCT FEATURE: the catalogue mechanically enumerates its

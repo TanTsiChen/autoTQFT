@@ -18,7 +18,7 @@ single-profile checker. The project advances along three independent axes:
 |---|---|---|
 | Theory breadth | which profiles the classifier covers | (2+1)d bosonic semisimple → fermionic → beyond (higher-d, non-semisimple, …) |
 | Verification depth | the grade of each catalogue entry | exact-certified (E2) → independent cross-checks (E3) → machine-formalized (E4, Lean) |
-| Realization | physical models realizing the theories | lattice (Levin–Wen factory) → numerical extraction → chiral; THEORY ≠ MODEL, separate canon + correspondence edges |
+| Realization | physical models realizing the theories | calibration pillars (Levin–Wen factory + bosonic-FQH) → measurement machinery → generic realization search (chiral targets); THEORY ≠ MODEL, separate canon + correspondence edges |
 
 **Master ordering (ADR 0013):** theory side COMPLETE (including multiplicity and the
 auto-search proposing new data) → realization side FIRST → demand-pulled profile extensions
@@ -30,7 +30,16 @@ external data, no external source tags), at its highest reachable grade.
 
 ## 2. Stage map
 
-### Stage I — theory side complete (CURRENT)
+### Stage I — the narrow-TQFT stage (CURRENT)
+
+**Stage boundary (the lead's ruling, 2026-07-23):** Stage I is the NARROW-TQFT stage and
+contains BOTH sides — the theory track (Track T, current) and the lattice-realization
+track (Track R, entered at the Track-T DONE gate per the master ordering). Realization is
+INSIDE Stage I, not a separate stage; the demand-pulled extensions are Stage II. (Earlier
+documents briefly numbered realization as "Stage II" and the extensions as "Stage III";
+ADRs keep their historical wording — this map is the authority.)
+
+#### Track T — theory side complete (CURRENT)
 
 The claim to be earned: *"a certified-complete classification catalogue of (2+1)d bosonic
 semisimple fusion/braided/modular categories (unitary AND non-unitary): every well-defined
@@ -42,17 +51,17 @@ fusion (no braiding) → braided → {symmetric | premodular | modular} × {unit
 plus braided-nonribbon and the NOCAT theorems (rings admitting no categorification). UMTC is
 the DEEPEST RUNG, not the scope; the classifier semantics (ADR 0011: every self-consistent
 object classified, DISPROVED = inconsistent only) is what makes this a classification catalogue
-rather than a UMTC checker. Excluded from Stage I (Stage-III material): fermionic,
-non-semisimple, higher dimensions.
+rather than a UMTC checker. Excluded from Stage I (Stage-II extension material):
+fermionic, non-semisimple, higher dimensions.
 
 | Phase | Content | Design anchors | Status |
 |---|---|---|---|
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
-| I.b | verifier validation vs the external answer key (union bar, one-by-one, report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; union ledger; `sources/manifest.json` | ✅ closed at snapshot (2026-07-20): closed loop C 120/120, ledger 110/564 REPRODUCED with every other row wall-annotated, 3 corpus findings (24 entries, one with a DATA-INTERNAL proof) + 1 verifier false-negative caught & fixed (`db8c216`); the FINAL report regenerates at the #45 clean-room replay |
+| I.b | verifier validation vs the external answer key (union bar, one-by-one, report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; union ledger; `sources/manifest.json` | ✅ closed at snapshot (2026-07-20): closed loop C 120/120, ledger 110/564 REPRODUCED with every other row wall-annotated, 3 corpus findings (24 entries, two with DATA-INTERNAL proofs) + 1 verifier false-negative caught & fixed (`db8c216`); the FINAL report regenerates at the #45 clean-room replay |
 | I.c | solver: partial data → certified completions (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings) |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | ✅ #44 CLOSED (2026-07-21): all lanes (N-only / N+F / full-data F_PRESENT / S,T-only Verlinde calibrated 46/46), v2 ingest with window stamps + gauge classes, inline S2 certificates + witnesses, budgeted campaign driver (spine/edges modes), durable evidence archiving; #45 clean-room replay pending (step 10) |
 | I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 🔄 ranks 1–7 SELF-ENUMERATED exact (1/2/4/10/16/39/43, corpus-reconciled), thread-parallel + partial-exhaustion certificates; rank 8–9 campaign = step 8 (#46) |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); #47 machinery COMPLETE + campaign-validated (217 hex certs, 14 strata, witness@v1 with 262/262 engine-free replays, all ingested as grades); coverage tails: W7 strata 9 rings + 18 hex TIMEOUTs |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); #47 machinery COMPLETE + campaign-validated (217 hex certs, gen-3 strata 19/23, witness@v1 engine-free replays 353/353, all ingested as grades); coverage tails: W7 strata residue 4 rings + 18 hex TIMEOUTs |
 | I.g | multiplicity capability (equivalence@v2 re-key per ADR 0016 D6) | design doc pending | ⏳ (#49) — **genesis-blocking by ruling (2026-07-20): the first public release includes multiplicity** |
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -74,7 +83,8 @@ the solver-verifier chain; the DB is the chain's product. Three milestones:
   multiplicity (standing ruling). Out-of-window is SEQUENCING, never permanent exclusion:
   nothing leaks past genesis.
 
-Current truth: rings 353/353; union∩window cats r1–7 verdicted (16 refutation theorems), the
+Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutation theorems —
+the convergence wave enlarged the FR_6_1_0_6 finding from 12 to 20 broken entries), the
 blind production run mid-flight; out-of-window rows awaiting per-row boundary annotation (the
 452-row repair, now with the correct vocabulary).
 
@@ -118,37 +128,54 @@ PART OF THE REFUTATION PATH, executed at judgment time, not deferred work. The H
 REVIEW of the findings book at the GENESIS gate (a checklist item, not a new gate) then
 CONFIRMS strong-grade dossiers — if the review has to complete our work, that is itself a
 process defect. Refuted data is never deleted: row + dossier live in the annex permanently.
-IMMEDIATE work (not someday): retrofit dossiers + grades onto the existing findings
-(FR_6_1_0_6 already DATA-INTERNAL; FR_7_1_2_12 and the GH pairing-misprint need their ladders
-run); the convention-sweep station; the dossier emitter in the refutation path.
+The dossier retrofit is DONE (fixtures/refutation_dossiers.json): all three findings
+graded at the top two levels — FR_6_1_0_6 REFUTED-DATA-INTERNAL, FR_7_1_2_12
+REFUTED-CONVENTION-ROBUST, the GH pairing-misprint REFUTED-DATA-INTERNAL; the
+convention-sweep station and the dossier emitter live in the refutation path.
 
 **Enforcement — the NO-LEAK audit (`prototype/coverage_audit.py`):** every tracked set must
 partition into DEFINITIVE + NAMED-DEFERRED with zero third-state items; the audit is RED until
 then, red audits block step closures and the DONE gate, and the red list IS the todo inventory
 (no progress claim outranks it).
 
-**Stage-I DONE gate:** ring list self-enumerated with exhaustion certificate; F-level and
+**Track-T DONE gate:** ring list self-enumerated with exhaustion certificate; F-level and
 braiding-level completeness constructive (certificates, not empirics); multiplicity lifted; the
 E2E clean-room replay green; genesis shipped; the external-DB validation archived as the FINAL
-report in the annex. At this gate: the post-completion stack review (#40) and the license
-execution.
+report in the annex. At this gate: the post-completion stack review (#40), the license
+execution, and Track R opens.
 
-### Stage II — realization side (next)
+#### Track R — realization side (enters at the Track-T DONE gate)
 
-Levin–Wen factory from OUR certified F-data (unitary entries route in via the classifier's
-flag) → numerical extraction (modular data from ground states; ITensor/TeNPy as UNTRUSTED
-proposers, two independent implementations as cross-checks; licenses verified Apache-2.0, pin
-`physics-tenpy>=1.0.4`) → chiral realizations. The realization lane's "verified" = scoped
-numerics (the lane-relative bar); its closed loop: exact theory-side Drinfeld-center modular
-data is the self-produced answer key. Realization canon separate from the theory canon;
-correspondence edges are DB content. Cross-stack boundaries follow the same contract discipline
-(model@v1 / extraction@v1 siblings).
+Design owners: [design/realization-protocol.md](design/realization-protocol.md)
+(verification architecture: RV0–RV4 ladder, S/T extraction and finite-size protocol,
+bias defenses, proposal P-ladder and search engine, contracts plan) +
+[design/lattice-verifiables.md](design/lattice-verifiables.md) (data inventory; the
+modular-data-level bar).
 
-### Stage III — demand-pulled extensions
+Shape: the two CALIBRATION pillars — Levin–Wen factory from OUR certified F-data
+(achiral: exact Z(C) answers) and the bosonic-FQH pseudopotential family (chiral:
+Laughlin-boson → SU(2)_2 → SU(2)_3 ⊃ Fibonacci) — calibrate the measurement machinery;
+**exactly-solvable models are calibration objects, never search targets (the lead's
+ruling, 2026-07-23)**. The Track-R deliverable is the numerically adjudicated GENERIC
+realization: family + coupling-region proposals through a multi-fidelity funnel
+(anchor-and-deform first), phase established by measurement, not theorem. Numerics via
+untrusted proposers with two independent implementations (ITensor/TeNPy; licenses
+verified Apache-2.0, pin `physics-tenpy>=1.0.4`); the lane's "verified" = scoped
+numerics (the lane-relative bar); its closed loop: exact theory-side Drinfeld-center
+modular data is the self-produced answer key; the mechanically enumerated MS-ambiguity
+table is the honest identification boundary. Realization canon separate from the theory
+canon; correspondence edges are DB content. Contract discipline: the model-profile
+registry (statistics-agnostic envelope + `qudit@v2` + `orbital@v1`) with
+numerics-plan / extraction / correspondence @v1 siblings.
 
-Fermionic first (likely), then further well-defined profiles. Each extension = a
-profile-registry addition + rule releases + catalogue growth through the SAME machine; the
-general parallel rules, the contracts, and the equivalence-convention versioning are already
+### Stage II — demand-pulled extensions
+
+Fermionic first (likely; fermionic FQH is the registered demand-driver — the bosonic-FQH
+calibration pillar stays inside Stage I, electrons do not), then further well-defined
+profiles. Each extension = a profile-registry addition on BOTH sides (the fermionic
+lattice model-profile is designed together with the fermionic theory extension, never
+before it) + rule releases + catalogue growth through the SAME machine; the general
+parallel rules, the contracts, and the equivalence-convention versioning are already
 stated generally for this.
 
 ## 3. Cross-stage infrastructure
@@ -188,8 +215,7 @@ D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumera
 (96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1
 spine minting TIMEOUT at 7200s (128 parents × 4096 children joint sweep; harvested F-orbits are
 final, remainder resumes loss-free; knife = children-sharded minting over the campaign driver); W6 multiplicity → S4/#49;
-W7 STRATA scaling — BROKEN by the bounded-membership knife (2026-07-21): degree-bounded std + lift_std-tracked cofactors certify emptiness in seconds where the full Groebner ran 2h+ (FR_4_1_0_4: 14/14 pivots at degBound=2, s=1; gen-3 campaign broke 5 of the 9 wall rings, every witness engine-free replayed 353/353). RESIDUE (4 rings): FR_4_1_0_5, FR_4_1_2_4, FR_5_1_0_3, FR_5_1_2_3 — knife ladder db<=4 misses and the full-std fallback burns the budget; next: deeper ladder (db 6-8, s to 16) in knife-only mode to separate 'needs deeper bound' from 'honestly surviving stratum' (the latter is catalogue content). Honest state: 14/23 certified, 9
-TIMEOUT rows (resumable).
+W7 STRATA scaling — BROKEN by the bounded-membership knife (2026-07-21): degree-bounded std + lift_std-tracked cofactors certify emptiness in seconds where the full Groebner ran 2h+ (FR_4_1_0_4: 14/14 pivots at degBound=2, s=1; gen-3 campaign broke 5 of the 9 wall rings, every witness engine-free replayed 353/353). RESIDUE (4 rings): FR_4_1_0_5, FR_4_1_2_4, FR_5_1_0_3, FR_5_1_2_3 — knife ladder db<=4 misses and the full-std fallback burns the budget; next: deeper ladder (db 6-8, s to 16) in knife-only mode to separate 'needs deeper bound' from 'honestly surviving stratum' (the latter is catalogue content). Honest state: 19/23 certified, 4 TIMEOUT rows (resumable).
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
 → witness@v1 IMPLEMENTED (emit + engine-free replay, roundtrip-proven with negative controls;
@@ -218,7 +244,7 @@ per-cell partial-exhaustion budgets; D4 recognition + e2e clean-room → `s2_cam
 
 ## 5. Current position and near-term order
 
-**Inside Stage I, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the
+**Inside Stage I Track T, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the
 instrument is right"* (the validation chapter; the v2 re-verify + convergence wave + FINAL
 report close it) to *"the instrument produces OUR catalogue"* (the production chapter; the
 S-track).

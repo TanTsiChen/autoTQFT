@@ -1,0 +1,247 @@
+# Realization-side protocol architecture (Stage I, Track R — design owner)
+
+**Audience:** realization-lane builders and reviewers
+**Status:** design-level. The lead approved the THINKING (2026-07-23) and ruled every
+concrete detail PROVISIONAL: each clause below must be re-verified one by one during
+implementation — the S/T extraction protocol above all — against literature anchors and
+exactly-known control cases (toric-code ED first, where MES/overlaps/momentum
+polarization are analytically computable, then LW Fibonacci). Implementation-time
+findings supersede this document clause by clause.
+**Relations:** [lattice-verifiables.md](lattice-verifiables.md) owns the data inventory
+and the modular-data-level bar; THIS document owns the verification architecture,
+measurement protocol, proposal pipeline and search engine. The lane/role frame is
+[agent-harness.md](agent-harness.md); the loop that runs it is
+[agent-system.md](agent-system.md).
+
+## 1. The construction-tier map (what backs a model)
+
+| tier | families | backing | role |
+|---|---|---|---|
+| exact, commuting-projector | Levin-Wen / string-net; (twisted) quantum double D^w(G) = Z(Vec_G^w), an LW special case | theorem: realizes Z(C), c = 0 | covers ALL non-chiral entries; ZERO search content |
+| exact, quadratic | free-Majorana family (Kitaev-honeycomb type) | solvable: quadratic fermions + static gauge structure (mechanically certifiable) | the 16-fold way: Ising/abelian families at c = nu/2 and stackings |
+| argument-only | coupled-wire, parton + gauge fluctuations, FCI / model wavefunctions, perturbative gadgets | heuristic argument, NO theorem; the model itself is adjudicated numerically | everything else chiral — the search lane's actual territory |
+
+**The lead's ruling (2026-07-23): exactly-solvable models are CALIBRATION OBJECTS, never
+search targets.** They are the perfect full-chain test objects (exactly known answers);
+searching for NEW exactly-solvable models without a genuinely new structural idea is
+unrealistic (measure-zero, brittle) and belongs to a later stage. The Track-R deliverable
+is the numerically adjudicated GENERIC realization: phase established by measurement, not
+theorem. Real search dimensions: (a) the chiral-interacting frontier; (b) economization —
+few-body / small-local-dim realizations of factory-covered orders (the honeycomb-A-phase
+2-body toric code is the paradigm); (c) independent second realizations via a different
+construction family.
+
+A mechanical **realization-coverage map** partitions the DB: center (factory-automatic) /
+16-fold-way-reachable (Majorana template) / chiral-interacting (search target). The
+search target list is read off this artifact.
+
+## 2. Proposal pipeline (P-ladder) and the search engine
+
+A strong proposal = **family + coupling REGION** (a robust plateau claim, never a
+fine-tuned point) + mechanism argument + numerical-tractability pre-score (estimated
+correlation length vs reachable cylinder widths, entanglement budget — a proposal doomed
+to NOT_CONVERGED at accessible sizes is worthless) + falsifier battery (no falsifier, no
+entry into the queue).
+
+```
+P0 contract-valid            (lattice-model validator)
+P1 well-defined physics      (operator DSL: instantiable, Hermitian, geometry-consistent,
+                              locality class declared and consistent)
+P2 mechanism dossier         (mechanism class; target + expected fingerprint — recorded,
+                              never fed forward to extraction; solvability certificate IF
+                              applicable, as an opportunistic flag; no-go screening;
+                              tractability pre-score; executable falsifiers)
+P3 cheap screen              (minutes-grade small ED battery over the proposed region)
+-> RV ladder                 (production numerics, section 4)
+```
+
+**Search engine = a committed loop harness; the LLM sits only in the generative seat.**
+Inverse-design framing (the lead's three structural points): verification is slow, so
+funnel economics rule; parameters are continuous with no coverage guarantee (a scan can
+skip the topological sliver; the whole ansatz family may be incapable); the search is
+legitimately MORE heuristic than theory-side search — safe because nothing downstream
+trusts the proposer.
+
+- **Multi-fidelity funnel** F0 symbolic -> F1 tiny ED -> F2 low-bond-dimension DMRG probe
+  -> F3 full RV protocol; budget shaped ~1000:100:10:1; promotion criteria
+  pre-registered. Failed production runs MUST emit a diagnosis artifact (what phase it
+  IS) — informative negatives are the only way slow verification pays.
+- **Anchor-and-deform is the first-priority move**: start INSIDE the phase at a
+  solvable/analytically controlled anchor (LW point, wire limit) and deform (toward
+  few-body, isotropy, realism) while tracking gap and fingerprint — mapping the phase
+  boundary instead of hoping to land inside it.
+- **Proxy-guided adaptive navigation** for de-novo regions: small-size gap/GSD/
+  entanglement/structure-factor proxies as the guidance field, with proxy instruments
+  CALIBRATED on the control library (measured false-positive/negative rates; an
+  uncalibrated screen may not block anything).
+- **Typed moves**: instantiate(family, target, params) | mutate | hybridize |
+  invent-family. Search trail = recorded move sequence with rationales.
+- **Results ledger**: every proposal's full lifecycle recorded; dedup (canonical form,
+  best-effort, honestly labeled); failure analysis is a formal loop step — the same
+  death is not died twice.
+- **Family playbooks** (committed, versioned; the vendor-neutral knowledge carrier):
+  first batch = coupled-wire + FCI + parton, written together (the lead's ruling).
+  Proposals cite playbooks, not remembered literature.
+- **Critic session — must-respond soft-hard gate (ruling)**: after P2, before P3; an
+  independent adversarial session tries to break the mechanism argument and name the
+  cheapest killer; a CHALLENGED verdict (deliberately NOT the REFUTED-* vocabulary,
+  which stays reserved for the corpus-refutation dossier grades) returns the proposal
+  for ONE revision that must answer point by point; unanswered = dead. Critique +
+  response enter the dossier.
+- **invent-family quota (ruling)**: 1 per 10 standard proposal sessions, extra critic
+  scrutiny; a new family passing P3 twice graduates to playbook status.
+- **Family-level stop-loss**: pre-registered abandonment criteria per family x target;
+  portfolio diversification across families; budget allocation by measured bandit
+  statistics, never by proposer enthusiasm.
+- **Verdict discipline**: search negatives are ALWAYS operational ("not found under this
+  budget at this resolution") — capability impossibility is a theorem-class claim that
+  enters only through the no-go registry (human gate).
+
+## 3. Pre-numerics validation, typed by epistemic weight
+
+**EXACT (auto-rejects; zero false positives):** symbolic Hermiticity/instantiability;
+energy-hierarchy arithmetic (a perturbative mechanism's small parameter must be small);
+nominated-symmetry verification PLUS a symmetry-DISCOVERY battery (standard candidate
+generators checked mechanically — UNREPORTED symmetries are the dangerous direction: a
+missed antiunitary symmetry forbids a chiral target); constraint-registry firings, each
+theorem carrying its locality hypothesis (chirality obstruction, LSM-type — which also
+works FOR us: fractional filling + gap + no local order FORCES topological order, the
+strongest cheap positive inference); mechanism-internal exact algebra — wire null-vector
+criterion and central-charge arithmetic (integer linear algebra), parton band Chern
+numbers/PSG bookkeeping, and categorical mechanism claims adjudicated EXACTLY by our own
+theory-side verifier (the unique cross-side asset); anchor certification; quadratic
+models receive FULL verdicts at screen cost.
+
+**CALIBRATED (gates only via pre-registered thresholds with error rates measured on the
+control library):** tiny-ED battery — gap trend, torus quasi-degeneracy count,
+momentum-resolved tower spectroscopy, flux/twisted-boundary spectral-flow response,
+robustness micro-perturbation (topological quasi-degeneracy splits exponentially,
+accidental degeneracy linearly), local-order-parameter scan, trial-wavefunction overlap
+with the tiny-ED ground state, a screen-scale run of the proposal's own falsifiers,
+perturbative effective-model emergence on small clusters.
+
+**ADVISORY (never gates, only ranks):** small-size entanglement-spectrum hints, analogy
+strength, novelty.
+
+## 4. The RV verification ladder (measurement adjudication)
+
+Ordering principle: cheapest falsifiers first; each rung narrows the candidate set
+(rank -> D -> S,T -> entry); every number carries an error model.
+
+```
+RV0 structural: contract-valid; [H,S]=0 confirmations; factory models additionally
+    carry construction certificates (factory code + round-trip conversion equality).
+RV1 gap + ground-space structure: gapless (converged) refutes "realizes a TQFT at this
+    point" — a verdict about the MODEL at the point, never about the theory entry.
+    GSD > 1 must pass symmetry-breaking discriminators (local order parameters;
+    splitting scaling; topology-dependence of the degeneracy). GSD = 1 does NOT prove
+    trivial — invertible phases need c (RV4).
+RV2 entanglement: TEE gamma = log D (pre-registered region configurations; cross-
+    configuration consistency is a gate, not an average). gamma > 0 established =
+    numerically-scoped long-range entanglement.
+RV3 modular fingerprint: MES construction; S from cross-cut overlaps; T via momentum
+    polarization; Verlinde-integrality gate (section 5).
+RV4 identification: closed-loop match against exact theory values (section 5);
+    IDENTIFIED or IDENTIFIED-UP-TO-AMBIGUITY (the MS table); c splits GSD=1 cases.
+```
+
+The `verified` bit per rung requires ALL of: pre-registered analysis (post-hoc analyses
+carry a post-hoc tag and never headline), control-library pass, two independent
+implementations, two independent analyst sessions in agreement. Operational states
+(NOT_CONVERGED, OUT_OF_BUDGET, ...) never collapse into verdicts.
+
+## 5. S/T extraction: gauge and finite size (the heaviest verification burden)
+
+**Gauge elimination is THEORY-FREE and mechanical; exact theory values enter only at the
+downstream matcher.** Raw MES overlaps give M ~ D1 P1 S P2 D2 (+ finite-size error):
+per-state phases, permutation, conjugation ambiguities. Protocol: identify the vacuum
+row from |M| (the (1, d_2, ..)/D structure; |S_ab| is gauge-invariant); fix the
+canonical gauge by making first row and column real positive (exactly consumes the 2N-1
+phase freedoms — computable from M alone, no theory input); T via momentum polarization
+(an expectation value — phase-gauge free). Theory-free self-gates BEFORE any candidate
+comparison: unitarity residual, Verlinde integrality (envelope < 1/2 required for
+rounding to be legal, else UNRESOLVED), S^2 = charge conjugation, (ST)^3 ~ S^2. Then the
+mechanical matcher: canonical-gauge measured (S,T) vs candidate exact values, searching
+ONLY the residual discrete ambiguity (permutation x conjugation), residuals weighted by
+per-entry error envelopes; entry automorphisms are matched up to and recorded; MS
+fingerprint collisions yield IDENTIFIED-UP-TO-AMBIGUITY, honestly.
+
+**Finite-size effects are SYSTEMATIC deformations, not noise:**
+- the finite-size ground manifold is tunneling-split and rotated (energy eigenstates are
+  NOT the MES; entropy selection vs tunneling selection compete — mid-size
+  non-monotonicity is a known hazard the control library must cover);
+- **error envelopes are MEASURED, not assumed**: per-sector correlation lengths read
+  from the MPS transfer-matrix spectrum feed per-entry envelopes ~exp(-Ly/xi_a);
+- **mandatory quality metric**: Ly/xi_max above a pre-registered threshold, else
+  everything downstream is NOT_CONVERGED regardless of how consistent it looks —
+  single-size consistency is not evidence;
+- **sector-difference trick**: phase(lambda_a / lambda_0) = 2 pi h_a cancels the
+  non-universal Ly^2 momentum-polarization term exactly, per size, no fitting;
+- **c is graded weakest**: c mod 8 from the Gauss sum once Verlinde passes (algebraic
+  identity); full c (Ly^2 unwrapped fits, entanglement-spectrum towers) stays advisory
+  until cross-validated;
+- multi-size monotone convergence required; ED-torus vs DMRG-cylinder agreement is the
+  designated systematic-error probe (different finite-size profiles);
+- long-range models: interaction-tail truncation is a third pre-registered systematic
+  error source (with chi truncation and finite size).
+
+## 6. Bias architecture (three channels, three defenses)
+
+1. **Target leakage** — killed by blinding: extraction sessions never see the
+   correspondence target or the proposer's expected fingerprint; auditable, not
+   promised — the recorded prompt hash (agent-run@v1) proves what the analyst saw.
+   Session isolation: proposer and analyst are never the same session on one artifact
+   chain.
+2. **AI prior knowledge** — NOT killable by blinding (a model that recognizes toric
+   code needs no telling). Defenses: judgments land as pre-declared code-evaluable
+   criteria (the AI designs the convergence test; the test asserts), and the control
+   library includes DISTORTED controls (lattice effects mimicking topology) scoring
+   the false-positive rate.
+3. **Forking paths** — pre-registration in numerics-plan@v1 (fit forms, windows,
+   region configurations, convergence criteria, stopping rules) BEFORE production
+   runs; deviations are recorded amendments; the headline result is always the
+   pre-registered analysis.
+
+## 7. Control library and calibration axes
+
+- **LW factory pillar** (c = 0): exactly known Z(C) answers calibrate the achiral
+  half of the chain. Blind protocol even here: measure, then match.
+- **Bosonic FQH pillar (chiral)**: pseudopotential parent Hamiltonians with exact
+  zero-mode ground states — the only quasi-exact chiral calibration family beyond free
+  fermions. Ladder: bosonic nu=1/2 Laughlin -> semion (simplest chiral control);
+  bosonic Moore-Read -> SU(2)_2; bosonic RR_3 -> SU(2)_3 (contains Fibonacci). Stays
+  inside the bosonic v1 scope; FERMIONIC FQH is registered as the demand-driver for the
+  fermionic extension, not Track-R scope. Orbital-basis note: orbital-cut vs real-space
+  entanglement subtleties are a flagged implementation-time verification item.
+- **Distorted controls**: engineered lattice effects that mimic topological signatures
+  (accidental degeneracies, near-critical long correlation lengths) — the pipeline is
+  scored on THEIR rejection, not only on recognizing textbook models.
+- **FCI bridge**: the same entry identified via a continuum parent and via a lattice
+  FCI descendant — the strongest form of the independent-second-realization test.
+- **Exploration axis (registered, not deliverable-blocking)**: geometric response
+  (shift, Hall viscosity) as fingerprint EXTENSION — does the mechanically enumerated
+  MS-ambiguity table shrink when geometric data is added?
+
+## 8. Contracts plan and governance
+
+- **Model-profile registry (ruling)**: a statistics-agnostic shared envelope
+  (provenance, locality class, symmetries_nominated, boundary, mechanism dossier) +
+  per-profile operator semantics and validators: `qudit@v2` (named generators +
+  fusion-admissibility projectors + exact number-field matrix literals as the universal
+  escape hatch + distance-coefficient profiles for declared long range) and
+  `orbital@v1` (the FQH pseudopotential control family as a NARROW parametrized
+  profile — geometry/flux/pseudopotential coefficients/filling; not a general
+  second-quantization language). A fermionic profile is designed TOGETHER with the
+  fermionic theory extension (spin-MTC), never before it. Locality is a typed declared
+  field (strictly-local / finite-range / quasi-local / power-law(alpha) /
+  all-to-all-named-rejected); every registry theorem fires only when its locality
+  hypothesis is met.
+- numerics-plan@v1 (pre-registration + amendments + control requirements),
+  extraction@v1 (blind flag + prompt-hash audit + gauge-fixing record + criterion
+  evidence bundles), correspondence@v1 (the discrete matcher + closed-loop residuals)
+  complete the four-contract set; each contract ships as schema + authoritative code
+  validator + reference example + mutation-rejection test.
+- **Rule-gate granularity (ruling)**: semantics-bearing protocol/contract changes (RV
+  rung definitions, verdict vocabulary, threshold FORMS, protocol clauses) pass human
+  gate 1; threshold VALUES recalibrated under an already-gated calibration procedure
+  update mechanically; non-semantic engineering takes the normal flow.

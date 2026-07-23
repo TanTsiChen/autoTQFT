@@ -72,8 +72,9 @@ The loop hand-writes NOTHING: ledger moves through `scripts/task_ledger.py` (the
 committed writer; `done` only with evidence), accepted artifacts land in the
 `proposals/` INBOX — non-canonical, agent-writable by design (the proposer profile's
 `writable` tree), deliberately OUTSIDE the guarded data path.  Promotion out of the
-inbox (into kb/rings/fixtures) is a separate, downstream, guarded step; the loop never
-performs it and never commits or pushes.
+inbox (into kb/rings/fixtures) is a separate, downstream, guarded step the loop never
+performs.  The loop never pushes; it commits ONLY via the harvest-commit verb kind under
+the publication ruling below (post-ACCEPTED, through the ordinary native hooks).
 
 ## Task kinds (registry as of increment 2)
 
@@ -132,14 +133,49 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   list is the todo inventory and BLOCKS harvest) and kb/events.jsonl seq must be
   contiguous; the artifact records the remaining quarantine tally — the input to the
   next wave decision.
-- **The publication boundary**: the KB COMMIT (and any push) stays OUTSIDE the loop.
-  The chain ends at "validated, ready to ship"; shipping remains an explicit
-  orchestrator action.  Whether the loop ever gains data-commit authority is a named
-  open decision for the lead, not a default.
+- **The publication boundary (the lead's ruling, 2026-07-23)**: the loop HAS local
+  data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
+  commits the kb delta through the ordinary native hooks with a mechanically generated
+  message; the ACCEPTED verdict carries the AUTOTQFT_DATA_COMMIT acknowledgment
+  semantics ("a committed writer produced these bytes", now machine-attested).  PUSH
+  stays outside the loop: publication to the shared remote remains an explicit
+  orchestrator action until enough clean supervised cycles justify graduating it
+  (capability graduation, evidence in the ledger).  Local commits observe the
+  governance unpushed-commit ceiling; reaching it parks the loop at the gate.
 
 A full theory-side cycle is now an ordinary ledger chain (depends_on ordering):
 retry-wave -> harvest-validate -> audit-claims; `agent loop --poll 600` drains it
 unattended once the running campaign exits.
+
+## The algorithm-evolution lane (theory side; increment-4 scope)
+
+The walls register and the TIMEOUT honest lanes are not just retry queues — they are the
+DEMAND QUEUE for algorithm evolution, the AI role that attacks the project's actual rate
+limiter (the rule/checker library, never compute).  The lane's shape, approved
+2026-07-23:
+
+```
+wall-digest          (verb kind, zero LLM): aggregate quarantine + stage timings into a
+                     mechanical wall profile (where the budget burns, how it scales)
+algorithm-proposal   (session kind, ADVISORY like audit reports): reads the digest +
+                     code; emits algorithm-proposal@v1 — bottleneck hypothesis, method,
+                     certificate form, validation plan, control set, and a mandatory
+                     FALSIFIER (no falsifier, no queue entry)
+implementation       (normal engineering flow: code + tests + gates)
+knife-trial          (verb kind): control-set campaign with a twin gate — known-good set
+                     reproduces the trusted path 100% AND certificates replay; the
+                     regression half is mandatory (accelerators die by silently going
+                     wrong on known-good cases)
+```
+
+Two safe insertion slots, and only two: (a) certificate-producing accelerators (the new
+method emits witnesses the OLD trusted checker replays — the W7 knife pattern; trust
+base unchanged, adoption = engineering); (b) untrusted proposers behind the existing
+verifier (the CAS-backend pattern).  Forbidden: accepting a method because it
+terminates.  A NEW certificate form or rule semantics = rule evolution = human gate 1.
+AI never adjudicates "this wall is honestly hard": deferred items stay NAMED-DEFERRED
+until a mechanical result closes them.  Trial budgets queue behind production (the
+standing CPU-contention rules).
 
 ## Increment ladder
 
@@ -150,9 +186,12 @@ unattended once the running campaign exits.
    `agent loop | gate | reclaim`.
 3. **Theory-side campaign lifecycle as verb kinds** — DELIVERED (this section);
    surface adds `agent loop --poll N` and `campaign resume`.
-4. Wave-iteration policy (spawning the NEXT retry wave from the previous wave's
-   quarantine tally), step-closure kinds, concurrency across lanes, richer human-gate
-   semantics, the adopted runtime backend for tool sessions, cluster backends.
+4. **Harvest-commit verb kind** (the publication ruling above), **wave-iteration
+   policy** (spawning the NEXT retry wave from the previous wave's quarantine tally),
+   **the algorithm-evolution lane kinds** (wall-digest / algorithm-proposal /
+   knife-trial; first real target: the field-build frontier W1), step-closure kinds.
+5. Concurrency across lanes, richer human-gate semantics, the adopted runtime backend
+   for tool sessions, cluster backends.
 
 ## Trust frame (unchanged, stated once)
 

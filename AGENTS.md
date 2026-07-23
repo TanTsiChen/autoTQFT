@@ -75,7 +75,8 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   escalates exhausted tasks to the blocked HUMAN-GATE queue (`agent gate`); WAITING
   tasks (campaign still live) are visible skips, polled by `--poll`.  The theory-side
   campaign lifecycle chains as verb kinds: retry-wave (`campaign resume`) ->
-  harvest-validate -> audit-claims; the KB commit stays outside the loop.
+  harvest-validate -> audit-claims -> local KB commit (the loop's authority ends there:
+  PUSH stays outside the loop; ruling + details in docs/design/agent-system.md).
 - One-command contributor check (any harness, any model):
   `python3 prototype/ops.py conformance`
 - Focused suites (= the pre-push gate, one script, also run by ship):

@@ -12,7 +12,7 @@
    "verdict_artifact": "fixtures/db_roundtrip_julia_report.json",
    "ranks_6_7": 710,
    "r67_artifact": "fixtures/r67_roundtrip_report.json",
-   "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); 16 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json)"
+   "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); 24 DISPROVED = proven corpus errors (fixtures/corpus_finding_*.json; FR_6_1_0_6 20 + FR_7_1_2_12 4 after the convergence wave)"
   },
   "modular_union": {
    "rows": 564,

@@ -25,5 +25,6 @@ During work: `set <id> in_progress` when starting, `note` for material findings.
 Before ending a session mid-task: update `checkpoint.json`.
 Closing: `set <id> done --evidence "<commit/artifact/test>"`.
 
-STATUS.md and docs/ROADMAP.md remain the human coordination views; if this ledger and those
-disagree, reconcile there (the ledger records execution state, not scientific verdicts).
+docs/ROADMAP.md is the human coordination view (STATUS.md retains phase history); if this
+ledger and those disagree, reconcile there (the ledger records execution state, not
+scientific verdicts).

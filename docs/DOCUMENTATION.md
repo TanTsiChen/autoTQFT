@@ -109,8 +109,9 @@ practice and reference. Integrate lessons by topic rather than appending a
 chronological incident log.
 
 Do not put current branch state, dirty files, next commands or transient
-blockers in Project Continuity. Material project state belongs in
-[Project Status](../STATUS.md); command-level session state remains ephemeral.
+blockers in Project Continuity. Material project state belongs in the roadmap
+plus the tasks/ ledger (Project Status retains phase history); command-level
+session state remains ephemeral.
 Do not copy raw private context, unverified diagnosis or obsolete mechanisms
 into accepted guidance.
 

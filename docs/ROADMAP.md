@@ -244,7 +244,8 @@ per-cell partial-exhaustion budgets; D4 recognition + e2e clean-room → `s2_cam
 
 ## 5. Current position and near-term order
 
-**Inside Stage I Track T, closing I.b and entering I.e/I.f/I.g** — the pivot from *"prove the
+**Inside Stage I Track T — I.b closed at snapshot (its FINAL report lands at the #45
+clean-room replay), working I.e/I.f/I.g** — the pivot from *"prove the
 instrument is right"* (the validation chapter; the v2 re-verify + convergence wave + FINAL
 report close it) to *"the instrument produces OUR catalogue"* (the production chapter; the
 S-track).

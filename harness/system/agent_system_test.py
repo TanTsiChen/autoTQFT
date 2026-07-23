@@ -199,6 +199,14 @@ def main():
     assert man["backend"] == "verb" and man["model"] == "verb"
     print("verb kind: ACCEPTED through the step plumbing (backend=verb manifest)")
 
+    ledger(root, "add", "W2", "leaky verb artifact", "--note", wave)
+    leaky = "run=" + "/".join(["", "Us" + "ers", "nobody", "work", "x"])
+    s.kinds["campaign-retry-wave"]["execute"] = lambda t, d, b: (
+        {"campaign": "c-test", "log_tail": leaky}, "stub")
+    r = s.step(backend="fake", task_id="W2")
+    assert r["verdict"] == "REJECTED_CONTRACT" and "machine-local" in r["detail"], r
+    print("leak guard: machine-local path in artifact -> REJECTED_CONTRACT")
+
     harv = 'exec: {"kind": "harvest-validate", "params": {"campaign": "c-test"}}'
     ledger(root, "add", "HV1", "harvest after c-test", "--note", harv)
     os.makedirs(os.path.join(root, "prototype"), exist_ok=True)

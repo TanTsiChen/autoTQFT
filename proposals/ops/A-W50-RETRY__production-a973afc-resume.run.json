@@ -1,0 +1,17 @@
+{
+ "adjudicator": "ops.py campaign resume + registry pid-live postcondition",
+ "artifact": "proposals/ops/A-W50-RETRY__production-a973afc-resume.json",
+ "artifact_sha256": "47809749019ddbe6fec60a463b28434aebb2cff769c3fbceec7b133ebfc2ca04",
+ "backend": "verb",
+ "kind": "campaign-retry-wave",
+ "model": "verb",
+ "output_sha256": "0d7b5c12aaebe1f1cbd7833fbdb5dd42567624d59a1245e9de40c7ae1d1aeba5",
+ "profile": "orchestrator",
+ "prompt_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+ "run": "A-W50-RETRY-1784808884",
+ "schema": "agent-run@v1",
+ "seconds": 0.19,
+ "started": 1784808884,
+ "task": "A-W50-RETRY",
+ "verdict": "ACCEPTED"
+}

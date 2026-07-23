@@ -100,7 +100,6 @@ remain easy to inspect.
 
 [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable working
 experience and proof boundaries. It is not a branch-status report. Current
-project coordination, pending work and blockers belong in
-[Project Status](../STATUS.md); the canonical stage map is `docs/ROADMAP.md`
-(STATUS retains finer phase history). Neither document creates scientific
-authority.
+project coordination, pending work and blockers belong in `docs/ROADMAP.md`
+plus the tasks/ ledger ([Project Status](../STATUS.md) retains finer phase
+history). None of these documents creates scientific authority.

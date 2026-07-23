@@ -122,6 +122,18 @@ def _sha256(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
 
 
+_LOCAL_PATH = re.compile(r"(/Users/|/home/|[A-Za-z]:\\\\)")
+
+
+def _no_local_paths(doc):
+    """Committed artifacts must be machine-portable: reject local absolute paths."""
+    m = _LOCAL_PATH.search(json.dumps(doc))
+    if m:
+        raise ValueError("artifact carries a machine-local absolute path (%s...) -- "
+                         "manifests and artifacts hold run ids and repo-relative "
+                         "refs only" % m.group(0))
+
+
 def _extract_json(text):
     """The single JSON object in the session output (fences and prose tolerated)."""
     i, j = text.find("{"), text.rfind("}")
@@ -408,9 +420,10 @@ class AgentSystem:
         if not self._pid_alive(c.get("pid", -1)):          # postcondition: wave is LIVE
             raise ValueError("resume reported success but campaign %s is not live "
                              "(registry pid %s)" % (cid, c.get("pid")))
+        # NO raw verb output in the artifact: shell output carries machine-local paths;
+        # committed artifacts stay machine-portable (run ids + repo-relative refs only).
         doc = {"kind": "campaign-retry-wave", "campaign": cid,
-               "budget_s": int(wave_budget), "pid_live": True,
-               "verb_output": out.strip()[-200:]}
+               "budget_s": int(wave_budget), "pid_live": True}
         return doc, "ops.py campaign resume + registry pid-live postcondition"
 
     @staticmethod
@@ -508,6 +521,7 @@ class AgentSystem:
         if is_verb:
             try:
                 doc, adjudicator = kind["execute"](task, directive, budget)
+                _no_local_paths(doc)
                 verdict = "ACCEPTED"
             except subprocess.TimeoutExpired:
                 verdict, detail = "TIMEOUT_BUDGET", "verb exceeded %ds" % budget
@@ -531,6 +545,7 @@ class AgentSystem:
                 open(os.path.join(run_dir, "output.txt"), "w").write(text)
                 try:
                     doc, adjudicator = kind["adjudicate"](text, kind)
+                    _no_local_paths(doc)
                     verdict = "ACCEPTED"
                 except ParseError as e:
                     verdict, detail = "PARSE_ERROR", str(e)

@@ -60,7 +60,8 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   `GANNONHOEHN_DIR`, `KAC_BIN`. Production runs leave `ANYONWIKI_DIR` unset (the five
   firewalls, ROADMAP §2).
 - Lean lane: `prototype/lean` (lake, toolchain-pinned).
-- There is deliberately no TODO.md; coordination = tasks/ ledger + STATUS.md.
+- There is deliberately no TODO.md; coordination = docs/ROADMAP.md + the tasks/
+  ledger (STATUS.md = finer phase history).
 
 ## Commands
 
@@ -76,8 +77,10 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   escalates exhausted tasks to the blocked HUMAN-GATE queue (`agent gate`); WAITING
   tasks (campaign still live) are visible skips, polled by `--poll`.  The theory-side
   campaign lifecycle chains as verb kinds: retry-wave (`campaign resume`) ->
-  harvest-validate -> audit-claims -> local KB commit (the loop's authority ends there:
-  PUSH stays outside the loop; ruling + details in docs/design/agent-system.md).
+  harvest-validate -> audit-claims -> local KB commit (RULED; the commit verb kind is
+  increment-4 work, pending — until it lands the chain stops at ready-to-ship; the
+  loop's authority ends at the local commit either way: PUSH stays outside the loop;
+  ruling + details in docs/design/agent-system.md).
 - One-command contributor check (any harness, any model):
   `python3 prototype/ops.py conformance`
 - Focused suites (= the pre-push gate, one script, also run by ship):

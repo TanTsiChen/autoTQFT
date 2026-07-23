@@ -13,7 +13,8 @@ working style, proof boundaries, accepted experience and decision discipline.
 
 It is not current task status. Changed files, transient blockers, next commands
 and unfinished edits do not belong here; material coordination state belongs in
-[Project Status](STATUS.md). It is also not a second constitution: project
+[the roadmap](docs/ROADMAP.md) plus the tasks/ ledger. It is also not a second
+constitution: project
 principles own durable philosophy, while this file explains how accumulated
 experience applies that philosophy in practice.
 
@@ -170,8 +171,8 @@ commands or recent incident detail.
 
 Precise definitions belong in machine-readable contracts and tests. Design
 choices belong in design notes or ADRs. Procedures belong in runbooks. Current
-project coordination belongs in [Project Status](STATUS.md); dynamic scientific
-state belongs in the database or generated views.
+project coordination belongs in [the roadmap](docs/ROADMAP.md) plus the tasks/
+ledger; dynamic scientific state belongs in the database or generated views.
 
 Give each rule one owner and link to it instead of copying it. Default reading
 paths should reflect the scientific program, not whichever engineering issue

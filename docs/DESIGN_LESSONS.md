@@ -35,8 +35,9 @@ their respective rules.
 
 - High-level documents are maps. Precise definitions belong in executable
   contracts; current project coordination belongs in
-  [Project Status](../STATUS.md), later generated from structured records;
-  procedures belong in runbooks.
+  [the roadmap](ROADMAP.md) plus the tasks/ ledger ([Project
+  Status](../STATUS.md) retains finer phase history); procedures belong in
+  runbooks.
 - Complexity must be owned by the requirement it serves. A future possibility
   alone does not justify absorbing adjacent responsibilities into the current
   component.

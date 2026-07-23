@@ -8,9 +8,9 @@
 
 This page explains design maturity and authority. It is not a second project
 constitution, a current-task report or a reason to treat every design note as
-authoritative. [Project Status](../STATUS.md) owns milestone completion and
-active work.
-(`docs/ROADMAP.md` now owns the stage map; STATUS retains finer phase history.)
+authoritative. `docs/ROADMAP.md` owns the stage map and current coordination
+(with the tasks/ ledger); [Project Status](../STATUS.md) retains milestone
+completion history.
 
 ## Stable project direction
 

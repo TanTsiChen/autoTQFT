@@ -28,7 +28,15 @@ function ring_mode(paths)
         Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
         wd = get(ENV, "WITNESS_DIR", "")                   # optional witness@v1 emission per pivot
         wdir = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); d)
-        t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc; witness_dir = wdir)
+        # W7 knife-ladder overrides (recorded into the result's knife_ladder block):
+        #   AUTOTQFT_KNIFE_DB="2,3,4,6,8"  AUTOTQFT_KNIFE_S="1,2,4,8,16"  AUTOTQFT_KNIFE_ONLY=1
+        _ladder(k, def) = (v = get(ENV, k, ""); isempty(v) ? def : Tuple(parse.(Int, split(v, ","))))
+        kdb = _ladder("AUTOTQFT_KNIFE_DB", (2, 3, 4))
+        ks = _ladder("AUTOTQFT_KNIFE_S", (1, 2, 4, 8))
+        konly = get(ENV, "AUTOTQFT_KNIFE_ONLY", "") == "1"
+        t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc; witness_dir = wdir,
+                                                           knife_db = kdb, knife_s = ks,
+                                                           knife_only = konly)
         println(rpad(ring, 14), " strata_certified=", r["certified"], " pivots=", get(r, "pivots", 0),
                 "  $(round(t, digits=1))s")
         row = Dict{String,Any}("ring" => ring, "kind" => "strata", "seconds" => round(t, digits = 2))

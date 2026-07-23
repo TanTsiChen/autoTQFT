@@ -570,7 +570,9 @@ gauge-invariant locus needs no slice); nondegeneracy enters as bubble-product sa
 STRICTLY WEAKER than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1
 verdict is sound a fortiori, and a surviving component is an honest not-certified, never a
 false certificate."""
-function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
+function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
+                                     knife_db = (2, 3, 4), knife_s = (1, 2, 4, 8),
+                                     knife_only = false)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}("certified" => true, "pivots" => 0, "method" => "trivial ring")
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
@@ -585,9 +587,9 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
         # cheaper than the full one, and finding bub^s (or 1) inside it PROVES the saturated
         # locus empty outright -- the full Groebner/saturation path below is only the fallback.
         d = nothing; sat_used = false; knife = nothing
-        for db in (2, 3, 4)
+        for db in knife_db
             Gb = Singular.with_degBound(() -> Singular.std(I), db)
-            for s in (isone(bub) ? (0,) : (1, 2, 4, 8))
+            for s in (isone(bub) ? (0,) : Tuple(knife_s))
                 if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
                     d = -1; sat_used = !isone(bub); knife = (db, s)
                     break
@@ -595,7 +597,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
             end
             knife === nothing || break
         end
-        if knife === nothing                               # fallback: the full engine path
+        if knife === nothing && !knife_only                # fallback: the full engine path
             G = Singular.std(I)
             d = Singular.dimension(G)
             if d != -1 && !isone(bub)
@@ -604,9 +606,12 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
                 sat_used = true
             end
         end
+        # knife-only miss: d stays `nothing` -- UNDECIDED, never an emptiness or a
+        # survival claim (verdict discipline: a knife that missed proves nothing).
         allempty &= (d == -1)
         row = Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d)
         knife === nothing || (row["bounded_membership"] = Dict("degBound" => knife[1], "s" => knife[2]))
+        (knife === nothing && knife_only) && (row["knife_missed"] = true)
         if d == -1 && witness_dir !== nothing               # emptiness witness: bub^s in the ideal
             row["witness"] = try
                 Witness.emit_empty(joinpath(witness_dir, "strata_pivot$(i).json"), R, Igens;
@@ -618,9 +623,17 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing)
         end
         push!(strata, row)
     end
+    nmiss = count(r -> get(r, "knife_missed", false), strata)
     Dict{String,Any}("certified" => allempty, "pivots" => length(fixed), "strata" => strata,
+                     "knife_ladder" => Dict{String,Any}("db" => collect(knife_db),
+                                                        "s" => collect(knife_s),
+                                                        "knife_only" => knife_only),
                      "method" => allempty ? "every {pentagon, pivot=0} locus empty after bubble saturation: " *
                                             "the slice reaches every nondegenerate orbit" :
+                                 nmiss > 0 ? "knife-only: $(nmiss)/$(length(fixed)) pivots UNDECIDED at " *
+                                             "ladder db=$(collect(knife_db)) s=$(collect(knife_s)) -- no " *
+                                             "emptiness claim, no survival claim (deeper ladder or the " *
+                                             "full engine path would decide)" :
                                  "a pivot-zero locus survives bubble saturation: lower stratum possible " *
                                  "(full-determinant saturation or primary decomposition would sharpen)")
 end

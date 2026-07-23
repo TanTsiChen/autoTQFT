@@ -11,7 +11,12 @@ Verbs:
   status                          one pane: campaigns (live/exited, progress), audit, git
   launch <kind> <items...>        snapshot HEAD -> env from the committed manifest ->
                                   detached launch (+watchdogs) -> registry entry
-  campaign list | kill <id> | log <id>
+  campaign list | kill <id> | log <id> | resume <id> [--budget N] [--jobs N]
+                                  resume re-runs the SAME snapshot code on the SAME run
+                                  dir (ring_pipeline's idempotent resume: terminal rings
+                                  skipped, TIMEOUT/UNRESOLVED re-run) -- the retry-wave
+                                  primitive; items come from the registry, never the
+                                  committed ledger (machine-local paths stay local)
   ship -m <msg> <files...>        privacy scan -> prepush suites -> add -> commit -> push,
                                   with a serial lock (harvest stays with the kb-ingest
                                   skill; an ops verb for it is planned, not implemented)
@@ -161,7 +166,8 @@ def cmd_launch(args):
     reg = _reg()
     reg["campaigns"][cid] = {"kind": args.kind, "pid": proc.pid, "snapshot": sha,
                              "snap_dir": snap, "run_dir": rundir, "log": log,
-                             "n_items": len(args.items), "budget": args.budget,
+                             "n_items": len(args.items), "items": args.items,
+                             "budget": args.budget,
                              "jobs": args.jobs, "launched": int(time.time())}
     _save(reg)
     print("launched %s pid=%d snapshot=%s run=%s" % (cid, proc.pid, sha, rundir))
@@ -187,6 +193,35 @@ def cmd_campaign(args):
     elif args.action == "log":
         c = reg["campaigns"][args.id]
         print(open(c["log"]).read()[-4000:])
+    elif args.action == "resume":
+        c = reg["campaigns"][args.id]
+        if _alive(c["pid"]):
+            raise SystemExit("REFUSED: campaign %s is still live (pid %s)"
+                             % (args.id, c["pid"]))
+        if c["kind"] != "production":
+            raise SystemExit("resume is implemented for production campaigns only "
+                             "(the s2 drivers own their own resume semantics)")
+        items = c.get("items")
+        if not items:
+            raise SystemExit("REFUSED: registry entry %s has no recorded items; "
+                             "record them in the registry first (machine-local paths "
+                             "never go through the committed ledger)" % args.id)
+        budget = args.budget or c["budget"]
+        jobs = args.jobs or c["jobs"]
+        inner = [sys.executable,
+                 os.path.join(c["snap_dir"], "prototype", "ring_pipeline.py"),
+                 "--run", c["run_dir"], "--jobs", str(jobs),
+                 "--budget", str(budget)] + items
+        env = _env_manifest(args.id)
+        with open(c["log"], "a") as lf:
+            proc = subprocess.Popen(inner, env=env, stdout=lf,
+                                    stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL, start_new_session=True)
+        c.update(pid=proc.pid, budget=budget, jobs=jobs,
+                 resumed=int(time.time()))
+        _save(reg)
+        print("resumed %s pid=%d budget=%d run=%s" % (args.id, proc.pid, budget,
+                                                      c["run_dir"]))
 
 
 def cmd_ship(args):
@@ -274,11 +309,19 @@ def cmd_agent(args):
         print(json.dumps(r, indent=1, sort_keys=True))
         raise SystemExit(0 if r["verdict"] in ("ACCEPTED", "NOOP") else 1)
     elif args.action == "loop":
-        rs = s.loop(backend=args.backend, max_steps=args.max_steps)
-        for r in rs:
-            print(json.dumps(r, sort_keys=True))
-        bad = [r for r in rs if r["verdict"] in ("RUNNER_ERROR", "ABORT")]
-        raise SystemExit(1 if bad else 0)
+        while True:
+            rs = s.loop(backend=args.backend, max_steps=args.max_steps)
+            for r in rs:
+                print(json.dumps(r, sort_keys=True), flush=True)
+            bad = [r for r in rs if r["verdict"] in ("RUNNER_ERROR", "ABORT")]
+            if bad:
+                raise SystemExit(1)
+            waiting = s.waiting(rs)
+            if not (args.poll and waiting):
+                raise SystemExit(0)
+            print(json.dumps({"verdict": "POLL", "waiting": waiting,
+                              "sleep_s": args.poll}, sort_keys=True), flush=True)
+            time.sleep(args.poll)
     elif args.action == "gate":
         rows = s.gate()
         for t in rows:
@@ -319,7 +362,9 @@ def main():
     p.add_argument("--jobs", type=int, default=2); p.add_argument("--budget", type=int, default=3600)
     p.add_argument("--mem-envelope-gb", type=float, default=6)
     p = sub.add_parser("campaign")
-    p.add_argument("action", choices=["list", "kill", "log"]); p.add_argument("id", nargs="?")
+    p.add_argument("action", choices=["list", "kill", "log", "resume"])
+    p.add_argument("id", nargs="?")
+    p.add_argument("--budget", type=int); p.add_argument("--jobs", type=int)
     p = sub.add_parser("ship")
     p.add_argument("-m", "--message", required=True); p.add_argument("files", nargs="+")
     sub.add_parser("audit")
@@ -333,6 +378,9 @@ def main():
                    choices=["claude-cli", "openai-compat", "fake"])
     p.add_argument("--budget", type=int, default=None)
     p.add_argument("--max-steps", type=int, default=20)
+    p.add_argument("--poll", type=int, default=0,
+                   help="loop only: sleep N seconds and re-check while tasks are "
+                        "WAITING (campaign still live); 0 = exit on WAITING")
     p = sub.add_parser("query")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--sql"); g.add_argument("--report", choices=sorted(REPORTS))

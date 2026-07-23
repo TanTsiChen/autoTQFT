@@ -5,8 +5,12 @@ schemas + examples, fake executor backend) exercises: FIFO scheduling with visib
 the ACCEPTED path (artifact + manifest + ledger done-with-evidence), the non-accepting
 verdicts (REJECTED_CONTRACT / PARSE_ERROR / RUNNER_ERROR) each leaving the task OPEN with
 a named note, attempt exhaustion escalating to the HUMAN-GATE blocked queue, stale-lease
-reclaim, the audit kinds (report contract + audit-name cross-check), and loop() draining
-to NOOP -- no verdict collapse, no silent drops, no network.
+reclaim, the audit kinds (report contract + audit-name cross-check), loop() draining to
+NOOP, and the increment-3 verb species: WAITING visibility for a live campaign (no lease,
+no attempt burned), verb-kind ACCEPTED/REJECTED via the step plumbing, and the
+harvest-validate postconditions (stub coverage audit + real event-log contiguity) -- no
+verdict collapse, no silent drops, no network.  The campaign-resume verb itself is
+integration-covered by its live fire, not here (it needs a real snapshot).
 """
 import hashlib
 import json
@@ -160,6 +164,64 @@ def main():
     assert [g["task"] for g in s.gate()] == ["A2", "AU2"]
     print("audit kind: non-advisory scope + audit-name mismatch rejected; "
           "AU2 escalated after 2 attempts")
+
+    # ---- increment 3: verb kinds + WAITING ----
+    wave = ('exec: {"kind": "campaign-retry-wave", '
+            '"params": {"campaign": "c-test", "budget": 7200}}')
+    ledger(root, "add", "W1", "retry wave for c-test", "--note", wave)
+    reg = {"campaigns": {"c-test": {"pid": os.getpid(), "kind": "production",
+                                    "run_dir": os.path.join(tmp, "c-run")}}}
+    os.makedirs(os.path.join(tmp, "c-run"), exist_ok=True)
+    json.dump(reg, open(os.path.join(s.work, "campaigns.json"), "w"))
+    picks, skips = s.eligible()
+    assert not any(t["task"] == "W1" for t, _ in picks)
+    assert dict(skips)["W1"].startswith("WAITING: campaign c-test still live"), skips
+    n_events_before = len(open(os.path.join(root, "tasks",
+                                            "ledger.jsonl")).readlines())
+    r = s.step(backend="fake")               # W1 waiting -> NOOP, no lease written
+    assert r["verdict"] == "NOOP" and s.waiting([r]) == ["W1"], r
+    assert len(open(os.path.join(root, "tasks",
+                                 "ledger.jsonl")).readlines()) == n_events_before, \
+        "WAITING must not touch the ledger"
+    print("WAITING: live campaign -> visible skip, no lease, no ledger churn")
+
+    reg["campaigns"]["c-test"]["pid"] = 99999999          # dead -> ready
+    open(os.path.join(tmp, "c-run", "quarantine.jsonl"), "w").write(
+        '{"ring": "R9_001", "reason": "TIMEOUT_BUDGET"}\n')
+    json.dump(reg, open(os.path.join(s.work, "campaigns.json"), "w"))
+    s.kinds["campaign-retry-wave"]["execute"] = lambda t, d, b: (
+        {"kind": "campaign-retry-wave", "campaign": "c-test", "pid_live": True},
+        "test-stub adjudicator")
+    r = s.step(backend="fake", task_id="W1")
+    assert r["verdict"] == "ACCEPTED", r
+    assert r["artifact"] == "proposals/ops/W1__c-test.json", r
+    man = json.load(open(os.path.join(root, r["manifest"])))
+    assert man["backend"] == "verb" and man["model"] == "verb"
+    print("verb kind: ACCEPTED through the step plumbing (backend=verb manifest)")
+
+    harv = 'exec: {"kind": "harvest-validate", "params": {"campaign": "c-test"}}'
+    ledger(root, "add", "HV1", "harvest after c-test", "--note", harv)
+    os.makedirs(os.path.join(root, "prototype"), exist_ok=True)
+    open(os.path.join(root, "prototype", "coverage_audit.py"), "w").write(
+        "import json,sys\n"
+        "json.dump({'green': True, 'leaks_total': 0}, open(sys.argv[2], 'w'))\n")
+    os.makedirs(os.path.join(root, "kb"), exist_ok=True)
+    with open(os.path.join(root, "kb", "events.jsonl"), "w") as fh:
+        fh.write('{"seq": 1}\n{"seq": 2}\n{"seq": 3}\n')
+    r = s.step(backend="fake", task_id="HV1")
+    assert r["verdict"] == "ACCEPTED", r
+    doc = json.load(open(os.path.join(root, r["artifact"])))
+    assert doc["coverage_green"] and doc["events"] == {"count": 3, "contiguous": True}
+    assert doc["quarantine_remaining"] == {"TIMEOUT_BUDGET": 1}, doc
+    print("harvest-validate: green audit + contiguous events + quarantine tally")
+
+    ledger(root, "add", "HV2", "harvest with broken event log", "--note", harv)
+    with open(os.path.join(root, "kb", "events.jsonl"), "a") as fh:
+        fh.write('{"seq": 5}\n')                           # gap: 3 -> 5
+    r = s.step(backend="fake", task_id="HV2")
+    assert r["verdict"] == "REJECTED_CONTRACT" and "contiguous" in r["detail"], r
+    assert s._fold_ledger()["HV2"]["state"] == "queued"
+    print("harvest-validate: seq gap -> REJECTED_CONTRACT, task stays open")
 
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")

@@ -1,4 +1,4 @@
-"""agent_system: the autonomous work loop, increments 1+2 (docs/design/agent-system.md).
+"""agent_system: the autonomous work loop, increments 1-3 (docs/design/agent-system.md).
 
 The orchestrator loop as committed machinery: schedule (ledger `exec:` tasks, create-order
 FIFO, visible skips) -> session (generated profile prompt + task prompt on an untrusted
@@ -6,6 +6,17 @@ executor backend; tool-using sessions where the kind allows it) -> adjudicate (p
 mechanical validator; verdicts never collapse) -> advance (ledger moves only through its
 committed CLI writer; accepted artifacts land in the proposals/ inbox, never in guarded
 trees).
+
+Increment 3 adds the THEORY-SIDE species: VERB kinds -- deterministic execution of
+committed ops verbs with mechanical postconditions, zero LLM anywhere (the theory side has
+no AI in the data path; its autonomy is verb execution + supervision).  A verb kind may
+declare a `ready` predicate: a not-yet-ready task (campaign still live) is a VISIBLE
+WAITING skip at scheduling time -- no lease, no ledger churn, no attempt burned; `loop`
+in poll mode sleeps and re-checks until the queue truly drains.  This mechanizes the
+campaign lifecycle: retry-wave (campaign resume at escalated budget) -> harvest-validate
+(coverage audit green + event-log contiguity) -> claims-audit (session kind), chained by
+ordinary ledger depends_on.  The KB COMMIT stays OUTSIDE the loop: publication is not the
+loop's authority.
 
 Supervision (increment 2): every attempt takes a LEASE (in_progress + a lease note);
 stale leases are reclaimed, never silently stolen; a kind's attempt budget exhausting
@@ -152,6 +163,20 @@ class AgentSystem:
                 "tools": ("Read", "Glob", "Grep", "Bash"),
                 "budget_s": 1500, "max_attempts": 2,
             },
+            "campaign-retry-wave": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_campaign_exited,
+                "execute": self._exec_retry_wave,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "campaign", "budget_s": 300, "max_attempts": 2,
+            },
+            "harvest-validate": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_campaign_exited,
+                "execute": self._exec_harvest_validate,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "campaign", "budget_s": 600, "max_attempts": 2,
+            },
         }
 
     def _p(self, *parts):
@@ -215,6 +240,12 @@ class AgentSystem:
             if unmet:
                 skips.append((t["task"], "unmet deps: %s" % ",".join(unmet)))
                 continue
+            ready = self.kinds[d["kind"]].get("ready")
+            if ready is not None:
+                ok, reason = ready(t, d)
+                if not ok:                    # WAITING: visible, no lease, no attempt
+                    skips.append((t["task"], reason))
+                    continue
             picks.append((t["created_seq"], t, d))
         picks.sort(key=lambda x: x[0])
         return [(t, d) for _, t, d in picks], skips
@@ -329,6 +360,108 @@ class AgentSystem:
                              % (doc["audit"], kind["audit"]))
         return doc, "report_contracts.validate_audit_report"
 
+    # -------------------------------------------------- verb kinds (theory side, zero LLM)
+
+    def _registry(self):
+        path = os.path.join(self.work, "campaigns.json")
+        return json.load(open(path)) if os.path.exists(path) else {"campaigns": {}}
+
+    @staticmethod
+    def _pid_alive(pid):
+        try:
+            os.kill(int(pid), 0)
+            return True
+        except Exception:                                  # noqa: BLE001
+            return False
+
+    def _ready_campaign_exited(self, task, directive):
+        cid = directive.get("params", {}).get("campaign")
+        if not cid:
+            return True, ""                  # malformed param surfaces at execute time
+        c = self._registry()["campaigns"].get(cid)
+        if c is None:
+            return True, ""                  # unknown campaign surfaces at execute time
+        if self._pid_alive(c["pid"]):
+            return False, "WAITING: campaign %s still live (pid %s)" % (cid, c["pid"])
+        return True, ""
+
+    def _ops(self, *argv, timeout=None):
+        r = subprocess.run([sys.executable, self._p("prototype", "ops.py")]
+                           + list(argv), capture_output=True, text=True,
+                           timeout=timeout, cwd=self.root)
+        return r
+
+    def _exec_retry_wave(self, task, directive, budget_s):
+        params = directive.get("params", {})
+        cid = params.get("campaign")
+        if not cid:
+            raise ValueError("directive params need 'campaign'")
+        wave_budget = str(params.get("budget", 7200))
+        args = ["campaign", "resume", cid, "--budget", wave_budget]
+        if params.get("jobs"):
+            args += ["--jobs", str(params["jobs"])]
+        r = self._ops(*args, timeout=budget_s)
+        out = (r.stdout or "") + (r.stderr or "")
+        if r.returncode != 0:
+            raise RunnerError("campaign resume failed: %s" % out.strip()[-400:])
+        c = self._registry()["campaigns"].get(cid, {})
+        if not self._pid_alive(c.get("pid", -1)):          # postcondition: wave is LIVE
+            raise ValueError("resume reported success but campaign %s is not live "
+                             "(registry pid %s)" % (cid, c.get("pid")))
+        doc = {"kind": "campaign-retry-wave", "campaign": cid,
+               "budget_s": int(wave_budget), "pid_live": True,
+               "verb_output": out.strip()[-200:]}
+        return doc, "ops.py campaign resume + registry pid-live postcondition"
+
+    @staticmethod
+    def _events_contiguous(path):
+        """(count, True) iff every kb event line is JSON with seq contiguous from 1."""
+        n = 0
+        for i, line in enumerate(open(path), 1):
+            line = line.strip()
+            if not line:
+                continue
+            ev = json.loads(line)
+            if ev.get("seq") != i:
+                return i, False
+            n = i
+        return n, True
+
+    def _exec_harvest_validate(self, task, directive, budget_s):
+        params = directive.get("params", {})
+        cid = params.get("campaign", "")
+        out_json = os.path.join(self.work, "harvest_audit_%s.json" % task["task"])
+        r = subprocess.run([sys.executable,
+                            self._p("prototype", "coverage_audit.py"),
+                            "--json", out_json],
+                           capture_output=True, text=True, timeout=budget_s,
+                           cwd=self.root)
+        if r.returncode != 0 and not os.path.exists(out_json):
+            raise RunnerError("coverage_audit did not run: %s"
+                              % ((r.stderr or r.stdout).strip()[-400:]))
+        audit = json.load(open(out_json))
+        events_path = self._p("kb", "events.jsonl")
+        n_events, contiguous = self._events_contiguous(events_path)
+        quarantine = {}
+        c = self._registry()["campaigns"].get(cid)
+        if c and os.path.exists(os.path.join(c["run_dir"], "quarantine.jsonl")):
+            for line in open(os.path.join(c["run_dir"], "quarantine.jsonl")):
+                row = json.loads(line)
+                key = row.get("reason", "?")
+                quarantine[key] = quarantine.get(key, 0) + 1
+        doc = {"kind": "harvest-validate", "campaign": cid,
+               "coverage_green": bool(audit.get("green")),
+               "coverage_leaks": audit.get("leaks_total"),
+               "events": {"count": n_events, "contiguous": contiguous},
+               "quarantine_remaining": quarantine}
+        if not audit.get("green"):
+            raise ValueError("coverage audit RED (%s leaks) -- harvest blocked, the "
+                             "red list is the todo inventory" % audit.get("leaks_total"))
+        if not contiguous:
+            raise ValueError("kb/events.jsonl seq NOT contiguous at %d -- event-log "
+                             "integrity broken, do not commit" % n_events)
+        return doc, "coverage_audit --json green + events.jsonl seq contiguity"
+
     # -------------------------------------------------- state advance (committed writers)
 
     def _ledger_cli(self, *args):
@@ -353,41 +486,61 @@ class AgentSystem:
         task, directive = picks[0]
         kind = self.kinds[directive["kind"]]
         budget = budget_s or kind["budget_s"]
-        system_prompt = open(self._p("harness", "generated",
-                                     kind["profile"] + ".system.md")).read()
-        task_prompt = kind["prompt"](task, directive, kind)
+        is_verb = kind.get("executor") == "verb"
 
         run_id = "%s-%d" % (task["task"], int(time.time()))
         run_dir = os.path.join(self.work, "agent_runs", run_id)
         os.makedirs(run_dir, exist_ok=True)
-        open(os.path.join(run_dir, "system.md"), "w").write(system_prompt)
-        open(os.path.join(run_dir, "task.md"), "w").write(task_prompt)
+        system_prompt, task_prompt, text, model = "", "", None, None
+        if not is_verb:
+            system_prompt = open(self._p("harness", "generated",
+                                         kind["profile"] + ".system.md")).read()
+            task_prompt = kind["prompt"](task, directive, kind)
+            open(os.path.join(run_dir, "system.md"), "w").write(system_prompt)
+            open(os.path.join(run_dir, "task.md"), "w").write(task_prompt)
+        open(os.path.join(run_dir, "directive.json"), "w").write(
+            json.dumps(directive, indent=1, sort_keys=True))
         self._ledger_cli("set", task["task"], "in_progress", "--note",
                          "agent-lease %s started=%d" % (run_id, int(time.time())))
 
         t0 = time.time()
-        text, verdict, detail, doc, adjudicator, model = None, None, "", None, None, None
-        try:
-            res = BACKENDS[backend](system_prompt, task_prompt, budget,
-                                    tools=kind["tools"], cwd=self.root)
-            text, model = res["text"], res["model"]
-        except subprocess.TimeoutExpired:
-            verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
-        except RunnerError as e:
-            verdict, detail = "RUNNER_ERROR", str(e)
-        if text is not None:
-            open(os.path.join(run_dir, "output.txt"), "w").write(text)
+        verdict, detail, doc, adjudicator = None, "", None, None
+        if is_verb:
             try:
-                doc, adjudicator = kind["adjudicate"](text, kind)
+                doc, adjudicator = kind["execute"](task, directive, budget)
                 verdict = "ACCEPTED"
-            except ParseError as e:
-                verdict, detail = "PARSE_ERROR", str(e)
+            except subprocess.TimeoutExpired:
+                verdict, detail = "TIMEOUT_BUDGET", "verb exceeded %ds" % budget
+            except RunnerError as e:
+                verdict, detail = "RUNNER_ERROR", str(e)
             except ValueError as e:
                 verdict, detail = "REJECTED_CONTRACT", str(e)
+            model = "verb"
+            text = json.dumps(doc, sort_keys=True) if doc is not None else detail
+            open(os.path.join(run_dir, "output.txt"), "w").write(text or "")
+        else:
+            try:
+                res = BACKENDS[backend](system_prompt, task_prompt, budget,
+                                        tools=kind["tools"], cwd=self.root)
+                text, model = res["text"], res["model"]
+            except subprocess.TimeoutExpired:
+                verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
+            except RunnerError as e:
+                verdict, detail = "RUNNER_ERROR", str(e)
+            if text is not None:
+                open(os.path.join(run_dir, "output.txt"), "w").write(text)
+                try:
+                    doc, adjudicator = kind["adjudicate"](text, kind)
+                    verdict = "ACCEPTED"
+                except ParseError as e:
+                    verdict, detail = "PARSE_ERROR", str(e)
+                except ValueError as e:
+                    verdict, detail = "REJECTED_CONTRACT", str(e)
         seconds = round(time.time() - t0, 2)
 
+        backend_name = "verb" if is_verb else backend
         result = {"verdict": verdict, "task": task["task"], "kind": directive["kind"],
-                  "run": run_id, "backend": backend, "seconds": seconds,
+                  "run": run_id, "backend": backend_name, "seconds": seconds,
                   "detail": detail, "skips": skips}
         if verdict == "ACCEPTED":
             slug = re.sub(r"[^A-Za-z0-9_-]", "-",
@@ -398,7 +551,7 @@ class AgentSystem:
             open(self._p(rel), "w").write(artifact)
             manifest = {"schema": "agent-run@v1", "run": run_id, "task": task["task"],
                         "kind": directive["kind"], "profile": kind["profile"],
-                        "backend": backend, "model": model, "started": int(t0),
+                        "backend": backend_name, "model": model, "started": int(t0),
                         "seconds": seconds, "verdict": verdict,
                         "adjudicator": adjudicator, "artifact": rel.replace(os.sep, "/"),
                         "prompt_sha256": _sha256(system_prompt + "\n" + task_prompt),
@@ -411,7 +564,7 @@ class AgentSystem:
                              "agent-run %s: ACCEPTED %s sha256=%s; adjudicator=%s; "
                              "backend=%s" % (run_id, rel.replace(os.sep, "/"),
                                              manifest["artifact_sha256"][:16],
-                                             adjudicator, backend))
+                                             adjudicator, backend_name))
             result.update(artifact=rel.replace(os.sep, "/"),
                           manifest=mrel.replace(os.sep, "/"))
         else:
@@ -450,3 +603,10 @@ class AgentSystem:
                                       "the loop instead of burning attempts"})
                 break
         return out
+
+    @staticmethod
+    def waiting(results):
+        """Task ids currently in a WAITING skip, from a loop()/step() result list."""
+        last = results[-1] if results else {}
+        return [tid for tid, reason in last.get("skips", [])
+                if reason.startswith("WAITING")]

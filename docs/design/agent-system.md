@@ -109,15 +109,50 @@ adjudicator additionally cross-checks the report's audit name against the kind's
   kinds as a named unsupported input (never a silent degradation).  The adopted pi-class
   runtime backend will widen this.
 
+## Theory-side autonomy (increment 3): verb kinds
+
+The system's DRIVING GOAL (the lead's ruling, 2026-07-23) is the TQFT theory side running
+fully autonomously first; the framework grows to the whole project from that spine.  The
+theory side has ZERO AI in its data path, so its autonomy is a different species from
+session kinds: **verb kinds** — deterministic execution of committed ops verbs with
+mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest.
+
+- **ready predicates + WAITING**: a verb kind may declare `ready(task, directive)`;
+  a not-yet-ready task (campaign still live) is a VISIBLE `WAITING:` skip at scheduling
+  time — no lease taken, no ledger churn, no attempt burned.  `agent loop --poll N`
+  sleeps N seconds and re-checks while tasks are WAITING; with poll unset, the loop
+  exits and reports who is waiting.
+- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <escalated>` —
+  ring_pipeline's idempotent resume re-runs exactly the TIMEOUT/UNRESOLVED rings on the
+  SAME snapshot code and run dir; postcondition: the resumed campaign is LIVE in the
+  registry.  Items live in the machine-local registry, never in the committed ledger
+  (no machine paths in canon).
+- **harvest-validate**: mechanizes the kb-ingest playbook's post-ingestion checks
+  (production ingest is inline in ring_pipeline): coverage audit must be GREEN (a red
+  list is the todo inventory and BLOCKS harvest) and kb/events.jsonl seq must be
+  contiguous; the artifact records the remaining quarantine tally — the input to the
+  next wave decision.
+- **The publication boundary**: the KB COMMIT (and any push) stays OUTSIDE the loop.
+  The chain ends at "validated, ready to ship"; shipping remains an explicit
+  orchestrator action.  Whether the loop ever gains data-commit authority is a named
+  open decision for the lead, not a default.
+
+A full theory-side cycle is now an ordinary ledger chain (depends_on ordering):
+retry-wave -> harvest-validate -> audit-claims; `agent loop --poll 600` drains it
+unattended once the running campaign exits.
+
 ## Increment ladder
 
 1. **Single-step closed loop** — DELIVERED; live-fire evidence: task A-LW-001 closed
    end-to-end (Levin-Wen Fibonacci lattice-model@v1, adjudicated ACCEPTED).
    Surface: `python3 prototype/ops.py agent next | step | enqueue`.
-2. **Loop + supervision + audit kinds** — DELIVERED (this section); surface adds
+2. **Loop + supervision + audit kinds** — DELIVERED; surface adds
    `agent loop | gate | reclaim`.
-3. Concurrency across lanes, richer human-gate queue semantics, the adopted runtime
-   backend for tool sessions, cluster backends.
+3. **Theory-side campaign lifecycle as verb kinds** — DELIVERED (this section);
+   surface adds `agent loop --poll N` and `campaign resume`.
+4. Wave-iteration policy (spawning the NEXT retry wave from the previous wave's
+   quarantine tally), step-closure kinds, concurrency across lanes, richer human-gate
+   semantics, the adopted runtime backend for tool sessions, cluster backends.
 
 ## Trust frame (unchanged, stated once)
 

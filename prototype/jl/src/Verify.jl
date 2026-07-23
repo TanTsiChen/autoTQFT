@@ -89,6 +89,108 @@ fk_closure(labels, unit, Nc, Ftab) = begin
     (FK, allowed, Z, O)
 end
 
+# ---- spec@v2 multiplicity lane: the matrix-valued pentagon rung (D3.2, docs/design/
+# multiplicity.md).  Index convention IS the spec@v2 contract's (db_schema.validate_spec_v2
+# is the authoritative bounds judge): F key a|b|c|d|e|f|al|be|ga|de addresses
+# [F^{abc}_d]_{(e,al,be),(f,ga,de)} with al<=N^{ab}_e, be<=N^{ec}_d, ga<=N^{bc}_f,
+# de<=N^{af}_d.  At all-indices-1 every formula below degenerates EXACTLY to the scalar
+# checker (the embedding regression in jl/v2_checker_test.jl locks this).
+
+function load_spec_v2(path)
+    j = JSON.parsefile(path)
+    j["schema"] == "spec@v2" || error("not a spec@v2 document: $(get(j, "schema", "?"))")
+    labels = String.(j["labels"]); unit = String(j["unit"])
+    Nd = Dict{Tuple{String,String,String},Int}()
+    for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+    FM = Dict{NTuple{6,String},Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (k, x) in j["F"]
+        p = String.(split(k, "|"))
+        get!(FM, NTuple{6,String}(p[1:6]), Dict{NTuple{4,Int},QQBarFieldElem}())[
+            NTuple{4,Int}(parse.(Int, p[7:10]))] = rebuild(x)
+    end
+    RM = Dict{NTuple{3,String},Dict{NTuple{2,Int},QQBarFieldElem}}()
+    if haskey(j, "R")
+        for (k, x) in j["R"]
+            p = String.(split(k, "|"))
+            get!(RM, NTuple{3,String}(p[1:3]), Dict{NTuple{2,Int},QQBarFieldElem}())[
+                NTuple{2,Int}(parse.(Int, p[4:5]))] = rebuild(x)
+        end
+    end
+    labels, unit, Nd, FM, RM
+end
+
+function verify_fusion_category_v2(path)
+    labels, unit, Nd, FM, _ = load_spec_v2(path)
+    br = verify_based_ring(labels, unit, Nd)           # rung 0 handles N>1 natively
+    br[1] == :PROVED || return br
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    Nc(a, b, c) = Nv(a, b, c) > 0
+    Z = QQb(0); O = QQb(1)
+    allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
+    # unit-slot identities in matrix form (bounds force the unit-adjacent index to 1;
+    # the surviving pair must be EQUAL for the associator to be the identity map):
+    function FMel(a, b, c, d, e, f, al, be, ga, de)
+        allowed(a, b, c, d, e, f) || return Z
+        a == unit && return (e == b && f == d && be == ga) ? O : Z
+        b == unit && return (e == a && f == c && be == de) ? O : Z
+        c == unit && return (e == d && f == b && al == de) ? O : Z
+        blk = get(FM, (a, b, c, d, e, f), nothing)
+        blk === nothing && return Z
+        get(blk, (al, be, ga, de), Z)
+    end
+    nonunit = [x for x in labels if x != unit]
+    for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
+        allowed(a, b, c, d, e, f) || continue
+        need = Nv(a, b, e) * Nv(e, c, d) * Nv(b, c, f) * Nv(a, f, d)
+        blk = get(FM, (a, b, c, d, e, f), nothing)
+        (blk === nothing || length(blk) < need) &&
+            return (:INPUT_INCOMPLETE, "missing F entries in block ($a|$b|$c|$d|$e|$f)")
+    end
+    # M1 lift: the FULL associator matrix (rows (e,al,be), cols (f,ga,de)) invertible
+    for a in labels, b in labels, c in labels, d in labels
+        rows = [(e, al, be) for e in labels for al in 1:Nv(a, b, e) for be in 1:Nv(e, c, d)]
+        cols = [(f, ga, de) for f in labels for ga in 1:Nv(b, c, f) for de in 1:Nv(a, f, d)]
+        (isempty(rows) || length(rows) != length(cols)) && continue
+        Mx = matrix(QQBAR, [FMel(a, b, c, d, r[1], cc[1], r[2], r[3], cc[2], cc[3])
+                            for r in rows, cc in cols])
+        iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
+    end
+    # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
+    # every external index tuple (m1,m2,m3; n1,r1,r2),
+    #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}
+    # = sum_{h,s1,s2,t1} [F^{abc}_g]_{(f,m1,m2),(h,s1,s2)} [F^{ahd}_e]_{(g,s2,m3),(k,t1,r2)}
+    #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
+    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
+        Nc(a, b, f) || continue
+        for g in labels; Nc(g, d, e) || continue
+            for k in labels; Nc(a, k, e) || continue
+                for l in labels; Nc(c, d, l) || continue
+                    for m1 in 1:Nv(a, b, f), m2 in 1:Nv(f, c, g), m3 in 1:Nv(g, d, e),
+                        n1 in 1:Nv(c, d, l), r1 in 1:Nv(b, l, k), r2 in 1:Nv(a, k, e)
+                        lhs = Z
+                        for n2 in 1:Nv(f, l, e)
+                            lhs += FMel(f, c, d, e, g, l, m2, m3, n1, n2) *
+                                   FMel(a, b, l, e, f, k, m1, n2, r1, r2)
+                        end
+                        rhs = Z
+                        for h in labels
+                            for s1 in 1:Nv(b, c, h), s2 in 1:Nv(a, h, g), t1 in 1:Nv(h, d, k)
+                                rhs += FMel(a, b, c, g, f, h, m1, m2, s1, s2) *
+                                       FMel(a, h, d, e, g, k, s2, m3, t1, r2) *
+                                       FMel(b, c, d, k, h, l, s1, t1, n1, r1)
+                            end
+                        end
+                        iszero(lhs - rhs) ||
+                            return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                    end
+                end
+            end
+        end
+    end
+    return (:PROVED, "all pentagon equations hold (multiplicity lane)")
+end
+
 function verify_fusion_category(path)
     labels, unit, Nd, Ftab, _ = load_spec(path)
     br = verify_based_ring(labels, unit, Nd)           # the ladder: rung 0 before the pentagon rung

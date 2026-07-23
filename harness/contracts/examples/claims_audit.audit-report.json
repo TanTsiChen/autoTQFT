@@ -1,0 +1,17 @@
+{
+ "schema": "audit-report@v1",
+ "audit": "claims-audit",
+ "verdict_scope": "advisory",
+ "summary": "hand-authored reference report (not a real audit output): counts cross-checked, one illustrative discrepancy shape",
+ "findings": [
+  {
+   "severity": "discrepancy",
+   "claim": "a status document claims N artifacts for a step",
+   "observed": "the artifact tree and coverage audit account for N-1",
+   "evidence": "python3 prototype/coverage_audit.py output vs the named doc line; ls of the artifact directory"
+  }
+ ],
+ "provenance": {
+  "trail": "reference example for the audit-report@v1 contract: shows the required finding shape (claim / observed / replayable evidence) and the advisory-only scope"
+ }
+}

@@ -19,10 +19,12 @@ Verbs:
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED
                                   committed reports for conclusions (the lead's ruling)
-  agent next | step | enqueue     the autonomous work loop, increment 1 (scheduler over
-                                  ledger `exec:` tasks -> untrusted executor backend ->
-                                  mechanical adjudication -> ledger advance; design owner
-                                  docs/design/agent-system.md)
+  agent next | step | enqueue | loop | gate | reclaim
+                                  the autonomous work loop (scheduler over ledger `exec:`
+                                  tasks -> untrusted executor backend -> mechanical
+                                  adjudication -> ledger advance; loop drains to NOOP with
+                                  lease/retry supervision, gate lists the async human-gate
+                                  queue; design owner docs/design/agent-system.md)
 
 Registry: <work>/campaigns.json (durable operational state, not canon).
 Env manifest: assembled mechanically -- depot=<work>/depot, project=repo prototype/jl,
@@ -271,6 +273,22 @@ def cmd_agent(args):
         r = s.step(backend=args.backend, task_id=args.id, budget_s=args.budget)
         print(json.dumps(r, indent=1, sort_keys=True))
         raise SystemExit(0 if r["verdict"] in ("ACCEPTED", "NOOP") else 1)
+    elif args.action == "loop":
+        rs = s.loop(backend=args.backend, max_steps=args.max_steps)
+        for r in rs:
+            print(json.dumps(r, sort_keys=True))
+        bad = [r for r in rs if r["verdict"] in ("RUNNER_ERROR", "ABORT")]
+        raise SystemExit(1 if bad else 0)
+    elif args.action == "gate":
+        rows = s.gate()
+        for t in rows:
+            print("%-12s %s" % (t["task"], t["title"]))
+            if t["notes"]:
+                print("             %s" % t["notes"][-1])
+        if not rows:
+            print("human gate: empty")
+    elif args.action == "reclaim":
+        print(json.dumps({"reclaimed": s.reclaim()}))
     elif args.action == "enqueue":
         if not (args.id and args.title and args.kind):
             raise SystemExit("enqueue needs: agent enqueue <id> <title> --kind K "
@@ -307,12 +325,14 @@ def main():
     sub.add_parser("audit")
     sub.add_parser("conformance")
     p = sub.add_parser("agent")
-    p.add_argument("action", choices=["next", "step", "enqueue"])
+    p.add_argument("action", choices=["next", "step", "enqueue", "loop", "gate",
+                                      "reclaim"])
     p.add_argument("id", nargs="?"); p.add_argument("title", nargs="?")
     p.add_argument("--kind"); p.add_argument("--param", action="append")
     p.add_argument("--backend", default="claude-cli",
                    choices=["claude-cli", "openai-compat", "fake"])
-    p.add_argument("--budget", type=int, default=900)
+    p.add_argument("--budget", type=int, default=None)
+    p.add_argument("--max-steps", type=int, default=20)
     p = sub.add_parser("query")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--sql"); g.add_argument("--report", choices=sorted(REPORTS))

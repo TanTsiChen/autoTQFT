@@ -1,11 +1,14 @@
 """agent_system_test: the closed loop is hermetic and honest about every verdict.
 
 A miniature repo root (own ledger via the copied committed CLI writer, real contract
-schema + example, fake executor backend) exercises: FIFO scheduling with visible skips,
-the ACCEPTED path (artifact + manifest + ledger done-with-evidence), and the three
-non-accepting verdicts (REJECTED_CONTRACT / PARSE_ERROR / RUNNER_ERROR) each leaving the
-task OPEN with a named note -- no verdict collapse, no silent drops, no network.
+schemas + examples, fake executor backend) exercises: FIFO scheduling with visible skips,
+the ACCEPTED path (artifact + manifest + ledger done-with-evidence), the non-accepting
+verdicts (REJECTED_CONTRACT / PARSE_ERROR / RUNNER_ERROR) each leaving the task OPEN with
+a named note, attempt exhaustion escalating to the HUMAN-GATE blocked queue, stale-lease
+reclaim, the audit kinds (report contract + audit-name cross-check), and loop() draining
+to NOOP -- no verdict collapse, no silent drops, no network.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -24,16 +27,14 @@ def build_root(tmp):
         os.makedirs(os.path.join(root, d))
     shutil.copy(os.path.join(_REPO_CODE, "scripts", "task_ledger.py"),
                 os.path.join(root, "scripts", "task_ledger.py"))
-    shutil.copy(os.path.join(_REPO_CODE, "harness", "contracts",
-                             "lattice-model.v1.schema.json"),
-                os.path.join(root, "harness", "contracts",
-                             "lattice-model.v1.schema.json"))
-    shutil.copy(os.path.join(_REPO_CODE, "harness", "contracts", "examples",
-                             "toric_code.lattice-model.json"),
-                os.path.join(root, "harness", "contracts", "examples",
-                             "toric_code.lattice-model.json"))
-    open(os.path.join(root, "harness", "generated", "proposer.system.md"),
-         "w").write("test proposer system prompt\n")
+    for rel in (("harness", "contracts", "lattice-model.v1.schema.json"),
+                ("harness", "contracts", "audit-report.v1.schema.json"),
+                ("harness", "contracts", "examples", "toric_code.lattice-model.json"),
+                ("harness", "contracts", "examples", "claims_audit.audit-report.json")):
+        shutil.copy(os.path.join(_REPO_CODE, *rel), os.path.join(root, *rel))
+    for prof in ("proposer", "claims-audit", "docs-consistency"):
+        open(os.path.join(root, "harness", "generated", prof + ".system.md"),
+             "w").write("test %s system prompt\n" % prof)
     return root
 
 
@@ -85,7 +86,6 @@ def main():
     assert man["schema"] == "agent-run@v1" and man["verdict"] == "ACCEPTED"
     assert not any(isinstance(v, str) and v.startswith("/") for v in man.values()), \
         "manifest must not carry absolute paths: %s" % man
-    import hashlib
     assert man["artifact_sha256"] == hashlib.sha256(
         open(art, "rb").read()).hexdigest()
     assert s._fold_ledger()["A1"]["state"] == "done"
@@ -111,6 +111,55 @@ def main():
     assert "RUNNER_ERROR" in s._fold_ledger()["A2"]["notes"][-1]
     print("non-accepting verdicts: REJECTED_CONTRACT / PARSE_ERROR / RUNNER_ERROR "
           "all named, tasks stay open")
+
+    fake_output(tmp, "garbage2.txt", "still not json")
+    r = s.step(backend="fake", task_id="A2")             # 3rd failure = attempt budget
+    assert r["verdict"] == "PARSE_ERROR" and r.get("escalated") == "HUMAN-GATE", r
+    t = s._fold_ledger()["A2"]
+    assert t["state"] == "blocked" and "HUMAN-GATE" in t["notes"][-1]
+    assert not any(x["task"] == "A2" for x, _ in s.eligible()[0])
+    assert [g["task"] for g in s.gate()] == ["A2"]
+    print("attempt exhaustion: A2 escalated to the HUMAN-GATE blocked queue")
+
+    ledger(root, "add", "L1", "stale-leased task", "--note", directive)
+    ledger(root, "set", "L1", "in_progress", "--note", "agent-lease L1-0 started=1000")
+    assert not any(x["task"] == "L1" for x, _ in s.eligible()[0])
+    assert s.reclaim(ttl_s=3600) == ["L1"]
+    assert s._fold_ledger()["L1"]["state"] == "queued"
+    print("stale lease: L1 reclaimed to queued (visible note)")
+
+    fake_output(tmp, "good.txt",
+                "```json\n%s\n```" % json.dumps(dict(example, model="loop-model")))
+    rs = s.loop(backend="fake", max_steps=10)
+    assert [r["verdict"] for r in rs] == ["ACCEPTED", "ACCEPTED", "NOOP"], rs
+    assert {r.get("task") for r in rs[:2]} == {"A3", "L1"}
+    print("loop: drained A3+L1 to ACCEPTED, ended on NOOP")
+
+    audit_directive = 'exec: {"kind": "audit-claims", "params": {}}'
+    ledger(root, "add", "AU1", "run the claims audit", "--note", audit_directive)
+    ledger(root, "add", "AU2", "another claims audit", "--note", audit_directive)
+    report = json.load(open(os.path.join(root, "harness", "contracts", "examples",
+                                         "claims_audit.audit-report.json")))
+    fake_output(tmp, "report.txt", json.dumps(report))
+    r = s.step(backend="fake", task_id="AU1")
+    assert r["verdict"] == "ACCEPTED", r
+    assert r["artifact"] == "proposals/audits/AU1__claims-audit.json", r
+    man = json.load(open(os.path.join(root, r["manifest"])))
+    assert man["profile"] == "claims-audit"
+    assert man["adjudicator"] == "report_contracts.validate_audit_report"
+    print("audit kind: report ACCEPTED into proposals/audits/")
+
+    fake_output(tmp, "badscope.txt", json.dumps(dict(report, verdict_scope="binding")))
+    r = s.step(backend="fake", task_id="AU2")
+    assert r["verdict"] == "REJECTED_CONTRACT" and "advisory" in r["detail"], r
+    fake_output(tmp, "mismatch.txt",
+                json.dumps(dict(report, audit="docs-consistency")))
+    r = s.step(backend="fake", task_id="AU2")            # 2nd failure = audit budget
+    assert r["verdict"] == "REJECTED_CONTRACT" and "mandates" in r["detail"], r
+    assert r.get("escalated") == "HUMAN-GATE", r
+    assert [g["task"] for g in s.gate()] == ["A2", "AU2"]
+    print("audit kind: non-advisory scope + audit-name mismatch rejected; "
+          "AU2 escalated after 2 attempts")
 
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")

@@ -75,25 +75,49 @@ committed writer; `done` only with evidence), accepted artifacts land in the
 inbox (into kb/rings/fixtures) is a separate, downstream, guarded step; the loop never
 performs it and never commits or pushes.
 
-## Task kinds (increment 1 registry)
+## Task kinds (registry as of increment 2)
 
-| kind | profile | prompt inputs | adjudicator | destination |
-|---|---|---|---|---|
-| propose-lattice-model | proposer | contract schema + committed example + params.target | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` |
+| kind | profile | tools | adjudicator | destination | attempts |
+|---|---|---|---|---|---|
+| propose-lattice-model | proposer | none | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
+| audit-claims | claims-audit | Read/Glob/Grep/Bash | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
+| audit-docs-consistency | docs-consistency | Read/Glob/Grep/Bash | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 
-Registering a kind = (profile, prompt template, adjudicator, destination).  The registry
-is code in increment 1 (`harness/system/agent_system.py`); a contract-ified task
-descriptor comes when a second family of kinds exists to generalize over.
+Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
+budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a
+contract-ified task descriptor comes when a third family of kinds exists to generalize
+over.  Audit kinds emit audit-report@v1 documents whose `verdict_scope` is the LITERAL
+`advisory` — the constitution's no-LLM-verdicts rule encoded in the contract itself; the
+adjudicator additionally cross-checks the report's audit name against the kind's mandate.
+
+## Supervision (increment 2)
+
+- **Leases**: every attempt marks the task `in_progress` with an `agent-lease` note
+  before the backend runs, and resolves it after (done / back to queued / blocked).
+  Stale leases (TTL, default 2h) are RECLAIMED with a visible note — `reclaim()` at loop
+  start and on demand; never silently stolen.
+- **Retry & escalation**: a failed attempt returns the task to `queued` (retryable);
+  when a kind's attempt budget exhausts, the task escalates to `blocked` with a
+  `HUMAN-GATE:` note.  `gate()` lists that queue — the async human gate in minimal form:
+  the loop parks the decision and moves on, it never waits on a human.
+- **Backend failure**: `loop()` aborts after two consecutive RUNNER_ERROR results
+  (backend down) instead of burning attempt budgets; TIMEOUT_BUDGET and RUNNER_ERROR
+  attempts do count toward escalation, so a flaky backend surfaces at the gate rather
+  than looping forever.
+- **Tool-using sessions**: a kind's tool set rides the claude-cli backend's allowed-tools
+  surface (sessions run from the repo root); the openai-compat backend REFUSES tool
+  kinds as a named unsupported input (never a silent degradation).  The adopted pi-class
+  runtime backend will widen this.
 
 ## Increment ladder
 
-1. **Single-step closed loop** (this document's scope).  DONE criterion: one ledger task
-   advanced end-to-end — scheduled, executed, adjudicated, ledger moved — with no human
-   in a chat window.  Surface: `python3 prototype/ops.py agent next | step | enqueue`.
-2. Loop daemon + supervision (budgets, stall watchdogs, retry/escalation policy, leases
-   for concurrent steps) + more kinds (claims-audit and docs-consistency as scheduled
-   tasks; tool-using sessions via the adopted runtime backend).
-3. Concurrency across lanes, the async human-gate queue, cluster backends.
+1. **Single-step closed loop** — DELIVERED; live-fire evidence: task A-LW-001 closed
+   end-to-end (Levin-Wen Fibonacci lattice-model@v1, adjudicated ACCEPTED).
+   Surface: `python3 prototype/ops.py agent next | step | enqueue`.
+2. **Loop + supervision + audit kinds** — DELIVERED (this section); surface adds
+   `agent loop | gate | reclaim`.
+3. Concurrency across lanes, richer human-gate queue semantics, the adopted runtime
+   backend for tool sessions, cluster backends.
 
 ## Trust frame (unchanged, stated once)
 

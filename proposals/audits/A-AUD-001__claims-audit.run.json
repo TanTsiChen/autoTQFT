@@ -1,0 +1,17 @@
+{
+ "adjudicator": "report_contracts.validate_audit_report",
+ "artifact": "proposals/audits/A-AUD-001__claims-audit.json",
+ "artifact_sha256": "d31bb462f6b109c5c0ee4c8719ff19eca7854729ee850df93fa136911004dffe",
+ "backend": "claude-cli",
+ "kind": "audit-claims",
+ "model": "claude-cli-default",
+ "output_sha256": "1cba789cae58644a3b7c04bbf43b4581679936dd97e20a821be82b58c2bf15ea",
+ "profile": "claims-audit",
+ "prompt_sha256": "976fccdc6af7ce991c8ff41570fb3914296957ddb49670711fc020077d31b503",
+ "run": "A-AUD-001-1784770505",
+ "schema": "agent-run@v1",
+ "seconds": 650.42,
+ "started": 1784770505,
+ "task": "A-AUD-001",
+ "verdict": "ACCEPTED"
+}

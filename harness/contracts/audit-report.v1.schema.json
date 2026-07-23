@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "autotqft:audit-report@v1",
+ "title": "audit-report@v1 -- agent audit report (ADVISORY, never a verdict)",
+ "description": "Documenting schema; the AUTHORITATIVE validator is prototype/report_contracts.py (code judges, schemas document -- same split as lattice-model@v1). verdict_scope is the literal 'advisory': audit agents report evidence, adjudication belongs to verifiers and the two human gates.",
+ "type": "object",
+ "required": ["schema", "audit", "verdict_scope", "summary", "findings", "provenance"],
+ "properties": {
+  "schema": {"const": "audit-report@v1"},
+  "audit": {"enum": ["claims-audit", "docs-consistency"]},
+  "verdict_scope": {"const": "advisory"},
+  "summary": {"type": "string", "minLength": 1},
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["severity", "claim", "observed", "evidence"],
+    "properties": {
+     "severity": {"enum": ["info", "warn", "discrepancy"]},
+     "claim": {"type": "string", "minLength": 1},
+     "observed": {"type": "string", "minLength": 1},
+     "evidence": {"type": "string", "minLength": 1}
+    }
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "required": ["trail"],
+   "properties": {"trail": {"type": "string", "minLength": 1}}
+  }
+ }
+}

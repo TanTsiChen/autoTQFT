@@ -67,10 +67,11 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   status | launch | campaign | ship | audit | query | conformance | agent` (harvest stays
   with the kb-ingest playbook; an ops verb for it is planned, not yet implemented)
 - Agent system (the autonomous work loop; owner docs/design/agent-system.md): `agent
-  next | step | enqueue` — scheduler over ledger `exec:` tasks -> untrusted executor
-  backend (claude-cli | openai-compat | fake) -> mechanical adjudication -> ledger
-  advance; accepted artifacts land in the `proposals/` inbox (non-canonical, unguarded
-  by design).
+  next | step | enqueue | loop | gate | reclaim` — scheduler over ledger `exec:` tasks ->
+  untrusted executor backend (claude-cli | openai-compat | fake) -> mechanical
+  adjudication -> ledger advance; accepted artifacts land in the `proposals/` inbox
+  (non-canonical, unguarded by design); lease/retry supervision escalates exhausted
+  tasks to the blocked HUMAN-GATE queue (`agent gate`).
 - One-command contributor check (any harness, any model):
   `python3 prototype/ops.py conformance`
 - Focused suites (= the pre-push gate, one script, also run by ship):

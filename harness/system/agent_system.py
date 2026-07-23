@@ -1,16 +1,24 @@
-"""agent_system: the autonomous work loop, increment 1 (docs/design/agent-system.md).
+"""agent_system: the autonomous work loop, increments 1+2 (docs/design/agent-system.md).
 
 The orchestrator loop as committed machinery: schedule (ledger `exec:` tasks, create-order
-FIFO) -> session (generated profile prompt + task prompt on an untrusted executor backend)
--> adjudicate (per-kind mechanical validator; verdicts never collapse) -> advance (ledger
-moves only through its committed CLI writer; accepted artifacts land in the proposals/
-inbox, never in guarded trees).
+FIFO, visible skips) -> session (generated profile prompt + task prompt on an untrusted
+executor backend; tool-using sessions where the kind allows it) -> adjudicate (per-kind
+mechanical validator; verdicts never collapse) -> advance (ledger moves only through its
+committed CLI writer; accepted artifacts land in the proposals/ inbox, never in guarded
+trees).
 
-Executor backends are zero-trust plumbing (the CAS-backend pattern): claude-cli,
-openai-compat (endpoint/model/key from machine-local env), fake (hermetic tests).
-Sessions are RECORDED, not replayed: full transcript in $AUTOTQFT_WORK/agent_runs/<run>/;
-the committed side is artifact + agent-run@v1 manifest with content hashes and run ids
-only (never machine-local absolute paths).
+Supervision (increment 2): every attempt takes a LEASE (in_progress + a lease note);
+stale leases are reclaimed, never silently stolen; a kind's attempt budget exhausting
+escalates the task to `blocked` with a HUMAN-GATE note -- the async human-gate queue in
+its minimal form (`gate()` lists it; the loop never blocks on a human).  `loop()` runs
+steps until NOOP, an attempt ceiling, or a consecutively-failing backend.
+
+Executor backends are zero-trust plumbing (the CAS-backend pattern): claude-cli (tool
+sessions via its allowed-tools surface), openai-compat (text only; tool sessions are a
+NAMED unsupported input, never a silent degradation), fake (hermetic tests).  Sessions
+are RECORDED, not replayed: full transcript in $AUTOTQFT_WORK/agent_runs/<run>/; the
+committed side is artifact + agent-run@v1 manifest with content hashes and run ids only
+(never machine-local absolute paths).
 """
 import hashlib
 import json
@@ -26,6 +34,9 @@ _REPO_CODE = os.path.dirname(os.path.dirname(_HERE))   # code imports (validator
 EXEC_PREFIX = "exec: "
 VERDICTS = ("ACCEPTED", "REJECTED_CONTRACT", "PARSE_ERROR", "TIMEOUT_BUDGET",
             "RUNNER_ERROR", "NOOP")
+_FAIL_NOTE = re.compile(r"^agent-run \S+: (REJECTED_CONTRACT|PARSE_ERROR|"
+                        r"TIMEOUT_BUDGET|RUNNER_ERROR)")
+_LEASE_NOTE = re.compile(r"^agent-lease (\S+) started=(\d+)$")
 
 
 class RunnerError(Exception):
@@ -38,28 +49,34 @@ class ParseError(Exception):
 
 # ---------------------------------------------------------------- executor backends
 
-def _run_fake(system_prompt, task_prompt, budget_s):
+def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
     path = os.environ.get("AUTOTQFT_AGENT_FAKE_OUTPUT")
     if not path:
         raise RunnerError("fake backend needs AUTOTQFT_AGENT_FAKE_OUTPUT=<file>")
     return {"text": open(path).read(), "model": "fake"}
 
 
-def _run_claude_cli(system_prompt, task_prompt, budget_s):
+def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
     cmd = ["claude", "-p", "--output-format", "text",
            "--append-system-prompt", system_prompt]
+    if tools:
+        cmd += ["--allowedTools", ",".join(tools)]
     model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if model:
         cmd += ["--model", model]
     r = subprocess.run(cmd, input=task_prompt, capture_output=True, text=True,
-                       timeout=budget_s)
+                       timeout=budget_s, cwd=cwd)
     if r.returncode != 0:
         raise RunnerError("claude-cli exit %d: %s" % (r.returncode,
                                                       (r.stderr or "").strip()[-400:]))
     return {"text": r.stdout, "model": model or "claude-cli-default"}
 
 
-def _run_openai_compat(system_prompt, task_prompt, budget_s):
+def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+    if tools:
+        raise RunnerError("openai-compat backend has no tool-using sessions "
+                          "(UNSUPPORTED input, not a degradation); use claude-cli or "
+                          "the adopted runtime backend")
     base = os.environ.get("AUTOTQFT_AGENT_ENDPOINT")
     model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if not base or not model:
@@ -112,12 +129,30 @@ class AgentSystem:
         self.root = root or _REPO_CODE
         self.work = work or os.path.expanduser(
             os.environ.get("AUTOTQFT_WORK", "~/autoTQFT-data/work"))
-        self.kinds = {"propose-lattice-model": {
-            "profile": "proposer",
-            "prompt": self._prompt_lattice_model,
-            "adjudicate": self._adjudicate_lattice_model,
-            "dest": os.path.join("proposals", "lattice_models"),
-        }}
+        self.kinds = {
+            "propose-lattice-model": {
+                "profile": "proposer", "prompt": self._prompt_lattice_model,
+                "adjudicate": self._adjudicate_lattice_model,
+                "dest": os.path.join("proposals", "lattice_models"),
+                "slug_key": "model", "tools": (), "budget_s": 900, "max_attempts": 3,
+            },
+            "audit-claims": {
+                "profile": "claims-audit", "prompt": self._prompt_audit,
+                "adjudicate": self._adjudicate_report,
+                "dest": os.path.join("proposals", "audits"),
+                "slug_key": "audit", "audit": "claims-audit",
+                "tools": ("Read", "Glob", "Grep", "Bash"),
+                "budget_s": 1500, "max_attempts": 2,
+            },
+            "audit-docs-consistency": {
+                "profile": "docs-consistency", "prompt": self._prompt_audit,
+                "adjudicate": self._adjudicate_report,
+                "dest": os.path.join("proposals", "audits"),
+                "slug_key": "audit", "audit": "docs-consistency",
+                "tools": ("Read", "Glob", "Grep", "Bash"),
+                "budget_s": 1500, "max_attempts": 2,
+            },
+        }
 
     def _p(self, *parts):
         return os.path.join(self.root, *parts)
@@ -184,9 +219,32 @@ class AgentSystem:
         picks.sort(key=lambda x: x[0])
         return [(t, d) for _, t, d in picks], skips
 
+    # -------------------------------------------------- supervision (increment 2)
+
+    def _failed_attempts(self, task):
+        return sum(1 for n in task["notes"] if _FAIL_NOTE.match(n))
+
+    def gate(self):
+        """The async human-gate queue: blocked tasks, for the lead, loop never waits."""
+        return sorted((t for t in self._fold_ledger().values()
+                       if t["state"] == "blocked"), key=lambda t: t["created_seq"])
+
+    def reclaim(self, ttl_s=7200):
+        """Return stale agent leases (in_progress, lease note older than ttl) to queued."""
+        reclaimed = []
+        for t in self._fold_ledger().values():
+            if t["state"] != "in_progress" or not t["notes"]:
+                continue
+            m = _LEASE_NOTE.match(t["notes"][-1])
+            if m and time.time() - int(m.group(2)) > ttl_s:
+                self._ledger_cli("set", t["task"], "queued", "--note",
+                                 "stale agent lease reclaimed (run %s)" % m.group(1))
+                reclaimed.append(t["task"])
+        return reclaimed
+
     # -------------------------------------------------- task kind: propose-lattice-model
 
-    def _prompt_lattice_model(self, task, directive):
+    def _prompt_lattice_model(self, task, directive, kind):
         schema = open(self._p("harness", "contracts",
                               "lattice-model.v1.schema.json")).read()
         example = open(self._p("harness", "contracts", "examples",
@@ -218,12 +276,58 @@ class AgentSystem:
             "Output ONLY the JSON document (no prose before or after).",
         ])
 
-    def _adjudicate_lattice_model(self, text):
+    def _adjudicate_lattice_model(self, text, kind):
         doc = _extract_json(text)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
         from lattice_contracts import validate_lattice_model
         validate_lattice_model(doc)                    # ValueError -> REJECTED_CONTRACT
         return doc, "lattice_contracts.validate_lattice_model"
+
+    # -------------------------------------------------- task kinds: audits
+
+    def _prompt_audit(self, task, directive, kind):
+        schema = open(self._p("harness", "contracts",
+                              "audit-report.v1.schema.json")).read()
+        example = open(self._p("harness", "contracts", "examples",
+                               "claims_audit.audit-report.json")).read()
+        params = directive.get("params", {})
+        return "\n".join([
+            "TASK %s: %s" % (task["task"], task["title"]),
+            "",
+            "Parameters:",
+            json.dumps(params, indent=1, sort_keys=True),
+            "",
+            "Run the audit your profile mandates, from the repository root, using ONLY",
+            "your allowed read-only tools.  Then output exactly ONE audit-report@v1",
+            "JSON document with `audit` = %r." % kind["audit"],
+            "Requirements (the validator, not you, decides):",
+            "- verdict_scope is the literal 'advisory' -- you report evidence, you",
+            "  never adjudicate;",
+            "- every finding carries claim / observed / evidence, and the evidence",
+            "  must name the exact command, file or path so any harness can replay it;",
+            "- an empty findings list IS a valid (clean) report -- never invent",
+            "  findings to look useful;",
+            "- `provenance.trail` records what you checked and how;",
+            "- English only; no absolute filesystem paths; no personal information.",
+            "",
+            "The contract schema:",
+            schema,
+            "",
+            "A committed reference example (shape only, not real findings):",
+            example,
+            "",
+            "End your session by outputting ONLY the JSON document (no prose after).",
+        ])
+
+    def _adjudicate_report(self, text, kind):
+        doc = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        from report_contracts import validate_audit_report
+        validate_audit_report(doc)                     # ValueError -> REJECTED_CONTRACT
+        if doc["audit"] != kind["audit"]:
+            raise ValueError("report audit=%r but the task's kind mandates %r"
+                             % (doc["audit"], kind["audit"]))
+        return doc, "report_contracts.validate_audit_report"
 
     # -------------------------------------------------- state advance (committed writers)
 
@@ -236,42 +340,45 @@ class AgentSystem:
 
     # -------------------------------------------------- the step
 
-    def step(self, backend="claude-cli", task_id=None, budget_s=900):
-        """ONE closed loop: schedule -> session -> adjudicate -> advance."""
+    def step(self, backend="claude-cli", task_id=None, budget_s=None):
+        """ONE closed loop: schedule -> lease -> session -> adjudicate -> advance."""
         picks, skips = self.eligible()
         if task_id is not None:
             picks = [(t, d) for t, d in picks if t["task"] == task_id]
             if not picks:
-                raise SystemExit("task %r is not eligible (missing, closed, no/bad "
-                                 "directive, or unmet deps)" % task_id)
+                raise SystemExit("task %r is not eligible (missing, closed, leased, "
+                                 "no/bad directive, or unmet deps)" % task_id)
         if not picks:
             return {"verdict": "NOOP", "skips": skips}
         task, directive = picks[0]
         kind = self.kinds[directive["kind"]]
+        budget = budget_s or kind["budget_s"]
         system_prompt = open(self._p("harness", "generated",
                                      kind["profile"] + ".system.md")).read()
-        task_prompt = kind["prompt"](task, directive)
+        task_prompt = kind["prompt"](task, directive, kind)
 
         run_id = "%s-%d" % (task["task"], int(time.time()))
         run_dir = os.path.join(self.work, "agent_runs", run_id)
         os.makedirs(run_dir, exist_ok=True)
         open(os.path.join(run_dir, "system.md"), "w").write(system_prompt)
         open(os.path.join(run_dir, "task.md"), "w").write(task_prompt)
+        self._ledger_cli("set", task["task"], "in_progress", "--note",
+                         "agent-lease %s started=%d" % (run_id, int(time.time())))
 
         t0 = time.time()
-        text, verdict, detail, doc, adjudicator = None, None, "", None, None
+        text, verdict, detail, doc, adjudicator, model = None, None, "", None, None, None
         try:
-            res = BACKENDS[backend](system_prompt, task_prompt, budget_s)
-            text = res["text"]
-            model = res["model"]
+            res = BACKENDS[backend](system_prompt, task_prompt, budget,
+                                    tools=kind["tools"], cwd=self.root)
+            text, model = res["text"], res["model"]
         except subprocess.TimeoutExpired:
-            verdict, detail, model = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget_s, None
+            verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
         except RunnerError as e:
-            verdict, detail, model = "RUNNER_ERROR", str(e), None
+            verdict, detail = "RUNNER_ERROR", str(e)
         if text is not None:
             open(os.path.join(run_dir, "output.txt"), "w").write(text)
             try:
-                doc, adjudicator = kind["adjudicate"](text)
+                doc, adjudicator = kind["adjudicate"](text, kind)
                 verdict = "ACCEPTED"
             except ParseError as e:
                 verdict, detail = "PARSE_ERROR", str(e)
@@ -283,7 +390,8 @@ class AgentSystem:
                   "run": run_id, "backend": backend, "seconds": seconds,
                   "detail": detail, "skips": skips}
         if verdict == "ACCEPTED":
-            slug = re.sub(r"[^A-Za-z0-9_-]", "-", str(doc.get("model", "proposal")))[:60]
+            slug = re.sub(r"[^A-Za-z0-9_-]", "-",
+                          str(doc.get(kind["slug_key"], "artifact")))[:60]
             rel = os.path.join(kind["dest"], "%s__%s.json" % (task["task"], slug))
             artifact = json.dumps(doc, indent=1, sort_keys=True) + "\n"
             os.makedirs(self._p(kind["dest"]), exist_ok=True)
@@ -307,8 +415,38 @@ class AgentSystem:
             result.update(artifact=rel.replace(os.sep, "/"),
                           manifest=mrel.replace(os.sep, "/"))
         else:
-            self._ledger_cli("note", task["task"],
-                             "agent-run %s: %s -- %s" % (run_id, verdict, detail[:300]))
+            fail_note = "agent-run %s: %s -- %s" % (run_id, verdict, detail[:300])
+            failed = self._failed_attempts(task) + 1
+            if failed >= kind["max_attempts"]:
+                self._ledger_cli("set", task["task"], "blocked", "--note",
+                                 "HUMAN-GATE: %d/%d attempts exhausted; %s"
+                                 % (failed, kind["max_attempts"], fail_note))
+                result["escalated"] = "HUMAN-GATE"
+            else:
+                self._ledger_cli("set", task["task"], "queued", "--note", fail_note)
         open(os.path.join(run_dir, "run.json"), "w").write(
             json.dumps(result, indent=1, sort_keys=True) + "\n")
         return result
+
+    # -------------------------------------------------- the loop (increment 2)
+
+    def loop(self, backend="claude-cli", max_steps=20):
+        """Steps until NOOP, the step ceiling, or a consecutively-failing backend."""
+        out = []
+        reclaimed = self.reclaim()
+        if reclaimed:
+            out.append({"verdict": "RECLAIMED", "tasks": reclaimed})
+        consec_runner_err = 0
+        for _ in range(max_steps):
+            r = self.step(backend=backend)
+            out.append(r)
+            if r["verdict"] == "NOOP":
+                break
+            consec_runner_err = (consec_runner_err + 1
+                                 if r["verdict"] == "RUNNER_ERROR" else 0)
+            if consec_runner_err >= 2:
+                out.append({"verdict": "ABORT",
+                            "detail": "backend failed twice consecutively; stopping "
+                                      "the loop instead of burning attempts"})
+                break
+        return out

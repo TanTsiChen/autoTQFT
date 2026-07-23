@@ -132,6 +132,7 @@ STOPS CLEANLY and returns the partial reduction with finished=false -- every pre
 the trace is an exact bijective transformation, so a budget stop is sound, never an
 error.  The final Inf rung restores the plain fixpoint semantics when budget allows."""
 function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
+                  max_target_terms::Int = 64,
                   budget_s::Float64 = Inf,
                   thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
                   progress = nothing)
@@ -180,18 +181,36 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
                 eliminated[i] && continue
                 any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) && continue
                 length(p) - 1 <= max_terms || continue
-                # power guard + cost gate over the OCCURRENCE set only (|occ| is small)
+                # power guard + cost gate + TARGET-SIZE gate over the OCCURRENCE set
+                # (|occ| is small).  The size gate is the probe #5/#6 lesson: growth
+                # sediments in the RECEIVING generators (max_terms only guards the
+                # substituted expression), and a budget-stop then hands the engine a
+                # "reduced" system hiding gigantic generators -- unrenderable and
+                # unsolvable.  A knife exists to make the system SMALLER: an
+                # elimination that would push any target past `max_target_terms`
+                # (pre-cancellation upper bound) is skipped; the variable simply
+                # stays.  Exactness is untouched either way.
                 mp = 0
                 cost = 0.0
+                grown = false
                 for gj in occ[i]
                     q = gs[gj]; q === nothing && continue
                     gj != gi && (cost += length(q) * (length(p) - 1))
+                    nwith = 0
                     for (m2, _) in q
+                        has = false
                         for (v, k) in m2
-                            v == i && k > mp && (mp = k)
+                            v == i && (has = true; k > mp && (mp = k))
                         end
+                        has && (nwith += 1)
+                    end
+                    if gj != gi &&
+                       (length(q) - nwith) + nwith * (length(p) - 1) > max_target_terms
+                        grown = true
+                        break
                     end
                 end
+                grown && continue
                 mp <= max_pow || continue
                 cost <= thr || continue
                 best = i; bestc = c

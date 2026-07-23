@@ -383,6 +383,7 @@ function solve_pentagon(labels, unit, Nc)
                      flush(stdout)))
             println("presolve: vars ", nvv, " -> ", nvv - length(trace),
                     ", gens ", length(gens), " -> ", length(red),
+                    ", terms ", sum(length(p) for p in red; init = 0),
                     fin ? "" : "  BUDGET-STOP(partial, exact)",
                     inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
             # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
@@ -395,8 +396,27 @@ function solve_pentagon(labels, unit, Nc)
                 name = Dict(i => "y$j" for (j, i) in enumerate(kept))
                 println("presolve: rendering + handing off to msolve (vars=",
                         length(kept), ", gens=", length(red), ")"); flush(stdout)
-                r2 = _msolve_solutions(["y$j" for j in 1:length(kept)],
-                                       [Presolve.sp_to_string(p, name) for p in red])
+                # probe decoupling: AUTOTQFT_MSOLVE_DRYRUN=<path> writes the exact
+                # msolve input file (same format as MSolveEngine.solve_zero_dim) and
+                # stops -- lets the engine stage run separately under an external
+                # memory watchdog after probe #5's whole process group died silently.
+                rendered = Vector{String}(undef, length(red))
+                for (k, p) in enumerate(red)
+                    rendered[k] = Presolve.sp_to_string(p, name)
+                    k % 20000 == 0 && (println("presolve: rendered ", k, "/",
+                                               length(red)); flush(stdout))
+                end
+                dry = get(ENV, "AUTOTQFT_MSOLVE_DRYRUN", "")
+                if dry != ""
+                    open(dry, "w") do fh
+                        write(fh, join(["y$j" for j in 1:length(kept)], ","), "\n0\n",
+                              join(rendered, ",\n"), "\n")
+                    end
+                    println("presolve: DRYRUN msolve input written (vars=",
+                            length(kept), ", gens=", length(red), ")"); flush(stdout)
+                    return nothing
+                end
+                r2 = _msolve_solutions(["y$j" for j in 1:length(kept)], rendered)
                 r2 === nothing && return nothing
                 raw0 = [Dict(kept[j] => sol[j] for j in 1:length(kept)) for sol in r2]
             end

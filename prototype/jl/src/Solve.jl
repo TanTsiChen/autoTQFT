@@ -15,7 +15,9 @@ Pipeline:  pentagon_keys (unknowns) -> pentagon_system (Singular polys) + gauge_
 module Solve
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "SparsePoly.jl"))
+include(joinpath(@__DIR__, "MSolveEngine.jl"))
 using .Verify
+import .MSolveEngine
 import Singular, Nemo, Hecke, JSON
 
 const QQBAR = Nemo.QQBarField()
@@ -125,6 +127,55 @@ function bubble_product(labels, unit, Nc, U, O)
         haskey(U, k) && (bub *= U[k])
     end
     bub
+end
+
+# ---- msolve engine lane (UNTRUSTED alternative 0-dim solver; W1 knife candidate) ----
+
+"evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
+function _eval_coeffs_at(coeffs, tau)
+    acc = QQBAR(0); pw = QQBAR(1)
+    for c in coeffs
+        acc += QQBAR(Nemo.QQ(c isa String ? parse(Rational{BigInt}, c) : Rational{BigInt}(c)))* pw
+        pw *= tau
+    end
+    acc
+end
+
+"""Exact solutions from msolve's rational parametrization: roots of w(t) in QQBar, then
+x_i = -v_i(tau)/(den_i * w'(tau)).  Returns Vector{Dict{Int,QQBarFieldElem}} or `nothing`
+(any surprise, a posdim report, an emptiness CLAIM -- an untrusted engine's "no solutions"
+is NEVER promoted to the EMPTY theorem)."""
+function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
+    r = MSolveEngine.solve_zero_dim(varnames, polys)
+    r.kind == :param || return nothing
+    r.vars == varnames || return nothing                   # order surprise: bail, no guessing
+    n = length(varnames)
+    # which variable is the parameter t: linform == e_j (generic shape) or none (all in params)
+    j = 0
+    if length(r.params) == n - 1
+        nz = [i for (i, c) in enumerate(r.linform) if c != 0]
+        (length(nz) == 1 && r.linform[nz[1]] == 1) || return nothing
+        j = nz[1]
+    elseif length(r.params) != n
+        return nothing
+    end
+    Ry, y = Nemo.polynomial_ring(QQBAR, "y")
+    wpoly = sum(_eval_coeffs_at([c], QQBAR(0)) * y^(k - 1) for (k, c) in enumerate(r.w))
+    sols = Dict{Int,Nemo.QQBarFieldElem}[]
+    for tau in Nemo.roots(wpoly)
+        wp_tau = _eval_coeffs_at(r.wp, tau)
+        iszero(wp_tau) && return nothing                   # non-squarefree surprise: bail
+        vals = Dict{Int,Nemo.QQBarFieldElem}()
+        pos = 0
+        for i in 1:n
+            i == j && (vals[i] = tau; continue)
+            pos += 1
+            coeffs, den = r.params[pos]
+            vals[i] = -_eval_coeffs_at(coeffs, tau) / (QQBAR(Nemo.QQ(Rational{BigInt}(den))) * wp_tau)
+        end
+        push!(sols, vals)
+    end
+    sols
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -274,6 +325,15 @@ function solve_pentagon(labels, unit, Nc)
         catch
             Singular.std(I)
         end
+    end
+    # msolve engine lane (opt-in via AUTOTQFT_PENTAGON_ENGINE=msolve): the UNTRUSTED
+    # proposer path -- solutions reconstructed exactly and individually checker-verified
+    # downstream like every proposal; STRICT (no silent Singular fallback, so benches
+    # measure the engine, not a blend); its emptiness/failure claims -> UNRESOLVED.
+    if get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular") == "msolve"
+        raw = _msolve_solutions(["x$i" for i in 1:length(keys)], string.(gens))
+        raw === nothing && return nothing
+        return [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
     end
     G = _gb(Singular.Ideal(R, gens))
     Singular.dimension(G) == -1 && return Dict{NTuple{6,String},Nemo.QQBarFieldElem}[]  # inconsistent: NO categorification (definitive)

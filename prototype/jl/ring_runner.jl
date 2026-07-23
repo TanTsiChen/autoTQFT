@@ -92,7 +92,8 @@ function main(specpath, outdir)
         ftabs = [Solve.Verify.load_spec(specpath)[4]]
     else
         println("stage: pentagon solve start"); flush(stdout)
-        hb("pentagon_solve", "start")
+        hb("pentagon_solve", "start";
+           engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular"))
         ts = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
         hb("pentagon_solve", "done";
            n = sols isa Union{Tuple,Nothing} ? -1 : length(sols))

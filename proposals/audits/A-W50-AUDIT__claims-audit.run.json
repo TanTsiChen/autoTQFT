@@ -1,0 +1,17 @@
+{
+ "adjudicator": "report_contracts.validate_audit_report",
+ "artifact": "proposals/audits/A-W50-AUDIT__claims-audit.json",
+ "artifact_sha256": "742451fc9dbce7521358be1c88dfa4acd930cd4aac4ccce38ecbdf882b0006a0",
+ "backend": "claude-cli",
+ "kind": "audit-claims",
+ "model": "claude-cli-default",
+ "output_sha256": "c8741a558d8fb9c8818217fa91d2606114c6285bc8e5b882350050642e6b7eb8",
+ "profile": "claims-audit",
+ "prompt_sha256": "e88d091d6d69eaa3035622eb2b5796846dd1b977a23c5a7c83aa93f59af317b6",
+ "run": "A-W50-AUDIT-1784815035",
+ "schema": "agent-run@v1",
+ "seconds": 369.31,
+ "started": 1784815035,
+ "task": "A-W50-AUDIT",
+ "verdict": "ACCEPTED"
+}

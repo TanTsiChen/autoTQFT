@@ -84,8 +84,12 @@ the solver-verifier chain; the DB is the chain's product. Three milestones:
   nothing leaks past genesis.
 
 Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutation theorems —
-the convergence wave enlarged the FR_6_1_0_6 finding from 12 to 20 broken entries), the
-blind production run mid-flight; out-of-window rows awaiting per-row boundary annotation (the
+the convergence wave enlarged the FR_6_1_0_6 finding from 12 to 20 broken entries); the
+blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5_011 solved
+with braidings, 12 NOCAT theorems; the 75-ring unresolved tail = the named wall set,
+64 TIMEOUT + 11 memory-wall RUNNER_ERROR, quarantined and routed to the knife line by the
+lead's 2026-07-23 stop ruling — full-std budget-doubling rejected, capabilities not
+compute); out-of-window rows awaiting per-row boundary annotation (the
 452-row repair, now with the correct vocabulary).
 
 **PRODUCTION vs VALIDATION — the five firewalls (the lead's question, 2026-07-22):**

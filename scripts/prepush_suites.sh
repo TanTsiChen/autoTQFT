@@ -22,4 +22,6 @@ for t in db_schema_test.py run_manifest.py negative_test.py metamorphic_test.py 
     echo "suite: $t"
     "$PY" "$t"
 done
+echo "suite: agent_system_test.py"
+"$PY" ../harness/system/agent_system_test.py
 echo "prepush suites: ALL PASS"

@@ -1,0 +1,67 @@
+{
+ "boundary": {
+  "type": "periodic"
+ },
+ "couplings": {
+  "D2": "(5+sqrt(5))/2",
+  "Jp": -1,
+  "Jv": -1,
+  "d_tau": "(1+sqrt(5))/2"
+ },
+ "dimension": {
+  "spatial": 2
+ },
+ "hilbert": {
+  "dof": "Fibonacci string label in {1, tau} on each edge of the honeycomb lattice",
+  "site_dim": 2
+ },
+ "lattice": {
+  "cell_sites": [
+   "e0",
+   "e1",
+   "e2"
+  ],
+  "type": "honeycomb",
+  "vectors": [
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.5,
+    0.8660254037844386
+   ]
+  ]
+ },
+ "model": "levin-wen-fibonacci",
+ "provenance": {
+  "proposer": "proposer profile (R-search lane), Claude Fable 5 via the autoTQFT agent harness; task A-LW-001",
+  "trail": "Target fixed by task: Levin-Wen string-net with Fibonacci input category on the honeycomb lattice. Lattice choice: Levin-Wen requires a trivalent graph; the honeycomb is the canonical trivalent 2d lattice (three edges e0, e1, e2 per unit cell of the triangular Bravais lattice); resolving a square lattice into trivalent vertices was considered and rejected as non-canonical for this reference construction. Hilbert space: one two-state degree of freedom per edge with labels {1, tau}, since Fib has two simple objects; site_dim = 2. Hamiltonian: the standard commuting-projector form H = Jv * sum_v Qv + Jp * sum_p Bp with Jv = Jp = -1 so that ground states satisfy Qv = Bp = 1. Qv projects the three edge labels at vertex v onto Fibonacci-fusion-admissible triples (tau x tau = 1 + tau; admissible triples: (1,1,1), permutations of (1,tau,tau), and (tau,tau,tau)). Bp = sum_s (d_s/D2) Bp_s over s in {1, tau} with d_1 = 1, d_tau = phi = (1+sqrt(5))/2 and D2 = 1 + phi^2 = (5+sqrt(5))/2; Bp_tau inserts a tau loop in plaquette p and resolves it into the edge labels via the Fibonacci F-symbols (the unique unitary pentagon solution up to gauge, with entries among 1, 1/phi, 1/sqrt(phi) and -1/phi), acting on the 6 boundary edges of the hexagon conditioned on its 6 outer legs -- hence the plaquette selector including outer legs, 12 edges total. Extended string-net generalizations (tails, non-self-dual or multiplicity bookkeeping) were considered and are unnecessary here: Fib is unitary, multiplicity-free and self-dual. Boundary: periodic, so the torus ground space realizes the full anyon content (ground-state degeneracy 4). Symmetries are nominations only: closed tau string operators W_tau(C) form a non-invertible 1-form symmetry expected to commute with H, plus the two lattice translations; all await the downstream mechanical commutator check ([H,S] = 0). Expected correspondence: the Drinfeld center Z(Fib) = Fib boxtimes Fib-reverse, i.e. doubled Fibonacci, with 4 anyon types {1, tau, taubar, tau-taubar}, total quantum dimension squared ((5+sqrt(5))/2)^2, and chiral central charge c = 14/5 - 14/5 = 0, consistent with a commuting-projector (achiral) model and with the Fibonacci UMTC object already validated by the chain (c = 14/5 per chirality)."
+ },
+ "schema": "lattice-model@v1",
+ "symmetries_nominated": [
+  "fib_tau_wilson_loop_noninvertible_1form",
+  "translation_a1",
+  "translation_a2"
+ ],
+ "terms": [
+  {
+   "coupling": "Jv",
+   "name": "vertex",
+   "operator": "Qv = proj(fib_admissible(a, b, c), star(v))",
+   "support": {
+    "kind": "star",
+    "selector": "edges_at_vertex(v)"
+   }
+  },
+  {
+   "coupling": "Jp",
+   "name": "plaquette",
+   "operator": "Bp = sum(s in {1, tau}, (d(s)/D2) * Bp_s(p; F_fib))",
+   "support": {
+    "kind": "plaquette",
+    "selector": "edges_of_plaquette(p) union outer_legs(p)"
+   }
+  }
+ ]
+}

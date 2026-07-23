@@ -1,0 +1,17 @@
+{
+ "adjudicator": "lattice_contracts.validate_lattice_model",
+ "artifact": "proposals/lattice_models/A-LW-001__levin-wen-fibonacci.json",
+ "artifact_sha256": "1cfe825d7e0b2fd6fb141ad282752b7c807dd37fe0543768e5d5623f38527377",
+ "backend": "claude-cli",
+ "kind": "propose-lattice-model",
+ "model": "claude-cli-default",
+ "output_sha256": "8216f5e2130750def3fd847ed600d73b41af7a0606343d844cf6d6f90b48031c",
+ "profile": "proposer",
+ "prompt_sha256": "aaffb9e7e6fbfb5b176da69a1a27cd09a635fb5d15a6037d54a14105d7dd0698",
+ "run": "A-LW-001-1784765721",
+ "schema": "agent-run@v1",
+ "seconds": 328.31,
+ "started": 1784765721,
+ "task": "A-LW-001",
+ "verdict": "ACCEPTED"
+}

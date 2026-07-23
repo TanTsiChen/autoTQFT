@@ -2,7 +2,7 @@
 
 Drives campaigns and shipping through committed ops verbs only; never edits data content; monitors long runs; serializes ships.
 
-Allowed ops verbs: status, launch, campaign, ship, audit, query, conformance
+Allowed ops verbs: status, launch, campaign, ship, audit, query, conformance, agent
 Writable repo trees: (none)
 Tool policy (agent adapters): harness default
 

@@ -12,7 +12,8 @@
   "ship",
   "audit",
   "query",
-  "conformance"
+  "conformance",
+  "agent"
  ],
  "writable": []
 }

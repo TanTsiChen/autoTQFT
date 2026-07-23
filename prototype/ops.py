@@ -19,6 +19,10 @@ Verbs:
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED
                                   committed reports for conclusions (the lead's ruling)
+  agent next | step | enqueue     the autonomous work loop, increment 1 (scheduler over
+                                  ledger `exec:` tasks -> untrusted executor backend ->
+                                  mechanical adjudication -> ledger advance; design owner
+                                  docs/design/agent-system.md)
 
 Registry: <work>/campaigns.json (durable operational state, not canon).
 Env manifest: assembled mechanically -- depot=<work>/depot, project=repo prototype/jl,
@@ -251,6 +255,35 @@ def cmd_conformance(_args):
     raise SystemExit(0 if ok else 1)
 
 
+def cmd_agent(args):
+    sys.path.insert(0, os.path.join(REPO, "harness", "system"))
+    import agent_system
+    s = agent_system.AgentSystem()
+    if args.action == "next":
+        picks, skips = s.eligible()
+        for t, d in picks:
+            print("%-12s %-24s %s" % (t["task"], d["kind"], t["title"]))
+        for tid, reason in skips:
+            print("%-12s SKIP %s" % (tid, reason))
+        if not picks:
+            print("NOOP: no eligible agent task")
+    elif args.action == "step":
+        r = s.step(backend=args.backend, task_id=args.id, budget_s=args.budget)
+        print(json.dumps(r, indent=1, sort_keys=True))
+        raise SystemExit(0 if r["verdict"] in ("ACCEPTED", "NOOP") else 1)
+    elif args.action == "enqueue":
+        if not (args.id and args.title and args.kind):
+            raise SystemExit("enqueue needs: agent enqueue <id> <title> --kind K "
+                             "[--param k=v ...]")
+        params = dict(p.split("=", 1) for p in (args.param or []))
+        note = "exec: " + json.dumps({"kind": args.kind, "params": params},
+                                     sort_keys=True)
+        r = _sh([sys.executable, os.path.join(REPO, "scripts", "task_ledger.py"),
+                 "add", args.id, args.title, "--note", note])
+        print((r.stdout + r.stderr).strip())
+        raise SystemExit(r.returncode)
+
+
 def cmd_query(args):
     db = os.path.join(REPO, "kb", "index.sqlite")
     con = sqlite3.connect("file:%s?mode=ro" % db, uri=True)    # READ-ONLY enforced
@@ -273,13 +306,20 @@ def main():
     p.add_argument("-m", "--message", required=True); p.add_argument("files", nargs="+")
     sub.add_parser("audit")
     sub.add_parser("conformance")
+    p = sub.add_parser("agent")
+    p.add_argument("action", choices=["next", "step", "enqueue"])
+    p.add_argument("id", nargs="?"); p.add_argument("title", nargs="?")
+    p.add_argument("--kind"); p.add_argument("--param", action="append")
+    p.add_argument("--backend", default="claude-cli",
+                   choices=["claude-cli", "openai-compat", "fake"])
+    p.add_argument("--budget", type=int, default=900)
     p = sub.add_parser("query")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--sql"); g.add_argument("--report", choices=sorted(REPORTS))
     args = ap.parse_args()
     {"status": cmd_status, "launch": cmd_launch, "campaign": cmd_campaign,
      "ship": cmd_ship, "audit": cmd_audit, "query": cmd_query,
-     "conformance": cmd_conformance}[args.verb](args)
+     "conformance": cmd_conformance, "agent": cmd_agent}[args.verb](args)
 
 
 if __name__ == "__main__":

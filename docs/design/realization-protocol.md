@@ -72,10 +72,19 @@ two-segment: bulk exactly solvable (the 3+1d WW Hamiltonian is ALGORITHMIC from 
 entry's certified F/R data — our own catalogue feeds the construction) + boundary
 identification measured (boundary Hamiltonian choice and its phase diagram live in the
 measured lane; anomaly matching pins WHERE the target order lives, not that a given
-boundary term realizes it).  Why admitted: (1) it is theorem-grade realization
-knowledge the classifier discipline must record, and it makes the beyond-region
-certified column non-empty — every chiral entry upgrades from named-deferred to
-WW-boundary-realized(bulk-exact, boundary-pending); (2) it completes the GRADED
+boundary term realizes it).  **Half-certificate semantics (lead ruling, 2026-07-24):
+the certified-REALIZATION column requires the FULL two-segment certificate — a
+bulk-only state is NOT a realization.** The bulk segment gets its own name as the
+true thing it certifies: `WW-bulk-constructed` — "entry E's WW bulk is constructed
+and exactly solvable" is a certifiable CONSTRUCTION fact (algorithmic from certified
+F/R data, commutation machine-checkable; effectively a theory-side claim). On the
+completeness map it appears as a SCAFFOLDING annotation on a still-named-deferred
+entry, never as tier certification; `WW-boundary-realized` is claimable only with
+the boundary identification measured.  Why admitted: (1) it is theorem-grade
+realization-relevant knowledge the classifier discipline must record — every chiral
+entry gains the certified-construction scaffold `WW-bulk-constructed` (the
+certified-REALIZATION column itself stays empty until boundaries are measured);
+(2) it completes the GRADED
 CHIRAL-CONTROL LIST (corrected 2026-07-24 — two earlier "only" claims, here and in
 §7, were both overclaims): (i) the free-Majorana family — exactly solvable, covers
 the 16-fold way at c = nu/2; (ii) FQH pseudopotential parent Hamiltonians —

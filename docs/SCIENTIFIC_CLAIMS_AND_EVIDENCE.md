@@ -27,7 +27,10 @@ The database MUST preserve these distinctions. A user-facing summary MAY be conc
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY**
 describe candidate policy in this draft. They become binding only for the
-referenced L0/L1 version after it is `RELEASED`.
+referenced L0/L1 version after it is `RELEASED`. *[Normativity regime,
+2026-07-24 (docs/DOCUMENTATION.md): the L0/L1-release trigger is retired —
+bindingness = mechanical enforcement; releases are versioned-schema events
+through the rule-evolution gate.]*
 
 ## 2. Epistemic layers
 
@@ -52,9 +55,11 @@ No transition between these layers is implicit. In particular:
 ## 3. The proposition is the unit of verification
 
 Every machine-specified claim MUST identify the exact proposition being evaluated and MUST
-conform to the immutable `ScientificClaim` envelope in
-[CORE_MODEL.md](CORE_MODEL.md); this policy does not define a second claim
-schema. In particular, the canonical fields encode the subject, versioned
+conform to the `ScientificClaim` envelope in
+[CORE_MODEL.md](CORE_MODEL.md) — *immutable only upon release through the
+rule-evolution gate; until then both documents are drafts and conformance is
+design-intent (normativity regime, 2026-07-24)* — this policy does not define a
+second claim schema. In particular, the canonical fields encode the subject, versioned
 proposition and parameters, subject/domain scope, logical quantifier,
 assumptions, outcome scheme and payload, method, evidence, dependencies,
 producer, and provenance. Reviews, disputes, lifecycle, evidence-validity,

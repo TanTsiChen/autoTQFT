@@ -28,7 +28,10 @@ but it MUST preserve the logical guarantees below.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
 candidate requirements in this draft and become binding only when the
-referenced L1 integrity contract is `RELEASED`. Schema-valid ingestion is not
+referenced L1 integrity contract is `RELEASED`. *[Normativity regime,
+2026-07-24 (docs/DOCUMENTATION.md): the L1-release trigger is retired —
+bindingness = mechanical enforcement; releases are versioned-schema events
+through the rule-evolution gate.]* Schema-valid ingestion is not
 scientific verification; it only makes a well-formed record durable.
 
 `CommitReceipt` in this document always means a knowledge-ledger atomic-write

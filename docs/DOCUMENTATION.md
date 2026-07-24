@@ -13,6 +13,19 @@ High-level prose builds a shared mental model. Exact definitions belong in
 machine-readable contracts and tests. Dynamic scientific or task state belongs
 in structured records and generated views as those systems become available.
 
+## Normativity regime (lead ruling, 2026-07-24)
+
+One rule, repo-wide: **bindingness = mechanical enforcement**. A requirement is
+BINDING if and only if a committed validator, hook, or gate enforces it
+(prototype/db_schema.py and the schema validators, the data-path and privacy
+guards, the pre-push gate, the coverage audit). Prose MUST/SHOULD in any
+document is DESIGN-INTENT until its enforcement mechanism lands. The earlier
+per-document "binding when the referenced L0/L1 version is RELEASED" trigger is
+RETIRED (it was never defined, and L0/L1 collided with the verifier-ladder
+vocabulary): contract releases happen as versioned schema releases through the
+rule-evolution gate — the pattern already operating (spec@v2, kb-entry@v2).
+Draft prose contracts become immutable references only upon such a release.
+
 ## Document types
 
 | Type | Purpose | Primary audience | Expected form |

@@ -4,6 +4,8 @@
 **Status:** draft scientific-contract candidate; not released
 **Purpose:** explore typed boundaries from fusion rules through lattice targets
 
+*[Normativity regime, 2026-07-24 (docs/DOCUMENTATION.md): the MUST/SHOULD keywords in this draft are DESIGN-INTENT — binding only where a committed validator/hook/gate enforces them; the document becomes an immutable reference only upon versioned release through the rule-evolution gate.]*
+
 Scope: scientific type boundaries, the initial categorical lane, construction
 claims, exact completion problems, topological data, and lattice-realization
 targets

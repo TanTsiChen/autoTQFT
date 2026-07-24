@@ -427,22 +427,28 @@ braiding or a canonical ribbon structure may replace direct equations only via
 a theorem-application certificate whose applicability premises are checked.
 
 Pseudo-unitarity is a verified classification predicate (ADR 0011), distinct
-from and weaker than the full unitarizability of §4.2. The modular profile
-evaluates two **gauge-invariant** exact predicates *intrinsically*, without a
+from and weaker than the full unitarizability of §4.2. The contract names two
+**gauge-invariant** exact predicates, evaluated *intrinsically*, without a
 supplied dagger structure or a solved existential: (i) the categorical dimension
 $|d_a|$ read from the associator bubble $[F^{a a^* a}_a]_{\mathbf 1,\mathbf 1}$
 equals the Frobenius–Perron dimension — tested through the gauge-invariant
 product $\mathrm{bubble}(a)\,\mathrm{bubble}(a^*)$, so the Frobenius–Schur
-$\pm1$ remains a legitimate invariant — and (ii) the braiding is unitarisable,
-tested through the gauge-invariant monodromy $|R^{ab}_c\,R^{ba}_c| = 1$. These
-two predicates are evaluated on every modular object and recorded as its
-pseudo-unitarity classification flag: flag true ⇒ classified pseudo-unitary
-(the UMTC branch); flag false ⇒ classified non-unitary MTC (e.g. Yang–Lee) — a
-catalogue entry, never a rejection.
-This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential:
-the two predicates are read in the presented gauge (unitary for standard and
-solver-produced presentations), and that a unitary gauge exists for an
-*arbitrary* presentation — full unitarizability, the `EXISTS`
+$\pm1$ remains a legitimate invariant — and (ii) the **monodromy-modulus
+condition** $|R^{ab}_c\,R^{ba}_c| = 1$, a gauge-invariant NECESSARY condition
+for a unitary braiding (corrected 2026-07-24: the earlier name "the braiding is
+unitarisable" overstated what the test establishes). **Implementation status
+(2026-07-24): the IMPLEMENTED classification flag is predicate (i) alone**
+(`prototype/jl/src/Verify.jl`: pseudo_unitary ⇔ $|d_{cat}|=d_{FP}$ per label);
+predicate (ii) is a registered contract-level strengthening, pending
+implementation — this document must not claim it runs. Flag true ⇒ classified
+pseudo-unitary (the UMTC branch); flag false ⇒ classified non-unitary MTC
+(e.g. Yang–Lee) — a catalogue entry, never a rejection.
+This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential
+for the plain reason that NECESSITY is not EXISTENCE (corrected 2026-07-24: an
+earlier sentence attributed the gap to gauge-dependent reading — wrong, both
+quantities are genuinely gauge-invariant): the predicates are necessary
+conditions that neither construct nor certify a dagger structure, and that a
+unitary gauge exists — full unitarizability, the `EXISTS`
 `CompletionProblemSpec` of §4.2 — is a separate, stronger claim that is not
 discharged by these checks and remains an explicit recorded residual. The
 `UnitaryModularTensorCategoryProfile` (modular predicates plus a compatible

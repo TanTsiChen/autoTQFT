@@ -169,6 +169,54 @@ miss kills that construction only, sibling constructions stay live.  (d) The val
 map is naturally compatible: it records each construction's measured competence
 domain, never "which ET is true".
 
+**ET design CONVERGED (co-design with the lead, closed 2026-07-24).**  The master
+invariant, the lead's fixed point: **ET existence, absence, or quality NEVER affects
+whether a lattice model is verified, nor the confidence tier of the verification** —
+everything in this track operates strictly outside the adjudication chain.  ET is
+BIDIRECTIONAL: descent artifacts (topo data -> ET -> lattice; generative) and ascent
+artifacts (lattice -> ET; explanatory support and transfer) are distinct roles of the
+same artifact type.
+
+Six misleading channels, each with a named defense: (1) reading bias -> blinding
+(extraction never sees ET predictions); (2) diagnostic-coverage bias -> the RV battery
+is a FIXED model-independent protocol and identification is classification against the
+WHOLE catalogue, never "is it the predicted entry" — ET never narrows the hypothesis
+space (the mirror of verifier-as-classifier); (3) scaling-form contamination ->
+extrapolation forms belong to the versioned theory-free protocol, never per-model ET
+input; (4) excuse supply -> NO RETROACTIVE IMMUNIZATION: predictions pre-register in
+the P2 dossier; a post-miss reconciliation enters only as a NEW conjecture with its
+own falsifier and the miss stands on the record; measurement-side invalidation (by
+instrument-INTERNAL diagnostics only) voids the comparison instead — ETs never take
+the blame for instrument failures and never escape their own; (5) identity slippage ->
+MODEL PASSPORT SEPARATION: a model's passport holds measured facts only (provenance to
+measurement artifacts); ET-attributed properties live in the ET artifact under
+hop-grade labels; every report claim carries a provenance class, lintable; mixed
+inferences are ET-attributed by weakest-link contamination; (6) learned-prior
+selection bias -> an ET-guided proposal history makes the measured corpus
+ET-conditioned, and priors learned from it inherit the coverage bias invisibly:
+defenses are the EXPLORATION FLOOR (the direct/blind lane keeps a guaranteed budget
+share) and mandatory training-corpus composition labels on any learned prior.  The
+PRE-HOC/POST-HOC asymmetry binds throughout: ET estimates may pre-register into
+measurement PLANNING (tractability, whether/where/what size); a completed
+measurement's validity is judged ONLY by instrument-internal diagnostics — ET
+agreement never enters; pre-hoc warnings stay on file for humans, never in verdicts.
+
+**The lane experiment — ET's generative value is not settled a priori; it is made
+MEASURABLE (the closure ruling).**  The historical dominance of ET-guided
+construction carries survivorship bias AND an evaluation-cost bias: in the literature
+era, evaluating one lattice model cost a thesis, so ET navigation was mandatory; the
+mechanical RV pipeline collapses that price, so history over-weights ET.  Design: TWO
+proposal lanes — ET-guided and direct/blind — each with a guaranteed budget floor
+(the exploration floor doubles as the control arm); pre-registered per-class metrics
+(hits per unit compute, time-to-first-hit, split by target class: Abelian /
+non-Abelian, Witt-trivial / beyond); a budget controller follows measured track
+records with the floor as guardrail.  "Descent through ET is the better route to good
+lattice models" — and its sharper form, "ET is the only entry-specific prior source
+in the beyond region" — are HYPOTHESES this experiment adjudicates, never design
+premises.  Both failure modes the lead named (dying at the ET construction; a crude
+ET misleading proposals into regions that look good in ET and measure badly) are
+exactly what per-lane scoring detects and prices, continuously.
+
 **Exact solvability, the three-tier stance (refined 2026-07-24)**: (i) NEW solvable
 FRAMEWORKS beyond LW/QD are not a search target — that would demand human heuristic
 input beyond the current research frontier and a Lean/E4 line for framework-level

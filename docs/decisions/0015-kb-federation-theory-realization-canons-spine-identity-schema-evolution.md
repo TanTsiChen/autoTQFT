@@ -45,7 +45,11 @@ its schema regenerates at will.
 ### D3 — Stable SPINE identity is a prerequisite for correspondence
 
 Current ids are corpus-relative and pre-dedup (`AW:<ring>/<cat>`, `SOLVED:<ring>/<k>`). Edges must
-anchor on canonical OBJECT identity: a content-derived **spine id** per R3 gauge class (kernel-
+anchor on canonical OBJECT identity: *[granularity refined by ADR 0016 D1/D5
+(same date): the spine id is the content hash of the COARSER `Aut(N) ⋉ Gauge`
+ORBIT; the R3 gauge-class kernel-invariant machinery is a COMPONENT of the orbit
+construction, not the identity itself (0016 D2: gauge classes alone do not decide
+membership). The implementation (prototype/jl/src/Spine.jl) follows 0016.]* a content-derived **spine id** per R3 gauge class (kernel-
 invariant machinery, GaugeClasses.jl), with orbit and reverse-pair relations recorded alongside.
 Entries carry spine membership; edges point at spine ids only. This promotes the KB-side R3-dedup
 materialization (already queued with the braided-children ingestion wave) to a prerequisite of the

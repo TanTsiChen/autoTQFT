@@ -14,6 +14,8 @@ defines an ENTRY, version it, and say what the others become.
 ## Decision
 
 **D1. Entry granularity (equivalence@v1): orbits under `Aut(N) ⋉ Gauge`.**
+*[D1/D5 refine ADR 0015 D3's spine-id granularity phrasing ("per R3 gauge
+class") to the orbit level — cross-reference added 2026-07-24.]*
 A THEORY-side parent entry is an equivalence class of certified pairs `(N, F)` under relabeling
 by ring automorphisms composed with gauge transformations; a braided child entry is a class of
 `(N, F, R)` under the same group acting on both tables.

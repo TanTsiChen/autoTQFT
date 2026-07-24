@@ -69,6 +69,12 @@ release is a point in the product of the three axes; the axes advance independen
 
 ### D4 — Master ordering: theory-complete → realization side → demand-pulled extensions
 
+*[Namespace ruling, 2026-07-24: the realization stages below are canonically
+**RS1/RS2/RS3** — the bare R1/R2/R3 labels collide with the verifier
+decision-station names (R1–R5) used in D3.1 of this same document and
+project-wide (code, certificates, KB grades). Original text preserved below;
+read "R1 ·" as RS1, "R2 ·" as RS2, "R3 ·" as RS3.]*
+
 This confirms 0007's loop order and fixes the program sequence:
 
 - **After D3's bar, activate the realization track** per 0004/0005 (lattice = the primary realization):

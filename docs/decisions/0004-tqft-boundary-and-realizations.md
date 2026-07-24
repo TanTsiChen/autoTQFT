@@ -82,7 +82,14 @@ dynamical effective action beyond topological data is neither needed nor claimed
 
 ### 4. The exact-solvability boundary governs the reachable evidence
 
-- **Exactly-solvable (commuting-projector) lattice ⟺ non-chiral (`c = 0`):** the
+- **Exactly-solvable (commuting-projector) lattice ⟺ non-chiral (`c = 0`):** *[Correction, 2026-07-24: the "⟺" is too strong, and the statement is scoped
+  STRICTLY to (2+1)d. Theorem directions: (2+1)d commuting-projector ⇒ c = 0
+  (Kapustin-Fidkowski); Witt-trivial ⇒ commuting-projector realizable (LW). The
+  converse fails — c = 0 Witt-NONTRIVIAL classes are not Drinfeld centers and admit
+  no known commuting-projector model; "commuting-projector ⇒ Witt-trivial" is only
+  partially established. The (2+1)d restriction is essential: a 3+1d Walker-Wang
+  bulk is commuting-projector and hosts a chiral c ≠ 0 boundary (the admitted
+  WW-boundary tier, docs/design/realization-protocol.md).]* the
   lattice→object relation is an exact algebraic **theorem** (the model's
   topological order = the Drinfeld center `Z(𝒞)` / quantum double), hence
   **Lean-verifiable** — an **L1** exact construction claim. Example: toric code ↔
@@ -130,6 +137,8 @@ NUMERICALLY_SUPPORTED        scoped numerics (TEE, degeneracy, S/T, c), L3 floor
   < rigorous neighbourhood   formalized stability (e.g. Bravyi–Hastings–Michalakis)
                                over a phase — an L1 claim
   < exactly-solvable bridge  the Lean L1 apex (commuting-projector ⟺ c = 0)
+    *[see the 2026-07-24 correction in §4: strictly (2+1)d, and only the two
+    theorem directions — the biconditional is retracted]*
 ```
 
 Each object/realization is carried to its **highest reachable** rung

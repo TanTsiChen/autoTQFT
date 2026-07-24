@@ -143,22 +143,34 @@ frozen hypothesis set × robust across the registered analyses × adequate data 
 snapshot, analysis family, sizes) and is never promoted to an exact proof. An
 exact lattice-construction theorem, if one exists, is a separate L1 claim.
 
-**(3c) effective-theory consilience** — an optional strengthening of the L3
-inference beyond the numerical axes alone, per
-[ADR 0004](decisions/0004-tqft-boundary-and-realizations.md):
+**(3c) effective-theory consilience — DEMOTED to companion-evidence ANNOTATIONS
+(lead ruling 2026-07-24; supersedes the ADR 0004 framing).** The converged ET design
+(design/realization-protocol.md, master invariant) rules that effective-theory
+existence or quality NEVER affects whether a result is verified nor its confidence
+tier: the L3 grade is decided by the numerical axes (3a/3b) ALONE — the numerical
+floor is also the ceiling. The two names below survive as ANNOTATIONS recording
+true facts about companion evidence (they feed the ET artifact's track record and
+the argument-path archive), never as grade modifiers:
 
-| Rung | Achieved when |
+| Annotation | Records that |
 |---|---|
-| `NUMERICALLY_SUPPORTED` | (3a) established and (3b) at its top — the numerical floor above |
-| `EFT_CORROBORATED` | additionally, a rigid effective action (Chern–Simons / BF / K-matrix …) reproduces the measured invariants **including the discriminating ones** (chiral central charge, edge), tying independent observables into one over-constrained structure |
-| `EFT_DERIVED` | additionally, that action is produced by a **machine-checked derivation** through an audited paradigm kernel (`paradigm@v`: parton, flux-attachment/CSGL, coupled-wire, …) applied to declared ansatz data, with the non-rigor quarantined to two explicit, numerically-tested premises: the paradigm+ansatz choice and the faithfulness of the mean-field to H's IR |
+| `NUMERICALLY_SUPPORTED` | (3a) established and (3b) at its top — the numerical L3 grade itself |
+| `EFT_CORROBORATED` *(annotation)* | a rigid effective action (Chern–Simons / BF / K-matrix …) reproduces the measured invariants **including the discriminating ones** (chiral central charge, edge), tying independent observables into one over-constrained structure |
+| `EFT_DERIVED` *(annotation)* | that action is produced by a **machine-checked derivation** through an audited paradigm kernel (`paradigm@v`: parton, flux-attachment/CSGL, coupled-wire, …) applied to declared ansatz data, with the non-rigor quarantined to two explicit, numerically-tested premises: the paradigm+ansatz choice and the faithfulness of the mean-field to H's IR |
 
-These stay within L3: **non-proof, scope-bound, never `VERIFIED`.** `EFT_DERIVED`'s
-faithfulness premise is its irreducible ceiling — an L3 residual analogous to the
-§7 crosswalk, but **per-result and physical** rather than per-profile and
-reviewed. Where the lattice is **exactly solvable** (commuting-projector ⟺
-`c = 0`), the lattice→object relation is instead a **theorem** and moves to **L1**
-(the Drinfeld-center / quantum-double construction bridge), not L3. The paradigm
+Annotations stay outside the grade: **non-proof, scope-bound, never `VERIFIED`,
+never grade-raising.** `EFT_DERIVED`'s faithfulness premise is its irreducible
+epistemic residual — recorded in the annotation, invisible to the grade. Where the lattice realizes a **Witt-trivial** entry via the LW/QD construction, the
+lattice→object relation is instead a **theorem** and moves to **L1** (the
+Drinfeld-center / quantum-double construction bridge), not L3. *(Corrected
+2026-07-24 — the earlier "commuting-projector ⟺ c = 0" biconditional was wrong.
+The theorem structure, STRICTLY IN (2+1)d: commuting-projector ⇒ c = 0
+(Kapustin-Fidkowski); Witt-trivial ⇒ commuting-projector realizable (LW). The
+converse fails: c = 0 does not imply a commuting-projector realization (c = 0
+Witt-NONTRIVIAL classes are not Drinfeld centers), and "commuting-projector ⇒
+Witt-trivial" is itself only partially established. The (2+1)d restriction is
+essential: a 3+1d Walker-Wang bulk is commuting-projector and hosts a chiral
+c ≠ 0 boundary — see design/realization-protocol.md.)* The paradigm
 kernels are part of the released rule/checker library whose growth raises the
 reachable ceiling (§6); an unformalized paradigm is a first-class **blocker**.
 

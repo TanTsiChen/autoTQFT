@@ -23,6 +23,7 @@ dynamic scientific state will come from structured records and generated views.
 | What has been completed, what is active and what comes next? | [Roadmap](ROADMAP.md) (stage map); [Project status](../STATUS.md) (finer phase history) |
 | In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
+| How do I take over this project — science, design arc, working style? | [Handover](HANDOVER.md) |
 | How are documents organized and written? | [Documentation guide](DOCUMENTATION.md) |
 | How do I change, validate, commit or push the repository? | [Contributing](../CONTRIBUTING.md) |
 

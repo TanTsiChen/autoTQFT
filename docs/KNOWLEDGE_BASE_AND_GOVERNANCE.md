@@ -445,12 +445,30 @@ as one of:
 - an entity merge/split proposal.
 
 The action MUST record the actor, rationale, evidence, and affected downstream
-records. High-impact actions, including releasing a scientific contract,
-retracting a profile-qualified catalog entry, changing an equivalence
-identification, altering a benchmark's gold label, changing strict-view
-admission, or approving privacy deletion, MUST satisfy a registered risk-tier
-review policy. The policy identifies independent reviewer or quorum
-requirements and rejects unauthorized self-approval.
+records. High-impact actions route by CLASS (rewritten 2026-07-24, lead ruling —
+the earlier single "risk-tier review policy" with independent-reviewer/quorum
+requirements conflated three unlike classes and contradicted the constitution's
+two-gate design):
+
+- **Rule/contract-level** (releasing a scientific contract; changing the
+  equivalence CONVENTION or any verification rule): the rule-evolution human
+  gate — held by the scientific lead, single-human BY DESIGN.
+- **Entry-level** (retracting a profile-qualified catalog entry; changing a
+  specific entry's equivalence identification; altering a benchmark's gold
+  label; strict-view admission): NEVER a human-reviewed act. Entries are
+  mechanical products of released rules; a retraction or re-identification is a
+  re-verification / supersession EVENT flowing through the event-sourced write
+  protocol, machine-attested, triggered by a rule release or a bug fix — humans
+  change RULES, never individual verdicts (the constitution's LLM/human verdict
+  boundary applies to both).
+- **Administrative** (privacy/legal deletion): executed by the operator,
+  tombstoned per the deletion clause below.
+
+External contributors change NOTHING about this structure (lead ruling,
+2026-07-24): contributions arrive as PRs, and the FINAL reviewer and the merge
+action are the scientific lead's, permanently — no quorum, no independent-review
+board, at any scale. Entry-level operations stay mechanical permanently (that is
+the autonomy architecture, not a staffing accident).
 
 Administrative deletion is reserved for legal, privacy, or security requirements. A
 tombstone MUST remain whenever permitted, explaining that an artifact existed and why

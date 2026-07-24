@@ -899,6 +899,14 @@ UnitaryFusionCategoryProfile
   -> UnitarySuperModularCategoryProfile
 ```
 
+*[Scope ruling, 2026-07-24: the super-modular / slightly-degenerate profiles are
+v1 CLASSIFICATION content — a super-modular category (Müger center sVec) is a
+well-defined BOSONIC categorical object, a node in the classifier's type lattice
+reachable by the det S = 0 branch today, and enumeration produces such objects
+naturally. What is Stage-II is the FERMIONIC INTERPRETATION layer: the spin-TQFT
+bridge, 16-fold-way quotients, and fermionic realization profiles. Classify now,
+interpret later.]*
+
 The arrows mean logical prerequisites, not automatic inference from the node
 above. For example, braiding does not imply unitarity, and sphericality does not
 imply unitarity. A profile may require predicates from more than one branch. A

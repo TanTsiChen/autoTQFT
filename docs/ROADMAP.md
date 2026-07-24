@@ -197,7 +197,11 @@ EXPERIMENT adjudicates ET's generative value — never a premise).
 
 Fermionic first (likely; fermionic FQH is the registered demand-driver — the bosonic-FQH
 calibration pillar stays inside Stage I, electrons do not), then further well-defined
-profiles. Each extension = a profile-registry addition on BOTH sides (the fermionic
+profiles. Clarified 2026-07-24: "fermionic" here means the INTERPRETATION and
+REALIZATION layers (spin-TQFT bridge, 16-fold-way quotients, fermionic lattice
+profiles); the CLASSIFICATION of super-modular / slightly-degenerate categorical
+data — bosonic categorical objects with Müger center sVec — is v1 content already
+(CORE_MODEL profile graph, det S = 0 branch). Each extension = a profile-registry addition on BOTH sides (the fermionic
 lattice model-profile is designed together with the fermionic theory extension, never
 before it) + rule releases + catalogue growth through the SAME machine; the general
 parallel rules, the contracts, and the equivalence-convention versioning are already

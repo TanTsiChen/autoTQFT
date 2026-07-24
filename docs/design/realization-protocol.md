@@ -68,11 +68,18 @@ measured lane; anomaly matching pins WHERE the target order lives, not that a gi
 boundary term realizes it).  Why admitted: (1) it is theorem-grade realization
 knowledge the classifier discipline must record, and it makes the beyond-region
 certified column non-empty — every chiral entry upgrades from named-deferred to
-WW-boundary-realized(bulk-exact, boundary-pending); (2) the thick-slab top boundary is
-the ONLY known positive control for chiral RV instruments — extraction protocols get
-calibrated where the answer is known before hunting unknown standalone models (the
-bias architecture requires positive controls; the chiral region has no other source);
-(3) one bulk gives lattice access to boundary realizations across the entire Witt
+WW-boundary-realized(bulk-exact, boundary-pending); (2) it completes the GRADED
+CHIRAL-CONTROL LIST (corrected 2026-07-24 — two earlier "only" claims, here and in
+§7, were both overclaims): (i) the free-Majorana family — exactly solvable, covers
+the 16-fold way at c = nu/2; (ii) FQH pseudopotential parent Hamiltonians —
+quasi-exact (exact zero-mode ground states, numerical gap), covers the
+Laughlin-boson -> SU(2)_2 -> SU(2)_3 ladder; (iii) the WW thick-slab top boundary —
+bulk-exact with the boundary pinned by anomaly matching, covers EVERY chiral entry
+(algorithmic from our certified F/R data) but more weakly than (i)/(ii) (the
+boundary Hamiltonian still needs choosing; anomaly matching pins where the order
+lives, not the ground state itself). Calibration consumes them strong-first:
+family controls (i)/(ii) calibrate the extractors, the WW control extends
+coverage catalogue-wide; (3) one bulk gives lattice access to boundary realizations across the entire Witt
 class of the entry (fix the bulk, deform only the boundary), meshing with the T-WITT
 campaign map.  Permanent honesty clause: a finite-thickness slab is a genuine 2d
 system with net c = 0 (top and bottom chiral central charges cancel), so for c != 0
@@ -426,8 +433,9 @@ instrument firewall is one of the ET defenses. Neither list subsumes the other.)
 - **LW factory pillar** (c = 0): exactly known Z(C) answers calibrate the achiral
   half of the chain. Blind protocol even here: measure, then match.
 - **Bosonic FQH pillar (chiral)**: pseudopotential parent Hamiltonians with exact
-  zero-mode ground states — the only quasi-exact chiral calibration family beyond free
-  fermions. Ladder: bosonic nu=1/2 Laughlin -> semion (simplest chiral control);
+  zero-mode ground states — one of the three graded chiral control sources (the
+  quasi-exact family rung; see the graded chiral-control list in §1b's WW-boundary
+  block). Ladder: bosonic nu=1/2 Laughlin -> semion (simplest chiral control);
   bosonic Moore-Read -> SU(2)_2; bosonic RR_3 -> SU(2)_3 (contains Fibonacci). Stays
   inside the bosonic v1 scope; FERMIONIC FQH is registered as the demand-driver for the
   fermionic extension, not Track-R scope. Orbital-basis note: orbital-cut vs real-space

@@ -231,6 +231,20 @@ trusts the proposer.
 - **Family playbooks** (committed, versioned; the vendor-neutral knowledge carrier):
   first batch = coupled-wire + FCI + parton, written together (the lead's ruling).
   Proposals cite playbooks, not remembered literature.
+- **Wire-compiler — design seat authorized as INFRASTRUCTURE, not the flagship (lead
+  ruling, 2026-07-24)**: mechanize the settled coupled-wire grammar (Abelian
+  K-matrices; non-Abelian via conformal-embedding/coset data — classical, tabulated,
+  computable with the local Kac machinery; entries without a known CFT presentation
+  have no wire seed, mapped by T-WITT/the presentation layer).  The compiler produces
+  no new physics itself; its role is to SUPPLY the main goal — proposing genuinely NEW
+  lattice models — with (a) beyond-region anchors, (b) systematic wire-prediction vs
+  RV-identification collision campaigns (the field has only hand-built spot checks;
+  this is the meaningful verification, and the first measured points of the ET
+  validity map), and (c) the wire-to-isotropy crossover numerical territory, where the
+  relevance argument is weakest and genuinely new findings live.  Gapping-claim grade:
+  null-vector conditions are earned-exact; relevance arguments stay advisory;
+  authority stays with measurement.  Implementation frozen behind the Track-T DONE
+  gate like the rest of Track R.
 - **Critic session — must-respond soft-hard gate (ruling)**: after P2, before P3; an
   independent adversarial session tries to break the mechanism argument and name the
   cheapest killer; a CHALLENGED verdict (deliberately NOT the REFUTED-* vocabulary,

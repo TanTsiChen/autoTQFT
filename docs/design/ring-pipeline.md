@@ -56,6 +56,10 @@ tail: classifier verdicts -> R4 -> R3 (gauge-class kernel invariants -> spine de
   external-DB finding / report back to the human). Never product content.
 - **completion-EMPTY** — a valid based ring whose pentagon ideal is inconsistent (`dim = -1`):
   a **theorem** ("this ring admits no categorification") and first-class **product** content.
+  *[OPEN (registered 2026-07-24, lead deliberating): whether and how this theorem migrates
+  to the knife lane's reduced ideal — a candidate derivation is on the ledger (T-ASYS4
+  seq 88), NOT ruled; until ruled, the knife lane issues NO empty theorem and NOCAT
+  candidates fall back to the full-system engine path.]*
 - **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
   (budget/frontier walls) are honest, resumable lanes — never silent drops.
 

@@ -127,9 +127,19 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   time — no lease taken, no ledger churn, no attempt burned.  `agent loop --poll N`
   sleeps N seconds and re-checks while tasks are WAITING; with poll unset, the loop
   exits and reports who is waiting.
-- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <escalated>`
-  [escalation policy unspecified — implementation currently takes a static budget
-  param, default 7200; policy design pending] —
+- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <B>` with the
+  budget governed by the ESCALATION-AS-DIAGNOSIS policy (lead ruling, 2026-07-24;
+  the balance: on the theory side a timeout may genuinely be compute-bound, so
+  discrimination comes first and attribution is the off-switch): transient/
+  environmental retries re-run at the SAME budget; an UNATTRIBUTED TIMEOUT_BUDGET
+  enters a bounded deterministic escalation ladder (x2 per rung, at most 2 rungs,
+  parameters recorded in the verb params, per-campaign tunable) whose purpose is to
+  DISCRIMINATE compute-bound from wall-bound; a top-rung timeout is handed to
+  wall-digest for attribution, and an ATTRIBUTED-to-a-named-wall task NEVER
+  re-enters the ladder (the 2026-07-23 stop ruling is the precedent: diagnosed
+  walls do not get budget-doubled) — it routes to the knife/capability line or
+  the HUMAN-GATE queue; budget beyond the ladder only ever arrives as an explicit
+  parameter of a NEW task —
   ring_pipeline's idempotent resume re-runs exactly the TIMEOUT/UNRESOLVED rings on the
   SAME snapshot code and run dir; postcondition: the resumed campaign is LIVE in the
   registry.  Items live in the machine-local registry, never in the committed ledger
@@ -146,13 +156,21 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
 - **The publication boundary (the lead's ruling, 2026-07-23)**: the loop HAS local
   data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
   commits the kb delta through the ordinary native hooks with a mechanically generated
-  message; the ACCEPTED verdict carries the AUTOTQFT_DATA_COMMIT acknowledgment
-  semantics ("a committed writer produced these bytes", now machine-attested)
-  [mechanism pending a ruling: automatic env export vs a distinct
-  machine-attestation path in the guard — different trust meanings].  PUSH
+  message; the ACCEPTED verdict carries machine-attestation semantics through a
+  DISTINCT guard path (lead ruling, 2026-07-24): the commit verb kind does NOT
+  export AUTOTQFT_DATA_COMMIT=1 (that would silently convert the human
+  acknowledgment into an automatic one); instead the pre-commit guard gains a
+  second acceptance mode, AUTOTQFT_MACHINE_COMMIT=<manifest-hash>, verified
+  against the adjudicator's ACCEPT manifest which must cover every staged
+  file — the audit trail permanently distinguishes "human acknowledged" from
+  "machine attested with evidence".  PUSH
   stays outside the loop: publication to the shared remote remains an explicit
-  orchestrator action until enough clean supervised cycles justify graduating it
-  (capability graduation, evidence in the ledger).  Local commits observe the
+  orchestrator action until capability graduation (criterion FIXED, lead ruling
+  2026-07-24): TEN consecutive fully-clean supervised cycles — clean = zero lease
+  expiries, zero adjudication rejections, zero gate escalations, and a green
+  coverage audit after each cycle, all ledger-auditable — make the case
+  MECHANICAL; the graduation act itself is a rule-evolution-gate event (the lead
+  flips the flag). The machine builds the dossier; the flip stays human.  Local commits observe the
   governance unpushed-commit ceiling; reaching it parks the loop at the gate.
 
 A full theory-side cycle is now an ordinary ledger chain (depends_on ordering):

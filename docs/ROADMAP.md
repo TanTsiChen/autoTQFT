@@ -83,14 +83,17 @@ the solver-verifier chain; the DB is the chain's product. Three milestones:
   multiplicity (standing ruling). Out-of-window is SEQUENCING, never permanent exclusion:
   nothing leaks past genesis.
 
-Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutation theorems —
-the convergence wave enlarged the FR_6_1_0_6 finding from 12 to 20 broken entries); the
+Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutation theorems =
+20 FR_6_1_0_6 + 4 FR_7_1_2_12 after the convergence wave enlarged the FR_6_1_0_6 finding
+from 12 to 20 broken entries — distinct counting from the I.b snapshot's "24 entries",
+which summed three findings including the GH pairing rows); the
 blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5_011 solved
 with braidings, 12 NOCAT theorems; the 75-ring unresolved tail = the named wall set,
 64 TIMEOUT + 11 memory-wall RUNNER_ERROR, quarantined and routed to the knife line by the
 lead's 2026-07-23 stop ruling — full-std budget-doubling rejected, capabilities not
 compute); out-of-window rows awaiting per-row boundary annotation (the
-452-row repair, now with the correct vocabulary).
+452-row repair — "correct vocabulary" = the honest wall/verdict labels of ADR 0011:
+TIMEOUT / UNSUPPORTED / frontier classes, never refutation).
 
 **PRODUCTION vs VALIDATION — the five firewalls (the lead's question, 2026-07-22):**
 construction/discovery and union-validation are separated by MODE (production touches zero
@@ -160,9 +163,12 @@ Shape: the two CALIBRATION pillars — Levin–Wen factory from OUR certified F-
 (achiral: exact Z(C) answers) and the bosonic-FQH pseudopotential family (chiral:
 Laughlin-boson → SU(2)_2 → SU(2)_3 ⊃ Fibonacci) — calibrate the measurement machinery;
 **exactly-solvable models are calibration objects, never search targets (the lead's
-ruling, 2026-07-23)**. The Track-R deliverable is the numerically adjudicated GENERIC
-realization: family + coupling-region proposals through a multi-fidelity funnel
-(anchor-and-deform first), phase established by measurement, not theorem. Numerics via
+ruling, 2026-07-23)** *[refined 2026-07-24: the "never" binds NEW-framework searches;
+SINGLE exactly-solvable models are an active bounded search lane, and serendipity
+flags run on every model — the three-tier stance in realization-protocol.md]*. The
+Track-R deliverable is the numerically adjudicated GENERIC realization: family +
+coupling-region proposals through a multi-fidelity funnel (anchor-and-deform first),
+phase established by measurement, not theorem. Numerics via
 untrusted proposers with two independent implementations (ITensor/TeNPy; licenses
 verified Apache-2.0, pin `physics-tenpy>=1.0.4`); the lane's "verified" = scoped
 numerics (the lane-relative bar); its closed loop: exact theory-side Drinfeld-center
@@ -171,6 +177,21 @@ table is the honest identification boundary. Realization canon separate from the
 canon; correspondence edges are DB content. Contract discipline: the model-profile
 registry (statistics-agnostic envelope + `qudit@v2` + `orbital@v1`) with
 numerics-plan / extraction / correspondence @v1 siblings.
+
+**Final-goal canon (rulings of 2026-07-24, owner realization-protocol.md §1b):**
+REALIZATION COMPLETENESS relative to the catalogue — per entry, (a) a certified
+realization at a named tier (LW/QD | Majorana | **Walker-Wang-boundary** [ADMITTED as
+a distinct tier: bulk-exact + boundary-measured two-segment certificate; a finite slab
+has net c = 0, so no upgrade to standalone — the tier stays separate forever] |
+generic), or (b) a theorem-backed obstruction certificate, or (c) honest
+NAMED-DEFERRED. Generic models are the scientific core; the cold-atom-realizable
+subclass is the flagship. The **wire-compiler** is authorized at design level as
+INFRASTRUCTURE subordinate to the main goal of proposing genuinely NEW lattice models.
+**T-WITT** (authorized, ledger): the Lagrangian/Witt scan builds the LW-reachable vs
+beyond-region campaign map (annex-first). The **effective-theory design is CONVERGED**
+(master invariant: ET existence/quality never affects verification or its confidence
+tier; six bias channels with named defenses; the ET-guided vs direct/blind LANE
+EXPERIMENT adjudicates ET's generative value — never a premise).
 
 ### Stage II — demand-pulled extensions
 
@@ -206,17 +227,21 @@ path. The reachable grade of any entry equals the coverage of the released rule/
 
 **Science/capability walls** (window-relative, honest lanes carry them):
 W1 Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4; FR_7_1_2_12 de-listed —
-refuted CONVENTION-ROBUST) — knives: bigger budgets, elimination strategy, and (registered
-2026-07-22) HOMOTOPY CONTINUATION as an untrusted proposer: certified numeric path-tracking
-finds the isolated solutions, exactification + the checker certify each, the COUNT still
-settled by algebra/witnesses (Bezout/BKK bound + vdim) — search pays, algebra adjudicates,
-deterministic hence clean-room-admissible; ALSO registered: an msolve BENCHMARK (F4/F5
-family, state-of-the-art for 0-dim rational systems, often 1-2 orders over classical std)
--- an unexplored hole in the Groebner-centrism of the solver, cheap to test as an
-untrusted alternative engine behind the same certify/witness gates; W2 deep-real recognition (36 cats,
+refuted CONVENTION-ROBUST; the production rank-6/7 wall tail — 75 quarantined rings — is the
+same wall class) — **knife state 2026-07-24 (ledger T-ASYS4 seq 73-87)**: the PRESOLVE knife
+LANDED (solitary-linear + unit-monomial binomial elimination localized at the 1x1-block
+units, cheap-first threshold ladder, budget stop, target-size gate; exact, bijective,
+regression-gated); R6_012 falls 2979 → 264 variables (fixpoint) and 7/10 sampled wall rings
+land far below the ~300-variable line; msolve tested as the untrusted engine lane
+(sign-aware rendering, generic-linform parametrization parsing) — on the 8 GB origin
+machine both general-purpose engines stay walled by GENERATOR MASS (msolve memory, Singular
+time), so the endgame is the localized-completeness path (R4 migrates to the reduced ring,
+design in ring-pipeline.md) + bigger-machine runs per the probe runbook; HOMOTOPY
+CONTINUATION stays registered as a further untrusted proposer (certified path-tracking,
+exactify + checker certify, COUNT settled by algebra/witnesses); W2 deep-real recognition (36 cats,
 probe-certified beyond deg 24) → D4; W3 non-spherical pivotal terminal verdicts (6 entries) →
 D2/#51; W4 non-cyclotomic hexagon fields → Hecke tier-2; W5 rank 8–9 enumeration scale
-(96/142) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1
+(96/142 enumeration cells) → FP-positivity pruning + partial-exhaustion budgets — SAME wall class (2026-07-21): FR_8_1_0_1
 spine minting TIMEOUT at 7200s (128 parents × 4096 children joint sweep; harvested F-orbits are
 final, remainder resumes loss-free; knife = children-sharded minting over the campaign driver); W6 multiplicity → S4/#49;
 W7 STRATA scaling — BROKEN by the bounded-membership knife (2026-07-21): degree-bounded std + lift_std-tracked cofactors certify emptiness in seconds where the full Groebner ran 2h+ (FR_4_1_0_4: 14/14 pivots at degBound=2, s=1; gen-3 campaign broke 5 of the 9 wall rings, every witness engine-free replayed 353/353). RESIDUE (4 rings): FR_4_1_0_5, FR_4_1_2_4, FR_5_1_0_3, FR_5_1_2_3 — knife ladder db<=4 misses and the full-std fallback burns the budget; next: deeper ladder (db 6-8, s to 16) in knife-only mode to separate 'needs deeper bound' from 'honestly surviving stratum' (the latter is catalogue content). Honest state: 19/23 certified, 4 TIMEOUT rows (resumable).

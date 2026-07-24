@@ -74,7 +74,8 @@ committed writer; `done` only with evidence), accepted artifacts land in the
 `writable` tree), deliberately OUTSIDE the guarded data path.  Promotion out of the
 inbox (into kb/rings/fixtures) is a separate, downstream, guarded step the loop never
 performs.  The loop never pushes; it commits ONLY via the harvest-commit verb kind under
-the publication ruling below (post-ACCEPTED, through the ordinary native hooks).
+the publication ruling below (post-ACCEPTED, through the ordinary native hooks)
+(pending — increment 4; until it lands the chain stops at ready-to-ship).
 
 ## Task kinds (registry as of increment 3)
 
@@ -85,6 +86,7 @@ the publication ruling below (post-ACCEPTED, through the ordinary native hooks).
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
 | harvest-validate | orchestrator | verb (zero LLM) | coverage audit green + events.jsonl seq contiguity | `proposals/ops/` | 2 |
+| wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` — mechanical triage of a campaign's unresolved tail: every quarantined ring attributed to a named wall or honestly UNATTRIBUTED | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a
@@ -125,7 +127,9 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   time — no lease taken, no ledger churn, no attempt burned.  `agent loop --poll N`
   sleeps N seconds and re-checks while tasks are WAITING; with poll unset, the loop
   exits and reports who is waiting.
-- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <escalated>` —
+- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <escalated>`
+  [escalation policy unspecified — implementation currently takes a static budget
+  param, default 7200; policy design pending] —
   ring_pipeline's idempotent resume re-runs exactly the TIMEOUT/UNRESOLVED rings on the
   SAME snapshot code and run dir; postcondition: the resumed campaign is LIVE in the
   registry.  Items live in the machine-local registry, never in the committed ledger
@@ -143,7 +147,9 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
   commits the kb delta through the ordinary native hooks with a mechanically generated
   message; the ACCEPTED verdict carries the AUTOTQFT_DATA_COMMIT acknowledgment
-  semantics ("a committed writer produced these bytes", now machine-attested).  PUSH
+  semantics ("a committed writer produced these bytes", now machine-attested)
+  [mechanism pending a ruling: automatic env export vs a distinct
+  machine-attestation path in the guard — different trust meanings].  PUSH
   stays outside the loop: publication to the shared remote remains an explicit
   orchestrator action until enough clean supervised cycles justify graduating it
   (capability graduation, evidence in the ledger).  Local commits observe the
@@ -194,8 +200,10 @@ standing CPU-contention rules).
    surface adds `agent loop --poll N` and `campaign resume`.
 4. **Harvest-commit verb kind** (the publication ruling above), **wave-iteration
    policy** (spawning the NEXT retry wave from the previous wave's quarantine tally),
-   **the algorithm-evolution lane kinds** (wall-digest / algorithm-proposal /
-   knife-trial; first real target: the field-build frontier W1), step-closure kinds.
+   **the remaining algorithm-evolution lane kinds** (algorithm-proposal /
+   knife-trial — wall-digest has landed, see the verb-kinds table; first real
+   target: W1, the Groebner-timeout wall of the ROADMAP register — the
+   field-build frontier is a different, separately named wall), step-closure kinds.
 5. Concurrency across lanes, richer human-gate semantics, the adopted runtime backend
    for tool sessions, cluster backends.
 

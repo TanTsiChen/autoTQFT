@@ -9,7 +9,8 @@ evidence replayed into the ledger).
 ## What this is
 
 ONE complete, self-contained record per object (`objects/<ring>__<cat>.json`, schema
-[`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json)) (current entries are pre-dedup slice
+[`kb-entry@v2`](../prototype/schemas/kb_entry_v2.schema.json) — live entries stamp v2;
+[`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json) is historical) (current entries are pre-dedup slice
 candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016 D7) + an
 [`index.json`](index.json):
 

@@ -66,6 +66,10 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   or the Nemo cyclotomic field for hexagon claims). The witness stores only a sha256 of the
   canonically serialized generators; the replayer rebuilds them from N/F and must reproduce the
   hash — generators are never trusted input.
+  [Extension pending: the localized-completeness path (ring-pipeline.md, 2026-07-24,
+  implementation pending) introduces a NEW witness class — knife parameters + trace
+  hash-bound, with the replayer rebuilding the REDUCED ideal J deterministically rather
+  than the plain generator set — outside the current rebuild contract.]
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
@@ -81,4 +85,6 @@ completeness claims; search-tree exhaustion is a different proof obligation.
 - **Evidence**: 8 positive replays (Ising: R4 vdim 4 + 3 strata empties + hexagon vdim 4 over
   Q(ζ₈); Fibonacci: R4 vdim 2 + strata + hexagon vdim over Q(ζ₅)) + 2 NEGATIVE controls (a
   tampered vdim claim fails `claim_vdim`; a forged bub fails `binding_bub`) — the replayer is
-  proven non-vacuous. `witness_roundtrip.jl` regenerates all of it.
+  proven non-vacuous. `witness_roundtrip.jl` regenerates all of it. The certificate
+  campaign has since reached 353/353 engine-free replays
+  (docs/reports/stage1-standard-audit-2026-07-22.md).

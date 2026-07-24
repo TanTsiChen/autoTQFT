@@ -20,7 +20,7 @@ even be drafted.
    - re-run recognition (is the algebraic reconstruction of their numerics faithful? check
      residuals vs sibling-pass controls);
    - suspect the checker: does the same rung pass its fixture battery
-     (`python prototype/run_manifest.py`)?
+     (`python3 prototype/run_manifest.py`)?
 2. **Data-internal contradiction search**: can the source be shown inconsistent with ITSELF,
    convention-free (e.g. byte-identical F between a passing and a failing sibling)? That is
    the top grade: REFUTED-DATA-INTERNAL.

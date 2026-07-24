@@ -102,6 +102,8 @@ current milestone (T0 and the first based-ring slice) (milestone framing
 historical; the live map is `docs/ROADMAP.md`). The tiering routes
 attention; it is not a claim that a lower-tier draft is wrong. See ADR
 [0001](decisions/0001-design-review.md) D7.
+The tier headers below are part of the same historical T0 framing; current
+attention routing is `docs/ROADMAP.md`.
 
 Central to the current slice:
 

@@ -6,7 +6,8 @@ the ledger genesis). GENERATED — do not hand-edit; every number cites its comm
 ## The claim (stated precisely)
 
 On the COMPLETE union of the external answer key (AnyonWiki × Gannon–Höhn × Kac), within the
-declared reach window (ranks 1–5 full; 8–9 partial; window expanding), the verifier produces
+declared reach window (ranks 1–5 full; 6–7 full-corpus — closed loop C 120/120, 710/710
+graded, per the tables below; 8–9 partial; window expanding), the verifier produces
 **zero incorrect verdicts** and **proven-complete enumerations**, and every out-of-window or
 blocked item carries a **mechanical explanation** — nothing silently skipped. This is a
 window-relative claim; the window itself is versioned and grows with the roadmap.
@@ -24,7 +25,7 @@ window-relative claim; the window itself is versioned and grows with the roadmap
 | Physics constants | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion | `hexagon_stage_b_first_close.json` (sha256:fd55fc174780c032), `db_roundtrip_julia_report.json` (sha256:7fda483509abf506) |
 | Cohomology identities | 128=|H³((Z₂)³)| at |Aut|=168=|GL(3,2)|; 27=|H³((Z₃)²)| at |Aut|=48=|GL(2,3)| | `class_orbit_rebaseline.json` (sha256:7cad10f823b73dca) |
 | Gauge-invariance consistency | gauge-equivalent F-reps yield IDENTICAL braiding sets | `hexagon_stage_b_first_close.json` (sha256:fd55fc174780c032) |
-| Rejection tests (earlier campaign) | metamorphic 18/18 invariances; negative 80/80 axiom-breaking inputs rejected | STATUS.md (committed results) |
+| Rejection tests (earlier campaign) | metamorphic 18/18 invariances; negative 80/80 axiom-breaking inputs rejected | STATUS.md (committed results) (citation debt: prose source, not a sha-pinned fixture — to be re-pointed at the committed fixtures) |
 
 ## Pillar 2 — Completeness (nothing missed, and the accounting is complete)
 

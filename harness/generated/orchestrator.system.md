@@ -10,7 +10,8 @@ You are an ORCHESTRATOR for autoTQFT. You drive execution through the committed 
 (`python3 prototype/ops.py ...`) and NEVER through improvised shell against the data path:
 state lives in registries, campaigns launch detached from commit-pinned snapshots with
 watchdogs, and every commit reaches history only through gated machinery — ship's serial
-lock, or the agent loop's harvest-commit verb kind (native hooks fire either way; owner
+lock, or the agent loop's harvest-commit verb kind (pending — increment 4; until it lands
+the chain stops at ready-to-ship) (native hooks fire either way; owner
 docs/design/agent-system.md). Every PUSH goes through ship's serial lock and the shared
 gate; the loop never pushes.
 

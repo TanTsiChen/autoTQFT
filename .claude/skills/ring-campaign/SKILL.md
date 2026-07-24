@@ -11,14 +11,22 @@ grain), single-writer output, honest TIMEOUT/MEM lanes, idempotent resume. Seria
 for validation-scale smoke tests only.
 
 Environment (both): `JULIA_BIN` (default julia), `JULIA_VERIFY_PROJECT` (default
-prototype/jl), `JULIA_DEPOT_PATH`/`JULIA_SYSIMAGE` pass through. Sysimage: check
-`prototype/jl/latest_sysimage.sh`. Python side: `python3` from PATH (machine-local setup
-lives in gitignored `.autotqft/env.local`, never in committed files).
+prototype/jl). `JULIA_DEPOT_PATH` passes through in both drivers; `JULIA_SYSIMAGE` is
+honored by s2_campaign.py ONLY (it adds `-J`) — ring_pipeline.py does not use a sysimage.
+Sysimage: check `prototype/jl/latest_sysimage.sh`. Python side: `python3` from PATH
+(machine-local setup lives in gitignored `.autotqft/env.local`, never in committed files).
+
+Solver-lane env vars (read by the Julia core, `prototype/jl/src/Solve.jl` — these change
+the pentagon engine/presolve lane): `AUTOTQFT_PENTAGON_ENGINE` (default `singular`;
+`msolve` = the UNTRUSTED proposer lane), `AUTOTQFT_PENTAGON_PRESOLVE`,
+`AUTOTQFT_PRESOLVE_BUDGET`, `AUTOTQFT_PRESOLVE_UNITS` (`0` = kill switch),
+`AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`. WARNING: campaigns inherit
+exported shell state, so production launches must leave ALL of these unset.
 
 ## Production chain — `prototype/ring_pipeline.py`
 
 ```
-python ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest] \
+python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest] \
                         [--mem-envelope-gb G] <spec.json | dir> ...
 ```
 
@@ -35,7 +43,7 @@ python ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest]
 ## Certificate campaigns — `prototype/s2_campaign.py`
 
 ```
-python s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
+python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
                       --code <snapshot-prototype-dir> [--jobs 0] [--budget 1800] <items...>
 ```
 
@@ -46,10 +54,12 @@ python s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
 
 ## After any campaign
 
-1. `python prototype/coverage_audit.py` — a red audit blocks step closure (NO-LEAK rule);
+1. `python3 prototype/coverage_audit.py` — a red audit blocks step closure (NO-LEAK rule);
    its red list IS the todo inventory.
 2. Witness sweeps → the witness-replay skill.
-3. Update `tasks/` (ledger state + checkpoint) and reconcile STATUS/ROADMAP if a milestone
-   moved. Never hand-edit kb/, rings/ or fixtures — the drivers write them.
+3. Update `tasks/` (ledger state + checkpoint): ledger updates go through
+   `python3 scripts/task_ledger.py` ONLY (hand edits are hook-blocked). Reconcile
+   STATUS/ROADMAP if a milestone moved — a docs edit through the normal review path.
+   Never hand-edit kb/, rings/ or fixtures — the drivers write them.
 4. For runs longer than a few minutes, spawn the `campaign-babysitter` agent on the run
    directory/results file at launch time.

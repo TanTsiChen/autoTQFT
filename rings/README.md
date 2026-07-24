@@ -15,4 +15,5 @@ AnyonWiki corpus rings pushed through independently-implemented canonical keys:
 | vs corpus | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | (all EXACT MATCH)
 
 Ranks 8–9 (corpus: 96/142) are the enumeration frontier — larger trees; the partial-exhaustion
-certificate machinery (design doc) carries them window-relatively when the campaign runs.
+certificate machinery ([docs/design/ring-enumerator.md](../docs/design/ring-enumerator.md))
+carries them window-relatively when the campaign runs.

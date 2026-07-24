@@ -113,6 +113,8 @@ Failure to find a witness is only a scoped search outcome. Timeout, unsupported
 input and implementation failure are operational states. Do not collapse any
 of them into refutation or acceptance.
 
+*Historical (early-stage guidance; the stage map is docs/ROADMAP.md — retained as record).*
+
 ## Let known examples drive the first implementation
 
 Build the initial reference set from well-known examples with precise primary
@@ -207,6 +209,8 @@ If an external platform prevents complete processing, preserve the unprocessed
 remainder and mark the result incomplete. Do not claim completeness, proof,
 refutation or adequate review from a partial input.
 
+*Historical (early-stage guidance; the stage map is docs/ROADMAP.md — retained as record).*
+
 ## Keep the repository foundation light
 
 D0 is primarily a documentation and project-foundation milestone. Its code is
@@ -218,8 +222,9 @@ DLP system, archive parser, credential broker or publication-security runtime.
 If a real leak enters Git history, rewrite the earliest affected commit and its
 descendants; a later deletion commit is insufficient.
 
-Commit coherent changes after focused validation. Push at milestone completion
-or when 15 local commits have accumulated, never allowing more than 20. Before
+Commit coherent changes after focused validation. Commit and push cadence
+rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md) and
+are not restated here. Before
 a push, the shared gate (`scripts/prepush_suites.sh`) runs mechanically at
 every entrance. These are execution rules, not a reason to build
 a custom commit or push framework.
@@ -243,7 +248,10 @@ agent-writable, so experience compounds without waiting for a human editor.
 ### The `Lesson` record class
 
 A `Lesson` is a typed, versioned, append-only knowledge-base record (registered
-in [core model](docs/CORE_MODEL.md) §4). It carries the accepted-experience
+in [core model](docs/CORE_MODEL.md) §4; note this is CORE_MODEL draft
+vocabulary — no committed `Lesson` type exists in `prototype/db_schema.py` and
+`kb/` has no such writer; recording lessons currently happens via ledger notes
+and docs). It carries the accepted-experience
 fields above — lesson, evidence basis, why, affected surface, boundary, practice,
 reference — plus a stable `lesson_id` and version, a `status`
 (`active`, `superseded`, `retracted`), and a `supersedes` reference when it

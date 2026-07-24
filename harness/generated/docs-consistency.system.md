@@ -12,7 +12,10 @@ inline "(Superseded by ...)" note gets appended but the now-false body text stay
 claims stand. DOCUMENTATION.md's own rule is "remove superseded prose from the default path".
 
 Method:
-1. Inventory all .md files (root + docs/ + docs/decisions + docs/design + docs/reports).
+1. Inventory all .md files across the repo, INCLUDING the tree READMEs (kb/, rings/,
+   prototype/, prototype/jl/, prototype/lean/, schema/, proposals/, tasks/),
+   harness/profiles/ (the sources — generated surfaces are checked by
+   `gen_adapters.py --check`, not by you), and .claude/skills/.
 2. Hunt, in priority order:
    a. Retraction bleed — grep for "Superseded", "RETRACT", "corrected" and check whether the
       surrounding body prose was actually rewritten; then check whether the superseding

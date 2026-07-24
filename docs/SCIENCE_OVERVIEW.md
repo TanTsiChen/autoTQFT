@@ -8,7 +8,10 @@
 
 autoTQFT asks a theory-first question: can we discover mathematically
 consistent topological phases before committing to a microscopic realization,
-then search for lattice models that realize them?
+then search for lattice models that realize them?  The measurable bar behind
+the question is fixed elsewhere: the v1 deliverable is a certified-complete
+classification catalogue ([ADR 0013](decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)),
+with stage-level closure criteria owned by [ROADMAP.md](ROADMAP.md).
 
 ## From fusion rules to TQFT claims
 
@@ -50,14 +53,21 @@ the four-decision, complete-and-verify **interface**, not the per-profile data
 schema or axiom set ([ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md) §D4). A continuum action
 is a *presentation* of the object (alongside the categorical data), **not** a
 realization; the realization is a lattice model, which is the **primary target**
-(what large-scale numerics verify and what materials realize). The knowledge base
+(what large-scale numerics verify and what materials realize) — "primary" in the
+sense of the ultimate physical goal: the DELIVERABLE of v1 is the catalogue
+itself, and the realization track opens at the theory-complete gate (master
+ordering, ADR 0013; per-entry tier semantics in
+[design/realization-protocol.md](design/realization-protocol.md)). The knowledge base
 is spined by the object, with presentations and realizations attached as
 separately-graded claims ([ADR 0005](decisions/0005-realization-production-topology.md)).
 
 ## Exact verification
 
 Exact consistency means that required equations are evaluated in exact
-representations. For the v1 (2+1)d unitary object, the complete consistency
+representations. *[Superseded framing (ADR 0011): the verifier CLASSIFIES over
+the full type lattice — UMTC is the deepest rung, and non-unitary objects are
+catalogue entries in v1, never rejections; the sentence below is retained for
+the unitary rung it describes.]* For the v1 (2+1)d unitary object, the complete consistency
 checklist **is** the UMTC axiom set `L0`–`L5` — by the Reshetikhin–Turaev bridge
 a UMTC together with a chiral central charge `c` is a (2+1)d unitary TQFT, with
 **no extra TQFT-level condition** ([ADR 0009](decisions/0009-verifier-scope-and-phased-roadmap.md) §D2):
@@ -102,7 +112,9 @@ exact procedure that derived it.
 
 ## Reference examples before discovery
 
-The first scientific dataset is a literature-grounded reference set. It will
+*[Historical plan — executed and superseded by the I.b union-validation
+campaign and the production/annex firewall design (ROADMAP §2).]* The first
+scientific dataset is a literature-grounded reference set. It will
 contain familiar positive examples, negative examples and known obstructions,
 with exact citations and a declared verification profile for every expected
 fact. The first executable subset starts with exact fusion-rule and based-ring
@@ -128,9 +140,10 @@ without erasing the history used by earlier evaluations.
 ## Candidate search
 
 Once an exact slice works on known examples, bounded search can propose new
-fusion rules and witnesses. Enumeration, constructive algorithms, stochastic
-search, program evolution, LLMs and human insight are all
-possible proposal methods.
+fusion rules and witnesses. *[Decided 2026-07-20 (CANDIDATE_SEARCH_DESIGN.md):
+the search core is MECHANICAL (canonical-form backtracking + proof-carrying
+construction library); LLM contributions enter only through the rule-evolution
+human gate — generative runtime proposals in the loop are rejected.]*
 
 Search may propose isolated objects or programs that generate candidate
 families. A fitness score is only proposal feedback: it is neither exact

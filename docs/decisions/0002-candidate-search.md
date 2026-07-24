@@ -32,6 +32,9 @@ theories, and to preserve every proof, refutation and open question.
    Every proposal is decided by the released verifier as a hard
    `PROVED`/`DISPROVED` gate. There is no soft "consistency score": search chooses
    what to try and in what order, never how consistent an object is.
+   [Decision 1's binary `PROVED`/`DISPROVED` gate is superseded by ADR 0011 D2:
+   the verifier is a CLASSIFIER; `DISPROVED` = inconsistent-only, and every
+   self-consistent object is classified, never rejected.]
 
 2. **Checks run cheapest-exact-first, and every check is a recorded result.** A
    proposal is checked against the based-ring profile (integer arithmetic) before

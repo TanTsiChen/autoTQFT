@@ -26,6 +26,12 @@ Three structural gaps against the decided architecture:
 
 ## Proposed kb-entry@v2
 
+*(The implemented v2 differs from this sketch: `history` is not emitted (0/325
+entries); `gauge_class` is nullable in practice (225/325 entries null);
+`characterization` was dropped pending a ruling (see the destination note below);
+and the spine is minted (`kb/spine/` landed), so the "null until then" parenthetical
+on `spine_id` below is stale.)*
+
 ```
 {
   "schema": "kb-entry@v2",
@@ -59,6 +65,10 @@ Three structural gaps against the decided architecture:
 
 `characterization`/`derived` migrate INTO the payload section (they are profile-typed facts);
 family placement stays provisional until spine (kb-schema §2 note).
+[`characterization` destination pending a ruling: three docs name three destinations —
+the payload (here), `spine/` (kb-schema-and-implementation.md), and the envelope
+listing — and the implementation dropped the field; cross-reference
+kb-schema-and-implementation.md.]
 
 ## registry/profiles.json (materialized, versioned)
 

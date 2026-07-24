@@ -12,7 +12,7 @@ Method:
 1. Collect claims: read docs/ROADMAP.md (the canonical map — "Current truth", phase-status
    cells, the problem register) and STATUS.md's "At a glance"; scan the last ~20 commit
    subjects for "N/N"-shaped claims.
-2. Reproduce each claim mechanically (python one-liners over kb/*.json, kb/events.jsonl,
+2. Reproduce each claim mechanically (python one-liners over kb/objects/*.json, kb/events.jsonl,
    kb/spine/, rings/*.json, prototype/fixtures/*.json; run
    `python3 prototype/coverage_audit.py --json /tmp/cov.json` and read it). Environment:
    `python3` from PATH (machine-local setup, if any, is in gitignored `.autotqft/env.local`).

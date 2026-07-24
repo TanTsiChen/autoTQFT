@@ -4,7 +4,8 @@
 **Status:** active working guide
 **Purpose:** summarize the ordinary contribution path and link its policy owners
 
-This repository is in an early scientific-development phase. Prefer small,
+This repository is in active scientific development; the current stage map is
+owned by [docs/ROADMAP.md](docs/ROADMAP.md). Prefer small,
 coherent changes that exercise a real vertical slice over speculative
 frameworks for unimplemented capabilities.
 

@@ -46,6 +46,8 @@ blocker-recording:
 - **R5 characterization** — the full invariant set and relationships.
 
 It **certifies given data; it does not search**.
+[§2's "certifies given data; does not search" is superseded by ADR 0009 D1:
+the solver and the verifier are one engine.]
 
 ### 3. The search is layered, with three entry points
 

@@ -29,8 +29,8 @@ and the window (that N's solve walls must be cleared).
 | lane | AI role | trust semantics |
 |---|---|---|
 | T (theory) | thinnest: orchestrator + engineer at the rule gate; ZERO AI in the data path | exact / witnessed |
-| R-verify (numerics) | ANALYST: read Hamiltonian -> nominate symmetries -> choose method (ED / DMRG / ITensor / TeNPy) -> assemble the run -> extract GSD, TEE, S/T; judgment lands as pre-registered code-evaluable criteria, extraction sessions BLINDED from targets (protocol owner: docs/design/realization-protocol.md) | scoped (error models; two independent implementations cross-checked) |
-| R-search (lattice proposal) | LLM-BASED SEARCHER, legitimately: emits family + coupling-region proposals (2+1 now, 3+1 slot) with mechanism dossiers and falsifiers through the P-ladder + multi-fidelity funnel (engine owner: docs/design/realization-protocol.md); no conflict with the theory-side LLM ban -- the proposal is data, validation is mechanical end-to-end, the search is RECORDED not replayed | untrusted proposal, adjudicated downstream |
+| R-verify (numerics) | ANALYST: read Hamiltonian -> nominate symmetries -> choose method (= algorithm: ED \| DMRG \| ...; the library/implementation — ITensor, TeNPy — is a SEPARATE field, the two independent untrusted proposers of the cross-check pair per lattice-verifiables.md) -> assemble the run -> extract GSD, TEE, S/T; judgment lands as pre-registered code-evaluable criteria, extraction sessions BLINDED from targets (protocol owner: docs/design/realization-protocol.md) | scoped (error models; two independent implementations cross-checked) |
+| R-search (lattice proposal) | LLM-BASED SEARCHER, legitimately: emits family + coupling-region proposals (2+1 now, 3+1 slot — the slot is now exercised by the admitted Walker-Wang-boundary tier: 3+1d bulk in Stage-I scope as the chiral positive control, realization-protocol.md 2026-07-24) with mechanism dossiers and falsifiers through the P-ladder + multi-fidelity funnel (engine owner: docs/design/realization-protocol.md); no conflict with the theory-side LLM ban -- the proposal is data, validation is mechanical end-to-end, the search is RECORDED not replayed | untrusted proposal, adjudicated downstream |
 
 Named FUTURE producer (registered, not scoped): an EXPERIMENTAL intake lane -- real-device
 measurement stacks (instrument-control MCP servers and the like) speak the same one-sentence
@@ -43,7 +43,9 @@ realization is INSIDE Stage I).
 ## The four layers
 
 1. CONTRACTS (spec@v1 transplanted): lattice-model@v1 (geometry, Hilbert space, terms and
-   couplings; dimension field with 2+1 now and 3+1 reserved) — evolving to the
+   couplings; dimension field with 2+1 now and 3+1 reserved — the 3+1 slot is now
+   exercised by the admitted Walker-Wang-boundary tier, whose 3+1d bulk is in Stage-I
+   scope as the chiral positive control; realization-protocol.md 2026-07-24) — evolving to the
    MODEL-PROFILE REGISTRY (the lead's ruling 2026-07-23: statistics-agnostic envelope +
    qudit@v2 + orbital@v1; owner docs/design/realization-protocol.md section 8) —,
    numerics-plan@v1 (method, sizes, bond dims, convergence protocol, PRE-REGISTERED

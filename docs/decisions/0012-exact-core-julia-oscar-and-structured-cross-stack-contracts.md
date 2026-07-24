@@ -39,6 +39,9 @@ These refine 0011's engine choice into an architecture rule; they do not reverse
   and solve (categorify/hexagon, the Stage-B frontier) — lives in ONE stack: Julia/Oscar.** Number-field
   and number-field-**tower** work (the frontier) is native there (Nemo/Hecke/Calcium; Oscar's Gröbner /
   msolve over number fields). Lean 4 remains the E4 apex above it.
+  [Landed form: the exact core is the component set {Singular, Nemo, Hecke}, deliberately
+  NOT full Oscar (Polymake precompile failure + unused trust surface; see AGENTS.md
+  Environment, STATUS.md).]
 - **sympy is retained strictly in non-exact-core roles:** (a) an **independent E3 regression oracle** —
   its *independence* from the Julia stack is its entire value (an independent reimplementation catches
   bugs the primary cannot self-detect); and (b) **glue / IO / recognition / prototyping** (DB parsing,
@@ -55,7 +58,9 @@ exact computation, exchanging unstructured strings.** The rule:
 
 1. **No interleaved cross-stack string calls in an exact computation.** The Singular-subprocess-stdout
    pattern is banned from the exact core. Within Julia/Oscar, Singular is reached **in-process and
-   typed** (Singular.jl under Oscar) — no subprocess, no string re-parse. Eliminating this boundary is a
+   typed** (Singular.jl under Oscar) — no subprocess, no string re-parse. [Landed form:
+   Singular.jl as a direct component of the {Singular, Nemo, Hecke} core, not under full
+   Oscar — see the D1 note.] Eliminating this boundary is a
    second, independent reason to migrate the solver to Oscar (beyond capability).
 2. **Where a cross-stack boundary is genuinely necessary, it is ONE narrow, versioned, validated data
    contract** — a structure defined in advance, validated on both sides, never a shape one side infers

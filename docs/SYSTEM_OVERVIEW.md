@@ -96,7 +96,8 @@ contracts, checkers and evidence records exist.
 
 As the implementation grows, schemas, verification profiles, test membership,
 release manifests and scientific records will have machine-readable canonical
-forms. Markdown and user interfaces will present generated views tied to exact
+forms. [These now exist: `harness/contracts/`, `prototype/db_schema.py`,
+`prototype/schemas/`.] Markdown and user interfaces will present generated views tied to exact
 versions and snapshots.
 
 Human-written documents remain appropriate for principles, scientific

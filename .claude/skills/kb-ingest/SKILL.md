@@ -14,8 +14,21 @@ writer and re-run it).
 ## Incremental upgrades — `prototype/kb_ingest.py` (the living DB)
 
 ```
-python prototype/kb_ingest.py r4 <r4_certificates.json>
+python3 prototype/kb_ingest.py r4 <r4_certificates.json>
+python3 prototype/kb_ingest.py families <gh_grades.json>
+python3 prototype/kb_ingest.py braidings <sweep.log> <outdir>
+python3 prototype/kb_ingest.py ring-result <ring_result.json> <specs_dir>
 ```
+
+- `r4` — ring-level R4 completeness certificates -> `grades.completeness` on the ring's
+  SOLVED entries.
+- `families` — R5 Tier-C family tags from the committed GH one-by-one grades
+  (fingerprint-level match, necessary-not-sufficient; Kac-common-mode flag recorded).
+- `braidings` — RETIRED transitional log-bridge (pre-JSONL hexagon-sweep logs); kept only
+  to replay archived historical sweeps, warns on use — forward ingestion is `ring-result`.
+- `ring-result` — the ring_pipeline tail: one native ring_result@v1 artifact -> KB (SOLVED
+  parents per certified F-class, R4 grade, braided child entries, NOCAT theorem entry for
+  a definitive EMPTY); plan-then-commit, idempotent, callers serialize.
 
 - Every change appends an intent+commit event pair to kb/events.jsonl pinned by artifact
   sha256; touched entries accumulate `history` items. Re-running the same artifact is a
@@ -29,9 +42,9 @@ python prototype/kb_ingest.py r4 <r4_certificates.json>
 ## Snapshot / index
 
 ```
-python prototype/kb_assemble.py <specs_dir> kb     # from-scratch snapshot builder
+python3 prototype/kb_assemble.py <specs_dir> kb    # from-scratch snapshot builder
   env: CORPUS_SHA, REPORT, GANNONHOEHN_DIR (optional)
-python prototype/kb_index.py                       # regenerate index views
+python3 prototype/kb_index.py                      # regenerate index views
 ```
 
 Assembly is deterministic (sorted keys, content-derived hashes, no timestamps): re-assembly
@@ -39,8 +52,8 @@ of unchanged inputs must be a zero-diff — if it isn't, that's a finding.
 
 ## After ingestion
 
-1. `python prototype/coverage_audit.py` (consults KB entries as canon-ring evidence).
-2. Sanity: `python -c` spot-checks — events.jsonl seq contiguous, new entries validate against
+1. `python3 prototype/coverage_audit.py` (consults KB entries as canon-ring evidence).
+2. Sanity: `python3 -c` spot-checks — events.jsonl seq contiguous, new entries validate against
    prototype/schemas/kb_entry*.schema.json (the audit agents do this at scale).
 3. Commit the KB delta as its own coherent commit (debug phase: stable checkpoints only).
 Remember index.json is a curated 514-entry subset, not the object total (see ledger AUD-8).

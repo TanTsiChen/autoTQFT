@@ -526,7 +526,7 @@ suite MUST demonstrate:
 - cross-implementation canonical-byte and digest agreement;
 - preservation of raw evidence when logs and human/LLM projections are bounded;
 - snapshot rebuild equality;
-- detection of deliberately corrupted artifacts and ledger segments; and
+- detection of deliberately corrupted artifacts and ledger segments;
 - successful backup restoration and dependency-aware failure recovery;
 - cold-restart and partial-write recovery without stale authority; and
 - end-to-end enforcement by every real CLI, API, import, migration, and

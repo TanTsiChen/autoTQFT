@@ -3,7 +3,9 @@
 autoTQFT is a scientific system for discovering and studying topological
 quantum field theories. Its long-term product is a growing, queryable and
 human-readable knowledge base of candidates, exact proofs and refutations,
-topological data, lattice proposals and numerical evidence.
+topological data, lattice proposals and numerical evidence. The v1 deliverable
+bar is a certified-complete classification catalogue
+([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)).
 
 The project begins from a deliberately theory-first direction:
 

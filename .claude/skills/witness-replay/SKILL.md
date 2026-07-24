@@ -29,4 +29,4 @@ Interpretation caveats (recorded residuals, do not re-litigate): the replayer re
 generators through the same Solve builders the emitter used (common-mode T2 — E3 dual
 implementation and Lean E4 are the closure paths); radical-path claims remain engine-cited
 until squarefree witnesses land (T1 residual). After a full sweep, feed replay counts into the
-campaign's results/report and run `python prototype/coverage_audit.py`.
+campaign's results/report and run `python3 prototype/coverage_audit.py`.

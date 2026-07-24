@@ -42,7 +42,9 @@ anchors, status and todo (the 2026-07-20 supersession). The root
 milestones and their evidence — and is no longer a coordination owner.
 Execution state (task ids, states, evidence) lives in the append-only
 [tasks/](../tasks/README.md) ledger, written only via `scripts/task_ledger.py`;
-if the ledger and the human views disagree, reconcile in the human views. The
+the mechanized ledger is authoritative for execution state, and if it and the
+human views (ROADMAP/STATUS) disagree, the human views are updated to MATCH it
+(the ledger contract is owned by [tasks/README.md](../tasks/README.md)). The
 repository does not maintain a separate `TODO.md`. A milestone plan may expand
 acceptance criteria or implementation decomposition; a completed milestone
 record may preserve details moved out of the active view — the move is

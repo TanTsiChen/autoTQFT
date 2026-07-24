@@ -30,6 +30,9 @@ Realization domain (R phase): `Model`, `RealizationEdge` (model × spine × nume
    fingerprint. Corpus comparisons consume orbits; realization edges consume spines; matching
    consumes fingerprints. Therefore identity = spine records + explicit RELATION edges
    (`reverse_of`, `orbit_with`, `conjugate_of`) — never merged ids.
+   (Implemented status: spine records carry only `reverse_of`; `orbit_with`,
+   `conjugate_of` and the Witt kinds named here and in the entity table above are
+   design-level vocabulary, not yet emitted.)
 2. **A fingerprint match is EVIDENCE, never equality** (Mignard–Schauenburg): every match row
    carries `level ∈ {fingerprint, S-matrix, ring-iso}`; nothing in the schema permits silently
    treating fp-equality as object-equality.
@@ -45,7 +48,9 @@ kb/
 ├── rings/<ring-id>.json          FusionRing records (N payload; ring-level verdict summary)
 ├── objects/<entry-id>.json       F- and R-objects: ENVELOPE + TYPED PAYLOAD (ADR 0015 D1)
 │     envelope: id, phase, spine, parent, classification, grades, provenance, history,
-│               characterization
+│               characterization [destination pending a ruling — three docs name three
+│               destinations (the envelope here; the payload in kb-entry-v2-bundle.md;
+│               spine/ below) and the implementation dropped the field]
 │     payload:  "object_schema": "umtc-v1" (F/R algnum tables) — new profiles arrive as NEW
 │               payload types ("umtc-mult-v1", "super-v1", …), never breaking old entries
 │     NORMALIZATION (a deliberate deviation from naive per-record self-containment): a CHILD
@@ -55,7 +60,8 @@ kb/
 │     level: child + its parent chain, integrity pinned by the payload hashes.
 ├── spine/<spine-id>.json         members[], relations[{other, kind}], minted_by (run pin);
 │     characterization/families MIGRATE here when spine lands (family identity is a gauge-class
-│     invariant — its current placement on entries is provisional)
+│     invariant — its current placement on entries is provisional) [characterization
+│     destination pending a ruling — see the envelope note above; cf. kb-entry-v2-bundle.md]
 ├── sources/manifest.json         source pins (SHIPPED at repo root as sources/manifest.json,
 │     not under kb/ — the drawn placement here is the original sketch)
 └── events.jsonl                  append-only, run-pinned (exists)
@@ -89,6 +95,9 @@ index.
 - **Ids:** entry ids stay namespaced/readable (`AW:<ring>/<cat>`, `SOLVED:<ring>/<k>`,
   `…/R<j>` children); **spine ids are content hashes** minted by dedup runs (deterministic,
   label-independent — the anchor for realization edges, ADR 0015 D3).
+  [Open point: production writes carry no external source tags (§7); whether
+  `AW:`-namespaced ids remain valid for NEW writes after the supersession wave is
+  an open question, not yet ruled.]
 - **Evolution:** payload-version migration = a NEW record + `supersedes` pointer + an event; old
   records never mutate (errata, not erasure).
 - **Validation:** envelope schema + one schema per payload type + spine schema; jsonschema on every

@@ -206,10 +206,6 @@ edited into curated or numerical evidence; a new claim may cite it instead.
 The event ledger is append-only. Events record state transitions and governance acts,
 including:
 
-`DiagnosticHypothesis`, `RepairProposal`, and `NoChangeAssessment` are immutable
-payload artifacts. Events may support, retract, execute, verify, or supersede
-them, but an event is not a second mutable copy of their content.
-
 - artifact registration or quarantine;
 - claim assertion, review, confirmation, challenge, supersession, retraction, or
   refutation;
@@ -223,6 +219,10 @@ them, but an event is not a second mutable copy of their content.
 - revalidation request, completion, or failure;
 - human curation decisions;
 - import, export, or provenance correction.
+
+`DiagnosticHypothesis`, `RepairProposal`, and `NoChangeAssessment` are immutable
+payload artifacts. Events may support, retract, execute, verify, or supersede
+them, but an event is not a second mutable copy of their content.
 
 An event MUST identify its actor, role, reason, affected records, and evidence.
 High-impact event types declare authorization, independence, and review

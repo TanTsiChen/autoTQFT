@@ -12,9 +12,16 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 ## Files
 - `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag.
-- `src/Solve.jl` — pentagon solver + triang.lib fallback, hexagon tier-1, R4 completeness.
+- `src/Solve.jl` — pentagon solver + triang.lib fallback, hexagon tier-1, R4 completeness. Engine lanes: opt-in msolve engine (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`, `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
+- `src/Enumerate.jl` — the L0 ring enumerator (docs/design/ring-enumerator.md): all multiplicity-free based rings of rank n, one canonical representative per isomorphism class, with Aut(N) and a deterministic-exhaustion certificate.
+- `src/Presolve.jl` — the W1 structural-elimination knife: exact, bijective solitary-linear-term eliminations (vdim-preserving) iterated to fixpoint over sparse monomials BEFORE any engine sees the system.
+- `src/MSolveEngine.jl` — msolve (F4 + FGLM rational parametrization) as an UNTRUSTED alternative 0-dim solver behind the same certify gates; pure subprocess + parse (`MSOLVE_BIN` env-located), all trust decisions stay in Solve.jl.
+- `src/SparsePoly.jl` — the replayer's minimal exact multivariate polynomial layer (own monomial order, division, S-polynomials, standard-monomial count); the witness replay chain touches no Groebner engine.
+- `src/Spine.jl` — the catalogue-identity core (ADR 0016 D5/D7): the canonical-key machinery shared by the `spine_mint.jl` and `spine_edges.jl` drivers.
+- `src/Witness.jl` — replayable completeness witnesses (witness@v1): untrusted Singular-side emitter (cofactor lifts) + the trusted SparsePolys-side replayer checks (G ⊂ I, I ⊂ ⟨G⟩, Buchberger, the combinatorial claim).
 - `src/GaugeClasses.jl` — kernel-invariant gauge classes, orbits.
 - `verify_batch.jl` — verify every spec in a directory (used by `../db_verify_julia.py`).
+- `witness_replay.jl` — the replay station: sweep a campaign's emitted witness@v1 files and replay EVERY one engine-free through the SparsePolys chain (rows via `RESULTS_JSONL`; exit 1 on any failed replay).
 - `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v1` artifact.
 - `hexagon_driver.jl` — per F-table spec, solve both hexagons, classify each braiding, report the derived twist fingerprint.
 - `r4_certify.jl` — certify the solver's extracted count against the gauge-fixed pentagon ideal's distinct-solution count (in-process Singular vdim).

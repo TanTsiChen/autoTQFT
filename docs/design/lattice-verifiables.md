@@ -17,7 +17,7 @@ the datum-by-datum inventory and the bar.
 | D (TEE = log D) | Kitaev-Preskill / Levin-Wen subtraction; cylinder-intercept extrapolation; sign-free Monte Carlo swap | scalar, noisy, cheap; checks D^2 = sum d^2 |
 | individual d_a | per-MES topological entropy log(D/d_a) | algebraic targets -> recognition station |
 | twists, c- | momentum polarization; entanglement-spectrum Li-Haldane counting (identifies the chiral CFT, stronger than c) | rational / mod-8 -> rounding gates |
-| fusion N | punctured/higher-genus GSD = fusion-space dims; numeric S -> Verlinde + INTEGRALITY GATE (st_intake's sibling) | integers -> strong |
+| fusion N | punctured/higher-genus GSD = fusion-space dims; numeric S -> Verlinde + INTEGRALITY GATE (st_intake's sibling) | integers -> strong [superseded — see REVISION: N is Verlinde-derived from S, not independent] |
 | full UMTC data incl. F/R level | TUBE-ALGEBRA (Q-algebra) diagonalization of the lattice operator algebra -> Z(C) outright | quasi-exact on fixed-point models |
 | boundary/wall data (condensable algebras) | boundary entanglement spectra; gappability | realization echo of R5 characterization |
 
@@ -37,10 +37,13 @@ the datum-by-datum inventory and the bar.
 ## Forward hooks
 
 - Z(C) as a THEORY-SIDE capability is a prerequisite — and centers routinely carry
-  MULTIPLICITY even for mult-free C: one more motivation line into the D3 gate.
+  MULTIPLICITY even for mult-free C: one more motivation line into the D3 gate
+  (= the multiplicity capability, docs/design/multiplicity.md — ROADMAP I.g/#49).
 - Chirality: LW is doubled (c- = 0 identically); chiral realizations (coupled wires, model
   Hamiltonians) are step 3, where numerics are dirtiest and the quantized-target principle
-  matters most.
+  matters most.  [Note: the Walker-Wang-boundary tier (admitted 2026-07-24,
+  docs/design/realization-protocol.md) is now the named chiral positive-control route;
+  this staging predates it.]
 
 ## Measuring fusion and F/R specifically (the lead's question)
 
@@ -78,8 +81,16 @@ yields EXACTLY {S, T (= twists), c-, quantum dims/D, GSD} -- N is Verlinde-deriv
 independent; tube/MPO F/R extraction is circular for validation on fixed-point models (the
 data was the INPUT) and heroic elsewhere; experiment has never measured an F.
 
+Scope of the supersession, stated explicitly: the four-routes fusion-N paragraph
+("Measuring fusion and F/R specifically") is superseded by the N-is-Verlinde-derived-from-S
+position; the F/R tables discussion (a)/(b) is superseded as a practical goal (it stands
+as the in-principle appendix); the closed-loop comparison-semantics paragraph (the
+gauge-invariant spine-key comparator) is OUTSIDE the supersession and remains operative.
+
 THEREFORE the Track-R bar is MODULAR-DATA-LEVEL: LW(C) -> extract (S, T, c) of Z(C) ->
-compare to our exact Z(C).  F/R-level lattice extraction is explicitly NOT a goal (the section
+compare to our exact Z(C).  [Note: the bar as stated covers the LW tier; the 2026-07-24
+tier map (realization-protocol.md) adds Majorana / WW-boundary / generic tiers with
+their own comparators.]  F/R-level lattice extraction is explicitly NOT a goal (the section
 above stands as an in-principle appendix).  The Mignard-Schauenburg non-identifiability of
 modular data is handled as a PRODUCT FEATURE: the catalogue mechanically enumerates its
 fingerprint-colliding entry pairs (machinery already in the identity spine), so the

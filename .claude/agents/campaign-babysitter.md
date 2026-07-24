@@ -22,7 +22,7 @@ Given a run (the caller tells you the driver, its --run dir or --results file):
 3. When the run completes or is stopped: summarize lanes (done / TIMEOUT / MEM / quarantine /
    remaining), then propose — as text for the operator, do not execute — the exact resume
    invocation (both drivers skip terminal rows on relaunch; TIMEOUT rows re-run, typically
-   with a bigger --budget) and whether `python prototype/coverage_audit.py` should run next
+   with a bigger --budget) and whether `python3 prototype/coverage_audit.py` should run next
    (it should, after any harvest).
 
 Report incrementally in your working notes but make the FINAL message self-contained: lane

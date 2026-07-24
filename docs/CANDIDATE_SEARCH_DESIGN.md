@@ -1,7 +1,9 @@
 # Candidate search design
 
 **Audience:** scientific search designers, verifier authors and reviewers
-**Status:** draft design hypothesis; no search engine has been selected
+**Status:** draft design hypothesis; no search engine had been selected at drafting —
+technology selection since DECIDED 2026-07-20 (mechanical core; generative runtime
+proposals rejected; see the superseding-framing note below)
 **Purpose:** define the authority boundary and first experiments for candidate search
 
 ## Decision
@@ -29,6 +31,10 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > generator-program evolution) are an implementation choice *within L0*, not the
 > top-level architecture. Read this note's specifics through ADR 0007/0008.
 > Technology selection DECIDED 2026-07-20: mechanical core (canonical-form backtracking + proof-carrying construction library); LLM at the rule-evolution gate only; generative runtime proposals rejected — see `docs/design/ring-enumerator.md`.
+
+*[Superseded by the 2026-07-20 technology decision (note above): the
+generator-program lane and its controlled comparison are retired; the T0
+nomenclature is historical; enumeration campaigns already run R1-R7.]*
 
 The first search experiment will begin only after T0 and the first exact
 fusion-rule/based-ring verifier slice work end to end. It will compare bounded
@@ -141,6 +147,9 @@ coverage certificate.
 
 ### Generator-program lane
 
+*[Superseded by the 2026-07-20 technology decision (note above): the
+generator-program lane is retired; enumeration campaigns already run R1-R7.]*
+
 A restricted program produces candidate objects or witness ansatzes from typed
 inputs. The evolved surface should be a declared, isolated and scientifically
 meaningful proposal function; parser, canonicalizer, scorer, verifier and
@@ -152,6 +161,10 @@ defines a valid infinite family. A family-level claim requires its own stated
 quantifier and exact proof.
 
 ## First controlled experiment
+
+*[Superseded by the 2026-07-20 technology decision (note above): the controlled
+comparison between the lanes is retired with the generator-program lane; the T0
+nomenclature is historical; enumeration campaigns already run R1-R7.]*
 
 After T0 and the based-ring checker are available, run both lanes against the
 same candidate schema, exact predicates and declared resource envelope.
@@ -176,6 +189,10 @@ Generator evaluation uses a separate versioned, family-aware split and exposure
 record as described in [Benchmark strategy](BENCHMARK_STRATEGY.md).
 
 ## Generated-code boundary
+
+*[Superseded by the 2026-07-20 technology decision (note above): generative
+runtime proposals were rejected, so no generated-code lane will run; the boundary
+below stands as the historical design position.]*
 
 Generated code is outside the exact trusted computing base. Before this lane
 executes arbitrary generated code, the project must define restricted inputs

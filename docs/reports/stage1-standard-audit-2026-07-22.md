@@ -14,8 +14,8 @@ register on a named path, and leaves only by resolution or refutation.
 | Standard component | Evidence |
 |---|---|
 | Ring layer (union layer 1) | 353/353 blind-enumerated + cross-checked — GREEN |
-| N-only degree | 55 true reproductions + the blind production run (#50): 296 v2 entries committed (12+ NOCAT theorems, full landscapes w/ inline certificates), 49/115 verdicted at the OOM crash |
-| N+F degree | hexagon sweep 235/235 exactly-once: 217 certified + 18 TIMEOUT-deferred |
+| N-only degree | 55 true reproductions *(56 solver-lane per the phase-8 re-attribution — validation-campaign-record.md)* + the blind production run (#50): 296 v2 entries committed (12+ NOCAT theorems, full landscapes w/ inline certificates), 49/115 verdicted at the OOM crash |
+| N+F degree | hexagon sweep 235/235 exactly-once: 217 certified + 18 TIMEOUT-deferred *(this row counts hexagon completeness CERTIFICATES; the braiding classification sweep — verifier-validation-report.md: 235/235, 4721 braidings, 0 timeouts — is a different station over the same 235 F-classes)* |
 | N+F+R degree | closed loop C 120/120; r6-7 710 verdicts; 24 refutation theorems (dossiers: 2 REFUTED-DATA-INTERNAL + 1 REFUTED-CONVENTION-ROBUST) |
 | S,T-only degree | Verlinde intake calibrated 46/46 exact-N; closed-loop twist hit exact |
 | Cross-degree comparator | spine canon: 297 spines, D5 collision-free keys, reversal-CLOSED (194 edges), residual-gauge orders, physics targets all hit |

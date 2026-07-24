@@ -1,7 +1,8 @@
 # Realization-side protocol architecture (Stage I, Track R — design owner)
 
 **Audience:** realization-lane builders and reviewers
-**Status:** design-level. The lead approved the THINKING (2026-07-23) and ruled every
+**Status:** design-level; Track-R IMPLEMENTATION is frozen until the Track-T DONE
+gate (ROADMAP §Track R). The lead approved the THINKING (2026-07-23) and ruled every
 concrete detail PROVISIONAL: each clause below must be re-verified one by one during
 implementation — the S/T extraction protocol above all — against literature anchors and
 exactly-known control cases (toric-code ED first, where MES/overlaps/momentum
@@ -31,7 +32,9 @@ therefore machine-checkable: a per-entry LAGRANGIAN-ALGEBRA SCAN over the catalo
 theory-side deliverable feeding this map.
 
 **The lead's ruling (2026-07-23): exactly-solvable models are CALIBRATION OBJECTS, never
-search targets.** They are the perfect full-chain test objects (exactly known answers);
+search targets** *[refined 2026-07-24, see the three-tier stance below: the "never" binds
+NEW-framework searches; SINGLE exactly-solvable models are an active bounded search lane,
+with serendipity flags on every model]*. They are the perfect full-chain test objects (exactly known answers);
 searching for NEW exactly-solvable models without a genuinely new structural idea is
 unrealistic (measure-zero, brittle) and belongs to a later stage. The Track-R deliverable
 is the numerically adjudicated GENERIC realization: phase established by measurement, not
@@ -397,6 +400,11 @@ fingerprint collisions yield IDENTIFIED-UP-TO-AMBIGUITY, honestly.
   error source (with chi truncation and finite size).
 
 ## 6. Bias architecture (three channels, three defenses)
+
+*(Scope note: these are the MEASUREMENT-INSTRUMENT bias channels of the numerical
+side. The SIX misleading channels in the ET CONVERGED block of §1b are the
+effective-theory-specific taxonomy; blinding appears in both because the
+instrument firewall is one of the ET defenses. Neither list subsumes the other.)*
 
 1. **Target leakage** — killed by blinding: extraction sessions never see the
    correspondence target or the proposer's expected fingerprint; auditable, not

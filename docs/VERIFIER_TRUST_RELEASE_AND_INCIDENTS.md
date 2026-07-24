@@ -72,7 +72,7 @@ on the released scope, this normally includes:
 - the released dependency and execution environment.
 
 Large search engines, LLMs, witness synthesizers, heuristic optimizers, and
-candidate-ranking systems SHOULD remain outside the exact trusted computing
+candidate-ranking systems MUST remain outside the exact trusted computing
 base. They may produce proposals and certificates, but an admitted checker must
 validate the resulting evidence without trusting their internal success state.
 
@@ -247,7 +247,9 @@ proof, and the kernel proof does not replace that specification validation.
 The generic data model may later admit another formal kernel under a distinct
 profile and backend identity. It cannot report that result as
 `Lean4FormalKernelProfile@v1`, and a policy successor cannot downgrade an
-existing Lean-qualified view without an explicit constitutional review.
+existing Lean-qualified view without an explicit constitutional review
+[gate assignment (rule-evolution vs genesis) pending; see
+docs/PROJECT_CONSTITUTION.md].
 
 ## 6. Verifying the verifier
 
@@ -544,7 +546,9 @@ Each release publishes a machine-readable manifest containing, as applicable:
   including residual-risk expiry/revisit state;
 - privacy waiver refs and their expiry state, where any bounded waiver was used;
 - backup, rollback, and recovery prerequisites; and
-- required human scientific and release approval event refs.
+- required human scientific and release approval event refs. [To be read as
+  scoped to the constitutional gates (rule evolution; genesis); broader
+  per-release human approvals are not a third gate.]
 
 The canonical `ReleaseManifest` binds one or more complete
 `AcceptanceRecord`s whose purpose is that exact release. The manifest does not

@@ -36,7 +36,8 @@ with a failing check blocks further commits until the failure is resolved.
 Every push requires:
 
 - a clean working tree;
-- all tests and CI-equivalent checks that currently exist;
+- a passing run of the ONE pre-push gate script (`scripts/prepush_suites.sh`;
+  the script owns the exact suite list — see "Current repository validation");
 - an ordinary fast-forward update to the intended branch, unless an explicitly
   reviewed privacy-history replacement is required; such a replacement uses
   lease protection and verifies the remote replacement; and

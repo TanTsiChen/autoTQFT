@@ -21,7 +21,11 @@ registry; a delegated owner may define the fields of its registered domain
 type. Other documents MUST reference that owner rather than define a parallel
 envelope or enum.
 
-The proposed schema-ownership registry is:
+The proposed schema-ownership registry is *(draft aspiration: the COMMITTED
+contract surfaces — harness/contracts/ @v1 files, prototype/db_schema.py,
+kb-entry@v2 — govern today; this registry becomes operative only if released
+through the rule-evolution gate, and a crosswalk to the committed surfaces is
+owed at that point)*:
 
 | Owner | Canonical scope |
 |---|---|
@@ -916,7 +920,10 @@ Per [ADR 0004](decisions/0004-tqft-boundary-and-realizations.md), a
 *is* the (2+1)d TQFT object on the unitary branch (the classified deliverable
 spans unitary and non-unitary, ADR 0011/0013); the `TypedTQFTConstructionProfile` /
 `TQFTPresentation` below are its field-theory *presentation* layer, and a lattice
-model is its *realization* (the primary target, ADR 0004 §3 / ADR 0006 §6).
+model is its *realization* (the primary target, ADR 0004 §3 / ADR 0006 §6 —
+"primary" as the ultimate physical goal; the v1 DELIVERABLE is the catalogue and
+the realization track opens at the theory-complete gate per the ADR 0013 master
+ordering, with per-entry tier semantics in design/realization-protocol.md).
 
 The categorical DAG is not the lattice-entry gate. A separate static
 `TypedTQFTConstructionProfile@v1` requires a concrete `TQFTPresentation`, known

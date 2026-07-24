@@ -51,13 +51,18 @@ Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
 multiplicity sums; unitarity classification via singular values / polar decomposition
 predicates (gauge-invariant: |det|, traces of R R†); admissibility unchanged at the
 modular level (S/T are scalar matrices over the label set regardless of N).
+Status (2026-07-24): the matrix PENTAGON checker is validated on both landed vectors
+(embedding regression + Rep(A4) control); the matrix HEXAGON lift and the (G2)_3
+object-level vector remain.
 
 Validation vectors, in order (corrected per the AUD-13 corpus reality check — no
 published machine-readable matrix F/R exists in our corpora):
-(1) **the embedding regression**: every v1-verified categorification, lifted via
-`spec_to_v2` (all-indices-1), must reproduce its v1 verdict through the matrix checker
-— hundreds of free test cases, zero new data, and it proves the matrix code path
-degenerates correctly;
+(1) **the embedding regression — DONE (2026-07-24)**: every v1-verified
+categorification, lifted via `spec_to_v2` (all-indices-1), must reproduce its v1
+verdict through the matrix checker — hundreds of free test cases, zero new data, and
+it proves the matrix code path degenerates correctly (landed: the v2 checker matches
+v1 verdicts on lifted specs; a perturbed entry -> DISPROVED; a dropped entry ->
+INPUT_INCOMPLETE);
 (2) **(G2)_3 object-level**: modular-data admissibility vs the Kac–Peterson station
 (S/T level; F/R-level for WZW towers is a later self-generation target);
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
@@ -74,8 +79,11 @@ intertwiners is an illegal gauge and breaks every pentagon threading a unit inte
 The variables are now matrix ENTRIES; system size multiplies by ∏ N² factors on top of
 the already-fatal v1 scale (the W1 finding: rank-6 mult-free = 2979 vars OOMs every
 general-purpose engine). CONSEQUENCE: the mult solver is NOT "v1 with more variables" —
-it launches only behind the W1 preprocessing knife (structural elimination /
-component splitting), which is therefore a D3.3 PREREQUISITE, not an optimization.
+it launches only behind the W1 preprocessing knife — as landed: solitary-linear +
+unit-monomial binomial elimination localized at 1x1-block units, cheap-first
+threshold ladder, budget stop, target-size gate (docs/design/ring-pipeline.md,
+localized-completeness section); component splitting remains an unlanded idea —
+which is therefore a D3.3 PREREQUISITE, not an optimization.
 Sequencing per ADR 0013 stands: architecture now, capability after the knife.
 
 ### D3.4 Completeness certificates under a continuous gauge group (the research core)
@@ -119,6 +127,9 @@ KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
 
 D3.1 contracts → D3.2 checker (+ its three validation vectors) → D3.4 mini-trial
 (certificate route decision) → D3.3 solver (behind the W1 preprocessing knife) → D3.5
-release + re-close. D3.1+D3.2 are design/code work with existing test data — startable
-now under the light-compute policy; D3.3/D3.4 computations are bounded mini-trials by
+release + re-close. D3.1 has LANDED (spec@v2 + its validator + the two normative
+producer clauses from the Rep(A4) control); D3.2 is PARTIALLY COMPLETE — matrix
+pentagon validated on both landed vectors, matrix hexagon lift and the (G2)_3
+object-level vector remain — continuing under the light-compute policy; D3.3/D3.4
+computations are bounded mini-trials by
 construction. This document closes the "design doc pending" cell at ROADMAP I.g.

@@ -921,6 +921,8 @@ cannot be hidden behind a favorable summary.
 
 The labels `NUMERICALLY_VERIFIED_TQFT` and `PROVED_LATTICE_REALIZATION` MUST NOT be used for generic finite-data inference. If a particular lattice construction has an exact analytic proof, that proof belongs in the exact-claim system as a separate proposition.
 
+*[Vocabulary gap, registered 2026-07-24: the Track-R canon (design/realization-protocol.md §1b) adds claim kinds this registry predates — the per-entry realization tiers (LW/QD | Majorana | Walker-Wang-boundary with its two-segment bulk-exact + boundary-measured certificate | generic), theorem-backed realization OBSTRUCTION certificates, and honest NAMED-DEFERRED outcomes. Their claim-envelope integration lands with the Track-R implementation wave; until then this section's registry is theory-side complete but realization-side partial.]*
+
 ### 10.7 Abstention is required behavior
 
 The system MUST abstain when the available evidence does not support a scoped conclusion. Valid outcomes include `INCONCLUSIVE`, `INSUFFICIENT_DATA`, `ANALYSIS_SENSITIVE`, `CONFLICTING_EVIDENCE`, and `OUT_OF_DOMAIN`.

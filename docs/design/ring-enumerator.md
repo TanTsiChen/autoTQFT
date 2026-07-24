@@ -1,6 +1,6 @@
 # The L0 ring enumerator — owning the catalogue's first quantifier
 
-Status: design (S1 of the science-goal audit; task #46). ADR 0016 fixes what an entry is; this
+Status: design + first build landed (Enumerate.jl; see the 2026-07-21 addendum below) (S1 of the science-goal audit; task #46). ADR 0016 fixes what an entry is; this
 fixes where the RING LIST comes from: today "all fusion rings of rank r" is inherited from
 AnyonWiki — the last external link in the completeness claim. The enumerator replaces it with our
 own certified enumeration; the corpus then demotes to a validation-annex oracle here too.

@@ -21,6 +21,9 @@ theory search (based ring → … → UMTC), the Lagrangian / action search
 "first"; they run in parallel.** All streams **join at the object spine**
 (UMTC + `c`), which is the knowledge base's primary key; presentations
 (categorical, action) and realizations (lattice) attach to it.
+[The parallel-no-first ordering is superseded by ADR 0007 (Loop 2 runs on Loop 1)
+and ADR 0013 D4 (realization activates after the theory-complete gate); the
+join-at-the-object topology stands.]
 
 ### 2. Matching, dedup and consilience happen at the object, never presentation-to-presentation
 

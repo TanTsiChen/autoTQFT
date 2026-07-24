@@ -29,7 +29,9 @@ base. They are not a single irreversible pipeline.
 
 The three project horizons are:
 
-1. discover and exactly establish or refute candidate TQFT structures;
+1. discover and exactly establish or refute candidate TQFT structures
+   [superseded: classifier semantics per ADR 0011 — DISPROVED = inconsistent-only;
+   the output is a catalogue classification, not a binary prove/refute];
 2. propose and numerically assess one or more lattice realizations; and
 3. support a future material-proposal layer without implementing it now.
 
@@ -117,7 +119,9 @@ For a closed, formalized verification task, the authoritative path is:
 \text{atomic claims and residues/certificates}.
 \]
 
-The final exact accept/reject function and certificate replay MUST operate
+The final exact accept/reject function [superseded: classifier semantics per
+ADR 0011 — DISPROVED = inconsistent-only; catalogue classification, not a
+binary accept/reject] and certificate replay MUST operate
 without an LLM. This does not restrict extensive LLM use around that kernel for
 problem decomposition, witness generation, alternative construction, missing-
 case discovery, code critique, or adversarial review. Large solvers and LLMs may
@@ -130,7 +134,8 @@ The highest-assurance exact path is a hybrid proof-carrying architecture, not a
 requirement that every algorithm be written in one language. Lean 4 owns the
 initial formal-authority boundary. Python/SageMath, Rust, CAS, SAT/SMT, and LLM
 components may search and emit exact witnesses or compact certificates outside
-that boundary. Lean then checks the canonical-input binding, certificate
+that boundary [superseded: the landed exact core is Julia {Singular, Nemo,
+Hecke} per ADR 0012; the Sage direction is superseded]. Lean then checks the canonical-input binding, certificate
 semantics, coverage, and resulting theorem or refutation. If a computation
 cannot yet be reconstructed or certified in Lean, its exact result remains a
 lower-assurance claim rather than blocking its storage or being promoted by
@@ -956,6 +961,9 @@ The following invariants are mandatory:
 15. no publication entry point that bypasses the registered admission path.
 
 ## 11. Initial implementation slices and extensibility
+
+[superseded: this build path has completed/evolved — the current stage map is
+`docs/ROADMAP.md`.]
 
 After repository, reference-data, semantic, governance, storage, and checker
 qualification, authoritative scientific implementation begins with a BasedRing

@@ -18,9 +18,10 @@ measurement protocol, proposal pipeline and search engine. The lane/role frame i
 
 | tier | families | backing | role |
 |---|---|---|---|
-| exact, commuting-projector | Levin-Wen / string-net; (twisted) quantum double D^w(G) = Z(Vec_G^w), an LW special case | theorem: realizes Z(C), c = 0 | covers ALL non-chiral entries; ZERO search content |
+| exact, commuting-projector | Levin-Wen / string-net; (twisted) quantum double D^w(G) = Z(Vec_G^w), an LW special case | theorem: realizes Z(C), c = 0 | covers the **Witt-trivial** entries (= Drinfeld centers — the LW-reachable part of the non-chiral world; corrected 2026-07-24: c = 0 alone is NOT sufficient, see the theorem line below); ZERO search content |
 | exact, quadratic | free-Majorana family (Kitaev-honeycomb type) | solvable: quadratic fermions + static gauge structure (mechanically certifiable) | the 16-fold way: Ising/abelian families at c = nu/2 and stackings |
-| argument-only | coupled-wire, parton + gauge fluctuations, FCI / model wavefunctions, perturbative gadgets | heuristic argument, NO theorem; the model itself is adjudicated numerically | everything else chiral — the search lane's actual territory |
+| WW-boundary | Walker-Wang bulk from the entry's certified F/R data, boundary Hamiltonian chosen | two-segment: bulk exactly solvable (theorem) + boundary identification measured (anomaly-pinned) | ANY entry, catalogue-wide; by the admission ruling never merged with standalone realization (§1b) |
+| argument-only | coupled-wire, parton + gauge fluctuations, FCI / model wavefunctions, perturbative gadgets | heuristic argument, NO theorem; the model itself is adjudicated numerically | everything else — the search lane's actual territory |
 
 **The LW/QD boundary is a THEOREM line (recorded 2026-07-24):** QD is an LW special case
 (D^w(G) = Z(Vec_G^w)); LW-reachable = Drinfeld centers = Witt-trivial = has a Lagrangian
@@ -43,9 +44,15 @@ few-body / small-local-dim realizations of factory-covered orders (the honeycomb
 2-body toric code is the paradigm); (c) independent second realizations via a different
 construction family.
 
-A mechanical **realization-coverage map** partitions the DB: center (factory-automatic) /
-16-fold-way-reachable (Majorana template) / chiral-interacting (search target). The
-search target list is read off this artifact.
+A mechanical **realization-coverage map** partitions the DB EXHAUSTIVELY (corrected
+2026-07-24 — the earlier three-way split left c = 0 Witt-nontrivial entries in no
+class): center/Witt-trivial (factory-automatic) | 16-fold-way-reachable (Majorana
+template) | **c = 0 Witt-nontrivial** (protected edges without chirality; genuine-2d
+standalone realization belongs to the search lane, with the WW boundary available as
+scaffolding) | chiral-interacting (search target + WW scaffolding). The four classes
+cover the whole catalogue; class membership is assigned MECHANICALLY by the T-WITT
+Lagrangian scan, never read off the central charge alone. The search target list is
+read off this artifact.
 
 ## 1b. The final goal (the lead's rulings, 2026-07-24)
 

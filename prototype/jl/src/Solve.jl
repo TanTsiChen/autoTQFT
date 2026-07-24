@@ -449,6 +449,10 @@ function solve_pentagon(labels, unit, Nc)
             # W1 structural-elimination knife (Presolve.jl): exact bijective variable
             # elimination BEFORE the engine; solutions extend by reverse trace.
             red, trace, inc, fin = _presolve_reduce(gens, nvv; units = _unit_keys(keys))
+            # survey mode: the wall-tail floor sweep needs ONLY the stats line --
+            # rendering a rank-6 reduced system writes ~270 MB and costs a minute,
+            # pure waste times 75 rings.
+            get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" && return nothing
             # an untrusted-free but engine-unconfirmed emptiness: never the EMPTY theorem
             inc && return nothing
             kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))

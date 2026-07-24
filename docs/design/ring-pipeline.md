@@ -62,6 +62,40 @@ tail: classifier verdicts -> R4 -> R3 (gauge-class kernel invariants -> spine de
 Completions are a **set** with a completeness certificate (R4): "all k completions" is a claim the
 pipeline proves, not asserts. The KB records parent -> children.
 
+### R4 under the presolve knife: localized completeness (design, 2026-07-24; implementation pending)
+
+The pointed-sector knife (Presolve.jl unit-binomial rule) enumerates solutions of the pentagon
+ideal **localized at the unit variables** U = {1x1-admissible-block F-symbols}. The plain
+`vdim(full ideal) == extracted` certificate then honestly degrades (extracted omits degenerate
+branches counted by vdim), so the certificate MIGRATES to the reduced ring via this chain:
+
+1. **M1-unit theorem** — on every genuine fusion-category solution every 1x1-block F-symbol is
+   invertible (the checker's M1 predicate), hence nonzero: localizing at U loses NO category
+   solution; what it removes is exactly the degenerate material M1 rejects (and bubble
+   saturation removes today).
+2. **Exactness chain** — every knife elimination (solitary-linear or unit-binomial) is a
+   bijective solution-set transformation over the localization, realized constructively by the
+   reverse trace; denominator clearing multiplies generators by unit monomials, so the cleared
+   reduced ideal J on the kept variables satisfies V(J) ⊇ (localized variety), with equality for
+   J_sat = J : (∏ kept units)^∞.
+3. **Certificate on the reduced ring** — completeness = `vdim(J_sat) == #distinct reduced
+   solutions`, computed where it is affordable (R6_012: 264 variables instead of 2979). Same
+   radicality caveat as the plain method: equality certifies; inequality degrades to
+   not-certified-here, never to a silent claim.
+4. **Per-solution trust unchanged** — every extended solution is checker-certified
+   individually; a zero under a negative trace exponent marks the candidate spurious (V(J)
+   minus V(J_sat) debris) and it is dropped, counted in the log, never certified.
+
+Implementation increment (pending): a presolve-aware `pentagon_completeness` path (build J in
+the reduced ring, saturate by the kept-unit product, vdim there); witnesses must additionally
+hash-bind the knife parameters + trace so the replayer rebuilds J deterministically; Singular's
+reduced-ring vdim is the trusted count (msolve's parametrization degree is untrusted
+corroboration). Scale card before coding it: J_sat Groebner cost at the reduced size is unread
+— one bounded probe first; if walled, completeness defers honestly while per-solution
+certificates still land. Known property, not a bug: knife floors are greedy-order-dependent
+(R3_003: 64->19 linear-only vs 64->27 with units enabled — different fixpoints, identical
+certified content), so the floor is an engineering number, never a semantic one.
+
 ## Modes
 
 - **production**: search `N` in; no recognition station anywhere (solver output is born exact);

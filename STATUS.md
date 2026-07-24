@@ -400,6 +400,10 @@ These are inputs to the tasks above, not current blockers or settled design:
 - the **north-star success metric** for the autonomous goal — for example
   verified entries per human-review-hour, the fraction of entries at their
   reachable ceiling, and human events per entry trending to zero.
+  *[DECIDED 2026-07-24 (lead ruling): the metric is fixed in ROADMAP §3 — per-lane
+  "saturation x autonomy" (100% of entries at their reachable state under the
+  released library, zero non-gate human events), with progress = the ceiling
+  rising. This example list is historical.]*
 
 Exploratory design documents contain candidate answers. An item becomes current
 direction only when its owning task reviews and adopts it.

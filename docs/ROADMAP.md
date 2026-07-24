@@ -223,6 +223,31 @@ ceiling — authoring profiles, rules, and formal checkers — is the human effo
 path. The reachable grade of any entry equals the coverage of the released rule/checker library
 (ADR 0001 D6); the rate limiter is the rule library, never compute.
 
+**The north-star success metric (FIXED, lead ruling 2026-07-24; supersedes the open
+example list in STATUS.md):** per lane, the two-component criterion **saturation x
+autonomy**, both components mechanically measured —
+
+- **Theory lane (Track T):** ceiling = the released rule/checker library; an entry's
+  reachable state = its verification grade under that library. SATURATION = 100% of
+  entries at their reachable grade (DEFINITIVE + NAMED-DEFERRED with a mechanical
+  reason, zero third-state — exactly `coverage_audit` green, which is already the
+  enforcement). AUTONOMY = non-gate human events per production wave = 0 (ledger
+  event classification; the only human events are the two constitutional gates).
+- **Realization lane (Track R, activates at the Track-T DONE gate):** ceiling = the
+  released INSTRUMENT/CONSTRUCTOR library (RV-ladder tiers, calibrated extractors,
+  tier constructors LW/QD | Majorana | WW-boundary | generic); an entry's reachable
+  state = one of the three completeness outcomes (certified-tier realization |
+  theorem-backed obstruction certificate | NAMED-DEFERRED with a mechanical reason).
+  SATURATION = every entry in one of the three states at the current instrument
+  ceiling, zero third-state. AUTONOMY = the same two gates; measurement campaigns
+  are machine-run end to end. The rate-limiter statement generalizes: the
+  realization lane's limiter is the instrument/constructor library, never compute.
+
+PROGRESS = the ceiling itself rising (rule/instrument releases — the human critical
+path), with the machine re-saturating automatically after each release. The unified
+north star: both lanes saturated at their released ceilings with zero non-gate human
+events, in the master order (theory lane first).
+
 ## 4. The problem register (identified during development; every item named, none unknown)
 
 **Science/capability walls** (window-relative, honest lanes carry them):

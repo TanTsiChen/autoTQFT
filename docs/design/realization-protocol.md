@@ -51,11 +51,30 @@ line, exact solvability in strict 2d is dead (Kapustin-Fidkowski for c != 0; con
 for the class), generic models are what makes the closed loop non-circular, and they are
 what materials and quantum simulators ARE. **Final goal = REALIZATION COMPLETENESS
 relative to the catalogue**: per entry, deliver (a) a certified realization at some tier
-(LW/QD | Majorana | possibly Walker-Wang-boundary [admission pending the lead] | generic),
-or (b) generic-model RV evidence PLUS a theorem-backed obstruction certificate
-(impossibility statements are catalogue content, like the NOCAT theorems), or (c) an
-honest NAMED-DEFERRED. Caveat on record: "every bosonic MTC has a few-body generic
-realization" is belief-grade, not a theorem.
+(LW/QD | Majorana | Walker-Wang-boundary | generic), or (b) generic-model RV evidence
+PLUS a theorem-backed obstruction certificate (impossibility statements are catalogue
+content, like the NOCAT theorems), or (c) an honest NAMED-DEFERRED. Caveat on record:
+"every bosonic MTC has a few-body generic realization" is belief-grade, not a theorem.
+
+**Walker-Wang-boundary tier — ADMITTED as a distinct named tier (lead ruling,
+2026-07-24), never merged with standalone realization.** Certificate semantics are
+two-segment: bulk exactly solvable (the 3+1d WW Hamiltonian is ALGORITHMIC from the
+entry's certified F/R data — our own catalogue feeds the construction) + boundary
+identification measured (boundary Hamiltonian choice and its phase diagram live in the
+measured lane; anomaly matching pins WHERE the target order lives, not that a given
+boundary term realizes it).  Why admitted: (1) it is theorem-grade realization
+knowledge the classifier discipline must record, and it makes the beyond-region
+certified column non-empty — every chiral entry upgrades from named-deferred to
+WW-boundary-realized(bulk-exact, boundary-pending); (2) the thick-slab top boundary is
+the ONLY known positive control for chiral RV instruments — extraction protocols get
+calibrated where the answer is known before hunting unknown standalone models (the
+bias architecture requires positive controls; the chiral region has no other source);
+(3) one bulk gives lattice access to boundary realizations across the entire Witt
+class of the entry (fix the bulk, deform only the boundary), meshing with the T-WITT
+campaign map.  Permanent honesty clause: a finite-thickness slab is a genuine 2d
+system with net c = 0 (top and bottom chiral central charges cancel), so for c != 0
+entries there is NO slab upgrade to standalone realization — the tier gap is
+theorem-grade, which is exactly why the tier stays separately named forever.
 
 **The cold-atom flagship**: the MAIN target within generic models is the
 cold-atom-realizable subclass (bosonic v1 scope matches bosonic platforms; the first

@@ -1,0 +1,258 @@
+# Handover — the science, the arc of the design, and the working style
+
+**Audience:** the next contributor (human or agent) taking up this project
+**Status:** point-in-time onboarding narrative (written 2026-07-24); NOT a
+coordination owner — authority stays where it lives (ROADMAP = map,
+ledger = execution state, ADRs = decisions, design/ = designs). This file owns
+only the narrative and the working-style distillation.
+**Purpose:** enable the next contributor to RECOVER THE WAY THIS PROJECT WORKS,
+not merely to continue its tasks. Code status is deliberately thin here — git
+history and the ledger are the accurate record.
+
+Reading order for a new contributor: AGENTS.md (boot order + invariants) →
+this file → docs/ROADMAP.md → docs/PROJECT_CONSTITUTION.md → ADRs 0011, 0012,
+0013, 0016 → the design docs of the track you touch → the task ledger
+(`python3 scripts/task_ledger.py show`).
+
+---
+
+## 1. What this project is
+
+One sentence: **an autonomous framework that produces a certified-complete
+classification catalogue of topological theories of matter — and then realizes
+them.**
+
+Precisely: the v1 deliverable is a certified-complete classification catalogue
+of (2+1)d bosonic semisimple multiplicity-free fusion/braided/modular
+categories, unitary AND non-unitary — every well-defined object exactly once
+under the declared equivalence (ADR 0016), every quantifier of the completeness
+claim constructively certified, produced autonomously (ADR 0013). The ultimate
+ceiling is any well-defined topological theory of matter plus its physical
+realizations. Track R (realization) then owes, per catalogue entry, a certified
+realization at a named tier, a theorem-backed obstruction certificate, or an
+honest NAMED-DEFERRED — realization completeness relative to the catalogue,
+with generic (non-fine-tuned) models as the scientific core and the
+cold-atom-realizable subclass as the flagship.
+
+Three sentences of philosophy that govern everything:
+
+1. **The verifier is a CLASSIFIER, never a gatekeeper** (ADR 0011): DISPROVED
+   means inconsistent and nothing else; every self-consistent object is
+   classified; non-unitary objects are catalogue entries, never rejections.
+2. **Verified is lane-relative**: theory-verified ⟺ Lean (E4 apex; the Julia
+   exact core is E2, independent cross-checks E3 by the independence
+   criterion); lattice-verified ⟺ scoped numerics. No lane borrows another's
+   bar.
+3. **The rate limiter is the rule/checker library, never compute**: populating
+   the DB to the current ceiling is automated; RAISING the ceiling (rules,
+   profiles, formal checkers) is the human critical path. The north-star metric
+   is fixed (ROADMAP §3): per lane, saturation (100% of entries at their
+   reachable state under the released library) × autonomy (zero non-gate human
+   events).
+
+## 2. How the design got here (the arc, with reasons)
+
+The order below is the order things were LEARNED, which is the order that
+explains the design. Each turn names what forced it.
+
+1. **Checker ladder first** (ADRs 0006–0009). The exact E2 ladder (based ring →
+   fusion → braided → modular/UMTC) was built and hardened before any search,
+   on the propose/verify split: engines are untrusted proposers, trust rests on
+   checkers. Forced by: LLM-era reality — free-form reasoning necks down at
+   contracts and validators, never at promises.
+2. **Classifier turn** (ADR 0011). The verifier stopped being a UMTC checker
+   and became a classifier over an open profile registry. Forced by: honest
+   handling of non-unitary objects (Yang–Lee) and a retraction incident whose
+   cleanup taught the corpus-wide lesson that verdict vocabulary leaks — the
+   "no verdict collapse" invariant (TIMEOUT/unsupported/failure are operational
+   states, never refutations) dates from this era and is now mechanical.
+3. **Engine turn** (ADR 0012). sympy stalled at the degree-6 primitive-element
+   field build; Sage stalled the same way; a layered benchmark decided
+   Julia/{Singular, Nemo, Hecke} (deliberately NOT full Oscar). Forced by:
+   measurement, not taste. Standing lessons: tooling choices are decided by
+   evidence; dependency weight is never a decision axis; "cheap" serves lean,
+   never replaces it.
+4. **External-corpus discipline.** AnyonWiki / Gannon–Höhn / Kac are
+   NON-AUTHORITATIVE regression oracles behind five firewalls (production runs
+   leave them unset). The refutation prior — on any mismatch, the first
+   hypothesis is our-side error, escalated only through the refutation-dossier
+   ladder — produced three genuine upstream corpus findings instead of three
+   embarrassments. The product carries no external data (product/annex
+   separation); recognition-from-numerics is a validation tool, never a
+   production path.
+5. **Completeness as construction** (I.e/I.f). "All k completions" is proved,
+   not asserted: enumeration exhaustion certificates, R4 completeness against
+   vdim, hexagon completeness certificates, and replayable witnesses that take
+   Singular OUT of the trust base (engine-free replay; trust ordering
+   witness-replayed > engine-cited > untrusted-corroboration). The master
+   metric (ROADMAP §2): window-relative 100% with zero leaks, windows growing
+   by capability releases, full-union clearance by genesis.
+6. **Scope and ordering** (ADR 0013 + the 2026-07-23 stage ruling). Theory
+   complete (including multiplicity and auto-search) → realization FIRST →
+   demand-pulled extensions (fermionic = interpretation/realization layers;
+   super-modular categorical data is already v1 classification content). Stage
+   I contains BOTH tracks; Track R opens at the Track-T DONE gate.
+7. **Autonomy machinery** (docs/design/agent-system.md). A scheduler over
+   ledger tasks drives untrusted executor sessions and zero-LLM verb kinds
+   through mechanical adjudication into a non-canonical proposals inbox;
+   lease/retry supervision escalates to a HUMAN-GATE queue. Exactly two human
+   gates exist (rule evolution; genesis) — LLMs propose, critique, explain;
+   they never issue scientific verdicts; entry-level operations are mechanical
+   forever. The loop's authority ends at the local commit; PUSH stays outside
+   until a fixed graduation criterion is met (ten clean supervised cycles →
+   the lead flips the flag).
+8. **The algorithm-evolution method, live-fired** (the W1 knife line,
+   2026-07-24, ledger T-ASYS4 seq 73–88). When the rank-6/7 pentagon wall
+   resisted both general-purpose engines, the answer was not budget but a
+   knife: hypothesis → pre-registered falsifier → bounded probes → ledger
+   verdicts. Nine probes in one day took R6_012 from 2979 variables to 264
+   (solitary-linear + unit-monomial binomial elimination localized at
+   1x1-block units), identified the walls as structural (msolve: memory ~
+   generator mass; Singular: time), and left a reusable protocol: this is how
+   capability problems are attacked here.
+9. **Track R design canon + the effective-theory convergence** (2026-07-24,
+   docs/design/realization-protocol.md). The realization side was designed
+   BEFORE its implementation opens: the tier map (LW/QD | Majorana |
+   WW-boundary [distinct, two-segment certificate, never merged with
+   standalone] | generic), the exhaustive coverage partition assigned by the
+   T-WITT Lagrangian scan, the graded chiral-control list, and the
+   effective-theory design with its master invariant — ET existence/quality
+   NEVER affects verification or its confidence tier; six bias channels each
+   with a named defense; and the LANE EXPERIMENT that makes ET's generative
+   value a measured quantity instead of a premise.
+
+## 3. The working style (the actual payload of this handover)
+
+These are not aspirations; each is enforced mechanically where possible and
+was paid for with a concrete mistake where not.
+
+**Epistemic discipline**
+- Verdict vocabulary is sacred: failure to find is never refutation; TIMEOUT
+  is a lane, not a verdict; a probe that returns no reading is an
+  instrumentation gap, not a result (the knife line's probe #1 lesson).
+- The refutation prior: before claiming anything external is wrong, run the
+  dossier ladder against yourself first.
+- Trust is structural, never reputational: engines propose, checkers decide,
+  certificates decouple trust from stack choice, witness replay beats engine
+  citation. LLM output is untrusted by construction — including your own.
+- Honest lanes over silent behavior, always: no silent truncation (a hidden
+  top-k is truncation, not optimization), no silent fallbacks, every bound
+  and cap logged, every deferred item NAMED with its blocker.
+
+**Method discipline**
+- Walls get names and registers (W1–W7); knives get hypotheses with
+  PRE-REGISTERED falsifiers; probes are bounded; verdicts land on the ledger
+  the same day. "Interesting" is not a verdict; "confirmed on the variable
+  axis, refuted on the mass axis" is.
+- Scale card before code: write the quantitative envelope (sizes, per-op
+  costs, representation-boundary costs, MEASURED machine limits — read
+  hw.memsize, never assume) BEFORE implementing anything scale-touching.
+  Walls may falsify the card; they never substitute for it. (Paid for: a day
+  of probes discovering costs a five-minute calculation would have predicted.)
+- Compute policy: design and code at full speed; computation as short bounded
+  diagnostics. Escalation is DIAGNOSIS (bounded ladder to discriminate
+  compute-bound from wall-bound); attribution is the off-switch — diagnosed
+  walls never get budget-doubled, and on the theory side a timeout may
+  genuinely be compute-bound, so discriminate before judging.
+- Parallelism only through committed machinery (the ten rules); never
+  improvise a per-occasion parallel driver.
+
+**Collaboration discipline (how to work with the scientific lead)**
+- The lead is the scientific authority and the final reviewer/merger of every
+  PR, permanently, at any scale. Two human gates only; everything else is
+  mechanical.
+- Major design is CO-DESIGNED: one foundational question at a time, a
+  carefully reasoned position, the sharp decision point, then STOP for the
+  ruling. No canon lands mid-discussion; one coherent rewrite at convergence.
+  (Paid for: a day of polished taxonomies shipped faster than they were
+  thought, each corrected by the lead.)
+- Pressure-test, don't agree. The lead explicitly wants the design attacked,
+  not summarized. When the lead corrects you, the correction lands in canon
+  verbatim, dated, attributed ("the lead's ruling, YYYY-MM-DD").
+- Scope discipline: never propose the minimal slice; scope at the full
+  intended ambition and build properly. Never weigh "dependency heaviness";
+  choose the most capable tool. Machine resources (RAM, cluster) are the
+  lead's to manage — but calibrating your own instrumentation to the actual
+  machine is your job.
+
+**Documentation discipline**
+- One owner per rule; every other mention links the owner. Supersession is by
+  dated ANNOTATION, never deletion (ADRs are records; retraction bleed is a
+  named failure mode with a corpus-wide audit history).
+- The ledger is the execution record: every campaign, probe, verdict, and
+  ruling gets a note the day it happens. Coordination = ROADMAP + ledger;
+  there is deliberately no TODO.md.
+- Committed content and commit messages are English-only (the privacy
+  tripwire); no absolute paths, usernames, or machine identity in anything
+  committed. The privacy scan and data-path guards are mechanical; do not
+  fight them, they are usually right.
+- Bindingness = mechanical enforcement (the normativity regime): prose
+  MUST/SHOULD is design-intent until a validator/hook/gate enforces it.
+
+## 4. State report (2026-07-24)
+
+**Done and validated** (details: ROADMAP §2 phase table, reports/):
+- E2 exact ladder validated against the external union (window-relative 100%,
+  zero incorrect verdicts; three upstream corpus findings, one own
+  false-negative caught and fixed); classifier semantics landed corpus-wide.
+- Enumerator: ranks 1–7 self-enumerated exact with certificates (1/2/4/10/16/
+  39/43, corpus-reconciled).
+- Production machinery: ring pipeline + parallel verify + honest lanes +
+  dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
+  replays); blind production harvested 14 rings incl. 12 NOCAT theorems.
+- Agent system increments 1–3 (loop, supervision, audit kinds, theory-side
+  campaign lifecycle as verb kinds).
+- W1 knife line: presolve knife landed and regression-gated; R6_012
+  2979 → 264 variables; wall-tail sample sweep: 7/10 rings far below the
+  300-variable feasibility line; engine walls identified as structural.
+- Track R design canon complete (tier map, WW admission, ET convergence, lane
+  experiment); T-WITT authorized; full-corpus doc audit (87/87 files) with all
+  live contradictions resolved.
+
+**Not done (the honest queue, roughly in order):**
+- I.g multiplicity: D3.2 partial (matrix hexagon lift + (G2)_3 object vector
+  remain), D3.3–D3.5 including the certificate-route mini-trial.
+- Localized-completeness implementation (R4 on the reduced ring) — designed,
+  not coded; its EMPTY-theorem migration is a REGISTERED OPEN QUESTION the
+  lead is deliberating (ledger T-ASYS4 seq 88) — do not land it unruled.
+- Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
+  ready, awaiting the lead's go; bigger-machine msolve runs per the
+  machine-local runbook.
+- Agent-system increment 4: knife-trial verb, harvest-commit verb (machine-
+  attestation guard path is RULED, build to it), algorithm-proposal@v1.
+- Rank 8–9 enumeration (cluster design due BEFORE it), #45 clean-room replay,
+  genesis (I.h), Lean E4 expansion (post-genesis axis), W2–W7 residues,
+  T-WITT implementation (annex-first), Track R implementation (frozen until
+  the Track-T DONE gate).
+
+**Watch items (things that bite):**
+- The C4 open question above — the knife lane currently issues NO empty
+  theorem; NOCAT candidates fall back to the full-system engine.
+- Knife floors are greedy-order-dependent engineering numbers, never semantic
+  ones; report them as such.
+- msolve quirks are documented IN THE CODE (sign-aware rendering; generic-
+  linform parametrization; JSON BigInt) — read Presolve.jl/MSolveEngine.jl
+  headers before touching that lane.
+- The ET lane experiment must be BUILT as designed (budget floors,
+  pre-registered per-class metrics) — without the floors, learned priors
+  inherit ET selection bias invisibly (channel 6).
+- The WW tier's certified-REALIZATION column requires the full two-segment
+  certificate; WW-bulk-constructed is a construction fact, never a
+  realization claim.
+- External corpus findings: upstream is sometimes wrong (three findings
+  prove it), but only the dossier ladder may say so.
+- Sub-8GB-class machines: read the machine envelope before calibrating
+  watchdogs; OS memory-pressure kills are silent (no jetsam report on some
+  paths) and take whole process groups.
+
+## 5. First week protocol (suggested)
+
+1. Boot per AGENTS.md; run `python3 prototype/ops.py conformance`; run the
+   R3_001 smoke ring.
+2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
+   boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
+   twenty notes ARE the current context.
+3. Pick up the queue at its head (multiplicity D3.2 remainder or the harvest
+   campaign, whichever the lead directs), and before the first substantive
+   design exchange with the lead, re-read §3's collaboration discipline: one
+   question at a time, pressure-test, no canon mid-discussion.

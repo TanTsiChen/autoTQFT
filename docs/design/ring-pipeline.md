@@ -88,9 +88,14 @@ branches counted by vdim), so the certificate MIGRATES to the reduced ring via t
 
 Implementation increment (pending): a presolve-aware `pentagon_completeness` path (build J in
 the reduced ring, saturate by the kept-unit product, vdim there); witnesses must additionally
-hash-bind the knife parameters + trace so the replayer rebuilds J deterministically; Singular's
-reduced-ring vdim is the trusted count (msolve's parametrization degree is untrusted
-corroboration). Scale card before coding it: J_sat Groebner cost at the reduced size is unread
+hash-bind the knife parameters + trace so the replayer rebuilds J deterministically. Trust
+ordering (corrected 2026-07-24 — an earlier phrasing wrongly called the engine count
+"trusted"): the trust terminus is the KNIFE-BOUND WITNESS REPLAY (the replayer rebuilds J
+from N + knife parameters + trace hash and re-derives the count engine-free); until that
+witness class lands, Singular's reduced-ring vdim is an **engine-cited residual** (same
+class as the full-system T1 residual, same closure path), and msolve's parametrization
+degree is **untrusted corroboration**. witness-replayed > engine-cited >
+untrusted-corroboration — the repo-wide trust vocabulary, unchanged by the knife. Scale card before coding it: J_sat Groebner cost at the reduced size is unread
 — one bounded probe first; if walled, completeness defers honestly while per-solution
 certificates still land. Known property, not a bug: knife floors are greedy-order-dependent
 (R3_003: 64->19 linear-only vs 64->27 with units enabled — different fixpoints, identical

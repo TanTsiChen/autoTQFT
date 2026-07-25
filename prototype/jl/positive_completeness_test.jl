@@ -74,6 +74,59 @@ strata = coverage_cert["strata"]
 @assert strata["strata_pivots"] == 1
 @assert all(row["replay"]["replayed"] === true for row in strata["strata"])
 
+# The cost-aware C4 chart must preserve the positive branch too: select its
+# complement from exact zero-stratum candidates, enumerate the same F-symbol
+# points on that slice, replay the vdim witness, and close global coverage with
+# the same complement and candidate handoff.
+cost_env = ("AUTOTQFT_PENTAGON_PRESOLVE",
+            "AUTOTQFT_C4_CERTIFICATE_FIRST",
+            "AUTOTQFT_C4_GAUGE_BASIS",
+            "AUTOTQFT_C4_GAUGE_COMPLEMENT")
+saved_cost_env = Dict(k => get(ENV, k, nothing) for k in cost_env)
+try
+    ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"
+    ENV["AUTOTQFT_C4_CERTIFICATE_FIRST"] = "1"
+    ENV["AUTOTQFT_C4_GAUGE_BASIS"] = "cost_aware"
+    delete!(ENV, "AUTOTQFT_C4_GAUGE_COMPLEMENT")
+    cost_outcome = Solve.solve_pentagon(labels, unit, Nc)
+    @assert cost_outcome isa Solve.PentagonSolved
+    @assert length(cost_outcome.solutions) == length(sols)
+    @assert cost_outcome.proof_context[:gauge_basis_source] == "cost_aware"
+    cost_dir = joinpath(work, "cost_aware_global")
+    mkpath(cost_dir)
+    cost_slice = Solve.pentagon_completeness(
+        labels, unit, Nc, length(cost_outcome.solutions);
+        witness = joinpath(cost_dir, "slice_vdim.json"),
+        proof_context = cost_outcome.proof_context)
+    @assert cost_slice["trust"] == "witnessed"
+    cost_proved = 0
+    for (k, ft) in enumerate(cost_outcome.solutions)
+        path = joinpath(cost_dir, "cost_solution_$k.json")
+        Solve.emit_spec(labels, unit, Nd, ft, path; ring = "fib", cat = "cost_$k")
+        verdict = Solve.Verify.verify_fusion_category(path)
+        cost_proved += verdict[1] == :PROVED
+    end
+    cost_accounting = Dict{String,Any}(
+        "total" => length(cost_outcome.solutions),
+        "proved" => cost_proved,
+        "disproved" => length(cost_outcome.solutions) - cost_proved,
+        "unresolved" => 0)
+    @assert cost_accounting["proved"] == cost_accounting["total"]
+    cost_coverage = Solve.certify_positive_coverage(
+        labels, unit, Nc, cost_slice, cost_accounting, cost_dir;
+        proof_context = cost_outcome.proof_context)
+    @assert cost_coverage["certified"] === true
+    @assert cost_coverage["strata"]["gauge_complement_indices"] ==
+            cost_outcome.proof_context[:gauge_complement]
+    @assert all(row["replay"]["replayed"] === true
+                for row in cost_coverage["strata"]["strata"])
+finally
+    for k in cost_env
+        saved_cost_env[k] === nothing ?
+            delete!(ENV, k) : (ENV[k] = saved_cost_env[k])
+    end
+end
+
 # Nonterminal point accounting blocks the global quantifier even when all algebraic witnesses exist.
 unresolved = Dict{String,Any}(
     "total" => length(sols), "proved" => proved - 1,

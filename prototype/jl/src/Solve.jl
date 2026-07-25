@@ -81,28 +81,38 @@ function pentagon_keys(labels, unit, Nc)
     keys
 end
 
+"""Exact gauge-character matrix over QQ (rows are F-symbol keys).
+
+This is the theorem-side matrix used to choose and replay gauge slices.  Keeping basis
+validation here makes an explicit C4 complement independently reconstructible from `N`, rather
+than trusting a profiler's rank claim."""
+function _gauge_action_matrix(keys, labels, unit, Nc)
+    non = [x for x in labels if x != unit]
+    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
+    vidx = Dict(v => i for (i, v) in enumerate(verts))
+    M = Nemo.zero_matrix(Nemo.QQ, length(keys), max(length(verts), 1))
+    for (r, (a, b, c, d, e, f)) in enumerate(keys)
+        for (vv, s) in (((a, b, e), 1), ((e, c, d), 1),
+                        ((b, c, f), -1), ((a, f, d), -1))
+            if vv[1] != unit && vv[2] != unit && haskey(vidx, vv)
+                M[r, vidx[vv]] += s
+            end
+        end
+    end
+    M
+end
+
 """Indices of a maximal independent set of keys (pivot rows of the gauge action matrix); fixing those
 F-symbols to 1 kills the gauge freedom so the pentagon ideal is 0-dimensional.  Among all such
 bases, prefer M1-unit rows: their zero strata are already excluded by associator invertibility, so
 this matroid-greedy order minimizes the number of explicit lower-stratum proof obligations without
 changing the gauge slice.  (Uses Nemo rref; independent of the polynomial ring.)"""
 function gauge_fixed_keys(keys, labels, unit, Nc)
-    non = [x for x in labels if x != unit]
-    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
-    vidx = Dict(v => i for (i, v) in enumerate(verts))
     units = m1_unit_keys(keys)
     order = vcat([i for i in eachindex(keys) if i in units],
                  [i for i in eachindex(keys) if !(i in units)])
-    M = Nemo.zero_matrix(Nemo.QQ, length(keys), max(length(verts), 1))
-    for (r, ki) in enumerate(order)
-        a, b, c, d, e, f = keys[ki]
-        for (vv, s) in (((a, b, e), 1), ((e, c, d), 1), ((b, c, f), -1), ((a, f, d), -1))
-            if vv[1] != unit && vv[2] != unit && haskey(vidx, vv)
-                M[r, vidx[vv]] += s
-            end
-        end
-    end
-    rk, A = Nemo.rref(Nemo.transpose(M))
+    M = _gauge_action_matrix(keys, labels, unit, Nc)
+    rk, A = Nemo.rref(Nemo.transpose(M[order, :]))
     fixed = Int[]
     for i in 1:rk                                          # one pivot column per independent row of M
         for j in 1:size(A, 2)
@@ -120,6 +130,224 @@ pivot-zero stratum."""
 function m1_gauge_fixed_keys(keys, labels, unit, Nc)
     units = m1_unit_keys(keys)
     [i for i in gauge_fixed_keys(keys, labels, unit, Nc) if i in units]
+end
+
+"""Validate and reconstruct a C4 gauge basis from its non-M1 complement.
+
+The M1 part is recomputed deterministically from `N`.  The supplied complement must contain
+exactly the missing number of distinct non-M1 rows and raise the exact gauge-character rank to
+the full rank.  Returning the sorted full basis is therefore a theorem-side operation, not trust
+in profiler output."""
+function c4_gauge_basis(keys, labels, unit, Nc, complement)
+    declared = collect(Int, complement)
+    selected = sort!(unique(copy(declared)))
+    length(selected) == length(declared) ||
+        error("C4 gauge complement contains duplicate rows")
+    all(i -> i in eachindex(keys), selected) ||
+        error("C4 gauge-complement index is out of range")
+    units = m1_unit_keys(keys)
+    all(i -> !(i in units), selected) ||
+        error("C4 gauge complement must contain only non-M1 rows")
+    fixed_m1 = m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    M = _gauge_action_matrix(keys, labels, unit, Nc)
+    full_rank = Nemo.rank(M)
+    m1_rank = isempty(fixed_m1) ? 0 : Nemo.rank(M[fixed_m1, :])
+    length(selected) == full_rank - m1_rank ||
+        error("C4 gauge complement has the wrong cardinality")
+    full = sort!(vcat(fixed_m1, selected))
+    Nemo.rank(M[full, :]) == full_rank ||
+        error("C4 gauge complement does not span the full gauge rank")
+    full
+end
+
+"""Select a low-cost C4 gauge complement from exact stratum candidates.
+
+Starting from the globally valid M1 gauge rows, profile every non-M1 coordinate
+that can extend their exact gauge-character span.  Structural exact identities
+are scanned first and selected by deterministic linear-matroid greedy.  Only
+when those rows fail to span the missing gauge directions does the selector run
+the bounded Groebner fallback, and then only on rows that can still increase the
+exact rank.  This avoids paying a Groebner miss for every coordinate merely to
+select a chart.
+
+This function selects a chart but proves no global theorem.  Candidate hits are
+untrusted operational handoffs; every selected zero stratum must still emit an
+exact cofactor identity and independently replay before C4 admission.
+"""
+function c4_cost_aware_gauge_complement(
+        labels, unit, Nc; degree_bounds = (2, 3, 4, 6, 8),
+        smax::Int = 16, gb_engine::String = "std", progress = nothing)
+    smax > 0 || error("C4 gauge selector exponent bound must be positive")
+    gb_engine in ("std", "slimgb") ||
+        error("unsupported C4 gauge-selector Groebner engine")
+    keys = pentagon_keys(labels, unit, Nc)
+    units = m1_unit_keys(keys)
+    fixed_m1 = m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    M = _gauge_action_matrix(keys, labels, unit, Nc)
+    full_rank = Nemo.rank(M)
+    m1_rank = isempty(fixed_m1) ? 0 : Nemo.rank(M[fixed_m1, :])
+    length(fixed_m1) == m1_rank ||
+        error("M1 gauge rows are not independent")
+    required = full_rank - m1_rank
+    required == 0 && return Dict{Symbol,Any}(
+        :complete => true, :complement => Int[],
+        :hints => Dict{Int,Dict{Symbol,Any}}(),
+        :candidate_rows => 0, :candidate_hits => 0,
+        :direct_candidate_hits => 0,
+        :bounded_candidates_attempted => 0,
+        :full_rank => full_rank, :m1_rank => m1_rank)
+
+    candidates = Int[]
+    for i in eachindex(keys)
+        i in units && continue
+        Nemo.rank(M[vcat(fixed_m1, [i]), :]) == m1_rank + 1 &&
+            push!(candidates, i)
+    end
+    R, vars, U, gens = pentagon_system(
+        labels, unit, Nc, keys, fixed_m1; ordering = :degrevlex)
+    bubble = bubble_product(labels, unit, Nc, U, one(R))
+    nbase = length(gens) - length(fixed_m1)
+    structural = collect((nbase + 1):length(gens))
+
+    # One exact incidence pass replaces a full generator scan per pivot.
+    incidence = [Int[] for _ in eachindex(keys)]
+    seen = falses(length(keys))
+    touched = Int[]
+    for (j, g) in enumerate(gens)
+        empty!(touched)
+        for exponents in Singular.exponent_vectors(g), i in eachindex(exponents)
+            exponents[i] == 0 && continue
+            if !seen[i]
+                seen[i] = true
+                push!(touched, i)
+            end
+        end
+        for i in touched
+            push!(incidence[i], j)
+            seen[i] = false
+        end
+    end
+
+    priorities = Dict{Int,Vector{Int}}()
+    for i in candidates
+        priorities[i] = sort!(unique(vcat(
+            structural, incidence[i], [length(gens) + 1])))
+    end
+
+    hits = Dict{Int,Dict{Symbol,Any}}()
+    function record_hit!(i, priority, hit)
+        hit === nothing && return
+        hits[i] = Dict{Symbol,Any}(
+            :pivot_index => i, :degree_bound => hit.degBound,
+            :power => hit.s, :core_indices => collect(Int, hit.indices),
+            :method => hit.method, :selected_generators => hit.selected,
+            :priority_generators => length(priority))
+    end
+    function local_candidate(i; direct_only::Bool)
+        priority = priorities[i]
+        pivot_generator = length(gens) + 1
+        local_gens = [
+            j == pivot_generator ? vars[i] : gens[j]
+            for j in priority]
+        local_hit = Witness.bounded_membership_candidate(
+            R, local_gens; bub = bubble, smax = smax,
+            degree_bounds = degree_bounds,
+            core_priority = collect(eachindex(local_gens)),
+            search_strategy = "priority_only", gb_engine = gb_engine,
+            direct_only = direct_only)
+        local_hit === nothing && return nothing
+        merge(local_hit, (
+            total = length(gens) + 1,
+            indices = [priority[j] for j in local_hit.indices]))
+    end
+
+    # Phase one is deliberately structure-only.  In particular, a direct miss
+    # cannot silently trigger one bounded standard-basis computation per chart
+    # coordinate.
+    for (position, i) in enumerate(candidates)
+        priority = priorities[i]
+        progress === nothing ||
+            progress("gauge_candidate", "attempt";
+                     phase = "direct",
+                     position = position, total = length(candidates),
+                     pivot = i, generators = length(priority))
+        hit = local_candidate(i; direct_only = true)
+        record_hit!(i, priority, hit)
+        progress === nothing ||
+            progress("gauge_candidate", "done";
+                     phase = "direct",
+                     position = position, total = length(candidates),
+                     pivot = i, hit = hit !== nothing)
+    end
+
+    method_weight(method) =
+        method == "direct_monomial" ? 0 :
+        method == "direct_localized_pair" ? 1 : 2
+    selected = Int[]
+    active = copy(fixed_m1)
+    active_rank = m1_rank
+    function select_hits!(pool)
+        ordered = sort!(collect(pool); by = hint -> (
+            method_weight(String(hint[:method])),
+            Int(hint[:selected_generators]),
+            Int(hint[:degree_bound]),
+            Int(hint[:power]),
+            Int(hint[:priority_generators]),
+            Int(hint[:pivot_index])))
+        for hint in ordered
+            i = Int(hint[:pivot_index])
+            trial_rank = Nemo.rank(M[vcat(active, [i]), :])
+            if trial_rank == active_rank + 1
+                push!(selected, i)
+                push!(active, i)
+                active_rank = trial_rank
+                active_rank == full_rank && break
+            end
+        end
+    end
+    select_hits!(values(hits))
+    direct_hits = length(hits)
+
+    # Phase two is a deterministic rank-closing fallback, not an exhaustive
+    # benchmark of every bounded miss.  Once the active rows have full exact
+    # rank, further probes cannot improve scientific correctness and are skipped.
+    bounded_attempts = 0
+    if active_rank < full_rank
+        fallback = sort!([i for i in candidates if !haskey(hits, i)];
+                         by = i -> (length(priorities[i]), i))
+        for (position, i) in enumerate(fallback)
+            Nemo.rank(M[vcat(active, [i]), :]) == active_rank + 1 || continue
+            priority = priorities[i]
+            progress === nothing ||
+                progress("gauge_candidate", "attempt";
+                         phase = "bounded",
+                         position = position, total = length(fallback),
+                         pivot = i, generators = length(priority))
+            bounded_attempts += 1
+            hit = local_candidate(i; direct_only = false)
+            record_hit!(i, priority, hit)
+            progress === nothing ||
+                progress("gauge_candidate", "done";
+                         phase = "bounded",
+                         position = position, total = length(fallback),
+                         pivot = i, hit = hit !== nothing)
+            hit === nothing && continue
+            select_hits!([hits[i]])
+            active_rank == full_rank && break
+        end
+    end
+    sort!(selected)
+    complete = active_rank == full_rank
+    complete && c4_gauge_basis(keys, labels, unit, Nc, selected)
+    selected_hints = Dict(i => hits[i] for i in selected)
+    GC.gc(true)
+    Dict{Symbol,Any}(
+        :complete => complete, :complement => selected,
+        :hints => selected_hints, :candidate_rows => length(candidates),
+        :candidate_hits => length(hits), :direct_candidate_hits => direct_hits,
+        :bounded_candidates_attempted => bounded_attempts,
+        :full_rank => full_rank,
+        :m1_rank => m1_rank)
 end
 
 """BACKEND-GENERIC pentagon generator builder -- the SINGLE SOURCE OF TRUTH for the ideal
@@ -552,11 +780,18 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
      factor_count = factor_count, anchor = anchor, conditions = conditions)
 end
 
-function _localized_positive_context(red, trace, kept, trace_units, fixed, finished, nvv)
+function _localized_positive_context(
+        red, trace, kept, trace_units, fixed, finished, nvv;
+        gauge_complement = Int[],
+        strata_candidates = Dict{Int,Dict{Symbol,Any}}(),
+        gauge_basis_source::String = "default")
     Dict{Symbol,Any}(
         :kind => :localized_positive, :red => red, :trace => trace,
         :kept => kept, :trace_units => trace_units, :fixed => fixed,
-        :finished => finished, :original_nvars => nvv)
+        :finished => finished, :original_nvars => nvv,
+        :gauge_complement => collect(Int, gauge_complement),
+        :strata_candidates => strata_candidates,
+        :gauge_basis_source => gauge_basis_source)
 end
 
 "evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
@@ -774,8 +1009,111 @@ function solve_pentagon(labels, unit, Nc)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return PentagonSolved(FTable[FTable()],
         Dict{String,Any}("engine" => "none", "method" => "trivial ring"))
-    fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    units_for_gauge = m1_unit_keys(keys)
+    default_fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    gauge_policy_default =
+        get(ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0") == "1" ?
+        "cost_aware" : "default"
+    gauge_policy = get(
+        ENV, "AUTOTQFT_C4_GAUGE_BASIS", gauge_policy_default)
+    gauge_policy in ("default", "cost_aware") ||
+        return _unresolved("invalid C4 gauge-basis policy";
+            evidence = Dict("stage" => "C4.config"))
+    explicit_raw = strip(get(ENV, "AUTOTQFT_C4_GAUGE_COMPLEMENT", ""))
+    gauge_selection = Dict{Symbol,Any}(
+        :complete => false, :complement => Int[],
+        :hints => Dict{Int,Dict{Symbol,Any}}(), :source => "default")
+    fixed = default_fixed
+    if !isempty(explicit_raw)
+        declared_complement = try
+            parse.(Int, split(explicit_raw, ","))
+        catch
+            return _unresolved("invalid explicit C4 gauge complement";
+                evidence = Dict("stage" => "C4.config"))
+        end
+        fixed = try
+            c4_gauge_basis(
+                keys, labels, unit, Nc, declared_complement)
+        catch
+            return _unresolved("explicit C4 gauge complement failed exact rank validation";
+                evidence = Dict("stage" => "C4.config"))
+        end
+        complement = sort!(declared_complement)
+        gauge_selection = Dict{Symbol,Any}(
+            :complete => true, :complement => complement,
+            :hints => Dict{Int,Dict{Symbol,Any}}(), :source => "explicit")
+    elseif gauge_policy == "cost_aware"
+        selector_failure = nothing
+        selection = try
+            selector_db = _env_positive_ints(
+                "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+            selector_smax = parse(
+                Int, get(ENV, "AUTOTQFT_C4_WITNESS_SMAX", "16"))
+            selector_smax > 0 || error("C4 selector smax must be positive")
+            selector_engine = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
+            selector_engine in ("std", "slimgb") ||
+                error("unsupported C4 selector engine")
+            println("C4 gauge selector: exact candidate scan start")
+            flush(stdout)
+            function selector_progress(stage, event; extra...)
+                event == "done" || return
+                position = Int(get(extra, :position, 0))
+                total = Int(get(extra, :total, 0))
+                if position == 1 || position == total || position % 25 == 0
+                    println("C4 gauge selector: ",
+                            get(extra, :phase, "candidate"), " ",
+                            position, "/", total, " hit=",
+                            get(extra, :hit, false))
+                    flush(stdout)
+                end
+            end
+            c4_cost_aware_gauge_complement(
+                labels, unit, Nc; degree_bounds = selector_db,
+                smax = selector_smax, gb_engine = selector_engine,
+                progress = selector_progress)
+        catch err
+            selector_failure = String(nameof(typeof(err)))
+            nothing
+        end
+        selection === nothing &&
+            return _unresolved("C4 cost-aware gauge selector failed";
+                evidence = Dict(
+                    "stage" => "C4.gauge_selector",
+                    "error_class" => selector_failure))
+        Bool(selection[:complete]) ||
+            return _unresolved(
+                "C4 cost-aware gauge candidates did not span the full gauge rank";
+                evidence = Dict(
+                    "stage" => "C4.gauge_selector",
+                    "candidate_rows" => selection[:candidate_rows],
+                    "candidate_hits" => selection[:candidate_hits],
+                    "direct_candidate_hits" =>
+                        selection[:direct_candidate_hits],
+                    "bounded_candidates_attempted" =>
+                        selection[:bounded_candidates_attempted]))
+        fixed = c4_gauge_basis(
+            keys, labels, unit, Nc, selection[:complement])
+        selection[:source] = "cost_aware"
+        gauge_selection = selection
+        println("C4 gauge selector: selected complement=",
+                selection[:complement], " hits=",
+                selection[:candidate_hits], "/",
+                selection[:candidate_rows], " direct=",
+                selection[:direct_candidate_hits], " bounded_attempts=",
+                selection[:bounded_candidates_attempted])
+        flush(stdout)
+    end
+    gauge_complement =
+        sort!([i for i in fixed if !(i in units_for_gauge)])
+    strata_candidates = get(
+        gauge_selection, :hints, Dict{Int,Dict{Symbol,Any}}())
+    gauge_basis_source = String(get(gauge_selection, :source, "default"))
     R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed)
+    plain_positive_context() = Dict{Symbol,Any}(
+        :kind => :plain_positive, :fixed => fixed,
+        :gauge_complement => gauge_complement,
+        :strata_candidates => strata_candidates,
+        :gauge_basis_source => gauge_basis_source)
     # stdfglm = degrevlex std + FGLM conversion to the ring's lex ordering -- orders of magnitude
     # faster than a direct lex std on the larger pentagon systems (e.g. FR_3_1_0_3's 64 variables:
     # lex-direct grinds >15 min, stdfglm is seconds -- same escalation the Python Singular path used).
@@ -864,7 +1202,10 @@ function solve_pentagon(labels, unit, Nc)
                 Dict{String,Any}("engine" => "msolve", "presolve" => true,
                                  "finished" => fin, "n_eliminated" => length(trace)),
                 _localized_positive_context(
-                    red, trace, kept, _unit_keys(keys), fixed, fin, nvv))
+                    red, trace, kept, _unit_keys(keys), fixed, fin, nvv;
+                    gauge_complement = gauge_complement,
+                    strata_candidates = strata_candidates,
+                    gauge_basis_source = gauge_basis_source))
         end
         raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
         raw === nothing && return _unresolved(
@@ -876,7 +1217,8 @@ function solve_pentagon(labels, unit, Nc)
                             "empty_candidate" => true))
         tables = FTable[Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in raw]
         return PentagonSolved(tables,
-            Dict{String,Any}("engine" => "msolve", "presolve" => false))
+            Dict{String,Any}("engine" => "msolve", "presolve" => false),
+            plain_positive_context())
     end
     # Singular reduced lane (AUTOTQFT_PENTAGON_PRESOLVE=1 on the default engine):
     # presolve -> rebuild the reduced ideal in a fresh lex ring -> stdfglm -> extract
@@ -939,12 +1281,17 @@ function solve_pentagon(labels, unit, Nc)
             for (j, i) in enumerate(kept)
                 i in units && (lambda *= ys[j])
             end
-            context(saturation; core_indices = nothing) = Dict{Symbol,Any}(
+            context(saturation; core_indices = nothing,
+                    core_power = nothing) = Dict{Symbol,Any}(
                 :kind => :localized_slice, :ring => S, :gens => sgens,
                 :trace => trace, :kept => kept, :units => units,
                 :lambda => lambda, :saturation => saturation,
                 :fixed => fixed, :finished => fin,
-                :core_indices => core_indices)
+                :core_indices => core_indices,
+                :core_power => core_power,
+                :gauge_complement => gauge_complement,
+                :strata_candidates => strata_candidates,
+                :gauge_basis_source => gauge_basis_source)
             certificate_first = get(ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
             certificate_first in ("0", "1") ||
                 return _unresolved("invalid C4 certificate-first configuration";
@@ -1018,8 +1365,13 @@ function solve_pentagon(labels, unit, Nc)
                             "degBound" => hit.degBound, "s" => hit.s,
                             "selected_generators" => hit.selected,
                             "total_generators" => hit.total,
-                            "candidate_search" => probe_config.search),
-                        context(saturation; core_indices = hit.indices))
+                            "candidate_method" => hit.method,
+                            "candidate_search" => probe_config.search,
+                            "gauge_basis_source" => gauge_basis_source,
+                            "gauge_complement" => gauge_complement),
+                        context(
+                            saturation; core_indices = hit.indices,
+                            core_power = hit.s))
                 end
                 println("presolve: C4 bounded probe missed; falling back to stdfglm")
                 flush(stdout)
@@ -1107,7 +1459,10 @@ function solve_pentagon(labels, unit, Nc)
                                  "localized_solve" => used_localized_system,
                                  "localization_factors" => localization_factor_count),
                 _localized_positive_context(
-                    red, trace, kept, units, fixed, fin, nvv))
+                    red, trace, kept, units, fixed, fin, nvv;
+                    gauge_complement = gauge_complement,
+                    strata_candidates = strata_candidates,
+                    gauge_basis_source = gauge_basis_source))
         end
         tables = _filter_m1_unit_tables(
             _extend_by_trace(raw0, trace, keys, nvv), keys)
@@ -1123,14 +1478,21 @@ function solve_pentagon(labels, unit, Nc)
                                  _localized_m1_conditions(
                                      trace, kept, nvv, m1_unit_keys(keys)))),
             _localized_positive_context(
-                red, trace, kept, units, fixed, fin, nvv))
+                red, trace, kept, units, fixed, fin, nvv;
+                gauge_complement = gauge_complement,
+                strata_candidates = strata_candidates,
+                gauge_basis_source = gauge_basis_source))
     end
     G = _gb(Singular.Ideal(R, gens))
     if Singular.dimension(G) == -1
         return PentagonEmptyCandidate(
             Dict{String,Any}("engine" => "Singular", "method" => "gauge_slice_dim",
                              "dim" => -1, "presolve" => false),
-            Dict{Symbol,Any}(:kind => :plain_slice, :saturation => :none, :fixed => fixed))
+            Dict{Symbol,Any}(
+                :kind => :plain_slice, :saturation => :none, :fixed => fixed,
+                :gauge_complement => gauge_complement,
+                :strata_candidates => strata_candidates,
+                :gauge_basis_source => gauge_basis_source))
     end
     if Singular.dimension(G) != 0
         # ON-DEMAND nondegeneracy saturation: a positive-dimensional component usually means a
@@ -1159,8 +1521,11 @@ function solve_pentagon(labels, unit, Nc)
                 Dict{String,Any}("engine" => "Singular",
                                  "method" => "gauge_slice_bubble_saturated_dim",
                                  "dim" => -1, "presolve" => false),
-                Dict{Symbol,Any}(:kind => :plain_slice, :saturation => :bubble,
-                                 :fixed => fixed))
+                Dict{Symbol,Any}(
+                    :kind => :plain_slice, :saturation => :bubble,
+                    :fixed => fixed, :gauge_complement => gauge_complement,
+                    :strata_candidates => strata_candidates,
+                    :gauge_basis_source => gauge_basis_source))
         end
         Singular.dimension(G) == 0 || return _unresolved(
             "gauge-fixed pentagon ideal is not zero-dimensional after nondegeneracy saturation";
@@ -1179,7 +1544,8 @@ function solve_pentagon(labels, unit, Nc)
                         "empty_candidate" => true))
     tables = FTable[Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:length(keys)) for sol in raw]
     PentagonSolved(tables,
-        Dict{String,Any}("engine" => "Singular", "presolve" => false))
+        Dict{String,Any}("engine" => "Singular", "presolve" => false),
+        plain_positive_context())
 end
 
 # ---- R4: in-process completeness certification of the pentagon enumeration (ADR 0009) ----
@@ -1188,7 +1554,16 @@ function _localized_pentagon_completeness(
         labels, unit, Nc, extracted::Int, proof_context::Dict{Symbol,Any};
         witness = nothing)
     keys = pentagon_keys(labels, unit, Nc)
-    expected_fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    gauge_complement = collect(
+        Int, get(proof_context, :gauge_complement, Int[]))
+    expected_fixed = isempty(gauge_complement) ?
+                     gauge_fixed_keys(keys, labels, unit, Nc) :
+                     try
+                         c4_gauge_basis(
+                             keys, labels, unit, Nc, gauge_complement)
+                     catch
+                         Int[]
+                     end
     valid_context =
         get(proof_context, :kind, nothing) == :localized_positive &&
         get(proof_context, :original_nvars, -1) == length(keys) &&
@@ -1226,6 +1601,8 @@ function _localized_pentagon_completeness(
     base = Dict{String,Any}(
         "scope" => "main_gauge_slice", "extracted" => extracted,
         "localization" => localization)
+    isempty(gauge_complement) ||
+        (base["gauge_complement_indices"] = gauge_complement)
 
     function witnessed(vd)
         witness === nothing && return (nothing, nothing, nothing)
@@ -1237,7 +1614,9 @@ function _localized_pentagon_completeness(
                 original_nvars = nvv, gauge_fixed = true,
                 reduced_nvars = localized.reduced_nvars,
                 localization_factor_count = localized.factor_count,
-                anchor = localized.anchor)
+                anchor = localized.anchor,
+                gauge_complement =
+                    isempty(gauge_complement) ? nothing : gauge_complement)
             rep = Witness.replay_pentagon(witness, labels, unit, Nc)
             get(rep, "replayed", false) ||
                 return (nothing, nothing,
@@ -1322,8 +1701,17 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
     get(proof_context, :kind, nothing) == :localized_positive &&
         return _localized_pentagon_completeness(
             labels, unit, Nc, extracted, proof_context; witness = witness)
-    fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    gauge_complement = collect(
+        Int, get(proof_context, :gauge_complement, Int[]))
+    fixed = isempty(gauge_complement) ?
+            gauge_fixed_keys(keys, labels, unit, Nc) :
+            c4_gauge_basis(keys, labels, unit, Nc, gauge_complement)
     R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed; ordering = :degrevlex)
+    witness_context = isempty(gauge_complement) ?
+                      Dict{String,Any}() :
+                      Dict{String,Any}(
+                          "gauge_mode" => "c4_m1_complement",
+                          "gauge_complement_indices" => gauge_complement)
     # Optional replayable-witness emission is flag-and-continue: a failure cannot alter the
     # engine-side slice count, but only a successful independent replay earns witnessed trust.
     function witnessed(f)
@@ -1359,10 +1747,13 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
             "scope" => "main_gauge_slice", "dim" => 0, "vdim" => vd,
             "extracted" => extracted, "certified" => true, "trust" => "engine",
             "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        isempty(gauge_complement) ||
+            (ret["gauge_complement_indices"] = gauge_complement)
         w, rep, err = witnessed(
             () -> Witness.emit_gb(
                 witness, R, gens, Dict{String,Any}("vdim" => vd);
-                ordering = :degrevlex, system = "pentagon", gauge_fixed = true))
+                ordering = :degrevlex, system = "pentagon", gauge_fixed = true,
+                context_extra = witness_context))
         if w !== nothing
             ret["witness"] = w
             ret["replay"] = rep
@@ -1604,6 +1995,9 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                      generator_core_threshold::Int = 4096,
                                      bounded_gb_engine::String = "std",
                                      strata_cover::String = "product_then_pivots",
+                                     gauge_complement = nothing,
+                                     candidate_hints =
+                                         Dict{Int,Dict{Symbol,Any}}(),
                                      progress = nothing)
     strata_gauge in ("none", "m1_basis") ||
         error("unsupported C4 stratum gauge strategy")
@@ -1614,13 +2008,28 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         "certified" => true, "pivots" => 0, "m1_pivots" => 0,
         "strata_pivots" => 0, "m1" => String[], "strata" => Any[],
         "method" => "trivial ring")
-    fixed_all = gauge_fixed_keys(keys, labels, unit, Nc)
     units = m1_unit_keys(keys)
     fixed_m1 = m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    explicit_complement = gauge_complement !== nothing
+    declared_complement = explicit_complement ?
+                          collect(Int, gauge_complement) : Int[]
+    complement = explicit_complement ?
+                 sort!(unique(copy(declared_complement))) :
+                 [i for i in gauge_fixed_keys(keys, labels, unit, Nc)
+                  if !(i in units)]
+    (!explicit_complement ||
+     length(complement) == length(declared_complement)) ||
+        error("C4 gauge complement contains duplicate rows")
+    fixed_all = explicit_complement ?
+                c4_gauge_basis(keys, labels, unit, Nc, complement) :
+                gauge_fixed_keys(keys, labels, unit, Nc)
     # A 1x1 F-block pivot is nonzero by M1, so its zero stratum contains no category
     # without any Groebner call.  Only higher-block pivots owe an explicit stratum witness.
-    fixed = [i for i in fixed_all if !(i in units)]
-    effective_cover = strata_cover == "auto" ?
+    fixed = copy(complement)
+    hints_cover = strata_gauge == "m1_basis" && !isempty(fixed) &&
+                  all(i -> haskey(candidate_hints, i), fixed)
+    effective_cover = hints_cover ? "per_pivot" :
+                      strata_cover == "auto" ?
                       (length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
                       strata_cover
     # On every remaining stratum the M1 basis coordinates are still nonzero.  Fixing that
@@ -1634,6 +2043,24 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
     allempty = true
     pivot_paths = witness_dir === nothing ? String[] :
                   [joinpath(witness_dir, "strata_pivot$(i).json") for i in fixed]
+    function stratum_witness_matches_scope(path, pivot)
+        try
+            doc = JSON.parsefile(path)
+            ctx = doc["context"]
+            String(get(ctx, "gauge_mode", "")) == strata_gauge ||
+                return false
+            Int.(get(ctx, "gauge_complement_indices", Int[])) ==
+                complement || return false
+            system = String(get(ctx, "system", ""))
+            system == "strata" &&
+                return Int(get(ctx, "pivot_index", 0)) == pivot
+            system == "strata_product" &&
+                return Int.(get(ctx, "pivot_indices", Int[])) == fixed
+            false
+        catch
+            false
+        end
+    end
 
     # Exact union cover: V(prod_i p_i) = union_i V(p_i).  Therefore one emptiness identity
     # for {pentagon, prod_i p_i = 0}, on the globally covering M1 partial gauge slice, proves
@@ -1670,7 +2097,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                     core_priority = core_priority,
                     context_extra = Dict{String,Any}(
                         "gauge_mode" => strata_gauge,
-                        "pivot_indices" => fixed))
+                        "pivot_indices" => fixed,
+                        "gauge_complement_indices" => complement))
                 wdoc = JSON.parsefile(pivot_paths[1])
                 product_knife = (db, Int(wdoc["s"]))
                 break
@@ -1701,6 +2129,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                 "strata_gauge" => strata_gauge,
                 "strata_cover" => "product",
                 "strata_cover_policy" => strata_cover,
+                "gauge_complement_indices" => complement,
                 "m1" => [join(keys[i], "|") for i in fixed_m1],
                 "strata" => strata,
                 "knife_ladder" => Dict{String,Any}(
@@ -1714,7 +2143,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
     end
     for i in fixed
         Igens = vcat(gens, [vars[i]])
-        I = Singular.Ideal(R, Igens)
+        I = nothing
         wpath = witness_dir === nothing ? nothing :
                 joinpath(witness_dir, "strata_pivot$(i).json")
         # Gauge equations and the pivot equation are structural premises of this chart.  Put
@@ -1729,7 +2158,22 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         # the same bounded basis twice.  The full Groebner/saturation path is opt-in fallback.
         d = nothing; sat_used = false; knife = nothing; wref = nothing
         resumed = false; resumed_cover = nothing
-        if wpath !== nothing && isfile(wpath)
+        hint = try
+            raw = strata_gauge == "m1_basis" ?
+                  get(candidate_hints, i, nothing) : nothing
+            raw === nothing ? nothing : (
+                db = Int(raw[:degree_bound]),
+                power = Int(raw[:power]),
+                core = collect(Int, raw[:core_indices]),
+                method = String(raw[:method]))
+        catch
+            nothing
+        end
+        attempt_dbs = hint === nothing ?
+                      collect(Int, knife_db) :
+                      unique(vcat([hint.db], collect(Int, knife_db)))
+        if wpath !== nothing && isfile(wpath) &&
+           stratum_witness_matches_scope(wpath, i)
             rep = try
                 Witness.replay_pentagon(wpath, labels, unit, Nc)
             catch
@@ -1749,9 +2193,10 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
             end
         end
         if d != -1
-            for db in knife_db
+            for db in attempt_dbs
                 progress === nothing || progress("stratum", "attempt"; pivot = i, degBound = db)
                 if wpath === nothing
+                    I === nothing && (I = Singular.Ideal(R, Igens))
                     Gb = Singular.with_degBound(() -> Singular.std(I), db)
                     for s in (isone(bub) ? (0,) : Tuple(knife_s))
                         if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
@@ -1767,6 +2212,12 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                             pivot_index = i, degBound = db,
                             generator_core_strategy = generator_core_strategy,
                             generator_core_threshold = generator_core_threshold,
+                            exact_core =
+                                hint !== nothing && db == hint.db ?
+                                hint.core : nothing,
+                            exact_power =
+                                hint !== nothing && db == hint.db ?
+                                hint.power : nothing,
                             bounded_gb_engine = bounded_gb_engine,
                             core_progress =
                                 (event, db, k, s, seconds) ->
@@ -1776,7 +2227,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                               s = s, seconds = round(seconds; digits = 3))),
                             core_priority = core_priority,
                             context_extra = Dict{String,Any}(
-                                "gauge_mode" => strata_gauge))
+                                "gauge_mode" => strata_gauge,
+                                "gauge_complement_indices" => complement))
                         wdoc = JSON.parsefile(wpath)
                         s = Int(wdoc["s"])
                         d = -1; sat_used = !isone(bub) && s > 0; knife = (db, s)
@@ -1790,6 +2242,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         end
         if d != -1 && knife === nothing && !knife_only     # fallback: the full engine path
             progress === nothing || progress("stratum", "unbounded"; pivot = i)
+            I === nothing && (I = Singular.Ideal(R, Igens))
             G = Singular.std(I)
             d = Singular.dimension(G)
             if d != -1 && !isone(bub)
@@ -1818,7 +2271,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                                          seconds = round(seconds; digits = 3))),
                                        core_priority = core_priority,
                                        context_extra = Dict{String,Any}(
-                                           "gauge_mode" => strata_gauge))
+                                           "gauge_mode" => strata_gauge,
+                                           "gauge_complement_indices" => complement))
                 catch err
                     Dict{String,Any}("error" => sprint(showerror, err))
                 end
@@ -1828,6 +2282,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         # survival claim (verdict discipline: a knife that missed proves nothing).
         allempty &= (d == -1)
         row = Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d)
+        hint === nothing || (row["candidate_method"] = hint.method)
         knife === nothing || (row["bounded_membership"] = Dict("degBound" => knife[1], "s" => knife[2]))
         resumed && (row["resumed_witness"] = true)
         resumed_cover === nothing || (row["cover"] = resumed_cover)
@@ -1844,6 +2299,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                      "m1_pivots" => length(fixed_m1),
                      "strata_pivots" => length(fixed),
                      "strata_gauge" => strata_gauge,
+                     "gauge_complement_indices" => complement,
                      "strata_cover" =>
                          (!isempty(strata) &&
                           all(get(r, "cover", "") == "product" for r in strata)) ?
@@ -1884,6 +2340,7 @@ function certify_positive_coverage(
         generator_core_threshold::Int = 4096,
         bounded_gb_engine::String = "std",
         strata_cover::String = "auto",
+        proof_context::Dict{Symbol,Any} = Dict{Symbol,Any}(),
         progress = nothing)
     scope = "all_nondegenerate_gauge_orbits"
     function local_only(reason)
@@ -1937,6 +2394,30 @@ function certify_positive_coverage(
     public_ref(ref) = Dict{String,Any}(
         "file" => joinpath(basename(proofdir), String(ref["file"])),
         "kind" => String(ref["kind"]), "sha256" => String(ref["sha256"]))
+    gauge_complement = collect(
+        Int, get(proof_context, :gauge_complement,
+                 get(slice_cert, "gauge_complement_indices", Int[])))
+    if !isempty(gauge_complement)
+        try
+            c4_gauge_basis(keys, labels, unit, Nc, gauge_complement)
+        catch
+            return local_only("the main-slice gauge complement failed exact rank validation")
+        end
+        scope_matches = try
+            wctx = JSON.parsefile(slice_path)["context"]
+            String(get(wctx, "gauge_mode", "")) ==
+                "c4_m1_complement" &&
+            Int.(get(wctx, "gauge_complement_indices", Int[])) ==
+                gauge_complement
+        catch
+            false
+        end
+        scope_matches ||
+            return local_only("the main-slice witness belongs to a different gauge complement")
+    end
+    candidate_hints = get(
+        proof_context, :strata_candidates,
+        Dict{Int,Dict{Symbol,Any}}())
 
     strata = try
         pentagon_strata_certificate(
@@ -1946,10 +2427,19 @@ function certify_positive_coverage(
             generator_core_strategy = generator_core_strategy,
             generator_core_threshold = generator_core_threshold,
             bounded_gb_engine = bounded_gb_engine, strata_cover = strata_cover,
+            gauge_complement =
+                isempty(gauge_complement) ? nothing : gauge_complement,
+            candidate_hints = candidate_hints,
             progress = progress)
     catch
         return local_only("gauge-pivot strata certification failed")
     end
+    expected_complement = isempty(gauge_complement) ?
+        [i for i in gauge_fixed_keys(keys, labels, unit, Nc)
+         if !(i in m1_unit_keys(keys))] : gauge_complement
+    Int.(get(strata, "gauge_complement_indices", Int[])) ==
+        expected_complement ||
+        return local_only("the stratum certificate belongs to a different gauge complement")
     get(strata, "certified", false) ||
         return local_only("a pivot-zero stratum is surviving or undecided and requires a child chart")
     rows = get(strata, "strata", Any[])
@@ -2089,6 +2579,26 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
         get(candidate.evidence, "total_generators", 0) >=
         Witness.LARGE_WORKING_SET_GENERATORS
     ctx = candidate.proof_context
+    keys_for_scope = pentagon_keys(labels, unit, Nc)
+    default_complement = [
+        i for i in gauge_fixed_keys(keys_for_scope, labels, unit, Nc)
+        if !(i in m1_unit_keys(keys_for_scope))
+    ]
+    gauge_complement = try
+        collect(Int, get(ctx, :gauge_complement, default_complement))
+    catch
+        return _unresolved("invalid C4 gauge-complement handoff";
+            evidence = Dict("stage" => "C4", "candidate" => candidate.evidence))
+    end
+    try
+        c4_gauge_basis(
+            keys_for_scope, labels, unit, Nc, gauge_complement)
+    catch
+        return _unresolved("C4 gauge-complement handoff failed exact rank validation";
+            evidence = Dict("stage" => "C4", "candidate" => candidate.evidence))
+    end
+    strata_candidates = get(
+        ctx, :strata_candidates, Dict{Int,Dict{Symbol,Any}}())
     slice_path = joinpath(proofdir, "slice_empty.json")
     slice_ref = nothing
     slice_replay = nothing
@@ -2104,8 +2614,29 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
         end
         GC.gc(true)
     end
+    function slice_witness_matches_scope(path)
+        try
+            doc = JSON.parsefile(path)
+            wctx = doc["context"]
+            system = String(get(wctx, "system", ""))
+            expected_system = get(ctx, :kind, nothing) == :localized_slice ?
+                              "pentagon_localized" : "pentagon_slice"
+            system == expected_system || return false
+            if isempty(gauge_complement)
+                return String(get(wctx, "gauge_mode", "full_basis")) ==
+                       "full_basis" &&
+                       !haskey(wctx, "gauge_complement_indices")
+            end
+            String(get(wctx, "gauge_mode", "")) ==
+                "c4_m1_complement" || return false
+            Int.(get(wctx, "gauge_complement_indices", Int[])) ==
+                gauge_complement
+        catch
+            false
+        end
+    end
     try
-        if isfile(slice_path)
+        if isfile(slice_path) && slice_witness_matches_scope(slice_path)
             prior = try
                 Witness.replay_pentagon(slice_path, labels, unit, Nc)
             catch
@@ -2121,8 +2652,9 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
         if slice_ref === nothing
             plain = nothing
             if ctx[:kind] == :plain_slice
-                keys = pentagon_keys(labels, unit, Nc)
-                fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+                keys = keys_for_scope
+                fixed = c4_gauge_basis(
+                    keys, labels, unit, Nc, gauge_complement)
                 R, _, U, gens = pentagon_system(labels, unit, Nc, keys, fixed;
                                                  ordering = :degrevlex)
                 sat = get(ctx, :saturation, :none)
@@ -2144,8 +2676,18 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                         generator_core_strategy = generator_core_strategy,
                         generator_core_threshold = generator_core_threshold,
                         exact_core = get(ctx, :core_indices, nothing),
+                        exact_power = get(ctx, :core_power, nothing),
+                        gauge_complement = gauge_complement,
                         bounded_gb_engine = bounded_gb_engine)
                 else
+                    scope_context = Dict{String,Any}(
+                        "saturation_element" =>
+                            (plain.sat == :bubble ? "bubble" : "none"),
+                        "gauge_mode" => isempty(gauge_complement) ?
+                                        "full_basis" : "c4_m1_complement")
+                    isempty(gauge_complement) ||
+                        (scope_context["gauge_complement_indices"] =
+                            gauge_complement)
                     Witness.emit_empty(
                         slice_path, plain.R, plain.gens; bub = plain.bub,
                         smax = witness_smax,
@@ -2153,9 +2695,7 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                         generator_core_strategy = generator_core_strategy,
                         generator_core_threshold = generator_core_threshold,
                         bounded_gb_engine = bounded_gb_engine,
-                        context_extra = Dict{String,Any}(
-                            "saturation_element" =>
-                                (plain.sat == :bubble ? "bubble" : "none")))
+                        context_extra = scope_context)
                 end
             end
             for db in slice_db
@@ -2201,11 +2741,18 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             generator_core_threshold = generator_core_threshold,
             bounded_gb_engine = bounded_gb_engine,
             strata_cover = strata_cover,
+            gauge_complement = gauge_complement,
+            candidate_hints = strata_candidates,
             progress = progress)
     catch
         return _unresolved("gauge-slice stratum certification failed";
             evidence = Dict("stage" => "C4.strata", "candidate" => candidate.evidence))
     end
+    Int.(get(strata, "gauge_complement_indices", Int[])) ==
+        gauge_complement ||
+        return _unresolved("stratum certificate scope does not match the main gauge slice";
+            evidence = Dict("stage" => "C4.strata_scope",
+                            "candidate" => candidate.evidence))
     get(strata, "certified", false) ||
         return _unresolved("gauge slice is not proved to cover every nondegenerate orbit";
             evidence = Dict("stage" => "C4.strata", "candidate" => candidate.evidence,

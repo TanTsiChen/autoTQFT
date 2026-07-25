@@ -214,6 +214,7 @@ function main(specpath, outdir)
             hb("f_coverage", "start")
             tf = @elapsed coverage = Solve.certify_positive_coverage(
                 labels, unit, Nc, cert, accounting, proofdir;
+                proof_context = outcome.proof_context,
                 progress = coverage_progress)
             hb("f_coverage", "done";
                certified = get(coverage, "certified", false),

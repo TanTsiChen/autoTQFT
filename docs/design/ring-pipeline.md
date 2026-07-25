@@ -207,6 +207,22 @@ core solution says nothing about a solution of the full ideal. Positive F-symbol
 dimension, vdim, and decomposition therefore remain full-ideal operations on every nonempty
 chart.
 
+The production chart need not use the first deterministic gauge basis. Starting from the exact
+independent M1 rows, the cost-aware selector admits a non-M1 row only after finding an exact
+candidate for its zero stratum, then selects a full-rank complement by exact gauge-character
+linear algebra. Structural one- or two-generator identities are scanned before bounded Gröbner
+fallback. This selects a chart but proves no theorem: every chosen row must still emit its full
+cofactor identity and independently replay. The selected complement is encoded in the main-slice
+and stratum witnesses; resume rejects cross-chart or wrong-pivot files. Failure to span under a
+requested policy is `UNRESOLVED`, not a silent return to another basis.
+
+Exact direct discovery currently recognizes `Lambda^s = q g` and
+`g = u x`, `f = t + x h`, with `u` and `t` supported on inverted variables. The engine checks the
+constructed equality before serialization, and the sparse replayer checks it again from `N`.
+These paths avoid building a full Singular ideal when the two generators already supply the
+identity. Full ideals remain mandatory for positive extraction and for any dimension, vdim,
+decomposition, or unbounded-fallback claim.
+
 The typed boundary is:
 
 - `PentagonSolved(solutions, evidence)`;

@@ -249,6 +249,176 @@ function _membership_power(R, b, G, smax)
     nothing
 end
 
+"""Find an exact one-generator monomial membership identity `b^s = q*g_i`.
+
+This is a linear scan over generator supports and does not invoke a Groebner
+engine.  It is especially important after Laurent presolve: cleared generators
+can contain large monomial factors in variables already known to be units, so a
+localized contradiction may be a single exact divisibility check even when a
+degree-bounded standard-basis heuristic misses it.
+"""
+function _direct_monomial_membership(
+        R, gens, b, smax::Int; indices = eachindex(gens),
+        required_power = nothing)
+    smax >= 0 || error("monomial membership exponent bound must be nonnegative")
+    required_power === nothing ||
+        (0 <= required_power <= smax) ||
+        error("required monomial membership power is outside the declared range")
+    bindices = collect(Int, indices)
+    all(i -> i in eachindex(gens), bindices) ||
+        error("monomial membership generator index is out of range")
+    bevs = collect(Singular.exponent_vectors(b))
+    length(bevs) == 1 || return nothing
+    be = bevs[1]
+    proposals = Tuple{Int,Int}[]
+    for i in bindices
+        evs = collect(Singular.exponent_vectors(gens[i]))
+        length(evs) == 1 || continue
+        ge = evs[1]
+        minimum_s = 0
+        possible = true
+        for j in eachindex(ge)
+            ge[j] == 0 && continue
+            if be[j] == 0
+                possible = false
+                break
+            end
+            minimum_s = max(minimum_s, cld(Int(ge[j]), Int(be[j])))
+        end
+        possible || continue
+        s = required_power === nothing ? minimum_s : Int(required_power)
+        minimum_s <= s <= smax || continue
+        push!(proposals, (s, i))
+    end
+    sort!(proposals)
+    for (s, i) in proposals
+        p = b^s
+        divisible, quotient = Singular.divides(p, gens[i])
+        divisible || continue
+        quotient * gens[i] == p ||
+            error("Singular returned an invalid exact monomial quotient")
+        return (s = s, indices = [i],
+                cofactors = [(i, quotient)])
+    end
+    nothing
+end
+
+function _singular_term(R, exponent, coefficient)
+    builder = Singular.MPolyBuildCtx(R)
+    Singular.push_term!(builder, coefficient, exponent)
+    Singular.finish(builder)
+end
+
+"""Find a two-generator contradiction after localizing at a monomial `b`.
+
+The recognized exact pattern is
+
+    g = u*x,                 f = t + x*h,
+
+where `u` and `t` are monomials in variables inverted by `b`.  For a
+sufficiently large `s`, polynomial divisibility constructs
+
+    b^s = A*f - B*g
+
+directly.  No radical inference is trusted here: the returned cofactors are
+accepted only after the polynomial identity is checked exactly.
+"""
+function _direct_localized_pair_membership(
+        R, gens, b, smax::Int; indices = eachindex(gens),
+        required_power = nothing)
+    smax >= 0 || error("localized-pair exponent bound must be nonnegative")
+    required_power === nothing ||
+        (0 <= required_power <= smax) ||
+        error("required localized-pair power is outside the declared range")
+    selected = collect(Int, indices)
+    all(i -> i in eachindex(gens), selected) ||
+        error("localized-pair generator index is out of range")
+    bevs = collect(Singular.exponent_vectors(b))
+    length(bevs) == 1 || return nothing
+    be = bevs[1]
+    unit_variable = BitVector(e > 0 for e in be)
+    any(unit_variable) || return nothing
+
+    # A monomial u*x with exactly one nonlocalized variable, occurring linearly,
+    # is an exact localized pivot for x.
+    pivots = Dict{Int,Vector{Int}}()
+    exponent_cache = Dict{Int,Vector{Vector{Int}}}()
+    coefficient_cache = Dict{Int,Vector{Any}}()
+    for i in selected
+        evs = [Vector{Int}(ev) for ev in Singular.exponent_vectors(gens[i])]
+        exponent_cache[i] = evs
+        coefficient_cache[i] =
+            Any[c for c in Singular.coefficients(gens[i])]
+        length(evs) == 1 || continue
+        outside = [j for j in eachindex(evs[1])
+                   if evs[1][j] > 0 && !unit_variable[j]]
+        length(outside) == 1 || continue
+        v = only(outside)
+        evs[1][v] == 1 || continue
+        push!(get!(pivots, v, Int[]), i)
+    end
+    isempty(pivots) && return nothing
+
+    candidates = Tuple{Int,Int,Int,Int}[]
+    unit_term_index = Dict{Int,Int}()
+    for i in selected
+        evs = exponent_cache[i]
+        length(evs) >= 2 || continue
+        unit_terms = [k for k in eachindex(evs)
+                      if all(evs[k][j] == 0 || unit_variable[j]
+                             for j in eachindex(evs[k]))]
+        length(unit_terms) == 1 || continue
+        k0 = only(unit_terms)
+        others = [k for k in eachindex(evs) if k != k0]
+        common = Set(j for j in eachindex(evs[first(others)])
+                     if evs[first(others)][j] > 0 && !unit_variable[j])
+        for k in Iterators.drop(others, 1)
+            intersect!(common, Set(j for j in eachindex(evs[k])
+                                   if evs[k][j] > 0 && !unit_variable[j]))
+        end
+        for v in sort!(collect(common))
+            haskey(pivots, v) || continue
+            for pivot in pivots[v]
+                push!(candidates, (length(evs), i, pivot, v))
+                unit_term_index[i] = k0
+            end
+        end
+    end
+    sort!(unique!(candidates))
+    powers = required_power === nothing ?
+             collect(0:smax) : [Int(required_power)]
+    power_cache = Dict(s => b^s for s in powers)
+    best = nothing
+    best_key = nothing
+    for (_, fi, gi, _) in candidates
+        k0 = unit_term_index[fi]
+        t = _singular_term(
+            R, exponent_cache[fi][k0], coefficient_cache[fi][k0])
+        residual = gens[fi] - t
+        for s in powers
+            best_key === nothing || s <= best_key[1] || break
+            p = power_cache[s]
+            divides_t, A = Singular.divides(p, t)
+            divides_t || continue
+            divides_g, B = Singular.divides(A * residual, gens[gi])
+            divides_g || continue
+            row = [(fi, A), (gi, -B)]
+            sum((c * gens[i] for (i, c) in row); init = zero(R)) == p ||
+                error("localized-pair cofactor identity failed")
+            cofactor_terms =
+                sum(length(Singular.coefficients(c)) for (_, c) in row)
+            key = (s, cofactor_terms, min(fi, gi), max(fi, gi))
+            if best_key === nothing || key < best_key
+                best_key = key
+                best = (s = s, indices = sort!([fi, gi]),
+                        cofactors = row)
+            end
+            break
+        end
+    end
+    best
+end
+
 function _bounded_gb(I, degBound, engine::String)
     engine in ("std", "slimgb") || error("unsupported bounded Groebner engine")
     Singular.with_degBound(
@@ -280,11 +450,14 @@ FULL generator list, so witness hash binding and replay semantics are unchanged.
 function _bounded_generator_core(R, gens, b, smax, degBound;
                                  strategy::String = GENERATOR_CORE_STRATEGY,
                                  priority::Vector{Int} = Int[],
+                                 maximum_generators::Int = typemax(Int),
                                  gb_engine::String = BOUNDED_GB_ENGINE,
                                  progress = nothing)
     strategy == GENERATOR_CORE_STRATEGY ||
         error("unsupported bounded generator-core strategy")
     isempty(gens) && error("cannot prove membership from an empty generator list")
+    maximum_generators > 0 ||
+        error("bounded generator-core maximum must be positive")
     priority = sort!(unique(priority))
     all(i -> i in eachindex(gens), priority) ||
         error("generator-core priority index is out of range")
@@ -301,7 +474,9 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
             progress("done", degBound, k, s, time() - t0)
         s
     end
-    n = length(order)
+    n = min(length(order), maximum_generators)
+    length(priority) <= n ||
+        error("bounded generator-core maximum excludes structural priority generators")
     hi = min(max(64, length(priority)), n)
     found = probe(hi)
     while found === nothing
@@ -313,6 +488,59 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
     # lift.  Return only the proving indices and exponent; both callers deliberately recompute the
     # small core with transformations enabled.
     (indices = order[1:hi], s = found)
+end
+
+"""Shrink a known proving generator set by deterministic delta debugging.
+
+Every accepted deletion is followed by a fresh exact reduction of `b^s` to zero in the
+degree-bounded basis of the smaller ideal.  A miss has no mathematical meaning and merely keeps
+the generators.  Therefore compaction can change proposal cost but cannot create a false
+membership candidate; the eventual emitted cofactor identity and independent replay remain the
+scientific admission boundary."""
+function _compact_membership_core(
+        R, gens, b, smax::Int, degBound::Int, indices, known_s::Int;
+        max_probes::Int = 64, gb_engine::String = BOUNDED_GB_ENGINE,
+        progress = nothing)
+    max_probes > 0 || error("core-compaction probe limit must be positive")
+    active = unique(collect(Int, indices))
+    (!isempty(active) && all(i -> i in eachindex(gens), active)) ||
+        error("core-compaction indices are empty or out of range")
+    known_s >= 0 || error("known membership exponent must be nonnegative")
+    active_s = known_s
+    granularity = 2
+    probes = 0
+    while length(active) > 1 && probes < max_probes
+        nchunks = min(granularity, length(active))
+        bounds = [floor(Int, (j - 1) * length(active) / nchunks) + 1
+                  for j in 1:nchunks]
+        push!(bounds, length(active) + 1)
+        reduced = false
+        for j in 1:nchunks
+            probes >= max_probes && break
+            lo, hi = bounds[j], bounds[j + 1] - 1
+            trial = vcat(active[1:(lo - 1)], active[(hi + 1):end])
+            isempty(trial) && continue
+            t0 = time()
+            s = _bounded_membership_probe(
+                R, gens[trial], b, smax, degBound, gb_engine)
+            probes += 1
+            progress === nothing ||
+                progress("compact_remove[$(hi - lo + 1)]", degBound,
+                         length(trial), s, time() - t0)
+            if s !== nothing
+                active = trial
+                active_s = s
+                granularity = max(2, granularity - 1)
+                reduced = true
+                break
+            end
+        end
+        if !reduced
+            granularity >= length(active) && break
+            granularity = min(length(active), 2 * granularity)
+        end
+    end
+    (indices = active, s = active_s, probes = probes)
 end
 
 """Cheap, untrusted C4 proposer: try the exact bounded-membership strategy without tracking a
@@ -328,15 +556,102 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                                       search_strategy::String = "geometric_prefix",
                                       window_size::Int = 4096,
                                       window_min_generators::Int = 32768,
+                                      core_compaction::String = "none",
+                                      core_compaction_max_probes::Int = 64,
+                                      core_compaction_max_generators::Int = 8192,
+                                      maximum_generators::Int = typemax(Int),
                                       gb_engine::String = BOUNDED_GB_ENGINE,
+                                      direct_only::Bool = false,
                                       progress = nothing)
     b = bub === nothing ? one(R) : bub
+    isempty(degree_bounds) &&
+        error("bounded membership degree ladder must not be empty")
+    any(db -> db <= 0, degree_bounds) &&
+        error("bounded membership degree bounds must be positive")
     search_strategy in ("geometric_prefix", "term_count_windows",
-                        "adaptive_term_count") ||
+                        "adaptive_term_count", "priority_only") ||
         error("unsupported bounded membership search strategy")
     window_size > 0 || error("bounded membership window size must be positive")
     window_min_generators > 0 ||
         error("bounded membership window switch must be positive")
+    core_compaction in ("none", "ddmin") ||
+        error("unsupported bounded membership core compaction")
+    core_compaction_max_probes > 0 ||
+        error("core-compaction probe limit must be positive")
+    core_compaction_max_generators > 0 ||
+        error("core-compaction generator limit must be positive")
+    maximum_generators > 0 ||
+        error("bounded candidate generator maximum must be positive")
+    function result(db, s, idx; method::String = "bounded_gb")
+        selected = collect(Int, idx)
+        probes = 0
+        compacted = false
+        if method == "bounded_gb" && core_compaction == "ddmin" &&
+           length(selected) > 1 &&
+           length(selected) <= core_compaction_max_generators
+            compact = try
+                _compact_membership_core(
+                    R, gens, b, smax, db, selected, s;
+                    max_probes = core_compaction_max_probes,
+                    gb_engine = gb_engine, progress = progress)
+            catch
+                nothing
+            end
+            if compact !== nothing
+                selected = compact.indices
+                s = compact.s
+                probes = compact.probes
+                compacted = true
+            end
+        end
+        (degBound = db, s = s, selected = length(selected),
+         total = length(gens), indices = selected,
+         method = method,
+         core_compaction = compacted ? "ddmin" : "none",
+         core_compaction_probes = probes)
+    end
+    direct_scope = search_strategy == "priority_only" ?
+                   sort!(unique(core_priority)) : collect(eachindex(gens))
+    direct = _direct_monomial_membership(
+        R, gens, b, smax; indices = direct_scope)
+    if direct !== nothing
+        db = first(degree_bounds)
+        progress === nothing ||
+            progress("done_direct_monomial", db, 1, direct.s, 0.0)
+        return result(
+            db, direct.s, direct.indices; method = "direct_monomial")
+    end
+    direct_pair = _direct_localized_pair_membership(
+        R, gens, b, smax; indices = direct_scope)
+    if direct_pair !== nothing
+        db = first(degree_bounds)
+        progress === nothing ||
+            progress("done_direct_localized_pair", db, 2, direct_pair.s, 0.0)
+        return result(
+            db, direct_pair.s, direct_pair.indices;
+            method = "direct_localized_pair")
+    end
+    direct_only && return nothing
+    if search_strategy == "priority_only"
+        idx = sort!(unique(core_priority))
+        isempty(idx) && return nothing
+        all(i -> i in eachindex(gens), idx) ||
+            error("bounded membership priority index is out of range")
+        for db in degree_bounds
+            t0 = time()
+            progress === nothing ||
+                progress("attempt_priority", db, length(idx), nothing, 0.0)
+            s = try
+                _bounded_membership_probe(R, gens[idx], b, smax, db, gb_engine)
+            catch
+                nothing
+            end
+            progress === nothing ||
+                progress("done_priority", db, length(idx), s, time() - t0)
+            s === nothing || return result(db, s, idx)
+        end
+        return nothing
+    end
     search_strategy = search_strategy == "adaptive_term_count" ?
                       (length(gens) >= window_min_generators ?
                        "term_count_windows" : "geometric_prefix") :
@@ -346,10 +661,17 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
         pset = Set(priority)
         rest = sort!([i for i in eachindex(gens) if !(i in pset)];
                      by = i -> (length(Singular.coefficients(gens[i])), i))
-        order = vcat(priority, rest)
-        for db in degree_bounds, lo in 1:window_size:length(order)
-            hi = min(lo + window_size - 1, length(order))
-            idx = order[lo:hi]
+        # Structural premises (gauge equations, pivot/product equation, or inverse
+        # equations) belong in every independent term-count window.  The old disjoint
+        # slicing placed them only in the first window, so later windows could not find a
+        # short proof that used one structural premise plus a local polynomial block.
+        # A hit without them would still have been sound, but the proposer search was
+        # needlessly incomplete.
+        for db in degree_bounds, lo in 1:window_size:max(length(rest), 1)
+            hi = min(lo + window_size - 1, length(rest))
+            chunk = isempty(rest) ? Int[] : rest[lo:hi]
+            idx = vcat(priority, chunk)
+            isempty(idx) && continue
             t0 = time()
             progress === nothing ||
                 progress("attempt_window[$lo:$hi]", db, length(idx), nothing, 0.0)
@@ -358,9 +680,7 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                     R, gens[idx], b, smax, db, gb_engine)
                 progress === nothing ||
                     progress("done_window[$lo:$hi]", db, length(idx), s, time() - t0)
-                s === nothing || return (
-                    degBound = db, s = s, selected = length(idx),
-                    total = length(gens), indices = idx)
+                s === nothing || return result(db, s, idx)
             catch
                 progress === nothing ||
                     progress("failed_window[$lo:$hi]", db, length(idx), nothing, time() - t0)
@@ -378,17 +698,15 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                     R, gens, b, smax, db, gb_engine)
                 progress === nothing ||
                     progress("done", db, length(gens), s, time() - t0)
-                s === nothing || return (
-                    degBound = db, s = s, selected = length(gens),
-                    total = length(gens), indices = collect(eachindex(gens)))
+                s === nothing ||
+                    return result(db, s, collect(eachindex(gens)))
             else
                 core = _bounded_generator_core(
                     R, gens, b, smax, db;
                     strategy = generator_core_strategy, priority = core_priority,
+                    maximum_generators = maximum_generators,
                     gb_engine = gb_engine, progress = progress)
-                return (degBound = db, s = core.s,
-                        selected = length(core.indices), total = length(gens),
-                        indices = core.indices)
+                return result(db, core.s, core.indices)
             end
         catch
             # A bounded proposer miss has no scientific meaning.  Continue only along the
@@ -411,6 +729,7 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                     generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
                     core_priority::Vector{Int} = Int[],
                     exact_core = nothing,
+                    exact_power = nothing,
                     bounded_gb_engine::String = BOUNDED_GB_ENGINE,
                     core_progress = nothing,
                     context_extra = Dict{String,Any}())
@@ -418,69 +737,104 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         error("unsupported generator-core strategy")
     generator_core_threshold > 0 ||
         error("generator-core threshold must be positive")
+    exact_power === nothing || degBound !== nothing ||
+        error("an exact candidate power is valid only for bounded extraction")
+    exact_power === nothing ||
+        (0 <= exact_power <= smax) ||
+        error("exact candidate power is outside the declared witness range")
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
-    # The bounded lane lifts only its proving core.  Constructing the full |gens|-column ideal
-    # there was dead work and kept a second Singular copy of high-rank systems alive through the
-    # transformation-matrix computation.  The full ideal is needed only by the unbounded lane.
+    declared_core = if exact_core === nothing
+        collect(eachindex(gens))
+    else
+        idx = sort!(unique(collect(Int, exact_core)))
+        (!isempty(idx) && all(i -> i in eachindex(gens), idx)) ||
+            error("exact generator core is empty or out of range")
+        idx
+    end
+    direct = _direct_monomial_membership(
+        R, gens, b, smax; indices = declared_core,
+        required_power = exact_power)
+    direct_strategy = "direct_monomial_division"
+    if direct === nothing
+        direct = _direct_localized_pair_membership(
+            R, gens, b, smax; indices = declared_core,
+            required_power = exact_power)
+        direct_strategy = "direct_localized_pair_identity"
+    end
     active = collect(eachindex(gens))
     core_context = nothing
-    if degBound === nothing
-        full_I = Singular.Ideal(R, gens)
-        G = Singular.std(full_I)
-        Tm = nothing
-    else
-        active = if exact_core !== nothing
-            idx = sort!(unique(collect(Int, exact_core)))
-            (!isempty(idx) && all(i -> i in eachindex(gens), idx)) ||
-                error("exact generator core is empty or out of range")
-            idx
-        elseif length(gens) <= generator_core_threshold
-            collect(eachindex(gens))
-        else
-            _bounded_generator_core(
-                R, gens, b, smax, degBound;
-                strategy = generator_core_strategy, priority = core_priority,
-                gb_engine = bounded_gb_engine, progress = core_progress).indices
-        end
-        Icore = Singular.Ideal(R, gens[active])
-        # the W7 pipeline: lift_std TRACKS the transformation (G = I*Tm) during the BOUNDED
-        # computation.  Track only the deterministic proving core, then retain its sparse
-        # cofactor support in the full generator indexing used by the replayer.
-        G, Tm = Singular.with_degBound(() -> Singular.lift_std(Icore), degBound)
+    if direct !== nothing
+        active = direct.indices
+        s = direct.s
+        p = b^s
+        row = direct.cofactors
         core_context = Dict{String,Any}(
-            "strategy" => exact_core !== nothing ? "exact_candidate_core" :
-                          length(gens) <= generator_core_threshold ?
-                          "full_below_threshold" : generator_core_strategy,
+            "strategy" => direct_strategy,
             "threshold" => generator_core_threshold,
-            "discovery_gb" => bounded_gb_engine,
+            "discovery_gb" => "none",
+            "lift_strategy" => "direct_exact_division",
             "priority" => length(core_priority),
             "selected" => length(active), "total" => length(gens))
-    end
-    s = _membership_power(R, b, G, smax)
-    s === nothing && error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
-    p = b^s
-    row = if degBound === nothing
-        _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
-    else                                                   # cofactors = Tm * division-quotient
-        Q, rest, uu = Singular.division(Singular.Ideal(R, [p]), G)
-        iszero(rest[1]) || error("bounded division left a remainder (raise degBound)")
-        Um = Singular.Matrix(uu)
-        isone(Um[1, 1]) || error("division unit != 1 (unsupported normalization)")
-        # Tm is |core| x |G| and Matrix(Q) is |G| x 1.  Multiply inside Singular's
-        # sparse kernel; the old Julia double loop made one FFI call per matrix entry
-        # (9,624 x 118 calls on R5_010) and dominated the already-finished lift.
-        combined = Tm * Singular.Matrix(Q)
-        support = Tuple{Int,Any}[]
-        for (i, gi) in enumerate(active)
-            c = combined[i, 1]
-            iszero(c) || push!(support, (gi, c))
+    else
+        # The bounded lane lifts only its proving core.  Constructing the full
+        # |gens|-column ideal there was dead work and kept a second Singular copy of
+        # high-rank systems alive through the transformation-matrix computation.
+        if degBound === nothing
+            full_I = Singular.Ideal(R, gens)
+            G = Singular.std(full_I)
+            Tm = nothing
+        else
+            active = if exact_core !== nothing
+                declared_core
+            elseif length(gens) <= generator_core_threshold
+                collect(eachindex(gens))
+            else
+                _bounded_generator_core(
+                    R, gens, b, smax, degBound;
+                    strategy = generator_core_strategy, priority = core_priority,
+                    gb_engine = bounded_gb_engine,
+                    progress = core_progress).indices
+            end
+            Icore = Singular.Ideal(R, gens[active])
+            G, Tm = Singular.with_degBound(
+                () -> Singular.lift_std(Icore), degBound)
+            core_context = Dict{String,Any}(
+                "strategy" => exact_core !== nothing ? "exact_candidate_core" :
+                              length(gens) <= generator_core_threshold ?
+                              "full_below_threshold" : generator_core_strategy,
+                "threshold" => generator_core_threshold,
+                "discovery_gb" => bounded_gb_engine,
+                "lift_strategy" => "tracked_basis",
+                "priority" => length(core_priority),
+                "selected" => length(active), "total" => length(gens))
         end
-        support
-    end
-    if degBound === nothing
-        row = [(i, c) for (i, c) in enumerate(row) if !iszero(c)]
+        s = exact_power === nothing ? _membership_power(R, b, G, smax) :
+                                      Int(exact_power)
+        s === nothing &&
+            error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
+        p = b^s
+        row = if degBound === nothing
+            lifted = _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
+            [(i, c) for (i, c) in enumerate(lifted) if !iszero(c)]
+        else
+            Q, rest, uu = Singular.division(Singular.Ideal(R, [p]), G)
+            iszero(rest[1]) ||
+                error("bounded division left a remainder (raise degBound)")
+            Um = Singular.Matrix(uu)
+            isone(Um[1, 1]) ||
+                error("division unit != 1 (unsupported normalization)")
+            # Tm is |core| x |G| and Matrix(Q) is |G| x 1.  Multiply
+            # inside Singular's sparse kernel.
+            combined = Tm * Singular.Matrix(Q)
+            support = Tuple{Int,Any}[]
+            for (i, gi) in enumerate(active)
+                c = combined[i, 1]
+                iszero(c) || push!(support, (gi, c))
+            end
+            support
+        end
     end
     acc = zero(R)
     for (i, c) in row
@@ -520,26 +874,35 @@ function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
                               generator_core_threshold::Int =
                                   GENERATOR_CORE_THRESHOLD,
                               exact_core = nothing,
+                              exact_power = nothing,
+                              gauge_complement = nothing,
                               bounded_gb_engine::String = BOUNDED_GB_ENGINE,
                               core_progress = nothing)
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
     tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    context = Dict{String,Any}(
+        "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
+        "kept_indices" => collect(Int, kept),
+        "unit_indices" => sort!(collect(Int, units)),
+        "trace_encoding" => "sparse_monomials@v1",
+        "trace" => rows, "trace_sha256" => tsha,
+        "saturation_element" => saturation)
+    if gauge_complement !== nothing && !isempty(gauge_complement)
+        context["gauge_mode"] = "c4_m1_complement"
+        context["gauge_complement_indices"] =
+            sort!(unique(collect(Int, gauge_complement)))
+    end
     emit_empty(path, R, gens; bub = saturation == "localization" ? lambda : one(R),
                smax = smax, system = "pentagon_localized", gauge_fixed = gauge_fixed,
                degBound = degBound,
                generator_core_strategy = generator_core_strategy,
                generator_core_threshold = generator_core_threshold,
                exact_core = exact_core,
+               exact_power = exact_power,
                bounded_gb_engine = bounded_gb_engine,
                core_progress = core_progress,
-               context_extra = Dict{String,Any}(
-                   "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
-                   "kept_indices" => collect(Int, kept),
-                   "unit_indices" => sort!(collect(Int, units)),
-                   "trace_encoding" => "sparse_monomials@v1",
-                   "trace" => rows, "trace_sha256" => tsha,
-                   "saturation_element" => saturation))
+               context_extra = context)
 end
 
 """Emit a vdim witness for the Rabinowitsch presentation of a presolve-localized positive
@@ -549,39 +912,57 @@ before checking the Groebner certificate and standard-monomial count."""
 function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
                              original_nvars::Int, gauge_fixed::Bool,
                              reduced_nvars::Int, localization_factor_count::Int,
-                             anchor::Bool)
+                             anchor::Bool, gauge_complement = nothing)
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
     tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    explicit = gauge_complement !== nothing && !isempty(gauge_complement)
+    context = Dict{String,Any}(
+        "gauge_mode" => explicit ? "c4_m1_complement" :
+                        (gauge_fixed ? "full_basis" : "none"),
+        "original_nvars" => original_nvars,
+        "reduced_nvars" => reduced_nvars,
+        "kept_indices" => collect(Int, kept),
+        "unit_indices" => sort!(collect(Int, trace_units)),
+        "trace_encoding" => "sparse_monomials@v1",
+        "trace" => rows, "trace_sha256" => tsha,
+        "localization_model" => "rabinowitsch_factors@v1",
+        "localization_unit_scope" => "all_m1_1x1",
+        "localization_factor_count" => localization_factor_count,
+        "zero_dimensional_anchor" => anchor)
+    explicit &&
+        (context["gauge_complement_indices"] =
+            sort!(unique(collect(Int, gauge_complement))))
     emit_gb(
         path, R, gens, claim; ordering = :degrevlex,
         system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
-        context_extra = Dict{String,Any}(
-            "gauge_mode" => gauge_fixed ? "full_basis" : "none",
-            "original_nvars" => original_nvars,
-            "reduced_nvars" => reduced_nvars,
-            "kept_indices" => collect(Int, kept),
-            "unit_indices" => sort!(collect(Int, trace_units)),
-            "trace_encoding" => "sparse_monomials@v1",
-            "trace" => rows, "trace_sha256" => tsha,
-            "localization_model" => "rabinowitsch_factors@v1",
-            "localization_unit_scope" => "all_m1_1x1",
-            "localization_factor_count" => localization_factor_count,
-            "zero_dimensional_anchor" => anchor))
+        context_extra = context)
 end
 
 # ---- sparse rebuilders (the replayer's INDEPENDENT reconstruction of the generators from N/F) ----
 
+function _witness_gauge_basis(keys, labels, unit, Nc, gauge_mode, gauge_complement)
+    gauge_mode == "full_basis" &&
+        return Solve.gauge_fixed_keys(keys, labels, unit, Nc)
+    gauge_mode == "m1_basis" &&
+        return Solve.m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    if gauge_mode == "c4_m1_complement"
+        declared = collect(Int, gauge_complement)
+        declared == sort!(unique(copy(declared))) ||
+            error("C4 witness gauge complement is not canonical")
+        return Solve.c4_gauge_basis(keys, labels, unit, Nc, declared)
+    end
+    gauge_mode == "none" && return Int[]
+    error("unsupported pentagon witness gauge mode")
+end
+
 function _pentagon_sparse(labels, unit, Nc, gauge_fixed::Bool;
                           gauge_mode::String =
-                              (gauge_fixed ? "full_basis" : "none"))
+                              (gauge_fixed ? "full_basis" : "none"),
+                          gauge_complement = Int[])
     keys = Solve.pentagon_keys(labels, unit, Nc)
-    gauge_mode in ("none", "full_basis", "m1_basis") ||
-        error("unsupported pentagon witness gauge mode")
-    fixed = gauge_mode == "full_basis" ?
-            Solve.gauge_fixed_keys(keys, labels, unit, Nc) :
-            gauge_mode == "m1_basis" ?
-            Solve.m1_gauge_fixed_keys(keys, labels, unit, Nc) : Int[]
+    fixed = _witness_gauge_basis(
+        keys, labels, unit, Nc, gauge_mode, gauge_complement)
     (gauge_fixed == !isempty(fixed)) ||
         error("inconsistent pentagon witness gauge metadata")
     nv = max(length(keys), 1)
@@ -798,14 +1179,11 @@ end
 
 function _pentagon_laurent(labels, unit, Nc, gauge_fixed::Bool;
                            gauge_mode::String =
-                               (gauge_fixed ? "full_basis" : "none"))
+                               (gauge_fixed ? "full_basis" : "none"),
+                           gauge_complement = Int[])
     keys = Solve.pentagon_keys(labels, unit, Nc)
-    gauge_mode in ("none", "full_basis", "m1_basis") ||
-        error("unsupported pentagon witness gauge mode")
-    fixed = gauge_mode == "full_basis" ?
-            Solve.gauge_fixed_keys(keys, labels, unit, Nc) :
-            gauge_mode == "m1_basis" ?
-            Solve.m1_gauge_fixed_keys(keys, labels, unit, Nc) : Int[]
+    fixed = _witness_gauge_basis(
+        keys, labels, unit, Nc, gauge_mode, gauge_complement)
     (gauge_fixed == !isempty(fixed)) ||
         error("inconsistent pentagon witness gauge metadata")
     nv = max(length(keys), 1)
@@ -1225,8 +1603,17 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     gauge_fixed = Bool(ctx["gauge_fixed"])
     gauge_mode = String(get(ctx, "gauge_mode",
                             gauge_fixed ? "full_basis" : "none"))
+    gauge_complement = try
+        Int.(get(ctx, "gauge_complement_indices", Int[]))
+    catch
+        Int[]
+    end
     keys, nv, _, _, gens = _pentagon_laurent(
-        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
+        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode,
+        gauge_complement = gauge_complement)
+    checks["binding_gauge_basis"] =
+        gauge_mode != "c4_m1_complement" || !isempty(gauge_complement)
+    checks["binding_gauge_basis"] || return out(false)
     checks["binding_original_nvars"] = (nv == Int(ctx["original_nvars"]))
     checks["binding_reduced_nvars"] = localized_vdim ?
         (Int(ctx["reduced_nvars"]) == length(ctx["kept_indices"])) :
@@ -1393,10 +1780,32 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
     keys, nv, vars, U, base_gens = _pentagon_laurent(
         labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
     mathematical_units = Solve.m1_unit_keys(keys)
-    expected_pivots = [
-        i for i in Solve.gauge_fixed_keys(keys, labels, unit, Nc)
-        if !(i in mathematical_units)
-    ]
+    declared_complement = try
+        Int.(get(first_ctx, "gauge_complement_indices", Int[]))
+    catch
+        Int[]
+    end
+    explicit_complement = haskey(first_ctx, "gauge_complement_indices")
+    complement_valid = true
+    expected_pivots = if explicit_complement
+        complement_valid =
+            declared_complement == sort!(unique(copy(declared_complement)))
+        if complement_valid
+            complement_valid = try
+                Solve.c4_gauge_basis(
+                    keys, labels, unit, Nc, declared_complement)
+                true
+            catch
+                false
+            end
+        end
+        declared_complement
+    else
+        [
+            i for i in Solve.gauge_fixed_keys(keys, labels, unit, Nc)
+            if !(i in mathematical_units)
+        ]
+    end
     expected_bub = Solve.bubble_product(
         labels, unit, Nc, U, _lconst(nv, one(Rational{BigInt})))
     out = Dict{String,Any}[]
@@ -1407,7 +1816,16 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
                       Bool(ctx["gauge_fixed"]) == gauge_fixed &&
                       String(get(ctx, "gauge_mode",
                                  Bool(ctx["gauge_fixed"]) ? "full_basis" : "none")) ==
-                          gauge_mode)
+                          gauge_mode &&
+                      haskey(ctx, "gauge_complement_indices") ==
+                          explicit_complement &&
+                      (!explicit_complement ||
+                       try
+                           Int.(ctx["gauge_complement_indices"]) ==
+                               declared_complement
+                       catch
+                           false
+                       end))
         if !same_scope
             push!(out, Dict{String,Any}(
                 "replayed" => false,
@@ -1415,7 +1833,14 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
             continue
         end
         proof_gens = base_gens
-        scope_checks = Dict{String,Any}("binding_strata_scope" => true)
+        scope_checks = Dict{String,Any}(
+            "binding_strata_scope" => true,
+            "binding_gauge_complement" => complement_valid)
+        if !complement_valid
+            push!(out, Dict{String,Any}(
+                "replayed" => false, "checks" => scope_checks))
+            continue
+        end
         if system == "strata"
             pi = try
                 Int(ctx["pivot_index"])
@@ -1484,8 +1909,14 @@ function replay_pentagon(path::String, labels, unit, Nc)
     gauge_fixed = Bool(ctx["gauge_fixed"])
     gauge_mode = String(get(ctx, "gauge_mode",
                             gauge_fixed ? "full_basis" : "none"))
+    gauge_complement = try
+        Int.(get(ctx, "gauge_complement_indices", Int[]))
+    catch
+        Int[]
+    end
     keys, nv, vars, U, gens = _pentagon_sparse(
-        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
+        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode,
+        gauge_complement = gauge_complement)
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])))
     checks0["binding_nvars"] || return Dict{String,Any}("replayed" => false, "checks" => checks0)
     expected_bub = nothing

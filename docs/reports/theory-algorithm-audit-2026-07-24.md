@@ -1,7 +1,8 @@
 # Theory algorithm audit before C4 recertification and clean-room restart
 
-Date: 2026-07-24
-Status: active restart gate; no C4 campaign or database ingest has been launched
+Date: 2026-07-24; updated 2026-07-25
+Status: active replacement-snapshot gate; the first C4 no-ingest wave was stopped fail-closed,
+and no harvest or database ingest occurred
 
 ## Decision
 
@@ -105,6 +106,67 @@ the trust chain.
   data establish the memory improvement and unchanged proof result, but not a stable percentage
   speedup or slowdown. Campaign telemetry must compare phase distributions, not one headline run.
 
+### Replacement-snapshot C4 follow-up
+
+The first frozen wave exposed two distinct costs: tracked extraction from a large proving core,
+and repeated bounded misses while selecting a gauge chart. The replacement candidate addresses
+both without changing the theorem:
+
+- A direct exact identity finder recognizes `Lambda^s = q g` and the localized two-generator
+  pattern `g = u x`, `f = t + x h`, where `u` and `t` are supported on inverted M1 variables.
+  Every proposed cofactor row is checked as a polynomial identity before emission and again by the
+  independent sparse replayer.
+- The cost-aware gauge selector first scans only these structural identities. It invokes bounded
+  Gröbner fallback only if the direct-hit rows do not span the missing exact gauge-character rank,
+  and then only on directions that can still raise that rank. Candidate discovery uses the local
+  pivot-incidence neighborhood; emitted indices are mapped back to the complete generator order.
+- The selected complement is exact-rank validated from `N` and is carried through the main slice,
+  positive-vdim path, and all strata. Resume rejects a valid witness from a different complement
+  or pivot scope. A requested cost-aware policy now fails closed instead of silently reverting to
+  another chart.
+- Full Singular ideals are still constructed whenever solution extraction, dimension, vdim, or an
+  unbounded fallback requires them. Direct stratum witnesses no longer construct an unused full
+  ideal first. This is a lifetime optimization, not a claim that full ideals are unnecessary.
+
+Final one-thread, no-ingest replacement-candidate pilots:
+
+- `R5_004`: 116 exact rank-extending rows, 34 direct hits, complement
+  `[58,185,324]`, and zero bounded selector probes. The main localized slice has a one-generator
+  identity with `s=1`; all three pivot strata use exact two-generator identities. The global
+  result and all four witnesses replay. Wall time was 14.30 seconds and peak RSS was 2.07 GB
+  (1.93 GiB). The superseded selector was stopped after 321.82 seconds without completing.
+- `R6_010`: 396 exact candidate rows, 68 direct hits, complement
+  `[95,111,374,404,853]`, and zero bounded selector probes. Presolve reduces 865 variables to 98;
+  the main two-generator identity has `s=9`, and all five strata use two-generator identities.
+  The global result and all six witnesses replay. Wall time was 27.33 seconds and peak RSS was
+  3.73 GB (3.48 GiB).
+
+The same audit also identifies the remaining main-slice blockers rather than hiding them behind
+the successful chart cover:
+
+- `R6_003`: the selector closes from 16 direct hits among 80 rows with complement `[109,351]`
+  and no bounded fallback, but the reduced main slice has 47 variables and 5,171 generators.
+  Degree 2/3/4 probes miss; a degree-6 4,096-generator probe was stopped with the whole trial at
+  313.72 seconds and 2.10 GB peak RSS. Independent 512-generator windows through degree 6 finish
+  quickly but also miss. Alternative exact complements reduce the slice only to 46 variables and
+  do not produce an identity. Historical untracked full-GB evidence reported an empty ideal, but
+  it is not an admissible theorem without a replayable cofactor identity.
+- `R6_013`: the selector closes from 56 direct hits among 112 rows with complement `[207]` and
+  no bounded fallback. The 88-variable, 5,527-generator main slice misses the complete bounded
+  degree 2/3/4/6/8 ladder. A short full-GB observation window was stopped after a total of
+  169.31 seconds at 2.65 GB peak RSS; no verdict was issued.
+
+Two tempting extraction changes were rejected. A target-specific direct `lift` produced a zero
+remainder but failed the exact reconstructed identity, so it cannot emit a witness. A
+quotient-support lift used about 3.14 GB but did not finish in 314.66 seconds, so it is not an
+acceptable time-for-space default. On `R6_003`, scalar deduplication reduces 5,169 reduced
+generators to 4,489; additionally stripping common M1-unit monomial content gives 1,305
+localized generators. The latter is only localization-equivalent, requires explicit replay
+semantics, and still creates a full degree-2 time wall. It remains a profiler hypothesis, not a
+production transformation. `prototype/jl/c4_candidate_profile.jl` preserves these bounded
+experiments as an engineering-only reproduction tool and always emits `NO_VERDICT` (or
+`NO_GLOBAL_VERDICT`); its output cannot enter the database.
+
 ### Positive-coverage stratum wall follow-up
 
 The four generation-3 positive-strata TIMEOUT rings were re-probed serially with one thread,
@@ -154,7 +216,11 @@ do not replace a governed campaign fixture.
 
 The following changes preserve or strengthen the proof boundary:
 
-- M1-prioritized gauge-matroid bases minimize explicit stratum obligations exactly.
+- M1-prioritized gauge-matroid bases minimize the number of explicit stratum obligations exactly.
+- A deterministic cost-aware complement selects only rows with exact zero-stratum candidates,
+  using structure-first linear-matroid greedy and rank-closing bounded fallback.
+- Exact one- and two-generator localized identities bypass unnecessary Gröbner discovery while
+  retaining complete-generator hashes, indices, and independent replay.
 - Presolve uses deterministic iteration, an occurrence index, a head-index queue, direct sparse
   input, and a replayable Laurent elimination trace.
 - C4 is certificate-first and bounded. A miss is `UNRESOLVED`; unbounded fallback is disabled by
@@ -170,7 +236,8 @@ The following changes preserve or strengthen the proof boundary:
 - Proposal and verification working sets are separated at large-system phase boundaries.
   Untracked Singular probe ideals are finalized precisely rather than retained through tracked
   lifts.
-- Completed witness files are replayed and reused on resume.
+- Completed witness files are replayed and reused on resume only when their chart complement,
+  pivot/product scope, and system kind match the current obligation.
 - C4 execution pins one worker, one Julia thread, and one BLAS/OpenMP thread. Ambient solver and
   diagnostic variables are scrubbed before the manifest policy is applied.
 - Positive-F artifacts now separate main-slice R4, global gauge-orbit coverage, and the
@@ -203,7 +270,7 @@ For every C4 `EMPTY`, the independent replayer still:
 | Based-ring verification | Independent exact `O(n^5)` check | Small at ranks at most 9 and not a measured wall | Keep as the independent verifier |
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
-| C4 EMPTY | Bounded core identities plus global strata cover | Algorithm and trust path now scale through the tested R7 case; regression gates pass and the C4 baseline is frozen | Run and whole-set validate the 24-ring no-ingest campaign |
+| C4 EMPTY | Direct or bounded core identities plus exact cost-aware chart cover | Tracked-lift and chart-selection walls close on R5_004 and R6_010; R6_003 and R6_013 still lack replayable main-slice identities | Close or explicitly reroute those two main slices, freeze the replacement snapshot, then rerun the 24-ring no-ingest campaign |
 | Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata; a future surviving locus still needs enumeration | Replace the governed strata fixture; keep an actual surviving locus fail-closed until its deterministic full-ideal child chart exists |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Pressure-test larger systems; bind any future child chart to its full ideal, trace, localized count, and shared exact quotient |
@@ -231,9 +298,11 @@ The 24-ring campaign may launch only after:
 - code, manifest, tests, and this benchmark decision are committed;
 - the production compute phase remains no-ingest until the whole-set harvest barrier.
 
-The representative pilots and the final full suites pass. The C4 baseline is frozen at
-`01c01c5`; the audited positive/localized follow-up forms the launch snapshot. The 24-ring run
-remains unlaunched.
+The historical baseline at `01c01c5` remains an audit reference, but the first frozen wave proved
+that it is not the launch snapshot. The replacement candidate passes the C4, positive-completeness,
+witness-roundtrip, gate, and v2-checker suites and globally replays `R5_004` and `R6_010`.
+`R6_003` and `R6_013` remain fail-closed main-slice blockers. The replacement snapshot is not
+frozen and the 24-ring rerun is not authorized until those obligations have a replayable route.
 
 ## Positive-F gate
 
@@ -274,15 +343,18 @@ whole-set coverage and clean-room reports. Each layer is a barrier.
 
 ## Revised implementation order
 
-1. Freeze the separately verified C4 baseline and positive/localized follow-up.
-2. Run the exact 24-ring C4 campaign no-ingest; validate the whole set, then perform the single
-   controlled harvest.
-3. Run the governed positive-strata replacement campaign. If it exposes a surviving locus,
+1. Land and independently verify the structure-first selector, exact localized identities, and
+   chart-bound resume semantics.
+2. Close `R6_003` and `R6_013` with replayable main-slice identities or a separately reviewed exact
+   route; a full-engine emptiness status alone is insufficient.
+3. Freeze the replacement snapshot and rerun the exact 24-ring C4 campaign no-ingest; validate the
+   whole set, then perform the single controlled harvest.
+4. Run the governed positive-strata replacement campaign. If it exposes a surviving locus,
    implement and independently replay the full-ideal child chart before admission.
-4. Refactor parse-once verification, hexagon proof-state reuse, and Hecke tier 2.
-5. Redesign enumeration pruning, symmetry handling, and durable subtree resume before rank 8--9.
-6. Finish the genesis-blocking multiplicity stations.
-7. Freeze the full-restart snapshot and execute the layered clean-room replay.
+5. Refactor parse-once verification, hexagon proof-state reuse, and Hecke tier 2.
+6. Redesign enumeration pruning, symmetry handling, and durable subtree resume before rank 8--9.
+7. Finish the genesis-blocking multiplicity stations.
+8. Freeze the full-restart snapshot and execute the layered clean-room replay.
 
 ## Algorithm references
 

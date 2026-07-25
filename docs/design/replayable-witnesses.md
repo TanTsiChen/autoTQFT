@@ -80,6 +80,9 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   required non-M1 pivot-zero stratum; the two manifests must be unique, disjoint, and
   exhaustive. The analogous reduced-ring positive-vdim witness now uses independently rebuilt
   all-M1 Rabinowitsch factors; radical-only positive counts remain residual.
+  A cost-aware C4 chart records its exact non-M1 gauge complement in both the slice and every
+  stratum witness. The replayer reconstructs and rank-validates that complement from `N`;
+  resume also checks system kind and pivot/product scope before reusing existing bytes.
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
@@ -92,6 +95,10 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   membership in the subideal implies membership in the full ideal; it is not an assertion that
   the ideals are equal. The witness uses full-list indices and hashes/replays the complete list.
   A core miss has no meaning, and cores are never used to enumerate positive solutions.
+  Discovery may bypass Gröbner search when exact division constructs either a one-generator
+  monomial identity or a two-generator localized identity. These are not special trust paths:
+  emission checks the polynomial equality in-engine, serializes the same sparse cofactor row,
+  and the independent replayer applies the ordinary `bub^s = sum c_i f_i` check.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);

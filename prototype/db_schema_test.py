@@ -60,8 +60,22 @@ def _ring_result_empty():
     }
 
 
-def _ring_result_solved():
-    return {
+def _vdim_replay(n=1):
+    return {"replayed": True, "checks": {
+        "binding_gens_hash_encoding": True,
+        "binding_gens_sha256": True,
+        "binding_n_gens": True,
+        "cofactor_identities": True,
+        "membership_reductions": True,
+        "buchberger": True,
+        "claim_vdim": True,
+        "standard_monomials": n,
+    }}
+
+
+def _ring_result_solved(coverage_complete=False, quotient_complete=False):
+    coverage_complete = coverage_complete or quotient_complete
+    out = {
         "schema": "ring_result@v2", "ring": "R2_999",
         "object": {"rank": 2, "labels": ["1", "x"], "unit": "1", "N": []},
         "gate": {"outcome": "PROVED", "detail": "based ring"},
@@ -71,8 +85,72 @@ def _ring_result_solved():
             "seconds": 1.0, "solver_evidence": {"engine": "Singular"}
         },
         "f_classes": [{"k": 1, "spec": "solved.json", "verdict": "PROVED"}],
+        "r4": {
+            "scope": "main_gauge_slice", "dim": 0, "vdim": 1, "extracted": 1,
+            "certified": True, "method": "vdim == extracted", "trust": "engine",
+            "seconds": 0.5,
+        },
+        "f_completeness": {
+            "scope": "all_catalogue_entries_under_equivalence_v1", "certified": False,
+            "reason": "global gauge-orbit coverage is incomplete",
+            "coverage": {
+                "scope": "all_nondegenerate_gauge_orbits", "certified": False,
+                "route": "main_slice_only",
+                "reason": "pivot-zero strata have not been certified or enumerated",
+            },
+            "quotient": {
+                "scope": "catalogue_entries",
+                "equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge",
+                "certified": False, "route": "pending",
+                "reason": "the exact equivalence quotient is not attached",
+            },
+            "terminal_verifier": {"total": 1, "proved": 1, "disproved": 0, "unresolved": 0},
+        },
         "braidings": [], "timings": {"total_seconds": 1.0}
     }
+    if coverage_complete:
+        witness = {"file": "f_completeness/slice_vdim.json", "kind": "vdim",
+                   "sha256": "b" * 64}
+        replay = _vdim_replay()
+        out["r4"].update({"trust": "witnessed", "witness": witness, "replay": replay})
+        out["f_completeness"] = {
+            "scope": "all_catalogue_entries_under_equivalence_v1", "certified": False,
+            "reason": "gauge-orbit coverage is complete but quotient completeness is pending",
+            "coverage": {
+                "scope": "all_nondegenerate_gauge_orbits", "certified": True,
+                "route": "main_slice_plus_empty_pivot_strata",
+                "reason": "the witnessed main slice covers every nondegenerate gauge orbit",
+                "slice": {
+                    "scope": "main_gauge_slice", "extracted": 1,
+                    "witness": witness, "replay": replay,
+                },
+                "strata": {
+                    "certified": True, "pivots": 1, "m1_pivots": 1,
+                    "strata_pivots": 0, "m1": ["x|x|x|x|x|x"], "strata": [],
+                },
+            },
+            "quotient": {
+                "scope": "catalogue_entries",
+                "equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge",
+                "certified": False, "route": "pending",
+                "reason": "the exact equivalence quotient is not attached",
+            },
+            "terminal_verifier": {"total": 1, "proved": 1, "disproved": 0, "unresolved": 0},
+        }
+    if quotient_complete:
+        out["f_completeness"]["certified"] = True
+        out["f_completeness"]["reason"] = (
+            "global coverage and the equivalence@v1 quotient are certified")
+        out["f_completeness"]["quotient"] = {
+            "scope": "catalogue_entries",
+            "equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge",
+            "certified": True, "route": "exact_aut_gauge_orbits",
+            "reason": "exact gauge signatures and exhaustive Aut(N) partition all tables",
+            "trust": "exact_checker", "n_gauge_classes": 1, "n_orbits": 1,
+            "gauge_classes": [[1]], "orbits": [[1]],
+            "automorphisms": [["1", "x"]],
+        }
+    return out
 
 
 def _nocat_grade():
@@ -99,6 +177,19 @@ def main():
     DBS.validate_verdicts(_verdicts())
     DBS.validate_ring_result(_ring_result_empty())
     DBS.validate_ring_result(_ring_result_solved())
+    DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
+    DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
+    localized = _ring_result_solved()
+    localized["r4"]["localization"] = {
+        "scope": "all_m1_1x1_nonzero",
+        "model": "rabinowitsch_factors@v1",
+        "original_nvars": 5,
+        "reduced_nvars": 2,
+        "factor_count": 1,
+        "zero_dimensional_anchor": False,
+        "presolve_finished": True,
+    }
+    DBS.validate_ring_result(localized)
     DBS.validate_nocat_grade(_nocat_grade())
 
     spec_negatives = [
@@ -169,6 +260,75 @@ def main():
     ]
     for mut, why in ring_result_negatives:
         r = _ring_result_empty(); mut(r); _rejects(r, DBS.validate_ring_result, why)
+
+    solved_negatives = [
+        (lambda d: d["r4"].__setitem__("scope", "all_categorifications"),
+         "main-slice R4 relabelled as a global certificate"),
+        (lambda d: d["r4"].__setitem__("extracted", 2),
+         "R4 slice count disagrees with the extracted manifest"),
+        (lambda d: d["f_completeness"].__setitem__("certified", True),
+         "overall F completeness asserted without coverage and quotient evidence"),
+        (lambda d: d["f_completeness"]["terminal_verifier"].__setitem__("proved", 0),
+         "global F verifier accounting disagrees with exact checker rows"),
+        (lambda d: d["f_completeness"]["coverage"].__setitem__("route", "chart_cover"),
+         "unimplemented chart-cover artifact route"),
+    ]
+    for mut, why in solved_negatives:
+        r = _ring_result_solved(); mut(r); _rejects(r, DBS.validate_ring_result, why)
+
+    localized_negatives = [
+        (lambda d: d["r4"]["localization"].__setitem__("scope", "some_units_nonzero"),
+         "localized R4 weakens the mathematical all-M1-unit scope"),
+        (lambda d: d["r4"]["localization"].__setitem__("reduced_nvars", 6),
+         "localized R4 claims more variables after presolve"),
+        (lambda d: d["r4"]["localization"].__setitem__("zero_dimensional_anchor", True),
+         "localized R4 adds an unjustified zero-dimensional anchor"),
+    ]
+    for mut, why in localized_negatives:
+        r = _ring_result_solved()
+        r["r4"]["localization"] = {
+            "scope": "all_m1_1x1_nonzero",
+            "model": "rabinowitsch_factors@v1",
+            "original_nvars": 5,
+            "reduced_nvars": 2,
+            "factor_count": 1,
+            "zero_dimensional_anchor": False,
+            "presolve_finished": True,
+        }
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    global_negatives = [
+        (lambda d: d["r4"].__setitem__("trust", "engine"),
+         "global F coverage rests on an unreplayed slice count"),
+        (lambda d: d["f_completeness"]["coverage"]["slice"]["replay"]["checks"].__setitem__(
+            "standard_monomials", 2),
+         "global F coverage replay count disagrees with extraction"),
+        (lambda d: d["f_completeness"]["coverage"]["strata"].__setitem__("pivots", 2),
+         "global F coverage gauge-stratum partition is not exhaustive"),
+        (lambda d: d["f_completeness"]["quotient"].update(
+            {"certified": True, "route": "trivial"}),
+         "nontrivial equivalence quotient mislabeled as trivial"),
+    ]
+    for mut, why in global_negatives:
+        r = _ring_result_solved(coverage_complete=True)
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    quotient_negatives = [
+        (lambda d: d["f_completeness"]["quotient"].__setitem__(
+            "gauge_classes", [[1], [1]]),
+         "equivalence quotient repeats one certified table"),
+        (lambda d: d["f_completeness"]["quotient"].__setitem__(
+            "automorphisms", [["x", "1"]]),
+         "equivalence quotient carries a non-unit-fixing permutation"),
+        (lambda d: d["f_completeness"].__setitem__("certified", False),
+         "coverage and quotient are certified but overall completeness is false"),
+    ]
+    for mut, why in quotient_negatives:
+        r = _ring_result_solved(quotient_complete=True)
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
 
     grade_negatives = [
         (lambda d: d.__setitem__("m1", []), "KB NOCAT grade loses its M1 manifest"),

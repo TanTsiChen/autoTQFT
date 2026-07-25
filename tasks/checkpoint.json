@@ -1,8 +1,26 @@
 {
   "schema": "checkpoint@v0",
-  "task": null,
-  "base_commit": null,
-  "done": [],
-  "remaining": [],
-  "note": "No task in flight. See tasks/README.md for the convention."
+  "task": "T-ASYS4",
+  "base_commit": "6e1a088a629c7b5ad33779ea5e349a3783a5d64e",
+  "done": [
+    "C4 algorithm and proof-boundary audit",
+    "115-ring M1-versus-full gauge-rank census",
+    "422-payload F-support and selected-pivot census",
+    "Global positive-F main-chart coverage and exact Aut(N)-by-Gauge quotient contract",
+    "Trace-bound localized positive completeness with independently replayed sparse Rabinowitsch witnesses",
+    "Exact hash-indexed solution and gauge-class deduplication",
+    "Positive localized pressure pilots through rank 5 below the 8 GiB theory reference profile",
+    "All 387 current F-only KB objects checked for the selected-main-pivot obstruction",
+    "C4 baseline independently verified and frozen at 01c01c5",
+    "Positive-completeness follow-up independently verified for the current launch snapshot"
+  ],
+  "remaining": [
+    "Run and harvest the frozen 24-ring C4 no-ingest campaign as a whole set",
+    "Replace the governed positive-strata fixture with a complete no-ingest campaign result",
+    "Keep the general surviving child-chart lane fail-closed until a physical regression case exists",
+    "Add larger pressure tests and a replayable radical-only positive witness route",
+    "Continue verifier parse-once, hexadecimal-field reuse, Hecke tier-2, and L0 rank-8/rank-9 work",
+    "Resolve multiplicity genesis before the clean full-database restart"
+  ],
+  "note": "No campaign or ingest has been launched. The next action is the frozen 24-ring C4 no-ingest campaign with whole-set validation before any writer changes the KB."
 }

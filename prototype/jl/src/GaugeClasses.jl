@@ -15,7 +15,7 @@ count is UP TO FUSION-RING AUTOMORPHISM; our slice counts labeled gauge classes)
 module GaugeClasses
 import Nemo
 
-export gauge_matrix, classify_tables, relabel_table
+export gauge_matrix, classify_tables, classify_orbits, relabel_table, ring_automorphisms
 
 "The keys-x-verts integer gauge-exponent matrix."
 function gauge_matrix(keys, labels, unit, Nc)
@@ -33,43 +33,138 @@ function gauge_matrix(keys, labels, unit, Nc)
     M
 end
 
-"""Partition `tabs` (F-dicts key->QQBarFieldElem) into gauge classes.  Returns a Vector of index
-vectors.  Complete and exact: zero-pattern split + left-kernel monomial invariants over QQBar."""
-function classify_tables(tabs, keys, labels, unit, Nc)
-    M = gauge_matrix(keys, labels, unit, Nc)
+"""Exact gauge signature: zero pattern plus the ordered integer-left-kernel monomial invariants.
+`kcache` is keyed by the immutable support tuple, so repeated table patterns reuse one kernel."""
+function _signature(F, keys, M, kcache)
     QQBAR = Nemo.QQBarField()
-    pat(F) = Tuple(haskey(F, k) && !iszero(F[k]) for k in keys)
-    groups = Dict{Any,Vector{Int}}()
-    for (i, F) in enumerate(tabs)
-        push!(get!(groups, pat(F), Int[]), i)
+    support = Tuple(i for (i, k) in enumerate(keys) if haskey(F, k) && !iszero(F[k]))
+    K = get!(kcache, support) do
+        Nemo.kernel(M[collect(support), :])
     end
-    classes = Vector{Vector{Int}}()
-    for (p, members) in sort(collect(groups); by = g -> minimum(g[2]))
-        support = Int[i for (i, b) in enumerate(p) if b]   # typed: empty support (trivial ring) stays Int[]
-        K = Nemo.kernel(M[support, :])                    # rows v with v' * M_support = 0
-        nk = Nemo.nrows(K)
-        local_classes = Vector{Tuple{Vector{Nemo.QQBarFieldElem},Vector{Int}}}()
-        for i in members
-            F = tabs[i]
-            vec = [begin
-                       acc = QQBAR(1)
-                       for (s, ki) in enumerate(support)
-                           e = Int(K[j, s]); e == 0 && continue
-                           acc *= F[keys[ki]]^e
-                       end
-                       acc
-                   end for j in 1:nk]
-            placed = false
-            for lc in local_classes
-                if lc[1] == vec
-                    push!(lc[2], i); placed = true; break
-                end
-            end
-            placed || push!(local_classes, (vec, [i]))
+    invariants = Tuple(begin
+        acc = QQBAR(1)
+        for (s, ki) in enumerate(support)
+            e = Int(K[j, s])
+            e == 0 || (acc *= F[keys[ki]]^e)
         end
-        append!(classes, [lc[2] for lc in local_classes])
+        acc
+    end for j in 1:Nemo.nrows(K))
+    (Tuple(i in support for i in eachindex(keys)), invariants)
+end
+
+function _classify(tabs, keys, labels, unit, Nc)
+    M = gauge_matrix(keys, labels, unit, Nc)
+    kcache = Dict{Any,Any}()
+    signatures = [_signature(F, keys, M, kcache) for F in tabs]
+    groups = Dict{Any,Vector{Int}}()
+    for (i, signature) in enumerate(signatures)
+        push!(get!(groups, signature, Int[]), i)
     end
+    classes = sort!(collect(values(groups)); by = minimum)
+    classes, signatures, M, kcache
+end
+
+"""Partition `tabs` into exact gauge classes.  Hash-indexing immutable exact signatures replaces
+the previous linear scan over existing classes: hash collisions still fall back to exact
+`isequal`, so the optimization changes complexity, not semantics."""
+function classify_tables(tabs, keys, labels, unit, Nc)
+    classes, _, _, _ = _classify(tabs, keys, labels, unit, Nc)
     classes
+end
+
+"Exactly enumerate unit-fixing label bijections that preserve the complete fusion tensor."
+function ring_automorphisms(labels, unit, Nd)
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    signatures = Dict(
+        a => (a == unit,
+              sort([Nv(a, b, c) for b in labels for c in labels]),
+              sort([Nv(b, a, c) for b in labels for c in labels]))
+        for a in labels)
+    automorphisms = Vector{Dict{String,String}}()
+    function rec(perm::Dict{String,String}, rest::Vector{String})
+        if isempty(rest)
+            all(Nv(a, b, c) == Nv(perm[a], perm[b], perm[c])
+                for a in labels, b in labels, c in labels) &&
+                push!(automorphisms, copy(perm))
+            return
+        end
+        a = first(rest)
+        for target in labels
+            target in values(perm) && continue
+            signatures[a] == signatures[target] || continue
+            perm[a] = target
+            assigned = collect(keys(perm))
+            partial_ok = all(
+                Nv(x, y, z) == Nv(perm[x], perm[y], perm[z])
+                for x in assigned, y in assigned, z in assigned)
+            partial_ok && rec(perm, rest[2:end])
+            delete!(perm, a)
+        end
+    end
+    rec(Dict(unit => unit), [a for a in labels if a != unit])
+    automorphisms
+end
+
+"""Exact `Aut(N) semidirect Gauge` partition of the supplied F tables.
+
+Every automorphism image is looked up by its complete exact gauge signature.  A missing image
+fails closed: it means the supplied table set is not closed under the declared equivalence, so no
+quotient-completeness claim is available.  Returned classes/orbits use 1-based input indices."""
+function classify_orbits(tabs, keys, labels, unit, Nd)
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    classes, signatures, M, kcache = _classify(tabs, keys, labels, unit, Nc)
+    class_of = Dict{Any,Int}()
+    for (ci, members) in enumerate(classes)
+        class_of[signatures[first(members)]] = ci
+    end
+    automorphisms = ring_automorphisms(labels, unit, Nd)
+    parent = collect(eachindex(classes))
+    function root(i)
+        while parent[i] != i
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        end
+        i
+    end
+    function unite(i, j)
+        ri, rj = root(i), root(j)
+        ri == rj || (parent[max(ri, rj)] = min(ri, rj))
+    end
+    missing = Any[]
+    for (ci, members) in enumerate(classes)
+        representative = tabs[first(members)]
+        for (ai, sigma) in enumerate(automorphisms)
+            image = relabel_table(representative, keys, sigma)
+            if length(image) != length(keys)
+                push!(missing, Dict("class" => ci, "automorphism" => ai,
+                                    "reason" => "relabelled table is incomplete"))
+                continue
+            end
+            signature = _signature(image, keys, M, kcache)
+            target = get(class_of, signature, 0)
+            if target == 0
+                push!(missing, Dict("class" => ci, "automorphism" => ai,
+                                    "reason" => "automorphism image is absent"))
+            else
+                unite(ci, target)
+            end
+        end
+    end
+    byroot = Dict{Int,Vector{Int}}()
+    class_index = zeros(Int, length(tabs))
+    for (ci, members) in enumerate(classes), i in members
+        class_index[i] = ci
+    end
+    for i in eachindex(tabs)
+        push!(get!(byroot, root(class_index[i]), Int[]), i)
+    end
+    orbits = sort!(collect(values(byroot)); by = minimum)
+    Dict{String,Any}(
+        "certified" => isempty(missing),
+        "method" => "exact zero-pattern + integer-left-kernel invariants + exhaustive Aut(N)",
+        "classes" => classes, "orbits" => orbits,
+        "automorphisms" => [[sigma[a] for a in labels] for sigma in automorphisms],
+        "missing_images" => missing)
 end
 
 "The relabeled F-table `F∘sigma` for a fusion-ring automorphism `sigma::Dict{String,String}`."

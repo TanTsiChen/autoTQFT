@@ -5,6 +5,7 @@ import os
 import tempfile
 
 import nocat_recert as NR
+import ops as OPS
 from db_schema_test import _ring_result_empty
 
 
@@ -35,7 +36,27 @@ def main():
             "ruleset": "autotqft-rules@0.2",
             "execution": {
                 "budget_seconds": 60, "jobs": 1,
+                "threads_per_worker": 1,
                 "mem_envelope_gb": 1, "ingest": False,
+                "algorithm": {
+                    "pentagon_engine": "singular",
+                    "pentagon_presolve": True,
+                    "presolve_m1_units": True,
+                    "presolve_budget_seconds": 10,
+                    "c4_certificate_first": True,
+                    "c4_candidate_search": "adaptive_term_count",
+                    "c4_candidate_window": 2048,
+                    "c4_candidate_window_min_generators": 32768,
+                    "c4_bounded_gb": "std",
+                    "c4_slice_degree_bounds": [2, 3, 4, 6, 8],
+                    "c4_strata_degree_bounds": [2, 3, 4, 6, 8],
+                    "c4_strata_gauge": "m1_basis",
+                    "c4_strata_cover": "product_then_pivots",
+                    "c4_generator_core": "term_count_geometric_prefix",
+                    "c4_generator_core_threshold": 4096,
+                    "c4_witness_smax": 16,
+                    "c4_unbounded_fallback": False,
+                },
             },
             "rings": [{
                 "ring": "R4_999", "spec": spec_name,
@@ -47,6 +68,45 @@ def main():
         assert NR.resolve_specs(manifest_path, specdir) == [
             os.path.join(specdir, spec_name)
         ]
+        algorithm = manifest["execution"]["algorithm"]
+        env = OPS._nocat_algorithm_env({
+            "KEEP_ME": "yes",
+            "AUTOTQFT_PENTAGON_ENGINE": "ambient-engine",
+            "AUTOTQFT_PRESOLVE_STATS_ONLY": "1",
+            "AUTOTQFT_PRESOLVE_COMPONENTS": "1",
+            "AUTOTQFT_C4_CERTIFICATE_FIRST": "0",
+            "AUTOTQFT_C4_CANDIDATE_SEARCH": "ambient",
+            "AUTOTQFT_C4_CANDIDATE_WINDOW": "1",
+            "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS": "1",
+            "AUTOTQFT_C4_BOUNDED_GB": "slimgb",
+            "AUTOTQFT_C4_STRATA_GAUGE": "none",
+            "AUTOTQFT_C4_STRATA_COVER": "per_pivot",
+            "AUTOTQFT_C4_GENERATOR_CORE": "ambient",
+            "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD": "1",
+            "AUTOTQFT_C4_UNBOUNDED_FALLBACK": "1",
+            "JULIA_NUM_THREADS": "auto",
+            "OPENBLAS_NUM_THREADS": "8",
+            "OMP_NUM_THREADS": "8",
+        }, algorithm)
+        assert env["KEEP_ME"] == "yes"
+        assert env["AUTOTQFT_PENTAGON_ENGINE"] == "singular"
+        assert env["AUTOTQFT_PENTAGON_PRESOLVE"] == "1"
+        assert env["AUTOTQFT_PRESOLVE_UNITS"] == "1"
+        assert env["AUTOTQFT_C4_CERTIFICATE_FIRST"] == "1"
+        assert env["AUTOTQFT_C4_CANDIDATE_SEARCH"] == "adaptive_term_count"
+        assert env["AUTOTQFT_C4_CANDIDATE_WINDOW"] == "2048"
+        assert env["AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS"] == "32768"
+        assert env["AUTOTQFT_C4_BOUNDED_GB"] == "std"
+        assert env["AUTOTQFT_C4_SLICE_DEGREE_BOUNDS"] == "2,3,4,6,8"
+        assert env["AUTOTQFT_C4_STRATA_GAUGE"] == "m1_basis"
+        assert env["AUTOTQFT_C4_STRATA_COVER"] == "product_then_pivots"
+        assert env["AUTOTQFT_C4_GENERATOR_CORE"] == "term_count_geometric_prefix"
+        assert env["AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD"] == "4096"
+        assert env["AUTOTQFT_C4_UNBOUNDED_FALLBACK"] == "0"
+        assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in env
+        assert "AUTOTQFT_PRESOLVE_COMPONENTS" not in env
+        for key in OPS.NOCAT_THREAD_ENV:
+            assert env[key] == "1"
 
         witness_path = os.path.join(proofdir, "slice_empty.json")
         with open(witness_path, "wb") as fh:

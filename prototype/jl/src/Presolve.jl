@@ -25,7 +25,7 @@
 module Presolve
 
 using ..SparsePolys
-export presolve, sp_from_terms, sp_to_string
+export presolve, presolve_sparse, sp_from_terms, sp_from_sparse_terms, sp_to_string
 
 const Q = Rational{BigInt}
 const SM = Vector{Tuple{Int,Int}}   # sparse monomial: (var, pow) pairs, sorted by var
@@ -153,18 +153,14 @@ expensive ones have become cheap.  `budget_s` bounds wall clock; on expiry preso
 STOPS CLEANLY and returns the partial reduction with finished=false -- every prefix of
 the trace is an exact bijective transformation, so a budget stop is sound, never an
 error.  The final Inf rung restores the plain fixpoint semantics when budget allows."""
-function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
-                  max_target_terms::Int = 64,
-                  budget_s::Float64 = Inf,
-                  thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
-                  units::Set{Int} = Set{Int}(),
-                  progress = nothing)
+function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
+                   max_terms::Int = 6, max_pow::Int = 3,
+                   max_target_terms::Int = 64,
+                   budget_s::Float64 = Inf,
+                   thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
+                   units::Set{Int} = Set{Int}(),
+                   progress = nothing)
     t0 = time()
-    nv = isempty(gens) ? 0 : gens[1].nv
-    gs = Vector{Union{Nothing,SP}}()
-    for p in gens
-        isempty(p.terms) || push!(gs, _to_sparse(p))
-    end
     # occurrence index (the sparsity weapon): var -> gen indices containing it, so an
     # elimination touches ONLY the few generators where the variable occurs -- the naive
     # full-rescan version was O(eliminations x |system|) and burned the whole budget on
@@ -184,8 +180,12 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
         for gi in queue
             inqueue[gi] = true
         end
-        while !isempty(queue)
-            gi = popfirst!(queue); inqueue[gi] = false
+        # A head index preserves FIFO semantics without Vector.popfirst!'s O(length(queue))
+        # shift at every visit.  Large pentagon systems can enqueue hundreds of thousands of
+        # generators, so the old queue discipline introduced an avoidable quadratic term.
+        qhead = 1
+        while qhead <= length(queue)
+            gi = queue[qhead]; qhead += 1; inqueue[gi] = false
             pops += 1
             # falsifier instrumentation: the R6_012 probe #1 burned its whole budget in
             # silence (no stats line ever printed), so a capped run yielded NO
@@ -212,7 +212,7 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
             _guards = (i, exprlen) -> begin
                 mp = 0
                 cost = 0.0
-                for gj in occ[i]
+                for gj in sort!(collect(occ[i]))
                     q = gs[gj]; q === nothing && continue
                     gj != gi && (cost += length(q) * exprlen)
                     nwith = 0
@@ -235,7 +235,10 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
                 mp <= max_pow && cost <= thr
             end
             # RULE 1 -- solitary linear: x_i occurs in p only as a lone linear term.
-            for (m, c) in p
+            # Dict/Set iteration is hash-seed-dependent across Julia processes.  Since this
+            # loop chooses the first admissible elimination, canonical term order is required
+            # for campaign determinism (and for a stable presolve performance profile).
+            for (m, c) in sort!(collect(p); by = t -> t[1])
                 (length(m) == 1 && m[1][2] == 1) || continue
                 i = m[1][1]
                 eliminated[i] && continue
@@ -257,7 +260,7 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
             # elimination over the localization at the units.  Substituting a 1-term
             # expression NEVER grows targets, so these cascade for free.
             if best == 0 && length(p) == 2 && !isempty(units)
-                tp = collect(p)
+                tp = sort!(collect(p); by = t -> t[1])
                 for idx in 1:2
                     m1, c1 = tp[idx]; m2, c2 = tp[3 - idx]
                     for (v_, k_) in m1
@@ -286,7 +289,8 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
                 delete!(occ[v], gi)
             end
             gs[gi] = nothing
-            for gj in collect(occ[i])
+            # Requeue order changes the later greedy fixpoint, so canonicalize it too.
+            for gj in sort!(collect(occ[i]))
                 q = gs[gj]; q === nothing && continue
                 oldvars = _vars_of(q)
                 q2 = _subst(q, i, expr)
@@ -317,6 +321,22 @@ function presolve(gens::Vector{SPoly{Q}}; max_terms::Int = 6, max_pow::Int = 3,
     (red, [(i, _to_dense(nv, e)) for (i, e) in trace], inconsistent, finished)
 end
 
+function presolve(gens::Vector{SPoly{Q}}; kwargs...)
+    nv = isempty(gens) ? 0 : gens[1].nv
+    gs = Vector{Union{Nothing,SP}}()
+    for p in gens
+        isempty(p.terms) || push!(gs, _to_sparse(p))
+    end
+    _presolve(gs, nv; kwargs...)
+end
+
+"""Run the same exact presolver from an already sparse input.  This avoids materializing one
+`nvars`-long exponent vector per monomial merely to convert it back to sparse pairs."""
+function presolve_sparse(gens::Vector{SP}, nv::Int; kwargs...)
+    gs = Vector{Union{Nothing,SP}}(gens)
+    _presolve(gs, nv; kwargs...)
+end
+
 "build an SPoly from Singular-style term data [(exponent_vector, Rational)]"
 function sp_from_terms(nv::Int, terms)
     d = Dict{Vector{Int},Q}()
@@ -324,6 +344,15 @@ function sp_from_terms(nv::Int, terms)
         iszero(c) || (d[collect(Int, e)] = Q(c))
     end
     SPoly{Q}(nv, d)
+end
+
+"Build the private sparse form directly from Singular-style dense term data."
+function sp_from_sparse_terms(terms)
+    d = SP()
+    for (e, c) in terms
+        iszero(c) || (d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = Q(c))
+    end
+    d
 end
 
 """render for msolve (variables renamed via the kept-index map).  SIGN-AWARE join:

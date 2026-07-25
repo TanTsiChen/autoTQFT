@@ -22,8 +22,14 @@ import Singular, Nemo, JSON, SHA
 import ..Solve
 using ..SparsePolys
 
-# ---- shared canonical serialization (the emitter converts engine polys to SPoly FIRST, so the
-# ---- byte-level generator hash is computed by the SAME code on both sides of the trust boundary)
+const GENERATOR_CORE_THRESHOLD = 4096
+const GENERATOR_CORE_STRATEGY = "term_count_geometric_prefix"
+const BOUNDED_GB_ENGINE = "std"
+const LARGE_WORKING_SET_GENERATORS = 32768
+
+# ---- shared canonical serialization.  The emitter and replayer produce the same byte stream
+# ---- independently; the emitter streams one Singular polynomial at a time so hashing does not
+# ---- require a second, dense-exponent copy of the complete generator system.
 
 _ser_c(c::Rational{BigInt}) = string(numerator(c)) * "/" * string(denominator(c))
 _ser_c(c) = [_ser_c(Rational{BigInt}(Nemo.coeff(c, i))) for i in 0:(Nemo.degree(Nemo.parent(c)) - 1)]
@@ -31,7 +37,102 @@ _ser_c(c) = [_ser_c(Rational{BigInt}(Nemo.coeff(c, i))) for i in 0:(Nemo.degree(
 ser_poly(p::SPoly) = [Any[_ser_c(c), copy(e)]
                       for (e, c) in sort!(collect(p.terms); lt = (a, b) -> mono_lt(:lex, a[1], b[1]))]
 
-gens_sha(gens_sp) = SHA.bytes2hex(SHA.sha256(Solve._cjson([ser_poly(g) for g in gens_sp])))
+"""Compact Laurent-polynomial encoding for presolve traces.  Trace expressions have original-ring
+variable indices but only a few nonzero exponents; storing a full exponent vector per monomial made
+R5_010 serialize hundreds of millions of redundant zeros."""
+ser_trace_poly(p::SPoly) = [
+    Any[_ser_c(c), [Any[i, k] for (i, k) in enumerate(e) if k != 0]]
+    for (e, c) in sort!(collect(p.terms); lt = (a, b) -> mono_lt(:lex, a[1], b[1]))
+]
+
+"""Lexicographic comparison for sparse exponent vectors with increasing variable indices."""
+function _sparse_mono_lt_lex(a, b)
+    ia = 1
+    ib = 1
+    while ia <= length(a) || ib <= length(b)
+        va = ia <= length(a) ? a[ia][1] : typemax(Int)
+        vb = ib <= length(b) ? b[ib][1] : typemax(Int)
+        v = min(va, vb)
+        ka = va == v ? a[ia][2] : 0
+        kb = vb == v ? b[ib][2] : 0
+        ka != kb && return ka < kb
+        va == v && (ia += 1)
+        vb == v && (ib += 1)
+    end
+    false
+end
+
+function gens_sha(gens_sp; encoding = "dense_exponents@v1")
+    if encoding == "sparse_stream@v1"
+        ctx = SHA.SHA2_256_CTX()
+        put(s) = SHA.update!(ctx, codeunits(s))
+        put("autotqft-gens-sparse-stream@v1\n")
+        put("G$(length(gens_sp))\n")
+        for g in gens_sp
+            terms = sort!(collect(g.terms);
+                          lt = (a, b) -> mono_lt(:lex, a[1], b[1]))
+            put("T$(length(terms))\n")
+            for (e, c) in terms
+                cs = Solve._cjson(_ser_c(c))
+                put("C$(ncodeunits(cs)):")
+                put(cs)
+                pairs = [(i, k) for (i, k) in enumerate(e) if k != 0]
+                put("M$(length(pairs))")
+                for (i, k) in pairs
+                    put(",$i:$k")
+                end
+                put("\n")
+            end
+        end
+        return SHA.bytes2hex(SHA.digest!(ctx))
+    end
+    rows = if encoding == "dense_exponents@v1"
+        [ser_poly(g) for g in gens_sp]
+    elseif encoding == "sparse_monomials@v1"
+        [ser_trace_poly(g) for g in gens_sp]
+    else
+        error("unsupported generator-hash encoding")
+    end
+    SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+end
+
+"""Hash Singular generators in the canonical sparse byte stream without materializing SPolys.
+
+Each Singular polynomial is canonical already, but its engine term order need not be lexicographic,
+so only that polynomial's sparse terms are buffered and sorted.  Peak auxiliary space is therefore
+proportional to the largest generator, rather than `nvars * total_terms`.
+"""
+function singular_gens_sha(gens, conv; encoding = "sparse_stream@v1")
+    encoding == "sparse_stream@v1" ||
+        error("direct Singular hashing requires sparse_stream@v1")
+    ctx = SHA.SHA2_256_CTX()
+    put(s) = SHA.update!(ctx, codeunits(s))
+    put("autotqft-gens-sparse-stream@v1\n")
+    put("G$(length(gens))\n")
+    for g in gens
+        terms = Any[]
+        for (ev, c) in zip(Singular.exponent_vectors(g), Singular.coefficients(g))
+            m = Tuple{Int,Int}[]
+            for (i, k) in enumerate(ev)
+                k == 0 || push!(m, (i, Int(k)))
+            end
+            push!(terms, (m, conv(c)))
+        end
+        sort!(terms; lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
+        put("T$(length(terms))\n")
+        for (m, c) in terms
+            cs = Solve._cjson(_ser_c(c))
+            put("C$(ncodeunits(cs)):")
+            put(cs)
+            put("M$(length(m))")
+            for (i, k) in m
+                put(",$i:$k")
+            end
+            put("\n")
+        end
+    end
+    SHA.bytes2hex(SHA.digest!(ctx))
+end
 
 "Singular polynomial -> SPoly{T} via the coefficient converter `conv`."
 function sing2sp(p, nv::Int, conv, ::Type{T}) where {T}
@@ -64,6 +165,23 @@ function parse_poly(v, nv::Int, K)
     SPoly{typeof(zero(K))}(nv, d)
 end
 
+function parse_trace_poly(v, nv::Int)
+    d = Dict{Vector{Int},Rational{BigInt}}()
+    for t in v
+        e = zeros(Int, nv)
+        seen = Set{Int}()
+        for pair in t[2]
+            i, k = Int(pair[1]), Int(pair[2])
+            (1 <= i <= nv && k != 0 && !(i in seen)) ||
+                error("invalid sparse trace monomial")
+            e[i] = k
+            push!(seen, i)
+        end
+        d[e] = _pq(t[1])
+    end
+    SPoly{Rational{BigInt}}(nv, d)
+end
+
 # ---- emitters (Singular side) ----
 
 function _lift_rows(I, SM)
@@ -80,17 +198,26 @@ function _write(path, doc)
                      "sha256" => SHA.bytes2hex(SHA.sha256(read(path))))
 end
 
+"""Reconstruct the public byte-bound reference for an already emitted witness.  Resume callers
+must replay the witness independently before trusting this reference; this helper only avoids
+re-running a successful exact-algebra emission after an outer process interruption."""
+function existing_ref(path)
+    doc = JSON.parsefile(path)
+    Dict{String,Any}("file" => basename(path), "kind" => doc["claim"]["kind"],
+                     "sha256" => SHA.bytes2hex(SHA.sha256(read(path))))
+end
+
 """Emit a Groebner-basis witness for a 0-dimensional claim (`claim` e.g. Dict("vdim" => k)) over
 the ideal <gens> in R.  Reduced GB + full cofactor matrix; the replayer re-derives dim/vdim
 combinatorially, so the engine's own dim/vdim numbers are never stored as trusted content."""
 function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
-                 gauge_fixed::Bool = false, K = nothing, conductor::Int = 1)
+                 gauge_fixed::Bool = false, K = nothing, conductor::Int = 1,
+                 context_extra = Dict{String,Any}())
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     I = Singular.Ideal(R, gens)
     G = Singular.std(I; complete_reduction = true)
     rows = _lift_rows(I, G)
-    fsp = [sing2sp(g, nv, conv, T) for g in gens]
     cof = Vector{Any}()
     for row in rows
         sr = Dict{String,Any}()
@@ -100,14 +227,176 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
         push!(cof, sr)
     end
     cl = Dict{String,Any}("kind" => "vdim"); merge!(cl, Dict(String(k) => v for (k, v) in claim))
+    context = Dict{String,Any}("system" => system, "gauge_fixed" => gauge_fixed)
+    for (k, v) in context_extra
+        context[String(k)] = v
+    end
     doc = Dict{String,Any}(
         "schema" => "witness@v1", "ordering" => String(ordering), "nvars" => nv,
         "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
-        "n_gens" => length(gens), "gens_sha256" => gens_sha(fsp),
-        "context" => Dict{String,Any}("system" => system, "gauge_fixed" => gauge_fixed),
+        "n_gens" => length(gens), "gens_hash_encoding" => "sparse_stream@v1",
+        "gens_sha256" => singular_gens_sha(gens, conv; encoding = "sparse_stream@v1"),
+        "context" => context,
         "G" => [ser_poly(sing2sp(G[j], nv, conv, T)) for j in 1:Singular.ngens(G)],
         "cofactors" => cof, "claim" => cl)
     _write(path, doc)
+end
+
+function _membership_power(R, b, G, smax)
+    for cand in 0:(isone(b) ? 0 : smax)
+        iszero(Singular.reduce(b^cand, G)) && return cand
+    end
+    nothing
+end
+
+function _bounded_gb(I, degBound, engine::String)
+    engine in ("std", "slimgb") || error("unsupported bounded Groebner engine")
+    Singular.with_degBound(
+        () -> engine == "std" ? Singular.std(I) : Singular.slimgb(I), degBound)
+end
+
+"""Run one untracked membership probe and release its Singular-owned working set immediately."""
+function _bounded_membership_probe(R, selected, b, smax, degBound, engine)
+    I = Singular.Ideal(R, selected)
+    G = nothing
+    try
+        G = _bounded_gb(I, degBound, engine)
+        _membership_power(R, b, G, smax)
+    finally
+        G === nothing || finalize(G)
+        finalize(I)
+    end
+end
+
+"""Find a deterministic generator prefix that already proves the bounded membership claim.
+
+Tracking a transformation matrix across every generator can dominate the Groebner computation:
+on the C4 R5_010 slice, 23,674 columns did not finish in 286 seconds, while the first proving
+9,624-column prefix lifted in 0.144 seconds.  Sort by term count (stable index tie-break) and take
+the first proving geometric prefix.  Deliberately do NOT minimize it: on the deterministic R5_010
+system every geometric probe finished below 1.4 seconds, while an arbitrary negative midpoint in
+a bisection could become a new Groebner wall.  The final sparse cofactor row uses indices in the
+FULL generator list, so witness hash binding and replay semantics are unchanged."""
+function _bounded_generator_core(R, gens, b, smax, degBound;
+                                 strategy::String = GENERATOR_CORE_STRATEGY,
+                                 priority::Vector{Int} = Int[],
+                                 gb_engine::String = BOUNDED_GB_ENGINE,
+                                 progress = nothing)
+    strategy == GENERATOR_CORE_STRATEGY ||
+        error("unsupported bounded generator-core strategy")
+    isempty(gens) && error("cannot prove membership from an empty generator list")
+    priority = sort!(unique(priority))
+    all(i -> i in eachindex(gens), priority) ||
+        error("generator-core priority index is out of range")
+    pset = Set(priority)
+    rest = sort!([i for i in eachindex(gens) if !(i in pset)];
+                 by = i -> (length(Singular.coefficients(gens[i])), i))
+    order = vcat(priority, rest)
+    function probe(k)
+        t0 = time()
+        progress === nothing || progress("attempt", degBound, k, nothing, 0.0)
+        idx = order[1:k]
+        s = _bounded_membership_probe(R, gens[idx], b, smax, degBound, gb_engine)
+        progress === nothing ||
+            progress("done", degBound, k, s, time() - t0)
+        s
+    end
+    n = length(order)
+    hi = min(max(64, length(priority)), n)
+    found = probe(hi)
+    while found === nothing
+        hi == n && error("bounded generator prefixes do not prove the membership claim")
+        hi = min(2 * hi, n)
+        found = probe(hi)
+    end
+    # The untracked discovery basis cannot supply cofactors and must not survive into the tracked
+    # lift.  Return only the proving indices and exponent; both callers deliberately recompute the
+    # small core with transformations enabled.
+    (indices = order[1:hi], s = found)
+end
+
+"""Cheap, untrusted C4 proposer: try the exact bounded-membership strategy without tracking a
+cofactor matrix.  A hit only creates `PentagonEmptyCandidate`; the admission path recomputes a
+lifted identity and independently replays it."""
+function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
+                                      degree_bounds = (2, 3, 4, 6, 8),
+                                      generator_core_strategy::String =
+                                          GENERATOR_CORE_STRATEGY,
+                                      generator_core_threshold::Int =
+                                          GENERATOR_CORE_THRESHOLD,
+                                      core_priority::Vector{Int} = Int[],
+                                      search_strategy::String = "geometric_prefix",
+                                      window_size::Int = 4096,
+                                      window_min_generators::Int = 32768,
+                                      gb_engine::String = BOUNDED_GB_ENGINE,
+                                      progress = nothing)
+    b = bub === nothing ? one(R) : bub
+    search_strategy in ("geometric_prefix", "term_count_windows",
+                        "adaptive_term_count") ||
+        error("unsupported bounded membership search strategy")
+    window_size > 0 || error("bounded membership window size must be positive")
+    window_min_generators > 0 ||
+        error("bounded membership window switch must be positive")
+    search_strategy = search_strategy == "adaptive_term_count" ?
+                      (length(gens) >= window_min_generators ?
+                       "term_count_windows" : "geometric_prefix") :
+                      search_strategy
+    if search_strategy == "term_count_windows"
+        priority = sort!(unique(core_priority))
+        pset = Set(priority)
+        rest = sort!([i for i in eachindex(gens) if !(i in pset)];
+                     by = i -> (length(Singular.coefficients(gens[i])), i))
+        order = vcat(priority, rest)
+        for db in degree_bounds, lo in 1:window_size:length(order)
+            hi = min(lo + window_size - 1, length(order))
+            idx = order[lo:hi]
+            t0 = time()
+            progress === nothing ||
+                progress("attempt_window[$lo:$hi]", db, length(idx), nothing, 0.0)
+            try
+                s = _bounded_membership_probe(
+                    R, gens[idx], b, smax, db, gb_engine)
+                progress === nothing ||
+                    progress("done_window[$lo:$hi]", db, length(idx), s, time() - t0)
+                s === nothing || return (
+                    degBound = db, s = s, selected = length(idx),
+                    total = length(gens), indices = idx)
+            catch
+                progress === nothing ||
+                    progress("failed_window[$lo:$hi]", db, length(idx), nothing, time() - t0)
+            end
+        end
+        return nothing
+    end
+    for db in degree_bounds
+        try
+            if length(gens) <= generator_core_threshold
+                t0 = time()
+                progress === nothing ||
+                    progress("attempt", db, length(gens), nothing, 0.0)
+                s = _bounded_membership_probe(
+                    R, gens, b, smax, db, gb_engine)
+                progress === nothing ||
+                    progress("done", db, length(gens), s, time() - t0)
+                s === nothing || return (
+                    degBound = db, s = s, selected = length(gens),
+                    total = length(gens), indices = collect(eachindex(gens)))
+            else
+                core = _bounded_generator_core(
+                    R, gens, b, smax, db;
+                    strategy = generator_core_strategy, priority = core_priority,
+                    gb_engine = gb_engine, progress = progress)
+                return (degBound = db, s = core.s,
+                        selected = length(core.indices), total = length(gens),
+                        indices = core.indices)
+            end
+        catch
+            # A bounded proposer miss has no scientific meaning.  Continue only along the
+            # declared finite ladder; the caller either runs its general solver or stays
+            # unresolved.
+        end
+    end
+    nothing
 end
 
 """Emit an EMPTINESS witness: find s with bub^s in <gens> (s = 0 / bub = 1 for a plain unit
@@ -118,60 +407,101 @@ plus the engine-free replay validate the certificate regardless of GB completene
 function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String,
                     gauge_fixed::Bool = false, pivot_index = nothing, K = nothing,
                     conductor::Int = 1, degBound = nothing,
+                    generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+                    generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+                    core_priority::Vector{Int} = Int[],
+                    exact_core = nothing,
+                    bounded_gb_engine::String = BOUNDED_GB_ENGINE,
+                    core_progress = nothing,
                     context_extra = Dict{String,Any}())
+    generator_core_strategy == GENERATOR_CORE_STRATEGY ||
+        error("unsupported generator-core strategy")
+    generator_core_threshold > 0 ||
+        error("generator-core threshold must be positive")
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
-    I = Singular.Ideal(R, gens)
+    # The bounded lane lifts only its proving core.  Constructing the full |gens|-column ideal
+    # there was dead work and kept a second Singular copy of high-rank systems alive through the
+    # transformation-matrix computation.  The full ideal is needed only by the unbounded lane.
+    active = collect(eachindex(gens))
+    core_context = nothing
     if degBound === nothing
-        G = Singular.std(I)
+        full_I = Singular.Ideal(R, gens)
+        G = Singular.std(full_I)
         Tm = nothing
     else
+        active = if exact_core !== nothing
+            idx = sort!(unique(collect(Int, exact_core)))
+            (!isempty(idx) && all(i -> i in eachindex(gens), idx)) ||
+                error("exact generator core is empty or out of range")
+            idx
+        elseif length(gens) <= generator_core_threshold
+            collect(eachindex(gens))
+        else
+            _bounded_generator_core(
+                R, gens, b, smax, degBound;
+                strategy = generator_core_strategy, priority = core_priority,
+                gb_engine = bounded_gb_engine, progress = core_progress).indices
+        end
+        Icore = Singular.Ideal(R, gens[active])
         # the W7 pipeline: lift_std TRACKS the transformation (G = I*Tm) during the BOUNDED
-        # computation -- a plain bounded lift() explodes (its internal module GB ignores the
-        # bound's benefit; observed: 90 min without finishing one pivot)
-        G, Tm = Singular.with_degBound(() -> Singular.lift_std(I), degBound)
+        # computation.  Track only the deterministic proving core, then retain its sparse
+        # cofactor support in the full generator indexing used by the replayer.
+        G, Tm = Singular.with_degBound(() -> Singular.lift_std(Icore), degBound)
+        core_context = Dict{String,Any}(
+            "strategy" => exact_core !== nothing ? "exact_candidate_core" :
+                          length(gens) <= generator_core_threshold ?
+                          "full_below_threshold" : generator_core_strategy,
+            "threshold" => generator_core_threshold,
+            "discovery_gb" => bounded_gb_engine,
+            "priority" => length(core_priority),
+            "selected" => length(active), "total" => length(gens))
     end
-    s = nothing
-    for cand in 0:(isone(b) ? 0 : smax)
-        if iszero(Singular.reduce(b^cand, G)); s = cand; break; end
-    end
+    s = _membership_power(R, b, G, smax)
     s === nothing && error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
     p = b^s
-    row = if Tm === nothing
-        _lift_rows(I, Singular.Ideal(R, [p]))[1]
+    row = if degBound === nothing
+        _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
     else                                                   # cofactors = Tm * division-quotient
         Q, rest, uu = Singular.division(Singular.Ideal(R, [p]), G)
         iszero(rest[1]) || error("bounded division left a remainder (raise degBound)")
-        uv = Array(uu[1])
-        isone(uv[1]) || error("division unit != 1 (unsupported normalization)")
-        q = Array(Q[1])
-        [begin
-             acc = zero(R)
-             for j in 1:Singular.ngens(G)
-                 (iszero(q[j]) || iszero(Tm[i, j])) && continue
-                 acc += Tm[i, j] * q[j]
-             end
-             acc
-         end for i in 1:length(gens)]
+        Um = Singular.Matrix(uu)
+        isone(Um[1, 1]) || error("division unit != 1 (unsupported normalization)")
+        # Tm is |core| x |G| and Matrix(Q) is |G| x 1.  Multiply inside Singular's
+        # sparse kernel; the old Julia double loop made one FFI call per matrix entry
+        # (9,624 x 118 calls on R5_010) and dominated the already-finished lift.
+        combined = Tm * Singular.Matrix(Q)
+        support = Tuple{Int,Any}[]
+        for (i, gi) in enumerate(active)
+            c = combined[i, 1]
+            iszero(c) || push!(support, (gi, c))
+        end
+        support
+    end
+    if degBound === nothing
+        row = [(i, c) for (i, c) in enumerate(row) if !iszero(c)]
     end
     acc = zero(R)
-    for (i, c) in enumerate(row); acc += c * gens[i]; end
+    for (i, c) in row
+        acc += c * gens[i]
+    end
     acc == p || error("cofactor identity failed in-engine (lift misuse)")
     sr = Dict{String,Any}()
-    for (i, c) in enumerate(row)
-        iszero(c) || (sr[string(i)] = ser_poly(sing2sp(c, nv, conv, T)))
+    for (i, c) in row
+        sr[string(i)] = ser_poly(sing2sp(c, nv, conv, T))
     end
-    fsp = [sing2sp(g, nv, conv, T) for g in gens]
     context = Dict{String,Any}("system" => system, "gauge_fixed" => gauge_fixed,
                                "pivot_index" => pivot_index)
     for (k, v) in context_extra
         context[String(k)] = v
     end
+    core_context === nothing || (context["generator_core"] = core_context)
     doc = Dict{String,Any}(
         "schema" => "witness@v1", "ordering" => "degrevlex", "nvars" => nv,
         "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
-        "n_gens" => length(gens), "gens_sha256" => gens_sha(fsp),
+        "n_gens" => length(gens), "gens_hash_encoding" => "sparse_stream@v1",
+        "gens_sha256" => singular_gens_sha(gens, conv; encoding = "sparse_stream@v1"),
         "context" => context,
         "bub" => ser_poly(sing2sp(b, nv, conv, T)), "s" => s,
         "cofactors" => [sr], "claim" => Dict{String,Any}("kind" => "empty"))
@@ -183,25 +513,77 @@ elimination trace in ORIGINAL variable indexing; replay reconstructs the origina
 generators, validates every elimination independently, rebuilds the cleared reduced ideal, and
 only then checks the localized membership identity."""
 function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
-                              gauge_fixed::Bool, saturation::String, smax::Int = 16)
-    rows = [Dict{String,Any}("variable" => i, "expression" => ser_poly(expr))
+                              gauge_fixed::Bool, saturation::String, smax::Int = 16,
+                              degBound = nothing,
+                              generator_core_strategy::String =
+                                  GENERATOR_CORE_STRATEGY,
+                              generator_core_threshold::Int =
+                                  GENERATOR_CORE_THRESHOLD,
+                              exact_core = nothing,
+                              bounded_gb_engine::String = BOUNDED_GB_ENGINE,
+                              core_progress = nothing)
+    rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
     tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
     emit_empty(path, R, gens; bub = saturation == "localization" ? lambda : one(R),
                smax = smax, system = "pentagon_localized", gauge_fixed = gauge_fixed,
+               degBound = degBound,
+               generator_core_strategy = generator_core_strategy,
+               generator_core_threshold = generator_core_threshold,
+               exact_core = exact_core,
+               bounded_gb_engine = bounded_gb_engine,
+               core_progress = core_progress,
                context_extra = Dict{String,Any}(
                    "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
                    "kept_indices" => collect(Int, kept),
                    "unit_indices" => sort!(collect(Int, units)),
+                   "trace_encoding" => "sparse_monomials@v1",
                    "trace" => rows, "trace_sha256" => tsha,
                    "saturation_element" => saturation))
 end
 
+"""Emit a vdim witness for the Rabinowitsch presentation of a presolve-localized positive
+pentagon slice.  The reduced generators and localization factors are not trusted payload: replay
+reconstructs both from N plus the exact elimination trace, then rebuilds every inverse equation
+before checking the Groebner certificate and standard-monomial count."""
+function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
+                             original_nvars::Int, gauge_fixed::Bool,
+                             reduced_nvars::Int, localization_factor_count::Int,
+                             anchor::Bool)
+    rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
+            for (i, expr) in trace]
+    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    emit_gb(
+        path, R, gens, claim; ordering = :degrevlex,
+        system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
+        context_extra = Dict{String,Any}(
+            "gauge_mode" => gauge_fixed ? "full_basis" : "none",
+            "original_nvars" => original_nvars,
+            "reduced_nvars" => reduced_nvars,
+            "kept_indices" => collect(Int, kept),
+            "unit_indices" => sort!(collect(Int, trace_units)),
+            "trace_encoding" => "sparse_monomials@v1",
+            "trace" => rows, "trace_sha256" => tsha,
+            "localization_model" => "rabinowitsch_factors@v1",
+            "localization_unit_scope" => "all_m1_1x1",
+            "localization_factor_count" => localization_factor_count,
+            "zero_dimensional_anchor" => anchor))
+end
+
 # ---- sparse rebuilders (the replayer's INDEPENDENT reconstruction of the generators from N/F) ----
 
-function _pentagon_sparse(labels, unit, Nc, gauge_fixed::Bool)
+function _pentagon_sparse(labels, unit, Nc, gauge_fixed::Bool;
+                          gauge_mode::String =
+                              (gauge_fixed ? "full_basis" : "none"))
     keys = Solve.pentagon_keys(labels, unit, Nc)
-    fixed = gauge_fixed ? Solve.gauge_fixed_keys(keys, labels, unit, Nc) : Int[]
+    gauge_mode in ("none", "full_basis", "m1_basis") ||
+        error("unsupported pentagon witness gauge mode")
+    fixed = gauge_mode == "full_basis" ?
+            Solve.gauge_fixed_keys(keys, labels, unit, Nc) :
+            gauge_mode == "m1_basis" ?
+            Solve.m1_gauge_fixed_keys(keys, labels, unit, Nc) : Int[]
+    (gauge_fixed == !isempty(fixed)) ||
+        error("inconsistent pentagon witness gauge metadata")
     nv = max(length(keys), 1)
     T = Rational{BigInt}
     vars = [spvar(nv, i, one(T)) for i in 1:nv]
@@ -254,7 +636,12 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
     ord = Symbol(doc["ordering"])
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
-    checks["binding_gens_sha256"] = (gens_sha(gens_sp) == doc["gens_sha256"])
+    hash_encoding = get(doc, "gens_hash_encoding", "dense_exponents@v1")
+    checks["binding_gens_hash_encoding"] =
+        hash_encoding in ("dense_exponents@v1", "sparse_monomials@v1", "sparse_stream@v1")
+    checks["binding_gens_hash_encoding"] || return out(false)
+    checks["binding_gens_sha256"] =
+        (gens_sha(gens_sp; encoding = hash_encoding) == doc["gens_sha256"])
     checks["binding_n_gens"] = (length(gens_sp) == Int(doc["n_gens"]))
     (checks["binding_gens_sha256"] && checks["binding_n_gens"]) || return out(false)
     if doc["claim"]["kind"] == "empty"
@@ -306,7 +693,242 @@ function _field_of(doc)
     (K, N)
 end
 
-# ---- independent replay of the presolve elimination trace (dense Laurent SPoly form) ----
+# ---- independent replay of the presolve elimination trace ----
+
+# The public SparsePolys layer intentionally uses dense exponent vectors because its small
+# Groebner-basis certificates value simplicity.  A presolve trace, however, starts from tens of
+# thousands of pentagon generators in hundreds or thousands of variables, with only 2--4 variables
+# per monomial.  Rebuilding that system in the dense representation made a rank-5 replay retain
+# over 5 GiB.  This private Laurent type is an INDEPENDENT verifier implementation (it does not call
+# the Presolve proposer): immutable sparse monomials support only the exact operations needed to
+# validate every elimination.  The final reduced system is converted back to audited SPoly before
+# the cofactor identity is checked.
+const LMono = Vector{Tuple{Int,Int}}
+
+struct LPoly{T}
+    nv::Int
+    terms::Dict{LMono,T}
+end
+
+function _lnorm!(d::Dict{LMono,T}) where {T}
+    for m in collect(keys(d))
+        iszero(d[m]) && delete!(d, m)
+    end
+    d
+end
+
+_lzero(::Type{T}, nv::Int) where {T} = LPoly{T}(nv, Dict{LMono,T}())
+_lconst(nv::Int, c::T) where {T} =
+    iszero(c) ? _lzero(T, nv) : LPoly{T}(nv, Dict{LMono,T}(LMono() => c))
+function _lvar(nv::Int, i::Int, one_c::T) where {T}
+    LPoly{T}(nv, Dict{LMono,T}([(i, 1)] => one_c))
+end
+_lterm(nv::Int, m::LMono, c::T) where {T} =
+    iszero(c) ? _lzero(T, nv) : LPoly{T}(nv, Dict{LMono,T}(copy(m) => c))
+
+Base.iszero(p::LPoly) = isempty(p.terms)
+Base.:(==)(a::LPoly, b::LPoly) = a.nv == b.nv && a.terms == b.terms
+Base.hash(p::LPoly, h::UInt) = hash(p.terms, hash(p.nv, h))
+
+function _lmmul(a::LMono, b::LMono)
+    out = Tuple{Int,Int}[]
+    i = 1
+    j = 1
+    while i <= length(a) && j <= length(b)
+        va, ka = a[i]
+        vb, kb = b[j]
+        if va == vb
+            k = ka + kb
+            k == 0 || push!(out, (va, k))
+            i += 1
+            j += 1
+        elseif va < vb
+            push!(out, a[i])
+            i += 1
+        else
+            push!(out, b[j])
+            j += 1
+        end
+    end
+    while i <= length(a)
+        push!(out, a[i])
+        i += 1
+    end
+    while j <= length(b)
+        push!(out, b[j])
+        j += 1
+    end
+    out
+end
+
+function Base.:+(a::LPoly{T}, b::LPoly{T}) where {T}
+    a.nv == b.nv || error("Laurent polynomial variable-count mismatch")
+    d = copy(a.terms)
+    for (m, c) in b.terms
+        d[m] = get(d, m, zero(T)) + c
+    end
+    LPoly{T}(a.nv, _lnorm!(d))
+end
+Base.:-(a::LPoly{T}) where {T} =
+    LPoly{T}(a.nv, Dict{LMono,T}(m => -c for (m, c) in a.terms))
+Base.:-(a::LPoly{T}, b::LPoly{T}) where {T} = a + (-b)
+function Base.:*(a::LPoly{T}, b::LPoly{T}) where {T}
+    a.nv == b.nv || error("Laurent polynomial variable-count mismatch")
+    d = Dict{LMono,T}()
+    for (ma, ca) in a.terms, (mb, cb) in b.terms
+        m = _lmmul(ma, mb)
+        d[m] = get(d, m, zero(T)) + ca * cb
+    end
+    LPoly{T}(a.nv, _lnorm!(d))
+end
+Base.copy(a::LPoly{T}) where {T} = LPoly{T}(a.nv, copy(a.terms))
+
+function _lpoly_pow(p::LPoly{T}, n::Int) where {T}
+    n >= 0 || error("negative polynomial power in localized trace replay")
+    out = _lconst(p.nv, one(T))
+    base = p
+    k = n
+    while k > 0
+        isodd(k) && (out *= base)
+        k >>= 1
+        k > 0 && (base *= base)
+    end
+    out
+end
+
+function _pentagon_laurent(labels, unit, Nc, gauge_fixed::Bool;
+                           gauge_mode::String =
+                               (gauge_fixed ? "full_basis" : "none"))
+    keys = Solve.pentagon_keys(labels, unit, Nc)
+    gauge_mode in ("none", "full_basis", "m1_basis") ||
+        error("unsupported pentagon witness gauge mode")
+    fixed = gauge_mode == "full_basis" ?
+            Solve.gauge_fixed_keys(keys, labels, unit, Nc) :
+            gauge_mode == "m1_basis" ?
+            Solve.m1_gauge_fixed_keys(keys, labels, unit, Nc) : Int[]
+    (gauge_fixed == !isempty(fixed)) ||
+        error("inconsistent pentagon witness gauge metadata")
+    nv = max(length(keys), 1)
+    T = Rational{BigInt}
+    vars = [_lvar(nv, i, one(T)) for i in 1:nv]
+    U, gens = Solve._pentagon_gens(
+        labels, unit, Nc, keys, fixed, vars, _lzero(T, nv), _lconst(nv, one(T)))
+    (keys, nv, vars, U, gens)
+end
+
+function _sp_to_lpoly(p::SPoly{T}) where {T}
+    d = Dict{LMono,T}()
+    for (e, c) in p.terms
+        d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = c
+    end
+    LPoly{T}(p.nv, d)
+end
+
+function _parse_ltrace_poly(v, nv::Int, encoding::String)
+    if encoding == "dense_exponents@v1"
+        return _sp_to_lpoly(parse_poly(v, nv, nothing))
+    end
+    d = Dict{LMono,Rational{BigInt}}()
+    for t in v
+        pairs = Tuple{Int,Int}[]
+        seen = Set{Int}()
+        last_i = 0
+        for pair in t[2]
+            i, k = Int(pair[1]), Int(pair[2])
+            (1 <= i <= nv && k != 0 && !(i in seen) && i > last_i) ||
+                error("invalid sparse trace monomial")
+            push!(pairs, (i, k))
+            push!(seen, i)
+            last_i = i
+        end
+        d[pairs] = _pq(t[1])
+    end
+    LPoly{Rational{BigInt}}(nv, _lnorm!(d))
+end
+
+"""Hash a sparse verifier generator list in exactly the same byte stream as the emitter's
+`sparse_stream@v1` encoder, without materializing dense exponent vectors."""
+function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") where {T}
+    encoding == "sparse_stream@v1" ||
+        error("the sparse Laurent replayer requires sparse_stream@v1 generator hashes")
+    ctx = SHA.SHA2_256_CTX()
+    put(s) = SHA.update!(ctx, codeunits(s))
+    put("autotqft-gens-sparse-stream@v1\n")
+    put("G$(length(gens_sp))\n")
+    for g in gens_sp
+        terms = sort!(collect(g.terms); lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
+        put("T$(length(terms))\n")
+        for (m, c) in terms
+            cs = Solve._cjson(_ser_c(c))
+            put("C$(ncodeunits(cs)):")
+            put(cs)
+            put("M$(length(m))")
+            for (i, k) in m
+                put(",$i:$k")
+            end
+            put("\n")
+        end
+    end
+    SHA.bytes2hex(SHA.digest!(ctx))
+end
+
+function _parse_lpoly_dense(v, nv::Int)
+    d = Dict{LMono,Rational{BigInt}}()
+    for t in v
+        e = Int.(t[2])
+        length(e) == nv || error("witness polynomial exponent length mismatch")
+        d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = _pq(t[1])
+    end
+    LPoly{Rational{BigInt}}(nv, _lnorm!(d))
+end
+
+"""Engine-free emptiness replay over the sparse verifier representation.  This is the same
+mathematical check as `_replay`'s empty branch: full-generator hash binding, independent bubble
+binding, and an exact cofactor identity for `bub^s`."""
+function _replay_empty_laurent(doc, gens::Vector{LPoly{Rational{BigInt}}};
+                                expected_bub = nothing)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
+    checks["binding_field"] = get(doc, "coeff_field", nothing) == "QQ"
+    checks["binding_claim_kind"] = get(get(doc, "claim", Dict()), "kind", "") == "empty"
+    checks["binding_nvars"] =
+        (isempty(gens) ? Int(doc["nvars"]) >= 0 : gens[1].nv == Int(doc["nvars"]))
+    (checks["binding_field"] && checks["binding_claim_kind"] &&
+     checks["binding_nvars"]) || return out(false)
+    encoding = get(doc, "gens_hash_encoding", "dense_exponents@v1")
+    checks["binding_gens_hash_encoding"] = encoding == "sparse_stream@v1"
+    checks["binding_gens_hash_encoding"] || return out(false)
+    checks["binding_gens_sha256"] =
+        gens_sha(gens; encoding = encoding) == doc["gens_sha256"]
+    checks["binding_n_gens"] = length(gens) == Int(doc["n_gens"])
+    (checks["binding_gens_sha256"] && checks["binding_n_gens"]) || return out(false)
+
+    nv = Int(doc["nvars"])
+    bub = _parse_lpoly_dense(doc["bub"], nv)
+    one_l = _lconst(nv, one(Rational{BigInt}))
+    checks["binding_bub"] =
+        (bub == one_l) || (expected_bub !== nothing && bub == expected_bub)
+    checks["binding_bub"] || return out(false)
+    s = Int(doc["s"])
+    checks["binding_s_nonnegative"] = s >= 0
+    checks["binding_s_nonnegative"] || return out(false)
+    rows = doc["cofactors"]
+    checks["binding_single_cofactor_row"] = length(rows) == 1
+    checks["binding_single_cofactor_row"] || return out(false)
+    acc = _lzero(Rational{BigInt}, nv)
+    for (k, v) in rows[1]
+        gi = try
+            parse(Int, k)
+        catch
+            0
+        end
+        (1 <= gi <= length(gens)) || return out(false)
+        acc += _parse_lpoly_dense(v, nv) * gens[gi]
+    end
+    target = s == 0 ? one_l : _lpoly_pow(bub, s)
+    checks["cofactor_identity_bub_s"] = acc == target
+    out(checks["cofactor_identity_bub_s"])
+end
 
 _spterm(nv::Int, e::Vector{Int}, c::T) where {T} =
     iszero(c) ? spzero(T, nv) : SPoly{T}(nv, Dict{Vector{Int},T}(copy(e) => c))
@@ -386,20 +1008,241 @@ function _compact(p::SPoly{T}, kept::Vector{Int}) where {T}
     SPoly{T}(length(kept), d)
 end
 
+function _dense_vars(p::SPoly)
+    out = Set{Int}()
+    for e in Base.keys(p.terms), i in eachindex(e)
+        e[i] == 0 || push!(out, i)
+    end
+    out
+end
+
+_lmexp(m::LMono, i::Int) = begin
+    for (v, k) in m
+        v == i && return k
+        v > i && break
+    end
+    0
+end
+
+function _trace_candidates(p::LPoly{T}, i::Int, units::Set{Int}) where {T}
+    ts = collect(p.terms)
+    out = LPoly{T}[]
+    # Rule 1: the only occurrence of x_i is the solitary monomial x_i.
+    for (j, (m, c)) in enumerate(ts)
+        m == [(i, 1)] || continue
+        all(k == j || _lmexp(ts[k][1], i) == 0 for k in eachindex(ts)) || continue
+        rest = _lzero(T, p.nv)
+        for (k, (mr, cr)) in enumerate(ts)
+            k == j || (rest += _lterm(p.nv, mr, cr))
+        end
+        push!(out, _lconst(p.nv, -inv(c)) * rest)
+    end
+    # Rule 2: c1*x_i*u + c2*v, with u supported only on independently known M1 units.
+    if length(ts) == 2
+        for j in 1:2
+            m1, c1 = ts[j]
+            m2, c2 = ts[3 - j]
+            (_lmexp(m1, i) == 1 && _lmexp(m2, i) == 0) || continue
+            all(v == i || v in units for (v, _) in m1) || continue
+            invrest = [(v, -k) for (v, k) in m1 if v != i]
+            push!(out, _lterm(p.nv, _lmmul(m2, invrest), -c2 / c1))
+        end
+    end
+    unique(out)
+end
+
+function _lsubst(p::LPoly{T}, i::Int, q::LPoly{T}) where {T}
+    out = _lzero(T, p.nv)
+    for (m, c) in p.terms
+        k = _lmexp(m, i)
+        k >= 0 || return nothing
+        rest = [(v, e) for (v, e) in m if v != i]
+        out += _lterm(p.nv, rest, c) * _lpoly_pow(q, k)
+    end
+    out
+end
+
+function _clear_laurent(p::LPoly{T}) where {T}
+    iszero(p) && return p
+    shifts = Dict{Int,Int}()
+    for m in keys(p.terms), (v, k) in m
+        k < 0 && (shifts[v] = max(get(shifts, v, 0), -k))
+    end
+    isempty(shifts) && return p
+    mul = sort!([(v, k) for (v, k) in shifts])
+    _lterm(p.nv, mul, one(T)) * p
+end
+
+function _compact(p::LPoly{T}, kept::Vector{Int}) where {T}
+    remap = Dict(old => new for (new, old) in enumerate(kept))
+    d = Dict{LMono,T}()
+    for (m, c) in p.terms
+        all(haskey(remap, v) for (v, _) in m) || return nothing
+        d[[(remap[v], k) for (v, k) in m]] = c
+    end
+    LPoly{T}(length(kept), d)
+end
+
+function _dense_vars(p::LPoly)
+    Set(v for m in keys(p.terms) for (v, _) in m)
+end
+
+function _l_to_spoly(p::LPoly{T}) where {T}
+    d = Dict{Vector{Int},T}()
+    for (m, c) in p.terms
+        e = zeros(Int, p.nv)
+        for (v, k) in m
+            e[v] = k
+        end
+        d[e] = c
+    end
+    SPoly{T}(p.nv, d)
+end
+
+function _l_condition_signature(p::LPoly{Rational{BigInt}})
+    Tuple((Tuple(m), numerator(c), denominator(c))
+          for (m, c) in sort!(collect(p.terms); by = t -> t[1]))
+end
+
+function _normalize_lcondition(p::LPoly{Rational{BigInt}})
+    iszero(p) && return (Int[], p)
+    terms = sort!(collect(p.terms); by = t -> t[1])
+    common = Dict{Int,Int}(v => k for (v, k) in terms[1][1])
+    for (m, _) in Iterators.drop(terms, 1)
+        md = Dict{Int,Int}(m)
+        for v in collect(keys(common))
+            k = min(common[v], get(md, v, 0))
+            k == 0 ? delete!(common, v) : (common[v] = k)
+        end
+    end
+    d = Dict{LMono,Rational{BigInt}}()
+    for (m, c) in terms
+        mr = LMono()
+        for (v, k) in m
+            r = k - get(common, v, 0)
+            r == 0 || push!(mr, (v, r))
+        end
+        d[mr] = get(d, mr, zero(Rational{BigInt})) + c
+    end
+    _lnorm!(d)
+    first_coeff = sort!(collect(d); by = t -> t[1])[1][2]
+    residual = LPoly{Rational{BigInt}}(
+        p.nv, Dict{LMono,Rational{BigInt}}(
+            copy(m) => c / first_coeff for (m, c) in d))
+    (sort!(collect(keys(common))), residual)
+end
+
+"""Independent reconstruction of the final all-M1 nonvanishing factors.
+
+This deliberately does not call the proposer-side helper.  It starts from the mathematical M1
+unit set rebuilt from N, propagates every coordinate through the validated trace, clears only
+M1-backed Laurent denominators, and canonicalizes common monomial factors."""
+function _localized_m1_conditions(trace, kept::Vector{Int}, nv::Int,
+                                  mathematical_units::Set{Int})
+    T = Rational{BigInt}
+    factors = Union{Nothing,LPoly{T}}[]
+    occ = [Set{Int}() for _ in 1:nv]
+    for i in sort!(collect(mathematical_units))
+        push!(factors, _lvar(nv, i, one(T)))
+        push!(occ[i], length(factors))
+    end
+    for (i, q) in trace
+        affected = sort!(collect(occ[i]))
+        for fi in affected
+            p = factors[fi]
+            p === nothing && continue
+            oldvars = _dense_vars(p)
+            any(m -> _lmexp(m, i) < 0, keys(p.terms)) &&
+                error("localization factor retained a negative exponent")
+            p2 = _lsubst(p, i, q)
+            p2 === nothing && error("localization factor substitution failed")
+            p2 = _clear_laurent(p2)
+            newvars = _dense_vars(p2)
+            for v in setdiff(oldvars, newvars)
+                delete!(occ[v], fi)
+            end
+            for v in setdiff(newvars, oldvars)
+                push!(occ[v], fi)
+            end
+            factors[fi] = p2
+        end
+        empty!(occ[i])
+    end
+
+    monomial_support = Set{Int}()
+    residuals = Dict{Any,LPoly{T}}()
+    for p0 in factors
+        p0 === nothing && continue
+        compact = _compact(p0, kept)
+        compact === nothing &&
+            error("localization factor still contains an eliminated variable")
+        iszero(compact) && return LPoly{T}[compact]
+        support, residual = _normalize_lcondition(compact)
+        union!(monomial_support, support)
+        if !(length(residual.terms) == 1 && isempty(first(keys(residual.terms))))
+            sig = _l_condition_signature(residual)
+            residuals[sig] = residual
+        end
+    end
+    out = LPoly{T}[]
+    if !isempty(monomial_support)
+        push!(out, _lterm(
+            length(kept), [(i, 1) for i in sort!(collect(monomial_support))], one(T)))
+    end
+    for sig in sort!(collect(keys(residuals)); by = repr)
+        push!(out, residuals[sig])
+    end
+    out
+end
+
+function _lembed(p::LPoly{T}, total_nvars::Int) where {T}
+    total_nvars >= p.nv || error("cannot embed into fewer variables")
+    LPoly{T}(total_nvars, Dict{LMono,T}(copy(m) => c for (m, c) in p.terms))
+end
+
+function _localized_vdim_generators(compact, conditions, reduced_nvars::Int, anchor::Bool)
+    T = Rational{BigInt}
+    total_nvars = reduced_nvars + length(conditions) + (anchor ? 1 : 0)
+    gens = LPoly{T}[_lembed(p, total_nvars) for p in compact]
+    one_l = _lconst(total_nvars, one(T))
+    for (j, p) in enumerate(conditions)
+        z = _lvar(total_nvars, reduced_nvars + j, one(T))
+        push!(gens, z * _lembed(p, total_nvars) - one_l)
+    end
+    anchor && push!(gens, _lvar(total_nvars, total_nvars, one(T)))
+    gens
+end
+
 function _replay_localized_pentagon(doc, labels, unit, Nc)
     ctx = doc["context"]
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
-    keys, nv, _, _, gens = _pentagon_sparse(labels, unit, Nc, Bool(ctx["gauge_fixed"]))
+    system = String(get(ctx, "system", ""))
+    localized_vdim = system == "pentagon_localized_vdim"
+    checks["binding_localized_system"] =
+        system in ("pentagon_localized", "pentagon_localized_vdim")
+    checks["binding_localized_system"] || return out(false)
+    gauge_fixed = Bool(ctx["gauge_fixed"])
+    gauge_mode = String(get(ctx, "gauge_mode",
+                            gauge_fixed ? "full_basis" : "none"))
+    keys, nv, _, _, gens = _pentagon_laurent(
+        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
     checks["binding_original_nvars"] = (nv == Int(ctx["original_nvars"]))
-    checks["binding_reduced_nvars"] = (Int(doc["nvars"]) == length(ctx["kept_indices"]))
+    checks["binding_reduced_nvars"] = localized_vdim ?
+        (Int(ctx["reduced_nvars"]) == length(ctx["kept_indices"])) :
+        (Int(doc["nvars"]) == length(ctx["kept_indices"]))
     (checks["binding_original_nvars"] && checks["binding_reduced_nvars"]) || return out(false)
 
     rows = ctx["trace"]
     checks["binding_trace_sha256"] =
         SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) == ctx["trace_sha256"]
     checks["binding_trace_sha256"] || return out(false)
-    trace = [(Int(r["variable"]), parse_poly(r["expression"], nv, nothing)) for r in rows]
+    encoding = get(ctx, "trace_encoding", "dense_exponents@v1")
+    checks["binding_trace_encoding"] =
+        encoding in ("dense_exponents@v1", "sparse_monomials@v1")
+    checks["binding_trace_encoding"] || return out(false)
+    trace = [(Int(r["variable"]),
+              _parse_ltrace_poly(r["expression"], nv, encoding)) for r in rows]
     eliminated = [i for (i, _) in trace]
     kept = Int.(ctx["kept_indices"])
     checks["binding_kept_indices"] =
@@ -413,8 +1256,8 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     checks["binding_m1_units"] || return out(false)
     # Every Laurent denominator in the stored trace must be an independently known M1 unit.
     denoms_ok = true
-    for (_, q) in trace, e in Base.keys(q.terms), j in eachindex(e)
-        if e[j] < 0 && !(j in units)
+    for (_, q) in trace, m in Base.keys(q.terms), (j, k) in m
+        if k < 0 && !(j in units)
             denoms_ok = false
             break
         end
@@ -422,50 +1265,203 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     checks["binding_trace_denominators"] = denoms_ok
     checks["binding_trace_denominators"] || return out(false)
 
-    current = [g for g in gens if !iszero(g)]
+    # Independent occurrence index for exact trace replay.  The old checker scanned and
+    # substituted the entire system at every elimination (R5_010: about 732 x 24k dense
+    # polynomial visits).  Only generators containing x_i can justify or change at step i.
+    # This is an implementation acceleration, not a trusted premise: every candidate pivot
+    # and every affected substitution is still recomputed by the replay code below.
+    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(undef, length(gens))
+    occ = [Set{Int}() for _ in 1:nv]
+    for (gi, g) in enumerate(gens)
+        if iszero(g)
+            current[gi] = nothing
+        else
+            current[gi] = g
+            for v in _dense_vars(g)
+                push!(occ[v], gi)
+            end
+        end
+    end
     steps_ok = true
     for (i, q) in trace
-        (1 <= i <= nv && all(e[i] == 0 for e in Base.keys(q.terms))) ||
+        (1 <= i <= nv && all(_lmexp(m, i) == 0 for m in Base.keys(q.terms))) ||
             (steps_ok = false; break)
-        hit = findfirst(p -> any(c -> c == q, _trace_candidates(p, i, units)), current)
+        hit = nothing
+        for gi in sort!(collect(occ[i]))
+            p = current[gi]
+            p === nothing && continue
+            if any(c -> c == q, _trace_candidates(p, i, units))
+                hit = gi
+                break
+            end
+        end
         if hit === nothing
             steps_ok = false
             break
         end
-        next = SPoly{Rational{BigInt}}[]
-        for (j, p) in enumerate(current)
-            j == hit && continue
+        pivot = current[hit]
+        for v in _dense_vars(pivot)
+            delete!(occ[v], hit)
+        end
+        current[hit] = nothing
+        for gi in sort!(collect(occ[i]))
+            p = current[gi]
+            p === nothing && continue
+            oldvars = _dense_vars(p)
             p2 = _lsubst(p, i, q)
             if p2 === nothing
                 steps_ok = false
                 break
             end
-            iszero(p2) || push!(next, p2)
+            newvars = iszero(p2) ? Set{Int}() : _dense_vars(p2)
+            for v in setdiff(oldvars, newvars)
+                delete!(occ[v], gi)
+            end
+            for v in setdiff(newvars, oldvars)
+                push!(occ[v], gi)
+            end
+            current[gi] = iszero(p2) ? nothing : p2
         end
         steps_ok || break
-        current = next
+        empty!(occ[i])
     end
     checks["trace_exact"] = steps_ok
     steps_ok || return out(false)
 
-    compact = SPoly{Rational{BigInt}}[]
+    compact = LPoly{Rational{BigInt}}[]
     for p in current
+        p === nothing && continue
         q = _compact(_clear_laurent(p), kept)
         q === nothing && return out(false)
         iszero(q) || push!(compact, q)
     end
     reduced_nv = length(kept)
     one_q = one(Rational{BigInt})
-    lambda = spconst(reduced_nv, one_q)
+    lambda = _lconst(reduced_nv, one_q)
     for (j, i) in enumerate(kept)
-        i in units && (lambda *= spvar(reduced_nv, j, one_q))
+        i in units && (lambda *= _lvar(reduced_nv, j, one_q))
+    end
+    if localized_vdim
+        checks["binding_field"] = get(doc, "coeff_field", nothing) == "QQ"
+        checks["binding_localization_model"] =
+            get(ctx, "localization_model", "") == "rabinowitsch_factors@v1"
+        checks["binding_localization_unit_scope"] =
+            get(ctx, "localization_unit_scope", "") == "all_m1_1x1"
+        (checks["binding_field"] && checks["binding_localization_model"] &&
+         checks["binding_localization_unit_scope"]) || return out(false)
+        conditions = try
+            _localized_m1_conditions(trace, kept, nv, mathematical_units)
+        catch
+            checks["binding_localization_factors"] = false
+            return out(false)
+        end
+        factor_count = length(conditions)
+        checks["binding_localization_factors"] =
+            factor_count == Int(ctx["localization_factor_count"])
+        checks["binding_localization_factors"] || return out(false)
+        anchor = Bool(get(ctx, "zero_dimensional_anchor", false))
+        checks["binding_zero_dimensional_anchor"] =
+            anchor == (reduced_nv == 0 && factor_count == 0)
+        checks["binding_zero_dimensional_anchor"] || return out(false)
+        total_nvars = reduced_nv + factor_count + (anchor ? 1 : 0)
+        checks["binding_total_nvars"] = Int(doc["nvars"]) == total_nvars
+        checks["binding_total_nvars"] || return out(false)
+        proof_gens = _localized_vdim_generators(
+            compact, conditions, reduced_nv, anchor)
+        rep = _replay(doc, [_l_to_spoly(p) for p in proof_gens], nothing)
+        merge!(checks, rep["checks"])
+        return Dict{String,Any}(
+            "replayed" => Bool(rep["replayed"]), "checks" => checks)
     end
     sat = String(ctx["saturation_element"])
     checks["binding_saturation_mode"] = sat in ("none", "localization")
     checks["binding_saturation_mode"] || return out(false)
-    rep = _replay(doc, compact, nothing; expected_bub = lambda)
+    rep = get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1" ?
+          _replay_empty_laurent(doc, compact; expected_bub = lambda) :
+          _replay(doc, [_l_to_spoly(p) for p in compact], nothing;
+                  expected_bub = _l_to_spoly(lambda))
     merge!(checks, rep["checks"])
     Dict{String,Any}("replayed" => Bool(rep["replayed"]), "checks" => checks)
+end
+
+function _replay_strata_laurent_docs(docs, labels, unit, Nc)
+    isempty(docs) && return Dict{String,Any}[]
+    first_ctx = docs[1]["context"]
+    gauge_fixed = Bool(first_ctx["gauge_fixed"])
+    gauge_mode = String(get(first_ctx, "gauge_mode",
+                            gauge_fixed ? "full_basis" : "none"))
+    keys, nv, vars, U, base_gens = _pentagon_laurent(
+        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
+    mathematical_units = Solve.m1_unit_keys(keys)
+    expected_pivots = [
+        i for i in Solve.gauge_fixed_keys(keys, labels, unit, Nc)
+        if !(i in mathematical_units)
+    ]
+    expected_bub = Solve.bubble_product(
+        labels, unit, Nc, U, _lconst(nv, one(Rational{BigInt})))
+    out = Dict{String,Any}[]
+    for doc in docs
+        ctx = doc["context"]
+        system = String(get(ctx, "system", ""))
+        same_scope = (system in ("strata", "strata_product") &&
+                      Bool(ctx["gauge_fixed"]) == gauge_fixed &&
+                      String(get(ctx, "gauge_mode",
+                                 Bool(ctx["gauge_fixed"]) ? "full_basis" : "none")) ==
+                          gauge_mode)
+        if !same_scope
+            push!(out, Dict{String,Any}(
+                "replayed" => false,
+                "checks" => Dict{String,Any}("binding_strata_scope" => false)))
+            continue
+        end
+        proof_gens = base_gens
+        scope_checks = Dict{String,Any}("binding_strata_scope" => true)
+        if system == "strata"
+            pi = try
+                Int(ctx["pivot_index"])
+            catch
+                0
+            end
+            scope_checks["binding_pivot_index"] = pi in expected_pivots
+            if !scope_checks["binding_pivot_index"]
+                push!(out, Dict{String,Any}(
+                    "replayed" => false, "checks" => scope_checks))
+                continue
+            end
+            proof_gens = vcat(base_gens, [vars[pi]])
+        else
+            pis = try
+                Int.(ctx["pivot_indices"])
+            catch
+                Int[]
+            end
+            scope_checks["binding_product_pivots"] = pis == expected_pivots
+            if !scope_checks["binding_product_pivots"]
+                push!(out, Dict{String,Any}(
+                    "replayed" => false, "checks" => scope_checks))
+                continue
+            end
+            product_pivot = prod((vars[i] for i in pis);
+                                 init = _lconst(nv, one(Rational{BigInt})))
+            proof_gens = vcat(base_gens, [product_pivot])
+        end
+        rep = _replay_empty_laurent(
+            doc, proof_gens; expected_bub = expected_bub)
+        merge!(rep["checks"], scope_checks)
+        push!(out, rep)
+    end
+    out
+end
+
+"""Replay a set of stratum witnesses against one independently rebuilt pentagon system.  Every
+witness still checks its own full generator hash and cofactor identity; sharing the immutable
+base system only removes repeated parsing and allocation."""
+function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc)
+    docs = [JSON.parsefile(path) for path in paths]
+    all(get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
+        for doc in docs) ||
+        return [replay_pentagon(path, labels, unit, Nc) for path in paths]
+    _replay_strata_laurent_docs(docs, labels, unit, Nc)
 end
 
 """Replay a pentagon-system witness (R4 vdim / gauge-fixed emptiness / strata emptiness) against
@@ -476,12 +1472,20 @@ from "engine: Singular" to "replayed: SparsePolys"."""
 function replay_pentagon(path::String, labels, unit, Nc)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
-    get(ctx, "system", "") == "pentagon_localized" &&
+    get(ctx, "system", "") in ("pentagon_localized", "pentagon_localized_vdim") &&
         return _replay_localized_pentagon(doc, labels, unit, Nc)
+    if get(ctx, "system", "") in ("strata", "strata_product") &&
+       get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
+        return _replay_strata_laurent_docs([doc], labels, unit, Nc)[1]
+    end
     K, _ = _field_of(doc)
     K === nothing || return Dict{String,Any}("replayed" => false, "checks" =>
         Dict{String,Any}("binding_field" => "pentagon witness must be over QQ"))
-    keys, nv, vars, U, gens = _pentagon_sparse(labels, unit, Nc, Bool(ctx["gauge_fixed"]))
+    gauge_fixed = Bool(ctx["gauge_fixed"])
+    gauge_mode = String(get(ctx, "gauge_mode",
+                            gauge_fixed ? "full_basis" : "none"))
+    keys, nv, vars, U, gens = _pentagon_sparse(
+        labels, unit, Nc, gauge_fixed; gauge_mode = gauge_mode)
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])))
     checks0["binding_nvars"] || return Dict{String,Any}("replayed" => false, "checks" => checks0)
     expected_bub = nothing

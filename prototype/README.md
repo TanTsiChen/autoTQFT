@@ -181,7 +181,10 @@ Each higher checker runs the lower one first as a necessary condition.
   Vec 1, Fibonacci 2 (unitary + Yang–Lee), Z₃ 3 (H³(Z₃,U(1))), Ising 2. Honest
   ceiling: the slice reaches every category whose gauge-fixed F-symbols are
   nonzero; an F-symbol forced to 0 lies on a lower stratum not enumerated — a
-  first-class completeness blocker (recorded in the result). When the optional
+  first-class completeness blocker (recorded in the result). C4 can prove a lower-stratum
+  union empty for a no-categorification claim, but that monotone EMPTY route does not
+  enumerate a surviving lower stratum; global positive-F enumeration remains open until
+  every surviving chart is solved and quotient-deduplicated. When the optional
   `singular_backend` is present it independently re-computes the ideal's dimension and
   `vdim_radical`, **differentially confirming** the count and raising it from E2 to
   **E3 (`EXACT_CROSS_CHECKED`)** (Fibonacci/Z₃/Ising reach E3, `vdim` = 2/3/2, matching

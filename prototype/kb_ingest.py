@@ -44,6 +44,16 @@ def _registry_current():
     return cur
 
 
+def _is_solved_parent_filename(filename, ring):
+    """Distinguish an F parent from its __R child after removing the ring prefix.
+
+    Testing the complete filename for ``__R`` is wrong because canonical ring identifiers
+    themselves begin with ``R``.
+    """
+    prefix = "SOLVED__%s__" % ring
+    return filename.startswith(prefix) and "__R" not in filename[len(prefix):]
+
+
 def release_c4_ruleset():
     """Mechanically append and activate rules@0.2 after the C4 human ruling.
 
@@ -190,6 +200,22 @@ def _nocat_proof_grade(doc, result_path):
     }
 
 
+def _bound_run_witness(ref, result_path):
+    """Return a byte-checked run-local witness reference, or None for advisory/dangling refs."""
+    if not isinstance(ref, dict) or "file" not in ref or "sha256" not in ref:
+        return None
+    base = os.path.realpath(os.path.dirname(result_path))
+    path = os.path.realpath(os.path.join(base, ref["file"]))
+    if os.path.commonpath([base, path]) != base or not os.path.isfile(path):
+        return None
+    digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    if digest != ref["sha256"]:
+        return None
+    return {
+        "file": ref["file"], "sha256": digest, "kind": ref.get("kind"),
+    }
+
+
 def _save_entry(fn, e):
     if (e.get("classification", {}).get("type") == "no_categorification" and
             e.get("window", {}).get("ruleset") == RULESET):
@@ -252,7 +278,7 @@ def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
                                     for f in sorted(os.listdir(os.path.join(witness_dir, ring))))
                         if w]
             for fn in sorted(os.listdir(objdir)):
-                if not (fn.startswith("SOLVED__%s__" % ring) and "__R" not in fn) \
+                if not _is_solved_parent_filename(fn, ring) \
                         and not fn.startswith("%s__cat_" % ring):
                     continue
                 e = touch(fn)
@@ -296,7 +322,7 @@ def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
 
 
 def ingest_r4(cert_path):
-    """Ring-level R4 certificates -> grades.completeness on the ring's SOLVED entries."""
+    """Legacy ring-level R4 certificates -> local slice grades, never global completeness."""
     doc = json.load(open(cert_path))
     run = _run_pin(cert_path, "R4 completeness certificates (vdim == extracted per ring)")
     seq = _next_seq()
@@ -307,21 +333,22 @@ def ingest_r4(cert_path):
         ring = row["ring"]
         status = ("CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == %d (%s)"
                   % (row["extracted"], row["method"]))
-        prefix = "SOLVED__%s__" % ring
         for fn in sorted(os.listdir(os.path.join(KB, "objects"))):
-            if not fn.startswith(prefix):
+            if not _is_solved_parent_filename(fn, ring):
                 continue
             e = json.load(open(os.path.join(KB, "objects", fn)))
-            if e.get("grades", {}).get("completeness") == status:
+            if e.get("grades", {}).get("slice_completeness") == status:
                 continue                                   # idempotent
-            e.setdefault("grades", {})["completeness"] = status
-            e.setdefault("history", []).append({"seq": seq, "changed": ["grades.completeness"], "run": run})
+            e.setdefault("grades", {})["slice_completeness"] = status
+            e.setdefault("history", []).append({
+                "seq": seq, "changed": ["grades.slice_completeness"], "run": run})
             _save_entry(fn, e)
             changed.append(e["id"])
     if changed:
         with open(EVENTS, "a") as fh:
             fh.write(json.dumps({"seq": seq, "op": "ingest-r4", "run": run,
-                                 "field": "grades.completeness", "n_changed": len(changed),
+                                 "field": "grades.slice_completeness",
+                                 "n_changed": len(changed),
                                  "changed": changed}, sort_keys=True) + "\n")
     print("ingest-r4: %d entries upgraded (event seq %d)" % (len(changed), seq) if changed
           else "ingest-r4: nothing to change (idempotent)")
@@ -422,7 +449,7 @@ _ENGINE_PIN = "prototype/jl Project+Manifest"
 def ingest_ring_result(result_path, specs_dir):
     """The ring_pipeline tail: ONE current ring_result@v2 artifact -> KB. Native artifact consumption (the
     mechanization rule: no log parsing in the production path).  Creates SOLVED parents for certified
-    F-classes (gauge class recorded), attaches the R4 completeness grade, creates braided CHILD
+    F-classes (gauge class recorded), attaches the local R4 slice grade, creates braided CHILD
     entries per classified braiding (normalized: R payload + parent-F sha256), and mints a NOCAT
     theorem entry only for a C4-admitted EMPTY carrying a globally scoped, independently replayed
     no-completion certificate. A bare engine dim=-1 is never ingestible product evidence.
@@ -543,7 +570,6 @@ def ingest_ring_result(result_path, specs_dir):
         gauge = doc.get("gauge", {})
         nclasses = gauge.get("n_classes")
         classes = gauge.get("classes", [])
-        r4cert = doc.get("r4", {}).get("certified", False)
         # 1) SOLVED parents for every certified F-class (planned, not yet written)
         new_parent_fns = set()
         for row in doc["f_classes"]:
@@ -578,7 +604,7 @@ def ingest_ring_result(result_path, specs_dir):
                 "classification": {"type": "pentagon_PROVED", "profile": "fusion_cat@v1",
                                    "detail": detail},
                 "grades": {},
-                "window": _window("fusion_cat", "engine" if r4cert else "none",
+                "window": _window("fusion_cat", "none",
                                   "Solve.jl (Singular stdfglm + Nemo QQBar) -> certified by "
                                   "Verify.verify_fusion_category", _ENGINE_PIN,
                                   budget_s=doc.get("budget_s")),
@@ -590,24 +616,25 @@ def ingest_ring_result(result_path, specs_dir):
             plan[fn] = entry
             new_parent_fns.add(fn)
             changed.append(entry["id"])
-        # 2) R4 completeness grade: planned-new parents get it as part of creation (no history item);
-        #    disk-existing parents get an UPGRADE with a history item (seq filled at commit)
+        # 2) R4 is a MAIN-SLICE count only.  It may be retained as debug evidence but cannot
+        #    populate the global completeness grade or window.  Global positive-F admission
+        #    waits for its own released ruleset.
         cert = doc.get("r4", {})
         if cert.get("certified"):
             cstat = ("CERTIFIED_COMPLETE_SLICE: ring-level vdim == extracted == %d (%s)"
                      % (cert["extracted"], cert["method"]))
-            prefix = "SOLVED__%s__" % ring
             ondisk = [fn for fn in sorted(os.listdir(objdir))
-                      if fn.startswith(prefix) and "__R" not in fn]
+                      if _is_solved_parent_filename(fn, ring)]
             for fn in sorted(set(ondisk) | new_parent_fns):
                 if fn in plan:
-                    plan[fn].setdefault("grades", {})["completeness"] = cstat
+                    plan[fn].setdefault("grades", {})["slice_completeness"] = cstat
                     continue
                 e = json.load(open(os.path.join(objdir, fn)))
-                if e.get("grades", {}).get("completeness") == cstat:
+                if e.get("grades", {}).get("slice_completeness") == cstat:
                     continue                               # idempotent
-                e.setdefault("grades", {})["completeness"] = cstat
-                e.setdefault("history", []).append({"seq": None, "changed": ["grades.completeness"], "run": run})
+                e.setdefault("grades", {})["slice_completeness"] = cstat
+                e.setdefault("history", []).append({
+                    "seq": None, "changed": ["grades.slice_completeness"], "run": run})
                 plan[fn] = e
                 if e["id"] not in changed:
                     changed.append(e["id"])
@@ -693,12 +720,15 @@ def ingest_ring_result(result_path, specs_dir):
             if e["id"] not in changed:
                 changed.append(e["id"])
         cert = doc.get("r4", {})
-        if isinstance(cert.get("witness"), dict) and "file" in cert["witness"]:
+        slice_witness = _bound_run_witness(cert.get("witness"), result_path)
+        if slice_witness is not None:
             for fn in list(plan):                          # R4 witness ref rides the new parents
-                if fn.startswith("SOLVED__%s__" % ring) and "__R" not in fn:
-                    plan[fn].setdefault("grades", {})["completeness_witness"] = {
-                        "file": cert["witness"]["file"], "sha256": cert["witness"]["sha256"],
-                        "replayed": False}
+                if _is_solved_parent_filename(fn, ring):
+                    plan[fn].setdefault("grades", {})["slice_completeness_witness"] = {
+                        "file": slice_witness["file"], "sha256": slice_witness["sha256"],
+                        "kind": slice_witness["kind"],
+                        "scope": "main_gauge_slice",
+                        "replayed": cert.get("trust") == "witnessed"}
 
     if not plan:
         print("ingest-ring-result: %s -> nothing new (idempotent, no event)" % ring)

@@ -6,7 +6,7 @@ import tempfile
 
 import db_schema
 import kb_ingest as KI
-from db_schema_test import _ring_result_empty
+from db_schema_test import _ring_result_empty, _ring_result_solved
 
 
 def _write_json(path, doc):
@@ -81,9 +81,34 @@ def main():
             else:
                 raise AssertionError("tampered witness bytes were accepted")
             assert open(KI.EVENTS).readlines() == ingested_events
+
+            # R4 remains a main-slice grade.  Even an artifact with certified global gauge-orbit
+            # coverage cannot populate the KB global-completeness field before the quotient
+            # certificate and its own ruleset land.
+            solved = _ring_result_solved(coverage_complete=True)
+            positive_proofdir = os.path.join(rundir, "f_completeness")
+            os.makedirs(positive_proofdir)
+            positive_witness = os.path.join(positive_proofdir, "slice_vdim.json")
+            with open(positive_witness, "wb") as fh:
+                fh.write(b"replayed positive slice witness bytes\n")
+            positive_digest = hashlib.sha256(open(positive_witness, "rb").read()).hexdigest()
+            solved["r4"]["witness"]["sha256"] = positive_digest
+            solved_path = os.path.join(rundir, "solved_ring_result.json")
+            _write_json(solved_path, solved)
+            _write_json(os.path.join(rundir, "solved.json"), {
+                "labels": ["1", "x"], "unit": "1", "N": [], "F": {}, "R": {},
+            })
+            KI.ingest_ring_result(solved_path, rundir)
+            parent = json.load(open(os.path.join(objdir, "SOLVED__R2_999__1.json")))
+            assert parent["window"]["reach"]["completeness"] == "none"
+            assert "completeness" not in parent["grades"]
+            assert "completeness_witness" not in parent["grades"]
+            assert parent["grades"]["slice_completeness"].startswith(
+                "CERTIFIED_COMPLETE_SLICE:")
+            assert "slice_completeness_witness" in parent["grades"]
     finally:
         KI.KB, KI.EVENTS = old_kb, old_events
-    print("kb_ingest_test: C4 release, ingest, idempotence, and tamper rejection pass")
+    print("kb_ingest_test: C4 boundary and positive-F slice/global separation pass")
 
 
 if __name__ == "__main__":

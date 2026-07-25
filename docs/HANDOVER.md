@@ -217,11 +217,16 @@ was paid for with a concrete mistake where not.
 - **Superseded state (ledger T-ASYS4 seq 88):** localized EMPTY migration was a
   registered open question. **C4 ruling (2026-07-24, seq 89):** global replay is
   mandatory; the typed outcome, localized trace replayer, slice-plus-strata admission,
-  schema/ingest/spine gates, and regression test have landed in the working increment. The
+  schema/ingest/spine gates, and regression test landed in the frozen C4 baseline
+  (`01c01c5`). The
   exact 24-ring manifest and two-phase campaign are ready: frozen compute is no-ingest; a
   whole-set barrier validates every result, witness byte hash, and N payload before the
-  single writer releases rules@0.2 and upgrades the KB. Positive localized R4/vdim remains
-  pending.
+  single writer releases rules@0.2 and upgrades the KB. Positive localized R4/vdim has since
+  landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only the main
+  chart plus replayed empty strata; a future genuinely surviving lower stratum stays
+  fail-closed until its general full-ideal child-chart route exists.
+- Frozen 24-ring C4 no-ingest campaign and governed positive-strata replacement campaign —
+  run and validate each as a whole set before any controlled writer changes the KB.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.
@@ -253,6 +258,11 @@ was paid for with a concrete mistake where not.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.
+- Theory-side exact-symbolic design uses 8 GiB physical RAM as a soft pressure
+  profile: prefer Pareto improvements, one exact worker/thread by default, and
+  report justified exceptions. This numeric target does not apply to numerical
+  realization work such as exact diagonalization or tensor networks; those
+  stations declare dimension- and backend-specific resource profiles.
 
 ## 5. First week protocol (suggested)
 
@@ -261,7 +271,7 @@ was paid for with a concrete mistake where not.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.
-3. Pick up the queue at its head (multiplicity D3.2 remainder or the harvest
-   campaign, whichever the lead directs), and before the first substantive
+3. Pick up the queue at its head (the frozen C4 no-ingest campaign, then the
+   governed positive-strata replacement unless the lead redirects), and before the first substantive
    design exchange with the lead, re-read §3's collaboration discipline: one
    question at a time, pressure-test, no canon mid-discussion.

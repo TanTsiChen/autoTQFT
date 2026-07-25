@@ -115,6 +115,91 @@ def validate_ring_result_v1(doc):
     return doc
 
 
+def _validate_pivot_partition(strata, label):
+    """Validate an exhaustive M1/explicit gauge-pivot partition."""
+    if strata["pivots"] != strata["m1_pivots"] + strata["strata_pivots"]:
+        raise jsonschema.ValidationError("%s pivot partition is not exhaustive" % label)
+    if strata["m1_pivots"] != len(strata["m1"]):
+        raise jsonschema.ValidationError("%s M1 pivot count does not match its manifest" % label)
+    if strata["strata_pivots"] != len(strata["strata"]):
+        raise jsonschema.ValidationError("%s stratum count does not match its manifest" % label)
+    m1 = strata["m1"]
+    explicit = [r["pivot"] for r in strata["strata"]]
+    if len(m1) != len(set(m1)) or len(explicit) != len(set(explicit)):
+        raise jsonschema.ValidationError("%s pivot manifests contain duplicates" % label)
+    if set(m1) & set(explicit):
+        raise jsonschema.ValidationError("%s M1 and explicit strata overlap" % label)
+    return explicit
+
+
+def _terminal_f_verdicts(rows):
+    proved = sum(1 for row in rows if row.get("verdict") == "PROVED")
+    disproved = sum(1 for row in rows if row.get("verdict") == "DISPROVED")
+    return {
+        "total": len(rows),
+        "proved": proved,
+        "disproved": disproved,
+        "unresolved": len(rows) - proved - disproved,
+    }
+
+
+def _validate_partition(groups, expected, label):
+    flat = [item for group in groups for item in group]
+    if len(flat) != len(set(flat)) or set(flat) != set(expected):
+        raise jsonschema.ValidationError("%s is not a disjoint exhaustive partition" % label)
+
+
+def _validate_ring_automorphisms(rows, labels, unit, nrows):
+    expected = set(labels)
+    seen = set()
+    nv = {(a, b, c): int(n) for a, b, c, n in nrows}
+    for row in rows:
+        key = tuple(row)
+        if len(row) != len(labels) or set(row) != expected or key in seen:
+            raise jsonschema.ValidationError("F quotient automorphism manifest is not a unique permutation set")
+        seen.add(key)
+        sigma = dict(zip(labels, row))
+        if sigma[unit] != unit:
+            raise jsonschema.ValidationError("F quotient automorphism does not fix the tensor unit")
+        for a in labels:
+            for b in labels:
+                for c in labels:
+                    if nv.get((a, b, c), 0) != nv.get((sigma[a], sigma[b], sigma[c]), 0):
+                        raise jsonschema.ValidationError(
+                            "F quotient automorphism does not preserve the fusion tensor")
+    if tuple(labels) not in seen:
+        raise jsonschema.ValidationError("F quotient automorphism manifest omits the identity")
+    signatures = {
+        a: (
+            a == unit,
+            tuple(sorted(nv.get((a, b, c), 0) for b in labels for c in labels)),
+            tuple(sorted(nv.get((b, a, c), 0) for b in labels for c in labels)),
+        )
+        for a in labels
+    }
+    exhaustive = set()
+
+    def visit(sigma, remaining):
+        if not remaining:
+            exhaustive.add(tuple(sigma[a] for a in labels))
+            return
+        a = remaining[0]
+        for target in labels:
+            if target in sigma.values() or signatures[a] != signatures[target]:
+                continue
+            sigma[a] = target
+            assigned = tuple(sigma)
+            if all(nv.get((x, y, z), 0) ==
+                   nv.get((sigma[x], sigma[y], sigma[z]), 0)
+                   for x in assigned for y in assigned for z in assigned):
+                visit(sigma, remaining[1:])
+            del sigma[a]
+
+    visit({unit: unit}, [a for a in labels if a != unit])
+    if seen != exhaustive:
+        raise jsonschema.ValidationError("F quotient automorphism manifest is not exhaustive")
+
+
 def validate_ring_result(doc):
     """Validate the current ring_result@v2 contract (ring_runner -> ring_pipeline)."""
     jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
@@ -125,18 +210,7 @@ def validate_ring_result(doc):
     if status == "EMPTY":
         proof = pent["proof"]
         strata = proof["strata"]
-        if strata["pivots"] != strata["m1_pivots"] + strata["strata_pivots"]:
-            raise jsonschema.ValidationError("NOCAT proof pivot partition is not exhaustive")
-        if strata["m1_pivots"] != len(strata["m1"]):
-            raise jsonschema.ValidationError("NOCAT proof M1 pivot count does not match its manifest")
-        if strata["strata_pivots"] != len(strata["strata"]):
-            raise jsonschema.ValidationError("NOCAT proof stratum count does not match its manifest")
-        m1 = strata["m1"]
-        explicit = [r["pivot"] for r in strata["strata"]]
-        if len(m1) != len(set(m1)) or len(explicit) != len(set(explicit)):
-            raise jsonschema.ValidationError("NOCAT proof pivot manifests contain duplicates")
-        if set(m1) & set(explicit):
-            raise jsonschema.ValidationError("NOCAT proof M1 and explicit strata overlap")
+        _validate_pivot_partition(strata, "NOCAT proof")
         refs = [proof["slice"]["witness"]["file"]]
         refs += [r["witness"]["file"] for r in strata["strata"]]
         if len(refs) != len(set(refs)):
@@ -144,15 +218,97 @@ def validate_ring_result(doc):
         replays = [proof["slice"]["replay"]] + [r["replay"] for r in strata["strata"]]
         if any(any(v is False for v in replay["checks"].values()) for replay in replays):
             raise jsonschema.ValidationError("NOCAT proof replay contains a failed check")
-    if status == "OK" and pent["status"] == "SOLVED":
+    if pent.get("status") == "SOLVED":
+        if status not in ("OK", "UNRESOLVED") or doc["gate"]["outcome"] != "PROVED":
+            raise jsonschema.ValidationError("SOLVED pentagon output requires a proved ring and a live result lane")
         nsol = pent.get("n_solutions", 0)
         ncert = pent.get("n_certified", 0)
         if nsol < 1 or ncert < 1:
-            raise jsonschema.ValidationError("SOLVED/OK requires at least one certified F-table")
+            raise jsonschema.ValidationError("SOLVED pentagon output requires at least one certified F-table")
         if len(doc["f_classes"]) != nsol:
             raise jsonschema.ValidationError("SOLVED n_solutions does not match f_classes manifest")
         if sum(1 for r in doc["f_classes"] if r.get("verdict") == "PROVED") != ncert:
             raise jsonschema.ValidationError("SOLVED n_certified does not match checker verdicts")
+        r4 = doc["r4"]
+        if r4["extracted"] != nsol:
+            raise jsonschema.ValidationError("R4 slice count does not match SOLVED extraction")
+        localization = r4.get("localization")
+        if localization is not None:
+            if localization["reduced_nvars"] > localization["original_nvars"]:
+                raise jsonschema.ValidationError(
+                    "localized R4 has more reduced variables than original variables")
+            expected_anchor = (
+                localization["reduced_nvars"] == 0 and
+                localization["factor_count"] == 0)
+            if localization["zero_dimensional_anchor"] is not expected_anchor:
+                raise jsonschema.ValidationError(
+                    "localized R4 zero-dimensional anchor is inconsistent")
+        if r4["certified"]:
+            counted = r4.get("vdim_radical", r4.get("vdim"))
+            if r4["dim"] != 0 or counted != nsol or r4["trust"] == "residual":
+                raise jsonschema.ValidationError("R4 certified slice has inconsistent count or trust")
+        if r4["trust"] == "witnessed":
+            if not r4["certified"] or "witness" not in r4 or "replay" not in r4:
+                raise jsonschema.ValidationError("witnessed R4 slice lacks its witness or replay")
+            if r4["replay"]["checks"]["standard_monomials"] != nsol:
+                raise jsonschema.ValidationError("R4 replay count does not match SOLVED extraction")
+        fcomp = doc["f_completeness"]
+        accounting = _terminal_f_verdicts(doc["f_classes"])
+        if fcomp["terminal_verifier"] != accounting:
+            raise jsonschema.ValidationError("global F completeness verifier accounting is inconsistent")
+        coverage = fcomp["coverage"]
+        quotient = fcomp["quotient"]
+        if coverage["certified"]:
+            if accounting["unresolved"] != 0:
+                raise jsonschema.ValidationError("global F coverage has nonterminal verifier rows")
+            if coverage["route"] == "trivial":
+                if r4["trust"] != "theorem" or nsol != 1:
+                    raise jsonschema.ValidationError("trivial global F coverage has nontrivial R4 evidence")
+            else:
+                if coverage["route"] != "main_slice_plus_empty_pivot_strata":
+                    raise jsonschema.ValidationError("global F coverage uses a local-only route")
+                if r4["trust"] != "witnessed" or not r4["certified"]:
+                    raise jsonschema.ValidationError("global F coverage lacks witnessed slice completeness")
+                if "slice" not in coverage or "strata" not in coverage:
+                    raise jsonschema.ValidationError("global F coverage lacks slice or cover evidence")
+                sl = coverage["slice"]
+                if (sl["extracted"] != nsol or sl["witness"] != r4["witness"] or
+                        sl["replay"] != r4["replay"]):
+                    raise jsonschema.ValidationError("global F coverage slice is not bound to R4")
+                _validate_pivot_partition(coverage["strata"], "global F coverage proof")
+                refs = [sl["witness"]["file"]]
+                refs += [row["witness"]["file"] for row in coverage["strata"]["strata"]]
+                if len(refs) != len(set(refs)):
+                    raise jsonschema.ValidationError("global F coverage witness paths are not unique")
+        if quotient["certified"]:
+            if accounting["unresolved"] != 0:
+                raise jsonschema.ValidationError("F quotient has nonterminal verifier rows")
+            proved_ids = [int(row["k"]) for row in doc["f_classes"]
+                          if row.get("verdict") == "PROVED"]
+            if quotient["n_gauge_classes"] != len(quotient["gauge_classes"]):
+                raise jsonschema.ValidationError("F quotient gauge-class count is inconsistent")
+            if quotient["n_orbits"] != len(quotient["orbits"]):
+                raise jsonschema.ValidationError("F quotient orbit count is inconsistent")
+            _validate_partition(quotient["gauge_classes"], proved_ids, "F gauge classes")
+            _validate_partition(quotient["orbits"], proved_ids, "F equivalence orbits")
+            orbit_sets = [set(group) for group in quotient["orbits"]]
+            if any(not any(set(group) <= orbit for orbit in orbit_sets)
+                   for group in quotient["gauge_classes"]):
+                raise jsonschema.ValidationError("F equivalence orbit splits a gauge class")
+            obj = doc["object"]
+            _validate_ring_automorphisms(
+                quotient["automorphisms"], obj["labels"], obj["unit"], obj["N"])
+            if quotient["route"] == "trivial":
+                if (quotient["trust"] != "theorem" or not coverage["certified"] or
+                        coverage["route"] != "trivial" or nsol != 1):
+                    raise jsonschema.ValidationError("inconsistent trivial F quotient certificate")
+            elif (quotient["route"] != "exact_aut_gauge_orbits" or
+                  quotient["trust"] != "exact_checker"):
+                raise jsonschema.ValidationError("unsupported F quotient certificate route")
+        expected_complete = coverage["certified"] and quotient["certified"]
+        if fcomp["certified"] is not expected_complete:
+            raise jsonschema.ValidationError(
+                "overall F completeness does not equal coverage plus quotient completeness")
     if status == "OK" and pent["status"] == "F_PRESENT" and pent.get("n_certified") != 1:
         raise jsonschema.ValidationError("F_PRESENT/OK requires the supplied F-table to be certified")
     if status == "OK" and pent["status"] == "FULL_DATA":

@@ -21,6 +21,7 @@ Usage:
 
 Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype/jl)
       JULIA_BIN             julia executable (default: julia); JULIA_DEPOT_PATH passes through
+      JULIA_SYSIMAGE        optional Manifest-matched sysimage (passed through as Julia -J)
       KB_DIR                ingest target override (kb_ingest); ANYONWIKI_DIR enables the optional
                             answer-key closed-loop grade (production runs leave it unset)
 """
@@ -102,6 +103,17 @@ def run_one(spec_path, rundir, budget, julia, project):
         try:
             prev = db_schema.validate_ring_result(json.load(open(rpath)))
             if prev["pipeline_status"] in TERMINAL:
+                solved = prev.get("pentagon", {}).get("status") == "SOLVED"
+                fcomp = prev.get("f_completeness", {})
+                wants_coverage = os.environ.get(
+                    "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1"
+                wants_complete = os.environ.get(
+                    "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"
+                coverage_open = not fcomp.get("coverage", {}).get("certified", False)
+                quotient_open = not fcomp.get("certified", False)
+                if solved and ((wants_coverage and coverage_open) or
+                               (wants_complete and quotient_open)):
+                    raise ValueError("resume requests a stronger global F claim")
                 ing = (rpath, outdir) if prev["pipeline_status"] in ("OK", "EMPTY") else None
                 return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
         except (jsonschema.ValidationError, ValueError):
@@ -111,8 +123,11 @@ def run_one(spec_path, rundir, budget, julia, project):
     except jsonschema.ValidationError as e:
         return out("INPUT_INVALID", ring, quarantine=("INPUT_INVALID", e.message))
     os.makedirs(outdir, exist_ok=True)
-    cmd = [julia, "--project=%s" % project, os.path.join(_HERE, "jl", "ring_runner.jl"),
-           os.path.abspath(spec_path), os.path.abspath(outdir)]
+    cmd = [julia]
+    if os.environ.get("JULIA_SYSIMAGE"):
+        cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
+    cmd += ["--project=%s" % project, os.path.join(_HERE, "jl", "ring_runner.jl"),
+            os.path.abspath(spec_path), os.path.abspath(outdir)]
     with open(os.path.join(outdir, "runner.log"), "w") as log:   # log = human debris, never data
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
         with _LOCK:
@@ -190,6 +205,10 @@ def main():
     summary = {"schema": "ring_pipeline_run@v1", "n_specs": len(specs), "counts": counts,
                "rows": [rows[sp] for sp in specs],         # submission order: deterministic summary
                "jobs": jobs, "jobs_requested": args.jobs, "budget_seconds": args.budget,
+               "global_f_coverage_requested":
+                   os.environ.get("AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
+               "global_f_completeness_requested":
+                   os.environ.get("AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
                "peak_child_rss_gb": peak_gb,               # advisory; never trust-chain
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:

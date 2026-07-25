@@ -67,10 +67,66 @@ tail: classifier verdicts -> R4 -> R3 (gauge-class kernel invariants -> spine de
 - **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
   (budget/frontier walls) are honest, resumable lanes — never silent drops.
 
-Completions are a **set** with a completeness certificate (R4): "all k completions" is a claim the
-pipeline proves, not asserts. The KB records parent -> children.
+Completions are a **set** with two separate proof obligations. R4 counts the solutions in one
+declared gauge chart; global F completeness proves that the chart cover reaches every
+nondegenerate solution. "All k completions" is a claim the pipeline proves, not asserts. The KB
+records parent -> children.
 
-### R4 under the presolve knife: localized completeness (design, 2026-07-24; implementation pending)
+### Positive-F completeness: slice count is not global coverage
+
+For the multiplicity-free gauge torus, `gauge_fixed_keys` selects independent rows of the
+integer gauge-character matrix. Over an algebraically closed field, the resulting monomial map
+onto those independent characters is surjective even when the selected character sublattice has
+finite index. Therefore every solution on which all selected pivot coordinates are nonzero can
+be moved to the main slice `pivot=1`. This statement does not cover a solution with a zero
+non-M1 pivot: gauge rescaling preserves whether an individual F-symbol is zero.
+
+The artifact contract consequently separates:
+
+- `r4.scope=main_gauge_slice`: a local count only. `trust=witnessed` additionally means that the
+  vdim witness was replayed independently, but does not enlarge the scope.
+- `f_completeness.coverage.scope=all_nondegenerate_gauge_orbits`: a surjective-coverage claim.
+  It is certified only when the slice count replays, every extracted point has a terminal
+  exact-verifier verdict, and the gauge cover is exhaustive.
+- `f_completeness.quotient`: the separate exactly-once claim under
+  `equivalence@v1 = Aut(N) semidirect Gauge`. Overall `f_completeness.certified` is true iff both
+  coverage and quotient are certified. A complete cover with an unattached quotient remains
+  incomplete catalogue evidence.
+
+The current coverage fast path uses `main_slice_plus_empty_pivot_strata`. Pivots in the M1 set
+are nonzero on every category. For each remaining pivot, a replayed emptiness identity for the
+bubble-nondegenerate pivot-zero locus proves that no valid category was missed. These stratum
+systems may fix an independent basis of gauge characters represented by M1-backed coordinates:
+because those coordinates are globally nonzero, the partial slice still reaches every
+nondegenerate gauge orbit. The product-zero certificate may cover the union in one identity.
+The deterministic `auto` policy uses per-pivot systems for at most two residual pivots and tries
+the product first for three or more; the artifact records both the requested policy and the
+effective cover. If any locus survives or remains undecided, the result stays `main_slice_only`;
+it is not a negative theorem and it is not global coverage.
+
+The exact quotient path partitions terminally certified F tables first by zero pattern and the
+complete integer-left-kernel monomial invariants of the gauge-character matrix, then by the
+exhaustively enumerated unit-fixing automorphism group `Aut(N)`. Immutable exact signatures are
+hash-indexed; hash collisions still invoke exact QQBar equality. The artifact records the
+gauge-class partition, automorphism manifest, and final orbit partition. The Python boundary
+independently checks both partitions, verifies every listed permutation against the fusion tensor,
+and re-enumerates `Aut(N)` to reject an omitted automorphism.
+
+The general fallback is a deterministic zero/nonzero chart tree. Each child records its complete
+premise history; zero and nonzero children are disjoint and exhaustive. A nonzero child may
+normalize an independent gauge coordinate, while a zero child may use only gauge characters that
+remain nonzero on that stratum. Every surviving child solves the **full chart ideal** (or a
+localized reduced ideal with a bidirectionally replayed elimination trace). Generator cores may
+prune an empty child but never enumerate a nonempty one. Exact tables are checker-certified and
+then quotient-deduplicated across charts and fusion-ring automorphisms with explicit witnesses.
+
+Until a positive-completeness ruleset is released, KB ingest retains R4 only as
+`grades.slice_completeness`; it must not populate the global completeness grade or a witnessed
+global window. `AUTOTQFT_GLOBAL_F_COVERAGE=1` is the current strict coverage test mode;
+`AUTOTQFT_GLOBAL_F_COMPLETENESS=1` additionally requires the exact equivalence quotient and fails
+closed whenever either layer remains open.
+
+### R4 under the presolve knife: localized completeness (implemented 2026-07-24)
 
 The pointed-sector knife (Presolve.jl unit-binomial rule) enumerates solutions of the pentagon
 ideal **localized at the unit variables** U = {1x1-admissible-block F-symbols}. The plain
@@ -83,36 +139,41 @@ branches counted by vdim), so the certificate MIGRATES to the reduced ring via t
    saturation removes today).
 2. **Exactness chain** — every knife elimination (solitary-linear or unit-binomial) is a
    bijective solution-set transformation over the localization, realized constructively by the
-   reverse trace; denominator clearing multiplies generators by unit monomials, so the cleared
-   reduced ideal J on the kept variables satisfies V(J) ⊇ (localized variety), with equality for
-   J_sat = J : (∏ kept units)^∞.
-3. **Certificate on the reduced ring** — completeness = `vdim(J_sat) == #distinct reduced
-   solutions`, computed where it is affordable (R6_012: 264 variables instead of 2979). Same
-   radicality caveat as the plain method: equality certifies; inequality degrades to
-   not-certified-here, never to a silent claim.
-4. **Per-solution trust unchanged** — every extended solution is checker-certified
-   individually; a zero under a negative trace exponent marks the candidate spurious (V(J)
-   minus V(J_sat) debris) and it is dropped, counted in the log, never certified.
+   reverse trace. Denominator clearing multiplies generators only by M1-unit monomials. The
+   implementation propagates the nonvanishing of **every original** M1-backed 1x1 coordinate
+   through the entire trace; it does not assume that multiplying only the units which survived
+   presolve is sufficient.
+3. **Sparse Rabinowitsch model** — after common monomial factors and scalar duplicates are removed,
+   let `p_1,...,p_r` be the final nonvanishing conditions in kept coordinates. The polynomial
+   ideal `K = <J, z_1 p_1 - 1, ..., z_r p_r - 1>` is scheme-isomorphic to the required
+   localization, with each `z_i` uniquely determined. Separate inverse variables avoid expanding
+   a potentially exponential product.
+4. **Certificate on the reduced ring** — completeness is
+   `vdim(K) == #distinct localized solutions`. The witness binds the trace, independently rebuilds
+   `J` and every `p_i` from `N`, checks the Groebner/cofactor identities and Buchberger criterion,
+   and re-derives the standard-monomial count without a Groebner engine. Direct vdim equality is
+   witnessed; a radical-only equality is still engine-cited and cannot support global admission.
+5. **Per-solution trust unchanged** — every extended solution is checker-certified
+   individually; a zero under a negative trace exponent marks the candidate spurious, and any
+   table with a zero M1-backed 1x1 coordinate is dropped before counting. Neither case can remove
+   a fusion category.
 
-Implementation increment: the localized EMPTY witness/replayer has landed under C4 (below);
-the presolve-aware positive `pentagon_completeness` path remains pending (build J in the reduced
-ring, saturate by the kept-unit product, vdim there). Positive-completeness witnesses must also
-hash-bind the knife parameters + trace so the replayer rebuilds J deterministically. Trust
-ordering (corrected 2026-07-24 — an earlier phrasing wrongly called the engine count
-"trusted"): the trust terminus is the KNIFE-BOUND WITNESS REPLAY (the replayer rebuilds J
-from N + knife parameters + trace hash and re-derives the count engine-free); until that
-witness class lands, Singular's reduced-ring vdim is an **engine-cited residual** (same
-class as the full-system T1 residual, same closure path), and msolve's parametrization
-degree is **untrusted corroboration**. witness-replayed > engine-cited >
-untrusted-corroboration — the repo-wide trust vocabulary, unchanged by the knife. Scale card before coding it: J_sat Groebner cost at the reduced size is unread
-— one bounded probe first; if walled, completeness defers honestly while per-solution
-certificates still land. Known property, not a bug: knife floors are greedy-order-dependent
+Trust ordering remains witness-replayed > engine-cited > untrusted-corroboration. The current
+20-ring structural audit found at most three final localization factors with at most six terms,
+even though intermediate traces contained non-monomial eliminated-unit expressions. A medium
+99-to-26-variable case used one factor, enumerated 20 points, and emitted/replayed the certificate
+at about 1.52 GiB peak RSS. A historical 106-variable extractor wall reduced to 21 variables plus
+three inverse variables, produced 64 checker-certified points and four exact
+`Aut(N) semidirect Gauge` orbits at about 1.61 GiB peak RSS. These are engineering scale cards,
+not admission evidence for an unreleased campaign.
+
+Known property, not a bug: knife floors are greedy-order-dependent
 (R3_003: 64->19 linear-only vs 64->27 with units enabled — different fixpoints, identical
 certified content), so the floor is an engineering number, never a semantic one.
 
 ### C4: proof admission for localized EMPTY (ruled and implemented 2026-07-24)
 
-Write `I` for the UNGAUGED pentagon ideal, `U` for the M1-backed 1x1-block variables,
+Write `I` for the ungauged pentagon ideal, `U` for the M1-backed 1x1-block variables,
 `P` for the gauge pivots, `J` for the denominator-cleared reduced ideal, and `Lambda`
 for the product of the kept variables used by the localization. Two global proof routes
 are admissible:
@@ -121,9 +182,11 @@ are admissible:
 2. **Gauge-slice route (the current production route):**
    - replay `1 in J`, or `Lambda^s in J` when saturation is required;
    - pivots in `P intersect U` are nonzero by M1;
-   - for every pivot in `P minus U`, replay emptiness of the UNGAUGED
-     `{pentagon, pivot=0, bubble!=0}` locus. Bubble nondegeneracy is conservative but sound:
-     every genuine category lies in it.
+   - for every pivot in `P minus U`, replay emptiness of
+     `{pentagon, pivot=0, bubble!=0}` on either the ungauged system or a globally covering
+     partial gauge slice that fixes only independent M1-backed coordinates. The frozen C4
+     manifest uses the latter. Bubble nondegeneracy is conservative but sound: every genuine
+     category lies in it.
 
 For the knife route the witness stores the exact elimination trace in original variable
 indexing. The replayer independently rebuilds the original generators from `N`, verifies every
@@ -131,6 +194,18 @@ solitary-linear or M1-unit-binomial elimination, checks that every Laurent denom
 unit, reconstructs and hash-binds `J`, then checks the membership identity. Thus a presolve
 contradiction may prove EMPTY only through the same replayed identity; the raw flag never
 promotes itself.
+
+The C4 EMPTY route may use a smaller kept-unit saturation element: proving that broader open set
+empty is conservative and therefore sound. Positive enumeration cannot use that shortcut; its
+Rabinowitsch witness reconstructs the images of all original M1-backed coordinates exactly.
+
+The bounded proposer may find the identity on a generator core `K subset J`. This is sound only
+in the EMPTY direction: `Lambda^s in K` implies `Lambda^s in J`. The emitted sparse cofactor row
+uses indices in the **complete** generator list, the hash binds that complete list, and replay
+checks the identity against every generator rebuilt from `N`. A core miss is `UNRESOLVED`, and a
+core solution says nothing about a solution of the full ideal. Positive F-symbol enumeration,
+dimension, vdim, and decomposition therefore remain full-ideal operations on every nonempty
+chart.
 
 The typed boundary is:
 
@@ -148,10 +223,34 @@ definitive coverage until re-certified under C4.
 
 The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep. The
 `c4_nocat_v1` manifest fixes all 24 ring/spec/N-payload identities and a serial resource
-envelope. `ops launch nocat` snapshots `HEAD` and runs with ingestion disabled. Harvest is
+envelope, including one worker thread. `ops launch nocat` scrubs ambient solver and diagnostic
+variables, pins Julia and BLAS/OpenMP to that single thread, snapshots `HEAD`, and runs with
+ingestion disabled. Harvest is
 refused unless all 24 current-contract artifacts are present exactly once and every witness hash,
 global pivot manifest, and N payload passes validation; only then does the single writer append
 rules@0.2 and upgrade the entries. Resume uses the same snapshot and run directory.
+
+## Exact-theory reference-machine pressure profile
+
+Exact-symbolic theory stations are designed under a soft 8 GiB physical-RAM reference profile.
+This is a pressure test for algorithm and object-lifetime quality, not a hard scientific gate:
+
+- prefer Pareto improvements in wall time and peak RSS; do not accept a substantial stable
+  slowdown for a small memory saving;
+- remove dense sparse-data encodings, repeated full systems, quadratic queues, and overlapping
+  proposal/replay working sets before considering time-for-space exchanges;
+- use one exact worker and one within-worker thread as the baseline; admit additional ring
+  processes only from measured per-worker RSS and a host reserve;
+- target roughly 5.5--6 GiB for a large reference worker when practical, and record justified
+  exceptions with both time and memory;
+- keep operational watchdog limits host- and campaign-specific. A resource kill is a resumable
+  verdict, never evidence about the mathematical claim.
+
+This numeric reference applies only to the theory-side exact-symbolic pipeline. Numerical
+realization tasks, including exact diagonalization and tensor networks, declare separate resource
+profiles from Hilbert-space dimension, sparsity, target eigenpairs, bond dimension, precision, and
+hardware backend. They inherit the general correctness, isolation, telemetry, and admission rules,
+not the 8 GiB number.
 
 ## Modes
 

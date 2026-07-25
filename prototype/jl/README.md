@@ -34,6 +34,16 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - `gate_test.jl` — rung-0 intake-gate tests: `verify_based_ring` verdicts, solver fail-closed behaviour, PROVED-path regression.
 - `c4_test.jl` — engine-empty-is-candidate regression, plain and presolve-localized global
   NOCAT admission, M1/strata partition, spine gate, and tampered-trace rejection.
+- `positive_completeness_test.jl` — locks the distinction between main-slice R4 and global
+  positive-F coverage, including replayed vdim, replayed pivot-zero strata, bounded-ladder miss,
+  nonterminal-verifier negative controls, and a presolve-localized positive-vdim witness whose
+  Rabinowitsch factors are independently reconstructed (including a tampered-factor negative
+  control). `ring_runner` enables the coverage fast path with
+  `AUTOTQFT_GLOBAL_F_COVERAGE=1`; the stronger
+  `AUTOTQFT_GLOBAL_F_COMPLETENESS=1` also requires an exact equivalence@v1 quotient certificate.
+  Positive-strata certification defaults to a deterministic `auto` cover: per-pivot for at most
+  two residual non-M1 pivots, product-first with independently replayable per-pivot fallback
+  otherwise. C4 retains its separately manifest-bound cover policy.
 - `Project.toml` / `Manifest.toml` — the pinned environment (Nemo/Hecke/Calcium via FLINT), for
   reproducible certificates.
 - Input: JSON specs from `../export_spec.py` (Python recognition → {rat} | {minpoly, re, im} per symbol).

@@ -16,6 +16,15 @@ import kb_ingest
 
 SCHEMA = "nocat-recert-manifest@v1"
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+ALGORITHM_KEYS = {
+    "pentagon_engine", "pentagon_presolve", "presolve_m1_units",
+    "presolve_budget_seconds", "c4_certificate_first", "c4_candidate_search",
+    "c4_candidate_window", "c4_candidate_window_min_generators",
+    "c4_bounded_gb", "c4_slice_degree_bounds", "c4_strata_degree_bounds",
+    "c4_strata_gauge", "c4_strata_cover", "c4_generator_core",
+    "c4_generator_core_threshold", "c4_witness_smax",
+    "c4_unbounded_fallback",
+}
 
 
 def _n_object(spec):
@@ -32,15 +41,59 @@ def _payload_sha(obj):
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
+def _positive_ladder(value):
+    return (isinstance(value, list) and value and
+            all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in value) and
+            value == sorted(set(value)))
+
+
+def _validate_algorithm(execution):
+    """The recertification algorithm is part of the frozen experiment, not ambient shell state."""
+    alg = execution.get("algorithm")
+    if not isinstance(alg, dict) or set(alg) != ALGORITHM_KEYS:
+        raise ValueError("manifest must declare the complete C4 algorithm policy")
+    if (alg["pentagon_engine"] != "singular" or alg["pentagon_presolve"] is not True or
+            alg["presolve_m1_units"] is not True or
+            not isinstance(alg["presolve_budget_seconds"], int) or
+            isinstance(alg["presolve_budget_seconds"], bool) or
+            alg["presolve_budget_seconds"] <= 0 or
+            alg["c4_certificate_first"] is not True or
+            alg["c4_candidate_search"] != "adaptive_term_count" or
+            not isinstance(alg["c4_candidate_window"], int) or
+            isinstance(alg["c4_candidate_window"], bool) or
+            alg["c4_candidate_window"] <= 0 or
+            not isinstance(alg["c4_candidate_window_min_generators"], int) or
+            isinstance(alg["c4_candidate_window_min_generators"], bool) or
+            alg["c4_candidate_window_min_generators"] <= 0 or
+            alg["c4_bounded_gb"] != "std" or
+            not _positive_ladder(alg["c4_slice_degree_bounds"]) or
+            not _positive_ladder(alg["c4_strata_degree_bounds"]) or
+            alg["c4_strata_gauge"] != "m1_basis" or
+            alg["c4_strata_cover"] != "product_then_pivots" or
+            alg["c4_generator_core"] != "term_count_geometric_prefix" or
+            not isinstance(alg["c4_generator_core_threshold"], int) or
+            isinstance(alg["c4_generator_core_threshold"], bool) or
+            alg["c4_generator_core_threshold"] <= 0 or
+            not isinstance(alg["c4_witness_smax"], int) or
+            isinstance(alg["c4_witness_smax"], bool) or
+            alg["c4_witness_smax"] <= 0 or
+            alg["c4_unbounded_fallback"] is not False):
+        raise ValueError("manifest C4 algorithm policy is unsupported or unbounded")
+    return alg
+
+
 def load_manifest(path):
     doc = json.load(open(path))
     if doc.get("schema") != SCHEMA or doc.get("ruleset") != kb_ingest.RULESET:
         raise ValueError("manifest schema or target ruleset is not current")
     execution = doc.get("execution", {})
-    if (execution.get("jobs") != 1 or execution.get("ingest") is not False or
+    if (execution.get("jobs") != 1 or execution.get("threads_per_worker") != 1 or
+            execution.get("ingest") is not False or
             execution.get("budget_seconds", 0) <= 0 or
             execution.get("mem_envelope_gb", 0) <= 0):
-        raise ValueError("manifest must specify a serial, budgeted, no-ingest compute phase")
+        raise ValueError("manifest must specify a single-threaded, serial, budgeted, "
+                         "no-ingest compute phase")
+    _validate_algorithm(execution)
     rows = doc.get("rings", [])
     rings = [r.get("ring") for r in rows]
     specs = [r.get("spec") for r in rows]

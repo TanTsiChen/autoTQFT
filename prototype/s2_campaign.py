@@ -68,7 +68,9 @@ def _done_keys(results, mode):
 
 _CHILDREN = {}                                             # pid -> key (watchdog registry)
 _MEM_KILLED = set()                                        # pids the watchdog terminated
+_PEAK_RSS_KB = {}                                          # sampled per-child peak, advisory only
 _LOCK = threading.Lock()
+_WATCHDOG_POLL_S = 5
 
 
 def _avail_gb():
@@ -90,7 +92,7 @@ def _avail_gb():
 def _watchdog(env_gb, floor_gb, admission):
     """rule 9a: per-child RSS envelope -> kill into MEM_BUDGET; global floor -> pause admission."""
     while True:
-        time.sleep(15)
+        time.sleep(_WATCHDOG_POLL_S)
         with _LOCK:
             pids = list(_CHILDREN)
         if pids:
@@ -101,6 +103,8 @@ def _watchdog(env_gb, floor_gb, admission):
                     parts = line.split()
                     if len(parts) == 2:
                         pid, rss_kb = int(parts[0]), int(parts[1])
+                        with _LOCK:
+                            _PEAK_RSS_KB[pid] = max(_PEAK_RSS_KB.get(pid, 0), rss_kb)
                         if env_gb and rss_kb / (1 << 20) > env_gb:
                             with _LOCK:
                                 _MEM_KILLED.add(pid)
@@ -131,6 +135,7 @@ def run_item(spec, mode, code, budget, julia, project, admission=None):
         cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
     errtail = ""
+    out_s = err_s = ""
     if admission is not None:
         admission.wait()                                   # rule 9a: global floor pauses admission
     proc = subprocess.Popen(cmd, cwd=code, env=env,
@@ -146,20 +151,29 @@ def run_item(spec, mode, code, budget, julia, project, admission=None):
             errtail = (err_s or out_s or "")[-400:]        # the diagnosis must survive the child
     except subprocess.TimeoutExpired:
         proc.kill()
-        proc.communicate()
+        out_s, err_s = proc.communicate()
         status = "TIMEOUT_BUDGET"
     finally:
         with _LOCK:
             _CHILDREN.pop(proc.pid, None)
+            peak_rss_kb = _PEAK_RSS_KB.pop(proc.pid, 0)
     rows = []
     if os.path.exists(frag):
         for line in open(frag):
             if line.strip():
-                rows.append(line.rstrip("\n"))
+                row = json.loads(line)
+                if peak_rss_kb:
+                    row["sampled_peak_rss_gb"] = round(peak_rss_kb / (1 << 20), 3)
+                rows.append(json.dumps(row, sort_keys=True))
         os.unlink(frag)
     if status != "OK":
-        rows.append(json.dumps({_KEY[mode]: key, "kind": _TKIND[mode], "status": status,
-                                "budget_s": budget, "detail": errtail}, sort_keys=True))
+        combined_tail = ((out_s or "")[-1200:] + "\n" + (err_s or "")[-1200:]).strip()
+        errtail = errtail or combined_tail
+        row = {_KEY[mode]: key, "kind": _TKIND[mode], "status": status,
+               "budget_s": budget, "detail": errtail}
+        if peak_rss_kb:
+            row["sampled_peak_rss_gb"] = round(peak_rss_kb / (1 << 20), 3)
+        rows.append(json.dumps(row, sort_keys=True))
     return key, rows, status
 
 

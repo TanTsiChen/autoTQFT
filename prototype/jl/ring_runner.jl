@@ -1,7 +1,8 @@
 #!/usr/bin/env julia
 # ring_runner: the Julia loop body of ring_pipeline (docs/design/ring-pipeline.md) -- ONE ring end to
 # end IN PROCESS: rung-0 gate -> verify the PRESENT layers -> solve the MISSING layers (pentagon ->
-# certify each F -> R4 completeness -> gauge classes -> hexagons per certified F -> classify each R)
+# certify each F -> main-slice R4 -> global F completeness -> gauge classes ->
+# hexagons per certified F -> classify each R)
 # -> ONE ring_result@v2 artifact.  stdout is human narration only; ring_result.json is the data
 # (mechanization rule: logs are never data carriers).
 # Lanes: N-only (solve both layers) | N+F (certify F, solve R) | N+F+R (verify-only ladder).
@@ -31,7 +32,12 @@ function main(specpath, outdir)
         # advisory engineering telemetry (budget calibration / scaling curves / upgrade baselines);
         # NEVER part of the trust chain, and deliberately free of machine/user identifiers
         "env" => Dict("julia" => string(VERSION), "arch" => string(Sys.ARCH),
-                      "cpu_threads" => Sys.CPU_THREADS, "engine_pin" => "prototype/jl Project+Manifest"),
+                      "cpu_threads" => Sys.CPU_THREADS,
+                      "engine_pin" => "prototype/jl Project+Manifest",
+                      "global_f_coverage_requested" =>
+                          get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
+                      "global_f_completeness_requested" =>
+                          get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"),
         "budget_s" => tryparse(Float64, get(ENV, "RING_BUDGET_S", "")),   # window stamp source
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
@@ -116,8 +122,14 @@ function main(specpath, outdir)
             return emit("UNRESOLVED")
         elseif outcome isa Solve.PentagonEmptyCandidate
             proofdir = joinpath(outdir, "nocat")
+            function c4progress(stage, event; extra...)
+                hb("nocat_certificate_" * stage, event; extra...)
+            end
+            hb("nocat_certificate", "start")
             tc = @elapsed admitted = Solve.certify_no_categorification(
-                labels, unit, Nc, outcome, proofdir)
+                labels, unit, Nc, outcome, proofdir; progress = c4progress)
+            hb("nocat_certificate", "done";
+               admitted = admitted isa Solve.PentagonProvedEmpty)
             if admitted isa Solve.PentagonProvedEmpty
                 res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
                                        "seconds" => round(ts, digits = 2),
@@ -151,26 +163,124 @@ function main(specpath, outdir)
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2),
                                "solver_evidence" => outcome.evidence)
-        ncert > 0 || return emit("UNRESOLVED")
-        wd = get(ENV, "WITNESS_DIR", "")                   # inline witness@v1 emission (step 5)
-        wp = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "r4.json"))
+        if ncert == 0
+            res["pentagon"]["status"] = "UNRESOLVED"
+            res["pentagon"]["reason"] =
+                "no extracted pentagon point received a positive exact-verifier verdict"
+            return emit("UNRESOLVED")
+        end
+        coverage_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
+        completeness_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+        request_coverage = coverage_mode == "1" || completeness_mode == "1"
+        fconfig_valid = coverage_mode in ("0", "1") &&
+                        completeness_mode in ("0", "1")
+        proofdir = joinpath(outdir, "f_completeness")
+        wd = get(ENV, "WITNESS_DIR", "")                   # optional local slice witness
+        wp = if request_coverage
+            mkpath(proofdir)
+            joinpath(proofdir, "slice_vdim.json")
+        elseif isempty(wd)
+            nothing
+        else
+            d = joinpath(wd, ring)
+            mkpath(d)
+            joinpath(d, "r4.json")
+        end
         println("stage: R4 completeness start (", length(sols), " solutions)"); flush(stdout)
         hb("r4_completeness", "start"; n = length(sols))
-        tr = @elapsed cert = Solve.pentagon_completeness(labels, unit, Nc, length(sols); witness = wp)
+        tr = @elapsed cert = Solve.pentagon_completeness(
+            labels, unit, Nc, length(sols);
+            witness = wp, proof_context = outcome.proof_context)
         hb("r4_completeness", "done"; certified = get(cert, "certified", nothing))
         cert["seconds"] = round(tr, digits = 2)
-        res["r4"] = cert                                   # completeness: "these k are ALL" is proved, not asserted
+        # R4 is deliberately local: it counts the main transverse gauge slice only.
+        # Global coverage is a separate certificate below.
+        verdicts = String[String(r["verdict"]) for r in res["f_classes"]]
+        accounting = Dict{String,Any}(
+            "total" => length(verdicts),
+            "proved" => count(==("PROVED"), verdicts),
+            "disproved" => count(==("DISPROVED"), verdicts),
+            "unresolved" => count(v -> !(v in ("PROVED", "DISPROVED")), verdicts))
+        coverage = Dict{String,Any}(
+            "scope" => "all_nondegenerate_gauge_orbits",
+            "certified" => false, "route" => "main_slice_only",
+            "reason" => fconfig_valid ?
+                        "global gauge-orbit coverage was not requested" :
+                        "invalid global F coverage/completeness setting")
+        if request_coverage || isempty(Solve.pentagon_keys(labels, unit, Nc))
+            function coverage_progress(stage, event; extra...)
+                hb("f_coverage_" * stage, event; extra...)
+            end
+            hb("f_coverage", "start")
+            tf = @elapsed coverage = Solve.certify_positive_coverage(
+                labels, unit, Nc, cert, accounting, proofdir;
+                progress = coverage_progress)
+            hb("f_coverage", "done";
+               certified = get(coverage, "certified", false),
+               route = get(coverage, "route", "main_slice_only"),
+               seconds = round(tf, digits = 2))
+        end
+        if request_coverage && get(cert, "witness", nothing) isa Dict &&
+           haskey(cert["witness"], "file")
+            cert["witness"]["file"] =
+                joinpath(basename(proofdir), String(cert["witness"]["file"]))
+        end
+        res["r4"] = cert
         certidx = [Int(r["k"]) for r in res["f_classes"] if r["verdict"] == "PROVED"]
-        if !isempty(certidx)                               # R3c: gauge classes of the certified tables
+        quotient = Dict{String,Any}(
+            "scope" => "catalogue_entries",
+            "equivalence" => "equivalence@v1:Aut(N)_semidirect_Gauge",
+            "certified" => false, "route" => "pending",
+            "reason" => "the exact Aut(N)-by-gauge quotient did not close")
+        if !isempty(certidx) && accounting["unresolved"] == 0
             ks = Solve.pentagon_keys(labels, unit, Nc)
-            tg = @elapsed classes = GaugeClasses.classify_tables([sols[i] for i in certidx], ks, labels, unit, Nc)
-            cls = [[certidx[i] for i in c] for c in classes]
-            res["gauge"] = Dict("n_classes" => length(cls), "classes" => cls, "seconds" => round(tg, digits = 2))
+            tg = @elapsed q = GaugeClasses.classify_orbits(
+                [sols[i] for i in certidx], ks, labels, unit, Nd)
+            cls = [[certidx[i] for i in c] for c in q["classes"]]
+            orbits = [[certidx[i] for i in orbit] for orbit in q["orbits"]]
+            res["gauge"] = Dict(
+                "scope" => "certified_f_tables",
+                "certified" => get(q, "certified", false),
+                "method" => q["method"],
+                "n_classes" => length(cls), "classes" => cls,
+                "n_orbits" => length(orbits), "orbits" => orbits,
+                "automorphisms" => q["automorphisms"],
+                "seconds" => round(tg, digits = 2))
             byk = Dict(k => ci for (ci, c) in enumerate(cls) for k in c)
             for r in res["f_classes"]
                 haskey(byk, Int(r["k"])) && (r["gauge_class"] = byk[Int(r["k"])])
             end
+            if get(q, "certified", false)
+                trivial = isempty(ks) && length(certidx) == 1
+                quotient = Dict{String,Any}(
+                    "scope" => "catalogue_entries",
+                    "equivalence" => "equivalence@v1:Aut(N)_semidirect_Gauge",
+                    "certified" => true,
+                    "route" => trivial ? "trivial" : "exact_aut_gauge_orbits",
+                    "reason" => trivial ?
+                                "the unique trivial table is the unique equivalence@v1 orbit" :
+                                "exact gauge signatures and exhaustive Aut(N) partition all certified tables",
+                    "trust" => trivial ? "theorem" : "exact_checker",
+                    "n_gauge_classes" => length(cls), "n_orbits" => length(orbits),
+                    "gauge_classes" => cls, "orbits" => orbits,
+                    "automorphisms" => q["automorphisms"])
+            else
+                quotient["reason"] =
+                    "an Aut(N) image is absent from the extracted certified table set"
+            end
         end
+        overall = get(coverage, "certified", false) &&
+                  get(quotient, "certified", false)
+        res["f_completeness"] = Dict{String,Any}(
+            "scope" => "all_catalogue_entries_under_equivalence_v1",
+            "certified" => overall,
+            "reason" => overall ?
+                        "global coverage and the equivalence@v1 quotient are certified" :
+                        (!get(coverage, "certified", false) ?
+                         "global gauge-orbit coverage is incomplete" :
+                         "gauge-orbit coverage is complete but quotient completeness is pending"),
+            "coverage" => coverage, "quotient" => quotient,
+            "terminal_verifier" => accounting)
         ftabs = sols
     end
 
@@ -221,6 +331,16 @@ function main(specpath, outdir)
             hc["f_k"] = k
             push!(get!(res, "hex_completeness", Any[]), hc)
         end
+    end
+    coverage_request = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
+    completeness_request = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+    if !(coverage_request in ("0", "1")) ||
+       !(completeness_request in ("0", "1")) ||
+       (coverage_request == "1" && haskey(res, "f_completeness") &&
+        !get(res["f_completeness"]["coverage"], "certified", false)) ||
+       (completeness_request == "1" && haskey(res, "f_completeness") &&
+        !get(res["f_completeness"], "certified", false))
+        return emit("UNRESOLVED")
     end
     emit("OK")
 end

@@ -14,7 +14,7 @@
  ],
  "additionalProperties": false,
  "$defs": {
-  "witness_ref": {
+  "empty_witness_ref": {
    "type": "object",
    "required": ["file", "kind", "sha256"],
    "additionalProperties": false,
@@ -27,7 +27,20 @@
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
    }
   },
-  "replay": {
+  "vdim_witness_ref": {
+   "type": "object",
+   "required": ["file", "kind", "sha256"],
+   "additionalProperties": false,
+   "properties": {
+    "file": {
+     "type": "string",
+     "pattern": "^(?!/)(?!.*\\.\\.)[^\\u0000]+$"
+    },
+    "kind": {"const": "vdim"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+   }
+  },
+  "empty_replay": {
    "type": "object",
    "required": ["replayed", "checks"],
    "additionalProperties": false,
@@ -50,14 +63,45 @@
     }
    }
   },
+  "vdim_replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_gens_hash_encoding",
+      "binding_gens_sha256",
+      "binding_n_gens",
+      "cofactor_identities",
+      "membership_reductions",
+      "buchberger",
+      "claim_vdim",
+      "standard_monomials"
+     ],
+     "properties": {
+      "binding_gens_hash_encoding": {"const": true},
+      "binding_gens_sha256": {"const": true},
+      "binding_n_gens": {"const": true},
+      "cofactor_identities": {"const": true},
+      "membership_reductions": {"const": true},
+      "buchberger": {"const": true},
+      "claim_vdim": {"const": true},
+      "standard_monomials": {"type": "integer", "minimum": 0}
+     }
+    }
+   }
+  },
   "stratum": {
    "type": "object",
    "required": ["pivot", "dim", "witness", "replay"],
    "properties": {
     "pivot": {"type": "string"},
     "dim": {"const": -1},
-    "witness": {"$ref": "#/$defs/witness_ref"},
-    "replay": {"$ref": "#/$defs/replay"}
+    "witness": {"$ref": "#/$defs/empty_witness_ref"},
+    "replay": {"$ref": "#/$defs/empty_replay"}
    }
   },
   "nocat_proof": {
@@ -76,8 +120,8 @@
      "required": ["witness", "replay"],
      "additionalProperties": false,
      "properties": {
-      "witness": {"$ref": "#/$defs/witness_ref"},
-      "replay": {"$ref": "#/$defs/replay"}
+      "witness": {"$ref": "#/$defs/empty_witness_ref"},
+      "replay": {"$ref": "#/$defs/empty_replay"}
      }
     },
     "strata": {
@@ -98,6 +142,180 @@
       }
      }
     }
+   }
+  },
+  "localized_slice": {
+   "type": "object",
+   "required": [
+    "scope",
+    "model",
+    "original_nvars",
+    "reduced_nvars",
+    "factor_count",
+    "zero_dimensional_anchor",
+    "presolve_finished"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "all_m1_1x1_nonzero"},
+    "model": {"const": "rabinowitsch_factors@v1"},
+    "original_nvars": {"type": "integer", "minimum": 0},
+    "reduced_nvars": {"type": "integer", "minimum": 0},
+    "factor_count": {"type": "integer", "minimum": 0},
+    "zero_dimensional_anchor": {"type": "boolean"},
+    "presolve_finished": {"type": "boolean"}
+   }
+  },
+  "r4_slice": {
+   "type": "object",
+   "required": ["scope", "dim", "extracted", "certified", "method", "trust"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "main_gauge_slice"},
+    "dim": {"type": "integer", "minimum": -1},
+    "vdim": {"type": "integer", "minimum": 0},
+    "vdim_radical": {"type": "integer", "minimum": 0},
+    "extracted": {"type": "integer", "minimum": 0},
+    "certified": {"type": "boolean"},
+    "method": {"type": "string"},
+    "trust": {"enum": ["theorem", "witnessed", "engine", "residual"]},
+    "seconds": {"type": "number", "minimum": 0},
+    "witness": {"$ref": "#/$defs/vdim_witness_ref"},
+    "replay": {"$ref": "#/$defs/vdim_replay"},
+    "witness_error": {"type": "string"},
+    "localization": {"$ref": "#/$defs/localized_slice"}
+   }
+  },
+  "positive_slice": {
+   "type": "object",
+   "required": ["scope", "extracted", "witness", "replay"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "main_gauge_slice"},
+    "extracted": {"type": "integer", "minimum": 0},
+    "witness": {"$ref": "#/$defs/vdim_witness_ref"},
+    "replay": {"$ref": "#/$defs/vdim_replay"}
+   }
+  },
+  "terminal_verifier": {
+   "type": "object",
+   "required": ["total", "proved", "disproved", "unresolved"],
+   "additionalProperties": false,
+   "properties": {
+    "total": {"type": "integer", "minimum": 0},
+    "proved": {"type": "integer", "minimum": 0},
+    "disproved": {"type": "integer", "minimum": 0},
+    "unresolved": {"type": "integer", "minimum": 0}
+   }
+  },
+  "f_coverage": {
+   "type": "object",
+   "required": ["scope", "certified", "route", "reason"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "all_nondegenerate_gauge_orbits"},
+    "certified": {"type": "boolean"},
+    "route": {
+     "enum": [
+      "main_slice_only",
+      "main_slice_plus_empty_pivot_strata",
+      "trivial"
+     ]
+    },
+    "reason": {"type": "string"},
+    "slice": {"$ref": "#/$defs/positive_slice"},
+    "strata": {
+     "type": "object",
+     "required": ["certified", "pivots", "m1_pivots", "strata_pivots", "m1", "strata"],
+     "properties": {
+      "certified": {"const": true},
+      "pivots": {"type": "integer", "minimum": 0},
+      "m1_pivots": {"type": "integer", "minimum": 0},
+      "strata_pivots": {"type": "integer", "minimum": 0},
+      "m1": {"type": "array", "items": {"type": "string"}},
+      "strata": {"type": "array", "items": {"$ref": "#/$defs/stratum"}}
+     }
+    }
+   }
+  },
+  "f_quotient": {
+   "type": "object",
+   "required": ["scope", "equivalence", "certified", "route", "reason"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "catalogue_entries"},
+    "equivalence": {"const": "equivalence@v1:Aut(N)_semidirect_Gauge"},
+    "certified": {"type": "boolean"},
+    "route": {"enum": ["pending", "trivial", "exact_aut_gauge_orbits"]},
+    "reason": {"type": "string"},
+    "trust": {"enum": ["theorem", "exact_checker"]},
+    "n_gauge_classes": {"type": "integer", "minimum": 1},
+    "n_orbits": {"type": "integer", "minimum": 1},
+    "gauge_classes": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1},
+      "minItems": 1
+     },
+     "minItems": 1
+    },
+    "orbits": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1},
+      "minItems": 1
+     },
+     "minItems": 1
+    },
+    "automorphisms": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1
+     },
+     "minItems": 1
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {"certified": {"const": true}},
+      "required": ["certified"]
+     },
+     "then": {
+      "required": [
+       "trust",
+       "n_gauge_classes",
+       "n_orbits",
+       "gauge_classes",
+       "orbits",
+       "automorphisms"
+      ]
+     }
+    }
+   ]
+  },
+  "f_completeness": {
+   "type": "object",
+   "required": [
+    "scope",
+    "certified",
+    "reason",
+    "coverage",
+    "quotient",
+    "terminal_verifier"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "all_catalogue_entries_under_equivalence_v1"},
+    "certified": {"type": "boolean"},
+    "reason": {"type": "string"},
+    "coverage": {"$ref": "#/$defs/f_coverage"},
+    "quotient": {"$ref": "#/$defs/f_quotient"},
+    "terminal_verifier": {"$ref": "#/$defs/terminal_verifier"}
    }
   }
  },
@@ -176,7 +394,8 @@
    }
   },
   "gauge": {"type": "object"},
-  "r4": {"type": "object"},
+  "r4": {"$ref": "#/$defs/r4_slice"},
+  "f_completeness": {"$ref": "#/$defs/f_completeness"},
   "braidings": {
    "type": "array",
    "items": {
@@ -240,6 +459,18 @@
     "required": ["pipeline_status"]
    },
    "then": {"required": ["pentagon"]}
+  },
+  {
+   "if": {
+    "properties": {
+     "pentagon": {
+      "properties": {"status": {"const": "SOLVED"}},
+      "required": ["status"]
+     }
+    },
+    "required": ["pentagon"]
+   },
+   "then": {"required": ["r4", "f_completeness"]}
   }
  ]
 }

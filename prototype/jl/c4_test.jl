@@ -20,7 +20,7 @@ end
 Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
 
 envkeys = ["AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
-           "AUTOTQFT_PRESOLVE_UNITS"]
+           "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_C4_CERTIFICATE_FIRST"]
 saved = Dict(k => get(ENV, k, nothing) for k in envkeys)
 function restore_env()
     for (k, v) in saved
@@ -49,6 +49,11 @@ try
             length(admitted.proof["strata"]["strata"])
     @assert admitted.proof["strata"]["m1_pivots"] ==
             length(admitted.proof["strata"]["m1"])
+    # This ring's maximal M1-independent gauge subset has codimension one.  The priority
+    # basis therefore leaves exactly one explicit lower-stratum proof obligation.
+    @assert admitted.proof["strata"]["strata_pivots"] == 1
+    @assert admitted.proof["strata"]["strata_gauge"] == "m1_basis"
+    @assert admitted.proof["strata"]["strata_cover"] == "product"
     @assert isempty(intersect(Set(admitted.proof["strata"]["m1"]),
                               Set(r["pivot"] for r in admitted.proof["strata"]["strata"])))
 
@@ -78,17 +83,39 @@ try
 
     # The localized route must independently replay the trace and reconstructed reduced ideal.
     ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"
+    ENV["AUTOTQFT_C4_CERTIFICATE_FIRST"] = "1"
     local_candidate = Solve.solve_pentagon(labels, unit, Nc)
     @assert local_candidate isa Solve.PentagonEmptyCandidate
+    @assert local_candidate.evidence["method"] == "certificate_first"
     local_dir = mktempdir()
     local_admitted = Solve.certify_no_categorification(
         labels, unit, Nc, local_candidate, local_dir)
     @assert local_admitted isa Solve.PentagonProvedEmpty
     checks = local_admitted.proof["slice"]["replay"]["checks"]
-    for check in ("binding_trace_sha256", "binding_m1_units", "binding_trace_denominators",
-                  "trace_exact", "binding_gens_sha256", "cofactor_identity_bub_s")
+    for check in ("binding_trace_sha256", "binding_trace_encoding", "binding_m1_units",
+                  "binding_trace_denominators", "trace_exact",
+                  "binding_gens_hash_encoding", "binding_gens_sha256",
+                  "cofactor_identity_bub_s")
         @assert checks[check] === true
     end
+    localized_doc = JSON.parsefile(joinpath(local_dir, "slice_empty.json"))
+    @assert localized_doc["context"]["trace_encoding"] == "sparse_monomials@v1"
+    @assert localized_doc["gens_hash_encoding"] == "sparse_stream@v1"
+    @assert localized_doc["context"]["generator_core"]["selected"] <=
+            localized_doc["context"]["generator_core"]["total"]
+    stratum_ref = local_admitted.proof["strata"]["strata"][1]["witness"]["file"]
+    stratum_doc = JSON.parsefile(joinpath(local_dir, basename(stratum_ref)))
+    @assert stratum_doc["context"]["gauge_mode"] == "m1_basis"
+    @assert stratum_doc["context"]["system"] == "strata_product"
+
+    # An interrupted outer campaign may have completed proof files without a terminal
+    # ring_result.  Resume must replay and reuse those bytes instead of recomputing exact algebra.
+    resumed = Solve.certify_no_categorification(
+        labels, unit, Nc, local_candidate, local_dir)
+    @assert resumed isa Solve.PentagonProvedEmpty
+    @assert resumed.proof["slice"]["witness"]["sha256"] ==
+            local_admitted.proof["slice"]["witness"]["sha256"]
+    @assert all(get(r, "resumed_witness", false) for r in resumed.proof["strata"]["strata"])
 
     # Negative control: trace mutation cannot retain the theorem.
     witness = joinpath(local_dir, "slice_empty.json")

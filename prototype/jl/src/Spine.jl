@@ -29,36 +29,9 @@ function _table(d, ::Val{n}) where {n}
     T
 end
 
-"exactly enumerate Aut(N): unit-fixing label bijections preserving the fusion tensor."
-function ring_automorphisms(labels, unit, Nd)
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    auts = Vector{Dict{String,String}}()
-    sig = Dict(a => (a == unit, sort([Nv(a, b, c) for b in labels for c in labels]),
-                     sort([Nv(b, a, c) for b in labels for c in labels])) for a in labels)
-    function rec(perm::Dict{String,String}, rest::Vector{String})
-        if isempty(rest)
-            for a in labels, b in labels, c in labels     # full exact check on completion
-                Nv(a, b, c) == Nv(perm[a], perm[b], perm[c]) || return
-            end
-            push!(auts, copy(perm))
-            return
-        end
-        a = rest[1]
-        for t in labels
-            t in values(perm) && continue
-            sig[a] == sig[t] || continue                   # sound prune: signature must match
-            perm[a] = t
-            ok = true                                      # partial consistency over assigned labels
-            for x in keys(perm), y in keys(perm), z in keys(perm)
-                if Nv(x, y, z) != Nv(perm[x], perm[y], perm[z]); ok = false; break; end
-            end
-            ok && rec(perm, rest[2:end])
-            delete!(perm, a)
-        end
-    end
-    rec(Dict(unit => unit), [a for a in labels if a != unit])
-    auts
-end
+"Exactly enumerate Aut(N) through the shared gauge/orbit identity core."
+ring_automorphisms(labels, unit, Nd) =
+    GaugeClasses.ring_automorphisms(labels, unit, Nd)
 
 """(zero-pattern, kernel-invariant vector) of an ordered value vector under exponent matrix M.
 `kcache` memoizes the left kernel BY SUPPORT PATTERN -- the kernel depends only on the pattern,

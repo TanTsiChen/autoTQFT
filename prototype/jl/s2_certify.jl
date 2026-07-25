@@ -20,8 +20,18 @@ end
 
 function ring_mode(paths)
     for path in paths
-        spec = JSON.parsefile(path)
+        raw = JSON.parsefile(path)
+        spec = if haskey(raw, "payload") && haskey(raw["payload"], "object")
+            raw["payload"]["object"]
+        elseif haskey(raw, "object")
+            raw["object"]
+        else
+            raw
+        end
         ring = get(spec, "ring", replace(basename(path), ".json" => ""))
+        if haskey(raw, "id") && occursin(":", String(raw["id"]))
+            ring = first(split(last(split(String(raw["id"]), ":"; limit = 2)), "/"; limit = 2))
+        end
         labels = String.(spec["labels"]); unit = String(spec["unit"])
         Nd = Dict{Tuple{String,String,String},Int}()
         for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
@@ -34,9 +44,25 @@ function ring_mode(paths)
         kdb = _ladder("AUTOTQFT_KNIFE_DB", (2, 3, 4))
         ks = _ladder("AUTOTQFT_KNIFE_S", (1, 2, 4, 8))
         konly = get(ENV, "AUTOTQFT_KNIFE_ONLY", "") == "1"
+        cover = get(ENV, "AUTOTQFT_STRATA_COVER", "auto")
+        cover in ("auto", "product_then_pivots", "per_pivot") ||
+            error("AUTOTQFT_STRATA_COVER must be auto, product_then_pivots, or per_pivot")
+        gauge = get(ENV, "AUTOTQFT_STRATA_GAUGE", "m1_basis")
+        gauge in ("none", "m1_basis") ||
+            error("AUTOTQFT_STRATA_GAUGE must be none or m1_basis")
+        function progress(stage, event; extra...)
+            detail = isempty(extra) ? "" :
+                     " " * join(("$(String(k))=$(v)" for (k, v) in extra), " ")
+            println("strata_progress ring=", ring, " stage=", stage,
+                    " event=", event, detail)
+            flush(stdout)
+        end
         t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc; witness_dir = wdir,
                                                            knife_db = kdb, knife_s = ks,
-                                                           knife_only = konly)
+                                                           knife_only = konly,
+                                                           strata_cover = cover,
+                                                           strata_gauge = gauge,
+                                                           progress = progress)
         println(rpad(ring, 14), " strata_certified=", r["certified"], " pivots=", get(r, "pivots", 0),
                 "  $(round(t, digits=1))s")
         row = Dict{String,Any}("ring" => ring, "kind" => "strata", "seconds" => round(t, digits = 2))

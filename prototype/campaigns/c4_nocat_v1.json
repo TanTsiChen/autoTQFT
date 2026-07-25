@@ -4,10 +4,30 @@
  "ruling": "T-ASYS4 ledger seq 89",
  "ruleset": "autotqft-rules@0.2",
  "execution": {
-  "budget_seconds": 3600,
+ "budget_seconds": 3600,
   "jobs": 1,
+  "threads_per_worker": 1,
   "mem_envelope_gb": 10,
-  "ingest": false
+  "ingest": false,
+  "algorithm": {
+   "pentagon_engine": "singular",
+   "pentagon_presolve": true,
+   "presolve_m1_units": true,
+   "presolve_budget_seconds": 60,
+   "c4_certificate_first": true,
+   "c4_candidate_search": "adaptive_term_count",
+   "c4_candidate_window": 2048,
+   "c4_candidate_window_min_generators": 32768,
+   "c4_bounded_gb": "std",
+   "c4_slice_degree_bounds": [2, 3, 4, 6, 8],
+   "c4_strata_degree_bounds": [2, 3, 4, 6, 8],
+   "c4_strata_gauge": "m1_basis",
+   "c4_strata_cover": "product_then_pivots",
+   "c4_generator_core": "term_count_geometric_prefix",
+   "c4_generator_core_threshold": 4096,
+   "c4_witness_smax": 16,
+   "c4_unbounded_fallback": false
+  }
  },
  "rings": [
   {

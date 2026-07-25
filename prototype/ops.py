@@ -50,6 +50,25 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
 WORK = os.path.expanduser(os.environ.get("AUTOTQFT_WORK", "~/autoTQFT-data/work"))
 REG = os.path.join(WORK, "campaigns.json")
+NOCAT_ALGORITHM_ENV = {
+    "AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
+    "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_PRESOLVE_BUDGET",
+    "AUTOTQFT_PRESOLVE_STATS_ONLY", "AUTOTQFT_PRESOLVE_COMPONENTS",
+    "AUTOTQFT_MSOLVE_DRYRUN",
+    "AUTOTQFT_C4_CERTIFICATE_FIRST",
+    "AUTOTQFT_C4_CANDIDATE_SEARCH", "AUTOTQFT_C4_CANDIDATE_WINDOW",
+    "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+    "AUTOTQFT_C4_BOUNDED_GB",
+    "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS",
+    "AUTOTQFT_C4_STRATA_GAUGE", "AUTOTQFT_C4_STRATA_COVER",
+    "AUTOTQFT_C4_GENERATOR_CORE",
+    "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
+    "AUTOTQFT_C4_WITNESS_SMAX", "AUTOTQFT_C4_UNBOUNDED_FALLBACK",
+}
+NOCAT_THREAD_ENV = {
+    "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS",
+}
 
 REPORTS = {
     "classification": "SELECT class_type, COUNT(*) FROM entries GROUP BY class_type ORDER BY 2 DESC",
@@ -101,6 +120,42 @@ def _env_manifest(cid, snapshot=None, snap_dir=None):
     return env
 
 
+def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
+    """Apply the committed NOCAT algorithm and within-worker thread policy."""
+    env = dict(env)
+    if threads_per_worker != 1:
+        raise ValueError("the exact C4 worker currently supports one thread")
+    for key in NOCAT_ALGORITHM_ENV | NOCAT_THREAD_ENV:
+        env.pop(key, None)
+    env.update({
+        "AUTOTQFT_PENTAGON_ENGINE": algorithm["pentagon_engine"],
+        "AUTOTQFT_PENTAGON_PRESOLVE": "1" if algorithm["pentagon_presolve"] else "0",
+        "AUTOTQFT_PRESOLVE_UNITS": "1" if algorithm["presolve_m1_units"] else "0",
+        "AUTOTQFT_PRESOLVE_BUDGET": str(algorithm["presolve_budget_seconds"]),
+        "AUTOTQFT_C4_CERTIFICATE_FIRST":
+            "1" if algorithm["c4_certificate_first"] else "0",
+        "AUTOTQFT_C4_CANDIDATE_SEARCH": algorithm["c4_candidate_search"],
+        "AUTOTQFT_C4_CANDIDATE_WINDOW": str(algorithm["c4_candidate_window"]),
+        "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS":
+            str(algorithm["c4_candidate_window_min_generators"]),
+        "AUTOTQFT_C4_BOUNDED_GB": algorithm["c4_bounded_gb"],
+        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_slice_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_strata_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_GAUGE": algorithm["c4_strata_gauge"],
+        "AUTOTQFT_C4_STRATA_COVER": algorithm["c4_strata_cover"],
+        "AUTOTQFT_C4_GENERATOR_CORE": algorithm["c4_generator_core"],
+        "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD":
+            str(algorithm["c4_generator_core_threshold"]),
+        "AUTOTQFT_C4_WITNESS_SMAX": str(algorithm["c4_witness_smax"]),
+        "AUTOTQFT_C4_UNBOUNDED_FALLBACK":
+            "1" if algorithm["c4_unbounded_fallback"] else "0",
+    })
+    env.update({key: str(threads_per_worker) for key in NOCAT_THREAD_ENV})
+    return env
+
+
 def cmd_status(args):
     reg = _reg()
     out = {"campaigns": [], "git": {}, "audit": None}
@@ -140,7 +195,9 @@ def cmd_launch(args):
     items = list(args.items)
     manifest_rel = None
     nocat_spec_dir = None
+    nocat_algorithm = None
     jobs, budget, mem_envelope = args.jobs, args.budget, args.mem_envelope_gb
+    threads_per_worker = 1
     if args.kind == "nocat":
         if len(args.items) != 2:
             raise SystemExit("nocat launch requires: <committed-manifest.json> <spec-dir>")
@@ -180,7 +237,9 @@ def cmd_launch(args):
                              (resolved.stderr or resolved.stdout).strip()[-500:])
         items = [line for line in resolved.stdout.splitlines() if line.strip()]
         policy = man["execution"]
+        nocat_algorithm = policy["algorithm"]
         jobs = int(policy["jobs"])
+        threads_per_worker = int(policy["threads_per_worker"])
         budget = int(policy["budget_seconds"])
         mem_envelope = float(policy["mem_envelope_gb"])
     rundir = os.path.join(WORK, "run_%s" % cid)
@@ -211,6 +270,8 @@ def cmd_launch(args):
     else:
         raise SystemExit("unknown campaign kind %s" % args.kind)
     env = _env_manifest(cid, sha, snap)
+    if nocat_algorithm is not None:
+        env = _nocat_algorithm_env(env, nocat_algorithm, threads_per_worker)
     with open(log, "w") as lf:
         proc = subprocess.Popen(inner, env=env, stdout=lf, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)   # detached
@@ -219,10 +280,12 @@ def cmd_launch(args):
                              "snap_dir": snap, "run_dir": rundir, "log": log,
                              "n_items": len(items), "items": items,
                              "budget": budget, "jobs": jobs,
+                             "threads_per_worker": threads_per_worker,
                              "mem_envelope_gb": mem_envelope,
                              "launched": int(time.time())}
     if manifest_rel:
         reg["campaigns"][cid]["manifest_rel"] = manifest_rel
+        reg["campaigns"][cid]["algorithm"] = nocat_algorithm
     _save(reg)
     print("launched %s pid=%d snapshot=%s run=%s" % (cid, proc.pid, sha, rundir))
 
@@ -272,6 +335,12 @@ def cmd_campaign(args):
             inner += ["--mem-envelope-gb", str(c["mem_envelope_gb"])]
         inner += items
         env = _env_manifest(args.id, c["snapshot"], c["snap_dir"])
+        if c["kind"] == "nocat":
+            algorithm = c.get("algorithm")
+            if not isinstance(algorithm, dict):
+                raise SystemExit("REFUSED: NOCAT registry entry lacks its frozen algorithm policy")
+            env = _nocat_algorithm_env(
+                env, algorithm, int(c.get("threads_per_worker", 1)))
         with open(c["log"], "a") as lf:
             proc = subprocess.Popen(inner, env=env, stdout=lf,
                                     stderr=subprocess.STDOUT,

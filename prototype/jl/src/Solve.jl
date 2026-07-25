@@ -30,11 +30,17 @@ const FTable = Dict{NTuple{6,String},Nemo.QQBarFieldElem}
 abstract type PentagonOutcome end
 
 """At least one proposed F-table was extracted.  Every table still passes through the exact
-fusion-category checker; `evidence` describes only the untrusted synthesis path."""
+fusion-category checker; `evidence` describes only the untrusted synthesis path.
+`proof_context` is an in-process handoff for completeness emission and is never serialized as
+product evidence."""
 struct PentagonSolved <: PentagonOutcome
     solutions::Vector{FTable}
     evidence::Dict{String,Any}
+    proof_context::Dict{Symbol,Any}
 end
+
+PentagonSolved(solutions::Vector{FTable}, evidence::Dict{String,Any}) =
+    PentagonSolved(solutions, evidence, Dict{Symbol,Any}())
 
 """An engine reported an empty (possibly localized / gauge-sliced) ideal.  This is NOT a theorem:
 the ring runner must obtain and replay a globally scoped certificate before product admission."""
@@ -76,14 +82,20 @@ function pentagon_keys(labels, unit, Nc)
 end
 
 """Indices of a maximal independent set of keys (pivot rows of the gauge action matrix); fixing those
-F-symbols to 1 kills the gauge freedom so the pentagon ideal is 0-dimensional.  (Uses Nemo rref;
-independent of the polynomial ring.)"""
+F-symbols to 1 kills the gauge freedom so the pentagon ideal is 0-dimensional.  Among all such
+bases, prefer M1-unit rows: their zero strata are already excluded by associator invertibility, so
+this matroid-greedy order minimizes the number of explicit lower-stratum proof obligations without
+changing the gauge slice.  (Uses Nemo rref; independent of the polynomial ring.)"""
 function gauge_fixed_keys(keys, labels, unit, Nc)
     non = [x for x in labels if x != unit]
     verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
     vidx = Dict(v => i for (i, v) in enumerate(verts))
+    units = m1_unit_keys(keys)
+    order = vcat([i for i in eachindex(keys) if i in units],
+                 [i for i in eachindex(keys) if !(i in units)])
     M = Nemo.zero_matrix(Nemo.QQ, length(keys), max(length(verts), 1))
-    for (r, (a, b, c, d, e, f)) in enumerate(keys)
+    for (r, ki) in enumerate(order)
+        a, b, c, d, e, f = keys[ki]
         for (vv, s) in (((a, b, e), 1), ((e, c, d), 1), ((b, c, f), -1), ((a, f, d), -1))
             if vv[1] != unit && vv[2] != unit && haskey(vidx, vv)
                 M[r, vidx[vv]] += s
@@ -94,10 +106,20 @@ function gauge_fixed_keys(keys, labels, unit, Nc)
     fixed = Int[]
     for i in 1:rk                                          # one pivot column per independent row of M
         for j in 1:size(A, 2)
-            if !Nemo.iszero(A[i, j]); push!(fixed, j); break; end   # break the INNER loop only
+            if !Nemo.iszero(A[i, j]); push!(fixed, order[j]); break; end # break INNER loop only
         end
     end
-    fixed
+    sort!(fixed)                                           # stable generator/artifact order
+end
+
+"""The independent gauge-basis rows whose F-symbols are mathematical M1 units.  Fixing only
+these rows to 1 is a globally covering partial gauge slice: every selected coordinate is nonzero
+on a fusion category, and the corresponding independent torus characters are surjective on
+algebraically closed points.  This is the safe amount of gauge fixing available on every
+pivot-zero stratum."""
+function m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    units = m1_unit_keys(keys)
+    [i for i in gauge_fixed_keys(keys, labels, unit, Nc) if i in units]
 end
 
 """BACKEND-GENERIC pentagon generator builder -- the SINGLE SOURCE OF TRUTH for the ideal
@@ -202,12 +224,12 @@ must be legible from runner.log even when a cap fires), print the reduction stat
 Returns (red_sparse, trace_dense, inconsistent, finished)."""
 function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
     t0 = time()
-    sps = Vector{SparsePolys.SPoly{Rational{BigInt}}}(undef, length(gens))
+    sps = Vector{Presolve.SP}(undef, length(gens))
     for (k, g) in enumerate(gens)
-        sps[k] = Presolve.sp_from_terms(nvv,
-                     collect(zip(Singular.exponent_vectors(g),
-                                 (Rational{BigInt}(Singular.QQ(c))
-                                  for c in Singular.coefficients(g)))))
+        sps[k] = Presolve.sp_from_sparse_terms(
+            zip(Singular.exponent_vectors(g),
+                (Rational{BigInt}(Singular.QQ(c))
+                 for c in Singular.coefficients(g))))
         k % 20000 == 0 && (println("presolve: converted ", k, "/", length(gens),
                                    " gens  t=", round(time() - t0; digits = 1),
                                    "s"); flush(stdout))
@@ -215,7 +237,7 @@ function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
     println("presolve: conversion done, ", length(gens), " gens  t=",
             round(time() - t0; digits = 1), "s"); flush(stdout)
     pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
-    red, trace, inc, fin = Presolve.presolve(sps;
+    red, trace, inc, fin = Presolve.presolve_sparse(sps, nvv;
         budget_s = pbudget,
         units = units,
         progress = (kind, pops, elims) ->
@@ -228,6 +250,52 @@ function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
             fin ? "" : "  BUDGET-STOP(partial, exact)",
             inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
     (red, trace, inc, fin)
+end
+
+"""Exact variable-incidence decomposition of a reduced generator list.  Generators in different
+groups share no variables, so over an algebraically closed coefficient field their affine variety
+is a Cartesian product.  Consequently the full ideal is empty iff at least one component ideal is
+empty.  This is useful for C4 certificate discovery and does not weaken the final full-generator
+hash binding."""
+function _generator_components(gens)
+    vars = sort!(unique(v for p in gens for (m, _) in p for (v, _) in m))
+    parent = Dict(v => v for v in vars)
+    function root(v)
+        r = v
+        while parent[r] != r
+            r = parent[r]
+        end
+        while parent[v] != v
+            next = parent[v]
+            parent[v] = r
+            v = next
+        end
+        r
+    end
+    function unite(a, b)
+        ra = root(a)
+        rb = root(b)
+        ra == rb || (parent[max(ra, rb)] = min(ra, rb))
+    end
+    genvars = Vector{Vector{Int}}(undef, length(gens))
+    for (gi, p) in enumerate(gens)
+        vs = sort!(unique(v for (m, _) in p for (v, _) in m))
+        genvars[gi] = vs
+        for v in Iterators.drop(vs, 1)
+            unite(vs[1], v)
+        end
+    end
+    groups = Dict{Int,Vector{Int}}()
+    constants = Int[]
+    for (gi, vs) in enumerate(genvars)
+        if isempty(vs)
+            push!(constants, gi)
+        else
+            push!(get!(groups, root(vs[1]), Int[]), gi)
+        end
+    end
+    isempty(constants) || (groups[0] = constants)
+    sort!(collect(values(groups)); by = g -> (length(g), first(g)))
 end
 
 """Mathematical M1 units: indices of keys living in 1x1 F-blocks.  This function is
@@ -246,6 +314,17 @@ cannot change `m1_unit_keys`, which is the independently rebuilt proof premise."
 function _unit_keys(keys)
     get(ENV, "AUTOTQFT_PRESOLVE_UNITS", "1") == "0" && return Set{Int}()
     m1_unit_keys(keys)
+end
+
+"""Parse a strictly positive, comma-separated operational ladder.  Invalid campaign
+configuration fails closed instead of silently selecting a different exact-algebra path."""
+function _env_positive_ints(name, default)
+    raw = strip(get(ENV, name, ""))
+    isempty(raw) && return collect(Int, default)
+    vals = parse.(Int, split(raw, ","))
+    (isempty(vals) || any(v -> v <= 0, vals) || length(vals) != length(unique(vals))) &&
+        error("$name must be a nonempty list of distinct positive integers")
+    vals
 end
 
 """extend reduced-system solutions to the full key space by reverse-trace
@@ -269,6 +348,217 @@ function _extend_by_trace(raw0, trace, keys, nvv)
     [Dict(keys[i] => get(sol, i, QQBAR(0)) for i in 1:nvv) for sol in full]
 end
 
+"""Restrict a presolve proposal to the open set used by localized completeness.
+
+Every 1x1 associator block is invertible in a fusion category, hence its sole coordinate is
+nonzero.  Dropping a proposal outside this open set cannot remove a category; it only aligns the
+enumerated set with the independently certified localization.  Larger-block determinants remain
+the exact checker's responsibility."""
+function _filter_m1_unit_tables(tables, keys)
+    units = m1_unit_keys(keys)
+    kept = FTable[]
+    dropped = 0
+    for table in tables
+        if all(i -> !Nemo.iszero(get(table, keys[i], QQBAR(0))), units)
+            push!(kept, table)
+        else
+            dropped += 1
+        end
+    end
+    dropped > 0 && (println("presolve: dropped ", dropped,
+                            " proposal(s) outside the all-M1-unit open set");
+                    flush(stdout))
+    kept
+end
+
+_sm_exp(m, i::Int) = begin
+    for (v, k) in m
+        v == i && return k
+        v > i && break
+    end
+    0
+end
+
+"""Canonical signature for a sparse rational polynomial, used only after coefficient
+normalization.  Immutable tuple keys avoid a quadratic exact-equality scan."""
+function _sparse_poly_signature(p::Presolve.SP)
+    Tuple((Tuple(m), numerator(c), denominator(c))
+          for (m, c) in sort!(collect(p); by = t -> t[1]))
+end
+
+"""Factor the common monomial from a nonzero sparse polynomial and normalize its first
+coefficient to one.  The common monomial contributes only coordinate nonvanishing conditions;
+the residual contributes at most one Rabinowitsch factor."""
+function _normalize_nonzero_condition(p::Presolve.SP)
+    isempty(p) && return (Int[], p)
+    terms = sort!(collect(p); by = t -> t[1])
+    common = Dict{Int,Int}(v => k for (v, k) in terms[1][1])
+    for (m, _) in Iterators.drop(terms, 1)
+        md = Dict{Int,Int}(m)
+        for v in collect(keys(common))
+            k = min(common[v], get(md, v, 0))
+            k == 0 ? delete!(common, v) : (common[v] = k)
+        end
+    end
+    residual = Presolve.SP()
+    for (m, c) in terms
+        mr = Tuple{Int,Int}[]
+        for (v, k) in m
+            r = k - get(common, v, 0)
+            r == 0 || push!(mr, (v, r))
+        end
+        Presolve._padd!(residual, mr, c)
+    end
+    first_coeff = sort!(collect(residual); by = t -> t[1])[1][2]
+    normalized = Presolve.SP(
+        copy(m) => c / first_coeff for (m, c) in residual)
+    (sort!(collect(keys(common))), normalized)
+end
+
+"""Propagate the nonvanishing of every original M1-backed 1x1 coordinate through an exact
+presolve trace.
+
+At each substitution, Laurent denominators are cleared immediately.  Such denominators are
+independently restricted to M1 units, all of whose nonvanishing conditions are propagated in
+parallel, so clearing them preserves the open set.  The final result is a deterministic list of
+polynomials in compact kept-variable indexing.  A zero polynomial is retained: its inverse
+equation is `-1`, correctly proving that the localized variety is empty."""
+function _localized_m1_conditions(trace, kept::Vector{Int}, nvv::Int,
+                                  mathematical_units::Set{Int})
+    factors = Union{Nothing,Presolve.SP}[]
+    occ = [Set{Int}() for _ in 1:nvv]
+    for i in sort!(collect(mathematical_units))
+        p = Presolve.SP(Presolve.SM([(i, 1)]) => one(Presolve.Q))
+        push!(factors, p)
+        push!(occ[i], length(factors))
+    end
+    for (i, dense_expr) in trace
+        expr = Presolve._to_sparse(dense_expr)
+        for (m, _) in expr, (v, k) in m
+            k < 0 && !(v in mathematical_units) &&
+                error("presolve trace denominator is not an M1 unit")
+        end
+        affected = sort!(collect(occ[i]))
+        for fi in affected
+            p = factors[fi]
+            p === nothing && continue
+            oldvars = Presolve._vars_of(p)
+            # Factors are denominator-cleared after every step, so x_i occurs only with
+            # nonnegative powers and Presolve._subst is an exact polynomial substitution.
+            any(m -> _sm_exp(m, i) < 0, keys(p)) &&
+                error("localization factor retained a negative exponent")
+            q = Presolve._clear_denoms(Presolve._subst(p, i, expr))
+            newvars = Presolve._vars_of(q)
+            for v in setdiff(oldvars, newvars)
+                delete!(occ[v], fi)
+            end
+            for v in setdiff(newvars, oldvars)
+                push!(occ[v], fi)
+            end
+            factors[fi] = q
+        end
+        empty!(occ[i])
+    end
+
+    remap = Dict{Int,Int}(old => new for (new, old) in enumerate(kept))
+    monomial_support = Set{Int}()
+    residuals = Dict{Any,Presolve.SP}()
+    for p0 in factors
+        p0 === nothing && continue
+        compact = Presolve.SP()
+        for (m, c) in p0
+            all(haskey(remap, v) for (v, _) in m) ||
+                error("localization factor still contains an eliminated variable")
+            Presolve._padd!(
+                compact, Presolve.SM([(remap[v], k) for (v, k) in m]), c)
+        end
+        isempty(compact) && return Presolve.SP[compact]
+        support, residual = _normalize_nonzero_condition(compact)
+        union!(monomial_support, support)
+        # A nonzero constant residual adds no condition.
+        if !(length(residual) == 1 && isempty(first(keys(residual))))
+            sig = _sparse_poly_signature(residual)
+            residuals[sig] = residual
+        end
+    end
+    out = Presolve.SP[]
+    if !isempty(monomial_support)
+        push!(out, Presolve.SP(
+            Presolve.SM([(i, 1) for i in sort!(collect(monomial_support))]) =>
+                one(Presolve.Q)))
+    end
+    for sig in sort!(collect(keys(residuals)); by = repr)
+        push!(out, residuals[sig])
+    end
+    out
+end
+
+function _compact_reduced_generators(red, kept::Vector{Int})
+    remap = Dict{Int,Int}(old => new for (new, old) in enumerate(kept))
+    out = Presolve.SP[]
+    for p in red
+        q = Presolve.SP()
+        for (m, c) in p
+            all(haskey(remap, v) for (v, _) in m) ||
+                error("reduced generator still contains an eliminated variable")
+            Presolve._padd!(q, Presolve.SM([(remap[v], k) for (v, k) in m]), c)
+        end
+        isempty(q) || push!(out, q)
+    end
+    out
+end
+
+function _singular_sparse_poly(R, p::Presolve.SP, total_nvars::Int)
+    B = Singular.MPolyBuildCtx(R)
+    buf = zeros(Int, total_nvars)
+    for (m, c) in p
+        fill!(buf, 0)
+        for (v, e) in m
+            buf[v] = e
+        end
+        Singular.push_term!(B, Singular.QQ(c), buf)
+    end
+    Singular.finish(B)
+end
+
+"""Build the reduced all-M1-unit localization as a polynomial ideal.
+
+For conditions `p_j != 0`, append independent variables `z_j` and equations
+`z_j*p_j - 1`.  Projection to the kept coordinates is a bijection onto the localized variety,
+including scheme multiplicity, so `vdim` of this Rabinowitsch ideal is the required localized
+count.  Separate inverse variables avoid expanding a potentially exponential product of sparse
+factors."""
+function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
+                                    mathematical_units::Set{Int};
+                                    ordering::Symbol = :degrevlex)
+    compact = _compact_reduced_generators(red, kept)
+    conditions = _localized_m1_conditions(trace, kept, nvv, mathematical_units)
+    reduced_nvars = length(kept)
+    factor_count = length(conditions)
+    anchor = reduced_nvars == 0 && factor_count == 0
+    total_nvars = reduced_nvars + factor_count + (anchor ? 1 : 0)
+    names = vcat(["y$j" for j in 1:reduced_nvars],
+                 ["z$j" for j in 1:factor_count],
+                 anchor ? ["anchor"] : String[])
+    R, vars = Singular.polynomial_ring(
+        Singular.QQ, names; ordering = ordering)
+    gens = [_singular_sparse_poly(R, p, total_nvars) for p in compact]
+    for (j, p) in enumerate(conditions)
+        pp = _singular_sparse_poly(R, p, total_nvars)
+        push!(gens, vars[reduced_nvars + j] * pp - one(R))
+    end
+    anchor && push!(gens, vars[end])
+    (ring = R, vars = vars, gens = gens, reduced_nvars = reduced_nvars,
+     factor_count = factor_count, anchor = anchor, conditions = conditions)
+end
+
+function _localized_positive_context(red, trace, kept, trace_units, fixed, finished, nvv)
+    Dict{Symbol,Any}(
+        :kind => :localized_positive, :red => red, :trace => trace,
+        :kept => kept, :trace_units => trace_units, :fixed => fixed,
+        :finished => finished, :original_nvars => nvv)
+end
+
 "evaluate an ascending-coefficient (Int/Rational/String) vector as a polynomial at a QQBar point"
 function _eval_coeffs_at(coeffs, tau)
     acc = QQBAR(0); pw = QQBAR(1)
@@ -277,6 +567,24 @@ function _eval_coeffs_at(coeffs, tau)
         pw *= tau
     end
     acc
+end
+
+"""Exact distinct-assignment filter with expected linear lookup.
+
+Hashing is only an index: every occupied bucket is checked with exact QQBar tuple equality, so a
+hash collision cannot merge distinct algebraic points.  Missing coordinates are canonically zero,
+matching every downstream table conversion."""
+function _dedup_assignments(solutions, nvars::Int)
+    buckets = Dict{UInt,Vector{Any}}()
+    out = Dict{Int,Nemo.QQBarFieldElem}[]
+    for solution in solutions
+        signature = Tuple(get(solution, i, QQBAR(0)) for i in 1:nvars)
+        bucket = get!(buckets, hash(signature), Any[])
+        any(prior -> prior == signature, bucket) && continue
+        push!(bucket, signature)
+        push!(out, solution)
+    end
+    out
 end
 
 """Exact solutions from msolve's rational parametrization: roots of w(t) in QQBar, then
@@ -330,7 +638,7 @@ function _msolve_solutions(varnames::Vector{String}, polys::Vector{String})
         end
         push!(sols, vals)
     end
-    sols
+    _dedup_assignments(sols, n)
 end
 
 # ---- shape-position extraction: Singular lex GB -> Nemo QQ univariate -> QQBar roots -> back-subst ----
@@ -404,7 +712,7 @@ function solutions_from_gb(G, nvars; conv = c -> QQBAR(_qq(c)))
         end
         sols = next
     end
-    sols
+    _dedup_assignments(sols, nvars)
 end
 
 """FALLBACK extraction for a 0-dim lex GB that is NOT triangular (some variable led by no generator
@@ -441,11 +749,7 @@ function solutions_via_triang(G, nvars; conv = c -> QQBAR(_qq(c)))
         s === nothing && return nothing                    # non-extractable component: stay honest
         append!(sols, s)
     end
-    out = Dict{Int,Nemo.QQBarFieldElem}[]
-    for s in sols
-        any(t -> t == s, out) || push!(out, s)             # exact QQBar equality dedup across components
-    end
-    out
+    _dedup_assignments(sols, nvars)
 end
 
 # ---- top level ----
@@ -549,14 +853,18 @@ function solve_pentagon(labels, unit, Nc)
             end
             raw0 === nothing && return _unresolved("reduced system could not be extracted";
                 evidence = Dict("engine" => "msolve", "presolve" => true))
-            tables = _extend_by_trace(raw0, trace, keys, nvv)
+            tables = _filter_m1_unit_tables(
+                _extend_by_trace(raw0, trace, keys, nvv), keys)
             isempty(tables) && return _unresolved(
-                "all denominator-cleared candidates were spurious; localized emptiness unproved";
+                "all denominator-cleared candidates lie outside the all-M1-unit open set; " *
+                "localized emptiness unproved";
                 evidence = Dict("engine" => "msolve", "presolve" => true,
                                 "empty_candidate" => true))
             return PentagonSolved(tables,
                 Dict{String,Any}("engine" => "msolve", "presolve" => true,
-                                 "finished" => fin, "n_eliminated" => length(trace)))
+                                 "finished" => fin, "n_eliminated" => length(trace)),
+                _localized_positive_context(
+                    red, trace, kept, _unit_keys(keys), fixed, fin, nvv))
         end
         raw = _msolve_solutions(["x$i" for i in 1:nvv], string.(gens))
         raw === nothing && return _unresolved(
@@ -581,6 +889,18 @@ function solve_pentagon(labels, unit, Nc)
         nvv = length(keys)
         units = _unit_keys(keys)
         red, trace, inc, fin = _presolve_reduce(gens, nvv; units = units)
+        if get(ENV, "AUTOTQFT_PRESOLVE_COMPONENTS", "0") == "1"
+            components = _generator_components(red)
+            component_sizes = sort!(length.(components); rev = true)
+            println("presolve: incidence components=", length(components),
+                    " largest=", isempty(component_sizes) ? 0 : first(component_sizes),
+                    " top=", component_sizes[1:min(end, 8)])
+            flush(stdout)
+        end
+        get(ENV, "AUTOTQFT_PRESOLVE_STATS_ONLY", "") == "1" &&
+            return _unresolved("presolve statistics-only mode";
+                evidence = Dict("engine" => "singular", "presolve" => true,
+                                "finished" => fin, "n_eliminated" => length(trace)))
         inc && return _unresolved("presolve contradiction flag has no replayed certificate";
             evidence = Dict("engine" => "presolve", "presolve" => true,
                             "finished" => fin, "n_eliminated" => length(trace)))
@@ -612,20 +932,102 @@ function solve_pentagon(labels, unit, Nc)
                 k % 20000 == 0 && (println("presolve: built ", k, "/", length(red));
                                    flush(stdout))
             end
-            println("presolve: singular GB start (stdfglm, vars=", length(kept),
+            println("presolve: reduced Singular ideal ready (vars=", length(kept),
                     ")"); flush(stdout)
             I2 = Singular.Ideal(S, sgens)
-            G2 = _gb(I2)
-            d2 = Singular.dimension(G2)
             lambda = one(S)
             for (j, i) in enumerate(kept)
                 i in units && (lambda *= ys[j])
             end
-            context(saturation) = Dict{Symbol,Any}(
+            context(saturation; core_indices = nothing) = Dict{Symbol,Any}(
                 :kind => :localized_slice, :ring => S, :gens => sgens,
                 :trace => trace, :kept => kept, :units => units,
                 :lambda => lambda, :saturation => saturation,
-                :fixed => fixed, :finished => fin)
+                :fixed => fixed, :finished => fin,
+                :core_indices => core_indices)
+            certificate_first = get(ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
+            certificate_first in ("0", "1") ||
+                return _unresolved("invalid C4 certificate-first configuration";
+                    evidence = Dict("stage" => "C4.config"))
+            if certificate_first == "1"
+                probe_config = try
+                    db = _env_positive_ints(
+                        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+                    sm = parse(Int, get(ENV, "AUTOTQFT_C4_WITNESS_SMAX", "16"))
+                    sm > 0 || error("C4 witness smax must be positive")
+                    strategy = get(ENV, "AUTOTQFT_C4_GENERATOR_CORE",
+                                   "term_count_geometric_prefix")
+                    strategy == "term_count_geometric_prefix" ||
+                        error("unsupported C4 generator-core strategy")
+                    threshold = parse(
+                        Int, get(ENV, "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD", "4096"))
+                    threshold > 0 || error("C4 generator-core threshold must be positive")
+                    bounded_gb = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
+                    bounded_gb in ("std", "slimgb") ||
+                        error("unsupported C4 bounded Groebner engine")
+                    search = get(ENV, "AUTOTQFT_C4_CANDIDATE_SEARCH",
+                                 "geometric_prefix")
+                    search in ("geometric_prefix", "term_count_windows",
+                               "adaptive_term_count") ||
+                        error("unsupported C4 candidate search")
+                    window = parse(Int, get(ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW", "4096"))
+                    window > 0 || error("C4 candidate window must be positive")
+                    window_min = parse(
+                        Int, get(ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+                                 "32768"))
+                    window_min > 0 || error("C4 candidate window switch must be positive")
+                    (db = db, smax = sm, strategy = strategy, threshold = threshold,
+                     bounded_gb = bounded_gb, search = search, window = window,
+                     window_min = window_min)
+                catch
+                    nothing
+                end
+                probe_config === nothing &&
+                    return _unresolved("invalid C4 certificate-first configuration";
+                        evidence = Dict("stage" => "C4.config"))
+                println("presolve: C4 bounded certificate-first probe"); flush(stdout)
+                # The presolver works in the localization at M1 units and clears Laurent
+                # denominators before handing generators to Singular.  Search lambda^s directly:
+                # s=0 is the stronger plain-unit claim, while s>0 removes exactly the spurious
+                # unit=0 branches introduced by denominator clearing.  A separate plain search
+                # is redundant and can spend minutes on those irrelevant affine components.
+                hit = Witness.bounded_membership_candidate(
+                    S, sgens; bub = lambda, smax = probe_config.smax,
+                    degree_bounds = probe_config.db,
+                    generator_core_strategy = probe_config.strategy,
+                    generator_core_threshold = probe_config.threshold,
+                    search_strategy = probe_config.search,
+                    window_size = probe_config.window,
+                    window_min_generators = probe_config.window_min,
+                    gb_engine = probe_config.bounded_gb,
+                    progress = (event, db, k, s, seconds) -> begin
+                        println("presolve: C4 core ", event, " db=", db,
+                                " generators=", k,
+                                startswith(event, "done") ?
+                                    " s=$(s) t=$(round(seconds; digits=3))s" : "")
+                        flush(stdout)
+                    end)
+                saturation = hit !== nothing && hit.s > 0 ? :localization : :none
+                if hit !== nothing
+                    return PentagonEmptyCandidate(
+                        Dict{String,Any}(
+                            "engine" => "bounded_membership_proposer",
+                            "method" => "certificate_first",
+                            "presolve" => true, "finished" => fin,
+                            "n_eliminated" => length(trace),
+                            "degBound" => hit.degBound, "s" => hit.s,
+                            "selected_generators" => hit.selected,
+                            "total_generators" => hit.total,
+                            "candidate_search" => probe_config.search),
+                        context(saturation; core_indices = hit.indices))
+                end
+                println("presolve: C4 bounded probe missed; falling back to stdfglm")
+                flush(stdout)
+            end
+            println("presolve: singular GB start (stdfglm, vars=", length(kept),
+                    ")"); flush(stdout)
+            G2 = _gb(I2)
+            d2 = Singular.dimension(G2)
             if d2 == -1
                 return PentagonEmptyCandidate(
                     Dict{String,Any}("engine" => "Singular", "method" => "reduced_ideal_dim",
@@ -643,17 +1045,40 @@ function solve_pentagon(labels, unit, Nc)
                         context(:localization))
                 end
             end
-            d2 == 0 || return _unresolved("reduced pentagon ideal is not zero-dimensional";
-                evidence = Dict("engine" => "Singular", "presolve" => true,
-                                "dim" => d2, "finished" => fin,
-                                "n_eliminated" => length(trace)))
-            rr = solutions_from_gb(G2, length(kept))
-            rr === nothing && (rr = solutions_via_triang(G2, length(kept)))
+            solve_gb = G2
+            solve_nvars = length(kept)
+            used_localized_system = false
+            localization_factor_count = 0
+            if d2 != 0
+                localized = _localized_presolve_system(
+                    red, trace, kept, nvv, m1_unit_keys(keys); ordering = :lex)
+                localization_factor_count = localized.factor_count
+                println("presolve: all-M1 localization GB start (vars=",
+                        length(localized.vars), ", factors=",
+                        localization_factor_count, ")"); flush(stdout)
+                solve_gb = _gb(Singular.Ideal(localized.ring, localized.gens))
+                dloc = Singular.dimension(solve_gb)
+                dloc == -1 && return _unresolved(
+                    "all-M1-unit localized reduced ideal is empty without a replayed certificate";
+                    evidence = Dict("engine" => "Singular", "presolve" => true,
+                                    "localized" => true, "empty_candidate" => true))
+                dloc == 0 || return _unresolved(
+                    "all-M1-unit localized reduced ideal is not zero-dimensional";
+                    evidence = Dict("engine" => "Singular", "presolve" => true,
+                                    "dim" => dloc, "finished" => fin,
+                                    "n_eliminated" => length(trace)))
+                solve_nvars = length(localized.vars)
+                used_localized_system = true
+            end
+            rr = solutions_from_gb(solve_gb, solve_nvars)
+            rr === nothing && (rr = solutions_via_triang(solve_gb, solve_nvars))
             rr === nothing && return _unresolved("reduced zero-dimensional solution extraction failed";
-                evidence = Dict("engine" => "Singular", "presolve" => true, "dim" => d2))
+                evidence = Dict("engine" => "Singular", "presolve" => true,
+                                "localized" => used_localized_system))
             raw0 = [Dict{Int,Nemo.QQBarFieldElem}(kept[j] => get(sol, j, QQBAR(0))
                                                   for j in 1:length(kept)) for sol in rr]
-            tables = _extend_by_trace(raw0, trace, keys, nvv)
+            tables = _filter_m1_unit_tables(
+                _extend_by_trace(raw0, trace, keys, nvv), keys)
             if isempty(tables)
                 if !isone(lambda)
                     Gsat = _gb(Singular.saturation(I2, Singular.Ideal(S, lambda))[1])
@@ -667,22 +1092,38 @@ function solve_pentagon(labels, unit, Nc)
                     end
                 end
                 return _unresolved(
-                    "all reduced candidates were spurious but localized emptiness was not proved";
+                    "all reduced candidates lie outside the all-M1-unit open set but localized " *
+                    "emptiness was not proved";
                     evidence = Dict("engine" => "Singular", "presolve" => true,
                                     "empty_candidate" => true))
             end
+            used_localized_system ||
+                (localization_factor_count = length(
+                    _localized_m1_conditions(
+                        trace, kept, nvv, m1_unit_keys(keys))))
             return PentagonSolved(tables,
                 Dict{String,Any}("engine" => "Singular", "presolve" => true,
-                                 "finished" => fin, "n_eliminated" => length(trace)))
+                                 "finished" => fin, "n_eliminated" => length(trace),
+                                 "localized_solve" => used_localized_system,
+                                 "localization_factors" => localization_factor_count),
+                _localized_positive_context(
+                    red, trace, kept, units, fixed, fin, nvv))
         end
-        tables = _extend_by_trace(raw0, trace, keys, nvv)
+        tables = _filter_m1_unit_tables(
+            _extend_by_trace(raw0, trace, keys, nvv), keys)
         isempty(tables) && return _unresolved(
             "trace extension produced no checkable solution; localized emptiness unproved";
             evidence = Dict("engine" => "Singular", "presolve" => true,
                             "empty_candidate" => true))
         return PentagonSolved(tables,
             Dict{String,Any}("engine" => "Singular", "presolve" => true,
-                             "finished" => fin, "n_eliminated" => length(trace)))
+                             "finished" => fin, "n_eliminated" => length(trace),
+                             "localized_solve" => false,
+                             "localization_factors" => length(
+                                 _localized_m1_conditions(
+                                     trace, kept, nvv, m1_unit_keys(keys)))),
+            _localized_positive_context(
+                red, trace, kept, units, fixed, fin, nvv))
     end
     G = _gb(Singular.Ideal(R, gens))
     if Singular.dimension(G) == -1
@@ -743,56 +1184,206 @@ end
 
 # ---- R4: in-process completeness certification of the pentagon enumeration (ADR 0009) ----
 
+function _localized_pentagon_completeness(
+        labels, unit, Nc, extracted::Int, proof_context::Dict{Symbol,Any};
+        witness = nothing)
+    keys = pentagon_keys(labels, unit, Nc)
+    expected_fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+    valid_context =
+        get(proof_context, :kind, nothing) == :localized_positive &&
+        get(proof_context, :original_nvars, -1) == length(keys) &&
+        get(proof_context, :fixed, Int[]) == expected_fixed &&
+        haskey(proof_context, :red) && haskey(proof_context, :trace) &&
+        haskey(proof_context, :kept) && haskey(proof_context, :trace_units)
+    valid_context || return Dict{String,Any}(
+        "scope" => "main_gauge_slice", "dim" => 1, "extracted" => extracted,
+        "certified" => false, "trust" => "residual",
+        "method" => "invalid or incomplete localized-positive proof context")
+
+    red = proof_context[:red]
+    trace = proof_context[:trace]
+    kept = collect(Int, proof_context[:kept])
+    trace_units = Set{Int}(proof_context[:trace_units])
+    nvv = Int(proof_context[:original_nvars])
+    localized = try
+        _localized_presolve_system(
+            red, trace, kept, nvv, m1_unit_keys(keys); ordering = :degrevlex)
+    catch err
+        return Dict{String,Any}(
+            "scope" => "main_gauge_slice", "dim" => 1, "extracted" => extracted,
+            "certified" => false, "trust" => "residual",
+            "method" => "localized-positive system reconstruction failed " *
+                        "($(nameof(typeof(err))))")
+    end
+    localization = Dict{String,Any}(
+        "scope" => "all_m1_1x1_nonzero",
+        "model" => "rabinowitsch_factors@v1",
+        "original_nvars" => nvv,
+        "reduced_nvars" => localized.reduced_nvars,
+        "factor_count" => localized.factor_count,
+        "zero_dimensional_anchor" => localized.anchor,
+        "presolve_finished" => Bool(get(proof_context, :finished, false)))
+    base = Dict{String,Any}(
+        "scope" => "main_gauge_slice", "extracted" => extracted,
+        "localization" => localization)
+
+    function witnessed(vd)
+        witness === nothing && return (nothing, nothing, nothing)
+        try
+            ref = Witness.emit_localized_vdim(
+                witness, localized.ring, localized.gens,
+                Dict{String,Any}("vdim" => vd);
+                trace = trace, kept = kept, trace_units = trace_units,
+                original_nvars = nvv, gauge_fixed = true,
+                reduced_nvars = localized.reduced_nvars,
+                localization_factor_count = localized.factor_count,
+                anchor = localized.anchor)
+            rep = Witness.replay_pentagon(witness, labels, unit, Nc)
+            get(rep, "replayed", false) ||
+                return (nothing, nothing,
+                        "emitted localized R4 witness did not replay")
+            return (ref, rep, nothing)
+        catch err
+            return (nothing, nothing,
+                    "localized R4 witness emission or replay failed " *
+                    "($(nameof(typeof(err))))")
+        end
+    end
+
+    I = Singular.Ideal(localized.ring, localized.gens)
+    G = Singular.std(I)
+    d = Singular.dimension(G)
+    if d == -1
+        merge!(base, Dict{String,Any}(
+            "dim" => -1, "vdim" => 0,
+            "certified" => extracted == 0,
+            "trust" => "engine",
+            "method" => "all-M1-unit localized reduced ideal is inconsistent"))
+        return base
+    end
+    if d != 0
+        merge!(base, Dict{String,Any}(
+            "dim" => d, "certified" => false, "trust" => "residual",
+            "method" => "all-M1-unit localized reduced ideal is positive-dimensional"))
+        return base
+    end
+    vd = Singular.vdim(G)
+    if vd == extracted
+        merge!(base, Dict{String,Any}(
+            "dim" => 0, "vdim" => vd, "certified" => true,
+            "trust" => "engine",
+            "method" => "localized Rabinowitsch vdim == extracted"))
+        w, rep, err = witnessed(vd)
+        if w !== nothing
+            base["witness"] = w
+            base["replay"] = rep
+            base["trust"] = "witnessed"
+        elseif err !== nothing
+            base["witness_error"] = err
+        end
+        return base
+    end
+    rad = Singular.LibPrimdec.radical(I)
+    Gr = Singular.std(rad)
+    vr = Singular.vdim(Gr)
+    merge!(base, Dict{String,Any}(
+        "dim" => 0, "vdim" => vd, "vdim_radical" => vr,
+        "certified" => vr == extracted,
+        "trust" => vr == extracted ? "engine" : "residual",
+        "method" => vr == extracted ?
+                    "localized radical vdim == extracted (multiplicity only)" :
+                    "UNDER-ENUMERATION PROVED on the all-M1-unit localization"))
+    witness === nothing ||
+        (base["witness_error"] =
+            "localized radical-path claim not witnessable yet (engine-cited)")
+    base
+end
+
 """Certify the pentagon enumeration COMPLETE: the number of DISTINCT solutions of the gauge-fixed
 pentagon ideal must equal the number of extracted solutions.  In-process Singular (ADR 0012 -- this
 retires the last banned subprocess-string path): a degrevlex `std` + `vdim` (count WITH multiplicity);
 `vdim == extracted` already certifies (zero multiplicity), and only on a mismatch is the RADICAL
 computed to separate multiplicity (vdim_radical == extracted) from PROVEN under-enumeration
 (vdim_radical > extracted -- never silently absorbed).  Mirrors the solver's FAST path (the raw
-gauge-fixed ideal); rings that needed the on-demand saturation retry are reported not-certified here
-(their certificate belongs to the saturated ideal -- pending with the triangular-decomposition work)."""
-function pentagon_completeness(labels, unit, Nc, extracted::Int; witness = nothing)
+gauge-fixed ideal).  When the solver supplies an exact presolve handoff, the certificate instead
+counts the all-M1-unit localization of the reduced ideal through a replayable Rabinowitsch
+presentation; this is bijective to the category-relevant open subset of the original slice."""
+function pentagon_completeness(labels, unit, Nc, extracted::Int;
+                               witness = nothing,
+                               proof_context::Dict{Symbol,Any} =
+                                   Dict{Symbol,Any}())
     keys = pentagon_keys(labels, unit, Nc)
     if isempty(keys)
-        return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
-                                "certified" => extracted == 1, "method" => "trivial ring")
+        return Dict{String,Any}(
+            "scope" => "main_gauge_slice", "dim" => 0, "vdim" => 1,
+            "extracted" => extracted, "certified" => extracted == 1,
+            "method" => "trivial ring", "trust" => "theorem")
     end
+    get(proof_context, :kind, nothing) == :localized_positive &&
+        return _localized_pentagon_completeness(
+            labels, unit, Nc, extracted, proof_context; witness = witness)
     fixed = gauge_fixed_keys(keys, labels, unit, Nc)
     R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed; ordering = :degrevlex)
-    # optional replayable-witness emission (flag-and-continue: an emission failure is RECORDED,
-    # never allowed to touch the verdict -- the engine-cited certificate stands on its own)
-    wit(f) = witness === nothing ? nothing :
-             (try; f(); catch err; Dict{String,Any}("error" => sprint(showerror, err)); end)
+    # Optional replayable-witness emission is flag-and-continue: a failure cannot alter the
+    # engine-side slice count, but only a successful independent replay earns witnessed trust.
+    function witnessed(f)
+        witness === nothing && return (nothing, nothing, nothing)
+        try
+            ref = f()
+            rep = Witness.replay_pentagon(witness, labels, unit, Nc)
+            get(rep, "replayed", false) ||
+                return (nothing, nothing, "emitted R4 witness did not replay")
+            return (ref, rep, nothing)
+        catch err
+            return (nothing, nothing,
+                    "R4 witness emission or replay failed ($(nameof(typeof(err))))")
+        end
+    end
     I = Singular.Ideal(R, gens)
     G = Singular.std(I)
     d = Singular.dimension(G)
     if d == -1
-        ret = Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
-                               "certified" => extracted == 0, "method" => "inconsistent (no solutions)")
-        w = wit(() -> Witness.emit_empty(witness, R, gens; system = "pentagon", gauge_fixed = true))
-        w === nothing || (ret["witness"] = w)
+        ret = Dict{String,Any}(
+            "scope" => "main_gauge_slice", "dim" => -1, "vdim" => 0,
+            "extracted" => extracted, "certified" => extracted == 0,
+            "method" => "inconsistent (no solutions)", "trust" => "engine")
         return ret
     end
-    d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
-                                      "method" => "positive-dimensional (saturated-ideal certificate pending)")
+    d == 0 || return Dict{String,Any}(
+        "scope" => "main_gauge_slice", "dim" => d, "extracted" => extracted,
+        "certified" => false, "trust" => "residual",
+        "method" => "positive-dimensional (saturated-ideal certificate pending)")
     vd = Singular.vdim(G)
     if vd == extracted
-        ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
-                               "method" => "vdim == extracted (no multiplicity; radical not needed)")
-        w = wit(() -> Witness.emit_gb(witness, R, gens, Dict{String,Any}("vdim" => vd);
-                                      ordering = :degrevlex, system = "pentagon", gauge_fixed = true))
-        w === nothing || (ret["witness"] = w)
+        ret = Dict{String,Any}(
+            "scope" => "main_gauge_slice", "dim" => 0, "vdim" => vd,
+            "extracted" => extracted, "certified" => true, "trust" => "engine",
+            "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        w, rep, err = witnessed(
+            () -> Witness.emit_gb(
+                witness, R, gens, Dict{String,Any}("vdim" => vd);
+                ordering = :degrevlex, system = "pentagon", gauge_fixed = true))
+        if w !== nothing
+            ret["witness"] = w
+            ret["replay"] = rep
+            ret["trust"] = "witnessed"
+        elseif err !== nothing
+            ret["witness_error"] = err
+        end
         return ret
     end
     rad = Singular.LibPrimdec.radical(I)
     Gr = Singular.std(rad)
     vr = Singular.vdim(Gr)
-    ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
-                           "certified" => vr == extracted,
-                           "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
-                                       "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
-    witness === nothing ||                                 # honest engine residual, per the witness design
-        (ret["witness"] = Dict{String,Any}("error" => "radical-path claim not witnessable yet (engine-cited)"))
+    ret = Dict{String,Any}(
+        "scope" => "main_gauge_slice", "dim" => 0, "vdim" => vd,
+        "vdim_radical" => vr, "extracted" => extracted,
+        "certified" => vr == extracted,
+        "trust" => vr == extracted ? "engine" : "residual",
+        "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+                    "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    witness === nothing ||
+        (ret["witness_error"] = "radical-path claim not witnessable yet (engine-cited)")
     return ret
 end
 
@@ -998,14 +1589,26 @@ vanishing is GAUGE-INVARIANT (gauge only rescales each F-symbol by a nonzero fac
 slice reaches every nondegenerate gauge orbit iff for EACH pivot i the locus
 {pentagon, F_i = 0, nondegenerate} is EMPTY -- and a deeper stratum (several pivots zero) lies
 inside a single-pivot locus, so per-pivot emptiness covers all strata (faithful port of the
-Python #31 semantics).  The test runs on the UNGAUGED pentagon ideal (emptiness of a
-gauge-invariant locus needs no slice); nondegeneracy enters as bubble-product saturation --
-STRICTLY WEAKER than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1
-verdict is sound a fortiori, and a surviving component is an honest not-certified, never a
-false certificate."""
+Python #31 semantics).  By default the test fixes an independent basis of gauge characters whose
+selected coordinates are M1-backed 1x1 blocks.  Those coordinates are nonzero on every category,
+so this partial slice still reaches every nondegenerate gauge orbit; `strata_gauge="none"` keeps
+the fully ungauged system.  Nondegeneracy enters as bubble-product saturation -- STRICTLY WEAKER
+than full F-matrix-determinant nondegeneracy, hence CONSERVATIVE: a dim = -1 verdict is sound a
+fortiori, and a surviving component is an honest not-certified, never a false certificate."""
 function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                      knife_db = (2, 3, 4), knife_s = (1, 2, 4, 8),
-                                     knife_only = false)
+                                     knife_only = false, witness_smax::Int = 16,
+                                     strata_gauge::String = "m1_basis",
+                                     generator_core_strategy::String =
+                                         "term_count_geometric_prefix",
+                                     generator_core_threshold::Int = 4096,
+                                     bounded_gb_engine::String = "std",
+                                     strata_cover::String = "product_then_pivots",
+                                     progress = nothing)
+    strata_gauge in ("none", "m1_basis") ||
+        error("unsupported C4 stratum gauge strategy")
+    strata_cover in ("auto", "per_pivot", "product_then_pivots") ||
+        error("unsupported C4 stratum cover strategy")
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}(
         "certified" => true, "pivots" => 0, "m1_pivots" => 0,
@@ -1013,32 +1616,180 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         "method" => "trivial ring")
     fixed_all = gauge_fixed_keys(keys, labels, unit, Nc)
     units = m1_unit_keys(keys)
-    fixed_m1 = [i for i in fixed_all if i in units]
+    fixed_m1 = m1_gauge_fixed_keys(keys, labels, unit, Nc)
     # A 1x1 F-block pivot is nonzero by M1, so its zero stratum contains no category
     # without any Groebner call.  Only higher-block pivots owe an explicit stratum witness.
     fixed = [i for i in fixed_all if !(i in units)]
-    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, Int[]; ordering = :degrevlex)
+    effective_cover = strata_cover == "auto" ?
+                      (length(fixed) <= 2 ? "per_pivot" : "product_then_pivots") :
+                      strata_cover
+    # On every remaining stratum the M1 basis coordinates are still nonzero.  Fixing that
+    # independent partial gauge slice therefore preserves all nondegenerate gauge orbits while
+    # removing avoidable torus directions from the exact-algebra problem.
+    stratum_fixed = strata_gauge == "m1_basis" ? fixed_m1 : Int[]
+    R, vars, U, gens = pentagon_system(
+        labels, unit, Nc, keys, stratum_fixed; ordering = :degrevlex)
     bub = bubble_product(labels, unit, Nc, U, one(R))
     strata = Vector{Dict{String,Any}}()
     allempty = true
+    pivot_paths = witness_dir === nothing ? String[] :
+                  [joinpath(witness_dir, "strata_pivot$(i).json") for i in fixed]
+
+    # Exact union cover: V(prod_i p_i) = union_i V(p_i).  Therefore one emptiness identity
+    # for {pentagon, prod_i p_i = 0}, on the globally covering M1 partial gauge slice, proves
+    # every remaining pivot-zero stratum empty at once.  Keep the per-pivot path as a bounded
+    # fallback because the product generator is not uniformly cheaper on every system.
+    if effective_cover == "product_then_pivots" && !isempty(fixed) &&
+       witness_dir !== nothing && !any(isfile, pivot_paths)
+        product_pivot = prod((vars[i] for i in fixed); init = one(R))
+        Igens = vcat(gens, [product_pivot])
+        nbase = length(gens) - length(stratum_fixed)
+        core_priority = vcat(
+            collect((nbase + 1):length(gens)), [length(Igens)])
+        product_ref = nothing
+        product_knife = nothing
+        for db in knife_db
+            progress === nothing ||
+                progress("strata_product", "attempt";
+                         pivots = length(fixed), degBound = db)
+            try
+                product_ref = Witness.emit_empty(
+                    pivot_paths[1], R, Igens; bub = bub, smax = witness_smax,
+                    system = "strata_product",
+                    gauge_fixed = !isempty(stratum_fixed), degBound = db,
+                    generator_core_strategy = generator_core_strategy,
+                    generator_core_threshold = generator_core_threshold,
+                    bounded_gb_engine = bounded_gb_engine,
+                    core_progress =
+                        (event, cdb, k, s, seconds) ->
+                            (progress === nothing ? nothing :
+                             progress("strata_product_core", event;
+                                      pivots = length(fixed), degBound = cdb,
+                                      generators = k, s = s,
+                                      seconds = round(seconds; digits = 3))),
+                    core_priority = core_priority,
+                    context_extra = Dict{String,Any}(
+                        "gauge_mode" => strata_gauge,
+                        "pivot_indices" => fixed))
+                wdoc = JSON.parsefile(pivot_paths[1])
+                product_knife = (db, Int(wdoc["s"]))
+                break
+            catch
+                # Bounded product miss: fall through the declared ladder, then to the
+                # independently witnessable per-pivot cover.
+            end
+        end
+        if product_ref !== nothing
+            for path in pivot_paths[2:end]
+                cp(pivot_paths[1], path; force = true)
+            end
+            for (i, path) in zip(fixed, pivot_paths)
+                push!(strata, Dict{String,Any}(
+                    "pivot" => join(keys[i], "|"), "dim" => -1,
+                    "cover" => "product",
+                    "bounded_membership" => Dict(
+                        "degBound" => product_knife[1], "s" => product_knife[2]),
+                    "witness" => Witness.existing_ref(path)))
+            end
+            progress === nothing ||
+                progress("strata_product", "done";
+                         pivots = length(fixed), degBound = product_knife[1])
+            return Dict{String,Any}(
+                "certified" => true, "pivots" => length(fixed_all),
+                "m1_pivots" => length(fixed_m1),
+                "strata_pivots" => length(fixed),
+                "strata_gauge" => strata_gauge,
+                "strata_cover" => "product",
+                "strata_cover_policy" => strata_cover,
+                "m1" => [join(keys[i], "|") for i in fixed_m1],
+                "strata" => strata,
+                "knife_ladder" => Dict{String,Any}(
+                    "db" => collect(knife_db), "s" => collect(knife_s),
+                    "witness_smax" => witness_smax,
+                    "knife_only" => knife_only),
+                "method" => "$(length(fixed_m1)) M1-unit pivot(s) are nonzero; " *
+                            "one replayable product-zero certificate covers the union of " *
+                            "$(length(fixed)) remaining pivot strata")
+        end
+    end
     for i in fixed
         Igens = vcat(gens, [vars[i]])
         I = Singular.Ideal(R, Igens)
+        wpath = witness_dir === nothing ? nothing :
+                joinpath(witness_dir, "strata_pivot$(i).json")
+        # Gauge equations and the pivot equation are structural premises of this chart.  Put
+        # them first in the deterministic proving-core search; the full generator ordering and
+        # hash binding remain unchanged in the emitted witness.
+        nbase = length(gens) - length(stratum_fixed)
+        core_priority = vcat(collect((nbase + 1):length(gens)), [length(Igens)])
         # W7 KNIFE, bounded-membership FIRST: a degree-bounded std is orders of magnitude
         # cheaper than the full one, and finding bub^s (or 1) inside it PROVES the saturated
-        # locus empty outright -- the full Groebner/saturation path below is only the fallback.
-        d = nothing; sat_used = false; knife = nothing
-        for db in knife_db
-            Gb = Singular.with_degBound(() -> Singular.std(I), db)
-            for s in (isone(bub) ? (0,) : Tuple(knife_s))
-                if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
-                    d = -1; sat_used = !isone(bub); knife = (db, s)
-                    break
-                end
+        # locus empty outright.  When a witness is requested, run lift_std directly: its
+        # replayable identity subsumes the old preliminary std/reduce pass and avoids computing
+        # the same bounded basis twice.  The full Groebner/saturation path is opt-in fallback.
+        d = nothing; sat_used = false; knife = nothing; wref = nothing
+        resumed = false; resumed_cover = nothing
+        if wpath !== nothing && isfile(wpath)
+            rep = try
+                Witness.replay_pentagon(wpath, labels, unit, Nc)
+            catch
+                Dict{String,Any}("replayed" => false)
             end
-            knife === nothing || break
+            if get(rep, "replayed", false)
+                d = -1
+                wref = Witness.existing_ref(wpath)
+                resumed = true
+                resumed_cover = try
+                    get(JSON.parsefile(wpath)["context"], "system", "") ==
+                        "strata_product" ? "product" : "per_pivot"
+                catch
+                    nothing
+                end
+                progress === nothing || progress("stratum", "reused"; pivot = i)
+            end
         end
-        if knife === nothing && !knife_only                # fallback: the full engine path
+        if d != -1
+            for db in knife_db
+                progress === nothing || progress("stratum", "attempt"; pivot = i, degBound = db)
+                if wpath === nothing
+                    Gb = Singular.with_degBound(() -> Singular.std(I), db)
+                    for s in (isone(bub) ? (0,) : Tuple(knife_s))
+                        if iszero(Singular.reduce(isone(bub) ? one(R) : bub^s, Gb))
+                            d = -1; sat_used = !isone(bub); knife = (db, s)
+                            break
+                        end
+                    end
+                else
+                    try
+                        wref = Witness.emit_empty(
+                            wpath, R, Igens; bub = bub, smax = witness_smax,
+                            system = "strata", gauge_fixed = !isempty(stratum_fixed),
+                            pivot_index = i, degBound = db,
+                            generator_core_strategy = generator_core_strategy,
+                            generator_core_threshold = generator_core_threshold,
+                            bounded_gb_engine = bounded_gb_engine,
+                            core_progress =
+                                (event, db, k, s, seconds) ->
+                                    (progress === nothing ? nothing :
+                                     progress("stratum_core", event; pivot = i,
+                                              degBound = db, generators = k,
+                                              s = s, seconds = round(seconds; digits = 3))),
+                            core_priority = core_priority,
+                            context_extra = Dict{String,Any}(
+                                "gauge_mode" => strata_gauge))
+                        wdoc = JSON.parsefile(wpath)
+                        s = Int(wdoc["s"])
+                        d = -1; sat_used = !isone(bub) && s > 0; knife = (db, s)
+                    catch
+                        # A bounded miss is operational evidence only.  Continue the declared
+                        # ladder; never promote it to a survival or emptiness claim.
+                    end
+                end
+                knife === nothing || break
+            end
+        end
+        if d != -1 && knife === nothing && !knife_only     # fallback: the full engine path
+            progress === nothing || progress("stratum", "unbounded"; pivot = i)
             G = Singular.std(I)
             d = Singular.dimension(G)
             if d != -1 && !isone(bub)
@@ -1046,21 +1797,45 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                 d = Singular.dimension(G)
                 sat_used = true
             end
+            if d == -1 && wpath !== nothing
+                wref = try
+                    Witness.emit_empty(wpath, R, Igens;
+                                       bub = sat_used ? bub : one(R),
+                                       smax = witness_smax, system = "strata",
+                                       gauge_fixed = !isempty(stratum_fixed),
+                                       pivot_index = i,
+                                       generator_core_strategy =
+                                           generator_core_strategy,
+                                       generator_core_threshold =
+                                           generator_core_threshold,
+                                       bounded_gb_engine = bounded_gb_engine,
+                                       core_progress =
+                                           (event, db, k, s, seconds) ->
+                                               (progress === nothing ? nothing :
+                                                progress("stratum_core", event; pivot = i,
+                                                         degBound = db, generators = k,
+                                                         s = s,
+                                                         seconds = round(seconds; digits = 3))),
+                                       core_priority = core_priority,
+                                       context_extra = Dict{String,Any}(
+                                           "gauge_mode" => strata_gauge))
+                catch err
+                    Dict{String,Any}("error" => sprint(showerror, err))
+                end
+            end
         end
         # knife-only miss: d stays `nothing` -- UNDECIDED, never an emptiness or a
         # survival claim (verdict discipline: a knife that missed proves nothing).
         allempty &= (d == -1)
         row = Dict{String,Any}("pivot" => join(keys[i], "|"), "dim" => d)
         knife === nothing || (row["bounded_membership"] = Dict("degBound" => knife[1], "s" => knife[2]))
-        (knife === nothing && knife_only) && (row["knife_missed"] = true)
-        if d == -1 && witness_dir !== nothing               # emptiness witness: bub^s in the ideal
-            row["witness"] = try
-                Witness.emit_empty(joinpath(witness_dir, "strata_pivot$(i).json"), R, Igens;
-                                   bub = sat_used ? bub : one(R), system = "strata", pivot_index = i,
-                                   degBound = knife === nothing ? nothing : knife[1])
-            catch err
-                Dict{String,Any}("error" => sprint(showerror, err))
-            end
+        resumed && (row["resumed_witness"] = true)
+        resumed_cover === nothing || (row["cover"] = resumed_cover)
+        (d != -1 && knife === nothing && knife_only) && (row["knife_missed"] = true)
+        if d == -1 && witness_dir !== nothing
+            row["witness"] = wref
+            progress === nothing || progress("stratum", "done"; pivot = i,
+                                               degBound = knife === nothing ? 0 : knife[1])
         end
         push!(strata, row)
     end
@@ -1068,10 +1843,17 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
     Dict{String,Any}("certified" => allempty, "pivots" => length(fixed_all),
                      "m1_pivots" => length(fixed_m1),
                      "strata_pivots" => length(fixed),
+                     "strata_gauge" => strata_gauge,
+                     "strata_cover" =>
+                         (!isempty(strata) &&
+                          all(get(r, "cover", "") == "product" for r in strata)) ?
+                         "product" : "per_pivot",
+                     "strata_cover_policy" => strata_cover,
                      "m1" => [join(keys[i], "|") for i in fixed_m1],
                      "strata" => strata,
                      "knife_ladder" => Dict{String,Any}("db" => collect(knife_db),
                                                         "s" => collect(knife_s),
+                                                        "witness_smax" => witness_smax,
                                                         "knife_only" => knife_only),
                      "method" => allempty ? "$(length(fixed_m1)) M1-unit pivot(s) are nonzero; every " *
                                             "remaining {pentagon, pivot=0} locus is empty after bubble " *
@@ -1082,6 +1864,124 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                              "full engine path would decide)" :
                                  "a pivot-zero locus survives bubble saturation: lower stratum possible " *
                                  "(full-determinant saturation or primary decomposition would sharpen)")
+end
+
+"""Upgrade a witnessed main-slice R4 count to GLOBAL multiplicity-free gauge-orbit COVERAGE when
+every remaining gauge-pivot zero locus is replayably empty.
+
+This is the fast path, not the general chart algorithm.  It proves that every nondegenerate
+pentagon solution is gauge-equivalent to a point in the enumerated main slice.  A surviving or
+undecided pivot-zero locus returns an honest local-only record; it must later become a full-ideal
+child chart and is never inferred from a generator core.  Exact `Aut(N) ⋉ Gauge` quotient
+deduplication is a separate certificate and is required before overall catalogue completeness."""
+function certify_positive_coverage(
+        labels, unit, Nc, slice_cert::Dict{String,Any},
+        terminal_verifier::Dict{String,Any}, proofdir::String;
+        knife_db = (2, 3, 4, 6, 8), knife_s = (1, 2, 4, 8, 16),
+        witness_smax::Int = 16, knife_only::Bool = true,
+        strata_gauge::String = "m1_basis",
+        generator_core_strategy::String = "term_count_geometric_prefix",
+        generator_core_threshold::Int = 4096,
+        bounded_gb_engine::String = "std",
+        strata_cover::String = "auto",
+        progress = nothing)
+    scope = "all_nondegenerate_gauge_orbits"
+    function local_only(reason)
+        Dict{String,Any}(
+            "scope" => scope, "certified" => false,
+            "route" => "main_slice_only", "reason" => reason)
+    end
+    total = Int(get(terminal_verifier, "total", -1))
+    proved = Int(get(terminal_verifier, "proved", -1))
+    disproved = Int(get(terminal_verifier, "disproved", -1))
+    unresolved = Int(get(terminal_verifier, "unresolved", -1))
+    (total >= 0 && proved >= 0 && disproved >= 0 && unresolved >= 0 &&
+     total == proved + disproved + unresolved) ||
+        return local_only("invalid terminal-verifier accounting")
+    unresolved == 0 ||
+        return local_only("at least one extracted point lacks a terminal exact-verifier verdict")
+    get(slice_cert, "certified", false) ||
+        return local_only("the main gauge slice is not count-certified")
+    Int(get(slice_cert, "extracted", -1)) == total ||
+        return local_only("the slice count is not bound to the verifier manifest")
+
+    keys = pentagon_keys(labels, unit, Nc)
+    if isempty(keys)
+        get(slice_cert, "trust", "") == "theorem" && total == 1 ||
+            return local_only("the trivial-ring slice theorem did not match one extracted point")
+        return Dict{String,Any}(
+            "scope" => scope, "certified" => true, "route" => "trivial",
+            "reason" => "the unique trivial associator covers the unique gauge orbit")
+    end
+    get(slice_cert, "trust", "") == "witnessed" ||
+        return local_only("the main-slice count has not independently replayed")
+    slice_ref = get(slice_cert, "witness", nothing)
+    slice_replay = get(slice_cert, "replay", nothing)
+    (slice_ref isa Dict && slice_replay isa Dict &&
+     get(slice_ref, "kind", "") == "vdim" &&
+     get(slice_replay, "replayed", false)) ||
+        return local_only("the main-slice witness or replay is missing")
+
+    mkpath(proofdir)
+    slice_path = joinpath(proofdir, String(slice_ref["file"]))
+    if !isfile(slice_path)
+        return local_only("the main-slice witness is outside the positive-completeness artifact")
+    end
+    current_ref = try
+        Witness.existing_ref(slice_path)
+    catch
+        nothing
+    end
+    current_ref == slice_ref ||
+        return local_only("the main-slice witness bytes do not match their reference")
+    public_ref(ref) = Dict{String,Any}(
+        "file" => joinpath(basename(proofdir), String(ref["file"])),
+        "kind" => String(ref["kind"]), "sha256" => String(ref["sha256"]))
+
+    strata = try
+        pentagon_strata_certificate(
+            labels, unit, Nc; witness_dir = proofdir, knife_db = knife_db,
+            knife_s = knife_s, knife_only = knife_only,
+            witness_smax = witness_smax, strata_gauge = strata_gauge,
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            bounded_gb_engine = bounded_gb_engine, strata_cover = strata_cover,
+            progress = progress)
+    catch
+        return local_only("gauge-pivot strata certification failed")
+    end
+    get(strata, "certified", false) ||
+        return local_only("a pivot-zero stratum is surviving or undecided and requires a child chart")
+    rows = get(strata, "strata", Any[])
+    paths = String[]
+    for row in rows
+        ref = get(row, "witness", nothing)
+        (ref isa Dict && haskey(ref, "file") && haskey(ref, "sha256")) ||
+            return local_only("a required pivot-zero stratum lacks an emptiness witness")
+        push!(paths, joinpath(proofdir, String(ref["file"])))
+    end
+    replays = try
+        Witness.replay_pentagon_strata(paths, labels, unit, Nc)
+    catch
+        [Dict{String,Any}("replayed" => false) for _ in paths]
+    end
+    length(replays) == length(rows) ||
+        return local_only("pivot-zero witness replay cardinality mismatch")
+    for (row, rep) in zip(rows, replays)
+        get(rep, "replayed", false) ||
+            return local_only("a pivot-zero stratum witness did not independently replay")
+        row["witness"] = public_ref(row["witness"])
+        row["replay"] = rep
+    end
+    Dict{String,Any}(
+        "scope" => scope, "certified" => true,
+        "route" => "main_slice_plus_empty_pivot_strata",
+        "reason" => "the witnessed main slice covers every nondegenerate gauge orbit",
+        "slice" => Dict{String,Any}(
+            "scope" => "main_gauge_slice",
+            "extracted" => Int(slice_cert["extracted"]),
+            "witness" => public_ref(slice_ref), "replay" => slice_replay),
+        "strata" => strata)
 end
 
 # ---- emit the proposed (N, F) as a spec@v1 for the exact checker (propose -> verify handoff) ----
@@ -1135,44 +2035,148 @@ include(joinpath(@__DIR__, "Witness.jl"))                  # replayable complete
 Route B (the currently produced route):
   1. replay a plain or localized emptiness witness on the gauge slice;
   2. use M1 for every 1x1-block pivot;
-  3. emit and replay an ungauged, bubble-nondegenerate emptiness witness for every remaining
-     pivot-zero stratum.
+  3. on a globally covering M1 partial gauge slice, emit and replay a bubble-nondegenerate
+     emptiness witness for every remaining pivot-zero stratum.
 
 The function returns `PentagonProvedEmpty` only when every required witness replays.  Any engine
 failure, missing witness, or uncovered stratum returns `PentagonUnresolved`."""
 function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyCandidate,
-                                     proofdir::String)
+                                     proofdir::String; progress = nothing)
     mkpath(proofdir)
     public_ref(ref) = Dict{String,Any}("file" => joinpath(basename(proofdir), ref["file"]),
                                         "kind" => ref["kind"], "sha256" => ref["sha256"])
+    config = try
+        sdb = _env_positive_ints("AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+        tdb = _env_positive_ints("AUTOTQFT_C4_STRATA_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+        sm = parse(Int, get(ENV, "AUTOTQFT_C4_WITNESS_SMAX", "16"))
+        sm > 0 || error("AUTOTQFT_C4_WITNESS_SMAX must be positive")
+        fb = get(ENV, "AUTOTQFT_C4_UNBOUNDED_FALLBACK", "0")
+        fb in ("0", "1") || error("AUTOTQFT_C4_UNBOUNDED_FALLBACK must be 0 or 1")
+        sg = get(ENV, "AUTOTQFT_C4_STRATA_GAUGE", "m1_basis")
+        sg in ("none", "m1_basis") ||
+            error("AUTOTQFT_C4_STRATA_GAUGE must be none or m1_basis")
+        gcs = get(ENV, "AUTOTQFT_C4_GENERATOR_CORE",
+                  "term_count_geometric_prefix")
+        gcs == "term_count_geometric_prefix" ||
+            error("unsupported AUTOTQFT_C4_GENERATOR_CORE")
+        gct = parse(Int, get(ENV, "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD", "4096"))
+        gct > 0 || error("AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD must be positive")
+        bge = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
+        bge in ("std", "slimgb") ||
+            error("AUTOTQFT_C4_BOUNDED_GB must be std or slimgb")
+        sc = get(ENV, "AUTOTQFT_C4_STRATA_COVER", "product_then_pivots")
+        sc in ("per_pivot", "product_then_pivots") ||
+            error("AUTOTQFT_C4_STRATA_COVER is unsupported")
+        (slice_db = sdb, strata_db = tdb, witness_smax = sm, fallback_raw = fb,
+         strata_gauge = sg, generator_core_strategy = gcs,
+         generator_core_threshold = gct, bounded_gb_engine = bge,
+         strata_cover = sc)
+    catch
+        return _unresolved("invalid C4 algorithm configuration";
+            evidence = Dict("stage" => "C4.config", "candidate" => candidate.evidence))
+    end
+    slice_db = config.slice_db
+    strata_db = config.strata_db
+    witness_smax = config.witness_smax
+    fallback_raw = config.fallback_raw
+    strata_gauge = config.strata_gauge
+    generator_core_strategy = config.generator_core_strategy
+    generator_core_threshold = config.generator_core_threshold
+    bounded_gb_engine = config.bounded_gb_engine
+    strata_cover = config.strata_cover
+    allow_unbounded = fallback_raw == "1"
+    large_working_set =
+        get(candidate.evidence, "total_generators", 0) >=
+        Witness.LARGE_WORKING_SET_GENERATORS
     ctx = candidate.proof_context
     slice_path = joinpath(proofdir, "slice_empty.json")
     slice_ref = nothing
     slice_replay = nothing
-    try
-        if ctx[:kind] == :localized_slice
-            sat = ctx[:saturation] == :localization ? "localization" : "none"
-            slice_ref = Witness.emit_localized_empty(
-                slice_path, ctx[:ring], ctx[:gens];
-                lambda = ctx[:lambda], trace = ctx[:trace], kept = ctx[:kept],
-                units = ctx[:units], gauge_fixed = true, saturation = sat)
-        elseif ctx[:kind] == :plain_slice
-            keys = pentagon_keys(labels, unit, Nc)
-            fixed = gauge_fixed_keys(keys, labels, unit, Nc)
-            R, _, U, gens = pentagon_system(labels, unit, Nc, keys, fixed;
-                                             ordering = :degrevlex)
-            sat = get(ctx, :saturation, :none)
-            bub = sat == :bubble ? bubble_product(labels, unit, Nc, U, one(R)) : one(R)
-            slice_ref = Witness.emit_empty(
-                slice_path, R, gens; bub = bub, system = "pentagon_slice",
-                gauge_fixed = true,
-                context_extra = Dict{String,Any}(
-                    "saturation_element" => (sat == :bubble ? "bubble" : "none")))
-        else
-            return _unresolved("unsupported empty-candidate proof scope";
-                evidence = Dict("stage" => "C4", "candidate" => candidate.evidence))
+    function release_localized_context!()
+        get(ctx, :kind, nothing) == :localized_slice || return
+        # The candidate is an operational handoff, not a durable proof object.  Once the
+        # canonical witness bytes exist, replay reconstructs everything from N + those bytes;
+        # retaining the reduced Singular ring/generators and dense-index trace alongside the
+        # independent sparse replayer needlessly doubles the live set.  Keep only the small
+        # scope metadata so an in-process resume can reuse a valid witness.
+        for key in (:ring, :gens, :trace, :lambda, :kept, :units)
+            pop!(ctx, key, nothing)
         end
-        slice_replay = Witness.replay_pentagon(slice_path, labels, unit, Nc)
+        GC.gc(true)
+    end
+    try
+        if isfile(slice_path)
+            prior = try
+                Witness.replay_pentagon(slice_path, labels, unit, Nc)
+            catch
+                Dict{String,Any}("replayed" => false)
+            end
+            if get(prior, "replayed", false)
+                slice_ref = Witness.existing_ref(slice_path)
+                slice_replay = prior
+                release_localized_context!()
+                progress === nothing || progress("slice", "reused")
+            end
+        end
+        if slice_ref === nothing
+            plain = nothing
+            if ctx[:kind] == :plain_slice
+                keys = pentagon_keys(labels, unit, Nc)
+                fixed = gauge_fixed_keys(keys, labels, unit, Nc)
+                R, _, U, gens = pentagon_system(labels, unit, Nc, keys, fixed;
+                                                 ordering = :degrevlex)
+                sat = get(ctx, :saturation, :none)
+                bub = sat == :bubble ?
+                      bubble_product(labels, unit, Nc, U, one(R)) : one(R)
+                plain = (R = R, gens = gens, bub = bub, sat = sat)
+            elseif ctx[:kind] != :localized_slice
+                return _unresolved("unsupported empty-candidate proof scope";
+                    evidence = Dict("stage" => "C4", "candidate" => candidate.evidence))
+            end
+            function emit_at(db)
+                if ctx[:kind] == :localized_slice
+                    sat = ctx[:saturation] == :localization ? "localization" : "none"
+                    Witness.emit_localized_empty(
+                        slice_path, ctx[:ring], ctx[:gens];
+                        lambda = ctx[:lambda], trace = ctx[:trace], kept = ctx[:kept],
+                        units = ctx[:units], gauge_fixed = true, saturation = sat,
+                        smax = witness_smax, degBound = db,
+                        generator_core_strategy = generator_core_strategy,
+                        generator_core_threshold = generator_core_threshold,
+                        exact_core = get(ctx, :core_indices, nothing),
+                        bounded_gb_engine = bounded_gb_engine)
+                else
+                    Witness.emit_empty(
+                        slice_path, plain.R, plain.gens; bub = plain.bub,
+                        smax = witness_smax,
+                        system = "pentagon_slice", gauge_fixed = true, degBound = db,
+                        generator_core_strategy = generator_core_strategy,
+                        generator_core_threshold = generator_core_threshold,
+                        bounded_gb_engine = bounded_gb_engine,
+                        context_extra = Dict{String,Any}(
+                            "saturation_element" =>
+                                (plain.sat == :bubble ? "bubble" : "none")))
+                end
+            end
+            for db in slice_db
+                progress === nothing || progress("slice", "attempt"; degBound = db)
+                try
+                    slice_ref = emit_at(db)
+                    progress === nothing || progress("slice", "emitted"; degBound = db)
+                    break
+                catch
+                    # A bounded miss proves nothing; continue only along the declared ladder.
+                end
+            end
+            if slice_ref === nothing && allow_unbounded
+                progress === nothing || progress("slice", "unbounded")
+                slice_ref = emit_at(nothing)
+            end
+            slice_ref === nothing &&
+                error("declared bounded slice-witness ladder was exhausted")
+            release_localized_context!()
+            slice_replay = Witness.replay_pentagon(slice_path, labels, unit, Nc)
+        end
     catch
         return _unresolved("slice emptiness certificate emission or replay failed";
             evidence = Dict("stage" => "C4.slice", "candidate" => candidate.evidence))
@@ -1180,9 +2184,24 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
     get(slice_replay, "replayed", false) ||
         return _unresolved("slice emptiness witness did not replay";
             evidence = Dict("stage" => "C4.slice_replay", "candidate" => candidate.evidence))
+    # `replay_pentagon` has now reduced the independently rebuilt full pentagon system to this
+    # small checks dictionary.  Collect that unreachable verifier working set before constructing
+    # the second full system for the strata phase.  This is a lifetime boundary, not a different
+    # algebraic algorithm, and avoids overlapping two complete high-rank representations.
+    large_working_set && GC.gc(true)
 
+    strata_s = Tuple(sort!(unique([s for s in (1, 2, 4, 8, 16, witness_smax)
+                                    if s <= witness_smax])))
     strata = try
-        pentagon_strata_certificate(labels, unit, Nc; witness_dir = proofdir)
+        pentagon_strata_certificate(
+            labels, unit, Nc; witness_dir = proofdir, knife_db = Tuple(strata_db),
+            knife_s = strata_s, knife_only = !allow_unbounded,
+            witness_smax = witness_smax, strata_gauge = strata_gauge,
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            bounded_gb_engine = bounded_gb_engine,
+            strata_cover = strata_cover,
+            progress = progress)
     catch
         return _unresolved("gauge-slice stratum certification failed";
             evidence = Dict("stage" => "C4.strata", "candidate" => candidate.evidence))
@@ -1192,22 +2211,36 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             evidence = Dict("stage" => "C4.strata", "candidate" => candidate.evidence,
                             "uncovered_strata" => count(r -> get(r, "dim", nothing) != -1,
                                                        get(strata, "strata", Any[]))))
-    for row in get(strata, "strata", Any[])
+    # The emitter's Singular ring, generators, bounded bases, and lift matrices are not part of
+    # `strata`; only witness references and scope metadata survive.  Reclaim them before the
+    # independent sparse replay rebuilds the system, so proposal and verification working sets
+    # do not coexist merely because they share one Julia process.
+    large_working_set && GC.gc(true)
+    strata_rows = get(strata, "strata", Any[])
+    strata_paths = String[]
+    for row in strata_rows
         w = get(row, "witness", nothing)
         (w isa Dict && haskey(w, "file") && haskey(w, "sha256")) ||
             return _unresolved("a required pivot-zero stratum lacks an emptiness witness";
                 evidence = Dict("stage" => "C4.strata_witness",
                                 "candidate" => candidate.evidence))
-        wp = joinpath(proofdir, w["file"])
-        rep = try
-            Witness.replay_pentagon(wp, labels, unit, Nc)
-        catch
-            Dict{String,Any}("replayed" => false)
-        end
+        push!(strata_paths, joinpath(proofdir, w["file"]))
+    end
+    strata_replays = try
+        Witness.replay_pentagon_strata(strata_paths, labels, unit, Nc)
+    catch
+        [Dict{String,Any}("replayed" => false) for _ in strata_paths]
+    end
+    length(strata_replays) == length(strata_rows) ||
+        return _unresolved("stratum witness replay cardinality mismatch";
+            evidence = Dict("stage" => "C4.strata_replay",
+                            "candidate" => candidate.evidence))
+    for (row, rep) in zip(strata_rows, strata_replays)
         get(rep, "replayed", false) ||
             return _unresolved("a pivot-zero stratum witness did not replay";
                 evidence = Dict("stage" => "C4.strata_replay",
                                 "candidate" => candidate.evidence))
+        w = row["witness"]
         row["witness"] = public_ref(w)
         row["replay"] = rep
     end

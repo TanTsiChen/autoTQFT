@@ -223,6 +223,41 @@ These paths avoid building a full Singular ideal when the two generators already
 identity. Full ideals remain mandatory for positive extraction and for any dimension, vdim,
 decomposition, or unbounded-fallback claim.
 
+The production gauge-slice route also has an exact **full-determinant toric** proposer. It works
+on the complete presolved pentagon generator list and localizes at both:
+
+- every original M1-backed 1x1 coordinate; and
+- the determinant of every distinct nontrivial multiplicity-free associator block.
+
+This is the actual fusion-category open set: an associator is an isomorphism, so retaining only
+M1 nonvanishing would admit degenerate pentagon solutions. Common monomial factors may be removed
+only when every removed coordinate is already a proved unit. Non-monomial determinant conditions
+receive independent Rabinowitsch variables; no determinant is silently replaced by one of its
+entries.
+
+The localized unit-supported binomials are exact character equations. Smith normal form changes
+their integer character coordinates, detects incompatible constants, eliminates only invariant
+one coordinates, and retains every finite-torsion equation `y^d = q`; taking a radical or choosing
+one root is forbidden. After exact zero elimination, the proposer exhausts every zero/nonzero
+branch of the remaining nonunit coordinates up to the manifest-bound limit. A branch closes only
+from an exact unit-monomial or character-relation contradiction. Any surviving branch, excessive
+branch count, inapplicable structure, or checker error is `UNRESOLVED` and returns to the existing
+bounded proof route.
+
+Here “sparse” and “Gröbner” name different axes. Sparse representation stores only nonzero
+monomials and their nonzero exponents; it represents the same exact polynomial and ideal as a
+dense coefficient/exponent encoding. A Gröbner basis is an inference and elimination algorithm
+on that ideal, and it may itself use sparse storage while still suffering degree growth and
+fill-in. The toric route avoids Gröbner search only when exact character structure plus exhaustive
+branching already proves emptiness. It does not replace the full ideal for nonempty solution
+enumeration.
+
+`toric-branch-witness@v1` contains a compact recomputable analysis, not trusted reduced
+polynomials. Replay independently rebuilds the full pentagon system from `N`, checks the presolve
+trace, reconstructs all associator determinants, repeats the localization, Smith reduction and
+branch partition, and admits `EMPTY` only when every branch closes. Thus sparse storage and
+proposer-side caching do not weaken the proposition or add a new trusted engine.
+
 The typed boundary is:
 
 - `PentagonSolved(solutions, evidence)`;
@@ -237,14 +272,20 @@ references. Python schema validation, KB ingest, spine minting, and the coverage
 enforce the admission independently. Historical NOCAT records remain debug evidence but are not
 definitive coverage until re-certified under C4.
 
-The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep. The
-`c4_nocat_v1` manifest fixes all 24 ring/spec/N-payload identities and a serial resource
-envelope, including one worker thread. `ops launch nocat` scrubs ambient solver and diagnostic
-variables, pins Julia and BLAS/OpenMP to that single thread, snapshots `HEAD`, and runs with
-ingestion disabled. Harvest is
-refused unless all 24 current-contract artifacts are present exactly once and every witness hash,
-global pivot manifest, and N payload passes validation; only then does the single writer append
-rules@0.2 and upgrade the entries. Resume uses the same snapshot and run directory.
+The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep.
+`c4_nocat_v1` remains immutable audit history for the original 24 assertions; its first frozen
+wave stopped fail-closed without harvest. Exact positive F-symbol evidence later invalidated the
+historical `R6_013` NOCAT assertion. The append-only validity registry preserves that object and
+binds its current `INVALIDATED` state to the verified counterexample bytes.
+
+`c4_nocat_v2` therefore fixes a disjoint partition: 23 active ring/spec/N-payload identities and
+the one exact validity-event-bound exclusion. `ops launch nocat` scrubs ambient solver and
+diagnostic variables, pins Julia and BLAS/OpenMP to one thread, snapshots `HEAD`, and runs with
+ingestion disabled. Harvest is refused unless the active 23 artifacts are present exactly once,
+every witness hash, global pivot manifest, and N payload passes validation, the excluded target is
+still bound to the same current validity event, and the partition equals the historical NOCAT
+set. Only then may the single writer append rules@0.2 and upgrade the 23 active entries. Resume
+uses the same snapshot and run directory.
 
 ## Exact-theory reference-machine pressure profile
 

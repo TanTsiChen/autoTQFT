@@ -37,9 +37,23 @@ artifact sequence. `kb_assemble.py` remains the from-scratch snapshot builder; t
 baselines are derived views. At the ledger genesis the event log replays into the ADR 0003 store
 and every entry re-grades under the frozen rule set.
 
+Later evidence can also invalidate the evidence path of an immutable historical assertion.
+[`validity_events.jsonl`](validity_events.jsonl) is the append-only registry for that orthogonal
+state. Consumers fold it by exact subject ID and payload hash; an identity mismatch, changed
+evidence byte, noncontiguous sequence, or malformed event is an integrity failure. An
+`INVALIDATED` object remains available as audit history but is excluded from current scientific
+coverage and product views.
+
+Validity events are written only through the narrow committed writer
+`prototype/kb_validity.py`. Its current NOCAT action requires a same-ring, same-`N` exact
+F-symbol fixture and a successful Julia fusion-category verification before appending an
+idempotent, content-derived event. The `R6_013` event is the first instance: it corrects a false
+historical NOCAT assertion without editing or deleting the original object.
+
 ## Storage architecture (ADR 0014)
 
-Canonical = THIS git-text ledger (objects + events: audit, diffs, replay, exact payloads).
+Canonical = THIS git-text ledger (objects + state events + validity events: audit, diffs, replay,
+exact payloads).
 Query = a DERIVED SQLite index (`index.sqlite`, gitignored, deterministically rebuilt; the
 relational skeleton only). Audits and the autonomous loop query the index; every assertion cites
 the canonical records. Binary-as-canon is rejected (kills diff/audit/merge; native types cannot

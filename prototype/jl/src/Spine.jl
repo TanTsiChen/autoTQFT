@@ -64,6 +64,7 @@ assuming that a separate Python audit has already run.  Any malformed sequence, 
 identity change, evidence-byte drift, or content/ID mismatch aborts catalogue construction.
 """
 function _load_evidence_validity(kb)
+    kb = abspath(kb)
     path = joinpath(kb, "validity_events.jsonl")
     isfile(path) || return Dict{String,Tuple{String,String}}()
     repo = dirname(kb)

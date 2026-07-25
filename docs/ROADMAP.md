@@ -61,7 +61,7 @@ fermionic, non-semisimple, higher dimensions.
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings). Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | ✅ #44 CLOSED (2026-07-21): all lanes (N-only / N+F / full-data F_PRESENT / S,T-only Verlinde calibrated 46/46), v2 ingest with window stamps + gauge classes, inline S2 certificates + witnesses, budgeted campaign driver (spine/edges modes), durable evidence archiving; #45 clean-room replay pending (step 10) |
 | I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 🔄 ranks 1–7 SELF-ENUMERATED exact (1/2/4/10/16/39/43, corpus-reconciled), thread-parallel + partial-exhaustion certificates; rank 8–9 campaign = step 8 (#46) |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); C4 EMPTY admission and the exact 24-ring no-ingest/whole-set-harvest manifest are ready, but `01c01c5` is now an audit baseline rather than the launch snapshot: its first frozen wave stopped fail-closed with no harvest. The replacement candidate adds exact cost-aware gauge complements, direct localized identities, chart-bound resume, and replayed positive-chart propagation. `R5_004` and `R6_010` now replay globally below the 8 GiB pressure profile; `R6_003` and `R6_013` still lack replayable main-slice identities, so no replacement snapshot is frozen. #47 certificate machinery campaign-validated 217 hex certs and 353/353 historical witness replays. Presolve-localized positive vdim, exact solution dedup, and the main-slice coverage/quotient contract have landed. All 387 current F-only KB objects avoid the selected-main-pivot obstruction, and audit witnesses close every current positive stratum. **Fail-closed future gate:** a genuinely surviving non-M1 lower stratum requires a deterministic full-ideal child chart before admission. The governed positive-strata fixture has not yet been replaced. Other tail: 18 hex TIMEOUTs |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); the first 24-target C4 wave remains fail-closed audit history with no harvest. The replacement adds exact cost-aware gauge complements, localized identities, chart-bound resume, replayed positive localization, and a full-determinant toric branch witness. `R5_004`, `R6_010`, and `R6_003` replay globally under the soft 8 GiB theory profile. An exact verified F-table proves the historical `R6_013` NOCAT assertion false, so an append-only validity event preserves and invalidates that object. `c4_nocat_v2` freezes the resulting 23-active-plus-one-invalidated partition; the campaign is not yet harvested. #47 machinery campaign-validated 217 hex certs and 353/353 historical witness replays. Presolve-localized positive vdim, exact solution dedup, and the main-slice coverage/quotient contract have landed. All 387 current F-only KB objects avoid the selected-main-pivot obstruction, and audit witnesses close every current positive stratum. **Fail-closed future gate:** a genuinely surviving non-M1 lower stratum requires a deterministic full-ideal child chart before admission. The governed positive-strata fixture has not yet been replaced. Other tail: 18 hex TIMEOUTs |
 | I.g | multiplicity capability (equivalence@v2 re-key per ADR 0016 D6) | `docs/design/multiplicity.md` (D3.1-D3.5 stations; certificate route open pending the D3.4 mini-trial) | ⏳ (#49) — **genesis-blocking by ruling (2026-07-20): the first public release includes multiplicity** |
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -89,11 +89,12 @@ from 12 to 20 broken entries — distinct counting from the I.b snapshot's "24 e
 which summed three findings including the GH pairing rows); the
 blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5_011 solved
 with braidings, 12 historical engine-cited NOCAT records; **C4 ruling 2026-07-24:**
-all 24 debug NOCAT records are non-definitive until global slice-plus-strata witnesses
-replay, and `coverage_audit` exposes that re-certification queue; the committed C4 manifest
-binds all 24 ring/spec/N-payload identities. The first frozen no-ingest wave was stopped
-fail-closed after exposing proof-extraction walls; no harvest or ingest occurred. A replacement
-snapshot awaits replayable main-slice routes for `R6_003` and `R6_013`);
+all historical debug NOCAT records require current evidence-validity plus global proof replay.
+The first frozen no-ingest wave stopped fail-closed after exposing proof-extraction walls; no
+harvest or ingest occurred. Exact full-determinant replay now closes `R6_003`, while an exact
+fusion-category counterexample invalidates `R6_013`. The v2 manifest binds the remaining 23
+active ring/spec/N-payload identities and the exact invalidation event as one disjoint historical
+partition; its no-ingest campaign and whole-set harvest remain pending);
 the 75-ring unresolved tail = the named wall set,
 64 TIMEOUT + 11 memory-wall RUNNER_ERROR, quarantined and routed to the knife line by the
 lead's 2026-07-23 stop ruling — full-std budget-doubling rejected, capabilities not
@@ -314,6 +315,11 @@ clean-room replay), working I.e/I.f/I.g** — the pivot from *"prove the
 instrument is right"* (the validation chapter; the v2 re-verify + convergence wave + FINAL
 report close it) to *"the instrument produces OUR catalogue"* (the production chapter; the
 S-track).
+
+Immediate I.f order: run the frozen 23-target C4 v2 campaign no-ingest → validate the complete
+23-active-plus-one-invalidated partition → perform the single controlled harvest → run and
+replace the governed positive-strata fixture. A surviving positive stratum pauses that sequence
+until its deterministic full-ideal child chart is independently replayable.
 
 Near-term execution order: v2 convergence wave (FINAL report) → #46 enumerator build →
 #47/#48 constructive completeness + registry → #44 finish + #45 E2E → #49 multiplicity →

@@ -207,10 +207,12 @@ was paid for with a concrete mistake where not.
 - W1 knife line: presolve knife landed and regression-gated; R6_012
   2979 → 264 variables; wall-tail sample sweep: 7/10 rings far below the
   300-variable feasibility line; engine walls identified as structural.
-- C4 replacement-candidate work closes the tracked-lift and chart-selection failures on
-  `R5_004` and `R6_010`: exact cost-aware complements, direct localized identities, and
-  chart-bound resume all pass global independent replay under the 8 GiB theory pressure
-  profile. This is not yet a frozen launch snapshot.
+- C4 replacement work closes the tracked-lift and chart-selection failures on `R5_004` and
+  `R6_010`, and the exact full-determinant toric route closes `R6_003`; all pass global
+  independent replay under the soft 8 GiB theory profile. A verified exact F-table proves the
+  historical `R6_013` NOCAT assertion false, and an append-only validity event records the
+  correction without rewriting the object. The v2 23-active-plus-one-invalidated campaign
+  partition is frozen but not yet harvested.
 - Track R design canon complete (tier map, WW admission, ET convergence, lane
   experiment); T-WITT authorized; full-corpus doc audit (87/87 files) with all
   live contradictions resolved.
@@ -223,17 +225,17 @@ was paid for with a concrete mistake where not.
   mandatory; the typed outcome, localized trace replayer, slice-plus-strata admission,
   schema/ingest/spine gates, and regression test landed in the frozen C4 baseline
   (`01c01c5`). The first frozen no-ingest wave later stopped fail-closed and performed no
-  harvest or ingest. The replacement candidate repairs its large-core extraction and chart
-  routing failures, but `R6_003` and `R6_013` still need replayable main-slice identities;
-  bounded misses and full-engine emptiness statuses are not theorems. The exact 24-ring manifest
-  remains the whole-set barrier: only after every result, witness byte hash, and N payload
-  validates may the single writer release rules@0.2 and upgrade the KB. Positive localized
+  harvest or ingest. The replacement repairs its large-core extraction and chart routing
+  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013` is
+  invalidated by exact positive evidence rather than forced through an emptiness lane. The v2
+  manifest remains the whole-set barrier: only after all 23 active results, witness byte hashes,
+  N payloads, and the bound invalidation partition validate may the single writer release
+  rules@0.2 and upgrade the active KB entries. Positive localized
   R4/vdim has landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only
   the main chart plus replayed empty strata; a future genuinely surviving lower stratum stays
   fail-closed until its general full-ideal child-chart route exists.
-- Close the two remaining C4 main-slice blockers, freeze the replacement snapshot, then rerun the
-  24-ring no-ingest campaign and governed positive-strata replacement campaign. Validate each as
-  a whole set before any controlled writer changes the KB.
+- Run the 23-target v2 no-ingest campaign and the governed positive-strata replacement campaign.
+  Validate each as a whole set before any controlled writer changes the KB.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.
@@ -250,9 +252,10 @@ was paid for with a concrete mistake where not.
   campaign upgrades or supersedes them. The ops verb snapshots `HEAD` (ignoring unrelated
   worktree dirt) and refuses a manifest absent from that snapshot.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
-  localized slice. `R6_003` and `R6_013` are the standing examples: their exact complements have
-  replayable zero strata, while their main slices remain unresolved. Do not substitute a bounded
-  miss, full-GB status, or localization-only profiler reduction for a cofactor witness.
+  localized slice. `R6_003` required a separately replayed full-determinant toric route; the
+  attempted `R6_013` emptiness claim was overturned by exact positive evidence. Do not substitute
+  a bounded miss, full-GB status, or localization-only profiler reduction for a replayable proof,
+  and never optimize around a counterexample.
 - Knife floors are greedy-order-dependent engineering numbers, never semantic
   ones; report them as such.
 - msolve quirks are documented IN THE CODE (sign-aware rendering; generic-
@@ -282,8 +285,8 @@ was paid for with a concrete mistake where not.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.
-3. Pick up the queue at its head (the two C4 main-slice blockers, then the replacement
-   no-ingest whole-set campaign and governed positive-strata replacement unless the lead
+3. Pick up the queue at its head (the v2 C4 no-ingest whole-set campaign, then the governed
+   positive-strata replacement unless the lead
    redirects), and before the first substantive
    design exchange with the lead, re-read §3's collaboration discipline: one
    question at a time, pressure-test, no canon mid-discussion.

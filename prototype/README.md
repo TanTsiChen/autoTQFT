@@ -40,9 +40,11 @@ profile predicates, the topological data and the record model — are what matte
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), per-ring budgets, quarantine, idempotent resume, `--jobs`.
 - `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`), chunk budgets → honest TIMEOUT lane.
 - `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
-- `nocat_recert.py` + `campaigns/c4_nocat_v1.json` — two-phase C4 re-certification of the
-  24 historical NOCAT records: frozen no-ingest compute, whole-set validation barrier, then
-  rules@0.2 release and serialized KB harvest.
+- `kb_validity.py` + `nocat_recert.py` + `campaigns/c4_nocat_v2.json` — append-only evidence
+  validity and two-phase C4 re-certification. The historical 24 NOCAT assertions are partitioned
+  into 23 active no-ingest targets plus the exact-counterexample-bound `R6_013` invalidation;
+  the whole-set barrier checks both sides before rules@0.2 release and serialized KB harvest.
+  `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).
@@ -190,6 +192,11 @@ Each higher checker runs the lower one first as a necessary condition.
   **E3 (`EXACT_CROSS_CHECKED`)** (Fibonacci/Z₃/Ising reach E3, `vdim` = 2/3/2, matching
   the counts); Singular is untrusted and only cross-checks — the categories are still
   pentagon-verified.
+  C4 also has a full-determinant toric **EMPTY-only** route: sparse exact storage represents the
+  complete presolved polynomial system, while Smith character reduction and an exhaustive bounded
+  zero/nonzero branch cover provide the proof. This is not a sparse substitute for a Gröbner
+  basis, and it cannot enumerate a surviving component; positive solution extraction still uses
+  the full chart ideal and exact per-table verification.
 - `braid_completeness.py` — the **hexagon analogue** of `completeness`: does a fusion
   category have EXACTLY *k* braidings? With F fixed, **no gauge-fix is needed** (the
   F-preserving diagonal gauge acts trivially on R), so the R-variety is generically

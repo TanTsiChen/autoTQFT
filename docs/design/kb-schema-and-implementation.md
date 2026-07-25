@@ -64,7 +64,9 @@ kb/
 │     destination pending a ruling — see the envelope note above; cf. kb-entry-v2-bundle.md]
 ├── sources/manifest.json         source pins (SHIPPED at repo root as sources/manifest.json,
 │     not under kb/ — the drawn placement here is the original sketch)
-└── events.jsonl                  append-only, run-pinned (exists)
+├── events.jsonl                  append-only state transitions, run-pinned (exists)
+└── validity_events.jsonl         append-only evidence-validity assessments, payload- and
+                                  evidence-byte-bound (exists)
 
 kb-real/   (R phase; same pattern: models/, edges/, events.jsonl; numerical-scoped bar)
 ```
@@ -90,8 +92,10 @@ index.
 
 ## 4. Write mechanics
 
-- **Single writer:** the only write path is `kb_ingest` — per change: append event → rewrite the
-  entry (validated) → update the index (droppable). The canon never depends on the index.
+- **Committed narrow writers:** ordinary state changes use `kb_ingest` — per change: append event
+  → rewrite the entry (validated) → update the index (droppable). Evidence-validity corrections
+  use `kb_validity`; they append a payload- and evidence-byte-bound assessment without rewriting
+  the historical object. The canon never depends on the index.
 - **Ids:** entry ids stay namespaced/readable (`AW:<ring>/<cat>`, `SOLVED:<ring>/<k>`,
   `…/R<j>` children); **spine ids are content hashes** minted by dedup runs (deterministic,
   label-independent — the anchor for realization edges, ADR 0015 D3).
@@ -99,7 +103,8 @@ index.
   `AW:`-namespaced ids remain valid for NEW writes after the supersession wave is
   an open question, not yet ruled.]
 - **Evolution:** payload-version migration = a NEW record + `supersedes` pointer + an event; old
-  records never mutate (errata, not erasure).
+  records never mutate (errata, not erasure). A later counterexample likewise appends a validity
+  event; current views fold it and retain the original assertion as audit history.
 - **Validation:** envelope schema + one schema per payload type + spine schema; jsonschema on every
   write.
 - **Concurrency:** single-writer discipline now (events serialize); SQLite transactions arrive with

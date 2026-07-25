@@ -83,6 +83,19 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   A cost-aware C4 chart records its exact non-M1 gauge complement in both the slice and every
   stratum witness. The replayer reconstructs and rank-validates that complement from `N`;
   resume also checks system kind and pivot/product scope before reusing existing bytes.
+- **Full-determinant toric EMPTY witnesses**:
+  `toric-branch-witness@v1` covers the full fusion-category nondegeneracy locus, not only the
+  M1 open set. The proposer uses sparse exact polynomials, independently localized
+  associator-block determinants, Smith normal form for unit-character equations, retained
+  finite-torsion relations, and an exhaustive zero/nonzero partition of the bounded residual
+  nonunits. Sparse is a representation choice here; Smith reduction and branch contradictions
+  are the proof steps. A Gröbner basis remains a separate possible search algorithm and is still
+  required when this exact structure does not close every branch.
+  The replayer rebuilds the complete pentagon generator list and every distinct nontrivial
+  determinant from `N`, validates the trace, repeats the exact analysis, compares its canonical
+  digest-level document, and independently checks that the branch masks form the full partition
+  with zero survivors. It rejects a changed policy, determinant scope, analysis count, or branch
+  row. Proposer caching is therefore outside the trust boundary.
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
@@ -121,6 +134,9 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   hexagon vdim over Q(ζ₅)) + 2 NEGATIVE controls (a
   tampered vdim claim fails `claim_vdim`; a forged bub fails `binding_bub`) — the replayer is
   proven non-vacuous. `c4_test.jl` separately covers localized trace replay, product scope,
-  resume, and trace tampering. `witness_roundtrip.jl` regenerates the fixture. The certificate
-  campaign has since reached 353/353 engine-free replays
+  resume, trace tampering, a toric EMPTY round trip, toric-analysis tampering, retained
+  Smith-torsion, an inconsistent character system, and a Fibonacci positive control whose branch
+  must survive. A concrete exact `R6_013` fusion category is verified directly as a further
+  negative control against false NOCAT promotion. `witness_roundtrip.jl` regenerates the fixture.
+  The certificate campaign has since reached 353/353 engine-free replays
   (docs/reports/stage1-standard-audit-2026-07-22.md).

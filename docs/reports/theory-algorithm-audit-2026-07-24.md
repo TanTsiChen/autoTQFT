@@ -26,7 +26,8 @@ optimal. The operational standard is:
 
 This audit distinguishes three gates:
 
-- the **C4 gate** covers global no-categorification proofs for the 24 historical NOCAT rings;
+- the **C4 gate** audits the 24 historical NOCAT assertions: 23 remain active proof targets and
+  one is now an exact-counterexample-bound invalidation;
 - the **positive-F gate** covers enumeration of every gauge-equivalence class of categorification,
   including lower gauge strata;
 - the **restart gate** covers enumeration and end-to-end verification of the governed database.
@@ -55,6 +56,27 @@ For that claim:
 The presolve-aware main-slice count is now replayable, but the general lower-stratum child-chart
 enumerator remains pending. Consequently, a whole-database restart is not scientifically ready
 even after C4 closes.
+
+## Sparse representation is not a Gröbner basis
+
+These terms describe different layers of the computation:
+
+- A sparse multivariate polynomial stores only its nonzero monomials, and each monomial stores
+  only variables with nonzero exponents. A dense representation stores a coefficient slot for a
+  prescribed monomial region, or at least a full original-variable-length exponent vector per
+  term. Over the same exact coefficient field they denote exactly the same polynomial.
+- A Gröbner-basis computation is a proof-search and elimination algorithm for an ideal. It may use
+  sparse polynomial storage internally, but new leading terms and S-polynomials can cause
+  intrinsic degree growth and fill-in. Sparse storage does not remove that algebraic complexity.
+- Exact presolve, unit localization, integer Smith normal form, and an exhaustive zero/nonzero
+  branch cover are mathematical transformations or proof steps. They are not consequences of
+  choosing a sparse container.
+
+The practical rule is therefore to keep exact systems sparse by default, while choosing the proof
+algorithm from the structure of the claim. For C4, a contradiction in a generator subideal is
+enough and a Gröbner basis is only one way to discover it. For positive enumeration, the full
+chart ideal and its complete solution set remain mandatory even if every polynomial is stored
+sparsely.
 
 ## Theory reference-machine pressure profile
 
@@ -141,7 +163,7 @@ Final one-thread, no-ingest replacement-candidate pilots:
   The global result and all six witnesses replay. Wall time was 27.33 seconds and peak RSS was
   3.73 GB (3.48 GiB).
 
-The same audit also identifies the remaining main-slice blockers rather than hiding them behind
+The initial replacement audit isolated two main-slice blockers rather than hiding them behind
 the successful chart cover:
 
 - `R6_003`: the selector closes from 16 direct hits among 80 rows with complement `[109,351]`
@@ -155,6 +177,32 @@ the successful chart cover:
   no bounded fallback. The 88-variable, 5,527-generator main slice misses the complete bounded
   degree 2/3/4/6/8 ladder. A short full-GB observation window was stopped after a total of
   169.31 seconds at 2.65 GB peak RSS; no verdict was issued.
+
+That diagnosis motivated a separate exact route rather than a larger untracked Gröbner run.
+Production now reconstructs every nontrivial associator-block determinant and localizes the full
+presolved pentagon system on the actual fusion-category locus. Unit-supported binomials are
+reduced in exact Smith coordinates, finite torsion equations are retained, and every remaining
+nonunit coordinate is exhaustively split into zero/nonzero branches up to the committed limit.
+Only exact unit-monomial or character-relation contradictions close a branch. Any survivor or
+limit excess remains `UNRESOLVED`.
+
+The result separates the two historical blockers scientifically:
+
+- `R6_003`: the cost-aware complement `[109,351]` reduces 417 variables to 47 and 6,183
+  generators to 5,171. The full-determinant toric analysis closes its one residual exact branch
+  in about 70.5 seconds; global slice-plus-two-strata certification, including independent
+  reconstruction and replay, takes about 28.8 additional seconds. The admitted route is
+  `gauge_slice_plus_strata`, and all proof scopes replay. These are single-thread engineering
+  timings, not evidence in the theorem.
+- `R6_013`: a complete exact F-symbol table for the same historical fusion tensor passes the
+  independent fusion-category checker. Therefore the old NOCAT assertion is false; no amount of
+  emptiness optimization may retain it. The historical object remains immutable, while
+  `kb/validity_events.jsonl` appends an `INVALIDATED` event bound to the counterexample bytes.
+  It is excluded from the replacement compute set by that exact event, not by a hand-edited list.
+
+Fibonacci is a positive control for the toric route: at least one exact branch survives, so the
+proposer cannot promote a known fusion category to `EMPTY`. Smith-torsion and tampered-analysis
+negative controls independently exercise the non-vacuous replay boundary.
 
 Two tempting extraction changes were rejected. A target-specific direct `lift` produced a zero
 remainder but failed the exact reconstructed identity, so it cannot emit a witness. A
@@ -221,6 +269,9 @@ The following changes preserve or strengthen the proof boundary:
   using structure-first linear-matroid greedy and rank-closing bounded fallback.
 - Exact one- and two-generator localized identities bypass unnecessary Gröbner discovery while
   retaining complete-generator hashes, indices, and independent replay.
+- The full-determinant toric route localizes at every associator-block determinant, applies exact
+  Smith character reduction without discarding torsion, and exhausts a manifest-bounded
+  zero/nonzero partition. It uses every pentagon generator but constructs no unused CAS ideal.
 - Presolve uses deterministic iteration, an occurrence index, a head-index queue, direct sparse
   input, and a replayable Laurent elimination trace.
 - C4 is certificate-first and bounded. A miss is `UNRESOLVED`; unbounded fallback is disabled by
@@ -254,13 +305,13 @@ The following changes preserve or strengthen the proof boundary:
 - Solution extraction deduplicates exact QQBar assignment tuples through hash buckets with exact
   collision checks, replacing the cross-component quadratic scan.
 
-For every C4 `EMPTY`, the independent replayer still:
+For every C4 `EMPTY`, the independent replayer:
 
 1. rebuilds the pentagon generators from `N`;
 2. validates the exact presolve trace and M1 denominator premises;
-3. reproduces the complete-generator hash;
-4. checks the sparse cofactor identity exactly;
-5. checks the M1/non-M1 pivot partition and the exact product or per-pivot stratum scope.
+3. either reproduces the complete-generator hash and checks the sparse cofactor identity, or
+   reconstructs every determinant and repeats the Smith/branch analysis exactly;
+4. checks the M1/non-M1 pivot partition and the exact product or per-pivot stratum scope.
 
 ## Remaining stage-by-stage findings
 
@@ -270,7 +321,7 @@ For every C4 `EMPTY`, the independent replayer still:
 | Based-ring verification | Independent exact `O(n^5)` check | Small at ranks at most 9 and not a measured wall | Keep as the independent verifier |
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
-| C4 EMPTY | Direct or bounded core identities plus exact cost-aware chart cover | Tracked-lift and chart-selection walls close on R5_004 and R6_010; R6_003 and R6_013 still lack replayable main-slice identities | Close or explicitly reroute those two main slices, freeze the replacement snapshot, then rerun the 24-ring no-ingest campaign |
+| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric branch proofs, and exact cost-aware chart cover | R5_004, R6_010, and R6_003 replay globally; exact positive evidence invalidates the historical R6_013 NOCAT assertion | Freeze and run the v2 partition: 23 active no-ingest targets plus the bound R6_013 invalidation |
 | Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata; a future surviving locus still needs enumeration | Replace the governed strata fixture; keep an actual surviving locus fail-closed until its deterministic full-ideal child chart exists |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Pressure-test larger systems; bind any future child chart to its full ideal, trace, localized count, and shared exact quotient |
@@ -280,17 +331,18 @@ For every C4 `EMPTY`, the independent replayer still:
 | Batch scheduling | Coarse file-size proxy | File bytes do not predict exact-algebra cost | Schedule from variables/generators/terms/strata and measured RSS; keep single-writer barriers |
 | Artifact checkpointing | Some aggregate JSON rewrites | Coarse recovery and potentially quadratic I/O remain outside C4 | Use per-item immutable fragments and one validated merge |
 
-The enumerator gap blocks a claim of fresh rank-8--9 exhaustion, but not the fixed 24-ring C4
-recertification. For the current corpus, all 387 F-only KB objects avoid the selected-main-pivot
+The enumerator gap blocks a claim of fresh rank-8--9 exhaustion, but not the fixed historical C4
+audit partition. For the current corpus, all 387 F-only KB objects avoid the selected-main-pivot
 obstruction and every current positive lower stratum has an audit emptiness route. A clean restart
 still requires governed replacement evidence. Any new ring with a genuinely surviving lower
 stratum remains inadmissible until the child-chart lane closes it.
 
 ## C4 launch gate
 
-The 24-ring campaign may launch only after:
+The replacement campaign may launch only after:
 
-- the exact 47-obligation census is reproduced from the frozen manifest;
+- the active 23-target set and the exact `R6_013` invalidation form the complete, disjoint
+  historical NOCAT partition;
 - C4, witness round-trip, schema/harvest, deterministic-output, and pre-push suites pass;
 - the single-thread execution policy and all algorithm knobs are manifest-bound;
 - small, medium, generator-heavy, and high-rank pilots replay successfully;
@@ -298,11 +350,12 @@ The 24-ring campaign may launch only after:
 - code, manifest, tests, and this benchmark decision are committed;
 - the production compute phase remains no-ingest until the whole-set harvest barrier.
 
-The historical baseline at `01c01c5` remains an audit reference, but the first frozen wave proved
-that it is not the launch snapshot. The replacement candidate passes the C4, positive-completeness,
-witness-roundtrip, gate, and v2-checker suites and globally replays `R5_004` and `R6_010`.
-`R6_003` and `R6_013` remain fail-closed main-slice blockers. The replacement snapshot is not
-frozen and the 24-ring rerun is not authorized until those obligations have a replayable route.
+The historical baseline at `01c01c5` and `c4_nocat_v1` remain audit references, but the first
+frozen wave proved that they are not the launch snapshot. The replacement candidate passes the
+C4, positive-completeness, witness-roundtrip, gate, and v2-checker suites; globally replays
+`R5_004`, `R6_010`, and `R6_003`; and binds the `R6_013` correction to exact positive evidence.
+`c4_nocat_v2` is the launch manifest. It runs 23 active targets no-ingest and carries the one
+validity-bound exclusion through the whole-set barrier.
 
 ## Positive-F gate
 
@@ -343,18 +396,14 @@ whole-set coverage and clean-room reports. Each layer is a barrier.
 
 ## Revised implementation order
 
-1. Land and independently verify the structure-first selector, exact localized identities, and
-   chart-bound resume semantics.
-2. Close `R6_003` and `R6_013` with replayable main-slice identities or a separately reviewed exact
-   route; a full-engine emptiness status alone is insufficient.
-3. Freeze the replacement snapshot and rerun the exact 24-ring C4 campaign no-ingest; validate the
-   whole set, then perform the single controlled harvest.
-4. Run the governed positive-strata replacement campaign. If it exposes a surviving locus,
+1. Freeze the validity-bound v2 snapshot and rerun the 23 active C4 targets no-ingest; validate
+   the full 23-plus-one historical partition, then perform the single controlled harvest.
+2. Run the governed positive-strata replacement campaign. If it exposes a surviving locus,
    implement and independently replay the full-ideal child chart before admission.
-5. Refactor parse-once verification, hexagon proof-state reuse, and Hecke tier 2.
-6. Redesign enumeration pruning, symmetry handling, and durable subtree resume before rank 8--9.
-7. Finish the genesis-blocking multiplicity stations.
-8. Freeze the full-restart snapshot and execute the layered clean-room replay.
+3. Refactor parse-once verification, hexagon proof-state reuse, and Hecke tier 2.
+4. Redesign enumeration pruning, symmetry handling, and durable subtree resume before rank 8--9.
+5. Finish the genesis-blocking multiplicity stations.
+6. Freeze the full-restart snapshot and execute the layered clean-room replay.
 
 ## Algorithm references
 

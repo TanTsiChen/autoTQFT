@@ -95,7 +95,10 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   determinant from `N`, validates the trace, repeats the exact analysis, compares its canonical
   digest-level document, and independently checks that the branch masks form the full partition
   with zero survivors. It rejects a changed policy, determinant scope, analysis count, or branch
-  row. Proposer caching is therefore outside the trust boundary.
+  row. Proposer caching is therefore outside the trust boundary. `ring_result@v2` admits the
+  slice replay through an exclusive schema union: the traditional cofactor checks and the toric
+  determinant/branch checks are separate complete contracts, while pivot-stratum rows remain
+  cofactor-only. A hybrid or partial replay document fails validation.
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check

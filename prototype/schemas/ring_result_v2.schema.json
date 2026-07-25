@@ -40,7 +40,7 @@
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
    }
   },
-  "empty_replay": {
+  "cofactor_empty_replay": {
    "type": "object",
    "required": ["replayed", "checks"],
    "additionalProperties": false,
@@ -62,6 +62,69 @@
      }
     }
    }
+  },
+  "toric_empty_replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_schema",
+      "binding_claim_kind",
+      "binding_system",
+      "binding_localization_scope",
+      "binding_determinant_scope",
+      "binding_toric_policy",
+      "binding_gauge_scope",
+      "binding_original_nvars",
+      "binding_trace_sha256",
+      "binding_trace_encoding",
+      "binding_trace_shape",
+      "binding_kept_indices",
+      "binding_m1_units",
+      "binding_trace_denominators",
+      "trace_exact",
+      "binding_m1_conditions",
+      "determinant_trace_exact",
+      "determinant_count",
+      "binding_analysis",
+      "branch_partition_exhaustive",
+      "all_branches_closed"
+     ],
+     "properties": {
+      "binding_schema": {"const": true},
+      "binding_claim_kind": {"const": true},
+      "binding_system": {"const": true},
+      "binding_localization_scope": {"const": true},
+      "binding_determinant_scope": {"const": true},
+      "binding_toric_policy": {"const": true},
+      "binding_gauge_scope": {"const": true},
+      "binding_original_nvars": {"const": true},
+      "binding_trace_sha256": {"const": true},
+      "binding_trace_encoding": {"const": true},
+      "binding_trace_shape": {"const": true},
+      "binding_kept_indices": {"const": true},
+      "binding_m1_units": {"const": true},
+      "binding_trace_denominators": {"const": true},
+      "trace_exact": {"const": true},
+      "binding_m1_conditions": {"const": true},
+      "determinant_trace_exact": {"const": true},
+      "determinant_count": {"type": "integer", "minimum": 0},
+      "binding_analysis": {"const": true},
+      "branch_partition_exhaustive": {"const": true},
+      "all_branches_closed": {"const": true}
+     }
+    }
+   }
+  },
+  "slice_empty_replay": {
+   "oneOf": [
+    {"$ref": "#/$defs/cofactor_empty_replay"},
+    {"$ref": "#/$defs/toric_empty_replay"}
+   ]
   },
   "vdim_replay": {
    "type": "object",
@@ -101,7 +164,7 @@
     "pivot": {"type": "string"},
     "dim": {"const": -1},
     "witness": {"$ref": "#/$defs/empty_witness_ref"},
-    "replay": {"$ref": "#/$defs/empty_replay"}
+    "replay": {"$ref": "#/$defs/cofactor_empty_replay"}
    }
   },
   "nocat_proof": {
@@ -121,7 +184,7 @@
      "additionalProperties": false,
      "properties": {
       "witness": {"$ref": "#/$defs/empty_witness_ref"},
-      "replay": {"$ref": "#/$defs/empty_replay"}
+      "replay": {"$ref": "#/$defs/slice_empty_replay"}
      }
     },
     "strata": {

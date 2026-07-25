@@ -63,6 +63,44 @@ def _ring_result_empty():
     }
 
 
+def _toric_replay():
+    return {"replayed": True, "checks": {
+        "binding_schema": True,
+        "binding_claim_kind": True,
+        "binding_system": True,
+        "binding_localization_scope": True,
+        "binding_determinant_scope": True,
+        "binding_toric_policy": True,
+        "binding_gauge_scope": True,
+        "binding_original_nvars": True,
+        "binding_trace_sha256": True,
+        "binding_trace_encoding": True,
+        "binding_trace_shape": True,
+        "binding_kept_indices": True,
+        "binding_m1_units": True,
+        "binding_trace_denominators": True,
+        "trace_exact": True,
+        "binding_m1_conditions": True,
+        "determinant_trace_exact": True,
+        "determinant_count": 1,
+        "binding_analysis": True,
+        "branch_partition_exhaustive": True,
+        "all_branches_closed": True,
+    }}
+
+
+def _ring_result_toric_empty():
+    out = _ring_result_empty()
+    out["pentagon"]["proof"]["candidate"] = {
+        "engine": "exact_toric_proposer",
+        "method": "full_associator_determinant_branch_cover",
+        "determinant_blocks": 1,
+        "branches_closed": 1,
+    }
+    out["pentagon"]["proof"]["slice"]["replay"] = _toric_replay()
+    return out
+
+
 def _vdim_replay(n=1):
     return {"replayed": True, "checks": {
         "binding_gens_hash_encoding": True,
@@ -185,6 +223,7 @@ def main():
     assert len(exact_positive["F"]) == 501
     DBS.validate_verdicts(_verdicts())
     DBS.validate_ring_result(_ring_result_empty())
+    DBS.validate_ring_result(_ring_result_toric_empty())
     DBS.validate_ring_result(_ring_result_solved())
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
@@ -269,6 +308,25 @@ def main():
     ]
     for mut, why in ring_result_negatives:
         r = _ring_result_empty(); mut(r); _rejects(r, DBS.validate_ring_result, why)
+
+    toric_result_negatives = [
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].pop(
+            "binding_determinant_scope"),
+         "toric EMPTY omits the full associator-determinant scope binding"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "all_branches_closed", False),
+         "toric EMPTY retains a surviving exact branch"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].update({
+            "binding_gens_sha256": True,
+            "binding_n_gens": True,
+            "binding_bub": True,
+            "cofactor_identity_bub_s": True,
+        }),
+         "toric EMPTY ambiguously matches two replay contracts"),
+    ]
+    for mut, why in toric_result_negatives:
+        r = _ring_result_toric_empty(); mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
 
     solved_negatives = [
         (lambda d: d["r4"].__setitem__("scope", "all_categorifications"),
@@ -365,7 +423,8 @@ def main():
     _rejects(full, DBS.validate_ring_result, "FULL_DATA INPUT_INCOMPLETE collapsed to OK")
 
     n = (len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives) +
-         len(ring_result_negatives) + len(grade_negatives) + len(solved_negatives) + 1)
+         len(ring_result_negatives) + len(toric_result_negatives) +
+         len(grade_negatives) + len(solved_negatives) + 1)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
           "%d off-contract rejected)" % n)
 

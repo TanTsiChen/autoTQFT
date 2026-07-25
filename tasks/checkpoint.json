@@ -21,7 +21,8 @@
     "Exact full-determinant toric branch certificates with retained Smith torsion and independent reconstruction",
     "R6_003 main slice and both global strata replayed under the cost-aware gauge chart",
     "Exact R6_013 fusion-category counterexample verified and bound to an append-only NOCAT invalidation event",
-    "C4 v2 manifest partitioned into 23 active targets and one exact validity-bound exclusion"
+    "C4 v2 manifest partitioned into 23 active targets and one exact validity-bound exclusion",
+    "Exclusive ring-result replay contracts for cofactor and toric EMPTY witnesses with real-artifact regression"
   ],
   "remaining": [
     "Run and validate the frozen 23-target C4 v2 no-ingest campaign as one whole set",
@@ -32,5 +33,5 @@
     "Continue verifier parse-once, hexadecimal-field reuse, Hecke tier-2, and L0 rank-8/rank-9 work",
     "Resolve multiplicity genesis before the clean full-database restart"
   ],
-  "note": "Scientific correctness strictly dominates runtime and memory efficiency: no optimization may weaken theorem scope, full-ideal or chart semantics, fail-closed verdicts, or independent replay. Sparse polynomial storage and Groebner proof search are distinct axes. Exact full-determinant localization plus retained-torsion Smith reduction closes R6_003 with independent replay; exact positive F-symbol evidence instead invalidates the false historical R6_013 NOCAT assertion. The v2 snapshot freezes 23 active targets plus that bound invalidation. Compute remains no-ingest, and harvest remains forbidden until the complete partition passes its whole-set barrier."
+  "note": "Scientific correctness strictly dominates runtime and memory efficiency: no optimization may weaken theorem scope, full-ideal or chart semantics, fail-closed verdicts, or independent replay. Sparse polynomial storage and Groebner proof search are distinct axes. Exact full-determinant localization plus retained-torsion Smith reduction closes R6_003 with independent replay; exact positive F-symbol evidence instead invalidates the false historical R6_013 NOCAT assertion. The first v2 launch stopped fail-closed at 2/23 because ring_result@v2 still required cofactor-specific replay fields from a toric witness. The corrected schema uses exclusive complete replay contracts and validates both real artifacts. Compute remains no-ingest, and harvest remains forbidden until a newly frozen complete partition passes its whole-set barrier."
 }

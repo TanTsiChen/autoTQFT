@@ -9,6 +9,30 @@ owned by [docs/ROADMAP.md](docs/ROADMAP.md). Prefer small,
 coherent changes that exercise a real vertical slice over speculative
 frameworks for unimplemented capabilities.
 
+## Non-negotiable scientific priority
+
+Scientific correctness strictly dominates runtime, peak memory, throughput,
+and implementation convenience. This is an ordering, not a weighted trade-off.
+No optimization may narrow the stated mathematical claim, omit required
+equations, ideals, charts, or strata, weaken exact arithmetic or independent
+replay, turn an operational failure into a scientific verdict, or relax a
+fail-closed admission rule.
+
+When the required proof or verification exceeds the available resources, keep
+the scientific contract and report `TIMEOUT`, `UNRESOLVED`, or incomplete work;
+then change the algorithm, budget, or hardware. Never change the proposition or
+evidence threshold to make a run finish. Before accepting a performance change,
+exercise the relevant exact checker and independent replay path and show that
+the scientific contract is unchanged or stronger. Faster or smaller execution
+is not scientific evidence.
+
+The theory-side 8 GiB reference machine is a soft pressure test for algorithm
+and object-lifetime quality, not an admission threshold. Numerical realization
+work declares its own resource profiles. The canonical project-wide decision
+order is in the [project principles](docs/PROJECT_CONSTITUTION.md); the exact
+theory execution policy is in the
+[ring-pipeline design](docs/design/ring-pipeline.md).
+
 ## Before changing code or data
 
 Read the [project principles](docs/PROJECT_CONSTITUTION.md), the relevant

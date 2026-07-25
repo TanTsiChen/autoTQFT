@@ -25,23 +25,29 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 
 ## Invariants (enforced mechanically at commit/push/CI; see "The vendor-neutral frame")
 
-1. **Mechanized data path** — `kb/`, `rings/`, `prototype/fixtures/`, `tasks/ledger.jsonl`
+1. **Scientific correctness strictly dominates performance and resource use** — an
+   optimization may preserve or strengthen the scientific contract, never narrow its
+   proposition, exactness, required coverage, independent replay or fail-closed semantics.
+   Resource exhaustion remains `TIMEOUT`, `UNRESOLVED` or incomplete work; it never lowers
+   the evidence bar. Owner:
+   [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
+2. **Mechanized data path** — `kb/`, `rings/`, `prototype/fixtures/`, `tasks/ledger.jsonl`
    are written only by their committed writers; no hand edits, no LLM in the data path.
    Owner: [docs/ROADMAP.md](docs/ROADMAP.md) §3 + docs/design/ring-pipeline.md. Writers: the
    kb-ingest and ring-campaign playbooks; the ledger CLI.
-2. **All focused suites pass before push** (the pre-push gate runs them, ~1 min). Commit/push
+3. **All focused suites pass before push** (the pre-push gate runs them, ~1 min). Commit/push
    cadence owner: [docs/REPOSITORY_GOVERNANCE.md](docs/REPOSITORY_GOVERNANCE.md).
-3. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
+4. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
    operational states, never refutation or acceptance; failure to find a witness is not a
    refutation. Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
-4. **No silent truncation** — a hidden top-k/cap/clip is truncation, not optimization.
+5. **No silent truncation** — a hidden top-k/cap/clip is truncation, not optimization.
    Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
-5. **Refutation prior** — on any mismatch vs an external corpus, the first hypothesis is
+6. **Refutation prior** — on any mismatch vs an external corpus, the first hypothesis is
    our-side error; run the refutation-dossier playbook's ladder before drafting any
    refutation. Owner: [docs/ROADMAP.md](docs/ROADMAP.md) §2.
-6. **NO-LEAK coverage** — a red `python3 prototype/coverage_audit.py` blocks step closures
+7. **NO-LEAK coverage** — a red `python3 prototype/coverage_audit.py` blocks step closures
    and the DONE gate; its red list IS the todo inventory.
-7. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
+8. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
    they never issue scientific verdicts. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
 

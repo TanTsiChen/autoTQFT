@@ -268,9 +268,12 @@ INSTANTIATIONS of these rules and must cite this section; new structures (multip
 the realization side's tensor-network jobs, future external DBs, the search enumerator) get new
 instantiations of the SAME rules, never new rules.
 
-**Priority order (lead's ruling): result safety/correctness is the FIRST principle;
-efficiency/speed is subordinate.** Parallel execution runs ONLY through committed
-rule-embodying machinery — never ad-hoc per-occasion orchestration.
+**Priority order (lead's ruling): scientific correctness strictly dominates runtime,
+memory, and throughput; these are not weighted trade-offs.** An optimization may preserve
+or strengthen the scientific contract, never narrow it. Resource exhaustion remains an
+operational outcome, not a reason to lower the evidence bar. Parallel execution runs ONLY
+through committed rule-embodying machinery — never ad-hoc per-occasion orchestration. The
+project-wide owner is [Project principles](../PROJECT_CONSTITUTION.md).
 
 The general rules:
 

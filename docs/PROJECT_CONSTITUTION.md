@@ -25,8 +25,15 @@ proposals belong to a later version.
 
 ## Decision order
 
-When goals conflict, prefer scientific soundness, then evidence and replay,
-then long-term data integrity, then coverage, then performance and convenience.
+When goals conflict, use this strict order: scientific correctness, then
+evidence and replay, then long-term data integrity, then coverage, then
+performance and convenience. Scientific correctness is not co-optimized with
+runtime, memory, throughput, or cost; it strictly dominates them. An
+optimization may preserve or strengthen a scientific contract, never narrow
+the proposition, exactness, required coverage, independent replay, or
+fail-closed semantics. If the available resources are insufficient, preserve
+the contract and report incomplete work or an operational outcome such as
+`TIMEOUT` or `UNRESOLVED`.
 
 ## Principles
 

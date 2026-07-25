@@ -477,11 +477,19 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
     n = min(length(order), maximum_generators)
     length(priority) <= n ||
         error("bounded generator-core maximum excludes structural priority generators")
+    # A nearly-full prefix can be much harder than the full ideal: the omitted
+    # tail relations may be precisely the reductions that make the standard
+    # basis small.  Once a geometric rung contains at least 90% of the allowed
+    # generators, probe the full allowed set instead of paying for a
+    # strictly smaller near-full anti-optimization.
+    promote_near_full(k) = k < n && 10 * k >= 9 * n ? n : k
     hi = min(max(64, length(priority)), n)
+    hi = promote_near_full(hi)
     found = probe(hi)
     while found === nothing
         hi == n && error("bounded generator prefixes do not prove the membership claim")
         hi = min(2 * hi, n)
+        hi = promote_near_full(hi)
         found = probe(hi)
     end
     # The untracked discovery basis cannot supply cofactors and must not survive into the tracked
@@ -737,14 +745,14 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         error("unsupported generator-core strategy")
     generator_core_threshold > 0 ||
         error("generator-core threshold must be positive")
-    exact_power === nothing || degBound !== nothing ||
-        error("an exact candidate power is valid only for bounded extraction")
     exact_power === nothing ||
-        (0 <= exact_power <= smax) ||
-        error("exact candidate power is outside the declared witness range")
+        exact_power >= 0 ||
+        error("exact candidate power must be nonnegative")
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
+    effective_smax =
+        exact_power === nothing ? smax : max(smax, Int(exact_power))
     declared_core = if exact_core === nothing
         collect(eachindex(gens))
     else
@@ -754,12 +762,12 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         idx
     end
     direct = _direct_monomial_membership(
-        R, gens, b, smax; indices = declared_core,
+        R, gens, b, effective_smax; indices = declared_core,
         required_power = exact_power)
     direct_strategy = "direct_monomial_division"
     if direct === nothing
         direct = _direct_localized_pair_membership(
-            R, gens, b, smax; indices = declared_core,
+            R, gens, b, effective_smax; indices = declared_core,
             required_power = exact_power)
         direct_strategy = "direct_localized_pair_identity"
     end
@@ -792,7 +800,7 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 collect(eachindex(gens))
             else
                 _bounded_generator_core(
-                    R, gens, b, smax, degBound;
+                    R, gens, b, effective_smax, degBound;
                     strategy = generator_core_strategy, priority = core_priority,
                     gb_engine = bounded_gb_engine,
                     progress = core_progress).indices

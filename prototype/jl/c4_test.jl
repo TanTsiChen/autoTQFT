@@ -45,6 +45,50 @@ priority_probe = Solve.Witness.bounded_membership_candidate(
 @assert priority_probe !== nothing
 @assert priority_probe.indices == [3, 4]
 
+# A 90%-full prefix can be strictly harder than the full ideal when the final
+# relations supply decisive reductions.  The geometric proposer must promote
+# that rung to the full allowed generator set.
+near_full_gens = [
+    isodd(i) ? xprobe : yprobe for i in 1:69]
+push!(near_full_gens, one(Rprobe) - xprobe - yprobe)
+near_full_attempts = Int[]
+near_full_core = Solve.Witness._bounded_generator_core(
+    Rprobe, near_full_gens, one(Rprobe), 0, 2;
+    progress = (event, _, k, _, _) ->
+        event == "attempt" && push!(near_full_attempts, k))
+@assert near_full_attempts == [70]
+@assert length(near_full_core.indices) == 70
+@assert near_full_core.s == 0
+
+# An exact full saturation returns the exponent at which the localization
+# stabilizes.  That exponent is proof data, not a heuristic search cap: witness
+# extraction must use it even when it exceeds the bounded proposer smax.
+Rpower, (upower,) = Singular.polynomial_ring(
+    Singular.QQ, ["u"]; ordering = :degrevlex)
+power_gens = [upower^3]
+power_sat, power_exponent = Singular.saturation(
+    Singular.Ideal(Rpower, power_gens),
+    Singular.Ideal(Rpower, upower))
+@assert Singular.dimension(Singular.std(power_sat)) == -1
+@assert Int(power_exponent) == 3
+power_path = tempname()
+Solve.Witness.emit_empty(
+    power_path, Rpower, power_gens; bub = upower, smax = 1,
+    exact_power = Int(power_exponent),
+    system = "exact_saturation_power_regression")
+power_doc = JSON.parsefile(power_path)
+@assert power_doc["s"] == 3
+power_conv, power_type = Solve.Witness._convT(nothing)
+power_sparse_gens = [
+    Solve.Witness.sing2sp(g, 1, power_conv, power_type)
+    for g in power_gens]
+power_sparse_bub =
+    Solve.Witness.sing2sp(upower, 1, power_conv, power_type)
+power_replay = Solve.Witness._replay(
+    power_doc, power_sparse_gens, nothing;
+    expected_bub = power_sparse_bub)
+@assert power_replay["replayed"] === true
+
 # Laurent-localized structural identities must be found before a Groebner
 # search, but only when every claimed unit and linear pivot condition is exact.
 Rlocal, (ulocal, vlocal, zlocal) = Singular.polynomial_ring(
@@ -205,6 +249,35 @@ fib_toric = Solve._toric_full_determinant_analysis(
     fib_keys, fib_labels, fib_unit, fib_Nc)
 @assert !fib_toric.certified
 @assert fib_toric.branches.survivors > 0
+
+# A bounded chart-selector miss is not a missing mathematical chart.  The
+# completion boundary must substitute the deterministic exact full-rank
+# complement and retain an empty hint set.
+fib_default_fixed = Solve.gauge_fixed_keys(
+    fib_keys, fib_labels, fib_unit, fib_Nc)
+fake_incomplete_selection = Dict{Symbol,Any}(
+    :complete => false,
+    :complement => Int[],
+    :hints => Dict{Int,Dict{Symbol,Any}}(),
+    :candidate_rows => 1,
+    :candidate_hits => 0,
+    :direct_candidate_hits => 0,
+    :bounded_candidates_attempted => 1,
+    :full_rank => 1,
+    :m1_rank => 0)
+fallback_chart = Solve._c4_exact_chart_from_selection(
+    fib_keys, fib_labels, fib_unit, fib_Nc, fib_default_fixed,
+    fib_units, fake_incomplete_selection)
+expected_fallback_complement = sort!([
+    i for i in fib_default_fixed if !(i in fib_units)])
+@assert fallback_chart.selection[:source] ==
+        "cost_aware_fallback_default"
+@assert fallback_chart.selection[:complement] ==
+        expected_fallback_complement
+@assert isempty(fallback_chart.selection[:hints])
+@assert fallback_chart.fixed == Solve.c4_gauge_basis(
+    fib_keys, fib_labels, fib_unit, fib_Nc,
+    expected_fallback_complement)
 
 monomial_probe = Solve.Witness.bounded_membership_candidate(
     Rlocal, [ulocal^2 * vlocal^3, zlocal + 1];

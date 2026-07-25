@@ -53,6 +53,44 @@ def main():
         assert repeat == event
         assert len(KV.load_events(kb=kb, repo=root)) == 1
 
+        realization_evidence = os.path.join(
+            root, "evidence", "realization.json")
+        realization_entry = dict(entry)
+        realization_entry["id"] = "NOCAT:R1_constructive"
+        _write(
+            os.path.join(
+                kb, "objects", "NOCAT__R1_constructive.json"),
+            realization_entry)
+        realization = {
+            "schema": "fusion-category-realization@v1",
+            "ring": "R1_constructive",
+            "labels": ["1"],
+            "unit": "1",
+            "N": obj["N"],
+            "multiplicity_free": True,
+            "construction": {
+                "family": "drinfeld_double_rep",
+                "group": "S3",
+                "simple_map": {"1": "A"},
+            },
+        }
+        _write(realization_evidence, realization)
+        constructive_verified = []
+
+        def fake_constructive(path):
+            constructive_verified.append(path)
+            return {
+                "outcome": "PROVED",
+                "profile": "fusion_category@v1",
+            }
+
+        constructive = KV.invalidate_nocat(
+            "R1_constructive", realization_evidence, kb=kb, repo=root,
+            verify_realization=fake_constructive)
+        assert constructive["evidence_validity"] == "INVALIDATED"
+        assert constructive_verified == [os.path.realpath(realization_evidence)]
+        assert len(KV.load_events(kb=kb, repo=root)) == 2
+
         # Evidence bytes are part of live validity; drift fails closed.
         spec["cat"] = "tampered"
         _write(evidence, spec)

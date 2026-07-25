@@ -5,9 +5,9 @@ invalidates an assertion's evidence path, current consumers must derive that
 state from this registry instead of editing or deleting the old object.
 
 The only writer currently exposed is the narrow NOCAT-counterexample command:
-it binds the historical object's payload, a same-ring exact F-symbol fixture,
-and a successful Julia fusion-category verification before appending one
-deterministic event.  Repeating the command is idempotent.
+it binds the historical object's payload to a same-ring exact positive witness
+and its family-specific verifier before appending one deterministic event.
+Repeating the command is idempotent.
 """
 import argparse
 import hashlib
@@ -17,6 +17,7 @@ import re
 import subprocess
 
 import db_schema
+import fusion_realization
 
 SCHEMA = "kb-evidence-validity-event@v1"
 STATUS = {"UNDER_REVIEW", "INVALIDATED", "VALID"}
@@ -164,9 +165,23 @@ def _verify_fusion_counterexample(path):
             (detail[-1] if detail else "no verifier output"))
 
 
+def _load_positive_counterexample(path):
+    """Load and shape-check one supported positive evidence type."""
+    doc = json.load(open(path))
+    evidence_schema = doc.get("schema")
+    if evidence_schema == db_schema.SPEC_V1:
+        db_schema.validate_spec(doc)
+        return doc
+    if evidence_schema == db_schema.FUSION_CATEGORY_REALIZATION_V1:
+        db_schema.validate_fusion_realization(doc)
+        return doc
+    raise ValueError("unsupported positive counterexample evidence schema")
+
+
 def invalidate_nocat(
         ring, evidence_path, reason_code="exact_fusion_category_counterexample",
-        kb=KB, repo=REPO, verify_counterexample=_verify_fusion_counterexample):
+        kb=KB, repo=REPO, verify_counterexample=_verify_fusion_counterexample,
+        verify_realization=fusion_realization.verify_realization):
     """Append an exact positive-counterexample invalidation for one historical NOCAT."""
     subject_id = "NOCAT:" + ring
     object_path = os.path.join(kb, "objects", "NOCAT__%s.json" % ring)
@@ -177,12 +192,14 @@ def invalidate_nocat(
             entry.get("classification", {}).get("type") != "no_categorification"):
         raise ValueError("target is not the expected historical NOCAT object")
     relative_evidence = _safe_repo_path(evidence_path, repo=repo)
-    spec = db_schema.validate_spec(json.load(open(evidence_path)))
-    if spec["ring"] != ring:
+    counterexample = _load_positive_counterexample(evidence_path)
+    if counterexample["ring"] != ring:
         raise ValueError("counterexample ring does not match the NOCAT target")
     counterexample_n = {
-        "rank": len(spec["labels"]), "labels": spec["labels"],
-        "unit": spec["unit"], "N": sorted(spec["N"]),
+        "rank": len(counterexample["labels"]),
+        "labels": counterexample["labels"],
+        "unit": counterexample["unit"],
+        "N": sorted(counterexample["N"]),
     }
     historical = entry["payload"]["object"]
     historical_n = {
@@ -193,12 +210,22 @@ def invalidate_nocat(
         raise ValueError("counterexample fusion tensor differs from the NOCAT target")
     if _payload_sha(historical) != entry.get("payload_sha256"):
         raise ValueError("historical NOCAT payload hash is inconsistent")
-    verify_counterexample(os.path.realpath(evidence_path))
+    if counterexample["schema"] == db_schema.SPEC_V1:
+        verify_counterexample(os.path.realpath(evidence_path))
+        profile, outcome = "fusion_category@v1", "PROVED"
+    else:
+        result = verify_realization(os.path.realpath(evidence_path))
+        if (result.get("outcome") != "PROVED" or
+                result.get("profile") != "fusion_category@v1"):
+            raise RuntimeError(
+                "constructive fusion-category verifier did not prove the "
+                "counterexample")
+        profile, outcome = result["profile"], result["outcome"]
     evidence = [{
         "path": relative_evidence,
         "sha256": _sha256_file(evidence_path),
-        "profile": "fusion_category@v1",
-        "outcome": "PROVED",
+        "profile": profile,
+        "outcome": outcome,
     }]
     prior = current_validity(kb=kb, repo=repo)
     if subject_id in prior:

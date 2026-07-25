@@ -11,6 +11,10 @@ the spec is validated by its PRODUCER (`export_spec`) before it is written; the 
 by their CONSUMER (`db_roundtrip_julia` / `db_verify_julia`) as they are read.  The Julia side does a
 defensive version + shape check against the same schema file (see `jl/verify_batch.jl`).  The schema
 files are the single source of truth for both stacks.
+
+Exact constructive realization evidence has a separate Python-side schema.  It
+does not cross the Julia boundary and is recomputed by its family-specific
+exact verifier before it can affect KB validity.
 """
 import functools
 import json
@@ -25,6 +29,7 @@ SPEC_V2 = "spec@v2"
 VERDICTS_V1 = "verdicts@v1"
 RING_RESULT_V1 = "ring_result@v1"
 RING_RESULT_V2 = "ring_result@v2"
+FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -37,6 +42,13 @@ def schema(filename):
 def validate_spec(doc):
     """Validate a spec@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("spec.schema.json"))
+    return doc
+
+
+def validate_fusion_realization(doc):
+    """Validate the shape of an exact constructive categorification witness."""
+    jsonschema.validate(
+        doc, schema("fusion_category_realization.schema.json"))
     return doc
 
 

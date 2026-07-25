@@ -221,6 +221,13 @@ def main():
     exact_positive = DBS.validate_spec(json.load(open(counterexample)))
     assert exact_positive["ring"] == "R6_013"
     assert len(exact_positive["F"]) == 501
+    constructive_path = os.path.join(
+        os.path.dirname(__file__), "fixtures", "fusion_category",
+        "r6_015_ds3_subcategory.json")
+    constructive = DBS.validate_fusion_realization(
+        json.load(open(constructive_path)))
+    assert constructive["ring"] == "R6_015"
+    assert len(constructive["N"]) == 56
     DBS.validate_verdicts(_verdicts())
     DBS.validate_ring_result(_ring_result_empty())
     DBS.validate_ring_result(_ring_result_toric_empty())

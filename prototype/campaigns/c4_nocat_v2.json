@@ -1,7 +1,7 @@
 {
  "schema": "nocat-recert-manifest@v2",
  "id": "c4-nocat-v2",
- "ruling": "T-ASYS4 ledger seq 89; R6_013 excluded by bound evidence-validity event",
+ "ruling": "C4 completeness audit; R6_013 and R6_015 excluded by bound exact positive evidence",
  "ruleset": "autotqft-rules@0.2",
  "execution": {
   "budget_seconds": 3600,
@@ -27,7 +27,7 @@
    "c4_generator_core": "term_count_geometric_prefix",
    "c4_generator_core_threshold": 4096,
    "c4_witness_smax": 16,
-   "c4_unbounded_fallback": false,
+   "c4_unbounded_fallback": true,
    "c4_toric_full_determinant": true,
    "c4_toric_max_branch_variables": 12
   }
@@ -72,11 +72,6 @@
    "ring": "R6_014",
    "spec": "0060_R6_014.json",
    "payload_sha256": "abbe2953ff45b6d931118a81f8d9529c266dc551234cc64031d84247ebf26d6c"
-  },
-  {
-   "ring": "R6_015",
-   "spec": "0054_R6_015.json",
-   "payload_sha256": "d3b748e495c22ee3dfe6929800b020955cb4dceedb7c41fc595c86a245f256f3"
   },
   {
    "ring": "R6_016",
@@ -154,6 +149,11 @@
    "ring": "R6_013",
    "payload_sha256": "42c758cd7a73eb4f8ae5cd0ed80f20f211810e84e51eb4e3a7636bddbd5a0c3d",
    "validity_event_id": "EV-273e0c9b1b96476c692adbbd"
+  },
+  {
+   "ring": "R6_015",
+   "payload_sha256": "d3b748e495c22ee3dfe6929800b020955cb4dceedb7c41fc595c86a245f256f3",
+   "validity_event_id": "EV-1599596aefd3bb909867cf23"
   }
  ]
 }

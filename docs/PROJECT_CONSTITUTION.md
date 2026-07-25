@@ -78,6 +78,21 @@ Every result names its proposition, scope, assumptions and evidence type. A
 category is not an unspecified TQFT, numerical support is not an exact theorem,
 and a scoped search result is not a universal completeness claim.
 
+### Separate proof soundness from search completeness
+
+A certificate can be sound without making its discovery procedure complete.
+For example, an exact contradiction in a subideal proves that the full ideal is
+empty, but failure to find such a contradiction says nothing about the full
+solution set. Bounded degree, generator, chart, branch, time and memory controls
+may accelerate proposal or produce an exact positive certificate; their misses
+never become scientific negatives.
+
+Any final enumeration, classification or database-coverage claim retains the
+full mathematical semantics and an exhaustive cover of every required branch.
+If the complete route does not finish, the outcome is `UNRESOLVED`, `TIMEOUT`,
+or an explicitly incomplete coverage state. Fail-closed soundness is necessary
+but is not, by itself, search completeness.
+
 ### Exact means exact
 
 Algebraic identities require exact representations and replayable exact checks.

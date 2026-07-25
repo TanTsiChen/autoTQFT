@@ -211,7 +211,10 @@ was paid for with a concrete mistake where not.
   `R6_010`, and the exact full-determinant toric route closes `R6_003`; all pass global
   independent replay under the soft 8 GiB theory profile. A verified exact F-table proves the
   historical `R6_013` NOCAT assertion false, and an append-only validity event records the
-  correction without rewriting the object. The v2 23-active-plus-one-invalidated campaign
+  correction without rewriting the object. A separately reconstructed tensor-closed
+  `Rep(D(S3))` subcategory proves the same for `R6_015`. The completeness audit also restores
+  unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
+  fallback after bounded proposer misses. The v2 22-active-plus-two-invalidated campaign
   partition is frozen but not yet harvested.
 - Track R design canon complete (tier map, WW admission, ET convergence, lane
   experiment); T-WITT authorized; full-corpus doc audit (87/87 files) with all
@@ -226,15 +229,15 @@ was paid for with a concrete mistake where not.
   schema/ingest/spine gates, and regression test landed in the frozen C4 baseline
   (`01c01c5`). The first frozen no-ingest wave later stopped fail-closed and performed no
   harvest or ingest. The replacement repairs its large-core extraction and chart routing
-  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013` is
-  invalidated by exact positive evidence rather than forced through an emptiness lane. The v2
-  manifest remains the whole-set barrier: only after all 23 active results, witness byte hashes,
-  N payloads, and the bound invalidation partition validate may the single writer release
+  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013` and
+  `R6_015` are invalidated by exact positive evidence rather than forced through an emptiness
+  lane. The v2 manifest remains the whole-set barrier: only after all 22 active results, witness
+  byte hashes, N payloads, and both bound invalidations validate may the single writer release
   rules@0.2 and upgrade the active KB entries. Positive localized
   R4/vdim has landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only
   the main chart plus replayed empty strata; a future genuinely surviving lower stratum stays
   fail-closed until its general full-ideal child-chart route exists.
-- Run the 23-target v2 no-ingest campaign and the governed positive-strata replacement campaign.
+- Run the 22-target v2 no-ingest campaign and the governed positive-strata replacement campaign.
   Validate each as a whole set before any controlled writer changes the KB.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
@@ -253,9 +256,10 @@ was paid for with a concrete mistake where not.
   worktree dirt) and refuses a manifest absent from that snapshot.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
   localized slice. `R6_003` required a separately replayed full-determinant toric route; the
-  attempted `R6_013` emptiness claim was overturned by exact positive evidence. Do not substitute
-  a bounded miss, full-GB status, or localization-only profiler reduction for a replayable proof,
-  and never optimize around a counterexample.
+  attempted `R6_013` and `R6_015` emptiness claims were overturned by exact positive evidence.
+  Do not substitute a bounded miss, full-GB status, or localization-only profiler reduction for
+  a replayable proof, and never optimize around a counterexample. Fail-closed soundness and
+  exhaustive search completeness are separate obligations.
 - Knife floors are greedy-order-dependent engineering numbers, never semantic
   ones; report them as such.
 - msolve quirks are documented IN THE CODE (sign-aware rendering; generic-

@@ -42,7 +42,8 @@ profile predicates, the topological data and the record model — are what matte
 - `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
 - `kb_validity.py` + `nocat_recert.py` + `campaigns/c4_nocat_v2.json` — append-only evidence
   validity and two-phase C4 re-certification. The historical 24 NOCAT assertions are partitioned
-  into 23 active no-ingest targets plus the exact-counterexample-bound `R6_013` invalidation;
+  into 22 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`
+  and the constructive `Rep(D(S3))` subcategory realization of `R6_015`;
   the whole-set barrier checks both sides before rules@0.2 release and serialized KB harvest.
   `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).

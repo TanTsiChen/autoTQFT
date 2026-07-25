@@ -115,6 +115,12 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   monomial identity or a two-generator localized identity. These are not special trust paths:
   emission checks the polynomial equality in-engine, serializes the same sparse cofactor row,
   and the independent replayer applies the ordinary `bub^s = sum c_i f_i` check.
+  Bounded exponent search is proposal-only. If a full principal saturation proves the localized
+  ideal empty, its exact stabilization exponent is retained and used directly for the cofactor
+  lift even above the configured search `smax`; replay checks the resulting identity in the same
+  way. Likewise, a near-full geometric generator prefix is promoted to the full allowed set,
+  because omitted reductions can make a smaller ideal far harder without strengthening the
+  theorem.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
@@ -140,6 +146,9 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   resume, trace tampering, a toric EMPTY round trip, toric-analysis tampering, retained
   Smith-torsion, an inconsistent character system, and a Fibonacci positive control whose branch
   must survive. A concrete exact `R6_013` fusion category is verified directly as a further
-  negative control against false NOCAT promotion. `witness_roundtrip.jl` regenerates the fixture.
+  negative control against false NOCAT promotion. A separate constructive verifier rebuilds the
+  entire `Rep(D(S3))` fusion table and its tensor-closed six-simple `R6_015` subcategory, providing
+  another positive control independent of the pentagon-search route. `witness_roundtrip.jl`
+  regenerates the fixture.
   The certificate campaign has since reached 353/353 engine-free replays
   (docs/reports/stage1-standard-audit-2026-07-22.md).

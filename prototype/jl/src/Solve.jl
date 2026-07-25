@@ -350,6 +350,39 @@ function c4_cost_aware_gauge_complement(
         :m1_rank => m1_rank)
 end
 
+"""Complete a bounded cost-aware chart proposal with exact gauge semantics.
+
+An incomplete proposal contains only cost information.  It cannot remove a
+chart from the mathematical cover, so this boundary substitutes the
+deterministic exact full-rank complement and discards proposal-only hints.
+"""
+function _c4_exact_chart_from_selection(
+        keys, labels, unit, Nc, default_fixed, units_for_gauge, selection)
+    if Bool(selection[:complete])
+        fixed = c4_gauge_basis(
+            keys, labels, unit, Nc, selection[:complement])
+        selection[:source] = "cost_aware"
+        return (fixed = fixed, selection = selection)
+    end
+    fallback_complement = sort!([
+        i for i in default_fixed if !(i in units_for_gauge)])
+    fixed = c4_gauge_basis(
+        keys, labels, unit, Nc, fallback_complement)
+    completed = Dict{Symbol,Any}(
+        :complete => true,
+        :complement => fallback_complement,
+        :hints => Dict{Int,Dict{Symbol,Any}}(),
+        :source => "cost_aware_fallback_default",
+        :candidate_rows => selection[:candidate_rows],
+        :candidate_hits => selection[:candidate_hits],
+        :direct_candidate_hits => selection[:direct_candidate_hits],
+        :bounded_candidates_attempted =>
+            selection[:bounded_candidates_attempted],
+        :full_rank => selection[:full_rank],
+        :m1_rank => selection[:m1_rank])
+    (fixed = fixed, selection = completed)
+end
+
 """BACKEND-GENERIC pentagon generator builder -- the SINGLE SOURCE OF TRUTH for the ideal
 generators f_1..f_r: the same body runs over the Singular backend (solver/witness emitter) and the
 SparsePolys backend (the witness REPLAYER rebuilds the generators from N alone and hash-binds them,
@@ -1324,27 +1357,24 @@ function solve_pentagon(labels, unit, Nc)
                 evidence = Dict(
                     "stage" => "C4.gauge_selector",
                     "error_class" => selector_failure))
-        Bool(selection[:complete]) ||
-            return _unresolved(
-                "C4 cost-aware gauge candidates did not span the full gauge rank";
-                evidence = Dict(
-                    "stage" => "C4.gauge_selector",
-                    "candidate_rows" => selection[:candidate_rows],
-                    "candidate_hits" => selection[:candidate_hits],
-                    "direct_candidate_hits" =>
-                        selection[:direct_candidate_hits],
-                    "bounded_candidates_attempted" =>
-                        selection[:bounded_candidates_attempted]))
-        fixed = c4_gauge_basis(
-            keys, labels, unit, Nc, selection[:complement])
-        selection[:source] = "cost_aware"
-        gauge_selection = selection
-        println("C4 gauge selector: selected complement=",
-                selection[:complement], " hits=",
-                selection[:candidate_hits], "/",
-                selection[:candidate_rows], " direct=",
-                selection[:direct_candidate_hits], " bounded_attempts=",
-                selection[:bounded_candidates_attempted])
+        chart = _c4_exact_chart_from_selection(
+            keys, labels, unit, Nc, default_fixed, units_for_gauge,
+            selection)
+        fixed = chart.fixed
+        gauge_selection = chart.selection
+        if gauge_selection[:source] == "cost_aware"
+            println("C4 gauge selector: selected complement=",
+                    gauge_selection[:complement], " hits=",
+                    gauge_selection[:candidate_hits], "/",
+                    gauge_selection[:candidate_rows], " direct=",
+                    gauge_selection[:direct_candidate_hits],
+                    " bounded_attempts=",
+                    gauge_selection[:bounded_candidates_attempted])
+        else
+            println(
+                "C4 gauge selector: bounded hints incomplete; exact default ",
+                "complement=", gauge_selection[:complement])
+        end
         flush(stdout)
     end
     gauge_complement =
@@ -1760,16 +1790,20 @@ function solve_pentagon(labels, unit, Nc)
                     Dict{String,Any}("engine" => "Singular", "method" => "reduced_ideal_dim",
                                      "dim" => -1, "presolve" => true,
                                      "finished" => fin, "n_eliminated" => length(trace)),
-                    context(:none))
+                    context(:none; core_power = 0))
             elseif d2 != 0 && !isone(lambda)
-                Gsat = _gb(Singular.saturation(I2, Singular.Ideal(S, lambda))[1])
+                sat_ideal, sat_power =
+                    Singular.saturation(I2, Singular.Ideal(S, lambda))
+                Gsat = _gb(sat_ideal)
                 if Singular.dimension(Gsat) == -1
                     return PentagonEmptyCandidate(
                         Dict{String,Any}("engine" => "Singular",
                                          "method" => "reduced_localized_ideal_dim",
                                          "dim" => -1, "presolve" => true,
                                          "finished" => fin, "n_eliminated" => length(trace)),
-                        context(:localization))
+                        context(
+                            :localization;
+                            core_power = Int(sat_power)))
                 end
             end
             solve_gb = G2
@@ -1808,14 +1842,18 @@ function solve_pentagon(labels, unit, Nc)
                 _extend_by_trace(raw0, trace, keys, nvv), keys)
             if isempty(tables)
                 if !isone(lambda)
-                    Gsat = _gb(Singular.saturation(I2, Singular.Ideal(S, lambda))[1])
+                    sat_ideal, sat_power =
+                        Singular.saturation(I2, Singular.Ideal(S, lambda))
+                    Gsat = _gb(sat_ideal)
                     if Singular.dimension(Gsat) == -1
                         return PentagonEmptyCandidate(
                             Dict{String,Any}("engine" => "Singular",
                                              "method" => "reduced_localized_ideal_dim",
                                              "dim" => -1, "presolve" => true,
                                              "finished" => fin, "n_eliminated" => length(trace)),
-                            context(:localization))
+                            context(
+                                :localization;
+                                core_power = Int(sat_power)))
                     end
                 end
                 return _unresolved(
@@ -1866,6 +1904,7 @@ function solve_pentagon(labels, unit, Nc)
             Dict{Symbol,Any}(
                 :kind => :plain_slice, :saturation => :none, :fixed => fixed,
                 :gauge_complement => gauge_complement,
+                :core_power => 0,
                 :strata_candidates => strata_candidates,
                 :gauge_basis_source => gauge_basis_source))
     end
@@ -1888,8 +1927,12 @@ function solve_pentagon(labels, unit, Nc)
             k = (a, da, a, a, unit, unit)
             haskey(U, k) && (bub *= U[k])
         end
+        saturation_power = nothing
         if !isone(bub)
-            G = _gb(Singular.saturation(Singular.Ideal(R, gens), Singular.Ideal(R, bub))[1])
+            sat_ideal, sat_power = Singular.saturation(
+                Singular.Ideal(R, gens), Singular.Ideal(R, bub))
+            saturation_power = Int(sat_power)
+            G = _gb(sat_ideal)
         end
         if Singular.dimension(G) == -1
             return PentagonEmptyCandidate(
@@ -1899,6 +1942,7 @@ function solve_pentagon(labels, unit, Nc)
                 Dict{Symbol,Any}(
                     :kind => :plain_slice, :saturation => :bubble,
                     :fixed => fixed, :gauge_complement => gauge_complement,
+                    :core_power => saturation_power,
                     :strata_candidates => strata_candidates,
                     :gauge_basis_source => gauge_basis_source))
         end
@@ -2531,7 +2575,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         # locus empty outright.  When a witness is requested, run lift_std directly: its
         # replayable identity subsumes the old preliminary std/reduce pass and avoids computing
         # the same bounded basis twice.  The full Groebner/saturation path is opt-in fallback.
-        d = nothing; sat_used = false; knife = nothing; wref = nothing
+        d = nothing; sat_used = false; saturation_power = nothing
+        knife = nothing; wref = nothing
         resumed = false; resumed_cover = nothing
         hint = try
             raw = strata_gauge == "m1_basis" ?
@@ -2621,7 +2666,10 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
             G = Singular.std(I)
             d = Singular.dimension(G)
             if d != -1 && !isone(bub)
-                G = Singular.std(Singular.saturation(I, Singular.Ideal(R, bub))[1])
+                sat_ideal, sat_power =
+                    Singular.saturation(I, Singular.Ideal(R, bub))
+                saturation_power = Int(sat_power)
+                G = Singular.std(sat_ideal)
                 d = Singular.dimension(G)
                 sat_used = true
             end
@@ -2636,6 +2684,8 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
                                            generator_core_strategy,
                                        generator_core_threshold =
                                            generator_core_threshold,
+                                       exact_power =
+                                           sat_used ? saturation_power : 0,
                                        bounded_gb_engine = bounded_gb_engine,
                                        core_progress =
                                            (event, db, k, s, seconds) ->
@@ -3136,6 +3186,7 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                         system = "pentagon_slice", gauge_fixed = true, degBound = db,
                         generator_core_strategy = generator_core_strategy,
                         generator_core_threshold = generator_core_threshold,
+                        exact_power = get(ctx, :core_power, nothing),
                         bounded_gb_engine = bounded_gb_engine,
                         context_extra = scope_context)
                 end

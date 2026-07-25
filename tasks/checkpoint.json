@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-ASYS4",
-  "base_commit": "6e1a088a629c7b5ad33779ea5e349a3783a5d64e",
+  "base_commit": "f3bccd5b2722f6a5c894e5118ee608cad37b859a",
   "done": [
     "C4 algorithm and proof-boundary audit",
     "115-ring M1-versus-full gauge-rank census",
@@ -21,19 +21,22 @@
     "Exact full-determinant toric branch certificates with retained Smith torsion and independent reconstruction",
     "R6_003 main slice and both global strata replayed under the cost-aware gauge chart",
     "Exact R6_013 fusion-category counterexample verified and bound to an append-only NOCAT invalidation event",
-    "C4 v2 manifest partitioned into 23 active targets and one exact validity-bound exclusion",
+    "Third C4 attempt stopped no-ingest after exposing the R6_015 near-full-generator anti-optimization",
+    "Exact Rep(D(S3)) subcategory realization of R6_015 recomputed and bound to an append-only NOCAT invalidation event",
+    "C4 v2 manifest partitioned into 22 active targets and two exact validity-bound exclusions",
     "Exclusive ring-result replay contracts for cofactor and toric EMPTY witnesses with real-artifact regression",
     "Sparse structure-first routing from direct identities to toric analysis to bounded Groebner search",
-    "Campaign stop and liveness upgraded from leader PID to validated detached process-group control"
+    "Campaign stop and liveness upgraded from leader PID to validated detached process-group control",
+    "Full C4 semantic-cap audit with exact saturation exponents, unbounded witness fallback, near-full promotion, and deterministic exact gauge fallback"
   ],
   "remaining": [
-    "Run and validate the frozen 23-target C4 v2 no-ingest campaign as one whole set",
-    "Harvest rules@0.2 only after the 23 active artifacts and the bound R6_013 invalidation partition all validate",
+    "Run and validate the frozen 22-target C4 v2 no-ingest campaign as one whole set",
+    "Harvest rules@0.2 only after the 22 active artifacts and both bound invalidations all validate",
     "Replace the governed positive-strata fixture with a complete no-ingest campaign result",
     "Keep the general surviving child-chart lane fail-closed until a physical regression case exists",
     "Add larger pressure tests and a replayable radical-only positive witness route",
     "Continue verifier parse-once, hexadecimal-field reuse, Hecke tier-2, and L0 rank-8/rank-9 work",
     "Resolve multiplicity genesis before the clean full-database restart"
   ],
-  "note": "Scientific correctness strictly dominates runtime and memory efficiency: no optimization may weaken theorem scope, full-ideal or chart semantics, fail-closed verdicts, or independent replay. Sparse polynomial storage and Groebner proof search are distinct axes. The first v2 launch stopped fail-closed at 2/23 on a corrected schema gap. The second stopped deliberately at 3/23 after toric-first made R5_004 take 57.92 seconds versus an 8.99--11.09-second direct-first route with identical replayed scope; its stop also exposed and fixed leader-only termination that briefly orphaned one Julia worker. The next frozen route tries sparse exact direct identities, then full-determinant toric analysis, then bounded Groebner search. Compute remains no-ingest, and harvest remains forbidden until a complete partition passes its whole-set barrier."
+  "note": "Scientific correctness strictly dominates runtime and memory efficiency. Soundness of an emitted certificate and completeness of the final search are separate obligations: finite degree, exponent, generator, chart, branch, time, and memory limits are proposer or operational controls only. The third no-ingest attempt completed eight targets before R6_015 exposed a 4096/4298 near-full-generator anti-optimization; a direct scientific review then found and exactly reconstructed its Rep(D(S3)) categorification. The next frozen route tries sparse exact direct identities, full-determinant toric analysis, bounded Groebner search, and finally full exact fallback. Compute remains no-ingest, and harvest remains forbidden until the complete 22-plus-two partition passes its whole-set barrier."
 }

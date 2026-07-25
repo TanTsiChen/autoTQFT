@@ -46,9 +46,11 @@ coverage and product views.
 
 Validity events are written only through the narrow committed writer
 `prototype/kb_validity.py`. Its current NOCAT action requires a same-ring, same-`N` exact
-F-symbol fixture and a successful Julia fusion-category verification before appending an
-idempotent, content-derived event. The `R6_013` event is the first instance: it corrects a false
-historical NOCAT assertion without editing or deleting the original object.
+positive witness and its family-specific exact verification before appending an idempotent,
+content-derived event. A witness may be a complete F-symbol fixture checked by Julia or a
+constructive fusion-category realization whose parent fusion rules and tensor-closed simple set
+are recomputed exactly. The `R6_013` F-symbol event and the `R6_015` `Rep(D(S3))` realization
+correct false historical NOCAT assertions without editing or deleting the original objects.
 
 ## Storage architecture (ADR 0014)
 

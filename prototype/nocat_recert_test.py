@@ -56,7 +56,7 @@ def main():
                     "c4_generator_core": "term_count_geometric_prefix",
                     "c4_generator_core_threshold": 4096,
                     "c4_witness_smax": 16,
-                    "c4_unbounded_fallback": False,
+                    "c4_unbounded_fallback": True,
                     "c4_toric_full_determinant": True,
                     "c4_toric_max_branch_variables": 12,
                 },
@@ -114,7 +114,7 @@ def main():
         assert env["AUTOTQFT_C4_STRATA_COVER"] == "product_then_pivots"
         assert env["AUTOTQFT_C4_GENERATOR_CORE"] == "term_count_geometric_prefix"
         assert env["AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD"] == "4096"
-        assert env["AUTOTQFT_C4_UNBOUNDED_FALLBACK"] == "0"
+        assert env["AUTOTQFT_C4_UNBOUNDED_FALLBACK"] == "1"
         assert env["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] == "1"
         assert env["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] == "12"
         assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in env

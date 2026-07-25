@@ -81,12 +81,12 @@ def _validate_algorithm(execution):
             not isinstance(alg["c4_witness_smax"], int) or
             isinstance(alg["c4_witness_smax"], bool) or
             alg["c4_witness_smax"] <= 0 or
-            alg["c4_unbounded_fallback"] is not False or
+            alg["c4_unbounded_fallback"] is not True or
             alg["c4_toric_full_determinant"] is not True or
             not isinstance(alg["c4_toric_max_branch_variables"], int) or
             isinstance(alg["c4_toric_max_branch_variables"], bool) or
             not 1 <= alg["c4_toric_max_branch_variables"] <= 12):
-        raise ValueError("manifest C4 algorithm policy is unsupported or unbounded")
+        raise ValueError("manifest C4 algorithm policy is unsupported or incomplete")
     return alg
 
 

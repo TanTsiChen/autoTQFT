@@ -202,10 +202,10 @@ Rabinowitsch witness reconstructs the images of all original M1-backed coordinat
 The bounded proposer may find the identity on a generator core `K subset J`. This is sound only
 in the EMPTY direction: `Lambda^s in K` implies `Lambda^s in J`. The emitted sparse cofactor row
 uses indices in the **complete** generator list, the hash binds that complete list, and replay
-checks the identity against every generator rebuilt from `N`. A core miss is `UNRESOLVED`, and a
-core solution says nothing about a solution of the full ideal. Positive F-symbol enumeration,
-dimension, vdim, and decomposition therefore remain full-ideal operations on every nonempty
-chart.
+checks the identity against every generator rebuilt from `N`. A core miss falls through to the
+remaining exact routes and has no scientific meaning; a core solution says nothing about a
+solution of the full ideal. Positive F-symbol enumeration, dimension, vdim, and decomposition
+therefore remain full-ideal operations on every nonempty chart.
 
 The production chart need not use the first deterministic gauge basis. Starting from the exact
 independent M1 rows, the cost-aware selector admits a non-M1 row only after finding an exact
@@ -213,8 +213,10 @@ candidate for its zero stratum, then selects a full-rank complement by exact gau
 linear algebra. Structural one- or two-generator identities are scanned before bounded Gröbner
 fallback. This selects a chart but proves no theorem: every chosen row must still emit its full
 cofactor identity and independently replay. The selected complement is encoded in the main-slice
-and stratum witnesses; resume rejects cross-chart or wrong-pivot files. Failure to span under a
-requested policy is `UNRESOLVED`, not a silent return to another basis.
+and stratum witnesses; resume rejects cross-chart or wrong-pivot files. If bounded proof-friendly
+hints do not span, the route uses the deterministic exact full-rank complement and retains all of
+its lower-stratum proof obligations. Only malformed configuration, exact-rank failure, or an
+implementation error is `UNRESOLVED`.
 
 Exact direct discovery currently recognizes `Lambda^s = q g` and
 `g = u x`, `f = t + x h`, with `u` and `t` supported on inverted variables. The engine checks the
@@ -222,6 +224,11 @@ constructed equality before serialization, and the sparse replayer checks it aga
 These paths avoid building a full Singular ideal when the two generators already supply the
 identity. Full ideals remain mandatory for positive extraction and for any dimension, vdim,
 decomposition, or unbounded-fallback claim.
+
+The finite exponent ladder is likewise proposal-only. When an exact principal saturation proves a
+localized ideal empty, Singular's stabilization exponent is retained and used directly to extract
+`Lambda^s in I`, even when it exceeds the configured `witness_smax`. The identity and independent
+replay, not the search ladder, determine admission.
 
 The production gauge-slice route also has an exact **full-determinant toric** proposer. It works
 on the complete presolved pentagon generator list and localizes at both:
@@ -241,8 +248,8 @@ one coordinates, and retains every finite-torsion equation `y^d = q`; taking a r
 one root is forbidden. After exact zero elimination, the proposer exhausts every zero/nonzero
 branch of the remaining nonunit coordinates up to the manifest-bound limit. A branch closes only
 from an exact unit-monomial or character-relation contradiction. Any surviving branch, excessive
-branch count, inapplicable structure, or checker error is `UNRESOLVED` and returns to the existing
-bounded proof route.
+branch count, inapplicable structure, or checker error falls through to Gröbner and full-ideal
+routes; it is never itself an emptiness result.
 
 Routing is structure-first: a native sparse scan tries the exact one-generator and localized
 two-generator cofactor patterns before any determinant construction; only a miss invokes the
@@ -283,16 +290,18 @@ definitive coverage until re-certified under C4.
 The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep.
 `c4_nocat_v1` remains immutable audit history for the original 24 assertions; its first frozen
 wave stopped fail-closed without harvest. Exact positive F-symbol evidence later invalidated the
-historical `R6_013` NOCAT assertion. The append-only validity registry preserves that object and
-binds its current `INVALIDATED` state to the verified counterexample bytes.
+historical `R6_013` NOCAT assertion. An independently reconstructed tensor-closed
+`Rep(D(S3))` subcategory likewise invalidated `R6_015`. The append-only validity registry
+preserves both objects and binds their current `INVALIDATED` states to the exact positive evidence
+bytes.
 
-`c4_nocat_v2` therefore fixes a disjoint partition: 23 active ring/spec/N-payload identities and
-the one exact validity-event-bound exclusion. `ops launch nocat` scrubs ambient solver and
+`c4_nocat_v2` therefore fixes a disjoint partition: 22 active ring/spec/N-payload identities and
+two exact validity-event-bound exclusions. `ops launch nocat` scrubs ambient solver and
 diagnostic variables, pins Julia and BLAS/OpenMP to one thread, snapshots `HEAD`, and runs with
-ingestion disabled. Harvest is refused unless the active 23 artifacts are present exactly once,
-every witness hash, global pivot manifest, and N payload passes validation, the excluded target is
-still bound to the same current validity event, and the partition equals the historical NOCAT
-set. Only then may the single writer append rules@0.2 and upgrade the 23 active entries. Resume
+ingestion disabled. Harvest is refused unless the active 22 artifacts are present exactly once,
+every witness hash, global pivot manifest, and N payload passes validation, both excluded targets
+are still bound to their current validity events, and the partition equals the historical NOCAT
+set. Only then may the single writer append rules@0.2 and upgrade the 22 active entries. Resume
 uses the same snapshot and run directory.
 
 ## Exact-theory reference-machine pressure profile

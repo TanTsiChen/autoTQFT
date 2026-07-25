@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exact fusion-category realization witness v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ring",
+    "labels",
+    "unit",
+    "N",
+    "multiplicity_free",
+    "construction"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fusion-category-realization@v1"
+    },
+    "ring": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "N": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "integer",
+            "minimum": 1
+          }
+        ],
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "multiplicity_free": {
+      "const": true
+    },
+    "construction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "group",
+        "simple_map"
+      ],
+      "properties": {
+        "family": {
+          "const": "drinfeld_double_rep"
+        },
+        "group": {
+          "const": "S3"
+        },
+        "simple_map": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

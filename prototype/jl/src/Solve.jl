@@ -450,7 +450,9 @@ end
 flushed progress -- probe #1 on R6_012 burned its budget in silence, so every stage
 must be legible from runner.log even when a cap fires), print the reduction stats.
 Returns (red_sparse, trace_dense, inconsistent, finished)."""
-function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
+function _presolve_reduce(
+        gens, nvv; units::Set{Int} = Set{Int}(),
+        localized_monomial_zeros::Bool = true)
     t0 = time()
     sps = Vector{Presolve.SP}(undef, length(gens))
     for (k, g) in enumerate(gens)
@@ -468,6 +470,7 @@ function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
     red, trace, inc, fin = Presolve.presolve_sparse(sps, nvv;
         budget_s = pbudget,
         units = units,
+        localized_monomial_zeros = localized_monomial_zeros,
         progress = (kind, pops, elims) ->
             (println("presolve: ", kind, " pops=", pops, " elims=", elims,
                      "  t=", round(time() - t0; digits = 1), "s");
@@ -478,6 +481,37 @@ function _presolve_reduce(gens, nvv; units::Set{Int} = Set{Int}())
             fin ? "" : "  BUDGET-STOP(partial, exact)",
             inc ? "  INCONSISTENT-FLAG" : ""); flush(stdout)
     (red, trace, inc, fin)
+end
+
+"""Continue exact presolve from an already sparse, original-indexed system.
+
+The full-determinant toric proposer initially leaves localized monomial-zero equations
+uneliminated because their zero/nonzero coordinates are useful branch information.  If that
+proposer does not close every branch, this second pass restores the ordinary presolve policy
+without rebuilding the original Singular generators.  Appending its trace to the first trace
+preserves the usual reverse-order back-substitution semantics.
+"""
+function _presolve_continue(red, nvv; units::Set{Int} = Set{Int}())
+    t0 = time()
+    pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
+    reduced, trace, inconsistent, finished = Presolve.presolve_sparse(
+        red, nvv;
+        budget_s = pbudget,
+        units = units,
+        localized_monomial_zeros = true,
+        progress = (kind, pops, elims) ->
+            (println("presolve: fallback ", kind, " pops=", pops,
+                     " elims=", elims, "  t=",
+                     round(time() - t0; digits = 1), "s");
+             flush(stdout)))
+    println("presolve: fallback vars ", nvv, " -> ",
+            nvv - length(trace), ", gens ", length(red), " -> ",
+            length(reduced), ", terms ",
+            sum(length(p) for p in reduced; init = 0),
+            finished ? "" : "  BUDGET-STOP(partial, exact)",
+            inconsistent ? "  INCONSISTENT-FLAG" : "")
+    flush(stdout)
+    (reduced, trace, inconsistent, finished)
 end
 
 """Exact variable-incidence decomposition of a reduced generator list.  Generators in different
@@ -779,6 +813,8 @@ function _localized_presolve_system(red, trace, kept::Vector{Int}, nvv::Int,
     (ring = R, vars = vars, gens = gens, reduced_nvars = reduced_nvars,
      factor_count = factor_count, anchor = anchor, conditions = conditions)
 end
+
+include(joinpath(@__DIR__, "Toric.jl"))
 
 function _localized_positive_context(
         red, trace, kept, trace_units, fixed, finished, nvv;
@@ -1230,7 +1266,28 @@ function solve_pentagon(labels, unit, Nc)
     if get(ENV, "AUTOTQFT_PENTAGON_PRESOLVE", "") == "1"
         nvv = length(keys)
         units = _unit_keys(keys)
-        red, trace, inc, fin = _presolve_reduce(gens, nvv; units = units)
+        toric_config = try
+            enabled_raw = get(
+                ENV, "AUTOTQFT_C4_TORIC_FULL_DETERMINANT", "0")
+            enabled_raw in ("0", "1") ||
+                error("AUTOTQFT_C4_TORIC_FULL_DETERMINANT must be 0 or 1")
+            max_branches = parse(
+                Int,
+                get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
+                    string(TORIC_MAX_BRANCH_VARIABLES)))
+            1 <= max_branches <= TORIC_MAX_BRANCH_VARIABLES ||
+                error("C4 toric branch-variable limit is outside the released bound")
+            (enabled = enabled_raw == "1",
+             max_branch_variables = max_branches)
+        catch
+            nothing
+        end
+        toric_config === nothing &&
+            return _unresolved("invalid C4 toric configuration";
+                evidence = Dict("stage" => "C4.config"))
+        red, trace, inc, fin = _presolve_reduce(
+            gens, nvv; units = units,
+            localized_monomial_zeros = !toric_config.enabled)
         if get(ENV, "AUTOTQFT_PRESOLVE_COMPONENTS", "0") == "1"
             components = _generator_components(red)
             component_sizes = sort!(length.(components); rev = true)
@@ -1247,6 +1304,82 @@ function solve_pentagon(labels, unit, Nc)
             evidence = Dict("engine" => "presolve", "presolve" => true,
                             "finished" => fin, "n_eliminated" => length(trace)))
         kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+        if toric_config.enabled
+            mathematical_units = m1_unit_keys(keys)
+            println("presolve: exact full-determinant toric branch probe (vars=",
+                    length(kept), ", gens=", length(red), ")")
+            flush(stdout)
+            toric_analysis = try
+                _toric_full_determinant_analysis(
+                    red, trace, kept, nvv, mathematical_units,
+                    keys, labels, unit, Nc;
+                    max_branch_variables =
+                        toric_config.max_branch_variables)
+            catch err
+                println("presolve: toric probe unavailable (",
+                        nameof(typeof(err)), "); exact fallback")
+                flush(stdout)
+                nothing
+            end
+            if toric_analysis !== nothing && toric_analysis.certified
+                println("presolve: toric probe closed ",
+                        toric_analysis.branches.closed, " exact branch(es)")
+                flush(stdout)
+                return PentagonEmptyCandidate(
+                    Dict{String,Any}(
+                        "engine" => "exact_toric_proposer",
+                        "method" =>
+                            "full_associator_determinant_branch_cover",
+                        "presolve" => true,
+                        "finished" => fin,
+                        "n_eliminated" => length(trace),
+                        "reduced_variables" => length(kept),
+                        "total_generators" => length(red),
+                        "determinant_blocks" =>
+                            length(toric_analysis.determinants.polynomials),
+                        "branch_variables" =>
+                            length(toric_analysis.branches.branch_variables),
+                        "branches_closed" =>
+                            toric_analysis.branches.closed,
+                        "gauge_basis_source" => gauge_basis_source,
+                        "gauge_complement" => gauge_complement),
+                    Dict{Symbol,Any}(
+                        :kind => :toric_branch_slice,
+                        :red => red,
+                        :trace => trace,
+                        :kept => kept,
+                        :units => mathematical_units,
+                        :fixed => fixed,
+                        :finished => fin,
+                        :gauge_complement => gauge_complement,
+                        :strata_candidates => strata_candidates,
+                        :gauge_basis_source => gauge_basis_source,
+                        :toric_transform_limit =>
+                            TORIC_SNF_TRANSFORM_LIMIT,
+                        :toric_max_branch_variables =>
+                            toric_config.max_branch_variables,
+                        # This is proposer state only.  The emitted artifact remains
+                        # untrusted, and Witness independently rebuilds the entire
+                        # analysis from N during the mandatory replay.
+                        :toric_analysis => toric_analysis))
+            end
+            println("presolve: toric probe left an unproved branch; exact fallback")
+            flush(stdout)
+            red2, trace2, inc2, fin2 =
+                _presolve_continue(red, nvv; units = units)
+            red = red2
+            append!(trace, trace2)
+            inc = inc2
+            fin = fin2
+            inc && return _unresolved(
+                "fallback presolve contradiction flag has no replayed certificate";
+                evidence = Dict(
+                    "engine" => "presolve", "presolve" => true,
+                    "finished" => fin,
+                    "n_eliminated" => length(trace)))
+            kept = sort(collect(
+                setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+        end
         raw0 = nothing
         if isempty(kept)
             raw0 = isempty(red) ? [Dict{Int,Nemo.QQBarFieldElem}()] : nothing
@@ -2522,8 +2655,9 @@ include(joinpath(@__DIR__, "Witness.jl"))                  # replayable complete
 
 """Turn an engine-side empty candidate into a GLOBAL no-categorification theorem, or fail closed.
 
-Route B (the currently produced route):
-  1. replay a plain or localized emptiness witness on the gauge slice;
+Route B:
+  1. replay a plain, M1-localized, or all-F-determinant-localized emptiness witness on the
+     gauge slice;
   2. use M1 for every 1x1-block pivot;
   3. on a globally covering M1 partial gauge slice, emit and replay a bubble-nondegenerate
      emptiness witness for every remaining pivot-zero stratum.
@@ -2557,10 +2691,21 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
         sc = get(ENV, "AUTOTQFT_C4_STRATA_COVER", "product_then_pivots")
         sc in ("per_pivot", "product_then_pivots") ||
             error("AUTOTQFT_C4_STRATA_COVER is unsupported")
+        toric_raw = get(
+            ENV, "AUTOTQFT_C4_TORIC_FULL_DETERMINANT", "0")
+        toric_raw in ("0", "1") ||
+            error("AUTOTQFT_C4_TORIC_FULL_DETERMINANT must be 0 or 1")
+        toric_max = parse(
+            Int,
+            get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
+                string(TORIC_MAX_BRANCH_VARIABLES)))
+        1 <= toric_max <= TORIC_MAX_BRANCH_VARIABLES ||
+            error("C4 toric branch-variable limit is outside the released bound")
         (slice_db = sdb, strata_db = tdb, witness_smax = sm, fallback_raw = fb,
          strata_gauge = sg, generator_core_strategy = gcs,
          generator_core_threshold = gct, bounded_gb_engine = bge,
-         strata_cover = sc)
+         strata_cover = sc, toric_enabled = toric_raw == "1",
+         toric_max_branch_variables = toric_max)
     catch
         return _unresolved("invalid C4 algorithm configuration";
             evidence = Dict("stage" => "C4.config", "candidate" => candidate.evidence))
@@ -2574,6 +2719,8 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
     generator_core_threshold = config.generator_core_threshold
     bounded_gb_engine = config.bounded_gb_engine
     strata_cover = config.strata_cover
+    toric_enabled = config.toric_enabled
+    toric_max_branch_variables = config.toric_max_branch_variables
     allow_unbounded = fallback_raw == "1"
     large_working_set =
         get(candidate.evidence, "total_generators", 0) >=
@@ -2602,14 +2749,17 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
     slice_path = joinpath(proofdir, "slice_empty.json")
     slice_ref = nothing
     slice_replay = nothing
-    function release_localized_context!()
-        get(ctx, :kind, nothing) == :localized_slice || return
+    function release_slice_context!()
+        get(ctx, :kind, nothing) in
+            (:localized_slice, :toric_branch_slice) || return
         # The candidate is an operational handoff, not a durable proof object.  Once the
         # canonical witness bytes exist, replay reconstructs everything from N + those bytes;
         # retaining the reduced Singular ring/generators and dense-index trace alongside the
         # independent sparse replayer needlessly doubles the live set.  Keep only the small
         # scope metadata so an in-process resume can reuse a valid witness.
-        for key in (:ring, :gens, :trace, :lambda, :kept, :units)
+        for key in (
+                :ring, :gens, :red, :trace, :lambda, :kept, :units,
+                :toric_analysis)
             pop!(ctx, key, nothing)
         end
         GC.gc(true)
@@ -2619,9 +2769,20 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             doc = JSON.parsefile(path)
             wctx = doc["context"]
             system = String(get(wctx, "system", ""))
-            expected_system = get(ctx, :kind, nothing) == :localized_slice ?
-                              "pentagon_localized" : "pentagon_slice"
+            kind = get(ctx, :kind, nothing)
+            expected_system =
+                kind == :localized_slice ? "pentagon_localized" :
+                kind == :toric_branch_slice ?
+                    "pentagon_toric_full_determinant" :
+                    "pentagon_slice"
             system == expected_system || return false
+            if kind == :toric_branch_slice
+                toric_enabled || return false
+                Int(get(wctx, "smith_transform_limit", 0)) ==
+                    TORIC_SNF_TRANSFORM_LIMIT || return false
+                Int(get(wctx, "max_branch_variables", -1)) ==
+                    toric_max_branch_variables || return false
+            end
             if isempty(gauge_complement)
                 return String(get(wctx, "gauge_mode", "full_basis")) ==
                        "full_basis" &&
@@ -2645,7 +2806,7 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             if get(prior, "replayed", false)
                 slice_ref = Witness.existing_ref(slice_path)
                 slice_replay = prior
-                release_localized_context!()
+                release_slice_context!()
                 progress === nothing || progress("slice", "reused")
             end
         end
@@ -2661,12 +2822,51 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                 bub = sat == :bubble ?
                       bubble_product(labels, unit, Nc, U, one(R)) : one(R)
                 plain = (R = R, gens = gens, bub = bub, sat = sat)
+            elseif ctx[:kind] == :toric_branch_slice
+                toric_enabled ||
+                    return _unresolved(
+                        "toric empty candidate is disabled by current C4 policy";
+                        evidence = Dict(
+                            "stage" => "C4.config",
+                            "candidate" => candidate.evidence))
+                Int(get(
+                    ctx, :toric_transform_limit, -1)) ==
+                    TORIC_SNF_TRANSFORM_LIMIT ||
+                    return _unresolved(
+                        "toric empty candidate has a mismatched Smith policy";
+                        evidence = Dict(
+                            "stage" => "C4.config",
+                            "candidate" => candidate.evidence))
+                Int(get(
+                    ctx, :toric_max_branch_variables, -1)) ==
+                    toric_max_branch_variables ||
+                    return _unresolved(
+                        "toric empty candidate has a mismatched branch policy";
+                        evidence = Dict(
+                            "stage" => "C4.config",
+                            "candidate" => candidate.evidence))
             elseif ctx[:kind] != :localized_slice
                 return _unresolved("unsupported empty-candidate proof scope";
                     evidence = Dict("stage" => "C4", "candidate" => candidate.evidence))
             end
             function emit_at(db)
-                if ctx[:kind] == :localized_slice
+                if ctx[:kind] == :toric_branch_slice
+                    Witness.emit_toric_branch_empty(
+                        slice_path;
+                        red = ctx[:red],
+                        trace = ctx[:trace],
+                        kept = ctx[:kept],
+                        units = ctx[:units],
+                        keys = keys_for_scope,
+                        labels = labels,
+                        unit = unit,
+                        Nc = Nc,
+                        gauge_complement = gauge_complement,
+                        transform_limit = TORIC_SNF_TRANSFORM_LIMIT,
+                        max_branch_variables =
+                            toric_max_branch_variables,
+                        analysis = get(ctx, :toric_analysis, nothing))
+                elseif ctx[:kind] == :localized_slice
                     sat = ctx[:saturation] == :localization ? "localization" : "none"
                     Witness.emit_localized_empty(
                         slice_path, ctx[:ring], ctx[:gens];
@@ -2698,23 +2898,28 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                         context_extra = scope_context)
                 end
             end
-            for db in slice_db
-                progress === nothing || progress("slice", "attempt"; degBound = db)
+            attempt_ladder =
+                ctx[:kind] == :toric_branch_slice ? Any[nothing] : slice_db
+            for db in attempt_ladder
+                progress === nothing ||
+                    progress("slice", "attempt"; degBound = db)
                 try
                     slice_ref = emit_at(db)
-                    progress === nothing || progress("slice", "emitted"; degBound = db)
+                    progress === nothing ||
+                        progress("slice", "emitted"; degBound = db)
                     break
                 catch
                     # A bounded miss proves nothing; continue only along the declared ladder.
                 end
             end
-            if slice_ref === nothing && allow_unbounded
+            if slice_ref === nothing && allow_unbounded &&
+               ctx[:kind] != :toric_branch_slice
                 progress === nothing || progress("slice", "unbounded")
                 slice_ref = emit_at(nothing)
             end
             slice_ref === nothing &&
                 error("declared bounded slice-witness ladder was exhausted")
-            release_localized_context!()
+            release_slice_context!()
             slice_replay = Witness.replay_pentagon(slice_path, labels, unit, Nc)
         end
     catch

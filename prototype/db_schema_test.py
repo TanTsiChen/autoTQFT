@@ -5,6 +5,9 @@ REJECTED (never silently accepted) -- so a boundary corruption is a clean error,
 The Julia side does a defensive subset check (`jl/verify_batch.jl::spec_errors`); the authoritative
 validation is here on the Python side.  Run: python3 db_schema_test.py
 """
+import json
+import os
+
 import jsonschema
 
 import db_schema as DBS
@@ -174,6 +177,12 @@ def _rejects(doc, validate, why):
 
 def main():
     DBS.validate_spec(_spec())                                     # positive
+    counterexample = os.path.join(
+        os.path.dirname(__file__), "fixtures", "fusion_category",
+        "r6_013_toric_counterexample.json")
+    exact_positive = DBS.validate_spec(json.load(open(counterexample)))
+    assert exact_positive["ring"] == "R6_013"
+    assert len(exact_positive["F"]) == 501
     DBS.validate_verdicts(_verdicts())
     DBS.validate_ring_result(_ring_result_empty())
     DBS.validate_ring_result(_ring_result_solved())

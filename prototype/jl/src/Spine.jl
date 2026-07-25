@@ -57,6 +57,87 @@ _ser_tab(vals) = Solve._cjson([_ser_q(v) for v in vals])
 _inv_sorted(sig) = sort([_ser_q(v) for v in sig[2]]; by = Solve._cjson)
 _sid(parts) = "SP-" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]
 
+"""Validate and fold the append-only evidence-validity registry.
+
+Spine is a scientific consumer, so it repeats the registry's integrity checks instead of
+assuming that a separate Python audit has already run.  Any malformed sequence, payload
+identity change, evidence-byte drift, or content/ID mismatch aborts catalogue construction.
+"""
+function _load_evidence_validity(kb)
+    path = joinpath(kb, "validity_events.jsonl")
+    isfile(path) || return Dict{String,Tuple{String,String}}()
+    repo = dirname(kb)
+    required = Set([
+        "schema", "seq", "event_id", "subject_id",
+        "subject_payload_sha256", "evidence_validity", "reason_code",
+        "evidence"])
+    evidence_required = Set(["path", "sha256", "profile", "outcome"])
+    validity = Dict{String,Tuple{String,String}}()
+    subject_payloads = Dict{String,String}()
+    expected_seq = 1
+    for line in eachline(path)
+        isempty(strip(line)) &&
+            error("blank line in append-only evidence-validity registry")
+        event = JSON.parse(line)
+        Set(String.(keys(event))) == required ||
+            error("invalid evidence-validity event shape")
+        get(event, "schema", "") ==
+            "kb-evidence-validity-event@v1" ||
+            error("unsupported evidence-validity event schema")
+        Int(get(event, "seq", 0)) == expected_seq ||
+            error("evidence-validity event sequence is not contiguous")
+        subject = String(event["subject_id"])
+        isempty(subject) &&
+            error("empty evidence-validity subject")
+        payload = String(event["subject_payload_sha256"])
+        occursin(r"^[0-9a-f]{64}$", payload) ||
+            error("invalid evidence-validity payload hash")
+        status = String(event["evidence_validity"])
+        status in ("VALID", "UNDER_REVIEW", "INVALIDATED") ||
+            error("unsupported evidence-validity status")
+        isempty(String(event["reason_code"])) &&
+            error("empty evidence-validity reason code")
+        evidence = event["evidence"]
+        evidence isa Vector && !isempty(evidence) ||
+            error("evidence-validity event lacks bound evidence")
+        for ref in evidence
+            Set(String.(keys(ref))) == evidence_required ||
+                error("invalid evidence-validity reference shape")
+            relative = String(ref["path"])
+            (isempty(relative) || isabspath(relative) ||
+             ".." in split(relative, '/')) &&
+                error("unsafe evidence-validity reference path")
+            evidence_path = normpath(
+                joinpath(repo, split(relative, '/')...))
+            within = relpath(evidence_path, repo)
+            (within == ".." || startswith(within, "../") ||
+             !isfile(evidence_path)) &&
+                error("missing evidence-validity reference")
+            digest = String(ref["sha256"])
+            occursin(r"^[0-9a-f]{64}$", digest) ||
+                error("invalid evidence-validity reference hash")
+            SHA.bytes2hex(SHA.sha256(read(evidence_path))) == digest ||
+                error("evidence-validity reference bytes changed")
+            (isempty(String(ref["profile"])) ||
+             isempty(String(ref["outcome"]))) &&
+                error("incomplete evidence-validity reference")
+        end
+        body = Dict{String,Any}(
+            String(k) => v for (k, v) in event
+            if String(k) != "event_id")
+        expected_id = "EV-" * SHA.bytes2hex(
+            SHA.sha256(Solve._cjson(body)))[1:24]
+        String(event["event_id"]) == expected_id ||
+            error("evidence-validity event ID does not bind its content")
+        previous = get!(subject_payloads, subject, payload)
+        previous == payload ||
+            error("one validity subject has multiple payload identities")
+        validity[subject] = (payload, status)
+        expected_seq += 1
+    end
+    validity
+end
+
 """The orbit's CANONICAL signature form, member-subset independent: an Aut(N)⋉Gauge orbit is
 Aut(N)·(one gauge class), so the Aut sweep of ANY single member visits every gauge class in the
 orbit; the canonical form = minimal serialized (zero-pattern, ORDERED invariant vector) over that
@@ -243,18 +324,29 @@ end
 function main(rings)
     kb = get(ENV, "KB_DIR", normpath(joinpath(@__DIR__, "..", "..", "..", "kb")))
     objdir = joinpath(kb, "objects")
+    validity = _load_evidence_validity(kb)
     byring = Dict{String,Vector{Tuple}}()
     for fn in sort(readdir(objdir))
         endswith(fn, ".json") || continue
         path = joinpath(objdir, fn)
+        entry = JSON.parsefile(path)
+        if haskey(validity, String(entry["id"]))
+            payload, status = validity[String(entry["id"])]
+            payload == String(get(entry, "payload_sha256", "")) ||
+                error("evidence-validity payload does not match KB entry")
+            status == "VALID" || continue
+        end
         if (m = match(r"^NOCAT__(.+)\.json$", fn)) !== nothing
-            push!(get!(byring, m[1], Tuple[]), (:nocat, 0, JSON.parsefile(path)))
+            push!(get!(byring, m[1], Tuple[]), (:nocat, 0, entry))
         elseif (m = match(r"^SOLVED__(.+)__(\d+)__R(\d+)\.json$", fn)) !== nothing
-            push!(get!(byring, m[1], Tuple[]), (:child, (parse(Int, m[2]), parse(Int, m[3])), JSON.parsefile(path)))
+            push!(get!(byring, m[1], Tuple[]), (
+                :child, (parse(Int, m[2]), parse(Int, m[3])), entry))
         elseif (m = match(r"^SOLVED__(.+)__(\d+)\.json$", fn)) !== nothing
-            push!(get!(byring, m[1], Tuple[]), (:parent, parse(Int, m[2]), JSON.parsefile(path)))
+            push!(get!(byring, m[1], Tuple[]), (
+                :parent, parse(Int, m[2]), entry))
         elseif (m = match(r"^(FR_[0-9_]+)__cat_(.+)\.json$", fn)) !== nothing
-            push!(get!(byring, m[1], Tuple[]), (:cat, String(m[2]), JSON.parsefile(path)))
+            push!(get!(byring, m[1], Tuple[]), (
+                :cat, String(m[2]), entry))
         end
     end
     todo = isempty(rings) ? sort(collect(keys(byring))) : rings

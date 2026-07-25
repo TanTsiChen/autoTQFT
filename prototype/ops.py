@@ -56,6 +56,7 @@ NOCAT_ALGORITHM_ENV = {
     "AUTOTQFT_PRESOLVE_STATS_ONLY", "AUTOTQFT_PRESOLVE_COMPONENTS",
     "AUTOTQFT_MSOLVE_DRYRUN",
     "AUTOTQFT_C4_CERTIFICATE_FIRST",
+    "AUTOTQFT_C4_GAUGE_BASIS", "AUTOTQFT_C4_GAUGE_COMPLEMENT",
     "AUTOTQFT_C4_CANDIDATE_SEARCH", "AUTOTQFT_C4_CANDIDATE_WINDOW",
     "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
     "AUTOTQFT_C4_BOUNDED_GB",
@@ -64,6 +65,8 @@ NOCAT_ALGORITHM_ENV = {
     "AUTOTQFT_C4_GENERATOR_CORE",
     "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
     "AUTOTQFT_C4_WITNESS_SMAX", "AUTOTQFT_C4_UNBOUNDED_FALLBACK",
+    "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+    "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
 }
 NOCAT_THREAD_ENV = {
     "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
@@ -134,6 +137,7 @@ def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
         "AUTOTQFT_PRESOLVE_BUDGET": str(algorithm["presolve_budget_seconds"]),
         "AUTOTQFT_C4_CERTIFICATE_FIRST":
             "1" if algorithm["c4_certificate_first"] else "0",
+        "AUTOTQFT_C4_GAUGE_BASIS": algorithm["c4_gauge_basis"],
         "AUTOTQFT_C4_CANDIDATE_SEARCH": algorithm["c4_candidate_search"],
         "AUTOTQFT_C4_CANDIDATE_WINDOW": str(algorithm["c4_candidate_window"]),
         "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS":
@@ -151,6 +155,10 @@ def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
         "AUTOTQFT_C4_WITNESS_SMAX": str(algorithm["c4_witness_smax"]),
         "AUTOTQFT_C4_UNBOUNDED_FALLBACK":
             "1" if algorithm["c4_unbounded_fallback"] else "0",
+        "AUTOTQFT_C4_TORIC_FULL_DETERMINANT":
+            "1" if algorithm["c4_toric_full_determinant"] else "0",
+        "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES":
+            str(algorithm["c4_toric_max_branch_variables"]),
     })
     env.update({key: str(threads_per_worker) for key in NOCAT_THREAD_ENV})
     return env
@@ -221,7 +229,12 @@ def cmd_launch(args):
     cid = "%s-%s-%d" % (args.kind, sha[:8], int(time.time()) % 100000)
     snap = os.path.join(WORK, "snap_%s" % cid)
     os.makedirs(snap, exist_ok=True)
-    tar = subprocess.Popen(["git", "-C", REPO, "archive", "HEAD", "prototype", "kb/registry"],
+    archive_paths = ["prototype", "kb/registry"]
+    if _sh(["git", "-C", REPO, "cat-file", "-e",
+            "HEAD:kb/validity_events.jsonl"]).returncode == 0:
+        archive_paths.append("kb/validity_events.jsonl")
+    tar = subprocess.Popen(["git", "-C", REPO, "archive", "HEAD"] +
+                           archive_paths,
                            stdout=subprocess.PIPE)
     subprocess.run(["tar", "-x", "-C", snap], stdin=tar.stdout, check=True)
     tar.wait()

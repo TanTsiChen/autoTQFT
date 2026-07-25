@@ -13,17 +13,20 @@ import re
 
 import db_schema
 import kb_ingest
+import kb_validity
 
-SCHEMA = "nocat-recert-manifest@v1"
+SCHEMA = "nocat-recert-manifest@v2"
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 ALGORITHM_KEYS = {
     "pentagon_engine", "pentagon_presolve", "presolve_m1_units",
-    "presolve_budget_seconds", "c4_certificate_first", "c4_candidate_search",
+    "presolve_budget_seconds", "c4_certificate_first", "c4_gauge_basis",
+    "c4_candidate_search",
     "c4_candidate_window", "c4_candidate_window_min_generators",
     "c4_bounded_gb", "c4_slice_degree_bounds", "c4_strata_degree_bounds",
     "c4_strata_gauge", "c4_strata_cover", "c4_generator_core",
     "c4_generator_core_threshold", "c4_witness_smax",
-    "c4_unbounded_fallback",
+    "c4_unbounded_fallback", "c4_toric_full_determinant",
+    "c4_toric_max_branch_variables",
 }
 
 
@@ -58,6 +61,7 @@ def _validate_algorithm(execution):
             isinstance(alg["presolve_budget_seconds"], bool) or
             alg["presolve_budget_seconds"] <= 0 or
             alg["c4_certificate_first"] is not True or
+            alg["c4_gauge_basis"] != "cost_aware" or
             alg["c4_candidate_search"] != "adaptive_term_count" or
             not isinstance(alg["c4_candidate_window"], int) or
             isinstance(alg["c4_candidate_window"], bool) or
@@ -77,12 +81,16 @@ def _validate_algorithm(execution):
             not isinstance(alg["c4_witness_smax"], int) or
             isinstance(alg["c4_witness_smax"], bool) or
             alg["c4_witness_smax"] <= 0 or
-            alg["c4_unbounded_fallback"] is not False):
+            alg["c4_unbounded_fallback"] is not False or
+            alg["c4_toric_full_determinant"] is not True or
+            not isinstance(alg["c4_toric_max_branch_variables"], int) or
+            isinstance(alg["c4_toric_max_branch_variables"], bool) or
+            not 1 <= alg["c4_toric_max_branch_variables"] <= 12):
         raise ValueError("manifest C4 algorithm policy is unsupported or unbounded")
     return alg
 
 
-def load_manifest(path):
+def load_manifest(path, kb_dir=None, repo=None):
     doc = json.load(open(path))
     if doc.get("schema") != SCHEMA or doc.get("ruleset") != kb_ingest.RULESET:
         raise ValueError("manifest schema or target ruleset is not current")
@@ -95,21 +103,55 @@ def load_manifest(path):
                          "no-ingest compute phase")
     _validate_algorithm(execution)
     rows = doc.get("rings", [])
+    invalidated = doc.get("invalidated_targets")
     rings = [r.get("ring") for r in rows]
     specs = [r.get("spec") for r in rows]
-    if not rows or len(rings) != len(set(rings)) or len(specs) != len(set(specs)):
+    if (not rows or len(rings) != len(set(rings)) or
+            len(specs) != len(set(specs)) or
+            not isinstance(invalidated, list)):
         raise ValueError("manifest ring/spec partition is empty or not unique")
     for row in rows:
         if (not isinstance(row.get("spec"), str) or
                 os.path.basename(row["spec"]) != row["spec"] or
                 not SHA256.fullmatch(str(row.get("payload_sha256", "")))):
             raise ValueError("manifest contains an unsafe spec name or invalid payload hash")
+    excluded_rings = [row.get("ring") for row in invalidated]
+    if (len(excluded_rings) != len(set(excluded_rings)) or
+            set(excluded_rings) & set(rings)):
+        raise ValueError("manifest active and invalidated targets are not disjoint")
+    for row in invalidated:
+        if (set(row) != {
+                "ring", "payload_sha256", "validity_event_id"} or
+                not isinstance(row["ring"], str) or not row["ring"] or
+                not SHA256.fullmatch(str(row["payload_sha256"])) or
+                not isinstance(row["validity_event_id"], str) or
+                not row["validity_event_id"].startswith("EV-")):
+            raise ValueError("manifest contains an invalid evidence-validity exclusion")
+    kb_dir = kb_ingest.KB if kb_dir is None else kb_dir
+    repo = os.path.dirname(kb_dir) if repo is None else repo
+    folded = kb_validity.current_validity(kb=kb_dir, repo=repo)
+    current_invalidated = {
+        sid[len("NOCAT:"):]: event
+        for sid, event in folded.items()
+        if sid.startswith("NOCAT:") and
+        event["evidence_validity"] == "INVALIDATED"
+    }
+    declared = {row["ring"]: row for row in invalidated}
+    if set(declared) != set(current_invalidated):
+        raise ValueError(
+            "manifest invalidated-target set differs from the current validity registry")
+    for ring, row in declared.items():
+        event = current_invalidated[ring]
+        if (row["payload_sha256"] != event["subject_payload_sha256"] or
+                row["validity_event_id"] != event["event_id"]):
+            raise ValueError(
+                "manifest invalidation identity differs for %s" % ring)
     return doc
 
 
-def resolve_specs(manifest_path, spec_dir):
+def resolve_specs(manifest_path, spec_dir, kb_dir=None, repo=None):
     """Resolve and identity-check the exact manifest set in submission order."""
-    man = load_manifest(manifest_path)
+    man = load_manifest(manifest_path, kb_dir=kb_dir, repo=repo)
     paths = []
     for row in man["rings"]:
         path = os.path.join(spec_dir, row["spec"])
@@ -124,9 +166,9 @@ def resolve_specs(manifest_path, spec_dir):
     return paths
 
 
-def validate_run(manifest_path, run_dir):
+def validate_run(manifest_path, run_dir, kb_dir=None, repo=None):
     """Whole-set barrier: return validated (ring, result_path, result_doc) rows."""
-    man = load_manifest(manifest_path)
+    man = load_manifest(manifest_path, kb_dir=kb_dir, repo=repo)
     expected = {r["ring"]: r for r in man["rings"]}
     result_paths = sorted(glob.glob(os.path.join(run_dir, "*", "ring_result.json")))
     found = {}
@@ -160,24 +202,35 @@ def validate_run(manifest_path, run_dir):
     return sorted(validated)
 
 
-def validate_kb_targets(manifest_path):
+def validate_kb_targets(manifest_path, kb_dir=None, repo=None):
     """Bind the harvest target set to the current historical KB objects before any mutation."""
-    man = load_manifest(manifest_path)
+    kb_dir = kb_ingest.KB if kb_dir is None else kb_dir
+    repo = os.path.dirname(kb_dir) if repo is None else repo
+    man = load_manifest(manifest_path, kb_dir=kb_dir, repo=repo)
     expected = {r["ring"]: r for r in man["rings"]}
+    excluded = {r["ring"]: r for r in man["invalidated_targets"]}
     present = {
         os.path.basename(path)[len("NOCAT__"):-len(".json")]
-        for path in glob.glob(os.path.join(kb_ingest.KB, "objects", "NOCAT__*.json"))
+        for path in glob.glob(os.path.join(kb_dir, "objects", "NOCAT__*.json"))
     }
-    if present != set(expected):
+    if present != set(expected) | set(excluded):
         raise ValueError("current KB NOCAT set differs from the frozen campaign manifest")
-    for ring, row in expected.items():
-        path = os.path.join(kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
+    folded = kb_validity.current_validity(kb=kb_dir, repo=repo)
+    for ring, row in {**expected, **excluded}.items():
+        path = os.path.join(kb_dir, "objects", "NOCAT__%s.json" % ring)
         entry = json.load(open(path))
         if (entry.get("id") != "NOCAT:%s" % ring or
                 entry.get("classification", {}).get("type") != "no_categorification" or
                 entry.get("payload_sha256") != row["payload_sha256"] or
                 _payload_sha(entry["payload"]["object"]) != row["payload_sha256"]):
             raise ValueError("%s KB target identity differs from the frozen manifest" % ring)
+        status = kb_validity.status_for_entry(
+            entry, kb=kb_dir, repo=repo, folded=folded)
+        expected_status = "INVALIDATED" if ring in excluded else "VALID"
+        if status != expected_status:
+            raise ValueError(
+                "%s evidence validity is %s, expected %s" %
+                (ring, status, expected_status))
 
 
 def harvest(manifest_path, run_dir, check_only=False):
@@ -191,7 +244,8 @@ def harvest(manifest_path, run_dir, check_only=False):
     for ring, path, _doc in rows:
         kb_ingest.ingest_ring_result(path, os.path.dirname(path))
     for ring, _path, _doc in rows:
-        entry_path = os.path.join(kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
+        entry_path = os.path.join(
+            kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
         entry = json.load(open(entry_path))
         if entry.get("window", {}).get("ruleset") != kb_ingest.RULESET:
             raise RuntimeError("%s did not receive the C4 ruleset stamp" % ring)

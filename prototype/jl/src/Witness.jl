@@ -905,6 +905,152 @@ function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
                context_extra = context)
 end
 
+function _toric_sparse_poly_document(p::Solve.Presolve.SP)
+    [
+        Any[_ser_c(coefficient),
+            [Any[v, exponent] for (v, exponent) in monomial]]
+        for (monomial, coefficient) in sort!(collect(p); by = t -> t[1])
+    ]
+end
+
+function _toric_sparse_generators_sha(generators)
+    SHA.bytes2hex(SHA.sha256(Solve._cjson([
+        _toric_sparse_poly_document(p) for p in generators])))
+end
+
+"""Canonical compact record of a recomputable exact toric branch analysis."""
+function _toric_analysis_document(analysis)
+    localized = analysis.localized
+    toric = analysis.toric
+    branches = analysis.branches
+    determinants = analysis.determinants
+    Dict{String,Any}(
+        "certified" => analysis.certified,
+        "determinants" => Dict{String,Any}(
+            "count" => length(determinants.polynomials),
+            "block_sizes" => determinants.block_sizes,
+            "block_labels" => [collect(block) for block in determinants.block_labels]),
+        "localization" => Dict{String,Any}(
+            "factor_count" => localized.factor_count,
+            "m1_factor_count" => analysis.m1_factor_count,
+            "determinant_factor_count" => analysis.determinant_factor_count,
+            "residual_factor_count" => localized.residual_factor_count,
+            "monomial_unit_variables" => localized.monomial_unit_variables,
+            "impossible_condition" => localized.impossible_condition,
+            "nvars" => localized.nvars,
+            "units" => sort!(collect(localized.units)),
+            "n_gens" => length(localized.gens),
+            "gens_sha256" => _toric_sparse_generators_sha(localized.gens)),
+        "toric" => Dict{String,Any}(
+            "applicable" => toric.applicable,
+            "inconsistent" => toric.inconsistent,
+            "inconsistency_reason" => toric.inconsistency_reason,
+            "nvars" => toric.nvars,
+            "units" => sort!(collect(toric.units)),
+            "n_gens" => length(toric.gens),
+            "gens_sha256" => _toric_sparse_generators_sha(toric.gens),
+            "compact_generators" => toric.compact_generators,
+            "transformed_generators" => toric.transformed_generators,
+            "unit_binomials" => toric.unit_binomials,
+            "lattice_rows" => toric.lattice_rows,
+            "lattice_basis_fallback" => toric.lattice_basis_fallback,
+            "full_transform_maximum" => string(toric.full_transform_maximum),
+            "unit_rank" => toric.unit_rank,
+            "unit_variables" => toric.unit_variables,
+            "input_nonunit_variables" => toric.input_nonunit_variables,
+            "nonunit_variables" => toric.nonunit_variables,
+            "zero_eliminations" => toric.zero_eliminations,
+            "post_toric_inconsistent_flag" =>
+                toric.post_toric_inconsistent_flag,
+            "torsion_invariants" => toric.torsion_invariants,
+            "free_unit_variables" => toric.free_unit_variables,
+            "structural_indices" => toric.structural_indices),
+        "branch_cover" => Dict{String,Any}(
+            "certified" => branches.certified,
+            "reason" => branches.reason,
+            "branch_variables" => branches.branch_variables,
+            "closed" => branches.closed,
+            "survivors" => branches.survivors,
+            "branches" => [
+                Dict{String,Any}(
+                    "mask" => row.mask,
+                    "zero_variables" => row.zero_variables,
+                    "nonzero_variables" => row.nonzero_variables,
+                    "closed" => row.closed,
+                    "method" => row.method,
+                    "generator_indices" => row.generator_indices,
+                    "relation" => [
+                        Any[pair.first, pair.second]
+                        for pair in row.relation],
+                    "relation_constant" => row.relation_constant)
+                for row in branches.branches]))
+end
+
+"""Emit an exact full-determinant toric branch-cover emptiness proposal.
+
+The artifact carries only a validated presolve trace and a compact recomputable
+analysis.  Replay rebuilds the original pentagon generators from N, validates
+every trace step, reconstructs all F-block determinants independently, and
+reruns the Smith/branch checker.  No Groebner engine or profiler output is
+trusted.
+"""
+function emit_toric_branch_empty(
+        path; red, trace, kept, units, keys, labels, unit, Nc,
+        gauge_complement,
+        transform_limit::Int = Solve.TORIC_SNF_TRANSFORM_LIMIT,
+        max_branch_variables::Int = Solve.TORIC_MAX_BRANCH_VARIABLES,
+        analysis = nothing)
+    transform_limit == Solve.TORIC_SNF_TRANSFORM_LIMIT ||
+        error("unsupported toric Smith-transform policy")
+    0 <= max_branch_variables <= Solve.TORIC_MAX_BRANCH_VARIABLES ||
+        error("toric branch limit is outside the released checker bound")
+    fixed = Solve.c4_gauge_basis(
+        keys, labels, unit, Nc, gauge_complement)
+    analysis === nothing &&
+        (analysis = Solve._toric_full_determinant_analysis(
+            red, trace, kept, length(keys), units,
+            keys, labels, unit, Nc;
+            transform_limit = transform_limit,
+            max_branch_variables = max_branch_variables))
+    analysis.certified ||
+        error("toric full-determinant analysis has a surviving branch")
+    rows = [
+        Dict{String,Any}(
+            "variable" => i,
+            "expression" => ser_trace_poly(expression))
+        for (i, expression) in trace]
+    trace_sha = SHA.bytes2hex(
+        SHA.sha256(Solve._cjson(rows)))
+    explicit_complement = !isempty(gauge_complement)
+    context = Dict{String,Any}(
+        "system" => "pentagon_toric_full_determinant",
+        "gauge_fixed" => !isempty(fixed),
+        "gauge_mode" =>
+            explicit_complement ? "c4_m1_complement" : "full_basis",
+        "original_nvars" => length(keys),
+        "kept_indices" => collect(Int, kept),
+        "unit_indices" => sort!(collect(Int, units)),
+        "trace_encoding" => "sparse_monomials@v1",
+        "trace" => rows,
+        "trace_sha256" => trace_sha,
+        "localization_scope" =>
+            "all_m1_and_all_associator_determinants",
+        "determinant_scope" =>
+            "all_distinct_nontrivial_multiplicity_free_f_blocks",
+        "smith_transform_limit" => transform_limit,
+        "max_branch_variables" => max_branch_variables)
+    explicit_complement &&
+        (context["gauge_complement_indices"] =
+            sort!(collect(Int, gauge_complement)))
+    doc = Dict{String,Any}(
+        "schema" => "toric-branch-witness@v1",
+        "nvars" => length(kept),
+        "context" => context,
+        "analysis" => _toric_analysis_document(analysis),
+        "claim" => Dict{String,Any}("kind" => "empty"))
+    _write(path, doc)
+end
+
 """Emit a vdim witness for the Rabinowitsch presentation of a presolve-localized positive
 pentagon slice.  The reduced generators and localization factors are not trusted payload: replay
 reconstructs both from N plus the exact elimination trace, then rebuilds every inverse equation
@@ -1325,11 +1471,21 @@ function _lpow(p::SPoly{T}, n::Int) where {T}
 end
 
 """All mathematically admissible expressions `x_i = q` exposed by one current generator under
-the two presolve rules.  Engineering guards and greedy order are deliberately absent: replay
+the presolve rules.  Engineering guards and greedy order are deliberately absent: replay
 checks the exact transformation, not the proposal strategy."""
 function _trace_candidates(p::SPoly{T}, i::Int, units::Set{Int}) where {T}
     ts = collect(p.terms)
     out = SPoly{T}[]
+    # Rule 0: c*x_i*u = 0, with u supported only on independently known
+    # units, gives x_i = 0 in the localization.  A power of x_i or a second
+    # nonunit factor is not an admissible trace step.
+    if length(ts) == 1
+        e, _ = only(ts)
+        if e[i] == 1 &&
+           all(v == i || e[v] == 0 || v in units for v in eachindex(e))
+            push!(out, spzero(T, p.nv))
+        end
+    end
     # Rule 1: c*x_i + rest = 0, with x_i absent from rest.
     for (j, (e, c)) in enumerate(ts)
         (e[i] == 1 && count(!iszero, e) == 1) || continue
@@ -1405,6 +1561,15 @@ end
 function _trace_candidates(p::LPoly{T}, i::Int, units::Set{Int}) where {T}
     ts = collect(p.terms)
     out = LPoly{T}[]
+    # Rule 0: c*x_i*u = 0, with u supported only on independently known
+    # units, gives x_i = 0 in the localization.
+    if length(ts) == 1
+        m, _ = only(ts)
+        if _lmexp(m, i) == 1 &&
+           all(v == i || v in units for (v, _) in m)
+            push!(out, _lzero(T, p.nv))
+        end
+    end
     # Rule 1: the only occurrence of x_i is the solitary monomial x_i.
     for (j, (m, c)) in enumerate(ts)
         m == [(i, 1)] || continue
@@ -1589,6 +1754,322 @@ function _localized_vdim_generators(compact, conditions, reduced_nvars::Int, anc
     end
     anchor && push!(gens, _lvar(total_nvars, total_nvars, one(T)))
     gens
+end
+
+function _lpoly_to_presolve(p::LPoly{Rational{BigInt}})
+    out = Solve.Presolve.SP()
+    for (monomial, coefficient) in p.terms
+        Solve.Presolve._padd!(
+            out, Solve.Presolve.SM(copy(monomial)), coefficient)
+    end
+    out
+end
+
+function _presolve_to_lpoly(
+        p::Solve.Presolve.SP, nvars::Int)
+    LPoly{Rational{BigInt}}(
+        nvars,
+        Dict{LMono,Rational{BigInt}}(
+            LMono(copy(monomial)) => coefficient
+            for (monomial, coefficient) in p))
+end
+
+"""Independent reconstruction for the toric full-determinant witness route."""
+function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
+    checks["binding_schema"] =
+        get(doc, "schema", "") == "toric-branch-witness@v1"
+    checks["binding_claim_kind"] =
+        get(get(doc, "claim", Dict()), "kind", "") == "empty"
+    (checks["binding_schema"] && checks["binding_claim_kind"]) ||
+        return out(false)
+    ctx = get(doc, "context", Dict())
+    checks["binding_system"] =
+        get(ctx, "system", "") ==
+        "pentagon_toric_full_determinant"
+    checks["binding_localization_scope"] =
+        get(ctx, "localization_scope", "") ==
+        "all_m1_and_all_associator_determinants"
+    checks["binding_determinant_scope"] =
+        get(ctx, "determinant_scope", "") ==
+        "all_distinct_nontrivial_multiplicity_free_f_blocks"
+    checks["binding_toric_policy"] =
+        get(ctx, "smith_transform_limit", 0) ==
+            Solve.TORIC_SNF_TRANSFORM_LIMIT &&
+        0 <= get(ctx, "max_branch_variables", -1) <=
+            Solve.TORIC_MAX_BRANCH_VARIABLES
+    all(checks[key] for key in (
+        "binding_system", "binding_localization_scope",
+        "binding_determinant_scope", "binding_toric_policy")) ||
+        return out(false)
+
+    gauge_fixed = try
+        Bool(ctx["gauge_fixed"])
+    catch
+        false
+    end
+    gauge_mode = String(get(ctx, "gauge_mode", ""))
+    gauge_complement = try
+        Int.(get(ctx, "gauge_complement_indices", Int[]))
+    catch
+        Int[]
+    end
+    complement_is_canonical =
+        gauge_complement == sort!(unique(copy(gauge_complement)))
+    expected_gauge_fixed =
+        gauge_mode == "c4_m1_complement" ? true :
+        gauge_mode == "full_basis" ?
+            !isempty(Solve.gauge_fixed_keys(
+                Solve.pentagon_keys(labels, unit, Nc),
+                labels, unit, Nc)) :
+            false
+    checks["binding_gauge_scope"] =
+        gauge_fixed == expected_gauge_fixed &&
+        complement_is_canonical &&
+        ((gauge_mode == "c4_m1_complement" &&
+          !isempty(gauge_complement) &&
+          haskey(ctx, "gauge_complement_indices")) ||
+         (gauge_mode == "full_basis" &&
+          isempty(gauge_complement) &&
+          !haskey(ctx, "gauge_complement_indices")))
+    checks["binding_gauge_scope"] || return out(false)
+    keys, original_nvars, _, _, generators = try
+        _pentagon_laurent(
+            labels, unit, Nc, true;
+            gauge_mode = gauge_mode,
+            gauge_complement = gauge_complement)
+    catch
+        checks["binding_gauge_scope"] = false
+        return out(false)
+    end
+    checks["binding_original_nvars"] =
+        original_nvars == Int(get(ctx, "original_nvars", -1))
+    checks["binding_original_nvars"] || return out(false)
+
+    rows = get(ctx, "trace", Any[])
+    checks["binding_trace_sha256"] =
+        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) ==
+        get(ctx, "trace_sha256", "")
+    checks["binding_trace_encoding"] =
+        get(ctx, "trace_encoding", "") ==
+        "sparse_monomials@v1"
+    (checks["binding_trace_sha256"] &&
+     checks["binding_trace_encoding"]) || return out(false)
+    trace = try
+        [(Int(row["variable"]),
+          _parse_ltrace_poly(
+              row["expression"], original_nvars,
+              "sparse_monomials@v1"))
+         for row in rows]
+    catch
+        checks["binding_trace_shape"] = false
+        return out(false)
+    end
+    checks["binding_trace_shape"] = true
+    eliminated = first.(trace)
+    kept = try
+        Int.(ctx["kept_indices"])
+    catch
+        Int[]
+    end
+    checks["binding_kept_indices"] =
+        length(unique(eliminated)) == length(eliminated) &&
+        kept == sort!(collect(
+            setdiff(Set(1:original_nvars), Set(eliminated)))) &&
+        Int(get(doc, "nvars", -1)) == length(kept)
+    checks["binding_kept_indices"] || return out(false)
+
+    mathematical_units = Solve.m1_unit_keys(keys)
+    units = try
+        Set(Int.(ctx["unit_indices"]))
+    catch
+        Set{Int}()
+    end
+    checks["binding_m1_units"] = units == mathematical_units
+    checks["binding_m1_units"] || return out(false)
+    denominators_ok = true
+    for (_, expression) in trace
+        for monomial in Base.keys(expression.terms), (v, exponent) in monomial
+            if exponent < 0 && !(v in mathematical_units)
+                denominators_ok = false
+                break
+            end
+        end
+        denominators_ok || break
+    end
+    checks["binding_trace_denominators"] = denominators_ok
+    denominators_ok || return out(false)
+
+    # Validate every proposed elimination against an independently rebuilt
+    # current generator and update only its exact occurrence component.
+    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(
+        undef, length(generators))
+    occurrence = [Set{Int}() for _ in 1:original_nvars]
+    for (generator_index, generator) in enumerate(generators)
+        if iszero(generator)
+            current[generator_index] = nothing
+        else
+            current[generator_index] = generator
+            for variable in _dense_vars(generator)
+                push!(occurrence[variable], generator_index)
+            end
+        end
+    end
+    trace_exact = true
+    for (variable, expression) in trace
+        if !(1 <= variable <= original_nvars) ||
+           any(_lmexp(monomial, variable) != 0
+               for monomial in Base.keys(expression.terms))
+            trace_exact = false
+            break
+        end
+        pivot_index = nothing
+        for generator_index in sort!(
+                collect(occurrence[variable]))
+            generator = current[generator_index]
+            generator === nothing && continue
+            if any(candidate -> candidate == expression,
+                   _trace_candidates(
+                       generator, variable, mathematical_units))
+                pivot_index = generator_index
+                break
+            end
+        end
+        if pivot_index === nothing
+            trace_exact = false
+            break
+        end
+        pivot = current[pivot_index]
+        for v in _dense_vars(pivot)
+            delete!(occurrence[v], pivot_index)
+        end
+        current[pivot_index] = nothing
+        for generator_index in sort!(
+                collect(occurrence[variable]))
+            generator = current[generator_index]
+            generator === nothing && continue
+            old_variables = _dense_vars(generator)
+            substituted = _lsubst(
+                generator, variable, expression)
+            if substituted === nothing
+                trace_exact = false
+                break
+            end
+            new_variables = iszero(substituted) ?
+                            Set{Int}() :
+                            _dense_vars(substituted)
+            for v in setdiff(old_variables, new_variables)
+                delete!(occurrence[v], generator_index)
+            end
+            for v in setdiff(new_variables, old_variables)
+                push!(occurrence[v], generator_index)
+            end
+            current[generator_index] =
+                iszero(substituted) ? nothing : substituted
+        end
+        trace_exact || break
+        empty!(occurrence[variable])
+    end
+    checks["trace_exact"] = trace_exact
+    trace_exact || return out(false)
+
+    compact_laurent = LPoly{Rational{BigInt}}[]
+    for generator in current
+        generator === nothing && continue
+        compact_generator = _compact(
+            _clear_laurent(generator), kept)
+        compact_generator === nothing &&
+            return out(false)
+        iszero(compact_generator) ||
+            push!(compact_laurent, compact_generator)
+    end
+    compact = _lpoly_to_presolve.(compact_laurent)
+
+    m1_laurent = try
+        _localized_m1_conditions(
+            trace, kept, original_nvars,
+            mathematical_units)
+    catch
+        checks["binding_m1_conditions"] = false
+        return out(false)
+    end
+    checks["binding_m1_conditions"] = true
+    m1_conditions = _lpoly_to_presolve.(m1_laurent)
+
+    determinant_data = Solve._toric_associator_determinants(
+        keys, labels, unit, Nc)
+    determinant_laurent = [
+        _presolve_to_lpoly(p, original_nvars)
+        for p in determinant_data.polynomials]
+    determinant_trace_ok = true
+    for (variable, expression) in trace
+        for i in eachindex(determinant_laurent)
+            determinant = determinant_laurent[i]
+            variable in _dense_vars(determinant) || continue
+            substituted = _lsubst(
+                determinant, variable, expression)
+            if substituted === nothing
+                determinant_trace_ok = false
+                break
+            end
+            determinant_laurent[i] = substituted
+        end
+        determinant_trace_ok || break
+    end
+    checks["determinant_trace_exact"] = determinant_trace_ok
+    determinant_trace_ok || return out(false)
+    determinant_conditions = Solve.Presolve.SP[]
+    for determinant in determinant_laurent
+        compact_determinant = _compact(
+            _clear_laurent(determinant), kept)
+        if compact_determinant === nothing
+            checks["determinant_trace_exact"] = false
+            return out(false)
+        end
+        push!(
+            determinant_conditions,
+            _lpoly_to_presolve(compact_determinant))
+    end
+    checks["determinant_count"] =
+        length(determinant_conditions)
+
+    remap = Dict(old => new for (new, old) in enumerate(kept))
+    base_units = Set(
+        remap[i] for i in kept if i in mathematical_units)
+    core = Solve._toric_full_determinant_from_compact(
+        compact, m1_conditions, determinant_conditions,
+        base_units, length(kept);
+        transform_limit = Int(ctx["smith_transform_limit"]),
+        max_branch_variables = Int(ctx["max_branch_variables"]))
+    analysis = merge(
+        core, (determinants = determinant_data,))
+    recomputed = _toric_analysis_document(analysis)
+    checks["binding_analysis"] =
+        Solve._cjson(recomputed) ==
+        Solve._cjson(get(doc, "analysis", Dict()))
+    checks["binding_analysis"] || return out(false)
+    branches = analysis.branches
+    expected_masks = if analysis.toric.inconsistent
+        Set([""])
+    else
+        n = length(branches.branch_variables)
+        Set(
+            join(iszero(mask & (1 << (j - 1))) ? "0" : "1"
+                 for j in 1:n)
+            for mask in 0:((1 << n) - 1))
+    end
+    observed_masks = Set(row.mask for row in branches.branches)
+    checks["branch_partition_exhaustive"] =
+        observed_masks == expected_masks &&
+        length(observed_masks) == length(branches.branches)
+    checks["all_branches_closed"] =
+        analysis.certified &&
+        branches.certified &&
+        branches.survivors == 0 &&
+        all(row.closed for row in branches.branches)
+    out(checks["branch_partition_exhaustive"] &&
+        checks["all_branches_closed"])
 end
 
 function _replay_localized_pentagon(doc, labels, unit, Nc)
@@ -1897,6 +2378,9 @@ from "engine: Singular" to "replayed: SparsePolys"."""
 function replay_pentagon(path::String, labels, unit, Nc)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
+    get(ctx, "system", "") == "pentagon_toric_full_determinant" &&
+        return _replay_toric_branch_pentagon(
+            doc, labels, unit, Nc)
     get(ctx, "system", "") in ("pentagon_localized", "pentagon_localized_vdim") &&
         return _replay_localized_pentagon(doc, labels, unit, Nc)
     if get(ctx, "system", "") in ("strata", "strata_product") &&

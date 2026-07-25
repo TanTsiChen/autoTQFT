@@ -17,6 +17,7 @@ import os
 import sys
 
 import db_schema
+import kb_validity
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
@@ -29,7 +30,13 @@ def _set(name, total, definitive, deferred, unaccounted_items, note=""):
             "unaccounted_sample": sorted(unaccounted_items)[:8], "note": note}
 
 
-def _nocat_admitted(entry):
+def _nocat_admitted(entry, validity):
+    if validity is None:
+        return False
+    if kb_validity.status_for_entry(
+            entry, kb=KB, repo=os.path.dirname(KB),
+            folded=validity) != "VALID":
+        return False
     grade = entry.get("grades", {}).get("no_categorification", {})
     try:
         db_schema.validate_nocat_grade(grade)
@@ -42,6 +49,21 @@ def _nocat_admitted(entry):
 
 def audit():
     out = []
+    try:
+        validity_events = kb_validity.load_events(
+            kb=KB, repo=os.path.dirname(KB))
+        validity = kb_validity.current_validity(
+            kb=KB, repo=os.path.dirname(KB))
+        out.append(_set(
+            "kb.evidence_validity", len(validity_events),
+            len(validity_events), 0, [],
+            "append-only events, payload identities and evidence hashes validated"))
+    except Exception as exc:                              # noqa: BLE001
+        validity = None
+        out.append(_set(
+            "kb.evidence_validity", 1, 0, 0,
+            ["invalid registry: %s" % str(exc)[:120]],
+            "invalid validity state fails every current scientific view closed"))
 
     # 1. union RINGS (353)
     led = json.load(open(os.path.join(FIX, "union_ledger.json")))
@@ -79,7 +101,7 @@ def audit():
                 continue
             if fn.startswith("NOCAT__"):
                 entry = json.load(open(os.path.join(KB, "objects", fn)))
-                if not _nocat_admitted(entry):
+                if not _nocat_admitted(entry, validity):
                     continue                             # historical engine-only NOCAT is not definitive
             got_def_names.add(rng)
         for rr in glob.glob(os.path.join(prod, "*", "ring_result.json")):
@@ -110,14 +132,24 @@ def audit():
     # 4. Product NOCAT proof admission (C4).  A filename or bare engine dim=-1 is not definitive.
     nocat = []
     admitted = []
+    invalidated = []
     for fn in sorted(glob.glob(os.path.join(KB, "objects", "NOCAT__*.json"))):
         entry = json.load(open(fn))
+        status = ("UNDER_REVIEW" if validity is None else
+                  kb_validity.status_for_entry(
+                      entry, kb=KB, repo=os.path.dirname(KB),
+                      folded=validity))
+        if status == "INVALIDATED":
+            invalidated.append(entry["id"])
+            continue
         nocat.append(entry["id"])
-        if _nocat_admitted(entry):
+        if _nocat_admitted(entry, validity):
             admitted.append(entry["id"])
     out.append(_set("kb.nocat_proof_admission", len(nocat), len(admitted), 0,
                     sorted(set(nocat) - set(admitted)),
-                    "global replayed no-completion certificate required by C4"))
+                    "current, non-invalidated targets require a global replayed "
+                    "no-completion certificate under C4; invalidated historical "
+                    "assertions are excluded from new use"))
 
     # 5. KB entries vs spine membership. Read the canonical text layer directly: index.sqlite is
     # derived and may be absent or stale, so it cannot be the evidence source for a closure gate.

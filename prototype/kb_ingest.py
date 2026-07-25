@@ -21,6 +21,7 @@ import sys
 from copy import deepcopy
 
 import jsonschema
+import kb_validity
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
@@ -472,6 +473,17 @@ def ingest_ring_result(result_path, specs_dir):
            if k in ("corpus", "git_sha", "spec_sha256")}   # only schema-known source fields pass through
 
     if status == "EMPTY":
+        historical_path = os.path.join(
+            objdir, "NOCAT__%s.json" % ring)
+        if os.path.exists(historical_path):
+            historical = json.load(open(historical_path))
+            repo = os.path.dirname(KB)
+            validity = kb_validity.status_for_entry(
+                historical, kb=KB, repo=repo)
+            if validity != "VALID":
+                raise ValueError(
+                    "%s has evidence validity %s and cannot receive new NOCAT "
+                    "admission" % (historical["id"], validity))
         proof_grade = _nocat_proof_grade(doc, result_path)
         fn = "NOCAT__%s.json" % ring
         path = os.path.join(objdir, fn)

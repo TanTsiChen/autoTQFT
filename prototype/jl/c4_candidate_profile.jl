@@ -17,7 +17,7 @@
 # Configuration:
 #   AUTOTQFT_C4_PROFILE_DEGREE_BOUNDS=2,3,4,6,8
 #   AUTOTQFT_C4_PROFILE_SMAX=64
-#   AUTOTQFT_C4_PROFILE_SLICE=all|power|compact_power|rabinowitsch|coordinate
+#   AUTOTQFT_C4_PROFILE_SLICE=all|power|compact_power|toric_power|toric_all_m1|toric_full_determinant|rabinowitsch|coordinate
 #   AUTOTQFT_C4_PROFILE_STRATA=both|product|per_pivot
 #   AUTOTQFT_C4_PROFILE_PIVOTS=<optional comma-separated pivot indices>
 #   AUTOTQFT_C4_PROFILE_ALLOW_ALTERNATIVE_PIVOTS=0|1
@@ -343,7 +343,7 @@ function _strip_m1_unit_content(p, units::Set{Int})
     end
     for (m, _) in Iterators.drop(terms, 1)
         exponents = Dict(m)
-        for v in collect(keys(common))
+        for v in collect(Base.keys(common))
             common[v] = min(common[v], get(exponents, v, 0))
             common[v] == 0 && delete!(common, v)
         end
@@ -433,7 +433,9 @@ end
 
 function _slice_profile(ring, labels, unit, Nc, degree_bounds, smax)
     route = get(ENV, "AUTOTQFT_C4_PROFILE_SLICE", "all")
-    route in ("all", "power", "compact_power", "rabinowitsch", "coordinate") ||
+    route in ("all", "power", "compact_power", "toric_power",
+              "toric_all_m1", "toric_full_determinant",
+              "rabinowitsch", "coordinate") ||
         error("AUTOTQFT_C4_PROFILE_SLICE is unsupported")
     keys = Solve.pentagon_keys(labels, unit, Nc)
     explicit = _profile_gauge_complement(keys, labels, unit, Nc)
@@ -442,7 +444,12 @@ function _slice_profile(ring, labels, unit, Nc, degree_bounds, smax)
     _, _, _, gens = Solve.pentagon_system(labels, unit, Nc, keys, fixed)
     units = Solve.m1_unit_keys(keys)
     red, trace, inconsistent, finished =
-        Solve._presolve_reduce(gens, length(keys); units = units)
+        Solve._presolve_reduce(
+            gens, length(keys); units = units,
+            localized_monomial_zeros =
+                !(route in (
+                    "toric_power", "toric_all_m1",
+                    "toric_full_determinant")))
     inconsistent &&
         error("presolve contradiction flag is not a candidate certificate")
     kept = sort!(collect(setdiff(Set(eachindex(keys)),
@@ -481,6 +488,143 @@ function _slice_profile(ring, labels, unit, Nc, degree_bounds, smax)
         row["localized_equivalence"] =
             "strip_common_m1_unit_content_then_scalar_deduplicate"
         push!(obligations, row)
+        GC.gc(true)
+    end
+    toric_stats = nothing
+    if route in (
+            "toric_power", "toric_all_m1", "toric_full_determinant")
+        compact = Solve._compact_reduced_generators(red, kept)
+        remap = Dict(old => new for (new, old) in enumerate(kept))
+        base_units = Set(remap[i] for i in kept if i in units)
+        determinant_data = nothing
+        branches = nothing
+        localized = nothing
+        toric = nothing
+        if route == "toric_full_determinant"
+            analysis = Solve._toric_full_determinant_analysis(
+                red, trace, kept, length(keys), units,
+                keys, labels, unit, Nc)
+            determinant_data = analysis.determinants
+            localized = analysis.localized
+            toric = analysis.toric
+            branches = analysis.branches
+        elseif route == "toric_all_m1"
+            m1_conditions = Solve._localized_m1_conditions(
+                trace, kept, length(keys), units)
+            localized = Solve._toric_localize_conditions(
+                compact, m1_conditions, base_units, length(kept))
+            toric = Solve._toric_localized_sparse_system(
+                localized.gens, localized.nvars, localized.units)
+        else
+            toric = Solve._toric_localized_sparse_system(
+                compact, length(kept), base_units)
+        end
+        toric_stats = Dict{String,Any}(
+            "localization_scope" =>
+                localized === nothing ? "kept_m1_units" :
+                route == "toric_full_determinant" ?
+                "all_associator_determinants" : "all_m1_units",
+            "localization_factors" =>
+                localized === nothing ? nothing : localized.factor_count,
+            "m1_localization_factors" =>
+                localized === nothing ? nothing :
+                route == "toric_full_determinant" ?
+                length(Solve._localized_m1_conditions(
+                    trace, kept, length(keys), units)) :
+                localized.factor_count,
+            "determinant_localization_factors" =>
+                determinant_data === nothing ?
+                nothing : length(determinant_data.polynomials),
+            "determinant_blocks" =>
+                determinant_data === nothing ?
+                nothing : length(determinant_data.polynomials),
+            "determinant_block_sizes" =>
+                determinant_data === nothing ?
+                nothing : determinant_data.block_sizes,
+            "residual_localization_factors" =>
+                localized === nothing ?
+                nothing : localized.residual_factor_count,
+            "monomial_localization_variables" =>
+                localized === nothing ?
+                nothing : localized.monomial_unit_variables,
+            "applicable" => toric.applicable,
+            "inconsistent_character_system" => toric.inconsistent,
+            "unit_variables" => toric.unit_variables,
+            "unit_binomials" => toric.unit_binomials,
+            "lattice_rows" => toric.lattice_rows,
+            "lattice_basis_fallback" => toric.lattice_basis_fallback,
+            "full_transform_maximum" =>
+                string(toric.full_transform_maximum),
+            "unit_rank" => toric.unit_rank,
+            "torsion_invariants" => toric.torsion_invariants,
+            "free_unit_variables" => toric.free_unit_variables,
+            "input_nonunit_variables" => toric.input_nonunit_variables,
+            "nonunit_variables" => toric.nonunit_variables,
+            "zero_eliminations" => toric.zero_eliminations,
+            "post_toric_inconsistent_flag" =>
+                toric.post_toric_inconsistent_flag,
+            "compact_generators" => toric.compact_generators,
+            "transformed_generators" => toric.transformed_generators,
+            "structural_generators" => length(toric.structural_indices))
+        if branches !== nothing
+            toric_stats["branch_variables"] =
+                branches.branch_variables
+            toric_stats["branch_count"] =
+                length(branches.branches)
+            toric_stats["closed_branches"] = branches.closed
+            toric_stats["surviving_branches"] = branches.survivors
+            toric_stats["branch_cover_certified_candidate"] =
+                branches.certified
+            toric_stats["branch_closure_methods"] = Dict(
+                method => count(
+                    row -> row.closed && row.method == method,
+                    branches.branches)
+                for method in sort!(unique(
+                    String(row.method)
+                    for row in branches.branches
+                    if row.closed && row.method !== nothing)))
+        end
+        exact_closed =
+            toric.inconsistent ||
+            (branches !== nothing && branches.certified)
+        if exact_closed
+            row = Dict{String,Any}(
+                "name" => "localized_slice_toric_full_determinant",
+                "candidate_found" => true,
+                "candidate_method" => toric.inconsistent ?
+                    "exact_character_inconsistency" :
+                    "exact_zero_nonzero_branch_cover",
+                "total_generators" => toric.transformed_generators,
+                "branches" => branches === nothing ?
+                    1 : length(branches.branches),
+                "closed_branches" => branches === nothing ?
+                    1 : branches.closed,
+                "seconds" => 0.0)
+            row["localized_equivalence"] =
+                "trace_propagated_full_associator_determinant_rabinowitsch_then_smith_profiler_only"
+            push!(obligations, row)
+        elseif toric.applicable
+            rendered = _render_reduced(
+                toric.gens, collect(1:toric.nvars))
+            lambda = prod(
+                (rendered.vars[i] for i in sort!(collect(toric.units)));
+                init = one(rendered.ring))
+            row = _candidate(
+                route == "toric_full_determinant" ?
+                "localized_slice_toric_full_determinant" :
+                route == "toric_all_m1" ?
+                "localized_slice_toric_all_m1" :
+                "localized_slice_toric_power",
+                rendered.ring, rendered.gens,
+                lambda, toric.structural_indices, degree_bounds, smax)
+            row["localized_equivalence"] =
+                route == "toric_full_determinant" ?
+                "trace_propagated_full_associator_determinant_rabinowitsch_then_smith_profiler_only" :
+                route == "toric_all_m1" ?
+                "trace_propagated_all_m1_rabinowitsch_then_smith_profiler_only" :
+                "smith_normal_form_on_unit_binomials_profiler_only"
+            push!(obligations, row)
+        end
         GC.gc(true)
     end
     factor_count = nothing
@@ -527,6 +671,7 @@ function _slice_profile(ring, labels, unit, Nc, degree_bounds, smax)
             "kept_m1_unit_variables" => count(i -> i in units, kept),
             "rabinowitsch_factors" => factor_count,
             "coordinate_inverse_factors" => coordinate_factor_count),
+        "toric" => toric_stats,
         "obligations" => obligations)
 end
 
@@ -1040,38 +1185,47 @@ function _bridge_profile(ring, labels, unit, Nc, degree_bounds, smax)
         "obligations" => [row])
 end
 
-length(ARGS) == 2 ||
-    error("usage: c4_candidate_profile.jl slice|strata|basis|basis_slices|bridge <spec.json>")
-mode, path = ARGS
-mode in ("slice", "strata", "basis", "basis_slices", "bridge") ||
-    error("mode must be slice, strata, basis, basis_slices, or bridge")
-degree_bounds = _positive_ints(
-    "AUTOTQFT_C4_PROFILE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
-smax = parse(Int, get(ENV, "AUTOTQFT_C4_PROFILE_SMAX", "64"))
-smax > 0 || error("AUTOTQFT_C4_PROFILE_SMAX must be positive")
-data = _load_ring(path)
-Nc(a, b, c) = get(data.Nd, (a, b, c), 0) > 0
-profile = mode == "slice" ?
-          _slice_profile(data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
-          mode == "strata" ?
-          _strata_profile(data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
-          mode == "basis" ?
-          _basis_profile(data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
-          mode == "basis_slices" ?
-          _basis_slices_profile(data.ring, data.labels, data.unit, Nc) :
-          _bridge_profile(data.ring, data.labels, data.unit, Nc, degree_bounds, smax)
-doc = Dict{String,Any}(
-    "schema" => "c4_candidate_profile@v1",
-    "scientific_status" =>
-        isempty(get(ENV, "AUTOTQFT_C4_PROFILE_EXTRACT_DIR", "")) ?
-        "NO_VERDICT" : "NO_GLOBAL_VERDICT",
-    "ring" => data.ring,
-    "degree_bounds" => degree_bounds,
-    "maximum_exponent" => smax)
-merge!(doc, profile)
-encoded = Solve._cjson(doc)
-println(encoded)
-out = get(ENV, "RESULTS_JSON", "")
-isempty(out) || open(out, "w") do fh
-    write(fh, encoded)
+function main(args = ARGS)
+    length(args) == 2 ||
+        error("usage: c4_candidate_profile.jl slice|strata|basis|basis_slices|bridge <spec.json>")
+    mode, path = args
+    mode in ("slice", "strata", "basis", "basis_slices", "bridge") ||
+        error("mode must be slice, strata, basis, basis_slices, or bridge")
+    degree_bounds = _positive_ints(
+        "AUTOTQFT_C4_PROFILE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+    smax = parse(Int, get(ENV, "AUTOTQFT_C4_PROFILE_SMAX", "64"))
+    smax > 0 || error("AUTOTQFT_C4_PROFILE_SMAX must be positive")
+    data = _load_ring(path)
+    Nc(a, b, c) = get(data.Nd, (a, b, c), 0) > 0
+    profile = mode == "slice" ?
+              _slice_profile(
+                  data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
+              mode == "strata" ?
+              _strata_profile(
+                  data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
+              mode == "basis" ?
+              _basis_profile(
+                  data.ring, data.labels, data.unit, Nc, degree_bounds, smax) :
+              mode == "basis_slices" ?
+              _basis_slices_profile(data.ring, data.labels, data.unit, Nc) :
+              _bridge_profile(
+                  data.ring, data.labels, data.unit, Nc, degree_bounds, smax)
+    doc = Dict{String,Any}(
+        "schema" => "c4_candidate_profile@v1",
+        "scientific_status" =>
+            isempty(get(ENV, "AUTOTQFT_C4_PROFILE_EXTRACT_DIR", "")) ?
+            "NO_VERDICT" : "NO_GLOBAL_VERDICT",
+        "ring" => data.ring,
+        "degree_bounds" => degree_bounds,
+        "maximum_exponent" => smax)
+    merge!(doc, profile)
+    encoded = Solve._cjson(doc)
+    println(encoded)
+    out = get(ENV, "RESULTS_JSON", "")
+    isempty(out) || open(out, "w") do fh
+        write(fh, encoded)
+    end
+    doc
 end
+
+abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

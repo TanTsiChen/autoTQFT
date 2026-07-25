@@ -49,6 +49,142 @@ priority_probe = Solve.Witness.bounded_membership_candidate(
 # search, but only when every claimed unit and linear pivot condition is exact.
 Rlocal, (ulocal, vlocal, zlocal) = Singular.polynomial_ring(
     Singular.QQ, ["u", "v", "z"]; ordering = :degrevlex)
+
+# A monomial c*u*x with u supported on independently known units gives the
+# exact localized elimination x=0.  Powers of x and products of two nonunits
+# remain untouched: treating either as x=0 would be only a radical/branch step.
+Q = Rational{BigInt}
+localized_zero = Solve.Presolve.sp_from_terms(
+    4, [([2, 0, 1, 0], one(Q))])
+zero_propagation = Solve.Presolve.sp_from_terms(
+    4, [([0, 0, 1, 0], one(Q)), ([0, 0, 0, 1], one(Q))])
+zero_red, zero_trace, zero_inconsistent, zero_finished =
+    Solve.Presolve.presolve(
+        [localized_zero, zero_propagation]; units = Set([1]))
+@assert isempty(zero_red)
+@assert first.(zero_trace) == [3, 4]
+@assert all(iszero(expr) for (_, expr) in zero_trace)
+@assert !zero_inconsistent && zero_finished
+
+powered_nonunit = Solve.Presolve.sp_from_terms(
+    4, [([1, 0, 2, 0], one(Q))])
+product_nonunits = Solve.Presolve.sp_from_terms(
+    4, [([1, 0, 1, 1], one(Q))])
+@assert isempty(Solve.Presolve.presolve(
+    [powered_nonunit]; units = Set([1]))[2])
+@assert isempty(Solve.Presolve.presolve(
+    [product_nonunits]; units = Set([1]))[2])
+@assert iszero(only(Solve.Witness._trace_candidates(
+    localized_zero, 3, Set([1]))))
+@assert isempty(Solve.Witness._trace_candidates(
+    powered_nonunit, 3, Set([1])))
+@assert isempty(Solve.Witness._trace_candidates(
+    product_nonunits, 3, Set([1])))
+
+localized_zero_laurent = Solve.Witness.LPoly{Q}(
+    4, Dict{Solve.Witness.LMono,Q}(
+        Solve.Witness.LMono([(1, 2), (3, 1)]) => one(Q)))
+powered_nonunit_laurent = Solve.Witness.LPoly{Q}(
+    4, Dict{Solve.Witness.LMono,Q}(
+        Solve.Witness.LMono([(1, 1), (3, 2)]) => one(Q)))
+@assert iszero(only(Solve.Witness._trace_candidates(
+    localized_zero_laurent, 3, Set([1]))))
+@assert isempty(Solve.Witness._trace_candidates(
+    powered_nonunit_laurent, 3, Set([1])))
+
+# The exact toric checker retains finite torsion, rejects inconsistent
+# character constants, and exhausts every zero/nonzero branch.  These are
+# checker tests over hand-built sparse systems, independent of Singular.
+spterm(nv, pairs, coefficient = one(Q)) =
+    Solve.Presolve.SP(
+        Solve.Presolve.SM(pairs) => coefficient)
+function spsum(parts...)
+    out = Solve.Presolve.SP()
+    for part in parts, (monomial, coefficient) in part
+        Solve.Presolve._padd!(out, monomial, coefficient)
+    end
+    out
+end
+
+det_entries = Matrix{Solve.Presolve.SP}(undef, 2, 2)
+det_entries[1, 1] = spterm(4, [(1, 1)])
+det_entries[1, 2] = spterm(4, [(2, 1)])
+det_entries[2, 1] = spterm(4, [(3, 1)])
+det_entries[2, 2] = spterm(4, [(4, 1)])
+det2 = Solve._toric_sparse_determinant(det_entries)
+@assert det2 == spsum(
+    spterm(4, [(1, 1), (4, 1)]),
+    spterm(4, [(2, 1), (3, 1)], -one(Q)))
+
+torsion_system = [
+    spsum(spterm(2, [(1, 2)]), spterm(2, [], -Q(4))),
+    spsum(spterm(2, [(1, 1), (2, 1)]), spterm(2, [], -Q(2))),
+]
+torsion_toric = Solve._toric_localized_sparse_system(
+    torsion_system, 2, Set([1, 2]))
+@assert torsion_toric.applicable && !torsion_toric.inconsistent
+@assert torsion_toric.torsion_invariants == [2]
+@assert torsion_toric.nvars == 1
+@assert torsion_toric.units == Set([1])
+
+inconsistent_characters = [
+    spsum(spterm(1, [(1, 1)]), spterm(1, [], -one(Q))),
+    spsum(spterm(1, [(1, 1)]), spterm(1, [], -Q(2))),
+]
+inconsistent_toric = Solve._toric_localized_sparse_system(
+    inconsistent_characters, 1, Set([1]))
+@assert inconsistent_toric.inconsistent
+@assert inconsistent_toric.inconsistency_reason == "character_relation"
+
+branched_system = [
+    spsum(spterm(2, [(1, 1)]), spterm(2, [], -one(Q))),
+    spsum(spterm(2, [(2, 1)]), spterm(2, [], -one(Q))),
+    spsum(spterm(2, [(2, 1)]), spterm(2, [], -Q(2))),
+]
+branched_toric = Solve._toric_localized_sparse_system(
+    branched_system, 2, Set([1]))
+branched = Solve._toric_branch_analysis(branched_toric)
+@assert branched.certified
+@assert branched.closed == 2 && branched.survivors == 0
+@assert Set(row.method for row in branched.branches) ==
+        Set(["unit_monomial", "character_relation"])
+
+# Positive control: the Fibonacci pentagon system has an exact fusion-category
+# realization, so the full-determinant toric checker must retain a branch.
+fib_labels = ["1", "t"]
+fib_unit = "1"
+fib_N = Dict(
+    ("1", "1", "1") => 1, ("1", "t", "t") => 1,
+    ("t", "1", "t") => 1, ("t", "t", "1") => 1,
+    ("t", "t", "t") => 1)
+fib_Nc(a, b, c) = get(fib_N, (a, b, c), 0) > 0
+fib_keys = Solve.pentagon_keys(fib_labels, fib_unit, fib_Nc)
+fib_fixed = Solve.gauge_fixed_keys(
+    fib_keys, fib_labels, fib_unit, fib_Nc)
+_, _, _, fib_gens = Solve.pentagon_system(
+    fib_labels, fib_unit, fib_Nc, fib_keys, fib_fixed)
+fib_sparse = [
+    Solve.Presolve.sp_from_sparse_terms(
+        zip(
+            Singular.exponent_vectors(generator),
+            (Rational{BigInt}(Singular.QQ(coefficient))
+             for coefficient in Singular.coefficients(generator))))
+    for generator in fib_gens]
+fib_units = Solve.m1_unit_keys(fib_keys)
+fib_red, fib_trace, fib_inconsistent, _ =
+    Solve.Presolve.presolve_sparse(
+        fib_sparse, length(fib_keys);
+        units = fib_units, budget_s = Inf,
+        localized_monomial_zeros = false)
+@assert !fib_inconsistent
+fib_kept = sort!(collect(
+    setdiff(Set(eachindex(fib_keys)), Set(first.(fib_trace)))))
+fib_toric = Solve._toric_full_determinant_analysis(
+    fib_red, fib_trace, fib_kept, length(fib_keys), fib_units,
+    fib_keys, fib_labels, fib_unit, fib_Nc)
+@assert !fib_toric.certified
+@assert fib_toric.branches.survivors > 0
+
 monomial_probe = Solve.Witness.bounded_membership_candidate(
     Rlocal, [ulocal^2 * vlocal^3, zlocal + 1];
     bub = ulocal * vlocal, smax = 8, degree_bounds = (2,))
@@ -99,7 +235,9 @@ envkeys = ["AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
            "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_C4_CERTIFICATE_FIRST",
            "AUTOTQFT_C4_GAUGE_BASIS",
            "AUTOTQFT_C4_GAUGE_COMPLEMENT",
-           "AUTOTQFT_C4_STRATA_COVER"]
+           "AUTOTQFT_C4_STRATA_COVER",
+           "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+           "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"]
 saved = Dict(k => get(ENV, k, nothing) for k in envkeys)
 function restore_env()
     for (k, v) in saved
@@ -114,6 +252,8 @@ try
     delete!(ENV, "AUTOTQFT_C4_GAUGE_BASIS")
     delete!(ENV, "AUTOTQFT_C4_GAUGE_COMPLEMENT")
     delete!(ENV, "AUTOTQFT_C4_STRATA_COVER")
+    ENV["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] = "0"
+    ENV["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] = "12"
 
     # Bare Singular dim=-1 is a candidate, never a theorem.
     plain = Solve.solve_pentagon(labels, unit, Nc)
@@ -265,8 +405,57 @@ try
     replay = Solve.Witness.replay_pentagon(bad, labels, unit, Nc)
     @assert replay["replayed"] === false
     @assert replay["checks"]["binding_trace_sha256"] === false
+
+    # Production toric route: the proposer may cache its exact analysis, but
+    # admission independently reconstructs the pentagons, trace, all F-block
+    # determinants, Smith reduction, and exhaustive branch partition.
+    ENV["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] = "1"
+    toric_candidate = Solve.solve_pentagon(labels, unit, Nc)
+    @assert toric_candidate isa Solve.PentagonEmptyCandidate
+    @assert toric_candidate.evidence["method"] ==
+            "full_associator_determinant_branch_cover"
+    @assert toric_candidate.proof_context[:kind] ==
+            :toric_branch_slice
+    toric_dir = mktempdir()
+    toric_admitted = Solve.certify_no_categorification(
+        labels, unit, Nc, toric_candidate, toric_dir)
+    @assert toric_admitted isa Solve.PentagonProvedEmpty
+    toric_path = joinpath(toric_dir, "slice_empty.json")
+    toric_doc = JSON.parsefile(toric_path)
+    @assert toric_doc["schema"] == "toric-branch-witness@v1"
+    @assert toric_doc["context"]["system"] ==
+            "pentagon_toric_full_determinant"
+    toric_checks = toric_admitted.proof["slice"]["replay"]["checks"]
+    for check in (
+            "binding_analysis", "binding_determinant_scope",
+            "determinant_trace_exact", "branch_partition_exhaustive",
+            "all_branches_closed")
+        @assert toric_checks[check] === true
+    end
+
+    # The cached proposer document is not trusted: changing even one analysis
+    # field is rejected by the independent reconstruction.
+    toric_doc["analysis"]["branch_cover"]["closed"] =
+        Int(toric_doc["analysis"]["branch_cover"]["closed"]) + 1
+    bad_toric = joinpath(toric_dir, "tampered_toric_analysis.json")
+    open(bad_toric, "w") do fh
+        write(fh, Solve._cjson(toric_doc))
+    end
+    toric_replay =
+        Solve.Witness.replay_pentagon(bad_toric, labels, unit, Nc)
+    @assert toric_replay["replayed"] === false
+    @assert toric_replay["checks"]["binding_analysis"] === false
 finally
     restore_env()
 end
+
+# A concrete exact fusion category over the historical R6_013 tensor is the
+# regression that prevents the invalidated NOCAT assertion from returning.
+# The verifier checks the based ring, every associator determinant and every
+# pentagon equation directly; the toric proposer is not consulted here.
+r6013_counterexample = joinpath(
+    @__DIR__, "..", "fixtures", "fusion_category",
+    "r6_013_toric_counterexample.json")
+@assert Solve.Verify.verify_fusion_category(r6013_counterexample)[1] == :PROVED
 
 println("C4 TEST: ALL PASS")

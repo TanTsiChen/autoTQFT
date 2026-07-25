@@ -1,0 +1,251 @@
+"""Append-only evidence-validity events for the debug knowledge base.
+
+Historical KB objects are immutable assertions.  When later exact evidence
+invalidates an assertion's evidence path, current consumers must derive that
+state from this registry instead of editing or deleting the old object.
+
+The only writer currently exposed is the narrow NOCAT-counterexample command:
+it binds the historical object's payload, a same-ring exact F-symbol fixture,
+and a successful Julia fusion-category verification before appending one
+deterministic event.  Repeating the command is idempotent.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+
+import db_schema
+
+SCHEMA = "kb-evidence-validity-event@v1"
+STATUS = {"UNDER_REVIEW", "INVALIDATED", "VALID"}
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(_HERE)
+KB = os.environ.get("KB_DIR", os.path.join(REPO, "kb"))
+EVENTS_NAME = "validity_events.jsonl"
+
+
+def _canonical_bytes(doc):
+    return json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _payload_sha(obj):
+    payload = {"object_schema": "umtc-v1", "object": obj}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def _safe_repo_path(path, repo=REPO):
+    real = os.path.realpath(path)
+    root = os.path.realpath(repo)
+    try:
+        inside = os.path.commonpath([root, real]) == root
+    except ValueError:
+        inside = False
+    if not inside or not os.path.isfile(real):
+        raise ValueError("validity evidence must be a file inside the repository")
+    return os.path.relpath(real, root).replace(os.sep, "/")
+
+
+def _validate_event(event, expected_seq=None, repo=REPO):
+    required = {
+        "schema", "seq", "event_id", "subject_id",
+        "subject_payload_sha256", "evidence_validity", "reason_code",
+        "evidence",
+    }
+    if set(event) != required or event.get("schema") != SCHEMA:
+        raise ValueError("invalid evidence-validity event shape or schema")
+    seq = event["seq"]
+    if (not isinstance(seq, int) or isinstance(seq, bool) or seq <= 0 or
+            (expected_seq is not None and seq != expected_seq)):
+        raise ValueError("evidence-validity event sequence is not contiguous")
+    if (not isinstance(event["event_id"], str) or
+            not event["event_id"].startswith("EV-") or
+            not isinstance(event["subject_id"], str) or
+            not event["subject_id"] or
+            not SHA256.fullmatch(str(event["subject_payload_sha256"])) or
+            event["evidence_validity"] not in STATUS or
+            not isinstance(event["reason_code"], str) or
+            not event["reason_code"]):
+        raise ValueError("invalid evidence-validity event identity or status")
+    evidence = event["evidence"]
+    if not isinstance(evidence, list) or not evidence:
+        raise ValueError("evidence-validity event requires bound evidence")
+    for ref in evidence:
+        if set(ref) != {"path", "sha256", "profile", "outcome"}:
+            raise ValueError("invalid evidence reference shape")
+        if (not isinstance(ref["path"], str) or
+                os.path.isabs(ref["path"]) or ".." in ref["path"].split("/") or
+                not SHA256.fullmatch(str(ref["sha256"])) or
+                not isinstance(ref["profile"], str) or not ref["profile"] or
+                not isinstance(ref["outcome"], str) or not ref["outcome"]):
+            raise ValueError("invalid evidence reference")
+        path = os.path.join(repo, *ref["path"].split("/"))
+        if not os.path.isfile(path) or _sha256_file(path) != ref["sha256"]:
+            raise ValueError("validity evidence is missing or has changed")
+    body = dict(event)
+    event_id = body.pop("event_id")
+    expected_id = "EV-" + hashlib.sha256(_canonical_bytes(body)).hexdigest()[:24]
+    if event_id != expected_id:
+        raise ValueError("evidence-validity event ID does not bind its content")
+    return event
+
+
+def load_events(kb=KB, repo=REPO):
+    path = os.path.join(kb, EVENTS_NAME)
+    if not os.path.exists(path):
+        return []
+    rows = []
+    for line_number, line in enumerate(open(path), start=1):
+        if not line.strip():
+            raise ValueError("blank line in append-only evidence-validity registry")
+        rows.append(_validate_event(
+            json.loads(line), expected_seq=line_number, repo=repo))
+    return rows
+
+
+def current_validity(kb=KB, repo=REPO):
+    """Fold the registry by exact subject payload.
+
+    A subject ID appearing with two payload identities is an integrity error,
+    not a status choice.
+    """
+    by_subject = {}
+    payloads = {}
+    for event in load_events(kb=kb, repo=repo):
+        sid = event["subject_id"]
+        payload = event["subject_payload_sha256"]
+        previous = payloads.setdefault(sid, payload)
+        if previous != payload:
+            raise ValueError("one validity subject has multiple payload identities")
+        by_subject[sid] = event
+    return by_subject
+
+
+def status_for_entry(entry, kb=KB, repo=REPO, folded=None):
+    folded = current_validity(kb=kb, repo=repo) if folded is None else folded
+    event = folded.get(entry["id"])
+    if event is None:
+        return "VALID"
+    if event["subject_payload_sha256"] != entry.get("payload_sha256"):
+        raise ValueError("validity event payload does not match the KB entry")
+    return event["evidence_validity"]
+
+
+def _verify_fusion_counterexample(path):
+    env = dict(os.environ)
+    julia = env.get("JULIA_BIN", "julia")
+    project = env.get(
+        "JULIA_VERIFY_PROJECT", os.path.join(REPO, "prototype", "jl"))
+    script = (
+        'include(joinpath(ARGS[1],"src","Verify.jl")); '
+        'using .Verify; '
+        'v=Verify.verify_fusion_category(ARGS[2]); '
+        'println(v[1]); '
+        'v[1] == :PROVED || exit(3)'
+    )
+    run = subprocess.run(
+        [julia, "--project=" + project, "-e", script, project, path],
+        env=env, capture_output=True, text=True)
+    if run.returncode != 0 or run.stdout.strip().splitlines()[-1:] != ["PROVED"]:
+        detail = (run.stderr or run.stdout).strip().splitlines()
+        raise RuntimeError(
+            "exact fusion-category verifier did not prove the counterexample: " +
+            (detail[-1] if detail else "no verifier output"))
+
+
+def invalidate_nocat(
+        ring, evidence_path, reason_code="exact_fusion_category_counterexample",
+        kb=KB, repo=REPO, verify_counterexample=_verify_fusion_counterexample):
+    """Append an exact positive-counterexample invalidation for one historical NOCAT."""
+    subject_id = "NOCAT:" + ring
+    object_path = os.path.join(kb, "objects", "NOCAT__%s.json" % ring)
+    if not os.path.isfile(object_path):
+        raise ValueError("historical NOCAT object does not exist")
+    entry = json.load(open(object_path))
+    if (entry.get("id") != subject_id or
+            entry.get("classification", {}).get("type") != "no_categorification"):
+        raise ValueError("target is not the expected historical NOCAT object")
+    relative_evidence = _safe_repo_path(evidence_path, repo=repo)
+    spec = db_schema.validate_spec(json.load(open(evidence_path)))
+    if spec["ring"] != ring:
+        raise ValueError("counterexample ring does not match the NOCAT target")
+    counterexample_n = {
+        "rank": len(spec["labels"]), "labels": spec["labels"],
+        "unit": spec["unit"], "N": sorted(spec["N"]),
+    }
+    historical = entry["payload"]["object"]
+    historical_n = {
+        "rank": historical["rank"], "labels": historical["labels"],
+        "unit": historical["unit"], "N": sorted(historical["N"]),
+    }
+    if counterexample_n != historical_n:
+        raise ValueError("counterexample fusion tensor differs from the NOCAT target")
+    if _payload_sha(historical) != entry.get("payload_sha256"):
+        raise ValueError("historical NOCAT payload hash is inconsistent")
+    verify_counterexample(os.path.realpath(evidence_path))
+    evidence = [{
+        "path": relative_evidence,
+        "sha256": _sha256_file(evidence_path),
+        "profile": "fusion_category@v1",
+        "outcome": "PROVED",
+    }]
+    prior = current_validity(kb=kb, repo=repo)
+    if subject_id in prior:
+        previous = prior[subject_id]
+        if (previous["subject_payload_sha256"] == entry["payload_sha256"] and
+                previous["evidence_validity"] == "INVALIDATED" and
+                previous["reason_code"] == reason_code and
+                previous["evidence"] == evidence):
+            print("kb-validity: identical invalidation already present")
+            return previous
+        raise ValueError("subject already has a different current validity event")
+    seq = len(load_events(kb=kb, repo=repo)) + 1
+    event = {
+        "schema": SCHEMA,
+        "seq": seq,
+        "subject_id": subject_id,
+        "subject_payload_sha256": entry["payload_sha256"],
+        "evidence_validity": "INVALIDATED",
+        "reason_code": reason_code,
+        "evidence": evidence,
+    }
+    event["event_id"] = "EV-" + hashlib.sha256(
+        _canonical_bytes(event)).hexdigest()[:24]
+    _validate_event(event, expected_seq=seq, repo=repo)
+    os.makedirs(kb, exist_ok=True)
+    with open(os.path.join(kb, EVENTS_NAME), "a") as fh:
+        fh.write(json.dumps(event, sort_keys=True) + "\n")
+    print("kb-validity: appended %s for %s" % (event["event_id"], subject_id))
+    return event
+
+
+def main():
+    ap = argparse.ArgumentParser(description="append-only KB evidence-validity writer")
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("invalidate-nocat")
+    p.add_argument("ring")
+    p.add_argument("--evidence", required=True)
+    p.add_argument(
+        "--reason", default="exact_fusion_category_counterexample")
+    sub.add_parser("validate")
+    args = ap.parse_args()
+    if args.command == "invalidate-nocat":
+        invalidate_nocat(args.ring, args.evidence, args.reason)
+    else:
+        rows = load_events()
+        print("kb-validity: %d append-only event(s) valid" % len(rows))
+
+
+if __name__ == "__main__":
+    main()

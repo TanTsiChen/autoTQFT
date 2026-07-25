@@ -44,6 +44,7 @@ def main():
                     "presolve_m1_units": True,
                     "presolve_budget_seconds": 10,
                     "c4_certificate_first": True,
+                    "c4_gauge_basis": "cost_aware",
                     "c4_candidate_search": "adaptive_term_count",
                     "c4_candidate_window": 2048,
                     "c4_candidate_window_min_generators": 32768,
@@ -56,16 +57,21 @@ def main():
                     "c4_generator_core_threshold": 4096,
                     "c4_witness_smax": 16,
                     "c4_unbounded_fallback": False,
+                    "c4_toric_full_determinant": True,
+                    "c4_toric_max_branch_variables": 12,
                 },
             },
             "rings": [{
                 "ring": "R4_999", "spec": spec_name,
                 "payload_sha256": payload_sha,
             }],
+            "invalidated_targets": [],
         }
         manifest_path = os.path.join(td, "manifest.json")
         _write(manifest_path, manifest)
-        assert NR.resolve_specs(manifest_path, specdir) == [
+        test_kb = os.path.join(td, "kb")
+        assert NR.resolve_specs(
+            manifest_path, specdir, kb_dir=test_kb, repo=td) == [
             os.path.join(specdir, spec_name)
         ]
         algorithm = manifest["execution"]["algorithm"]
@@ -75,6 +81,8 @@ def main():
             "AUTOTQFT_PRESOLVE_STATS_ONLY": "1",
             "AUTOTQFT_PRESOLVE_COMPONENTS": "1",
             "AUTOTQFT_C4_CERTIFICATE_FIRST": "0",
+            "AUTOTQFT_C4_GAUGE_BASIS": "default",
+            "AUTOTQFT_C4_GAUGE_COMPLEMENT": "3,7",
             "AUTOTQFT_C4_CANDIDATE_SEARCH": "ambient",
             "AUTOTQFT_C4_CANDIDATE_WINDOW": "1",
             "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS": "1",
@@ -84,6 +92,8 @@ def main():
             "AUTOTQFT_C4_GENERATOR_CORE": "ambient",
             "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD": "1",
             "AUTOTQFT_C4_UNBOUNDED_FALLBACK": "1",
+            "AUTOTQFT_C4_TORIC_FULL_DETERMINANT": "0",
+            "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES": "1",
             "JULIA_NUM_THREADS": "auto",
             "OPENBLAS_NUM_THREADS": "8",
             "OMP_NUM_THREADS": "8",
@@ -93,6 +103,8 @@ def main():
         assert env["AUTOTQFT_PENTAGON_PRESOLVE"] == "1"
         assert env["AUTOTQFT_PRESOLVE_UNITS"] == "1"
         assert env["AUTOTQFT_C4_CERTIFICATE_FIRST"] == "1"
+        assert env["AUTOTQFT_C4_GAUGE_BASIS"] == "cost_aware"
+        assert "AUTOTQFT_C4_GAUGE_COMPLEMENT" not in env
         assert env["AUTOTQFT_C4_CANDIDATE_SEARCH"] == "adaptive_term_count"
         assert env["AUTOTQFT_C4_CANDIDATE_WINDOW"] == "2048"
         assert env["AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS"] == "32768"
@@ -103,6 +115,8 @@ def main():
         assert env["AUTOTQFT_C4_GENERATOR_CORE"] == "term_count_geometric_prefix"
         assert env["AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD"] == "4096"
         assert env["AUTOTQFT_C4_UNBOUNDED_FALLBACK"] == "0"
+        assert env["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] == "1"
+        assert env["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] == "12"
         assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in env
         assert "AUTOTQFT_PRESOLVE_COMPONENTS" not in env
         for key in OPS.NOCAT_THREAD_ENV:
@@ -121,13 +135,15 @@ def main():
             "rows": [{"spec": spec_name, "status": "EMPTY"}],
         }
         _write(os.path.join(rundir, "run_summary.json"), summary)
-        rows = NR.validate_run(manifest_path, rundir)
+        rows = NR.validate_run(
+            manifest_path, rundir, kb_dir=test_kb, repo=td)
         assert len(rows) == 1 and rows[0][0] == "R4_999"
 
         summary["rows"].append({"spec": spec_name, "status": "EMPTY"})
         _write(os.path.join(rundir, "run_summary.json"), summary)
         try:
-            NR.validate_run(manifest_path, rundir)
+            NR.validate_run(
+                manifest_path, rundir, kb_dir=test_kb, repo=td)
         except ValueError as exc:
             assert "exact spec partition" in str(exc)
         else:

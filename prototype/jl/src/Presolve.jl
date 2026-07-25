@@ -159,6 +159,9 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
                    budget_s::Float64 = Inf,
                    thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
                    units::Set{Int} = Set{Int}(),
+                   localized_monomial_zeros::Bool = true,
+                   solitary_linear_elimination::Bool = true,
+                   unit_binomial_elimination::Bool = true,
                    progress = nothing)
     t0 = time()
     # occurrence index (the sparsity weapon): var -> gen indices containing it, so an
@@ -196,7 +199,7 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
                 break
             end
             p = gs[gi]
-            (p === nothing || length(p) < 2) && continue
+            p === nothing && continue
             best = 0
             bestexpr = SP()
             # shared occurrence-set guards (|occ| is small): power guard; cost gate
@@ -234,24 +237,46 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
                 end
                 mp <= max_pow && cost <= thr
             end
+            # RULE 0 -- localized monomial zero: c*x_i*u = 0, where u is a
+            # monomial in independently known unit variables, gives x_i := 0.
+            # This is an exact elimination in the same M1 localization as
+            # Rule 2; powers x_i^k with k > 1 and products of two nonunits are
+            # deliberately excluded because replacing either by x_i = 0 would
+            # be only a radical/branch inference.
+            if localized_monomial_zeros && length(p) == 1
+                monomial, _ = only(p)
+                nonunits = [(v, k) for (v, k) in monomial if !(v in units)]
+                if length(nonunits) == 1 && only(nonunits)[2] == 1
+                    i = only(nonunits)[1]
+                    if !eliminated[i] && _guards(i, 0)
+                        best = i
+                        bestexpr = SP()
+                    end
+                end
+            end
+            length(p) < 2 && best == 0 && continue
             # RULE 1 -- solitary linear: x_i occurs in p only as a lone linear term.
             # Dict/Set iteration is hash-seed-dependent across Julia processes.  Since this
             # loop chooses the first admissible elimination, canonical term order is required
             # for campaign determinism (and for a stable presolve performance profile).
-            for (m, c) in sort!(collect(p); by = t -> t[1])
-                (length(m) == 1 && m[1][2] == 1) || continue
-                i = m[1][1]
-                eliminated[i] && continue
-                any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) && continue
-                length(p) - 1 <= max_terms || continue
-                _guards(i, length(p) - 1) || continue
-                e = SP()
-                for (m2, v) in p
-                    m2 === m && continue
-                    e[m2] = v * (-1 / c)
+            if best == 0 && solitary_linear_elimination
+                for (m, c) in sort!(collect(p); by = t -> t[1])
+                    (length(m) == 1 && m[1][2] == 1) || continue
+                    i = m[1][1]
+                    eliminated[i] && continue
+                    any(m2 !== m && any(t -> t[1] == i, m2) for (m2, _) in p) &&
+                        continue
+                    length(p) - 1 <= max_terms || continue
+                    _guards(i, length(p) - 1) || continue
+                    e = SP()
+                    for (m2, v) in p
+                        m2 === m && continue
+                        e[m2] = v * (-1 / c)
+                    end
+                    best = i
+                    bestexpr = e
+                    break
                 end
-                best = i; bestexpr = e
-                break
             end
             # RULE 2 -- unit-monomial binomial (the pointed-sector knife): a 2-term
             # generator c1*x_i*u + c2*v with u a monomial in UNIT variables only
@@ -259,7 +284,8 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
             # solution) gives x_i := (-c2/c1) * v * u^-1 -- a single-Laurent-term
             # elimination over the localization at the units.  Substituting a 1-term
             # expression NEVER grows targets, so these cascade for free.
-            if best == 0 && length(p) == 2 && !isempty(units)
+            if best == 0 && unit_binomial_elimination &&
+               length(p) == 2 && !isempty(units)
                 tp = sort!(collect(p); by = t -> t[1])
                 for idx in 1:2
                     m1, c1 = tp[idx]; m2, c2 = tp[3 - idx]

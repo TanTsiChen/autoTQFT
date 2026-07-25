@@ -9,6 +9,8 @@ import os
 import sqlite3
 import sys
 
+import kb_validity
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
 
@@ -20,7 +22,7 @@ DROP TABLE IF EXISTS events;
 CREATE TABLE entries(
   id TEXT PRIMARY KEY, file TEXT, schema TEXT, phase TEXT, ring TEXT, rank INTEGER,
   class_type TEXT, profile TEXT, spine_id TEXT, parent_id TEXT, payload_sha TEXT,
-  ruleset TEXT, reach_rung TEXT, reach_completeness TEXT);
+  ruleset TEXT, reach_rung TEXT, reach_completeness TEXT, evidence_validity TEXT);
 CREATE TABLE spine(
   spine_id TEXT PRIMARY KEY, level TEXT, ring TEXT, representative TEXT,
   orbit_size INTEGER, parent_spine TEXT, aut_order INTEGER);
@@ -40,6 +42,8 @@ def _ring_of(eid):
 def build(out):
     con = sqlite3.connect(out)
     con.executescript(DDL)
+    validity = kb_validity.current_validity(
+        kb=KB, repo=os.path.dirname(KB))
     objdir = os.path.join(KB, "objects")
     n_e = 0
     for fn in sorted(os.listdir(objdir)):
@@ -49,13 +53,17 @@ def build(out):
         v2 = e.get("schema") == "kb-entry@v2"
         obj = e["payload"]["object"] if v2 else e.get("object", {})
         w = e.get("window", {})
-        con.execute("INSERT OR REPLACE INTO entries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        con.execute("INSERT OR REPLACE INTO entries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (e["id"], fn, e.get("schema"), e.get("phase"), _ring_of(e["id"]),
                      obj.get("rank"), e.get("classification", {}).get("type"),
                      e.get("classification", {}).get("profile"),
                      e.get("spine_id"), e.get("parent_id") or e.get("parent"),
                      e.get("payload_sha256"), w.get("ruleset"),
-                     w.get("reach", {}).get("rung"), w.get("reach", {}).get("completeness")))
+                     w.get("reach", {}).get("rung"),
+                     w.get("reach", {}).get("completeness"),
+                     kb_validity.status_for_entry(
+                         e, kb=KB, repo=os.path.dirname(KB),
+                         folded=validity)))
         n_e += 1
     spdir = os.path.join(KB, "spine")
     n_s = 0

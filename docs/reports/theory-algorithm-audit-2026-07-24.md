@@ -204,6 +204,20 @@ Fibonacci is a positive control for the toric route: at least one exact branch s
 proposer cannot promote a known fusion category to `EMPTY`. Smith-torsion and tampered-analysis
 negative controls independently exercise the non-vacuous replay boundary.
 
+The first frozen v2 launch then exposed a routing regression: enabling the general toric route
+before the already-landed direct identities made `R5_004` take 57.92 seconds instead of the
+14.30-second direct pilot, with no stronger admitted claim. Production now scans the same exact
+one- and two-generator patterns directly over the sparse reduced polynomials, materializes a
+Singular presentation only on a hit, and invokes toric analysis only on a miss. The resulting
+`R5_004` pilots took 8.99--11.09 seconds with the same globally replayed one-row slice and three
+strata; the measured sparse precheck itself took 0.168 seconds in the later run. The two-generator
+`R6_010` route likewise remained ahead of toric, completing globally in 21.73 seconds at
+3.652 GiB with a 0.257-second sparse precheck.
+`R6_003` correctly misses that scan, still takes the toric route, and completed a later cold
+single-worker trial in 129.20 seconds at 2.84 GiB peak RSS. The direct miss scans the sparse
+13,340-term input through support indices and allocates no CAS system; phase telemetry is retained
+so later campaign rows can separate host/runtime variation from routing cost.
+
 Two tempting extraction changes were rejected. A target-specific direct `lift` produced a zero
 remainder but failed the exact reconstructed identity, so it cannot emit a witness. A
 quotient-support lift used about 3.14 GB but did not finish in 314.66 seconds, so it is not an
@@ -269,6 +283,8 @@ The following changes preserve or strengthen the proof boundary:
   using structure-first linear-matroid greedy and rank-closing bounded fallback.
 - Exact one- and two-generator localized identities bypass unnecessary Gröbner discovery while
   retaining complete-generator hashes, indices, and independent replay.
+- Native sparse routing tries those identities before determinant construction, independently
+  reconfirms a hit over Singular, and sends only a miss to the toric then bounded-Gröbner lanes.
 - The full-determinant toric route localizes at every associator-block determinant, applies exact
   Smith character reduction without discarding torsion, and exhausts a manifest-bounded
   zero/nonzero partition. It uses every pentagon generator but constructs no unused CAS ideal.
@@ -291,6 +307,8 @@ The following changes preserve or strengthen the proof boundary:
   pivot/product scope, and system kind match the current obligation.
 - C4 execution pins one worker, one Julia thread, and one BLAS/OpenMP thread. Ambient solver and
   diagnostic variables are scrubbed before the manifest policy is applied.
+- Campaign stop and liveness operate on the validated detached process group, not only its Python
+  leader, so an interrupted campaign cannot leave an exact Julia worker outside the watchdog.
 - Positive-F artifacts now separate main-slice R4, global gauge-orbit coverage, and the
   `equivalence@v1` exactly-once quotient. The fast path combines a replayed slice count with a
   replayed M1/non-M1 pivot cover; exact zero-pattern/kernel signatures and exhaustive `Aut(N)`

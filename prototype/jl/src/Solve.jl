@@ -816,6 +816,214 @@ end
 
 include(joinpath(@__DIR__, "Toric.jl"))
 
+function _c4_certificate_probe_config()
+    try
+        db = _env_positive_ints(
+            "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
+        sm = parse(Int, get(ENV, "AUTOTQFT_C4_WITNESS_SMAX", "16"))
+        sm > 0 || error("C4 witness smax must be positive")
+        strategy = get(
+            ENV, "AUTOTQFT_C4_GENERATOR_CORE",
+            "term_count_geometric_prefix")
+        strategy == "term_count_geometric_prefix" ||
+            error("unsupported C4 generator-core strategy")
+        threshold = parse(
+            Int, get(ENV, "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD", "4096"))
+        threshold > 0 || error("C4 generator-core threshold must be positive")
+        bounded_gb = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
+        bounded_gb in ("std", "slimgb") ||
+            error("unsupported C4 bounded Groebner engine")
+        search = get(
+            ENV, "AUTOTQFT_C4_CANDIDATE_SEARCH", "geometric_prefix")
+        search in (
+            "geometric_prefix", "term_count_windows",
+            "adaptive_term_count") ||
+            error("unsupported C4 candidate search")
+        window = parse(
+            Int, get(ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW", "4096"))
+        window > 0 || error("C4 candidate window must be positive")
+        window_min = parse(
+            Int,
+            get(
+                ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+                "32768"))
+        window_min > 0 ||
+            error("C4 candidate window switch must be positive")
+        (
+            db = db, smax = sm, strategy = strategy,
+            threshold = threshold, bounded_gb = bounded_gb,
+            search = search, window = window,
+            window_min = window_min)
+    catch
+        nothing
+    end
+end
+
+"""Build the exact reduced Singular presentation without constructing an ideal."""
+function _c4_reduced_singular_system(
+        red, kept::Vector{Int}, units::Set{Int})
+    S, ys = Singular.polynomial_ring(
+        Singular.QQ, ["y$j" for j in eachindex(kept)];
+        ordering = :lex)
+    remap = Dict{Int,Int}(i => j for (j, i) in enumerate(kept))
+    buf = zeros(Int, length(kept))
+    sgens = Vector{typeof(zero(S))}(undef, length(red))
+    for (k, p) in enumerate(red)
+        B = Singular.MPolyBuildCtx(S)
+        for (m, c) in p
+            fill!(buf, 0)
+            for (v, e) in m
+                buf[remap[v]] = e
+            end
+            Singular.push_term!(B, Singular.QQ(c), buf)
+        end
+        sgens[k] = Singular.finish(B)
+        k % 20000 == 0 &&
+            (println("presolve: built ", k, "/", length(red));
+             flush(stdout))
+    end
+    lambda = one(S)
+    for (j, i) in enumerate(kept)
+        i in units && (lambda *= ys[j])
+    end
+    (ring = S, variables = ys, generators = sgens, lambda = lambda)
+end
+
+"""Support-indexed sparse recognizer for the exact direct C4 identity patterns.
+
+This is a routing hint, not proof evidence.  A hit is reconstructed and checked
+again over Singular before it becomes a candidate, and the durable cofactor
+identity is still independently replayed.  A miss merely proceeds to the exact
+full-determinant route.
+"""
+function _c4_sparse_direct_possible(
+        red, kept::Vector{Int}, units::Set{Int}, smax::Int)
+    smax >= 0 || error("C4 direct exponent bound must be nonnegative")
+    localized = intersect(Set(kept), units)
+    valid_monomial(m) = all(exponent >= 0 for (_, exponent) in m)
+    unit_monomial(m) =
+        valid_monomial(m) && all(v in localized for (v, _) in m)
+
+    # b is the squarefree product of localized coordinates.  A one-term
+    # generator supported on those coordinates divides b^s exactly.
+    for p in red
+        length(p) == 1 || continue
+        monomial = first(keys(p))
+        unit_monomial(monomial) || continue
+        minimum_s = isempty(monomial) ? 0 :
+                    maximum(exponent for (_, exponent) in monomial)
+        minimum_s <= smax && return true
+    end
+    isempty(localized) && return false
+
+    # Index monomial pivots g = u*x, with u supported on localized units.
+    pivots = Dict{Int,Vector{Presolve.SM}}()
+    for p in red
+        length(p) == 1 || continue
+        monomial = first(keys(p))
+        valid_monomial(monomial) || continue
+        outside = [
+            (v, exponent) for (v, exponent) in monomial
+            if exponent > 0 && !(v in localized)]
+        length(outside) == 1 || continue
+        variable, exponent = only(outside)
+        exponent == 1 || continue
+        push!(get!(pivots, variable, Presolve.SM[]), monomial)
+    end
+    isempty(pivots) && return false
+
+    for p in red
+        length(p) >= 2 || continue
+        terms = collect(p)
+        unit_terms = [
+            i for i in eachindex(terms)
+            if unit_monomial(terms[i][1])]
+        length(unit_terms) == 1 || continue
+        unit_term = terms[only(unit_terms)][1]
+        residuals = [
+            terms[i][1] for i in eachindex(terms)
+            if i != only(unit_terms)]
+        common = Set(
+            v for (v, exponent) in first(residuals)
+            if exponent > 0 && !(v in localized))
+        for monomial in Iterators.drop(residuals, 1)
+            intersect!(
+                common,
+                Set(
+                    v for (v, exponent) in monomial
+                    if exponent > 0 && !(v in localized)))
+        end
+        unit_exponent =
+            Dict(v => exponent for (v, exponent) in unit_term)
+        for variable in common
+            haskey(pivots, variable) || continue
+            for pivot in pivots[variable]
+                pivot_exponent =
+                    Dict(v => exponent for (v, exponent) in pivot)
+                minimum_s = maximum(
+                    [0; collect(values(unit_exponent))])
+                divisible = true
+                for monomial in residuals
+                    exponent = Dict(
+                        v => power for (v, power) in monomial)
+                    for (v, power) in pivot_exponent
+                        if v in localized
+                            minimum_s = max(
+                                minimum_s,
+                                get(unit_exponent, v, 0) +
+                                power - get(exponent, v, 0))
+                        elseif get(exponent, v, 0) < power
+                            divisible = false
+                            break
+                        end
+                    end
+                    divisible || break
+                end
+                divisible && minimum_s <= smax && return true
+            end
+        end
+    end
+    false
+end
+
+"""Try only support-recognized exact C4 identities before toric analysis.
+
+The Singular presentation is built only after the sparse recognizer finds a
+possible hit, then retained because the ordinary cofactor emitter consumes it.
+A sparse miss reaches the full-determinant route without a CAS allocation.
+"""
+function _c4_direct_reduced_candidate(
+        red, kept::Vector{Int}, units::Set{Int}, config)
+    _c4_sparse_direct_possible(
+        red, kept, units, config.smax) || return nothing
+    system = _c4_reduced_singular_system(red, kept, units)
+    hit = Witness.bounded_membership_candidate(
+        system.ring, system.generators;
+        bub = system.lambda,
+        smax = config.smax,
+        degree_bounds = config.db,
+        generator_core_strategy = config.strategy,
+        generator_core_threshold = config.threshold,
+        search_strategy = config.search,
+        window_size = config.window,
+        window_min_generators = config.window_min,
+        gb_engine = config.bounded_gb,
+        direct_only = true,
+        progress = (event, db, k, s, seconds) -> begin
+            println(
+                "presolve: C4 direct ", event, " db=", db,
+                " generators=", k, " s=", s)
+            flush(stdout)
+        end)
+    if hit === nothing
+        println(
+            "presolve: sparse direct hint did not reproduce; exact fallback")
+        flush(stdout)
+        return nothing
+    end
+    merge(system, (hit = hit,))
+end
+
 function _localized_positive_context(
         red, trace, kept, trace_units, fixed, finished, nvv;
         gauge_complement = Int[],
@@ -1304,11 +1512,89 @@ function solve_pentagon(labels, unit, Nc)
             evidence = Dict("engine" => "presolve", "presolve" => true,
                             "finished" => fin, "n_eliminated" => length(trace)))
         kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
+        certificate_first = get(
+            ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
+        certificate_first in ("0", "1") ||
+            return _unresolved(
+                "invalid C4 certificate-first configuration";
+                evidence = Dict("stage" => "C4.config"))
+        probe_config =
+            certificate_first == "1" ?
+            _c4_certificate_probe_config() : nothing
+        certificate_first == "1" && probe_config === nothing &&
+            return _unresolved(
+                "invalid C4 certificate-first configuration";
+                evidence = Dict("stage" => "C4.config"))
+
+        # Structural one- and two-generator identities are exact and cheap to
+        # recognize from sparse supports.  Try them before the more general
+        # determinant reconstruction: on rings they close, toric-first was a
+        # measured 4x slowdown with no stronger admitted theorem.
+        direct_precheck_seconds = 0.0
+        if certificate_first == "1" && !isempty(kept)
+            println(
+                "presolve: C4 exact direct precheck (vars=",
+                length(kept), ", gens=", length(red), ")")
+            flush(stdout)
+            direct_started = time()
+            direct = _c4_direct_reduced_candidate(
+                red, kept, units, probe_config)
+            direct_precheck_seconds = time() - direct_started
+            if direct !== nothing
+                hit = direct.hit
+                println(
+                    "presolve: C4 direct precheck closed s=", hit.s,
+                    " generators=", hit.selected,
+                    " t=", round(
+                        direct_precheck_seconds; digits = 3), "s")
+                flush(stdout)
+                saturation =
+                    hit.s > 0 ? :localization : :none
+                return PentagonEmptyCandidate(
+                    Dict{String,Any}(
+                        "engine" => "bounded_membership_proposer",
+                        "method" => "certificate_first",
+                        "presolve" => true,
+                        "finished" => fin,
+                        "n_eliminated" => length(trace),
+                        "degBound" => hit.degBound,
+                        "s" => hit.s,
+                        "selected_generators" => hit.selected,
+                        "total_generators" => hit.total,
+                        "candidate_method" => hit.method,
+                        "candidate_search" => probe_config.search,
+                        "direct_precheck_seconds" =>
+                            direct_precheck_seconds,
+                        "gauge_basis_source" => gauge_basis_source,
+                        "gauge_complement" => gauge_complement),
+                    Dict{Symbol,Any}(
+                        :kind => :localized_slice,
+                        :ring => direct.ring,
+                        :gens => direct.generators,
+                        :trace => trace,
+                        :kept => kept,
+                        :units => units,
+                        :lambda => direct.lambda,
+                        :saturation => saturation,
+                        :fixed => fixed,
+                        :finished => fin,
+                        :core_indices => hit.indices,
+                        :core_power => hit.s,
+                        :gauge_complement => gauge_complement,
+                        :strata_candidates => strata_candidates,
+                        :gauge_basis_source => gauge_basis_source))
+            end
+            println(
+                "presolve: C4 direct precheck missed t=",
+                round(direct_precheck_seconds; digits = 3), "s")
+            flush(stdout)
+        end
         if toric_config.enabled
             mathematical_units = m1_unit_keys(keys)
             println("presolve: exact full-determinant toric branch probe (vars=",
                     length(kept), ", gens=", length(red), ")")
             flush(stdout)
+            toric_started = time()
             toric_analysis = try
                 _toric_full_determinant_analysis(
                     red, trace, kept, nvv, mathematical_units,
@@ -1321,9 +1607,12 @@ function solve_pentagon(labels, unit, Nc)
                 flush(stdout)
                 nothing
             end
+            toric_seconds = time() - toric_started
             if toric_analysis !== nothing && toric_analysis.certified
                 println("presolve: toric probe closed ",
-                        toric_analysis.branches.closed, " exact branch(es)")
+                        toric_analysis.branches.closed,
+                        " exact branch(es) t=",
+                        round(toric_seconds; digits = 3), "s")
                 flush(stdout)
                 return PentagonEmptyCandidate(
                     Dict{String,Any}(
@@ -1341,6 +1630,9 @@ function solve_pentagon(labels, unit, Nc)
                             length(toric_analysis.branches.branch_variables),
                         "branches_closed" =>
                             toric_analysis.branches.closed,
+                        "direct_precheck_seconds" =>
+                            direct_precheck_seconds,
+                        "toric_seconds" => toric_seconds,
                         "gauge_basis_source" => gauge_basis_source,
                         "gauge_complement" => gauge_complement),
                     Dict{Symbol,Any}(
@@ -1363,7 +1655,9 @@ function solve_pentagon(labels, unit, Nc)
                         # analysis from N during the mandatory replay.
                         :toric_analysis => toric_analysis))
             end
-            println("presolve: toric probe left an unproved branch; exact fallback")
+            println(
+                "presolve: toric probe left an unproved branch t=",
+                round(toric_seconds; digits = 3), "s; exact fallback")
             flush(stdout)
             red2, trace2, inc2, fin2 =
                 _presolve_continue(red, nvv; units = units)
@@ -1386,34 +1680,21 @@ function solve_pentagon(labels, unit, Nc)
             raw0 === nothing && return _unresolved("reduced system has no kept variables but is nontrivial";
                 evidence = Dict("engine" => "singular", "presolve" => true))
         else
-            S, ys = Singular.polynomial_ring(Singular.QQ,
-                                             ["y$j" for j in 1:length(kept)];
-                                             ordering = :lex)
-            remap = Dict{Int,Int}(i => j for (j, i) in enumerate(kept))
-            println("presolve: building reduced Singular ideal (vars=", length(kept),
-                    ", gens=", length(red), ")"); flush(stdout)
-            buf = zeros(Int, length(kept))
-            sgens = Vector{typeof(zero(S))}(undef, length(red))
-            for (k, p) in enumerate(red)
-                B = Singular.MPolyBuildCtx(S)
-                for (m, c) in p
-                    fill!(buf, 0)
-                    for (v, e) in m
-                        buf[remap[v]] = e
-                    end
-                    Singular.push_term!(B, Singular.QQ(c), buf)
-                end
-                sgens[k] = Singular.finish(B)
-                k % 20000 == 0 && (println("presolve: built ", k, "/", length(red));
-                                   flush(stdout))
-            end
-            println("presolve: reduced Singular ideal ready (vars=", length(kept),
-                    ")"); flush(stdout)
+            println(
+                "presolve: building reduced Singular presentation (vars=",
+                length(kept), ", gens=", length(red), ")")
+            flush(stdout)
+            reduced_system =
+                _c4_reduced_singular_system(red, kept, units)
+            S = reduced_system.ring
+            ys = reduced_system.variables
+            sgens = reduced_system.generators
+            lambda = reduced_system.lambda
+            println(
+                "presolve: reduced Singular presentation ready (vars=",
+                length(kept), ")")
+            flush(stdout)
             I2 = Singular.Ideal(S, sgens)
-            lambda = one(S)
-            for (j, i) in enumerate(kept)
-                i in units && (lambda *= ys[j])
-            end
             context(saturation; core_indices = nothing,
                     core_power = nothing) = Dict{Symbol,Any}(
                 :kind => :localized_slice, :ring => S, :gens => sgens,
@@ -1425,46 +1706,7 @@ function solve_pentagon(labels, unit, Nc)
                 :gauge_complement => gauge_complement,
                 :strata_candidates => strata_candidates,
                 :gauge_basis_source => gauge_basis_source)
-            certificate_first = get(ENV, "AUTOTQFT_C4_CERTIFICATE_FIRST", "0")
-            certificate_first in ("0", "1") ||
-                return _unresolved("invalid C4 certificate-first configuration";
-                    evidence = Dict("stage" => "C4.config"))
             if certificate_first == "1"
-                probe_config = try
-                    db = _env_positive_ints(
-                        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", (2, 3, 4, 6, 8))
-                    sm = parse(Int, get(ENV, "AUTOTQFT_C4_WITNESS_SMAX", "16"))
-                    sm > 0 || error("C4 witness smax must be positive")
-                    strategy = get(ENV, "AUTOTQFT_C4_GENERATOR_CORE",
-                                   "term_count_geometric_prefix")
-                    strategy == "term_count_geometric_prefix" ||
-                        error("unsupported C4 generator-core strategy")
-                    threshold = parse(
-                        Int, get(ENV, "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD", "4096"))
-                    threshold > 0 || error("C4 generator-core threshold must be positive")
-                    bounded_gb = get(ENV, "AUTOTQFT_C4_BOUNDED_GB", "std")
-                    bounded_gb in ("std", "slimgb") ||
-                        error("unsupported C4 bounded Groebner engine")
-                    search = get(ENV, "AUTOTQFT_C4_CANDIDATE_SEARCH",
-                                 "geometric_prefix")
-                    search in ("geometric_prefix", "term_count_windows",
-                               "adaptive_term_count") ||
-                        error("unsupported C4 candidate search")
-                    window = parse(Int, get(ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW", "4096"))
-                    window > 0 || error("C4 candidate window must be positive")
-                    window_min = parse(
-                        Int, get(ENV, "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
-                                 "32768"))
-                    window_min > 0 || error("C4 candidate window switch must be positive")
-                    (db = db, smax = sm, strategy = strategy, threshold = threshold,
-                     bounded_gb = bounded_gb, search = search, window = window,
-                     window_min = window_min)
-                catch
-                    nothing
-                end
-                probe_config === nothing &&
-                    return _unresolved("invalid C4 certificate-first configuration";
-                        evidence = Dict("stage" => "C4.config"))
                 println("presolve: C4 bounded certificate-first probe"); flush(stdout)
                 # The presolver works in the localization at M1 units and clears Laurent
                 # denominators before handing generators to Singular.  Search lambda^s directly:

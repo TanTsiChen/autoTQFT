@@ -41,6 +41,7 @@ sysimage=latest matching Manifest hash if present, KB=repo kb, witness=<work>/wi
 import argparse
 import json
 import os
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -98,6 +99,78 @@ def _alive(pid):
         return True
     except Exception:                                      # noqa: BLE001
         return False
+
+
+def _campaign_pgid(campaign):
+    return int(campaign.get("pgid", campaign["pid"]))
+
+
+def _campaign_group_exists(campaign):
+    try:
+        os.killpg(_campaign_pgid(campaign), 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def _campaign_group_commands(campaign):
+    pgid = _campaign_pgid(campaign)
+    rows = []
+    for line in _sh(["ps", "-axo", "pgid=,command="]).stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit() and int(parts[0]) == pgid:
+            rows.append(parts[1])
+    return rows
+
+
+def _campaign_markers(campaign):
+    markers = set()
+    for path in (campaign.get("run_dir"), campaign.get("snap_dir")):
+        if path:
+            markers.add(os.path.abspath(path))
+            markers.add(os.path.realpath(path))
+    return markers
+
+
+def _campaign_commands_match(campaign, commands):
+    markers = _campaign_markers(campaign)
+    if not markers:
+        return False
+    for command in commands:
+        executable = command.casefold()
+        if (
+            ("python" in executable or "julia" in executable) and
+            any(marker in command for marker in markers)
+        ):
+            return True
+    return False
+
+
+def _campaign_alive(campaign):
+    return (
+        _campaign_group_exists(campaign) and
+        _campaign_commands_match(
+            campaign, _campaign_group_commands(campaign)))
+
+
+def _terminate_campaign_group(campaign):
+    """Terminate exactly the detached process group recorded at launch.
+
+    A ring pipeline owns Julia descendants.  Signalling only its Python group
+    leader can orphan the active exact worker and defeat both the memory
+    envelope and serial-worker policy.
+    """
+    if not _campaign_group_exists(campaign):
+        return False
+    pgid = _campaign_pgid(campaign)
+    commands = _campaign_group_commands(campaign)
+    if not commands or not _campaign_commands_match(campaign, commands):
+        raise RuntimeError(
+            "process group %s does not match the recorded campaign" % pgid)
+    os.killpg(pgid, signal.SIGTERM)
+    return True
 
 
 def _sh(cmd, **kw):
@@ -168,7 +241,7 @@ def cmd_status(args):
     reg = _reg()
     out = {"campaigns": [], "git": {}, "audit": None}
     for cid, c in sorted(reg["campaigns"].items()):
-        live = _alive(c["pid"])
+        live = _campaign_alive(c)
         prog = None
         logp = c.get("log")
         if logp and os.path.exists(logp):
@@ -289,7 +362,8 @@ def cmd_launch(args):
         proc = subprocess.Popen(inner, env=env, stdout=lf, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)   # detached
     reg = _reg()
-    reg["campaigns"][cid] = {"kind": args.kind, "pid": proc.pid, "snapshot": sha,
+    reg["campaigns"][cid] = {"kind": args.kind, "pid": proc.pid, "pgid": proc.pid,
+                             "snapshot": sha,
                              "snap_dir": snap, "run_dir": rundir, "log": log,
                              "n_items": len(items), "items": items,
                              "budget": budget, "jobs": jobs,
@@ -308,24 +382,23 @@ def cmd_campaign(args):
     if args.action == "list":
         for cid, c in sorted(reg["campaigns"].items()):
             print("%-24s %-10s pid=%-6s %s" % (cid, c["kind"], c["pid"],
-                                               "LIVE" if _alive(c["pid"]) else "exited"))
+                                               "LIVE" if _campaign_alive(c) else "exited"))
     elif args.action == "kill":
         c = reg["campaigns"][args.id]
-        cmdline = _sh(["ps", "-p", str(c["pid"]), "-o", "command="]).stdout
-        if not _alive(c["pid"]):
+        if not _campaign_alive(c):
             print("already exited")
-        elif "python" not in cmdline and "julia" not in cmdline:
-            raise SystemExit("REFUSED: pid %s cmdline does not look like ours: %s"
-                             % (c["pid"], cmdline[:80]))
         else:
-            os.kill(c["pid"], 15)
-            print("killed", c["pid"])
+            try:
+                _terminate_campaign_group(c)
+            except RuntimeError as exc:
+                raise SystemExit("REFUSED: %s" % exc)
+            print("killed process group", _campaign_pgid(c))
     elif args.action == "log":
         c = reg["campaigns"][args.id]
         print(open(c["log"]).read()[-4000:])
     elif args.action == "resume":
         c = reg["campaigns"][args.id]
-        if _alive(c["pid"]):
+        if _campaign_alive(c):
             raise SystemExit("REFUSED: campaign %s is still live (pid %s)"
                              % (args.id, c["pid"]))
         if c["kind"] not in ("production", "nocat"):
@@ -358,14 +431,14 @@ def cmd_campaign(args):
             proc = subprocess.Popen(inner, env=env, stdout=lf,
                                     stderr=subprocess.STDOUT,
                                     stdin=subprocess.DEVNULL, start_new_session=True)
-        c.update(pid=proc.pid, budget=budget, jobs=jobs,
+        c.update(pid=proc.pid, pgid=proc.pid, budget=budget, jobs=jobs,
                  resumed=int(time.time()))
         _save(reg)
         print("resumed %s pid=%d budget=%d run=%s" % (args.id, proc.pid, budget,
                                                       c["run_dir"]))
     elif args.action == "harvest":
         c = reg["campaigns"][args.id]
-        if _alive(c["pid"]):
+        if _campaign_alive(c):
             raise SystemExit("REFUSED: campaign %s is still live (pid %s)" %
                              (args.id, c["pid"]))
         if c["kind"] != "nocat" or not c.get("manifest_rel"):

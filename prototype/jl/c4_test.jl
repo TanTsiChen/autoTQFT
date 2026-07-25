@@ -106,6 +106,27 @@ function spsum(parts...)
     out
 end
 
+# The pre-toric router recognizes exactly the same one- and two-generator
+# patterns without first materializing the whole reduced system in Singular.
+direct_monomial_system = [
+    spterm(3, [(1, 2), (2, 1)])]
+@assert Solve._c4_sparse_direct_possible(
+    direct_monomial_system, [1, 2, 3], Set([1, 2]), 2)
+@assert !Solve._c4_sparse_direct_possible(
+    direct_monomial_system, [1, 2, 3], Set([1, 2]), 1)
+direct_pair_system = [
+    spterm(3, [(1, 1), (3, 1)]),
+    spsum(
+        spterm(3, [(2, 1)]),
+        spterm(3, [(3, 1)])),
+]
+@assert Solve._c4_sparse_direct_possible(
+    direct_pair_system, [1, 2, 3], Set([1, 2]), 1)
+@assert !Solve._c4_sparse_direct_possible(
+    direct_pair_system, [1, 2, 3], Set([1, 2]), 0)
+@assert !Solve._c4_sparse_direct_possible(
+    [spterm(3, [(3, 1)])], [1, 2, 3], Set([1, 2]), 16)
+
 det_entries = Matrix{Solve.Presolve.SP}(undef, 2, 2)
 det_entries[1, 1] = spterm(4, [(1, 1)])
 det_entries[1, 2] = spterm(4, [(2, 1)])

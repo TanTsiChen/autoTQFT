@@ -244,6 +244,14 @@ from an exact unit-monomial or character-relation contradiction. Any surviving b
 branch count, inapplicable structure, or checker error is `UNRESOLVED` and returns to the existing
 bounded proof route.
 
+Routing is structure-first: a native sparse scan tries the exact one-generator and localized
+two-generator cofactor patterns before any determinant construction; only a miss invokes the
+full-determinant toric analysis, and only a toric survivor reaches bounded Gröbner search. A sparse
+hit is reconstructed over Singular and checked as an exact identity before it becomes a candidate.
+This order preserves identical replay contracts while avoiding a measured multi-fold toric-first
+slowdown on rings already closed by a one-row identity. A direct miss constructs no CAS ring,
+ideal, or duplicate generator list.
+
 Here “sparse” and “Gröbner” name different axes. Sparse representation stores only nonzero
 monomials and their nonzero exponents; it represents the same exact polynomial and ideal as a
 dense coefficient/exponent encoding. A Gröbner basis is an inference and elimination algorithm
@@ -383,8 +391,10 @@ The general rules:
    versions inside one evidence artifact. Environment mutation (any package operation) happens
    only in campaign-free windows, and only on OVERLAY copies of the env (the production
    Project/Manifest never mutates while anything runs under it). Output files are exclusive to
-   one campaign generation: on relaunch, previous writers are confirmed dead by literal PID
-   before a results file is reused, and a mixed-generation file is truncated, never merged.
+   one campaign generation: on relaunch, the previous detached process group, including every
+   exact-worker descendant, is confirmed dead before a results file is reused, and a
+   mixed-generation file is truncated, never merged. Stop/kill acts on that validated process
+   group; signalling only the Python leader can orphan a Julia worker and is forbidden.
    Every campaign artifact records the code snapshot's commit sha.
    HOST-SIDE ADDENDUM (2026-07-21, empirically forced): the agent host's task tree reaps
    long-running background tasks on events unrelated to the task (observed: 16-min tasks

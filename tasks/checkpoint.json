@@ -22,7 +22,9 @@
     "R6_003 main slice and both global strata replayed under the cost-aware gauge chart",
     "Exact R6_013 fusion-category counterexample verified and bound to an append-only NOCAT invalidation event",
     "C4 v2 manifest partitioned into 23 active targets and one exact validity-bound exclusion",
-    "Exclusive ring-result replay contracts for cofactor and toric EMPTY witnesses with real-artifact regression"
+    "Exclusive ring-result replay contracts for cofactor and toric EMPTY witnesses with real-artifact regression",
+    "Sparse structure-first routing from direct identities to toric analysis to bounded Groebner search",
+    "Campaign stop and liveness upgraded from leader PID to validated detached process-group control"
   ],
   "remaining": [
     "Run and validate the frozen 23-target C4 v2 no-ingest campaign as one whole set",
@@ -33,5 +35,5 @@
     "Continue verifier parse-once, hexadecimal-field reuse, Hecke tier-2, and L0 rank-8/rank-9 work",
     "Resolve multiplicity genesis before the clean full-database restart"
   ],
-  "note": "Scientific correctness strictly dominates runtime and memory efficiency: no optimization may weaken theorem scope, full-ideal or chart semantics, fail-closed verdicts, or independent replay. Sparse polynomial storage and Groebner proof search are distinct axes. Exact full-determinant localization plus retained-torsion Smith reduction closes R6_003 with independent replay; exact positive F-symbol evidence instead invalidates the false historical R6_013 NOCAT assertion. The first v2 launch stopped fail-closed at 2/23 because ring_result@v2 still required cofactor-specific replay fields from a toric witness. The corrected schema uses exclusive complete replay contracts and validates both real artifacts. Compute remains no-ingest, and harvest remains forbidden until a newly frozen complete partition passes its whole-set barrier."
+  "note": "Scientific correctness strictly dominates runtime and memory efficiency: no optimization may weaken theorem scope, full-ideal or chart semantics, fail-closed verdicts, or independent replay. Sparse polynomial storage and Groebner proof search are distinct axes. The first v2 launch stopped fail-closed at 2/23 on a corrected schema gap. The second stopped deliberately at 3/23 after toric-first made R5_004 take 57.92 seconds versus an 8.99--11.09-second direct-first route with identical replayed scope; its stop also exposed and fixed leader-only termination that briefly orphaned one Julia worker. The next frozen route tries sparse exact direct identities, then full-determinant toric analysis, then bounded Groebner search. Compute remains no-ingest, and harvest remains forbidden until a complete partition passes its whole-set barrier."
 }

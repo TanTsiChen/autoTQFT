@@ -199,7 +199,9 @@ was paid for with a concrete mistake where not.
   39/43, corpus-reconciled).
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
-  replays); blind production harvested 14 rings incl. 12 NOCAT theorems.
+  replays); blind production harvested 14 rings incl. 12 historical engine-cited
+  NOCAT records. **C4 annotation (2026-07-24):** those records are candidates, not
+  definitive coverage, until globally re-certified under the ruled witness admission.
 - Agent system increments 1–3 (loop, supervision, audit kinds, theory-side
   campaign lifecycle as verb kinds).
 - W1 knife line: presolve knife landed and regression-gated; R6_012
@@ -212,9 +214,14 @@ was paid for with a concrete mistake where not.
 **Not done (the honest queue, roughly in order):**
 - I.g multiplicity: D3.2 partial (matrix hexagon lift + (G2)_3 object vector
   remain), D3.3–D3.5 including the certificate-route mini-trial.
-- Localized-completeness implementation (R4 on the reduced ring) — designed,
-  not coded; its EMPTY-theorem migration is a REGISTERED OPEN QUESTION the
-  lead is deliberating (ledger T-ASYS4 seq 88) — do not land it unruled.
+- **Superseded state (ledger T-ASYS4 seq 88):** localized EMPTY migration was a
+  registered open question. **C4 ruling (2026-07-24, seq 89):** global replay is
+  mandatory; the typed outcome, localized trace replayer, slice-plus-strata admission,
+  schema/ingest/spine gates, and regression test have landed in the working increment. The
+  exact 24-ring manifest and two-phase campaign are ready: frozen compute is no-ingest; a
+  whole-set barrier validates every result, witness byte hash, and N payload before the
+  single writer releases rules@0.2 and upgrades the KB. Positive localized R4/vdim remains
+  pending.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.
@@ -226,8 +233,10 @@ was paid for with a concrete mistake where not.
   the Track-T DONE gate).
 
 **Watch items (things that bite):**
-- The C4 open question above — the knife lane currently issues NO empty
-  theorem; NOCAT candidates fall back to the full-system engine.
+- C4 now admits EMPTY only after global witness replay. Historical NOCAT files have no
+  such grade and deliberately make the coverage audit red until the re-certification
+  campaign upgrades or supersedes them. The ops verb snapshots `HEAD` (ignoring unrelated
+  worktree dirt) and refuses a manifest absent from that snapshot.
 - Knife floors are greedy-order-dependent engineering numbers, never semantic
   ones; report them as such.
 - msolve quirks are documented IN THE CODE (sign-aware rendering; generic-

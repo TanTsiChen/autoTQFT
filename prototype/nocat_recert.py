@@ -1,0 +1,169 @@
+"""C4 historical-NOCAT re-certification barrier and harvest writer.
+
+The compute phase runs ring_pipeline from a frozen snapshot with ingestion disabled. Harvest first
+validates the entire manifest exactly once, every ring_result@v2 proof, every witness byte hash,
+and every N payload identity. Only then does it release rules@0.2 and serially upgrade the KB.
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import re
+
+import db_schema
+import kb_ingest
+
+SCHEMA = "nocat-recert-manifest@v1"
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _n_object(spec):
+    return {
+        "rank": len(spec["labels"]),
+        "labels": spec["labels"],
+        "unit": spec["unit"],
+        "N": sorted(spec["N"]),
+    }
+
+
+def _payload_sha(obj):
+    payload = {"object_schema": "umtc-v1", "object": obj}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def load_manifest(path):
+    doc = json.load(open(path))
+    if doc.get("schema") != SCHEMA or doc.get("ruleset") != kb_ingest.RULESET:
+        raise ValueError("manifest schema or target ruleset is not current")
+    execution = doc.get("execution", {})
+    if (execution.get("jobs") != 1 or execution.get("ingest") is not False or
+            execution.get("budget_seconds", 0) <= 0 or
+            execution.get("mem_envelope_gb", 0) <= 0):
+        raise ValueError("manifest must specify a serial, budgeted, no-ingest compute phase")
+    rows = doc.get("rings", [])
+    rings = [r.get("ring") for r in rows]
+    specs = [r.get("spec") for r in rows]
+    if not rows or len(rings) != len(set(rings)) or len(specs) != len(set(specs)):
+        raise ValueError("manifest ring/spec partition is empty or not unique")
+    for row in rows:
+        if (not isinstance(row.get("spec"), str) or
+                os.path.basename(row["spec"]) != row["spec"] or
+                not SHA256.fullmatch(str(row.get("payload_sha256", "")))):
+            raise ValueError("manifest contains an unsafe spec name or invalid payload hash")
+    return doc
+
+
+def resolve_specs(manifest_path, spec_dir):
+    """Resolve and identity-check the exact manifest set in submission order."""
+    man = load_manifest(manifest_path)
+    paths = []
+    for row in man["rings"]:
+        path = os.path.join(spec_dir, row["spec"])
+        if not os.path.isfile(path):
+            raise ValueError("missing manifest spec: %s" % row["spec"])
+        spec = db_schema.validate_spec(json.load(open(path)))
+        if spec.get("ring") != row["ring"]:
+            raise ValueError("manifest/spec ring mismatch for %s" % row["spec"])
+        if _payload_sha(_n_object(spec)) != row["payload_sha256"]:
+            raise ValueError("manifest/spec N payload mismatch for %s" % row["ring"])
+        paths.append(os.path.abspath(path))
+    return paths
+
+
+def validate_run(manifest_path, run_dir):
+    """Whole-set barrier: return validated (ring, result_path, result_doc) rows."""
+    man = load_manifest(manifest_path)
+    expected = {r["ring"]: r for r in man["rings"]}
+    result_paths = sorted(glob.glob(os.path.join(run_dir, "*", "ring_result.json")))
+    found = {}
+    validated = []
+    for path in result_paths:
+        doc = db_schema.validate_ring_result(json.load(open(path)))
+        ring = doc["ring"]
+        if ring in found:
+            raise ValueError("duplicate ring_result for %s" % ring)
+        found[ring] = path
+        if ring not in expected:
+            raise ValueError("unexpected ring_result outside the manifest: %s" % ring)
+        if doc["pipeline_status"] != "EMPTY":
+            raise ValueError("%s is %s, not C4-admitted EMPTY" %
+                             (ring, doc["pipeline_status"]))
+        if _payload_sha(doc["object"]) != expected[ring]["payload_sha256"]:
+            raise ValueError("%s result N payload differs from the frozen manifest" % ring)
+        kb_ingest._nocat_proof_grade(doc, path)
+        validated.append((ring, path, doc))
+    missing = sorted(set(expected) - set(found))
+    if missing:
+        raise ValueError("missing C4 results: %s" % ", ".join(missing))
+
+    summary_path = os.path.join(run_dir, "run_summary.json")
+    summary = json.load(open(summary_path))
+    if summary.get("n_specs") != len(expected):
+        raise ValueError("run summary cardinality does not match the manifest")
+    submitted = [r.get("spec") for r in summary.get("rows", [])]
+    if set(submitted) != {r["spec"] for r in man["rings"]} or len(submitted) != len(set(submitted)):
+        raise ValueError("run summary is not an exact spec partition")
+    return sorted(validated)
+
+
+def validate_kb_targets(manifest_path):
+    """Bind the harvest target set to the current historical KB objects before any mutation."""
+    man = load_manifest(manifest_path)
+    expected = {r["ring"]: r for r in man["rings"]}
+    present = {
+        os.path.basename(path)[len("NOCAT__"):-len(".json")]
+        for path in glob.glob(os.path.join(kb_ingest.KB, "objects", "NOCAT__*.json"))
+    }
+    if present != set(expected):
+        raise ValueError("current KB NOCAT set differs from the frozen campaign manifest")
+    for ring, row in expected.items():
+        path = os.path.join(kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
+        entry = json.load(open(path))
+        if (entry.get("id") != "NOCAT:%s" % ring or
+                entry.get("classification", {}).get("type") != "no_categorification" or
+                entry.get("payload_sha256") != row["payload_sha256"] or
+                _payload_sha(entry["payload"]["object"]) != row["payload_sha256"]):
+            raise ValueError("%s KB target identity differs from the frozen manifest" % ring)
+
+
+def harvest(manifest_path, run_dir, check_only=False):
+    rows = validate_run(manifest_path, run_dir)
+    validate_kb_targets(manifest_path)
+    if check_only:
+        print("nocat-recert: %d/%d artifacts pass the whole-set C4 barrier" %
+              (len(rows), len(rows)))
+        return
+    kb_ingest.release_c4_ruleset()
+    for ring, path, _doc in rows:
+        kb_ingest.ingest_ring_result(path, os.path.dirname(path))
+    for ring, _path, _doc in rows:
+        entry_path = os.path.join(kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
+        entry = json.load(open(entry_path))
+        if entry.get("window", {}).get("ruleset") != kb_ingest.RULESET:
+            raise RuntimeError("%s did not receive the C4 ruleset stamp" % ring)
+        db_schema.validate_nocat_grade(entry["grades"]["no_categorification"])
+    print("nocat-recert: %d/%d NOCAT entries upgraded under %s" %
+          (len(rows), len(rows), kb_ingest.RULESET))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="C4 historical-NOCAT campaign barrier")
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("resolve")
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--spec-dir", required=True)
+    p = sub.add_parser("harvest")
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--check-only", action="store_true")
+    args = ap.parse_args()
+    if args.command == "resolve":
+        for path in resolve_specs(args.manifest, args.spec_dir):
+            print(path)
+    else:
+        harvest(args.manifest, args.run, args.check_only)
+
+
+if __name__ == "__main__":
+    main()

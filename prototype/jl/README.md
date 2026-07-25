@@ -12,7 +12,11 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 ## Files
 - `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag.
-- `src/Solve.jl` — pentagon solver + triang.lib fallback, hexagon tier-1, R4 completeness. Engine lanes: opt-in msolve engine (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`, `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
+- `src/Solve.jl` — typed pentagon outcomes, C4 global no-completion admission, triang.lib
+  fallback, hexagon tier-1, and R4 completeness. Engine lanes: opt-in msolve engine
+  (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane
+  with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`,
+  `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
 - `src/Enumerate.jl` — the L0 ring enumerator (docs/design/ring-enumerator.md): all multiplicity-free based rings of rank n, one canonical representative per isomorphism class, with Aut(N) and a deterministic-exhaustion certificate.
 - `src/Presolve.jl` — the W1 structural-elimination knife: exact, bijective solitary-linear-term eliminations (vdim-preserving) iterated to fixpoint over sparse monomials BEFORE any engine sees the system.
 - `src/MSolveEngine.jl` — msolve (F4 + FGLM rational parametrization) as an UNTRUSTED alternative 0-dim solver behind the same certify gates; pure subprocess + parse (`MSOLVE_BIN` env-located), all trust decisions stay in Solve.jl.
@@ -22,12 +26,14 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - `src/GaugeClasses.jl` — kernel-invariant gauge classes, orbits.
 - `verify_batch.jl` — verify every spec in a directory (used by `../db_verify_julia.py`).
 - `witness_replay.jl` — the replay station: sweep a campaign's emitted witness@v1 files and replay EVERY one engine-free through the SparsePolys chain (rows via `RESULTS_JSONL`; exit 1 on any failed replay).
-- `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v1` artifact.
+- `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v2` artifact.
 - `hexagon_driver.jl` — per F-table spec, solve both hexagons, classify each braiding, report the derived twist fingerprint.
 - `r4_certify.jl` — certify the solver's extracted count against the gauge-fixed pentagon ideal's distinct-solution count (in-process Singular vdim).
 - `solver_validate.jl` — solve the pentagon from N alone over a rank range and compare counts against the corpus ("prove the known before the frontier").
 - `class_orbit_rebaseline.jl` — partition solved candidates into gauge classes and fusion-ring-automorphism orbits (the corpus's counting semantics).
 - `gate_test.jl` — rung-0 intake-gate tests: `verify_based_ring` verdicts, solver fail-closed behaviour, PROVED-path regression.
+- `c4_test.jl` — engine-empty-is-candidate regression, plain and presolve-localized global
+  NOCAT admission, M1/strata partition, spine gate, and tampered-trace rejection.
 - `Project.toml` / `Manifest.toml` — the pinned environment (Nemo/Hecke/Calcium via FLINT), for
   reproducible certificates.
 - Input: JSON specs from `../export_spec.py` (Python recognition → {rat} | {minpoly, re, im} per symbol).

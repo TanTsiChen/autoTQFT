@@ -6,7 +6,8 @@ This directory holds the PYTHON LANE — the E3 oracle, recognition (validation 
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the
 solver live. Contracts between the lanes are the versioned schemas in `schemas/` (spec@v2
-— `db_schema.py` SPEC_V2/validate_spec_v2 — and spec@v1, verdicts@v1, ring_result@v1,
+— `db_schema.py` SPEC_V2/validate_spec_v2 — and spec@v1, verdicts@v1,
+ring_result@v2 (historical v1 remains read-only),
 kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The verifier's **four certified decisions**
 ([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
 E-graded, with a certificate and a first-class blocker:
@@ -39,8 +40,12 @@ profile predicates, the topological data and the record model — are what matte
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), per-ring budgets, quarantine, idempotent resume, `--jobs`.
 - `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`), chunk budgets → honest TIMEOUT lane.
 - `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
+- `nocat_recert.py` + `campaigns/c4_nocat_v1.json` — two-phase C4 re-certification of the
+  24 historical NOCAT records: frozen no-ingest compute, whole-set validation barrier, then
+  rules@0.2 release and serialized KB harvest.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
-- `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit, idempotent).
+- `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
+  idempotent; the registry rule-set release is also a mechanized writer action).
 - Witness chain — `jl/witness_replay.jl` + the witness-replay playbook (engine-free replay of emitted witness@v1 certificates through SparsePolys).
 
 ## The ladder (R2 consistency)

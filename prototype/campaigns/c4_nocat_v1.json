@@ -1,0 +1,134 @@
+{
+ "schema": "nocat-recert-manifest@v1",
+ "id": "c4-nocat-v1",
+ "ruling": "T-ASYS4 ledger seq 89",
+ "ruleset": "autotqft-rules@0.2",
+ "execution": {
+  "budget_seconds": 3600,
+  "jobs": 1,
+  "mem_envelope_gb": 10,
+  "ingest": false
+ },
+ "rings": [
+  {
+   "ring": "R4_010",
+   "spec": "0011_R4_010.json",
+   "payload_sha256": "3e55f31502ed973e6f1e68f07490f942842dd1151a98fba88e63fc6e300d1b48"
+  },
+  {
+   "ring": "R5_002",
+   "spec": "0021_R5_002.json",
+   "payload_sha256": "f000ec30adb09ca5f87686afcea8524055eacf911034cb4a8958ad5167a6fdb7"
+  },
+  {
+   "ring": "R5_004",
+   "spec": "0026_R5_004.json",
+   "payload_sha256": "4c82628d8ab8dcfe4a4605596d004ae5368f86aff0959d6513af693d68a0dd4a"
+  },
+  {
+   "ring": "R5_010",
+   "spec": "0032_R5_010.json",
+   "payload_sha256": "732e8ffe786f0b8bb2024497feb34f25f942a75e35fd746f5cd12032a7a508a1"
+  },
+  {
+   "ring": "R5_015",
+   "spec": "0022_R5_015.json",
+   "payload_sha256": "6a1fcd8fb43056c0527f3eac621e27a8774d080ee253ecb7e7bdf42d9c0d4b19"
+  },
+  {
+   "ring": "R6_003",
+   "spec": "0045_R6_003.json",
+   "payload_sha256": "56f9b6f389ae5a831c1903550c2a69d0895a254ccc3d428f255c2d72ffa51b97"
+  },
+  {
+   "ring": "R6_010",
+   "spec": "0057_R6_010.json",
+   "payload_sha256": "21621c155264d641ee6628dcda5c111805f9c7c2929ed30eb88a3a31a3ae4023"
+  },
+  {
+   "ring": "R6_013",
+   "spec": "0053_R6_013.json",
+   "payload_sha256": "42c758cd7a73eb4f8ae5cd0ed80f20f211810e84e51eb4e3a7636bddbd5a0c3d"
+  },
+  {
+   "ring": "R6_014",
+   "spec": "0060_R6_014.json",
+   "payload_sha256": "abbe2953ff45b6d931118a81f8d9529c266dc551234cc64031d84247ebf26d6c"
+  },
+  {
+   "ring": "R6_015",
+   "spec": "0054_R6_015.json",
+   "payload_sha256": "d3b748e495c22ee3dfe6929800b020955cb4dceedb7c41fc595c86a245f256f3"
+  },
+  {
+   "ring": "R6_016",
+   "spec": "0061_R6_016.json",
+   "payload_sha256": "d57c056a800cd29dc530bc19d09312cb289f254651f57070db8a2c6c4a6788ea"
+  },
+  {
+   "ring": "R6_026",
+   "spec": "0043_R6_026.json",
+   "payload_sha256": "d1dd01ea11236523d6601d7be14445a6130f75d9dabbfda4472fcab2f8950868"
+  },
+  {
+   "ring": "R6_035",
+   "spec": "0050_R6_035.json",
+   "payload_sha256": "d364c0ea14596a7df1e61cc06524c68640381f195dbc473a67d224dc502d801e"
+  },
+  {
+   "ring": "R6_039",
+   "spec": "0041_R6_039.json",
+   "payload_sha256": "a7f044673707d1cbee3ba2c06ed2b4b33c2b5d5bac62a46007f26bfce05d0b98"
+  },
+  {
+   "ring": "R7_003",
+   "spec": "0082_R7_003.json",
+   "payload_sha256": "b67c019eb51da1e4a49cd9bb9385d410313b012f6d0d16acaed6d2300ff76c34"
+  },
+  {
+   "ring": "R7_007",
+   "spec": "0102_R7_007.json",
+   "payload_sha256": "0a2378adbbe4d2accca71e16ddcd1c05a21a32de0c1a771c6564551f28e7e9f5"
+  },
+  {
+   "ring": "R7_016",
+   "spec": "0094_R7_016.json",
+   "payload_sha256": "482f6994a564b3e4864128b6dab7da8c239b44bdc94e220a8bbb162e35ea2c5d"
+  },
+  {
+   "ring": "R7_019",
+   "spec": "0074_R7_019.json",
+   "payload_sha256": "b0aaf85a626f11e6887f851ed21c07103274ad6de1822b454b7b44c7647898b4"
+  },
+  {
+   "ring": "R7_020",
+   "spec": "0076_R7_020.json",
+   "payload_sha256": "75dce4b11313cd6edac21de4096b7010e88d305f686c897cd4f6d7ab11478e70"
+  },
+  {
+   "ring": "R7_027",
+   "spec": "0080_R7_027.json",
+   "payload_sha256": "a9457b11f593d50e69575497f23650a97e258e5b3609970a3b6bf3e5f49fa9a1"
+  },
+  {
+   "ring": "R7_028",
+   "spec": "0083_R7_028.json",
+   "payload_sha256": "e947829f49564d158451b7e9812c2af5ba751e6b6b5ea0fa4d25c6dda4a2db1b"
+  },
+  {
+   "ring": "R7_029",
+   "spec": "0090_R7_029.json",
+   "payload_sha256": "2801e5113018ac5781b9fb370fa199bddd7302c1b6ffc066bfac98a388a40696"
+  },
+  {
+   "ring": "R7_037",
+   "spec": "0077_R7_037.json",
+   "payload_sha256": "9287d841573c133ebe3480dbd2bd1f1caeeddb0345fd8f563f12e6cd07f08bc2"
+  },
+  {
+   "ring": "R7_038",
+   "spec": "0081_R7_038.json",
+   "payload_sha256": "fa0e6efaef56290f348b09f2dd98e653b41331793bb3ed18854aef6ad925f3dd"
+  }
+ ]
+}

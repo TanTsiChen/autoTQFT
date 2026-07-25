@@ -20,8 +20,8 @@
 #
 # Trust: committed exact arithmetic over Rational{BigInt} -- same tier as the checkers.
 # A nonzero-constant reduced generator flags inconsistency, but the EMPTY theorem is
-# never issued here: the caller confirms on the (now tiny) reduced system through the
-# trusted engine path.
+# never issued here: the caller must emit and independently replay the elimination
+# trace plus a reduced-ideal membership identity under the C4 global-scope gate.
 module Presolve
 
 using ..SparsePolys

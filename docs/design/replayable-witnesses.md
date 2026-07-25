@@ -66,10 +66,14 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   or the Nemo cyclotomic field for hexagon claims). The witness stores only a sha256 of the
   canonically serialized generators; the replayer rebuilds them from N/F and must reproduce the
   hash — generators are never trusted input.
-  [Extension pending: the localized-completeness path (ring-pipeline.md, 2026-07-24,
-  implementation pending) introduces a NEW witness class — knife parameters + trace
-  hash-bound, with the replayer rebuilding the REDUCED ideal J deterministically rather
-  than the plain generator set — outside the current rebuild contract.]
+  **Localized EMPTY extension implemented (C4, 2026-07-24):** the witness carries the exact
+  knife trace in original variable indexing. The replayer independently validates every
+  elimination, binds all Laurent denominators to M1-backed units, reconstructs and hash-binds
+  the cleared reduced ideal `J`, and only then checks `1 in J` or `Lambda^s in J`. Global
+  NOCAT admission additionally records the concrete M1-pivot manifest and replays every
+  required non-M1 pivot-zero stratum; the two manifests must be unique, disjoint, and
+  exhaustive. The analogous reduced-ring positive-vdim witness remains the pending
+  localized-completeness increment.
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check

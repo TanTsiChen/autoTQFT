@@ -61,7 +61,7 @@ fermionic, non-semisimple, higher dimensions.
 | I.c | solver: partial data → certified completions (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings) |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | ✅ #44 CLOSED (2026-07-21): all lanes (N-only / N+F / full-data F_PRESENT / S,T-only Verlinde calibrated 46/46), v2 ingest with window stamps + gauge classes, inline S2 certificates + witnesses, budgeted campaign driver (spine/edges modes), durable evidence archiving; #45 clean-room replay pending (step 10) |
 | I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 🔄 ranks 1–7 SELF-ENUMERATED exact (1/2/4/10/16/39/43, corpus-reconciled), thread-parallel + partial-exhaustion certificates; rank 8–9 campaign = step 8 (#46) |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); #47 machinery COMPLETE + campaign-validated (217 hex certs, gen-3 strata 19/23, witness@v1 engine-free replays 353/353, all ingested as grades); coverage tails: W7 strata residue 4 rings + 18 hex TIMEOUTs |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification (slice → moduli); replayable witnesses (Singular exits the trust base); `kb/registry/profiles.json` + entry-level window stamps | 🔄 #48 ✅ (registry rules@0.1 + window stamps); C4 rules@0.2 writer + exact 24-ring no-ingest/whole-set-harvest manifest ready, activation waits for the frozen re-certification snapshot; #47 machinery COMPLETE + campaign-validated (217 hex certs, gen-3 strata 19/23, witness@v1 engine-free replays 353/353, all ingested as grades); coverage tails: W7 strata residue 4 rings + 18 hex TIMEOUTs |
 | I.g | multiplicity capability (equivalence@v2 re-key per ADR 0016 D6) | `docs/design/multiplicity.md` (D3.1-D3.5 stations; certificate route open pending the D3.4 mini-trial) | ⏳ (#49) — **genesis-blocking by ruling (2026-07-20): the first public release includes multiplicity** |
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -88,7 +88,11 @@ Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutatio
 from 12 to 20 broken entries — distinct counting from the I.b snapshot's "24 entries",
 which summed three findings including the GH pairing rows); the
 blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5_011 solved
-with braidings, 12 NOCAT theorems; the 75-ring unresolved tail = the named wall set,
+with braidings, 12 historical engine-cited NOCAT records; **C4 ruling 2026-07-24:**
+all 24 debug NOCAT records are non-definitive until global slice-plus-strata witnesses
+replay, and `coverage_audit` exposes that re-certification queue; the committed C4 manifest
+binds all 24 ring/spec/N-payload identities before a no-ingest snapshot campaign can launch);
+the 75-ring unresolved tail = the named wall set,
 64 TIMEOUT + 11 memory-wall RUNNER_ERROR, quarantined and routed to the knife line by the
 lead's 2026-07-23 stop ruling — full-std budget-doubling rejected, capabilities not
 compute); out-of-window rows awaiting per-row boundary annotation (the

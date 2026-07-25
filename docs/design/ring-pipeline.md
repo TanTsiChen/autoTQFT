@@ -54,12 +54,16 @@ tail: classifier verdicts -> R4 -> R3 (gauge-class kernel invariants -> spine de
 - **intake-DISPROVED** — the data violates an axiom of a layer it claims: not a well-defined
   object. Goes to the **annex/quarantine**, attributed to its source (search bug evidence /
   external-DB finding / report back to the human). Never product content.
-- **completion-EMPTY** — a valid based ring whose pentagon ideal is inconsistent (`dim = -1`):
-  a **theorem** ("this ring admits no categorification") and first-class **product** content.
-  *[OPEN (registered 2026-07-24, lead deliberating): whether and how this theorem migrates
-  to the knife lane's reduced ideal — a candidate derivation is on the ledger (T-ASYS4
-  seq 88), NOT ruled; until ruled, the knife lane issues NO empty theorem and NOCAT
-  candidates fall back to the full-system engine path.]*
+- **completion-EMPTY** — a valid based ring with a globally certified empty categorification
+  locus: a **theorem** ("this ring admits no categorification") and first-class **product**
+  content. An engine-side inconsistent pentagon ideal (`dim = -1`) is only the candidate that
+  starts this proof route.
+  **C4 ruling (lead, 2026-07-24; ledger T-ASYS4 seq 89):** `EMPTY` is admitted only from a
+  globally scoped, independently replayed no-completion certificate. A bare engine `dim=-1`,
+  msolve UNSAT, or presolve contradiction is candidate evidence and routes to `UNRESOLVED`;
+  only a certificate-capable branch materializes typed `PentagonEmptyCandidate` for admission.
+  No engine status is itself product evidence. The same rule applies to the historical
+  full-system lane and the knife lane.
 - **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
   (budget/frontier walls) are honest, resumable lanes — never silent drops.
 
@@ -90,8 +94,9 @@ branches counted by vdim), so the certificate MIGRATES to the reduced ring via t
    individually; a zero under a negative trace exponent marks the candidate spurious (V(J)
    minus V(J_sat) debris) and it is dropped, counted in the log, never certified.
 
-Implementation increment (pending): a presolve-aware `pentagon_completeness` path (build J in
-the reduced ring, saturate by the kept-unit product, vdim there); witnesses must additionally
+Implementation increment: the localized EMPTY witness/replayer has landed under C4 (below);
+the presolve-aware positive `pentagon_completeness` path remains pending (build J in the reduced
+ring, saturate by the kept-unit product, vdim there). Positive-completeness witnesses must also
 hash-bind the knife parameters + trace so the replayer rebuilds J deterministically. Trust
 ordering (corrected 2026-07-24 — an earlier phrasing wrongly called the engine count
 "trusted"): the trust terminus is the KNIFE-BOUND WITNESS REPLAY (the replayer rebuilds J
@@ -104,6 +109,49 @@ untrusted-corroboration — the repo-wide trust vocabulary, unchanged by the kni
 certificates still land. Known property, not a bug: knife floors are greedy-order-dependent
 (R3_003: 64->19 linear-only vs 64->27 with units enabled — different fixpoints, identical
 certified content), so the floor is an engineering number, never a semantic one.
+
+### C4: proof admission for localized EMPTY (ruled and implemented 2026-07-24)
+
+Write `I` for the UNGAUGED pentagon ideal, `U` for the M1-backed 1x1-block variables,
+`P` for the gauge pivots, `J` for the denominator-cleared reduced ideal, and `Lambda`
+for the product of the kept variables used by the localization. Two global proof routes
+are admissible:
+
+1. **Ungauged localized route:** replay `Lambda^s in J`. No gauge-stratum obligation remains.
+2. **Gauge-slice route (the current production route):**
+   - replay `1 in J`, or `Lambda^s in J` when saturation is required;
+   - pivots in `P intersect U` are nonzero by M1;
+   - for every pivot in `P minus U`, replay emptiness of the UNGAUGED
+     `{pentagon, pivot=0, bubble!=0}` locus. Bubble nondegeneracy is conservative but sound:
+     every genuine category lies in it.
+
+For the knife route the witness stores the exact elimination trace in original variable
+indexing. The replayer independently rebuilds the original generators from `N`, verifies every
+solitary-linear or M1-unit-binomial elimination, checks that every Laurent denominator is an M1
+unit, reconstructs and hash-binds `J`, then checks the membership identity. Thus a presolve
+contradiction may prove EMPTY only through the same replayed identity; the raw flag never
+promotes itself.
+
+The typed boundary is:
+
+- `PentagonSolved(solutions, evidence)`;
+- `PentagonEmptyCandidate(evidence, proof_context)`;
+- `PentagonProvedEmpty(global_proof)`;
+- `PentagonUnresolved(reason, evidence)`;
+- `PentagonInvalidRing(outcome, detail)`.
+
+`ring_result@v2` permits `pipeline_status=EMPTY` only with
+`pentagon.status=PROVED_EMPTY`, global scope, an exhaustive pivot partition, and replayed witness
+references. Python schema validation, KB ingest, spine minting, and the coverage audit each
+enforce the admission independently. Historical NOCAT records remain debug evidence but are not
+definitive coverage until re-certified under C4.
+
+The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep. The
+`c4_nocat_v1` manifest fixes all 24 ring/spec/N-payload identities and a serial resource
+envelope. `ops launch nocat` snapshots `HEAD` and runs with ingestion disabled. Harvest is
+refused unless all 24 current-contract artifacts are present exactly once and every witness hash,
+global pivot manifest, and N payload passes validation; only then does the single writer append
+rules@0.2 and upgrade the entries. Resume uses the same snapshot and run directory.
 
 ## Modes
 

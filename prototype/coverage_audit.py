@@ -14,8 +14,9 @@ fixtures only for the sets those cover.
 import glob
 import json
 import os
-import sqlite3
 import sys
+
+import db_schema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
@@ -26,6 +27,17 @@ def _set(name, total, definitive, deferred, unaccounted_items, note=""):
     return {"set": name, "total": total, "definitive": definitive, "deferred": deferred,
             "unaccounted": len(unaccounted_items),
             "unaccounted_sample": sorted(unaccounted_items)[:8], "note": note}
+
+
+def _nocat_admitted(entry):
+    grade = entry.get("grades", {}).get("no_categorification", {})
+    try:
+        db_schema.validate_nocat_grade(grade)
+    except Exception:                                      # noqa: BLE001
+        return False
+    window = entry.get("window", {})
+    return (window.get("ruleset") == "autotqft-rules@0.2" and
+            window.get("reach", {}).get("completeness") == "witnessed")
 
 
 def audit():
@@ -58,40 +70,73 @@ def audit():
     if prod and os.path.exists(os.path.join(prod, "..", "prod_specs", "campaign_manifest.json")):
         man = json.load(open(man_p))
         want = {r["ring"] for r in man["rings"]}
-        got_def, got_def_names, got_wall, leaks = 0, set(), 0, []
+        got_def_names, got_wall_names = set(), set()
         for fn in os.listdir(os.path.join(KB, "objects")):   # KB entries ARE definitive evidence
-            if fn.startswith(("SOLVED__R", "NOCAT__R")):     # (run artifacts may not outlive crashes;
-                rng = fn.replace(".json", "").split("__")[1] # the canon is the surviving record)
-                if rng in want and rng not in got_def_names:
-                    got_def += 1; got_def_names.add(rng)
+            if not fn.startswith(("SOLVED__R", "NOCAT__R")):
+                continue
+            rng = fn.replace(".json", "").split("__")[1]
+            if rng not in want:
+                continue
+            if fn.startswith("NOCAT__"):
+                entry = json.load(open(os.path.join(KB, "objects", fn)))
+                if not _nocat_admitted(entry):
+                    continue                             # historical engine-only NOCAT is not definitive
+            got_def_names.add(rng)
         for rr in glob.glob(os.path.join(prod, "*", "ring_result.json")):
             try:
-                doc = json.load(open(rr))
+                doc = db_schema.validate_ring_result(json.load(open(rr)))
             except Exception:                              # noqa: BLE001
                 continue
             st = doc.get("pipeline_status")
             ring = doc.get("ring")
             if st in ("OK", "EMPTY", "GATE_FAILED", "UNSUPPORTED"):
-                got_def += 1; got_def_names.add(ring)
+                got_def_names.add(ring)
             elif st in ("UNRESOLVED", "TIMEOUT_BUDGET"):
-                got_wall += 1; got_def_names.add(ring)
-        missing = want - got_def_names
-        out.append(_set("canon.production_rings", len(want), got_def, got_wall,
+                got_wall_names.add(ring)
+        qp = os.path.join(prod, "quarantine.jsonl")
+        if os.path.exists(qp):
+            for line in open(qp):
+                if line.strip():
+                    row = json.loads(line)
+                    if row.get("ring") in want and row.get("reason"):
+                        got_wall_names.add(row["ring"])
+        got_wall_names -= got_def_names
+        missing = want - got_def_names - got_wall_names
+        out.append(_set("canon.production_rings", len(want), len(got_def_names),
+                        len(got_wall_names),
                         sorted(missing),
-                        "TIMEOUT/UNRESOLVED = deferred (budget-retry wave); missing = in-flight or leak"))
+                        "set partition: proof-admitted results + named quarantine walls; no double count"))
 
-    # 4. KB entries vs spine membership
-    con = sqlite3.connect(os.path.join(KB, "index.sqlite"))
-    total = con.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
-    covered = con.execute("SELECT COUNT(DISTINCT entry_id) FROM spine_members").fetchone()[0]
-    f8 = {r[0] for r in con.execute(
-        "SELECT id FROM entries WHERE ring='FR_8_1_0_1' AND id NOT IN (SELECT entry_id FROM spine_members)")}
-    other = [r[0] for r in con.execute(
-        "SELECT id FROM entries WHERE ring!='FR_8_1_0_1' AND id NOT IN (SELECT entry_id FROM spine_members)")]
-    out.append(_set("kb.spine_membership", total, covered, len(f8), other,
-                    "FR_8_1_0_1 tail = deferred (W5 children-sharded mint); any OTHER uncovered entry is a leak"))
+    # 4. Product NOCAT proof admission (C4).  A filename or bare engine dim=-1 is not definitive.
+    nocat = []
+    admitted = []
+    for fn in sorted(glob.glob(os.path.join(KB, "objects", "NOCAT__*.json"))):
+        entry = json.load(open(fn))
+        nocat.append(entry["id"])
+        if _nocat_admitted(entry):
+            admitted.append(entry["id"])
+    out.append(_set("kb.nocat_proof_admission", len(nocat), len(admitted), 0,
+                    sorted(set(nocat) - set(admitted)),
+                    "global replayed no-completion certificate required by C4"))
 
-    # 5. S2 strata (23 ring targets) + hex (235 specs)
+    # 5. KB entries vs spine membership. Read the canonical text layer directly: index.sqlite is
+    # derived and may be absent or stale, so it cannot be the evidence source for a closure gate.
+    entries = {}
+    for fn in sorted(glob.glob(os.path.join(KB, "objects", "*.json"))):
+        entry = json.load(open(fn))
+        entries[entry["id"]] = entry
+    members = set()
+    for fn in sorted(glob.glob(os.path.join(KB, "spine", "*.json"))):
+        members.update(json.load(open(fn)).get("members", []))
+    covered_ids = set(entries) & members
+    uncovered = set(entries) - covered_ids
+    f8 = {eid for eid in uncovered if eid.split(":", 1)[-1].split("/", 1)[0] == "FR_8_1_0_1"}
+    other = sorted(uncovered - f8)
+    out.append(_set("kb.spine_membership", len(entries), len(covered_ids), len(f8), other,
+                    "canonical object/spine scan; FR_8_1_0_1 tail = deferred (W5 children-sharded "
+                    "mint); any OTHER uncovered entry is a leak"))
+
+    # 6. S2 strata (23 ring targets) + hex (235 specs)
     s2 = os.environ.get("S2_RESULTS", "")
     if s2 and os.path.exists(s2):
         rows = [json.loads(l) for l in open(s2) if l.strip()]

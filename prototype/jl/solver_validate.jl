@@ -47,17 +47,22 @@ function main(lo, hi)
             flush(stdout); continue
         end
         Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-        t = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
-        if sols isa Tuple && sols[1] === :INVALID_RING     # rung-0 gate fired: N is not a based ring
-            println(rpad(ring, 14), " INPUT_INVALID (", sols[2], ")")
-            _emit(Dict("ring" => ring, "outcome" => "INPUT_INVALID", "why" => sols[2]))
+        t = @elapsed outcome = Solve.solve_pentagon(labels, unit, Nc)
+        if outcome isa Solve.PentagonInvalidRing           # rung-0 gate fired: N is not a based ring
+            println(rpad(ring, 14), " INPUT_INVALID (", outcome.detail, ")")
+            _emit(Dict("ring" => ring, "outcome" => "INPUT_INVALID", "why" => outcome.detail))
             flush(stdout); continue
         end
-        if sols === nothing
-            println(rpad(ring, 14), " UNRESOLVED (not 0-dim / not triangular)  $(round(t, digits=1))s")
-            _emit(Dict("ring" => ring, "outcome" => "UNRESOLVED", "seconds" => round(t, digits = 2)))
+        if !(outcome isa Solve.PentagonSolved)
+            why = outcome isa Solve.PentagonUnresolved ? outcome.reason :
+                  outcome isa Solve.PentagonEmptyCandidate ? "empty candidate requires C4 certification" :
+                  "unexpected pentagon outcome"
+            println(rpad(ring, 14), " UNRESOLVED (", why, ")  $(round(t, digits=1))s")
+            _emit(Dict("ring" => ring, "outcome" => "UNRESOLVED", "why" => why,
+                       "seconds" => round(t, digits = 2)))
             flush(stdout); continue
         end
+        sols = outcome.solutions
         ncert = 0
         for (k, ft) in enumerate(sols)
             p = joinpath(ENV["SCRATCH"], "sv_$(ring)_$k.json")

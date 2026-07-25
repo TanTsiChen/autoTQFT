@@ -11,15 +11,18 @@ Verbs:
   status                          one pane: campaigns (live/exited, progress), audit, git
   launch <kind> <items...>        snapshot HEAD -> env from the committed manifest ->
                                   detached launch (+watchdogs) -> registry entry
-  campaign list | kill <id> | log <id> | resume <id> [--budget N] [--jobs N]
+  campaign list | kill <id> | log <id> | resume <id> [--budget N] [--jobs N] |
+           harvest <id>
                                   resume re-runs the SAME snapshot code on the SAME run
                                   dir (ring_pipeline's idempotent resume: terminal rings
                                   skipped, TIMEOUT/UNRESOLVED re-run) -- the retry-wave
                                   primitive; items come from the registry, never the
                                   committed ledger (machine-local paths stay local)
+                                  harvest is currently implemented for the two-phase C4
+                                  NOCAT campaign: whole-set validation precedes every KB write
   ship -m <msg> <files...>        privacy scan -> prepush suites -> add -> commit -> push,
-                                  with a serial lock (harvest stays with the kb-ingest
-                                  skill; an ops verb for it is planned, not implemented)
+                                  with a serial lock (general harvest remains with the
+                                  kb-ingest playbook; C4 NOCAT has the narrow verb above)
   audit                           the no-leak coverage audit
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED
@@ -79,17 +82,20 @@ def _sh(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 
 
-def _env_manifest(cid):
+def _env_manifest(cid, snapshot=None, snap_dir=None):
+    code_root = snap_dir or REPO
+    project = os.path.join(code_root, "prototype", "jl")
     env = dict(os.environ)
     env.update({
         "JULIA_DEPOT_PATH": os.path.join(WORK, "depot"),
-        "JULIA_VERIFY_PROJECT": os.path.join(REPO, "prototype", "jl"),
+        "JULIA_VERIFY_PROJECT": project,
         "KB_DIR": os.path.join(REPO, "kb"),
         "WITNESS_DIR": os.path.join(WORK, "wit_%s" % cid),
         "AUTOTQFT_DATA": os.path.dirname(WORK),
     })
-    r = _sh(["sh", os.path.join(REPO, "prototype", "jl", "latest_sysimage.sh"),
-             env["JULIA_VERIFY_PROJECT"], WORK])
+    if snapshot:
+        env["AUTOTQFT_CODE_SNAPSHOT"] = snapshot
+    r = _sh(["sh", os.path.join(project, "latest_sysimage.sh"), project, WORK])
     if r.stdout.strip():
         env["JULIA_SYSIMAGE"] = r.stdout.strip()
     return env
@@ -131,44 +137,92 @@ def cmd_status(args):
 
 
 def cmd_launch(args):
-    sha = _sh(["git", "-C", REPO, "rev-parse", "--short", "HEAD"]).stdout.strip()
-    cid = "%s-%s-%d" % (args.kind, sha, int(time.time()) % 100000)
+    items = list(args.items)
+    manifest_rel = None
+    nocat_spec_dir = None
+    jobs, budget, mem_envelope = args.jobs, args.budget, args.mem_envelope_gb
+    if args.kind == "nocat":
+        if len(args.items) != 2:
+            raise SystemExit("nocat launch requires: <committed-manifest.json> <spec-dir>")
+        manifest = os.path.realpath(args.items[0] if os.path.isabs(args.items[0])
+                                    else os.path.join(REPO, args.items[0]))
+        try:
+            inside = os.path.commonpath([REPO, manifest]) == REPO
+        except ValueError:
+            inside = False
+        if not inside:
+            raise SystemExit("REFUSED: NOCAT manifest must live inside the repository")
+        manifest_rel = os.path.relpath(manifest, REPO)
+        committed = _sh(["git", "-C", REPO, "cat-file", "-e",
+                         "HEAD:%s" % manifest_rel]).returncode == 0
+        if not committed:
+            raise SystemExit("REFUSED: NOCAT manifest is not present in HEAD; freeze the code "
+                             "and manifest before campaign launch")
+        nocat_spec_dir = args.items[1]
+
+    sha = _sh(["git", "-C", REPO, "rev-parse", "HEAD"]).stdout.strip()
+    cid = "%s-%s-%d" % (args.kind, sha[:8], int(time.time()) % 100000)
     snap = os.path.join(WORK, "snap_%s" % cid)
     os.makedirs(snap, exist_ok=True)
     tar = subprocess.Popen(["git", "-C", REPO, "archive", "HEAD", "prototype", "kb/registry"],
                            stdout=subprocess.PIPE)
     subprocess.run(["tar", "-x", "-C", snap], stdin=tar.stdout, check=True)
     tar.wait()
+    if args.kind == "nocat":
+        snap_manifest = os.path.join(snap, manifest_rel)
+        man = json.load(open(snap_manifest))
+        resolved = _sh([
+            sys.executable, os.path.join(snap, "prototype", "nocat_recert.py"),
+            "resolve", "--manifest", snap_manifest, "--spec-dir", nocat_spec_dir,
+        ])
+        if resolved.returncode != 0:
+            raise SystemExit("NOCAT manifest resolution failed from the frozen snapshot: %s" %
+                             (resolved.stderr or resolved.stdout).strip()[-500:])
+        items = [line for line in resolved.stdout.splitlines() if line.strip()]
+        policy = man["execution"]
+        jobs = int(policy["jobs"])
+        budget = int(policy["budget_seconds"])
+        mem_envelope = float(policy["mem_envelope_gb"])
     rundir = os.path.join(WORK, "run_%s" % cid)
     os.makedirs(rundir, exist_ok=True)
     log = os.path.join(rundir, "campaign.log")
     if args.kind == "production":
         inner = [sys.executable, os.path.join(snap, "prototype", "ring_pipeline.py"),
-                 "--run", rundir, "--jobs", str(args.jobs), "--budget", str(args.budget)]
-        if args.mem_envelope_gb:
-            inner += ["--mem-envelope-gb", str(args.mem_envelope_gb)]
-        inner += args.items
+                 "--run", rundir, "--jobs", str(jobs), "--budget", str(budget)]
+        if mem_envelope:
+            inner += ["--mem-envelope-gb", str(mem_envelope)]
+        inner += items
+    elif args.kind == "nocat":
+        inner = [sys.executable, os.path.join(snap, "prototype", "ring_pipeline.py"),
+                 "--run", rundir, "--jobs", str(jobs), "--budget", str(budget),
+                 "--no-ingest"]
+        if mem_envelope:
+            inner += ["--mem-envelope-gb", str(mem_envelope)]
+        inner += items
     elif args.kind in ("s2-ring", "s2-hex", "s2-spine", "s2-edges"):
         mode = args.kind.split("-", 1)[1]
         inner = [sys.executable, os.path.join(snap, "prototype", "s2_campaign.py"),
                  "--mode", mode, "--results", os.path.join(rundir, "results.jsonl"),
                  "--code", os.path.join(snap, "prototype"),
-                 "--jobs", str(args.jobs), "--budget", str(args.budget)]
-        if args.mem_envelope_gb:
-            inner += ["--mem-envelope-gb", str(args.mem_envelope_gb)]
-        inner += args.items
+                 "--jobs", str(jobs), "--budget", str(budget)]
+        if mem_envelope:
+            inner += ["--mem-envelope-gb", str(mem_envelope)]
+        inner += items
     else:
         raise SystemExit("unknown campaign kind %s" % args.kind)
-    env = _env_manifest(cid)
+    env = _env_manifest(cid, sha, snap)
     with open(log, "w") as lf:
         proc = subprocess.Popen(inner, env=env, stdout=lf, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)   # detached
     reg = _reg()
     reg["campaigns"][cid] = {"kind": args.kind, "pid": proc.pid, "snapshot": sha,
                              "snap_dir": snap, "run_dir": rundir, "log": log,
-                             "n_items": len(args.items), "items": args.items,
-                             "budget": args.budget,
-                             "jobs": args.jobs, "launched": int(time.time())}
+                             "n_items": len(items), "items": items,
+                             "budget": budget, "jobs": jobs,
+                             "mem_envelope_gb": mem_envelope,
+                             "launched": int(time.time())}
+    if manifest_rel:
+        reg["campaigns"][cid]["manifest_rel"] = manifest_rel
     _save(reg)
     print("launched %s pid=%d snapshot=%s run=%s" % (cid, proc.pid, sha, rundir))
 
@@ -198,8 +252,8 @@ def cmd_campaign(args):
         if _alive(c["pid"]):
             raise SystemExit("REFUSED: campaign %s is still live (pid %s)"
                              % (args.id, c["pid"]))
-        if c["kind"] != "production":
-            raise SystemExit("resume is implemented for production campaigns only "
+        if c["kind"] not in ("production", "nocat"):
+            raise SystemExit("resume is implemented for production/NOCAT campaigns only "
                              "(the s2 drivers own their own resume semantics)")
         items = c.get("items")
         if not items:
@@ -211,8 +265,13 @@ def cmd_campaign(args):
         inner = [sys.executable,
                  os.path.join(c["snap_dir"], "prototype", "ring_pipeline.py"),
                  "--run", c["run_dir"], "--jobs", str(jobs),
-                 "--budget", str(budget)] + items
-        env = _env_manifest(args.id)
+                 "--budget", str(budget)]
+        if c["kind"] == "nocat":
+            inner.append("--no-ingest")
+        if c.get("mem_envelope_gb"):
+            inner += ["--mem-envelope-gb", str(c["mem_envelope_gb"])]
+        inner += items
+        env = _env_manifest(args.id, c["snapshot"], c["snap_dir"])
         with open(c["log"], "a") as lf:
             proc = subprocess.Popen(inner, env=env, stdout=lf,
                                     stderr=subprocess.STDOUT,
@@ -222,6 +281,22 @@ def cmd_campaign(args):
         _save(reg)
         print("resumed %s pid=%d budget=%d run=%s" % (args.id, proc.pid, budget,
                                                       c["run_dir"]))
+    elif args.action == "harvest":
+        c = reg["campaigns"][args.id]
+        if _alive(c["pid"]):
+            raise SystemExit("REFUSED: campaign %s is still live (pid %s)" %
+                             (args.id, c["pid"]))
+        if c["kind"] != "nocat" or not c.get("manifest_rel"):
+            raise SystemExit("harvest is currently implemented for NOCAT campaigns only")
+        manifest = os.path.join(c["snap_dir"], c["manifest_rel"])
+        cmd = [sys.executable,
+               os.path.join(c["snap_dir"], "prototype", "nocat_recert.py"),
+               "harvest", "--manifest", manifest, "--run", c["run_dir"]]
+        r = subprocess.run(cmd, env=_env_manifest(args.id, c["snapshot"], c["snap_dir"]),
+                           capture_output=True, text=True)
+        print((r.stdout + r.stderr).strip())
+        if r.returncode != 0:
+            raise SystemExit(r.returncode)
 
 
 def cmd_ship(args):
@@ -362,7 +437,7 @@ def main():
     p.add_argument("--jobs", type=int, default=2); p.add_argument("--budget", type=int, default=3600)
     p.add_argument("--mem-envelope-gb", type=float, default=6)
     p = sub.add_parser("campaign")
-    p.add_argument("action", choices=["list", "kill", "log", "resume"])
+    p.add_argument("action", choices=["list", "kill", "log", "resume", "harvest"])
     p.add_argument("id", nargs="?")
     p.add_argument("--budget", type=int); p.add_argument("--jobs", type=int)
     p = sub.add_parser("ship")

@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import sys
+from copy import deepcopy
 
 import jsonschema
 
@@ -30,7 +31,8 @@ EVENTS = os.path.join(KB, "events.jsonl")
 # the released rule-set this writer stamps into every v2 window; MUST match the registry's
 # `current` (the registry is part of the KB canon -- a missing registry is a hard error, and a
 # drifted one means code and canon disagree about the guarantee vocabulary: fail loudly).
-RULESET = "autotqft-rules@0.1"
+RULESET = "autotqft-rules@0.2"
+PREVIOUS_RULESET = "autotqft-rules@0.1"
 
 
 def _registry_current():
@@ -40,6 +42,92 @@ def _registry_current():
         raise RuntimeError("registry current=%s != writer RULESET=%s (release the rule-set "
                            "before ingesting under it)" % (cur, RULESET))
     return cur
+
+
+def release_c4_ruleset():
+    """Mechanically append and activate rules@0.2 after the C4 human ruling.
+
+    Existing rule-set definitions are immutable. The new release inherits 0.1 and adds the
+    no-categorification proof-admission contract; intent/completion events bracket the atomic
+    registry replacement. Run this writer from the frozen code snapshot used by the campaign.
+    """
+    path = os.path.join(KB, "registry", "profiles.json")
+    reg = json.load(open(path))
+    old = reg.get("rulesets", {}).get(PREVIOUS_RULESET)
+    if old is None:
+        raise RuntimeError("cannot release %s: missing predecessor %s" %
+                           (RULESET, PREVIOUS_RULESET))
+    new = deepcopy(old)
+    new["proof_admission"] = {
+        "no_categorification": {
+            "version": "C4@v1",
+            "scope": "all_categorifications",
+            "routes": ["ungauged_localized", "gauge_slice_plus_strata"],
+            "requirements": [
+                "independently replayed emptiness identity",
+                "exhaustive M1-versus-explicit-pivot partition",
+                "replayed witness for every non-M1 pivot-zero stratum",
+            ],
+            "engine_empty_is_candidate_only": True,
+        }
+    }
+    related = []
+    if os.path.exists(EVENTS):
+        for line in open(EVENTS):
+            if line.strip():
+                event = json.loads(line)
+                if (event.get("from") == PREVIOUS_RULESET and
+                        event.get("to") == RULESET and
+                        event.get("op") in ("release-ruleset.intent", "release-ruleset")):
+                    related.append(event)
+    completed = [e for e in related if e["op"] == "release-ruleset"]
+    pending = [e for e in related if e["op"] == "release-ruleset.intent" and
+               not any(d["seq"] == e["seq"] for d in completed)]
+    existing = reg.get("rulesets", {}).get(RULESET)
+    if existing is not None:
+        if existing != new:
+            raise RuntimeError("%s already exists with different immutable content" % RULESET)
+        if reg.get("current") != RULESET:
+            raise RuntimeError("%s exists but is not current; registry state is inconsistent" %
+                               RULESET)
+        if not completed:
+            if not pending:
+                raise RuntimeError("%s is current without a writer intent event" % RULESET)
+            event = dict(pending[-1])
+            event["op"] = "release-ruleset"
+            with open(EVENTS, "a") as fh:
+                fh.write(json.dumps(event, sort_keys=True) + "\n")
+            print("release-ruleset: recovered completion event for %s (event seq %d)" %
+                  (RULESET, event["seq"]))
+            return
+        print("release-ruleset: %s already current (idempotent, no event)" % RULESET)
+        return
+    if reg.get("current") != PREVIOUS_RULESET:
+        raise RuntimeError("cannot release %s from registry current=%s" %
+                           (RULESET, reg.get("current")))
+
+    if pending:
+        event = dict(pending[-1])
+        seq = event["seq"]
+    else:
+        seq = _next_seq()
+        event = {"seq": seq, "op": "release-ruleset.intent",
+                 "from": PREVIOUS_RULESET, "to": RULESET,
+                 "basis": "C4 lead ruling, task ledger T-ASYS4 seq 89"}
+        with open(EVENTS, "a") as fh:
+            fh.write(json.dumps(event, sort_keys=True) + "\n")
+    reg["rulesets"][RULESET] = new
+    reg["current"] = RULESET
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(reg, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    os.replace(tmp, path)
+    event["op"] = "release-ruleset"
+    with open(EVENTS, "a") as fh:
+        fh.write(json.dumps(event, sort_keys=True) + "\n")
+    print("release-ruleset: %s -> %s (event seq %d)" %
+          (PREVIOUS_RULESET, RULESET, seq))
 
 
 def _window(rung, completeness, engine_stack, engine_pin, outcome="full", budget_s=None):
@@ -73,7 +161,40 @@ def _run_pin(path, note):
             "note": note}
 
 
+def _nocat_proof_grade(doc, result_path):
+    """Defense-in-depth admission for product NOCAT: schema semantics already require a global,
+    replayed proof; ingest additionally binds every referenced witness to bytes inside this run
+    artifact.  Returns the compact KB grade."""
+    proof = doc["pentagon"]["proof"]
+    base = os.path.realpath(os.path.dirname(result_path))
+    refs = [proof["slice"]["witness"]]
+    refs += [r["witness"] for r in proof["strata"]["strata"]]
+    clean = []
+    for ref in refs:
+        path = os.path.realpath(os.path.join(base, ref["file"]))
+        if os.path.commonpath([base, path]) != base or not os.path.isfile(path):
+            raise ValueError("NOCAT witness is missing or escapes the run artifact")
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if digest != ref["sha256"]:
+            raise ValueError("NOCAT witness sha256 mismatch: %s" % ref["file"])
+        clean.append({"file": ref["file"], "sha256": digest, "kind": "empty",
+                      "replayed": True})
+    strata = proof["strata"]
+    return {
+        "scope": proof["scope"], "route": proof["route"], "replayed": True,
+        "pivots": strata["pivots"], "m1_pivots": strata["m1_pivots"],
+        "strata_pivots": strata["strata_pivots"],
+        "m1": list(strata["m1"]),
+        "strata": [r["pivot"] for r in strata["strata"]],
+        "slice_witness": clean[0], "strata_witnesses": clean[1:]
+    }
+
+
 def _save_entry(fn, e):
+    if (e.get("classification", {}).get("type") == "no_categorification" and
+            e.get("window", {}).get("ruleset") == RULESET):
+        import db_schema
+        db_schema.validate_nocat_grade(e.get("grades", {}).get("no_categorification"))
     jsonschema.validate(e, KB_SCHEMA_V2 if e.get("schema") == "kb-entry@v2" else KB_SCHEMA)
     with open(os.path.join(KB, "objects", fn), "w") as fh:
         json.dump(e, fh, indent=1, sort_keys=True)
@@ -299,12 +420,13 @@ _ENGINE_PIN = "prototype/jl Project+Manifest"
 
 
 def ingest_ring_result(result_path, specs_dir):
-    """The ring_pipeline tail: ONE ring_result@v1 artifact -> KB.  Native artifact consumption (the
+    """The ring_pipeline tail: ONE current ring_result@v2 artifact -> KB. Native artifact consumption (the
     mechanization rule: no log parsing in the production path).  Creates SOLVED parents for certified
     F-classes (gauge class recorded), attaches the R4 completeness grade, creates braided CHILD
     entries per classified braiding (normalized: R payload + parent-F sha256), and mints a NOCAT
-    theorem entry for a definitive EMPTY (dim=-1: the ring admits no categorification -- product
-    content, not a failure).  PLAN-THEN-COMMIT: the change set is computed first; a no-op ingest
+    theorem entry only for a C4-admitted EMPTY carrying a globally scoped, independently replayed
+    no-completion certificate. A bare engine dim=-1 is never ingestible product evidence.
+    PLAN-THEN-COMMIT: the change set is computed first; a no-op ingest
     writes NO events (idempotent resume stays noise-free), and when there IS work the intent event
     still precedes every object write (intent-first preserved).  NOT concurrency-safe: callers
     serialize (ring_pipeline ingests from its main thread only)."""
@@ -315,7 +437,7 @@ def ingest_ring_result(result_path, specs_dir):
     if status not in ("OK", "EMPTY"):
         print("ingest-ring-result: %s is %s -- nothing to ingest" % (ring, status))
         return
-    run = _run_pin(result_path, "ring_pipeline single-ring artifact (ring_result@v1)")
+    run = _run_pin(result_path, "ring_pipeline single-ring artifact (ring_result@v2)")
     objdir = os.path.join(KB, "objects")
     plan = {}                                              # filename -> entry (insertion-ordered)
     changed = []
@@ -323,26 +445,49 @@ def ingest_ring_result(result_path, specs_dir):
            if k in ("corpus", "git_sha", "spec_sha256")}   # only schema-known source fields pass through
 
     if status == "EMPTY":
+        proof_grade = _nocat_proof_grade(doc, result_path)
         fn = "NOCAT__%s.json" % ring
-        if not os.path.exists(os.path.join(objdir, fn)):
+        path = os.path.join(objdir, fn)
+        if not os.path.exists(path):
             pay, psha = _payload(doc["object"])
             entry = {
                 "schema": "kb-entry@v2", "id": "NOCAT:%s" % ring, "phase": "debug",
                 "spine_id": None, "gauge_class": None,
                 "classification": {"type": "no_categorification", "profile": "fusion_cat@v1",
-                                   "detail": "pentagon ideal inconsistent (Singular dim = -1): this based "
-                                             "ring admits NO categorification (definitive theorem)"},
-                "grades": {},
-                "window": _window("fusion_cat", "engine",
-                                  "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline", _ENGINE_PIN,
+                                   "detail": "global no-completion certificate replayed: this based "
+                                             "ring admits no categorification in the declared scope"},
+                "grades": {"no_categorification": proof_grade},
+                "window": _window("fusion_cat", "witnessed",
+                                  "Solve + Witness replay via ring_pipeline", _ENGINE_PIN,
                                   budget_s=doc.get("budget_s")),
-                "provenance": {"f_r_origin": "none"},
+                "provenance": {"f_r_origin": "none", "proof_artifact": run},
                 "payload": pay, "payload_sha256": psha,
             }
             if src:
                 entry["provenance"]["source"] = src
             plan[fn] = entry
             changed.append(entry["id"])
+        else:
+            entry = json.load(open(path))
+            old = entry.get("grades", {}).get("no_categorification")
+            if old != proof_grade or entry.get("window", {}).get("reach", {}).get("completeness") != "witnessed":
+                entry["classification"] = {
+                    "type": "no_categorification", "profile": "fusion_cat@v1",
+                    "detail": "global no-completion certificate replayed: this based ring admits "
+                              "no categorification in the declared scope"
+                }
+                entry.setdefault("grades", {})["no_categorification"] = proof_grade
+                entry["window"] = _window("fusion_cat", "witnessed",
+                                          "Solve + Witness replay via ring_pipeline", _ENGINE_PIN,
+                                          budget_s=doc.get("budget_s"))
+                entry.setdefault("provenance", {})["proof_artifact"] = run
+                entry.setdefault("history", []).append({
+                    "seq": None, "changed": [
+                        "classification", "grades.no_categorification", "window", "provenance.proof_artifact"
+                    ], "run": run
+                })
+                plan[fn] = entry
+                changed.append(entry["id"])
     elif doc.get("pentagon", {}).get("status") == "FULL_DATA":
         # F_PRESENT full-data lane (step 5): an externally supplied, LADDER-VERIFIED (N,F,R)
         # becomes parent+child entries -- provenance f_r_origin=external_verified carries the
@@ -577,7 +722,7 @@ def ingest_ring_result(result_path, specs_dir):
 
 def ingest_braidings(log_path, outdir):
     """RETIRED TRANSITIONAL BRIDGE (2026-07-21): parses a hexagon sweep LOG -- the pre-JSONL era's
-    data carrier.  All forward ingestion goes through ingest_ring_result (native ring_result@v1
+    data carrier.  All forward ingestion goes through ingest_ring_result (native ring_result@v2
     artifacts); this command remains ONLY to replay the archived historical sweeps and warns on
     use.  Original semantics: braided-object CHILD entries per (parent, Rk) -- classification +
     twist from the sweep log, R payload from the emitted spec, parent F referenced by sha256;
@@ -660,9 +805,13 @@ def ingest_braidings(log_path, outdir):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 2 and sys.argv[1] == "release-c4-ruleset":
+        release_c4_ruleset()
+        raise SystemExit(0)
     if len(sys.argv) < 3:
         print("usage: kb_ingest.py r4|families <artifact.json> | braidings <sweep.log> <outdir> | "
-              "ring-result <ring_result.json> <specs_dir>"); raise SystemExit(2)
+              "ring-result <ring_result.json> <specs_dir> | release-c4-ruleset")
+        raise SystemExit(2)
     cmd = sys.argv[1]
     if cmd == "r4":
         ingest_r4(sys.argv[2])

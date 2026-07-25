@@ -2,7 +2,7 @@
 
 intake spec@v1 (partial layers OK: N-only / N+F / N+F+R) -> schema gate -> jl/ring_runner.jl (rung-0
 gate, verify present layers, solve missing ones, certify every proposal, R4, gauge classes, classify
-every braiding; ONE in-process Julia run per ring) -> ring_result@v1 validation -> route
+every braiding; ONE in-process Julia run per ring) -> ring_result@v2 validation -> route
 (quarantine | KB ingest) -> run summary.  Data plane only: no human/LLM connective tissue anywhere
 (the mechanization ruling); anomalies FLAG-AND-CONTINUE into quarantine.jsonl, never a halt.
 

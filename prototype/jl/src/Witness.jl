@@ -117,7 +117,8 @@ magnitude cheaper than the full one, and SOUNDNESS is untouched: the in-engine i
 plus the engine-free replay validate the certificate regardless of GB completeness)."""
 function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String,
                     gauge_fixed::Bool = false, pivot_index = nothing, K = nothing,
-                    conductor::Int = 1, degBound = nothing)
+                    conductor::Int = 1, degBound = nothing,
+                    context_extra = Dict{String,Any}())
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
@@ -162,15 +163,38 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         iszero(c) || (sr[string(i)] = ser_poly(sing2sp(c, nv, conv, T)))
     end
     fsp = [sing2sp(g, nv, conv, T) for g in gens]
+    context = Dict{String,Any}("system" => system, "gauge_fixed" => gauge_fixed,
+                               "pivot_index" => pivot_index)
+    for (k, v) in context_extra
+        context[String(k)] = v
+    end
     doc = Dict{String,Any}(
         "schema" => "witness@v1", "ordering" => "degrevlex", "nvars" => nv,
         "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
         "n_gens" => length(gens), "gens_sha256" => gens_sha(fsp),
-        "context" => Dict{String,Any}("system" => system, "gauge_fixed" => gauge_fixed,
-                                      "pivot_index" => pivot_index),
+        "context" => context,
         "bub" => ser_poly(sing2sp(b, nv, conv, T)), "s" => s,
         "cofactors" => [sr], "claim" => Dict{String,Any}("kind" => "empty"))
     _write(path, doc)
+end
+
+"""Emit an emptiness witness for the presolve-reduced ideal.  The witness carries the exact
+elimination trace in ORIGINAL variable indexing; replay reconstructs the original pentagon
+generators, validates every elimination independently, rebuilds the cleared reduced ideal, and
+only then checks the localized membership identity."""
+function emit_localized_empty(path, R, gens; lambda, trace, kept, units,
+                              gauge_fixed::Bool, saturation::String, smax::Int = 16)
+    rows = [Dict{String,Any}("variable" => i, "expression" => ser_poly(expr))
+            for (i, expr) in trace]
+    tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
+    emit_empty(path, R, gens; bub = saturation == "localization" ? lambda : one(R),
+               smax = smax, system = "pentagon_localized", gauge_fixed = gauge_fixed,
+               context_extra = Dict{String,Any}(
+                   "original_nvars" => (isempty(trace) ? length(kept) : trace[1][2].nv),
+                   "kept_indices" => collect(Int, kept),
+                   "unit_indices" => sort!(collect(Int, units)),
+                   "trace" => rows, "trace_sha256" => tsha,
+                   "saturation_element" => saturation))
 end
 
 # ---- sparse rebuilders (the replayer's INDEPENDENT reconstruction of the generators from N/F) ----
@@ -282,6 +306,168 @@ function _field_of(doc)
     (K, N)
 end
 
+# ---- independent replay of the presolve elimination trace (dense Laurent SPoly form) ----
+
+_spterm(nv::Int, e::Vector{Int}, c::T) where {T} =
+    iszero(c) ? spzero(T, nv) : SPoly{T}(nv, Dict{Vector{Int},T}(copy(e) => c))
+
+function _lpow(p::SPoly{T}, n::Int) where {T}
+    n >= 0 || error("negative polynomial power in localized trace replay")
+    out = spconst(p.nv, one(T))
+    base = p
+    k = n
+    while k > 0
+        isodd(k) && (out *= base)
+        k >>= 1
+        k > 0 && (base *= base)
+    end
+    out
+end
+
+"""All mathematically admissible expressions `x_i = q` exposed by one current generator under
+the two presolve rules.  Engineering guards and greedy order are deliberately absent: replay
+checks the exact transformation, not the proposal strategy."""
+function _trace_candidates(p::SPoly{T}, i::Int, units::Set{Int}) where {T}
+    ts = collect(p.terms)
+    out = SPoly{T}[]
+    # Rule 1: c*x_i + rest = 0, with x_i absent from rest.
+    for (j, (e, c)) in enumerate(ts)
+        (e[i] == 1 && count(!iszero, e) == 1) || continue
+        all(k == j || ts[k][1][i] == 0 for k in eachindex(ts)) || continue
+        rest = spzero(T, p.nv)
+        for (k, (er, cr)) in enumerate(ts)
+            k == j || (rest += _spterm(p.nv, er, cr))
+        end
+        push!(out, spconst(p.nv, -inv(c)) * rest)
+    end
+    # Rule 2: c1*x_i*u + c2*v = 0, with u a Laurent monomial in M1 units.
+    if length(ts) == 2
+        for j in 1:2
+            e1, c1 = ts[j]; e2, c2 = ts[3 - j]
+            (e1[i] == 1 && e2[i] == 0) || continue
+            all(v == i || e1[v] == 0 || v in units for v in eachindex(e1)) || continue
+            er = e2 .- e1
+            er[i] += 1
+            push!(out, _spterm(p.nv, er, -c2 / c1))
+        end
+    end
+    unique(out)
+end
+
+"Exact Laurent substitution x_i := q; a negative occurrence of x_i is not an admissible step."
+function _lsubst(p::SPoly{T}, i::Int, q::SPoly{T}) where {T}
+    out = spzero(T, p.nv)
+    for (e, c) in p.terms
+        e[i] >= 0 || return nothing
+        rest = copy(e); k = rest[i]; rest[i] = 0
+        out += _spterm(p.nv, rest, c) * _lpow(q, k)
+    end
+    out
+end
+
+"Clear every negative exponent by one monomial multiplication, matching Presolve._clear_denoms."
+function _clear_laurent(p::SPoly{T}) where {T}
+    iszero(p) && return p
+    shift = zeros(Int, p.nv)
+    for e in keys(p.terms), i in eachindex(e)
+        e[i] < 0 && (shift[i] = max(shift[i], -e[i]))
+    end
+    all(iszero, shift) && return p
+    _spterm(p.nv, shift, one(T)) * p
+end
+
+function _compact(p::SPoly{T}, kept::Vector{Int}) where {T}
+    gone = setdiff(1:p.nv, kept)
+    all(all(e[i] == 0 for i in gone) for e in keys(p.terms)) || return nothing
+    d = Dict{Vector{Int},T}()
+    for (e, c) in p.terms
+        d[e[kept]] = c
+    end
+    SPoly{T}(length(kept), d)
+end
+
+function _replay_localized_pentagon(doc, labels, unit, Nc)
+    ctx = doc["context"]
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
+    keys, nv, _, _, gens = _pentagon_sparse(labels, unit, Nc, Bool(ctx["gauge_fixed"]))
+    checks["binding_original_nvars"] = (nv == Int(ctx["original_nvars"]))
+    checks["binding_reduced_nvars"] = (Int(doc["nvars"]) == length(ctx["kept_indices"]))
+    (checks["binding_original_nvars"] && checks["binding_reduced_nvars"]) || return out(false)
+
+    rows = ctx["trace"]
+    checks["binding_trace_sha256"] =
+        SHA.bytes2hex(SHA.sha256(Solve._cjson(rows))) == ctx["trace_sha256"]
+    checks["binding_trace_sha256"] || return out(false)
+    trace = [(Int(r["variable"]), parse_poly(r["expression"], nv, nothing)) for r in rows]
+    eliminated = [i for (i, _) in trace]
+    kept = Int.(ctx["kept_indices"])
+    checks["binding_kept_indices"] =
+        (length(unique(eliminated)) == length(eliminated) &&
+         kept == sort!(collect(setdiff(Set(1:nv), Set(eliminated)))))
+    checks["binding_kept_indices"] || return out(false)
+
+    units = Set(Int.(ctx["unit_indices"]))
+    mathematical_units = Solve.m1_unit_keys(keys)
+    checks["binding_m1_units"] = issubset(units, mathematical_units)
+    checks["binding_m1_units"] || return out(false)
+    # Every Laurent denominator in the stored trace must be an independently known M1 unit.
+    denoms_ok = true
+    for (_, q) in trace, e in Base.keys(q.terms), j in eachindex(e)
+        if e[j] < 0 && !(j in units)
+            denoms_ok = false
+            break
+        end
+    end
+    checks["binding_trace_denominators"] = denoms_ok
+    checks["binding_trace_denominators"] || return out(false)
+
+    current = [g for g in gens if !iszero(g)]
+    steps_ok = true
+    for (i, q) in trace
+        (1 <= i <= nv && all(e[i] == 0 for e in Base.keys(q.terms))) ||
+            (steps_ok = false; break)
+        hit = findfirst(p -> any(c -> c == q, _trace_candidates(p, i, units)), current)
+        if hit === nothing
+            steps_ok = false
+            break
+        end
+        next = SPoly{Rational{BigInt}}[]
+        for (j, p) in enumerate(current)
+            j == hit && continue
+            p2 = _lsubst(p, i, q)
+            if p2 === nothing
+                steps_ok = false
+                break
+            end
+            iszero(p2) || push!(next, p2)
+        end
+        steps_ok || break
+        current = next
+    end
+    checks["trace_exact"] = steps_ok
+    steps_ok || return out(false)
+
+    compact = SPoly{Rational{BigInt}}[]
+    for p in current
+        q = _compact(_clear_laurent(p), kept)
+        q === nothing && return out(false)
+        iszero(q) || push!(compact, q)
+    end
+    reduced_nv = length(kept)
+    one_q = one(Rational{BigInt})
+    lambda = spconst(reduced_nv, one_q)
+    for (j, i) in enumerate(kept)
+        i in units && (lambda *= spvar(reduced_nv, j, one_q))
+    end
+    sat = String(ctx["saturation_element"])
+    checks["binding_saturation_mode"] = sat in ("none", "localization")
+    checks["binding_saturation_mode"] || return out(false)
+    rep = _replay(doc, compact, nothing; expected_bub = lambda)
+    merge!(checks, rep["checks"])
+    Dict{String,Any}("replayed" => Bool(rep["replayed"]), "checks" => checks)
+end
+
 """Replay a pentagon-system witness (R4 vdim / gauge-fixed emptiness / strata emptiness) against
 N ALONE: rebuilds the generators from (labels, unit, Nc) via the shared builder, appends the
 pivot variable for strata witnesses, rebuilds the bubble product independently, and runs the
@@ -290,6 +476,8 @@ from "engine: Singular" to "replayed: SparsePolys"."""
 function replay_pentagon(path::String, labels, unit, Nc)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
+    get(ctx, "system", "") == "pentagon_localized" &&
+        return _replay_localized_pentagon(doc, labels, unit, Nc)
     K, _ = _field_of(doc)
     K === nothing || return Dict{String,Any}("replayed" => false, "checks" =>
         Dict{String,Any}("binding_field" => "pentagon witness must be over QQ"))
@@ -301,6 +489,10 @@ function replay_pentagon(path::String, labels, unit, Nc)
         pi = Int(ctx["pivot_index"])
         gens = vcat(gens, [vars[pi]])
         expected_bub = Solve.bubble_product(labels, unit, Nc, U, spconst(nv, one(Rational{BigInt})))
+    elseif ctx["system"] == "pentagon_slice" &&
+           get(ctx, "saturation_element", "none") == "bubble"
+        expected_bub = Solve.bubble_product(labels, unit, Nc, U,
+                                            spconst(nv, one(Rational{BigInt})))
     end
     _replay(doc, gens, nothing; expected_bub = expected_bub)
 end

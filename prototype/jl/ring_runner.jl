@@ -2,7 +2,7 @@
 # ring_runner: the Julia loop body of ring_pipeline (docs/design/ring-pipeline.md) -- ONE ring end to
 # end IN PROCESS: rung-0 gate -> verify the PRESENT layers -> solve the MISSING layers (pentagon ->
 # certify each F -> R4 completeness -> gauge classes -> hexagons per certified F -> classify each R)
-# -> ONE ring_result@v1 artifact.  stdout is human narration only; ring_result.json is the data
+# -> ONE ring_result@v2 artifact.  stdout is human narration only; ring_result.json is the data
 # (mechanization rule: logs are never data carriers).
 # Lanes: N-only (solve both layers) | N+F (certify F, solve R) | N+F+R (verify-only ladder).
 # Usage: julia --project=<env> ring_runner.jl <intake-spec.json> <out_dir>
@@ -19,9 +19,13 @@ function main(specpath, outdir)
     labels = String.(j["labels"]); unit = String(j["unit"])
     Nd = Dict{Tuple{String,String,String},Int}()
     for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+    source = Dict{String,Any}(String(k) => v for (k, v) in
+                              get(j, "source", Dict{String,Any}()))
+    code_snapshot = get(ENV, "AUTOTQFT_CODE_SNAPSHOT", "")
+    isempty(code_snapshot) || (source["git_sha"] = code_snapshot)
     res = Dict{String,Any}(
-        "schema" => "ring_result@v1", "ring" => ring,
-        "source" => get(j, "source", Dict{String,Any}()),
+        "schema" => "ring_result@v2", "ring" => ring,
+        "source" => source,
         "object" => Dict("rank" => length(labels), "labels" => labels, "unit" => unit,
                          "N" => [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]),
         # advisory engineering telemetry (budget calibration / scaling curves / upgrade baselines);
@@ -76,7 +80,12 @@ function main(specpath, outdir)
                                      "verdict" => String(v[1]), "detail" => v[2],
                                      "twist_h" => get(data, "twist_h", nothing),
                                      "seconds" => round(tv, digits = 2)))
-        return emit(v[1] == :DISPROVED ? "GATE_FAILED" : "OK")
+        if v[1] == :DISPROVED
+            return emit("GATE_FAILED")
+        elseif v[1] in (:INPUT_INCOMPLETE, :UNRESOLVED, :UNSUPPORTED, :ERROR)
+            return emit("UNRESOLVED")                      # fail closed: incomplete is never OK
+        end
+        return emit("OK")
     end
 
     # ---- F layer: certify the given F, or solve the pentagon from N alone ----
@@ -94,19 +103,42 @@ function main(specpath, outdir)
         println("stage: pentagon solve start"); flush(stdout)
         hb("pentagon_solve", "start";
            engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular"))
-        ts = @elapsed sols = Solve.solve_pentagon(labels, unit, Nc)
+        ts = @elapsed outcome = Solve.solve_pentagon(labels, unit, Nc)
         hb("pentagon_solve", "done";
-           n = sols isa Union{Tuple,Nothing} ? -1 : length(sols))
-        if sols isa Tuple                                  # unreachable (gate passed) -- fail closed
-            res["pentagon"] = Dict("status" => "INVALID", "seconds" => round(ts, digits = 2))
+           n = outcome isa Solve.PentagonSolved ? length(outcome.solutions) : -1)
+        if outcome isa Solve.PentagonInvalidRing           # unreachable (gate passed) -- fail closed
+            res["pentagon"] = Dict("status" => "INVALID", "seconds" => round(ts, digits = 2),
+                                   "detail" => outcome.detail)
             return emit("GATE_FAILED")
-        elseif sols === nothing
-            res["pentagon"] = Dict("status" => "UNRESOLVED", "seconds" => round(ts, digits = 2))
+        elseif outcome isa Solve.PentagonUnresolved
+            res["pentagon"] = Dict("status" => "UNRESOLVED", "seconds" => round(ts, digits = 2),
+                                   "reason" => outcome.reason, "evidence" => outcome.evidence)
             return emit("UNRESOLVED")
-        elseif isempty(sols)
-            res["pentagon"] = Dict("status" => "EMPTY", "n_solutions" => 0, "seconds" => round(ts, digits = 2))
-            return emit("EMPTY")                           # definitive: NO categorification (a theorem)
+        elseif outcome isa Solve.PentagonEmptyCandidate
+            proofdir = joinpath(outdir, "nocat")
+            tc = @elapsed admitted = Solve.certify_no_categorification(
+                labels, unit, Nc, outcome, proofdir)
+            if admitted isa Solve.PentagonProvedEmpty
+                res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
+                                       "seconds" => round(ts, digits = 2),
+                                       "certificate_seconds" => round(tc, digits = 2),
+                                       "proof" => admitted.proof)
+                return emit("EMPTY")
+            end
+            res["pentagon"] = Dict(
+                "status" => "EMPTY_CANDIDATE", "seconds" => round(ts, digits = 2),
+                "certificate_seconds" => round(tc, digits = 2),
+                "candidate" => outcome.evidence,
+                "reason" => admitted isa Solve.PentagonUnresolved ?
+                            admitted.reason : "empty candidate did not pass C4 admission")
+            return emit("UNRESOLVED")
+        elseif outcome isa Solve.PentagonProvedEmpty
+            res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
+                                   "seconds" => round(ts, digits = 2), "proof" => outcome.proof)
+            return emit("EMPTY")
         end
+        outcome isa Solve.PentagonSolved || error("unknown pentagon outcome $(typeof(outcome))")
+        sols = outcome.solutions
         ncert = 0
         for (k, ft) in enumerate(sols)
             p = joinpath(outdir, "solved_$(ring)_$k.json")
@@ -117,7 +149,9 @@ function main(specpath, outdir)
                                          "verdict" => String(v[1]), "detail" => v[2]))
         end
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
-                               "n_certified" => ncert, "seconds" => round(ts, digits = 2))
+                               "n_certified" => ncert, "seconds" => round(ts, digits = 2),
+                               "solver_evidence" => outcome.evidence)
+        ncert > 0 || return emit("UNRESOLVED")
         wd = get(ENV, "WITNESS_DIR", "")                   # inline witness@v1 emission (step 5)
         wp = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "r4.json"))
         println("stage: R4 completeness start (", length(sols), " solutions)"); flush(stdout)

@@ -63,7 +63,9 @@ required-field table when it is released.
 
 Live contracts of record: the versioned schemas under `prototype/schemas/` — spec@v2
 (`db_schema.py` SPEC_V2/validate_spec_v2; spec@v1 remains for compatibility where stated,
-exact algebraic-number payloads realized), verdicts@v1, ring_result@v1, kb-entry@v2
-(`kb_entry_v2.schema.json`; kb-entry@v1 remains for compatibility where stated) —
+exact algebraic-number payloads realized), verdicts@v1, ring_result@v2
+(v1 remains historical-readable), kb-entry@v2
+(`kb_entry_v2.schema.json`, including the rules@0.2 C4 NOCAT proof-grade condition;
+kb-entry@v1 remains for compatibility where stated) —
 enforced producer-side and defensively consumer-side (ADR 0012 D3). This directory
 remains exploratory stubs.

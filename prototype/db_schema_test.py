@@ -34,6 +34,58 @@ def _verdicts():
         "FR_y__cat_1.json": {"verdict": "fusion", "detail": "no braiding data", "time": 0.1}}}
 
 
+def _ring_result_empty():
+    replay = {"replayed": True, "checks": {
+        "binding_gens_sha256": True, "binding_n_gens": True,
+        "binding_bub": True, "cofactor_identity_bub_s": True}}
+    w = {"file": "nocat/slice_empty.json", "kind": "empty", "sha256": "a" * 64}
+    return {
+        "schema": "ring_result@v2", "ring": "R4_999",
+        "object": {"rank": 4, "labels": ["1", "a", "b", "c"], "unit": "1", "N": []},
+        "gate": {"outcome": "PROVED", "detail": "based ring"},
+        "pipeline_status": "EMPTY",
+        "pentagon": {
+            "status": "PROVED_EMPTY", "n_solutions": 0, "seconds": 1.0,
+            "proof": {
+                "scope": "all_categorifications", "route": "gauge_slice_plus_strata",
+                "replayed": True, "candidate": {"engine": "Singular", "dim": -1},
+                "slice": {"witness": w, "replay": replay},
+                "strata": {
+                    "certified": True, "pivots": 1, "m1_pivots": 1,
+                    "strata_pivots": 0, "m1": ["a|a|a|a|a|a"], "strata": []
+                }
+            }
+        },
+        "f_classes": [], "braidings": [], "timings": {"total_seconds": 1.0}
+    }
+
+
+def _ring_result_solved():
+    return {
+        "schema": "ring_result@v2", "ring": "R2_999",
+        "object": {"rank": 2, "labels": ["1", "x"], "unit": "1", "N": []},
+        "gate": {"outcome": "PROVED", "detail": "based ring"},
+        "pipeline_status": "OK",
+        "pentagon": {
+            "status": "SOLVED", "n_solutions": 1, "n_certified": 1,
+            "seconds": 1.0, "solver_evidence": {"engine": "Singular"}
+        },
+        "f_classes": [{"k": 1, "spec": "solved.json", "verdict": "PROVED"}],
+        "braidings": [], "timings": {"total_seconds": 1.0}
+    }
+
+
+def _nocat_grade():
+    w = {"file": "nocat/slice_empty.json", "kind": "empty",
+         "sha256": "a" * 64, "replayed": True}
+    return {
+        "scope": "all_categorifications", "route": "gauge_slice_plus_strata",
+        "replayed": True, "pivots": 1, "m1_pivots": 1, "strata_pivots": 0,
+        "m1": ["a|a|a|a|a|a"], "strata": [],
+        "slice_witness": w, "strata_witnesses": [],
+    }
+
+
 def _rejects(doc, validate, why):
     try:
         validate(doc)
@@ -45,6 +97,9 @@ def _rejects(doc, validate, why):
 def main():
     DBS.validate_spec(_spec())                                     # positive
     DBS.validate_verdicts(_verdicts())
+    DBS.validate_ring_result(_ring_result_empty())
+    DBS.validate_ring_result(_ring_result_solved())
+    DBS.validate_nocat_grade(_nocat_grade())
 
     spec_negatives = [
         (lambda d: d.pop("F"), "spec missing F"),
@@ -94,7 +149,54 @@ def main():
     for mut, why in verdict_negatives:
         v = _verdicts(); mut(v); _rejects(v, DBS.validate_verdicts, why)
 
-    n = len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives)
+    ring_result_negatives = [
+        (lambda d: d["pentagon"].pop("proof"),
+         "EMPTY without a proof-admitted no-categorification certificate"),
+        (lambda d: d["pentagon"].__setitem__("status", "EMPTY_CANDIDATE"),
+         "engine empty candidate promoted to pipeline EMPTY"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"].__setitem__("replayed", False),
+         "EMPTY whose independent replay failed"),
+        (lambda d: d["pentagon"]["proof"]["strata"].__setitem__("pivots", 2),
+         "non-exhaustive pivot partition"),
+        (lambda d: d["pentagon"]["proof"]["strata"].__setitem__("m1", []),
+         "M1 pivot count disagrees with its manifest"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "binding_gens_sha256", False),
+         "replay=true artifact carries a failed essential check"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["witness"].__setitem__(
+            "file", "../outside.json"),
+         "witness path escapes the run artifact"),
+    ]
+    for mut, why in ring_result_negatives:
+        r = _ring_result_empty(); mut(r); _rejects(r, DBS.validate_ring_result, why)
+
+    grade_negatives = [
+        (lambda d: d.__setitem__("m1", []), "KB NOCAT grade loses its M1 manifest"),
+        (lambda d: d["slice_witness"].__setitem__("replayed", False),
+         "KB NOCAT grade carries an unreplayed witness"),
+        (lambda d: d["slice_witness"].__setitem__("file", "../outside.json"),
+         "KB NOCAT grade witness escapes its artifact"),
+    ]
+    for mut, why in grade_negatives:
+        g = _nocat_grade(); mut(g); _rejects(g, DBS.validate_nocat_grade, why)
+
+    solved_negatives = [
+        (lambda d: d["pentagon"].__setitem__("n_certified", 0),
+         "OK with zero checker-certified F-tables"),
+        (lambda d: d["f_classes"][0].__setitem__("verdict", "DISPROVED"),
+         "n_certified disagrees with checker verdict manifest"),
+    ]
+    for mut, why in solved_negatives:
+        r = _ring_result_solved(); mut(r); _rejects(r, DBS.validate_ring_result, why)
+
+    full = _ring_result_solved()
+    full["pentagon"] = {"status": "FULL_DATA", "seconds": 0.0}
+    full["f_classes"] = []
+    full["braidings"] = [{"f_k": 1, "verdict": "INPUT_INCOMPLETE"}]
+    _rejects(full, DBS.validate_ring_result, "FULL_DATA INPUT_INCOMPLETE collapsed to OK")
+
+    n = (len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives) +
+         len(ring_result_negatives) + len(grade_negatives) + len(solved_negatives) + 1)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
           "%d off-contract rejected)" % n)
 

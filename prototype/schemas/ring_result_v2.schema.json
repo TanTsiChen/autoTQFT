@@ -1,0 +1,245 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "ring_result@v2 -- proof-admitted ring_pipeline artifact (C4)",
+ "type": "object",
+ "required": [
+  "schema",
+  "ring",
+  "object",
+  "gate",
+  "pipeline_status",
+  "f_classes",
+  "braidings",
+  "timings"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "witness_ref": {
+   "type": "object",
+   "required": ["file", "kind", "sha256"],
+   "additionalProperties": false,
+   "properties": {
+    "file": {
+     "type": "string",
+     "pattern": "^(?!/)(?!.*\\.\\.)[^\\u0000]+$"
+    },
+    "kind": {"const": "empty"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+   }
+  },
+  "replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_gens_sha256",
+      "binding_n_gens",
+      "binding_bub",
+      "cofactor_identity_bub_s"
+     ],
+     "properties": {
+      "binding_gens_sha256": {"const": true},
+      "binding_n_gens": {"const": true},
+      "binding_bub": {"const": true},
+      "cofactor_identity_bub_s": {"const": true}
+     }
+    }
+   }
+  },
+  "stratum": {
+   "type": "object",
+   "required": ["pivot", "dim", "witness", "replay"],
+   "properties": {
+    "pivot": {"type": "string"},
+    "dim": {"const": -1},
+    "witness": {"$ref": "#/$defs/witness_ref"},
+    "replay": {"$ref": "#/$defs/replay"}
+   }
+  },
+  "nocat_proof": {
+   "type": "object",
+   "required": ["scope", "route", "replayed", "candidate", "slice", "strata"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "all_categorifications"},
+    "route": {
+     "enum": ["ungauged_localized", "gauge_slice_plus_strata"]
+    },
+    "replayed": {"const": true},
+    "candidate": {"type": "object"},
+    "slice": {
+     "type": "object",
+     "required": ["witness", "replay"],
+     "additionalProperties": false,
+     "properties": {
+      "witness": {"$ref": "#/$defs/witness_ref"},
+      "replay": {"$ref": "#/$defs/replay"}
+     }
+    },
+    "strata": {
+     "type": "object",
+     "required": ["certified", "pivots", "m1_pivots", "strata_pivots", "m1", "strata"],
+     "properties": {
+      "certified": {"const": true},
+      "pivots": {"type": "integer", "minimum": 0},
+      "m1_pivots": {"type": "integer", "minimum": 0},
+      "strata_pivots": {"type": "integer", "minimum": 0},
+      "m1": {
+       "type": "array",
+       "items": {"type": "string"}
+      },
+      "strata": {
+       "type": "array",
+       "items": {"$ref": "#/$defs/stratum"}
+      }
+     }
+    }
+   }
+  }
+ },
+ "properties": {
+  "schema": {"const": "ring_result@v2"},
+  "ring": {"type": "string"},
+  "source": {
+   "type": "object",
+   "description": "intake source stamp, passed through opaquely"
+  },
+  "env": {
+   "type": "object",
+   "description": "advisory timing-context stamp; never part of the trust chain"
+  },
+  "object": {
+   "type": "object",
+   "required": ["rank", "labels", "unit", "N"],
+   "properties": {
+    "rank": {"type": "integer", "minimum": 1},
+    "labels": {
+     "type": "array",
+     "items": {"type": "string"},
+     "minItems": 1
+    },
+    "unit": {"type": "string"},
+    "N": {"type": "array"}
+   }
+  },
+  "gate": {
+   "type": "object",
+   "required": ["outcome", "detail"],
+   "properties": {
+    "outcome": {
+     "enum": ["PROVED", "DISPROVED", "INPUT_INVALID", "UNSUPPORTED"]
+    },
+    "detail": {"type": "string"}
+   }
+  },
+  "pipeline_status": {
+   "enum": ["OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY", "UNRESOLVED"],
+   "description": "EMPTY is proof-admitted global NOCAT only; engine empty candidates are UNRESOLVED"
+  },
+  "pentagon": {
+   "type": "object",
+   "required": ["status", "seconds"],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "enum": [
+      "FULL_DATA",
+      "F_PRESENT",
+      "INVALID",
+      "UNRESOLVED",
+      "EMPTY_CANDIDATE",
+      "PROVED_EMPTY",
+      "SOLVED"
+     ]
+    },
+    "seconds": {"type": "number", "minimum": 0},
+    "certificate_seconds": {"type": "number", "minimum": 0},
+    "n_solutions": {"type": "integer", "minimum": 0},
+    "n_certified": {"type": "integer", "minimum": 0},
+    "detail": {"type": "string"},
+    "reason": {"type": "string"},
+    "evidence": {"type": "object"},
+    "candidate": {"type": "object"},
+    "solver_evidence": {"type": "object"},
+    "proof": {"$ref": "#/$defs/nocat_proof"}
+   }
+  },
+  "f_classes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["k", "spec", "verdict"]
+   }
+  },
+  "gauge": {"type": "object"},
+  "r4": {"type": "object"},
+  "braidings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["f_k"]
+   }
+  },
+  "timings": {
+   "type": "object",
+   "required": ["total_seconds"]
+  },
+  "budget_s": {
+   "type": ["number", "null"],
+   "description": "per-ring wall budget the pipeline ran under"
+  },
+  "hex_completeness": {
+   "type": "array",
+   "items": {"type": "object"}
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {"pipeline_status": {"const": "EMPTY"}},
+    "required": ["pipeline_status"]
+   },
+   "then": {
+    "required": ["pentagon"],
+    "properties": {
+     "pentagon": {
+      "properties": {
+       "status": {"const": "PROVED_EMPTY"},
+       "n_solutions": {"const": 0}
+      },
+      "required": ["status", "n_solutions", "proof"]
+     },
+     "f_classes": {"maxItems": 0},
+     "braidings": {"maxItems": 0}
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"pipeline_status": {"const": "OK"}},
+    "required": ["pipeline_status"]
+   },
+   "then": {
+    "required": ["pentagon"],
+    "properties": {
+     "pentagon": {
+      "properties": {
+       "status": {"enum": ["FULL_DATA", "F_PRESENT", "SOLVED"]}
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"pipeline_status": {"const": "UNRESOLVED"}},
+    "required": ["pipeline_status"]
+   },
+   "then": {"required": ["pentagon"]}
+  }
+ ]
+}

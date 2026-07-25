@@ -121,6 +121,43 @@ function mint_ring(ring, recs)
     nocat = [e for (kind, _, e) in recs if kind == :nocat]
     n_minted = 0
     if !isempty(nocat)
+        grade = get(get(nocat[1], "grades", Dict{String,Any}()),
+                    "no_categorification", Dict{String,Any}())
+        m1 = get(grade, "m1", Any[])
+        strata = get(grade, "strata", Any[])
+        sw = get(grade, "strata_witnesses", Any[])
+        pivots = get(grade, "pivots", -1)
+        nm1 = get(grade, "m1_pivots", -1)
+        nstrata = get(grade, "strata_pivots", -1)
+        refs = vcat([get(grade, "slice_witness", nothing)], sw)
+        window = get(nocat[1], "window", Dict{String,Any}())
+        reach = get(window, "reach", Dict{String,Any}())
+        function refok(r)
+            r isa Dict || return false
+            f = String(get(r, "file", ""))
+            safe = !isempty(f) && !startswith(f, "/") &&
+                   !(".." in split(f, "/")) && !occursin('\0', f)
+            safe && get(r, "kind", "") == "empty" &&
+                get(r, "replayed", false) === true &&
+                occursin(r"^[0-9a-f]{64}$", String(get(r, "sha256", "")))
+        end
+        refpaths = [String(get(r, "file", "")) for r in refs if r isa Dict]
+        admitted = get(window, "ruleset", "") == "autotqft-rules@0.2" &&
+                   get(reach, "completeness", "") == "witnessed" &&
+                   get(grade, "scope", "") == "all_categorifications" &&
+                   get(grade, "replayed", false) === true &&
+                   get(grade, "route", "") in ("ungauged_localized",
+                                                "gauge_slice_plus_strata") &&
+                   pivots == nm1 + nstrata &&
+                   nm1 == length(m1) && nstrata == length(strata) &&
+                   length(unique(m1)) == length(m1) &&
+                   length(unique(strata)) == length(strata) &&
+                   isempty(intersect(Set(m1), Set(strata))) &&
+                   length(sw) == nstrata && all(refok, refs) &&
+                   length(refpaths) == length(refs) &&
+                   length(unique(refpaths)) == length(refpaths)
+        admitted || error("NOCAT:$ring is not proof-admitted: spine mint requires a globally " *
+                          "scoped replayed no-completion certificate")
         sid = _sid([_obj(nocat[1])["N"], "NOCAT"])
         _emit(Dict("kind" => "spine", "level" => "NOCAT", "spine_id" => sid, "ring" => ring,
                    "representative" => nocat[1]["id"], "members" => [nocat[1]["id"]],

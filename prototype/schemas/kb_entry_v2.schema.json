@@ -5,6 +5,42 @@
   "required": ["schema", "id", "phase", "spine_id", "classification", "grades", "window",
                "provenance", "payload", "payload_sha256"],
   "additionalProperties": false,
+  "definitions": {
+    "nocat_witness_ref": {
+      "type": "object",
+      "required": ["file", "kind", "sha256", "replayed"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^\\u0000]+$"},
+        "kind": {"const": "empty"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "replayed": {"const": true}
+      }
+    },
+    "nocat_grade": {
+      "type": "object",
+      "required": [
+        "scope", "route", "replayed", "pivots", "m1_pivots", "strata_pivots",
+        "m1", "strata", "slice_witness", "strata_witnesses"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scope": {"const": "all_categorifications"},
+        "route": {"enum": ["ungauged_localized", "gauge_slice_plus_strata"]},
+        "replayed": {"const": true},
+        "pivots": {"type": "integer", "minimum": 0},
+        "m1_pivots": {"type": "integer", "minimum": 0},
+        "strata_pivots": {"type": "integer", "minimum": 0},
+        "m1": {"type": "array", "items": {"type": "string"}},
+        "strata": {"type": "array", "items": {"type": "string"}},
+        "slice_witness": {"$ref": "#/definitions/nocat_witness_ref"},
+        "strata_witnesses": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/nocat_witness_ref"}
+        }
+      }
+    }
+  },
   "properties": {
     "schema": {"const": "kb-entry@v2"},
     "id": {"type": "string", "minLength": 1},
@@ -78,5 +114,32 @@
       }
     },
     "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["classification", "window"],
+        "properties": {
+          "classification": {
+            "required": ["type"],
+            "properties": {"type": {"const": "no_categorification"}}
+          },
+          "window": {
+            "required": ["ruleset"],
+            "properties": {"ruleset": {"const": "autotqft-rules@0.2"}}
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grades": {
+            "required": ["no_categorification"],
+            "properties": {
+              "no_categorification": {"$ref": "#/definitions/nocat_grade"}
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -28,25 +28,26 @@ r = Solve.Verify.verify_based_ring(["1","x"], "1", z2bad)
 println("z2-broken gate  -> ", r); @assert r[1] == :DISPROVED
 
 s = Solve.solve_pentagon(["1","a","b"], "1", mkNc(z3bad))
-println("solve_pentagon(z3-broken) -> ", s); @assert s isa Tuple && s[1] === :INVALID_RING
+println("solve_pentagon(z3-broken) -> ", s); @assert s isa Solve.PentagonInvalidRing
 s = Solve.solve_pentagon(["1","x"], "1", mkNc(z2bad))
-println("solve_pentagon(z2-broken) -> ", s); @assert s isa Tuple && s[1] === :INVALID_RING
+println("solve_pentagon(z2-broken) -> ", s); @assert s isa Solve.PentagonInvalidRing
 h = Solve.solve_hexagon(["1","a","b"], "1", z3bad, Dict{NTuple{6,String},Nemo.QQBarFieldElem}())
 println("solve_hexagon(z3-broken)  -> ", h); @assert h isa Tuple && h[1] === :INVALID_RING
 
 # PROVED-path regression: Ising still solves from N alone and every candidate still certifies
 si = Solve.solve_pentagon(["1","p","s"], "1", mkNc(ising))
-@assert si isa Vector
+@assert si isa Solve.PentagonSolved
+sols = si.solutions
 tmp = mktempdir()
 ncert = 0
-for (k, ft) in enumerate(si)
+for (k, ft) in enumerate(sols)
     p = joinpath(tmp, "gate_ising_$k.json")
     Solve.emit_spec(["1","p","s"], "1", ising, ft, p)
     v = Solve.Verify.verify_fusion_category(p)
     global ncert += (v[1] == :PROVED ? 1 : 0)
 end
-println("ising regression: solved=", length(si), " certified=", ncert)
-@assert ncert == length(si) && ncert > 0
+println("ising regression: solved=", length(sols), " certified=", ncert)
+@assert ncert == length(sols) && ncert > 0
 
 # Non-modular vs DISPROVED (ADR 0011, 2026-07-20): a self-consistent braided category (hexagons
 # hold) that fails the MODULARITY identities is CLASSIFIED (honest type), never DISPROVED. Guarded

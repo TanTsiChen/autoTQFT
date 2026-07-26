@@ -272,6 +272,163 @@ def _ring_result_solved(coverage_complete=False, quotient_complete=False):
     return out
 
 
+def _ring_result_child_atlas():
+    """Two exact tables on different support charts, exchanged by Aut(N)."""
+    def leaf(leaf_id, kind, fixed, zeros, decisions, dim, extracted, sha):
+        return {
+            "leaf_id": leaf_id,
+            "kind": kind,
+            "fixed_indices": fixed,
+            "zero_indices": zeros,
+            "decision_path": [
+                {"pivot_index": pivot, "nonzero": nonzero}
+                for pivot, nonzero in decisions
+            ],
+            "dimension": dim,
+            "extracted": extracted,
+            "witness": {
+                "file": "f_completeness/%s_vdim.json" % leaf_id,
+                "kind": "vdim",
+                "sha256": sha * 64,
+            },
+            "replay": _vdim_replay(extracted),
+        }
+
+    origins = [
+        {"k": 1, "leaf_id": "leaf-000001"},
+        {"k": 2, "leaf_id": "leaf-000002"},
+    ]
+    leaves = [
+        leaf("leaf-000001", "full_rank", [1], [], [(1, True)], 0, 1, "1"),
+        leaf("leaf-000002", "full_rank", [2], [1],
+             [(1, False), (2, True)], 0, 1, "2"),
+        leaf("leaf-000003", "rank_deficient", [], [1, 2],
+             [(1, False), (2, False)], -1, 0, "3"),
+    ]
+    atlas = {
+        "tree_version": "support_rank_atlas@v1",
+        "nondegeneracy_model":
+            "all_associator_block_determinants_rabinowitsch@v1",
+        "algebra_certified": True,
+        "preferred_complement_indices": [1],
+        "candidate_order": [1, 2],
+        "full_gauge_rank": 1,
+        "m1_gauge_rank": 0,
+        "n_leaves": 3,
+        "n_full_rank_charts": 2,
+        "n_rank_deficient_residuals": 1,
+        "raw_extracted": 2,
+        "distinct_extracted": 2,
+        "leaves": leaves,
+        "replay": {
+            "replayed": True,
+            "checks": {
+                "binding_tree_version": True,
+                "binding_nondegeneracy_model": True,
+                "binding_tree_ranks": True,
+                "binding_leaf_cardinality": True,
+                "binding_leaf_metadata": True,
+                "all_leaf_witnesses": True,
+                "binding_raw_count": True,
+            },
+        },
+        "solution_origins": origins,
+    }
+    memberships = [
+        {"source_class": 1, "source": 1, "automorphism": 1,
+         "target_class": 1, "target": 1},
+        {"source_class": 1, "source": 1, "automorphism": 2,
+         "target_class": 2, "target": 2},
+        {"source_class": 2, "source": 2, "automorphism": 1,
+         "target_class": 2, "target": 2},
+        {"source_class": 2, "source": 2, "automorphism": 2,
+         "target_class": 1, "target": 1},
+    ]
+    membership_replay = {
+        "replayed": True,
+        "checks": {
+            "binding_gauge_classes": True,
+            "binding_edge_cardinality": True,
+            "edge_partition_exhaustive": True,
+            "all_memberships_exact": True,
+            "binding_orbits": True,
+        },
+    }
+    return {
+        "schema": "ring_result@v2",
+        "ring": "R3_atlas",
+        "object": {
+            "rank": 3,
+            "labels": ["1", "x", "y"],
+            "unit": "1",
+            "N": [],
+        },
+        "gate": {"outcome": "PROVED", "detail": "based ring"},
+        "pipeline_status": "OK",
+        "pentagon": {
+            "status": "SOLVED",
+            "n_solutions": 2,
+            "n_certified": 2,
+            "seconds": 1.0,
+            "solver_evidence": {"engine": "full_ideal_child_chart_atlas"},
+        },
+        "f_classes": [
+            {"k": 1, "spec": "atlas_1.json", "verdict": "PROVED",
+             "chart_leaf": "leaf-000001"},
+            {"k": 2, "spec": "atlas_2.json", "verdict": "PROVED",
+             "chart_leaf": "leaf-000002"},
+        ],
+        "r4": {
+            "scope": "main_gauge_slice",
+            "dim": 0,
+            "vdim": 1,
+            "extracted": 1,
+            "certified": True,
+            "method": "local main-slice count",
+            "trust": "engine",
+            "seconds": 0.1,
+        },
+        "f_completeness": {
+            "scope": "all_catalogue_entries_under_equivalence_v1",
+            "certified": True,
+            "reason": "global coverage and the equivalence@v1 quotient are certified",
+            "coverage": {
+                "scope": "all_nondegenerate_gauge_orbits",
+                "certified": True,
+                "route": "full_ideal_child_chart_atlas",
+                "reason": "the replayed full-ideal chart tree covers every orbit",
+                "atlas": atlas,
+            },
+            "quotient": {
+                "scope": "catalogue_entries",
+                "equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge",
+                "certified": True,
+                "route": "exact_aut_gauge_orbits",
+                "reason": "exact shared quotient",
+                "trust": "exact_checker",
+                "n_gauge_classes": 2,
+                "n_orbits": 1,
+                "gauge_classes": [[1], [2]],
+                "orbits": [[1, 2]],
+                "automorphisms": [["1", "x", "y"], ["1", "y", "x"]],
+                "chart_origins": origins,
+                "cross_chart_orbits": [{
+                    "members": [1, 2],
+                    "leaf_ids": ["leaf-000001", "leaf-000002"],
+                }],
+                "membership_witnesses": memberships,
+                "membership_replay": membership_replay,
+                "cross_chart_memberships": [memberships[1], memberships[3]],
+            },
+            "terminal_verifier": {
+                "total": 2, "proved": 2, "disproved": 0, "unresolved": 0,
+            },
+        },
+        "braidings": [],
+        "timings": {"total_seconds": 1.0},
+    }
+
+
 def _ring_result_braided_complete():
     """A one-pair N-only result with every braided completeness obligation closed."""
     out = _ring_result_solved(quotient_complete=True)
@@ -405,6 +562,7 @@ def main():
     DBS.validate_ring_result(_ring_result_solved())
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
+    DBS.validate_ring_result(_ring_result_child_atlas())
     DBS.validate_ring_result(_ring_result_braided_complete())
     hex_witnessed = _ring_result_solved()
     hex_witnessed["hex_completeness"] = [_hex_completeness_row()]
@@ -688,6 +846,35 @@ def main():
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
+    child_atlas_negatives = [
+        (lambda d: d["f_completeness"]["coverage"]["atlas"].__setitem__(
+            "raw_extracted", 1),
+         "child atlas raw count omits one exact table"),
+        (lambda d: d["f_completeness"]["coverage"]["atlas"]["leaves"][2].update(
+            {"kind": "rank_deficient", "dimension": 0, "extracted": 1,
+             "replay": _vdim_replay(1)}),
+         "child atlas admits a nonempty rank-deficient residual"),
+        (lambda d: d["f_completeness"]["coverage"]["atlas"][
+            "solution_origins"][1].__setitem__("leaf_id", "leaf-000001"),
+         "child atlas origin count disagrees with its leaf counts"),
+        (lambda d: d["f_completeness"]["quotient"].__setitem__(
+            "cross_chart_orbits", []),
+         "child atlas quotient omits a cross-chart Aut(N) orbit"),
+        (lambda d: d["f_completeness"]["quotient"].__setitem__(
+            "cross_chart_memberships", []),
+         "child atlas quotient omits explicit cross-chart membership edges"),
+        (lambda d: d["f_completeness"]["quotient"]["membership_witnesses"][1].__setitem__(
+            "target", 1),
+         "child atlas membership edge names the wrong target representative"),
+        (lambda d: d["f_completeness"]["coverage"]["atlas"]["leaves"][0][
+            "replay"]["checks"].__setitem__("standard_monomials", 2),
+         "child atlas leaf replay count disagrees with extraction"),
+    ]
+    for mut, why in child_atlas_negatives:
+        r = _ring_result_child_atlas()
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
     braided_negatives = [
         (lambda d: d["braided_completeness"]["solution_coverage"].__setitem__(
             "covered_f_indices", []),
@@ -754,7 +941,8 @@ def main():
          len(ring_result_negatives) + len(toric_result_negatives) +
          len(counterexample_negatives) +
          len(grade_negatives) + len(solved_negatives) +
-         len(hex_negatives) + len(braided_negatives) + 2)
+         len(hex_negatives) + len(braided_negatives) +
+         len(child_atlas_negatives) + 2)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
           "%d off-contract rejected)" % n)
 

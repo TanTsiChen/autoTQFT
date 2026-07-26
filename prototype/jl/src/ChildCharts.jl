@@ -1,0 +1,753 @@
+"""Exact full-ideal child charts for global positive-F coverage.
+
+The fast positive-completeness route proves that every zero stratum of one
+preferred gauge chart is empty.  This file implements the general fallback:
+a deterministic support-rank decision tree covers every nondegenerate point by
+full-rank gauge charts, while any rank-deficient residual leaf must itself be
+proved empty.  Every nonempty chart is solved over the complete Pentagon ideal
+localized at every associator-block determinant, and every zero-dimensional
+count is independently replayed.
+
+There are deliberately no chart, branch, time, memory, degree, or solution
+caps in this mathematical layer.  An outer operational stop may interrupt the
+calculation, but it cannot change the proposition or the admission threshold.
+"""
+
+const FULL_IDEAL_CHART_TREE_VERSION = "support_rank_atlas@v1"
+const FULL_IDEAL_NONDEGENERACY_MODEL =
+    "all_associator_block_determinants_rabinowitsch@v1"
+
+abstract type FullIdealAtlasOutcome end
+
+"""A replayed algebraic atlas.  The tables still require the terminal exact
+fusion-category verifier and one shared Aut(N)-by-Gauge quotient."""
+struct FullIdealAtlasSolved <: FullIdealAtlasOutcome
+    solutions::Vector{FTable}
+    origins::Vector{String}
+    certificate::Dict{String,Any}
+end
+
+"""No completeness claim was obtained.  The failure is operational or marks a
+genuine remaining mathematical case; it never narrows the covered variety."""
+struct FullIdealAtlasUnresolved <: FullIdealAtlasOutcome
+    reason::String
+    evidence::Dict{String,Any}
+end
+
+_chart_rank(M, rows::Vector{Int}) =
+    isempty(rows) ? 0 : Int(Nemo.rank(M[rows, :]))
+
+"""Build the exact zero/nonzero support decision tree for a character matrix.
+
+`initial` contains globally nonzero independent character rows.  At a node,
+the first undecided row that raises their exact rational rank is branched on.
+The nonzero branch adds the row to the chart basis; the zero branch records its
+vanishing equation.  A full-rank leaf is a gauge chart.  If no remaining row
+raises rank, the leaf is a rank-deficient residual obligation.
+
+The construction has no search cap.  Non-increasing rows can be skipped
+permanently because a row in the current span remains in every enlarged span.
+"""
+function _character_chart_tree(M, initial, candidate_order)
+    nrows = size(M, 1)
+    initial_declared = collect(Int, initial)
+    initial_rows = sort!(unique(copy(initial_declared)))
+    candidates = collect(Int, candidate_order)
+    all(i -> 1 <= i <= nrows, initial_rows) ||
+        error("initial chart row is out of range")
+    all(i -> 1 <= i <= nrows, candidates) ||
+        error("candidate chart row is out of range")
+    length(initial_rows) == length(initial_declared) ||
+        error("initial chart rows contain duplicates")
+    length(candidates) == length(unique(candidates)) ||
+        error("candidate chart rows contain duplicates")
+    isempty(intersect(Set(initial_rows), Set(candidates))) ||
+        error("initial and candidate chart rows overlap")
+    initial_rank = _chart_rank(M, initial_rows)
+    initial_rank == length(initial_rows) ||
+        error("initial chart rows are not independent")
+    full_rank = Int(Nemo.rank(M))
+
+    states = Any[(
+        active = initial_rows,
+        zeros = Int[],
+        decisions = Tuple{Int,Bool}[])]
+    leaves = Dict{String,Any}[]
+    while !isempty(states)
+        state = pop!(states)
+        active = state.active
+        zeros = state.zeros
+        decisions = state.decisions
+        rank_now = _chart_rank(M, active)
+        if rank_now == full_rank
+            push!(leaves, Dict{String,Any}(
+                "kind" => "full_rank",
+                "fixed_indices" => copy(active),
+                "zero_indices" => copy(zeros),
+                "decision_path" => [
+                    Dict{String,Any}(
+                        "pivot_index" => pivot,
+                        "nonzero" => nonzero)
+                    for (pivot, nonzero) in decisions]))
+            continue
+        end
+
+        decided = union(Set(active), Set(zeros))
+        pivot = findfirst(
+            i -> !(i in decided) &&
+                 _chart_rank(M, sort!(vcat(copy(active), [i]))) ==
+                    rank_now + 1,
+            candidates)
+        if pivot === nothing
+            push!(leaves, Dict{String,Any}(
+                "kind" => "rank_deficient",
+                "fixed_indices" => copy(active),
+                "zero_indices" => copy(zeros),
+                "decision_path" => [
+                    Dict{String,Any}(
+                        "pivot_index" => row,
+                        "nonzero" => nonzero)
+                    for (row, nonzero) in decisions]))
+            continue
+        end
+        row = candidates[pivot]
+
+        # LIFO order: push the zero branch first so the preferred all-nonzero
+        # chart is processed and serialized first.
+        push!(states, (
+            active = copy(active),
+            zeros = sort!(vcat(copy(zeros), [row])),
+            decisions = vcat(decisions, [(row, false)])))
+        push!(states, (
+            active = sort!(vcat(copy(active), [row])),
+            zeros = copy(zeros),
+            decisions = vcat(decisions, [(row, true)])))
+    end
+    for (i, leaf) in enumerate(leaves)
+        leaf["leaf_id"] = "leaf-" * lpad(string(i), 6, '0')
+    end
+    (
+        leaves = leaves,
+        full_rank = full_rank,
+        initial_rank = initial_rank,
+        candidate_order = candidates)
+end
+
+"""Reconstruct the deterministic chart tree from a fusion ring and an optional
+preferred non-M1 complement."""
+function _full_ideal_chart_tree(
+        keys, labels, unit, Nc; preferred_complement = Int[])
+    units = m1_unit_keys(keys)
+    initial = m1_gauge_fixed_keys(keys, labels, unit, Nc)
+    preferred = collect(Int, preferred_complement)
+    length(preferred) == length(unique(preferred)) ||
+        error("preferred child-chart complement contains duplicates")
+    all(i -> i in eachindex(keys), preferred) ||
+        error("preferred child-chart complement index is out of range")
+    all(i -> !(i in units), preferred) ||
+        error("preferred child-chart complement contains an M1 row")
+    candidates = vcat(
+        preferred,
+        [i for i in eachindex(keys)
+         if !(i in units) && !(i in preferred)])
+    tree = _character_chart_tree(
+        _gauge_action_matrix(keys, labels, unit, Nc),
+        initial, candidates)
+    merge(tree, (
+        initial = initial,
+        preferred_complement = preferred))
+end
+
+"""The exact open-set factors not already forced to one by a chart.
+
+Every unfixed size-one block coordinate is inverted separately.  Every
+distinct larger F-block determinant is also inverted separately.  Separate
+Rabinowitsch variables preserve the localized scheme without expanding a
+large product.
+"""
+function _full_ideal_chart_conditions(
+        keys, labels, unit, Nc, fixed;
+        determinant_data = nothing)
+    fixed_set = Set(collect(Int, fixed))
+    conditions = Presolve.SP[]
+    for i in sort!(collect(m1_unit_keys(keys)))
+        i in fixed_set && continue
+        push!(conditions, Presolve.SP(
+            Presolve.SM([(i, 1)]) => one(Presolve.Q)))
+    end
+    m1_count = length(conditions)
+    determinants = determinant_data === nothing ?
+        _toric_associator_determinants(
+            keys, labels, unit, Nc) :
+        determinant_data
+    append!(conditions, determinants.polynomials)
+    (
+        conditions = conditions,
+        m1_count = m1_count,
+        determinant_count =
+            length(determinants.polynomials))
+end
+
+"""Build one complete localized chart ideal over QQ."""
+function _full_ideal_chart_system(
+        labels, unit, Nc, leaf; ordering::Symbol = :lex,
+        determinant_data = nothing)
+    keys = pentagon_keys(labels, unit, Nc)
+    isempty(keys) && error("the trivial Pentagon system needs no child atlas")
+    fixed = Int.(leaf["fixed_indices"])
+    zeros = Int.(leaf["zero_indices"])
+    condition_data =
+        _full_ideal_chart_conditions(
+            keys, labels, unit, Nc, fixed;
+            determinant_data = determinant_data)
+    original_nvars = length(keys)
+    total_nvars = original_nvars + length(condition_data.conditions)
+    names = vcat(
+        ["x$i" for i in 1:original_nvars],
+        ["z$j" for j in eachindex(condition_data.conditions)])
+    R, vars = Singular.polynomial_ring(
+        Singular.QQ, names; ordering = ordering)
+    _, generators = _pentagon_gens(
+        labels, unit, Nc, keys, fixed, vars,
+        zero(R), one(R))
+    append!(generators, [vars[i] for i in zeros])
+    for (j, condition) in enumerate(condition_data.conditions)
+        polynomial = _singular_sparse_poly(
+            R, condition, total_nvars)
+        push!(
+            generators,
+            vars[original_nvars + j] * polynomial - one(R))
+    end
+    (
+        ring = R,
+        variables = vars,
+        generators = generators,
+        keys = keys,
+        original_nvars = original_nvars,
+        total_nvars = total_nvars,
+        conditions = condition_data.conditions,
+        m1_count = condition_data.m1_count,
+        determinant_count = condition_data.determinant_count)
+end
+
+function _eval_presolve_at_assignment(p::Presolve.SP, values)
+    total = QQBAR(0)
+    for (monomial, coefficient) in p
+        term = QQBAR(Nemo.QQ(coefficient))
+        for (variable, exponent) in monomial
+            term *= get(values, variable, QQBAR(0))^exponent
+        end
+        total += term
+    end
+    total
+end
+
+"""Check an extracted extended-ring point against the mathematical chart
+premises using exact QQBar arithmetic."""
+function _validate_full_ideal_chart_assignment(
+        labels, unit, Nc, leaf, system, assignment)
+    original = Dict{Int,Nemo.QQBarFieldElem}(
+        i => get(assignment, i, QQBAR(0))
+        for i in 1:system.original_nvars)
+    values = [original[i] for i in 1:system.original_nvars]
+    _, residues = _pentagon_gens(
+        labels, unit, Nc, system.keys,
+        Int.(leaf["fixed_indices"]), values,
+        QQBAR(0), QQBAR(1))
+    all(iszero, residues) || return false
+    all(i -> iszero(original[i]), Int.(leaf["zero_indices"])) ||
+        return false
+    for (j, condition) in enumerate(system.conditions)
+        value = _eval_presolve_at_assignment(condition, original)
+        iszero(value) && return false
+        inverse_value = get(
+            assignment, system.original_nvars + j, QQBAR(0))
+        inverse_value * value == QQBAR(1) || return false
+    end
+    true
+end
+
+function _full_ideal_chart_context(tree, leaf, system)
+    Dict{String,Any}(
+        "tree_version" => FULL_IDEAL_CHART_TREE_VERSION,
+        "leaf_id" => String(leaf["leaf_id"]),
+        "leaf_kind" => String(leaf["kind"]),
+        "preferred_complement_indices" =>
+            tree.preferred_complement,
+        "fixed_indices" => Int.(leaf["fixed_indices"]),
+        "zero_indices" => Int.(leaf["zero_indices"]),
+        "decision_path" => leaf["decision_path"],
+        "original_nvars" => system.original_nvars,
+        "m1_condition_count" => system.m1_count,
+        "determinant_count" => system.determinant_count,
+        "nondegeneracy_model" =>
+            FULL_IDEAL_NONDEGENERACY_MODEL)
+end
+
+function _atlas_public_ref(proofdir, ref)
+    Dict{String,Any}(
+        "file" => joinpath(
+            basename(proofdir), String(ref["file"])),
+        "kind" => String(ref["kind"]),
+        "sha256" => String(ref["sha256"]))
+end
+
+"""Independently replay every leaf count and the exact deterministic cover."""
+function replay_full_ideal_child_atlas(
+        certificate::Dict{String,Any},
+        labels, unit, Nc, proofdir::String)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "replayed" => ok, "checks" => checks)
+    checks["binding_tree_version"] =
+        get(certificate, "tree_version", "") ==
+        FULL_IDEAL_CHART_TREE_VERSION
+    checks["binding_nondegeneracy_model"] =
+        get(certificate, "nondegeneracy_model", "") ==
+        FULL_IDEAL_NONDEGENERACY_MODEL
+    (checks["binding_tree_version"] &&
+     checks["binding_nondegeneracy_model"]) || return out(false)
+
+    keys = pentagon_keys(labels, unit, Nc)
+    preferred = try
+        Int.(certificate["preferred_complement_indices"])
+    catch
+        return out(false)
+    end
+    tree = try
+        _full_ideal_chart_tree(
+            keys, labels, unit, Nc;
+            preferred_complement = preferred)
+    catch
+        return out(false)
+    end
+    rows = get(certificate, "leaves", Any[])
+    checks["binding_tree_ranks"] =
+        Int(get(certificate, "full_gauge_rank", -1)) ==
+            tree.full_rank &&
+        Int(get(certificate, "m1_gauge_rank", -1)) ==
+            tree.initial_rank
+    checks["binding_leaf_cardinality"] =
+        length(rows) == length(tree.leaves) &&
+        Int(get(certificate, "n_leaves", -1)) ==
+            length(tree.leaves)
+    (checks["binding_tree_ranks"] &&
+     checks["binding_leaf_cardinality"]) || return out(false)
+
+    raw_count = 0
+    leaf_replays = Any[]
+    for (expected, row) in zip(tree.leaves, rows)
+        metadata_ok =
+            String(get(row, "leaf_id", "")) ==
+                String(expected["leaf_id"]) &&
+            String(get(row, "kind", "")) ==
+                String(expected["kind"]) &&
+            Int.(get(row, "fixed_indices", Int[])) ==
+                Int.(expected["fixed_indices"]) &&
+            Int.(get(row, "zero_indices", Int[])) ==
+                Int.(expected["zero_indices"]) &&
+            get(row, "decision_path", Any[]) ==
+                expected["decision_path"]
+        if !metadata_ok
+            checks["binding_leaf_metadata"] = false
+            return out(false)
+        end
+        ref = get(row, "witness", nothing)
+        ref isa Dict || return out(false)
+        path = joinpath(proofdir, basename(String(ref["file"])))
+        current_ref = try
+            Witness.existing_ref(path)
+        catch
+            nothing
+        end
+        expected_ref = Dict{String,Any}(
+            "file" => basename(String(ref["file"])),
+            "kind" => String(ref["kind"]),
+            "sha256" => String(ref["sha256"]))
+        current_ref == expected_ref || return out(false)
+        replay = try
+            Witness.replay_pentagon(path, labels, unit, Nc)
+        catch
+            Dict{String,Any}("replayed" => false)
+        end
+        get(replay, "replayed", false) || return out(false)
+        extracted = Int(get(row, "extracted", -1))
+        get(get(replay, "checks", Dict{String,Any}()),
+            "standard_monomials", -1) == extracted ||
+            return out(false)
+        row["replay"] = replay
+        push!(leaf_replays, replay)
+        row["kind"] == "full_rank" && (raw_count += extracted)
+        row["kind"] == "rank_deficient" && extracted != 0 &&
+            return out(false)
+    end
+    checks["binding_leaf_metadata"] = true
+    checks["all_leaf_witnesses"] =
+        length(leaf_replays) == length(rows)
+    checks["binding_raw_count"] =
+        raw_count == Int(get(certificate, "raw_extracted", -1))
+    out(all(values(checks)))
+end
+
+"""Enumerate and replay the complete full-ideal positive-F atlas.
+
+Full-rank leaves may be empty or zero-dimensional.  A positive-dimensional
+leaf, a nonradical count (`vdim != distinct extracted points`), a failed exact
+candidate check, or a nonempty rank-deficient residual leaves the entire
+result unresolved.  No partial atlas is returned as global coverage.
+"""
+function enumerate_full_ideal_child_atlas(
+        labels, unit, Nc, proofdir::String;
+        preferred_complement = Int[],
+        progress = (_event, _details) -> nothing)
+    keys = pentagon_keys(labels, unit, Nc)
+    isempty(keys) && return FullIdealAtlasSolved(
+        FTable[FTable()], ["trivial"],
+        Dict{String,Any}(
+            "tree_version" => FULL_IDEAL_CHART_TREE_VERSION,
+            "nondegeneracy_model" =>
+                FULL_IDEAL_NONDEGENERACY_MODEL,
+            "algebra_certified" => true,
+            "trivial" => true,
+            "raw_extracted" => 1,
+            "distinct_extracted" => 1))
+    tree = try
+        _full_ideal_chart_tree(
+            keys, labels, unit, Nc;
+            preferred_complement = preferred_complement)
+    catch err
+        return FullIdealAtlasUnresolved(
+            "full-ideal chart tree construction failed",
+            Dict{String,Any}(
+                "stage" => "tree",
+                "error_type" => String(nameof(typeof(err)))))
+    end
+    mkpath(proofdir)
+    determinant_data = try
+        _toric_associator_determinants(
+            keys, labels, unit, Nc)
+    catch err
+        return FullIdealAtlasUnresolved(
+            "full-ideal associator determinants failed",
+            Dict{String,Any}(
+                "stage" => "determinants",
+                "error_type" =>
+                    String(nameof(typeof(err)))))
+    end
+    rows = Dict{String,Any}[]
+    all_tables = FTable[]
+    origins = String[]
+
+    for (position, leaf) in enumerate(tree.leaves)
+        progress("leaf_start", (
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = leaf["leaf_id"],
+            kind = leaf["kind"]))
+        system = try
+            _full_ideal_chart_system(
+                labels, unit, Nc, leaf;
+                ordering = :lex,
+                determinant_data = determinant_data)
+        catch err
+            return FullIdealAtlasUnresolved(
+                "full-ideal chart construction failed",
+                Dict{String,Any}(
+                    "stage" => "system",
+                    "leaf_id" => leaf["leaf_id"],
+                    "error_type" => String(nameof(typeof(err)))))
+        end
+        G = try
+            Singular.std(Singular.Ideal(
+                system.ring, system.generators))
+        catch err
+            return FullIdealAtlasUnresolved(
+                "full-ideal chart Groebner solve failed",
+                Dict{String,Any}(
+                    "stage" => "groebner",
+                    "leaf_id" => leaf["leaf_id"],
+                    "error_type" => String(nameof(typeof(err)))))
+        end
+        dimension = try
+            Int(Singular.dimension(G))
+        catch err
+            return FullIdealAtlasUnresolved(
+                "full-ideal chart dimension failed",
+                Dict{String,Any}(
+                    "stage" => "dimension",
+                    "leaf_id" => leaf["leaf_id"],
+                    "error_type" => String(nameof(typeof(err)))))
+        end
+        leaf["kind"] == "rank_deficient" && dimension != -1 &&
+            return FullIdealAtlasUnresolved(
+                "a rank-deficient nondegenerate residual leaf is nonempty",
+                Dict{String,Any}(
+                    "stage" => "rank_deficient_residual",
+                    "leaf_id" => leaf["leaf_id"],
+                    "dimension" => dimension))
+        dimension in (-1, 0) ||
+            return FullIdealAtlasUnresolved(
+                "a full-rank child chart is positive-dimensional",
+                Dict{String,Any}(
+                    "stage" => "positive_dimension",
+                    "leaf_id" => leaf["leaf_id"],
+                    "dimension" => dimension))
+
+        extracted_assignments =
+            Dict{Int,Nemo.QQBarFieldElem}[]
+        vdim = 0
+        if dimension == 0
+            vdim = try
+                Int(Singular.vdim(G))
+            catch err
+                return FullIdealAtlasUnresolved(
+                    "full-ideal chart vdim failed",
+                    Dict{String,Any}(
+                        "stage" => "vdim",
+                        "leaf_id" => leaf["leaf_id"],
+                        "error_type" =>
+                            String(nameof(typeof(err)))))
+            end
+            raw = solutions_from_gb(G, system.total_nvars)
+            raw === nothing &&
+                (raw = solutions_via_triang(
+                    G, system.total_nvars))
+            raw === nothing &&
+                return FullIdealAtlasUnresolved(
+                    "a zero-dimensional child chart resisted exact root extraction",
+                    Dict{String,Any}(
+                        "stage" => "root_extraction",
+                        "leaf_id" => leaf["leaf_id"],
+                        "vdim" => vdim))
+            extracted_assignments =
+                _dedup_assignments(raw, system.total_nvars)
+            length(extracted_assignments) == vdim ||
+                return FullIdealAtlasUnresolved(
+                    "a child-chart vdim is not the distinct exact point count",
+                    Dict{String,Any}(
+                        "stage" => "radical_count",
+                        "leaf_id" => leaf["leaf_id"],
+                        "vdim" => vdim,
+                        "distinct" =>
+                            length(extracted_assignments)))
+            all(
+                assignment ->
+                    _validate_full_ideal_chart_assignment(
+                        labels, unit, Nc, leaf, system,
+                        assignment),
+                extracted_assignments) ||
+                return FullIdealAtlasUnresolved(
+                    "an extracted child-chart point failed exact chart equations",
+                    Dict{String,Any}(
+                        "stage" => "exact_point_check",
+                        "leaf_id" => leaf["leaf_id"]))
+        end
+
+        chart_tables = FTable[
+            Dict(
+                keys[i] =>
+                    get(assignment, i, QQBAR(0))
+                for i in eachindex(keys))
+            for assignment in extracted_assignments]
+        length(_dedup_assignments(
+            [Dict(
+                i => table[keys[i]]
+                for i in eachindex(keys))
+             for table in chart_tables],
+            length(keys))) == length(chart_tables) ||
+            return FullIdealAtlasUnresolved(
+                "extended chart points did not project injectively",
+                Dict{String,Any}(
+                    "stage" => "projection",
+                    "leaf_id" => leaf["leaf_id"]))
+
+        witness_path = joinpath(
+            proofdir,
+            replace(String(leaf["leaf_id"]), "-" => "_") *
+                "_vdim.json")
+        witness_ref = try
+            Witness.emit_gb(
+                witness_path,
+                system.ring,
+                system.generators,
+                Dict{String,Any}("vdim" => vdim);
+                ordering = :lex,
+                system = "pentagon_full_ideal_chart",
+                gauge_fixed =
+                    !isempty(leaf["fixed_indices"]),
+                basis = G,
+                context_extra =
+                    _full_ideal_chart_context(
+                        tree, leaf, system))
+        catch err
+            return FullIdealAtlasUnresolved(
+                "child-chart witness emission failed",
+                Dict{String,Any}(
+                    "stage" => "witness_emit",
+                    "leaf_id" => leaf["leaf_id"],
+                    "error_type" => String(nameof(typeof(err)))))
+        end
+        replay = try
+            Witness.replay_pentagon(
+                witness_path, labels, unit, Nc)
+        catch
+            Dict{String,Any}("replayed" => false)
+        end
+        get(replay, "replayed", false) ||
+            return FullIdealAtlasUnresolved(
+                "child-chart witness did not independently replay",
+                Dict{String,Any}(
+                    "stage" => "witness_replay",
+                    "leaf_id" => leaf["leaf_id"]))
+        get(replay["checks"], "standard_monomials", -1) ==
+            vdim ||
+            return FullIdealAtlasUnresolved(
+                "child-chart replay count mismatch",
+                Dict{String,Any}(
+                    "stage" => "witness_count",
+                    "leaf_id" => leaf["leaf_id"]))
+
+        row = Dict{String,Any}(
+            "leaf_id" => String(leaf["leaf_id"]),
+            "kind" => String(leaf["kind"]),
+            "fixed_indices" =>
+                Int.(leaf["fixed_indices"]),
+            "zero_indices" =>
+                Int.(leaf["zero_indices"]),
+            "decision_path" => leaf["decision_path"],
+            "dimension" => dimension,
+            "extracted" => vdim,
+            "witness" =>
+                _atlas_public_ref(
+                    proofdir, witness_ref),
+            "replay" => replay)
+        push!(rows, row)
+        if leaf["kind"] == "full_rank"
+            append!(all_tables, chart_tables)
+            append!(
+                origins,
+                fill(String(leaf["leaf_id"]),
+                     length(chart_tables)))
+        end
+        progress("leaf_done", (
+            position = position,
+            total = length(tree.leaves),
+            leaf_id = leaf["leaf_id"],
+            extracted = vdim))
+    end
+
+    # Support-tree leaves are disjoint.  An exact duplicate across two leaves
+    # would expose a cover-construction bug and therefore fails closed.
+    assignments = [
+        Dict(i => table[keys[i]] for i in eachindex(keys))
+        for table in all_tables]
+    distinct = _dedup_assignments(assignments, length(keys))
+    length(distinct) == length(all_tables) ||
+        return FullIdealAtlasUnresolved(
+            "full-ideal chart leaves produced overlapping exact points",
+            Dict{String,Any}(
+                "stage" => "cover_disjointness",
+                "raw" => length(all_tables),
+                "distinct" => length(distinct)))
+
+    certificate = Dict{String,Any}(
+        "tree_version" => FULL_IDEAL_CHART_TREE_VERSION,
+        "nondegeneracy_model" =>
+            FULL_IDEAL_NONDEGENERACY_MODEL,
+        "algebra_certified" => true,
+        "preferred_complement_indices" =>
+            tree.preferred_complement,
+        "candidate_order" => tree.candidate_order,
+        "full_gauge_rank" => tree.full_rank,
+        "m1_gauge_rank" => tree.initial_rank,
+        "n_leaves" => length(rows),
+        "n_full_rank_charts" =>
+            count(row -> row["kind"] == "full_rank", rows),
+        "n_rank_deficient_residuals" =>
+            count(
+                row -> row["kind"] == "rank_deficient",
+                rows),
+        "raw_extracted" => length(all_tables),
+        "distinct_extracted" => length(all_tables),
+        "leaves" => rows)
+    atlas_replay = replay_full_ideal_child_atlas(
+        certificate, labels, unit, Nc, proofdir)
+    get(atlas_replay, "replayed", false) ||
+        return FullIdealAtlasUnresolved(
+            "the full child-chart cover did not independently replay",
+            Dict{String,Any}("stage" => "atlas_replay"))
+    certificate["replay"] = atlas_replay
+    FullIdealAtlasSolved(
+        all_tables, origins, certificate)
+end
+
+"""Bind a replayed algebraic atlas to terminal exact-verifier accounting.
+
+Every atlas point lies on the determinant-nonzero open set, so a negative
+terminal verdict is a contradiction between the algebraic reconstruction and
+the category checker, not an ignorable extra point.  Coverage is admitted only
+when every extracted point is proved and the manifest cardinality agrees.
+"""
+function certify_full_ideal_child_atlas(
+        atlas::FullIdealAtlasSolved,
+        terminal_verifier::Dict{String,Any})
+    scope = "all_nondegenerate_gauge_orbits"
+    local_only(reason) = Dict{String,Any}(
+        "scope" => scope,
+        "certified" => false,
+        "route" => "main_slice_only",
+        "reason" => reason)
+    total = Int(get(terminal_verifier, "total", -1))
+    proved = Int(get(terminal_verifier, "proved", -1))
+    disproved = Int(get(terminal_verifier, "disproved", -1))
+    unresolved = Int(get(terminal_verifier, "unresolved", -1))
+    (total >= 0 && proved >= 0 && disproved >= 0 &&
+     unresolved >= 0 &&
+     total == proved + disproved + unresolved) ||
+        return local_only(
+            "invalid terminal-verifier accounting for the child atlas")
+    total == length(atlas.solutions) ||
+        return local_only(
+            "the child-atlas count is not bound to the verifier manifest")
+    unresolved == 0 ||
+        return local_only(
+            "at least one child-atlas point lacks a terminal exact-verifier verdict")
+    disproved == 0 && proved == total ||
+        return local_only(
+            "a determinant-nonzero child-atlas point failed the exact category checker")
+    get(atlas.certificate, "algebra_certified", false) ||
+        return local_only(
+            "the full-ideal child atlas lacks replayed algebraic coverage")
+    get(
+        get(
+            atlas.certificate, "replay",
+            Dict{String,Any}()),
+        "replayed",
+        get(atlas.certificate, "trivial", false)) ||
+        return local_only(
+            "the full-ideal child atlas did not independently replay")
+    if get(atlas.certificate, "trivial", false)
+        total == 1 ||
+            return local_only(
+                "the trivial child atlas is not bound to one exact table")
+        return Dict{String,Any}(
+            "scope" => scope,
+            "certified" => true,
+            "route" => "trivial",
+            "reason" =>
+                "the unique trivial associator covers the unique gauge orbit")
+    end
+    origins = [
+        Dict{String,Any}(
+            "k" => i, "leaf_id" => atlas.origins[i])
+        for i in eachindex(atlas.origins)]
+    certificate = deepcopy(atlas.certificate)
+    certificate["solution_origins"] = origins
+    Dict{String,Any}(
+        "scope" => scope,
+        "certified" => true,
+        "route" => "full_ideal_child_chart_atlas",
+        "reason" =>
+            "the replayed full-ideal chart tree covers every nondegenerate gauge orbit",
+        "atlas" => certificate)
+end

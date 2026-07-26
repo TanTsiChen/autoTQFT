@@ -396,6 +396,84 @@ def _validate_partition(groups, expected, label):
         raise jsonschema.ValidationError("%s is not a disjoint exhaustive partition" % label)
 
 
+def _validate_full_ideal_child_atlas(atlas, nsol, f_classes):
+    """Validate exact chart accounting that is independent of Julia's algebra replay."""
+    leaves = atlas["leaves"]
+    if atlas["n_leaves"] != len(leaves):
+        raise jsonschema.ValidationError("child-atlas leaf count is inconsistent")
+    expected_ids = ["leaf-%06d" % i for i in range(1, len(leaves) + 1)]
+    leaf_ids = [row["leaf_id"] for row in leaves]
+    if leaf_ids != expected_ids:
+        raise jsonschema.ValidationError("child-atlas leaf IDs are not canonical and exhaustive")
+    if atlas["m1_gauge_rank"] > atlas["full_gauge_rank"]:
+        raise jsonschema.ValidationError("child-atlas M1 gauge rank exceeds the full rank")
+    if not set(atlas["preferred_complement_indices"]) <= set(atlas["candidate_order"]):
+        raise jsonschema.ValidationError("child-atlas preferred complement is outside its candidate order")
+
+    full_rows = [row for row in leaves if row["kind"] == "full_rank"]
+    residual_rows = [row for row in leaves if row["kind"] == "rank_deficient"]
+    if atlas["n_full_rank_charts"] != len(full_rows):
+        raise jsonschema.ValidationError("child-atlas full-rank chart count is inconsistent")
+    if atlas["n_rank_deficient_residuals"] != len(residual_rows):
+        raise jsonschema.ValidationError("child-atlas residual count is inconsistent")
+    if not full_rows:
+        raise jsonschema.ValidationError("a nonempty child atlas has no full-rank chart")
+
+    witness_paths = []
+    extracted_by_leaf = {}
+    for row in leaves:
+        fixed = row["fixed_indices"]
+        zeros = row["zero_indices"]
+        if fixed != sorted(fixed) or zeros != sorted(zeros):
+            raise jsonschema.ValidationError("child-atlas chart indices are not canonical")
+        if set(fixed) & set(zeros):
+            raise jsonschema.ValidationError("child-atlas chart fixes one coordinate to both zero and one")
+        decisions = row["decision_path"]
+        pivots = [decision["pivot_index"] for decision in decisions]
+        if len(pivots) != len(set(pivots)):
+            raise jsonschema.ValidationError("child-atlas decision path repeats a pivot")
+        for decision in decisions:
+            target = fixed if decision["nonzero"] else zeros
+            if decision["pivot_index"] not in target:
+                raise jsonschema.ValidationError(
+                    "child-atlas decision path is inconsistent with its chart premises")
+        if not set(pivots) <= set(atlas["candidate_order"]):
+            raise jsonschema.ValidationError("child-atlas decision uses an undeclared candidate")
+        if row["replay"]["checks"]["standard_monomials"] != row["extracted"]:
+            raise jsonschema.ValidationError("child-atlas leaf replay count is inconsistent")
+        if row["dimension"] == -1 and row["extracted"] != 0:
+            raise jsonschema.ValidationError("empty child-atlas leaf has extracted points")
+        if row["dimension"] == 0 and row["extracted"] < 1:
+            raise jsonschema.ValidationError("zero-dimensional child-atlas leaf has no point")
+        if row["kind"] == "rank_deficient" and (
+                row["dimension"] != -1 or row["extracted"] != 0):
+            raise jsonschema.ValidationError("child-atlas rank-deficient residual is not proved empty")
+        witness_paths.append(row["witness"]["file"])
+        extracted_by_leaf[row["leaf_id"]] = row["extracted"]
+    if len(witness_paths) != len(set(witness_paths)):
+        raise jsonschema.ValidationError("child-atlas witness paths are not unique")
+
+    raw = sum(row["extracted"] for row in full_rows)
+    if not (atlas["raw_extracted"] == atlas["distinct_extracted"] == raw == nsol):
+        raise jsonschema.ValidationError("child-atlas raw/distinct/SOLVED counts disagree")
+    origins = atlas["solution_origins"]
+    if [row["k"] for row in origins] != list(range(1, nsol + 1)):
+        raise jsonschema.ValidationError("child-atlas solution-origin manifest is not exhaustive")
+    full_ids = {row["leaf_id"] for row in full_rows}
+    if any(row["leaf_id"] not in full_ids for row in origins):
+        raise jsonschema.ValidationError("child-atlas solution originates from a residual leaf")
+    origin_counts = {
+        leaf_id: sum(row["leaf_id"] == leaf_id for row in origins)
+        for leaf_id in full_ids
+    }
+    if any(origin_counts[leaf_id] != extracted_by_leaf[leaf_id] for leaf_id in full_ids):
+        raise jsonschema.ValidationError("child-atlas per-leaf origins do not match replayed counts")
+    origin_by_k = {row["k"]: row["leaf_id"] for row in origins}
+    if any(row.get("chart_leaf") != origin_by_k[int(row["k"])] for row in f_classes):
+        raise jsonschema.ValidationError("F-table chart origins are not bound to the child atlas")
+    return origin_by_k
+
+
 def _validate_ring_automorphisms(rows, labels, unit, nrows):
     expected = set(labels)
     seen = set()
@@ -532,8 +610,12 @@ def validate_ring_result(doc):
             raise jsonschema.ValidationError("SOLVED n_solutions does not match f_classes manifest")
         if sum(1 for r in doc["f_classes"] if r.get("verdict") == "PROVED") != ncert:
             raise jsonschema.ValidationError("SOLVED n_certified does not match checker verdicts")
+        fcomp = doc["f_completeness"]
+        coverage = fcomp["coverage"]
+        quotient = fcomp["quotient"]
+        atlas_route = coverage["route"] == "full_ideal_child_chart_atlas"
         r4 = doc["r4"]
-        if r4["extracted"] != nsol:
+        if not atlas_route and r4["extracted"] != nsol:
             raise jsonschema.ValidationError("R4 slice count does not match SOLVED extraction")
         localization = r4.get("localization")
         if localization is not None:
@@ -548,28 +630,29 @@ def validate_ring_result(doc):
                     "localized R4 zero-dimensional anchor is inconsistent")
         if r4["certified"]:
             counted = r4.get("vdim_radical", r4.get("vdim"))
-            if r4["dim"] != 0 or counted != nsol or r4["trust"] == "residual":
+            zero_dimensional = (
+                r4["dim"] == 0 and counted == r4["extracted"])
+            empty_slice = (
+                r4["dim"] == -1 and r4["extracted"] == 0 and counted == 0)
+            if (not (zero_dimensional or empty_slice) or
+                    r4["trust"] == "residual"):
                 raise jsonschema.ValidationError("R4 certified slice has inconsistent count or trust")
         if r4["trust"] == "witnessed":
             if not r4["certified"] or "witness" not in r4 or "replay" not in r4:
                 raise jsonschema.ValidationError("witnessed R4 slice lacks its witness or replay")
-            if r4["replay"]["checks"]["standard_monomials"] != nsol:
-                raise jsonschema.ValidationError("R4 replay count does not match SOLVED extraction")
-        fcomp = doc["f_completeness"]
+            if r4["replay"]["checks"]["standard_monomials"] != r4["extracted"]:
+                raise jsonschema.ValidationError("R4 replay count does not match its local extraction")
         accounting = _terminal_f_verdicts(doc["f_classes"])
         if fcomp["terminal_verifier"] != accounting:
             raise jsonschema.ValidationError("global F completeness verifier accounting is inconsistent")
-        coverage = fcomp["coverage"]
-        quotient = fcomp["quotient"]
+        atlas_origins = None
         if coverage["certified"]:
             if accounting["unresolved"] != 0:
                 raise jsonschema.ValidationError("global F coverage has nonterminal verifier rows")
             if coverage["route"] == "trivial":
                 if r4["trust"] != "theorem" or nsol != 1:
                     raise jsonschema.ValidationError("trivial global F coverage has nontrivial R4 evidence")
-            else:
-                if coverage["route"] != "main_slice_plus_empty_pivot_strata":
-                    raise jsonschema.ValidationError("global F coverage uses a local-only route")
+            elif coverage["route"] == "main_slice_plus_empty_pivot_strata":
                 if r4["trust"] != "witnessed" or not r4["certified"]:
                     raise jsonschema.ValidationError("global F coverage lacks witnessed slice completeness")
                 if "slice" not in coverage or "strata" not in coverage:
@@ -583,6 +666,17 @@ def validate_ring_result(doc):
                 refs += [row["witness"]["file"] for row in coverage["strata"]["strata"]]
                 if len(refs) != len(set(refs)):
                     raise jsonschema.ValidationError("global F coverage witness paths are not unique")
+            elif atlas_route:
+                if accounting["proved"] != nsol or accounting["disproved"] != 0:
+                    raise jsonschema.ValidationError(
+                        "full-ideal child coverage has a non-PROVED determinant-open point")
+                if "atlas" not in coverage or "slice" in coverage or "strata" in coverage:
+                    raise jsonschema.ValidationError(
+                        "full-ideal child coverage has the wrong evidence shape")
+                atlas_origins = _validate_full_ideal_child_atlas(
+                    coverage["atlas"], nsol, doc["f_classes"])
+            else:
+                raise jsonschema.ValidationError("global F coverage uses a local-only route")
         if quotient["certified"]:
             if accounting["unresolved"] != 0:
                 raise jsonschema.ValidationError("F quotient has nonterminal verifier rows")
@@ -608,6 +702,70 @@ def validate_ring_result(doc):
             elif (quotient["route"] != "exact_aut_gauge_orbits" or
                   quotient["trust"] != "exact_checker"):
                 raise jsonschema.ValidationError("unsupported F quotient certificate route")
+            if atlas_route:
+                if atlas_origins is None:
+                    raise jsonschema.ValidationError(
+                        "child-atlas quotient lacks certified chart origins")
+                if quotient.get("chart_origins") != coverage["atlas"]["solution_origins"]:
+                    raise jsonschema.ValidationError(
+                        "child-atlas quotient origin manifest is not bound to coverage")
+                expected_cross = []
+                for orbit in quotient["orbits"]:
+                    leaf_ids = sorted({atlas_origins[i] for i in orbit})
+                    if len(leaf_ids) > 1:
+                        expected_cross.append({
+                            "members": orbit,
+                            "leaf_ids": leaf_ids,
+                        })
+                if quotient.get("cross_chart_orbits") != expected_cross:
+                    raise jsonschema.ValidationError(
+                        "child-atlas cross-chart orbit witnesses are incomplete")
+                memberships = quotient.get("membership_witnesses")
+                if not isinstance(memberships, list):
+                    raise jsonschema.ValidationError(
+                        "child-atlas quotient lacks explicit membership witnesses")
+                expected_memberships = (
+                    len(quotient["gauge_classes"]) *
+                    len(quotient["automorphisms"]))
+                if len(memberships) != expected_memberships:
+                    raise jsonschema.ValidationError(
+                        "child-atlas quotient membership witness count is not exhaustive")
+                seen_memberships = set()
+                for edge in memberships:
+                    source_class = edge["source_class"]
+                    target_class = edge["target_class"]
+                    automorphism = edge["automorphism"]
+                    if not (1 <= source_class <= len(quotient["gauge_classes"]) and
+                            1 <= target_class <= len(quotient["gauge_classes"]) and
+                            1 <= automorphism <= len(quotient["automorphisms"])):
+                        raise jsonschema.ValidationError(
+                            "child-atlas membership witness index is out of range")
+                    key = (source_class, automorphism)
+                    if key in seen_memberships:
+                        raise jsonschema.ValidationError(
+                            "child-atlas membership repeats a class/automorphism edge")
+                    seen_memberships.add(key)
+                    if edge["source"] != quotient["gauge_classes"][source_class - 1][0]:
+                        raise jsonschema.ValidationError(
+                            "child-atlas membership source is not its class representative")
+                    if edge["target"] != quotient["gauge_classes"][target_class - 1][0]:
+                        raise jsonschema.ValidationError(
+                            "child-atlas membership target is not its class representative")
+                    if not any(
+                            {edge["source"], edge["target"]} <= set(orbit)
+                            for orbit in quotient["orbits"]):
+                        raise jsonschema.ValidationError(
+                            "child-atlas membership edge crosses declared equivalence orbits")
+                expected_cross_memberships = [
+                    edge for edge in memberships
+                    if atlas_origins[edge["source"]] != atlas_origins[edge["target"]]
+                ]
+                if quotient.get("cross_chart_memberships") != expected_cross_memberships:
+                    raise jsonschema.ValidationError(
+                        "child-atlas explicit cross-chart memberships are incomplete")
+                if "membership_replay" not in quotient:
+                    raise jsonschema.ValidationError(
+                        "child-atlas membership witnesses lack exact replay")
         expected_complete = coverage["certified"] and quotient["certified"]
         if fcomp["certified"] is not expected_complete:
             raise jsonschema.ValidationError(

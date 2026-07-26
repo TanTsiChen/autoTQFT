@@ -62,6 +62,8 @@ function main(specpath, outdir)
                           get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
                       "global_f_completeness_requested" =>
                           get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
+                      "f_coverage_route" =>
+                          get(ENV, "AUTOTQFT_F_COVERAGE_ROUTE", "auto"),
                       "global_braided_completeness_requested" =>
                           request_braided_completeness,
                       "nocat_audit_requested" =>
@@ -158,6 +160,8 @@ function main(specpath, outdir)
         hb("pentagon_solve", "start";
            engine = get(ENV, "AUTOTQFT_PENTAGON_ENGINE", "singular"))
         ts = @elapsed outcome = Solve.solve_pentagon(labels, unit, Nc)
+        precomputed_atlas = nothing
+        main_solution_count_override = nothing
         hb("pentagon_solve", "done";
            n = outcome isa Solve.PentagonSolved ? length(outcome.solutions) : -1)
         if outcome isa Solve.PentagonInvalidRing           # unreachable (gate passed) -- fail closed
@@ -185,13 +189,100 @@ function main(specpath, outdir)
                                        "proof" => admitted.proof)
                 return emit("EMPTY")
             end
-            res["pentagon"] = Dict(
-                "status" => "EMPTY_CANDIDATE", "seconds" => round(ts, digits = 2),
-                "certificate_seconds" => round(tc, digits = 2),
-                "candidate" => outcome.evidence,
-                "reason" => admitted isa Solve.PentagonUnresolved ?
-                            admitted.reason : "empty candidate did not pass C4 admission")
-            return emit("UNRESOLVED")
+            coverage_setting =
+                get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
+            completeness_setting =
+                get(
+                    ENV,
+                    "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+            route_setting =
+                get(
+                    ENV, "AUTOTQFT_F_COVERAGE_ROUTE",
+                    "auto")
+            fallback_requested =
+                request_nocat_audit ||
+                coverage_setting == "1" ||
+                completeness_setting == "1"
+            fallback_config_valid =
+                coverage_setting in ("0", "1") &&
+                completeness_setting in ("0", "1") &&
+                route_setting in (
+                    "auto", "full_ideal_atlas")
+            if fallback_requested && fallback_config_valid
+                atlas_dir =
+                    joinpath(outdir, "f_completeness")
+                preferred_complement = collect(
+                    Int, get(
+                        outcome.proof_context,
+                        :gauge_complement, Int[]))
+                function empty_slice_atlas_progress(
+                        event, details)
+                    hb(
+                        "f_coverage_atlas", event;
+                        details...)
+                end
+                hb("f_coverage_atlas", "start")
+                ta = @elapsed precomputed_atlas =
+                    Solve.enumerate_full_ideal_child_atlas(
+                        labels, unit, Nc, atlas_dir;
+                        preferred_complement =
+                            preferred_complement,
+                        progress =
+                            empty_slice_atlas_progress)
+                hb(
+                    "f_coverage_atlas", "done";
+                    solved =
+                        precomputed_atlas isa
+                        Solve.FullIdealAtlasSolved,
+                    seconds = round(ta, digits = 2))
+                if precomputed_atlas isa
+                   Solve.FullIdealAtlasSolved &&
+                   !isempty(precomputed_atlas.solutions)
+                    candidate = outcome
+                    outcome = Solve.PentagonSolved(
+                        precomputed_atlas.solutions,
+                        Dict{String,Any}(
+                            "engine" =>
+                                "full_ideal_child_chart_atlas",
+                            "method" =>
+                                "empty_main_slice_child_atlas",
+                            "main_slice_candidate" =>
+                                candidate.evidence),
+                        candidate.proof_context)
+                    main_solution_count_override = 0
+                    ts += tc + ta
+                else
+                    atlas_reason =
+                        precomputed_atlas isa
+                            Solve.FullIdealAtlasUnresolved ?
+                        precomputed_atlas.reason :
+                        "the replayed child atlas contains no positive point and its NOCAT result route is pending"
+                    res["pentagon"] = Dict(
+                        "status" => "EMPTY_CANDIDATE",
+                        "seconds" =>
+                            round(ts, digits = 2),
+                        "certificate_seconds" =>
+                            round(tc + ta, digits = 2),
+                        "candidate" => outcome.evidence,
+                        "reason" =>
+                            "main-slice admission failed and " *
+                            atlas_reason)
+                    return emit("UNRESOLVED")
+                end
+            else
+                res["pentagon"] = Dict(
+                    "status" => "EMPTY_CANDIDATE",
+                    "seconds" => round(ts, digits = 2),
+                    "certificate_seconds" =>
+                        round(tc, digits = 2),
+                    "candidate" => outcome.evidence,
+                    "reason" =>
+                        admitted isa
+                            Solve.PentagonUnresolved ?
+                        admitted.reason :
+                        "empty candidate did not pass C4 admission")
+                return emit("UNRESOLVED")
+            end
         elseif outcome isa Solve.PentagonProvedEmpty
             res["pentagon"] = Dict("status" => "PROVED_EMPTY", "n_solutions" => 0,
                                    "seconds" => round(ts, digits = 2), "proof" => outcome.proof)
@@ -207,8 +298,15 @@ function main(specpath, outdir)
             v = Solve.Verify.verify_fusion_category(p)
             nchecked += 1
             ncert += (v[1] == :PROVED ? 1 : 0)
-            push!(res["f_classes"], Dict("k" => k, "spec" => basename(p),
-                                         "verdict" => String(v[1]), "detail" => v[2]))
+            row = Dict{String,Any}(
+                "k" => k, "spec" => basename(p),
+                "verdict" => String(v[1]),
+                "detail" => v[2])
+            precomputed_atlas isa
+                Solve.FullIdealAtlasSolved &&
+                (row["chart_leaf"] =
+                    precomputed_atlas.origins[k])
+            push!(res["f_classes"], row)
             if request_nocat_audit && v[1] == :PROVED
                 # C4 audits the historical proposition "there exists no fusion
                 # category with this N".  One independently exact-verified
@@ -229,17 +327,30 @@ function main(specpath, outdir)
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2),
                                "solver_evidence" => outcome.evidence)
-        if ncert == 0
+        coverage_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
+        completeness_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+        coverage_route_mode =
+            get(ENV, "AUTOTQFT_F_COVERAGE_ROUTE", "auto")
+        request_coverage = coverage_mode == "1" || completeness_mode == "1"
+        fconfig_valid = coverage_mode in ("0", "1") &&
+                        completeness_mode in ("0", "1") &&
+                        coverage_route_mode in (
+                            "auto", "full_ideal_atlas")
+        force_full_atlas =
+            coverage_route_mode == "full_ideal_atlas"
+        request_atlas =
+            (request_coverage && fconfig_valid) ||
+            request_nocat_audit
+        if ncert == 0 && !request_atlas
             res["pentagon"]["status"] = "UNRESOLVED"
             res["pentagon"]["reason"] =
                 "no extracted pentagon point received a positive exact-verifier verdict"
             return emit("UNRESOLVED")
         end
-        coverage_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
-        completeness_mode = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
-        request_coverage = coverage_mode == "1" || completeness_mode == "1"
-        fconfig_valid = coverage_mode in ("0", "1") &&
-                        completeness_mode in ("0", "1")
+        main_solution_count =
+            main_solution_count_override === nothing ?
+            length(sols) :
+            Int(main_solution_count_override)
         proofdir = joinpath(outdir, "f_completeness")
         wd = get(ENV, "WITNESS_DIR", "")                   # optional local slice witness
         wp = if request_coverage
@@ -252,10 +363,10 @@ function main(specpath, outdir)
             mkpath(d)
             joinpath(d, "r4.json")
         end
-        println("stage: R4 completeness start (", length(sols), " solutions)"); flush(stdout)
-        hb("r4_completeness", "start"; n = length(sols))
+        println("stage: R4 completeness start (", main_solution_count, " solutions)"); flush(stdout)
+        hb("r4_completeness", "start"; n = main_solution_count)
         tr = @elapsed cert = Solve.pentagon_completeness(
-            labels, unit, Nc, length(sols);
+            labels, unit, Nc, main_solution_count;
             witness = wp, proof_context = outcome.proof_context)
         hb("r4_completeness", "done"; certified = get(cert, "certified", nothing))
         cert["seconds"] = round(tr, digits = 2)
@@ -273,7 +384,9 @@ function main(specpath, outdir)
             "reason" => fconfig_valid ?
                         "global gauge-orbit coverage was not requested" :
                         "invalid global F coverage/completeness setting")
-        if request_coverage || isempty(Solve.pentagon_keys(labels, unit, Nc))
+        if precomputed_atlas === nothing &&
+           (isempty(Solve.pentagon_keys(labels, unit, Nc)) ||
+            (request_coverage && !force_full_atlas))
             function coverage_progress(stage, event; extra...)
                 hb("f_coverage_" * stage, event; extra...)
             end
@@ -286,6 +399,143 @@ function main(specpath, outdir)
                certified = get(coverage, "certified", false),
                route = get(coverage, "route", "main_slice_only"),
                seconds = round(tf, digits = 2))
+        end
+        atlas_origins =
+            precomputed_atlas isa
+                Solve.FullIdealAtlasSolved ?
+            precomputed_atlas.origins : nothing
+        if precomputed_atlas isa
+           Solve.FullIdealAtlasSolved
+            coverage =
+                Solve.certify_full_ideal_child_atlas(
+                    precomputed_atlas, accounting)
+        end
+        if request_atlas &&
+           precomputed_atlas === nothing &&
+           !get(coverage, "certified", false)
+            preferred_complement = collect(
+                Int, get(
+                    outcome.proof_context,
+                    :gauge_complement, Int[]))
+            function atlas_progress(event, details)
+                hb("f_coverage_atlas", event; details...)
+            end
+            hb("f_coverage_atlas", "start")
+            ta = @elapsed atlas =
+                Solve.enumerate_full_ideal_child_atlas(
+                    labels, unit, Nc, proofdir;
+                    preferred_complement =
+                        preferred_complement,
+                    progress = atlas_progress)
+            hb(
+                "f_coverage_atlas", "done";
+                solved =
+                    atlas isa Solve.FullIdealAtlasSolved,
+                seconds = round(ta, digits = 2))
+            if atlas isa Solve.FullIdealAtlasSolved
+                if isempty(atlas.solutions)
+                    coverage = Dict{String,Any}(
+                        "scope" =>
+                            "all_nondegenerate_gauge_orbits",
+                        "certified" => false,
+                        "route" => "main_slice_only",
+                        "reason" =>
+                            "the replayed child atlas is empty; global NOCAT admission requires its dedicated result route")
+                else
+                    sols = atlas.solutions
+                    atlas_origins = atlas.origins
+                    res["f_classes"] = Any[]
+                    ncert = 0
+                    nchecked = 0
+                    for (k, ft) in enumerate(sols)
+                        p = joinpath(
+                            outdir,
+                            "atlas_$(ring)_$k.json")
+                        Solve.emit_spec(
+                            labels, unit, Nd, ft, p;
+                            ring = ring,
+                            cat = "atlas_$k")
+                        verdict =
+                            Solve.Verify.verify_fusion_category(p)
+                        nchecked += 1
+                        ncert +=
+                            verdict[1] == :PROVED ? 1 : 0
+                        push!(
+                            res["f_classes"],
+                            Dict(
+                                "k" => k,
+                                "spec" => basename(p),
+                                "verdict" =>
+                                    String(verdict[1]),
+                                "detail" => verdict[2],
+                                "chart_leaf" =>
+                                    atlas.origins[k]))
+                        if request_nocat_audit &&
+                           verdict[1] == :PROVED
+                            res["pentagon"] =
+                                Dict(
+                                    "status" =>
+                                        "COUNTEREXAMPLE",
+                                    "n_solutions" =>
+                                        length(sols),
+                                    "n_checked" => nchecked,
+                                    "n_certified" => ncert,
+                                    "seconds" =>
+                                        round(
+                                            ts + ta;
+                                            digits = 2),
+                                    "solver_evidence" =>
+                                        outcome.evidence,
+                                    "counterexample_spec" =>
+                                        basename(p))
+                            return emit("COUNTEREXAMPLE")
+                        end
+                    end
+                    res["pentagon"]["n_solutions"] =
+                        length(sols)
+                    res["pentagon"]["n_certified"] = ncert
+                    verdicts = String[
+                        String(row["verdict"])
+                        for row in res["f_classes"]]
+                    accounting = Dict{String,Any}(
+                        "total" => length(verdicts),
+                        "proved" =>
+                            count(==("PROVED"), verdicts),
+                        "disproved" =>
+                            count(==("DISPROVED"), verdicts),
+                        "unresolved" =>
+                            count(
+                                verdict ->
+                                    !(verdict in
+                                      ("PROVED", "DISPROVED")),
+                                verdicts))
+                    coverage =
+                        Solve.certify_full_ideal_child_atlas(
+                            atlas, accounting)
+                    if ncert == 0
+                        res["pentagon"]["status"] =
+                            "UNRESOLVED"
+                        res["pentagon"]["reason"] =
+                            "no determinant-nonzero child-atlas point received a positive exact-verifier verdict"
+                        return emit("UNRESOLVED")
+                    end
+                end
+            else
+                coverage = Dict{String,Any}(
+                    "scope" =>
+                        "all_nondegenerate_gauge_orbits",
+                    "certified" => false,
+                    "route" => "main_slice_only",
+                    "reason" =>
+                        "full-ideal child atlas unresolved: " *
+                        atlas.reason)
+            end
+        end
+        if ncert == 0
+            res["pentagon"]["status"] = "UNRESOLVED"
+            res["pentagon"]["reason"] =
+                "no globally enumerated determinant-nonzero point received a positive exact-verifier verdict"
+            return emit("UNRESOLVED")
         end
         if request_coverage && get(cert, "witness", nothing) isa Dict &&
            haskey(cert["witness"], "file")
@@ -331,6 +581,51 @@ function main(specpath, outdir)
                     "n_gauge_classes" => length(cls), "n_orbits" => length(orbits),
                     "gauge_classes" => cls, "orbits" => orbits,
                     "automorphisms" => q["automorphisms"])
+                if atlas_origins !== nothing
+                    membership_witnesses = [
+                        Dict{String,Any}(
+                            "source_class" =>
+                                Int(edge["source_class"]),
+                            "source" =>
+                                certidx[Int(edge["source"])],
+                            "automorphism" =>
+                                Int(edge["automorphism"]),
+                            "target_class" =>
+                                Int(edge["target_class"]),
+                            "target" =>
+                                certidx[Int(edge["target"])])
+                        for edge in
+                            q["membership_witnesses"]]
+                    quotient["chart_origins"] = [
+                        Dict{String,Any}(
+                            "k" => i,
+                            "leaf_id" =>
+                                atlas_origins[i])
+                        for i in eachindex(atlas_origins)]
+                    quotient["cross_chart_orbits"] = [
+                        Dict{String,Any}(
+                            "members" => orbit,
+                            "leaf_ids" => sort!(
+                                unique(
+                                    [atlas_origins[i]
+                                     for i in orbit])))
+                        for orbit in orbits
+                        if length(
+                            unique(
+                                [atlas_origins[i]
+                                 for i in orbit])) > 1]
+                    quotient["membership_witnesses"] =
+                        membership_witnesses
+                    quotient["membership_replay"] =
+                        q["membership_replay"]
+                    quotient["cross_chart_memberships"] = [
+                        edge for edge in
+                            membership_witnesses
+                        if atlas_origins[
+                               Int(edge["source"])] !=
+                           atlas_origins[
+                               Int(edge["target"])]]
+                end
             else
                 quotient["reason"] =
                     "an Aut(N) image is absent from the extracted certified table set"
@@ -544,8 +839,11 @@ function main(specpath, outdir)
     end
     coverage_request = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
     completeness_request = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+    coverage_route_request =
+        get(ENV, "AUTOTQFT_F_COVERAGE_ROUTE", "auto")
     if !(coverage_request in ("0", "1")) ||
        !(completeness_request in ("0", "1")) ||
+       !(coverage_route_request in ("auto", "full_ideal_atlas")) ||
        (coverage_request == "1" && haskey(res, "f_completeness") &&
         !get(res["f_completeness"]["coverage"], "certified", false)) ||
        (completeness_request == "1" && haskey(res, "f_completeness") &&

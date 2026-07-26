@@ -3681,6 +3681,7 @@ function emit_spec(labels, unit, Nd, ftab, path;
 end
 
 include(joinpath(@__DIR__, "Witness.jl"))                  # replayable completeness witnesses (S2/D1)
+include(joinpath(@__DIR__, "ChildCharts.jl"))              # full-ideal positive-F chart atlas
 
 """Turn an engine-side empty candidate into a GLOBAL no-categorification theorem, or fail closed.
 

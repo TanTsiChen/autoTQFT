@@ -41,9 +41,14 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   positive-F coverage, including replayed vdim, replayed pivot-zero strata, bounded-ladder miss,
   nonterminal-verifier negative controls, and a presolve-localized positive-vdim witness whose
   Rabinowitsch factors are independently reconstructed (including a tampered-factor negative
-  control). `ring_runner` enables the coverage fast path with
+  control). It also exercises the determinant-localized full-ideal chart atlas, tampered cover
+  metadata, explicit Aut(N)-then-Gauge membership replay, and a constructed exact ideal with one
+  genuinely surviving child chart. `ring_runner` enables the coverage fast path with
   `AUTOTQFT_GLOBAL_F_COVERAGE=1`; the stronger
   `AUTOTQFT_GLOBAL_F_COMPLETENESS=1` also requires an exact equivalence@v1 quotient certificate.
+  `AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces the complete atlas for an exact audit;
+  `auto` uses the replayed empty-strata fast path first and falls back to the same atlas when a
+  stratum survives or remains undecided.
   Positive-strata certification defaults to a deterministic `auto` cover: per-pivot for at most
   two residual non-M1 pivots, product-first with independently replayable per-pivot fallback
   otherwise. C4 retains its separately manifest-bound cover policy.

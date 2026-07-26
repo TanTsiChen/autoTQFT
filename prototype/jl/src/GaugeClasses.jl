@@ -16,8 +16,8 @@ module GaugeClasses
 import Nemo
 
 export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
-       classify_braided_orbits, relabel_table, relabel_r_table, ring_automorphisms,
-       JOINT_GAUGE_RULESET
+       classify_braided_orbits, replay_orbit_memberships, relabel_table,
+       relabel_r_table, ring_automorphisms, JOINT_GAUGE_RULESET
 
 const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
@@ -153,6 +153,115 @@ function ring_automorphisms(labels, unit, Nd)
     automorphisms
 end
 
+"""Replay explicit Aut(N)-then-Gauge membership edges.
+
+Each edge claims that relabelling one exact representative by one exhaustive
+ring automorphism has the complete zero-pattern/kernel-invariant signature of
+the named target gauge class.  The replay recomputes the classes, signatures,
+automorphisms, every membership, and the induced orbit partition from scratch.
+"""
+function replay_orbit_memberships(
+        tabs, keys, labels, unit, Nd,
+        claimed_classes, claimed_orbits, claimed_edges)
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    classes, signatures, M, kcache =
+        _classify(tabs, keys, labels, unit, Nc)
+    automorphisms =
+        ring_automorphisms(labels, unit, Nd)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "replayed" => ok, "checks" => checks)
+    checks["binding_gauge_classes"] =
+        classes == claimed_classes
+    checks["binding_edge_cardinality"] =
+        length(claimed_edges) ==
+        length(classes) * length(automorphisms)
+    (checks["binding_gauge_classes"] &&
+     checks["binding_edge_cardinality"]) ||
+        return out(false)
+
+    seen = Set{Tuple{Int,Int}}()
+    parent = collect(eachindex(classes))
+    function root(i)
+        while parent[i] != i
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        end
+        i
+    end
+    function unite(i, j)
+        ri, rj = root(i), root(j)
+        ri == rj ||
+            (parent[max(ri, rj)] = min(ri, rj))
+    end
+    all_exact = true
+    for edge in claimed_edges
+        source_class =
+            Int(get(edge, "source_class", 0))
+        source = Int(get(edge, "source", 0))
+        automorphism_index =
+            Int(get(edge, "automorphism", 0))
+        target_class =
+            Int(get(edge, "target_class", 0))
+        target = Int(get(edge, "target", 0))
+        valid =
+            source_class in eachindex(classes) &&
+            target_class in eachindex(classes) &&
+            automorphism_index in
+                eachindex(automorphisms) &&
+            source == first(classes[source_class]) &&
+            target == first(classes[target_class]) &&
+            !((source_class, automorphism_index) in seen)
+        if !valid
+            all_exact = false
+            break
+        end
+        push!(
+            seen,
+            (source_class, automorphism_index))
+        image = relabel_table(
+            tabs[source], keys,
+            automorphisms[automorphism_index])
+        if length(image) != length(keys)
+            all_exact = false
+            break
+        end
+        image_signature =
+            _signature(image, keys, M, kcache)
+        image_signature ==
+            signatures[target] || begin
+                all_exact = false
+                break
+            end
+        unite(source_class, target_class)
+    end
+    checks["edge_partition_exhaustive"] =
+        length(seen) ==
+        length(classes) * length(automorphisms)
+    checks["all_memberships_exact"] = all_exact
+    (checks["edge_partition_exhaustive"] &&
+     checks["all_memberships_exact"]) ||
+        return out(false)
+
+    class_of = zeros(Int, length(tabs))
+    for (class_index, members) in
+        enumerate(classes), member in members
+        class_of[member] = class_index
+    end
+    byroot = Dict{Int,Vector{Int}}()
+    for i in eachindex(tabs)
+        push!(
+            get!(
+                byroot, root(class_of[i]), Int[]),
+            i)
+    end
+    replayed_orbits =
+        sort!(collect(values(byroot)); by = minimum)
+    checks["binding_orbits"] =
+        replayed_orbits == claimed_orbits
+    out(all(values(checks)))
+end
+
 """Exact `Aut(N) semidirect Gauge` partition of the supplied F tables.
 
 Every automorphism image is looked up by its complete exact gauge signature.  A missing image
@@ -179,6 +288,7 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
         ri == rj || (parent[max(ri, rj)] = min(ri, rj))
     end
     missing = Any[]
+    membership_edges = Dict{String,Any}[]
     for (ci, members) in enumerate(classes)
         representative = tabs[first(members)]
         for (ai, sigma) in enumerate(automorphisms)
@@ -194,6 +304,15 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
                 push!(missing, Dict("class" => ci, "automorphism" => ai,
                                     "reason" => "automorphism image is absent"))
             else
+                push!(
+                    membership_edges,
+                    Dict{String,Any}(
+                        "source_class" => ci,
+                        "source" => first(members),
+                        "automorphism" => ai,
+                        "target_class" => target,
+                        "target" =>
+                            first(classes[target])))
                 unite(ci, target)
             end
         end
@@ -207,12 +326,26 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
         push!(get!(byroot, root(class_index[i]), Int[]), i)
     end
     orbits = sort!(collect(values(byroot)); by = minimum)
+    membership_replay = isempty(missing) ?
+        replay_orbit_memberships(
+            tabs, keys, labels, unit, Nd,
+            classes, orbits, membership_edges) :
+        Dict{String,Any}(
+            "replayed" => false,
+            "checks" => Dict{String,Any}(
+                "missing_images" => length(missing)))
     Dict{String,Any}(
-        "certified" => isempty(missing),
+        "certified" =>
+            isempty(missing) &&
+            get(membership_replay, "replayed", false),
         "method" => "exact zero-pattern + integer-left-kernel invariants + exhaustive Aut(N)",
         "classes" => classes, "orbits" => orbits,
         "automorphisms" => [[sigma[a] for a in labels] for sigma in automorphisms],
-        "missing_images" => missing)
+        "missing_images" => missing,
+        "membership_witnesses" =>
+            membership_edges,
+        "membership_replay" =>
+            membership_replay)
 end
 
 """Exact `Aut(N) semidirect Gauge` partition of supplied `(F,R)` pairs.

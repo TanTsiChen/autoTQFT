@@ -249,14 +249,14 @@ was paid for with a concrete mistake where not.
 - Track R design canon complete (tier map, WW admission, ET convergence, lane
   experiment); T-WITT authorized; full-corpus doc audit (87/87 files) with all
   live contradictions resolved.
+- The deterministic full-ideal positive-F atlas is implemented. It replays a disjoint
+  support-rank chart cover, every determinant-localized leaf count, rank-deficient residual
+  emptiness, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges across the
+  union. A constructed exact ideal supplies the required genuinely surviving child regression;
+  the current corpus still has no natural survivor. Eight GiB is only a soft pressure profile and
+  is not used by the atlas as a scientific bound.
 
 **Not done (the authoritative order is ROADMAP §5):**
-- Implement the deterministic lower-stratum child-chart enumerator: solve the full chart ideal,
-  replay the localized distinct count, extend through the exact presolve trace, verify every
-  F-table, and include all child outputs in the shared exact gauge/`Aut(N)` quotient. The current
-  corpus needed only the main chart plus replayed empty strata, but a surviving full-ideal child
-  chart is a general completeness requirement, not an optional optimization; use a constructed
-  exact survivor if the corpus supplies none.
 - Replace the governed positive-strata fixture with a complete no-ingest campaign result and
   validate it as a whole set before its controlled writer changes governed state.
 - Close multiplicity-free braiding: squarefree/radical replay,
@@ -352,8 +352,8 @@ was paid for with a concrete mistake where not.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.
-3. Pick up the queue at its head (the full-ideal surviving child-chart implementation, then the
-   governed positive-strata replacement unless the lead
+3. Pick up the queue at its head (the governed positive-strata replacement, then global braided
+   completeness unless the lead
    redirects), and before the first substantive
    design exchange with the lead, re-read §3's collaboration discipline: one
    question at a time, pressure-test, no canon mid-discussion.

@@ -210,14 +210,21 @@ end
 
 """Emit a Groebner-basis witness for a 0-dimensional claim (`claim` e.g. Dict("vdim" => k)) over
 the ideal <gens> in R.  Reduced GB + full cofactor matrix; the replayer re-derives dim/vdim
-combinatorially, so the engine's own dim/vdim numbers are never stored as trusted content."""
+combinatorially, so the engine's own dim/vdim numbers are never stored as trusted content.
+An optional already-computed `basis` is only a lifetime optimization: it is reduced again, lifted
+against the complete generator ideal, and the independent replay still checks both ideal
+inclusions and Buchberger's criterion."""
 function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
                  gauge_fixed::Bool = false, K = nothing, conductor::Int = 1,
-                 context_extra = Dict{String,Any}())
+                 context_extra = Dict{String,Any}(),
+                 basis = nothing)
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     I = Singular.Ideal(R, gens)
-    G = Singular.std(I; complete_reduction = true)
+    G = basis === nothing ?
+        Singular.std(I; complete_reduction = true) :
+        Singular.std(
+            basis; complete_reduction = true)
     rows = _lift_rows(I, G)
     cof = Vector{Any}()
     for row in rows
@@ -3986,6 +3993,165 @@ function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc)
     _replay_strata_laurent_docs(docs, labels, unit, Nc)
 end
 
+function _presolve_to_replay_poly(p, total_nvars::Int)
+    coefficients =
+        Dict{Vector{Int},Rational{BigInt}}()
+    for (monomial, coefficient) in p
+        exponents = zeros(Int, total_nvars)
+        for (variable, exponent) in monomial
+            1 <= variable <= total_nvars ||
+                error("chart condition variable is out of range")
+            exponent >= 0 ||
+                error("chart condition is not a polynomial")
+            exponents[variable] = exponent
+        end
+        coefficients[exponents] =
+            get(
+                coefficients, exponents,
+                zero(Rational{BigInt})) +
+            Rational{BigInt}(coefficient)
+        iszero(coefficients[exponents]) &&
+            delete!(coefficients, exponents)
+    end
+    SPoly{Rational{BigInt}}(
+        total_nvars, coefficients)
+end
+
+"""Rebuild and replay one full-ideal chart witness from N alone.
+
+The chart leaf is rebound to the deterministic support-rank tree.  The replay
+backend reconstructs all Pentagon equations, zero premises, gauge equations,
+M1 conditions, F-block determinants, and Rabinowitsch equations without
+reading stored generators or invoking a Groebner engine.
+"""
+function _replay_full_ideal_chart(doc, labels, unit, Nc)
+    ctx = doc["context"]
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "replayed" => ok, "checks" => checks)
+    checks["binding_field"] =
+        doc["coeff_field"] == "QQ"
+    checks["binding_tree_version"] =
+        get(ctx, "tree_version", "") ==
+        Solve.FULL_IDEAL_CHART_TREE_VERSION
+    checks["binding_nondegeneracy_model"] =
+        get(ctx, "nondegeneracy_model", "") ==
+        Solve.FULL_IDEAL_NONDEGENERACY_MODEL
+    all(values(checks)) || return out(false)
+
+    keys = Solve.pentagon_keys(labels, unit, Nc)
+    isempty(keys) && return out(false)
+    preferred = try
+        Int.(ctx["preferred_complement_indices"])
+    catch
+        return out(false)
+    end
+    tree = try
+        Solve._full_ideal_chart_tree(
+            keys, labels, unit, Nc;
+            preferred_complement = preferred)
+    catch
+        return out(false)
+    end
+    leaf_id = String(get(ctx, "leaf_id", ""))
+    leaf_position =
+        findfirst(
+            leaf -> leaf["leaf_id"] == leaf_id,
+            tree.leaves)
+    checks["binding_leaf_id"] =
+        leaf_position !== nothing
+    checks["binding_leaf_id"] || return out(false)
+    leaf = tree.leaves[leaf_position]
+    fixed = try
+        Int.(ctx["fixed_indices"])
+    catch
+        return out(false)
+    end
+    zeros = try
+        Int.(ctx["zero_indices"])
+    catch
+        return out(false)
+    end
+    checks["binding_leaf_kind"] =
+        String(get(ctx, "leaf_kind", "")) ==
+        String(leaf["kind"])
+    checks["binding_fixed_indices"] =
+        fixed == Int.(leaf["fixed_indices"])
+    checks["binding_zero_indices"] =
+        zeros == Int.(leaf["zero_indices"])
+    checks["binding_decision_path"] =
+        get(ctx, "decision_path", Any[]) ==
+        leaf["decision_path"]
+    checks["binding_gauge_flag"] =
+        Bool(get(ctx, "gauge_fixed", false)) ==
+        !isempty(fixed)
+    all(values(checks)) || return out(false)
+
+    original_nvars = length(keys)
+    fixed_set = Set(fixed)
+    condition_specs = Any[]
+    for i in sort!(
+            collect(Solve.m1_unit_keys(keys)))
+        i in fixed_set && continue
+        push!(condition_specs, (:coordinate, i))
+    end
+    m1_count = length(condition_specs)
+    determinant_data =
+        Solve._toric_associator_determinants(
+            keys, labels, unit, Nc)
+    append!(
+        condition_specs,
+        [(:determinant, p)
+         for p in determinant_data.polynomials])
+    determinant_count =
+        length(determinant_data.polynomials)
+    total_nvars =
+        original_nvars + length(condition_specs)
+    checks["binding_original_nvars"] =
+        Int(get(ctx, "original_nvars", -1)) ==
+        original_nvars
+    checks["binding_m1_conditions"] =
+        Int(get(ctx, "m1_condition_count", -1)) ==
+        m1_count
+    checks["binding_determinants"] =
+        Int(get(ctx, "determinant_count", -1)) ==
+        determinant_count
+    checks["binding_nvars"] =
+        Int(doc["nvars"]) == total_nvars
+    all(values(checks)) || return out(false)
+
+    T = Rational{BigInt}
+    variables = [
+        spvar(total_nvars, i, one(T))
+        for i in 1:total_nvars]
+    _, generators = Solve._pentagon_gens(
+        labels, unit, Nc, keys, fixed, variables,
+        spzero(T, total_nvars),
+        spconst(total_nvars, one(T)))
+    append!(generators, [variables[i] for i in zeros])
+    conditions = SPoly{T}[]
+    for spec in condition_specs
+        if spec[1] == :coordinate
+            push!(conditions, variables[spec[2]])
+        else
+            push!(
+                conditions,
+                _presolve_to_replay_poly(
+                    spec[2], total_nvars))
+        end
+    end
+    one_sp = spconst(total_nvars, one(T))
+    for (j, condition) in enumerate(conditions)
+        push!(
+            generators,
+            variables[original_nvars + j] *
+                condition - one_sp)
+    end
+    replay = _replay(doc, generators, nothing)
+    merge!(replay["checks"], checks)
+    replay
+end
+
 """Replay a pentagon-system witness (R4 vdim / gauge-fixed emptiness / strata emptiness) against
 N ALONE: rebuilds the generators from (labels, unit, Nc) via the shared builder, appends the
 pivot variable for strata witnesses, rebuilds the bubble product independently, and runs the
@@ -3996,6 +4162,10 @@ function replay_pentagon(
         progress = (_event, _details) -> nothing)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
+    get(ctx, "system", "") ==
+        "pentagon_full_ideal_chart" &&
+        return _replay_full_ideal_chart(
+            doc, labels, unit, Nc)
     get(ctx, "system", "") == "pentagon_toric_full_determinant" &&
         return _replay_toric_branch_pentagon(
             doc, labels, unit, Nc; progress = progress)

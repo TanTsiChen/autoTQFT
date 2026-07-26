@@ -165,6 +165,35 @@ global window. `AUTOTQFT_GLOBAL_F_COVERAGE=1` is the current strict coverage tes
 `AUTOTQFT_GLOBAL_F_COMPLETENESS=1` additionally requires the exact equivalence quotient and fails
 closed whenever either layer remains open.
 
+### Full-ideal child atlas (implemented 2026-07-26)
+
+The general positive route is now implemented in `ChildCharts.jl`. Starting from the exact
+independent M1 gauge rows, it builds a deterministic zero/nonzero decision tree on gauge-character
+rows. A nonzero branch adds one rank-raising character to the active chart; a zero branch adds the
+corresponding exact coordinate equation. Full-rank leaves are gauge charts. If no remaining
+nonzero coordinate can raise the rank, the rank-deficient residual leaf must replay as empty;
+otherwise the whole atlas is `UNRESOLVED`.
+
+Every leaf uses the complete original-coordinate Pentagon generator ideal, its chart equations,
+and separate Rabinowitsch equations for every unfixed M1 coordinate and every distinct nontrivial
+F-block determinant. A full-rank leaf is admissible only when it is empty or zero-dimensional,
+every exact QQBar point is extracted, `vdim` equals the distinct point count, every point satisfies
+the complete chart system exactly, and the emitted Gröbner/cofactor witness independently replays
+through `SparsePolys`. Positive-dimensional leaves, nonradical counts, failed extraction, failed
+replay, or a nonempty rank-deficient residual remain explicit unresolved cases.
+
+The tree metadata and every leaf witness are replayed as one exhaustive cover. All chart outputs
+then pass through the ordinary exact fusion checker and one shared `Aut(N) semidirect Gauge`
+quotient. That quotient now emits a class-by-automorphism membership edge for every exact image
+and replays the complete edge set; the artifact names the subset whose source and target originate
+on different chart leaves.
+
+There is no mathematical chart, branch, degree, time, memory, or solution cap in this route.
+Eight GiB remains only an optional theory-side pressure profile. An outer resource stop is
+resumable operational evidence and cannot change chart coverage, exactness, or admission.
+`AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces this route for audit runs; the default `auto`
+retains the cheaper replayed-empty-strata proof when it closes and otherwise invokes the atlas.
+
 ### R4 under the presolve knife: localized completeness (implemented 2026-07-24)
 
 The pointed-sector knife (Presolve.jl unit-binomial rule) enumerates solutions of the pentagon

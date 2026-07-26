@@ -506,9 +506,9 @@ For every C4 `EMPTY`, the independent replayer:
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
 | C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | **Complete for the historical C4 set:** one frozen run now has 18/18 replayed active `EMPTY` artifacts, while exact positive evidence invalidates R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 | Preserve the released barrier as a regression; move to the general positive child-chart lane |
-| Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata, but the general surviving-locus route is absent | Implement and independently replay the deterministic full-ideal child chart now, using a constructed exact survivor if necessary; then replace the governed strata fixture |
+| Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor | Run the governed positive-strata replacement and retain the forced-atlas regression |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
-| Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Bind the required child chart to its full ideal, trace, localized count, and shared exact quotient; pressure-test larger systems without making pressure success an admission rule |
+| Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | Radical-only chart counts remain fail-closed; no current corpus table naturally occupies a child chart | Pressure-test larger systems without making pressure success an admission rule; add radical replay before admitting multiplicity-only counts |
 | Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
 | Hexagon completeness | Per-F raw counts plus strict global joint `(F,R)` quotient are implemented | Repeated work, radical-only evidence, and unresolved coefficient-field homes remain; governed production artifacts predate the joint quotient | Cache immutable field/system data; add squarefree/radical replay, extend conductor coverage and Hecke tier 2, then rerun strict global braided completeness |
 | Gauge/spine identity | Corrected shared joint F/R action is implemented and regression-tested | The historical 199 R-spines use the inverse relative R character and are not current identity evidence | Remint every R-spine under `equivalence@v1-joint-fr-gauge@2`, recompute relation edges, and reconcile entry coverage; retain old IDs only as audit history |
@@ -520,9 +520,9 @@ For every C4 `EMPTY`, the independent replayer:
 
 The enumerator gap blocks a claim of fresh rank-8--9 exhaustion, but not the fixed historical C4
 audit partition. For the current corpus, all 387 F-only KB objects avoid the selected-main-pivot
-obstruction and every current positive lower stratum has an audit emptiness route. A clean restart
-still requires governed replacement evidence. Any new ring with a genuinely surviving lower
-stratum remains inadmissible until the child-chart lane closes it.
+obstruction and every current positive lower stratum has an audit emptiness route. The general
+child-chart lane is now closed in code and by a constructed exact survivor; a clean restart still
+requires governed replacement evidence for the current positive strata.
 
 ## C4 launch and harvest gate (completed 2026-07-26)
 
@@ -548,15 +548,15 @@ check did the committed writer release `autotqft-rules@0.2` and upgrade the 18 a
 ## Positive-F gate
 
 Before a clean-room restart can claim all F-symbol classes in the current corpus, the governed
-empty-strata evidence must replace the old fixture. The general extension contract remains:
+empty-strata evidence must replace the old fixture. The implemented general extension contract is:
 
 1. Define a deterministic, disjoint cover of the gauge quotient. M1 pivots are globally nonzero;
    every remaining pivot-zero locus is either replayably empty or becomes a child chart.
 2. On each surviving chart, choose only gauge characters valid on that stratum, solve the **full**
    chart ideal, and retain explicit chart premises in the artifact.
-3. Extend every solution through the exact presolve trace, reject denominator debris, and pass the
-   independent pentagon checker. The main-slice implementation now does this with a replayed
-   all-M1 Rabinowitsch count; child charts must use the same contract.
+3. Solve child charts directly in original coordinates; any future exact presolve optimization
+   must lift through its replayed trace, reject denominator debris, and preserve the same complete
+   ideal. Every retained point passes the independent pentagon checker.
 4. Reuse the landed exact gauge/`Aut(N)` quotient across the union of child-chart outputs and add
    explicit cross-chart membership witnesses where representatives originate in different charts.
 5. Prove chart-level distinct counts and whole-cover exhaustiveness with replayable evidence.
@@ -762,9 +762,9 @@ database restart.
    `R7_029` transition diagnostic is now closed by the exact v3 global-membership route. Freeze a
    new snapshot, rerun all 18 active C4 targets no-ingest, validate the full 18-plus-six
    historical partition, and only then perform the single controlled harvest.
-2. Implement and independently replay the general full-ideal child-chart route, including
-   cross-chart quotient evidence; do not wait for a natural corpus survivor.
-3. Run the governed positive-strata replacement campaign and require every locus to close through
+2. **Completed:** implement and independently replay the general full-ideal child-chart route,
+   including a constructed exact survivor and explicit cross-chart quotient membership evidence.
+3. **Active:** run the governed positive-strata replacement campaign and require every locus to close through
    replayed emptiness or the child-chart route.
 4. Close the multiplicity-free braided lane: squarefree/radical replay, unresolved coefficient
    fields and Hecke tier 2, strict joint `(F,R)` completeness, and a validation-scale corrected

@@ -314,6 +314,191 @@
     "unresolved": {"type": "integer", "minimum": 0}
    }
   },
+  "child_chart_decision": {
+   "type": "object",
+   "required": ["pivot_index", "nonzero"],
+   "additionalProperties": false,
+   "properties": {
+    "pivot_index": {"type": "integer", "minimum": 1},
+    "nonzero": {"type": "boolean"}
+   }
+  },
+  "child_chart_leaf": {
+   "type": "object",
+   "required": [
+    "leaf_id",
+    "kind",
+    "fixed_indices",
+    "zero_indices",
+    "decision_path",
+    "dimension",
+    "extracted",
+    "witness",
+    "replay"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "leaf_id": {"type": "string", "pattern": "^leaf-[0-9]{6}$"},
+    "kind": {"enum": ["full_rank", "rank_deficient"]},
+    "fixed_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    },
+    "zero_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    },
+    "decision_path": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/child_chart_decision"}
+    },
+    "dimension": {"enum": [-1, 0]},
+    "extracted": {"type": "integer", "minimum": 0},
+    "witness": {"$ref": "#/$defs/vdim_witness_ref"},
+    "replay": {"$ref": "#/$defs/vdim_replay"}
+   }
+  },
+  "child_atlas_replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_tree_version",
+      "binding_nondegeneracy_model",
+      "binding_tree_ranks",
+      "binding_leaf_cardinality",
+      "binding_leaf_metadata",
+      "all_leaf_witnesses",
+      "binding_raw_count"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "binding_tree_version": {"const": true},
+      "binding_nondegeneracy_model": {"const": true},
+      "binding_tree_ranks": {"const": true},
+      "binding_leaf_cardinality": {"const": true},
+      "binding_leaf_metadata": {"const": true},
+      "all_leaf_witnesses": {"const": true},
+      "binding_raw_count": {"const": true}
+     }
+    }
+   }
+  },
+  "child_solution_origin": {
+   "type": "object",
+   "required": ["k", "leaf_id"],
+   "additionalProperties": false,
+   "properties": {
+    "k": {"type": "integer", "minimum": 1},
+    "leaf_id": {"type": "string", "pattern": "^leaf-[0-9]{6}$"}
+   }
+  },
+  "orbit_membership_witness": {
+   "type": "object",
+   "required": [
+    "source_class",
+    "source",
+    "automorphism",
+    "target_class",
+    "target"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "source_class": {"type": "integer", "minimum": 1},
+    "source": {"type": "integer", "minimum": 1},
+    "automorphism": {"type": "integer", "minimum": 1},
+    "target_class": {"type": "integer", "minimum": 1},
+    "target": {"type": "integer", "minimum": 1}
+   }
+  },
+  "orbit_membership_replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_gauge_classes",
+      "binding_edge_cardinality",
+      "edge_partition_exhaustive",
+      "all_memberships_exact",
+      "binding_orbits"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "binding_gauge_classes": {"const": true},
+      "binding_edge_cardinality": {"const": true},
+      "edge_partition_exhaustive": {"const": true},
+      "all_memberships_exact": {"const": true},
+      "binding_orbits": {"const": true}
+     }
+    }
+   }
+  },
+  "full_ideal_child_atlas": {
+   "type": "object",
+   "required": [
+    "tree_version",
+    "nondegeneracy_model",
+    "algebra_certified",
+    "preferred_complement_indices",
+    "candidate_order",
+    "full_gauge_rank",
+    "m1_gauge_rank",
+    "n_leaves",
+    "n_full_rank_charts",
+    "n_rank_deficient_residuals",
+    "raw_extracted",
+    "distinct_extracted",
+    "leaves",
+    "replay",
+    "solution_origins"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "tree_version": {"const": "support_rank_atlas@v1"},
+    "nondegeneracy_model": {
+     "const": "all_associator_block_determinants_rabinowitsch@v1"
+    },
+    "algebra_certified": {"const": true},
+    "preferred_complement_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    },
+    "candidate_order": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    },
+    "full_gauge_rank": {"type": "integer", "minimum": 0},
+    "m1_gauge_rank": {"type": "integer", "minimum": 0},
+    "n_leaves": {"type": "integer", "minimum": 1},
+    "n_full_rank_charts": {"type": "integer", "minimum": 0},
+    "n_rank_deficient_residuals": {"type": "integer", "minimum": 0},
+    "raw_extracted": {"type": "integer", "minimum": 1},
+    "distinct_extracted": {"type": "integer", "minimum": 1},
+    "leaves": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/child_chart_leaf"},
+     "minItems": 1
+    },
+    "replay": {"$ref": "#/$defs/child_atlas_replay"},
+    "solution_origins": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/child_solution_origin"},
+     "minItems": 1
+    }
+   }
+  },
   "f_coverage": {
    "type": "object",
    "required": ["scope", "certified", "route", "reason"],
@@ -325,11 +510,13 @@
      "enum": [
       "main_slice_only",
       "main_slice_plus_empty_pivot_strata",
+      "full_ideal_child_chart_atlas",
       "trivial"
      ]
     },
     "reason": {"type": "string"},
     "slice": {"$ref": "#/$defs/positive_slice"},
+    "atlas": {"$ref": "#/$defs/full_ideal_child_atlas"},
     "strata": {
      "type": "object",
      "required": ["certified", "pivots", "m1_pivots", "strata_pivots", "m1", "strata"],
@@ -383,6 +570,45 @@
       "minItems": 1
      },
      "minItems": 1
+    },
+    "chart_origins": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/child_solution_origin"},
+     "minItems": 1
+    },
+    "cross_chart_orbits": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["members", "leaf_ids"],
+      "additionalProperties": false,
+      "properties": {
+       "members": {
+        "type": "array",
+        "items": {"type": "integer", "minimum": 1},
+        "minItems": 2,
+        "uniqueItems": true
+       },
+       "leaf_ids": {
+        "type": "array",
+        "items": {"type": "string", "pattern": "^leaf-[0-9]{6}$"},
+        "minItems": 2,
+        "uniqueItems": true
+       }
+      }
+     }
+    },
+    "membership_witnesses": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/orbit_membership_witness"},
+     "minItems": 1
+    },
+    "membership_replay": {
+     "$ref": "#/$defs/orbit_membership_replay"
+    },
+    "cross_chart_memberships": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/orbit_membership_witness"}
     }
    },
    "allOf": [

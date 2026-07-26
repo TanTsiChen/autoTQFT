@@ -194,11 +194,17 @@ def run_one(spec_path, rundir, budget, julia, project):
                     "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1"
                 wants_complete = os.environ.get(
                     "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"
+                wants_full_atlas = os.environ.get(
+                    "AUTOTQFT_F_COVERAGE_ROUTE", "auto") == "full_ideal_atlas"
                 coverage_open = not fcomp.get("coverage", {}).get("certified", False)
                 quotient_open = not fcomp.get("certified", False)
+                atlas_open = (
+                    fcomp.get("coverage", {}).get("route") !=
+                    "full_ideal_child_chart_atlas")
                 if solved and ((wants_coverage and coverage_open) or
-                               (wants_complete and quotient_open)):
-                    raise ValueError("resume requests a stronger global F claim")
+                               (wants_complete and quotient_open) or
+                               (wants_full_atlas and atlas_open)):
+                    raise ValueError("resume requests F evidence absent from the prior artifact")
                 ing = (rpath, outdir) if prev["pipeline_status"] in ("OK", "EMPTY") else None
                 return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
         except (jsonschema.ValidationError, ValueError):
@@ -310,6 +316,8 @@ def main():
                    os.environ.get("AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
                "global_f_completeness_requested":
                    os.environ.get("AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
+               "f_coverage_route":
+                   os.environ.get("AUTOTQFT_F_COVERAGE_ROUTE", "auto"),
                "peak_child_rss_gb": peak_gb,               # advisory; never trust-chain
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:

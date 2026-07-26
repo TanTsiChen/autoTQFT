@@ -1,7 +1,7 @@
 {
  "schema": "nocat-recert-manifest@v2",
  "id": "c4-nocat-v2",
- "ruling": "C4 completeness audit; R6_013, R6_015, and R6_026 excluded by validity events bound to exact positive evidence",
+ "ruling": "C4 completeness audit; R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 excluded by validity events bound to exact positive evidence",
  "ruleset": "autotqft-rules@0.2",
  "execution": {
   "budget_seconds": 3600,
@@ -14,12 +14,15 @@
    "pentagon_presolve": true,
    "presolve_m1_units": true,
    "presolve_budget_seconds": 60,
+   "presolve_max_pops": 120000,
+   "presolve_fallback_max_pops": 120000,
    "c4_certificate_first": true,
    "c4_gauge_basis": "cost_aware",
    "c4_candidate_search": "adaptive_term_count",
    "c4_candidate_window": 2048,
    "c4_candidate_window_min_generators": 32768,
    "c4_bounded_gb": "std",
+   "c4_bounded_stage_budget_seconds": 600,
    "c4_slice_degree_bounds": [2, 3, 4, 6, 8],
    "c4_strata_degree_bounds": [2, 3, 4, 6, 8],
    "c4_strata_gauge": "m1_basis",
@@ -29,7 +32,8 @@
    "c4_witness_smax": 16,
    "c4_unbounded_fallback": true,
    "c4_toric_full_determinant": true,
-   "c4_toric_max_branch_variables": 12
+   "c4_toric_max_branch_variables": 12,
+   "stop_after_fusion_counterexample": true
   }
  },
  "rings": [
@@ -99,11 +103,6 @@
    "payload_sha256": "0a2378adbbe4d2accca71e16ddcd1c05a21a32de0c1a771c6564551f28e7e9f5"
   },
   {
-   "ring": "R7_016",
-   "spec": "0094_R7_016.json",
-   "payload_sha256": "482f6994a564b3e4864128b6dab7da8c239b44bdc94e220a8bbb162e35ea2c5d"
-  },
-  {
    "ring": "R7_019",
    "spec": "0074_R7_019.json",
    "payload_sha256": "b0aaf85a626f11e6887f851ed21c07103274ad6de1822b454b7b44c7647898b4"
@@ -112,11 +111,6 @@
    "ring": "R7_020",
    "spec": "0076_R7_020.json",
    "payload_sha256": "75dce4b11313cd6edac21de4096b7010e88d305f686c897cd4f6d7ab11478e70"
-  },
-  {
-   "ring": "R7_027",
-   "spec": "0080_R7_027.json",
-   "payload_sha256": "a9457b11f593d50e69575497f23650a97e258e5b3609970a3b6bf3e5f49fa9a1"
   },
   {
    "ring": "R7_028",
@@ -132,11 +126,6 @@
    "ring": "R7_037",
    "spec": "0077_R7_037.json",
    "payload_sha256": "9287d841573c133ebe3480dbd2bd1f1caeeddb0345fd8f563f12e6cd07f08bc2"
-  },
-  {
-   "ring": "R7_038",
-   "spec": "0081_R7_038.json",
-   "payload_sha256": "fa0e6efaef56290f348b09f2dd98e653b41331793bb3ed18854aef6ad925f3dd"
   }
  ],
  "invalidated_targets": [
@@ -154,6 +143,21 @@
    "ring": "R6_026",
    "payload_sha256": "d1dd01ea11236523d6601d7be14445a6130f75d9dabbfda4472fcab2f8950868",
    "validity_event_id": "EV-3a22b03c706a223a39be0ff1"
+  },
+  {
+   "ring": "R7_016",
+   "payload_sha256": "482f6994a564b3e4864128b6dab7da8c239b44bdc94e220a8bbb162e35ea2c5d",
+   "validity_event_id": "EV-66c6738c1ee35463f2b90a76"
+  },
+  {
+   "ring": "R7_027",
+   "payload_sha256": "a9457b11f593d50e69575497f23650a97e258e5b3609970a3b6bf3e5f49fa9a1",
+   "validity_event_id": "EV-91858ea76f0c8bc6049125b7"
+  },
+  {
+   "ring": "R7_038",
+   "payload_sha256": "fa0e6efaef56290f348b09f2dd98e653b41331793bb3ed18854aef6ad925f3dd",
+   "validity_event_id": "EV-90644c666aa3457dd5a138b2"
   }
  ]
 }

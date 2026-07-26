@@ -92,6 +92,9 @@
       "determinant_count",
       "binding_analysis",
       "branch_partition_exhaustive",
+      "binding_branch_closure_policy",
+      "binding_branch_membership_partition",
+      "all_surviving_branches_membership_closed",
       "all_branches_closed"
      ],
      "properties": {
@@ -114,9 +117,43 @@
       "determinant_trace_exact": {"const": true},
       "determinant_count": {"type": "integer", "minimum": 0},
       "binding_analysis": {"const": true},
-      "branch_partition_exhaustive": {"const": true},
-      "all_branches_closed": {"const": true}
-     }
+      "branch_partition_exhaustive": {"type": "boolean"},
+      "binding_branch_closure_policy": {"const": true},
+      "binding_branch_membership_partition": {"const": true},
+      "all_surviving_branches_membership_closed": {"const": true},
+      "all_branches_closed": {"const": true},
+      "binding_global_membership_scope": {"const": true},
+      "global_localized_ideal_closed": {"const": true},
+      "global_membership_replay": {
+       "$ref": "#/$defs/cofactor_empty_replay"
+      }
+     },
+     "oneOf": [
+      {
+       "properties": {
+        "branch_partition_exhaustive": {"const": true}
+       },
+       "not": {
+        "anyOf": [
+         {"required": ["binding_global_membership_scope"]},
+         {"required": ["global_localized_ideal_closed"]},
+         {"required": ["global_membership_replay"]}
+        ]
+       }
+      },
+      {
+       "required": [
+        "binding_global_membership_scope",
+        "global_localized_ideal_closed",
+        "global_membership_replay"
+       ],
+       "properties": {
+        "branch_partition_exhaustive": {"const": false},
+        "binding_global_membership_scope": {"const": true},
+        "global_localized_ideal_closed": {"const": true}
+       }
+      }
+     ]
     }
    }
   },
@@ -582,8 +619,15 @@
    }
   },
   "pipeline_status": {
-   "enum": ["OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY", "UNRESOLVED"],
-   "description": "EMPTY is proof-admitted global NOCAT only; engine empty candidates are UNRESOLVED"
+   "enum": [
+    "OK",
+    "GATE_FAILED",
+    "UNSUPPORTED",
+    "EMPTY",
+    "COUNTEREXAMPLE",
+    "UNRESOLVED"
+   ],
+   "description": "EMPTY is proof-admitted global NOCAT only; COUNTEREXAMPLE is one exact-verified fusion category refuting a NOCAT proposition; engine empty candidates are UNRESOLVED"
   },
   "pentagon": {
    "type": "object",
@@ -598,18 +642,21 @@
       "UNRESOLVED",
       "EMPTY_CANDIDATE",
       "PROVED_EMPTY",
+      "COUNTEREXAMPLE",
       "SOLVED"
      ]
     },
     "seconds": {"type": "number", "minimum": 0},
     "certificate_seconds": {"type": "number", "minimum": 0},
     "n_solutions": {"type": "integer", "minimum": 0},
+    "n_checked": {"type": "integer", "minimum": 1},
     "n_certified": {"type": "integer", "minimum": 0},
     "detail": {"type": "string"},
     "reason": {"type": "string"},
     "evidence": {"type": "object"},
     "candidate": {"type": "object"},
     "solver_evidence": {"type": "object"},
+    "counterexample_spec": {"type": "string", "minLength": 1},
     "proof": {"$ref": "#/$defs/nocat_proof"}
    }
   },
@@ -663,6 +710,34 @@
       "required": ["status", "n_solutions", "proof"]
      },
      "f_classes": {"maxItems": 0},
+     "braidings": {"maxItems": 0}
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {"pipeline_status": {"const": "COUNTEREXAMPLE"}},
+    "required": ["pipeline_status"]
+   },
+   "then": {
+    "required": ["pentagon"],
+    "properties": {
+     "pentagon": {
+      "properties": {
+       "status": {"const": "COUNTEREXAMPLE"},
+       "n_solutions": {"type": "integer", "minimum": 1},
+       "n_checked": {"type": "integer", "minimum": 1},
+       "n_certified": {"type": "integer", "minimum": 1}
+      },
+      "required": [
+       "status",
+       "n_solutions",
+       "n_checked",
+       "n_certified",
+       "counterexample_spec"
+      ]
+     },
+     "f_classes": {"minItems": 1},
      "braidings": {"maxItems": 0}
     }
    }

@@ -9,13 +9,39 @@
 
 const TORIC_SNF_TRANSFORM_LIMIT = 4096
 const TORIC_MAX_BRANCH_VARIABLES = 12
+# `snf_with_transform` returns a square left transformation with one row and
+# column per input binomial.  Above this many matrix entries, first choose a
+# rationally independent row basis and retain every unchosen binomial as an
+# ordinary generator.  That is an exact change of presentation, not a
+# truncation: no equation is discarded, while the quadratic-width `U` matrix
+# is never materialized.
+const TORIC_SNF_FULL_ENTRY_LIMIT = 3_000_000
 
-"""Canonical exact signature modulo a nonzero rational scalar."""
+"""Canonical exact signature modulo a nonzero rational scalar.
+
+The signature is the complete normalized term stream, not a digest.  Encoding it
+as a `String` keeps the key type independent of the number of terms: constructing
+an outer `Tuple` made Julia specialize `Set` membership on types such as
+`NTuple{5040,...}` for large determinants, spending substantial compilation time
+and memory without changing the mathematics.
+"""
 function _toric_generator_signature(p::Presolve.SP)
     terms = sort!(collect(p); by = t -> t[1])
-    isempty(terms) && return ()
+    io = IOBuffer()
+    print(io, "T", length(terms), "\n")
+    isempty(terms) && return String(take!(io))
     c0 = terms[1][2]
-    Tuple((Tuple(m), c / c0) for (m, c) in terms)
+    for (monomial, coefficient) in terms
+        normalized = coefficient / c0
+        print(
+            io, "C", numerator(normalized), "/",
+            denominator(normalized), "\nM", length(monomial))
+        for (variable, exponent) in monomial
+            print(io, ",", variable, ":", exponent)
+        end
+        print(io, "\n")
+    end
+    String(take!(io))
 end
 
 """Remove a common monomial supported on known units and normalize the scalar."""
@@ -48,7 +74,7 @@ end
 """Remove zero, scalar-duplicate and known-unit-content generators."""
 function _toric_compact_localized_generators(
         generators, units::Set{Int})
-    seen = Set{Any}()
+    seen = Set{String}()
     out = Presolve.SP[]
     for p in generators
         isempty(p) && continue
@@ -109,7 +135,7 @@ function _toric_associator_determinants(keys, labels, unit, Nc)
         index == 0 ? zero_sp() : variable_sp(index)
     end
 
-    seen = Set{Any}()
+    seen = Set{String}()
     determinants = Presolve.SP[]
     block_sizes = Int[]
     block_labels = NTuple{4,String}[]
@@ -143,9 +169,13 @@ end
 """Push original-coordinate nonzero conditions through a validated trace."""
 function _toric_propagate_nonzero_conditions(
         factors, trace, kept::Vector{Int}, original_nvars::Int,
-        original_units::Set{Int})
+        original_units::Set{Int};
+        progress = (_event, _details) -> nothing)
     current = copy(factors)
-    for (i, dense_expression) in trace
+    progress(
+        "determinant_trace_start",
+        (factors = length(current), trace_steps = length(trace)))
+    for (trace_index, (i, dense_expression)) in enumerate(trace)
         expression = Presolve._to_sparse(dense_expression)
         for (monomial, _) in expression, (v, exponent) in monomial
             exponent < 0 && !(v in original_units) &&
@@ -158,6 +188,16 @@ function _toric_propagate_nonzero_conditions(
                 error("condition retained a negative eliminated-variable power")
             current[j] = Presolve._clear_denoms(
                 Presolve._subst(p, i, expression))
+        end
+        if trace_index % 50 == 0 || trace_index == length(trace)
+            progress(
+                "determinant_trace_progress",
+                (
+                    completed = trace_index,
+                    total = length(trace),
+                    terms = sum(length, current; init = 0),
+                    max_terms =
+                        maximum((length(p) for p in current); init = 0)))
         end
     end
 
@@ -177,6 +217,13 @@ function _toric_propagate_nonzero_conditions(
         end
         push!(compact, q)
     end
+    progress(
+        "determinant_trace_done",
+        (
+            factors = length(compact),
+            terms = sum(length, compact; init = 0),
+            max_terms =
+                maximum((length(p) for p in compact); init = 0)))
     compact
 end
 
@@ -247,6 +294,48 @@ function _toric_binomial_matrix(rows, unit_count::Int)
     matrix
 end
 
+"""Indices of an exact rational row basis, in caller-supplied priority order.
+
+This is ordinary sparse Gaussian elimination over `QQ`.  It avoids asking FLINT
+for the rank of the tall redundant matrix merely to decide which rows should be
+sent to Smith normal form.  The unselected binomials remain ordinary generators,
+so this helper changes only coordinates and never the localized ideal.
+"""
+function _toric_rational_row_basis_indices(rows, order)
+    basis = Dict{Int,Dict{Int,Presolve.Q}}()
+    pivots = Int[]
+    selected = Int[]
+    for row_index in order
+        residual = Dict{Int,Presolve.Q}(
+            column => Presolve.Q(value)
+            for (column, value) in enumerate(rows[row_index].row)
+            if !iszero(value))
+        for pivot in pivots
+            factor = get(residual, pivot, zero(Presolve.Q))
+            iszero(factor) && continue
+            for (column, value) in basis[pivot]
+                updated =
+                    get(residual, column, zero(Presolve.Q)) -
+                    factor * value
+                iszero(updated) ?
+                    delete!(residual, column) :
+                    (residual[column] = updated)
+            end
+        end
+        isempty(residual) && continue
+        pivot = minimum(keys(residual))
+        scale = residual[pivot]
+        for column in collect(keys(residual))
+            residual[column] /= scale
+        end
+        basis[pivot] = residual
+        push!(pivots, pivot)
+        sort!(pivots)
+        push!(selected, row_index)
+    end
+    selected
+end
+
 function _toric_unit_binomials(
         generators, unit_variables::Vector{Int})
     unit_position = Dict(v => j for (j, v) in enumerate(unit_variables))
@@ -310,13 +399,27 @@ end
 """Exact Smith-coordinate reduction of a localized sparse system."""
 function _toric_localized_sparse_system(
         generators, nvars::Int, units::Set{Int};
-        transform_limit::Int = TORIC_SNF_TRANSFORM_LIMIT)
+        transform_limit::Int = TORIC_SNF_TRANSFORM_LIMIT,
+        full_snf_entry_limit::Int = TORIC_SNF_FULL_ENTRY_LIMIT,
+        progress = (_event, _details) -> nothing)
     transform_limit > 0 ||
         error("toric Smith-transform limit must be positive")
+    full_snf_entry_limit > 0 ||
+        error("toric full-Smith entry limit must be positive")
+    progress(
+        "localized_compaction_start",
+        (generators = length(generators), variables = nvars,
+         units = length(units)))
     compact = _toric_compact_localized_generators(
         generators, units)
+    compact_generator_count = length(compact)
     unit_variables = sort!(collect(units))
     nonunits = sort!(collect(setdiff(Set(1:nvars), units)))
+    progress(
+        "localized_compaction_done",
+        (generators = length(compact), variables = nvars,
+         units = length(unit_variables), nonunits = length(nonunits),
+         terms = sum(length, compact; init = 0)))
 
     # A nonzero monomial in units cannot vanish.
     for p in compact
@@ -333,6 +436,11 @@ function _toric_localized_sparse_system(
 
     all_binomials = _toric_unit_binomials(
         compact, unit_variables)
+    all_binomial_count = length(all_binomials)
+    progress(
+        "unit_binomials_done",
+        (binomials = length(all_binomials),
+         unit_variables = length(unit_variables)))
     if isempty(all_binomials)
         return (
             applicable = false,
@@ -359,51 +467,86 @@ function _toric_localized_sparse_system(
             structural_indices = Int[])
     end
 
-    A = _toric_binomial_matrix(
-        all_binomials, length(unit_variables))
-    D, U, V = Nemo.snf_with_transform(A)
-    U * A * V == D ||
-        error("invalid Smith-normal-form transformation")
-    full_rank = Int(Nemo.rank(A))
-    full_transform_maximum = maximum(
-        abs(BigInt(U[i, j]))
-        for i in 1:Nemo.nrows(U), j in 1:Nemo.ncols(U))
+    full_transform_entries =
+        BigInt(length(all_binomials))^2
+    skip_full_transform =
+        full_transform_entries > full_snf_entry_limit
+    coefficient_cost(q) =
+        ndigits(abs(numerator(q)); base = 2) +
+        ndigits(denominator(q); base = 2)
+    basis_order = sortperm(eachindex(all_binomials); by = i -> (
+        sum(abs, all_binomials[i].row),
+        count(!iszero, all_binomials[i].row),
+        coefficient_cost(all_binomials[i].constant),
+        all_binomials[i].generator_index))
 
-    # Redundant rows can create enormous U entries.  Select a cheap rationally
-    # independent row basis, transform only that equivalent subsystem, and
-    # retain every unused binomial as an ordinary generator.
-    lattice_basis_fallback =
-        full_transform_maximum > transform_limit
+    full_transform_maximum = BigInt(0)
+    lattice_basis_fallback = skip_full_transform
     binomials = all_binomials
-    if lattice_basis_fallback
-        coefficient_cost(q) =
-            ndigits(abs(numerator(q)); base = 2) +
-            ndigits(denominator(q); base = 2)
-        order = sortperm(eachindex(all_binomials); by = i -> (
-            sum(abs, all_binomials[i].row),
-            count(!iszero, all_binomials[i].row),
-            coefficient_cost(all_binomials[i].constant),
-            all_binomials[i].generator_index))
-        selected = Int[]
-        selected_rank = 0
-        for i in order
-            trial = all_binomials[vcat(selected, i)]
-            trial_rank = Int(Nemo.rank(_toric_binomial_matrix(
-                trial, length(unit_variables))))
-            if trial_rank > selected_rank
-                push!(selected, i)
-                selected_rank = trial_rank
-                selected_rank == full_rank && break
-            end
-        end
-        selected_rank == full_rank ||
-            error("failed to select a full-rank unit-binomial basis")
+    if skip_full_transform
+        progress(
+            "smith_full_skipped",
+            (rows = length(all_binomials),
+             columns = length(unit_variables),
+             transform_entries = string(full_transform_entries),
+             entry_limit = full_snf_entry_limit))
+        progress(
+            "smith_basis_fallback_start",
+            (rows = length(all_binomials), rank = "unknown"))
+        selected = _toric_rational_row_basis_indices(
+            all_binomials, basis_order)
         binomials = all_binomials[selected]
+        full_rank = length(binomials)
         A = _toric_binomial_matrix(
             binomials, length(unit_variables))
         D, U, V = Nemo.snf_with_transform(A)
         U * A * V == D ||
             error("invalid fallback Smith-normal-form transformation")
+        progress(
+            "smith_basis_fallback_done",
+            (rows = length(binomials),
+             columns = length(unit_variables), rank = full_rank))
+    else
+        A = _toric_binomial_matrix(
+            all_binomials, length(unit_variables))
+        full_rank = Int(Nemo.rank(A))
+        progress(
+            "smith_full_start",
+            (rows = Nemo.nrows(A), columns = Nemo.ncols(A),
+             transform_entries = string(full_transform_entries)))
+        D, U, V = Nemo.snf_with_transform(A)
+        U * A * V == D ||
+            error("invalid Smith-normal-form transformation")
+        full_transform_maximum = maximum(
+            abs(BigInt(U[i, j]))
+            for i in 1:Nemo.nrows(U), j in 1:Nemo.ncols(U))
+        progress(
+            "smith_full_done",
+            (rank = full_rank,
+             transform_maximum = string(full_transform_maximum)))
+
+        # Redundant rows can also create enormous entries in an otherwise
+        # manageable U.  Use the same exact basis presentation in that case.
+        if full_transform_maximum > transform_limit
+            lattice_basis_fallback = true
+            progress(
+                "smith_basis_fallback_start",
+                (rows = length(all_binomials), rank = full_rank))
+            selected = _toric_rational_row_basis_indices(
+                all_binomials, basis_order)
+            length(selected) == full_rank ||
+                error("failed to select a full-rank unit-binomial basis")
+            binomials = all_binomials[selected]
+            A = _toric_binomial_matrix(
+                binomials, length(unit_variables))
+            D, U, V = Nemo.snf_with_transform(A)
+            U * A * V == D ||
+                error("invalid fallback Smith-normal-form transformation")
+            progress(
+                "smith_basis_fallback_done",
+                (rows = length(binomials),
+                 columns = length(unit_variables), rank = full_rank))
+        end
     end
     rank = Int(Nemo.rank(A))
     rank == full_rank ||
@@ -434,6 +577,27 @@ function _toric_localized_sparse_system(
     invariants = [Int(D[i, i]) for i in 1:rank]
     all(>(0), invariants) ||
         error("invalid nonpositive Smith invariant")
+    maximum_coefficient_bits = maximum(
+        (
+            max(
+                ndigits(abs(numerator(constant)); base = 2),
+                ndigits(denominator(constant); base = 2))
+            for constant in transformed_constants);
+        init = 0)
+    progress(
+        "smith_coordinate_profile",
+        (
+            rank = rank,
+            max_v_entry = string(maximum(
+                (
+                    abs(BigInt(V[i, j]))
+                    for i in 1:Nemo.nrows(V),
+                        j in 1:Nemo.ncols(V));
+                init = BigInt(0))),
+            max_character_constant_bits = maximum_coefficient_bits,
+            torsion_invariants = [
+                invariant for invariant in invariants
+                if invariant > 1]))
     retained = vcat(
         [i for i in 1:rank if invariants[i] > 1],
         collect((rank + 1):length(unit_variables)))
@@ -446,65 +610,105 @@ function _toric_localized_sparse_system(
         for (j, v) in enumerate(nonunits))
     replaced_binomial_indices = Set(
         binomial.generator_index for binomial in binomials)
-    transformed = Presolve.SP[]
-    for (generator_index, p) in enumerate(compact)
-        generator_index in replaced_binomial_indices &&
-            continue
-        q = Presolve.SP()
-        for (monomial, coefficient0) in p
-            coefficient = coefficient0
-            exponents = Dict{Int,Int}()
-            for (v, exponent0) in monomial
-                if haskey(unit_position, v)
-                    old_position = unit_position[v]
-                    for new_position in eachindex(unit_variables)
-                        exponent =
-                            exponent0 * Int(V[old_position, new_position])
-                        exponent == 0 && continue
-                        if new_position <= rank &&
-                           invariants[new_position] == 1
-                            coefficient *=
-                                transformed_constants[new_position]^exponent
-                        else
-                            target = retained_position[new_position]
-                            exponents[target] =
-                                get(exponents, target, 0) + exponent
-                        end
-                    end
-                else
-                    target = get(nonunit_position, v, 0)
-                    target != 0 ||
-                        error("toric transform saw an unknown variable")
-                    exponents[target] =
-                        get(exponents, target, 0) + exponent0
-                end
-            end
-            for new_position in 1:rank
-                invariants[new_position] > 1 || continue
-                target = retained_position[new_position]
-                exponent = get(exponents, target, 0)
-                quotient, remainder =
-                    fldmod(exponent, invariants[new_position])
-                coefficient *=
-                    transformed_constants[new_position]^quotient
-                remainder == 0 ?
-                    delete!(exponents, target) :
-                    (exponents[target] = remainder)
-            end
-            monomial2 = Presolve.SM(sort!([
-                (v, exponent)
-                for (v, exponent) in exponents
-                if exponent != 0]))
-            Presolve._padd!(q, monomial2, coefficient)
-        end
-        isempty(q) ||
-            push!(transformed, Presolve._clear_denoms(q))
-    end
     toric_units = Set(1:length(retained))
-    transformed = _toric_compact_localized_generators(
-        transformed, toric_units)
+    progress(
+        "smith_coordinate_transform_start",
+        (generators = length(compact), retained_units = length(retained),
+         nonunits = length(nonunits)))
+    # Normalize and deduplicate each transformed polynomial immediately.  The
+    # former two-vector implementation retained the complete raw transform and
+    # then copied it again during localized compaction.  Streaming produces the
+    # identical canonical list while allowing each no-longer-needed compact
+    # input polynomial to be released as soon as it has been transformed.
+    transformed = let seen = Set{String}(), output = Presolve.SP[]
+        for generator_index in eachindex(compact)
+            p = compact[generator_index]
+            compact[generator_index] = Presolve.SP()
+            generator_index in replaced_binomial_indices &&
+                continue
+            q = Presolve.SP()
+            for (monomial, coefficient0) in p
+                coefficient = coefficient0
+                exponents = Dict{Int,Int}()
+                for (v, exponent0) in monomial
+                    if haskey(unit_position, v)
+                        old_position = unit_position[v]
+                        for new_position in eachindex(unit_variables)
+                            exponent =
+                                exponent0 *
+                                Int(V[old_position, new_position])
+                            exponent == 0 && continue
+                            if new_position <= rank &&
+                               invariants[new_position] == 1
+                                coefficient *=
+                                    transformed_constants[
+                                        new_position]^exponent
+                            else
+                                target = retained_position[new_position]
+                                exponents[target] =
+                                    get(exponents, target, 0) + exponent
+                            end
+                        end
+                    else
+                        target = get(nonunit_position, v, 0)
+                        target != 0 ||
+                            error("toric transform saw an unknown variable")
+                        exponents[target] =
+                            get(exponents, target, 0) + exponent0
+                    end
+                end
+                for new_position in 1:rank
+                    invariants[new_position] > 1 || continue
+                    target = retained_position[new_position]
+                    exponent = get(exponents, target, 0)
+                    quotient, remainder =
+                        fldmod(exponent, invariants[new_position])
+                    coefficient *=
+                        transformed_constants[
+                            new_position]^quotient
+                    remainder == 0 ?
+                        delete!(exponents, target) :
+                        (exponents[target] = remainder)
+                end
+                monomial2 = Presolve.SM(sort!([
+                    (v, exponent)
+                    for (v, exponent) in exponents
+                    if exponent != 0]))
+                Presolve._padd!(q, monomial2, coefficient)
+            end
+            isempty(q) && continue
+            normalized = _toric_strip_unit_content(
+                Presolve._clear_denoms(q), toric_units)
+            isempty(normalized) && continue
+            signature = _toric_generator_signature(normalized)
+            signature in seen && continue
+            push!(seen, signature)
+            push!(output, normalized)
+            if generator_index % 1000 == 0 ||
+               generator_index == length(compact)
+                progress(
+                    "smith_coordinate_transform_progress",
+                    (
+                        completed = generator_index,
+                        total = length(compact),
+                        output_generators = length(output),
+                        output_terms =
+                            sum(length, output; init = 0)))
+            end
+        end
+        output
+    end
     intermediate_nvars = length(retained) + length(nonunits)
+    progress(
+        "smith_coordinate_transform_done",
+        (generators = length(transformed),
+         variables = intermediate_nvars, units = length(toric_units),
+         terms = sum(length, transformed; init = 0)))
 
+    progress(
+        "toric_zero_presolve_start",
+        (generators = length(transformed),
+         variables = intermediate_nvars))
     transformed, zero_trace, post_inconsistent, post_finished =
         Presolve.presolve_sparse(
             transformed, intermediate_nvars;
@@ -513,6 +717,11 @@ function _toric_localized_sparse_system(
             unit_binomial_elimination = false)
     post_finished ||
         error("unbounded toric zero presolve stopped early")
+    progress(
+        "toric_zero_presolve_done",
+        (generators = length(transformed),
+         eliminated = length(zero_trace),
+         inconsistent = post_inconsistent))
     all(i -> !(i in toric_units), first.(zero_trace)) ||
         error("toric zero presolve eliminated a unit coordinate")
     all(iszero(expression) for (_, expression) in zero_trace) ||
@@ -552,6 +761,12 @@ function _toric_localized_sparse_system(
     output_units = Set(
         output_position[v]
         for v in toric_kept if v in toric_units)
+    progress(
+        "toric_output_done",
+        (generators = length(compact_output),
+         variables = length(toric_kept), units = length(output_units),
+         nonunits = length(nonunits) - length(zero_trace),
+         terms = sum(length, compact_output; init = 0)))
 
     pullback = Presolve.SP[]
     for input_variable in 1:nvars
@@ -611,9 +826,9 @@ function _toric_localized_sparse_system(
         nvars = length(toric_kept),
         units = output_units,
         pullback = pullback,
-        compact_generators = length(compact),
+        compact_generators = compact_generator_count,
         transformed_generators = length(compact_output),
-        unit_binomials = length(all_binomials),
+        unit_binomials = all_binomial_count,
         lattice_rows = length(binomials),
         lattice_basis_fallback = lattice_basis_fallback,
         full_transform_maximum = full_transform_maximum,
@@ -696,6 +911,40 @@ function _toric_character_contradiction(
         relation_constant = nothing)
 end
 
+"""Canonical polynomial presentation of one exact zero/nonzero toric branch.
+
+Zero coordinates are substituted exactly.  Every declared nonzero coordinate is
+then added to the independently known unit set, so common Laurent monomial
+content may be removed without changing that branch's zero locus.  The returned
+generators are ordinary polynomials and are the complete branch ideal used by
+both certificate proposal and replay.
+"""
+function _toric_branch_presentation(
+        toric, zero_variables, nonzero_variables)
+    zeros = sort!(unique(collect(Int, zero_variables)))
+    nonzeros = sort!(unique(collect(Int, nonzero_variables)))
+    branch_variables = sort!(collect(
+        setdiff(Set(1:toric.nvars), toric.units)))
+    isempty(intersect(Set(zeros), Set(nonzeros))) ||
+        error("toric branch declares a coordinate both zero and nonzero")
+    sort!(vcat(copy(zeros), copy(nonzeros))) == branch_variables ||
+        error("toric branch does not partition every nonunit coordinate")
+    branch_generators = copy(toric.gens)
+    for variable in zeros
+        branch_generators = [
+            Presolve._subst(p, variable, Presolve.SP())
+            for p in branch_generators]
+    end
+    branch_units = union(toric.units, Set(nonzeros))
+    (
+        gens = _toric_compact_localized_generators(
+            branch_generators, branch_units),
+        nvars = toric.nvars,
+        units = branch_units,
+        zero_variables = zeros,
+        nonzero_variables = nonzeros)
+end
+
 """Exhaustively close every zero/nonzero branch of the remaining nonunits."""
 function _toric_branch_analysis(
         toric;
@@ -746,16 +995,10 @@ function _toric_branch_analysis(
         zero_variables = [
             variable for variable in branch_variables
             if !(variable in Set(nonzero_variables))]
-        branch_generators = copy(toric.gens)
-        for variable in zero_variables
-            branch_generators = [
-                Presolve._subst(p, variable, Presolve.SP())
-                for p in branch_generators]
-        end
-        branch_units = union(
-            toric.units, Set(nonzero_variables))
+        presentation = _toric_branch_presentation(
+            toric, zero_variables, nonzero_variables)
         closure = _toric_character_contradiction(
-            branch_generators, toric.nvars, branch_units)
+            presentation.gens, toric.nvars, presentation.units)
         closure.closed ?
             (closed_count += 1) : (survivor_count += 1)
         push!(rows, (
@@ -786,16 +1029,41 @@ function _toric_full_determinant_from_compact(
         compact, m1_conditions, determinant_conditions,
         base_units::Set{Int}, reduced_nvars::Int;
         transform_limit::Int = TORIC_SNF_TRANSFORM_LIMIT,
-        max_branch_variables::Int = TORIC_MAX_BRANCH_VARIABLES)
+        full_snf_entry_limit::Int = TORIC_SNF_FULL_ENTRY_LIMIT,
+        max_branch_variables::Int = TORIC_MAX_BRANCH_VARIABLES,
+        progress = (_event, _details) -> nothing)
     conditions = vcat(m1_conditions, determinant_conditions)
+    progress(
+        "localization_start",
+        (generators = length(compact),
+         m1_conditions = length(m1_conditions),
+         determinant_conditions = length(determinant_conditions),
+         variables = reduced_nvars, units = length(base_units)))
     localized = _toric_localize_conditions(
         compact, conditions, base_units, reduced_nvars)
+    progress(
+        "localization_done",
+        (generators = length(localized.gens),
+         variables = localized.nvars, units = length(localized.units),
+         residual_factors = localized.residual_factor_count,
+         terms = sum(length, localized.gens; init = 0)))
     toric = _toric_localized_sparse_system(
         localized.gens, localized.nvars, localized.units;
-        transform_limit = transform_limit)
+        transform_limit = transform_limit,
+        full_snf_entry_limit = full_snf_entry_limit,
+        progress = progress)
+    progress(
+        "branch_analysis_start",
+        (variables = toric.nvars, units = length(toric.units),
+         nonunits = toric.nonunit_variables,
+         generators = length(toric.gens)))
     branches = _toric_branch_analysis(
         toric;
         max_branch_variables = max_branch_variables)
+    progress(
+        "branch_analysis_done",
+        (closed = branches.closed, survivors = branches.survivors,
+         certified = branches.certified))
     (
         certified = branches.certified,
         localized = localized,
@@ -810,15 +1078,43 @@ function _toric_full_determinant_analysis(
         red, trace, kept::Vector{Int}, original_nvars::Int,
         original_units::Set{Int}, keys, labels, unit, Nc;
         transform_limit::Int = TORIC_SNF_TRANSFORM_LIMIT,
-        max_branch_variables::Int = TORIC_MAX_BRANCH_VARIABLES)
+        full_snf_entry_limit::Int = TORIC_SNF_FULL_ENTRY_LIMIT,
+        max_branch_variables::Int = TORIC_MAX_BRANCH_VARIABLES,
+        progress = (_event, _details) -> nothing)
+    progress(
+        "compact_reduced_start",
+        (generators = length(red), variables = length(kept)))
     compact = _compact_reduced_generators(red, kept)
+    progress(
+        "compact_reduced_done",
+        (generators = length(compact),
+         terms = sum(length, compact; init = 0)))
+    progress("m1_conditions_start", (units = length(original_units),))
     m1_conditions = _localized_m1_conditions(
         trace, kept, original_nvars, original_units)
+    progress(
+        "m1_conditions_done",
+        (conditions = length(m1_conditions),
+         terms = sum(length, m1_conditions; init = 0)))
+    progress("determinant_build_start", (keys = length(keys),))
     determinant_data = _toric_associator_determinants(
         keys, labels, unit, Nc)
+    progress(
+        "determinant_build_done",
+        (
+            determinants = length(determinant_data.polynomials),
+            block_sizes = sort!(collect(
+                Dict(
+                    size => count(==(size), determinant_data.block_sizes)
+                    for size in unique(determinant_data.block_sizes)))),
+            terms = sum(length, determinant_data.polynomials; init = 0),
+            max_terms = maximum(
+                (length(p) for p in determinant_data.polynomials);
+                init = 0)))
     determinant_conditions = _toric_propagate_nonzero_conditions(
         determinant_data.polynomials, trace, kept,
-        original_nvars, original_units)
+        original_nvars, original_units;
+        progress = progress)
     remap = Dict(old => new for (new, old) in enumerate(kept))
     base_units = Set(
         remap[i] for i in kept if i in original_units)
@@ -826,6 +1122,8 @@ function _toric_full_determinant_analysis(
         compact, m1_conditions, determinant_conditions,
         base_units, length(kept);
         transform_limit = transform_limit,
-        max_branch_variables = max_branch_variables)
+        full_snf_entry_limit = full_snf_entry_limit,
+        max_branch_variables = max_branch_variables,
+        progress = progress)
     merge(analysis, (determinants = determinant_data,))
 end

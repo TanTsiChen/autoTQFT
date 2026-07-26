@@ -42,10 +42,22 @@ profile predicates, the topological data and the record model — are what matte
 - `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
 - `kb_validity.py` + `nocat_recert.py` + `campaigns/c4_nocat_v2.json` — append-only evidence
   validity and two-phase C4 re-certification. The historical 24 NOCAT assertions are partitioned
-  into 21 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`,
+  into 18 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`,
   the constructive `Rep(D(S3))` subcategory realization of `R6_015`, and an independently
-  verified exact F-table for `R6_026`; the whole-set barrier checks both sides before rules@0.2
-  release and serialized KB harvest. The older e52 snapshot still contains `R6_026` as an active
+  verified exact F-table for each of `R6_026` and `R7_038`. A fifth counterexample identifies
+  `R7_016` exactly with `Rep(D_11)` by reconstructing the order-22 dihedral representations,
+  character orthogonality, and all tensor decompositions over `Q(zeta_11)`. A sixth
+  counterexample is an exact solver-produced F-table for `R7_027`, independently replayed
+  against every Pentagon equation. The last active transition diagnostic, `R7_029`, closes by a
+  replayed exact identity in the complete transformed localized ideal; the finite-field support
+  calculation is only an untrusted proposer and is re-solved over `QQ`. All 18 active targets now
+  have individual exact closure evidence, but `R6_035` and `R7_029` are pre-freeze pilots and
+  cannot be combined with the old frozen 16-row result. The whole-set barrier checks both
+  sides before rules@0.2
+  release and serialized KB harvest. Its frozen N-only workers stop with the non-ingestible
+  `COUNTEREXAMPLE` status as soon as one emitted F-table receives an exact `PROVED` verdict;
+  this refutes NOCAT without pretending to enumerate all F-symbols or solve any hexagons.
+  The older e52 snapshot still contains `R6_026` as an active
   target and is therefore audit-only, never harvestable.
   `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
@@ -196,10 +208,13 @@ Each higher checker runs the lower one first as a necessary condition.
   lower-stratum dimensions. Those results may close the count and stratum gates, but
   they do not by themselves close the quotient.
   C4 also has a full-determinant toric **EMPTY-only** route: sparse exact storage represents the
-  complete presolved polynomial system, while Smith character reduction and an exhaustive bounded
-  zero/nonzero branch cover provide the proof. This is not a sparse substitute for a Gröbner
-  basis, and it cannot enumerate a surviving component; positive solution extraction still uses
-  the full chart ideal and exact per-table verification.
+  complete presolved polynomial system. Smith character reduction plus an exhaustive bounded
+  zero/nonzero branch cover can provide the proof; alternatively,
+  `toric-branch-witness@v3` can replay one exact identity in the complete transformed localized
+  ideal without claiming that an exponential branch table was enumerated. Finite-field support
+  reduction is proposal-only and requires an exact `QQ` recheck. This is not a sparse substitute
+  for a Gröbner basis, and it cannot enumerate a surviving component; positive solution
+  extraction still uses the full chart ideal and exact per-table verification.
 - `braid_completeness.py` — the **hexagon analogue** of `completeness`: does a fusion
   category have EXACTLY *k* braidings? With F fixed, **no gauge-fix is needed** (the
   F-preserving diagonal gauge acts trivially on R), so the R-variety is generically

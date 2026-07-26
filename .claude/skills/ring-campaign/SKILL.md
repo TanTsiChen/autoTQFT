@@ -12,14 +12,15 @@ for validation-scale smoke tests only.
 
 Environment (both): `JULIA_BIN` (default julia), `JULIA_VERIFY_PROJECT` (default
 prototype/jl). `JULIA_DEPOT_PATH` passes through in both drivers; `JULIA_SYSIMAGE` is
-honored by s2_campaign.py ONLY (it adds `-J`) — ring_pipeline.py does not use a sysimage.
+honored by both drivers when set (each adds `-J`).
 Sysimage: check `prototype/jl/latest_sysimage.sh`. Python side: `python3` from PATH
 (machine-local setup lives in gitignored `.autotqft/env.local`, never in committed files).
 
 Solver-lane env vars (read by the Julia core, `prototype/jl/src/Solve.jl` — these change
 the pentagon engine/presolve lane): `AUTOTQFT_PENTAGON_ENGINE` (default `singular`;
 `msolve` = the UNTRUSTED proposer lane), `AUTOTQFT_PENTAGON_PRESOLVE`,
-`AUTOTQFT_PRESOLVE_BUDGET`, `AUTOTQFT_PRESOLVE_UNITS` (`0` = kill switch),
+`AUTOTQFT_PRESOLVE_BUDGET`, `AUTOTQFT_PRESOLVE_MAX_POPS`,
+`AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS`, `AUTOTQFT_PRESOLVE_UNITS` (`0` = kill switch),
 `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`. WARNING: campaigns inherit
 exported shell state, so production launches must leave ALL of these unset.
 
@@ -32,13 +33,38 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
 
 - Intake is spec@v1 (partial layers OK: N-only / N+F / N+F+R). One in-process Julia run per
   ring: rung-0 gate → verify present layers → solve missing → certify → R4 → classify.
-- `--jobs 0` = auto. `--mem-envelope-gb` arms the rule-9a RSS watchdog (breach → honest
-  MEM_BUDGET quarantine, not an OOM crash — set it; the OOM catastrophe is why it exists).
+- `--jobs 0` = auto. `--mem-envelope-gb` arms the rule-9a worker-process-tree RSS
+  watchdog (breach → honest MEM_BUDGET quarantine, not an OOM crash — set it; the OOM
+  catastrophe is why it exists). The portable aggregate is conservative for fork-shared
+  pages; it is a soft host-pressure control and can be explicitly raised or disabled.
+- In the manifest-bound C4 lane, `AUTOTQFT_C4_BOUNDED_STAGE_BUDGET` limits only the
+  forked bounded Gröbner proposer. Expiry falls through to the general exact solver and has
+  no scientific meaning. Do not describe this as a general per-stage budget.
+- The manifest pins initial and fallback presolve queue-pop counts for a reproducible exact
+  prefix. The wall-clock presolve budget is only a host-protection backstop; neither stop is a
+  mathematical bound or a negative result. The corrected C4 v2 manifest currently uses 120,000
+  pops after `R7_029` passed 100,000 before reaching its exact fixpoint; this is a calibrated
+  operational value, never a permanent scientific cap.
+- C4 has 18 active targets plus six validity-bound invalidations. All active targets now have
+  individual exact closure evidence, including the pre-freeze `R6_035` v2 hybrid witness and
+  `R7_029` v3 global-localized-ideal witness. The next admissible action is still a newly frozen
+  18-target no-ingest campaign and one 18-plus-six validation barrier; pilots cannot be mixed
+  with the old frozen 16-row result for harvest.
+- In `toric-branch-witness@v3`, `branch_partition_exhaustive=false` is intentional: the replayer
+  checks one exact identity in the complete transformed localized ideal instead of claiming an
+  exponential branch table. Finite-field support is proposal-only; exact `QQ` re-solving and
+  independent replay are mandatory.
 - `--no-ingest` for dry runs; otherwise KB ingestion happens serially in the main thread.
 - Production runs leave `ANYONWIKI_DIR` UNSET (the five firewalls: external data never enters
   nor steers production). Only validation runs set it.
 - Resume = re-run the same command: terminal rings (OK/GATE_FAILED/UNSUPPORTED/EMPTY) are
   skipped, UNRESOLVED/TIMEOUT re-run, ingestion re-attempts idempotently.
+- Registered production/NOCAT campaigns resume through
+  `python3 prototype/ops.py campaign resume <id> [--budget N] [--jobs N]
+  [--mem-envelope-gb G]`. Omitted resource flags inherit the registry; an explicit memory
+  value replaces the prior soft pressure envelope, and `0` disables the envelope. A
+  `MEM_BUDGET` outcome is a reason to improve the exact algorithm or raise this operational
+  setting, never to narrow the proposition or evidence threshold.
 
 ## Certificate campaigns — `prototype/s2_campaign.py`
 

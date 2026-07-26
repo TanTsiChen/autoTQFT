@@ -19,14 +19,18 @@ SCHEMA = "nocat-recert-manifest@v2"
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 ALGORITHM_KEYS = {
     "pentagon_engine", "pentagon_presolve", "presolve_m1_units",
-    "presolve_budget_seconds", "c4_certificate_first", "c4_gauge_basis",
+    "presolve_budget_seconds", "presolve_max_pops",
+    "presolve_fallback_max_pops",
+    "c4_certificate_first", "c4_gauge_basis",
     "c4_candidate_search",
     "c4_candidate_window", "c4_candidate_window_min_generators",
-    "c4_bounded_gb", "c4_slice_degree_bounds", "c4_strata_degree_bounds",
+    "c4_bounded_gb", "c4_bounded_stage_budget_seconds",
+    "c4_slice_degree_bounds", "c4_strata_degree_bounds",
     "c4_strata_gauge", "c4_strata_cover", "c4_generator_core",
     "c4_generator_core_threshold", "c4_witness_smax",
     "c4_unbounded_fallback", "c4_toric_full_determinant",
     "c4_toric_max_branch_variables",
+    "stop_after_fusion_counterexample",
 }
 
 
@@ -60,6 +64,12 @@ def _validate_algorithm(execution):
             not isinstance(alg["presolve_budget_seconds"], int) or
             isinstance(alg["presolve_budget_seconds"], bool) or
             alg["presolve_budget_seconds"] <= 0 or
+            not isinstance(alg["presolve_max_pops"], int) or
+            isinstance(alg["presolve_max_pops"], bool) or
+            alg["presolve_max_pops"] <= 0 or
+            not isinstance(alg["presolve_fallback_max_pops"], int) or
+            isinstance(alg["presolve_fallback_max_pops"], bool) or
+            alg["presolve_fallback_max_pops"] <= 0 or
             alg["c4_certificate_first"] is not True or
             alg["c4_gauge_basis"] != "cost_aware" or
             alg["c4_candidate_search"] != "adaptive_term_count" or
@@ -70,6 +80,9 @@ def _validate_algorithm(execution):
             isinstance(alg["c4_candidate_window_min_generators"], bool) or
             alg["c4_candidate_window_min_generators"] <= 0 or
             alg["c4_bounded_gb"] != "std" or
+            not isinstance(alg["c4_bounded_stage_budget_seconds"], int) or
+            isinstance(alg["c4_bounded_stage_budget_seconds"], bool) or
+            alg["c4_bounded_stage_budget_seconds"] <= 0 or
             not _positive_ladder(alg["c4_slice_degree_bounds"]) or
             not _positive_ladder(alg["c4_strata_degree_bounds"]) or
             alg["c4_strata_gauge"] != "m1_basis" or
@@ -83,6 +96,7 @@ def _validate_algorithm(execution):
             alg["c4_witness_smax"] <= 0 or
             alg["c4_unbounded_fallback"] is not True or
             alg["c4_toric_full_determinant"] is not True or
+            alg["stop_after_fusion_counterexample"] is not True or
             not isinstance(alg["c4_toric_max_branch_variables"], int) or
             isinstance(alg["c4_toric_max_branch_variables"], bool) or
             not 1 <= alg["c4_toric_max_branch_variables"] <= 12):
@@ -160,6 +174,9 @@ def resolve_specs(manifest_path, spec_dir, kb_dir=None, repo=None):
         spec = db_schema.validate_spec(json.load(open(path)))
         if spec.get("ring") != row["ring"]:
             raise ValueError("manifest/spec ring mismatch for %s" % row["spec"])
+        if spec.get("F") or spec.get("R"):
+            raise ValueError(
+                "C4 NOCAT audit requires an N-only spec for %s" % row["ring"])
         if _payload_sha(_n_object(spec)) != row["payload_sha256"]:
             raise ValueError("manifest/spec N payload mismatch for %s" % row["ring"])
         paths.append(os.path.abspath(path))

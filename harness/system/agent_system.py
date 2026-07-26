@@ -417,8 +417,12 @@ class AgentSystem:
             raise ValueError("directive params need 'campaign'")
         wave_budget = str(params.get("budget", 7200))
         args = ["campaign", "resume", cid, "--budget", wave_budget]
-        if params.get("jobs"):
+        if "jobs" in params:
             args += ["--jobs", str(params["jobs"])]
+        if "mem_envelope_gb" in params:
+            args += [
+                "--mem-envelope-gb",
+                str(params["mem_envelope_gb"])]
         r = self._ops(*args, timeout=budget_s)
         out = (r.stdout or "") + (r.stderr or "")
         if r.returncode != 0:
@@ -431,6 +435,8 @@ class AgentSystem:
         # committed artifacts stay machine-portable (run ids + repo-relative refs only).
         doc = {"kind": "campaign-retry-wave", "campaign": cid,
                "budget_s": int(wave_budget), "pid_live": True}
+        if "mem_envelope_gb" in params:
+            doc["mem_envelope_gb"] = float(params["mem_envelope_gb"])
         return doc, "ops.py campaign resume + registry pid-live postcondition"
 
     @staticmethod

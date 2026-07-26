@@ -7,7 +7,40 @@
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 using .Solve
-import JSON, Singular
+import JSON, SHA, Singular
+
+# Toric scalar-deduplication keys preserve the complete exact normalized term
+# stream while keeping one runtime type even for very large determinants.
+signature_poly = Solve.Presolve.sp_from_sparse_terms([
+    ([1, 0], 2 // 3), ([0, 1], -4 // 5)])
+signature_scaled = Solve.Presolve.sp_from_sparse_terms([
+    ([1, 0], -14 // 3), ([0, 1], 28 // 5)])
+signature_distinct = Solve.Presolve.sp_from_sparse_terms([
+    ([1, 0], 2 // 3), ([0, 1], -4 // 7)])
+signature = Solve._toric_generator_signature(signature_poly)
+@assert signature isa String
+@assert signature == Solve._toric_generator_signature(signature_scaled)
+@assert signature != Solve._toric_generator_signature(signature_distinct)
+@assert Solve._sparse_poly_signature(signature_poly) ==
+        Solve._sparse_poly_signature(copy(signature_poly))
+@assert Solve._sparse_poly_signature(signature_poly) !=
+        Solve._sparse_poly_signature(signature_distinct)
+@assert length(Solve._toric_compact_localized_generators(
+    [signature_poly, signature_scaled, signature_distinct], Set{Int}())) == 2
+signature_generators = [
+    signature_poly, signature_scaled, signature_distinct]
+materialized_toric_sha = SHA.bytes2hex(SHA.sha256(Solve._cjson([
+    Solve.Witness._toric_sparse_poly_document(p)
+    for p in signature_generators])))
+@assert Solve.Witness._toric_sparse_generators_sha(
+            signature_generators) ==
+        materialized_toric_sha
+dedup_system = Solve._c4_reduced_singular_system(
+    [signature_poly, signature_scaled, signature_distinct],
+    [1, 2], Set{Int}(); ordering = :degrevlex)
+@assert length(dedup_system.generators) == 3
+@assert length(dedup_system.solver_generators) == 2
+@assert dedup_system.solver_indices == [1, 3]
 
 # Candidate-core compaction is an untrusted cost optimization.  It may remove a generator only
 # after a fresh exact membership hit on the smaller set; a miss remains a miss, and the result is
@@ -15,6 +48,96 @@ import JSON, Singular
 Rprobe, (xprobe, yprobe) = Singular.polynomial_ring(
     Singular.QQ, ["x", "y"]; ordering = :degrevlex)
 probe_gens = [yprobe, xprobe + yprobe, xprobe, xprobe - 1]
+
+# The incremental exact lane is complete, not degree-bounded: every omitted
+# generator reduces to zero against the returned basis, and both an empty and a
+# nonempty zero-dimensional ideal agree with a one-shot exact standard basis.
+incremental_empty = Solve._c4_incremental_std(
+    Rprobe, probe_gens;
+    initial_batch = 1, max_batch = 2)
+one_shot_empty = Singular.std(Singular.Ideal(Rprobe, probe_gens))
+@assert Singular.dimension(incremental_empty.basis) ==
+        Singular.dimension(one_shot_empty) == -1
+@assert all(iszero(Singular.reduce(g, incremental_empty.basis))
+            for g in probe_gens)
+@assert Singular.dimension(Singular.std(Singular.Ideal(
+    Rprobe, probe_gens[incremental_empty.core_indices]))) == -1
+
+positive_gens = [xprobe^2 - 1, yprobe - xprobe, 2 * (yprobe - xprobe)]
+incremental_positive = Solve._c4_incremental_std(
+    Rprobe, positive_gens;
+    initial_batch = 1, max_batch = 2)
+one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
+@assert Singular.dimension(incremental_positive.basis) ==
+        Singular.dimension(one_shot_positive) == 0
+@assert all(iszero(Singular.reduce(g, incremental_positive.basis))
+            for g in positive_gens)
+
+# The bounded proposer runs its Groebner call in a forked Singular process.
+# Integer hit/miss results cross that boundary exactly, and neither a completed
+# child nor an expired operational deadline damages the parent kernel.
+@assert Solve.Witness._bounded_membership_probe_isolated(
+    Rprobe, [xprobe], xprobe, 2, 2, "std", 5) == 1
+@assert Solve.Witness._bounded_membership_probe_isolated(
+    Rprobe, [xprobe * yprobe], xprobe, 2, 2, "std", 5) === nothing
+@assert Solve.Witness._unit_ideal_probe_isolated(
+    Rprobe, [xprobe, xprobe - 1], "std", 5)
+@assert !Solve.Witness._unit_ideal_probe_isolated(
+    Rprobe, [xprobe * yprobe], "std", 5)
+@assert Solve.Witness._exact_membership_probe_isolated(
+    Rprobe, [xprobe], xprobe, 2, "std", 5) == 1
+@assert Solve.Witness._exact_membership_probe_isolated(
+    Rprobe, [xprobe * yprobe], xprobe, 2, "std", 5) === nothing
+@assert isempty(Solve.Witness._direct_child_states())
+@assert Singular.reduce(
+    xprobe, Singular.std(Singular.Ideal(Rprobe, [xprobe]))) == 0
+Rindexed, indexed_vars = Singular.polynomial_ring(
+    Singular.QQ, ["x(1)", "x(2)"]; ordering = :degrevlex)
+@assert Solve.Witness._bounded_membership_probe_isolated(
+    Rindexed, [indexed_vars[1]], indexed_vars[1], 2, 2, "std", 5) == 1
+
+# Exercise a child that is killed while std is running, not merely a deadline
+# rejected before launch.  The cyclic-8 full basis is intentionally used only
+# as a bounded operational regression; no result from it is a theorem input.
+Rtimeout, timeout_vars = Singular.polynomial_ring(
+    Singular.QQ, ["c8_$i" for i in 1:8]; ordering = :degrevlex)
+timeout_gens = typeof(timeout_vars[1])[]
+for k in 1:7
+    p = zero(Rtimeout)
+    for i in 1:8
+        term = one(Rtimeout)
+        for j in 0:(k - 1)
+            term *= timeout_vars[mod1(i + j, 8)]
+        end
+        p += term
+    end
+    push!(timeout_gens, p)
+end
+push!(timeout_gens, prod(timeout_vars) - 1)
+running_child_killed = false
+try
+    Solve.Witness._bounded_membership_probe_isolated(
+        Rtimeout, timeout_gens, one(Rtimeout), 0, 0, "std", 1)
+catch err
+    global running_child_killed =
+        err isa Solve.Witness.BoundedProbeBudgetExceeded
+end
+@assert running_child_killed
+@assert isempty(Solve.Witness._direct_child_states())
+@assert Singular.reduce(
+    timeout_vars[1],
+    Singular.std(Singular.Ideal(Rtimeout, [timeout_vars[1]]))) == 0
+
+deadline_exhausted = false
+try
+    Solve.Witness._bounded_membership_probe_with_deadline(
+        Rprobe, [xprobe], xprobe, 2, 2, "std", time() - 1)
+catch err
+    global deadline_exhausted =
+        err isa Solve.Witness.BoundedProbeBudgetExceeded
+end
+@assert deadline_exhausted
+
 raw_probe = Solve.Witness.bounded_membership_candidate(
     Rprobe, probe_gens; degree_bounds = (2,))
 @assert Solve.Witness.bounded_membership_candidate(
@@ -30,9 +153,22 @@ repeat_probe = Solve.Witness.bounded_membership_candidate(
 @assert compact_probe !== nothing && compact_probe.selected == 2
 @assert compact_probe.indices == [3, 4]
 @assert repeat_probe.indices == compact_probe.indices
+isolated_probe = Solve.Witness.bounded_membership_candidate(
+    Rprobe, probe_gens; degree_bounds = (2,), stage_budget_seconds = 5)
+@assert isolated_probe !== nothing
+@assert isolated_probe.s == raw_probe.s
 @assert Solve.Witness.bounded_membership_candidate(
     Rprobe, [xprobe * yprobe]; degree_bounds = (2,),
     core_compaction = "ddmin") === nothing
+invalid_stage_budget = false
+try
+    Solve.Witness.bounded_membership_candidate(
+        Rprobe, probe_gens; degree_bounds = (2,),
+        stage_budget_seconds = -1)
+catch
+    global invalid_stage_budget = true
+end
+@assert invalid_stage_budget
 window_probe = Solve.Witness.bounded_membership_candidate(
     Rprobe, [xprobe - 1, yprobe, xprobe]; degree_bounds = (2,),
     core_priority = [1], search_strategy = "term_count_windows",
@@ -44,6 +180,108 @@ priority_probe = Solve.Witness.bounded_membership_candidate(
     search_strategy = "priority_only")
 @assert priority_probe !== nothing
 @assert priority_probe.indices == [3, 4]
+
+# The low-level no-copy sparse tracked-basis helper must reproduce every basis
+# row exactly.  Separately, quotient-support target lifting must keep the
+# durable witness bound to every original generator, including redundant
+# associates and monomial multiples.
+Rtarget, (xtarget, ytarget) = Singular.polynomial_ring(
+    Singular.QQ, ["x", "y"]; ordering = :degrevlex)
+target_gens = [
+    xtarget + ytarget,
+    2 * xtarget + 2 * ytarget,
+    xtarget * (xtarget + ytarget),
+    xtarget - ytarget]
+target_basis, target_transform =
+    Solve.Witness._lift_std_sparse_no_copy(
+        Singular.Ideal(Rtarget, target_gens))
+@assert all(
+    sum((
+        Array(target_transform[j])[i] * target_gens[i]
+        for i in eachindex(target_gens)); init = zero(Rtarget)) ==
+        target_basis[j]
+    for j in 1:Singular.ngens(target_basis))
+target_path = tempname()
+Solve.Witness.emit_empty(
+    target_path, Rtarget, target_gens;
+    bub = xtarget, smax = 1, exact_core = [1, 2, 3, 4],
+    exact_power = 1, degBound = 2,
+    system = "target_specific_lift_regression")
+target_doc = JSON.parsefile(target_path)
+@assert target_doc["context"]["generator_core"]["lift_strategy"] ==
+        "quotient_support_target_lift"
+@assert target_doc["context"]["generator_core"]["selected"] == 4
+@assert target_doc["context"]["generator_core"]["total"] == 4
+target_conv, target_type = Solve.Witness._convT(nothing)
+target_sparse_gens = [
+    Solve.Witness.sing2sp(g, 2, target_conv, target_type)
+    for g in target_gens]
+target_sparse_bub =
+    Solve.Witness.sing2sp(xtarget, 2, target_conv, target_type)
+target_replay = Solve.Witness._replay(
+    target_doc, target_sparse_gens, nothing;
+    expected_bub = target_sparse_bub)
+@assert target_replay["replayed"] === true
+
+# An unbounded exact proposer core is recomputed only on that core, then its
+# cofactors are mapped back to the complete generator list and replayed.
+unbounded_core_path = tempname()
+Solve.Witness.emit_empty(
+    unbounded_core_path, Rprobe, probe_gens;
+    bub = one(Rprobe), exact_core = [3, 4], exact_power = 0,
+    system = "unbounded_exact_core_regression")
+unbounded_core_doc = JSON.parsefile(unbounded_core_path)
+@assert unbounded_core_doc["context"]["generator_core"]["strategy"] ==
+        "exact_candidate_core"
+@assert unbounded_core_doc["context"]["generator_core"]["selected"] == 2
+probe_conv, probe_type = Solve.Witness._convT(nothing)
+probe_sparse_gens = [
+    Solve.Witness.sing2sp(g, 2, probe_conv, probe_type)
+    for g in probe_gens]
+unbounded_core_replay = Solve.Witness._replay(
+    unbounded_core_doc, probe_sparse_gens, nothing;
+    expected_bub = Solve.Witness.sing2sp(
+        one(Rprobe), 2, probe_conv, probe_type))
+@assert unbounded_core_replay["replayed"] === true
+
+# Generator-wise monomial content supported on proven unit variables may be
+# divided before a tracked lift, but the durable row must map back to the
+# original generators.  A uniform power of the squarefree localization
+# monomial makes that map polynomial and independently replayable.
+Rcontent, (ucontent, vcontent, zcontent) = Singular.polynomial_ring(
+    Singular.QQ, ["u", "v", "z"]; ordering = :degrevlex)
+content_gens = [
+    ucontent^2 * vcontent * (zcontent + 1),
+    ucontent^3 * vcontent^5 * (zcontent + 2),
+]
+content_normalization =
+    Solve.Witness._localized_unit_content_generators(
+        Rcontent, content_gens, ucontent * vcontent)
+@assert content_normalization.generators ==
+        [zcontent + 1, zcontent + 2]
+@assert content_normalization.localization_power == 5
+@assert content_normalization.nontrivial == 2
+content_path = tempname()
+Solve.Witness.emit_empty(
+    content_path, Rcontent, content_gens;
+    bub = ucontent * vcontent, smax = 5,
+    exact_core = [1, 2], exact_power = 5,
+    localized_unit_content = true, degBound = 2,
+    system = "localized_unit_content_regression")
+content_doc = JSON.parsefile(content_path)
+@assert content_doc["s"] == 5
+@assert content_doc["context"]["generator_core"]["lift_strategy"] ==
+        "localized_unit_content_quotient_support_target_lift"
+content_conv, content_type = Solve.Witness._convT(nothing)
+content_sparse_gens = [
+    Solve.Witness.sing2sp(g, 3, content_conv, content_type)
+    for g in content_gens]
+content_sparse_bub = Solve.Witness.sing2sp(
+    ucontent * vcontent, 3, content_conv, content_type)
+content_replay = Solve.Witness._replay(
+    content_doc, content_sparse_gens, nothing;
+    expected_bub = content_sparse_bub)
+@assert content_replay["replayed"] === true
 
 # A 90%-full prefix can be strictly harder than the full ideal when the final
 # relations supply decisive reductions.  The geometric proposer must promote
@@ -110,6 +348,28 @@ zero_red, zero_trace, zero_inconsistent, zero_finished =
 @assert all(iszero(expr) for (_, expr) in zero_trace)
 @assert !zero_inconsistent && zero_finished
 
+# A queue-pop budget produces a deterministic exact presolve prefix.  Wall
+# time may still be used as an operational backstop, but production snapshots
+# must pin work rather than host speed when partial state is intended.
+budget_chain = [
+    Solve.Presolve.sp_from_terms(
+        3, [([1, 0, 0], one(Q)), ([0, 0, 0], -one(Q))]),
+    Solve.Presolve.sp_from_terms(
+        3, [([0, 1, 0], one(Q)), ([1, 0, 0], -one(Q))]),
+    Solve.Presolve.sp_from_terms(
+        3, [([0, 0, 1], one(Q)), ([0, 1, 0], -one(Q))]),
+]
+budget_prefix = Solve.Presolve.presolve(
+    budget_chain; budget_s = Inf, max_pops = 1)
+budget_repeat = Solve.Presolve.presolve(
+    budget_chain; budget_s = Inf, max_pops = 1)
+@assert !budget_prefix[4]
+@assert first.(budget_prefix[2]) == [1]
+@assert budget_repeat == budget_prefix
+zero_budget = Solve.Presolve.presolve(
+    budget_chain; budget_s = Inf, max_pops = 0)
+@assert !zero_budget[4] && isempty(zero_budget[2])
+
 powered_nonunit = Solve.Presolve.sp_from_terms(
     4, [([1, 0, 2, 0], one(Q))])
 product_nonunits = Solve.Presolve.sp_from_terms(
@@ -131,6 +391,14 @@ localized_zero_laurent = Solve.Witness.LPoly{Q}(
 powered_nonunit_laurent = Solve.Witness.LPoly{Q}(
     4, Dict{Solve.Witness.LMono,Q}(
         Solve.Witness.LMono([(1, 1), (3, 2)]) => one(Q)))
+@assert Solve.Witness._l_condition_signature(
+            localized_zero_laurent) ==
+        Solve.Witness._l_condition_signature(
+            copy(localized_zero_laurent))
+@assert Solve.Witness._l_condition_signature(
+            localized_zero_laurent) !=
+        Solve.Witness._l_condition_signature(
+            powered_nonunit_laurent)
 @assert iszero(only(Solve.Witness._trace_candidates(
     localized_zero_laurent, 3, Set([1]))))
 @assert isempty(Solve.Witness._trace_candidates(
@@ -191,6 +459,15 @@ torsion_toric = Solve._toric_localized_sparse_system(
 @assert torsion_toric.torsion_invariants == [2]
 @assert torsion_toric.nvars == 1
 @assert torsion_toric.units == Set([1])
+torsion_basis_toric = Solve._toric_localized_sparse_system(
+    torsion_system, 2, Set([1, 2]);
+    full_snf_entry_limit = 1)
+@assert torsion_basis_toric.applicable &&
+        !torsion_basis_toric.inconsistent
+@assert torsion_basis_toric.lattice_basis_fallback
+@assert torsion_basis_toric.torsion_invariants == [2]
+@assert torsion_basis_toric.nvars == 1
+@assert torsion_basis_toric.units == Set([1])
 
 inconsistent_characters = [
     spsum(spterm(1, [(1, 1)]), spterm(1, [], -one(Q))),
@@ -200,6 +477,13 @@ inconsistent_toric = Solve._toric_localized_sparse_system(
     inconsistent_characters, 1, Set([1]))
 @assert inconsistent_toric.inconsistent
 @assert inconsistent_toric.inconsistency_reason == "character_relation"
+inconsistent_basis_toric = Solve._toric_localized_sparse_system(
+    inconsistent_characters, 1, Set([1]);
+    full_snf_entry_limit = 1)
+@assert inconsistent_basis_toric.inconsistent
+@assert inconsistent_basis_toric.inconsistency_reason ==
+        "zero_presolve_constant"
+@assert inconsistent_basis_toric.lattice_basis_fallback
 
 branched_system = [
     spsum(spterm(2, [(1, 1)]), spterm(2, [], -one(Q))),
@@ -213,6 +497,127 @@ branched = Solve._toric_branch_analysis(branched_toric)
 @assert branched.closed == 2 && branched.survivors == 0
 @assert Set(row.method for row in branched.branches) ==
         Set(["unit_monomial", "character_relation"])
+
+# Character arithmetic need not see every exact contradiction.  Here the
+# y=0 branch closes by a unit monomial, while the y!=0 branch has the complete
+# localized ideal <y+1, y^2+y+1> = <1>.  The hybrid route must preserve the
+# exhaustive branch partition and close only that survivor with a replayed
+# cofactor identity.
+hybrid_generators = [
+    spsum(
+        spterm(2, [(1, 1), (2, 1)]),
+        spterm(2, [(1, 1)])),
+    spsum(
+        spterm(2, [(2, 2)]),
+        spterm(2, [(2, 1)]),
+        spterm(2, [])),
+]
+hybrid_toric = (
+    applicable = true,
+    inconsistent = false,
+    gens = hybrid_generators,
+    nvars = 2,
+    units = Set([1]))
+hybrid_branches = Solve._toric_branch_analysis(hybrid_toric)
+@assert !hybrid_branches.certified
+@assert hybrid_branches.closed == 1
+@assert hybrid_branches.survivors == 1
+hybrid_analysis = (
+    toric = hybrid_toric,
+    branches = hybrid_branches)
+hybrid_candidates =
+    Solve.Witness.toric_branch_membership_candidates(
+        hybrid_analysis; degree_bounds = (2,))
+@assert hybrid_candidates.certified
+@assert Set(keys(hybrid_candidates.hits)) == Set(["1"])
+hybrid_documents =
+    Solve.Witness._toric_branch_membership_documents(
+        hybrid_analysis, hybrid_candidates)
+hybrid_doc = Dict{String,Any}(
+    "context" => Dict{String,Any}(
+        "branch_closure_policy" =>
+            "character_or_exact_localized_membership@v1"),
+    "branch_membership_witnesses" => hybrid_documents)
+hybrid_replay =
+    Solve.Witness._replay_toric_branch_membership_cover(
+        hybrid_doc, hybrid_analysis)
+@assert hybrid_replay.replayed
+@assert hybrid_replay.checks[
+    "all_surviving_branches_membership_closed"]
+
+tampered_hybrid = deepcopy(hybrid_doc)
+tampered_hybrid["branch_membership_witnesses"][1][
+    "witness"]["cofactors"][1] = Dict{String,Any}()
+tampered_hybrid_replay =
+    Solve.Witness._replay_toric_branch_membership_cover(
+        tampered_hybrid, hybrid_analysis)
+@assert !tampered_hybrid_replay.replayed
+@assert !tampered_hybrid_replay.checks[
+    "all_surviving_branches_membership_closed"]
+
+# The same complete localized ideal can be closed without materializing its
+# zero/nonzero branch partition.  Redundant generators force the finite-field
+# support proposer to suggest a smaller core; that core has no proof status
+# until the QQ bounded calculation succeeds again, and the durable identity is
+# still emitted and replayed over QQ.
+global_hybrid_generators = vcat(
+    hybrid_generators,
+    [
+        spsum(
+            spterm(2, [(1, 2), (2, 1)]),
+            spterm(2, [(1, 2)])),
+        spsum(
+            spterm(2, [(1, 1), (2, 2)]),
+            spterm(2, [(1, 1), (2, 1)]),
+            spterm(2, [(1, 1)])),
+        spsum(
+            spterm(2, [(2, 3)]),
+            spterm(2, [(2, 2)]),
+            spterm(2, [(2, 1)])),
+    ])
+global_hybrid_toric = (
+    applicable = true,
+    inconsistent = false,
+    gens = global_hybrid_generators,
+    nvars = 2,
+    units = Set([1]))
+global_hybrid_analysis = (
+    toric = global_hybrid_toric,
+    branches = Solve._toric_branch_analysis(global_hybrid_toric))
+global_hybrid_candidate =
+    Solve.Witness.toric_global_membership_candidate(
+        global_hybrid_analysis; degree_bounds = (2, 3),
+        modular_support_prime =
+            Solve.Witness.MODULAR_SUPPORT_PRIME,
+        modular_support_min_generators = 3)
+@assert global_hybrid_candidate.certified
+@assert global_hybrid_candidate.hit.core_compaction ==
+        "modular_support_exact_recheck"
+@assert global_hybrid_candidate.hit.selected <
+        global_hybrid_candidate.hit.total
+global_hybrid_witness =
+    Solve.Witness._toric_global_membership_document(
+        global_hybrid_analysis, global_hybrid_candidate)
+global_hybrid_doc = Dict{String,Any}(
+    "context" => Dict{String,Any}(
+        "branch_closure_policy" =>
+            "global_exact_localized_membership@v1"),
+    "toric_global_membership_witness" =>
+        global_hybrid_witness)
+global_hybrid_replay =
+    Solve.Witness._replay_toric_global_membership(
+        global_hybrid_doc, global_hybrid_analysis)
+@assert global_hybrid_replay.replayed
+@assert global_hybrid_replay.checks[
+    "global_localized_ideal_closed"]
+tampered_global_hybrid = deepcopy(global_hybrid_doc)
+tampered_global_hybrid[
+    "toric_global_membership_witness"]["cofactors"][1] =
+        Dict{String,Any}()
+tampered_global_replay =
+    Solve.Witness._replay_toric_global_membership(
+        tampered_global_hybrid, global_hybrid_analysis)
+@assert !tampered_global_replay.replayed
 
 # Positive control: the Fibonacci pentagon system has an exact fusion-category
 # realization, so the full-determinant toric checker must retain a branch.
@@ -329,8 +734,11 @@ envkeys = ["AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
            "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_C4_CERTIFICATE_FIRST",
            "AUTOTQFT_C4_GAUGE_BASIS",
            "AUTOTQFT_C4_GAUGE_COMPLEMENT",
+           "AUTOTQFT_C4_EXACT_GB",
+           "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
            "AUTOTQFT_C4_STRATA_COVER",
            "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+           "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
            "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"]
 saved = Dict(k => get(ENV, k, nothing) for k in envkeys)
 function restore_env()
@@ -345,8 +753,11 @@ try
     delete!(ENV, "AUTOTQFT_PRESOLVE_UNITS")
     delete!(ENV, "AUTOTQFT_C4_GAUGE_BASIS")
     delete!(ENV, "AUTOTQFT_C4_GAUGE_COMPLEMENT")
+    delete!(ENV, "AUTOTQFT_C4_EXACT_GB")
+    delete!(ENV, "AUTOTQFT_C4_EXACT_PROBE_BUDGET")
     delete!(ENV, "AUTOTQFT_C4_STRATA_COVER")
     ENV["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] = "0"
+    delete!(ENV, "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET")
     ENV["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] = "12"
 
     # Bare Singular dim=-1 is a candidate, never a theorem.
@@ -523,6 +934,9 @@ try
     for check in (
             "binding_analysis", "binding_determinant_scope",
             "determinant_trace_exact", "branch_partition_exhaustive",
+            "binding_branch_closure_policy",
+            "binding_branch_membership_partition",
+            "all_surviving_branches_membership_closed",
             "all_branches_closed")
         @assert toric_checks[check] === true
     end
@@ -551,5 +965,14 @@ r6013_counterexample = joinpath(
     @__DIR__, "..", "fixtures", "fusion_category",
     "r6_013_toric_counterexample.json")
 @assert Solve.Verify.verify_fusion_category(r6013_counterexample)[1] == :PROVED
+
+# R7_038 is likewise an exact positive counterexample, discovered while
+# transitioning the former rank-7 timeout to the complete all-M1 localized
+# solve.  Keep it in C4's regression surface so a future negative route cannot
+# silently re-admit the historical NOCAT assertion.
+r7038_counterexample = joinpath(
+    @__DIR__, "..", "fixtures", "fusion_category",
+    "r7_038_solver_counterexample.json")
+@assert Solve.Verify.verify_fusion_category(r7038_counterexample)[1] == :PROVED
 
 println("C4 TEST: ALL PASS")

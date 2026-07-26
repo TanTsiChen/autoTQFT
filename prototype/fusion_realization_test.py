@@ -74,7 +74,70 @@ def main():
         assert "tensor closed" in str(exc) or "differs" in str(exc)
     else:
         raise AssertionError("non-closed Drinfeld-double subset was accepted")
-    print("fusion_realization_test: exact D(S3) construction and negatives pass")
+
+    d11 = FR.dihedral_11_fusion()
+    d11_simples = FR._D11_SIMPLES
+
+    def normalized(k):
+        k %= 11
+        return min(k, 11 - k)
+
+    def expected_d11(left, right):
+        if left == "A":
+            return {right: 1}
+        if right == "A":
+            return {left: 1}
+        if left == "B" and right == "B":
+            return {"A": 1}
+        if left == "B":
+            return {right: 1}
+        if right == "B":
+            return {left: 1}
+        i, j = int(left[1:]), int(right[1:])
+        if i == j:
+            return {
+                "A": 1,
+                "B": 1,
+                "V%d" % normalized(2 * i): 1,
+            }
+        return {
+            "V%d" % normalized(i + j): 1,
+            "V%d" % normalized(i - j): 1,
+        }
+
+    for left in d11_simples:
+        for right in d11_simples:
+            actual = {
+                simple: d11[(left, right, simple)]
+                for simple in d11_simples
+                if d11[(left, right, simple)]
+            }
+            assert actual == expected_d11(left, right)
+
+    d11_path = os.path.join(
+        os.path.dirname(__file__),
+        "fixtures",
+        "fusion_category",
+        "r7_016_d11_rep.json",
+    )
+    d11_doc = json.load(open(d11_path))
+    d11_result = FR.verify_realization(d11_doc)
+    assert d11_result["outcome"] == "PROVED"
+    assert all(d11_result["checks"].values())
+    r7_kb_object = os.path.join(
+        os.path.dirname(__file__), "..", "kb", "objects",
+        "NOCAT__R7_016.json")
+    assert FR.r7_016_document(r7_kb_object) == d11_doc
+
+    d11_tampered = copy.deepcopy(d11_doc)
+    d11_tampered["construction"]["simple_map"]["7"] = "V5"
+    try:
+        FR.verify_realization(d11_tampered)
+    except ValueError as exc:
+        assert "injective" in str(exc) or "differs" in str(exc)
+    else:
+        raise AssertionError("tampered D_11 realization was accepted")
+    print("fusion_realization_test: exact D(S3)/D_11 constructions and negatives pass")
 
 
 if __name__ == "__main__":

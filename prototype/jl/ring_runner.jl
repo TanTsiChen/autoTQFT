@@ -42,6 +42,12 @@ function main(specpath, outdir)
         braided_completeness_mode in ("0", "1")
     request_braided_completeness =
         braided_completeness_mode == "1"
+    nocat_audit_mode =
+        get(ENV, "AUTOTQFT_NOCAT_AUDIT", "0")
+    nocat_audit_setting_valid =
+        nocat_audit_mode in ("0", "1")
+    request_nocat_audit =
+        nocat_audit_mode == "1"
     res = Dict{String,Any}(
         "schema" => "ring_result@v2", "ring" => ring,
         "source" => source,
@@ -57,7 +63,9 @@ function main(specpath, outdir)
                       "global_f_completeness_requested" =>
                           get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
                       "global_braided_completeness_requested" =>
-                          request_braided_completeness),
+                          request_braided_completeness,
+                      "nocat_audit_requested" =>
+                          request_nocat_audit),
         "budget_s" => tryparse(Float64, get(ENV, "RING_BUDGET_S", "")),   # window stamp source
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
@@ -94,6 +102,14 @@ function main(specpath, outdir)
     br[1] == :PROVED || return emit("GATE_FAILED")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     haveF = !isempty(get(j, "F", Dict())); haveR = !isempty(get(j, "R", Dict()))
+    if !nocat_audit_setting_valid || (request_nocat_audit && (haveF || haveR))
+        res["pentagon"] = Dict(
+            "status" => "UNRESOLVED", "seconds" => 0.0,
+            "reason" => !nocat_audit_setting_valid ?
+                        "invalid AUTOTQFT_NOCAT_AUDIT setting" :
+                        "NOCAT audit mode requires an N-only intake spec")
+        return emit("UNRESOLVED")
+    end
 
     # ---- full-data lane: nothing to solve; the classifier IS the whole ladder ----
     if haveF && haveR
@@ -184,13 +200,31 @@ function main(specpath, outdir)
         outcome isa Solve.PentagonSolved || error("unknown pentagon outcome $(typeof(outcome))")
         sols = outcome.solutions
         ncert = 0
+        nchecked = 0
         for (k, ft) in enumerate(sols)
             p = joinpath(outdir, "solved_$(ring)_$k.json")
             Solve.emit_spec(labels, unit, Nd, ft, p; ring = ring, cat = "$k")
             v = Solve.Verify.verify_fusion_category(p)
+            nchecked += 1
             ncert += (v[1] == :PROVED ? 1 : 0)
             push!(res["f_classes"], Dict("k" => k, "spec" => basename(p),
                                          "verdict" => String(v[1]), "detail" => v[2]))
+            if request_nocat_audit && v[1] == :PROVED
+                # C4 audits the historical proposition "there exists no fusion
+                # category with this N".  One independently exact-verified
+                # F-table is therefore a complete refutation of that proposition.
+                # It is deliberately not a completeness claim about all F tables,
+                # and no hexagon work or production ingestion follows.
+                res["pentagon"] = Dict(
+                    "status" => "COUNTEREXAMPLE",
+                    "n_solutions" => length(sols),
+                    "n_checked" => nchecked,
+                    "n_certified" => ncert,
+                    "seconds" => round(ts, digits = 2),
+                    "solver_evidence" => outcome.evidence,
+                    "counterexample_spec" => basename(p))
+                return emit("COUNTEREXAMPLE")
+            end
         end
         res["pentagon"] = Dict("status" => "SOLVED", "n_solutions" => length(sols),
                                "n_certified" => ncert, "seconds" => round(ts, digits = 2),

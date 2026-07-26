@@ -62,38 +62,49 @@
     "multiplicity_free": {
       "const": true
     },
-    "construction": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "family",
-        "group",
-        "simple_map"
-      ],
-      "properties": {
-        "family": {
-          "const": "drinfeld_double_rep"
-        },
-        "group": {
-          "const": "S3"
-        },
-        "simple_map": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "enum": [
-              "A",
-              "B",
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "H"
+        "construction": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["family", "group", "simple_map"],
+                    "properties": {
+                        "family": {"const": "drinfeld_double_rep"},
+                        "group": {"const": "S3"},
+                        "simple_map": {
+                            "type": "object",
+                            "minProperties": 1,
+                            "additionalProperties": {
+                                "enum": ["A", "B", "C", "D", "E", "F", "G", "H"]
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "family",
+                        "group",
+                        "presentation",
+                        "simple_map"
+                    ],
+                    "properties": {
+                        "family": {"const": "finite_group_rep"},
+                        "group": {"const": "D11_order22"},
+                        "presentation": {
+                            "const": "r^11=s^2=1; srs=r^-1"
+                        },
+                        "simple_map": {
+                            "type": "object",
+                            "minProperties": 1,
+                            "additionalProperties": {
+                                "enum": ["A", "B", "V1", "V2", "V3", "V4", "V5"]
+                            }
+                        }
+                    }
+                }
             ]
-          }
         }
-      }
-    }
   }
 }

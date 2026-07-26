@@ -72,7 +72,10 @@ search-tree exhaustion is a different proof obligation.
   hash — generators are never trusted input.
   The emitter streams its hash directly from Singular without constructing a second dense
   `SPoly` copy of the generator system. The replayer independently produces the same byte stream
-  from its private sparse Laurent representation.
+  from its private sparse Laurent representation. Large toric-analysis hashes likewise stream
+  the byte-for-byte historical canonical JSON into SHA-256 rather than materializing the complete
+  nested JSON and a second giant string; the digest and canonical order are unchanged and
+  regression-compared to the materialized encoding.
   **Localized EMPTY extension implemented (C4, 2026-07-24):** the witness carries the exact
   knife trace in original variable indexing. The replayer independently validates every
   elimination, binds all Laurent denominators to M1-backed units, reconstructs and hash-binds
@@ -85,21 +88,42 @@ search-tree exhaustion is a different proof obligation.
   stratum witness. The replayer reconstructs and rank-validates that complement from `N`;
   resume also checks system kind and pivot/product scope before reusing existing bytes.
 - **Full-determinant toric EMPTY witnesses**:
-  `toric-branch-witness@v1` covers the full fusion-category nondegeneracy locus, not only the
-  M1 open set. The proposer uses sparse exact polynomials, independently localized
+  `toric-branch-witness@v1`, `toric-branch-witness@v2`, and
+  `toric-branch-witness@v3` cover the full fusion-category
+  nondegeneracy locus, not only the M1 open set. The proposer uses sparse exact polynomials,
+  independently localized
   associator-block determinants, Smith normal form for unit-character equations, retained
-  finite-torsion relations, and an exhaustive zero/nonzero partition of the bounded residual
-  nonunits. Sparse is a representation choice here; Smith reduction and branch contradictions
-  are the proof steps. A Gröbner basis remains a separate possible search algorithm and is still
-  required when this exact structure does not close every branch.
+  finite-torsion relations, and either an exhaustive zero/nonzero partition of the bounded
+  residual nonunits or an exact identity in the complete transformed localized ideal. Sparse is
+  a representation choice here; Smith reduction, branch contradictions, and ideal membership
+  are the proof steps. When the redundant unit-binomial list would make the square left Smith
+  transform pathological, an exact rational row basis is transformed and every unselected
+  binomial remains an ordinary generator; no equation is discarded.
+  Version 1 is used when those structural checks close every branch. In version 2, each
+  structural survivor is rebuilt as its complete branch ideal after exact zero substitution and
+  removal of common monomial content supported only on branch units. A bounded Gröbner
+  computation may propose a localized membership identity for that ideal, but its degree ladder
+  and engine result are not trusted.
   The replayer rebuilds the complete pentagon generator list and every distinct nontrivial
   determinant from `N`, validates the trace, repeats the exact analysis, compares its canonical
-  digest-level document, and independently checks that the branch masks form the full partition
-  with zero survivors. It rejects a changed policy, determinant scope, analysis count, or branch
-  row. Proposer caching is therefore outside the trust boundary. `ring_result@v2` admits the
-  slice replay through an exclusive schema union: the traditional cofactor checks and the toric
-  determinant/branch checks are separate complete contracts, while pivot-stratum rows remain
-  cofactor-only. A hybrid or partial replay document fails validation.
+  document, and independently checks that the branch masks form the full partition. For version
+  2 it then reconstructs every surviving normalized branch, binds the complete generator hash
+  and independently rebuilt product of branch units, and verifies the embedded
+  `b^s = sum c_i f_i` identity with sparse rational arithmetic. Structural closures plus
+  membership closures must cover the partition exactly once. It rejects a changed policy,
+  determinant scope, analysis count, branch row, branch normalization, unit set, generator hash,
+  saturation element, or cofactor. Proposer caching is therefore outside the trust boundary.
+  Version 3 is used when one ordinary cofactor identity proves `1` lies in the complete
+  transformed localized ideal. Replay reconstructs that complete ideal and checks the identity
+  directly. It deliberately records `branch_partition_exhaustive=false`: no exponential branch
+  table is asserted. The mutually exclusive positive checks
+  `binding_global_membership_scope`, `global_localized_ideal_closed`, and
+  `global_membership_replay` carry the completeness claim instead.
+  `ring_result@v2` requires the corresponding branch-policy/partition checks for v1/v2 or the
+  global-scope/closure checks for v3; pivot-stratum rows remain ordinary cofactor witnesses.
+  Finite-field support reduction can propose original input columns for v3, but exact `QQ`
+  re-solving, cofactor emission, and independent replay are mandatory. A modular miss or accident
+  cannot admit a witness.
 - **The replayer's trust base**: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
@@ -149,7 +173,11 @@ search-tree exhaustion is a different proof obligation.
   proven non-vacuous. `c4_test.jl` separately covers localized trace replay, product scope,
   resume, trace tampering, a toric EMPTY round trip, toric-analysis tampering, retained
   Smith-torsion, an inconsistent character system, and a Fibonacci positive control whose branch
-  must survive. A concrete exact `R6_013` fusion category is verified directly as a further
+  must survive. It also covers v3 global membership, exact finite-field-support compaction followed
+  by `QQ` recheck, materialized-versus-streamed hash equality, durable replay, and tamper
+  rejection. The real `R7_029` artifact reconstructs 73 determinants and a 12,491-generator
+  transformed localized ideal, then replays one 23-support identity plus all three gauge strata.
+  A concrete exact `R6_013` fusion category is verified directly as a further
   negative control against false NOCAT promotion. A separate constructive verifier rebuilds the
   entire `Rep(D(S3))` fusion table and its tensor-closed six-simple `R6_015` subcategory, providing
   another positive control independent of the pentagon-search route. The exact `R6_026` F-table

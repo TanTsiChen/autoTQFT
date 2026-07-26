@@ -101,6 +101,9 @@ def _toric_replay():
         "determinant_count": 1,
         "binding_analysis": True,
         "branch_partition_exhaustive": True,
+        "binding_branch_closure_policy": True,
+        "binding_branch_membership_partition": True,
+        "all_surviving_branches_membership_closed": True,
         "all_branches_closed": True,
     }}
 
@@ -115,6 +118,52 @@ def _ring_result_toric_empty():
     }
     out["pentagon"]["proof"]["slice"]["replay"] = _toric_replay()
     return out
+
+
+def _ring_result_toric_global_empty():
+    out = _ring_result_toric_empty()
+    out["pentagon"]["proof"]["candidate"]["method"] = (
+        "full_associator_determinant_global_membership")
+    checks = out["pentagon"]["proof"]["slice"]["replay"]["checks"]
+    checks["branch_partition_exhaustive"] = False
+    checks["binding_global_membership_scope"] = True
+    checks["global_localized_ideal_closed"] = True
+    checks["global_membership_replay"] = {
+        "replayed": True,
+        "checks": {
+            "binding_gens_sha256": True,
+            "binding_n_gens": True,
+            "binding_bub": True,
+            "cofactor_identity_bub_s": True,
+        },
+    }
+    return out
+
+
+def _ring_result_counterexample():
+    return {
+        "schema": "ring_result@v2", "ring": "R7_999",
+        "object": {"rank": 2, "labels": ["1", "x"], "unit": "1", "N": []},
+        "gate": {"outcome": "PROVED", "detail": "based ring"},
+        "pipeline_status": "COUNTEREXAMPLE",
+        "pentagon": {
+            "status": "COUNTEREXAMPLE",
+            "n_solutions": 256,
+            "n_checked": 1,
+            "n_certified": 1,
+            "seconds": 1.0,
+            "solver_evidence": {"engine": "Singular"},
+            "counterexample_spec": "solved_R7_999_1.json",
+        },
+        "f_classes": [{
+            "k": 1,
+            "spec": "solved_R7_999_1.json",
+            "verdict": "PROVED",
+            "detail": "all pentagon equations hold",
+        }],
+        "braidings": [],
+        "timings": {"total_seconds": 1.1},
+    }
 
 
 def _vdim_replay(n=1):
@@ -351,6 +400,8 @@ def main():
              "non-pseudo-unitary braided tag lacks structured center evidence")
     DBS.validate_ring_result(_ring_result_empty())
     DBS.validate_ring_result(_ring_result_toric_empty())
+    DBS.validate_ring_result(_ring_result_toric_global_empty())
+    DBS.validate_ring_result(_ring_result_counterexample())
     DBS.validate_ring_result(_ring_result_solved())
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
@@ -494,6 +545,12 @@ def main():
         (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
             "all_branches_closed", False),
          "toric EMPTY retains a surviving exact branch"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "all_surviving_branches_membership_closed", False),
+         "toric EMPTY has an unverified surviving-branch membership closure"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "branch_partition_exhaustive", False),
+         "branch toric EMPTY drops exhaustiveness without a global identity"),
         (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].update({
             "binding_gens_sha256": True,
             "binding_n_gens": True,
@@ -504,6 +561,48 @@ def main():
     ]
     for mut, why in toric_result_negatives:
         r = _ring_result_toric_empty(); mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    toric_global_result_negatives = [
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].pop(
+            "binding_global_membership_scope"),
+         "global toric EMPTY omits its complete-localization scope binding"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "global_localized_ideal_closed", False),
+         "global toric EMPTY does not close its complete localized ideal"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"][
+            "global_membership_replay"].__setitem__("replayed", False),
+         "global toric EMPTY carries a failed nested cofactor replay"),
+        (lambda d: d["pentagon"]["proof"]["slice"]["replay"]["checks"].__setitem__(
+            "branch_partition_exhaustive", True),
+         "global toric EMPTY also claims an unmaterialized branch partition"),
+    ]
+    for mut, why in toric_global_result_negatives:
+        r = _ring_result_toric_global_empty(); mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    counterexample_negatives = [
+        (lambda d: d["gate"].__setitem__("outcome", "DISPROVED"),
+         "NOCAT counterexample without a proved based-ring gate"),
+        (lambda d: d["pentagon"].__setitem__("n_checked", 257),
+         "counterexample verifier count exceeds extracted points"),
+        (lambda d: d["pentagon"].__setitem__("n_certified", 2),
+         "counterexample certified count exceeds checked points"),
+        (lambda d: d["f_classes"].append({
+            "k": 2, "spec": "solved_R7_999_2.json", "verdict": "DISPROVED"}),
+         "counterexample checked count disagrees with its F-table manifest"),
+        (lambda d: d["f_classes"][0].__setitem__("verdict", "UNRESOLVED"),
+         "counterexample table lacks a positive exact-checker verdict"),
+        (lambda d: d["pentagon"].__setitem__(
+            "counterexample_spec", "../solved_R7_999_1.json"),
+         "counterexample points outside its run artifact"),
+        (lambda d: d.__setitem__("r4", _ring_result_solved()["r4"]),
+         "counterexample incorrectly claims a later completeness stage"),
+        (lambda d: d.__setitem__("pipeline_status", "UNRESOLVED"),
+         "exact NOCAT counterexample is collapsed into an operational status"),
+    ]
+    for mut, why in counterexample_negatives:
+        r = _ring_result_counterexample(); mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
     solved_negatives = [
@@ -653,6 +752,7 @@ def main():
 
     n = (len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives) +
          len(ring_result_negatives) + len(toric_result_negatives) +
+         len(counterexample_negatives) +
          len(grade_negatives) + len(solved_negatives) +
          len(hex_negatives) + len(braided_negatives) + 2)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "

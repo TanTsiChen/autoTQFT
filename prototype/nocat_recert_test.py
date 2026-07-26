@@ -43,12 +43,15 @@ def main():
                     "pentagon_presolve": True,
                     "presolve_m1_units": True,
                     "presolve_budget_seconds": 10,
+                    "presolve_max_pops": 1024,
+                    "presolve_fallback_max_pops": 2048,
                     "c4_certificate_first": True,
                     "c4_gauge_basis": "cost_aware",
                     "c4_candidate_search": "adaptive_term_count",
                     "c4_candidate_window": 2048,
                     "c4_candidate_window_min_generators": 32768,
                     "c4_bounded_gb": "std",
+                    "c4_bounded_stage_budget_seconds": 20,
                     "c4_slice_degree_bounds": [2, 3, 4, 6, 8],
                     "c4_strata_degree_bounds": [2, 3, 4, 6, 8],
                     "c4_strata_gauge": "m1_basis",
@@ -59,6 +62,7 @@ def main():
                     "c4_unbounded_fallback": True,
                     "c4_toric_full_determinant": True,
                     "c4_toric_max_branch_variables": 12,
+                    "stop_after_fusion_counterexample": True,
                 },
             },
             "rings": [{
@@ -74,12 +78,25 @@ def main():
             manifest_path, specdir, kb_dir=test_kb, repo=td) == [
             os.path.join(specdir, spec_name)
         ]
+        spec["F"] = {"1|1|1|1|1|1": {"rat": [1, 1]}}
+        _write(os.path.join(specdir, spec_name), spec)
+        try:
+            NR.resolve_specs(
+                manifest_path, specdir, kb_dir=test_kb, repo=td)
+        except ValueError as exc:
+            assert "N-only" in str(exc)
+        else:
+            raise AssertionError("C4 manifest admitted a supplied F-table")
+        spec["F"] = {}
+        _write(os.path.join(specdir, spec_name), spec)
         algorithm = manifest["execution"]["algorithm"]
         env = OPS._nocat_algorithm_env({
             "KEEP_ME": "yes",
             "AUTOTQFT_PENTAGON_ENGINE": "ambient-engine",
             "AUTOTQFT_PRESOLVE_STATS_ONLY": "1",
             "AUTOTQFT_PRESOLVE_COMPONENTS": "1",
+            "AUTOTQFT_PRESOLVE_MAX_POPS": "1",
+            "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS": "1",
             "AUTOTQFT_C4_CERTIFICATE_FIRST": "0",
             "AUTOTQFT_C4_GAUGE_BASIS": "default",
             "AUTOTQFT_C4_GAUGE_COMPLEMENT": "3,7",
@@ -87,13 +104,18 @@ def main():
             "AUTOTQFT_C4_CANDIDATE_WINDOW": "1",
             "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS": "1",
             "AUTOTQFT_C4_BOUNDED_GB": "slimgb",
+            "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET": "9999",
             "AUTOTQFT_C4_STRATA_GAUGE": "none",
             "AUTOTQFT_C4_STRATA_COVER": "per_pivot",
             "AUTOTQFT_C4_GENERATOR_CORE": "ambient",
             "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD": "1",
             "AUTOTQFT_C4_UNBOUNDED_FALLBACK": "1",
+            "AUTOTQFT_C4_EXACT_GB": "ambient",
+            "AUTOTQFT_C4_EXACT_PROBE_BUDGET": "1",
+            "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET": "1",
             "AUTOTQFT_C4_TORIC_FULL_DETERMINANT": "0",
             "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES": "1",
+            "AUTOTQFT_NOCAT_AUDIT": "0",
             "JULIA_NUM_THREADS": "auto",
             "OPENBLAS_NUM_THREADS": "8",
             "OMP_NUM_THREADS": "8",
@@ -102,6 +124,8 @@ def main():
         assert env["AUTOTQFT_PENTAGON_ENGINE"] == "singular"
         assert env["AUTOTQFT_PENTAGON_PRESOLVE"] == "1"
         assert env["AUTOTQFT_PRESOLVE_UNITS"] == "1"
+        assert env["AUTOTQFT_PRESOLVE_MAX_POPS"] == "1024"
+        assert env["AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS"] == "2048"
         assert env["AUTOTQFT_C4_CERTIFICATE_FIRST"] == "1"
         assert env["AUTOTQFT_C4_GAUGE_BASIS"] == "cost_aware"
         assert "AUTOTQFT_C4_GAUGE_COMPLEMENT" not in env
@@ -109,14 +133,19 @@ def main():
         assert env["AUTOTQFT_C4_CANDIDATE_WINDOW"] == "2048"
         assert env["AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS"] == "32768"
         assert env["AUTOTQFT_C4_BOUNDED_GB"] == "std"
+        assert env["AUTOTQFT_C4_BOUNDED_STAGE_BUDGET"] == "20"
         assert env["AUTOTQFT_C4_SLICE_DEGREE_BOUNDS"] == "2,3,4,6,8"
         assert env["AUTOTQFT_C4_STRATA_GAUGE"] == "m1_basis"
         assert env["AUTOTQFT_C4_STRATA_COVER"] == "product_then_pivots"
         assert env["AUTOTQFT_C4_GENERATOR_CORE"] == "term_count_geometric_prefix"
         assert env["AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD"] == "4096"
         assert env["AUTOTQFT_C4_UNBOUNDED_FALLBACK"] == "1"
+        assert "AUTOTQFT_C4_EXACT_GB" not in env
+        assert "AUTOTQFT_C4_EXACT_PROBE_BUDGET" not in env
+        assert "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET" not in env
         assert env["AUTOTQFT_C4_TORIC_FULL_DETERMINANT"] == "1"
         assert env["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] == "12"
+        assert env["AUTOTQFT_NOCAT_AUDIT"] == "1"
         assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in env
         assert "AUTOTQFT_PRESOLVE_COMPONENTS" not in env
         for key in OPS.NOCAT_THREAD_ENV:

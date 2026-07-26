@@ -127,7 +127,8 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   time — no lease taken, no ledger churn, no attempt burned.  `agent loop --poll N`
   sleeps N seconds and re-checks while tasks are WAITING; with poll unset, the loop
   exits and reports who is waiting.
-- **campaign-retry-wave**: runs `ops.py campaign resume <id> --budget <B>` with the
+- **campaign-retry-wave**: runs
+  `ops.py campaign resume <id> --budget <B> [--mem-envelope-gb <G>]` with the
   budget governed by the ESCALATION-AS-DIAGNOSIS policy (lead ruling, 2026-07-24;
   the balance: on the theory side a timeout may genuinely be compute-bound, so
   discrimination comes first and attribution is the off-switch): transient/
@@ -140,6 +141,8 @@ mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest
   walls do not get budget-doubled) — it routes to the knife/capability line or
   the HUMAN-GATE queue; budget beyond the ladder only ever arrives as an explicit
   parameter of a NEW task —
+  memory-envelope escalation is likewise explicit verb data, used for an attributed
+  `MEM_BUDGET` outcome and never interpreted as a change in theorem scope;
   ring_pipeline's idempotent resume re-runs exactly the TIMEOUT/UNRESOLVED rings on the
   SAME snapshot code and run dir; postcondition: the resumed campaign is LIVE in the
   registry.  Items live in the machine-local registry, never in the committed ledger

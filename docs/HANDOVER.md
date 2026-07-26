@@ -189,7 +189,7 @@ was paid for with a concrete mistake where not.
 - Bindingness = mechanical enforcement (the normativity regime): prose
   MUST/SHOULD is design-intent until a validator/hook/gate enforces it.
 
-## 4. State report (2026-07-25)
+## 4. State report (2026-07-26)
 
 **Done and validated** (details: ROADMAP §2 phase table, reports/):
 - E2 exact ladder has strong historical external calibration (three upstream
@@ -217,10 +217,24 @@ was paid for with a concrete mistake where not.
   `Rep(D(S3))` subcategory proves the same for `R6_015`. The running e52 no-ingest audit then
   produced 24 exact `R6_026` F-tables before its downstream R4-completeness phase crossed the
   soft 8 GiB memory envelope and was recorded as `MEM_BUDGET`; all 24 passed independent exact
-  verification, proving that historical NOCAT assertion false as well. The
-  completeness audit also restores
+  verification, proving that historical NOCAT assertion false as well. A later `R7_038`
+  transition diagnostic extracted 256 exact Pentagon tables; one retained table passes both the
+  Julia/QQBar and Python/SymPy fusion checkers, so that historical NOCAT assertion is also
+  invalidated. The downstream diagnostic's `MEM_BUDGET` occurred after the positive proof and has
+  no negative scientific meaning. The next transition audit reconstructed all seven irreducible
+  representations of the order-22 dihedral group \(D_{11}\), checked its exact character table
+  and every tensor decomposition over `Q(zeta_11)`, and matched all 343 coefficients of
+  `R7_016`; hence `Rep(D_11)` supplies a fifth exact counterexample. The corrected
+  `R7_027` fallback then extracted 256 exact F-table candidates and independently proved the
+  first against every Pentagon equation, supplying a sixth exact counterexample. The
+  final `R7_029` diagnostic then proved the complete transformed localized ideal is the unit
+  ideal through a replayed `toric-branch-witness@v3`; finite-field support reduction proposed 23
+  columns, but `QQ` re-solving and independent replay carry the proof. The soft-8-GiB no-ingest
+  pressure run finished in 123.72 seconds at 6.177 GiB peak child RSS. Thus all 18 active targets
+  have individual exact closure evidence, although only 16 belong to the old frozen run.
+  The completeness audit also restores
   unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
-  fallback after bounded proposer misses. The corrected v2 partition is 21 active plus three
+  fallback after bounded proposer misses. The corrected v2 partition is 18 active plus six
   invalidated. The e52 snapshot is audit-only and cannot be harvested; the corrected manifest
   must be frozen and rerun.
 - Classifier semantics now separate intrinsic pseudo-unitarity from compatible
@@ -246,9 +260,9 @@ was paid for with a concrete mistake where not.
   (`01c01c5`). The first frozen no-ingest wave later stopped fail-closed and performed no
   harvest or ingest. The replacement repairs its large-core extraction and chart routing
   failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013`,
-  `R6_015`, and `R6_026` are invalidated by exact positive evidence rather than forced through an
-  emptiness lane. The corrected v2 manifest remains the whole-set barrier: only after all 21
-  active results, witness byte hashes, N payloads, and all three bound invalidations validate may
+  `R6_015`, `R6_026`, `R7_016`, `R7_027`, and `R7_038` are invalidated by exact positive evidence rather than forced
+  through an emptiness lane. The corrected v2 manifest remains the whole-set barrier: only after
+  all 18 active results, witness byte hashes, N payloads, and all six bound invalidations validate may
   the single writer release
   rules@0.2 and upgrade the active KB entries. Positive localized
   R4/vdim has landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only
@@ -256,9 +270,12 @@ was paid for with a concrete mistake where not.
   surviving lower stratum is a known completeness requirement, not an optional future
   optimization. Implement and independently replay it before a clean full-database restart;
   use a constructed exact survivor if the current corpus supplies none.
-- Freeze and run the corrected 21-target v2 no-ingest campaign and the governed positive-strata
+- Freeze and run the corrected 18-target v2 no-ingest campaign and the governed positive-strata
   replacement campaign. Validate each as a whole set before any controlled writer changes the KB;
-  the currently running e52 snapshot is diagnostic evidence only.
+  the currently running e52 snapshot is diagnostic evidence only. In the corrected N-only
+  campaign, one exactly verified F-table returns the terminal, non-ingestible
+  `COUNTEREXAMPLE` status immediately: that is a complete refutation of NOCAT, not a claim to
+  have enumerated all F-symbols or braidings.
 - Implement the deterministic lower-stratum child-chart enumerator: solve the full chart ideal,
   replay the localized distinct count, extend through the exact presolve trace, verify every
   F-table, and include all child outputs in the shared exact gauge/`Aut(N)` quotient.
@@ -296,14 +313,14 @@ was paid for with a concrete mistake where not.
   such grade and deliberately make the coverage audit red until the re-certification
   campaign upgrades or supersedes them. The ops verb snapshots `HEAD` (ignoring unrelated
   worktree dirt) and refuses a manifest absent from that snapshot.
-- The current coverage baseline is RED with 346 audit-set leaks: 21 historical NOCAT proof
+- The current coverage baseline is RED with 344 audit-set leaks: 19 historical NOCAT proof
   admissions plus 325 uncovered spine entries. Only 98/297 spines are current; 199 R-spines and
   4848 otherwise uncovered entries are named-deferred under the corrected joint gauge ruleset.
   Never restore the historical 1012/5235 numerator by treating stale R IDs as evidence.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
   localized slice. `R6_003` required a separately replayed full-determinant toric route; the
-  attempted `R6_013`, `R6_015`, and `R6_026` emptiness claims were overturned by exact positive
-  evidence.
+  attempted `R6_013`, `R6_015`, `R6_026`, `R7_016`, and `R7_038` emptiness claims were overturned by exact
+  positive evidence.
   Do not substitute a bounded miss, full-GB status, or localization-only profiler reduction for
   a replayable proof, and never optimize around a counterexample. Fail-closed soundness and
   exhaustive search completeness are separate obligations.

@@ -149,20 +149,25 @@ eliminations pay 30x the early ones (measured on R6_012: 12.5s -> 379s per 200
 eliminations).  So candidates pass a substitution-cost gate (estimated
 term-multiplications) that climbs an escalating threshold ladder: harvest every cheap
 elimination system-wide before attempting expensive ones -- after the cheap wave, many
-expensive ones have become cheap.  `budget_s` bounds wall clock; on expiry presolve
-STOPS CLEANLY and returns the partial reduction with finished=false -- every prefix of
-the trace is an exact bijective transformation, so a budget stop is sound, never an
-error.  The final Inf rung restores the plain fixpoint semantics when budget allows."""
+expensive ones have become cheap.  `max_pops` is a deterministic work bound on queue
+visits.  `budget_s` is an optional operational wall-clock backstop and therefore must
+not be used when byte-reproducible partial presolve state is required.  On either
+expiry presolve STOPS CLEANLY and returns the partial reduction with finished=false --
+every prefix of the trace is an exact bijective transformation, so a budget stop is
+sound, never an error.  The final Inf rung restores the plain fixpoint semantics when
+budgets allow."""
 function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
                    max_terms::Int = 6, max_pow::Int = 3,
                    max_target_terms::Int = 64,
                    budget_s::Float64 = Inf,
+                   max_pops::Int = typemax(Int),
                    thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf],
                    units::Set{Int} = Set{Int}(),
                    localized_monomial_zeros::Bool = true,
                    solitary_linear_elimination::Bool = true,
                    unit_binomial_elimination::Bool = true,
                    progress = nothing)
+    max_pops >= 0 || error("presolve queue-pop budget must be nonnegative")
     t0 = time()
     # occurrence index (the sparsity weapon): var -> gen indices containing it, so an
     # elimination touches ONLY the few generators where the variable occurs -- the naive
@@ -188,6 +193,10 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
         # generators, so the old queue discipline introduced an avoidable quadratic term.
         qhead = 1
         while qhead <= length(queue)
+            if pops >= max_pops
+                finished = false
+                break
+            end
             gi = queue[qhead]; qhead += 1; inqueue[gi] = false
             pops += 1
             # falsifier instrumentation: the R6_012 probe #1 burned its whole budget in
@@ -336,6 +345,8 @@ function _presolve(gs::Vector{Union{Nothing,SP}}, nv::Int;
         end
         finished || break
     end
+    !finished && progress !== nothing &&
+        progress(:stop, pops, length(trace))
     # the reduced system stays SPARSE: probe #4 died SILENTLY (OS kill, no stacktrace)
     # converting ~155k reduced generators back to dense SPoly -- one 2979-long exponent
     # vector PER TERM is a ~20 GB allocation burst.  Only the trace (small: <=max_terms

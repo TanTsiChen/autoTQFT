@@ -116,9 +116,20 @@ class Field:
 
     def __init__(self, generators):
         gens = []
+        seen = set()
         for g in generators:
             g = sympy.sympify(g)
-            if not getattr(g, "is_rational", False):
+            # F/R tables commonly repeat the same exact algebraic atom hundreds
+            # of times. primitive_element treats every list position as a
+            # separate generator, so retaining structural duplicates can turn a
+            # small cyclotomic field into a large amount of redundant work.
+            #
+            # This is deliberately only SymPy's exact structural equality: it
+            # never identifies distinct expressions from numerical proximity or
+            # assumes algebraic equality. The first occurrence fixes the stable
+            # generator order.
+            if not getattr(g, "is_rational", False) and g not in seen:
+                seen.add(g)
                 gens.append(g)
         self.theta = None
         self.K = sympy.QQ

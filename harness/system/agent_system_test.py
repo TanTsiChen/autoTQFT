@@ -59,6 +59,27 @@ def main():
     tmp = tempfile.mkdtemp(prefix="agent_system_test_")
     root = build_root(tmp)
     s = AgentSystem(root=root, work=os.path.join(tmp, "work"))
+    resume_probe = AgentSystem(root=root, work=os.path.join(tmp, "work"))
+    resume_call = {}
+    resume_probe._ops = lambda *args, **kwargs: (
+        resume_call.update(args=args, kwargs=kwargs) or
+        subprocess.CompletedProcess(args, 0, "resumed", ""))
+    resume_probe._registry = lambda: {
+        "campaigns": {"c-memory": {"pid": os.getpid()}}}
+    resume_doc, _ = resume_probe._exec_retry_wave(
+        {}, {"params": {
+            "campaign": "c-memory", "budget": 14400,
+            "jobs": 1, "mem_envelope_gb": 12}}, 30)
+    assert resume_call["args"] == (
+        "campaign", "resume", "c-memory", "--budget", "14400",
+        "--jobs", "1", "--mem-envelope-gb", "12")
+    assert resume_doc["mem_envelope_gb"] == 12.0
+    print("retry wave: explicit soft-memory override propagated and recorded")
+    resume_probe._exec_retry_wave(
+        {}, {"params": {
+            "campaign": "c-memory", "budget": 14400, "jobs": 0}}, 30)
+    assert resume_call["args"][-2:] == ("--jobs", "0")
+    print("retry wave: explicit invalid jobs value reaches the validating ops verb")
     directive = 'exec: {"kind": "propose-lattice-model", "params": {"target": "t"}}'
 
     ledger(root, "add", "D1", "dep-blocked task", "--note", directive,

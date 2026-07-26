@@ -452,7 +452,7 @@ def validate_ring_result(doc):
     jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
     status = doc["pipeline_status"]
     pent = doc.get("pentagon", {})
-    if status in ("OK", "EMPTY") and doc["gate"]["outcome"] != "PROVED":
+    if status in ("OK", "EMPTY", "COUNTEREXAMPLE") and doc["gate"]["outcome"] != "PROVED":
         raise jsonschema.ValidationError("%s requires a PROVED based-ring gate" % status)
     if status == "EMPTY":
         proof = pent["proof"]
@@ -463,8 +463,64 @@ def validate_ring_result(doc):
         if len(refs) != len(set(refs)):
             raise jsonschema.ValidationError("NOCAT proof witness paths are not unique")
         replays = [proof["slice"]["replay"]] + [r["replay"] for r in strata["strata"]]
-        if any(any(v is False for v in replay["checks"].values()) for replay in replays):
+        def failed_replay_check(replay):
+            checks = replay["checks"]
+            for key, value in checks.items():
+                if value is not False:
+                    continue
+                # A v3 global-localization identity closes all values of every
+                # nonunit coordinate simultaneously; it deliberately does not
+                # claim that the exponential zero/nonzero branch partition was
+                # materialized.  The JSON schema admits this sole declarative
+                # false only when the independently replayed global closure is
+                # present and true.
+                if (
+                    key == "branch_partition_exhaustive" and
+                    checks.get("binding_global_membership_scope") is True and
+                    checks.get("global_localized_ideal_closed") is True
+                ):
+                    continue
+                return True
+            return False
+        if any(failed_replay_check(replay) for replay in replays):
             raise jsonschema.ValidationError("NOCAT proof replay contains a failed check")
+    if pent.get("status") == "COUNTEREXAMPLE":
+        if status != "COUNTEREXAMPLE":
+            raise jsonschema.ValidationError(
+                "a NOCAT counterexample requires the COUNTEREXAMPLE pipeline lane")
+        nsol = pent["n_solutions"]
+        nchecked = pent["n_checked"]
+        ncert = pent["n_certified"]
+        if not (1 <= nchecked <= nsol):
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE checked-table count exceeds the extracted solution set")
+        if not (1 <= ncert <= nchecked):
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE certified-table count exceeds checked tables")
+        if len(doc["f_classes"]) != nchecked:
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE n_checked does not match f_classes manifest")
+        proved = [
+            row for row in doc["f_classes"]
+            if row.get("verdict") == "PROVED"]
+        if len(proved) != ncert:
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE n_certified does not match exact checker verdicts")
+        counterexample_spec = pent["counterexample_spec"]
+        if (os.path.basename(counterexample_spec) != counterexample_spec or
+                not any(row.get("spec") == counterexample_spec for row in proved)):
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE artifact is not bound to a proved local F-table")
+        forbidden = {
+            "gauge", "r4", "f_completeness", "hex_completeness",
+            "braided_completeness",
+        }
+        if forbidden & set(doc):
+            raise jsonschema.ValidationError(
+                "COUNTEREXAMPLE must stop before completeness or braiding stages")
+    elif status == "COUNTEREXAMPLE":
+        raise jsonschema.ValidationError(
+            "COUNTEREXAMPLE pipeline lane lacks its exact positive F-table status")
     if pent.get("status") == "SOLVED":
         if status not in ("OK", "UNRESOLVED") or doc["gate"]["outcome"] != "PROVED":
             raise jsonschema.ValidationError("SOLVED pentagon output requires a proved ring and a live result lane")

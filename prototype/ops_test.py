@@ -10,6 +10,44 @@ import ops
 
 
 def main():
+    base_campaign = {
+        "kind": "nocat",
+        "snap_dir": "/tmp/snapshot",
+        "run_dir": "/tmp/run",
+        "items": ["/tmp/spec.json"],
+        "budget": 3600,
+        "jobs": 1,
+        "mem_envelope_gb": 8.0,
+    }
+    inherited, budget, jobs, memory = ops._resume_pipeline_command(
+        base_campaign)
+    assert budget == 3600 and jobs == 1 and memory == 8.0
+    assert inherited[-3:] == [
+        "--mem-envelope-gb", "8.0", "/tmp/spec.json"]
+    raised, budget, jobs, memory = ops._resume_pipeline_command(
+        base_campaign, budget_override=14400, jobs_override=2,
+        mem_envelope_override=12.0)
+    assert budget == 14400 and jobs == 2 and memory == 12.0
+    assert raised[raised.index("--budget") + 1] == "14400"
+    assert raised[raised.index("--jobs") + 1] == "2"
+    assert raised[raised.index("--mem-envelope-gb") + 1] == "12.0"
+    unbounded, _, _, memory = ops._resume_pipeline_command(
+        base_campaign, mem_envelope_override=0)
+    assert memory == 0.0 and "--mem-envelope-gb" not in unbounded
+    for kwargs in (
+            {"budget_override": 0},
+            {"jobs_override": 0},
+            {"mem_envelope_override": -1},
+            {"mem_envelope_override": float("nan")},
+            {"mem_envelope_override": float("inf")}):
+        try:
+            ops._resume_pipeline_command(base_campaign, **kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "invalid campaign resume resources were accepted")
+
     with tempfile.TemporaryDirectory(prefix="autotqft-ops-group-") as root:
         run_dir = os.path.join(root, "run")
         snap_dir = os.path.join(root, "snapshot")
@@ -66,7 +104,7 @@ def main():
                 os.killpg(proc.pid, signal.SIGKILL)
             if proc.poll() is None:
                 proc.wait(timeout=10)
-    print("ops_test: campaign kill terminates the exact worker process group")
+    print("ops_test: resume resources and exact process-group kill pass")
 
 
 if __name__ == "__main__":

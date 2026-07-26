@@ -1,15 +1,15 @@
 """Exact constructive fusion-ring realizations used as positive evidence.
 
-The first released construction is a fusion subcategory of Rep(D(S3)).  Its
-fusion coefficients are not trusted fixture data: this module reconstructs all
-eight irreducible Yetter-Drinfeld modules over S3, computes their exact
-Drinfeld-double characters over Q(omega), decomposes every tensor character,
-and then checks closure and the claimed based-ring isomorphism.
+The released constructions are a fusion subcategory of Rep(D(S3)) and
+Rep(D_11), where D_11 has order 22.  Their fusion coefficients are not trusted
+fixture data.  This module reconstructs the relevant representations, computes
+their exact characters, decomposes every tensor character, and only then checks
+closure and the claimed based-ring isomorphism.
 
 The mathematical existence input is constructive and standard: finite
-dimensional representations of the semisimple Hopf algebra D(S3) form a fusion
-category, and a full tensor-closed set of simple objects is a fusion
-subcategory.
+dimensional representations of a finite group in characteristic zero, and of
+the semisimple Hopf algebra D(S3), form fusion categories; a full tensor-closed
+set of simple objects is a fusion subcategory.
 """
 import functools
 import hashlib
@@ -83,6 +83,16 @@ _R6_015_SIMPLE_MAP = {
     "4": "F",
     "5": "G",
     "6": "H",
+}
+_D11_SIMPLES = ("A", "B", "V1", "V2", "V3", "V4", "V5")
+_R7_016_SIMPLE_MAP = {
+    "1": "A",
+    "2": "B",
+    "3": "V1",
+    "4": "V3",
+    "5": "V5",
+    "6": "V4",
+    "7": "V2",
 }
 
 
@@ -381,6 +391,220 @@ def drinfeld_double_s3_fusion():
     return fusion
 
 
+_C11_DEGREE = 10
+
+
+def _c11_const(value=0):
+    """An element of Q(zeta_11) in the basis 1,z,...,z^9."""
+    return (Fraction(value),) + (Fraction(0),) * (_C11_DEGREE - 1)
+
+
+_C11_ZERO = _c11_const()
+_C11_ONE = _c11_const(1)
+
+
+def _c11_add(left, right):
+    return tuple(a + b for a, b in zip(left, right))
+
+
+def _c11_scale(value, scalar):
+    return tuple(scalar * coefficient for coefficient in value)
+
+
+def _c11_sum(values):
+    out = _C11_ZERO
+    for value in values:
+        out = _c11_add(out, value)
+    return out
+
+
+def _c11_zeta(power):
+    exponent = power % 11
+    if exponent < _C11_DEGREE:
+        return tuple(
+            Fraction(1 if i == exponent else 0)
+            for i in range(_C11_DEGREE)
+        )
+    # Phi_11(z)=1+z+...+z^10=0.
+    return (Fraction(-1),) * _C11_DEGREE
+
+
+def _c11_mul(left, right):
+    residues = [Fraction(0)] * 11
+    for i, a in enumerate(left):
+        for j, b in enumerate(right):
+            residues[(i + j) % 11] += a * b
+    z10 = residues[10]
+    return tuple(residues[i] - z10 for i in range(_C11_DEGREE))
+
+
+def _c11_conjugate(value):
+    return _c11_sum(
+        _c11_scale(_c11_zeta(-i), coefficient)
+        for i, coefficient in enumerate(value)
+    )
+
+
+def _c11_rational(value):
+    if any(value[i] for i in range(1, _C11_DEGREE)):
+        raise ValueError("Q(zeta_11) value is not rational")
+    return value[0]
+
+
+def _c11_identity(size):
+    return [
+        [_C11_ONE if i == j else _C11_ZERO for j in range(size)]
+        for i in range(size)
+    ]
+
+
+def _c11_matmul(left, right):
+    return [
+        [
+            _c11_sum(
+                _c11_mul(left[i][k], right[k][j])
+                for k in range(len(right))
+            )
+            for j in range(len(right[0]))
+        ]
+        for i in range(len(left))
+    ]
+
+
+def _c11_matpow(matrix, exponent):
+    out = _c11_identity(len(matrix))
+    factor = matrix
+    while exponent:
+        if exponent & 1:
+            out = _c11_matmul(out, factor)
+        factor = _c11_matmul(factor, factor)
+        exponent //= 2
+    return out
+
+
+def _d11_multiply(left, right):
+    """Normal form r^i s^e for s*r*s=r^-1."""
+    i, e = left
+    j, f = right
+    return ((i + (-1 if e else 1) * j) % 11, (e + f) % 2)
+
+
+_D11_ELEMENTS = tuple((i, e) for i in range(11) for e in range(2))
+
+
+def _d11_generators(simple):
+    if simple == "A":
+        return [[_C11_ONE]], [[_C11_ONE]]
+    if simple == "B":
+        return [[_C11_ONE]], [[_c11_const(-1)]]
+    k = int(simple[1:])
+    rotation = [
+        [_c11_zeta(k), _C11_ZERO],
+        [_C11_ZERO, _c11_zeta(-k)],
+    ]
+    reflection = [
+        [_C11_ZERO, _C11_ONE],
+        [_C11_ONE, _C11_ZERO],
+    ]
+    return rotation, reflection
+
+
+@functools.lru_cache(maxsize=1)
+def _d11_characters():
+    """Construct and exactly verify all irreducible D_11 characters."""
+    if (_c11_sum(_c11_zeta(i) for i in range(11)) != _C11_ZERO or
+            _c11_zeta(11) != _C11_ONE):
+        raise AssertionError("Q(zeta_11) arithmetic failed its defining relation")
+    characters = {}
+    dimensions = {}
+    for simple in _D11_SIMPLES:
+        rotation, reflection = _d11_generators(simple)
+        size = len(rotation)
+        identity = _c11_identity(size)
+        if (_c11_matpow(rotation, 11) != identity or
+                _c11_matpow(reflection, 2) != identity or
+                _c11_matmul(
+                    _c11_matmul(reflection, rotation), reflection
+                ) != _c11_matpow(rotation, 10)):
+            raise AssertionError("D_11 representation violates its presentation")
+        actions = {
+            (i, e): _c11_matmul(
+                _c11_matpow(rotation, i),
+                reflection if e else identity,
+            )
+            for i, e in _D11_ELEMENTS
+        }
+        for left in _D11_ELEMENTS:
+            for right in _D11_ELEMENTS:
+                if (_c11_matmul(actions[left], actions[right]) !=
+                        actions[_d11_multiply(left, right)]):
+                    raise AssertionError("D_11 representation is not a homomorphism")
+        characters[simple] = {
+            element: _c11_sum(
+                actions[element][i][i] for i in range(size)
+            )
+            for element in _D11_ELEMENTS
+        }
+        dimensions[simple] = size
+    if sum(value * value for value in dimensions.values()) != len(_D11_ELEMENTS):
+        raise AssertionError("D_11 irreducible dimension census is incomplete")
+
+    def inner(left, right):
+        value = _c11_scale(
+            _c11_sum(
+                _c11_mul(left[element], _c11_conjugate(right[element]))
+                for element in _D11_ELEMENTS
+            ),
+            Fraction(1, len(_D11_ELEMENTS)),
+        )
+        return _c11_rational(value)
+
+    for left in _D11_SIMPLES:
+        for right in _D11_SIMPLES:
+            expected = Fraction(1 if left == right else 0)
+            if inner(characters[left], characters[right]) != expected:
+                raise AssertionError("D_11 character orthogonality failed")
+    return characters, inner
+
+
+@functools.lru_cache(maxsize=1)
+def dihedral_11_fusion():
+    """Recompute every fusion coefficient of Rep(D_11), |D_11|=22."""
+    characters, inner = _d11_characters()
+    fusion = {}
+    for left in _D11_SIMPLES:
+        for right in _D11_SIMPLES:
+            tensor_character = {
+                element: _c11_mul(
+                    characters[left][element],
+                    characters[right][element],
+                )
+                for element in _D11_ELEMENTS
+            }
+            coefficients = {}
+            for simple in _D11_SIMPLES:
+                coefficient = inner(tensor_character, characters[simple])
+                if coefficient.denominator != 1 or coefficient < 0:
+                    raise AssertionError(
+                        "D_11 tensor multiplicity is not a nonnegative integer")
+                multiplicity = int(coefficient)
+                coefficients[simple] = multiplicity
+                fusion[(left, right, simple)] = multiplicity
+            reconstructed = {
+                element: _c11_sum(
+                    _c11_scale(
+                        characters[simple][element],
+                        coefficients[simple],
+                    )
+                    for simple in _D11_SIMPLES
+                )
+                for element in _D11_ELEMENTS
+            }
+            if reconstructed != tensor_character:
+                raise AssertionError("D_11 tensor character did not decompose")
+    return fusion
+
+
 def verify_realization(path_or_doc):
     """Verify a constructive realization and return its exact proof summary."""
     doc = (
@@ -410,12 +634,34 @@ def verify_realization(path_or_doc):
             raise ValueError("realization fusion tensor contains a duplicate row")
         claimed[key] = int(multiplicity)
 
-    canonical = drinfeld_double_s3_fusion()
+    family = doc["construction"]["family"]
+    if family == "drinfeld_double_rep":
+        canonical = drinfeld_double_s3_fusion()
+        parent_simples = _SIMPLES
+        construction = "Rep(D(S3)) fusion subcategory"
+        parent_checks = {
+            "parent_module_axioms": True,
+            "parent_dimension_census": True,
+        }
+    elif family == "finite_group_rep":
+        canonical = dihedral_11_fusion()
+        parent_simples = _D11_SIMPLES
+        construction = (
+            "Rep(D_11), D_11=<r,s | r^11=s^2=1, srs=r^-1>, order 22"
+        )
+        parent_checks = {
+            "parent_group_presentation": True,
+            "parent_representation_homomorphisms": True,
+            "parent_character_orthogonality": True,
+            "parent_dimension_census": True,
+        }
+    else:
+        raise ValueError("unsupported constructive realization family")
     inverse_map = {simple: label for label, simple in simple_map.items()}
     selected_simples = set(inverse_map)
     for simple in selected_simples:
         duals = [
-            candidate for candidate in _SIMPLES
+            candidate for candidate in parent_simples
             if canonical[(simple, candidate, "A")]
         ]
         if len(duals) != 1 or duals[0] not in selected_simples:
@@ -423,7 +669,7 @@ def verify_realization(path_or_doc):
                 "selected Drinfeld-double simples are not dual closed")
     for a in labels:
         for b in labels:
-            for parent_simple in _SIMPLES:
+            for parent_simple in parent_simples:
                 multiplicity = canonical[
                     (simple_map[a], simple_map[b], parent_simple)
                 ]
@@ -439,22 +685,22 @@ def verify_realization(path_or_doc):
                         % (a, b, c)
                     )
 
+    checks = {
+        "schema": True,
+        "canonical_parent_recomputed": True,
+        "simple_map_bijective": True,
+        "tensor_unit": True,
+        "dual_closed": True,
+        "tensor_closed": True,
+        "fusion_tensor_exact": True,
+    }
+    checks.update(parent_checks)
     return {
         "outcome": "PROVED",
         "profile": "fusion_category@v1",
-        "construction": "Rep(D(S3)) fusion subcategory",
+        "construction": construction,
         "rank": len(labels),
-        "checks": {
-            "schema": True,
-            "parent_module_axioms": True,
-            "parent_dimension_census": True,
-            "canonical_parent_recomputed": True,
-            "simple_map_bijective": True,
-            "tensor_unit": True,
-            "dual_closed": True,
-            "tensor_closed": True,
-            "fusion_tensor_exact": True,
-        },
+        "checks": checks,
     }
 
 
@@ -482,6 +728,37 @@ def r6_015_document(kb_object_path):
             "family": "drinfeld_double_rep",
             "group": "S3",
             "simple_map": dict(_R6_015_SIMPLE_MAP),
+        },
+    }
+    verify_realization(doc)
+    return doc
+
+
+def r7_016_document(kb_object_path):
+    """Build the R7_016 Rep(D_11) fixture from the immutable KB payload."""
+    entry = json.load(open(kb_object_path))
+    if (entry.get("id") != "NOCAT:R7_016" or
+            entry.get("classification", {}).get("type") !=
+            "no_categorification"):
+        raise ValueError("input is not the historical R7_016 NOCAT object")
+    obj = entry["payload"]["object"]
+    payload = {"object_schema": "umtc-v1", "object": obj}
+    payload_sha = hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    if payload_sha != entry.get("payload_sha256"):
+        raise ValueError("historical R7_016 payload hash is inconsistent")
+    doc = {
+        "schema": db_schema.FUSION_CATEGORY_REALIZATION_V1,
+        "ring": "R7_016",
+        "labels": obj["labels"],
+        "unit": obj["unit"],
+        "N": obj["N"],
+        "multiplicity_free": True,
+        "construction": {
+            "family": "finite_group_rep",
+            "group": "D11_order22",
+            "presentation": "r^11=s^2=1; srs=r^-1",
+            "simple_map": dict(_R7_016_SIMPLE_MAP),
         },
     }
     verify_realization(doc)

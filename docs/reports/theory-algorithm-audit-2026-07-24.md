@@ -1,8 +1,9 @@
 # Theory algorithm audit before C4 recertification and clean-room restart
 
-Date: 2026-07-24; updated 2026-07-25
-Status: active replacement-snapshot gate; the running e52 C4 attempt remains no-ingest and became
-audit-only after exposing an exact `R6_026` counterexample; no harvest or database ingest occurred
+Date: 2026-07-24; updated 2026-07-26
+Status: active replacement-snapshot gate; the `R7_029` exact transition diagnostic is closed,
+all 18 active targets now have individual exact closure evidence, and no harvest or database
+ingest has occurred. A newly frozen whole-set run and its 18-plus-six barrier remain mandatory.
 
 ## Decision
 
@@ -27,8 +28,8 @@ optimal. The operational standard is:
 
 This audit distinguishes three gates:
 
-- the **C4 gate** audits the 24 historical NOCAT assertions: 21 remain active proof targets and
-  three are now exact-positive-evidence-bound invalidations;
+- the **C4 gate** audits the 24 historical NOCAT assertions: 18 remain active proof targets and
+  six are now exact-positive-evidence-bound invalidations;
 - the **positive-F gate** covers enumeration of every gauge-equivalence class of categorification,
   including lower gauge strata;
 - the **restart gate** covers enumeration and end-to-end verification of the governed database.
@@ -232,8 +233,50 @@ cannot establish the number of gauge classes, but a single verified table alread
 `NOCAT:R6_026`. One canonical exact table is retained as a regression fixture and bound to a
 third append-only invalidation event. Because the running snapshot still includes `R6_026` among
 its active emptiness targets, its whole-set harvest barrier is permanently red. It may continue
-only as a no-ingest audit for further counterexamples; the corrected manifest has 21 active
-targets plus three invalidations and requires a new frozen run.
+only as a no-ingest audit for further counterexamples.
+
+The later `R7_038` transition diagnostic exposed a fourth false historical NOCAT assertion.
+After the bounded proposer missed, a degree-reverse-lexicographic Gröbner basis established that
+the all-M1-localized reduced ideal is nonempty and zero-dimensional. Lexicographic conversion
+then extracted 256 exact Pentagon tables over `Q(zeta_16)`. The generic pipeline continued into
+per-table hexagon completeness and crossed the soft 8 GiB envelope after 102 fusion tables had
+already passed the exact Julia checker; that `MEM_BUDGET` is only an operational status. One
+canonical table was separately checked by both the Julia/QQBar and Python/SymPy implementations:
+both rebuilt the based ring, checked every Pentagon equation and associator determinant, and
+checked all rigidity bubbles exactly. This single table disproves `NOCAT:R7_038`; an append-only
+validity event binds the correction to the retained fixture. The corrected manifest therefore
+had 20 active targets plus four invalidations at this point.
+The corrected N-only runner was then exercised end to end with ingestion disabled: it retained
+the solver's exact count of 256, verified only the first extracted table, returned
+`COUNTEREXAMPLE` in 109.93 seconds at 3.612 GiB peak child RSS, and emitted no R4, gauge,
+hexagon, or braiding state. This is the intended existential audit contract, not a substitute
+for the later all-F catalogue workflow.
+
+The next transition audit found that `R7_016` should not enter a Gröbner search at all. Its
+complete fusion tensor is exactly the representation ring of
+\(D_{11}=\langle r,s\mid r^{11}=s^2=1,\ srs=r^{-1}\rangle\), the dihedral group of order 22,
+under
+`1 -> A`, `2 -> B`, `3 -> V1`, `7 -> V2`, `4 -> V3`, `6 -> V4`, `5 -> V5`.
+The constructive verifier builds all seven representations over
+\(\mathbb Q(\zeta_{11})\), checks the group law on every pair of group elements, checks exact
+character orthogonality and the \(1^2+1^2+5(2^2)=22\) irreducible-dimension census, decomposes
+every tensor character by exact inner products, and matches all 343 fusion coefficients.
+Finite-dimensional characteristic-zero representations of a finite group form a fusion
+category (see Etingof--Gelaki--Nikshych--Ostrik,
+[Tensor Categories](https://math.mit.edu/~etingof/book-main.pdf), Example 1.10, together with
+Maschke semisimplicity). Thus `Rep(D_11)` is an exact constructive categorification, and a fifth
+append-only event invalidates `NOCAT:R7_016`; spending another hour on that Pentagon ideal would
+be scientifically redundant.
+
+`R7_027` does not admit the same group-representation shortcut. Its invertible simples form
+`C4`, its `1,2,3,6,7` subring has the `TY(C4)` fusion rules, and its dimension census is
+\(1^2+1^2+1^2+1^2+3(2^2)=16\). The corrected exact fallback nevertheless closed the all-M1
+localized system, extracted 256 exact F-table candidates, and independently checked the first
+candidate against every Pentagon equation. The N-only audit therefore stopped at
+`COUNTEREXAMPLE` after 111.51 solver seconds (120.69 seconds end to end) with 4.423 GiB peak
+child RSS and no R4 or hexagon work. This existential witness is sufficient to refute NOCAT;
+it is not a claim of global F-class or braided completeness. A sixth append-only event now
+invalidates `NOCAT:R7_027`, so the current partition is 18 active plus six invalidations.
 
 Fibonacci is a positive control for the toric route: at least one exact branch survives, so the
 proposer cannot promote a known fusion category to `EMPTY`. Smith-torsion and tampered-analysis
@@ -263,6 +306,27 @@ semantics, and still creates a full degree-2 time wall. It remains a profiler hy
 production transformation. `prototype/jl/c4_candidate_profile.jl` preserves these bounded
 experiments as an engineering-only reproduction tool and always emits `NO_VERDICT` (or
 `NO_GLOBAL_VERDICT`); its output cannot enter the database.
+
+The later `R6_035` review isolated a representation mismatch rather than weakening the theorem.
+Lifting one bounded-basis target directly through roughly eight thousand pre-toric generators
+materialized an enormous input-width provenance problem. The exact full-determinant reduction,
+however, already supplies an exhaustive zero/nonzero partition. Most branches close by Smith
+character arithmetic; each survivor has a complete, canonically reconstructed localized branch
+ideal. Version 2 of the toric witness therefore keeps the structural closures and attaches an
+ordinary exact cofactor identity only to each survivor. Replay starts from `N`, repeats the
+entire determinant/SNF/branch construction, rebuilds every survivor after exact zero
+substitution and unit-content normalization, and checks the full branch-generator hash,
+localization monomial, and cofactor identity. No cofactor is expanded back through an artificial
+eight-thousand-column presentation because the exhaustive branch theorem does not require that
+representation.
+
+A one-ring, one-thread, no-ingest `R6_035` pressure run with the manifest's deterministic
+30,720-pop initial presolve prefix closed 15 branches structurally and the sole survivor by a
+seven-support identity `1 = sum c_i f_i` in the complete 959-generator normalized branch ideal.
+The v2 slice and the remaining gauge stratum both replayed from the original fusion tensor, giving
+global `EMPTY` in about 109 seconds; the driver recorded 5.255 GB peak worker-tree RSS under the
+soft 8 GiB envelope. These are pre-freeze engineering measurements, not campaign evidence and
+not a database update.
 
 ### Positive-coverage stratum wall follow-up
 
@@ -321,7 +385,7 @@ hit may finish a proof early; a miss never narrows the proposition.
 | Degree ladder, `smax`, generator prefixes and term-count windows | Propose an exact membership identity in a subideal | A hit is replayed against the full generator list; a miss proceeds to full exact solving or stays unresolved |
 | Generator-core threshold | Avoid a large tracked lift after a proving subideal is known | Never used for positive enumeration; near-full rungs are promoted to the full allowed set |
 | Cost-aware gauge hints | Choose a chart likely to have cheap lower-stratum certificates | If hints do not span, use the deterministic exact full-rank complement and retain every stratum obligation |
-| Toric branch-variable and Smith-transform limits | Bound an optional exact structural proposer | Any survivor or limit excess falls through to the full ideal; it is never `EMPTY` |
+| Toric branch-variable and Smith-transform limits | Bound an optional exact structural proposer | A materialized survivor may close only by an independently replayed identity on its complete localized branch ideal; alternatively, one replayed identity in the complete transformed localized ideal may close all coordinate values without enumerating branches. Any identity miss or limit excess falls through to the general full ideal and is never `EMPTY` |
 | Witness exponent search bound | Bound candidate discovery | Full principal saturation supplies its exact stabilization exponent, even above `smax`, and extraction/replay uses that exponent |
 | Per-ring wall time and memory envelope | Protect an execution host and make interruption resumable | Emit `TIMEOUT_BUDGET`/`UNRESOLVED`; rerun the exception under a larger or improved exact route before whole-set completion |
 | Worker/thread count | Resource scheduling only | It cannot change the candidate set, proof scope, or admission result |
@@ -371,9 +435,18 @@ The following changes preserve or strengthen the proof boundary:
   reconfirms a hit over Singular, and sends only a miss to the toric then bounded-Gröbner lanes.
 - The full-determinant toric route localizes at every associator-block determinant, applies exact
   Smith character reduction without discarding torsion, and exhausts a manifest-bounded
-  zero/nonzero partition. It uses every pentagon generator but constructs no unused CAS ideal.
+  zero/nonzero partition. Version 2 closes structural survivors only with complete-branch
+  localized membership identities that are hash-bound and independently replayed.
+- When a redundant unit-binomial system would require a pathological square left Smith
+  transformation, an exact rational row basis is transformed and every unselected binomial is
+  retained as an ordinary generator. This changes presentation only; no equation is dropped.
+- Version 3 may instead close the complete transformed localized ideal with one exact cofactor
+  identity, without claiming that an exponential zero/nonzero branch partition was enumerated.
+  Finite-field support reduction is proposal-only; `QQ` recheck, rational cofactor emission, and
+  independent replay remain mandatory.
 - Presolve uses deterministic iteration, an occurrence index, a head-index queue, direct sparse
-  input, and a replayable Laurent elimination trace.
+  input, and a replayable Laurent elimination trace. The campaign pins initial and fallback
+  queue-pop counts for a reproducible exact prefix; wall time is only an operational backstop.
 - C4 is certificate-first, but the final witness path retains an unbounded exact fallback.
   Bounded misses fall through; an outer resource stop remains `TIMEOUT_BUDGET` or `UNRESOLVED`.
 - Large systems use deterministic term-count windows for candidate discovery; smaller systems use
@@ -386,8 +459,10 @@ The following changes preserve or strengthen the proof boundary:
   the full allowed ideal, avoiding the measured near-full anti-optimization.
 - The product identity `V(product p_i) = union V(p_i)` provides one exact certificate for all
   residual pivot-zero strata, with per-pivot fallback.
-- Generator hashes stream directly from Singular one polynomial at a time. Trace and replay
-  monomials use sparse variable/exponent pairs rather than original-variable-length vectors.
+- Generator hashes stream directly from Singular one polynomial at a time. The v3 analysis hash
+  also streams the byte-for-byte historical canonical JSON instead of materializing a second giant
+  string. Trace and replay monomials use sparse variable/exponent pairs rather than
+  original-variable-length vectors.
 - Proposal and verification working sets are separated at large-system phase boundaries.
   Untracked Singular probe ideals are finalized precisely rather than retained through tracked
   lifts.
@@ -416,7 +491,9 @@ For every C4 `EMPTY`, the independent replayer:
 1. rebuilds the pentagon generators from `N`;
 2. validates the exact presolve trace and M1 denominator premises;
 3. either reproduces the complete-generator hash and checks the sparse cofactor identity, or
-   reconstructs every determinant and repeats the Smith/branch analysis exactly;
+   reconstructs every determinant, repeats the Smith analysis exactly, and checks either every
+   v2 survivor identity against independently rebuilt complete localized branch ideals or the
+   v3 identity against the complete transformed localized ideal;
 4. checks the M1/non-M1 pivot partition and the exact product or per-pivot stratum scope.
 
 ## Remaining stage-by-stage findings
@@ -427,7 +504,7 @@ For every C4 `EMPTY`, the independent replayer:
 | Based-ring verification | Independent exact `O(n^5)` check | Small at ranks at most 9 and not a measured wall | Keep as the independent verifier |
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
-| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric branch proofs, deterministic exact chart fallback, and unbounded exact witness fallback | R5_004, R6_010, and R6_003 replay globally; exact positive evidence invalidates the historical R6_013, R6_015, and R6_026 NOCAT assertions | Freeze and run the corrected v2 partition: 21 active no-ingest targets plus all three bound invalidations |
+| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | The old frozen run supplied 16 replayed active `EMPTY` rows; pre-freeze pilots now close `R6_035` with v2 branch membership and `R7_029` with v3 global membership. Exact positive evidence invalidates the historical R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 NOCAT assertions | Freeze and run the corrected v2 partition: 18 active no-ingest targets plus all six bound invalidations; validate the whole set before any harvest |
 | Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata, but the general surviving-locus route is absent | Implement and independently replay the deterministic full-ideal child chart now, using a constructed exact survivor if necessary; then replace the governed strata fixture |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Bind the required child chart to its full ideal, trace, localized count, and shared exact quotient; pressure-test larger systems without making pressure success an admission rule |
@@ -450,7 +527,7 @@ stratum remains inadmissible until the child-chart lane closes it.
 
 The replacement campaign may launch only after:
 
-- the active 21-target set and the exact `R6_013`, `R6_015`, and `R6_026` invalidations form the complete, disjoint
+- the active 18-target set and the exact `R6_013`, `R6_015`, `R6_026`, `R7_016`, `R7_027`, and `R7_038` invalidations form the complete, disjoint
   historical NOCAT partition;
 - C4, witness round-trip, schema/harvest, deterministic-output, and pre-push suites pass;
 - the single-thread execution policy and all algorithm knobs are manifest-bound;
@@ -462,10 +539,11 @@ The replacement campaign may launch only after:
 The historical baseline at `01c01c5` and `c4_nocat_v1` remain audit references, but the first
 frozen wave proved that they are not the launch snapshot. The replacement candidate passes the
 C4, positive-completeness, witness-roundtrip, gate, and v2-checker suites; globally replays
-`R5_004`, `R6_010`, and `R6_003`; and binds both historical corrections to exact positive
-evidence. The corrected `c4_nocat_v2` is the next launch manifest. It runs 21 active targets
-no-ingest and carries all three validity-bound exclusions through the whole-set barrier. The e52
-snapshot predates the third invalidation and is not harvestable.
+`R5_004`, `R6_010`, `R6_003`, and the pre-freeze `R6_035` and `R7_029` pilots; and binds all six
+historical corrections to exact positive evidence. The corrected `c4_nocat_v2` is the next
+launch manifest. It runs 18 active targets
+no-ingest and carries all six validity-bound exclusions through the whole-set barrier. The e52
+snapshot predates several current invalidations and is not harvestable.
 
 ## Positive-F gate
 
@@ -537,14 +615,126 @@ audit reports:
 - 98 current F-spines and 199 named-deferred stale R-spines out of 297;
 - 387 definitively covered entries, 4848 named-deferred entries, and 325 unaccounted entries out
   of 5560;
-- 21 current historical NOCAT records without the required global proof admission; and
-- 346 total leaks across the audit's tracked sets.
+- 18 current historical NOCAT records without the required global proof admission; and
+- 343 total leaks across the audit's tracked sets.
 
 The 4848 deferred entries include stale-R members and the already named rank-8 tail; they are not
-current equivalence evidence. The 346 total is an audit-set sum, not a count of distinct physical
+current equivalence evidence. The 343 total is an audit-set sum, not a count of distinct physical
 categories. This RED state is the scientifically correct restart baseline. The historical
 1012/5235 membership numerator and GREEN report relied on stale R-spine evidence and may not be
 used for current closure.
+
+## First corrected frozen-run follow-up
+
+The first frozen 21-target v2 run finished no-ingest with 16 `EMPTY`, one `MEM_BUDGET`, and four
+`TIMEOUT_BUDGET` rows. All 53 witnesses belonging to the 16 admitted rows replayed in a fresh
+process against the complete reconstructed generator lists. The then-current manifest and its three exact
+validity-event exclusions validate, but the whole-set harvest barrier correctly refuses the five
+missing result artifacts: `R6_035`, `R7_016`, `R7_027`, `R7_029`, and `R7_038`. At that
+snapshot all five were operationally unresolved and supported no negative scientific conclusion.
+Subsequent exact work closed `R6_035`, invalidated the `R7_016`, `R7_027`, and `R7_038`
+assertions where exact positive evidence exists, and closed `R7_029` by an independently replayed
+global localized-ideal identity. These are individual pre-freeze conclusions, not a substitute
+for the new whole-set run.
+
+The run and its follow-up diagnostics changed the algorithm verdict in three ways:
+
+- Replacing the determinant scalar-deduplication key's giant outer tuple by a complete,
+  collision-free normalized term stream in a single `String` runtime type preserves exact
+  equality rather than using a digest. On `R6_035`, the same full-determinant toric probe fell
+  from 223.012 seconds in the frozen snapshot to 13.456--13.759 seconds in follow-up runs.
+  These timings are advisory and host-specific; the exact-key equivalence, regression tests, and
+  real-witness replay are the acceptance evidence.
+- A target-specific Singular `lift` experiment did not solve certificate materialization.
+  `R6_035` crossed both 8 GiB and 12 GiB soft envelopes without emitting an identity (observed
+  peaks 8.729 and 12.611 GiB). The experiment was removed rather than left as an expensive
+  prelude to the established tracked-basis path.
+- Eight exact delta-debugging probes reduced a related 8,106-generator candidate only to 7,093
+  generators, took 247.613 seconds, and increased the localization exponent from 2 to 10.
+  That time-for-space trade is not a justified production default. Core compaction remains an
+  untrusted optional proposer, never a completeness premise.
+- The replacement extraction route leaves the exhaustive determinant/SNF branch cover intact and
+  gives each structural survivor its complete normalized localized ideal. On the current
+  deterministic presolve prefix, `R6_035` has 16 branches: 15 close structurally and the final
+  branch has a replayed seven-support unit-ideal identity over all 959 normalized generators.
+  This produces `toric-branch-witness@v2`; it is an exact branch-cover theorem, not a sparse-core
+  approximation to the original ideal.
+
+The timeout rows also exposed a documentation and implementation gap: the frozen
+`ring_pipeline` had a killable per-ring process budget and stage heartbeats, but no killable
+intra-ring stage budget. One optional bounded Gröbner call could therefore consume the entire
+ring budget and prevent the general exact fallback from running. The follow-up worktree now
+runs that specific proposer in a forked Singular child under a manifest-bound 600-second
+operational deadline. Expiry returns no mathematical verdict and continues to the general exact
+route. The outer memory sampler and ring-time stop now account for and clean the complete
+Julia/Singular worker tree. Exact hit, exact miss, expired-deadline, parent-kernel reuse, and
+process-tree cleanup regressions pass. This closes the implementation shape. It is not a claim
+that every intra-ring stage has an independent budget.
+
+## R7_029 exact transition closure
+
+`R7_029` is now an exact `EMPTY` result, not a resource-derived conclusion. The cost-aware chart
+uses gauge complement `[127,320,808]`. Exact presolve transforms 988 variables and 22,967
+Pentagon generators to 137 variables and 21,520 generators through 851 replayable eliminations.
+The full fusion-category localization reconstructs 73 nontrivial associator determinants
+(56 blocks of size 2, eight of size 3, one of size 4, and eight of size 5). After exact
+localization and compaction, the system has 16,576 generators, 131 unit coordinates, and 32
+nonunit coordinates.
+
+The 2,188 unit-supported binomials make a full square left Smith transformation needlessly
+quadratic. The implementation therefore selects an exact rational row basis of rank 103, performs
+Smith reduction on that basis, and retains every unselected binomial as an ordinary generator.
+No equation is discarded. The retained torsion invariants are
+`[2,2,2,2,2,2,2,4,4,4,12]`. The resulting complete transformed localized ideal has 71
+variables, 12,491 generators, 39 unit coordinates, 32 nonunit coordinates, and 41,257 terms.
+
+Enumerating the nominal zero/nonzero partition would materialize \(2^{32}\) branches. That
+representation is unnecessary for this case: a single exact identity proves
+`1 = sum c_i f_i` in the **complete transformed localized ideal**, and therefore closes all
+values of all 32 nonunit coordinates simultaneously. `toric-branch-witness@v3` records this
+semantic distinction explicitly:
+
+- `branch_partition_exhaustive=false` means that no exponential branch table is claimed;
+- `binding_global_membership_scope=true` and `global_localized_ideal_closed=true` bind the
+  complete transformed ideal;
+- the nested ordinary cofactor witness is independently replayed before `EMPTY` is admitted.
+
+The schema treats the exhaustive-branch and global-membership routes as mutually exclusive.
+Thus the branch-variable limit remains an operational proposer limit, not a scientific boundary,
+and v3 does not mislabel global ideal closure as branch enumeration.
+
+Finite-field linear algebra is used only as an untrusted support proposer. At the fixed
+engineering prime 32,003 it reduced an 8,192-column degree-2 candidate to 23 input columns.
+The 23-column identity was then recomputed over `QQ`, emitted as exact rational cofactors, and
+replayed against the independently rebuilt complete 12,491-generator list. A bad prime or
+incomplete modular support can only cause a miss and fallthrough; it cannot admit a result.
+
+A one-ring, one-thread, no-ingest run under the soft 8 GiB theory profile finished in 123.72
+seconds with 6.177 GiB peak child RSS. Certificate construction and replay accounted for 47.34
+seconds. The final status is `EMPTY`, the current schema validates it, the main v3 witness
+replays, and all three pivot-zero strata replay. These measurements are engineering scale cards;
+the exact identities and their independent reconstruction are the evidence.
+
+The final replay bottleneck was not polynomial arithmetic but materializing the complete
+canonical generator JSON and a second giant decimal string solely to hash them. The replacement
+hash routine streams the **byte-for-byte same historical canonical serialization** into SHA-256.
+A regression compares the streaming and materialized digests, and the same already-emitted
+R7_029 witness still replays. In a direct same-witness comparison, replay fell from 747.953 to
+59.429 seconds. This is a representation/lifetime improvement, not a changed canonical order,
+digest, or proof contract. A separate experiment that changed exact residual-key representation
+and therefore changed canonical ordering was rejected and reverted.
+
+The corrected manifest now calibrates both presolve queue-pop budgets to 120,000 because this
+case passed 100,000 pops before reaching its 851-elimination fixpoint. The number is operational:
+every prefix is exact and replayable, a stopped prefix must fall through to another exact route
+or remain unresolved, and neither 120,000 nor any future calibration is a theorem boundary.
+
+Consequently all 18 active C4 targets now have individual exact closure evidence: 16 from the
+old frozen run, plus the pre-freeze `R6_035` and `R7_029` pilots. This does **not** close the
+campaign barrier. Code, manifest, and tests must be frozen together; all 18 active targets must
+then run no-ingest under that one snapshot; and those artifacts plus all six validity-bound
+invalidations must validate as one complete, disjoint historical partition before any controlled
+harvest.
 
 ## Revised implementation order
 
@@ -552,9 +742,17 @@ used for current closure.
    run the full regression suite, and freeze one review snapshot. ADR 0018 accepts the full
    refinement hierarchy and the no-permanent-cap multiplicity policy; the pinned source
    census, not the current provisional value 2, freezes the first multiplicity cap.
-1. Freeze the corrected validity-bound v2 snapshot and rerun the 21 active C4 targets no-ingest;
-   validate the full 21-plus-three historical partition, then perform the single controlled
-   harvest.
+1. Close the operational gaps exposed by the first corrected frozen run: retain its 16 replayed
+   `EMPTY` results as audit evidence, keep resource exits scientifically non-semantic, isolate
+   optional bounded probes from the general exact fallback,
+   use the replayed hybrid branch certificate in place of the failed large-core
+   witness-extraction experiment, retain the exact `R7_038` counterexample, and make the
+   N-only audit stop explicitly at `COUNTEREXAMPLE` after its first exact-positive F-table
+   verdict, without claiming global F completeness or entering the hexagon lane. The remaining
+   `R7_029` transition diagnostic is now closed by the exact v3 global-membership route. Freeze a
+   new snapshot,
+   rerun all 18 active C4 targets no-ingest, validate the full 18-plus-six historical
+   partition, and only then perform the single controlled harvest.
 2. Implement and independently replay the general full-ideal child-chart route, including
    cross-chart quotient evidence; do not wait for a natural corpus survivor.
 3. Run the governed positive-strata replacement campaign and require every locus to close through

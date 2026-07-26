@@ -73,6 +73,13 @@ reconstructed-spine mappings before it can make an object-level union claim.
   only a certificate-capable branch materializes typed `PentagonEmptyCandidate` for admission.
   No engine status is itself product evidence. The same rule applies to the historical
   full-system lane and the knife lane.
+- **NOCAT-COUNTEREXAMPLE** — in an explicitly frozen N-only NOCAT audit, one emitted F-table
+  with an exact `PROVED` fusion-category verdict refutes the existential negation being audited.
+  This is a terminal result for that proposition, but it is neither an enumeration of all
+  F-symbols nor an F-completeness, braiding, or catalogue claim. The runner stops before R4 and
+  every hexagon stage, records `pipeline_status=COUNTEREXAMPLE`, and never offers the artifact to
+  production ingest. Historical correction proceeds only through an exact-evidence-bound,
+  append-only validity event.
 - **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
   (budget/frontier walls) are honest, resumable lanes — never silent drops.
 
@@ -277,11 +284,36 @@ entries.
 The localized unit-supported binomials are exact character equations. Smith normal form changes
 their integer character coordinates, detects incompatible constants, eliminates only invariant
 one coordinates, and retains every finite-torsion equation `y^d = q`; taking a radical or choosing
-one root is forbidden. After exact zero elimination, the proposer exhausts every zero/nonzero
+one root is forbidden. If the redundant binomial list would make the square left Smith
+transformation pathological, the implementation selects an exact rational row basis for the
+coordinate transformation and retains **every** unselected binomial as an ordinary generator.
+This is an exact change of presentation, not a truncation.
+
+After exact zero elimination, the proposer may exhaust every zero/nonzero
 branch of the remaining nonunit coordinates up to the manifest-bound limit. A branch closes only
-from an exact unit-monomial or character-relation contradiction. Any surviving branch, excessive
-branch count, inapplicable structure, or checker error falls through to Gröbner and full-ideal
-routes; it is never itself an emptiness result.
+from an exact unit-monomial or character-relation contradiction at this structural stage. A
+survivor may then be presented as its complete, canonically normalized localized ideal: zero
+coordinates are substituted, nonzero coordinates are declared units, and only common monomial
+content supported on those units is removed. A bounded Gröbner proposer may search that complete
+branch ideal for `b^s = sum c_i f_i`, but only the stored exact identity closes the branch.
+Any miss, excessive branch count, inapplicable structure, or checker error falls through to the
+general full-ideal route; it is never itself an emptiness result.
+
+There is a second exact closure shape when the residual branch count is too large to materialize.
+An ordinary cofactor identity in the **complete transformed localized ideal** proves all coordinate
+values impossible simultaneously. `toric-branch-witness@v3` records this as global membership,
+not as fictitious branch enumeration. Its replay contract intentionally has
+`branch_partition_exhaustive=false`, together with
+`binding_global_membership_scope=true`, `global_localized_ideal_closed=true`, and a replayed
+nested cofactor identity. The schema makes this route mutually exclusive with the v1/v2
+exhaustive-branch route. Thus a false branch-exhaustiveness declaration is semantically correct
+only when the independently reconstructed complete ideal is globally closed.
+
+Finite-field arithmetic may reduce the support of a candidate global identity, but it is never
+evidence. The fixed-prime calculation proposes only original generator columns. Those columns are
+re-solved over `QQ`; the resulting exact rational identity is checked before emission and replayed
+against the independently rebuilt complete transformed generator list. A bad prime, modular
+accident, or incomplete proposed support can only cause a miss and fallthrough.
 
 Routing is structure-first: a native sparse scan tries the exact one-generator and localized
 two-generator cofactor patterns before any determinant construction; only a miss invokes the
@@ -299,11 +331,22 @@ fill-in. The toric route avoids Gröbner search only when exact character struct
 branching already proves emptiness. It does not replace the full ideal for nonempty solution
 enumeration.
 
-`toric-branch-witness@v1` contains a compact recomputable analysis, not trusted reduced
-polynomials. Replay independently rebuilds the full pentagon system from `N`, checks the presolve
-trace, reconstructs all associator determinants, repeats the localization, Smith reduction and
-branch partition, and admits `EMPTY` only when every branch closes. Thus sparse storage and
-proposer-side caching do not weaken the proposition or add a new trusted engine.
+`toric-branch-witness@v1` contains a compact recomputable structural analysis and is retained for
+cases in which character arithmetic closes every branch. `toric-branch-witness@v2` additionally
+embeds a `witness@v1` cofactor identity for each structural survivor. Replay independently
+rebuilds the full pentagon system from `N`, checks the presolve trace, reconstructs all
+associator determinants, repeats the localization, Smith reduction and exhaustive branch
+partition, rebuilds each normalized surviving branch, binds its complete generator hash and
+localization monomial, and checks every cofactor identity without running Gröbner search.
+`EMPTY` is admitted only when the structural closures and replayed membership closures cover the
+entire partition exactly once. Thus sparse storage, degree bounds, and proposer-side caching do
+not weaken the proposition or add a new trusted engine.
+
+`toric-branch-witness@v3` uses the same independently reconstructed determinants, localization,
+Smith coordinates, retained torsion equations, and complete transformed generator list, but
+checks one global `1 = sum c_i f_i` identity instead of materializing a branch table. Its
+canonical generator hash is streamed over the byte-for-byte historical serialization; this
+changes object lifetime only, not canonical ordering, digest, or proof semantics.
 
 The typed boundary is:
 
@@ -314,10 +357,12 @@ The typed boundary is:
 - `PentagonInvalidRing(outcome, detail)`.
 
 `ring_result@v2` permits `pipeline_status=EMPTY` only with
-`pentagon.status=PROVED_EMPTY`, global scope, an exhaustive pivot partition, and replayed witness
-references. Python schema validation, KB ingest, spine minting, and the coverage audit each
-enforce the admission independently. Historical NOCAT records remain debug evidence but are not
-definitive coverage until re-certified under C4.
+`pentagon.status=PROVED_EMPTY`, global scope, an exhaustive **gauge-pivot** partition, and replayed
+witness references. Within the main toric witness, the schema admits exactly one of two shapes:
+an exhaustive v1/v2 residual-coordinate branch partition, or a v3 global membership identity in
+the complete transformed localized ideal. Python schema validation, KB ingest, spine minting,
+and the coverage audit each enforce the admission independently. Historical NOCAT records remain
+debug evidence but are not definitive coverage until re-certified under C4.
 
 The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep.
 `c4_nocat_v1` remains immutable audit history for the original 24 assertions; its first frozen
@@ -331,17 +376,54 @@ all 24 passed the independent fusion-category verifier. One
 canonical exact table is retained as regression evidence and binds a third invalidation event.
 The unfinished count or quotient cannot weaken this existential counterexample.
 
-The corrected `c4_nocat_v2` therefore fixes a disjoint partition: 21 active
-ring/spec/N-payload identities and three exact validity-event-bound exclusions. `ops launch nocat`
+The later `R7_038` transition diagnostic similarly found a nonempty zero-dimensional
+all-M1-localized Pentagon ideal and extracted 256 exact tables. A retained table passes both the
+Julia/QQBar and Python/SymPy fusion checkers, including every associator determinant and rigidity
+bubble. The diagnostic process later reached `MEM_BUDGET` while doing downstream hexagon
+completeness, but that operational exit cannot weaken an already verified existential
+counterexample; a fourth append-only event invalidates the historical NOCAT assertion.
+
+The subsequent `R7_016` audit bypassed the expensive ideal route after an exact structural
+recognition: its entire fusion tensor is `K_0(Rep(D_11))` for the order-22 dihedral group.
+The constructive verifier rebuilds the seven representations over `Q(zeta_11)`, checks the
+group law, character orthogonality, irreducible-dimension census, every tensor-character
+decomposition, and all 343 target coefficients. A fifth append-only event binds that
+categorification to the historical object.
+
+The corrected `c4_nocat_v2` therefore fixes a disjoint partition: 18 active
+ring/spec/N-payload identities and six exact validity-event-bound exclusions. `ops launch nocat`
 scrubs ambient solver and
 diagnostic variables, pins Julia and BLAS/OpenMP to one thread, snapshots `HEAD`, and runs with
-ingestion disabled. Harvest is refused unless the active 21 artifacts are present exactly once,
-every witness hash, global pivot manifest, and N payload passes validation, all three excluded
+ingestion disabled. The manifest also pins `stop_after_fusion_counterexample=true`; resolution
+requires every active input to be N-only, and the worker stamps the corresponding audit mode.
+If an exact checker proves one extracted F-table, the resulting `COUNTEREXAMPLE` fails the
+all-`EMPTY` harvest barrier by construction and is retained only as correction evidence.
+The R7_038 and R7_027 end-to-end regressions realize this route after one checked table out of
+256 exact extractions each, with no post-Pentagon fields and respective 3.612 GiB and 4.423 GiB
+peak child RSS under the reference profile.
+
+The remaining `R7_029` transition diagnostic closes by the v3 route. Its complete transformed
+localized ideal has 71 variables and 12,491 generators after exact determinant localization and
+Smith-coordinate reduction. Although it has 32 residual nonunit coordinates, a replayed
+23-support rational cofactor identity proves the whole ideal is the unit ideal without asserting
+the \(2^{32}\) branch partition. The one-ring no-ingest pressure run finished in 123.72 seconds
+at 6.177 GiB peak child RSS under the soft 8 GiB profile. This supplies individual exact closure
+for the last active diagnostic; it does not replace the newly frozen 18-target run.
+
+Harvest is refused unless the active 18 artifacts are present exactly once,
+every witness hash, global pivot manifest, and N payload passes validation, all six excluded
 targets are still bound to their current validity events, and the partition equals the historical
-NOCAT set. Only then may the single writer append rules@0.2 and upgrade the 21 active entries.
+NOCAT set. Only then may the single writer append rules@0.2 and upgrade the 18 active entries.
 Resume uses the same snapshot and run directory. The already-running e52 snapshot still treats
 `R6_026` as active, so its whole-set barrier is permanently red; it may yield audit evidence but
 cannot be harvested.
+
+The corrected v2 manifest also pins deterministic 120,000 queue-pop budgets for the initial and
+fallback presolve passes, calibrated after `R7_029` passed 100,000 pops before its exact fixpoint.
+Each stopped prefix is still an exact replayable transformation; the pop count selects a
+reproducible proposal state, while the wall-clock limit remains only a host-protection backstop.
+Neither 120,000 nor any future calibration is a completeness bound, and any downstream miss must
+continue to a general exact route or remain explicitly unresolved.
 
 ## Exact-theory reference-machine pressure profile
 
@@ -353,11 +435,20 @@ This is a pressure test for algorithm and object-lifetime quality, not a hard sc
 - remove dense sparse-data encodings, repeated full systems, quadratic queues, and overlapping
   proposal/replay working sets before considering time-for-space exchanges;
 - use one exact worker and one within-worker thread as the baseline; admit additional ring
-  processes only from measured per-worker RSS and a host reserve;
+   processes only from measured per-worker-process-tree RSS and a host reserve;
 - target roughly 5.5--6 GiB for a large reference worker when practical, and record justified
   exceptions with both time and memory;
 - keep operational watchdog limits host- and campaign-specific. A resource kill is a resumable
-  verdict, never evidence about the mathematical claim.
+   verdict, never evidence about the mathematical claim. The portable watchdog uses a
+   conservative sum of sampled RSS across the Julia worker and all observed Singular
+   descendants; fork-shared pages may therefore be counted more than once. This deliberate
+   host-protection bias is operational only, can be overridden or disabled for a governed
+   retry, and cannot narrow a theorem or turn a resource stop into a negative result.
+
+`ops campaign resume` therefore accepts explicit budget, job-count, and memory-envelope
+overrides while preserving the same frozen code snapshot and run directory. Omitted flags inherit
+the registered values; `--mem-envelope-gb 0` disables the soft watchdog. This is an operational
+escalation mechanism for `MEM_BUDGET`, not a way to alter theorem scope or proof admission.
 
 This numeric reference applies only to the theory-side exact-symbolic pipeline. Numerical
 realization tasks, including exact diagonalization and tensor networks, declare separate resource
@@ -421,9 +512,10 @@ The general rules:
    plan names each step's execution harness EXPLICITLY — "which driver" is part of the design,
    never an at-launch improvisation.
 9a. **Memory is a budgeted resource, exactly like wall-clock.** Each campaign class carries a
-   per-worker peak-RSS ENVELOPE from its own telemetry (p95 of recorded peaks); admission sets
+   per-worker-process-tree RSS ENVELOPE from its own telemetry (p95 of recorded peaks); admission sets
    jobs = min(cpu rule, floor((total RAM - system reserve) / envelope)); workers get a GC
-   heap-size hint; and the driver's WATCHDOG samples child RSS -- a child breaching its
+   heap-size hint; and the driver's WATCHDOG samples the aggregate RSS of each Julia worker
+   and its exact-engine descendants -- a tree breaching its
    envelope is killed into an honest, resumable MEM_BUDGET row (the TIMEOUT lane's sibling;
    solo retry with the full-machine envelope), and a breached global available-memory floor
    PAUSES admission, never kills. Forced by the 2026-07-22 OOM crash that took the whole
@@ -487,8 +579,18 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 
 ## The orchestrator — built; standing execution targets
 
-`ring_pipeline`: one command running the loop body above with per-stage budgets, quarantine,
-idempotent resume, and native JSONL artifacts at every boundary. The first real campaign
-execution happened on `FR_7_1_2_12` (N-only intake; honest TIMEOUT at
-budget, resumable — and the run that established corpus finding #2's constructive-truth lane);
-the standing execution targets are the answer-key adapters and the E2E clean-room replay (#45).
+`ring_pipeline`: one command running the loop body above with a killable per-ring process
+budget, stage heartbeats, quarantine, idempotent resume, and native JSONL artifacts at the
+durable boundaries. The C4 bounded Gröbner proposer additionally runs in a forked Singular
+child under a manifest-bound operational deadline; expiry destroys only that proposal and
+continues to the general exact fallback. The outer watchdog accounts for the Julia worker and
+its descendants, and both memory and ring-time stops clean the exact worker tree.
+
+This is one deliberately isolated optional stage, **not** a generic per-stage-budget
+framework. Other Singular calls can still consume the remaining ring budget. Heartbeats for
+those calls remain diagnostic telemetry, and no document or campaign may describe the whole
+pipeline as having per-stage budgets. Any further optional proposer that must fall through to
+a general exact route needs the same child-process boundary. The first real campaign execution happened on `FR_7_1_2_12`
+(N-only intake; honest TIMEOUT at budget, resumable — and the run that established corpus
+finding #2's constructive-truth lane); the standing execution targets are the answer-key
+adapters and the E2E clean-room replay (#45).

@@ -28,7 +28,9 @@ Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype
 import argparse
 import concurrent.futures
 import json
+import math
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -40,30 +42,113 @@ import db_schema
 import kb_ingest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-TERMINAL = {"OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY"}   # UNRESOLVED is resumable, not terminal
+TERMINAL = {
+    "OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY", "COUNTEREXAMPLE",
+}   # UNRESOLVED is resumable; COUNTEREXAMPLE is terminal but never ingestible
 
 _CHILDREN = {}                                             # pid -> ring (rule 9a watchdog registry)
 _MEM_KILLED = set()
+_PEAK_TREE_RSS_KB = {}                                    # sampled aggregate tree RSS; advisory
 _LOCK = threading.Lock()
+_WATCHDOG_POLL_S = 2
+
+
+def _process_snapshot():
+    """Return pid -> (parent pid, RSS KiB) for one coherent process-table sample."""
+    out = subprocess.run(
+        ["ps", "-axo", "pid=,ppid=,rss="],
+        capture_output=True, text=True, timeout=10, check=False).stdout
+    rows = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and all(part.isdigit() for part in parts):
+            pid, ppid, rss_kb = map(int, parts)
+            rows[pid] = (ppid, rss_kb)
+    return rows
+
+
+def _process_tree(root_pid, snapshot=None):
+    """Return (pid, depth, RSS KiB) for root and every observed descendant."""
+    if root_pid <= 1 or root_pid == os.getpid():
+        raise ValueError("refusing an unsafe process-tree root")
+    snapshot = _process_snapshot() if snapshot is None else snapshot
+    if root_pid not in snapshot:
+        return []
+    children = {}
+    for pid, (ppid, _rss_kb) in snapshot.items():
+        children.setdefault(ppid, []).append(pid)
+    rows = []
+    stack = [(root_pid, 0)]
+    seen = set()
+    while stack:
+        pid, depth = stack.pop()
+        if pid in seen or pid not in snapshot:
+            continue
+        seen.add(pid)
+        rows.append((pid, depth, snapshot[pid][1]))
+        stack.extend((child, depth + 1)
+                     for child in children.get(pid, ()))
+    return rows
+
+
+def _signal_if_present(pid, sig):
+    try:
+        os.kill(pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+def _kill_process_tree(root_pid, snapshot=None):
+    """Stop and kill exactly one worker tree, never the surrounding campaign group."""
+    first = _process_tree(root_pid, snapshot)
+    depths = {pid: depth for pid, depth, _rss_kb in first}
+
+    # Stop the known tree before the final snapshot so the Julia parent cannot
+    # create another Singular child between discovery and termination.
+    for pid, _depth, _rss_kb in sorted(first, key=lambda row: row[1]):
+        _signal_if_present(pid, signal.SIGSTOP)
+    second = _process_tree(root_pid)
+    for pid, depth, _rss_kb in second:
+        depths[pid] = max(depths.get(pid, depth), depth)
+        _signal_if_present(pid, signal.SIGSTOP)
+
+    # A failed ps sample must not defeat the direct-worker stop.
+    depths.setdefault(root_pid, 0)
+    for pid, _depth in sorted(
+            depths.items(), key=lambda row: row[1], reverse=True):
+        _signal_if_present(pid, signal.SIGKILL)
+    return set(depths)
+
+
+def _watchdog_sample(env_gb):
+    """Sample aggregate worker-tree RSS once and terminate breached trees."""
+    snapshot = _process_snapshot()
+    with _LOCK:
+        roots = list(_CHILDREN)
+    for root_pid in roots:
+        tree = _process_tree(root_pid, snapshot)
+        if not tree:
+            continue
+        rss_kb = sum(row[2] for row in tree)
+        breached = False
+        with _LOCK:
+            if root_pid not in _CHILDREN:
+                continue
+            _PEAK_TREE_RSS_KB[root_pid] = max(
+                _PEAK_TREE_RSS_KB.get(root_pid, 0), rss_kb)
+            if rss_kb / (1 << 20) > env_gb:
+                _MEM_KILLED.add(root_pid)
+                breached = True
+        if breached:
+            _kill_process_tree(root_pid, snapshot)
 
 
 def _watchdog(env_gb):
-    """rule 9a: kill any child whose RSS breaches the envelope -> honest MEM_BUDGET quarantine."""
+    """Aggregate worker-tree RSS breach -> honest, resumable MEM_BUDGET."""
     while True:
-        time.sleep(15)
-        with _LOCK:
-            pids = list(_CHILDREN)
-        if not pids:
-            continue
+        time.sleep(_WATCHDOG_POLL_S)
         try:
-            out = subprocess.run(["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
-                                 capture_output=True, text=True, timeout=10).stdout
-            for line in out.splitlines():
-                parts = line.split()
-                if len(parts) == 2 and int(parts[1]) / (1 << 20) > env_gb:
-                    with _LOCK:
-                        _MEM_KILLED.add(int(parts[0]))
-                    os.kill(int(parts[0]), 15)
+            _watchdog_sample(env_gb)
         except Exception:                                  # noqa: BLE001
             pass
 
@@ -134,17 +219,26 @@ def run_one(spec_path, rundir, budget, julia, project):
             _CHILDREN[proc.pid] = ring
         try:
             proc.wait(timeout=budget)
-            if proc.pid in _MEM_KILLED:                    # rule 9a honest lane (resumable)
+            with _LOCK:
+                mem_killed = proc.pid in _MEM_KILLED
+            if mem_killed:                                 # rule 9a honest lane (resumable)
                 return out("MEM_BUDGET", ring,
-                           quarantine=("MEM_BUDGET", "peak-RSS envelope breached (resumable)"))
+                           quarantine=(
+                               "MEM_BUDGET",
+                               "sampled aggregate worker-tree RSS envelope "
+                               "breached (resumable)"))
         except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+            _kill_process_tree(proc.pid)
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait(timeout=10)
             return out("TIMEOUT_BUDGET", ring,
                        quarantine=("TIMEOUT_BUDGET", "budget %ds exceeded (resumable)" % budget))
         finally:
             with _LOCK:
                 _CHILDREN.pop(proc.pid, None)
+                _MEM_KILLED.discard(proc.pid)
+                _PEAK_TREE_RSS_KB.pop(proc.pid, None)
     if not os.path.exists(rpath):
         return out("RUNNER_ERROR", ring,
                    quarantine=("RUNNER_ERROR", "no ring_result.json; see %s/runner.log" % ring))
@@ -170,8 +264,15 @@ def main():
     ap.add_argument("--budget", type=int, default=1800, help="per-ring wall-clock budget, seconds")
     ap.add_argument("--no-ingest", action="store_true", help="stop after artifacts (no KB writes)")
     ap.add_argument("--mem-envelope-gb", type=float, default=0,
-                    help="rule 9a per-child peak-RSS ceiling; breach -> MEM_BUDGET (0 = off)")
+                    help="rule 9a sampled aggregate worker-tree RSS envelope; "
+                         "breach -> MEM_BUDGET (0 = off)")
     args = ap.parse_args()
+    if args.jobs < 0:
+        ap.error("--jobs must be nonnegative")
+    if args.budget <= 0:
+        ap.error("--budget must be positive")
+    if not math.isfinite(args.mem_envelope_gb) or args.mem_envelope_gb < 0:
+        ap.error("--mem-envelope-gb must be finite and nonnegative")
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
     os.environ["RING_BUDGET_S"] = str(args.budget)         # runner records it; the window stamps it

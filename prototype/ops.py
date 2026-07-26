@@ -11,7 +11,8 @@ Verbs:
   status                          one pane: campaigns (live/exited, progress), audit, git
   launch <kind> <items...>        snapshot HEAD -> env from the committed manifest ->
                                   detached launch (+watchdogs) -> registry entry
-  campaign list | kill <id> | log <id> | resume <id> [--budget N] [--jobs N] |
+  campaign list | kill <id> | log <id> | resume <id> [--budget N] [--jobs N]
+           [--mem-envelope-gb G] |
            harvest <id>
                                   resume re-runs the SAME snapshot code on the SAME run
                                   dir (ring_pipeline's idempotent resume: terminal rings
@@ -40,6 +41,7 @@ sysimage=latest matching Manifest hash if present, KB=repo kb, witness=<work>/wi
 """
 import argparse
 import json
+import math
 import os
 import signal
 import sqlite3
@@ -54,20 +56,25 @@ REG = os.path.join(WORK, "campaigns.json")
 NOCAT_ALGORITHM_ENV = {
     "AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
     "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_PRESOLVE_BUDGET",
+    "AUTOTQFT_PRESOLVE_MAX_POPS",
+    "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
     "AUTOTQFT_PRESOLVE_STATS_ONLY", "AUTOTQFT_PRESOLVE_COMPONENTS",
     "AUTOTQFT_MSOLVE_DRYRUN",
     "AUTOTQFT_C4_CERTIFICATE_FIRST",
     "AUTOTQFT_C4_GAUGE_BASIS", "AUTOTQFT_C4_GAUGE_COMPLEMENT",
     "AUTOTQFT_C4_CANDIDATE_SEARCH", "AUTOTQFT_C4_CANDIDATE_WINDOW",
     "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
-    "AUTOTQFT_C4_BOUNDED_GB",
+    "AUTOTQFT_C4_BOUNDED_GB", "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET",
     "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS",
     "AUTOTQFT_C4_STRATA_GAUGE", "AUTOTQFT_C4_STRATA_COVER",
     "AUTOTQFT_C4_GENERATOR_CORE",
     "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
     "AUTOTQFT_C4_WITNESS_SMAX", "AUTOTQFT_C4_UNBOUNDED_FALLBACK",
+    "AUTOTQFT_C4_EXACT_GB", "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
     "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
     "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
+    "AUTOTQFT_NOCAT_AUDIT",
 }
 NOCAT_THREAD_ENV = {
     "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
@@ -173,6 +180,42 @@ def _terminate_campaign_group(campaign):
     return True
 
 
+def _resume_pipeline_command(
+        campaign, *, budget_override=None, jobs_override=None,
+        mem_envelope_override=None):
+    """Build a production/NOCAT resume command with explicit resource overrides.
+
+    Resource settings are operational controls, not scientific scope.  In
+    particular, a prior soft memory-pressure envelope must not become a
+    permanent boundary merely because a campaign is being resumed.
+    """
+    budget = (
+        campaign["budget"] if budget_override is None
+        else int(budget_override))
+    jobs = campaign["jobs"] if jobs_override is None else int(jobs_override)
+    mem_envelope = (
+        campaign.get("mem_envelope_gb", 0)
+        if mem_envelope_override is None
+        else float(mem_envelope_override))
+    if budget <= 0:
+        raise ValueError("resume budget must be positive")
+    if jobs <= 0:
+        raise ValueError("resume jobs must be positive")
+    if not math.isfinite(mem_envelope) or mem_envelope < 0:
+        raise ValueError("resume memory envelope must be finite and nonnegative")
+    inner = [
+        sys.executable,
+        os.path.join(campaign["snap_dir"], "prototype", "ring_pipeline.py"),
+        "--run", campaign["run_dir"], "--jobs", str(jobs),
+        "--budget", str(budget)]
+    if campaign["kind"] == "nocat":
+        inner.append("--no-ingest")
+    if mem_envelope:
+        inner += ["--mem-envelope-gb", str(mem_envelope)]
+    inner += campaign["items"]
+    return inner, budget, jobs, mem_envelope
+
+
 def _sh(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 
@@ -208,6 +251,10 @@ def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
         "AUTOTQFT_PENTAGON_PRESOLVE": "1" if algorithm["pentagon_presolve"] else "0",
         "AUTOTQFT_PRESOLVE_UNITS": "1" if algorithm["presolve_m1_units"] else "0",
         "AUTOTQFT_PRESOLVE_BUDGET": str(algorithm["presolve_budget_seconds"]),
+        "AUTOTQFT_PRESOLVE_MAX_POPS":
+            str(algorithm["presolve_max_pops"]),
+        "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS":
+            str(algorithm["presolve_fallback_max_pops"]),
         "AUTOTQFT_C4_CERTIFICATE_FIRST":
             "1" if algorithm["c4_certificate_first"] else "0",
         "AUTOTQFT_C4_GAUGE_BASIS": algorithm["c4_gauge_basis"],
@@ -216,6 +263,8 @@ def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
         "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS":
             str(algorithm["c4_candidate_window_min_generators"]),
         "AUTOTQFT_C4_BOUNDED_GB": algorithm["c4_bounded_gb"],
+        "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET":
+            str(algorithm["c4_bounded_stage_budget_seconds"]),
         "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS":
             ",".join(map(str, algorithm["c4_slice_degree_bounds"])),
         "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS":
@@ -232,6 +281,8 @@ def _nocat_algorithm_env(env, algorithm, threads_per_worker=1):
             "1" if algorithm["c4_toric_full_determinant"] else "0",
         "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES":
             str(algorithm["c4_toric_max_branch_variables"]),
+        "AUTOTQFT_NOCAT_AUDIT":
+            "1" if algorithm["stop_after_fusion_counterexample"] else "0",
     })
     env.update({key: str(threads_per_worker) for key in NOCAT_THREAD_ENV})
     return env
@@ -409,17 +460,12 @@ def cmd_campaign(args):
             raise SystemExit("REFUSED: registry entry %s has no recorded items; "
                              "record them in the registry first (machine-local paths "
                              "never go through the committed ledger)" % args.id)
-        budget = args.budget or c["budget"]
-        jobs = args.jobs or c["jobs"]
-        inner = [sys.executable,
-                 os.path.join(c["snap_dir"], "prototype", "ring_pipeline.py"),
-                 "--run", c["run_dir"], "--jobs", str(jobs),
-                 "--budget", str(budget)]
-        if c["kind"] == "nocat":
-            inner.append("--no-ingest")
-        if c.get("mem_envelope_gb"):
-            inner += ["--mem-envelope-gb", str(c["mem_envelope_gb"])]
-        inner += items
+        try:
+            inner, budget, jobs, mem_envelope = _resume_pipeline_command(
+                c, budget_override=args.budget, jobs_override=args.jobs,
+                mem_envelope_override=args.mem_envelope_gb)
+        except ValueError as exc:
+            raise SystemExit("REFUSED: %s" % exc)
         env = _env_manifest(args.id, c["snapshot"], c["snap_dir"])
         if c["kind"] == "nocat":
             algorithm = c.get("algorithm")
@@ -432,6 +478,7 @@ def cmd_campaign(args):
                                     stderr=subprocess.STDOUT,
                                     stdin=subprocess.DEVNULL, start_new_session=True)
         c.update(pid=proc.pid, pgid=proc.pid, budget=budget, jobs=jobs,
+                 mem_envelope_gb=mem_envelope,
                  resumed=int(time.time()))
         _save(reg)
         print("resumed %s pid=%d budget=%d run=%s" % (args.id, proc.pid, budget,
@@ -595,6 +642,10 @@ def main():
     p.add_argument("action", choices=["list", "kill", "log", "resume", "harvest"])
     p.add_argument("id", nargs="?")
     p.add_argument("--budget", type=int); p.add_argument("--jobs", type=int)
+    p.add_argument(
+        "--mem-envelope-gb", type=float,
+        help="resume override for the soft per-worker memory pressure envelope; "
+             "0 disables it")
     p = sub.add_parser("ship")
     p.add_argument("-m", "--message", required=True); p.add_argument("files", nargs="+")
     sub.add_parser("audit")

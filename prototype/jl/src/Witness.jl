@@ -26,6 +26,7 @@ const GENERATOR_CORE_THRESHOLD = 4096
 const GENERATOR_CORE_STRATEGY = "term_count_geometric_prefix"
 const BOUNDED_GB_ENGINE = "std"
 const LARGE_WORKING_SET_GENERATORS = 32768
+const MODULAR_SUPPORT_PRIME = 32003
 
 # ---- shared canonical serialization.  The emitter and replayer produce the same byte stream
 # ---- independently; the emitter streams one Singular polynomial at a time so hashing does not
@@ -425,6 +426,302 @@ function _bounded_gb(I, degBound, engine::String)
         () -> engine == "std" ? Singular.std(I) : Singular.slimgb(I), degBound)
 end
 
+"""Operational stop from an isolated, untrusted bounded-membership probe.
+
+This exception carries no mathematical meaning.  The C4 caller catches it and
+continues to the general exact route.
+"""
+struct BoundedProbeBudgetExceeded <: Exception
+    seconds::Int
+end
+
+Base.showerror(io::IO, err::BoundedProbeBudgetExceeded) =
+    print(io, "isolated bounded probe exceeded its ", err.seconds,
+          " second operational budget")
+
+"""Operational stop from an isolated unbounded exact unit-ideal proposer."""
+struct ExactProbeBudgetExceeded <: Exception
+    seconds::Int
+end
+
+Base.showerror(io::IO, err::ExactProbeBudgetExceeded) =
+    print(io, "isolated exact proposer exceeded its ", err.seconds,
+          " second operational budget")
+
+const _BOUNDED_WATCHDOG_READY = Ref(false)
+const _SIGKILL = 9
+
+function _pid_exists(pid::Int)
+    ccall(:kill, Cint, (Cint, Cint), Cint(pid), Cint(0)) == 0
+end
+
+function _reap_child_nohang(pid::Int)
+    status = Ref{Cint}(0)
+    ccall(
+        :waitpid, Cint, (Cint, Ref{Cint}, Cint),
+        Cint(pid), status, Cint(1))
+end
+
+"""Snapshot live direct children of this Julia worker.
+
+`general.lib::watchdog` closes its fork link on timeout but, on supported
+Singular builds, the compute child can remain runnable.  We identify that
+direct child independently so returning to the exact fallback cannot overlap
+two algebra kernels.
+"""
+function _direct_child_states()
+    Sys.isunix() ||
+        error("bounded-probe process isolation requires a POSIX process model")
+    rows = Dict{Int,String}()
+    output = read(`ps -axo pid=,ppid=,stat=`, String)
+    parent = getpid()
+    for line in eachline(IOBuffer(output))
+        parts = split(strip(line))
+        length(parts) == 3 || continue
+        pid = tryparse(Int, parts[1])
+        ppid = tryparse(Int, parts[2])
+        (pid === nothing || ppid === nothing || ppid != parent) && continue
+        # The short-lived ps process appears in its own snapshot but is gone
+        # after read(...) returns; exclude it by liveness rather than command
+        # spelling.
+        _pid_exists(pid) || continue
+        rows[pid] = parts[3]
+    end
+    rows
+end
+
+"""Kill every new watchdog child and wait until none remains runnable."""
+function _cleanup_watchdog_children(before::Set{Int}; timeout_seconds = 5.0)
+    deadline = time() + timeout_seconds
+    while true
+        current = _direct_child_states()
+        targets = [
+            (pid, state) for (pid, state) in current
+            if !(pid in before)]
+        isempty(targets) && return
+        for (pid, state) in targets
+            startswith(state, "Z") ||
+                ccall(
+                    :kill, Cint, (Cint, Cint),
+                    Cint(pid), Cint(_SIGKILL))
+            _reap_child_nohang(pid)
+        end
+        time() < deadline ||
+            error("failed to terminate an isolated bounded-probe child")
+        sleep(0.05)
+    end
+end
+
+"""Serialize a parent-ring polynomial without depending on its variable names."""
+function _watchdog_poly_expr(p)
+    coeffs = Singular.coefficients(p)
+    exponents = Singular.exponent_vectors(p)
+    isempty(coeffs) && return "0"
+    terms = String[]
+    sizehint!(terms, length(coeffs))
+    for (coefficient, exponent) in zip(coeffs, exponents)
+        coefficient_expr = try
+            num = numerator(coefficient)
+            den = denominator(coefficient)
+            isone(den) ? string(num) : string(num) * "/" * string(den)
+        catch
+            # Non-rational exact coefficient domains retain their native
+            # Singular spelling.  Julia's rational `//` spelling is the one
+            # representation that must not cross this parser boundary.
+            replace(string(coefficient), "//" => "/")
+        end
+        factors = String["(" * coefficient_expr * ")"]
+        for (i, power) in enumerate(exponent)
+            power == 0 && continue
+            push!(
+                factors,
+                power == 1 ? "var($i)" : "var($i)^$(Int(power))")
+        end
+        push!(terms, join(factors, "*"))
+    end
+    join(terms, "+")
+end
+
+"""Install the Singular-side probe used by `general.lib::watchdog`.
+
+The library watchdog forks a second Singular process.  A killed Groebner
+proposal therefore cannot poison the parent kernel, which remains available
+for the required exact fallback.
+"""
+function _ensure_bounded_watchdog!()
+    _BOUNDED_WATCHDOG_READY[] && return
+    Singular.libSingular.call_interpreter(raw"""
+proc autotqft_bounded_probe_v1(ideal I, poly b, int smax, int db, string engine)
+{
+  int olddb=degBound;
+  degBound=db;
+  ideal G;
+  if (engine=="std") { G=std(I); }
+  else { G=slimgb(I); }
+  degBound=olddb;
+  poly p=1;
+  for (int s=0; s<=smax; s++)
+  {
+    if (reduce(p,G)==0) { return(s); }
+    p=p*b;
+  }
+  return(-1);
+}
+proc autotqft_unit_ideal_probe_v1(ideal I, string engine)
+{
+  ideal G;
+  if (engine=="std") { G=std(I); }
+  else { G=slimgb(I); }
+  if (reduce(1,G)==0) { return(1); }
+  return(0);
+}
+proc autotqft_exact_membership_probe_v1(ideal I, poly b, int smax, string engine)
+{
+  ideal G;
+  if (engine=="std") { G=std(I); }
+  else { G=slimgb(I); }
+  poly p=1;
+  for (int s=0; s<=smax; s++)
+  {
+    if (reduce(p,G)==0) { return(s); }
+    p=p*b;
+  }
+  return(-1);
+}
+""")
+    _BOUNDED_WATCHDOG_READY[] = true
+end
+
+"""Run one exact membership proposal in a killable Singular child process."""
+function _bounded_membership_probe_isolated(
+        R, selected, b, smax, degBound, engine, timeout_seconds::Int)
+    timeout_seconds > 0 ||
+        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+    isempty(selected) &&
+        error("isolated bounded probe requires at least one generator")
+    engine in ("std", "slimgb") ||
+        error("unsupported bounded Groebner engine")
+    _ensure_bounded_watchdog!()
+    ideal_expr =
+        "ideal(" *
+        join((_watchdog_poly_expr(g) for g in selected), ",") *
+        ")"
+    command =
+        "autotqft_bounded_probe_v1(" * ideal_expr * ",(" *
+        _watchdog_poly_expr(b) * ")," * string(smax) * "," *
+        string(degBound) *
+        ",\"" * engine * "\")"
+    before = Set(keys(_direct_child_states()))
+    result = try
+        Singular.LibGeneral.watchdog(
+            R, timeout_seconds, command)
+    finally
+        _cleanup_watchdog_children(before)
+    end
+    result == "Killed" &&
+        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+    result isa Integer ||
+        error("isolated bounded probe returned an unsupported result")
+    value = Int(result)
+    value == -1 && return nothing
+    0 <= value <= smax ||
+        error("isolated bounded probe returned an invalid exponent")
+    value
+end
+
+"""Run an unbounded exact unit-ideal proposal in a killable Singular child.
+
+A `true` result is still only a proposal: the caller must extract an exact
+cofactor identity against the original generators and independently replay it.
+A `false` result concerns only the selected subideal and cannot support a
+scientific negative.  Timeout is purely operational.
+"""
+function _unit_ideal_probe_isolated(
+        R, selected, engine, timeout_seconds::Int)
+    timeout_seconds > 0 ||
+        throw(ExactProbeBudgetExceeded(timeout_seconds))
+    isempty(selected) &&
+        error("isolated exact proposer requires at least one generator")
+    engine in ("std", "slimgb") ||
+        error("unsupported exact proposer Groebner engine")
+    _ensure_bounded_watchdog!()
+    ideal_expr =
+        "ideal(" *
+        join((_watchdog_poly_expr(g) for g in selected), ",") *
+        ")"
+    command =
+        "autotqft_unit_ideal_probe_v1(" * ideal_expr *
+        ",\"" * engine * "\")"
+    before = Set(keys(_direct_child_states()))
+    result = try
+        Singular.LibGeneral.watchdog(
+            R, timeout_seconds, command)
+    finally
+        _cleanup_watchdog_children(before)
+    end
+    result == "Killed" &&
+        throw(ExactProbeBudgetExceeded(timeout_seconds))
+    result isa Integer ||
+        error("isolated exact proposer returned an unsupported result")
+    Int(result) in (0, 1) ||
+        error("isolated exact proposer returned an invalid result")
+    Int(result) == 1
+end
+
+"""Run unbounded exact localized-membership discovery in a killable child.
+
+The exponent limit only bounds this proposer.  A miss or timeout has no
+scientific meaning and must fall through to a complete route.
+"""
+function _exact_membership_probe_isolated(
+        R, selected, b, smax::Int, engine,
+        timeout_seconds::Int)
+    timeout_seconds > 0 ||
+        throw(ExactProbeBudgetExceeded(timeout_seconds))
+    smax >= 0 ||
+        error("isolated exact proposer exponent bound must be nonnegative")
+    isempty(selected) &&
+        error("isolated exact proposer requires at least one generator")
+    engine in ("std", "slimgb") ||
+        error("unsupported exact proposer Groebner engine")
+    _ensure_bounded_watchdog!()
+    ideal_expr =
+        "ideal(" *
+        join((_watchdog_poly_expr(g) for g in selected), ",") *
+        ")"
+    command =
+        "autotqft_exact_membership_probe_v1(" * ideal_expr *
+        ",(" * _watchdog_poly_expr(b) * ")," * string(smax) *
+        ",\"" * engine * "\")"
+    before = Set(keys(_direct_child_states()))
+    result = try
+        Singular.LibGeneral.watchdog(
+            R, timeout_seconds, command)
+    finally
+        _cleanup_watchdog_children(before)
+    end
+    result == "Killed" &&
+        throw(ExactProbeBudgetExceeded(timeout_seconds))
+    result isa Integer ||
+        error("isolated exact proposer returned an unsupported result")
+    value = Int(result)
+    value == -1 && return nothing
+    0 <= value <= smax ||
+        error("isolated exact proposer returned an invalid exponent")
+    value
+end
+
+function _bounded_membership_probe_with_deadline(
+        R, selected, b, smax, degBound, engine, deadline)
+    deadline === nothing &&
+        return _bounded_membership_probe(
+            R, selected, b, smax, degBound, engine)
+    remaining = ceil(Int, deadline - time())
+    remaining > 0 || throw(BoundedProbeBudgetExceeded(0))
+    _bounded_membership_probe_isolated(
+        R, selected, b, smax, degBound, engine, remaining)
+end
+
 """Run one untracked membership probe and release its Singular-owned working set immediately."""
 function _bounded_membership_probe(R, selected, b, smax, degBound, engine)
     I = Singular.Ideal(R, selected)
@@ -435,6 +732,305 @@ function _bounded_membership_probe(R, selected, b, smax, degBound, engine)
     finally
         G === nothing || finalize(G)
         finalize(I)
+    end
+end
+
+"""Divide monomial content supported on the localization element.
+
+For `g_i = u_i*q_i`, with every variable of `u_i` inverted by the squarefree
+monomial `b`, the two generator systems define the same localized ideal.  The
+returned `localization_power` is a uniform `k` such that every `u_i` divides
+`b^k`, allowing any certificate over the `q_i` to be mapped back exactly to
+the original generators.
+"""
+function _localized_unit_content_generators(R, selected, b)
+    nv = Singular.nvars(R)
+    bcoefficients = collect(Singular.coefficients(b))
+    bexponents = collect(Singular.exponent_vectors(b))
+    length(bcoefficients) == 1 && isone(bcoefficients[1]) &&
+        length(bexponents) == 1 ||
+        error("unit-content normalization requires a monic localization monomial")
+    be = collect(Int, bexponents[1])
+    all(power -> power in (0, 1), be) ||
+        error("unit-content normalization requires a squarefree localization monomial")
+    unit_variables = findall(==(1), be)
+    isempty(unit_variables) &&
+        return (
+            generators = selected,
+            factor_exponents = [zeros(Int, nv) for _ in selected],
+            localization_power = 0,
+            nontrivial = 0)
+
+    normalized = Vector{eltype(selected)}(undef, length(selected))
+    factor_exponents = Vector{Vector{Int}}(undef, length(selected))
+    localization_power = 0
+    nontrivial = 0
+    for (i, generator) in enumerate(selected)
+        coefficients = collect(Singular.coefficients(generator))
+        exponents = collect(Singular.exponent_vectors(generator))
+        if isempty(coefficients)
+            normalized[i] = generator
+            factor_exponents[i] = zeros(Int, nv)
+            continue
+        end
+        factor = zeros(Int, nv)
+        for variable in unit_variables
+            factor[variable] = minimum(
+                Int(exponent[variable]) for exponent in exponents)
+        end
+        any(!iszero, factor) && (nontrivial += 1)
+        localization_power = max(localization_power, maximum(factor))
+        builder = Singular.MPolyBuildCtx(R)
+        for (coefficient, exponent) in zip(coefficients, exponents)
+            reduced_exponent =
+                [Int(exponent[j]) - factor[j] for j in 1:nv]
+            all(>=(0), reduced_exponent) ||
+                error("unit-content normalization produced a negative exponent")
+            Singular.push_term!(builder, coefficient, reduced_exponent)
+        end
+        normalized[i] = Singular.finish(builder)
+        factor_exponents[i] = factor
+    end
+    (
+        generators = normalized,
+        factor_exponents = factor_exponents,
+        localization_power = localization_power,
+        nontrivial = nontrivial)
+end
+
+"""Compute a tracked basis and return its transformation as a sparse module.
+
+The pinned Singular.jl wrapper named `lift_std_sparse_transformation_matrix`
+calls the dense `id_LiftStd` entry point and then copies that matrix into a
+module.  LibSingular exposes `id_LiftStd_sparse`, which performs the same exact
+tracked standard-basis computation but transfers the result directly as a
+sparse module.  Avoiding that representation copy changes no algebraic
+semantics; every selected transformation row is still checked below.
+"""
+function _lift_std_sparse_no_copy(
+        M::Singular.sideal{S}; complete_reduction::Bool = false) where S
+    R = Singular.base_ring(M)
+    basis_ptr, transform_ptr = GC.@preserve M R begin
+        Singular.libSingular.id_LiftStd_sparse(
+            M.ptr, R.ptr, complete_reduction)
+    end
+    Singular.sideal{S}(R, basis_ptr), Singular.Module(R, transform_ptr)
+end
+
+"""Lift only the bounded-basis rows used by one exact membership quotient.
+
+The untracked bounded basis is a proposer.  Exact division first writes the
+target as a combination of a usually much smaller support of basis elements.
+Only those supported basis elements are then lifted to the input generators.
+The composed row is accepted only after a direct polynomial identity check, so
+neither an incomplete degree-bounded basis nor a target-lift failure can create
+a false certificate.
+"""
+function _quotient_support_target_lift(
+        R, selected, b, smax::Int, degBound::Int, engine::String;
+        required_power = nothing)
+    isempty(selected) &&
+        error("quotient-support lift requires at least one generator")
+    required_power === nothing ||
+        (0 <= required_power <= smax) ||
+        error("required membership power is outside the declared range")
+    I = Singular.Ideal(R, selected)
+    G = _bounded_gb(I, degBound, engine)
+    s = required_power === nothing ?
+        _membership_power(R, b, G, smax) :
+        Int(required_power)
+    s === nothing &&
+        error("bounded basis did not prove the required membership")
+    basis_size = Singular.ngens(G)
+    println(
+        "witness: bounded basis ", basis_size,
+        " elements; reducing membership target")
+    flush(stdout)
+    p = b^s
+    membership_target = Singular.Ideal(R, [p])
+    # `division(target, G)` tells LibSingular that G is not known to be a
+    # standard basis and therefore computes std(G) again.  Here G is the
+    # deliberately degree-bounded reducer set.  Reduce directly against that
+    # fixed set while tracking coefficients.  A bounded set may miss a true
+    # membership, but zero remainder plus both exact identities below is a
+    # sufficient certificate and cannot create a false positive.
+    Q, rest, uu = Singular.lift(G, membership_target, true, true, true)
+    all(iszero, Array(rest[1])) ||
+        error("bounded tracked reduction left a remainder (raise degBound)")
+    isone(uu[1, 1]) ||
+        error("tracked-reduction unit != 1 (unsupported normalization)")
+    quotient = Array(Q[1])
+    length(quotient) == basis_size ||
+        error("bounded membership quotient has an invalid width")
+    sum((quotient[j] * G[j] for j in eachindex(quotient));
+        init = zero(R)) == p ||
+        error("bounded tracked reduction returned an invalid identity")
+    used = findall(!iszero, quotient)
+    isempty(used) &&
+        error("zero quotient cannot represent a nonzero membership target")
+    targets = [G[j] for j in used]
+    coefficients = [quotient[j] for j in used]
+    println(
+        "witness: bounded basis ", basis_size,
+        " elements; quotient support ", length(used))
+    println(
+        "witness: quotient basis indices=", join(used, ","),
+        " target_terms=",
+        join(
+            (length(Singular.coefficients(target)) for target in targets),
+            ","),
+        " coefficient_terms=",
+        join(
+            (length(Singular.coefficients(coefficient))
+             for coefficient in coefficients),
+            ","))
+    for (j, target) in enumerate(targets)
+        if length(Singular.coefficients(target)) <= 4
+            println("witness: quotient target ", j, " = ", target)
+        end
+    end
+    flush(stdout)
+    finalize(uu)
+    finalize(rest)
+    finalize(Q)
+    finalize(membership_target)
+    finalize(G)
+    GC.gc(true)
+
+    target_ideal = Singular.Ideal(R, targets)
+    lifted, lift_rest = Singular.with_degBound(
+        () -> Singular.lift(I, target_ideal), degBound)
+    Singular.ngens(lifted) == length(targets) ||
+        error("target lift returned an invalid rank")
+    for j in 1:Singular.ngens(lift_rest)
+        all(iszero, Array(lift_rest[j])) ||
+            error("target lift left a nonzero remainder")
+    end
+    combined = nothing
+    for j in eachindex(targets)
+        term = coefficients[j] * lifted[j]
+        combined = combined === nothing ? term : combined + term
+    end
+    row = Array(combined)
+    length(row) == length(selected) ||
+        error("target lift returned an invalid row width")
+    sum((row[i] * selected[i] for i in eachindex(selected));
+        init = zero(R)) == p ||
+        error("quotient-support target lift returned an invalid identity")
+    finalize(lift_rest)
+    finalize(lifted)
+    finalize(target_ideal)
+    finalize(I)
+    (
+        s = s,
+        row = row,
+        basis_size = basis_size,
+        quotient_support = length(used))
+end
+
+"""Apply a sparse lift transformation only to the quotient row used by a target."""
+function _sparse_transformation_row(Tm, Q, basis_size::Int, input_size::Int)
+    quotient = Singular.Matrix(Q)
+    combined = nothing
+    for j in 1:basis_size
+        coefficient = quotient[j, 1]
+        iszero(coefficient) && continue
+        term = coefficient * Tm[j]
+        combined = combined === nothing ? term : combined + term
+    end
+    combined === nothing &&
+        error("zero quotient cannot represent a nonzero membership target")
+    row = Array(combined)
+    length(row) == input_size ||
+        error("sparse lift transformation has an invalid rank")
+    row
+end
+
+"""Untrusted finite-field proposal for the support of one QQ identity.
+
+The returned indices have no proof status.  Coefficients are reduced modulo a
+prime, a sparse tracked bounded basis is formed there, and only the nonzero
+input columns of the resulting target row are retained.  Callers must rerun
+the membership calculation over `QQ`; witness emission and independent replay
+also remain over `QQ`.  A bad prime, modular accident, or incomplete bounded
+basis can therefore cause only a miss, never a false certificate.
+"""
+function _modular_membership_support(
+        R, selected, b, power::Int, degBound::Int;
+        prime::Int = MODULAR_SUPPORT_PRIME)
+    power >= 0 ||
+        error("modular support target power must be nonnegative")
+    degBound > 0 ||
+        error("modular support degree bound must be positive")
+    prime == MODULAR_SUPPORT_PRIME ||
+        error("unsupported modular support characteristic")
+    isempty(selected) &&
+        error("modular support requires at least one generator")
+    nv = Singular.nvars(R)
+    K = Singular.Fp(prime)
+    Rp, _ = Singular.polynomial_ring(
+        K, ["mp$i" for i in 1:nv];
+        ordering = :degrevlex)
+    function reduce_poly(p)
+        builder = Singular.MPolyBuildCtx(Rp)
+        exponents = zeros(Int, nv)
+        for (exponent, coefficient0) in zip(
+                Singular.exponent_vectors(p),
+                Singular.coefficients(p))
+            coefficient =
+                Rational{BigInt}(Singular.QQ(coefficient0))
+            denominator_mod =
+                Int(mod(denominator(coefficient), prime))
+            denominator_mod == 0 &&
+                error("modular support prime divides a denominator")
+            numerator_mod =
+                Int(mod(numerator(coefficient), prime))
+            modular_coefficient =
+                K(numerator_mod) // K(denominator_mod)
+            fill!(exponents, 0)
+            for i in 1:nv
+                exponents[i] = Int(exponent[i])
+            end
+            Singular.push_term!(
+                builder, modular_coefficient, exponents)
+        end
+        Singular.finish(builder)
+    end
+    modular_generators = reduce_poly.(selected)
+    modular_target = reduce_poly(b^power)
+    I = nothing
+    G = nothing
+    transformation = nothing
+    target_ideal = nothing
+    quotient = nothing
+    remainder = nothing
+    unit = nothing
+    try
+        I = Singular.Ideal(Rp, modular_generators)
+        G, transformation = Singular.with_degBound(
+            () -> _lift_std_sparse_no_copy(I), degBound)
+        target_ideal = Singular.Ideal(Rp, [modular_target])
+        quotient, remainder, unit = Singular.lift(
+            G, target_ideal, true, true, true)
+        all(iszero, Array(remainder[1])) || return nothing
+        isone(unit[1, 1]) || return nothing
+        row = _sparse_transformation_row(
+            transformation, quotient,
+            Singular.ngens(G), length(selected))
+        sum(
+            (row[i] * modular_generators[i]
+             for i in eachindex(modular_generators));
+            init = zero(Rp)) == modular_target ||
+            error(
+                "modular support transformation returned an invalid identity")
+        support = findall(!iszero, row)
+        isempty(support) ? nothing : support
+    finally
+        for object in (
+                unit, remainder, quotient, target_ideal,
+                transformation, G, I)
+            object === nothing || finalize(object)
+        end
     end
 end
 
@@ -452,6 +1048,7 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
                                  priority::Vector{Int} = Int[],
                                  maximum_generators::Int = typemax(Int),
                                  gb_engine::String = BOUNDED_GB_ENGINE,
+                                 deadline = nothing,
                                  progress = nothing)
     strategy == GENERATOR_CORE_STRATEGY ||
         error("unsupported bounded generator-core strategy")
@@ -469,7 +1066,8 @@ function _bounded_generator_core(R, gens, b, smax, degBound;
         t0 = time()
         progress === nothing || progress("attempt", degBound, k, nothing, 0.0)
         idx = order[1:k]
-        s = _bounded_membership_probe(R, gens[idx], b, smax, degBound, gb_engine)
+        s = _bounded_membership_probe_with_deadline(
+            R, gens[idx], b, smax, degBound, gb_engine, deadline)
         progress === nothing ||
             progress("done", degBound, k, s, time() - t0)
         s
@@ -508,6 +1106,7 @@ scientific admission boundary."""
 function _compact_membership_core(
         R, gens, b, smax::Int, degBound::Int, indices, known_s::Int;
         max_probes::Int = 64, gb_engine::String = BOUNDED_GB_ENGINE,
+        deadline = nothing,
         progress = nothing)
     max_probes > 0 || error("core-compaction probe limit must be positive")
     active = unique(collect(Int, indices))
@@ -529,8 +1128,8 @@ function _compact_membership_core(
             trial = vcat(active[1:(lo - 1)], active[(hi + 1):end])
             isempty(trial) && continue
             t0 = time()
-            s = _bounded_membership_probe(
-                R, gens[trial], b, smax, degBound, gb_engine)
+            s = _bounded_membership_probe_with_deadline(
+                R, gens[trial], b, smax, degBound, gb_engine, deadline)
             probes += 1
             progress === nothing ||
                 progress("compact_remove[$(hi - lo + 1)]", degBound,
@@ -569,6 +1168,7 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                                       core_compaction_max_generators::Int = 8192,
                                       maximum_generators::Int = typemax(Int),
                                       gb_engine::String = BOUNDED_GB_ENGINE,
+                                      stage_budget_seconds::Int = 0,
                                       direct_only::Bool = false,
                                       progress = nothing)
     b = bub === nothing ? one(R) : bub
@@ -590,6 +1190,12 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
         error("core-compaction generator limit must be positive")
     maximum_generators > 0 ||
         error("bounded candidate generator maximum must be positive")
+    gb_engine in ("std", "slimgb") ||
+        error("unsupported bounded Groebner engine")
+    stage_budget_seconds >= 0 ||
+        error("bounded candidate stage budget must be nonnegative")
+    deadline =
+        stage_budget_seconds == 0 ? nothing : time() + stage_budget_seconds
     function result(db, s, idx; method::String = "bounded_gb")
         selected = collect(Int, idx)
         probes = 0
@@ -601,7 +1207,8 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                 _compact_membership_core(
                     R, gens, b, smax, db, selected, s;
                     max_probes = core_compaction_max_probes,
-                    gb_engine = gb_engine, progress = progress)
+                    gb_engine = gb_engine, deadline = deadline,
+                    progress = progress)
             catch
                 nothing
             end
@@ -650,8 +1257,10 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
             progress === nothing ||
                 progress("attempt_priority", db, length(idx), nothing, 0.0)
             s = try
-                _bounded_membership_probe(R, gens[idx], b, smax, db, gb_engine)
-            catch
+                _bounded_membership_probe_with_deadline(
+                    R, gens[idx], b, smax, db, gb_engine, deadline)
+            catch err
+                err isa BoundedProbeBudgetExceeded && rethrow()
                 nothing
             end
             progress === nothing ||
@@ -684,12 +1293,13 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
             progress === nothing ||
                 progress("attempt_window[$lo:$hi]", db, length(idx), nothing, 0.0)
             try
-                s = _bounded_membership_probe(
-                    R, gens[idx], b, smax, db, gb_engine)
+                s = _bounded_membership_probe_with_deadline(
+                    R, gens[idx], b, smax, db, gb_engine, deadline)
                 progress === nothing ||
                     progress("done_window[$lo:$hi]", db, length(idx), s, time() - t0)
                 s === nothing || return result(db, s, idx)
-            catch
+            catch err
+                err isa BoundedProbeBudgetExceeded && rethrow()
                 progress === nothing ||
                     progress("failed_window[$lo:$hi]", db, length(idx), nothing, time() - t0)
             end
@@ -702,8 +1312,8 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                 t0 = time()
                 progress === nothing ||
                     progress("attempt", db, length(gens), nothing, 0.0)
-                s = _bounded_membership_probe(
-                    R, gens, b, smax, db, gb_engine)
+                s = _bounded_membership_probe_with_deadline(
+                    R, gens, b, smax, db, gb_engine, deadline)
                 progress === nothing ||
                     progress("done", db, length(gens), s, time() - t0)
                 s === nothing ||
@@ -713,10 +1323,12 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                     R, gens, b, smax, db;
                     strategy = generator_core_strategy, priority = core_priority,
                     maximum_generators = maximum_generators,
-                    gb_engine = gb_engine, progress = progress)
+                    gb_engine = gb_engine, deadline = deadline,
+                    progress = progress)
                 return result(db, core.s, core.indices)
             end
-        catch
+        catch err
+            err isa BoundedProbeBudgetExceeded && rethrow()
             # A bounded proposer miss has no scientific meaning.  Continue only along the
             # declared finite ladder; the caller either runs its general solver or stays
             # unresolved.
@@ -738,7 +1350,9 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                     core_priority::Vector{Int} = Int[],
                     exact_core = nothing,
                     exact_power = nothing,
+                    localized_unit_content::Bool = false,
                     bounded_gb_engine::String = BOUNDED_GB_ENGINE,
+                    gens_sha256_override = nothing,
                     core_progress = nothing,
                     context_extra = Dict{String,Any}())
     generator_core_strategy == GENERATOR_CORE_STRATEGY ||
@@ -748,6 +1362,11 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
     exact_power === nothing ||
         exact_power >= 0 ||
         error("exact candidate power must be nonnegative")
+    if gens_sha256_override !== nothing
+        gens_sha256_override isa AbstractString &&
+            occursin(r"^[0-9a-f]{64}$", gens_sha256_override) ||
+            error("generator hash override is not a SHA-256 digest")
+    end
     nv = Singular.nvars(R)
     conv, T = _convT(K)
     b = bub === nothing ? one(R) : bub
@@ -756,7 +1375,12 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
     declared_core = if exact_core === nothing
         collect(eachindex(gens))
     else
-        idx = sort!(unique(collect(Int, exact_core)))
+        # Preserve the deterministic proving order returned by the bounded
+        # candidate search.  Re-sorting by original index leaves the ideal
+        # unchanged but can replace its already-tested cheap Groebner path by a
+        # much harder one.  Cofactors are still mapped back through these
+        # original indices and checked against the full generator list.
+        idx = unique(collect(Int, exact_core))
         (!isempty(idx) && all(i -> i in eachindex(gens), idx)) ||
             error("exact generator core is empty or out of range")
         idx
@@ -789,10 +1413,23 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         # The bounded lane lifts only its proving core.  Constructing the full
         # |gens|-column ideal there was dead work and kept a second Singular copy of
         # high-rank systems alive through the transformation-matrix computation.
+        normalization = nothing
+        bounded_lift = nothing
         if degBound === nothing
-            full_I = Singular.Ideal(R, gens)
+            active = exact_core === nothing ?
+                collect(eachindex(gens)) : declared_core
+            full_I = Singular.Ideal(R, gens[active])
             G = Singular.std(full_I)
             Tm = nothing
+            core_context = Dict{String,Any}(
+                "strategy" => exact_core === nothing ?
+                    "full_unbounded" : "exact_candidate_core",
+                "threshold" => generator_core_threshold,
+                "discovery_gb" => "std",
+                "lift_strategy" => "unbounded_exact_lift",
+                "priority" => length(core_priority),
+                "selected" => length(active),
+                "total" => length(gens))
         else
             active = if exact_core !== nothing
                 declared_core
@@ -805,41 +1442,94 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                     gb_engine = bounded_gb_engine,
                     progress = core_progress).indices
             end
-            Icore = Singular.Ideal(R, gens[active])
-            G, Tm = Singular.with_degBound(
-                () -> Singular.lift_std(Icore), degBound)
+            normalization =
+                localized_unit_content ?
+                _localized_unit_content_generators(
+                    R, gens[active], b) :
+                nothing
+            lift_generators =
+                normalization === nothing ?
+                gens[active] : normalization.generators
+            bounded_lift = _quotient_support_target_lift(
+                R, lift_generators, b, effective_smax, Int(degBound),
+                bounded_gb_engine;
+                required_power =
+                    normalization === nothing ? exact_power : nothing)
             core_context = Dict{String,Any}(
                 "strategy" => exact_core !== nothing ? "exact_candidate_core" :
                               length(gens) <= generator_core_threshold ?
                               "full_below_threshold" : generator_core_strategy,
                 "threshold" => generator_core_threshold,
                 "discovery_gb" => bounded_gb_engine,
-                "lift_strategy" => "tracked_basis",
+                "lift_strategy" =>
+                    normalization === nothing ?
+                    "quotient_support_target_lift" :
+                    "localized_unit_content_quotient_support_target_lift",
                 "priority" => length(core_priority),
                 "selected" => length(active), "total" => length(gens))
+            core_context["bounded_basis"] =
+                bounded_lift.basis_size
+            core_context["quotient_support"] =
+                bounded_lift.quotient_support
+            if normalization !== nothing
+                core_context["unit_content_generators"] =
+                    normalization.nontrivial
+                core_context["localization_power_shift"] =
+                    normalization.localization_power
+            end
         end
-        s = exact_power === nothing ? _membership_power(R, b, G, smax) :
-                                      Int(exact_power)
+        s = if degBound === nothing
+            exact_power === nothing ?
+                _membership_power(R, b, G, smax) :
+                Int(exact_power)
+        else
+            bounded_lift.s
+        end
         s === nothing &&
             error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
         p = b^s
         row = if degBound === nothing
             lifted = _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
-            [(i, c) for (i, c) in enumerate(lifted) if !iszero(c)]
+            [(active[i], c) for (i, c) in enumerate(lifted) if !iszero(c)]
         else
-            Q, rest, uu = Singular.division(Singular.Ideal(R, [p]), G)
-            iszero(rest[1]) ||
-                error("bounded division left a remainder (raise degBound)")
-            Um = Singular.Matrix(uu)
-            isone(Um[1, 1]) ||
-                error("division unit != 1 (unsupported normalization)")
-            # Tm is |core| x |G| and Matrix(Q) is |G| x 1.  Multiply
-            # inside Singular's sparse kernel.
-            combined = Tm * Singular.Matrix(Q)
+            combined = bounded_lift.row
             support = Tuple{Int,Any}[]
-            for (i, gi) in enumerate(active)
-                c = combined[i, 1]
-                iszero(c) || push!(support, (gi, c))
+            if normalization === nothing
+                for (i, gi) in enumerate(active)
+                    c = combined[i]
+                    iszero(c) || push!(support, (gi, c))
+                end
+            else
+                normalized_accumulator = zero(R)
+                raw_support = Tuple{Int,Int,Any}[]
+                for (i, gi) in enumerate(active)
+                    c = combined[i]
+                    if !iszero(c)
+                        normalized_accumulator +=
+                            c * normalization.generators[i]
+                        push!(raw_support, (i, gi, c))
+                    end
+                end
+                normalized_accumulator == p ||
+                    error("normalized cofactor identity failed in-engine")
+                shift = normalization.localization_power
+                b_exponent =
+                    collect(Int, only(Singular.exponent_vectors(b)))
+                bpower_exponent = shift .* b_exponent
+                for (i, gi, c) in raw_support
+                    multiplier_exponent =
+                        bpower_exponent .-
+                        normalization.factor_exponents[i]
+                    all(>=(0), multiplier_exponent) ||
+                        error(
+                            "unit-content certificate cannot be lifted polynomially")
+                    multiplier = _singular_term(
+                        R, multiplier_exponent,
+                        one(Singular.base_ring(R)))
+                    push!(support, (gi, c * multiplier))
+                end
+                s += shift
+                p = b^s
             end
             support
         end
@@ -863,7 +1553,15 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         "schema" => "witness@v1", "ordering" => "degrevlex", "nvars" => nv,
         "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
         "n_gens" => length(gens), "gens_hash_encoding" => "sparse_stream@v1",
-        "gens_sha256" => singular_gens_sha(gens, conv; encoding = "sparse_stream@v1"),
+        # A representation-native override is proposal data only.  It avoids
+        # extracting dense exponent vectors back out of Singular when the
+        # caller already owns the exact sparse generator list.  Independent
+        # replay reconstructs that list from N and rejects any mismatch.
+        "gens_sha256" =>
+            gens_sha256_override === nothing ?
+            singular_gens_sha(
+                gens, conv; encoding = "sparse_stream@v1") :
+            String(gens_sha256_override),
         "context" => context,
         "bub" => ser_poly(sing2sp(b, nv, conv, T)), "s" => s,
         "cofactors" => [sr], "claim" => Dict{String,Any}("kind" => "empty"))
@@ -922,8 +1620,497 @@ function _toric_sparse_poly_document(p::Solve.Presolve.SP)
 end
 
 function _toric_sparse_generators_sha(generators)
-    SHA.bytes2hex(SHA.sha256(Solve._cjson([
-        _toric_sparse_poly_document(p) for p in generators])))
+    # Preserve the historical canonical-JSON byte stream exactly, but feed it
+    # to SHA incrementally.  Materializing the complete nested document first
+    # made high-rank exact coefficients coexist with a second multi-gigabyte
+    # decimal string during both emission and replay.
+    ctx = SHA.SHA2_256_CTX()
+    put(s) = SHA.update!(ctx, codeunits(s))
+    put("[")
+    for (generator_index, generator) in enumerate(generators)
+        generator_index == 1 || put(",")
+        put("[")
+        terms = sort!(collect(generator); by = t -> t[1])
+        for (term_index, (monomial, coefficient)) in enumerate(terms)
+            term_index == 1 || put(",")
+            put("[")
+            put(Solve._cjson(_ser_c(coefficient)))
+            put(",[")
+            for (pair_index, (variable, exponent)) in enumerate(monomial)
+                pair_index == 1 || put(",")
+                put("[")
+                put(string(variable))
+                put(",")
+                put(string(exponent))
+                put("]")
+            end
+            put("]]")
+        end
+        put("]")
+    end
+    put("]")
+    SHA.bytes2hex(SHA.digest!(ctx))
+end
+
+"""Hash native toric generators in the witness sparse-stream encoding.
+
+This is byte-for-byte the same canonical stream as `singular_gens_sha`, but it
+does not densify every exponent vector through the Singular wrapper.  The
+digest remains untrusted emitter data: replay independently reconstructs the
+generators from N and recomputes the stream.
+"""
+function _toric_sparse_stream_generators_sha(generators)
+    ctx = SHA.SHA2_256_CTX()
+    put(s) = SHA.update!(ctx, codeunits(s))
+    put("autotqft-gens-sparse-stream@v1\n")
+    put("G$(length(generators))\n")
+    for generator in generators
+        terms = sort!(
+            collect(generator);
+            lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
+        put("T$(length(terms))\n")
+        for (monomial, coefficient) in terms
+            cs = Solve._cjson(_ser_c(coefficient))
+            put("C$(ncodeunits(cs)):")
+            put(cs)
+            put("M$(length(monomial))")
+            for (variable, exponent) in monomial
+                put(",$variable:$exponent")
+            end
+            put("\n")
+        end
+    end
+    SHA.bytes2hex(SHA.digest!(ctx))
+end
+
+"""Build the ordinary-polynomial system for one localized toric branch.
+
+The sparse branch presentation is reconstructed canonically by `Solve`; this
+function only changes representation for the untrusted Singular proposer.
+"""
+function _toric_branch_singular_system(toric, branch)
+    presentation = Solve._toric_branch_presentation(
+        toric, branch.zero_variables, branch.nonzero_variables)
+    presentation.nvars > 0 ||
+        error("a variable-free surviving toric branch is not witnessable here")
+    R, variables = Singular.polynomial_ring(
+        Singular.QQ,
+        ["tb$i" for i in 1:presentation.nvars];
+        ordering = :degrevlex)
+    generators = [
+        Solve._singular_sparse_poly(R, p, presentation.nvars)
+        for p in presentation.gens]
+    bubble = prod(
+        (variables[i] for i in sort!(collect(presentation.units)));
+        init = one(R))
+    (
+        ring = R,
+        generators = generators,
+        bubble = bubble,
+        presentation = presentation)
+end
+
+"""Complete transformed toric ideal in ordinary Singular coordinates.
+
+Unlike a zero/nonzero child branch, this presentation retains every nonunit
+coordinate unconstrained.  Membership of the product of the known toric units
+therefore proves emptiness of the whole localized transformed ideal at once,
+without treating a branch-count guard as a mathematical boundary.
+"""
+function _toric_global_singular_system(toric)
+    toric.nvars > 0 ||
+        error("a variable-free toric system is not witnessable here")
+    R, variables = Singular.polynomial_ring(
+        Singular.QQ,
+        ["tg$i" for i in 1:toric.nvars];
+        ordering = :degrevlex)
+    generators = [
+        Solve._singular_sparse_poly(R, p, toric.nvars)
+        for p in toric.gens]
+    bubble = prod(
+        (variables[i] for i in sort!(collect(toric.units)));
+        init = one(R))
+    (
+        ring = R,
+        generators = generators,
+        bubble = bubble,
+        nvars = toric.nvars,
+        units = toric.units)
+end
+
+"""Search the complete transformed localized ideal for one exact identity.
+
+The exponent and time limits govern only this untrusted proposer.  A miss
+falls through to the original complete ideal and has no scientific meaning.
+On a hit, witness emission lifts against every transformed generator and
+independent replay reconstructs the transformation from `N`.
+"""
+function toric_global_membership_candidate(
+        analysis;
+        degree_bounds = (2, 3, 4, 6, 8),
+        smax::Int = 16,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        search_strategy::String = "geometric_prefix",
+        window_size::Int = 4096,
+        window_min_generators::Int = 32768,
+        gb_engine::String = BOUNDED_GB_ENGINE,
+        stage_budget_seconds::Int = 0,
+        exact_stage_budget_seconds::Int = 0,
+        core_compaction::String = "none",
+        core_compaction_max_probes::Int = 64,
+        modular_support_prime::Int = 0,
+        modular_support_min_generators::Int = 1024,
+        progress = nothing)
+    exact_stage_budget_seconds >= 0 ||
+        error("toric exact proposer budget must be nonnegative")
+    modular_support_prime in (0, MODULAR_SUPPORT_PRIME) ||
+        error("unsupported modular support characteristic")
+    modular_support_min_generators > 0 ||
+        error("modular support generator threshold must be positive")
+    toric = analysis.toric
+    (!toric.applicable || toric.inconsistent) &&
+        return (
+            certified = false,
+            hit = nothing,
+            reason = "global transformed membership is not applicable")
+    system = _toric_global_singular_system(toric)
+    structural_indices =
+        hasproperty(toric, :structural_indices) ?
+        toric.structural_indices : Int[]
+    stage_deadline =
+        stage_budget_seconds == 0 ?
+        nothing : time() + stage_budget_seconds
+    hit = try
+        bounded_membership_candidate(
+            system.ring, system.generators;
+            bub = system.bubble,
+            smax = smax,
+            degree_bounds = degree_bounds,
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            core_priority = structural_indices,
+            search_strategy = search_strategy,
+            window_size = window_size,
+            window_min_generators = window_min_generators,
+            core_compaction = core_compaction,
+            core_compaction_max_probes =
+                core_compaction_max_probes,
+            gb_engine = gb_engine,
+            stage_budget_seconds = stage_budget_seconds,
+            progress = progress)
+    catch err
+        err isa BoundedProbeBudgetExceeded ? nothing : rethrow()
+    end
+    if hit !== nothing &&
+       hit.method == "bounded_gb" &&
+       hit.degBound !== nothing &&
+       modular_support_prime != 0 &&
+       length(hit.indices) >= modular_support_min_generators
+        original_indices = collect(Int, hit.indices)
+        modular_started = time()
+        progress === nothing ||
+            progress(
+                "attempt_modular_support", Int(hit.degBound),
+                length(original_indices), Int(hit.s), 0.0)
+        local_support = try
+            _modular_membership_support(
+                system.ring,
+                system.generators[original_indices],
+                system.bubble, Int(hit.s), Int(hit.degBound);
+                prime = modular_support_prime)
+        catch
+            nothing
+        end
+        GC.gc(true)
+        if local_support !== nothing &&
+           length(local_support) < length(original_indices)
+            proposed_indices = original_indices[local_support]
+            progress === nothing ||
+                progress(
+                    "done_modular_support", Int(hit.degBound),
+                    length(proposed_indices), Int(hit.s),
+                    time() - modular_started)
+            recheck_started = time()
+            progress === nothing ||
+                progress(
+                    "attempt_modular_exact_recheck", Int(hit.degBound),
+                    length(proposed_indices), Int(hit.s), 0.0)
+            exact_s = try
+                _bounded_membership_probe_with_deadline(
+                    system.ring,
+                    system.generators[proposed_indices],
+                    system.bubble, Int(hit.s), Int(hit.degBound),
+                    gb_engine, stage_deadline)
+            catch
+                nothing
+            end
+            progress === nothing ||
+                progress(
+                    exact_s === nothing ?
+                    "failed_modular_exact_recheck" :
+                    "done_modular_exact_recheck",
+                    Int(hit.degBound), length(proposed_indices),
+                    exact_s, time() - recheck_started)
+            if exact_s !== nothing
+                hit = merge(
+                    hit,
+                    (
+                        s = Int(exact_s),
+                        selected = length(proposed_indices),
+                        indices = proposed_indices,
+                        core_compaction =
+                            "modular_support_exact_recheck",
+                        core_compaction_probes = 1,
+                        modular_support_prime =
+                            modular_support_prime,
+                        modular_support_input =
+                            length(original_indices)))
+            end
+        else
+            progress === nothing ||
+                progress(
+                    "failed_modular_support", Int(hit.degBound),
+                    length(original_indices), Int(hit.s),
+                    time() - modular_started)
+        end
+    end
+    if hit === nothing && exact_stage_budget_seconds > 0
+        exact_s = try
+            _exact_membership_probe_isolated(
+                system.ring, system.generators,
+                system.bubble, smax, gb_engine,
+                exact_stage_budget_seconds)
+        catch err
+            err isa ExactProbeBudgetExceeded ? nothing : rethrow()
+        end
+        if exact_s !== nothing
+            hit = (
+                degBound = nothing,
+                s = exact_s,
+                selected = length(system.generators),
+                total = length(system.generators),
+                indices = collect(eachindex(system.generators)),
+                method = "exact_unbounded_gb",
+                core_compaction = "none",
+                core_compaction_probes = 0)
+        end
+    end
+    (
+        certified = hit !== nothing,
+        hit = hit,
+        reason = hit === nothing ?
+            "complete transformed ideal has no membership candidate" :
+            "complete transformed localized ideal has an exact membership candidate")
+end
+
+"""Search for exact membership certificates on every structurally surviving branch.
+
+This routine is a proposer only.  A degree-bound miss or an operational deadline
+has no mathematical meaning; callers must continue to the general exact route.
+On a hit, the returned generator indices and power merely make certificate
+extraction deterministic.  Admission later reconstructs the branch from `N` and
+checks the complete cofactor identity without Singular or a search bound.
+"""
+function toric_branch_membership_candidates(
+        analysis;
+        degree_bounds = (2, 3, 4, 6, 8),
+        smax::Int = 16,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        search_strategy::String = "geometric_prefix",
+        window_size::Int = 4096,
+        window_min_generators::Int = 32768,
+        gb_engine::String = BOUNDED_GB_ENGINE,
+        stage_budget_seconds::Int = 0,
+        exact_stage_budget_seconds::Int = 0)
+    exact_stage_budget_seconds >= 0 ||
+        error("toric exact proposer budget must be nonnegative")
+    branches = analysis.branches
+    toric = analysis.toric
+    expected_branch_count = toric.inconsistent ? 1 :
+        1 << length(branches.branch_variables)
+    length(branches.branches) == expected_branch_count ||
+        return (
+            certified = false,
+            hits = Dict{String,Any}(),
+            reason = "structural branch partition is not materialized")
+    survivors = [row for row in branches.branches if !row.closed]
+    hits = Dict{String,Any}()
+    deadline =
+        stage_budget_seconds == 0 ?
+        nothing : time() + stage_budget_seconds
+    for row in survivors
+        system = _toric_branch_singular_system(toric, row)
+        remaining_budget = if deadline === nothing
+            0
+        else
+            remaining = ceil(Int, deadline - time())
+            remaining > 0 ||
+                throw(BoundedProbeBudgetExceeded(stage_budget_seconds))
+            remaining
+        end
+        hit = try
+            bounded_membership_candidate(
+                system.ring, system.generators;
+                bub = system.bubble,
+                smax = smax,
+                degree_bounds = degree_bounds,
+                generator_core_strategy = generator_core_strategy,
+                generator_core_threshold = generator_core_threshold,
+                search_strategy = search_strategy,
+                window_size = window_size,
+                window_min_generators = window_min_generators,
+                gb_engine = gb_engine,
+                stage_budget_seconds = remaining_budget)
+        catch err
+            err isa BoundedProbeBudgetExceeded ? nothing : rethrow()
+        end
+        if hit === nothing && exact_stage_budget_seconds > 0
+            exact_s = try
+                _exact_membership_probe_isolated(
+                    system.ring, system.generators,
+                    system.bubble, smax, gb_engine,
+                    exact_stage_budget_seconds)
+            catch err
+                err isa ExactProbeBudgetExceeded ? nothing : rethrow()
+            end
+            if exact_s !== nothing
+                hit = (
+                    degBound = nothing,
+                    s = exact_s,
+                    selected = length(system.generators),
+                    total = length(system.generators),
+                    indices = collect(eachindex(system.generators)),
+                    method = "exact_unbounded_gb",
+                    core_compaction = "none",
+                    core_compaction_probes = 0)
+            end
+        end
+        hit === nothing &&
+            return (
+                certified = false,
+                hits = hits,
+                reason = "a structurally surviving branch has no bounded membership candidate")
+        hits[row.mask] = hit
+    end
+    (
+        certified = true,
+        hits = hits,
+        reason = isempty(survivors) ?
+            "no structural branch survives" :
+            "every structural survivor has an exact membership candidate")
+end
+
+"""Materialize exact, self-contained witness documents for surviving branches."""
+function _toric_branch_membership_documents(
+        analysis, candidates;
+        smax::Int = 16,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        gb_engine::String = BOUNDED_GB_ENGINE)
+    survivors = [row for row in analysis.branches.branches if !row.closed]
+    expected_masks = Set(row.mask for row in survivors)
+    observed_masks = Set(String(mask) for mask in keys(candidates.hits))
+    candidates.certified && observed_masks == expected_masks ||
+        error("toric branch membership candidates do not cover every survivor")
+    documents = Any[]
+    for branch in survivors
+        system = _toric_branch_singular_system(
+            analysis.toric, branch)
+        hit = candidates.hits[branch.mask]
+        nested = mktemp() do witness_path, handle
+            close(handle)
+            emit_empty(
+                witness_path, system.ring, system.generators;
+                bub = system.bubble,
+                smax = max(smax, Int(hit.s)),
+                system = "toric_branch_localized",
+                degBound = hit.degBound === nothing ?
+                    nothing : Int(hit.degBound),
+                generator_core_strategy = generator_core_strategy,
+                generator_core_threshold = generator_core_threshold,
+                exact_core = collect(Int, hit.indices),
+                exact_power = Int(hit.s),
+                bounded_gb_engine = gb_engine,
+                gens_sha256_override =
+                    _toric_sparse_stream_generators_sha(
+                        system.presentation.gens),
+                context_extra = Dict{String,Any}(
+                    "branch_mask" => branch.mask,
+                    "branch_normalization" =>
+                        "zero_substitution_then_unit_content@v1",
+                    "branch_unit_indices" =>
+                        sort!(collect(system.presentation.units))))
+            JSON.parsefile(witness_path)
+        end
+        push!(documents, Dict{String,Any}(
+            "mask" => branch.mask,
+            "normalization" =>
+                "zero_substitution_then_unit_content@v1",
+            "unit_indices" =>
+                sort!(collect(system.presentation.units)),
+            "witness" => nested))
+    end
+    documents
+end
+
+"""Materialize one exact witness for the complete transformed localized ideal."""
+function _toric_global_membership_document(
+        analysis, candidate;
+        smax::Int = 16,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        gb_engine::String = BOUNDED_GB_ENGINE,
+        progress = (_event, _details) -> nothing)
+    candidate.certified && candidate.hit !== nothing ||
+        error("global toric membership candidate is not certified")
+    progress(
+        "singular_system_start",
+        (generators = length(analysis.toric.gens),))
+    system = _toric_global_singular_system(analysis.toric)
+    progress(
+        "singular_system_done",
+        (generators = length(system.generators),
+         variables = system.nvars))
+    hit = candidate.hit
+    progress(
+        "native_generator_hash_start",
+        (generators = length(analysis.toric.gens),))
+    generator_hash =
+        _toric_sparse_stream_generators_sha(
+            analysis.toric.gens)
+    progress(
+        "native_generator_hash_done",
+        (generators = length(analysis.toric.gens),))
+    mktemp() do witness_path, handle
+        close(handle)
+        progress(
+            "cofactor_emit_start",
+            (selected = length(hit.indices), power = Int(hit.s)))
+        emit_empty(
+            witness_path, system.ring, system.generators;
+            bub = system.bubble,
+            smax = max(smax, Int(hit.s)),
+            system = "toric_global_localized",
+            degBound = hit.degBound === nothing ?
+                nothing : Int(hit.degBound),
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            exact_core = collect(Int, hit.indices),
+            exact_power = Int(hit.s),
+            bounded_gb_engine = gb_engine,
+            gens_sha256_override = generator_hash,
+            context_extra = Dict{String,Any}(
+                "normalization" =>
+                    "complete_toric_localized_ideal@v1",
+                "unit_indices" =>
+                    sort!(collect(system.units))))
+        progress(
+            "cofactor_emit_done",
+            (selected = length(hit.indices), power = Int(hit.s)))
+        JSON.parsefile(witness_path)
+    end
 end
 
 """Canonical compact record of a recomputable exact toric branch analysis."""
@@ -999,17 +2186,31 @@ end
 The artifact carries only a validated presolve trace and a compact recomputable
 analysis.  Replay rebuilds the original pentagon generators from N, validates
 every trace step, reconstructs all F-block determinants independently, and
-reruns the Smith/branch checker.  No Groebner engine or profiler output is
-trusted.
+reruns the Smith/branch checker.  Version 2 may additionally carry exact
+localized-ideal membership identities for branches not closed by character
+arithmetic alone.  Those identities are checked against independently rebuilt,
+canonically normalized branch ideals; no Groebner engine, degree bound, or
+profiler output is trusted.
 """
 function emit_toric_branch_empty(
         path; red, trace, kept, units, keys, labels, unit, Nc,
         gauge_complement,
         transform_limit::Int = Solve.TORIC_SNF_TRANSFORM_LIMIT,
+        full_snf_entry_limit::Int =
+            Solve.TORIC_SNF_FULL_ENTRY_LIMIT,
         max_branch_variables::Int = Solve.TORIC_MAX_BRANCH_VARIABLES,
-        analysis = nothing)
+        analysis = nothing,
+        membership_candidates = nothing,
+        global_membership_candidate = nothing,
+        witness_smax::Int = 16,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        bounded_gb_engine::String = BOUNDED_GB_ENGINE,
+        progress = (_event, _details) -> nothing)
     transform_limit == Solve.TORIC_SNF_TRANSFORM_LIMIT ||
         error("unsupported toric Smith-transform policy")
+    full_snf_entry_limit == Solve.TORIC_SNF_FULL_ENTRY_LIMIT ||
+        error("unsupported toric full-Smith presentation policy")
     0 <= max_branch_variables <= Solve.TORIC_MAX_BRANCH_VARIABLES ||
         error("toric branch limit is outside the released checker bound")
     fixed = Solve.c4_gauge_basis(
@@ -1019,9 +2220,42 @@ function emit_toric_branch_empty(
             red, trace, kept, length(keys), units,
             keys, labels, unit, Nc;
             transform_limit = transform_limit,
+            full_snf_entry_limit = full_snf_entry_limit,
             max_branch_variables = max_branch_variables))
-    analysis.certified ||
-        error("toric full-determinant analysis has a surviving branch")
+    use_global_membership =
+        !analysis.certified &&
+        global_membership_candidate !== nothing &&
+        global_membership_candidate.certified
+    membership_documents = if analysis.certified ||
+                              use_global_membership
+        Any[]
+    else
+        membership_candidates === nothing &&
+            error("toric full-determinant analysis has an unwitnessed surviving branch")
+        _toric_branch_membership_documents(
+            analysis, membership_candidates;
+            smax = witness_smax,
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            gb_engine = bounded_gb_engine)
+    end
+    global_membership_document =
+        use_global_membership ?
+        _toric_global_membership_document(
+            analysis, global_membership_candidate;
+            smax = witness_smax,
+            generator_core_strategy = generator_core_strategy,
+            generator_core_threshold = generator_core_threshold,
+            gb_engine = bounded_gb_engine,
+            progress = (
+                event, details) ->
+                progress("global_membership_" * event, details)) :
+        nothing
+    schema = analysis.certified ?
+             "toric-branch-witness@v1" :
+             use_global_membership ?
+             "toric-branch-witness@v3" :
+             "toric-branch-witness@v2"
     rows = [
         Dict{String,Any}(
             "variable" => i,
@@ -1046,27 +2280,49 @@ function emit_toric_branch_empty(
         "determinant_scope" =>
             "all_distinct_nontrivial_multiplicity_free_f_blocks",
         "smith_transform_limit" => transform_limit,
+        "smith_full_entry_limit" => full_snf_entry_limit,
         "max_branch_variables" => max_branch_variables)
+    schema == "toric-branch-witness@v2" &&
+        (context["branch_closure_policy"] =
+            "character_or_exact_localized_membership@v1")
+    schema == "toric-branch-witness@v3" &&
+        (context["branch_closure_policy"] =
+            "global_exact_localized_membership@v1")
     explicit_complement &&
         (context["gauge_complement_indices"] =
             sort!(collect(Int, gauge_complement)))
+    progress(
+        "analysis_document_start",
+        (localized_generators = length(analysis.localized.gens),
+         toric_generators = length(analysis.toric.gens)))
+    analysis_document = _toric_analysis_document(analysis)
+    progress(
+        "analysis_document_done",
+        (localized_generators = length(analysis.localized.gens),
+         toric_generators = length(analysis.toric.gens)))
     doc = Dict{String,Any}(
-        "schema" => "toric-branch-witness@v1",
+        "schema" => schema,
         "nvars" => length(kept),
         "context" => context,
-        "analysis" => _toric_analysis_document(analysis),
+        "analysis" => analysis_document,
         "claim" => Dict{String,Any}("kind" => "empty"))
-    _write(path, doc)
+    schema == "toric-branch-witness@v2" &&
+        (doc["branch_membership_witnesses"] =
+            membership_documents)
+    schema == "toric-branch-witness@v3" &&
+        (doc["toric_global_membership_witness"] =
+            global_membership_document)
+    progress("artifact_write_start", (schema = schema,))
+    reference = _write(path, doc)
+    progress("artifact_write_done", (schema = schema,))
+    reference
 end
 
-"""Emit a vdim witness for the Rabinowitsch presentation of a presolve-localized positive
-pentagon slice.  The reduced generators and localization factors are not trusted payload: replay
-reconstructs both from N plus the exact elimination trace, then rebuilds every inverse equation
-before checking the Groebner certificate and standard-monomial count."""
-function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
-                             original_nvars::Int, gauge_fixed::Bool,
-                             reduced_nvars::Int, localization_factor_count::Int,
-                             anchor::Bool, gauge_complement = nothing)
+function _localized_rabinowitsch_context(
+        trace, kept, trace_units;
+        original_nvars::Int, gauge_fixed::Bool,
+        reduced_nvars::Int, localization_factor_count::Int,
+        anchor::Bool, gauge_complement = nothing)
     rows = [Dict{String,Any}("variable" => i, "expression" => ser_trace_poly(expr))
             for (i, expr) in trace]
     tsha = SHA.bytes2hex(SHA.sha256(Solve._cjson(rows)))
@@ -1087,9 +2343,69 @@ function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
     explicit &&
         (context["gauge_complement_indices"] =
             sort!(unique(collect(Int, gauge_complement))))
+    context
+end
+
+"""Emit a vdim witness for the Rabinowitsch presentation of a presolve-localized positive
+pentagon slice.  The reduced generators and localization factors are not trusted payload: replay
+reconstructs both from N plus the exact elimination trace, then rebuilds every inverse equation
+before checking the Groebner certificate and standard-monomial count."""
+function emit_localized_vdim(path, R, gens, claim; trace, kept, trace_units,
+                             original_nvars::Int, gauge_fixed::Bool,
+                             reduced_nvars::Int, localization_factor_count::Int,
+                             anchor::Bool, gauge_complement = nothing)
+    context = _localized_rabinowitsch_context(
+        trace, kept, trace_units;
+        original_nvars = original_nvars,
+        gauge_fixed = gauge_fixed,
+        reduced_nvars = reduced_nvars,
+        localization_factor_count = localization_factor_count,
+        anchor = anchor,
+        gauge_complement = gauge_complement)
     emit_gb(
         path, R, gens, claim; ordering = :degrevlex,
         system = "pentagon_localized_vdim", gauge_fixed = gauge_fixed,
+        context_extra = context)
+end
+
+"""Emit an EMPTY witness for the complete all-M1 Rabinowitsch presentation.
+
+This route is stronger and more exact than saturating only the product of kept
+M1 coordinates: replay propagates every original M1 condition through the
+elimination trace and reconstructs every inverse equation before checking the
+unit-ideal cofactor identity.
+"""
+function emit_localized_rabinowitsch_empty(
+        path, R, gens; trace, kept, trace_units,
+        original_nvars::Int, gauge_fixed::Bool,
+        reduced_nvars::Int, localization_factor_count::Int,
+        anchor::Bool, gauge_complement = nothing,
+        degBound = nothing,
+        generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
+        generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
+        exact_core = nothing,
+        bounded_gb_engine::String = BOUNDED_GB_ENGINE,
+        core_progress = nothing)
+    context = _localized_rabinowitsch_context(
+        trace, kept, trace_units;
+        original_nvars = original_nvars,
+        gauge_fixed = gauge_fixed,
+        reduced_nvars = reduced_nvars,
+        localization_factor_count = localization_factor_count,
+        anchor = anchor,
+        gauge_complement = gauge_complement)
+    emit_empty(
+        path, R, gens;
+        bub = one(R), smax = 0,
+        system = "pentagon_localized_rabinowitsch",
+        gauge_fixed = gauge_fixed,
+        degBound = degBound,
+        generator_core_strategy = generator_core_strategy,
+        generator_core_threshold = generator_core_threshold,
+        exact_core = exact_core,
+        exact_power = 0,
+        bounded_gb_engine = bounded_gb_engine,
+        core_progress = core_progress,
         context_extra = context)
 end
 
@@ -1603,14 +2919,31 @@ function _trace_candidates(p::LPoly{T}, i::Int, units::Set{Int}) where {T}
 end
 
 function _lsubst(p::LPoly{T}, i::Int, q::LPoly{T}) where {T}
-    out = _lzero(T, p.nv)
+    # Accumulate directly into one dictionary.  The algebraically equivalent
+    # `out += term * q^k` form copied the entire growing accumulator once per
+    # input term; across a long exact presolve trace that introduced a
+    # quadratic implementation cost unrelated to the verifier semantics.
+    out = Dict{LMono,T}()
+    powers = Dict{Int,LPoly{T}}(
+        0 => _lconst(p.nv, one(T)),
+        1 => q)
     for (m, c) in p.terms
         k = _lmexp(m, i)
         k >= 0 || return nothing
         rest = [(v, e) for (v, e) in m if v != i]
-        out += _lterm(p.nv, rest, c) * _lpoly_pow(q, k)
+        qpower = get!(powers, k) do
+            _lpoly_pow(q, k)
+        end
+        for (qm, qc) in qpower.terms
+            monomial = _lmmul(rest, qm)
+            coefficient =
+                get(out, monomial, zero(T)) + c * qc
+            iszero(coefficient) ?
+                delete!(out, monomial) :
+                (out[monomial] = coefficient)
+        end
     end
-    out
+    LPoly{T}(p.nv, out)
 end
 
 function _clear_laurent(p::LPoly{T}) where {T}
@@ -1782,12 +3115,189 @@ function _presolve_to_lpoly(
             for (monomial, coefficient) in p))
 end
 
+"""Replay every v2 membership closure against recomputed toric branches."""
+function _replay_toric_branch_membership_cover(doc, analysis)
+    checks = Dict{String,Any}()
+    out(ok) = (replayed = ok, checks = checks)
+    ctx = get(doc, "context", Dict())
+    checks["binding_branch_closure_policy"] =
+        get(ctx, "branch_closure_policy", "") ==
+        "character_or_exact_localized_membership@v1"
+    checks["binding_branch_closure_policy"] || return out(false)
+
+    rows = get(doc, "branch_membership_witnesses", Any[])
+    survivors = [
+        branch for branch in analysis.branches.branches
+        if !branch.closed]
+    expected_masks = Set(branch.mask for branch in survivors)
+    observed_masks = try
+        String[row["mask"] for row in rows]
+    catch
+        String[]
+    end
+    checks["binding_branch_membership_partition"] =
+        length(observed_masks) == length(unique(observed_masks)) &&
+        Set(observed_masks) == expected_masks
+    checks["binding_branch_membership_partition"] ||
+        return out(false)
+
+    branch_by_mask = Dict(branch.mask => branch for branch in survivors)
+    replays = Any[]
+    all_replayed = true
+    for row in rows
+        mask = String(row["mask"])
+        branch = branch_by_mask[mask]
+        presentation = try
+            Solve._toric_branch_presentation(
+                analysis.toric,
+                branch.zero_variables,
+                branch.nonzero_variables)
+        catch
+            all_replayed = false
+            push!(replays, Dict{String,Any}(
+                "mask" => mask, "replayed" => false,
+                "checks" => Dict{String,Any}(
+                    "binding_branch_presentation" => false)))
+            continue
+        end
+        metadata_ok =
+            get(row, "normalization", "") ==
+                "zero_substitution_then_unit_content@v1" &&
+            try
+                Int.(row["unit_indices"]) ==
+                    sort!(collect(presentation.units))
+            catch
+                false
+            end
+        nested = get(row, "witness", Dict())
+        nested_context = get(nested, "context", Dict())
+        nested_scope_ok =
+            get(nested, "schema", "") == "witness@v1" &&
+            get(nested_context, "system", "") ==
+                "toric_branch_localized" &&
+            get(nested_context, "branch_mask", "") == mask &&
+            get(nested_context, "branch_normalization", "") ==
+                "zero_substitution_then_unit_content@v1" &&
+            try
+                Int.(nested_context["branch_unit_indices"]) ==
+                    sort!(collect(presentation.units))
+            catch
+                false
+            end
+        branch_replay = if metadata_ok && nested_scope_ok
+            generators = [
+                _presolve_to_lpoly(p, presentation.nvars)
+                for p in presentation.gens]
+            one_q = one(Rational{BigInt})
+            expected_bubble = prod(
+                (_lvar(presentation.nvars, i, one_q)
+                 for i in sort!(collect(presentation.units)));
+                init = _lconst(presentation.nvars, one_q))
+            try
+                _replay_empty_laurent(
+                    nested, generators;
+                    expected_bub = expected_bubble)
+            catch
+                Dict{String,Any}(
+                    "replayed" => false,
+                    "checks" => Dict{String,Any}(
+                        "cofactor_identity_bub_s" => false))
+            end
+        else
+            Dict{String,Any}(
+                "replayed" => false,
+                "checks" => Dict{String,Any}(
+                    "binding_branch_metadata" => metadata_ok,
+                    "binding_branch_witness_scope" =>
+                        nested_scope_ok))
+        end
+        branch_replay["mask"] = mask
+        branch_replay["checks"]["binding_branch_metadata"] =
+            metadata_ok
+        branch_replay["checks"]["binding_branch_witness_scope"] =
+            nested_scope_ok
+        all_replayed &= get(branch_replay, "replayed", false)
+        push!(replays, branch_replay)
+    end
+    checks["branch_membership_replays"] = replays
+    checks["all_surviving_branches_membership_closed"] =
+        all_replayed && length(rows) == length(survivors)
+    out(checks["all_surviving_branches_membership_closed"])
+end
+
+"""Replay a v3 identity on the complete transformed toric localization."""
+function _replay_toric_global_membership(doc, analysis)
+    checks = Dict{String,Any}()
+    out(ok) = (replayed = ok, checks = checks)
+    ctx = get(doc, "context", Dict())
+    checks["binding_branch_closure_policy"] =
+        get(ctx, "branch_closure_policy", "") ==
+        "global_exact_localized_membership@v1"
+    checks["binding_branch_closure_policy"] || return out(false)
+
+    nested = get(
+        doc, "toric_global_membership_witness", Dict())
+    nested_context = get(nested, "context", Dict())
+    expected_units = sort!(collect(analysis.toric.units))
+    checks["binding_global_membership_scope"] =
+        get(nested, "schema", "") == "witness@v1" &&
+        get(nested_context, "system", "") ==
+            "toric_global_localized" &&
+        get(nested_context, "normalization", "") ==
+            "complete_toric_localized_ideal@v1" &&
+        try
+            Int.(nested_context["unit_indices"]) ==
+                expected_units
+        catch
+            false
+        end
+    checks["binding_global_membership_scope"] ||
+        return out(false)
+
+    generators = [
+        _presolve_to_lpoly(p, analysis.toric.nvars)
+        for p in analysis.toric.gens]
+    one_q = one(Rational{BigInt})
+    expected_bubble = prod(
+        (_lvar(analysis.toric.nvars, i, one_q)
+         for i in expected_units);
+        init = _lconst(analysis.toric.nvars, one_q))
+    replay = try
+        _replay_empty_laurent(
+            nested, generators;
+            expected_bub = expected_bubble)
+    catch
+        Dict{String,Any}(
+            "replayed" => false,
+            "checks" => Dict{String,Any}(
+                "cofactor_identity_bub_s" => false))
+    end
+    checks["global_membership_replay"] = replay
+    checks["global_localized_ideal_closed"] =
+        get(replay, "replayed", false)
+    out(checks["global_localized_ideal_closed"])
+end
+
 """Independent reconstruction for the toric full-determinant witness route."""
-function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
+function _replay_toric_branch_pentagon(
+        doc, labels, unit, Nc;
+        progress = (_event, _details) -> nothing)
+    replay_started = time()
+    report(event, details = NamedTuple()) =
+        progress(
+            event,
+            merge(
+                details,
+                (elapsed_seconds =
+                    round(time() - replay_started; digits = 3),)))
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
+    schema = String(get(doc, "schema", ""))
     checks["binding_schema"] =
-        get(doc, "schema", "") == "toric-branch-witness@v1"
+        schema in (
+            "toric-branch-witness@v1",
+            "toric-branch-witness@v2",
+            "toric-branch-witness@v3")
     checks["binding_claim_kind"] =
         get(get(doc, "claim", Dict()), "kind", "") == "empty"
     (checks["binding_schema"] && checks["binding_claim_kind"]) ||
@@ -1805,6 +3315,10 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
     checks["binding_toric_policy"] =
         get(ctx, "smith_transform_limit", 0) ==
             Solve.TORIC_SNF_TRANSFORM_LIMIT &&
+        get(
+            ctx, "smith_full_entry_limit",
+            Solve.TORIC_SNF_FULL_ENTRY_LIMIT) ==
+            Solve.TORIC_SNF_FULL_ENTRY_LIMIT &&
         0 <= get(ctx, "max_branch_variables", -1) <=
             Solve.TORIC_MAX_BRANCH_VARIABLES
     all(checks[key] for key in (
@@ -1842,6 +3356,7 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
           isempty(gauge_complement) &&
           !haskey(ctx, "gauge_complement_indices")))
     checks["binding_gauge_scope"] || return out(false)
+    report("pentagon_rebuild_start")
     keys, original_nvars, _, _, generators = try
         _pentagon_laurent(
             labels, unit, Nc, true;
@@ -1851,6 +3366,10 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
         checks["binding_gauge_scope"] = false
         return out(false)
     end
+    report(
+        "pentagon_rebuild_done",
+        (generators = length(generators),
+         variables = original_nvars))
     checks["binding_original_nvars"] =
         original_nvars == Int(get(ctx, "original_nvars", -1))
     checks["binding_original_nvars"] || return out(false)
@@ -1924,8 +3443,11 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
             end
         end
     end
+    report(
+        "trace_replay_start",
+        (steps = length(trace), generators = length(generators)))
     trace_exact = true
-    for (variable, expression) in trace
+    for (trace_index, (variable, expression)) in enumerate(trace)
         if !(1 <= variable <= original_nvars) ||
            any(_lmexp(monomial, variable) != 0
                for monomial in Base.keys(expression.terms))
@@ -1978,9 +3500,16 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
         end
         trace_exact || break
         empty!(occurrence[variable])
+        if trace_index % 100 == 0 ||
+           trace_index == length(trace)
+            report(
+                "trace_replay_progress",
+                (completed = trace_index, total = length(trace)))
+        end
     end
     checks["trace_exact"] = trace_exact
     trace_exact || return out(false)
+    report("trace_replay_done", (steps = length(trace),))
 
     compact_laurent = LPoly{Rational{BigInt}}[]
     for generator in current
@@ -1993,7 +3522,12 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
             push!(compact_laurent, compact_generator)
     end
     compact = _lpoly_to_presolve.(compact_laurent)
+    report(
+        "compact_reduced_done",
+        (generators = length(compact),
+         terms = sum(length, compact; init = 0)))
 
+    report("m1_conditions_start")
     m1_laurent = try
         _localized_m1_conditions(
             trace, kept, original_nvars,
@@ -2004,14 +3538,27 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
     end
     checks["binding_m1_conditions"] = true
     m1_conditions = _lpoly_to_presolve.(m1_laurent)
+    report(
+        "m1_conditions_done",
+        (conditions = length(m1_conditions),
+         terms = sum(length, m1_conditions; init = 0)))
 
+    report("determinant_build_start")
     determinant_data = Solve._toric_associator_determinants(
         keys, labels, unit, Nc)
+    report(
+        "determinant_build_done",
+        (determinants = length(determinant_data.polynomials),
+         terms = sum(length, determinant_data.polynomials; init = 0)))
     determinant_laurent = [
         _presolve_to_lpoly(p, original_nvars)
         for p in determinant_data.polynomials]
     determinant_trace_ok = true
-    for (variable, expression) in trace
+    report(
+        "determinant_trace_start",
+        (steps = length(trace),
+         determinants = length(determinant_laurent)))
+    for (trace_index, (variable, expression)) in enumerate(trace)
         for i in eachindex(determinant_laurent)
             determinant = determinant_laurent[i]
             variable in _dense_vars(determinant) || continue
@@ -2024,6 +3571,12 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
             determinant_laurent[i] = substituted
         end
         determinant_trace_ok || break
+        if trace_index % 100 == 0 ||
+           trace_index == length(trace)
+            report(
+                "determinant_trace_progress",
+                (completed = trace_index, total = length(trace)))
+        end
     end
     checks["determinant_trace_exact"] = determinant_trace_ok
     determinant_trace_ok || return out(false)
@@ -2041,15 +3594,27 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
     end
     checks["determinant_count"] =
         length(determinant_conditions)
+    report(
+        "determinant_trace_done",
+        (determinants = length(determinant_conditions),
+         terms = sum(length, determinant_conditions; init = 0)))
 
     remap = Dict(old => new for (new, old) in enumerate(kept))
     base_units = Set(
         remap[i] for i in kept if i in mathematical_units)
+    report("toric_recompute_start")
     core = Solve._toric_full_determinant_from_compact(
         compact, m1_conditions, determinant_conditions,
         base_units, length(kept);
         transform_limit = Int(ctx["smith_transform_limit"]),
-        max_branch_variables = Int(ctx["max_branch_variables"]))
+        full_snf_entry_limit = Int(get(
+            ctx, "smith_full_entry_limit",
+            Solve.TORIC_SNF_FULL_ENTRY_LIMIT)),
+        max_branch_variables = Int(ctx["max_branch_variables"]),
+        progress = (
+            event, details) ->
+            report("toric_" * event, details))
+    report("toric_recompute_done")
     analysis = merge(
         core, (determinants = determinant_data,))
     recomputed = _toric_analysis_document(analysis)
@@ -2057,7 +3622,26 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
         Solve._cjson(recomputed) ==
         Solve._cjson(get(doc, "analysis", Dict()))
     checks["binding_analysis"] || return out(false)
+    report("analysis_binding_done")
     branches = analysis.branches
+    if schema == "toric-branch-witness@v3"
+        # A single identity in the complete transformed localization closes
+        # every value of every nonunit coordinate simultaneously.  No
+        # exponential zero/nonzero branch set is asserted or materialized.
+        global_membership =
+            _replay_toric_global_membership(doc, analysis)
+        report(
+            "global_membership_replay_done",
+            (replayed = global_membership.replayed,))
+        merge!(checks, global_membership.checks)
+        checks["branch_partition_exhaustive"] = false
+        checks["binding_branch_membership_partition"] = true
+        checks["all_surviving_branches_membership_closed"] =
+            global_membership.replayed
+        checks["all_branches_closed"] =
+            global_membership.replayed
+        return out(global_membership.replayed)
+    end
     expected_masks = if analysis.toric.inconsistent
         Set([""])
     else
@@ -2076,8 +3660,26 @@ function _replay_toric_branch_pentagon(doc, labels, unit, Nc)
         branches.certified &&
         branches.survivors == 0 &&
         all(row.closed for row in branches.branches)
-    out(checks["branch_partition_exhaustive"] &&
-        checks["all_branches_closed"])
+    if schema == "toric-branch-witness@v1"
+        checks["binding_branch_closure_policy"] =
+            !haskey(ctx, "branch_closure_policy") &&
+            !haskey(doc, "branch_membership_witnesses")
+        checks["binding_branch_membership_partition"] = true
+        checks["all_surviving_branches_membership_closed"] =
+            branches.survivors == 0
+        return out(checks["branch_partition_exhaustive"] &&
+                   checks["binding_branch_closure_policy"] &&
+                   checks["all_branches_closed"])
+    end
+    membership = _replay_toric_branch_membership_cover(
+        doc, analysis)
+    merge!(checks, membership.checks)
+    checks["all_branches_closed"] =
+        checks["branch_partition_exhaustive"] &&
+        membership.replayed &&
+        branches.closed + branches.survivors ==
+            length(branches.branches)
+    out(checks["all_branches_closed"])
 end
 
 function _replay_localized_pentagon(doc, labels, unit, Nc)
@@ -2085,9 +3687,15 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}("replayed" => ok, "checks" => checks)
     system = String(get(ctx, "system", ""))
-    localized_vdim = system == "pentagon_localized_vdim"
+    localized_rabinowitsch =
+        system in (
+            "pentagon_localized_vdim",
+            "pentagon_localized_rabinowitsch")
     checks["binding_localized_system"] =
-        system in ("pentagon_localized", "pentagon_localized_vdim")
+        system in (
+            "pentagon_localized",
+            "pentagon_localized_vdim",
+            "pentagon_localized_rabinowitsch")
     checks["binding_localized_system"] || return out(false)
     gauge_fixed = Bool(ctx["gauge_fixed"])
     gauge_mode = String(get(ctx, "gauge_mode",
@@ -2104,7 +3712,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
         gauge_mode != "c4_m1_complement" || !isempty(gauge_complement)
     checks["binding_gauge_basis"] || return out(false)
     checks["binding_original_nvars"] = (nv == Int(ctx["original_nvars"]))
-    checks["binding_reduced_nvars"] = localized_vdim ?
+    checks["binding_reduced_nvars"] = localized_rabinowitsch ?
         (Int(ctx["reduced_nvars"]) == length(ctx["kept_indices"])) :
         (Int(doc["nvars"]) == length(ctx["kept_indices"]))
     (checks["binding_original_nvars"] && checks["binding_reduced_nvars"]) || return out(false)
@@ -2217,7 +3825,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc)
     for (j, i) in enumerate(kept)
         i in units && (lambda *= _lvar(reduced_nv, j, one_q))
     end
-    if localized_vdim
+    if localized_rabinowitsch
         checks["binding_field"] = get(doc, "coeff_field", nothing) == "QQ"
         checks["binding_localization_model"] =
             get(ctx, "localization_model", "") == "rabinowitsch_factors@v1"
@@ -2383,13 +3991,18 @@ N ALONE: rebuilds the generators from (labels, unit, Nc) via the shared builder,
 pivot variable for strata witnesses, rebuilds the bubble product independently, and runs the
 check chain.  Returns the verdict Dict; "replayed" => true flips the claim's trust annotation
 from "engine: Singular" to "replayed: SparsePolys"."""
-function replay_pentagon(path::String, labels, unit, Nc)
+function replay_pentagon(
+        path::String, labels, unit, Nc;
+        progress = (_event, _details) -> nothing)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
     get(ctx, "system", "") == "pentagon_toric_full_determinant" &&
         return _replay_toric_branch_pentagon(
-            doc, labels, unit, Nc)
-    get(ctx, "system", "") in ("pentagon_localized", "pentagon_localized_vdim") &&
+            doc, labels, unit, Nc; progress = progress)
+    get(ctx, "system", "") in (
+            "pentagon_localized",
+            "pentagon_localized_vdim",
+            "pentagon_localized_rabinowitsch") &&
         return _replay_localized_pentagon(doc, labels, unit, Nc)
     if get(ctx, "system", "") in ("strata", "strata_product") &&
        get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"

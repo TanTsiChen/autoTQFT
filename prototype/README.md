@@ -84,7 +84,9 @@ profile predicates, the topological data and the record model — are what matte
 The two online external databases and the local Kac external database are
 validation inputs, never production dependencies. Raw corpora, the Kac
 archive/executable, and the full Kac source/derived captures live in the
-separate external-data workspace. Configure them with `ANYONWIKI_DIR`,
+separate external-data workspace. Follow the
+[installation and operation runbook](../docs/INSTALL_AND_OPERATE.md), then
+configure them with `ANYONWIKI_DIR`,
 `GANNONHOEHN_DIR`, `KAC_ARCHIVE`, `KAC_BIN`, `KAC_SOURCE_CAPTURE`, and
 `KAC_VALIDATION_DERIVED`; none of their absolute paths is committed.
 

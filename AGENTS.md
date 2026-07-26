@@ -117,9 +117,13 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 The repo commits CONTRACTS, never machines: no interpreter path, venv/conda name, or host
 detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.local`
 (sourced by the gate script when present — ops meets it via ship -> suites; may export
-`AUTOTQFT_PYTHON`).
+`AUTOTQFT_PYTHON`). The authoritative install, migration, support, and run-mode
+procedure is [docs/INSTALL_AND_OPERATE.md](docs/INSTALL_AND_OPERATE.md);
+the committed `.autotqft/*.example` files are the portable configuration
+templates.
 
-- Python: `python3` from PATH (or `AUTOTQFT_PYTHON`); prototype suites are stdlib+sympy.
+- Python: CPython 3.12.x through `AUTOTQFT_PYTHON`; exact Python dependencies
+  are pinned in `requirements.txt`.
 - Julia exact core: `prototype/jl` (Manifest-pinned; deps = Singular/Nemo/Hecke, not full
   Oscar). `JULIA_BIN`, `JULIA_VERIFY_PROJECT`, `JULIA_SYSIMAGE` (see
   `prototype/jl/latest_sysimage.sh`). A package sysimage is machine-local: the
@@ -138,7 +142,9 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   annex; migration copies the bytes and changes env paths, never expected
   hashes. The portable package/check contract is
   [sources/README.md](sources/README.md). Production runs leave every
-  external-source variable unset (the five firewalls, ROADMAP section 2).
+  external-source variable unset (six variables, mechanically checked by the
+  `production` environment profile; this is the source-variable enforcement of
+  the five conceptual firewalls in ROADMAP section 2).
 - Lean lane: `prototype/lean` (lake, toolchain-pinned).
 - There is deliberately no TODO.md; coordination = docs/ROADMAP.md + the tasks/
   ledger (STATUS.md = finer phase history).
@@ -165,8 +171,10 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
   ruling + details in docs/design/agent-system.md). This FIFO kernel is not yet
   the intended main-agent controller; its action contract and guarded
   nomination path are tracked separately.
-- One-command contributor check (any harness, any model):
-  `python3 prototype/ops.py conformance`
+- Environment availability:
+  `"$AUTOTQFT_PYTHON" scripts/check_environment.py core|theory|production|external|formal`
+- Full closure audit (includes the intentionally fail-closed coverage audit;
+  not an installation check): `"$AUTOTQFT_PYTHON" prototype/ops.py conformance`
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`

@@ -35,7 +35,9 @@ theory execution policy is in the
 
 ## Before changing code or data
 
-Read the [project principles](docs/PROJECT_CONSTITUTION.md), the relevant
+Install and select the intended run profile through the
+[installation and operation runbook](docs/INSTALL_AND_OPERATE.md). Read the
+[project principles](docs/PROJECT_CONSTITUTION.md), the relevant
 scientific or system overview, and only the detailed document that owns your
 task. Check the [roadmap](docs/ROADMAP.md) for current ordering and
 dependencies ([Project Status](STATUS.md) retains finer phase history).
@@ -64,8 +66,13 @@ check:
 ```
 
 Agent harnesses of ANY vendor start at [AGENTS.md](AGENTS.md) (CLAUDE.md is a pointer to
-it), run `./scripts/install_githooks.sh` once (vendor-neutral commit/push gates), and can
-check everything with one command: `python3 prototype/ops.py conformance`.
+it) and run `./scripts/install_githooks.sh` once (vendor-neutral commit/push gates).
+Environment availability is checked independently:
+
+```bash
+"$AUTOTQFT_PYTHON" scripts/check_environment.py core
+"$AUTOTQFT_PYTHON" scripts/check_environment.py theory
+```
 
 Before any push, run the shared gate (every push entrance — the native git
 pre-push hook, the agent-harness hook and `ops.py ship` — runs this same
@@ -80,8 +87,13 @@ The content scan is incremental against a verified frontier; a scanner-rule
 change or a missing frontier forces the cold full rescan automatically, and CI
 re-runs the full `privacy_scan.sh all` audit weekly.
 
-CI runs the same privacy test and scan. A passing repository check establishes
-only that the declared engineering checks passed.
+`"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is the broader closure audit and includes
+the NO-LEAK coverage audit. It may therefore remain red during a named,
+honestly incomplete theory stage; it is not an installation-health command.
+
+CI runs the same privacy test and scan. It does not install or exercise the
+scientific Python/Julia stack. A passing repository check establishes only
+that the declared engineering checks passed.
 
 ## Commit policy
 
@@ -120,7 +132,7 @@ by the harness hook and by `ops.py ship`) is the only machinery in the path.
 - `proposals/` — the agent inbox (non-canonical by design).
 - `schema/` — machine-readable schema stubs and examples (draft, not released).
 - `scripts/` — the privacy lint + its test, the task-ledger CLI, the dashboard,
-  the native git hooks and the pre-push gate.
+  the environment checker, the native git hooks and the pre-push gate.
 - root — the landing `README.md`, `AGENTS.md` (router; `CLAUDE.md` points to
   it), `STATUS.md`, `PROJECT_CONTINUITY.md` and this guide.
 

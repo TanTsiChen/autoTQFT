@@ -15,7 +15,10 @@ Rules that bind you (owners in AGENTS.md):
   minimal-slice reflexes); the most capable tool wins, dependency weight is not an axis.
 - Guarded data trees are written by their committed writers only; if a writer is wrong,
   fix the writer and re-run it — never hand-edit its output.
-- `python3 prototype/ops.py conformance` green before any ship; ship serializes commits.
+- Require the applicable environment profile and `./scripts/prepush_suites.sh`
+  to pass before any ship; ship serializes commits. `prototype/ops.py
+  conformance` additionally reports the fail-closed coverage audit and may be
+  red only for the exact named gaps in the current roadmap.
 - Rule evolution (scanner rules, gate semantics, contracts) is batched, documented in the
   commit message, and reported to the lead — never silent.
 - Generated adapter files are never edited by hand; edit harness/profiles/ and regenerate.

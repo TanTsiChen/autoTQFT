@@ -94,8 +94,9 @@ Silent suppression is forbidden; a debt entry is a documented decision.
 ## CI
 
 CI checks out full reachable history, checks shell syntax, runs the privacy-rule
-test and scans the repository. The workflow is intentionally short and should
-remain easy to inspect.
+test, and scans the repository. It does not install or exercise the scientific
+Python/Julia stack. The workflow is intentionally short and should remain easy
+to inspect.
 
 ## Project continuity and current state
 

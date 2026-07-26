@@ -16,8 +16,8 @@ Method:
    subjects for "N/N"-shaped claims.
 2. Reproduce each claim mechanically (python one-liners over kb/objects/*.json, kb/events.jsonl,
    kb/spine/, rings/*.json, prototype/fixtures/*.json; run
-   `python3 prototype/coverage_audit.py --json /tmp/cov.json` and read it). Environment:
-   `python3` from PATH (machine-local setup, if any, is in gitignored `.autotqft/env.local`).
+   `"$AUTOTQFT_PYTHON" prototype/coverage_audit.py --json /tmp/cov.json` and read it). Environment:
+   the configured `AUTOTQFT_PYTHON` from gitignored `.autotqft/env.local`.
    Write scratch only to /tmp, never into the repo.
 3. Classify every claim: MATCH (reproduces exactly) / EVOLVED (a point-in-time checkpoint the
    append-only KB has legitimately grown past — cite the event/commit that moved it) /

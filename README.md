@@ -64,6 +64,7 @@ status and todo. The [project status](STATUS.md) retains finer phase history.
 
 ## Start here
 
+- [Install, configure, and run the repository](docs/INSTALL_AND_OPERATE.md)
 - [Project principles](docs/PROJECT_CONSTITUTION.md)
 - [Roadmap: stages, current status and next work](docs/ROADMAP.md);
   [project status](STATUS.md) holds finer phase history
@@ -99,8 +100,10 @@ canonical trees.
 
 ## Repository checks
 
-Run the shared pre-push gate (privacy self-test, incremental content scan
-against the verified frontier, and the focused `prototype/` suites):
+First validate the intended local run mode with the
+[installation runbook](docs/INSTALL_AND_OPERATE.md). Then run the shared
+pre-push gate (privacy self-test, incremental content scan against the verified
+frontier, and the focused `prototype/` suites):
 
 ```bash
 ./scripts/prepush_suites.sh

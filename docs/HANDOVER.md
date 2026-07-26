@@ -403,8 +403,10 @@ was paid for with a concrete mistake where not.
 
 ## 5. First week protocol (suggested)
 
-1. Boot per AGENTS.md; run `python3 prototype/ops.py conformance`; run the
-   R3_001 smoke ring.
+1. Boot per AGENTS.md and the
+   [install runbook](INSTALL_AND_OPERATE.md); require green `theory` and
+   pre-push checks, inspect `prototype/ops.py conformance` without hiding its
+   currently named coverage gaps, and run the R3_001 smoke ring.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.

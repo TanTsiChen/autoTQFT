@@ -65,6 +65,11 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - Input: JSON specs from `../export_spec.py` (Python recognition → {rat} | {minpoly, re, im} per symbol).
 
 ## Setup (once)
+
+The authoritative end-to-end environment and migration procedure is
+[`docs/INSTALL_AND_OPERATE.md`](../../docs/INSTALL_AND_OPERATE.md). The focused
+Julia instantiation command is:
+
 ```
 julia --project=. -e 'using Pkg; Pkg.instantiate()'   # fetches the pinned Nemo/Hecke/JSON
 ```

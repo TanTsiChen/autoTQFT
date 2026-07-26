@@ -17,6 +17,8 @@ echo "suite: privacy self-test"
 ./scripts/test_privacy_scan.sh
 echo "suite: privacy scan (incremental, verified frontier)"
 ./scripts/privacy_scan.sh incremental
+echo "suite: check_environment_test.py"
+"$PY" scripts/check_environment_test.py
 cd prototype
 for t in db_schema_test.py kb_ingest_test.py kb_validity_test.py \
          fusion_realization_test.py completeness_semantics_test.py \

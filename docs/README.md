@@ -14,6 +14,7 @@ dynamic scientific state will come from structured records and generated views.
 
 | Question | Start here |
 |---|---|
+| How do I install, configure, migrate, or run autoTQFT? | [Install and operate](INSTALL_AND_OPERATE.md) |
 | What is autoTQFT trying to discover? | [Scientific overview](SCIENCE_OVERVIEW.md) |
 | What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
@@ -51,7 +52,8 @@ dynamic scientific state will come from structured records and generated views.
   [write-integrity notes](WRITE_PROTOCOL_AND_INTEGRITY.md). Characterization
   and construction-lineage migration additionally reads the
   [focused split design](design/characterization-and-construction-lineage.md).
-- Repository and release work: Contributing, then
+- Repository and release work:
+  [installation and operation](INSTALL_AND_OPERATE.md), Contributing, then
   [repository governance](REPOSITORY_GOVERNANCE.md),
   [privacy policy](PRIVACY_AND_INFORMATION_POLICY.md), and the relevant
   executable runbook.
@@ -85,9 +87,11 @@ summarize it briefly and link to its owner, but should not redefine it.
 Current prose authority is routed explicitly: the Constitution owns project
 principles; the Roadmap owns the stage map and current coordination; Project
 Status retains finer phase history; the Documentation guide owns writing
-conventions; Repository
+conventions; the Install-and-operate runbook owns local environment and
+run-mode configuration; Repository
 Governance owns commit and push policy; the Privacy policy owns the repository
-scanner's claim; and Project Continuity owns accepted working experience. The Credibility grading
+scanner's claim; and Project Continuity owns accepted working experience. The
+Credibility grading
 draft holds the current *design* of the `VERIFIED`-label mechanism, not released
 authority. Decision records own the rationale for a choice, not its normative
 content. Exploratory drafts own no released semantics.
@@ -102,6 +106,7 @@ content. Exploratory drafts own no released semantics.
 ### Active foundation and policy
 
 - [design maturity baseline](DESIGN_BASELINE.md)
+- [installation and operation](INSTALL_AND_OPERATE.md)
 - [privacy and information policy](PRIVACY_AND_INFORMATION_POLICY.md)
 - [repository governance](REPOSITORY_GOVERNANCE.md)
 

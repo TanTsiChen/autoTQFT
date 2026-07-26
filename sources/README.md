@@ -27,7 +27,9 @@ review. The blind product DB never contains any of it.
 
 ## Configure
 
-Set machine-local paths in the gitignored permanent environment:
+Follow the [installation and operation runbook](../docs/INSTALL_AND_OPERATE.md),
+copy `.autotqft/env.validation.local.example` to its ignored local name, and
+set these machine-local paths there:
 
 ```text
 ANYONWIKI_DIR

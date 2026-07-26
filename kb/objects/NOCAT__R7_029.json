@@ -1,11 +1,119 @@
 {
  "classification": {
-  "detail": "pentagon ideal inconsistent (Singular dim = -1): this based ring admits NO categorification (definitive theorem)",
+  "detail": "global no-completion certificate replayed: this based ring admits no categorification in the declared scope",
   "profile": "fusion_cat@v1",
   "type": "no_categorification"
  },
  "gauge_class": null,
- "grades": {},
+ "grades": {
+  "no_categorification": {
+   "m1": [
+    "2|2|3|3|1|3",
+    "2|2|4|4|1|4",
+    "2|2|5|5|1|5",
+    "2|2|6|6|1|7",
+    "2|3|3|1|3|2",
+    "2|3|3|6|3|7",
+    "2|4|4|1|4|2",
+    "2|4|5|6|4|7",
+    "2|5|4|6|5|7",
+    "2|5|5|1|5|2",
+    "2|6|2|6|7|7",
+    "2|6|3|3|7|3",
+    "2|6|4|5|7|5",
+    "2|6|5|4|7|4",
+    "2|6|6|1|7|2",
+    "2|6|7|2|7|1",
+    "3|2|2|3|3|1",
+    "3|2|6|3|3|7",
+    "3|3|2|6|7|3",
+    "3|3|6|1|7|3",
+    "3|3|6|6|1|3",
+    "3|3|7|1|6|3",
+    "3|4|2|5|5|4",
+    "3|4|4|1|4|3",
+    "3|4|4|6|5|3",
+    "3|4|5|1|5|3",
+    "3|4|5|6|4|3",
+    "3|4|6|4|5|5",
+    "3|4|6|5|4|5",
+    "3|4|7|4|5|5",
+    "3|5|4|1|4|3",
+    "3|5|4|6|5|3",
+    "3|5|5|1|5|3",
+    "3|6|3|1|3|3",
+    "3|6|4|4|3|5",
+    "3|6|5|4|3|4",
+    "4|2|2|4|4|1",
+    "4|2|6|5|4|7",
+    "4|3|4|1|4|4",
+    "4|3|4|6|5|5",
+    "4|3|5|1|5|4",
+    "4|3|6|4|5|3",
+    "4|4|5|1|5|4",
+    "4|4|5|6|4|5",
+    "4|5|3|1|3|4",
+    "4|5|3|6|3|5",
+    "4|5|4|1|4|4",
+    "4|5|4|6|5|5",
+    "4|5|5|1|5|4",
+    "4|5|5|6|4|5"
+   ],
+   "m1_pivots": 50,
+   "pivots": 53,
+   "replayed": true,
+   "route": "gauge_slice_plus_strata",
+   "scope": "all_categorifications",
+   "slice_witness": {
+    "file": "nocat/slice_empty.json",
+    "kind": "empty",
+    "replayed": true,
+    "sha256": "d218fc2a6784b551ba8b98629fe03dec4cbecb8b6773cab61833991994e17b12"
+   },
+   "strata": [
+    "3|4|4|3|4|1",
+    "4|4|4|4|1|4",
+    "5|5|5|5|1|5"
+   ],
+   "strata_pivots": 3,
+   "strata_witnesses": [
+    {
+     "file": "nocat/strata_pivot127.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "eb473c3d491a9615522fa1f32a5eb1395dc9e3a2baf03dc290fbc324207056f2"
+    },
+    {
+     "file": "nocat/strata_pivot320.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "4851bbcecda55f6eecca77a3c9ad6459193f74b2a15e7f5c18f6a9d780d19185"
+    },
+    {
+     "file": "nocat/strata_pivot808.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "a95a50eb5341d9fdadef0ecfa040da7b6a9aced433d568b7913ef9aee742aa9e"
+    }
+   ]
+  }
+ },
+ "history": [
+  {
+   "changed": [
+    "classification",
+    "grades.no_categorification",
+    "window",
+    "provenance.proof_artifact"
+   ],
+   "run": {
+    "artifact": "ring_result.json",
+    "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+    "sha256": "8b0cb2cca9f6c9e7b64535ee986fa671d0ff6b45dbf17a22ac466375595e4839"
+   },
+   "seq": 72
+  }
+ ],
  "id": "NOCAT:R7_029",
  "payload": {
   "object": {
@@ -460,22 +568,27 @@
  "payload_sha256": "2801e5113018ac5781b9fb370fa199bddd7302c1b6ffc066bfac98a388a40696",
  "phase": "debug",
  "provenance": {
-  "f_r_origin": "none"
+  "f_r_origin": "none",
+  "proof_artifact": {
+   "artifact": "ring_result.json",
+   "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+   "sha256": "8b0cb2cca9f6c9e7b64535ee986fa671d0ff6b45dbf17a22ac466375595e4839"
+  }
  },
  "schema": "kb-entry@v2",
  "spine_id": null,
  "window": {
   "engine": {
    "pin": "prototype/jl Project+Manifest",
-   "stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline"
+   "stack": "Solve + Witness replay via ring_pipeline"
   },
   "reach": {
    "budget_s": 3600.0,
-   "completeness": "engine",
+   "completeness": "witnessed",
    "outcome": "full",
    "rung": "fusion_cat"
   },
-  "ruleset": "autotqft-rules@0.1",
+  "ruleset": "autotqft-rules@0.2",
   "scope_caveats": [
    "multiplicity-free",
    "skeletal"

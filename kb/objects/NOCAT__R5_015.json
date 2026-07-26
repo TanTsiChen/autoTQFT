@@ -1,11 +1,70 @@
 {
  "classification": {
-  "detail": "pentagon ideal inconsistent (Singular dim = -1): this based ring admits NO categorification (definitive theorem)",
+  "detail": "global no-completion certificate replayed: this based ring admits no categorification in the declared scope",
   "profile": "fusion_cat@v1",
   "type": "no_categorification"
  },
  "gauge_class": null,
- "grades": {},
+ "grades": {
+  "no_categorification": {
+   "m1": [
+    "2|2|3|3|1|3",
+    "2|2|4|4|1|5",
+    "2|3|3|1|3|2",
+    "2|3|3|4|3|5",
+    "2|4|2|4|5|5",
+    "2|4|3|3|5|3",
+    "2|4|4|1|5|2",
+    "2|4|5|2|5|1",
+    "3|2|2|3|3|1",
+    "3|2|4|3|3|5",
+    "3|3|2|4|5|3",
+    "3|3|4|1|5|3",
+    "3|3|4|4|1|3",
+    "3|3|5|1|4|3",
+    "3|4|3|1|3|3"
+   ],
+   "m1_pivots": 15,
+   "pivots": 16,
+   "replayed": true,
+   "route": "gauge_slice_plus_strata",
+   "scope": "all_categorifications",
+   "slice_witness": {
+    "file": "nocat/slice_empty.json",
+    "kind": "empty",
+    "replayed": true,
+    "sha256": "2c40bb3b788406acc32585aafe8f634abe6a10b02cd59999c25bfa8e733921de"
+   },
+   "strata": [
+    "3|3|3|3|1|3"
+   ],
+   "strata_pivots": 1,
+   "strata_witnesses": [
+    {
+     "file": "nocat/strata_pivot38.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "79ad18fed982f9912263e1f003f917ba62ff232c6b3147a75dcccbf50bf3bb55"
+    }
+   ]
+  }
+ },
+ "history": [
+  {
+   "changed": [
+    "classification",
+    "grades.no_categorification",
+    "window",
+    "provenance.proof_artifact"
+   ],
+   "run": {
+    "artifact": "ring_result.json",
+    "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+    "sha256": "c34ae00d96f3bb980365fb304a6175af23d3a7d430b6e53444e9ff7ed850e996"
+   },
+   "seq": 60
+  }
+ ],
  "id": "NOCAT:R5_015",
  "payload": {
   "object": {
@@ -200,22 +259,27 @@
  "payload_sha256": "6a1fcd8fb43056c0527f3eac621e27a8774d080ee253ecb7e7bdf42d9c0d4b19",
  "phase": "debug",
  "provenance": {
-  "f_r_origin": "none"
+  "f_r_origin": "none",
+  "proof_artifact": {
+   "artifact": "ring_result.json",
+   "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+   "sha256": "c34ae00d96f3bb980365fb304a6175af23d3a7d430b6e53444e9ff7ed850e996"
+  }
  },
  "schema": "kb-entry@v2",
  "spine_id": null,
  "window": {
   "engine": {
    "pin": "prototype/jl Project+Manifest",
-   "stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline"
+   "stack": "Solve + Witness replay via ring_pipeline"
   },
   "reach": {
-   "budget_s": 900.0,
-   "completeness": "engine",
+   "budget_s": 3600.0,
+   "completeness": "witnessed",
    "outcome": "full",
    "rung": "fusion_cat"
   },
-  "ruleset": "autotqft-rules@0.1",
+  "ruleset": "autotqft-rules@0.2",
   "scope_caveats": [
    "multiplicity-free",
    "skeletal"

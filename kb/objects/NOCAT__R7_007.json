@@ -1,11 +1,147 @@
 {
  "classification": {
-  "detail": "pentagon ideal inconsistent (Singular dim = -1): this based ring admits NO categorification (definitive theorem)",
+  "detail": "global no-completion certificate replayed: this based ring admits no categorification in the declared scope",
   "profile": "fusion_cat@v1",
   "type": "no_categorification"
  },
  "gauge_class": null,
- "grades": {},
+ "grades": {
+  "no_categorification": {
+   "m1": [
+    "2|2|3|3|1|7",
+    "2|2|4|4|1|6",
+    "2|2|5|5|1|5",
+    "2|3|2|3|7|7",
+    "2|3|3|2|7|1",
+    "2|3|3|3|7|7",
+    "2|3|3|4|7|6",
+    "2|3|4|3|7|7",
+    "2|3|4|5|7|5",
+    "2|3|5|4|7|6",
+    "2|3|5|5|7|5",
+    "2|3|5|6|7|4",
+    "2|3|6|5|7|5",
+    "2|3|6|7|7|3",
+    "2|3|7|1|7|2",
+    "2|3|7|6|7|4",
+    "2|3|7|7|7|3",
+    "2|4|2|4|6|6",
+    "2|4|3|3|6|7",
+    "2|4|3|5|6|5",
+    "2|4|4|2|6|1",
+    "2|4|4|4|6|6",
+    "2|4|4|6|6|4",
+    "2|4|5|3|6|7",
+    "2|4|5|5|6|5",
+    "2|4|5|7|6|3",
+    "2|4|6|1|6|2",
+    "2|4|6|4|6|6",
+    "2|4|6|6|6|4",
+    "2|4|7|5|6|5",
+    "2|4|7|7|6|3",
+    "2|5|3|4|5|6",
+    "2|5|4|3|5|7",
+    "2|5|5|1|5|2",
+    "2|5|5|3|5|7",
+    "2|5|5|4|5|6",
+    "2|5|6|3|5|7",
+    "2|5|7|4|5|6",
+    "3|2|2|3|7|1",
+    "3|2|3|2|7|7",
+    "3|2|3|3|7|7",
+    "3|2|3|4|7|7",
+    "3|2|4|3|7|6",
+    "3|2|4|5|7|6",
+    "3|2|5|4|7|5",
+    "3|3|2|4|6|7",
+    "3|3|3|5|6|6",
+    "3|3|4|2|6|7",
+    "3|3|4|5|7|5",
+    "3|3|4|6|6|5",
+    "3|3|5|3|6|6",
+    "3|3|5|7|6|4",
+    "3|3|6|1|6|3",
+    "3|3|6|4|6|5",
+    "3|3|7|5|6|4",
+    "3|4|2|5|5|6",
+    "3|4|3|2|7|7",
+    "3|4|3|5|5|5",
+    "3|4|3|6|5|5",
+    "3|4|4|7|5|4",
+    "3|4|5|1|5|3",
+    "3|4|5|3|5|7",
+    "3|4|5|5|7|5",
+    "3|4|6|3|5|6",
+    "3|4|7|1|7|3",
+    "3|4|7|4|5|5",
+    "3|4|7|5|5|5",
+    "3|5|5|4|5|7",
+    "4|2|4|4|6|6",
+    "5|2|4|5|5|6",
+    "5|3|4|5|5|7"
+   ],
+   "m1_pivots": 71,
+   "pivots": 75,
+   "replayed": true,
+   "route": "gauge_slice_plus_strata",
+   "scope": "all_categorifications",
+   "slice_witness": {
+    "file": "nocat/slice_empty.json",
+    "kind": "empty",
+    "replayed": true,
+    "sha256": "462e9f11abb36d2cb2d26200718fd13ea7ff7750f3e11af506d23df1e2c50b23"
+   },
+   "strata": [
+    "3|3|4|4|1|5",
+    "3|6|6|3|3|1",
+    "6|6|6|6|1|6",
+    "7|7|7|7|1|7"
+   ],
+   "strata_pivots": 4,
+   "strata_witnesses": [
+    {
+     "file": "nocat/strata_pivot113.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "cf6c0e18ebafd28883abcb73b69d5aae2d4a43e4971f67d62114646a202b4181"
+    },
+    {
+     "file": "nocat/strata_pivot314.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "4db665790d0b213fa3618d9027581ac3d9abdf6761eed1598af977a307acb6a4"
+    },
+    {
+     "file": "nocat/strata_pivot1517.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "140efa5d2945575404b0ee6e122eacd1bd2767a88557c6a3228a7eca99c73949"
+    },
+    {
+     "file": "nocat/strata_pivot1880.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "5dc41972ecf485cefbcabd70d75edfa536852c6cdca7d07f10d2fbd979917567"
+    }
+   ]
+  }
+ },
+ "history": [
+  {
+   "changed": [
+    "classification",
+    "grades.no_categorification",
+    "window",
+    "provenance.proof_artifact"
+   ],
+   "run": {
+    "artifact": "ring_result.json",
+    "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+    "sha256": "752370e04d9347eb2b7b0ecc8ff6b7fbacc950df539ed1c6c74c26b565f9d465"
+   },
+   "seq": 68
+  }
+ ],
  "id": "NOCAT:R7_007",
  "payload": {
   "object": {
@@ -592,22 +728,27 @@
  "payload_sha256": "0a2378adbbe4d2accca71e16ddcd1c05a21a32de0c1a771c6564551f28e7e9f5",
  "phase": "debug",
  "provenance": {
-  "f_r_origin": "none"
+  "f_r_origin": "none",
+  "proof_artifact": {
+   "artifact": "ring_result.json",
+   "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+   "sha256": "752370e04d9347eb2b7b0ecc8ff6b7fbacc950df539ed1c6c74c26b565f9d465"
+  }
  },
  "schema": "kb-entry@v2",
  "spine_id": null,
  "window": {
   "engine": {
    "pin": "prototype/jl Project+Manifest",
-   "stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline"
+   "stack": "Solve + Witness replay via ring_pipeline"
   },
   "reach": {
    "budget_s": 3600.0,
-   "completeness": "engine",
+   "completeness": "witnessed",
    "outcome": "full",
    "rung": "fusion_cat"
   },
-  "ruleset": "autotqft-rules@0.1",
+  "ruleset": "autotqft-rules@0.2",
   "scope_caveats": [
    "multiplicity-free",
    "skeletal"

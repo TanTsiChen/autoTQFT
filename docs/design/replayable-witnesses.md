@@ -177,6 +177,9 @@ search-tree exhaustion is a different proof obligation.
   by `QQ` recheck, materialized-versus-streamed hash equality, durable replay, and tamper
   rejection. The real `R7_029` artifact reconstructs 73 determinants and a 12,491-generator
   transformed localized ideal, then replays one 23-support identity plus all three gauge strata.
+  In the formal C4 campaign, its first attempt crossed the soft 8 GiB pressure envelope and made
+  no scientific claim; a same-snapshot 10 GiB resume emitted the replayed artifact. The complete
+  18-active-plus-six-invalidated barrier then passed before `autotqft-rules@0.2` harvest.
   A concrete exact `R6_013` fusion category is verified directly as a further
   negative control against false NOCAT promotion. A separate constructive verifier rebuilds the
   entire `Rep(D(S3))` fusion table and its tensor-closed six-simple `R6_015` subcategory, providing

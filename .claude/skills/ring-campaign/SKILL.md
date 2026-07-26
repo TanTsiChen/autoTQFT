@@ -45,11 +45,13 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
   mathematical bound or a negative result. The corrected C4 v2 manifest currently uses 120,000
   pops after `R7_029` passed 100,000 before reaching its exact fixpoint; this is a calibrated
   operational value, never a permanent scientific cap.
-- C4 has 18 active targets plus six validity-bound invalidations. All active targets now have
-  individual exact closure evidence, including the pre-freeze `R6_035` v2 hybrid witness and
-  `R7_029` v3 global-localized-ideal witness. The next admissible action is still a newly frozen
-  18-target no-ingest campaign and one 18-plus-six validation barrier; pilots cannot be mixed
-  with the old frozen 16-row result for harvest.
+- C4 has 18 active targets plus six validity-bound invalidations. The formal frozen no-ingest
+  campaign first produced 17 replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029`
+  under the soft 8 GiB pressure envelope. A same-snapshot resume at 10 GiB reran only
+  `R7_029` and produced the eighteenth replayed `EMPTY`. The 18-plus-six whole-set barrier
+  passed, the single writer released `autotqft-rules@0.2`, and all 18 active KB entries were
+  upgraded. The envelope change had no scientific meaning and changed neither the proposition
+  nor the proof-admission threshold.
 - In `toric-branch-witness@v3`, `branch_partition_exhaustive=false` is intentional: the replayer
   checks one exact identity in the complete transformed localized ideal instead of claiming an
   exponential branch table. Finite-field support is proposal-only; exact `QQ` re-solving and

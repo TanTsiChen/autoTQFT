@@ -1,4 +1,5 @@
 """Focused process-group regression for the campaign operations layer."""
+import json
 import os
 import signal
 import subprocess
@@ -47,6 +48,23 @@ def main():
         else:
             raise AssertionError(
                 "invalid campaign resume resources were accepted")
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-progress-") as root:
+        run_dir = os.path.join(root, "run")
+        os.makedirs(run_dir)
+        log_path = os.path.join(root, "campaign.log")
+        with open(log_path, "w") as fh:
+            fh.writelines("R7_%03d.json  EMPTY\n" % i for i in range(36))
+        campaign = {
+            "run_dir": run_dir,
+            "log": log_path,
+            "n_items": 18,
+        }
+        with open(os.path.join(run_dir, "run_summary.json"), "w") as fh:
+            json.dump({"rows": [{"status": "EMPTY"} for _ in range(18)]}, fh)
+        assert ops._campaign_progress(campaign) == 18
+        os.remove(os.path.join(run_dir, "run_summary.json"))
+        assert ops._campaign_progress(campaign) == 18
 
     with tempfile.TemporaryDirectory(prefix="autotqft-ops-group-") as root:
         run_dir = os.path.join(root, "run")
@@ -104,7 +122,7 @@ def main():
                 os.killpg(proc.pid, signal.SIGKILL)
             if proc.poll() is None:
                 proc.wait(timeout=10)
-    print("ops_test: resume resources and exact process-group kill pass")
+    print("ops_test: resume resources, retry progress, and exact process-group kill pass")
 
 
 if __name__ == "__main__":

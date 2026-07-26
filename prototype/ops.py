@@ -180,6 +180,38 @@ def _terminate_campaign_group(campaign):
     return True
 
 
+def _campaign_progress(campaign):
+    """Return one current progress cardinality, never accumulated retry rows.
+
+    A resumed ring campaign appends to its human log, so counting every status
+    line makes one 18-item campaign appear as 36/18 after a single retry wave.
+    The machine-readable run summary is overwritten per wave and preserves the
+    campaign cardinality.  The capped log count remains a best-effort fallback
+    while a first wave is still running or for older campaign kinds.
+    """
+    total = campaign.get("n_items")
+    run_dir = campaign.get("run_dir")
+    if run_dir:
+        summary_path = os.path.join(run_dir, "run_summary.json")
+        try:
+            with open(summary_path) as fh:
+                rows = json.load(fh).get("rows")
+            if isinstance(rows, list):
+                progress = len(rows)
+                return min(progress, total) if isinstance(total, int) else progress
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    log_path = campaign.get("log")
+    if not log_path or not os.path.exists(log_path):
+        return None
+    try:
+        with open(log_path, errors="replace") as fh:
+            progress = sum("json  " in line for line in fh)
+    except OSError:
+        return None
+    return min(progress, total) if isinstance(total, int) else progress
+
+
 def _resume_pipeline_command(
         campaign, *, budget_override=None, jobs_override=None,
         mem_envelope_override=None):
@@ -293,11 +325,7 @@ def cmd_status(args):
     out = {"campaigns": [], "git": {}, "audit": None}
     for cid, c in sorted(reg["campaigns"].items()):
         live = _campaign_alive(c)
-        prog = None
-        logp = c.get("log")
-        if logp and os.path.exists(logp):
-            r = _sh(["grep", "-c", "json  ", logp])
-            prog = int(r.stdout.strip() or 0)
+        prog = _campaign_progress(c)
         out["campaigns"].append({"id": cid, "kind": c["kind"], "pid": c["pid"],
                                  "live": live, "snapshot": c["snapshot"],
                                  "verdicted": prog, "total": c.get("n_items")})

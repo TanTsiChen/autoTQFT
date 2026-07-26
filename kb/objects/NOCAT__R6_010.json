@@ -1,11 +1,124 @@
 {
  "classification": {
-  "detail": "pentagon ideal inconsistent (Singular dim = -1): this based ring admits NO categorification (definitive theorem)",
+  "detail": "global no-completion certificate replayed: this based ring admits no categorification in the declared scope",
   "profile": "fusion_cat@v1",
   "type": "no_categorification"
  },
  "gauge_class": null,
- "grades": {},
+ "grades": {
+  "no_categorification": {
+   "m1": [
+    "2|2|3|3|1|6",
+    "2|2|4|4|1|4",
+    "2|2|5|5|1|5",
+    "2|3|2|3|6|6",
+    "2|3|3|2|6|1",
+    "2|3|3|3|6|6",
+    "2|3|3|4|6|4",
+    "2|3|3|5|6|5",
+    "2|3|4|3|6|6",
+    "2|3|4|6|6|3",
+    "2|3|5|3|6|6",
+    "2|3|5|6|6|3",
+    "2|3|6|1|6|2",
+    "2|3|6|4|6|4",
+    "2|3|6|5|6|5",
+    "2|3|6|6|6|3",
+    "2|4|3|3|4|6",
+    "2|4|4|1|4|2",
+    "2|4|6|3|4|6",
+    "2|5|3|3|5|6",
+    "2|5|5|1|5|2",
+    "2|5|6|3|5|6",
+    "3|2|2|3|6|1",
+    "3|2|3|2|6|6",
+    "3|2|3|3|6|6",
+    "3|2|3|4|6|6",
+    "3|2|3|5|6|6",
+    "3|2|4|3|6|4",
+    "3|2|5|3|6|5",
+    "3|3|2|4|4|6",
+    "3|3|2|5|5|6",
+    "3|3|4|1|4|3",
+    "3|3|5|1|5|3",
+    "3|4|3|1|3|3",
+    "3|4|6|1|6|3",
+    "3|5|3|1|3|3",
+    "3|5|6|1|6|3",
+    "4|4|4|5|5|5",
+    "4|4|5|1|5|4",
+    "4|4|5|4|5|5",
+    "4|5|4|1|4|4"
+   ],
+   "m1_pivots": 41,
+   "pivots": 46,
+   "replayed": true,
+   "route": "gauge_slice_plus_strata",
+   "scope": "all_categorifications",
+   "slice_witness": {
+    "file": "nocat/slice_empty.json",
+    "kind": "empty",
+    "replayed": true,
+    "sha256": "fe4adf1277c3238280eb1f25620b6eb777100d623fe439b1d83f090edd4c9ba9"
+   },
+   "strata": [
+    "3|3|4|4|1|3",
+    "3|3|5|5|1|3",
+    "4|4|5|5|1|5",
+    "4|5|5|4|4|1",
+    "6|6|6|6|1|6"
+   ],
+   "strata_pivots": 5,
+   "strata_witnesses": [
+    {
+     "file": "nocat/strata_pivot95.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "bfff5b6af6c26557041fa175bfb5c355973a2d1e3f9e677ece2ccf36ce83db77"
+    },
+    {
+     "file": "nocat/strata_pivot111.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "57ca4963d9de2335c3268ccd25dd10bc2a5b8becbdd8d348a2f79a045f81687f"
+    },
+    {
+     "file": "nocat/strata_pivot374.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "04a3b5d7e0b421f23e73f632927940f8aa2d4c46ec3d64d053c54511fffdb323"
+    },
+    {
+     "file": "nocat/strata_pivot404.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "f68f7b88b7ee03ffa2dc6fc1dbbad4b5f2197f636b8f43d6c58d6eb0a4815481"
+    },
+    {
+     "file": "nocat/strata_pivot853.json",
+     "kind": "empty",
+     "replayed": true,
+     "sha256": "88a468459641ebf435f3650254388d911cdad04434fa0a2923a39b03c6cf2e72"
+    }
+   ]
+  }
+ },
+ "history": [
+  {
+   "changed": [
+    "classification",
+    "grades.no_categorification",
+    "window",
+    "provenance.proof_artifact"
+   ],
+   "run": {
+    "artifact": "ring_result.json",
+    "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+    "sha256": "c32f4f511c21bd447a876d7002c95edf1403d1dcb401fd8904f9a2eec8d4ecbb"
+   },
+   "seq": 62
+  }
+ ],
  "id": "NOCAT:R6_010",
  "payload": {
   "object": {
@@ -399,22 +512,27 @@
  "payload_sha256": "21621c155264d641ee6628dcda5c111805f9c7c2929ed30eb88a3a31a3ae4023",
  "phase": "debug",
  "provenance": {
-  "f_r_origin": "none"
+  "f_r_origin": "none",
+  "proof_artifact": {
+   "artifact": "ring_result.json",
+   "note": "ring_pipeline single-ring artifact (ring_result@v2)",
+   "sha256": "c32f4f511c21bd447a876d7002c95edf1403d1dcb401fd8904f9a2eec8d4ecbb"
+  }
  },
  "schema": "kb-entry@v2",
  "spine_id": null,
  "window": {
   "engine": {
    "pin": "prototype/jl Project+Manifest",
-   "stack": "Solve.solve_pentagon (Singular stdfglm) via ring_pipeline"
+   "stack": "Solve + Witness replay via ring_pipeline"
   },
   "reach": {
    "budget_s": 3600.0,
-   "completeness": "engine",
+   "completeness": "witnessed",
    "outcome": "full",
    "rung": "fusion_cat"
   },
-  "ruleset": "autotqft-rules@0.1",
+  "ruleset": "autotqft-rules@0.2",
   "scope_caveats": [
    "multiplicity-free",
    "skeletal"

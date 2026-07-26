@@ -202,8 +202,9 @@ was paid for with a concrete mistake where not.
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
   replays); blind production harvested 14 rings incl. 12 historical engine-cited
-  NOCAT records. **C4 annotation (2026-07-24):** those records are candidates, not
-  definitive coverage, until globally re-certified under the ruled witness admission.
+  NOCAT records. **C4 closure (2026-07-26):** all 18 active historical NOCAT records
+  now have globally replayed admission under `autotqft-rules@0.2`; six false NOCAT
+  assertions are separately invalidated by exact positive evidence.
 - Agent system increments 1–3 (loop, supervision, audit kinds, theory-side
   campaign lifecycle as verb kinds).
 - W1 knife line: presolve knife landed and regression-gated; R6_012
@@ -229,14 +230,16 @@ was paid for with a concrete mistake where not.
   first against every Pentagon equation, supplying a sixth exact counterexample. The
   final `R7_029` diagnostic then proved the complete transformed localized ideal is the unit
   ideal through a replayed `toric-branch-witness@v3`; finite-field support reduction proposed 23
-  columns, but `QQ` re-solving and independent replay carry the proof. The soft-8-GiB no-ingest
-  pressure run finished in 123.72 seconds at 6.177 GiB peak child RSS. Thus all 18 active targets
-  have individual exact closure evidence, although only 16 belong to the old frozen run.
+  columns, but `QQ` re-solving and independent replay carry the proof. The formal frozen
+  campaign then produced 17 replayed `EMPTY` results plus an honest `MEM_BUDGET` for `R7_029`
+  when its worker tree crossed the soft 8 GiB envelope. Resuming that same snapshot at 10 GiB
+  reran only `R7_029` and produced the eighteenth replayed `EMPTY`; the resource change altered
+  neither the proposition nor the evidence threshold. The 18-plus-six whole-set barrier passed,
+  the single writer released `autotqft-rules@0.2`, and all 18 active KB entries were upgraded.
   The completeness audit also restores
   unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
-  fallback after bounded proposer misses. The corrected v2 partition is 18 active plus six
-  invalidated. The e52 snapshot is audit-only and cannot be harvested; the corrected manifest
-  must be frozen and rerun.
+  fallback after bounded proposer misses. The e52 snapshot remains audit-only; it was not used
+  for the controlled harvest.
 - Classifier semantics now separate intrinsic pseudo-unitarity from compatible
   unitarizability and stop bare non-pseudo-unitary `(N,F,R)` at the braided
   rung. Strict global braided completeness includes a joint `(F,R)` quotient.
@@ -248,37 +251,14 @@ was paid for with a concrete mistake where not.
   live contradictions resolved.
 
 **Not done (the authoritative order is ROADMAP §5):**
-- Freeze the completed audit snapshot. ADR 0018 accepts the full fusion-parent
-  pivotal/spherical plus braided-parent balanced/ribbon hierarchy. It also fixes
-  the multiplicity policy: a pinned rank-at-most-6 census determines
-  `m_external`; the current value 2 is provisional, and higher-cap discovery
-  windows follow external re-closure with no permanent finite ceiling.
-- **Superseded state (ledger T-ASYS4 seq 88):** localized EMPTY migration was a
-  registered open question. **C4 ruling (2026-07-24, seq 89):** global replay is
-  mandatory; the typed outcome, localized trace replayer, slice-plus-strata admission,
-  schema/ingest/spine gates, and regression test landed in the frozen C4 baseline
-  (`01c01c5`). The first frozen no-ingest wave later stopped fail-closed and performed no
-  harvest or ingest. The replacement repairs its large-core extraction and chart routing
-  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013`,
-  `R6_015`, `R6_026`, `R7_016`, `R7_027`, and `R7_038` are invalidated by exact positive evidence rather than forced
-  through an emptiness lane. The corrected v2 manifest remains the whole-set barrier: only after
-  all 18 active results, witness byte hashes, N payloads, and all six bound invalidations validate may
-  the single writer release
-  rules@0.2 and upgrade the active KB entries. Positive localized
-  R4/vdim has landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only
-  the main chart plus replayed empty strata, but the general full-ideal child-chart route for a
-  surviving lower stratum is a known completeness requirement, not an optional future
-  optimization. Implement and independently replay it before a clean full-database restart;
-  use a constructed exact survivor if the current corpus supplies none.
-- Freeze and run the corrected 18-target v2 no-ingest campaign and the governed positive-strata
-  replacement campaign. Validate each as a whole set before any controlled writer changes the KB;
-  the currently running e52 snapshot is diagnostic evidence only. In the corrected N-only
-  campaign, one exactly verified F-table returns the terminal, non-ingestible
-  `COUNTEREXAMPLE` status immediately: that is a complete refutation of NOCAT, not a claim to
-  have enumerated all F-symbols or braidings.
 - Implement the deterministic lower-stratum child-chart enumerator: solve the full chart ideal,
   replay the localized distinct count, extend through the exact presolve trace, verify every
-  F-table, and include all child outputs in the shared exact gauge/`Aut(N)` quotient.
+  F-table, and include all child outputs in the shared exact gauge/`Aut(N)` quotient. The current
+  corpus needed only the main chart plus replayed empty strata, but a surviving full-ideal child
+  chart is a general completeness requirement, not an optional optimization; use a constructed
+  exact survivor if the corpus supplies none.
+- Replace the governed positive-strata fixture with a complete no-ingest campaign result and
+  validate it as a whole set before its controlled writer changes governed state.
 - Close multiplicity-free braiding: squarefree/radical replay,
   coefficient-field homes and Hecke tier 2, strict joint quotient, then a
   validation-scale corrected R-spine mint.
@@ -309,13 +289,14 @@ was paid for with a concrete mistake where not.
   the Track-T DONE gate).
 
 **Watch items (things that bite):**
-- C4 now admits EMPTY only after global witness replay. Historical NOCAT files have no
-  such grade and deliberately make the coverage audit red until the re-certification
-  campaign upgrades or supersedes them. The ops verb snapshots `HEAD` (ignoring unrelated
-  worktree dirt) and refuses a manifest absent from that snapshot.
-- The current coverage baseline is RED with 344 audit-set leaks: 19 historical NOCAT proof
-  admissions plus 325 uncovered spine entries. Only 98/297 spines are current; 199 R-spines and
-  4848 otherwise uncovered entries are named-deferred under the corrected joint gauge ruleset.
+- C4 admits EMPTY only after global witness replay. The 18 active historical records now carry
+  that grade under `autotqft-rules@0.2`; future campaigns remain subject to the same admission.
+  The ops verb snapshots `HEAD` (ignoring unrelated worktree dirt) and refuses a manifest absent
+  from that snapshot.
+- The current coverage baseline is RED with 325 audit-set leaks, all uncovered spine entries.
+  All 18 historical NOCAT admissions are definitive. Only 98/297 spines are current; 199
+  R-spines and 4848 otherwise uncovered entries are named-deferred under the corrected joint
+  gauge ruleset.
   Never restore the historical 1012/5235 numerator by treating stale R IDs as evidence.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
   localized slice. `R6_003` required a separately replayed full-determinant toric route; the
@@ -371,8 +352,8 @@ was paid for with a concrete mistake where not.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.
-3. Pick up the queue at its head (the v2 C4 no-ingest whole-set campaign, then the governed
-   positive-strata replacement unless the lead
+3. Pick up the queue at its head (the full-ideal surviving child-chart implementation, then the
+   governed positive-strata replacement unless the lead
    redirects), and before the first substantive
    design exchange with the lead, re-read §3's collaboration discipline: one
    question at a time, pressure-test, no canon mid-discussion.

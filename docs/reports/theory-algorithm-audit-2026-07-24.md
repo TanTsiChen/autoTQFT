@@ -1,9 +1,10 @@
 # Theory algorithm audit before C4 recertification and clean-room restart
 
 Date: 2026-07-24; updated 2026-07-26
-Status: active replacement-snapshot gate; the `R7_029` exact transition diagnostic is closed,
-all 18 active targets now have individual exact closure evidence, and no harvest or database
-ingest has occurred. A newly frozen whole-set run and its 18-plus-six barrier remain mandatory.
+Status: C4 replacement campaign completed and harvested. All 18 active targets passed exact
+global replay under one frozen snapshot, all six historical false NOCAT assertions remain bound
+to exact positive invalidations, and `autotqft-rules@0.2` now governs the 18 upgraded entries.
+The next theory gate is general positive-F child-chart completeness, not a database restart.
 
 ## Decision
 
@@ -504,7 +505,7 @@ For every C4 `EMPTY`, the independent replayer:
 | Based-ring verification | Independent exact `O(n^5)` check | Small at ranks at most 9 and not a measured wall | Keep as the independent verifier |
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
-| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | The old frozen run supplied 16 replayed active `EMPTY` rows; pre-freeze pilots now close `R6_035` with v2 branch membership and `R7_029` with v3 global membership. Exact positive evidence invalidates the historical R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 NOCAT assertions | Freeze and run the corrected v2 partition: 18 active no-ingest targets plus all six bound invalidations; validate the whole set before any harvest |
+| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | **Complete for the historical C4 set:** one frozen run now has 18/18 replayed active `EMPTY` artifacts, while exact positive evidence invalidates R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 | Preserve the released barrier as a regression; move to the general positive child-chart lane |
 | Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata, but the general surviving-locus route is absent | Implement and independently replay the deterministic full-ideal child chart now, using a constructed exact survivor if necessary; then replace the governed strata fixture |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Bind the required child chart to its full ideal, trace, localized count, and shared exact quotient; pressure-test larger systems without making pressure success an admission rule |
@@ -523,9 +524,9 @@ obstruction and every current positive lower stratum has an audit emptiness rout
 still requires governed replacement evidence. Any new ring with a genuinely surviving lower
 stratum remains inadmissible until the child-chart lane closes it.
 
-## C4 launch gate
+## C4 launch and harvest gate (completed 2026-07-26)
 
-The replacement campaign may launch only after:
+The replacement campaign launched only after:
 
 - the active 18-target set and the exact `R6_013`, `R6_015`, `R6_026`, `R7_016`, `R7_027`, and `R7_038` invalidations form the complete, disjoint
   historical NOCAT partition;
@@ -536,14 +537,13 @@ The replacement campaign may launch only after:
 - code, manifest, tests, and this benchmark decision are committed;
 - the production compute phase remains no-ingest until the whole-set harvest barrier.
 
-The historical baseline at `01c01c5` and `c4_nocat_v1` remain audit references, but the first
-frozen wave proved that they are not the launch snapshot. The replacement candidate passes the
-C4, positive-completeness, witness-roundtrip, gate, and v2-checker suites; globally replays
-`R5_004`, `R6_010`, `R6_003`, and the pre-freeze `R6_035` and `R7_029` pilots; and binds all six
-historical corrections to exact positive evidence. The corrected `c4_nocat_v2` is the next
-launch manifest. It runs 18 active targets
-no-ingest and carries all six validity-bound exclusions through the whole-set barrier. The e52
-snapshot predates several current invalidations and is not harvestable.
+The historical baseline at `01c01c5`, `c4_nocat_v1`, and the e52 run remain audit references;
+none is the release snapshot. The corrected `c4_nocat_v2` campaign froze code, tests, validity
+events, and manifest together. Its first pass produced 17 `EMPTY` artifacts and one strictly
+operational `MEM_BUDGET` for `R7_029`; the same snapshot and run directory were resumed with a
+10 GiB soft envelope, skipped all 17 terminal artifacts, and recomputed only `R7_029`.
+The complete 18-artifact set then passed the 18-plus-six whole-set barrier. Only after that
+check did the committed writer release `autotqft-rules@0.2` and upgrade the 18 active entries.
 
 ## Positive-F gate
 
@@ -607,7 +607,7 @@ N-only pentagon/C4; positive F enumeration and completeness; ribbon-refinement a
 unitary profiles; hexagon completeness and classification; gauge/spine materialization; external
 object-level reconciliation; whole-set coverage and clean-room reports. Each layer is a barrier.
 
-## Current fail-closed coverage baseline
+## Post-C4 fail-closed coverage baseline
 
 After excluding historical R-spines minted with the inverted relative R character, the canonical
 audit reports:
@@ -615,12 +615,12 @@ audit reports:
 - 98 current F-spines and 199 named-deferred stale R-spines out of 297;
 - 387 definitively covered entries, 4848 named-deferred entries, and 325 unaccounted entries out
   of 5560;
-- 18 current historical NOCAT records without the required global proof admission; and
-- 343 total leaks across the audit's tracked sets.
+- all 18 current historical NOCAT records with definitive global proof admission; and
+- 325 remaining leaks, all in spine membership rather than C4 proof admission.
 
 The 4848 deferred entries include stale-R members and the already named rank-8 tail; they are not
-current equivalence evidence. The 343 total is an audit-set sum, not a count of distinct physical
-categories. This RED state is the scientifically correct restart baseline. The historical
+current equivalence evidence. The 325 total is an audit-set sum, not a count of distinct physical
+categories. This RED state is the scientifically correct post-C4 restart baseline. The historical
 1012/5235 membership numerator and GREEN report relied on stale R-spine evidence and may not be
 used for current closure.
 
@@ -634,8 +634,8 @@ missing result artifacts: `R6_035`, `R7_016`, `R7_027`, `R7_029`, and `R7_038`. 
 snapshot all five were operationally unresolved and supported no negative scientific conclusion.
 Subsequent exact work closed `R6_035`, invalidated the `R7_016`, `R7_027`, and `R7_038`
 assertions where exact positive evidence exists, and closed `R7_029` by an independently replayed
-global localized-ideal identity. These are individual pre-freeze conclusions, not a substitute
-for the new whole-set run.
+global localized-ideal identity. Those individual pre-freeze conclusions did not substitute for
+the later completed whole-set run.
 
 The run and its follow-up diagnostics changed the algorithm verdict in three ways:
 
@@ -729,20 +729,30 @@ case passed 100,000 pops before reaching its 851-elimination fixpoint. The numbe
 every prefix is exact and replayable, a stopped prefix must fall through to another exact route
 or remain unresolved, and neither 120,000 nor any future calibration is a theorem boundary.
 
-Consequently all 18 active C4 targets now have individual exact closure evidence: 16 from the
-old frozen run, plus the pre-freeze `R6_035` and `R7_029` pilots. This does **not** close the
-campaign barrier. Code, manifest, and tests must be frozen together; all 18 active targets must
-then run no-ingest under that one snapshot; and those artifacts plus all six validity-bound
-invalidations must validate as one complete, disjoint historical partition before any controlled
-harvest.
+The frozen replacement campaign supplied the required common-snapshot evidence. Its 8 GiB pass
+completed 17 targets but stopped `R7_029` at a measured 8.132 GiB with `MEM_BUDGET`; no
+`ring_result` or scientific verdict was emitted. Resuming the same snapshot and run directory
+with a 10 GiB soft envelope skipped the 17 terminal artifacts and completed only `R7_029` in
+153.04 seconds, with 62.47 seconds in certificate construction/replay and 7.839 GiB peak child
+RSS recorded by the driver. The proposition, algorithm, exact arithmetic, and replay contract
+were unchanged. This is the intended meaning of a soft reference profile: it motivates
+optimization and records pressure, but an honest resource retry is preferable to weakening the
+science.
+
+All 18 active artifacts then passed schema validation, exact payload binding, witness hashes,
+global scope, and independent replay exactly once. Together with the six validity-bound
+invalidation events they passed the complete, disjoint historical barrier. The controlled writer
+subsequently released `autotqft-rules@0.2` and upgraded all 18 active NOCAT entries. C4 is closed
+for this historical set; it does not close positive F-symbol enumeration or the clean-room
+database restart.
 
 ## Revised implementation order
 
-0. Finish this semantic audit, keep stale R-spines and external signature proxies quarantined,
-   run the full regression suite, and freeze one review snapshot. ADR 0018 accepts the full
+0. **Completed:** finish this semantic audit, keep stale R-spines and external signature proxies
+   quarantined, run the full regression suite, and freeze one review snapshot. ADR 0018 accepts the full
    refinement hierarchy and the no-permanent-cap multiplicity policy; the pinned source
    census, not the current provisional value 2, freezes the first multiplicity cap.
-1. Close the operational gaps exposed by the first corrected frozen run: retain its 16 replayed
+1. **Completed:** close the operational gaps exposed by the first corrected frozen run: retain its 16 replayed
    `EMPTY` results as audit evidence, keep resource exits scientifically non-semantic, isolate
    optional bounded probes from the general exact fallback,
    use the replayed hybrid branch certificate in place of the failed large-core
@@ -750,9 +760,8 @@ harvest.
    N-only audit stop explicitly at `COUNTEREXAMPLE` after its first exact-positive F-table
    verdict, without claiming global F completeness or entering the hexagon lane. The remaining
    `R7_029` transition diagnostic is now closed by the exact v3 global-membership route. Freeze a
-   new snapshot,
-   rerun all 18 active C4 targets no-ingest, validate the full 18-plus-six historical
-   partition, and only then perform the single controlled harvest.
+   new snapshot, rerun all 18 active C4 targets no-ingest, validate the full 18-plus-six
+   historical partition, and only then perform the single controlled harvest.
 2. Implement and independently replay the general full-ideal child-chart route, including
    cross-chart quotient evidence; do not wait for a natural corpus survivor.
 3. Run the governed positive-strata replacement campaign and require every locus to close through

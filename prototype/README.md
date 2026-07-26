@@ -50,11 +50,12 @@ profile predicates, the topological data and the record model — are what matte
   counterexample is an exact solver-produced F-table for `R7_027`, independently replayed
   against every Pentagon equation. The last active transition diagnostic, `R7_029`, closes by a
   replayed exact identity in the complete transformed localized ideal; the finite-field support
-  calculation is only an untrusted proposer and is re-solved over `QQ`. All 18 active targets now
-  have individual exact closure evidence, but `R6_035` and `R7_029` are pre-freeze pilots and
-  cannot be combined with the old frozen 16-row result. The whole-set barrier checks both
-  sides before rules@0.2
-  release and serialized KB harvest. Its frozen N-only workers stop with the non-ingestible
+  calculation is only an untrusted proposer and is re-solved over `QQ`. The formal frozen
+  campaign produced 17 replayed `EMPTY` results before `R7_029` honestly stopped at the soft
+  8 GiB envelope; resuming the same snapshot at 10 GiB reran only that target and produced the
+  eighteenth replayed `EMPTY`. The whole-set barrier validated all 18 active artifacts and all
+  six bound invalidations before the single writer released `autotqft-rules@0.2` and upgraded
+  all 18 active KB entries. Its frozen N-only workers stop with the non-ingestible
   `COUNTEREXAMPLE` status as soon as one emitted F-table receives an exact `PROVED` verdict;
   this refutes NOCAT without pretending to enumerate all F-symbols or solve any hexagons.
   The older e52 snapshot still contains `R6_026` as an active

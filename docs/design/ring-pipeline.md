@@ -407,13 +407,17 @@ localized ideal has 71 variables and 12,491 generators after exact determinant l
 Smith-coordinate reduction. Although it has 32 residual nonunit coordinates, a replayed
 23-support rational cofactor identity proves the whole ideal is the unit ideal without asserting
 the \(2^{32}\) branch partition. The one-ring no-ingest pressure run finished in 123.72 seconds
-at 6.177 GiB peak child RSS under the soft 8 GiB profile. This supplies individual exact closure
-for the last active diagnostic; it does not replace the newly frozen 18-target run.
+at 6.177 GiB peak child RSS under the soft 8 GiB profile. The later frozen campaign first
+recorded `MEM_BUDGET` at 8.132 GiB and emitted no result for this ring. A same-snapshot resume
+with a 10 GiB soft envelope skipped the 17 existing terminal artifacts and recomputed only
+`R7_029`, which finished with driver-recorded peak child RSS 7.839 GiB and the same exact replay
+contract. The variability reinforces that 8 GiB is a pressure profile, not a scientific gate.
 
 Harvest is refused unless the active 18 artifacts are present exactly once,
 every witness hash, global pivot manifest, and N payload passes validation, all six excluded
 targets are still bound to their current validity events, and the partition equals the historical
-NOCAT set. Only then may the single writer append rules@0.2 and upgrade the 18 active entries.
+NOCAT set. The corrected campaign passed this barrier, after which the single committed writer
+released `autotqft-rules@0.2` and upgraded all 18 active entries.
 Resume uses the same snapshot and run directory. The already-running e52 snapshot still treats
 `R6_026` as active, so its whole-set barrier is permanently red; it may yield audit evidence but
 cannot be harvested.

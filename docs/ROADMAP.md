@@ -62,7 +62,7 @@ fermionic, non-semisimple, higher dimensions.
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings). Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | ✅ #44 machinery CLOSED (2026-07-21): all lanes (N-only / N+F / full-data F_PRESENT / S,T-only Verlinde), v2 ingest with window stamps + gauge classes, inline S2 certificates + witnesses, budgeted campaign driver (spine/edges modes), durable evidence archiving. The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it is calibration history, not full source-block coverage. The v2 sweep now accounts for every source ring and every S block and must be rerun with the pinned corpus at #45 |
 | I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 🔄 multiplicity-free ranks 1–7 have exact deterministic complete-run outputs (1/2/4/10/16/39/43) and corpus reconciliation, but the old counters are not durable/replayed partial-exhaustion certificates. Land subtree artifacts, budget/resume, cover replay, and leaf digests; replay 1–7 before rank 8–9. Multiplicity additionally needs a declared finite rank×maximum-multiplicity window and its own ring enumerator |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4’s corrected partition is 18 active plus six exact invalidations. Its first frozen no-ingest run admitted and independently replayed 16 active `EMPTY` results, while `R6_035` remained `MEM_BUDGET` and `R7_016`, `R7_027`, `R7_029`, and `R7_038` remained `TIMEOUT_BUDGET`; the whole-set barrier correctly refused harvest. A pre-freeze `R6_035` pilot now closes globally with a replayed v2 hybrid toric branch certificate under the soft 8 GiB profile. The `R7_038` transition diagnostic extracted 256 exact F-table candidates and independently verified one. The next audit exactly identified `R7_016` with `Rep(D_11)` by reconstructing all representations and tensor-character decompositions over `Q(zeta_11)`. The corrected `R7_027` fallback also extracted 256 exact candidates and independently verified one. All three historical NOCAT assertions are invalidated rather than optimized around. `R7_029` now closes by a replayed v3 exact identity in the complete transformed localized ideal; its untrusted modular support proposal is re-solved over `QQ`. Therefore all 18 active targets have individual exact closure evidence, but a new full frozen 18-target run and the 18-plus-six whole-set validation remain required before harvest. Presolve-localized positive vdim and exact F coverage/quotient have landed in code, while strict joint `(F,R)` completeness remains open. Other proof obligations: full-ideal surviving child charts + governed positive fixture; radical/squarefree replay and 18 hex field/time walls; compatible-unitary-structure witness; pivotal/spherical and balanced/ribbon refinement schema/enumeration. ADR 0018 accepts the full child hierarchy; implementation remains open. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. Presolve-localized positive vdim and exact F coverage/quotient have landed in code, while strict joint `(F,R)` completeness remains open. The active I.f obligations are full-ideal surviving child charts + a governed positive fixture; radical/squarefree replay and 18 hex field/time walls; compatible-unitary-structure evidence; pivotal/spherical and balanced/ribbon refinement schema/enumeration. ADR 0018 accepts the full child hierarchy; implementation remains open. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6; quotient route open pending D3.4) | ⏳ (#49), genesis-blocking. `spec@v2` and matrix pentagon controls landed; both currently explicit external multiplicity residuals now have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. Matrix hexagon, matrix F/R controls, and `equivalence@v2` remain open |
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -100,13 +100,14 @@ blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5
 with braidings, 12 historical engine-cited NOCAT records; **C4 ruling 2026-07-24:**
 all historical debug NOCAT records require current evidence-validity plus global proof replay.
 The first frozen no-ingest wave stopped fail-closed after exposing proof-extraction walls; no
-harvest or ingest occurred. Exact full-determinant replay now closes `R6_003`, while exact
+harvest or ingest occurred from that wave. Exact full-determinant replay now closes `R6_003`, while exact
 fusion-category counterexamples invalidate `R6_013`, `R6_015`, `R6_026`, `R7_016`, `R7_027`, and `R7_038`. The corrected v2
 manifest binds the remaining 18 active ring/spec/N-payload identities and all six exact
-invalidation events as one disjoint historical partition. The running e52 snapshot still
-contains `R6_026`, so it is audit-only. A pre-freeze v3 global-membership pilot now closes
-`R7_029`, the last active individual diagnostic; a corrected no-ingest campaign and whole-set
-harvest remain pending);
+invalidation events as one disjoint historical partition. The e52 snapshot remains audit-only.
+The corrected frozen snapshot then produced 17 replayed `EMPTY` results plus one honest
+soft-envelope stop at `R7_029`; a same-snapshot 10 GiB resume completed that target without
+changing its exact proposition or admission rule. The 18-plus-six whole-set barrier passed,
+`autotqft-rules@0.2` was released, and all 18 active NOCAT entries were upgraded);
 the 75-ring unresolved tail = the named wall set,
 64 TIMEOUT + 11 memory-wall RUNNER_ERROR, quarantined and routed to the knife line by the
 lead's 2026-07-23 stop ruling — blind budget-doubling was rejected as the next algorithm,
@@ -236,7 +237,7 @@ stated generally for this.
 | Mechanization (no human/LLM in the data path, incl. transfer; logs never data carriers) | ✅ operative; log-bridge retirement pending |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
 | Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
-| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅ storage/event machinery. F-spine canon remains valid. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Current canonical audit: 98/297 spines are current, 199 are named-deferred; entry membership is 387 definitive + 4848 named-deferred + 325 unaccounted out of 5560. Together with 18 unadmitted historical NOCAT rows, `coverage_audit` is intentionally RED with 343 leaks. The previous 1012/5235 and GREEN metrics are historical only. The committed source manifest is also historical v1 and must be regenerated under the all-source content-pin contract |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅ storage/event machinery. F-spine canon remains valid. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Current canonical audit: all 18 historical NOCAT rows have definitive proof admission under `autotqft-rules@0.2`; 98/297 spines are current and 199 are named-deferred; entry membership is 387 definitive + 4848 named-deferred + 325 unaccounted out of 5560. `coverage_audit` therefore remains intentionally RED with 325 leaks, all in spine membership. The previous 1012/5235 and GREEN metrics are historical only. The committed source manifest is also historical v1 and must be regenerated under the all-source content-pin contract |
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |
@@ -336,14 +337,15 @@ S-track).
 
 Authoritative theory order:
 
-0. freeze the completed semantic audit and regression suite with stale R-spines and
+0. ✅ Completed: freeze the semantic audit and regression suite with stale R-spines and
    signature-only external proxies quarantined. ADR 0018 accepts the refinement hierarchy
    and the no-permanent-cap multiplicity policy; `max N=2` remains only the current
    source-reproduction hypothesis;
-1. freeze and run the corrected 18-target C4 campaign no-ingest, validate the 18+6 partition,
-   and perform one controlled harvest. An exact-positive F-table ends an individual NOCAT audit
-   as non-ingestible `COUNTEREXAMPLE`; it does not trigger R4/hexagon work or masquerade as an
-   all-F enumeration;
+1. ✅ Completed: run the corrected frozen 18-target C4 campaign no-ingest, validate the 18+6
+   partition, and perform one controlled harvest to `autotqft-rules@0.2`. An exact-positive
+   F-table ends an individual NOCAT audit as non-ingestible `COUNTEREXAMPLE`; it does not trigger
+   R4/hexagon work or masquerade as an all-F enumeration. The initial 8 GiB soft-envelope stop
+   and same-snapshot 10 GiB resume are operational history, not a scientific boundary;
 2. implement/replay the full-ideal surviving child-chart route and cross-chart quotient;
 3. replace the governed positive-strata fixture;
 4. close multiplicity-free braiding completeness (field homes, squarefree replay, strict joint
@@ -361,9 +363,9 @@ Authoritative theory order:
 Lean (I.i) proceeds in parallel as grades allow; it cannot substitute for any missing quantified
 coverage above.
 
-Current gate baseline (2026-07-25): `coverage_audit` is deliberately RED, not a production
-regression. Its 343 leaks are the audit-set sum of 18 historical NOCAT records lacking current
-global proof admission and 325 entries outside current spine membership. The 199 stale R-spines
-and their 4848 otherwise uncovered members are named-deferred rather than falsely counted as
-current identity evidence. A future green result must be earned by recertification, remint, and
-actual membership closure; changing the audit partition to hide these obligations is forbidden.
+Current gate baseline (2026-07-26): `coverage_audit` is deliberately RED, not a production
+regression. All 18 historical NOCAT records now have current global proof admission; the
+remaining 325 leaks are entries outside current spine membership. The 199 stale R-spines and
+their 4848 otherwise uncovered members are named-deferred rather than falsely counted as current
+identity evidence. A future green result must be earned by remint and actual membership closure;
+changing the audit partition to hide these obligations is forbidden.

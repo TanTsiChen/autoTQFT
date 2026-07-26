@@ -25,6 +25,7 @@ import tarfile
 
 import db_anyonwiki
 import db_schema
+import gen_sources_manifest
 
 
 SCHEMA = "positive-strata-manifest@v1"
@@ -51,6 +52,7 @@ THREAD_ENV = {
 }
 EXTERNAL_ENV = {
     "ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_ARCHIVE", "KAC_BIN",
+    "KAC_SOURCE_CAPTURE", "KAC_VALIDATION_DERIVED",
 }
 SCOPE = {
     "external_databases": [
@@ -183,9 +185,18 @@ def load_manifest(path, repo=None):
     _validate_execution(doc.get("execution"))
     source = doc.get("source", {})
     universe = source.get("universe", {})
+    data_tree = source.get("data_tree", {})
     if (
         source.get("name") != "AnyonWiki" or
         not COMMIT.fullmatch(str(source.get("git_commit", ""))) or
+        data_tree.get("algorithm") != "autotqft-tree-sha256-nul@v1" or
+        data_tree.get("root_contract") != "anyonwiki-data-root@v1" or
+        not SHA256.fullmatch(str(data_tree.get("sha256", ""))) or
+        not isinstance(data_tree.get("n_files"), int) or
+        isinstance(data_tree.get("n_files"), bool) or
+        data_tree["n_files"] <= 0 or
+        set(data_tree) != {
+            "algorithm", "n_files", "root_contract", "sha256"} or
         universe != {
             "multiplicity_free": True,
             "rank_max": 5,
@@ -194,6 +205,25 @@ def load_manifest(path, repo=None):
         }
     ):
         raise ValueError("positive-strata source universe is not fully pinned")
+    source_manifest_path = _safe_repo_path(repo, "sources/manifest.json")
+    try:
+        source_manifest = json.load(open(source_manifest_path))
+        anyonwiki_pin = source_manifest["sources"]["anyonwiki"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ValueError(
+            "repository external-source manifest is missing or malformed") from exc
+    if (
+        source_manifest.get("schema") != "sources-manifest@v3" or
+        source_manifest.get("content_hash_contract", {}).get(
+            "tree_identity_algorithm") != data_tree["algorithm"] or
+        anyonwiki_pin.get("git_head") != source["git_commit"] or
+        anyonwiki_pin.get("tree_sha256") != data_tree["sha256"] or
+        anyonwiki_pin.get("n_hashed_files") != data_tree["n_files"] or
+        anyonwiki_pin.get("tree_root_contract", {}).get("id") !=
+            data_tree["root_contract"]
+    ):
+        raise ValueError(
+            "positive-strata source pin differs from sources/manifest.json")
     targets = doc.get("targets")
     deferred = doc.get("deferred_targets")
     if (
@@ -252,20 +282,107 @@ def _git_output(args, cwd):
     return run.stdout.strip()
 
 
+def _git_bytes(args, cwd):
+    run = subprocess.run(
+        ["git", "-C", cwd] + list(args), capture_output=True)
+    if run.returncode:
+        raise ValueError(
+            "repository snapshot check failed: %s" %
+            (run.stderr or run.stdout).decode(errors="replace").strip())
+    return run.stdout
+
+
+def _prototype_tree_oid(repo, commit):
+    oid = _git_output(["rev-parse", commit + ":prototype"], repo)
+    if not COMMIT.fullmatch(oid):
+        raise ValueError("prototype tree object is not a SHA-1 Git object")
+    return oid
+
+
+def validate_code_snapshot(repo, code_dir, commit):
+    """Prove that ``code_dir`` is the exact tracked ``prototype/`` tree at ``commit``."""
+    repo = os.path.realpath(repo)
+    code_dir = os.path.realpath(code_dir)
+    if not os.path.isdir(code_dir):
+        raise ValueError("campaign code snapshot prototype directory is missing")
+    records = _git_bytes(
+        ["ls-tree", "-r", "-z", commit, "--", "prototype"], repo)
+    expected = {}
+    for record in records.split(b"\0"):
+        if not record:
+            continue
+        metadata, raw_path = record.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        path = raw_path.decode("utf-8")
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise ValueError(
+                "campaign prototype snapshot contains an unsupported Git entry")
+        prefix = "prototype/"
+        if not path.startswith(prefix):
+            raise ValueError("campaign prototype tree contains an unexpected path")
+        expected[path[len(prefix):]] = (mode, oid)
+    if not expected:
+        raise ValueError("campaign prototype snapshot is empty")
+
+    actual = {}
+    for directory, names, files in os.walk(
+            code_dir, topdown=True, followlinks=False):
+        names[:] = sorted(name for name in names if name != "__pycache__")
+        for name in names:
+            if os.path.islink(os.path.join(directory, name)):
+                raise ValueError("campaign code snapshot contains a symbolic link")
+        for name in sorted(files):
+            if name.endswith((".pyc", ".pyo")):
+                continue
+            path = os.path.join(directory, name)
+            if os.path.islink(path) or not os.path.isfile(path):
+                raise ValueError(
+                    "campaign code snapshot contains a non-regular file")
+            relative = os.path.relpath(path, code_dir)
+            if os.sep != "/":
+                relative = relative.replace(os.sep, "/")
+            actual[relative] = path
+    if set(actual) != set(expected):
+        raise ValueError(
+            "campaign code snapshot file set differs from the pinned prototype tree")
+    for relative, path in actual.items():
+        mode, oid = expected[relative]
+        actual_oid = _git_output(
+            ["hash-object", "--no-filters", path], repo)
+        executable = bool(os.stat(path).st_mode & 0o111)
+        if actual_oid != oid or executable != (mode == "100755"):
+            raise ValueError(
+                "campaign code snapshot bytes or mode differ: %s" % relative)
+    return _prototype_tree_oid(repo, commit)
+
+
 def source_universe(manifest, source_root=None):
     source_root = source_root or os.environ.get("ANYONWIKI_DIR")
     if not source_root:
         raise ValueError("ANYONWIKI_DIR is required to resolve the pinned validation source")
+    try:
+        source_root = gen_sources_manifest._resolve_anyonwiki(source_root)
+    except RuntimeError as exc:
+        raise ValueError(str(exc)) from exc
     source_root = os.path.realpath(source_root)
     if _git_output(["rev-parse", "HEAD"], source_root) != manifest["source"]["git_commit"]:
         raise ValueError("AnyonWiki checkout does not match the manifest commit")
-    if _git_output(["status", "--porcelain", "--untracked-files=no"], source_root):
-        raise ValueError("AnyonWiki checkout has tracked modifications")
+    if _git_output(["status", "--porcelain", "--untracked-files=all"], source_root):
+        raise ValueError("AnyonWiki checkout is not a pristine pinned tree")
     universe = manifest["source"]["universe"]
     numeric = os.path.join(source_root, "data", "NumericCategories")
     fusion = os.path.join(source_root, "data", "FusionRings")
     if not os.path.isdir(numeric) or not os.path.isdir(fusion):
         raise ValueError("AnyonWiki checkout lacks the required source directories")
+    source_tree = manifest["source"]["data_tree"]
+    tree_sha, n_files, _suffixes = gen_sources_manifest.portable_tree_identity(
+        os.path.join(source_root, "data"))
+    if (
+        tree_sha != source_tree["sha256"] or
+        n_files != source_tree["n_files"]
+    ):
+        raise ValueError(
+            "AnyonWiki data tree differs from the manifest content pin")
     records = {}
     for ring in sorted(os.listdir(numeric), key=_ring_sort_key):
         match = RING.fullmatch(ring)
@@ -404,6 +521,28 @@ def resolve_specs(manifest_path, spec_dir, source_root=None, repo=None):
     return paths
 
 
+def validate_spec_paths(
+        manifest_path, paths, source_root=None, repo=None):
+    """Require one exact, duplicate-free supplied path for every governed target."""
+    if not isinstance(paths, list) or not paths:
+        raise ValueError("positive-strata launch has no supplied specs")
+    supplied = [os.path.realpath(path) for path in paths]
+    if len(supplied) != len(set(supplied)):
+        raise ValueError("positive-strata launch contains duplicate specs")
+    parents = {os.path.dirname(path) for path in supplied}
+    if len(parents) != 1:
+        raise ValueError("positive-strata specs must share one governed directory")
+    expected = [
+        os.path.realpath(path) for path in resolve_specs(
+            manifest_path, next(iter(parents)),
+            source_root=source_root, repo=repo)
+    ]
+    if supplied != expected:
+        raise ValueError(
+            "positive-strata launch paths differ from the canonical target order")
+    return expected
+
+
 def algorithm_env(manifest, base_env=None):
     """Return a scrubbed child environment whose exact search policy is manifest-derived."""
     algorithm = _validate_execution(manifest["execution"])
@@ -427,14 +566,22 @@ def algorithm_env(manifest, base_env=None):
     return env
 
 
-def campaign_identity(manifest_path, code_snapshot):
+def campaign_identity(manifest_path, code_snapshot, repo, code_dir):
     if not COMMIT.fullmatch(str(code_snapshot)):
         raise ValueError("manifest-bound campaign requires a full code snapshot commit")
     manifest = load_manifest(manifest_path)
+    repo = os.path.realpath(repo)
+    code_tree = validate_code_snapshot(repo, code_dir, code_snapshot)
+    blob = _git_bytes(
+        ["show", code_snapshot + ":" + MANIFEST_RELPATH], repo)
+    if _sha_bytes(blob) != _sha_file(manifest_path):
+        raise ValueError(
+            "campaign manifest bytes differ from the declared code snapshot")
     return {
         "id": manifest["id"],
         "manifest_sha256": _sha_file(manifest_path),
         "code_snapshot": code_snapshot,
+        "prototype_tree_git_oid": code_tree,
     }
 
 
@@ -464,9 +611,11 @@ def _validate_campaign_identity(row, expected):
     budget = operational.get("budget_seconds")
     memory = operational.get("mem_envelope_gb")
     jobs = operational.get("jobs")
+    threads = operational.get("threads_per_worker")
     if (
         not isinstance(budget, int) or isinstance(budget, bool) or budget < 0 or
         not isinstance(jobs, int) or isinstance(jobs, bool) or jobs <= 0 or
+        threads != 1 or
         not isinstance(memory, (int, float)) or isinstance(memory, bool) or
         not math.isfinite(memory) or memory < 0
     ):
@@ -498,8 +647,15 @@ def _all_checks_true(value):
 
 
 def _validate_code_snapshot(repo, identity):
-    commit = identity["code_snapshot"]
-    manifest_sha = identity["manifest_sha256"]
+    commit = identity.get("code_snapshot")
+    manifest_sha = identity.get("manifest_sha256")
+    tree_oid = identity.get("prototype_tree_git_oid")
+    if (
+        not COMMIT.fullmatch(str(commit or "")) or
+        not SHA256.fullmatch(str(manifest_sha or "")) or
+        not COMMIT.fullmatch(str(tree_oid or ""))
+    ):
+        raise ValueError("campaign code identity is malformed")
     check = subprocess.run(
         ["git", "-C", repo, "cat-file", "-e", commit + "^{commit}"],
         capture_output=True, text=True)
@@ -510,6 +666,9 @@ def _validate_code_snapshot(repo, identity):
         capture_output=True)
     if blob.returncode or _sha_bytes(blob.stdout) != manifest_sha:
         raise ValueError("campaign manifest bytes are not part of the declared code snapshot")
+    if _prototype_tree_oid(repo, commit) != tree_oid:
+        raise ValueError(
+            "campaign prototype tree differs from the declared code snapshot")
 
 
 def validate_campaign(
@@ -540,6 +699,7 @@ def validate_campaign(
         "id": manifest["id"],
         "manifest_sha256": _sha_file(manifest_path),
         "code_snapshot": identity.get("code_snapshot"),
+        "prototype_tree_git_oid": identity.get("prototype_tree_git_oid"),
     }
     if identity != expected_identity or not COMMIT.fullmatch(
             str(identity.get("code_snapshot", ""))):

@@ -53,7 +53,7 @@ def _collect(paths):
     return out
 
 
-def _done_keys(results, mode):
+def _done_keys(results, mode, campaign=None, input_bindings=None):
     """Keys with a scientifically terminal row already in the results file."""
     done = set()
     if os.path.exists(results):
@@ -71,9 +71,68 @@ def _done_keys(results, mode):
                 terminal = terminal and row.get("certified") is True
             if terminal:
                 k = row.get(_KEY[mode])                    # error rows are RERUNNABLE, like timeouts
-                if k:
+                if campaign is not None:
+                    terminal = (
+                        row.get("campaign") == campaign and
+                        k in input_bindings and
+                        row.get("input_binding") == input_bindings[k]
+                    )
+                if terminal and k:
                     done.add(k)
     return done
+
+
+def _validate_governed_results(
+        results, mode, campaign, input_bindings):
+    """Reject mixed generations before a governed results sink is resumed."""
+    if not os.path.exists(results):
+        return
+    with open(results) as handle:
+        for line_number, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError as exc:
+                raise ValueError(
+                    "invalid governed result row %d" % line_number) from exc
+            if (
+                not isinstance(row, dict) or
+                row.get("campaign") != campaign
+            ):
+                raise ValueError(
+                    "governed results sink mixes a campaign, target, or input binding")
+            key = row.get(_KEY[mode])
+            if (
+                key not in input_bindings or
+                row.get("input_binding") != input_bindings[key]
+            ):
+                raise ValueError(
+                    "governed results sink mixes a campaign, target, or input binding")
+
+
+def _governed_setup(
+        manifest_path, code, repo, specs, snapshot, module):
+    """Resolve and bind one exact governed launch before inspecting resume state."""
+    campaign = module.campaign_identity(
+        manifest_path, snapshot, repo=repo, code_dir=code)
+    snapshot_root = os.path.dirname(os.path.realpath(code))
+    manifest = module.load_manifest(
+        manifest_path, repo=snapshot_root)
+    specs = module.validate_spec_paths(
+        manifest_path, specs, repo=snapshot_root)
+    child_env = module.algorithm_env(manifest)
+    bindings = {}
+    for path in specs:
+        spec_doc = json.load(open(path))
+        key = spec_doc.get("ring")
+        if not isinstance(key, str) or not key or key in bindings:
+            raise ValueError("governed specs have missing or duplicate ring identities")
+        bindings[key] = {
+            "spec_sha256": _sha_file(path),
+            "n_payload_sha256": module._n_payload_sha(spec_doc),
+        }
+    return specs, campaign, manifest, child_env, bindings
 
 
 _CHILDREN = {}                                             # pid -> key (watchdog registry)
@@ -365,6 +424,9 @@ def main():
     ap.add_argument(
         "--manifest",
         help="governed positive-strata manifest; valid only with --mode ring")
+    ap.add_argument(
+        "--repo",
+        help="Git repository used to verify --code; required with --manifest")
     args = ap.parse_args()
     if args.jobs < 0:
         ap.error("--jobs must be nonnegative")
@@ -377,40 +439,56 @@ def main():
         ap.error("memory controls must be finite and nonnegative")
     if args.manifest and args.mode != "ring":
         ap.error("--manifest is supported only by the positive-strata ring campaign")
+    if args.manifest and not args.repo:
+        ap.error("--repo is required by a governed positive-strata campaign")
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
-    if args.mode in _RINGID_MODES:
-        specs = list(args.paths)                           # items ARE ring ids, not files
-        done = _done_keys(args.results, args.mode)
-        todo = [r for r in specs if r not in done]
-    else:
-        specs = _collect(args.paths)
-        done = _done_keys(args.results, args.mode)
-        todo = [s for s in specs if os.path.basename(s).replace(".json", "") not in done
-                and json.load(open(s)).get("ring", os.path.basename(s).replace(".json", "")) not in done]
-    jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
     campaign = operational = child_env = None
     input_bindings = {}
+    if args.mode in _RINGID_MODES:
+        specs = list(args.paths)                           # items ARE ring ids, not files
+    else:
+        specs = _collect(args.paths)
     if args.manifest:
+        expected_runner = os.path.realpath(
+            os.path.join(args.code, "s2_campaign.py"))
+        if os.path.realpath(__file__) != expected_runner:
+            ap.error("governed campaigns must execute s2_campaign.py from --code")
+        expected_manifest = os.path.realpath(os.path.join(
+            args.code, "campaigns", "positive_strata_v1.json"))
+        if os.path.realpath(args.manifest) != expected_manifest:
+            ap.error("governed campaigns must use the manifest inside --code")
         sys.path.insert(0, args.code)
         import positive_strata
         snapshot = os.environ.get("AUTOTQFT_CODE_SNAPSHOT", "")
-        campaign = positive_strata.campaign_identity(args.manifest, snapshot)
-        manifest = positive_strata.load_manifest(
-            args.manifest, repo=os.path.dirname(code))
-        child_env = positive_strata.algorithm_env(manifest)
+        try:
+            specs, campaign, manifest, child_env, input_bindings = (
+                _governed_setup(
+                    args.manifest, args.code, args.repo, specs, snapshot,
+                    positive_strata))
+            _validate_governed_results(
+                args.results, args.mode, campaign, input_bindings)
+        except ValueError as exc:
+            ap.error(str(exc))
+    done = _done_keys(
+        args.results, args.mode, campaign=campaign,
+        input_bindings=input_bindings)
+    if args.mode in _RINGID_MODES:
+        todo = [ring for ring in specs if ring not in done]
+    else:
+        todo = [
+            path for path in specs
+            if json.load(open(path)).get(
+                "ring", os.path.basename(path).replace(".json", "")) not in done
+        ]
+    jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
+    if campaign is not None:
         operational = {
             "budget_seconds": args.budget,
             "jobs": jobs,
             "mem_envelope_gb": args.mem_envelope_gb,
             "threads_per_worker": 1,
         }
-        for path in specs:
-            spec_doc = json.load(open(path))
-            input_bindings[os.path.abspath(path)] = {
-                "spec_sha256": _sha_file(path),
-                "n_payload_sha256": positive_strata._n_payload_sha(spec_doc),
-            }
     print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%ds code=%s"
           % (args.mode, len(todo), len(specs) - len(todo), jobs, args.budget, args.code))
     sys.stdout.flush()
@@ -426,7 +504,11 @@ def main():
         futs = {pool.submit(
                     run_item, s, args.mode, args.code, args.budget, julia, project,
                     admission, child_env, campaign, operational,
-                    input_bindings.get(os.path.abspath(s))): s
+                    (
+                        input_bindings.get(json.load(open(s)).get(
+                            "ring", os.path.basename(s).replace(".json", "")))
+                        if campaign is not None else None
+                    )): s
                 for s in todo}
         for fut in concurrent.futures.as_completed(futs):  # main thread ALONE writes the sink
             key, rows, status = fut.result()

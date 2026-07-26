@@ -41,7 +41,18 @@ profile predicates, the topological data and the record model — are what matte
 
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), per-ring budgets, quarantine, idempotent resume, `--jobs`.
 - `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`), chunk budgets → honest TIMEOUT lane.
-- `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
+- `s2_campaign.py` — certificate campaigns
+  (strata/hexagon/spine/edges sweeps from a code snapshot, resumable
+  `TIMEOUT_BUDGET` lane). Its governed positive-strata mode proves that
+  `--code` is the exact tracked `prototype/` tree at the recorded commit,
+  rejects mixed-generation result sinks, resolves the complete ordered spec
+  partition against the source-local AnyonWiki tree pin, and removes all six
+  external-database locations from each solver child.
+- `positive_strata.py` + `campaigns/positive_strata_v1.json` — the no-ingest
+  whole-set writer/barrier replacing the historical 19/23 summary. The
+  manifest binds both the AnyonWiki commit and the portable hash of its own
+  `data/`; a resource exit remains unresolved and cannot enter the governed
+  fixture.
 - `kb_validity.py` + `nocat_recert.py` + `campaigns/c4_nocat_v2.json` — append-only evidence
   validity and two-phase C4 re-certification. The historical 24 NOCAT assertions are partitioned
   into 18 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`,

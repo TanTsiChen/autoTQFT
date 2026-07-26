@@ -54,12 +54,31 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   otherwise. C4 retains its separately manifest-bound cover policy.
 - `Project.toml` / `Manifest.toml` — the pinned environment (Nemo/Hecke/Calcium via FLINT), for
   reproducible certificates.
+- `build_sysimage.jl`, `latest_sysimage.sh`, and
+  `sysimage_runtime_fingerprint.jl` — optional startup acceleration. Selection
+  requires the production Manifest and a machine-local runtime fingerprint
+  (depot, Julia executable/version, OS, architecture). After moving a
+  workspace, copied compiled caches and sysimages are not evidence and may
+  contain old absolute paths: re-instantiate/precompile the pinned project and
+  rebuild the image. Until then the resolver safely returns no image and Julia
+  runs without `-J`.
 - Input: JSON specs from `../export_spec.py` (Python recognition → {rat} | {minpoly, re, im} per symbol).
 
 ## Setup (once)
 ```
 julia --project=. -e 'using Pkg; Pkg.instantiate()'   # fetches the pinned Nemo/Hecke/JSON
 ```
+
+An optional sysimage must be built from an overlay containing
+`PackageCompiler`, never by mutating this production Project/Manifest:
+
+```bash
+PROD_ENV="$PWD" OUT="<external-work>/sysimages" \
+  julia --project="<external-work>/sysimage-overlay" build_sysimage.jl
+```
+
+The builder writes the runtime-fingerprint sidecar only after a successful
+image build. `latest_sysimage.sh` refuses an image without a matching sidecar.
 
 ## Run
 Single spec:

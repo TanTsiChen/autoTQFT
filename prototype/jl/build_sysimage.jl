@@ -13,11 +13,14 @@
 # the image is keyed by the PRODUCTION Manifest hash (what consumers actually run under).
 #
 # Usage: PROD_ENV=<prod-env-dir> OUT=<dir> julia --project=<overlay-env> build_sysimage.jl
-# Writes: <OUT>/sysimage_<prod-manifesthash12>.so
+# Writes: <OUT>/sysimage_<prod-manifesthash12>.so plus a machine-local runtime
+# fingerprint. The latter prevents a copied image with embedded old depot or
+# Julia paths from being selected after workspace migration.
 # Consumers: JULIA_SYSIMAGE=$(sh latest_sysimage.sh <prod-env> <out-dir>) -> drivers add -J.
 import Pkg
 haskey(Pkg.project().dependencies, "PackageCompiler") || Pkg.add("PackageCompiler")
 using PackageCompiler, SHA
+include(joinpath(@__DIR__, "sysimage_runtime_fingerprint.jl"))
 
 proj = get(ENV, "PROD_ENV", dirname(Base.active_project()))
 mh = bytes2hex(open(io -> SHA.sha256(io), joinpath(proj, "Manifest.toml")))[1:12]
@@ -27,4 +30,6 @@ println("building sysimage for Manifest ", mh, " -> ", out)
 create_sysimage([:Singular, :Nemo, :Hecke, :JSON];       # SHA is a stdlib (already in base; not a project dep)
                 sysimage_path = out,
                 precompile_execution_file = precomp)
+metadata = write_runtime_fingerprint(joinpath(proj, "Manifest.toml"), out)
 println("SYSIMAGE BUILT: ", out)
+println("RUNTIME FINGERPRINT: ", metadata)

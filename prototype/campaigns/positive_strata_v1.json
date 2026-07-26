@@ -82,6 +82,12 @@
     "project_external_validation_target": "object-level union of all three external databases after lossless source-local enumeration and exact entity resolution"
   },
   "source": {
+    "data_tree": {
+      "algorithm": "autotqft-tree-sha256-nul@v1",
+      "n_files": 5038,
+      "root_contract": "anyonwiki-data-root@v1",
+      "sha256": "ef0313c722ea5db0d7224f3aaf8ca5d9a2d128731105947ed856b1aca0c32ded"
+    },
     "git_commit": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
     "name": "AnyonWiki",
     "universe": {

@@ -15,8 +15,19 @@ function _emit(row)
     isempty(out) && return
     campaign = get(ENV, "AUTOTQFT_CAMPAIGN_IDENTITY", "")
     operational = get(ENV, "AUTOTQFT_CAMPAIGN_OPERATIONAL", "")
-    isempty(campaign) || (row["campaign"] = JSON.parse(campaign))
-    isempty(operational) || (row["operational"] = JSON.parse(operational))
+    if !isempty(campaign)
+        replay_id = get(ENV, "AUTOTQFT_REPLAY_ID", "")
+        isempty(operational) &&
+            error("governed replay requires AUTOTQFT_CAMPAIGN_OPERATIONAL")
+        isempty(replay_id) &&
+            error("governed replay requires AUTOTQFT_REPLAY_ID")
+        row["campaign"] = JSON.parse(campaign)
+        row["operational"] = JSON.parse(operational)
+        row["attempt_id"] = replay_id
+        row["attempt_status"] = "OK"
+    elseif !isempty(operational)
+        error("campaign operational metadata has no campaign identity")
+    end
     open(out, "a") do fh
         JSON.print(fh, row); write(fh, "\n")
     end

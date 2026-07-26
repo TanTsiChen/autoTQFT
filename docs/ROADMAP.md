@@ -377,15 +377,16 @@ common-mode → E3 dual implementations continuing, Lean E4 the final seal; T3 t
 certificate's bubble saturation is a CONSERVATIVE lower bound — an honest not-certified is
 possible where full-determinant saturation would certify (sharpening option recorded).
 
-**Engineering debts** (named; none block science): structured gauge-class field (schema
-evolution), quarantine durable archiving, log-bridge retirement, verify_phase →
-verify_parallel, cross-lane rung-0 differential test, canonical JSON serialization in
-emit_spec, timing profile keycount×degree buckets + peak-RSS + contention flags, sysimage +
-Manifest-hash rebuild discipline; NEW (2026-07-21): `s2_certify` per-item budgets — the serial
-campaign driver has no TIMEOUT lane, so one heavy strata ring stalls the whole generation
-(observed: an ungauged rank-4 saturation running 40+ min); the next campaign generation gets
-per-item budgets + resumable skip-done, per the honest-TIMEOUT machinery already in
-`verify_parallel`.
+**Engineering debts** (named; none lower the scientific bar): structured
+gauge-class field (schema evolution), quarantine durable archiving, log-bridge
+retirement, verify_phase → verify_parallel, cross-lane rung-0 differential
+test, canonical JSON serialization in emit_spec, and timing profiles for
+keycount×degree buckets + peak RSS + contention flags. The earlier
+`s2_certify` no-budget debt is closed by process-per-item
+`s2_campaign.py`, explicit `TIMEOUT_BUDGET`/`MEM_BUDGET`, and resumable
+scientifically terminal rows. Sysimage selection now requires both the
+production Manifest hash and a machine-local runtime fingerprint; a migrated
+image with embedded old depot or Julia paths is ignored until rebuilt.
 
 **Execution harnesses of the remaining steps** (parallelism rule 9: named in the plan, never
 improvised at launch): spine minting + witness replays + certificate sweeps → `s2_campaign.py`

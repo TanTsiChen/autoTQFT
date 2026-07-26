@@ -122,7 +122,10 @@ detail is checked in.  Machine-local setup lives in gitignored `.autotqft/env.lo
 - Python: `python3` from PATH (or `AUTOTQFT_PYTHON`); prototype suites are stdlib+sympy.
 - Julia exact core: `prototype/jl` (Manifest-pinned; deps = Singular/Nemo/Hecke, not full
   Oscar). `JULIA_BIN`, `JULIA_VERIFY_PROJECT`, `JULIA_SYSIMAGE` (see
-  `prototype/jl/latest_sysimage.sh`).
+  `prototype/jl/latest_sysimage.sh`). A package sysimage is machine-local: the
+  resolver requires both the Manifest hash and a runtime fingerprint covering
+  the depot, Julia executable/version, OS, and architecture. A copied or moved
+  image is ignored until rebuilt; it is never a portable scientific artifact.
 - Raw downloaded external repositories, archives and executables are LOCAL and
   env-located, never vendored:
   `ANYONWIKI_DIR` and `GANNONHOEHN_DIR` locate the two online external databases;

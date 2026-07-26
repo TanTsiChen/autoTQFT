@@ -105,6 +105,11 @@ def _tree_sha(root):
     )
 
 
+def portable_tree_identity(root):
+    """Public source-local tree identity used by governed validation campaigns."""
+    return _tree_sha(root)
+
+
 def _zip_member_sha(archive, member):
     with zipfile.ZipFile(archive) as handle:
         names = [

@@ -604,7 +604,12 @@ The general rules:
    exact-worker descendant, is confirmed dead before a results file is reused, and a
    mixed-generation file is truncated, never merged. Stop/kill acts on that validated process
    group; signalling only the Python leader can orphan a Julia worker and is forbidden.
-   Every campaign artifact records the code snapshot's commit sha.
+   Every campaign artifact records the code snapshot's commit sha. The governed
+   positive-strata launcher additionally compares every regular file and
+   executable bit under the extracted `prototype/` tree with that commit,
+   binds the Git tree object into every result row, requires the exact ordered
+   manifest spec set, and rejects a result sink carrying another generation or
+   input binding before resume.
    HOST-SIDE ADDENDUM (2026-07-21, empirically forced): the agent host's task tree reaps
    long-running background tasks on events unrelated to the task (observed: 16-min tasks
    killed while a 3.4h sibling completed; no OS memory kills logged). Campaigns expected to

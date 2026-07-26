@@ -28,6 +28,14 @@ UNSUPPORTED = "UNSUPPORTED"
 UNRESOLVED = "UNRESOLVED"
 
 
+def as_braided_spec(spec):
+    """Return a presentation envelope for an N+F+R braided-category table."""
+    out = dict(spec)
+    out["schema_version"] = "BraidedFusionCategoryPresentationSpec@v1-draft"
+    out["convention_version"] = "autotqft-braided-conventions@v0-draft"
+    return out
+
+
 def _res(outcome, predicate, detail):
     return {"outcome": outcome, "profile": PROFILE, "checker": CHECKER,
             "predicate": predicate, "detail": detail}
@@ -71,21 +79,77 @@ def check(spec):
                     "fails the fusion-category necessary condition: " + fc["detail"])
     if fc["outcome"] == FC.UNRESOLVED:
         return _res(UNRESOLVED, "fusion_category", fc["detail"])
+    if spec["schema_version"] != "BraidedFusionCategoryPresentationSpec@v1-draft":
+        return _res(
+            INPUT_INVALID, "version",
+            "braided checking requires the registered braided presentation schema")
 
     labels, unit, Nc, F = _fusion_and_F(spec)
+
+    # A braiding c_{a,b}: a⊗b -> b⊗a requires the fusion multiplicities to
+    # agree channel by channel. Do not rely on the hexagon equations to expose
+    # a non-commutative Grothendieck ring indirectly.
+    for a in labels:
+        for b in labels:
+            for c in labels:
+                if Nc(a, b, c) != Nc(b, a, c):
+                    return _res(DISPROVED, "braided_commutativity",
+                                "N[%s,%s,%s]=%d != N[%s,%s,%s]=%d; a braiding "
+                                "cannot exist" % (a, b, c, Nc(a, b, c),
+                                                  b, a, c, Nc(b, a, c)))
 
     # ---- R-symbols ----
     if "r_symbols" not in spec:
         return _res(INPUT_INCOMPLETE, "r_symbols", "missing required field: r_symbols")
+    if not isinstance(spec["r_symbols"], dict):
+        return _res(INPUT_INVALID, "r_symbols", "r_symbols must be an object")
     Rtab = {}
     for key, v in spec["r_symbols"].items():
+        if not isinstance(key, str):
+            return _res(INPUT_INVALID, "r_symbols", "every R-symbol key must be a string")
+        if isinstance(v, bool) or not isinstance(v, (str, int)):
+            return _res(
+                INPUT_INVALID, "r_symbols",
+                "R-symbol %s must be an exact expression string or integer" % key)
         parts = key.split("|")
         if len(parts) != 3 or any(p not in labels for p in parts):
             return _res(INPUT_INVALID, "r_symbols", "bad R-symbol key %r (want a|b|c)" % key)
         try:
-            Rtab[tuple(parts)] = FC._val(v)
+            value = FC._val(v)
         except Exception as exc:                       # noqa: BLE001
             return _res(INPUT_INVALID, "r_symbols", "unparseable value %r: %s" % (v, exc))
+        if getattr(value, "free_symbols", set()):
+            return _res(INPUT_INVALID, "r_symbols",
+                        "R-symbol %s contains free symbol(s); a concrete exact algebraic "
+                        "value is required" % key)
+        if value.atoms(sympy.Float):
+            return _res(INPUT_INVALID, "r_symbols",
+                        "R-symbol %s contains floating-point data; use an exact algebraic "
+                        "expression instead" % key)
+        Rtab[tuple(parts)] = value
+
+    # Unit-leg and fusion-forbidden entries are fixed (1 and 0 respectively) and
+    # may be omitted. A redundant supplied entry is part of the stated table, so
+    # require exact agreement instead of silently replacing it in the accessor.
+    for key, value in Rtab.items():
+        a, b, c = key
+        expected = None
+        if not Nc(a, b, c):
+            expected = sympy.Integer(0)
+        elif a == unit or b == unit:
+            expected = sympy.Integer(1)
+        if expected is None:
+            continue
+        status = NF.zero_status(value - expected)
+        rendered = "|".join(key)
+        if status == "unknown":
+            return _res(UNRESOLVED, "r_symbols",
+                        "could not decide exactly whether redundant R-symbol %s agrees "
+                        "with its canonical value %s" % (rendered, expected))
+        if status == "nonzero":
+            return _res(INPUT_INVALID, "r_symbols",
+                        "redundant R-symbol %s contradicts its canonical value %s"
+                        % (rendered, expected))
 
     # ---- coverage + non-degeneracy: every all-non-unit allowed R-channel must be
     # provided (a missing key would silently default to 0) and nonzero (a braiding
@@ -100,7 +164,13 @@ def check(spec):
                     return _res(INPUT_INCOMPLETE, "r_symbols",
                                 "missing R-symbol for the allowed channel %s|%s|%s (it would "
                                 "silently default to 0)" % (a, b, c))
-                if NF.is_zero(Rtab[(a, b, c)]):
+                nondegenerate = NF.zero_status(Rtab[(a, b, c)])
+                if nondegenerate == "unknown":
+                    return _res(UNRESOLVED, "braiding_nondegenerate",
+                                "could not decide exactly whether R^{%s%s}_%s is zero; "
+                                "invertibility is required before the hexagon check"
+                                % (a, b, c))
+                if nondegenerate == "zero":
                     return _res(DISPROVED, "braiding_nondegenerate",
                                 "R^{%s%s}_%s = 0: a degenerate (non-invertible) braiding "
                                 "eigenvalue, not a braiding" % (a, b, c))
@@ -123,7 +193,7 @@ def check(spec):
     # for higher-rank inputs). The (F, R) field here is often a high-degree
     # cyclotomic-times-radical field, where domain arithmetic is slower than sympy's
     # lazy evaluation on the small surviving residues, so this keeps sympy + the
-    # exact NF.is_zero.
+    # exact three-valued zero decisions.
     for a in labels:
         for b in labels:
             for c in labels:

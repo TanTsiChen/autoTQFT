@@ -57,9 +57,10 @@ certificates as an optional field, flipping the trust annotation from "engine: S
 witnesses (the standard-monomial count is `native_decide`-friendly) — this format is the shared
 on-ramp for E4 completeness claims, per ADR 0013's certificate program.
 
-The enumerator's exhaustion certificates stay separate (tree counters + an independent second
-implementation, per the ring-enumerator design) — Groebner witnesses cover the ALGEBRAIC
-completeness claims; search-tree exhaustion is a different proof obligation.
+The enumerator's future exhaustion certificates stay separate (durable subtree records plus an
+independent cover replay, per the ring-enumerator design). The current tree counters are
+complete-run records only. Groebner witnesses cover the ALGEBRAIC completeness claims;
+search-tree exhaustion is a different proof obligation.
 
 ## Implementation notes (what actually landed)
 
@@ -125,8 +126,11 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
   radical-path claims record an honest `engine-cited` residual until squarefree witnesses land.
-  A pentagon vdim witness is now replayed immediately when emitted and is explicitly scoped to
-  `main_gauge_slice`. The separate positive-F coverage fast path combines that replay with
+  Ordinary pentagon and hexagon vdim witnesses are replayed immediately when emitted. Production
+  hexagon-completeness grades accept only theorem or replayed-witness trust; an engine-only
+  radical count remains evidence but cannot cross that admission boundary. The pentagon witness
+  is explicitly scoped to `main_gauge_slice`. The separate positive-F coverage fast path combines
+  that replay with
   terminal per-point verifier accounting and replayed non-M1 pivot-zero emptiness witnesses on a
   globally covering M1 partial gauge slice. Its deterministic cover policy is recorded separately
   from the effective product or per-pivot route; only the combined artifact may claim global
@@ -148,7 +152,10 @@ completeness claims; search-tree exhaustion is a different proof obligation.
   must survive. A concrete exact `R6_013` fusion category is verified directly as a further
   negative control against false NOCAT promotion. A separate constructive verifier rebuilds the
   entire `Rep(D(S3))` fusion table and its tensor-closed six-simple `R6_015` subcategory, providing
-  another positive control independent of the pentagon-search route. `witness_roundtrip.jl`
-  regenerates the fixture.
+  another positive control independent of the pentagon-search route. The exact `R6_026` F-table
+  fixture is a third control: the solver found positive candidates before a downstream
+  completeness timeout, and the exact fusion-category verifier must preserve that existential
+  evidence rather than allowing any NOCAT fallback. `witness_roundtrip.jl` regenerates the
+  round-trip fixture.
   The certificate campaign has since reached 353/353 engine-free replays
   (docs/reports/stage1-standard-audit-2026-07-22.md).

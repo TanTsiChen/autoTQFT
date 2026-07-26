@@ -5,8 +5,11 @@
 # untrusted proposal until the based-ring checker passes it.
 #   Usage: julia --project=<env> gate_test.jl
 include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 using .Solve
-import Nemo
+using .GaugeClasses
+import JSON, Nemo
+using Test
 
 mkNd(ts) = Dict{Tuple{String,String,String},Int}((a, b, c) => 1 for (a, b, c) in ts)
 mkNc(Nd) = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
@@ -26,6 +29,170 @@ r = Solve.Verify.verify_based_ring(["1","a","b"], "1", z3bad)
 println("z3-broken gate  -> ", r); @assert r[1] == :DISPROVED
 r = Solve.Verify.verify_based_ring(["1","x"], "1", z2bad)
 println("z2-broken gate  -> ", r); @assert r[1] == :DISPROVED
+@assert Solve.Verify.verify_based_ring(
+    ["1"], "1", Dict(("1", "1", "1") => true))[1] == :INPUT_INVALID
+@assert Solve.Verify.verify_based_ring(
+    Any["1", 2], "1", Dict(("1", "1", "1") => 1))[1] == :INPUT_INVALID
+
+# The unit label is data, not a reserved spelling. A renamed Vec presentation
+# must reach the unique trivial modular structure instead of looking for "1".
+renamed_vec_N = Dict(("u", "u", "u") => 1)
+renamed_vec_path = joinpath(mktempdir(), "renamed_vec.json")
+Solve.emit_spec(["u"], "u", renamed_vec_N,
+                Dict{NTuple{6,String},Nemo.QQBarFieldElem}(), renamed_vec_path)
+renamed_vec = Solve.Verify.verify_modular(renamed_vec_path)
+println("renamed Vec     -> ", renamed_vec[1])
+@assert renamed_vec[1] == :MTC_pseudounitary
+@assert renamed_vec[3]["unitarizability"] == "UNRESOLVED"
+@assert renamed_vec[3]["spherical_structure"] == "PROVED"
+@assert renamed_vec[3]["ribbon_structure"] == "PROVED"
+@assert renamed_vec[3]["muger_center_kind"] == "trivial"
+
+# Pseudo-unitarity must be invariant under the FULL nonzero vertex-basis
+# gauge group, not only phase/unitary gauges.  For a non-self-dual pair the
+# individual F-bubbles rescale inversely, so only their product (and hence the
+# global squared norm) is intrinsic.  A non-unit-modulus gauge on pointed Z3
+# is the minimal regression that catches the old per-object |1/bubble| test.
+z3_labels = ["1", "a", "b"]
+z3_exp = Dict("1" => 0, "a" => 1, "b" => 2)
+z3_lab(k) = z3_labels[mod(k, 3) + 1]
+z3_N = Dict{Tuple{String,String,String},Int}()
+for x in z3_labels, y in z3_labels
+    z3_N[(x, y, z3_lab(z3_exp[x] + z3_exp[y]))] = 1
+end
+z3_F = Dict{NTuple{6,String},Nemo.QQBarFieldElem}()
+for x in z3_labels[2:end], y in z3_labels[2:end], z in z3_labels[2:end]
+    e = z3_lab(z3_exp[x] + z3_exp[y])
+    f = z3_lab(z3_exp[y] + z3_exp[z])
+    d = z3_lab(z3_exp[x] + z3_exp[y] + z3_exp[z])
+    z3_F[(x, y, z, d, e, f)] = Solve.QQBAR(1)
+end
+zeta3 = Nemo.root_of_unity(Solve.QQBAR, 3)
+z3_R = Dict{NTuple{3,String},Nemo.QQBarFieldElem}()
+for x in z3_labels[2:end], y in z3_labels[2:end]
+    c = z3_lab(z3_exp[x] + z3_exp[y])
+    z3_R[(x, y, c)] = zeta3^(z3_exp[x] * z3_exp[y])
+end
+z3_path = joinpath(mktempdir(), "z3_pointed.json")
+Solve.emit_spec(z3_labels, "1", z3_N, z3_F, z3_path; rtab = z3_R)
+z3_base = Solve.Verify.verify_modular(z3_path)
+@assert z3_base[1] == :MTC_pseudounitary
+@assert z3_base[3]["spherical_structure_origin"] ==
+        "canonical_from_pseudounitarity"
+@assert z3_base[3]["ribbon_structure_origin"] ==
+        "canonical_spherical_structure_plus_braiding"
+
+ug(x, y, c) = (x == "1" || y == "1") ? Solve.QQBAR(1) :
+              (x == "a" && y == "b" && c == "1") ? Solve.QQBAR(2) :
+              Solve.QQBAR(1)
+z3_F_g = Dict{NTuple{6,String},Nemo.QQBarFieldElem}()
+for (key, value) in z3_F
+    x, y, z, d, e, f = key
+    z3_F_g[key] = value * ug(x, y, e) * ug(e, z, d) /
+                  (ug(y, z, f) * ug(x, f, d))
+end
+z3_R_g = Dict{NTuple{3,String},Nemo.QQBarFieldElem}()
+for (key, value) in z3_R
+    x, y, c = key
+    z3_R_g[key] = value * ug(x, y, c) / ug(y, x, c)
+end
+z3_g_path = joinpath(mktempdir(), "z3_pointed_nonunit_gauge.json")
+Solve.emit_spec(z3_labels, "1", z3_N, z3_F_g, z3_g_path; rtab = z3_R_g)
+z3_gauged = Solve.Verify.verify_modular(z3_g_path)
+@assert z3_gauged[1] == :MTC_pseudounitary
+@assert z3_gauged[3]["pseudo_unitary"] === true
+@assert z3_gauged[3]["global_dimension"] == z3_base[3]["global_dimension"]
+@assert z3_gauged[3]["twist_h"] == z3_base[3]["twist_h"]
+@assert z3_gauged[3]["twist_h_exact"] == z3_base[3]["twist_h_exact"]
+@assert z3_base[3]["twist_h_exact"] == ["0", "1/3", "1/3"]
+@assert z3_base[3]["twist_h_by_label_exact"] ==
+        Dict("1" => "0", "a" => "1/3", "b" => "1/3")
+@assert z3_base[3]["gauss_phase_exact"] == "1/4"
+@assert z3_base[3]["central_charge_mod_8_exact"] == "2"
+
+# Braided identity must use the SAME R-gauge convention as the checker.
+# The deliberately asymmetric non-unit gauge above is a regression for the
+# relative sign between the F and R rows of the joint character matrix.  The
+# base and gauged presentations are one exact class; the conjugate braiding is
+# a different class.
+z3_Nc(a, b, c) = get(z3_N, (a, b, c), 0) > 0
+z3_fkeys = Solve.pentagon_keys(z3_labels, "1", z3_Nc)
+z3_rkeys = NTuple{3,String}[
+    (a, b, c) for a in z3_labels[2:end] for b in z3_labels[2:end]
+    for c in z3_labels if z3_Nc(a, b, c)]
+z3_R_conj = Dict(key => conj(value) for (key, value) in z3_R)
+z3_joint = GaugeClasses.classify_braided_orbits(
+    [(z3_F, z3_R), (z3_F_g, z3_R_g), (z3_F, z3_R_conj)],
+    z3_fkeys, z3_rkeys, z3_labels, "1", z3_N)
+@assert z3_joint["certified"] === true
+@assert z3_joint["classes"] == [[1, 2], [3]]
+@assert z3_joint["orbits"] == [[1, 2], [3]]
+
+# Convention-fixed entries can be omitted. If supplied, they must agree;
+# contradictory unit-leg F/R entries may not be silently overwritten.
+semion_N = mkNd([("1","1","1"),("1","s","s"),("s","1","s"),("s","s","1")])
+semion_F = Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
+    ("s","s","s","s","1","1") => Solve.QQBAR(-1),
+    ("1","s","s","1","s","1") => Solve.QQBAR(2))
+bad_unit_f_path = joinpath(mktempdir(), "bad_unit_f.json")
+Solve.emit_spec(["1","s"], "1", semion_N, semion_F, bad_unit_f_path)
+@assert Solve.Verify.verify_fusion_category(bad_unit_f_path)[1] == :INPUT_INVALID
+
+semion_F_ok = Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
+    ("s","s","s","s","1","1") => Solve.QQBAR(-1))
+semion_path = joinpath(mktempdir(), "semion.json")
+Solve.emit_spec(["1","s"], "1", semion_N, semion_F_ok, semion_path)
+semion_R_bad = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(
+    ("s","s","1") => Nemo.root_of_unity(Solve.QQBAR, 4),
+    ("1","s","s") => Solve.QQBAR(2))
+bad_unit_r_path = joinpath(mktempdir(), "bad_unit_r.json")
+Solve.emit_spec(["1","s"], "1", semion_N, semion_F_ok, bad_unit_r_path;
+                rtab = semion_R_bad)
+@assert Solve.Verify.verify_braided(bad_unit_r_path)[1] == :INPUT_INVALID
+
+# The exact checker owns its input contract. It must not depend on the batch
+# wrapper to prevent JSON coercions from changing the mathematical object.
+function write_json_fixture(doc, name)
+    path = joinpath(mktempdir(), name)
+    open(path, "w") do fh
+        JSON.print(fh, doc)
+    end
+    path
+end
+
+base_doc = JSON.parsefile(semion_path)
+bad_label = deepcopy(base_doc)
+bad_label["labels"][2] = 2
+@assert Solve.Verify.verify_fusion_category(
+    write_json_fixture(bad_label, "numeric_label.json"))[1] == :INPUT_INVALID
+
+bool_mult = deepcopy(base_doc)
+bool_mult["N"][1][4] = true
+@assert Solve.Verify.verify_fusion_category(
+    write_json_fixture(bool_mult, "bool_multiplicity.json"))[1] == :INPUT_INVALID
+
+extra_algnum_field = deepcopy(base_doc)
+first_f = first(keys(extra_algnum_field["F"]))
+extra_algnum_field["F"][first_f]["ignored"] = 0
+@assert Solve.Verify.verify_fusion_category(
+    write_json_fixture(extra_algnum_field, "extra_algnum_field.json"))[1] == :INPUT_INVALID
+
+incomplete = deepcopy(base_doc)
+incomplete["unrecognised"] = ["F[s|s|s|s|1|1]"]
+@assert Solve.Verify.verify_fusion_category(
+    write_json_fixture(incomplete, "unrecognised.json"))[1] == :INPUT_INCOMPLETE
+
+wrong_lane = deepcopy(base_doc)
+wrong_lane["multiplicity_free"] = false
+@assert Solve.Verify.verify_fusion_category(
+    write_json_fixture(wrong_lane, "wrong_lane.json"))[1] == :UNSUPPORTED
+
+bad_v2_index = deepcopy(base_doc)
+bad_v2_index["schema"] = "spec@v2"
+bad_v2_index["F"] = Dict(k * "|01|1|1|1" => v for (k, v) in bad_v2_index["F"])
+bad_v2_index["R"] = Dict(k * "|1|1" => v for (k, v) in bad_v2_index["R"])
+@assert Solve.Verify.verify_fusion_category_v2(
+    write_json_fixture(bad_v2_index, "noncanonical_v2_index.json"))[1] == :INPUT_INVALID
 
 s = Solve.solve_pentagon(["1","a","b"], "1", mkNc(z3bad))
 println("solve_pentagon(z3-broken) -> ", s); @assert s isa Solve.PentagonInvalidRing
@@ -33,6 +200,33 @@ s = Solve.solve_pentagon(["1","x"], "1", mkNc(z2bad))
 println("solve_pentagon(z2-broken) -> ", s); @assert s isa Solve.PentagonInvalidRing
 h = Solve.solve_hexagon(["1","a","b"], "1", z3bad, Dict{NTuple{6,String},Nemo.QQBarFieldElem}())
 println("solve_hexagon(z3-broken)  -> ", h); @assert h isa Tuple && h[1] === :INVALID_RING
+
+# A finite conductor search is a capability window, never a proof that a
+# coefficient is non-cyclotomic.  The same exact value must be unresolved below
+# its conductor and admitted once the search includes it.
+zeta5 = Nemo.root_of_unity(Solve.QQBAR, 5)
+@assert Solve.cyclotomic_home([zeta5]; maxN = 4) === nothing
+home5 = Solve.cyclotomic_home([zeta5]; maxN = 5)
+@assert home5 !== nothing && home5[1] == 5
+
+# Cross-stack algebraic reconstruction must refuse an approximate selector
+# that cannot distinguish two nearby exact roots. It may never guess a root.
+@assert Solve.Verify.Exact.qqbar_from([1, 0, 1], 0.0, 1.0) ==
+        Nemo.root_of_unity(Solve.QQBAR, 4)
+@test_throws ArgumentError Solve.Verify.Exact.qqbar_from(
+    [0, -1, 10_000_000_000_000], 0.0, 0.0)
+@test_throws ArgumentError Solve.Verify.Exact.qqbar_from([1, 0, 1], 3.0, 0.0)
+
+# A single exact positive witness disproves NOCAT even when the downstream
+# completeness/counting phase is unresolved.  This fixture was recovered from
+# the no-ingest R6_026 audit before its downstream R4-completeness phase
+# crossed the soft 8 GiB memory envelope and was recorded as MEM_BUDGET.
+r6026 = joinpath(@__DIR__, "..", "fixtures", "fusion_category",
+                 "r6_026_solver_counterexample.json")
+@assert isfile(r6026)
+v6026 = Solve.Verify.verify_fusion_category(r6026)
+println("R6_026 positive witness -> ", v6026[1])
+@assert v6026[1] == :PROVED
 
 # PROVED-path regression: Ising still solves from N alone and every candidate still certifies
 si = Solve.solve_pentagon(["1","p","s"], "1", mkNc(ising))

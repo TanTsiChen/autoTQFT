@@ -24,6 +24,19 @@ REQUIRED_FIELDS = (
     "schema_version", "convention_version",
     "basis_labels", "unit_label", "dual", "fusion_coefficients",
 )
+_VERSION_PAIRS = {
+    ("BasedRingPresentationSpec@v1", "autotqft-basedring-conventions@v0-draft"),
+    ("FusionCategoryPresentationSpec@v1-draft", "autotqft-fusioncat-conventions@v0-draft"),
+    ("BraidedFusionCategoryPresentationSpec@v1-draft", "autotqft-braided-conventions@v0-draft"),
+}
+_ALLOWED_FIELDS = {
+    "BasedRingPresentationSpec@v1": set(REQUIRED_FIELDS),
+    "FusionCategoryPresentationSpec@v1-draft": (
+        set(REQUIRED_FIELDS) | {"f_symbols", "number_field", "derived_from"}),
+    "BraidedFusionCategoryPresentationSpec@v1-draft": (
+        set(REQUIRED_FIELDS) |
+        {"f_symbols", "r_symbols", "number_field", "derived_from"}),
+}
 
 
 def _res(outcome, predicate, detail):
@@ -34,6 +47,8 @@ def _res(outcome, predicate, detail):
 def check(spec):
     """Run BasedRingProfile@v1 on a spec dict; return a result dict."""
     # ---- completeness / shape ----
+    if not isinstance(spec, dict):
+        return _res(INPUT_INVALID, "shape", "spec must be an object")
     missing = [f for f in REQUIRED_FIELDS if f not in spec]
     if missing:
         return _res(INPUT_INCOMPLETE, "shape", "missing required field(s): " + ", ".join(missing))
@@ -43,13 +58,35 @@ def check(spec):
     dual = spec["dual"]
     coeffs = spec["fusion_coefficients"]
 
+    versions = (spec["schema_version"], spec["convention_version"])
+    if versions not in _VERSION_PAIRS:
+        return _res(
+            INPUT_INVALID, "version",
+            "unsupported or mismatched schema/convention pair %r" % (versions,))
+    unknown = set(spec) - _ALLOWED_FIELDS[spec["schema_version"]]
+    if unknown:
+        return _res(
+            INPUT_INVALID, "shape",
+            "unknown top-level field(s) for %s: %s"
+            % (spec["schema_version"], ", ".join(sorted(unknown))))
+    for metadata in ("number_field", "derived_from"):
+        if metadata in spec and not isinstance(spec[metadata], str):
+            return _res(
+                INPUT_INVALID, "shape",
+                "%s is descriptive metadata and must be a string" % metadata)
     if not isinstance(labels, list) or not labels:
         return _res(INPUT_INVALID, "shape", "basis_labels must be a non-empty list")
+    if any(not isinstance(a, str) or not a or "|" in a for a in labels):
+        return _res(
+            INPUT_INVALID, "shape",
+            "basis labels must be non-empty strings without the key delimiter '|'")
     if len(set(labels)) != len(labels):
         return _res(INPUT_INVALID, "shape", "basis_labels must be unique")
     label_set = set(labels)
+    if not isinstance(unit, str):
+        return _res(INPUT_INVALID, "shape", "unit_label must be a string")
     if unit not in label_set:
-        return _res(INPUT_INCOMPLETE, "shape", "unit_label %r not in basis_labels" % (unit,))
+        return _res(INPUT_INVALID, "shape", "unit_label %r not in basis_labels" % (unit,))
     if not isinstance(dual, dict) or set(dual.keys()) != label_set:
         return _res(INPUT_INCOMPLETE, "dual", "dual must be a total map on basis_labels")
     for a, da in dual.items():
@@ -57,10 +94,17 @@ def check(spec):
             return _res(INPUT_INVALID, "dual", "dual(%r)=%r not in basis_labels" % (a, da))
 
     # ---- coefficients: index closure + positive integrality (predicate 1) ----
+    if not isinstance(coeffs, list):
+        return _res(INPUT_INVALID, "coefficients", "fusion_coefficients must be a list")
     N = {}
     for i, e in enumerate(coeffs):
+        if not isinstance(e, dict):
+            return _res(INPUT_INVALID, "coefficients", "entry %d must be an object" % i)
         if not all(k in e for k in ("a", "b", "c", "n")):
             return _res(INPUT_INCOMPLETE, "coefficients", "entry %d missing a/b/c/n" % i)
+        if set(e) != {"a", "b", "c", "n"}:
+            return _res(INPUT_INVALID, "coefficients",
+                        "entry %d has ignored/unknown fields" % i)
         a, b, c, n = e["a"], e["b"], e["c"], e["n"]
         if a not in label_set or b not in label_set or c not in label_set:
             return _res(INPUT_INVALID, "index_closure",

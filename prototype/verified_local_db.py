@@ -1,22 +1,15 @@
-"""Build the *verified local DB* -- the user's pipeline, as one mechanical, reproducible program:
+"""Build an external modular-data *signature index* (legacy filename).
 
-  1. UNION      keep every modular structure extracted from every source DB (full coverage),
-                deduplicated by a relabelling-invariant modular fingerprint (the twist multiset).
-  2. INTERSECTION  wherever >1 source lands on the same fingerprint, mechanically cross-check that
-                they agree (quantum dims + central charge); disagreements are surfaced, never merged.
-  3. KAC-VERIFY  independently RE-COMPUTE every union element with Kac (via fixtures/kac_reference.json,
-                our own deterministic Kac recomputation -- NOT the binary at runtime, NOT a published
-                table) and require a fingerprint match (exact or complex-conjugate) with agreeing c.
-  =>  a verified local DB: each element carries its cross-source agreement AND an independent Kac
-                re-verification.  Elements Kac cannot yet reach are reported EXACTLY (not hidden) as
-                the Kac-catalogue extension work -- nothing is silently claimed verified.
+Every source-local twist row remains an independently identified record.  Rows
+may be bucketed by the comparison signature ``(rank, T multiset, dimension
+multiset)`` and mechanically compared with a Kac recomputation, but they are
+never deduplicated as categorical objects.  Equal T data are not a complete
+invariant; even equal modular data need not imply categorical equivalence.
 
-This is a test corpus / regression oracle, never a verification dependency (ADR 0006): the exact
-integer fusion tensors are separately confirmed by our own verifier (db_crosscheck), and the
-verifier remains the higher authority that ultimately reproduces and supersedes this DB.
-
-The source DBs (AnyonWiki, later Gannon-Hohn) and Kac are LOCAL third-party inputs, not bundled;
-we commit only this code and the resulting artifact (fixtures/verified_local_db.json).
+The output is therefore a regression/corroboration index, not an object-level
+union, a verified category database, or a verifier dependency.  Source parse
+and recognition failures remain in a lossless audit rather than disappearing.
+The historical module and artifact names are retained only for compatibility.
 """
 import cmath
 import json
@@ -63,15 +56,37 @@ def _c_close(a, b):
     return abs((a - b) % 8) < CTOL or abs((a - b) % 8 - 8) < CTOL
 
 
-def _load_kac_index():
-    """Index our committed Kac recomputation by modular fingerprint (and record its conjugate)."""
+def _load_kac_reference():
+    """Load every Kac source object plus its finite-sweep completeness audit."""
     idx = {}
     path = os.path.join(_HERE, "fixtures", "kac_reference.json")
     if not os.path.exists(path):
-        return idx
-    for e in json.load(open(path))["entries"]:
-        idx[modular_fingerprint(e["conformal_weights"])] = e
-    return idx
+        return idx, {
+            "schema": None, "source_projection_complete": False,
+            "error": "kac_reference.json is absent",
+        }
+    doc = json.load(open(path))
+    for e in doc["entries"]:
+        idx.setdefault(
+            modular_fingerprint(e["conformal_weights"]), []).append(e)
+    sweep = doc.get("sweep", {})
+    source_rows = doc.get("source_enumeration", [])
+    audit = {
+        "schema": doc.get("schema"),
+        "source_points": sweep.get("n_source_points"),
+        "source_rows_accounted": len(source_rows),
+        "objects_admitted": len(doc["entries"]),
+        "source_projection_complete": bool(
+            doc.get("schema") == "KacReference@v1" and
+            sweep.get("source_projection_complete") is True and
+            sweep.get("n_source_points") == len(source_rows)),
+    }
+    return idx, audit
+
+
+def _load_kac_index():
+    """Compatibility helper returning the lossless fingerprint multimap."""
+    return _load_kac_reference()[0]
 
 
 def _dims_key(dims):
@@ -91,208 +106,414 @@ def _kac_product_closure(kac_index, max_rank):
     product A |X| B.  A product's modular data is exact arithmetic on the factors -- theta multiply
     (so h add mod 1), quantum dims multiply, c adds (mod 8), rank multiplies -- so a product of
     Kac-verified factors is itself independently determined WITHOUT any new Kac run.  Returns
-    fingerprint -> {c, name, via, factors, dims (multiset, for the isotope-guard dims check)}."""
+    fingerprint -> list of distinct (T,c,dimensions) signature candidates.
+    Multiple source objects with one T fingerprint are never overwritten.
+    """
     base = {}
-    for fp, e in kac_index.items():
-        c = float(e["central_charge"]) % 8
-        dims = e.get("quantum_dims")
-        base[fp] = (c, e["name"], "exact", dims)
-        cf = tuple(sorted((-x) % 1 for x in fp))
-        base.setdefault(cf, ((-c) % 8, e["name"] + "-", "conjugate", dims))
-    closure = {fp: {"c": c, "name": nm, "via": via, "factors": [nm], "dims": _dims_key(dims)}
-               for fp, (c, nm, via, dims) in base.items()}
+
+    def add_candidate(target, fp, candidate):
+        key = (str(Fraction(candidate["c"]) % 8), candidate["dims"])
+        for existing in target.setdefault(fp, []):
+            if (str(Fraction(existing["c"]) % 8),
+                    existing["dims"]) == key:
+                existing["source_ids"] = sorted(set(
+                    existing.get("source_ids", []) +
+                    candidate.get("source_ids", [])))
+                return False
+        target[fp].append(candidate)
+        return True
+
+    for fp, entries in kac_index.items():
+        for e in entries:
+            c = Fraction(e["central_charge"]) % 8
+            dims = _dims_key(e.get("quantum_dims"))
+            source_id = e.get("source_id", "KAC:%s" % e["name"])
+            add_candidate(base, fp, {
+                "c": c, "name": e["name"], "via": "exact",
+                "factors": [e["name"]], "dims": dims,
+                "source_ids": [source_id],
+            })
+            cf = tuple(sorted((-x) % 1 for x in fp))
+            add_candidate(base, cf, {
+                "c": (-c) % 8, "name": e["name"] + "-",
+                "via": "conjugate", "factors": [e["name"] + "-"],
+                "dims": dims, "source_ids": [source_id],
+            })
+    closure = {
+        fp: [dict(candidate) for candidate in candidates]
+        for fp, candidates in base.items()
+    }
     changed = True
     while changed:
-        changed, additions = False, {}
-        for fp1, info1 in list(closure.items()):
-            for fp2, (c2, nm2, _v, dims2) in base.items():
+        changed = False
+        snapshot = [
+            (fp, dict(candidate))
+            for fp, candidates in closure.items()
+            for candidate in candidates
+        ]
+        for fp1, info1 in snapshot:
+            for fp2, base_candidates in base.items():
                 if len(fp1) * len(fp2) > max_rank:
                     continue
-                pfp = tuple(sorted((a + b) % 1 for a in fp1 for b in fp2))
-                if pfp in closure or pfp in additions:
-                    continue
-                pdims = _dims_key([d1 * d2 for d1 in info1["dims"] for d2 in dims2]) \
-                    if (info1["dims"] and dims2) else None
-                additions[pfp] = {"c": (info1["c"] + c2) % 8, "name": info1["name"] + " x " + nm2,
-                                  "via": "product", "factors": info1["factors"] + [nm2], "dims": pdims}
-        if additions:
-            closure.update(additions)
-            changed = True
+                pfp = tuple(sorted(
+                    (a + b) % 1 for a in fp1 for b in fp2))
+                for info2 in base_candidates:
+                    pdims = _dims_key([
+                        d1 * d2
+                        for d1 in info1["dims"]
+                        for d2 in info2["dims"]
+                    ]) if (info1["dims"] and info2["dims"]) else None
+                    changed = add_candidate(closure, pfp, {
+                        "c": (info1["c"] + info2["c"]) % 8,
+                        "name": (
+                            info1["name"] + " x " + info2["name"]),
+                        "via": "product",
+                        "factors": (
+                            info1["factors"] + info2["factors"]),
+                        "dims": pdims,
+                        "source_ids": sorted(set(
+                            info1.get("source_ids", []) +
+                            info2.get("source_ids", []))),
+                    }) or changed
     return closure
 
 
+def _assess_kac_candidates(candidates, c_self, dims_self, conjugate=False):
+    """Assess every T-coincident Kac source candidate against c and dimensions."""
+    details = []
+    for candidate in candidates:
+        c = Fraction(candidate["central_charge"])
+        compared_c = (-c) % 8 if conjugate else c % 8
+        dims_agree = _dims_close(
+            _dims_key(candidate.get("quantum_dims")), dims_self)
+        details.append({
+            "source_id": candidate.get(
+                "source_id", "KAC:%s" % candidate["name"]),
+            "name": candidate["name"],
+            "wzw": candidate.get("wzw"),
+            "c_kac": candidate["central_charge"],
+            "c_agrees": _c_close(c_self, float(compared_c)),
+            "dims_agree": dims_agree,
+        })
+    compatible = [
+        detail for detail in details
+        if detail["c_agrees"] and detail["dims_agree"] is not False
+    ]
+    c_compatible = [detail for detail in details if detail["c_agrees"]]
+    return {
+        "matched": bool(details),
+        "via": "conjugate" if conjugate else "exact",
+        "c_agrees": bool(c_compatible),
+        "dims_agree": (
+            True if any(d["dims_agree"] is True for d in compatible)
+            else None if compatible
+            else False),
+        "candidates": details,
+        "compatible_source_ids": [
+            detail["source_id"] for detail in compatible],
+    }
+
+
 def _source_structures(root):
-    """Yield (source_db, ring_id, struct_index, dims, twist_row) for every modular structure in
-    every source DB.  AnyonWiki now; Gannon-Hohn plugs in here as a second source."""
+    """Return admitted comparison rows and a complete AnyonWiki source audit."""
+    rows = []
+    audit = {
+        "rings_parsed": 0,
+        "ring_parse_errors": [],
+        "twist_rows_total": 0,
+        "twist_candidates_admitted": 0,
+        "unadmitted_twist_rows": [],
+    }
     for rec in AW.iter_corpus(root):
-        if "error" in rec or not rec["has_modular_data"]:
+        if "error" in rec:
+            audit["ring_parse_errors"].append(
+                {"id": rec["id"], "error": rec["error"]})
             continue
-        for t, block in enumerate(rec["twist_blocks"]):
-            for row in block:
-                yield ("anyonwiki", rec["id"], t, rec["dims"], row)
+        audit["rings_parsed"] += 1
+        if not rec["has_modular_data"]:
+            continue
+        block_ids = rec.get(
+            "modular_block_ids", list(range(1, len(rec["twist_blocks"]) + 1)))
+        if len(block_ids) != len(rec["twist_blocks"]):
+            raise RuntimeError(
+                "%s: modular block manifest is not positionally complete"
+                % rec["id"])
+        for block_pos, (block_id, block) in enumerate(
+                zip(block_ids, rec["twist_blocks"])):
+            raw_block = rec["twist_token_blocks"][block_pos]
+            if len(raw_block) != len(block):
+                raise RuntimeError(
+                    "%s/s%d: raw and candidate row manifests differ"
+                    % (rec["id"], block_id))
+            for row_pos, (raw, row) in enumerate(zip(raw_block, block), 1):
+                source_id = "AW:%s/s%dr%d" % (
+                    rec["id"], block_id, row_pos)
+                audit["twist_rows_total"] += 1
+                if row is None:
+                    error = next(
+                        (e["error"] for e in rec["twist_candidate_errors"]
+                         if e["block"] == block_id and e["row"] == row_pos),
+                        "candidate recognition failed without detail")
+                    audit["unadmitted_twist_rows"].append({
+                        "id": source_id,
+                        "source_h_tokens": raw,
+                        "error": error,
+                    })
+                    continue
+                rows.append(
+                    ("anyonwiki", source_id, rec["id"], block_id, row_pos,
+                     rec["dims"], row))
+                audit["twist_candidates_admitted"] += 1
+    audit["ring_enumeration_complete"] = bool(
+        audit["rings_parsed"] or audit["ring_parse_errors"]
+    ) and not audit["ring_parse_errors"]
+    audit["signature_projection_complete"] = (
+        audit["ring_enumeration_complete"] and
+        not audit["unadmitted_twist_rows"])
+    return rows, audit
 
 
-# per-element verdict (the durable status tag), derived from the evidence bundle below
-VERIFIED = "VERIFIED"                 # Kac-re-verified (c agrees) and no cross-source discrepancy
-PENDING_KAC = "PENDING_KAC"          # in the union, cross-checked, but not yet Kac-reachable
-DISCREPANT = "DISCREPANT"            # sources disagree -> adjudication target (our verifier decides)
-KAC_C_MISMATCH = "KAC_C_MISMATCH"    # twists match a Kac entry but c disagrees -> investigate
+# Per-signature status.  These names deliberately avoid the project-wide
+# VERIFIED label: Kac agreement corroborates metadata, not category identity.
+KAC_SIGNATURE_CORROBORATED = "KAC_SIGNATURE_CORROBORATED"
+KAC_SIGNATURE_PENDING = "KAC_SIGNATURE_PENDING"
+SIGNATURE_CONFLICT = "SIGNATURE_CONFLICT"
+KAC_SIGNATURE_MISMATCH = "KAC_SIGNATURE_MISMATCH"
 
 
 def _status(cross_check, kac):
-    if cross_check["result"] == "DISCREPANT":
-        return DISCREPANT
-    if kac["verified"]:
-        # VERIFIED requires the twist fingerprint match AND c agreeing AND dims not disagreeing
-        # (dims_agree None = Kac gave no dims -> tolerated but the match is (T,c)-only).
-        return VERIFIED if (kac["c_agrees"] and kac.get("dims_agree") is not False) else KAC_C_MISMATCH
-    return PENDING_KAC
+    if cross_check["result"] == "C_CONFLICT":
+        return SIGNATURE_CONFLICT
+    if kac["matched"]:
+        return (KAC_SIGNATURE_CORROBORATED
+                if kac["c_agrees"] and kac.get("dims_agree") is not False
+                else KAC_SIGNATURE_MISMATCH)
+    return KAC_SIGNATURE_PENDING
 
 
 def build(root=None):
-    """Run the union / intersection-crosscheck / Kac-verify pipeline; return the verified-local-DB
-    dict keyed by modular fingerprint.  Every element carries an EVIDENCE bundle (provenance +
-    cross-source cross-check + independent Kac re-verification) and a derived status tag -- these
-    tags ARE the local DB's evidence and are all persisted to the artifact."""
-    kac = _load_kac_index()
-    max_rank = max((len(row) for _, _, _, _, row in _source_structures(root)), default=9)
+    """Build comparison buckets without asserting source-object equivalence."""
+    source_rows, source_audit = _source_structures(root)
+    kac, kac_audit = _load_kac_reference()
+    source_audit["kac"] = kac_audit
+    source_audit["source_enumeration_complete"] = (
+        source_audit["ring_enumeration_complete"] and
+        kac_audit["source_projection_complete"])
+    source_audit["signature_projection_complete"] = (
+        source_audit["signature_projection_complete"] and
+        kac_audit["source_projection_complete"])
+    max_rank = max((len(row) for *_, row in source_rows), default=9)
     closure = _kac_product_closure(kac, max_rank)
-    union = {}
+    buckets = {}
 
-    # 1. UNION (dedup by fingerprint) + collect PROVENANCE (data source of every element)
-    for db, ring_id, t, dims, row in _source_structures(root):
+    # Bucket source-local rows by a comparison signature.  This is an index,
+    # not an identity quotient: all source IDs remain present below.
+    for db, source_id, ring_id, block_id, row_pos, dims, row in source_rows:
         fp = modular_fingerprint(row)
         c = gauss_c_mod8(dims, row)
         dimset = tuple(sorted(round(float(x), 6) for x in dims))
-        rec = union.setdefault(str(list(map(str, fp))), {
+        key = str({
+            "rank": len(dims),
+            "twists": list(map(str, fp)),
+            "dims": list(dimset),
+        })
+        rec = buckets.setdefault(key, {
             "fingerprint": [str(x) for x in fp], "_fp": fp,
             "dims": list(dimset), "rank": len(dims), "_sources": []})
-        rec["_sources"].append({"db": db, "ring": ring_id, "struct": t,
+        rec["_sources"].append({"db": db, "source_id": source_id,
+                                "ring": ring_id, "block": block_id,
+                                "row": row_pos,
                                 "twists_h": [str(x) for x in row], "c_mod8": round(c, 6),
                                 "dims": list(dimset)})
 
-    for rec in union.values():
+    for rec in buckets.values():
         fp = rec.pop("_fp")
         srcs = rec.pop("_sources")
 
-        # 2. INTERSECTION cross-check: >1 source on one fingerprint must agree (dims + c)
+        # Compare records in one signature bucket.  Agreement corroborates the
+        # signature only; it never merges or equates their source-local objects.
         c_ok = all(_c_close(s["c_mod8"], srcs[0]["c_mod8"]) for s in srcs)
-        dim_ok = len({tuple(s["dims"]) for s in srcs}) == 1
-        result = ("agree" if (c_ok and dim_ok) else "DISCREPANT") if len(srcs) > 1 else "single-source"
-        cross_check = {"result": result, "dims_agree": dim_ok, "c_agree": c_ok,
+        dbs = sorted({s["db"] for s in srcs})
+        if not c_ok:
+            result = "C_CONFLICT"
+        elif len(dbs) > 1:
+            result = "cross-source-signature-agreement"
+        elif len(srcs) > 1:
+            result = "same-source-signature-collision"
+        else:
+            result = "single-record"
+        cross_check = {"result": result, "dims_agree": True, "c_agree": c_ok,
                        "c_values": sorted({s["c_mod8"] for s in srcs}),
-                       "n_sources": len(srcs), "dbs": sorted({s["db"] for s in srcs})}
+                       "n_records": len(srcs), "dbs": dbs,
+                       "categorical_equivalence": "UNPROVED"}
 
-        # 3. KAC re-verification (independent recomputation): a single WZW (exact / complex-conjugate)
+        # Kac signature corroboration: a single WZW (exact / complex-conjugate)
         #    or a Deligne product of Kac-verified factors (exact composition, no new Kac run). We
         #    match the twist fingerprint AND require c and the quantum-dims multiset to agree -- the
-        #    dims guard rules out a (T,c)-coincidence with a genuinely different S (a modular isotope).
+        #    dims guard strengthens the metadata comparison but still does not identify a category.
         el_dims = tuple(rec["dims"])
         c_self = srcs[0]["c_mod8"]
-        e = kac.get(fp)
-        if e is not None:
-            kv = {"verified": True, "via": "exact", "wzw": e["name"], "wzw_type": e.get("wzw"),
-                  "c_kac": e["central_charge"], "c_agrees": _c_close(c_self, float(e["central_charge"])),
-                  "dims_agree": _dims_close(_dims_key(e.get("quantum_dims")), el_dims)}
-        elif kac.get(_conjugate(fp)) is not None:
-            e = kac[_conjugate(fp)]
-            kv = {"verified": True, "via": "conjugate", "wzw": e["name"], "wzw_type": e.get("wzw"),
-                  "c_kac": e["central_charge"], "c_agrees": _c_close(c_self, (-float(e["central_charge"])) % 8),
-                  "dims_agree": _dims_close(_dims_key(e.get("quantum_dims")), el_dims)}
+        candidates = kac.get(fp, [])
+        if candidates:
+            kv = _assess_kac_candidates(
+                candidates, c_self, el_dims)
+        elif kac.get(_conjugate(fp), []):
+            kv = _assess_kac_candidates(
+                kac[_conjugate(fp)], c_self, el_dims,
+                conjugate=True)
         elif fp in closure:
-            pc = closure[fp]
-            kv = {"verified": True, "via": "product", "wzw": pc["name"], "factors": pc["factors"],
-                  "c_kac": round(pc["c"], 6), "c_agrees": _c_close(c_self, pc["c"]),
-                  "dims_agree": _dims_close(pc["dims"], el_dims)}
+            pcs = closure[fp]
+            details = [{
+                "name": pc["name"],
+                "factors": pc["factors"],
+                "source_ids": pc.get("source_ids", []),
+                "c_kac": str(pc["c"]),
+                "c_agrees": _c_close(c_self, float(pc["c"])),
+                "dims_agree": _dims_close(pc["dims"], el_dims),
+            } for pc in pcs]
+            compatible = [
+                detail for detail in details
+                if detail["c_agrees"] and
+                detail["dims_agree"] is not False
+            ]
+            kv = {
+                "matched": True,
+                "via": "product",
+                "c_agrees": any(
+                    detail["c_agrees"] for detail in details),
+                "dims_agree": (
+                    True if any(
+                        d["dims_agree"] is True for d in compatible)
+                    else None if compatible
+                    else False),
+                "candidates": details,
+                "compatible_source_factorizations": [
+                    detail["source_ids"] for detail in compatible],
+            }
         else:
-            kv = {"verified": False, "via": None, "wzw": None,
+            kv = {"matched": False, "via": None, "wzw": None,
                   "reason": "no single-WZW or product-of-WZW realisation in the Kac closure "
                             "(needs abelian/metric-group, coset, or our verifier's exact recompute)"}
+        kv["claim_scope"] = (
+            "T/dimension/c signature corroboration only; category identity "
+            "and categorical equivalence are unproved")
 
-        # evidence bundle -- provenance / cross-check / Kac, all retained; status derived from them
         rec["status"] = _status(cross_check, kv)
-        rec["evidence"] = {"provenance": {"sources": srcs, "n_sources": len(srcs)},
+        rec["evidence"] = {"provenance": {"records": srcs, "n_records": len(srcs)},
                            "cross_check": cross_check, "kac": kv}
-    return union
+    return {"buckets": buckets, "source_audit": source_audit}
 
 
-def report(union):
-    n = len(union)
+def report(index):
+    buckets = index["buckets"]
+    n = len(buckets)
     by_status = {}
-    for r in union.values():
+    for r in buckets.values():
         by_status.setdefault(r["status"], []).append(r)
-    xc = [r["evidence"]["cross_check"]["result"] for r in union.values()]
-    print("Verified local DB (union of source modular data, intersections cross-checked, Kac-re-verified):")
-    print("  union elements (distinct modular fingerprints): %d" % n)
-    print("  cross-check tag : %d agree, %d single-source, %d DISCREPANT"
-          % (xc.count("agree"), xc.count("single-source"), xc.count("DISCREPANT")))
+    xc = [r["evidence"]["cross_check"]["result"] for r in buckets.values()]
+    print("External modular-signature corroboration index:")
+    print("  comparison buckets (not object-equivalence classes): %d" % n)
+    print("  comparison tag : %d cross-source, %d single-record, %d conflicts"
+          % (xc.count("cross-source-signature-agreement"),
+             xc.count("single-record"), xc.count("C_CONFLICT")))
     print("  status tag      : "
           + ", ".join("%s=%d" % (s, len(by_status.get(s, [])))
-                      for s in (VERIFIED, PENDING_KAC, DISCREPANT, KAC_C_MISMATCH)))
+                      for s in (
+                          KAC_SIGNATURE_CORROBORATED,
+                          KAC_SIGNATURE_PENDING,
+                          SIGNATURE_CONFLICT,
+                          KAC_SIGNATURE_MISMATCH)))
     by_via = {}
-    for r in by_status.get(VERIFIED, []):
+    for r in by_status.get(KAC_SIGNATURE_CORROBORATED, []):
         by_via[r["evidence"]["kac"]["via"]] = by_via.get(r["evidence"]["kac"]["via"], 0) + 1
     if by_via:
-        print("  Kac-VERIFIED by route: "
+        print("  Kac-signature corroboration by route: "
               + ", ".join("%s=%d" % (k, v) for k, v in sorted(by_via.items())))
-    unver = by_status.get(PENDING_KAC, [])
-    print("  PENDING_KAC: %d elements (the Kac-catalogue extension work); first by rank:" % len(unver))
-    for r in sorted(unver, key=lambda r: (r["rank"], r["dims"]))[:24]:
-        ex = r["evidence"]["provenance"]["sources"][0]
+    pending = by_status.get(KAC_SIGNATURE_PENDING, [])
+    print("  KAC_SIGNATURE_PENDING: %d buckets; first by rank:" % len(pending))
+    for r in sorted(pending, key=lambda r: (r["rank"], r["dims"]))[:24]:
+        ex = r["evidence"]["provenance"]["records"][0]
         print("    rank %d  dims=%s  c=%.4f  e.g. %s  h=%s"
               % (r["rank"], r["dims"], ex["c_mod8"], ex["ring"], r["fingerprint"]))
-    if len(unver) > 24:
-        print("    ... (%d more)" % (len(unver) - 24))
+    if len(pending) > 24:
+        print("    ... (%d more)" % (len(pending) - 24))
 
 
 if __name__ == "__main__":
     root = AW.corpus_dir()
     if not root:
         print("ANYONWIKI_DIR not set; source corpus is a local, un-bundled third-party input.")
-        raise SystemExit(0)
-    u = build(root)
-    report(u)
+        raise SystemExit(2)
+    index = build(root)
+    report(index)
+    buckets = index["buckets"]
 
-    # invariants (dev-time, corpus-dependent): the DB must never silently carry a cross-source
-    # contradiction, nor a fingerprint-matched-but-(c/dims)-inconsistent element; and the canonical
-    # anchors must verify by their expected independent route.
+    # Corpus-dependent invariants for the comparison index.
     def _find(pred):
-        return next((r for r in u.values() if pred(r)), None)
-    assert not [r for r in u.values() if r["status"] == DISCREPANT], "cross-source DISCREPANT present"
-    assert not [r for r in u.values() if r["status"] == KAC_C_MISMATCH], "KAC_C_MISMATCH present"
+        return next((r for r in buckets.values() if pred(r)), None)
+    assert not [
+        r for r in buckets.values() if r["status"] == SIGNATURE_CONFLICT
+    ], "signature conflict present"
+    assert not [
+        r for r in buckets.values() if r["status"] == KAC_SIGNATURE_MISMATCH
+    ], "Kac signature mismatch present"
     semion = _find(lambda r: r["fingerprint"] == ["0", "1/4"])
-    assert semion and semion["status"] == VERIFIED and semion["evidence"]["kac"]["via"] == "exact", \
-        "semion must be Kac-VERIFIED (exact SU(2)_1)"
+    assert (semion and semion["status"] == KAC_SIGNATURE_CORROBORATED and
+            semion["evidence"]["kac"]["via"] == "exact"), \
+        "semion signature must be corroborated by exact SU(2)_1 data"
     prod = _find(lambda r: r["evidence"]["kac"].get("via") == "product")
     if prod is not None:
         assert prod["evidence"]["kac"]["c_agrees"] and prod["evidence"]["kac"].get("dims_agree") is not False
-    print("  invariants OK (0 discrepant, 0 kac-mismatch; anchors verify by expected route)")
+    print("  invariants OK (0 signature conflicts, 0 Kac-signature mismatches)")
 
     out = os.path.join(_HERE, "fixtures", "verified_local_db.json")
-    elements = sorted(u.values(), key=lambda r: (r["rank"], r["dims"], r["fingerprint"]))
+    rows = sorted(
+        buckets.values(),
+        key=lambda r: (r["rank"], r["dims"], r["fingerprint"]))
     with open(out, "w") as fh:
         json.dump({
-            "schema": "VerifiedLocalDB@v0-draft",
-            "method": "UNION of source-DB modular data (dedup by relabelling-invariant twist "
-                      "fingerprint); every INTERSECTION cross-checked (dims+c); every element "
-                      "independently re-verified against our own Kac recomputation "
-                      "(fixtures/kac_reference.json, exact or complex-conjugate).",
+            "schema": "ExternalModularSignatureIndex@v2",
+            "artifact_scope": (
+                "source-local modular-data records bucketed by rank/T/dimensions "
+                "for corroboration; not an object-level union or equivalence quotient"),
+            "method": (
+                "preserve every source-local row; compare signature buckets with "
+                "Kac recomputation without merging categorical objects"),
             "evidence_tags": {
-                "status": "VERIFIED | PENDING_KAC | DISCREPANT | KAC_C_MISMATCH (per element)",
-                "provenance": "which source DB(s)/ring(s) each element came from",
-                "cross_check": "intersection agreement across sources (dims + central charge)",
-                "kac": "independent Kac re-verification (via exact/conjugate, matched WZW, c agreement)",
+                "status": (
+                    "KAC_SIGNATURE_CORROBORATED | KAC_SIGNATURE_PENDING | "
+                    "SIGNATURE_CONFLICT | KAC_SIGNATURE_MISMATCH"),
+                "provenance": "all source-local record IDs retained",
+                "cross_check": "signature comparison only; no category-equivalence claim",
+                "kac": "independent T/dimension/c signature corroboration",
             },
-            "caveat": "Untrusted regression oracle, NOT a verification dependency (ADR 0006). The "
-                      "exact integer fusion tensors are separately PROVED by our own verifier "
-                      "(db_crosscheck: 353/353 based rings); the verifier remains the higher "
-                      "authority that reproduces and ultimately supersedes this DB.",
+            "caveat": (
+                "Untrusted regression oracle, not a verification dependency. "
+                "Equal signatures do not prove source identity, modular-data "
+                "completeness, or categorical equivalence."),
             "sources": {"anyonwiki": "local ANYONWIKI_DIR clone (not bundled)",
                         "kac": "fixtures/kac_reference.json (our own Kac recomputation)"},
-            "counts": {"union_elements": len(elements),
-                       "by_status": {s: sum(1 for r in elements if r["status"] == s)
-                                     for s in (VERIFIED, PENDING_KAC, DISCREPANT, KAC_C_MISMATCH)}},
-            "elements": elements,
+            "source_enumeration_audit": index["source_audit"],
+            "source_enumeration_complete":
+                index["source_audit"]["source_enumeration_complete"],
+            "source_projection_complete":
+                index["source_audit"]["signature_projection_complete"],
+            "counts": {
+                "signature_buckets": len(rows),
+                "source_records": sum(
+                    r["evidence"]["provenance"]["n_records"] for r in rows),
+                "by_status": {
+                    s: sum(1 for r in rows if r["status"] == s)
+                    for s in (
+                        KAC_SIGNATURE_CORROBORATED,
+                        KAC_SIGNATURE_PENDING,
+                        SIGNATURE_CONFLICT,
+                        KAC_SIGNATURE_MISMATCH)},
+            },
+            "rows": rows,
         }, fh, indent=2)
-    print("  wrote %s (evidence-tagged: status / provenance / cross_check / kac per element)"
+    print("  wrote %s (source-local IDs retained; signature evidence only)"
           % os.path.relpath(out, _HERE))
+    raise SystemExit(
+        0 if index["source_audit"]["signature_projection_complete"]
+        else 1)

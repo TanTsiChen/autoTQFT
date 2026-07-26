@@ -5,11 +5,12 @@ by solving the hexagon equations (untrusted: sympy.solve), then have each candid
 independently CERTIFIED by the exact hexagon checker (`verify_braided`) and, where it
 holds, the modular checker (`verify_modular`). Trust rests on the checkers, not the
 solver -- the L2 analogue of `categorify` (which solves the pentagon for F). This is
-the step from a fusion category to a braided / modular category (a UMTC + c).
+the step from a fusion category to a braided category and, on the legacy
+pseudo-unitary branch, a pseudo-unitary MTC. Full unitarizability is separate.
 
 Outcomes:
   BRAIDABLE      -- >= 1 checker-verified braiding; returns the R-symbol witnesses,
-                    each tagged modular (a UMTC, with its central charge c) or not.
+                    each tagged by the pseudo-unitary modular-data profile.
   NOT_BRAIDABLE  -- no non-degenerate checker-verified braiding (e.g. the fusion is
                     non-commutative, so no braiding can exist).
   UNSUPPORTED    -- multiplicity N>1 (v1 is multiplicity-free).
@@ -112,17 +113,22 @@ def solve(spec):
         return _res(UNSUPPORTED, fc["detail"])
     if fc["outcome"] == FC.DISPROVED:
         return _res(INPUT_INVALID, "not a valid fusion category: " + fc["detail"])
+    if fc["outcome"] == FC.UNRESOLVED:
+        return _res(UNRESOLVED, "fusion-category verification unresolved: " + fc["detail"])
 
     labels, unit, Nc, F = BR._fusion_and_F(spec)
     keys, X, U, R, Rinv, eqs = _build_hexagon(labels, unit, Nc, F)
 
     if not keys:                                        # nothing to brace (rank-1)
-        cand = dict(spec)
+        cand = BR.as_braided_spec(spec)
         cand["r_symbols"] = {}
-        if BR.check(cand)["outcome"] == BR.PROVED:
+        br = BR.check(cand)
+        if br["outcome"] == BR.PROVED:
             return _res(BRAIDABLE, "trivial (no non-unit R-symbols)", n_braidings=1,
                         witnesses=[_witness({}, cand)])
-        return _res(NOT_BRAIDABLE, "the trivial braiding fails the hexagon checker")
+        return _res(UNRESOLVED,
+                    "the unique trivial braiding was not certified by the hexagon checker "
+                    "(%s: %s)" % (br["outcome"], br["detail"]))
 
     try:
         sols = sympy.solve(list(eqs), list(X), dict=True) if eqs else [{}]
@@ -145,7 +151,7 @@ def solve(spec):
             rsyms["%s|%s|%s" % k] = str(val)
         if not ok:
             continue
-        cand = dict(spec)
+        cand = BR.as_braided_spec(spec)
         cand["r_symbols"] = rsyms
         if BR.check(cand)["outcome"] != BR.PROVED:
             continue
@@ -153,7 +159,7 @@ def solve(spec):
             verified.append(_witness(rsyms, cand))
 
     if verified:
-        n_mod = sum(1 for w in verified if w["modular"])
+        n_mod = sum(1 for w in verified if w["modular"] is True)
         return _res(BRAIDABLE, "%d checker-verified braiding(s), %d modular"
                     % (len(verified), n_mod), n_braidings=len(verified), witnesses=verified)
     # No braiding found. Only NON-COMMUTATIVE fusion lets us claim none EXISTS (sound);
@@ -169,11 +175,15 @@ def solve(spec):
 
 
 def _witness(rsyms, cand):
-    """Tag a verified braiding with whether it is modular (a UMTC) and its c."""
+    """Tag a verified braiding with the legacy pseudo-unitary MTC classifier."""
     m = MOD.check(cand)
-    modular = m["outcome"] == MOD.PROVED
+    modular = (True if m["outcome"] == MOD.PROVED
+               else False if m["outcome"] == MOD.NOT_MODULAR
+               else None)
     return {"r_symbols": rsyms, "modular": modular,
-            "central_charge_gauss": m["data"].get("central_charge_gauss") if modular else None}
+            "modular_outcome": m["outcome"], "modular_detail": m["detail"],
+            "gauss_phase": m["data"].get("central_charge_gauss")
+            if modular is True else None}
 
 
 if __name__ == "__main__":

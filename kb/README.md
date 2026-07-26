@@ -1,4 +1,4 @@
-# kb/ — the structured knowledge base (the object-spined verified DB)
+# kb/ — the structured debug knowledge base
 
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against the known third-party answer key; every entry here is
@@ -8,7 +8,8 @@ evidence replayed into the ledger).
 
 ## What this is
 
-ONE complete, self-contained record per object (`objects/<ring>__<cat>.json`, schema
+One self-contained historical or current candidate record per materialized
+presentation (`objects/<ring>__<cat>.json`, schema
 [`kb-entry@v2`](../prototype/schemas/kb_entry_v2.schema.json) — live entries stamp v2;
 [`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json) is historical) (current entries are pre-dedup slice
 candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016 D7) + an
@@ -22,10 +23,16 @@ candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016
 - **provenance** — where each datum came from (`recognized` from a corpus's numerics, pinned by the
   corpus git SHA + the spec's sha256, or `solver`-produced by our engine) and the engine pin.
 
-Provenance **tags origins; it never limits coverage** — this is a complete database, not a delta on
-external DBs. External corpora themselves stay LOCAL (no redistribution); entries cite them by pin.
-Exact values here are OUR verified reconstructions (an external 63-digit decimal is an approximate
-claim; the entry's minpoly+root is an exactly verified fact) — different epistemic status, source cited.
+This debug tree is not coverage-complete and its files are not yet one-per-equivalence-class.
+External corpora stay local; entries cite them by pin. A recognized minpoly/root can define an
+exact candidate that our checker proves is internally consistent, while equality to the external
+finite-decimal source remains unproved unless separate source-identity evidence is attached.
+
+`index.json` is a historical curated view with 514 entries; it is not an index of all 5,560
+object files and currently omits ranks 6--7. The derived SQLite index can be rebuilt from the
+canonical text, but current rebuilds deliberately quarantine all 199 historical R-spines because
+their joint F/R gauge action used the wrong relative R character. The 98 F-spines remain valid.
+R-spines re-enter only after remint under `equivalence@v1-joint-fr-gauge@2`.
 
 ## Dynamic semantics (the living database)
 
@@ -49,8 +56,11 @@ Validity events are written only through the narrow committed writer
 positive witness and its family-specific exact verification before appending an idempotent,
 content-derived event. A witness may be a complete F-symbol fixture checked by Julia or a
 constructive fusion-category realization whose parent fusion rules and tensor-closed simple set
-are recomputed exactly. The `R6_013` F-symbol event and the `R6_015` `Rep(D(S3))` realization
-correct false historical NOCAT assertions without editing or deleting the original objects.
+are recomputed exactly. The `R6_013` and `R6_026` F-symbol events and the `R6_015`
+`Rep(D(S3))` realization correct false historical NOCAT assertions without editing or deleting
+the original objects. The `R6_026` table was recovered during a no-ingest audit; the later
+`MEM_BUDGET` operational stop under the soft 8 GiB theory profile cannot undo the already
+verified existential counterexample.
 
 ## Storage architecture (ADR 0014)
 

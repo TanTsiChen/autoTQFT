@@ -67,7 +67,14 @@ function main(rings)
         sps = get(byring, ring, Any[])
         isempty(sps) && continue
         fsp = [s for s in sps if s["level"] == "F"]
-        rsp = [s for s in sps if s["level"] == "R"]
+        raw_rsp = [s for s in sps if s["level"] == "R"]
+        rsp = [
+            s for s in raw_rsp
+            if get(s, "equivalence_ruleset", "") ==
+               GaugeClasses.JOINT_GAUGE_RULESET]
+        nstale = length(raw_rsp) - length(rsp)
+        nstale > 0 &&
+            println(rpad(ring, 16), " quarantined $nstale stale R spines; remint required")
         isempty(fsp) && continue
         e0 = entryof[fsp[1]["representative"]]
         obj0 = Spine._obj(e0)
@@ -99,14 +106,8 @@ function main(rings)
         commutative = all(get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0)
                           for a in labels, b in labels, c in labels)
         (commutative && !isempty(rkeys)) || continue
-        verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
-        vidx = Dict(v => i for (i, v) in enumerate(verts))
-        MR = Nemo.zero_matrix(Nemo.ZZ, length(rkeys), max(length(verts), 1))
-        for (r, (a, b, c)) in enumerate(rkeys)
-            haskey(vidx, (b, a, c)) && (MR[r, vidx[(b, a, c)]] += 1)
-            haskey(vidx, (a, b, c)) && (MR[r, vidx[(a, b, c)]] -= 1)
-        end
-        MJ = vcat(MF, MR)
+        MJ = GaugeClasses.joint_gauge_matrix(
+            keys6, rkeys, labels, unit, Nc)
         kcJ = Dict{Vector{Int},Any}()
         parent_canon = Dict{String,String}()               # parent spine id -> its canonical F key part
         for s in fsp
@@ -142,9 +143,9 @@ function main(rings)
             jsig = Spine._signature(jv, MJ, kcJ)
             jrel = [(σ, begin
                         Fp = GaugeClasses.relabel_table(F, keys6, σ)
-                        Rp = Dict(k => get(Rrev, (σ[k[1]], σ[k[2]], σ[k[3]]), QQBAR(0)) for k in rkeys)
+                        Rp = GaugeClasses.relabel_r_table(Rrev, rkeys, σ)
                         Spine._signature(vcat(Nemo.QQBarFieldElem[get(Fp, k, QQBAR(0)) for k in keys6],
-                                              Nemo.QQBarFieldElem[Rp[k] for k in rkeys]), MJ, kcJ)
+                                              Nemo.QQBarFieldElem[get(Rp, k, QQBAR(0)) for k in rkeys]), MJ, kcJ)
                     end) for σ in auts]
             jcanon = Spine._canon_sig(jsig, jrel)
             target = Spine._sid([obj0["N"], parent_canon[s["parent_spine"]], jcanon])

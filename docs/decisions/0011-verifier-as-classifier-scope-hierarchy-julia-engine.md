@@ -2,6 +2,10 @@
 
 **Status:** accepted
 v1 membership of non-unitary objects widened by ADR 0013 D2 (inside the deliverable).
+The D5 pseudo-unitarity/UMTC split and bare-`(N,F,R)` non-unitary-MTC claim are
+superseded by
+[ADR 0017](0017-categorical-profile-separation-and-restart-semantics.md);
+the classifier architecture and exact-engine decisions stand.
 **Date:** 2026-07-19
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (terminal object = (2+1)d UMTC + c), [0006](0006-verification-engine.md) (propose/verify, exact→Lean, no external-DB dependency), [0008](0008-layered-search-tooling-assurance.md) (open typed profile family; tooling ladder), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions R2–R5; E-ladder bars), [0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) (DBs as a graded answer key; number-field frontier)
 

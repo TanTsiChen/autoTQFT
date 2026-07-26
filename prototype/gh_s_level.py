@@ -16,10 +16,15 @@ S-matrix is RE-DERIVED from the matched KB object's stored exact data (N, F, R),
 jl/src/Verify.jl verify_modular exactly:
     dual(a)  : unique b with N(a,b,1)=1
     d_FP     : largest real root of charpoly(N_a)          (Perron)
-    d_cat(a) : 1 / [F^{a a* a}_a]_{1,1}                    (pivotal/categorical, FS-signed)
-    pseudo-unitary iff |d_cat|^2 == d_FP^2 for all a; then d := d_FP else d := d_cat
+    |a|^2    : 1 / (bubble(a) bubble(a*))                   (gauge-invariant squared norm)
+    pseudo-unitary iff sum_a |a|^2 == sum_a d_FP(a)^2
     theta_a  = sum_c N(a,a,c) d_c R(a,a,c) / d_a
     S_ab     = sum_c N(a*,b,c) theta_c/(theta_a theta_b) d_c / D,   D = sqrt(sum d^2)
+The last two formulas run here only on the pseudo-unitary branch, where the
+canonical spherical structure supplies d=d_FP. A non-pseudo-unitary N/F/R
+entry needs an explicit pivotal/spherical/ribbon witness before this tool will
+derive modular data; historical such rows therefore become S_UNAVAILABLE
+rather than inheriting a gauge-dependent bubble convention.
 Values are evaluated NUMERICALLY at 50 significant digits (mpmath) from the exact stored forms
 (rationals, or integer minpoly + approx -> 50-digit refined root).  This is the CROSS-CHECK lane,
 NOT the trusted exact core (that is the Julia/Oscar QQBar classifier); precision is stated in the
@@ -52,13 +57,13 @@ from sympy.parsing.mathematica import parse_mathematica
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 import db_gannonhoehn as ghdb                                            # noqa: E402
+import classification_semantics as CS                                   # noqa: E402
 
 DPS = 50                              # stated working precision (significant digits)
 mp.mp.dps = DPS + 10                  # working headroom; every comparison states its tolerance
 TOL_SYM = mp.mpf("1e-30")             # symbolic GH data vs our 50-digit derivation
 TOL_DEC = mp.mpf("1e-9")              # 15-digit decimal literals (km* qdims) -- honest downgrade
 H_TOL = 1e-8                          # twist h mod 1 matching window (GH h are exact rationals)
-MAX_MATCHINGS = 20000                 # cap on invariant-preserving permutations (never hit at rank<=5)
 
 
 # ---------------------------------------------------------------------------- Mathematica values --
@@ -155,11 +160,13 @@ class KB:
         if self._by_id is not None:
             return
         self._by_id, self._by_fsha = {}, {}
-        for p in glob.glob(os.path.join(self.dir, "objects", "*.json")):
+        for p in sorted(glob.glob(os.path.join(self.dir, "objects", "*.json"))):
             try:
                 e = json.load(open(p))
-            except Exception:                                            # noqa: BLE001
-                continue
+            except Exception as exc:                                     # noqa: BLE001
+                raise ValueError(
+                    "KB object %s is unparseable: %s: %s"
+                    % (os.path.basename(p), type(exc).__name__, exc))
             self._by_id[e.get("id")] = e
             F = (e.get("object") or {}).get("F")
             if F is not None:
@@ -246,9 +253,20 @@ def derive_S(entry, kb):
     bub = {a: FK(a, dual[a], a, a, unit, unit) for a in labels}
     if any(abs(bub[a]) < mp.mpf("1e-40") for a in labels):
         raise ValueError("degenerate F-bubble")
-    dcat = {a: 1 / bub[a] for a in labels}
-    pseudo_unitary = all(abs(dcat[a] * mp.conj(dcat[a]) - dFP[a] ** 2) < TOL_SYM for a in labels)
-    d = dFP if pseudo_unitary else dcat
+    # The individual reciprocal bubble is gauge-covariant for a non-self-dual
+    # object.  The intrinsic squared norm is the reciprocal a/a* product, and
+    # pseudo-unitarity is the GLOBAL equality dim(C)=FPdim(C).
+    norm2 = {a: 1 / (bub[a] * bub[dual[a]]) for a in labels}
+    if any(abs(mp.im(norm2[a])) >= TOL_SYM or mp.re(norm2[a]) <= 0 for a in labels):
+        raise ValueError("simple-object squared norm is not certified positive real")
+    global_dim = sum(norm2.values())
+    fp_global_dim = sum(dFP[a] ** 2 for a in labels)
+    pseudo_unitary = abs(global_dim - fp_global_dim) < TOL_SYM
+    if not pseudo_unitary:
+        raise ValueError(
+            "non-pseudo-unitary N/F/R data carry no pivotal/spherical/ribbon witness; "
+            "refusing to reconstruct modular S from a gauge-covariant bubble")
+    d = dFP
 
     def Rv(a, b, c):                                                     # unit-closed R lookup
         if not Nv(a, b, c):
@@ -294,8 +312,13 @@ def _h_close(a, b):
 
 
 def matchings(gh_h, our_h, gh_d=None, our_d=None, d_tol=None):
-    """All bijections gh index -> our index preserving the (h mod 1[, d]) invariants.
-    Restricted BEFORE enumeration (classes, not blind n!); capped defensively."""
+    """Yield every bijection preserving the (h mod 1[, d]) invariants.
+
+    Candidate classes restrict the exact backtracking search before enumeration.
+    The iterator is deliberately uncapped: a finite prefix cannot support a
+    mismatch verdict.  Streaming avoids materializing the full permutation set
+    without changing which bijections are examined.
+    """
     n = len(gh_h)
     cand = []
     for i in range(n):
@@ -303,26 +326,23 @@ def matchings(gh_h, our_h, gh_d=None, our_d=None, d_tol=None):
               (gh_d is None or abs(gh_d[i] - our_d[j]) < d_tol)]
         cand.append(ok)
     order = sorted(range(n), key=lambda i: len(cand[i]))
-    out, used = [], [False] * n
+    used = [False] * n
+    perm = [None] * n
 
-    def rec(k, cur):
-        if len(out) >= MAX_MATCHINGS:
-            return
+    def rec(k):
         if k == n:
-            perm = [0] * n
-            for gi, oj in cur:
-                perm[gi] = oj
-            out.append(perm)
+            yield list(perm)
             return
         i = order[k]
         for j in cand[i]:
             if not used[j]:
                 used[j] = True
-                rec(k + 1, cur + [(i, j)])
+                perm[i] = j
+                yield from rec(k + 1)
+                perm[i] = None
                 used[j] = False
 
-    rec(0, [])
-    return out
+    yield from rec(0)
 
 
 def compare_full_S(S_gh, gh_h, ours, tol):
@@ -330,10 +350,10 @@ def compare_full_S(S_gh, gh_h, ours, tol):
     Returns (ok, detail)."""
     n = len(gh_h)
     perms = matchings(gh_h, ours["h"])
-    if not perms:
-        return False, {"reason": "no invariant-preserving relabeling (h classes disjoint)"}
     best = None
+    n_perms = 0
     for perm in perms:
+        n_perms += 1
         for conj in (False, True):
             for sign in (1, -1):
                 dmax = mp.mpf(0)
@@ -352,9 +372,13 @@ def compare_full_S(S_gh, gh_h, ours, tol):
                     best = cur
                 if dmax < tol:
                     return True, {"perm_gh_to_ours": perm, "conjugated": conj, "sign": sign,
-                                  "max_abs_diff": float(dmax), "n_perms_tried": len(perms)}
+                                  "max_abs_diff": float(dmax), "n_perms_tried": n_perms}
+    if n_perms == 0:
+        return False, {"reason": "no invariant-preserving relabeling (h classes disjoint)",
+                       "n_perms_tried": 0}
     return False, {"best_max_abs_diff": float(best[0]), "best_perm": best[1],
-                   "best_conjugated": best[2], "best_sign": best[3], "n_perms_tried": len(perms)}
+                   "best_conjugated": best[2], "best_sign": best[3],
+                   "n_perms_tried": n_perms}
 
 
 def compare_row0(qd_vals, disc_val, gh_h, ours, tol):
@@ -369,17 +393,26 @@ def compare_row0(qd_vals, disc_val, gh_h, ours, tol):
     perms = matchings(gh_h, ours["h"], gh_d=[mp.re(g) for g in gh_row],
                       our_d=[mp.re(x) for x in our_row], d_tol=max(tol * 100, mp.mpf("1e-6")))
     note = None
-    if not perms:                     # invariant classes disjoint -> a finding; identity = diagnostic
-        perms, note = [list(range(n))], "no (h,d)-class-preserving bijection; identity diagnostic"
     best = None
+    n_perms = 0
     for perm in perms:
+        n_perms += 1
         for sign in (1, -1):
             dmax = max(abs(sign * gh_row[i] - our_row[perm[i]]) for i in range(n))
             if best is None or dmax < best[0]:
                 best = (dmax, perm, sign)
             if dmax < tol and note is None:
-                return True, {"sign": sign, "max_abs_diff": float(dmax)}
-    out = {"best_max_abs_diff": float(best[0]), "best_sign": best[2]}
+                return True, {"sign": sign, "max_abs_diff": float(dmax),
+                              "n_perms_tried": n_perms}
+    if n_perms == 0:                  # disjoint invariants already prove mismatch
+        note = "no (h,d)-class-preserving bijection; identity diagnostic"
+        perm = list(range(n))
+        for sign in (1, -1):
+            dmax = max(abs(sign * gh_row[i] - our_row[perm[i]]) for i in range(n))
+            if best is None or dmax < best[0]:
+                best = (dmax, perm, sign)
+    out = {"best_max_abs_diff": float(best[0]), "best_sign": best[2],
+           "n_perms_tried": n_perms}
     if note:
         out["note"] = note
     return False, out
@@ -390,7 +423,11 @@ def run(validate_only=False):
     t0 = time.time()
     root = ghdb.corpus_dir() or os.path.expanduser("~/autoTQFT-data/gannon-hoehn")
     kb_dir = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
-    recs, _ = ghdb.load_all(root)
+    recs, skipped = ghdb.load_all(root)
+    if not recs and not skipped:
+        raise RuntimeError(
+            "Gannon-Hoehn source enumeration is empty; configure "
+            "GANNONHOEHN_DIR")
     grades = json.load(open(os.path.join(_HERE, "fixtures", "gh_one_by_one_grades.json")))
     rep = [r for r in grades["rows"] if r["grade"] == "REPRODUCED_BY_OURS"]
     if validate_only:
@@ -404,6 +441,15 @@ def run(validate_only=False):
         rec = recs.get(rid)
         row = {"id": rid, "rank": grow["rank"], "matched_ours": grow["matched_ours"],
                "kac_common_mode": grow["kac_common_mode"]}
+        if rec is None:
+            row.update({
+                "verdict": "S_UNAVAILABLE(GH source record missing or unparseable)",
+                "row0_check": "ROW0_UNAVAILABLE(GH source record missing or unparseable)",
+                "disc_check": "DISC_UNAVAILABLE(GH source record missing or unparseable)",
+                "source_status": "UNRESOLVED",
+            })
+            rows.append(row)
+            continue
         if rec.get("simple_note"):
             row["gh_note"] = " ".join(rec["simple_note"])  # GH's own caveat, carried into the verdict row
         gh_h = [float(Fraction(w) % 1) for w in rec["weights"]]
@@ -416,8 +462,11 @@ def run(validate_only=False):
                     e = kb.entry(kbid)
                     if e is None:
                         raise ValueError("KB entry not found")
-                    derived_cache[kbid] = {"ok": True, "ours": derive_S(e, kb),
-                                           "type": e["classification"]["type"]}
+                    derived_cache[kbid] = {
+                        "ok": True, "ours": derive_S(e, kb),
+                        "type": CS.effective_kb_type(e),
+                        "asserted_type": e["classification"]["type"],
+                    }
                 except Exception as exc:                                 # noqa: BLE001
                     derived_cache[kbid] = {"ok": False, "err": str(exc)}
             objs[kbid] = derived_cache[kbid]
@@ -528,7 +577,10 @@ def run(validate_only=False):
         "schema": "GHSLevel@v0",
         "artifact_class": "cross-check (regression oracle lane; GH never a dependency)",
         "run": {
-            "corpus": "Gannon-Hoehn local mirror (env GANNONHOEHN_DIR), %d records" % len(recs),
+            "corpus": (
+                "Gannon-Hoehn local mirror (env GANNONHOEHN_DIR), "
+                "%d parsed records and %d skipped source files"
+                % (len(recs), len(skipped))),
             "kb": "kb/objects (env KB_DIR)",
             "grades_fixture": "fixtures/gh_one_by_one_grades.json (REPRODUCED_BY_OURS rows)",
             "s_formula": "jl/src/Verify.jl verify_modular: S_ab = sum_c N(a*,b,c) "
@@ -540,6 +592,17 @@ def run(validate_only=False):
             },
             "freedoms": "relabeling within (h mod 1, d)-invariant classes; overall complex "
                         "conjugation; overall sign +-1 (GH lee_yang stores -S)",
+        },
+        "source_enumeration": {
+            "records_parsed": len(recs),
+            "skipped_source_files": [
+                {"file": path, "reason": reason}
+                for path, reason in skipped
+            ],
+            "source_projection_complete": not skipped,
+            "comparison_scope": (
+                "rows historically graded REPRODUCED_BY_OURS; "
+                "not a full-corpus object union"),
         },
         "aggregate": {"n_rows": len(rows), "verdict": agg, "row0": agg_row0, "disc": agg_disc,
                       "s_match_needing_sign_flip": sorted(set(sign_flips)),
@@ -582,4 +645,7 @@ if __name__ == "__main__":
     ap.add_argument("--validate", action="store_true",
                     help="known-case dry run (trivial/lee_yang/ising1/ising2/...), no fixture write")
     args = ap.parse_args()
-    run(validate_only=args.validate)
+    result = run(validate_only=args.validate)
+    raise SystemExit(
+        0 if result["source_enumeration"]["source_projection_complete"]
+        else 1)

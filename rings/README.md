@@ -1,10 +1,11 @@
 # rings/ — the self-produced theory canon, layer 0
 
-**The catalogue's first quantifier, coming home.** Each `rings_rank<n>.json` (`rings@v1`) is the
-COMPLETE list of multiplicity-free based rings of rank n, enumerated by `prototype/jl/src/Enumerate.jl`
-from NOTHING but the integer n — one canonical representative per isomorphism class (ADR 0016
-layout canon), with `Aut(N)`, every ring rung-0 certified, and the deterministic-exhaustion
-certificate (per-subtree counters + list sha).
+**Layer-0 pre-release run artifacts.** Each `rings_rank<n>.json` (`rings@v1`) was produced by
+`prototype/jl/src/Enumerate.jl` from the integer rank alone, leaf-canonicalized, rung-0 checked,
+and reconciled with the external corpus. The files are valuable exact run records, but their
+historical `certificate` blocks are not independently replayable exhaustion certificates:
+they lack durable subtree completion artifacts, budget/resume, a prefix-cover replayer, and
+accepted-leaf digests. They must not yet support a released “complete list” claim.
 
 Validation annex: `prototype/fixtures/enumerator_reconciliation.json` — both our rings and the
 AnyonWiki corpus rings pushed through independently-implemented canonical keys:
@@ -14,6 +15,7 @@ AnyonWiki corpus rings pushed through independently-implemented canonical keys:
 | count | 1 | 2 | 4 | 10 | 16 | 39 | 43 |
 | vs corpus | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | (all EXACT MATCH)
 
-Ranks 8–9 (corpus: 96/142) are the enumeration frontier — larger trees; the partial-exhaustion
-certificate machinery ([docs/design/ring-enumerator.md](../docs/design/ring-enumerator.md))
-carries them window-relatively when the campaign runs.
+Ranks 8–9 (corpus: 96/142) are the enumeration frontier. The durable subtree certificate and
+resume machinery in
+[the enumerator design](../docs/design/ring-enumerator.md) must land and replay ranks 1--7
+before that campaign begins.

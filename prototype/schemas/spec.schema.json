@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spec@v1",
   "title": "autoTQFT categorification spec (Python recognition -> Julia exact verify), ADR 0012 D3",
-  "description": "The Python->Julia data contract: a fusion ring's (N, F, R) with each F/R value recognised to an EXACT algebraic number (a rational, or a minpoly + numeric value the Julia stack rebuilds exactly). Recognition is untrusted (propose); the exact verify happens in Julia. Frozen at v1: a new field requires spec@v2.",
+  "description": "The Python->Julia data contract: a fusion ring plus proposed exact algebraic F/R candidates (a rational, or a defining polynomial + numeric root selector). The finite decimal source does not uniquely prove the candidate; recognition is untrusted, Julia reconstructs and exactly verifies the candidate table, and source identity remains separately graded. Frozen at v1: a new field requires spec@v2.",
   "type": "object",
   "required": ["schema", "ring", "cat", "labels", "unit", "N", "F", "R", "unrecognised", "multiplicity_free"],
   "additionalProperties": false,
@@ -10,7 +10,12 @@
     "schema": {"const": "spec@v1"},
     "ring": {"type": "string"},
     "cat": {"type": "string"},
-    "labels": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "labels": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "pattern": "^[^|]+$"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "unit": {"type": "string"},
     "N": {
       "description": "fusion coefficients as [a, b, c, multiplicity] (labels are strings; multiplicity an int)",
@@ -18,21 +23,30 @@
       "items": {
         "type": "array",
         "prefixItems": [
-          {"type": "string"}, {"type": "string"}, {"type": "string"}, {"type": "integer"}
+          {"type": "string"}, {"type": "string"}, {"type": "string"},
+          {"type": "integer", "minimum": 0}
         ],
         "items": false,
         "minItems": 4,
         "maxItems": 4
       }
     },
-    "F": {"type": "object", "additionalProperties": {"$ref": "#/$defs/algnum"}},
-    "R": {"type": "object", "additionalProperties": {"$ref": "#/$defs/algnum"}},
+    "F": {
+      "type": "object",
+      "patternProperties": {"^([^|]+\\|){5}[^|]+$": {"$ref": "#/$defs/algnum"}},
+      "additionalProperties": false
+    },
+    "R": {
+      "type": "object",
+      "patternProperties": {"^([^|]+\\|){2}[^|]+$": {"$ref": "#/$defs/algnum"}},
+      "additionalProperties": false
+    },
     "unrecognised": {"type": "array", "items": {"type": "string"}},
     "multiplicity_free": {"type": "boolean"}
   },
   "$defs": {
     "algnum": {
-      "description": "an exact algebraic number: a rational {rat:[p,q]}, or a minimal polynomial {coeffs (ascending int), re, im} the Julia stack rebuilds as the nearest root",
+      "description": "an exact algebraic candidate: a rational {rat:[p,q]}, or an integer defining polynomial {coeffs (ascending int), re, im} whose numeric selector must identify exactly one QQBar root inside the verifier's declared separation gate",
       "oneOf": [
         {
           "type": "object",

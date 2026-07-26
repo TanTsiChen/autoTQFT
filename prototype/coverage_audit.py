@@ -22,6 +22,7 @@ import kb_validity
 _HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
 FIX = os.path.join(_HERE, "fixtures")
+JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
 
 def _set(name, total, definitive, deferred, unaccounted_items, note=""):
@@ -45,6 +46,62 @@ def _nocat_admitted(entry, validity):
     window = entry.get("window", {})
     return (window.get("ruleset") == "autotqft-rules@0.2" and
             window.get("reach", {}).get("completeness") == "witnessed")
+
+
+def _hex_admitted(row):
+    """A hexagon count reaches the release-facing lane only by theorem or replay."""
+    if not row.get("certified"):
+        return False
+    if row.get("trust") == "theorem":
+        return True
+    return (row.get("trust") == "witnessed" and
+            isinstance(row.get("replay"), dict) and
+            row["replay"].get("replayed") is True)
+
+
+def _spine_partition(spines):
+    """Separate current identity evidence from named-deferred stale R mints."""
+    current_members = set()
+    stale_r_members = set()
+    n_current = 0
+    n_stale_r = 0
+    for spine in spines:
+        if (spine.get("level") == "R" and
+                spine.get("equivalence_ruleset") != JOINT_GAUGE_RULESET):
+            n_stale_r += 1
+            stale_r_members.update(spine.get("members", []))
+            continue
+        n_current += 1
+        current_members.update(spine.get("members", []))
+    return {
+        "current_members": current_members,
+        "stale_r_members": stale_r_members,
+        "n_current": n_current,
+        "n_stale_r": n_stale_r,
+    }
+
+
+def _spine_coverage(entry_ids, spines):
+    """Classify each KB entry under only the released equivalence ruleset."""
+    partition = _spine_partition(spines)
+    entry_ids = set(entry_ids)
+    covered = entry_ids & partition["current_members"]
+    uncovered = entry_ids - covered
+    stale_r = uncovered & partition["stale_r_members"]
+    rank8_tail = {
+        eid for eid in uncovered - stale_r
+        if eid.split(":", 1)[-1].split("/", 1)[0] ==
+        "FR_8_1_0_1"
+    }
+    deferred = stale_r | rank8_tail
+    return {
+        **partition,
+        "covered": covered,
+        "stale_r": stale_r,
+        "rank8_tail": rank8_tail,
+        "deferred": deferred,
+        "unaccounted": uncovered - deferred,
+    }
 
 
 def audit():
@@ -72,7 +129,9 @@ def audit():
     ok = int(rs["verdict"].split("/")[0])
     out.append(_set("union.rings", n, ok, 0, [] if ok == n else ["%d unverdicted" % (n - ok)]))
 
-    # 2. union MODULAR rows (564): matched -> definitive; known_wall -> deferred; else LEAK
+    # 2. T-fingerprint rows: this partitions the corroboration ledger only.
+    # It is not an object-level modular-category union because T is not a
+    # complete invariant and one fingerprint row can contain several objects.
     rows = led["rows"]
     definitive = sum(1 for r in rows if r.get("matched_ours"))
     deferred, leaks = 0, []
@@ -83,8 +142,13 @@ def audit():
             deferred += 1
         else:
             leaks.append("row%d(rank%s)" % (i, r.get("rank")))
-    out.append(_set("union.modular_rows", len(rows), definitive, deferred, leaks,
-                    "null-wall rows are LEAKS until per-row attribution lands"))
+    out.append(_set("union.t_fingerprint_rows", len(rows), definitive, deferred, leaks,
+                    "fingerprint-corroboration accounting only; null-wall rows are leaks"))
+    out.append(_set(
+        "union.modular_object_resolution", 1, 0, 1, [],
+        "named deferred capability: enumerate source-local objects and resolve "
+        "identity using N/S/explicit mappings; T fingerprints cannot certify "
+        "object coverage or categorical equivalence"))
 
     # 3. own-canon production rings (from the campaign manifest + run results)
     prod = os.environ.get("PROD_RUN", "")
@@ -157,16 +221,25 @@ def audit():
     for fn in sorted(glob.glob(os.path.join(KB, "objects", "*.json"))):
         entry = json.load(open(fn))
         entries[entry["id"]] = entry
-    members = set()
+    spines = []
     for fn in sorted(glob.glob(os.path.join(KB, "spine", "*.json"))):
-        members.update(json.load(open(fn)).get("members", []))
-    covered_ids = set(entries) & members
-    uncovered = set(entries) - covered_ids
-    f8 = {eid for eid in uncovered if eid.split(":", 1)[-1].split("/", 1)[0] == "FR_8_1_0_1"}
-    other = sorted(uncovered - f8)
-    out.append(_set("kb.spine_membership", len(entries), len(covered_ids), len(f8), other,
-                    "canonical object/spine scan; FR_8_1_0_1 tail = deferred (W5 children-sharded "
-                    "mint); any OTHER uncovered entry is a leak"))
+        spines.append(json.load(open(fn)))
+    spine_coverage = _spine_coverage(entries, spines)
+    out.append(_set(
+        "kb.spine_ruleset",
+        spine_coverage["n_current"] + spine_coverage["n_stale_r"],
+        spine_coverage["n_current"], spine_coverage["n_stale_r"], [],
+        "F-spines remain current; historical R-spines are named-deferred "
+        "until reminted under %s" % JOINT_GAUGE_RULESET))
+    out.append(_set(
+        "kb.spine_membership", len(entries), len(spine_coverage["covered"]),
+        len(spine_coverage["deferred"]),
+        sorted(spine_coverage["unaccounted"]),
+        "canonical object/spine scan under the released equivalence ruleset; "
+        "%d members of stale R-spines and %d additional FR_8_1_0_1 tail "
+        "entries are named-deferred; any other uncovered entry is a leak"
+        % (len(spine_coverage["stale_r"]),
+           len(spine_coverage["rank8_tail"]))))
 
     # 6. S2 strata (23 ring targets) + hex (235 specs)
     s2 = os.environ.get("S2_RESULTS", "")
@@ -179,9 +252,10 @@ def audit():
                         sum(1 for r in st if r.get("status") == "TIMEOUT_BUDGET"),
                         [r["ring"] for r in st if not r.get("certified") and r.get("status") != "TIMEOUT_BUDGET"]))
         out.append(_set("s2.hex_specs", len(hx),
-                        sum(1 for r in hx if r.get("certified")),
+                        sum(1 for r in hx if _hex_admitted(r)),
                         sum(1 for r in hx if r.get("status") == "TIMEOUT_BUDGET"),
-                        [r["input"] for r in hx if not r.get("certified") and r.get("status") != "TIMEOUT_BUDGET"]))
+                        [r["input"] for r in hx
+                         if not _hex_admitted(r) and r.get("status") != "TIMEOUT_BUDGET"]))
 
     leaks_total = sum(s["unaccounted"] for s in out)
     doc = {"schema": "coverage-audit@v1", "green": leaks_total == 0,

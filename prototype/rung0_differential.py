@@ -37,7 +37,8 @@ def python_verdict(labels, triples):
     for a in labels:                                       # derive dual as the Julia lane does
         st = [b for b in labels if (a, b, "1") in set(triples)]
         dual[a] = st[0] if len(st) == 1 else a
-    spec = {"schema_version": "v1", "convention_version": "v1",
+    spec = {"schema_version": "BasedRingPresentationSpec@v1",
+            "convention_version": "autotqft-basedring-conventions@v0-draft",
             "basis_labels": labels, "unit_label": "1", "dual": dual,
             "fusion_coefficients": [{"a": a, "b": b, "c": c, "n": 1} for (a, b, c) in triples]}
     return VBR.check(spec)["outcome"]

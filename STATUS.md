@@ -6,6 +6,41 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
+> **Completeness-semantics correction (2026-07-25):** historical statements below that call
+> the legacy Python `completeness.py`, `braid_completeness.py`, or `discover.py` paths
+> `COMPLETE` are milestone history, not current database authority. Zero-dimensionality does
+> not certify exhaustive solver enumeration, and failure to find a gauge witness does not
+> prove distinctness. Those paths now fail closed unless the distinct count, all strata, and
+> the relevant equivalence quotient are certified. Current authority is the Julia exact-core
+> pipeline plus replayable coverage and quotient contracts.
+
+> **Theory-audit correction (2026-07-25):** historical `UMTC` and
+> `MTC_nonunitary` counts below are not current profile counts. Pseudo-unitarity
+> does not prove compatible unitarizability, and bare non-pseudo-unitary
+> `(N,F,R)` does not supply pivotal/ribbon data. The external “union” artifacts
+> are T/signature corroboration indexes, not object-level unions. Ranks 1--7
+> have deterministic enumerator run records, not replayed exhaustion
+> certificates. The relative R gauge character in the historical spine mint
+> was inverted; all 199 R-spines are quarantined pending remint, while the 98
+> F-spines remain valid. Current blockers and order are authoritative only in
+> ROADMAP §5 and the task ledger.
+
+> **Coverage/source correction (2026-07-25):** the current audit is RED with
+> 346 audit-set leaks: 21 historical NOCAT admissions plus 325 entries outside
+> current spine membership. Only 98/297 spines are current; 199 historical
+> R-spines and 4848 otherwise uncovered entries are named-deferred. The old
+> 1012/5235 GREEN result is not current evidence. Likewise, the historical
+> 46/46 Verlinde fixture checked only the first S block of each successfully
+> parsed S-bearing ring, and `KacReference@v0` collapsed T-coincident source
+> records. Both require pinned, lossless regeneration before source re-closure.
+
+> **Scope decision (2026-07-25, ADR 0018):** fusion parents retain every
+> pivotal/spherical child and braided parents retain every balanced/ribbon child;
+> compatible unitarity is a separate proved axis. For the rank-at-most-6 external
+> reproduction slice, a pinned lossless census determines `m_external`. The current
+> evidence `max N=2` is provisional only. After external re-closure the project expands
+> above `m_external`; no finite multiplicity cap is a permanent theory boundary.
+
 **Audience:** current scientific and engineering contributors
 **Status:** historical phase detail; superseded as the coordination view by docs/ROADMAP.md
 **Purpose:** show what is complete, what is active, what comes next and what is blocked
@@ -31,10 +66,10 @@ view from it are retired.]
 | Field | Current state |
 |---|---|
 | Stage at last phase-history update (live position: docs/ROADMAP.md §5) | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **Unitarity CLASSIFIED** (ADR 0011); **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = the unitary-branch terminal object) |
-| Active scientific task | **The verifier as a CLASSIFIER over the categorifiable region** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)). Scope is a hierarchy — `topological matter ⊋ TQFT ≈ (broadly) categorifiable ⊋ v1 (fusion/modular = (2+1)d topological order)`; **theory** (classified) vs **model** (physical); ceiling = any well-defined topo matter ↔ its theory. `DISPROVED` = **inconsistent only**; every self-consistent object is **classified** (R5 first-class), never rejected for being off one profile. **Done:** `verify_modular` is a classifier — ranks 1–5 (279 categorifications) classified with **0 DISPROVED, 0 ERROR** (83 UMTC / 66 pre-modular / 49 fusion / 31 symmetric / 25 MTC_nonunitary / 11 premodular_nonunitary / 2 fusion_nonunitary / 11 INCOMPLETE / 1 UNSUPPORTED), central charges matching physics. **Closed loop — Stage A DONE** (ADR 0010 linchpin): `db_closed_loop.py` / `db_roundtrip_julia.py` read the Julia classifier's derived twist fingerprint (`twist_h`, emitted per braided object) and match it against the DB's own S/T (AnyonWiki `twistfactors`). Ranks 1–5 (279 categorifications): **83/83 unitary UMTC → ROUNDTRIP_CONFIRMED** (our exact (N,F,R)→S/T derivation reproduces the DB's own listed S/T), **25 non-unitary MTC → derived beyond the DB** (AnyonWiki lists only unitary/pseudo-unitary modular data; our exact Yang–Lee derivation `h=4/5=−1/5` verified against M(2,5)), **0 unitary mismatches**; the only DB structures not reproduced (`FR_5_1_0_10`) sit behind the recognition frontier (11th-root field > `recognize_minpoly_hp` maxdeg 8 → honestly INPUT_INCOMPLETE, upgradeable). **Stage B in progress:** the Oscar/Singular-native **categorification solver** (`prototype/jl/src/Solve.jl`) is BUILT — solves the pentagon in-process via Singular.jl `std` (no subprocess; ADR 0012) + Nemo QQBar recursive-triangular root extraction, then hands each candidate to the exact checker (propose→verify); validated on **Fibonacci (2: φ + Yang–Lee) and Ising (2), all checker-PROVED**. Next: complete MISSING F/R for the **20 rank-8/9 DB rings that ship N + S/T but no F/R** → emit `spec@v1` → verify → match the DB's S/T. **DB-pipeline reality:** AnyonWiki self-checked + Kac-verified modular-data union (`verified_local_db`, evidence-tagged) is a DIFFERENT object set from the classified F/R categorifications — Stage A joins the *shipped-F/R* corpus to its own S/T, not yet the union DB; Gannon–Höhn (2nd independent source) still pending. **Engine finalised** ([ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)): exact core is ONE stack, Julia/Oscar — sympy is not a co-equal exact engine (empirically it cannot root-find over an algebraic tower: `NotImplementedError` even over Q(√2)), demoted to independent E3 oracle + glue; **cross-stack communication is structured-contract-only** (no interleaved cross-stack string calls in the exact core; `spec@v1` / `verdicts@v1` versioned validated contracts, `twist_h` a structured field not a scraped string). **Scope & path fixed** ([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)): ultimate scope = **three axes** (object breadth × verification depth × autonomy); **v1 deliverable = a certified-complete classification catalogue** (rank ≤ 6 certified-complete, 7–9 coverage; multiplicity-free qualifier until the capability lands); theory-side completion bar INCLUDES **multiplicity N>1** + the productized **autonomous search loop** (NOVEL beyond the published/corpus (rank, multiplicity) frontier); then the **realization side first** (Levin–Wen model factory from verified (N,F) → numerical (S,T,c) extraction identified by the Stage-A fingerprint matcher → chiral later), theory extensions **demand-pulled** (fermionic expected first); **E4 via single-field integer certificates** (Hecke compositum → `Z[a]/(minpoly)` identities → Lean `native_decide`) — which decouples trust from stack choice; at the completion gate a **stack review** (trusted base → minimal `{Lean kernel + cert checker}`; engineering layers → OPTIMAL path by maintainability/extensibility/community/upgrades; **multi-stack coexistence when safe**: contracts + provenance + upgrade re-validation). Architecture: L0 substrate / L1 registry / L2 classifier / L3 KB / L4 model→theory. In parallel: complex-recognition tail, rank 6 |
+| Active scientific task | **The verifier as a CLASSIFIER over the categorifiable region** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)). Scope is a hierarchy — `topological matter ⊋ TQFT ≈ (broadly) categorifiable ⊋ v1 (fusion/modular = (2+1)d topological order)`; **theory** (classified) vs **model** (physical); ceiling = any well-defined topo matter ↔ its theory. `DISPROVED` = **inconsistent only**; every self-consistent object is **classified** (R5 first-class), never rejected for being off one profile. **Done:** `verify_modular` is a classifier — ranks 1–5 (279 categorifications) classified with **0 DISPROVED, 0 ERROR** (83 UMTC / 66 pre-modular / 49 fusion / 31 symmetric / 25 MTC_nonunitary / 11 premodular_nonunitary / 2 fusion_nonunitary / 11 INCOMPLETE / 1 UNSUPPORTED), central charges matching physics. **Closed loop — Stage A DONE** (ADR 0010 linchpin): `db_closed_loop.py` / `db_roundtrip_julia.py` read the Julia classifier's derived twist fingerprint (`twist_h`, emitted per braided object) and match it against the DB's own S/T (AnyonWiki `twistfactors`). Ranks 1–5 (279 categorifications): **83/83 unitary UMTC → ROUNDTRIP_CONFIRMED** (our exact (N,F,R)→S/T derivation reproduces the DB's own listed S/T), **25 non-unitary MTC → derived beyond the DB** (AnyonWiki lists only unitary/pseudo-unitary modular data; our exact Yang–Lee derivation `h=4/5=−1/5` verified against M(2,5)), **0 unitary mismatches**; the only DB structures not reproduced (`FR_5_1_0_10`) sit behind the recognition frontier (11th-root field > `recognize_minpoly_hp` maxdeg 8 → honestly INPUT_INCOMPLETE, upgradeable). **Stage B in progress:** the Oscar/Singular-native **categorification solver** (`prototype/jl/src/Solve.jl`) is BUILT — solves the pentagon in-process via Singular.jl `std` (no subprocess; ADR 0012) + Nemo QQBar recursive-triangular root extraction, then hands each candidate to the exact checker (propose→verify); validated on **Fibonacci (2: φ + Yang–Lee) and Ising (2), all checker-PROVED**. Next: complete MISSING F/R for the **20 rank-8/9 DB rings that ship N + S/T but no F/R** → emit `spec@v1` → verify → match the DB's S/T. **DB-pipeline reality:** AnyonWiki self-checked + Kac-verified modular-data union (`verified_local_db`, evidence-tagged) is a DIFFERENT object set from the classified F/R categorifications — Stage A joins the *shipped-F/R* corpus to its own S/T, not yet the union DB; Gannon–Höhn (2nd independent source) still pending. **Engine finalised** ([ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)): exact core is ONE stack, Julia/Oscar — sympy is not a co-equal exact engine (empirically it cannot root-find over an algebraic tower: `NotImplementedError` even over Q(√2)), demoted to independent E3 oracle + glue; **cross-stack communication is structured-contract-only** (no interleaved cross-stack string calls in the exact core; `spec@v1` / `verdicts@v1` versioned validated contracts, `twist_h` a structured field not a scraped string). **Scope & path fixed** ([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md), refined by ADR 0018): ultimate scope = **three axes** (object breadth × verification depth × autonomy); **v1 deliverable = a certified-complete classification catalogue** (rank ≤ 6 only within explicitly declared and certified multiplicity windows; ranks 7–9 graded coverage; no finite multiplicity cap is permanent); theory-side completion bar INCLUDES **multiplicity N>1** + the productized **autonomous search loop** (NOVEL beyond the published/corpus (rank, multiplicity) frontier); then the **realization side first** (Levin–Wen model factory from verified (N,F) → numerical (S,T,c) extraction identified by the Stage-A fingerprint matcher → chiral later), theory extensions **demand-pulled** (fermionic expected first); **E4 via single-field integer certificates** (Hecke compositum → `Z[a]/(minpoly)` identities → Lean `native_decide`) — which decouples trust from stack choice; at the completion gate a **stack review** (trusted base → minimal `{Lean kernel + cert checker}`; engineering layers → OPTIMAL path by maintainability/extensibility/community/upgrades; **multi-stack coexistence when safe**: contracts + provenance + upgrade re-validation). Architecture: L0 substrate / L1 registry / L2 classifier / L3 KB / L4 model→theory. In parallel: complex-recognition tail, rank 6 |
 | Last completed milestone | On `main` (pushed): **the FULL verifier ladder ported to Julia/Nemo/Hecke/Calcium** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)) — `prototype/jl/` pentagon (`verify_fusion_category`) → hexagon (`verify_braided`) → modular (`verify_modular`), exact over `QQBar`; a **layered benchmark** settled the engine (Hecke `compositum` builds the degree-6 field in ~0.5s where **sympy AND Sage both stall >200s**), so the **degree≥3 casus-irreducibilis frontier is broken end-to-end** (FR_3_1_0_3 verified a UMTC ~11s; central charge matches Vec c=0 / semion c=1 / Ising c=1/2). **High-precision recognition** (`recognize_minpoly_hp`, real+complex) + the **general DB framework** (`db_verify_julia.py`): a full **ranks 1–5 run** = 279 categorifications, 0 TIMEOUT, **83 verified UMTCs** (pinned Julia env `c5687c2`). Lean stays E4; sympy → E3 oracle. A latent bug it surfaced (FP vs categorical dims → false-DISPROVED non-unitary MTCs) drives the **verifier-as-classifier** reframe. Prior: P1 complete (L5 unitarity, R5, R4 stratification), Singular-as-solver, is_zero on QQbar (`15c391a`) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
-| Blockers | None release-blocking. **Active exact-verify boundary:** number-field **tower** arithmetic — `is_zero` over Q(a,ζ) towers (composite algebraic elements) blows up in sympy's per-element minimal-polynomial, so the cubic **braid** solve completes but its solutions can't yet be exactly verified (the categorification/pentagon layer is fixed via CRootOf; the tower is the next foundational piece). Honest degradation everywhere: `count_certified` reports E2/UNRESOLVED rather than over-claim. [Historical: the sympy tower `is_zero` wall was dissolved by the Julia exact core (ADR 0012); sympy is the E3 oracle lane — see the P2 (Bar 2) section below.] |
+| Blockers | See ROADMAP §5. Current theory blockers include C4 21+3 recertification, surviving child charts, braided field/count closure, implementation of the accepted unitary/refinement scope, replayed L0 exhaustion, the pinned multiplicity census plus `equivalence@v2` and bounded ring enumeration, external object mapping, and final spine remint. |
 
 ## Completed work
 
@@ -155,10 +190,11 @@ typed profile family). Built on `main`:
 - **R3 object identity** (`identity.py`) — the linchpin: fusion-ring isomorphism
   (`canonical_form` join key), modular-data refinement (compare twists), and an
   explicit gauge-equivalence witness, validated against hand-derived automorphism groups;
-- **R4 categorification completeness** (`completeness.py`) — Gröbner 0-dimensional
-  certification of the gauge-fixed pentagon ideal, with the optional **Singular** backend
-  (`singular_backend.py`) supplying an E3 `EXACT_CROSS_CHECKED` `vdim` count; validated
-  Vec 1 / Fibonacci 2 / Z₃ 3 / Ising 2;
+- **Historical R4 Python milestone** (`completeness.py`) — Gröbner zero-dimensionality
+  of the gauge-fixed pentagon ideal plus a Singular radical count recovered the fixture
+  counts Vec 1 / Fibonacci 2 / Z₃ 3 / Ising 2. This did not yet certify the complete
+  gauge quotient; the active correction at the top of this file supersedes the old
+  `COMPLETE` wording.
 - **exact number-field arithmetic** (`numberfield.py`) — the exact `is_zero` substrate
   the whole ladder rests on (the old numerical zero test is gone).
 
@@ -179,17 +215,24 @@ E-graded + certificate + first-class blocker:
   witness; dedup at the **(S,T)** level, with the Mignard–Schauenburg
   necessary-not-sufficient caveat surfaced (an (S,T)-collision is a lower bound on distinct
   UMTCs, not a proof of equality);
-- **R4 completeness** (`completeness.py` pentagon + `braid_completeness.py` hexagon) — the
+- **Historical R4 enumeration work** (`completeness.py` pentagon +
+  `braid_completeness.py` hexagon) — the
   COUNT is certified via Singular `vdim_radical` (the number of DISTINCT solutions):
   `k == vdim_radical` → **E3**; `vdim_radical > k` PROVES sympy under-enumerated → **UNRESOLVED**
-  (never a silent short count); a number-field ideal Singular cannot handle → **E2** + a
-  first-class blocker; an honest `count_certified` flag on every result;
+  (never a silent short count); a missing count is now `UNRESOLVED`, and categorification
+  `COMPLETE` additionally requires lower-stratum coverage and a complete gauge quotient;
 - **R5 characterization** (`characterize.py`) — Tier A invariants (rank, FPdim, D, central
   charge, (S,T), quantum dims, twists, R3a fusion fingerprint) + Tier B type-flags (pointed
   / abelian / (weakly-)integral / self-dual / has-fermion / has-condensable-boson) + Tier C
   relations (Deligne primality via a Müger-centraliser search, named-family placement with a
   **NOVEL** flag, cyclotomic Galois orbit). Tier C-hard (Drinfeld-center recognition,
   gauging / anyon-condensation edges) is deferred (ADR 0009 D3).
+
+**Historical unitarity framing — superseded by ADR 0017.**
+The paragraph below records the old milestone and must not be used for current
+classification or release counts. The current terminal tag is
+`MTC_pseudounitary` with unitarizability unresolved unless a compatible
+positive dagger/metric witness is independently proved.
 
 **Unitarity became a verified classification predicate** (historical framing
 rewritten per ADR 0011: the verifier CLASSIFIES; PROVED does not imply unitary —
@@ -208,22 +251,26 @@ classification axis.
 
 The Singular backend now supports **number-field (algebraic-coefficient) ideals** — a Q(a)
 ring with a primitive element and minimal polynomial (`singular_backend.py`) — so
-radical-coefficient hexagons reach E3 and `discover` rank-2 is fully E3 cross-confirmed. The
+radical-coefficient hexagon counts reach E3. Historical `discover` rank-2 candidate counts were
+cross-confirmed, but the driver now withholds a classification-complete claim until its
+equivalence quotient is certified. The
 E-ladder: E2 exact is solid; E3 is via Singular `vdim_radical` on both rational **and**
 number-field ideals; E4 (Lean) remains the based-ring rung only.
 
-`discover.py` reproduces the rank-2 RSW classification (4 UMTCs — semion c=1, toric code
-c=0, Fibonacci c=14/5, Ising-type — fully E3-certified) and the rank-3 Ising sector of the
-16-fold way (8 distinct), emitting a characterized catalog with per-ring honest
-E2/E3/UNRESOLVED grading. The acceptance manifest (`run_manifest.py`) runs every designed
+`discover.py` historically recovered the rank-2 RSW candidate set and the rank-3 Ising
+sector, but it is now explicitly a candidate-cover driver: it reports unresolved if a
+count or the exact equivalence quotient is not certified. The acceptance manifest
+(`run_manifest.py`) runs every designed
 example through its rung — 26/26 fixture cases matching expected outcome, plus the
 R3/R4/R5 generative self-tests.
 
-This is P1 (Bar 1 — exact-complete) **COMPLETE** (ADR 0009): (a) Singular number-field
+Historical milestone label: P1 (Bar 1) was recorded as **COMPLETE** under ADR 0009:
+(a) Singular number-field
 support, (b) L5 unitarity verification, (c) R5 Tier C, (d) R4 completeness stratification
 (`46bcd4a` — F_i=0 is gauge-invariant, so the transverse slice is complete across strata iff
 each `(eqs+<F_i>)` saturated is empty/dim −1, checked via Singular), and (e) `run_manifest`
-test-set closure — all done. Still a prototype, not release-graded.
+test-set closure — all done under that milestone definition. The current catalogue-level
+completeness bar is stricter and remains open; see ROADMAP I.f and the correction above.
 
 ### P2 (Bar 2 — E3 + reach): DB-as-verifier-test, and the number-field frontier
 
@@ -235,13 +282,12 @@ verifier, never a deliverable.** Built on `main` (pushed):
   vendored) + a reproducible self-check — **353/353 fusion rings PROVED valid based rings by our
   exact `verify_based_ring`**, and all 46 modular entries pass S unitary / S²=C / Verlinde /
   Gauss + (ST)³ central charge. The checks are committed code, never an LLM comparing numbers.
-- **Verified-local-DB** (`verified_local_db.py` + `gen_kac_reference.py`): union of source modular
-  data (dedup by relabelling-invariant twist fingerprint) + intersection cross-check + **Kac
-  re-verification** (our own deterministic Kac recomputation, 40 WZW UMTCs; single-WZW / conjugate /
-  Deligne-product-of-Kac-verified, with a quantum-dims isotope guard). Evidence-tagged per element
-  (status / provenance / cross_check / kac); 137/216 union elements Kac-VERIFIED, 0 discrepant
-  (historical snapshot of an earlier union; the current union is 564 rows, ROADMAP I.b).
-  Untrusted regression oracle, never a verification dependency (ADR 0006).
+- **Historical external signature index** (legacy filename
+  `verified_local_db.py` + `gen_kac_reference.py`): the old artifact bucketed
+  rows by twist fingerprints and described the buckets as a deduplicated
+  object union. That interpretation is withdrawn. The current code preserves
+  source-local IDs and calls Kac agreement signature corroboration only;
+  category identity/equivalence and object-level source coverage remain open.
 - **Multi-dimensional test campaign**: `verifier_test_harness.py` (feed each DB ring's exact tensor
   to the solver; capability / correctness / completeness / stability vs the answer key),
   `metamorphic_test.py` (relabel / gauge / conjugate invariance — **18/18** hold), `negative_test.py`
@@ -253,9 +299,11 @@ verifier, never a deliverable.** Built on `main` (pushed):
   radicals → `minimal_polynomial` blow-up ⟹ now **CRootOf** (Perron root of the integer char poly),
   cheap zero/sign in any-degree fields (`9428bc6`); (2) `sympy.groebner` stalls on the 64-variable
   cubic pentagon ⟹ route to **Singular `stdfglm` + shape-position solution extraction**
-  (`singular_backend.lex_groebner`, `completeness._solutions_from_lex_gb`; complete by construction)
-  (`08f59a8`). FR_3_1_0_3 (cubic Q(cos 2π/7)) categorify **hang>90s → COMPLETE, 3 categorifications,
-  E3**; bonus: Fibonacci categorify 22s→0.6s, Ising 1.4s, toric 11s. `lex_groebner` extended to Q(a)
+  (`singular_backend.lex_groebner`, `completeness._solutions_from_lex_gb`; exhaustive only
+  conditional on the certified shape-position basis and distinct-count gate)
+  (`08f59a8`). The historical run recovered 3 FR_3_1_0_3 candidate categorifications and
+  cross-confirmed the raw count at E3; it did not by itself certify the gauge quotient.
+  Bonus: Fibonacci categorify 22s→0.6s, Ising 1.4s, toric 11s. `lex_groebner` extended to Q(a)
   and the braid hexagon 0-dim check routed through Singular (`b741727`).
 - **Closed-loop round-trip campaign — the capability envelope** (`verify_db_roundtrip.py`): feed each
   DB ring's recognised F/R, run the full exact VERIFY (pentagon → hexagon → modular), derive S/T, and
@@ -271,8 +319,9 @@ verifier, never a deliverable.** Built on `main` (pushed):
   the **degree≥3 F-symbol frontier on the VERIFY path** — distinct from the SOLVER path (Singular Q(a)
   Gröbner already handles it): here the wall is **building a primitive-element number field for the
   pentagon's exact arithmetic, and `sympy.primitive_element` AND Sage's `number_field_elements_from_algebraics`
-  BOTH stall (>200s), tool-independent.** QQbar `is_zero` does NOT reach it, and the F-symbol fields are
-  often **non-cyclotomic** (7/15 FR_3_1_0_3 F-values ∉ Q(ζ₇)), so the fix is a **focused effort**
+  BOTH stall (>200s), tool-independent.** QQbar `is_zero` does NOT reach it, and many F-symbol values
+  lie outside the tested small cyclotomic home (7/15 FR_3_1_0_3 values ∉ Q(ζ₇)); this does not prove
+  that they are globally non-cyclotomic. The fix is a **focused effort**
   (algdep-lightweight algebraic-number reps — validated ~1–4s — + per-ring field structure), not a
   substrate swap. (An earlier "QQbar branch bug" in this investigation was a double-precision
   misdiagnosis; coercion is faithful.)

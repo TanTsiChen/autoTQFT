@@ -1,10 +1,13 @@
 """Export an AnyonWiki category to JSON for the Julia/Oscar verifier (Phase 0 bridge).
-Reads the RAW ~63-digit pentagon-solution data and recognises each F-symbol at FULL precision
-(`db_numeric_categories.recognize_minpoly_hp`) to the TRUE minimal polynomial + value -- NOT the
-loose-tolerance fit that violates the axioms by ~1e-30. Each value is {"rat":[p,q]} or
-{"coeffs":[ascending int minpoly],"re":..,"im":0.0}; Julia rebuilds it exactly. Recognition is
-untrusted (propose); the exact verify happens in Julia."""
+Reads the raw ~63-digit pentagon-solution data and proposes for each F-symbol
+(`db_numeric_categories.recognize_minpoly_hp`) an exact defining polynomial + selected root.
+This is not a proof that the finite decimal source equals the candidate. Each value is {"rat":[p,q]} or
+{"coeffs":[ascending integer coefficients],"re":..,"im":0.0}; Julia accepts the selector only when
+it uniquely identifies one exact QQBar root inside the contract's separation gate. Recognition is
+untrusted (propose); Julia exactly verifies the candidate table. External-source identity remains
+a separately graded numerical/provenance claim."""
 import json, os, glob, sys
+from collections import Counter
 import db_anyonwiki as AW, db_numeric_categories as DNC
 import db_schema as DBS
 
@@ -34,24 +37,45 @@ def export(ring_id, out, cat=None):
     cdir = os.path.join(ncdir, cat) if cat else cdirs[0]
     sc = DNC._rows(os.path.join(ncdir, ring_id + "_structconst.txt"))         # labels/N (cheap)
     labels = sorted({int(t) for row in sc for t in row[:3]})
-    N = [[str(int(a)), str(int(b)), str(int(c)), 1] for a, b, c in (row[:3] for row in sc)]
+    ncounts = Counter(tuple(str(int(x)) for x in row[:3]) for row in sc)
+    N = [[a, b, c, n] for (a, b, c), n in sorted(ncounts.items())]
     cid = os.path.basename(cdir).replace("cat_", "")
     F, R, unrec, seen = {}, {}, [], {}
-    for row in DNC._rows(os.path.join(cdir, cid + "_pentsol.txt")):
-        if len(row) < 8:
+    for row_index, row in enumerate(
+            DNC._rows(os.path.join(cdir, cid + "_pentsol.txt")), 1):
+        if len(row) != 8:
+            unrec.append(
+                "MALFORMED_F_ROW[%d]: expected 8 tokens, got %d"
+                % (row_index, len(row)))
             continue
         key = "|".join(row[:6]); seen[("F", key)] = seen.get(("F", key), 0) + 1
+        if seen[("F", key)] > 1:
+            F.pop(key, None)
+            unrec.append(
+                "DUPLICATE_OR_MATRIX_F[%s] at source row %d"
+                % (key, row_index))
+            continue
         r = DNC.recognize_minpoly_hp(row[6], row[7])
         (unrec.append("F[%s]" % key) if r is None else F.__setitem__(key, r))
     hexp = os.path.join(cdir, cid + "_hexsol.txt")                    # R-symbols (for hexagon)
     if os.path.exists(hexp):
-        for row in DNC._rows(hexp):
-            if len(row) < 5:
+        for row_index, row in enumerate(DNC._rows(hexp), 1):
+            if len(row) != 5:
+                unrec.append(
+                    "MALFORMED_R_ROW[%d]: expected 5 tokens, got %d"
+                    % (row_index, len(row)))
                 continue
             key = "|".join(row[:3]); seen[("R", key)] = seen.get(("R", key), 0) + 1
+            if seen[("R", key)] > 1:
+                R.pop(key, None)
+                unrec.append(
+                    "DUPLICATE_OR_MATRIX_R[%s] at source row %d"
+                    % (key, row_index))
+                continue
             r = DNC.recognize_minpoly_hp(row[3], row[4])
             (unrec.append("R[%s]" % key) if r is None else R.__setitem__(key, r))
-    mult_free = all(v <= 1 for v in seen.values())                   # a repeated key => matrix-valued
+    mult_free = (all(row[3] <= 1 for row in N)
+                 and all(v <= 1 for v in seen.values()))             # repeated key => matrix-valued
     o = {"schema": DBS.SPEC_V1, "ring": ring_id, "cat": os.path.basename(cdir),
          "labels": [str(a) for a in labels], "unit": "1", "N": N, "F": F, "R": R,
          "unrecognised": unrec, "multiplicity_free": mult_free}

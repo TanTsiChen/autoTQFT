@@ -14,6 +14,8 @@ import sys
 
 import kb_ingest
 
+JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
+
 
 def ingest_spines(records_path):
     kb = kb_ingest.KB
@@ -35,11 +37,17 @@ def ingest_spines(records_path):
                    for fn in sorted(os.listdir(objdir)) if fn.endswith(".json")}
     plan_spines, plan_entries, changed = {}, {}, []
     for r in spines:
+        if (r.get("level") == "R" and
+                r.get("equivalence_ruleset") != JOINT_GAUGE_RULESET):
+            raise SystemExit(
+                "INGEST REFUSED: R-spine lacks the corrected joint F/R gauge ruleset")
         doc = {"schema": "spine@v1", "spine_id": r["spine_id"], "level": r["level"],
                "ring": r["ring"], "representative": r["representative"],
                "members": r["members"], "orbit_size": r["orbit_size"],
                "relations": [], "minted_by": run}
-        for opt in ("parent_spine", "aut_order", "invariant_vector"):
+        for opt in (
+                "parent_spine", "aut_order", "invariant_vector",
+                "equivalence_ruleset"):
             if opt in r:
                 doc[opt] = r[opt]
         fn = r["spine_id"] + ".json"
@@ -122,6 +130,11 @@ def ingest_edges(records_path):
             s = load(r["spine_id"])
             if s is None:
                 continue
+            if (s.get("level") == "R" and
+                    s.get("equivalence_ruleset") != JOINT_GAUGE_RULESET):
+                raise SystemExit(
+                    "EDGE INGEST REFUSED: target R-spine predates the corrected "
+                    "joint F/R gauge ruleset")
             edge = {"kind": r["edge"], "other": r["other"], "other_present": bool(r["other_present"])}
             if edge not in s.setdefault("relations", []):
                 s["relations"].append(edge)

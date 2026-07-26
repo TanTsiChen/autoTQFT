@@ -1,8 +1,9 @@
 #!/usr/bin/env julia
 # Hexagon driver: for each F-table spec file, solve BOTH hexagon equations (Solve.solve_hexagon,
 # cyclotomic tier), certify every braiding through the exact modular CLASSIFIER, and report the
-# classification + the derived twist fingerprint (the Stage-B closing step: the derived S/T is then
-# matched against the ring's own DB twistfactors).
+# classification + the derived twist fingerprint. An external adapter may compare that T
+# fingerprint with admitted candidates from decimal `twistfactors` rows, but that comparison is
+# not an S-matrix check, an object-identity proof, or a categorical-equivalence proof.
 # Usage: OUTDIR=<dir> julia --project=<env> hexagon_driver.jl <F-spec.json> [...]
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
@@ -27,9 +28,12 @@ function main()
             println(rpad(name, 30), " INPUT_INVALID (", sols[2], ")")
             _emit(Dict("input" => name, "status" => "INPUT_INVALID", "why" => sols[2], "seconds" => round(t, digits = 2)))
             flush(stdout); continue
-        elseif sols === :nonfield
-            println(rpad(name, 30), " UNRESOLVED_FIELD (non-cyclotomic F-values; Hecke tier-2 pending)")
-            _emit(Dict("input" => name, "status" => "UNRESOLVED_FIELD", "seconds" => round(t, digits = 2)))
+        elseif sols === :field_unresolved
+            detail = "cyclotomic home not found within the released conductor search; " *
+                     "higher conductor or Hecke tier-2 required"
+            println(rpad(name, 30), " UNRESOLVED_FIELD (", detail, ")")
+            _emit(Dict("input" => name, "status" => "UNRESOLVED_FIELD",
+                       "detail" => detail, "seconds" => round(t, digits = 2)))
             flush(stdout); continue
         elseif sols === nothing
             println(rpad(name, 30), " UNRESOLVED (hexagon ideal not 0-dim / not triangular)  $(round(t, digits=1))s")
@@ -43,12 +47,15 @@ function main()
             Solve.emit_spec(labels, unit, Nd, Ftab, p; rtab = rtab, ring = name, cat = "R$k")
             v = Solve.Verify.verify_modular(p)
             data = length(v) >= 3 ? v[3] : Dict{String,Any}()
-            tw = get(data, "twist_h", nothing)
+            tw = get(data, "twist_h_exact", get(data, "twist_h", nothing))
             println("    R$k -> ", v[1],
                     tw === nothing ? "  (" * String(v[2])[1:min(end, 60)] * ")" :
-                                     "  twist_h=" * string(round.(tw, digits = 5)))
-            push!(rrows, Dict("k" => k, "verdict" => String(v[1]),
-                              "twist_h" => tw === nothing ? nothing : collect(tw)))
+                                     "  twist_h=" * string(tw))
+            row = merge(
+                Dict{String,Any}(
+                    "k" => k, "verdict" => String(v[1]), "detail" => v[2]),
+                data)
+            push!(rrows, row)
             flush(stdout)
         end
         _emit(Dict("input" => name, "braidings" => length(sols), "seconds" => round(t, digits = 2),

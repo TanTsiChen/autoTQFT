@@ -68,20 +68,24 @@ def _quantum_dims(labels, unit, Nc):
 
 
 def _minpoly(x, t):
-    """minimal_polynomial(x) exactly; sympy.nsimplify only as a FALLBACK when the raw
-    (already-exact) value defeats minimal_polynomial -- so an exact algebraic input is
-    never silently replaced by a heuristic guess."""
-    try:
-        return sympy.minimal_polynomial(x, t)
-    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
-        return sympy.minimal_polynomial(sympy.nsimplify(x), t)
+    """The exact minimal polynomial.
+
+    Failure remains undecided. A heuristic reconstruction such as ``nsimplify``
+    may propose a polynomial for later exact verification, but it may not enter
+    a d-number obstruction that supports a non-existence claim.
+    """
+    return sympy.minimal_polynomial(x, t)
 
 
 def _is_algebraic_integer(x):
-    """True iff x is an algebraic integer (monic integer minimal polynomial)."""
+    """Three-valued algebraic-integrality predicate."""
     t = sympy.Symbol("t")
     cs = sympy.Poly(_minpoly(x, t), t).all_coeffs()
-    return cs[0] == 1 and all(c.is_integer for c in cs)
+    if cs[0] != 1 or any(c.is_integer is False for c in cs):
+        return False
+    if any(c.is_integer is None for c in cs):
+        return None
+    return True
 
 
 def _is_d_number(x):
@@ -91,10 +95,13 @@ def _is_d_number(x):
     try:
         t = sympy.Symbol("t")
         conj = sympy.Poly(_minpoly(x, t), t).all_roots()
+        undecided = False
         for r in conj:
-            if not _is_algebraic_integer(sympy.simplify(x / r)):
+            integral = _is_algebraic_integer(sympy.simplify(x / r))
+            if integral is False:
                 return False
-        return True
+            undecided = undecided or integral is None
+        return None if undecided else True
     except Exception:                                  # noqa: BLE001
         return None
 

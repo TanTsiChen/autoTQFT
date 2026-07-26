@@ -239,8 +239,10 @@ function render(s){
 
   <h2>Rings (own enumeration) — <span class="muted small">source: <code>${esc(s.canon.rings)}</code>;
     the 353-ring corpus is EXTERNAL (env-located), not this</span></h2>
-  ${table([{t:"rank",n:1},{t:"count",n:1},{t:"exhaustion certificate"}],
+  ${table([{t:"rank",n:1},{t:"count",n:1},{t:"complete-run record"}],
     rg.ranks.map(r => [esc(r.rank), esc(r.count), r.certificate ? "✓ present" : "— absent"]))}
+  <div class="small muted">A complete-run record is not yet a released exhaustion certificate;
+    durable subtree artifacts and independent cover replay remain required.</div>
 
   <footer class="small muted">Covers: ${esc(s.covers)}<br>
   This view is read-only and derived; on any disagreement the canonical files win. Regenerate:

@@ -104,6 +104,22 @@ Always distinguish category consistency, a typed TQFT construction,
 Hamiltonian specification, implementation conformance, numerical realization
 evidence and human interpretation.
 
+## Optimize only after preserving the proposition
+
+Scientific correctness, completeness and accuracy are lexicographically prior
+to runtime, memory, throughput and implementation convenience. Performance is
+not a competing objective that can buy a weaker theorem, smaller search
+domain, incomplete source inventory or more optimistic label.
+
+For exact theory work, use an 8 GiB physical machine as a soft design-pressure
+profile: avoid duplicate representations, uncontrolled worker multiplication
+and avoidable asymptotic waste. It is not an admission rule or hard scientific
+constraint. A larger machine or slower exact route is acceptable when needed.
+Likewise, do not accept a material stable slowdown merely to save a small
+amount of memory; prefer measured Pareto improvements and record genuine
+trade-offs as optional resource profiles. Numerical realization work has its
+own dimension- and backend-dependent resource profiles.
+
 ## Preserve negative and incomplete results
 
 Proof and refutation are equally valuable. Obstructions, failed exact checks
@@ -208,6 +224,81 @@ optimization.
 If an external platform prevents complete processing, preserve the unprocessed
 remainder and mark the result incomplete. Do not claim completeness, proof,
 refutation or adequate review from a partial input.
+
+## Keep source enumeration separate from recognition
+
+An external source row exists independently of whether the current recognizer
+can propose an exact algebraic candidate for it. Preserve the source-local ID,
+raw tokens and parse/recognition state first. Candidate admission is a second
+map that may return unresolved. A failed proposal must never delete the source
+object, reduce a denominator, create a mismatch, or make a coverage total look
+complete.
+
+Fingerprints are joins for corroboration and retrieval. Unless a proved
+complete invariant or explicit equivalence witness is attached, equal T, S/T,
+dimension or central-charge data do not merge categorical objects.
+
+## Classify every algorithmic bound before optimizing
+
+For every degree, exponent, generator, chart, branch, rank, time, memory or
+candidate limit, record which of these it is:
+
+- a declared part of the finite mathematical proposition;
+- a lossless representation or exact equivalence transformation;
+- a proposer-only search control whose success may yield a replayed witness but
+  whose failure proves nothing; or
+- an operational stop that yields `TIMEOUT`, `UNRESOLVED` or incomplete work.
+
+Only the first two categories can contribute directly to a terminal
+completeness or nonexistence verdict. A successful bounded proposer may support
+a verdict only through the exact certificate it found; the numerical bound is
+not itself evidence. Add regression coverage for the miss or exhaustion path,
+not only the fast hit.
+
+A finite rank or fusion-multiplicity window is a versioned coordinate of a
+completeness theorem, never a permanent theory boundary. For multiplicity, first
+close the losslessly enumerated pinned external slice at the cap its exact
+objects actually require; then expand beyond that corpus frontier in new
+certified windows. Do not fossilize the latest completed `max N` because a
+higher window is expensive. Resource limits delay an expansion or leave it
+unresolved; they do not justify excluding larger multiplicities from the
+long-term scientific program.
+
+## Bind coupled conventions and exhaustion claims
+
+When two data layers share one gauge action, sign/order conventions must come
+from one versioned constructor. Test the *relative* action with an asymmetric,
+non-unit gauge; symmetric or unit-modulus examples can miss a sign inversion
+that changes joint orbits and content IDs.
+
+A deterministic completed run is not automatically a replayable exhaustion
+certificate. Counters and a final list hash are run records unless the
+artifact binds the full deterministic partition, every completed and pending
+subtree, accepted-leaf content, ruleset and input, supports lossless resume,
+and an independent consumer reconstructs the disjoint cover. Interrupted work
+has only the scope explicitly closed by such artifacts.
+
+For nonabelian multiplicity gauge groups, do not transplant torus intuition.
+Ordinary matrix traces across separately gauged spaces, singular values in an
+arbitrary basis and a few trace words are not automatically complete
+invariants. Require an exact orbit witness or a theorem-backed separating
+invariant/canonical-form construction, including stabilizer and orbit-closure
+conditions.
+
+## Preserve asymmetric evidence and replay admission
+
+Existence and exhaustion have different proof obligations. One independently
+verified exact object refutes a negative existence claim immediately, even when
+the subsequent distinct count, stratum cover or equivalence quotient is
+unfinished. An interrupted search never refutes existence, and a later timeout
+must not erase an earlier verified candidate.
+
+Also distinguish an exact engine-side theorem from release admission. Preserve
+the former with its trust label, but grant a release-facing completeness grade
+only when the declared theorem route needs no computation witness or the
+certificate has independently replayed. A missing radical/squarefree witness is
+a named evidence obligation, not a reason to discard the count and not
+permission to call the production barrier complete.
 
 *Historical (early-stage guidance; the stage map is docs/ROADMAP.md — retained as record).*
 

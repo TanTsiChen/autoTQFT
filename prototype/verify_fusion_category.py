@@ -40,6 +40,19 @@ UNRESOLVED = "UNRESOLVED"
 _SYMS = {"GoldenRatio": sympy.GoldenRatio}
 
 
+def as_fusion_spec(spec):
+    """Return a presentation envelope for an N+F fusion-category table.
+
+    Adding F-symbols changes the scientific contract of a based-ring
+    presentation.  Candidate generators must make that transition explicit
+    instead of leaving a based-ring schema label on a richer object.
+    """
+    out = dict(spec)
+    out["schema_version"] = "FusionCategoryPresentationSpec@v1-draft"
+    out["convention_version"] = "autotqft-fusioncat-conventions@v0-draft"
+    return out
+
+
 def _res(outcome, predicate, detail):
     return {"outcome": outcome, "profile": PROFILE, "checker": CHECKER,
             "predicate": predicate, "detail": detail}
@@ -97,6 +110,13 @@ def check(spec):
     if br["outcome"] == VBR.DISPROVED:
         return _res(DISPROVED, "based_ring:" + br["predicate"],
                     "fails the based-ring necessary condition: " + br["detail"])
+    if spec["schema_version"] not in (
+            "FusionCategoryPresentationSpec@v1-draft",
+            "BraidedFusionCategoryPresentationSpec@v1-draft"):
+        return _res(
+            INPUT_INVALID, "version",
+            "fusion-category checking requires the registered fusion or braided "
+            "presentation schema")
 
     labels = spec["basis_labels"]
     unit = spec["unit_label"]
@@ -116,19 +136,64 @@ def check(spec):
     # ---- F-symbols ----
     if "f_symbols" not in spec:
         return _res(INPUT_INCOMPLETE, "f_symbols", "missing required field: f_symbols")
+    if not isinstance(spec["f_symbols"], dict):
+        return _res(INPUT_INVALID, "f_symbols", "f_symbols must be an object")
     Ftab = {}
     for key, v in spec["f_symbols"].items():
+        if not isinstance(key, str):
+            return _res(INPUT_INVALID, "f_symbols", "every F-symbol key must be a string")
+        if isinstance(v, bool) or not isinstance(v, (str, int)):
+            return _res(
+                INPUT_INVALID, "f_symbols",
+                "F-symbol %s must be an exact expression string or integer" % key)
         parts = key.split("|")
         if len(parts) != 6 or any(p not in labels for p in parts):
             return _res(INPUT_INVALID, "f_symbols",
                         "bad F-symbol key %r (want a|b|c|d|e|f over basis)" % key)
         try:
-            Ftab[tuple(parts)] = _val(v)
+            value = _val(v)
         except Exception as exc:                       # noqa: BLE001
             return _res(INPUT_INVALID, "f_symbols", "unparseable value %r: %s" % (v, exc))
+        if getattr(value, "free_symbols", set()):
+            return _res(INPUT_INVALID, "f_symbols",
+                        "F-symbol %s contains free symbol(s); a concrete exact algebraic "
+                        "value is required" % key)
+        if value.atoms(sympy.Float):
+            return _res(INPUT_INVALID, "f_symbols",
+                        "F-symbol %s contains floating-point data; use an exact algebraic "
+                        "expression instead" % key)
+        Ftab[tuple(parts)] = value
 
     def allowed(a, b, c, d, e, f):
         return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
+
+    # The compact presentation may omit unit-leg and fusion-forbidden entries because
+    # their values are fixed by convention. If it supplies one redundantly, however,
+    # it must agree exactly with that convention. Silently ignoring a contradictory
+    # entry would certify a different table from the table the input actually states.
+    for key, value in Ftab.items():
+        a, b, c, d, e, f = key
+        expected = None
+        if not allowed(a, b, c, d, e, f):
+            expected = sympy.Integer(0)
+        elif a == unit:
+            expected = sympy.Integer(1) if (e == b and f == d) else sympy.Integer(0)
+        elif b == unit:
+            expected = sympy.Integer(1) if (e == a and f == c) else sympy.Integer(0)
+        elif c == unit:
+            expected = sympy.Integer(1) if (e == d and f == b) else sympy.Integer(0)
+        if expected is None:                            # a genuine all-nonunit datum
+            continue
+        status = NF.zero_status(value - expected)
+        rendered = "|".join(key)
+        if status == "unknown":
+            return _res(UNRESOLVED, "f_symbols",
+                        "could not decide exactly whether redundant F-symbol %s agrees "
+                        "with its canonical value %s" % (rendered, expected))
+        if status == "nonzero":
+            return _res(INPUT_INVALID, "f_symbols",
+                        "redundant F-symbol %s contradicts its canonical value %s"
+                        % (rendered, expected))
 
     # ---- coverage: every all-non-unit allowed F-channel must be provided ----
     # A missing key would silently default to 0 (an unspecified associator entry), so
@@ -156,8 +221,12 @@ def check(spec):
     # Exact, fast domain arithmetic in the F-symbols' number field: `==` is a
     # coefficient-vector comparison, so the pentagon loop never builds a sympy
     # expression or calls minimal_polynomial per equation.
-    K = NF.Field(list(Ftab.values()))
-    FtabK = {key: K(v) for key, v in Ftab.items()}
+    try:
+        K = NF.Field(list(Ftab.values()))
+        FtabK = {key: K(v) for key, v in Ftab.items()}
+    except (NF.FieldConstructionError, ValueError, TypeError) as exc:
+        return _res(UNRESOLVED, "number_field",
+                    "could not construct/coerce into one exact F-symbol field: %s" % exc)
 
     def FK(a, b, c, d, e, f):
         if not allowed(a, b, c, d, e, f):
@@ -169,6 +238,19 @@ def check(spec):
         if c == unit:
             return K.one if (e == d and f == b) else K.zero
         return FtabK.get((a, b, c, d, e, f), K.zero)
+
+    # ---- rigidity / duality-bubble nondegeneracy ----
+    # Pentagon and invertibility of the full associator blocks do not by
+    # themselves make the reconstructed semisimple monoidal category rigid.
+    # Under this skeletal convention, the simple dual selected by the based
+    # ring is realised iff [F^{a,a*,a}_a]_{1,1} is nonzero.
+    dual = spec["dual"]
+    for a in non:
+        if FK(a, dual[a], a, a, unit, unit) == K.zero:
+            return _res(DISPROVED, "rigidity",
+                        "F-bubble [F^{%s,%s,%s}_%s]_{1,1}=0; the supplied "
+                        "pentagon solution is not a rigid fusion-category "
+                        "presentation" % (a, dual[a], a, a))
 
     # ---- pentagon ----
     # Both sides vanish unless N(a,b,f), N(g,d,e), N(a,k,e) and N(c,d,l) are all
@@ -217,4 +299,5 @@ def check(spec):
                     "isomorphism (a degenerate pentagon solution, not a fusion category)" % bad)
 
     return _res(PROVED, None,
-                "all pentagon equations hold and every associator F-matrix is invertible")
+                "all pentagon equations hold, every associator F-matrix is invertible, "
+                "and every simple duality bubble is nonzero")

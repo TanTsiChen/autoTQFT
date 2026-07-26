@@ -1,21 +1,28 @@
-"""The 3-source UNION LEDGER (task #42): AnyonWiki x Gannon-Hoehn x Kac, one row per object-level
-modular structure, EVERY row carrying its own verdict -- the operational form of the verifier test
-bar (the union of ALL external DBs, checked one by one).
+"""The 3-source T-FINGERPRINT LEDGER: AnyonWiki x Gannon-Hoehn x Kac.
 
-Three entry TYPES cover the sources' granularities (the bar covers all three):
+Each row is one rank-plus-twist-multiset fingerprint and retains every source
+record that landed on it.  It is a corroboration/indexing artifact, not an
+object-level union: distinct modular categories can share T data, and a single
+fingerprint match may not be copied into a verdict for every object in the row.
+An object-complete external test bar requires separate entity resolution using
+fusion data, S where available, explicit source mappings, and source-local IDs.
+
+Three entry types describe the source granularities:
   RING             AnyonWiki's 353 fusion rings      -> 353/353 based-ring PROVED (db_crosscheck)
   CATEGORIFICATION AnyonWiki's NumericCategories     -> per-entry classifier verdict + closed loop
                                                        (fixtures/db_roundtrip_julia_report.json;
                                                         ranks 6-7 chain extends this)
-  MODULAR          the R3-joined union of object-level modular structures across AW twistfactors
-                   x GH .std x our Kac recomputation -> the rows built HERE
+  MODULAR          a T-fingerprint join across AW twist candidates x GH .std x
+                   our Kac recomputation -> the rows built here
 
-The MODULAR join key is EXACT: (rank, sorted multiset of h mod 1 as RATIONALS) -- all three sources
-ship rational h, so the join has zero rounding.  Intersections get a mechanical c-agreement check
-(mod 8) where both sides carry c.  Each row's `ours` verdict matches the committed KB's modular
-fingerprints (rounded convention only at THIS boundary): REPRODUCED_BY_OURS / IN_REACH_UNMATCHED
-(finding bucket; mechanical known-wall annotation) / BEYOND_CURRENT_REACH (honest, upgradeable).
-Deterministic -- re-run as coverage grows.
+The MODULAR join key is (rank, sorted multiset of rational h candidates mod 1).
+GH and Kac provide explicit rational tokens.  AnyonWiki provides finite decimals,
+so its key is an admitted bounded rational candidate, not an exact-source
+identity theorem.  Equality of this T fingerprint proves neither S equality nor
+categorical equivalence.  Intersections get an exact c-agreement check (mod 8)
+where both sides carry exact rational c.  Current KB rows with exact internally
+derived phases receive `DERIVED_T_CANDIDATE_MATCH`; historical numeric-only rows
+receive `LEGACY_NUMERIC_TWIST_MATCH`.  Deterministic -- re-run as coverage grows.
 
 Usage: python3 union_ledger.py [out.json]    (env: ANYONWIKI_DIR, GANNONHOEHN_DIR, KB_DIR optional)
 """
@@ -28,6 +35,7 @@ from fractions import Fraction
 
 import db_anyonwiki as AW
 import db_gannonhoehn as GH
+import classification_semantics as CS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,7 +45,11 @@ def _key(rank, hs):
 
 
 def collect():
-    """All object-level modular structures from the three sources, keyed exactly."""
+    """All source T fingerprints plus a lossless source-enumeration audit.
+
+    A source row that cannot be projected to an exact candidate is retained in
+    the audit and is never converted into an absent object.
+    """
     rows = {}
 
     def add(key, source, entry):
@@ -45,22 +57,68 @@ def collect():
 
     # AnyonWiki: every twistfactor row of every ring
     root = AW.corpus_dir()
-    frdir = os.path.join(root, "data", "FusionRings")
+    if not root:
+        raise RuntimeError("ANYONWIKI_DIR does not contain data/FusionRings")
+    aw_audit = {
+        "rings_parsed": 0,
+        "ring_parse_errors": [],
+        "twist_rows_total": 0,
+        "twist_candidates_admitted": 0,
+        "unadmitted_twist_rows": [],
+    }
     n_aw = 0
-    for ring in sorted(os.listdir(frdir)):
-        if not ring.startswith("FR_"):
+    for rec in AW.iter_corpus(root):
+        if "error" in rec:
+            aw_audit["ring_parse_errors"].append({
+                "id": rec["id"],
+                "error": rec["error"],
+            })
             continue
-        try:
-            rec = AW.parse_ring(os.path.join(frdir, ring))
-        except Exception:                                   # noqa: BLE001 (unparseable ring: not a structure carrier)
-            continue
-        for t, blk in enumerate(rec["twist_blocks"], 1):
-            for j, hs in enumerate(blk, 1):
-                add(_key(len(hs), hs), "anyonwiki", {"id": "AW:%s/s%dr%d" % (ring, t, j)})
+        aw_audit["rings_parsed"] += 1
+        block_ids = rec.get(
+            "modular_block_ids", list(range(1, len(rec["twist_blocks"]) + 1)))
+        if len(block_ids) != len(rec["twist_blocks"]):
+            raise RuntimeError(
+                "%s: modular block manifest is not positionally complete"
+                % rec["id"])
+        error_by_row = {
+            (int(e["block"]), int(e["row"])): e
+            for e in rec.get("twist_candidate_errors", [])
+        }
+        for block_pos, (block_id, blk) in enumerate(
+                zip(block_ids, rec["twist_blocks"])):
+            raw_block = rec.get("twist_token_blocks", [])[block_pos]
+            if len(raw_block) != len(blk):
+                raise RuntimeError(
+                    "%s/s%d: raw and candidate row manifests differ"
+                    % (rec["id"], block_id))
+            for j, (raw, hs) in enumerate(zip(raw_block, blk), 1):
+                source_id = "AW:%s/s%dr%d" % (
+                    rec["id"], block_id, j)
+                aw_audit["twist_rows_total"] += 1
+                if hs is None:
+                    err = error_by_row.get((int(block_id), j), {})
+                    aw_audit["unadmitted_twist_rows"].append({
+                        "id": source_id,
+                        "source_h_tokens": raw,
+                        "error": err.get(
+                            "error", "candidate recognition failed without detail"),
+                    })
+                    continue
+                add(_key(len(hs), hs), "anyonwiki", {
+                    "id": source_id,
+                    "source_h_tokens": raw,
+                    "rational_candidate_policy":
+                        rec.get("twist_candidate_policy", {}),
+                })
                 n_aw += 1
+                aw_audit["twist_candidates_admitted"] += 1
 
     # Gannon-Hoehn: every parsed record
-    recs, _ = GH.load_all(GH.corpus_dir())
+    gh_root = GH.corpus_dir()
+    if not gh_root:
+        raise RuntimeError("GANNONHOEHN_DIR is not configured")
+    recs, gh_skipped = GH.load_all(gh_root)
     for rid in sorted(recs):
         r = recs[rid]
         add(_key(r["rank"], r["weights"]), "gh",
@@ -71,9 +129,41 @@ def collect():
     for e in kac["entries"]:
         hs = [Fraction(w) for w in e["conformal_weights"]]
         add(_key(int(e["n_primaries"]), hs), "kac",
-            {"id": "KAC:%s" % e["name"], "c": e["central_charge"]})
+            {"id": e.get("source_id", "KAC:%s" % e["name"]),
+             "c": e["central_charge"]})
 
-    return rows, n_aw, len(recs), len(kac["entries"])
+    aw_audit["ring_enumeration_complete"] = bool(
+        aw_audit["rings_parsed"] or aw_audit["ring_parse_errors"]
+    ) and not aw_audit["ring_parse_errors"]
+    aw_audit["t_fingerprint_projection_complete"] = (
+        aw_audit["ring_enumeration_complete"] and
+        not aw_audit["unadmitted_twist_rows"])
+    gh_audit = {
+        "records_parsed": len(recs),
+        "skipped_source_files": [
+            {"file": path, "reason": reason}
+            for path, reason in gh_skipped
+        ],
+        "fingerprint_projection_complete": bool(
+            recs or gh_skipped) and not gh_skipped,
+    }
+    sweep = kac.get("sweep", {})
+    kac_audit = {
+        "schema": kac.get("schema"),
+        "source_points": sweep.get("n_source_points"),
+        "source_rows_accounted": len(kac.get("source_enumeration", [])),
+        "objects_admitted": len(kac["entries"]),
+        "source_projection_complete": bool(
+            kac.get("schema") == "KacReference@v1" and
+            sweep.get("source_projection_complete") is True and
+            sweep.get("n_source_points") ==
+            len(kac.get("source_enumeration", []))),
+        "note": (
+            "KacReference@v1 retains every finite sweep point and every "
+            "source-local object; v0 is historical and not a complete source "
+            "projection."),
+    }
+    return rows, aw_audit, gh_audit, kac_audit
 
 
 _W1_RINGS = {"FR_4_1_0_6", "FR_5_1_0_6", "FR_5_1_0_7", "FR_5_1_0_10", "FR_5_1_2_4"}
@@ -123,37 +213,61 @@ def _selfcheck_fail_ids():
 
 
 def build(full_lo=1, full_hi=5):
-    rows, n_aw, n_gh, n_kac = collect()
-    ours = GH.load_our_modular_fps(os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb")))
+    rows, aw_audit, gh_audit, kac_audit = collect()
+    kb_dir = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
+    ours_exact, ours_legacy = {}, {}
+    for path in glob.glob(os.path.join(kb_dir, "objects", "*.json")):
+        entry = json.load(open(path))
+        effective = CS.effective_kb_type(entry)
+        if not CS.is_current_modular(effective):
+            continue
+        derived = entry.get("derived") or {}
+        obj = entry["payload"]["object"] if entry.get("schema") == "kb-entry@v2" \
+            else entry["object"]
+        exact = derived.get("twist_h_exact")
+        if exact:
+            ours_exact.setdefault(_key(obj["rank"], exact), []).append(
+                (entry["id"], effective))
+        elif derived.get("twist_h"):
+            rounded = tuple(sorted(round(float(x) % 1, 5)
+                                   for x in derived["twist_h"]))
+            ours_legacy.setdefault((obj["rank"], rounded), []).append(
+                (entry["id"], effective))
     # ranks 6-7 chain: our classifier's modular fingerprints live in the committed roundtrip fixture
     # (recognized-lane results, not KB entries pre-genesis) -- merge them as an ours-source
     r67p = os.path.join(_HERE, "fixtures", "r67_roundtrip_report.json")
     if os.path.exists(r67p):
         for cat, r in json.load(open(r67p))["results"].items():
             fp = (r.get("roundtrip") or {}).get("our_twist_fp")
-            if fp and r.get("classifier") in ("UMTC", "MTC_nonunitary"):
+            effective = CS.effective_type(r.get("classifier"), r)
+            if fp and CS.is_current_modular(effective):
                 key = (len(fp), tuple(sorted(round(float(x) % 1, 5) for x in fp)))
-                ours.setdefault(key, []).append(("RT67:%s/%s" % (r["ring"], r["cat"]), r["classifier"]))
+                ours_legacy.setdefault(key, []).append(
+                    ("RT67:%s/%s" % (r["ring"], r["cat"]), effective))
     out = []
     for key in sorted(rows, key=lambda k: (k[0], [str(x) for x in k[1]])):
         rank, hs = key
         src = rows[key]
         # cross-check: c agreement (mod 8) among every pair that carries c
         cs = [Fraction(e["c"]) for e in src["gh"]] + \
-             [Fraction(str(e["c"])).limit_denominator(10**6) for e in src["kac"]]
+             [Fraction(e["c"]) for e in src["kac"]]
         if len(cs) >= 2:
-            cross_c = "AGREE" if all(abs(float((a - b) % 8)) < 1e-6 or abs(float((a - b) % 8) - 8) < 1e-6
+            cross_c = "AGREE" if all((a - b) % 8 == 0
                                      for a in cs for b in cs) else "DISAGREE"
         else:
             cross_c = "single-source" if cs else "no-c"
         rounded = tuple(sorted(round(float(h), 5) for h in hs))
-        hit = ours.get((rank, rounded), [])
+        exact_hit = ours_exact.get(key, [])
+        legacy_hit = ours_legacy.get((rank, rounded), [])
+        hit = exact_hit or legacy_hit
         # PER-ROW WINDOW-BOUNDARY ANNOTATION (the lead's no-leak + windowed-milestone rulings,
         # 2026-07-22): every unmatched row names the boundary excluding it and the capability
         # release that brings it in-window -- aggregate buckets are not auditable debts.
         wall = None
-        if hit:
-            verdict = "REPRODUCED_BY_OURS"
+        if exact_hit:
+            verdict = "DERIVED_T_CANDIDATE_MATCH"
+        elif legacy_hit:
+            verdict = "LEGACY_NUMERIC_TWIST_MATCH"
         else:
             bounds = []
             aw_rings = {e["id"].split(":", 1)[1].split("/", 1)[0]
@@ -186,9 +300,37 @@ def build(full_lo=1, full_hi=5):
             "cross_c": cross_c,
             "ours": verdict,
             "matched_ours": sorted(i for i, _ in hit),
+            "match_semantics": (
+                "exact derived T fingerprint equals the admitted source candidate; "
+                "external-source identity, S equality, and category equivalence are unproved"
+                if exact_hit else
+                "legacy numeric T fingerprint tolerance only"
+                if legacy_hit else None),
             "known_wall": wall,
         })
-    return out, {"anyonwiki_structures": n_aw, "gh_records": n_gh, "kac_entries": n_kac}
+    return out, {
+        "anyonwiki_structures": aw_audit["twist_candidates_admitted"],
+        "anyonwiki_twist_rows_total": aw_audit["twist_rows_total"],
+        "anyonwiki_unadmitted_twist_rows":
+            len(aw_audit["unadmitted_twist_rows"]),
+        "anyonwiki_ring_parse_errors": len(aw_audit["ring_parse_errors"]),
+        "gh_records": gh_audit["records_parsed"],
+        "gh_skipped_source_files": len(gh_audit["skipped_source_files"]),
+        "kac_entries": kac_audit["objects_admitted"],
+        "source_enumeration_complete": (
+            aw_audit["ring_enumeration_complete"] and
+            gh_audit["fingerprint_projection_complete"] and
+            kac_audit["source_projection_complete"]),
+        "source_projection_complete": (
+            aw_audit["t_fingerprint_projection_complete"] and
+            gh_audit["fingerprint_projection_complete"] and
+            kac_audit["source_projection_complete"]),
+        "source_enumeration_audit": {
+            "anyonwiki": aw_audit,
+            "gannon_hoehn": gh_audit,
+            "kac": kac_audit,
+        },
+    }
 
 
 if __name__ == "__main__":
@@ -196,7 +338,7 @@ if __name__ == "__main__":
     agg = Counter(r["ours"] for r in rows)
     multi = sum(1 for r in rows if r["n_sources"] >= 2)
     disagree = [r for r in rows if r["cross_c"] == "DISAGREE"]
-    print("UNION LEDGER (modular structures): %d rows from %s" % (len(rows), src_counts))
+    print("T-FINGERPRINT LEDGER: %d fingerprint rows from %s" % (len(rows), src_counts))
     print("  verdicts: %s" % dict(agg))
     print("  multi-source rows: %d   c-cross-checks DISAGREE: %d" % (multi, len(disagree)))
     for r in disagree[:6]:
@@ -204,10 +346,29 @@ if __name__ == "__main__":
     walls = Counter(r["known_wall"] for r in rows if r["ours"] == "IN_REACH_UNMATCHED")
     print("  in-reach-unmatched walls: %s" % dict(walls))
     doc = {
-        "schema": "union-ledger@v0",
-        "bar": "verifier test bar (#42): the COMPLETE AnyonWiki x GH x Kac union, one row per object-level modular structure, EVERY row verdicted (plus the RING and CATEGORIFICATION sections referencing their own one-by-one artifacts)",
+        "schema": "union-ledger@v2",
+        "artifact_scope": (
+            "rank-plus-T-fingerprint corroboration ledger; not an object-level "
+            "union and not a category-equivalence or completeness certificate"),
+        "object_level_union_status": (
+            "DEFERRED: requires source-local object enumeration and entity "
+            "resolution using N/S/explicit mappings in addition to T"),
+        "source_enumeration_complete":
+            src_counts["source_enumeration_complete"],
+        "source_projection_complete":
+            src_counts["source_projection_complete"],
         "sections": {
-            "rings": {"count": 353, "verdict": "353/353 based-ring PROVED", "artifact": "db_crosscheck (committed result)"},
+            "rings": {
+                "count": (
+                    src_counts["source_enumeration_audit"]["anyonwiki"][
+                        "rings_parsed"] +
+                    len(src_counts["source_enumeration_audit"]["anyonwiki"][
+                        "ring_parse_errors"])),
+                "verdict": (
+                    "source directories enumerated; exact based-ring "
+                    "verification is a separate db_crosscheck artifact"),
+                "artifact": "db_crosscheck",
+            },
             "categorifications": {"ranks_1_5": 279, "verdict_artifact": "fixtures/db_roundtrip_julia_report.json",
                                   "ranks_6_7": 710, "r67_artifact": "fixtures/r67_roundtrip_report.json",
                                   "note": "rank-8/9 braidings are KB children (hex full sweep 235/235); "
@@ -215,16 +376,24 @@ if __name__ == "__main__":
                                           "FR_6_1_0_6 20 + FR_7_1_2_12 4 after the convergence wave)"},
             "modular_union": {"rows": len(rows), "aggregate": dict(agg), "multi_source_rows": multi,
                               "c_disagreements": len(disagree),
-                              # epistemic split of REPRODUCED (the lead's precision, 2026-07-20):
+                              "join_semantics": (
+                                  "exact equality over admitted rational T candidates; "
+                                  "AnyonWiki finite-decimal source identity, S equality, "
+                                  "and categorical equivalence are not established"),
+                              # provenance split of candidate matches:
                               # solver_lane = matched by a SOLVED: entry (input was N ONLY -- true
                               # independent reproduction); recognized_lane = matched only via the
                               # RT67: recognized-corpus verdicts (their F/R verified + closed-loop
                               # -- verification of their data, NOT independent reproduction; the
                               # #50 production campaign upgrades these to solver_lane)
-                              "reproduced_by_provenance": {
-                                  "solver_lane": sum(1 for r in rows if r["ours"] == "REPRODUCED_BY_OURS"
+                              "candidate_matches_by_provenance": {
+                                  "solver_lane": sum(1 for r in rows if r["ours"] in (
+                                                         "DERIVED_T_CANDIDATE_MATCH",
+                                                         "LEGACY_NUMERIC_TWIST_MATCH")
                                                      and any(not i.startswith("RT67:") for i in r["matched_ours"])),
-                                  "recognized_lane_only": sum(1 for r in rows if r["ours"] == "REPRODUCED_BY_OURS"
+                                  "recognized_lane_only": sum(1 for r in rows if r["ours"] in (
+                                                                    "DERIVED_T_CANDIDATE_MATCH",
+                                                                    "LEGACY_NUMERIC_TWIST_MATCH")
                                                               and all(i.startswith("RT67:") for i in r["matched_ours"]))}},
         },
         "source_counts": src_counts,
@@ -233,3 +402,5 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(_HERE, "fixtures", "union_ledger.json")
     json.dump(doc, open(out, "w"), indent=1)
     print("wrote", out)
+    raise SystemExit(
+        0 if doc["source_projection_complete"] else 1)

@@ -1,14 +1,19 @@
-"""The full DB closed loop as ONE command (ADR 0010 D2 linchpin, Stage A).
+"""The shipped-F/R external-corpus calibration as ONE command.
 
-  recognise DB F/R  ->  exact-verify + classify + DERIVE S/T (Julia/Hecke/Calcium)
-  ->  round-trip the derived S/T against the DB's own listed S/T (AnyonWiki twistfactors).
+  recognise external F/R -> exact-verify + classify + derive exact T phases
+  -> compare the derived T multiset with admitted rational candidates proposed
+     from AnyonWiki's finite-decimal `twistfactors` rows.
 
-This is the SHIPPED-F/R half: every AnyonWiki `NumericCategories` categorification in the rank range,
-recognised exactly, verified through the modular axioms, then cross-checked against the DB oracle.  The
-DB is a regression oracle, never a verification dependency -- a mismatch is a FINDING, not an error.
+This is a calibration component of ADR 0010 D2, not the full closed loop: it
+does not compare S, prove the external decimals' exact identity, resolve
+source-object identity, or prove categorical equivalence. Every admitted
+F/R candidate is checked internally; the external corpus is a regression
+oracle, never a verification dependency. A mismatch is a finding to
+investigate, not an automatic attribution of error.
 
 Stage B (the categorification SOLVER completing DB entries that ship NO F/R -- e.g. the object-level
-`verified_local_db` rows that give S/T but not F/R) is the OTHER half, not run here; see STATUS.
+modular-signature rows that give S/T but not F/R) is a separate component, not run here. The full
+D2 gate additionally requires lossless source enumeration and object-level mapping; see ROADMAP.
 
 Usage:
   python3 db_closed_loop.py <lo-hi> <work_dir> [report.json]
@@ -33,10 +38,10 @@ if __name__ == "__main__":
     work = sys.argv[2]
     verdicts = os.path.join(work, "verdicts.json")
 
-    print("== Stage A closed loop, ranks %d-%d ==" % (lo, hi))
+    print("== Shipped-F/R external T-fingerprint calibration, ranks %d-%d ==" % (lo, hi))
     DVJ.export_phase(lo, hi, work)                 # 1) recognise F/R exactly -> JSON specs
-    DVJ.verify_phase(work, verdicts)               # 2) exact-verify + classify + derive S/T (Julia)
-    out = RTJ.roundtrip(verdicts, root)            # 3) round-trip derived S/T vs the DB's own S/T
+    DVJ.verify_phase(work, verdicts)               # 2) exact-verify + classify + derive T (Julia)
+    out = RTJ.roundtrip(verdicts, root)            # 3) compare T with admitted external candidates
     print()
     RTJ.summarize(out)
     if len(sys.argv) > 3:

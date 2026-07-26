@@ -10,8 +10,10 @@ S-matrix at this precision -> INTAKE_REJECTED, source-attributed (annex lane, ne
 Sources (external corpora stay LOCAL, never redistributed):
   aw <ring> <t> <out>   AnyonWiki smat_<t>.csv of a ring (ANYONWIKI_DIR)
   raw <in.json> <out>   {"S": [[re or [re,im], ...]], "twists": [h...], "c": q} JSON
-  validate-aw           CALIBRATION sweep: for EVERY AW ring carrying S matrices, Verlinde(S)
-                        must reproduce the ring's own N EXACTLY -> fixtures/st_intake_validation.json
+  validate-aw           CALIBRATION sweep: for EVERY S block on EVERY parseable AW ring,
+                        Verlinde(S) must reproduce the ring's own N tensor; every source
+                        ring, parse error and not-applicable no-S ring is accounted for
+                        -> fixtures/st_intake_validation.json
 """
 import json
 import os
@@ -80,38 +82,81 @@ def _aw_S(ring, t):
     return [[complex(x) for x in row] for row in S], rec
 
 
-def validate_aw():
-    """CALIBRATION: Verlinde(their S) must reproduce their own N, ring by ring, exactly."""
+def validate_aw(root=None, out=None):
+    """Account for the corpus and test every available S block against its N."""
     import db_anyonwiki as AW
     ok, rejected, mismatched = [], [], []
-    for rec in AW.iter_corpus():
-        if "error" in rec or not rec.get("smatrices"):
+    parse_errors, rings_without_s = [], []
+    n_source_rings = 0
+    for rec in AW.iter_corpus(root):
+        n_source_rings += 1
+        if "error" in rec:
+            parse_errors.append({
+                "ring": rec.get("id"),
+                "error": rec.get("error", "unspecified parse error"),
+            })
+            continue
+        if not rec.get("smatrices"):
+            rings_without_s.append(rec["id"])
             continue
         ring = rec["id"]
-        S = [[complex(x) for x in row] for row in rec["smatrices"][0]]
-        res = verlinde_N(S)
-        if res[0] is None:
-            rejected.append({"ring": ring, "reason": res[1]})
-            continue
-        N, u = res
-        theirs = {k: v for k, v in rec["N"].items() if v}
-        if u != 0:                                         # relabel ours so unit -> their 0
-            order = [u] + [i for i in range(len(S)) if i != u]
-            pos = {lab: i for i, lab in enumerate(order)}
-            N = {(pos[a], pos[b], pos[c]): n for (a, b, c), n in N.items()}
-        (ok if N == theirs else mismatched).append(
-            {"ring": ring} if N == theirs else
-            {"ring": ring, "n_ours": len(N), "n_theirs": len(theirs)})
-    doc = {"schema": "st-intake-validation@v1",
-           "summary": {"exact_N_reproduction": len(ok), "rejected": len(rejected),
-                       "mismatched": len(mismatched)},
-           "note": "for every AnyonWiki ring carrying an S matrix, Verlinde(their S) vs their own "
-                   "N -- exact reproduction calibrates the S/T-only intake lane; rejections list "
-                   "rings whose stored S fails the integrality gate at 1e-6 (annex findings, "
-                   "never guessed through)",
-           "ok_rings": sorted(r["ring"] for r in ok),
-           "rejected": rejected, "mismatched": mismatched}
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "st_intake_validation.json")
+        block_ids = rec.get(
+            "modular_block_ids", list(range(1, len(rec["smatrices"]) + 1)))
+        for local_index, raw_s in enumerate(rec["smatrices"]):
+            block = block_ids[local_index]
+            S = [[complex(x) for x in row] for row in raw_s]
+            res = verlinde_N(S)
+            key = {"ring": ring, "smatrix_block": block}
+            if res[0] is None:
+                rejected.append({**key, "reason": res[1]})
+                continue
+            N, u = res
+            theirs = {k: v for k, v in rec["N"].items() if v}
+            if u != 0:                                     # relabel ours so unit -> their 0
+                order = [u] + [i for i in range(len(S)) if i != u]
+                pos = {lab: i for i, lab in enumerate(order)}
+                N = {
+                    (pos[a], pos[b], pos[c]): n
+                    for (a, b, c), n in N.items()
+                }
+            (ok if N == theirs else mismatched).append(
+                key if N == theirs else {
+                    **key, "n_ours": len(N), "n_theirs": len(theirs)})
+    n_s_blocks = len(ok) + len(rejected) + len(mismatched)
+    source_projection_complete = n_source_rings > 0 and not parse_errors
+    scientific_pass = (
+        source_projection_complete and not rejected and not mismatched)
+    doc = {
+        "schema": "st-intake-validation@v2",
+        "summary": {
+            "source_rings": n_source_rings,
+            "rings_without_s": len(rings_without_s),
+            "s_blocks": n_s_blocks,
+            "exact_N_reproduction": len(ok),
+            "rejected": len(rejected),
+            "mismatched": len(mismatched),
+            "parse_errors": len(parse_errors),
+        },
+        "source_projection_complete": source_projection_complete,
+        "scientific_pass": scientific_pass,
+        "note": (
+            "Every source ring is enumerated. For every parseable AnyonWiki S "
+            "block, Verlinde(their S) is compared with the ring's own integer N "
+            "tensor. The 1e-6 numerical integrality gate proposes that integer "
+            "tensor; it is not an exact certificate for the external decimal S. "
+            "Parse errors, rejected blocks, and mismatches fail this calibration "
+            "closed; rings without S data are explicitly not applicable."),
+        "ok_blocks": sorted(
+            ok, key=lambda row: (row["ring"], row["smatrix_block"])),
+        "rings_without_s": sorted(rings_without_s),
+        "parse_errors": parse_errors,
+        "rejected": rejected,
+        "mismatched": mismatched,
+    }
+    if out is None:
+        out = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "fixtures", "st_intake_validation.json")
     json.dump(doc, open(out, "w"), indent=1, sort_keys=True)
     print("validate-aw:", doc["summary"], "->", out)
     return doc
@@ -120,11 +165,13 @@ def validate_aw():
 if __name__ == "__main__":
     if sys.argv[1] == "validate-aw":
         d = validate_aw()
-        sys.exit(0 if not d["summary"]["mismatched"] else 1)
+        sys.exit(0 if d["scientific_pass"] else 1)
     elif sys.argv[1] == "aw":
         ring, t, out = sys.argv[2], int(sys.argv[3]), sys.argv[4]
         S, rec = _aw_S(ring, t)
-        tw = rec["twist_blocks"][t][0] if rec["twist_blocks"][t] else None
+        tw = next(
+            (row for row in rec["twist_blocks"][t] if row is not None),
+            None)
         print(emit(S, out, twists=tw, tag="%s_smat%d" % (ring, t)))
     elif sys.argv[1] == "raw":
         j = json.load(open(sys.argv[2]))

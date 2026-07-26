@@ -82,6 +82,13 @@ where no complete classification exists.
 
 ### 5. The tooling ladder — pure-Python core, per-wall escalation, untrusted backends
 
+> **Superseded operational note (2026-07-25):** this section records the historical
+> Python-era ladder. ADR 0011/0012 and the current completeness rule replace it:
+> select the most scientifically capable exact backend for the full obligation.
+> “Lightest” and pure-Python availability are not selection criteria when they
+> reduce theorem scope, completeness, or replay strength. Efficiency only orders
+> semantically equivalent exact routes.
+
 CAS tooling is a **pluggable ladder, decided per wall**:
 
 - **Default: sympy** — the core verifier runs on pure Python, so results stay

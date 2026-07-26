@@ -99,6 +99,8 @@ def selfcheck(record):
 
         # central charge from each compatible twist row, two independent ways
         for row in record["twist_blocks"][t] if t < len(record["twist_blocks"]) else []:
+            if row is None:
+                continue
             theta = np.array([cmath.exp(2j * math.pi * float(h)) for h in row])
             # (a) Gauss sum anomaly: p_+ = sum d_a^2 theta_a ; |p_+| = D ; arg -> c mod 8
             p_plus = np.sum(dims ** 2 * theta)
@@ -121,28 +123,59 @@ def selfcheck(record):
             c_by_struct.append({"twists_h": [str(h) for h in row], "c_mod8": round(c_gauss, 6)})
 
     ok = all(c["ok"] for c in res)
-    return {"id": record["id"], "rank": r, "checks": res, "ok": ok, "c_by_struct": c_by_struct}
+    return {
+        "id": record["id"],
+        "rank": r,
+        "checks": res,
+        "ok": ok,
+        "c_by_struct": c_by_struct,
+        "twist_source_rows": record.get("n_twist_rows", 0),
+        "twist_candidates_admitted": record.get("n_twist_candidates", 0),
+        "twist_candidate_errors": record.get("twist_candidate_errors", []),
+    }
 
 
 def run_corpus(root=None):
     """Mechanical self-check over the whole corpus; returns a machine report (no LLM in the loop)."""
-    reports, parse_errors = [], []
+    reports, parse_errors, check_errors = [], [], []
+    n_source_records = 0
     for rec in AW.iter_corpus(root):
+        n_source_records += 1
         if "error" in rec:
             parse_errors.append(rec)
             continue
-        reports.append(selfcheck(rec))
-    return {"reports": reports, "parse_errors": parse_errors}
+        try:
+            reports.append(selfcheck(rec))
+        except Exception as exc:                            # noqa: BLE001
+            check_errors.append({
+                "id": rec.get("id"),
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            })
+    source_projection_complete = (
+        n_source_records > 0 and not parse_errors and not check_errors)
+    return {
+        "schema": "anyonwiki-selfcheck@v2",
+        "source_records": n_source_records,
+        "reports": reports,
+        "parse_errors": parse_errors,
+        "check_errors": check_errors,
+        "source_projection_complete": source_projection_complete,
+        "scientific_pass": (
+            source_projection_complete and
+            all(report["ok"] for report in reports)),
+    }
 
 
 if __name__ == "__main__":
     root = AW.corpus_dir()
     if not root:
         print("ANYONWIKI_DIR not set; the corpus is a local, un-bundled third-party input.")
-        raise SystemExit(0)
+        raise SystemExit(2)
 
     rep = run_corpus(root)
-    reports, parse_errors = rep["reports"], rep["parse_errors"]
+    reports = rep["reports"]
+    parse_errors = rep["parse_errors"]
+    check_errors = rep["check_errors"]
     n = len(reports)
     n_ok = sum(1 for r in reports if r["ok"])
     n_mod = sum(1 for r in reports if r["c_by_struct"])
@@ -158,14 +191,19 @@ if __name__ == "__main__":
           % (n, n_ok, n_mod))
     if parse_errors:
         print("  parse errors: %d" % len(parse_errors))
+    if check_errors:
+        print("  self-check execution errors: %d" % len(check_errors))
     if fails:
         print("  FAILING CHECKS (check -> #rings):")
         for name, ids in sorted(fails.items(), key=lambda kv: -len(kv[1])):
             print("    %-32s %3d   e.g. %s" % (name, len(ids), ", ".join(ids[:5])))
-    else:
+    elif not parse_errors and not check_errors:
         print("  ALL mechanical checks pass across the corpus.")
+    else:
+        print("  CORPUS CHECK INCOMPLETE: source errors prevent a full claim.")
     # show the based-ring (DB<->verifier) edge explicitly -- the strongest edge we have locally
     br_fail = [r["id"] for r in reports
                if any(c["check"] == "our verify_based_ring" and not c["ok"] for c in r["checks"])]
     print("  DB<->our-verifier (exact based-ring) : %d/%d PROVED%s"
           % (n - len(br_fail), n, ("  FAILS: " + ", ".join(br_fail[:10])) if br_fail else ""))
+    raise SystemExit(0 if rep["scientific_pass"] else 1)

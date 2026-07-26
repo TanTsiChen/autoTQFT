@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-ASYS4",
-  "base_commit": "f3bccd5b2722f6a5c894e5118ee608cad37b859a",
+  "base_commit": "e52b4bfd985d0589975f6f78e2bfa9e92e7a9dcd",
   "done": [
     "C4 algorithm and proof-boundary audit",
     "115-ring M1-versus-full gauge-rank census",
@@ -23,20 +23,33 @@
     "Exact R6_013 fusion-category counterexample verified and bound to an append-only NOCAT invalidation event",
     "Third C4 attempt stopped no-ingest after exposing the R6_015 near-full-generator anti-optimization",
     "Exact Rep(D(S3)) subcategory realization of R6_015 recomputed and bound to an append-only NOCAT invalidation event",
-    "C4 v2 manifest partitioned into 22 active targets and two exact validity-bound exclusions",
+    "Running e52 no-ingest audit exposed 24 exact R6_026 F-tables; all 24 passed the independent fusion-category verifier",
+    "Exact R6_026 fusion-category counterexample retained as a regression and bound to an append-only NOCAT invalidation event",
+    "Corrected C4 v2 manifest partitioned into 21 active targets and three exact validity-bound exclusions",
     "Exclusive ring-result replay contracts for cofactor and toric EMPTY witnesses with real-artifact regression",
     "Sparse structure-first routing from direct identities to toric analysis to bounded Groebner search",
     "Campaign stop and liveness upgraded from leader PID to validated detached process-group control",
-    "Full C4 semantic-cap audit with exact saturation exponents, unbounded witness fallback, near-full promotion, and deterministic exact gauge fallback"
+    "Full C4 semantic-cap audit with exact saturation exponents, unbounded witness fallback, near-full promotion, and deterministic exact gauge fallback",
+    "Theory-wide completeness-semantics review of legacy Python enumeration, equivalence quotienting, external-oracle permutation search, coefficient-field limits, repository guidance, and migration memory",
+    "Hexagon completeness admission separated from engine evidence: ordinary witnesses replay immediately and radical-only counts cannot receive a release-facing grade",
+    "Coverage audit rebaselined under the corrected joint F/R ruleset: stale R-spines are named-deferred rather than current identity evidence",
+    "External source sweeps hardened to retain parse and recognition failures, check every S block, preserve every Kac source object, and refuse partial source pins",
+    "Independent Kac-Peterson and Verlinde recomputation of the current two external multiplicity residuals: rank-5 A2 level-4 neutral factor and rank-6 G2 level 3, both with maximum fusion multiplicity two",
+    "ADR 0018 records the accepted full categorical-refinement scope and a no-permanent-cap multiplicity policy: pinned external census first, then higher-cap discovery expansions"
   ],
   "remaining": [
-    "Run and validate the frozen 22-target C4 v2 no-ingest campaign as one whole set",
-    "Harvest rules@0.2 only after the 22 active artifacts and both bound invalidations all validate",
+    "Freeze, run, and validate the corrected 21-target C4 v2 no-ingest campaign as one whole set; the running e52 snapshot is audit-only and cannot be harvested",
+    "Harvest rules@0.2 only after the 21 active artifacts and all three bound invalidations validate",
     "Replace the governed positive-strata fixture with a complete no-ingest campaign result",
-    "Keep the general surviving child-chart lane fail-closed until a physical regression case exists",
+    "Implement and independently replay the general full-ideal surviving child-chart lane before the clean restart; use a constructed exact regression if the corpus has no natural survivor",
     "Add larger pressure tests and a replayable radical-only positive witness route",
-    "Continue verifier parse-once, hexadecimal-field reuse, Hecke tier-2, and L0 rank-8/rank-9 work",
-    "Resolve multiplicity genesis before the clean full-database restart"
+    "Close hexagon coefficient-field completeness, including Hecke tier-2, without treating a field-search cap as a negative result",
+    "Close strict global braided completeness under equivalence@v1-joint-fr-gauge@2 and validate a corrected R-spine remint",
+    "Implement the accepted full fusion-parent pivotal/spherical and braided-parent balanced/ribbon hierarchy, including its equivalence, checkers, solvers, and compatible-unitary witness axis",
+    "Continue verifier parse-once, exact-field reuse, and L0 rank-8/rank-9 exhaustion-certificate work",
+    "Run the pinned rank-at-most-6 multiplicity census to determine m_external, then resolve multiplicity genesis through matrix hexagon/F-R controls, the quotient mini-trial, equivalence@v2, solver, bounded ring enumeration, external-slice re-close, and higher-cap discovery windows",
+    "Run a pinned lossless external-source audit and map source-local records to reconstructed exact spines",
+    "Remint the final spine and run the layered clean-room database restart only after every semantic and completeness gate closes"
   ],
-  "note": "Scientific correctness strictly dominates runtime and memory efficiency. Soundness of an emitted certificate and completeness of the final search are separate obligations: finite degree, exponent, generator, chart, branch, time, and memory limits are proposer or operational controls only. The third no-ingest attempt completed eight targets before R6_015 exposed a 4096/4298 near-full-generator anti-optimization; a direct scientific review then found and exactly reconstructed its Rep(D(S3)) categorification. The next frozen route tries sparse exact direct identities, full-determinant toric analysis, bounded Groebner search, and finally full exact fallback. Compute remains no-ingest, and harvest remains forbidden until the complete 22-plus-two partition passes its whole-set barrier."
+  "note": "Scientific correctness, completeness, accuracy, and rigor strictly dominate runtime and memory efficiency. Soundness of an emitted certificate and completeness of the final search are separate obligations: finite degree, exponent, generator, chart, branch, time, memory, rank, and fusion-multiplicity limits support only their explicitly declared finite proposition. The third no-ingest attempt completed eight targets before R6_015 exposed a 4096/4298 near-full-generator anti-optimization; a direct scientific review then found and exactly reconstructed its Rep(D(S3)) categorification. The running e52 no-ingest audit later produced 24 exact R6_026 F-tables before its downstream R4-completeness phase crossed the soft 8 GiB memory envelope and was recorded as MEM_BUDGET; all 24 independently verify, so the existential positive witness invalidates NOCAT regardless of the unfinished enumeration proof. The corrected C4 route tries sparse exact direct identities, full-determinant toric analysis, bounded Groebner search, and finally full exact fallback. The e52 snapshot remains useful only as a no-ingest diagnostic and is ineligible for harvest. Harvest remains forbidden until a newly frozen complete 21-plus-three partition passes its whole-set barrier. Historical production and R-spine work are blocked: all 199 R-spines used the inverted relative R gauge character. The current coverage audit is intentionally RED: 98/297 spines are current, entry membership is 387 definitive plus 4848 named-deferred plus 325 unaccounted, and the 21 NOCAT admission leaks bring the audit-set total to 346. The old external union is a signature ledger rather than object-level entity resolution; its source manifest, Kac reference, and first-S-only Verlinde calibration require lossless regeneration. A clean database restart additionally waits for general positive child charts, coefficient-field-complete strict joint F/R enumeration, corrected R-spines, compatible-unitary and refinement profiles, replayed rank exhaustion, bounded multiplicity enumeration with equivalence@v2, and pinned lossless source-to-spine mapping. ADR 0018 accepts the full categorical-refinement scope and the multiplicity-window policy: a pinned rank-at-most-6 census determines m_external; the current evidence max N=2 is provisional only; external re-closure is followed by higher-cap discovery windows, and no finite max N becomes a permanent theory boundary."
 }

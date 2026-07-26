@@ -134,7 +134,7 @@ def solve(spec):
     keys, non, X, U, F, eqs = _build_pentagon(labels, unit, Nc)
 
     if not keys:                                        # pointed rank-1: trivial
-        cand = dict(spec)
+        cand = FC.as_fusion_spec(spec)
         cand["f_symbols"] = {}
         if FC.check(cand)["outcome"] == FC.PROVED:
             return _res(CATEGORIFIABLE, "trivial (no non-unit F-symbols)",
@@ -149,7 +149,7 @@ def solve(spec):
     for s in sols:
         subs = {x: sympy.simplify((s.get(x, x)).subs({y: 1 for y in X})) for x in X}
         fsyms = {"%s|%s|%s|%s|%s|%s" % k: str(subs[U[k]]) for k in keys}
-        cand = dict(spec)
+        cand = FC.as_fusion_spec(spec)
         cand["f_symbols"] = fsyms
         if FC.check(cand)["outcome"] != FC.PROVED:
             continue

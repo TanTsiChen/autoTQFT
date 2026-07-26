@@ -2,6 +2,15 @@
 
 **Status:** accepted
 The per-wall sympy→Singular escalation note superseded by ADR 0011 D4 (Julia engine); D1/D2/D4/D5 stand.
+The historical `verified-local-DB` name and the claim that the shipped-F/R
+AnyonWiki lane already closed D2 are superseded by the 2026-07-25 theory audit
+and ADR 0017. The current artifact is an external modular-signature index:
+finite-decimal twist rows propose T candidates, rank-plus-signature joins do
+not establish source-object identity, and the old lane did not compare S.
+D2 remains the target contract and is not closed until a pinned, lossless
+source inventory maps each source-local row to a reconstructed exact spine.
+Historical `UMTC` wording is also read under ADR 0017: compatible
+unitarizability needs its own witness.
 **Date:** 2026-07-18
 **Builds on:** [0006](0006-verification-engine.md) (propose/verify, no external-DB dependency), [0008](0008-layered-search-tooling-assurance.md) (tooling ladder; reproduce known DBs before novelty), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions; "completion IS verification"; phased roadmap)
 
@@ -26,8 +35,10 @@ stability**. Independence of the corroboration edges is unequal and a "consensus
 as its weakest edge: our-verifier ↔ anything (strongest, exact, from-scratch) > Kac ↔ DB (Kac
 computes from affine-Lie-algebra data) > DB ↔ DB (classification DBs may share literature
 provenance; **Gannon–Höhn's `km*` entries are themselves Kac-generated** → NOT independent of our
-Kac recomputation — do not double-count). The verified-local-DB is therefore a broad-coverage test
-corpus with per-entry provenance/confidence, not a "verified" set — verification is the verifier's job.
+Kac recomputation — do not double-count). The artifact historically named
+`verified-local-DB` is therefore a broad-coverage modular-signature test index
+with per-source provenance/confidence, not a verified category set or an
+object-level union — verification is the verifier's job.
 
 ### D2 — The linchpin: the closed-loop DB→object (complete + round-trip verify → certified object)
 

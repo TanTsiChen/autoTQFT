@@ -90,15 +90,17 @@ analysis. It certifies supplied data and completes partial data over the exact
 number field; it does not search. Search proposes (untrusted); the verifier
 certifies (ADR 0006/0007/0009).
 
-Unitarity is verified as a classification flag, never assumed and never a
-pass/fail gate (ADR 0011). A proved modular result is a verified MTC whose
-unitary/non-unitary placement the flag records: the checker reads the
-categorical dimension `|d_a|` gauge-invariantly from the F-bubble product and
-tests it against the Frobenius–Perron dimension (pseudo-unitarity), and tests
-every monodromy `|R^{ab}_c R^{ba}_c| = 1` (unitarisable braiding). Genuinely
-non-unitary theories (for example Yang–Lee) are thereby classified as
-non-unitary MTC catalogue entries. The one residual is a gauge caveat — the
-tests are read in the presented gauge — not an assumption about the object.
+Pseudo-unitarity and full unitarizability are separate classification axes.
+The checker reconstructs each gauge-invariant simple squared norm from the
+reciprocal product of the $a$ and $a^*$ F-bubbles and tests the global equality
+with Frobenius–Perron dimension. On the positive branch, the canonical
+spherical structure supports exact twist/S reconstruction and the tag
+`MTC_pseudounitary`; a compatible positive dagger structure remains a separate
+existential claim. On the negative branch, unitarizability is obstructed, but
+bare `(N,F,R)` does not supply pivotal/spherical/ribbon data, so the current
+result remains a braided/Müger-center classification rather than a
+non-unitary-MTC claim. Monodromy modulus is only a separate necessary
+diagnostic, not a proof of unitarizability.
 
 Numerical solvers and computer algebra systems are valuable for finding or
 reconstructing possible witnesses. Their output becomes an exact result only

@@ -2,8 +2,8 @@
 
 Locks that the canonical schemas load, valid documents pass, and every off-contract mutation is
 REJECTED (never silently accepted) -- so a boundary corruption is a clean error, not a mis-read.
-The Julia side does a defensive subset check (`jl/verify_batch.jl::spec_errors`); the authoritative
-validation is here on the Python side.  Run: python3 db_schema_test.py
+The producer-side Python validator and the exact Julia checker both enforce the contract; neither
+may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
 """
 import json
 import os
@@ -32,8 +32,24 @@ def _spec_v2():
 
 def _verdicts():
     return {"schema": "verdicts@v1", "results": {
-        "FR_x__cat_1.json": {"verdict": "UMTC", "detail": "rank=2 ...", "time": 0.5,
-                             "rank": 2, "twist_h": [0.0, 0.25], "gauss": [0.7, 0.7], "pseudo_unitary": True},
+        "FR_x__cat_1.json": {
+            "verdict": "MTC_pseudounitary",
+            "detail": "rank=2; full unitarizability unresolved", "time": 0.5,
+            "rank": 2,
+            "twist_h": [0.0, 0.25],
+            "twist_h_exact": ["0", "1/4"],
+            "twist_h_by_label_exact": {"1": "0", "2": "1/4"},
+            "gauss": [0.0, 1.0],
+            "gauss_phase_exact": "1/4",
+            "central_charge_mod_8_exact": "2",
+            "pseudo_unitary": True, "unitarizability": "UNRESOLVED",
+            "spherical_structure": "PROVED",
+            "spherical_structure_origin": "canonical_from_pseudounitarity",
+            "ribbon_structure": "PROVED",
+            "ribbon_structure_origin": "canonical_spherical_structure_plus_braiding",
+            "muger_center_kind": "trivial",
+            "muger_center_simple_labels": ["1"],
+            "global_dimension": "2", "fp_global_dimension": "2"},
         "FR_y__cat_1.json": {"verdict": "fusion", "detail": "no braiding data", "time": 0.1}}}
 
 
@@ -112,6 +128,19 @@ def _vdim_replay(n=1):
         "claim_vdim": True,
         "standard_monomials": n,
     }}
+
+
+def _hex_completeness_row():
+    return {
+        "f_k": 1, "dim": 0, "vdim": 2, "extracted": 2,
+        "certified": True, "trust": "witnessed",
+        "method": "vdim == extracted",
+        "witness": {
+            "file": "hex_completeness/hex_1.json",
+            "kind": "vdim", "sha256": "c" * 64,
+        },
+        "replay": _vdim_replay(2),
+    }
 
 
 def _ring_result_solved(coverage_complete=False, quotient_complete=False):
@@ -194,6 +223,56 @@ def _ring_result_solved(coverage_complete=False, quotient_complete=False):
     return out
 
 
+def _ring_result_braided_complete():
+    """A one-pair N-only result with every braided completeness obligation closed."""
+    out = _ring_result_solved(quotient_complete=True)
+    out["env"] = {"global_braided_completeness_requested": True}
+    out["braidings"] = [{
+        "f_k": 1,
+        "k": 1,
+        "spec": "solved_R1.json",
+        "verdict": "MTC_pseudounitary",
+        "braided_gauge_class": 1,
+        "braided_equivalence_orbit": 1,
+    }]
+    hex_row = _hex_completeness_row()
+    hex_row.update({"vdim": 1, "extracted": 1, "replay": _vdim_replay(1)})
+    out["hex_completeness"] = [hex_row]
+    out["braided_completeness"] = {
+        "scope": "all_braided_catalogue_entries_under_equivalence_v1",
+        "certified": True,
+        "reason": "all parent F tables, raw R solutions, verifier rows, and joint orbits close",
+        "parent_f_completeness": True,
+        "solution_coverage": {
+            "scope": "all_raw_hexagon_solutions_per_certified_f_table",
+            "certified": True,
+            "reason": "the witnessed hexagon count equals the retained raw R manifest",
+            "parent_f_indices": [1],
+            "covered_f_indices": [1],
+        },
+        "quotient": {
+            "scope": "catalogue_entries",
+            "equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R",
+            "gauge_action_ruleset": "equivalence@v1-joint-fr-gauge@2",
+            "certified": True,
+            "route": "exact_joint_aut_gauge_orbits",
+            "reason": "exact joint gauge signatures and exhaustive Aut(N) close the quotient",
+            "trust": "exact_checker",
+            "n_gauge_classes": 1,
+            "n_orbits": 1,
+            "gauge_classes": [[1]],
+            "orbits": [[1]],
+            "automorphisms": [["1", "x"]],
+            "pairs": [{"pair": 1, "f_k": 1, "r_k": 1}],
+            "seconds": 0.1,
+        },
+        "terminal_verifier": {
+            "total": 1, "classified": 1, "rejected": 0, "unresolved": 0,
+        },
+    }
+    return out
+
+
 def _nocat_grade():
     w = {"file": "nocat/slice_empty.json", "kind": "empty",
          "sha256": "a" * 64, "replayed": True}
@@ -229,11 +308,56 @@ def main():
     assert constructive["ring"] == "R6_015"
     assert len(constructive["N"]) == 56
     DBS.validate_verdicts(_verdicts())
+    legacy_verdicts = _verdicts()
+    legacy = legacy_verdicts["results"]["FR_x__cat_1.json"]
+    legacy["verdict"] = "UMTC"
+    legacy.pop("pseudo_unitary")
+    legacy.pop("unitarizability")
+    for field in ("spherical_structure", "spherical_structure_origin",
+                  "ribbon_structure", "ribbon_structure_origin",
+                  "muger_center_kind", "muger_center_simple_labels",
+                  "global_dimension", "fp_global_dimension"):
+        legacy.pop(field)
+    # Historical UMTC is readable for migration, but carries no current
+    # full-unitarizability certificate.
+    DBS.validate_verdicts(legacy_verdicts)
+    nonpseudo_verdicts = _verdicts()
+    nonpseudo = nonpseudo_verdicts["results"]["FR_x__cat_1.json"]
+    nonpseudo.update({
+        "verdict": "nondegenerate_braided_nonunitary",
+        "detail": "braided with trivial center; no ribbon witness",
+        "pseudo_unitary": False,
+        "unitarizability": "DISPROVED_BY_NON_PSEUDOUNITARITY",
+        "spherical_structure": "NOT_SUPPLIED",
+        "spherical_structure_origin": "none",
+        "ribbon_structure": "NOT_SUPPLIED",
+        "ribbon_structure_origin": "none",
+        "muger_center_kind": "trivial",
+        "muger_center_simple_labels": ["1"],
+        "global_dimension": "1", "fp_global_dimension": "2",
+    })
+    for field in ("twist_h", "twist_h_exact", "twist_h_by_label_exact",
+                  "gauss", "gauss_phase_exact",
+                  "central_charge_mod_8_exact"):
+        nonpseudo.pop(field)
+    DBS.validate_verdicts(nonpseudo_verdicts)
+    nonpseudo_with_twist = json.loads(json.dumps(nonpseudo_verdicts))
+    nonpseudo_with_twist["results"]["FR_x__cat_1.json"]["twist_h"] = [0.0, 0.5]
+    _rejects(nonpseudo_with_twist, DBS.validate_verdicts,
+             "non-pseudo-unitary bare N/F/R row carries derived twist data")
+    nonpseudo_no_center = json.loads(json.dumps(nonpseudo_verdicts))
+    nonpseudo_no_center["results"]["FR_x__cat_1.json"].pop("muger_center_kind")
+    _rejects(nonpseudo_no_center, DBS.validate_verdicts,
+             "non-pseudo-unitary braided tag lacks structured center evidence")
     DBS.validate_ring_result(_ring_result_empty())
     DBS.validate_ring_result(_ring_result_toric_empty())
     DBS.validate_ring_result(_ring_result_solved())
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
+    DBS.validate_ring_result(_ring_result_braided_complete())
+    hex_witnessed = _ring_result_solved()
+    hex_witnessed["hex_completeness"] = [_hex_completeness_row()]
+    DBS.validate_ring_result(hex_witnessed)
     localized = _ring_result_solved()
     localized["r4"]["localization"] = {
         "scope": "all_m1_1x1_nonzero",
@@ -253,6 +377,24 @@ def main():
         (lambda d: d.__setitem__("N", [["1", "1", "1"]]), "N row is a 3-tuple not [a,b,c,mult]"),
         (lambda d: d.__setitem__("multiplicity_free", "yes"), "multiplicity_free not a bool"),
         (lambda d: d.__setitem__("labels", []), "labels empty"),
+        (lambda d: d.__setitem__("labels", ["1", "1"]), "duplicate basis labels"),
+        (lambda d: d.__setitem__("labels", ["1", "bad|label"]), "label contains key delimiter"),
+        (lambda d: d["N"].append(["1", "1", "1", 2]), "duplicate N key is not aggregated"),
+        (lambda d: d["N"].append(["1", "9", "1", 1]), "N key uses an unknown label"),
+        (lambda d: d["N"].append(["1", "2", "2", -1]), "negative fusion coefficient"),
+        (lambda d: d["N"].append(["1", "2", "2", 2]),
+         "multiplicity_free=true with a multiplicity-two channel"),
+        (lambda d: d["F"].__setitem__("1|1", {"rat": [1, 1]}), "malformed F key"),
+        (lambda d: d["F"].__setitem__("1|1|1|1|1|9", {"rat": [1, 1]}),
+         "F key uses an unknown label"),
+        (lambda d: d["F"].__setitem__("1|1|1|1|1|1", {"rat": [1, 0]}),
+         "zero rational denominator"),
+        (lambda d: d["R"].__setitem__(
+            "1|1|1", {"coeffs": [1, 0], "re": 0.0, "im": 1.0}),
+         "zero polynomial leading coefficient"),
+        (lambda d: d["R"].__setitem__(
+            "1|1|1", {"coeffs": [1, 0, 1], "re": float("nan"), "im": 1.0}),
+         "non-finite root selector"),
         (lambda d: d["F"].__setitem__("k", {"rat": [1]}), "rat not a [p,q] pair"),
         (lambda d: d["F"].__setitem__("k", {"coeffs": [1, 2], "re": 0.0}), "algnum coeffs form missing im"),
         (lambda d: d.__setitem__("extra", 1), "unknown top-level field (v1 is frozen)"),
@@ -274,6 +416,8 @@ def main():
          "gamma index 3 exceeds N(2,2,2)=2"),
         (lambda d: d["F"].__setitem__("2|2|2|2|1|2|0|1|2|2", {"rat": [1, 2]}),
          "multiplicity index 0 (indices are 1-based)"),
+        (lambda d: d["F"].__setitem__("2|2|2|2|1|2|01|1|2|2", {"rat": [1, 2]}),
+         "non-canonical index spelling cannot alias a logical matrix entry"),
         (lambda d: d["F"].__setitem__("2|2|9|2|1|2|1|1|2|2", {"rat": [1, 2]}),
          "unknown label in an F key"),
         (lambda d: d["R"].__setitem__("2|2|2|1|x", {"rat": [1, 2]}),
@@ -291,6 +435,33 @@ def main():
         (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__("twist_h", "0.0,0.25"),
          "twist_h a scraped string not an array"),
         (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__("gauss", [0.7]), "gauss not a [re,im] pair"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__("pseudo_unitary", False),
+         "pseudo-unitary MTC tag contradicts its explicit predicate"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "unitarizability", "DISPROVED_BY_NON_PSEUDOUNITARITY"),
+         "pseudo-unitary MTC carries a non-pseudo-unitarity obstruction"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].pop("gauss_phase_exact"),
+         "pseudo-unitary MTC omits exact Gauss-phase data"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "twist_h_exact", ["0", "2/8"]),
+         "exact twist uses non-canonical rational syntax"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "twist_h_exact", ["1/4", "0"]),
+         "exact twist fingerprint is not sorted"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "central_charge_mod_8_exact", "3"),
+         "exact central charge disagrees with the Gauss phase"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "muger_center_kind", "nontrivial"),
+         "pseudo-unitary MTC claims a nontrivial center"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "ribbon_structure", "NOT_SUPPLIED"),
+         "pseudo-unitary MTC lacks ribbon structure"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__(
+            "muger_center_simple_labels", ["1", "1"]),
+         "Muger-center list contains duplicates"),
+        (lambda d: d["results"]["FR_x__cat_1.json"].__setitem__("time", float("nan")),
+         "verdict runtime is non-finite"),
     ]
     for mut, why in verdict_negatives:
         v = _verdicts(); mut(v); _rejects(v, DBS.validate_verdicts, why)
@@ -350,6 +521,20 @@ def main():
     for mut, why in solved_negatives:
         r = _ring_result_solved(); mut(r); _rejects(r, DBS.validate_ring_result, why)
 
+    hex_negatives = [
+        (lambda d: d["hex_completeness"][0].pop("trust"),
+         "hexagon completeness omits its trust type"),
+        (lambda d: d["hex_completeness"][0]["replay"].__setitem__("replayed", False),
+         "witnessed hexagon completeness lacks a successful replay"),
+        (lambda d: d["hex_completeness"][0].__setitem__("extracted", 3),
+         "hexagon completeness count disagrees with extraction"),
+    ]
+    for mut, why in hex_negatives:
+        r = _ring_result_solved()
+        r["hex_completeness"] = [_hex_completeness_row()]
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
     localized_negatives = [
         (lambda d: d["r4"]["localization"].__setitem__("scope", "some_units_nonzero"),
          "localized R4 weakens the mathematical all-M1-unit scope"),
@@ -404,6 +589,43 @@ def main():
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
+    braided_negatives = [
+        (lambda d: d["braided_completeness"]["solution_coverage"].__setitem__(
+            "covered_f_indices", []),
+         "braided raw-solution coverage omits a certified parent F table"),
+        (lambda d: d["braided_completeness"]["terminal_verifier"].update(
+            {"classified": 0, "unresolved": 1}),
+         "braided terminal accounting invents an unresolved raw pair"),
+        (lambda d: d["braided_completeness"]["quotient"]["pairs"][0].__setitem__(
+            "r_k", 2),
+         "joint quotient pair manifest is not bound to the raw R index"),
+        (lambda d: d["braided_completeness"]["quotient"].__setitem__(
+            "gauge_classes", [[1], [1]]),
+         "joint quotient repeats a raw F/R pair"),
+        (lambda d: d["braidings"][0].__setitem__("braided_gauge_class", 2),
+         "raw braiding row names the wrong joint gauge class"),
+        (lambda d: d["braided_completeness"]["quotient"].__setitem__(
+            "automorphisms", [["x", "1"]]),
+         "joint quotient carries a non-unit-fixing permutation"),
+        (lambda d: d["braided_completeness"].__setitem__(
+            "parent_f_completeness", False),
+         "braided completeness is detached from its global F parent"),
+        (lambda d: d["braided_completeness"].__setitem__("certified", False),
+         "all braided obligations are closed but the conjunction is false"),
+    ]
+    for mut, why in braided_negatives:
+        r = _ring_result_braided_complete()
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    requested_without_braided = _ring_result_solved(quotient_complete=True)
+    requested_without_braided["env"] = {
+        "global_braided_completeness_requested": True,
+    }
+    _rejects(
+        requested_without_braided, DBS.validate_ring_result,
+        "global braided-completeness mode returns OK without a joint certificate")
+
     grade_negatives = [
         (lambda d: d.__setitem__("m1", []), "KB NOCAT grade loses its M1 manifest"),
         (lambda d: d["slice_witness"].__setitem__("replayed", False),
@@ -431,7 +653,8 @@ def main():
 
     n = (len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives) +
          len(ring_result_negatives) + len(toric_result_negatives) +
-         len(grade_negatives) + len(solved_negatives) + 1)
+         len(grade_negatives) + len(solved_negatives) +
+         len(hex_negatives) + len(braided_negatives) + 2)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
           "%d off-contract rejected)" % n)
 

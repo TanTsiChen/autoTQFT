@@ -59,6 +59,27 @@ labeled). Genesis maps them into orbit entries carrying: representative, member 
 indices), |orbit|, the invariant vector, and the certificates of every member. Counting
 reconciliations (corpus slice = Σ|orbit| × residual gauge) stay as annex validation.
 
+**D8. Joint `(F,R)` gauge convention and the 2026-07-25 identity correction.** In the
+multiplicity-free vertex-basis convention used by the checkers,
+
+\[
+\widetilde F^{abc}_{d;ef}
+=F^{abc}_{d;ef}
+\frac{u^{ab}_e u^{ec}_d}{u^{bc}_f u^{af}_d},
+\qquad
+\widetilde R^{ab}_c
+=R^{ab}_c\frac{u^{ab}_c}{u^{ba}_c}.
+\]
+
+The first joint-spine implementation encoded the R row with the inverse character while retaining
+the displayed F convention. That is not a harmless inversion of all gauge coordinates: it changes
+the relative F/R action, joint invariant vectors, orbit membership, and content-derived R-spine
+IDs. The shared implementation is now bound to
+`equivalence@v1-joint-fr-gauge@2`, with an asymmetric non-unit-gauge `Z3` regression.
+F-only spines are unaffected. Every R-spine minted by the earlier implementation is quarantined
+from the derived index and must be reminted; its old ID and relation edges are historical
+engineering artifacts, not current braided-category identity evidence.
+
 ## Consequences
 
 The catalogue's "exactly once" acquires a constructive decision procedure inside the declared

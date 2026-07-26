@@ -192,11 +192,13 @@ was paid for with a concrete mistake where not.
 ## 4. State report (2026-07-25)
 
 **Done and validated** (details: ROADMAP §2 phase table, reports/):
-- E2 exact ladder validated against the external union (window-relative 100%,
-  zero incorrect verdicts; three upstream corpus findings, one own
-  false-negative caught and fixed); classifier semantics landed corpus-wide.
-- Enumerator: ranks 1–7 self-enumerated exact with certificates (1/2/4/10/16/
-  39/43, corpus-reconciled).
+- E2 exact ladder has strong historical external calibration (three upstream
+  corpus findings, one own false-negative caught and fixed). The current
+  source-row parser is lossless, but object-level external entity resolution
+  remains open; T/signature joins are not an object union.
+- Enumerator: multiplicity-free ranks 1–7 have exact deterministic complete-run
+  outputs (1/2/4/10/16/39/43) and corpus reconciliation. They do not yet carry
+  durable, independently replayed exhaustion certificates.
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
   replays); blind production harvested 14 rings incl. 12 historical engine-cited
@@ -212,39 +214,79 @@ was paid for with a concrete mistake where not.
   independent replay under the soft 8 GiB theory profile. A verified exact F-table proves the
   historical `R6_013` NOCAT assertion false, and an append-only validity event records the
   correction without rewriting the object. A separately reconstructed tensor-closed
-  `Rep(D(S3))` subcategory proves the same for `R6_015`. The completeness audit also restores
+  `Rep(D(S3))` subcategory proves the same for `R6_015`. The running e52 no-ingest audit then
+  produced 24 exact `R6_026` F-tables before its downstream R4-completeness phase crossed the
+  soft 8 GiB memory envelope and was recorded as `MEM_BUDGET`; all 24 passed independent exact
+  verification, proving that historical NOCAT assertion false as well. The
+  completeness audit also restores
   unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
-  fallback after bounded proposer misses. The v2 22-active-plus-two-invalidated campaign
-  partition is frozen but not yet harvested.
+  fallback after bounded proposer misses. The corrected v2 partition is 21 active plus three
+  invalidated. The e52 snapshot is audit-only and cannot be harvested; the corrected manifest
+  must be frozen and rerun.
+- Classifier semantics now separate intrinsic pseudo-unitarity from compatible
+  unitarizability and stop bare non-pseudo-unitary `(N,F,R)` at the braided
+  rung. Strict global braided completeness includes a joint `(F,R)` quotient.
+  A relative R-character sign bug was found in the historical spine mint: all
+  199 R-spines are quarantined pending remint under
+  `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected.
 - Track R design canon complete (tier map, WW admission, ET convergence, lane
   experiment); T-WITT authorized; full-corpus doc audit (87/87 files) with all
   live contradictions resolved.
 
-**Not done (the honest queue, roughly in order):**
-- I.g multiplicity: D3.2 partial (matrix hexagon lift + (G2)_3 object vector
-  remain), D3.3–D3.5 including the certificate-route mini-trial.
+**Not done (the authoritative order is ROADMAP §5):**
+- Freeze the completed audit snapshot. ADR 0018 accepts the full fusion-parent
+  pivotal/spherical plus braided-parent balanced/ribbon hierarchy. It also fixes
+  the multiplicity policy: a pinned rank-at-most-6 census determines
+  `m_external`; the current value 2 is provisional, and higher-cap discovery
+  windows follow external re-closure with no permanent finite ceiling.
 - **Superseded state (ledger T-ASYS4 seq 88):** localized EMPTY migration was a
   registered open question. **C4 ruling (2026-07-24, seq 89):** global replay is
   mandatory; the typed outcome, localized trace replayer, slice-plus-strata admission,
   schema/ingest/spine gates, and regression test landed in the frozen C4 baseline
   (`01c01c5`). The first frozen no-ingest wave later stopped fail-closed and performed no
   harvest or ingest. The replacement repairs its large-core extraction and chart routing
-  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013` and
-  `R6_015` are invalidated by exact positive evidence rather than forced through an emptiness
-  lane. The v2 manifest remains the whole-set barrier: only after all 22 active results, witness
-  byte hashes, N payloads, and both bound invalidations validate may the single writer release
+  failures. `R6_003` now has a replayed full-determinant toric main-slice proof; `R6_013`,
+  `R6_015`, and `R6_026` are invalidated by exact positive evidence rather than forced through an
+  emptiness lane. The corrected v2 manifest remains the whole-set barrier: only after all 21
+  active results, witness byte hashes, N payloads, and all three bound invalidations validate may
+  the single writer release
   rules@0.2 and upgrade the active KB entries. Positive localized
   R4/vdim has landed with trace-bound all-M1 Rabinowitsch replay. The current corpus needs only
-  the main chart plus replayed empty strata; a future genuinely surviving lower stratum stays
-  fail-closed until its general full-ideal child-chart route exists.
-- Run the 22-target v2 no-ingest campaign and the governed positive-strata replacement campaign.
-  Validate each as a whole set before any controlled writer changes the KB.
+  the main chart plus replayed empty strata, but the general full-ideal child-chart route for a
+  surviving lower stratum is a known completeness requirement, not an optional future
+  optimization. Implement and independently replay it before a clean full-database restart;
+  use a constructed exact survivor if the current corpus supplies none.
+- Freeze and run the corrected 21-target v2 no-ingest campaign and the governed positive-strata
+  replacement campaign. Validate each as a whole set before any controlled writer changes the KB;
+  the currently running e52 snapshot is diagnostic evidence only.
+- Implement the deterministic lower-stratum child-chart enumerator: solve the full chart ideal,
+  replay the localized distinct count, extend through the exact presolve trace, verify every
+  F-table, and include all child outputs in the shared exact gauge/`Aut(N)` quotient.
+- Close multiplicity-free braiding: squarefree/radical replay,
+  coefficient-field homes and Hecke tier 2, strict joint quotient, then a
+  validation-scale corrected R-spine mint.
+- Implement compatible-unitary-structure evidence and the approved explicit
+  pivotal/spherical plus balanced/ribbon refinement contracts, equivalence, and
+  exhaustive child enumeration.
+- Replace the L0 run record with durable subtree completion artifacts,
+  budget/resume and independent cover replay; replay ranks 1–7 before ranks
+  8–9.
+- Complete I.g in the corrected order: pinned rank-at-most-6 multiplicity
+  census; matrix hexagon and matrix F/R controls; D3.4
+  quotient mini-trial; `equivalence@v2`; solver; bounded
+  multiplicity-ring enumeration; external-window re-close; higher-cap
+  discovery expansions. Arbitrary R traces and singular values do not solve
+  the general GL-gauge/unitarity problem.
+- Run the pinned external source audit and object-level mapping; final R-spine
+  remint follows the released equivalence version. Regenerate the all-source
+  content manifest, lossless Kac sweep, and every-S-block Verlinde calibration
+  first; their committed predecessors are historical artifacts.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.
 - Agent-system increment 4: knife-trial verb, harvest-commit verb (machine-
   attestation guard path is RULED, build to it), algorithm-proposal@v1.
-- Rank 8–9 enumeration (cluster design due BEFORE it), #45 clean-room replay,
+- Rank 8–9 enumeration (after the certificate redesign), #45 clean-room replay,
   genesis (I.h), Lean E4 expansion (post-genesis axis), W2–W7 residues,
   T-WITT implementation (annex-first), Track R implementation (frozen until
   the Track-T DONE gate).
@@ -254,9 +296,14 @@ was paid for with a concrete mistake where not.
   such grade and deliberately make the coverage audit red until the re-certification
   campaign upgrades or supersedes them. The ops verb snapshots `HEAD` (ignoring unrelated
   worktree dirt) and refuses a manifest absent from that snapshot.
+- The current coverage baseline is RED with 346 audit-set leaks: 21 historical NOCAT proof
+  admissions plus 325 uncovered spine entries. Only 98/297 spines are current; 199 R-spines and
+  4848 otherwise uncovered entries are named-deferred under the corrected joint gauge ruleset.
+  Never restore the historical 1012/5235 numerator by treating stale R IDs as evidence.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
   localized slice. `R6_003` required a separately replayed full-determinant toric route; the
-  attempted `R6_013` and `R6_015` emptiness claims were overturned by exact positive evidence.
+  attempted `R6_013`, `R6_015`, and `R6_026` emptiness claims were overturned by exact positive
+  evidence.
   Do not substitute a bounded miss, full-GB status, or localization-only profiler reduction for
   a replayable proof, and never optimize around a counterexample. Fail-closed soundness and
   exhaustive search completeness are separate obligations.
@@ -273,6 +320,20 @@ was paid for with a concrete mistake where not.
   realization claim.
 - External corpus findings: upstream is sometimes wrong (three findings
   prove it), but only the dossier ladder may say so.
+- External finite decimals are source tokens, not exact identities. An
+  unadmitted rational candidate remains a source-local unresolved row; it may
+  never make a ring disappear or turn a comparison into a mismatch.
+- T fingerprints are never source-object keys, including in generated reference
+  sets. Preserve every Kac/WZW source-local record and every AnyonWiki S/T row;
+  collision buckets are annotations only. A missing corpus, skipped source file,
+  partial pin, or incomplete finite sweep must make the producing command fail.
+- Joint F/R equivalence must use the same vertex-basis convention as the
+  checker. A global inversion of gauge coordinates is harmless only if applied
+  to every character row; reversing the R rows relative to F changes braided
+  orbits and IDs.
+- In the multiplicity lane, standard singular values and arbitrary block
+  traces are presentation-dependent under the full GL gauge. Require a
+  compatible metric witness or a proved separating invariant construction.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.
@@ -281,6 +342,10 @@ was paid for with a concrete mistake where not.
   report justified exceptions. This numeric target does not apply to numerical
   realization work such as exact diagonalization or tensor networks; those
   stations declare dimension- and backend-specific resource profiles.
+- Treat every degree, exponent, generator, chart, branch, time, memory or
+  candidate bound as a typed proof boundary. A proposer hit may yield a replayed
+  certificate; a miss or resource stop never supports `EMPTY`, `NONE`,
+  `COMPLETE`, or database admission.
 
 ## 5. First week protocol (suggested)
 

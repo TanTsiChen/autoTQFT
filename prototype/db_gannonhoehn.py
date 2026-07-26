@@ -4,11 +4,15 @@ third-oracle fingerprint cross-check (task #37; ADR 0010 answer-key program).
 The GH database is a LOCAL third-party mirror (env `GANNONHOEHN_DIR`, never vendored/committed --
 no redistribution right; the mirror's per-file hashes go into the committed source manifest).  Each
 object `X` ships `X.std` (machine-readable: %-tagged fields), `X.html` (summary), `X.m` (Magma).
-The `.std` carries the OBJECT-LEVEL fingerprint we already match on everywhere else: rank, the
+The `.std` carries a modular-data signature used for candidate matching: rank, the
 conformal-weight multiset h_a (RATIONAL, mod 1 -> twists), quantum dims, central charge c (mod 8),
 conjugate id, and -- crucially -- a machine-readable `%source` line, so the Kac COMMON-MODE tag
 (GH's `km*` entries are generated from Schellekens' Kac; NOT an independent edge vs our Kac
 recomputation) is applied mechanically, never guessed.
+
+Signature equality does not prove categorical equivalence or source-object
+identity. Source-file enumeration and signature projection are recorded
+separately; an unparseable file remains an explicit unresolved source row.
 
 Self-checks are GH-INTERNAL consistency only (rank/lengths, vacuum, conjugate pairing h -> -h mod 1
 and c -> -c mod 8).  The cross-check matches GH entries against OUR classifier's derived twist
@@ -22,6 +26,8 @@ import json
 import os
 import sys
 from fractions import Fraction
+
+import classification_semantics as CS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -160,16 +166,16 @@ def load_our_modular_fps(kb_dir):
     for path in glob.glob(os.path.join(kb_dir, "objects", "*.json")):
         e = json.load(open(path))
         tw = (e.get("derived") or {}).get("twist_h")
-        ty = e.get("classification", {}).get("type")
-        if tw and ty in ("UMTC", "MTC_nonunitary"):
+        ty = CS.effective_kb_type(e)
+        if tw and CS.is_current_modular(ty):
             obj = e["payload"]["object"] if e.get("schema") == "kb-entry@v2" else e["object"]
             key = (obj["rank"], tuple(sorted(round(float(x) % 1, 5) for x in tw)))
             fps.setdefault(key, []).append((e["id"], ty))
     return fps
 
 
-def grade_all(recs, kb_dir, full_lo=1, full_hi=5):
-    """The ONE-BY-ONE grading of EVERY GH entry (the #42 union-bar direction GH -> ours): each entry
+def grade_all(recs, kb_dir, full_lo=1, full_hi=5, skipped=()):
+    """One-by-one signature grading of every GH source file: each parsed entry
     gets its own verdict -- nothing sampled, nothing skipped.  Grades:
       SELFCHECK_FAIL         internal inconsistency (listed issues)
       REPRODUCED_BY_OURS     (rank, h-multiset) matches a verified modular entry in our KB
@@ -199,6 +205,16 @@ def grade_all(recs, kb_dir, full_lo=1, full_hi=5):
         rows.append({"id": rid, "rank": r["rank"], "grade": grade, "issues": issues,
                      "matched_ours": sorted(i for i, _ in hit),
                      "kac_common_mode": r["kac_common_mode"]})
+    for filename, why in skipped:
+        rows.append({
+            "id": "SOURCE_FILE:%s" % filename,
+            "rank": None,
+            "grade": "SOURCE_UNPARSEABLE",
+            "issues": [why],
+            "matched_ours": [],
+            "kac_common_mode": False,
+            "source_file": filename,
+        })
     return rows
 
 
@@ -207,9 +223,10 @@ if __name__ == "__main__":
     root = corpus_dir()
     if not root:
         print("GANNONHOEHN_DIR not set (local third-party mirror).")
-        raise SystemExit(0)
+        raise SystemExit(2)
     mode = sys.argv[1] if len(sys.argv) > 1 else "both"
     recs, skipped = load_all(root)
+    source_fail = not recs or bool(skipped)
     n_km = sum(1 for r in recs.values() if r["kac_common_mode"])
     print("GH corpus: %d parsed records (%d Kac-common-mode, %d independent), %d skipped"
           % (len(recs), n_km, len(recs) - n_km, len(skipped)))
@@ -217,27 +234,41 @@ if __name__ == "__main__":
         print("   skipped %-24s %s" % (f, why))
     if mode in ("selfcheck", "both"):
         bad, n_conj = selfcheck(recs)
+        source_fail = source_fail or bool(bad)
         print("self-check: %d conjugate pairs checked; %d FAILURES" % (n_conj, len(bad)))
         for rid, why in bad[:10]:
             print("   FAIL %-20s %s" % (rid, why))
     if mode == "grade":
         kb = os.environ.get("KB_DIR", os.path.join(os.path.dirname(_HERE), "kb"))
-        rows = grade_all(recs, kb)
+        rows = grade_all(recs, kb, skipped=skipped)
         from collections import Counter
         agg = Counter(r["grade"] for r in rows)
+        source_fail = source_fail or any(
+            r["grade"] in ("SELFCHECK_FAIL", "SOURCE_UNPARSEABLE")
+            for r in rows)
         print("one-by-one grades over %d entries: %s" % (len(rows), dict(agg)))
         for r in rows:
             if r["grade"] == "SELFCHECK_FAIL":
                 print("   FAIL %-20s %s" % (r["id"], r["issues"]))
-        by_rank = Counter((r["rank"], r["grade"]) for r in rows)
-        for rk in sorted({r["rank"] for r in rows}):
+        by_rank = Counter(
+            (r["rank"], r["grade"]) for r in rows
+            if r["rank"] is not None)
+        for rk in sorted({r["rank"] for r in rows
+                          if r["rank"] is not None}):
             parts = ", ".join("%s=%d" % (g, by_rank[(rk, g)]) for g in
                               ("REPRODUCED_BY_OURS", "IN_REACH_UNMATCHED", "BEYOND_CURRENT_REACH", "SELFCHECK_FAIL")
                               if by_rank.get((rk, g)))
             print("   rank %-3d %s" % (rk, parts))
         import sys as _s
         if len(_s.argv) > 2:
-            json.dump({"schema": "GHOneByOne@v0", "n": len(rows), "rows": rows}, open(_s.argv[2], "w"), indent=1)
+            json.dump({
+                "schema": "GHOneByOne@v1",
+                "n_source_files": len(recs) + len(skipped),
+                "n_parsed_records": len(recs),
+                "n_skipped_source_files": len(skipped),
+                "source_projection_complete": not skipped,
+                "rows": rows,
+            }, open(_s.argv[2], "w"), indent=1)
             print("wrote", _s.argv[2])
     if mode in ("cross", "both"):
         rows = crosscheck(recs)
@@ -250,3 +281,4 @@ if __name__ == "__main__":
             print("   %-28s %-16s -> GH %s%s"
                   % (r["ours"], r["classifier"], ",".join(r["gh_matches"]),
                      "" if not all(r["gh_kac_common_mode"]) else "  [all km/Kac-common-mode]"))
+    raise SystemExit(1 if source_fail else 0)

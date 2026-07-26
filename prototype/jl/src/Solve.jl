@@ -2090,7 +2090,9 @@ function _localized_pentagon_completeness(
         "trust" => vr == extracted ? "engine" : "residual",
         "method" => vr == extracted ?
                     "localized radical vdim == extracted (multiplicity only)" :
-                    "UNDER-ENUMERATION PROVED on the all-M1-unit localization"))
+                    vr > extracted ?
+                    "UNDER-ENUMERATION PROVED on the all-M1-unit localization" :
+                    "COUNT INCONSISTENCY: extracted exceeds localized radical vdim"))
     witness === nothing ||
         (base["witness_error"] =
             "localized radical-path claim not witnessable yet (engine-cited)")
@@ -2191,7 +2193,9 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
         "certified" => vr == extracted,
         "trust" => vr == extracted ? "engine" : "residual",
         "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
-                    "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+                    vr > extracted ?
+                    "UNDER-ENUMERATION PROVED: vdim_radical > extracted" :
+                    "COUNT INCONSISTENCY: extracted exceeds vdim_radical")
     witness === nothing ||
         (ret["witness_error"] = "radical-path claim not witnessable yet (engine-cited)")
     return ret
@@ -2203,7 +2207,8 @@ end
 (euler_phi-compatible), and for each value pick the root of its minpoly inside Q(zeta_N) that equals
 the value EXACTLY in QQBar under the fixed embedding zeta_N -> root_of_unity(QQBAR, N).  Returns
 (N, K, zqbar, val2K) with K === nothing when everything is rational, or `nothing` when some value is
-NOT cyclotomic (the Hecke-compositum tier 2 -- the D5 certificate machinery -- is the planned next)."""
+not embedded within the searched conductor range.  `nothing` does not prove non-cyclotomicity:
+the value may have conductor above `maxN`, or it may require the general Hecke-compositum tier 2."""
 function cyclotomic_home(vals; maxN = 60)
     Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
     nonrat = Nemo.QQBarFieldElem[]
@@ -2279,7 +2284,7 @@ end
 
 """Build the hexagon system for a certified F-table: variables r_1..r_m, s_1..s_m with R*S = 1
 (nondegeneracy BUILT IN), coefficients in the cyclotomic home. Returns
-(:nonfield,) | (:trivial,) | (R, vars, gens, m, rkeys, rational_only, K, zq, N)."""
+(:field_unresolved,) | (:trivial,) | (R, vars, gens, m, rkeys, rational_only, K, zq, N)."""
 function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, _, _, _ = Verify.fk_closure(labels, unit, Nc, Ftab)
@@ -2291,7 +2296,7 @@ function _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = 60)
     m = length(rkeys)
     m == 0 && return (:trivial,)
     home = cyclotomic_home(collect(values(Ftab)); maxN = maxN)
-    home === nothing && return (:nonfield,)
+    home === nothing && return (:field_unresolved,)
     N, K, zq, val2K = home
     rational_only = (K === nothing)
     SR = rational_only ? Singular.QQ : Singular.CoefficientRing(K)
@@ -2320,7 +2325,7 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
     br[1] == :PROVED || return (:INVALID_RING, string(br[1]) * ": " * br[2])
     sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :lex, maxN = maxN)
     sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
-    sys === (:nonfield,) && return :nonfield
+    sys === (:field_unresolved,) && return :field_unresolved
     R, vars, gens, m, rkeys, rational_only, K, zq, _ = sys
     G = try
         Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
@@ -2344,51 +2349,107 @@ end
 
 # ---- S2: the HEXAGON completeness certificate (the braiding-level analog of R4) ----
 
-"""Certify the braiding enumeration COMPLETE for a certified F-table: the hexagon system's
-distinct-solution count must equal the extracted braiding count.  Nondegeneracy is BUILT IN
-(R*S = 1), and the hexagon layer has no gauge freedom of its own (the gauge was spent fixing F),
-so unlike R4 this is a MODULI certificate directly -- no strata.  degrevlex std + vdim;
-the radical is computed only on a vdim mismatch (multiplicity vs proven under-enumeration)."""
+"""Certify the raw braiding-solution enumeration COMPLETE for one certified displayed F-table:
+the hexagon system's distinct-solution count must equal the extracted R-table count.
+Nondegeneracy is BUILT IN (`R*S = 1`).  This is a solution-set certificate, not by itself a
+braided-moduli or exactly-once catalogue certificate: an F-preserving residual gauge
+transformation can still move R, and relabelings can identify pairs.  The joint `(F,R)`
+`Aut(N) semidirect Gauge` quotient is a separate obligation.  degrevlex std + vdim; the radical
+is computed only on a vdim mismatch (multiplicity vs proven under-enumeration)."""
 function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60, witness = nothing)
     sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :degrevlex, maxN = maxN)
-    sys === (:trivial,) && return Dict{String,Any}("dim" => 0, "vdim" => 1, "extracted" => extracted,
-                                                   "certified" => extracted == 1, "method" => "trivial (no R-keys)")
-    sys === (:nonfield,) && return Dict{String,Any}("certified" => false,
-                                                    "method" => "non-cyclotomic F-values (Hecke tier-2 pending)")
+    sys === (:trivial,) && return Dict{String,Any}(
+        "dim" => 0, "vdim" => 1, "extracted" => extracted,
+        "certified" => extracted == 1,
+        "trust" => extracted == 1 ? "theorem" : "residual",
+        "method" => "trivial (no R-keys)")
+    sys === (:field_unresolved,) && return Dict{String,Any}(
+        "certified" => false,
+        "trust" => "residual",
+        "method" => "no cyclotomic home found within conductor search maxN=$(maxN); " *
+                    "higher conductor or Hecke tier-2 required")
     R, vars, gens, m, rkeys, rational_only, K, zq, condN = sys
-    wit(f) = witness === nothing ? nothing :
-             (try; f(); catch err; Dict{String,Any}("error" => sprint(showerror, err)); end)
+    function witnessed(f)
+        witness === nothing && return (nothing, nothing, nothing)
+        try
+            ref = f()
+            rep = Witness.replay_hexagon(
+                witness, labels, unit, Nd, Ftab; maxN = maxN)
+            get(rep, "replayed", false) ||
+                return (nothing, rep,
+                        "emitted hexagon witness did not independently replay")
+            return (ref, rep, nothing)
+        catch err
+            return (nothing, nothing,
+                    "hexagon witness emission or replay failed " *
+                    "($(nameof(typeof(err))))")
+        end
+    end
     Kw = rational_only ? nothing : K
     I = Singular.Ideal(R, gens)
     G = Singular.std(I)
     d = Singular.dimension(G)
     if d == -1
-        ret = Dict{String,Any}("dim" => -1, "vdim" => 0, "extracted" => extracted,
-                               "certified" => extracted == 0, "method" => "inconsistent (no braidings)")
-        w = wit(() -> Witness.emit_empty(witness, R, gens; system = "hexagon", K = Kw, conductor = condN))
-        w === nothing || (ret["witness"] = w)
+        ok = extracted == 0
+        ret = Dict{String,Any}(
+            "dim" => -1, "vdim" => 0, "extracted" => extracted,
+            "certified" => ok, "trust" => ok ? "engine" : "residual",
+            "method" => "inconsistent (no braidings)")
+        if ok
+            w, rep, err = witnessed(
+                () -> Witness.emit_empty(
+                    witness, R, gens; system = "hexagon", K = Kw,
+                    conductor = condN))
+            if w !== nothing
+                ret["witness"] = w
+                ret["replay"] = rep
+                ret["trust"] = "witnessed"
+            elseif err !== nothing
+                ret["witness_error"] = err
+            end
+        end
         return ret
     end
-    d == 0 || return Dict{String,Any}("dim" => d, "extracted" => extracted, "certified" => false,
-                                      "method" => "positive-dimensional hexagon ideal")
+    d == 0 || return Dict{String,Any}(
+        "dim" => d, "extracted" => extracted, "certified" => false,
+        "trust" => "residual",
+        "method" => "positive-dimensional hexagon ideal")
     vd = Singular.vdim(G)
     if vd == extracted
-        ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "extracted" => extracted, "certified" => true,
-                               "method" => "vdim == extracted (no multiplicity; radical not needed)")
-        w = wit(() -> Witness.emit_gb(witness, R, gens, Dict{String,Any}("vdim" => vd);
-                                      ordering = :degrevlex, system = "hexagon", K = Kw, conductor = condN))
-        w === nothing || (ret["witness"] = w)
+        ret = Dict{String,Any}(
+            "dim" => 0, "vdim" => vd, "extracted" => extracted,
+            "certified" => true, "trust" => "engine",
+            "method" => "vdim == extracted (no multiplicity; radical not needed)")
+        w, rep, err = witnessed(
+            () -> Witness.emit_gb(
+                witness, R, gens, Dict{String,Any}("vdim" => vd);
+                ordering = :degrevlex, system = "hexagon", K = Kw,
+                conductor = condN))
+        if w !== nothing
+            ret["witness"] = w
+            ret["replay"] = rep
+            ret["trust"] = "witnessed"
+        elseif err !== nothing
+            ret["witness_error"] = err
+        end
         return ret
     end
     rad = Singular.LibPrimdec.radical(I)
     Gr = Singular.std(rad)
     vr = Singular.vdim(Gr)
-    ret = Dict{String,Any}("dim" => 0, "vdim" => vd, "vdim_radical" => vr, "extracted" => extracted,
-                           "certified" => vr == extracted,
-                           "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
-                                       "UNDER-ENUMERATION PROVED: vdim_radical > extracted")
+    method = vr == extracted ?
+             "vdim_radical == extracted (multiplicity only; engine-cited)" :
+             vr > extracted ?
+             "UNDER-ENUMERATION PROVED: vdim_radical > extracted" :
+             "COUNT INCONSISTENCY: extracted exceeds vdim_radical"
+    ret = Dict{String,Any}(
+        "dim" => 0, "vdim" => vd, "vdim_radical" => vr,
+        "extracted" => extracted, "certified" => vr == extracted,
+        "trust" => vr == extracted ? "engine" : "residual",
+        "method" => method)
     witness === nothing ||
-        (ret["witness"] = Dict{String,Any}("error" => "radical-path claim not witnessable yet (engine-cited)"))
+        (ret["witness_error"] =
+            "radical-path claim not witnessable yet (engine-cited)")
     return ret
 end
 

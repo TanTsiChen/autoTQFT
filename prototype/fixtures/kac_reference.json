@@ -1,7 +1,7 @@
 {
   "schema": "KacReference@v0",
   "generated_by": "Kac (Schellekens, NIKHEF) via KAC_BIN; run prototype/gen_kac_reference.py locally -- the Kac binary is NOT redistributed with this repo",
-  "note": "deterministic, independent recomputation of low-rank WZW UMTC modular data (NOT copied from a published table), by a systematic types x ranks x levels sweep. Conformal weights h are EXACT (rational); topological twists theta_a = exp(2 pi i h_a). Deduped by relabelling-invariant fingerprint; coincidences recorded.",
+  "note": "deterministic, independent recomputation of low-rank WZW modular data (NOT copied from a published table), by a systematic types x ranks x levels sweep. Conformal weights h and the affine-formula central charge c are exact rationals; c is checked against Kac's decimal output. Topological twists theta_a = exp(2 pi i h_a). Deduped by relabelling-invariant fingerprint; coincidences recorded. The reference corroborates exact verifier results; it does not by itself prove a compatible unitary structure.",
   "sweep": {
     "types_ranks": {
       "A": [
@@ -68,7 +68,7 @@
         1,
         1
       ],
-      "central_charge": 1.0,
+      "central_charge": "1",
       "n_primaries": 2,
       "conformal_weights": [
         "0",
@@ -86,7 +86,7 @@
         1,
         2
       ],
-      "central_charge": 1.5,
+      "central_charge": "3/2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -106,7 +106,7 @@
         1,
         3
       ],
-      "central_charge": 1.8,
+      "central_charge": "9/5",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -128,7 +128,7 @@
         1,
         4
       ],
-      "central_charge": 2.0,
+      "central_charge": "2",
       "n_primaries": 5,
       "conformal_weights": [
         "0",
@@ -152,7 +152,7 @@
         1,
         5
       ],
-      "central_charge": 2.142857142857143,
+      "central_charge": "15/7",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -178,7 +178,7 @@
         1,
         6
       ],
-      "central_charge": 2.25,
+      "central_charge": "9/4",
       "n_primaries": 7,
       "conformal_weights": [
         "0",
@@ -206,7 +206,7 @@
         1,
         7
       ],
-      "central_charge": 2.333333333333333,
+      "central_charge": "7/3",
       "n_primaries": 8,
       "conformal_weights": [
         "0",
@@ -236,7 +236,7 @@
         1,
         8
       ],
-      "central_charge": 2.4,
+      "central_charge": "12/5",
       "n_primaries": 9,
       "conformal_weights": [
         "0",
@@ -268,7 +268,7 @@
         2,
         1
       ],
-      "central_charge": 2.0,
+      "central_charge": "2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -288,7 +288,7 @@
         2,
         2
       ],
-      "central_charge": 3.2,
+      "central_charge": "16/5",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -314,7 +314,7 @@
         3,
         1
       ],
-      "central_charge": 3.0,
+      "central_charge": "3",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -336,7 +336,7 @@
         4,
         1
       ],
-      "central_charge": 4.0,
+      "central_charge": "4",
       "n_primaries": 5,
       "conformal_weights": [
         "0",
@@ -360,7 +360,7 @@
         5,
         1
       ],
-      "central_charge": 5.0,
+      "central_charge": "5",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -386,7 +386,7 @@
         6,
         1
       ],
-      "central_charge": 6.0,
+      "central_charge": "6",
       "n_primaries": 7,
       "conformal_weights": [
         "0",
@@ -414,7 +414,7 @@
         7,
         1
       ],
-      "central_charge": 7.0,
+      "central_charge": "7",
       "n_primaries": 8,
       "conformal_weights": [
         "0",
@@ -444,7 +444,7 @@
         8,
         1
       ],
-      "central_charge": 8.0,
+      "central_charge": "8",
       "n_primaries": 9,
       "conformal_weights": [
         "0",
@@ -476,7 +476,7 @@
         2,
         1
       ],
-      "central_charge": 2.5,
+      "central_charge": "5/2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -496,7 +496,7 @@
         2,
         2
       ],
-      "central_charge": 4.0,
+      "central_charge": "4",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -522,7 +522,7 @@
         3,
         1
       ],
-      "central_charge": 3.5,
+      "central_charge": "7/2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -542,7 +542,7 @@
         3,
         2
       ],
-      "central_charge": 6.0,
+      "central_charge": "6",
       "n_primaries": 7,
       "conformal_weights": [
         "0",
@@ -570,7 +570,7 @@
         4,
         1
       ],
-      "central_charge": 4.5,
+      "central_charge": "9/2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -590,7 +590,7 @@
         4,
         2
       ],
-      "central_charge": 8.0,
+      "central_charge": "8",
       "n_primaries": 8,
       "conformal_weights": [
         "0",
@@ -620,7 +620,7 @@
         3,
         1
       ],
-      "central_charge": 4.2,
+      "central_charge": "21/5",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -642,7 +642,7 @@
         4,
         1
       ],
-      "central_charge": 6.0,
+      "central_charge": "6",
       "n_primaries": 5,
       "conformal_weights": [
         "0",
@@ -666,7 +666,7 @@
         4,
         1
       ],
-      "central_charge": 4.0,
+      "central_charge": "4",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -688,7 +688,7 @@
         5,
         1
       ],
-      "central_charge": 5.0,
+      "central_charge": "5",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -710,7 +710,7 @@
         2,
         1
       ],
-      "central_charge": 2.8,
+      "central_charge": "14/5",
       "n_primaries": 2,
       "conformal_weights": [
         "0",
@@ -728,7 +728,7 @@
         2,
         2
       ],
-      "central_charge": 4.666666666666667,
+      "central_charge": "14/3",
       "n_primaries": 4,
       "conformal_weights": [
         "0",
@@ -750,7 +750,7 @@
         2,
         3
       ],
-      "central_charge": 6.0,
+      "central_charge": "6",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -776,7 +776,7 @@
         2,
         4
       ],
-      "central_charge": 7.0,
+      "central_charge": "7",
       "n_primaries": 9,
       "conformal_weights": [
         "0",
@@ -808,7 +808,7 @@
         4,
         1
       ],
-      "central_charge": 5.2,
+      "central_charge": "26/5",
       "n_primaries": 2,
       "conformal_weights": [
         "0",
@@ -826,7 +826,7 @@
         4,
         2
       ],
-      "central_charge": 9.454545454545455,
+      "central_charge": "104/11",
       "n_primaries": 5,
       "conformal_weights": [
         "0",
@@ -850,7 +850,7 @@
         4,
         3
       ],
-      "central_charge": 13.0,
+      "central_charge": "13",
       "n_primaries": 9,
       "conformal_weights": [
         "0",
@@ -882,7 +882,7 @@
         6,
         1
       ],
-      "central_charge": 6.0,
+      "central_charge": "6",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -902,7 +902,7 @@
         6,
         2
       ],
-      "central_charge": 11.142857142857142,
+      "central_charge": "78/7",
       "n_primaries": 9,
       "conformal_weights": [
         "0",
@@ -934,7 +934,7 @@
         7,
         1
       ],
-      "central_charge": 7.0,
+      "central_charge": "7",
       "n_primaries": 2,
       "conformal_weights": [
         "0",
@@ -952,7 +952,7 @@
         7,
         2
       ],
-      "central_charge": 13.3,
+      "central_charge": "133/10",
       "n_primaries": 6,
       "conformal_weights": [
         "0",
@@ -978,7 +978,7 @@
         8,
         1
       ],
-      "central_charge": 8.0,
+      "central_charge": "8",
       "n_primaries": 1,
       "conformal_weights": [
         "0"
@@ -994,7 +994,7 @@
         8,
         2
       ],
-      "central_charge": 15.5,
+      "central_charge": "31/2",
       "n_primaries": 3,
       "conformal_weights": [
         "0",
@@ -1014,7 +1014,7 @@
         8,
         3
       ],
-      "central_charge": 22.545454545454547,
+      "central_charge": "248/11",
       "n_primaries": 5,
       "conformal_weights": [
         "0",

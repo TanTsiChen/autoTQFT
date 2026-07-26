@@ -1140,7 +1140,7 @@ function _hexagon_sparse(labels, unit, Nd, Ftab; maxN = 60)
     m = length(rkeys)
     m == 0 && return nothing                               # trivial systems carry no witness
     home = Solve.cyclotomic_home(collect(values(Ftab)); maxN = maxN)
-    home === nothing && return nothing                     # non-cyclotomic: no witness lane yet
+    home === nothing && return nothing                     # field home not found within maxN
     N, K, _, val2K = home
     nv = 2m
     T = K === nothing ? Rational{BigInt} : typeof(zero(K))
@@ -2430,7 +2430,8 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab; maxN = 60)
     K, N = _field_of(doc)
     sys = _hexagon_sparse(labels, unit, Nd, Ftab; maxN = maxN)
     sys === nothing && return Dict{String,Any}("replayed" => false, "checks" =>
-        Dict{String,Any}("binding_system" => "no sparse hexagon system (trivial or non-cyclotomic)"))
+        Dict{String,Any}("binding_system" =>
+            "no sparse hexagon system (trivial or field home unresolved within maxN)"))
     gens, nv, Kr, Nr = sys
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])),
                                "binding_conductor" => (Kr === nothing ? (K === nothing) : (K !== nothing && N == Nr)))

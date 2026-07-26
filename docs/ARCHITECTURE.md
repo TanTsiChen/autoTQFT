@@ -444,10 +444,11 @@ predicates such as:
 - hexagon and braiding constraints, including braiding-eigenvalue
   invertibility;
 - ribbon and balancing relations;
-- verified pseudo-unitarity (a gauge-invariant predicate: the categorical
-  quantum dimension read from the associator equals the Frobenius--Perron
-  dimension, and the monodromy has unit modulus), supplied unitary-structure
-  validity, or the distinct existential unitarizability proposition;
+- verified pseudo-unitarity (the gauge-invariant global equality between the
+  sum of simple squared norms reconstructed from reciprocal dual-bubble
+  products and the Frobenius--Perron global dimension), supplied
+  unitary-structure validity, or the distinct existential unitarizability
+  proposition; monodromy modulus is at most a separate necessary diagnostic;
 - target-dependent transparent-sector and nondegeneracy conditions; and
 - typed TQFT-construction premises in a separate construction checker.
 

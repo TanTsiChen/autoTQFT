@@ -30,8 +30,10 @@ CASES = [
     (VBR, "z3_assoc_broken.json", "DISPROVED"), (VBR, "z3_pairing_broken.json", "DISPROVED"),
     (VBR, "malformed_bad_label.json", "INPUT_INVALID"),
     (VBR, "incomplete_no_dual.json", "INPUT_INCOMPLETE"),
-    # ---- out-of-scope boundary: multiplicity N>1 -> UNSUPPORTED (at the pentagon rung) ----
-    (FC, "rank2_x2eq1p2x.json", "UNSUPPORTED"),
+    # A based-ring envelope is not silently reinterpreted as an N+F presentation.
+    (FC, "rank2_x2eq1p2x.json", "INPUT_INVALID"),
+    # ---- registered N+F profile, but multiplicity N>1 is outside Python v1 ----
+    (FC, "fusion_category/rank2_x2eq1p2x_unsupported.json", "UNSUPPORTED"),
     # ---- R2 rung 1: pentagon ----
     (FC, "fusion_category/fibonacci.json", "PROVED"), (FC, "fusion_category/semion.json", "PROVED"),
     (FC, "fusion_category/fibonacci_bad_F.json", "DISPROVED"),
@@ -39,7 +41,7 @@ CASES = [
     (BR, "braided/fibonacci.json", "PROVED"), (BR, "braided/ising.json", "PROVED"),
     (BR, "braided/semion.json", "PROVED"), (BR, "braided/toric_code.json", "PROVED"),
     (BR, "braided/rep_z2.json", "PROVED"), (BR, "braided/fibonacci_bad_R.json", "DISPROVED"),
-    # ---- R2 rung 3: modular (UMTC) ----
+    # ---- R2 rung 3: pseudo-unitary MTC (full unitarizability is separate) ----
     (MOD, "braided/fibonacci.json", "PROVED"), (MOD, "braided/ising.json", "PROVED"),
     (MOD, "braided/semion.json", "PROVED"), (MOD, "braided/toric_code.json", "PROVED"),
     (MOD, "braided/rep_z2.json", "NOT_MODULAR"),

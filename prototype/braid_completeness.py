@@ -16,11 +16,14 @@ completeness certificate, mirroring `completeness` (the pentagon/R4 enumerator):
      and if a residual positive-dimensional component remains we report UNRESOLVED
      rather than a silent count;
   4. each solution is checker-verified (`verify_braided` PROVED, every R^{ab}_c != 0)
-     and tagged modular (`verify_modular` -- a UMTC, with its central charge c).
+     and tagged by the legacy pseudo-unitary modular-data profile
+     (`verify_modular`, which returns the Gauss phase exp(2*pi*i*c/8);
+     it does not relabel that phase as c).
 
 Outcomes:
-  COMPLETE     -- k braidings, Groebner-0-dim-certified complete; witnesses tagged
-                  modular / not, each with its central charge where modular.
+  COMPLETE     -- k braidings in the fixed F-presentation, with the distinct
+                  non-degenerate solution count certified complete; witnesses
+                  tagged modular / not, each with its central charge where modular.
   NONE         -- the fusion is non-commutative (no braiding can exist): k = 0,
                   complete a priori (a braiding needs N^c_{ab} = N^c_{ba}).
   UNRESOLVED   -- the hexagon ideal is not 0-dimensional, or the Groebner/solve did
@@ -29,11 +32,13 @@ Outcomes:
   UNSUPPORTED  -- multiplicity N>1 (v1 is multiplicity-free).
   INPUT_INVALID / INPUT_INCOMPLETE -- not a valid fusion category (from the checker).
 
-Assurance (docs/CREDIBILITY_GRADING.md): the sympy path is E2. When the optional
-Singular backend is present it independently re-computes the hexagon ideal's dim and,
-saturated by the R-non-degeneracy, its `vdim` -- the exact braiding count -- raising a
-matching count to E3 (EXACT_CROSS_CHECKED). Singular is UNTRUSTED: it only
-cross-checks; every braiding is hexagon-verified by the exact checker.
+Assurance (docs/CREDIBILITY_GRADING.md): a zero-dimensionality proof alone does
+not certify that `sympy.solve` enumerated every point. COMPLETE therefore requires
+an exact distinct-count certificate matching the checker-verified solutions. When
+the optional Singular backend is present it computes the non-degenerate radical
+`vdim` used for that gate. Singular is not trusted for individual braidings: every
+table is still hexagon-verified by the exact checker. If the count cannot be
+certified, the verified tables are retained but the outcome is UNRESOLVED.
 """
 import sympy
 
@@ -60,14 +65,26 @@ def _res(outcome, detail, **extra):
     return d
 
 
+def _count_completion_gap(count_certified):
+    """Return the semantic blocker for an uncertified finite enumeration."""
+    if count_certified:
+        return None
+    return ("the distinct non-degenerate braiding count is not certified; "
+            "zero-dimensionality does not make sympy.solve exhaustive")
+
+
 def _witness(rsyms, spec):
-    """Tag a checker-verified braiding with whether it is modular (a UMTC) and its c."""
-    cand = dict(spec)
+    """Tag a checker-verified braiding with its three-valued modular classification."""
+    cand = BR.as_braided_spec(spec)
     cand["r_symbols"] = rsyms
     m = MOD.check(cand)
-    modular = m["outcome"] == MOD.PROVED
+    modular = (True if m["outcome"] == MOD.PROVED
+               else False if m["outcome"] == MOD.NOT_MODULAR
+               else None)
     return {"r_symbols": rsyms, "modular": modular,
-            "central_charge_gauss": m["data"].get("central_charge_gauss") if modular else None}
+            "modular_outcome": m["outcome"], "modular_detail": m["detail"],
+            "gauss_phase": m["data"].get("central_charge_gauss")
+            if modular is True else None}
 
 
 def enumerate_braidings(spec):
@@ -79,6 +96,8 @@ def enumerate_braidings(spec):
         return _res(UNSUPPORTED, fc["detail"])
     if fc["outcome"] == FC.DISPROVED:
         return _res(INPUT_INVALID, "not a valid fusion category: " + fc["detail"])
+    if fc["outcome"] == FC.UNRESOLVED:
+        return _res(UNRESOLVED, "fusion-category verification unresolved: " + fc["detail"])
 
     labels, unit, Nc, F = BR._fusion_and_F(spec)
 
@@ -96,14 +115,19 @@ def enumerate_braidings(spec):
     keys, X, U, R, Rinv, eqs = L2._build_hexagon(labels, unit, Nc, F)
 
     if not keys:                                        # rank-1: the unique trivial braiding
-        cand = dict(spec)
+        cand = BR.as_braided_spec(spec)
         cand["r_symbols"] = {}
-        if BR.check(cand)["outcome"] == BR.PROVED:
+        br = BR.check(cand)
+        if br["outcome"] == BR.PROVED:
+            witness = _witness({}, spec)
             return _res(COMPLETE, "trivial ring: the unique (empty) braiding",
-                        n_braidings=1, n_modular=sum(1 for w in [_witness({}, spec)] if w["modular"]),
-                        witnesses=[_witness({}, spec)], zero_dimensional=True, rung="E2",
+                        n_braidings=1,
+                        n_modular=sum(1 for w in [witness] if w["modular"] is True),
+                        witnesses=[witness], zero_dimensional=True, rung="E2",
                         count_certified=True, cross_check={"backend": None})  # unique by construction
-        return _res(UNRESOLVED, "trivial ring but the empty braiding fails the hexagon checker")
+        return _res(UNRESOLVED,
+                    "the unique trivial braiding was not certified by the hexagon checker "
+                    "(%s: %s)" % (br["outcome"], br["detail"]))
 
     # Clear the R-denominators (the hexagon carries 1/R from inverse braidings; with
     # radical F-coefficients `is_rational_function` is False, so the numerator was not
@@ -153,7 +177,7 @@ def enumerate_braidings(spec):
             rsyms["%s|%s|%s" % k] = str(val)
         if not ok:
             continue
-        cand = dict(spec)
+        cand = BR.as_braided_spec(spec)
         cand["r_symbols"] = rsyms
         if BR.check(cand)["outcome"] != BR.PROVED:
             continue
@@ -161,7 +185,7 @@ def enumerate_braidings(spec):
             verified.append(_witness(rsyms, spec))
 
     k = len(verified)                                   # distinct braidings (deduped by R above)
-    n_mod = sum(1 for w in verified if w["modular"])
+    n_mod = sum(1 for w in verified if w["modular"] is True)
 
     # Independent count via Singular: vdim_radical is the number of DISTINCT braidings of
     # the R-non-degenerate hexagon ideal. k == vdim_radical certifies the enumeration
@@ -201,10 +225,14 @@ def enumerate_braidings(spec):
         else:
             rung, count_certified = "E3", True
 
+    if unresolved is None:
+        unresolved = _count_completion_gap(count_certified)
+
     if unresolved:
         return _res(UNRESOLVED, unresolved + " -- not certified complete",
                     n_braidings=k, n_modular=n_mod, witnesses=verified, zero_dimensional=True,
-                    rung="E2", count_certified=False, cross_check=cross_check, blockers=blockers)
+                    rung="E2", count_certified=count_certified,
+                    cross_check=cross_check, blockers=blockers)
 
     outcome = COMPLETE if k else NONE
     return _res(outcome,
@@ -242,15 +270,16 @@ if __name__ == "__main__":
         print("  %-10s %-9s braidings=%-3s modular=%-3s rung=%-3s vdim=%-4s"
               % (name, r["outcome"], r.get("n_braidings"), r.get("n_modular"),
                  r.get("rung", "-"), xc.get("vdim")))
-        assert r["outcome"] == COMPLETE, (name, r)
+        assert r["outcome"] == (COMPLETE if r.get("count_certified") else UNRESOLVED), (name, r)
         assert r.get("n_modular") == expected_modular[name], (name, "modular", r.get("n_modular"))
 
-    # With Singular's number-field (minpoly) support, the radical-coefficient hexagons
-    # (fibonacci, ising) reach E3 too -- Singular's vdim_radical independently confirms
-    # the braiding count over Q(a), not just the rational-coefficient case (semion).
+    # Only a count-certified result may be COMPLETE.  With Singular's number-field
+    # support, the radical-coefficient hexagons (fibonacci, ising) reach that gate too.
     if SB.available():
         for name in ["semion", "fibonacci", "ising"]:
             fcat = {kk: vv for kk, vv in load(name).items() if kk != "r_symbols"}
-            assert enumerate_braidings(fcat)["rung"] == "E3", "%s -> E3 (number-field vdim)" % name
+            r = enumerate_braidings(fcat)
+            assert r["outcome"] == COMPLETE, (name, r)
+            assert r.get("count_certified") is True, "%s -> certified count" % name
 
     print("all L2 braiding-completeness self-tests passed")

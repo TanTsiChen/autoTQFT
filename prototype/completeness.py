@@ -11,13 +11,16 @@ the list is *complete*. This enumerates them with a completeness certificate:
      F-symbols whose M-rows are independent (a rank-r subset) to 1 removes exactly
      the r-dimensional gauge;
   3. a Groebner basis certifies the gauge-fixed ideal is 0-DIMENSIONAL -- finitely
-     many solutions, so the enumeration in the slice is COMPLETE;
-  4. each solution is checker-verified (pentagon PROVED + non-degenerate) and the
-     survivors are quotiented by gauge equivalence
-     (`identity.fusion_gauge_equivalent`) into distinct categories.
+     many solutions, but a separate distinct-count gate must still prove that the
+     solution extractor enumerated every non-degenerate point;
+  4. each solution is checker-verified (pentagon PROVED + non-degenerate);
+  5. a separate exact quotient procedure must certify the gauge-orbit partition.
+     `identity.fusion_gauge_equivalent` can prove SAME by exhibiting a witness, but
+     failure to find a witness does not prove DISTINCT.
 
 Outcomes:
-  COMPLETE      -- k categorifications, Groebner-0-dim-certified complete in the slice.
+  COMPLETE      -- k categorifications, with the solution count, all gauge strata,
+                   and the gauge quotient certified complete.
   NONE          -- a cheap obstruction (FPdim not a d-number) rules out ALL: k = 0.
   UNRESOLVED    -- the gauge-fixed ideal is not 0-dimensional (a residual positive-
                    dimensional component), so completeness is not certified.
@@ -31,11 +34,13 @@ for the non-degenerate 0-dimensional ideal, its `vdim` -- the exact solution cou
 (EXACT_CROSS_CHECKED). Singular is UNTRUSTED: it only cross-checks; the categories
 are still pentagon-verified by the exact checker.
 
-Honest ceiling (a first-class blocker, recorded in the result): the transverse
-slice {fixed F = 1} reaches every category whose gauge-fixed F-symbols are nonzero.
-A category with a gauge-fixed F-symbol forced to 0 lies on a lower stratum not
-enumerated here -- resolve by stratification or primary decomposition. Validated on
-the known counts (Fibonacci 2, Z3 3, Ising 2, Vec 1), where no such stratum occurs.
+Honest ceilings (first-class blockers, recorded in the result): the transverse
+slice {fixed F = 1} must be proved to miss no non-degenerate lower stratum; the
+finite solution enumerator must be count-certified; and a multi-class gauge quotient
+needs a complete equivalence decision, not only positive equivalence witnesses.
+This legacy Python path is therefore a candidate/diagnostic path unless all three
+obligations close. Production completeness authority lives in the Julia exact-core
+pipeline and its replayable coverage and quotient contracts.
 """
 import sympy
 
@@ -60,6 +65,24 @@ def _res(outcome, detail, **extra):
     d = {"outcome": outcome, "profile": PROFILE, "detail": detail}
     d.update(extra)
     return d
+
+
+def _completion_gaps(count_certified, stratification_complete, quotient_certified):
+    """Return every missing logical obligation for a final COMPLETE claim.
+
+    These are semantic gates, not assurance decorations.  In particular, a
+    zero-dimensional ideal does not imply that a general-purpose solver enumerated
+    every point, and positive gauge witnesses do not prove inequivalence between
+    the remaining representatives.
+    """
+    gaps = []
+    if not count_certified:
+        gaps.append("the distinct non-degenerate solution count is not certified")
+    if not stratification_complete:
+        gaps.append("coverage of lower gauge strata is not certified")
+    if not quotient_certified:
+        gaps.append("the gauge-orbit quotient is not certified")
+    return gaps
 
 
 def _gauge_matrix(keys, labels, unit, Nc):
@@ -165,7 +188,7 @@ def enumerate_categorifications(spec):
     keys, non, X, U, F, eqs = CAT._build_pentagon(labels, unit, Nc)
 
     if not keys:                                        # trivial ring (e.g. Vec)
-        cand = dict(spec)
+        cand = FC.as_fusion_spec(spec)
         cand["f_symbols"] = {}
         if FC.check(cand)["outcome"] == FC.PROVED:
             return _res(COMPLETE, "trivial ring: the unique categorification (no non-unit "
@@ -216,7 +239,7 @@ def enumerate_categorifications(spec):
         if any(getattr(v, "free_symbols", set()) for v in subs.values()):
             continue
         fsyms = {"%s|%s|%s|%s|%s|%s" % k: str(subs[U[k]]) for k in keys}
-        cand = dict(spec)
+        cand = FC.as_fusion_spec(spec)
         cand["f_symbols"] = fsyms
         if FC.check(cand)["outcome"] != FC.PROVED:
             continue
@@ -307,22 +330,48 @@ def enumerate_categorifications(spec):
                          "detail": "Singular unavailable/unsupported; a category on a lower "
                                    "stratum (a gauge-fixed F forced to 0) may be unenumerated"})
 
+    stratified = "stratification" in cross_check
+
+    # `fusion_gauge_equivalent` is a one-sided prover: True carries an exact
+    # witness, while False can mean either genuine inequivalence or proposal
+    # failure.  A quotient containing zero or one representative is therefore
+    # closed by the enumerated positive witnesses; multiple representatives need
+    # an independent exact DISTINCT/partition certificate that this legacy path
+    # does not implement.
+    quotient_certified = k <= 1
+    if not quotient_certified:
+        blockers.append({
+            "capability": "complete gauge-orbit quotient",
+            "detail": "positive gauge witnesses formed %d candidate classes, but failure "
+                      "to find a cross-class witness does not prove inequivalence" % k,
+        })
+
+    gaps = _completion_gaps(count_certified, stratified, quotient_certified)
+    if gaps and unresolved is None:
+        unresolved = "; ".join(gaps)
+
     if unresolved:
         return _res(UNRESOLVED, unresolved + " -- not certified complete",
                     n_categorifications=k, n_enumerated=k_raw,
                     witnesses=[c["f_symbols"] for c in classes], gauge_rank=rank,
-                    rung="E2", count_certified=False, cross_check=cross_check, blockers=blockers)
+                    rung=rung if count_certified else "E2", count_certified=count_certified,
+                    stratification_complete=stratified,
+                    quotient_certified=quotient_certified,
+                    cross_check=cross_check, blockers=blockers)
 
-    stratified = "stratification" in cross_check
-    return _res(COMPLETE,
-                "%d categorification(s): 0-dimensional after a transverse gauge-fix, pairwise "
-                "gauge-inequivalent and each pentagon-verified; count %s%s"
-                % (k, "Singular radical-vdim cross-confirmed (E3)" if count_certified
+    outcome = COMPLETE if k else NONE
+    subject = ("%d categorification(s), each pentagon-verified" % k if k else
+               "no non-degenerate categorification")
+    return _res(outcome,
+                "%s: 0-dimensional after a transverse gauge-fix; gauge quotient certified; "
+                "count %s%s"
+                % (subject, "Singular radical-vdim cross-confirmed (E3)" if count_certified
                    else "via sympy.solve enumeration, not independently certified (E2)",
                    "; stratification-complete (no lower stratum missed)" if stratified else ""),
                 n_categorifications=k, n_enumerated=k_raw, witnesses=[c["f_symbols"] for c in classes],
                 zero_dimensional=True, gauge_rank=rank, rung=rung, count_certified=count_certified,
                 stratification_complete=stratified,
+                quotient_certified=quotient_certified,
                 cross_check=cross_check, blockers=blockers,
                 trust_basis="pentagon 0-dim + transverse gauge slice + gauge quotient + FC "
                             "pentagon check" + ("; Singular radical-vdim cross-confirms the count "
@@ -341,7 +390,8 @@ if __name__ == "__main__":
         with open(os.path.join(here, "fixtures", name + ".json")) as fh:
             return json.load(fh)
 
-    # Hand-known categorification counts:
+    # Hand-known categorification counts are regression references, not authority for
+    # this legacy path's quotient completeness.
     #   Vec: 1 (trivial). Fibonacci: 2 (unitary + non-unitary Yang-Lee, a Galois orbit).
     #   Z3 = C[Z3]: 3 (the H^3(Z3, U(1)) = Z3 associator cocycles). Ising: 2.
     expected = {"vec": 1, "fibonacci": 2, "z3": 3, "ising": 2}
@@ -350,20 +400,22 @@ if __name__ == "__main__":
     for name in ["vec", "fibonacci", "z3", "ising"]:
         r = enumerate_categorifications(load(name))
         k = r.get("n_categorifications")
-        ok = "OK" if (r["outcome"] in (COMPLETE, NONE) and k == expected[name]) else "MISMATCH"
+        ok = "OK" if (k == expected[name] and
+                      (name == "vec" or r["outcome"] == UNRESOLVED)) else "MISMATCH"
         xc = r.get("cross_check", {})
         print("  %-11s %-9s n=%-3s rung=%-3s vdim=%-4s [%s exp %d]"
               % (name, r["outcome"], k, r.get("rung", "-"), xc.get("vdim"), ok, expected[name]))
-        assert r["outcome"] in (COMPLETE, NONE), (name, r)
+        assert r["outcome"] == (COMPLETE if name == "vec" else UNRESOLVED), (name, r)
         assert k == expected[name], (name, "got", k, "expected", expected[name])
 
-    # with Singular present, the non-trivial rings must reach E3 (independent count) AND be
-    # certified stratification-complete (no non-degenerate category on a lower gauge stratum).
+    # With Singular present, the non-trivial rings may close count and strata, but they
+    # remain UNRESOLVED until the gauge quotient has a complete decision procedure.
     if SB.available():
         for name in ["fibonacci", "z3", "ising"]:
             r = enumerate_categorifications(load(name))
-            assert r["rung"] == "E3", name
+            assert r["outcome"] == UNRESOLVED, name
+            assert r.get("count_certified") is True, (name, "count not certified")
             assert r.get("stratification_complete") is True, (name, "stratification not certified")
-            assert not r.get("blockers"), (name, "unexpected blockers", r.get("blockers"))
+            assert r.get("quotient_certified") is False, (name, "quotient unexpectedly certified")
 
-    print("all R4 completeness self-tests passed (counts E3-cross-confirmed + stratification-complete)")
+    print("all R4 semantic-gate self-tests passed (legacy multi-class quotient fails closed)")

@@ -2,7 +2,7 @@
 modular data against an INDEPENDENT, DETERMINISTIC recomputation.
 
 Primary reference: `fixtures/kac_reference.json` -- the modular data (central charge + exact
-conformal weights -> twists) of known low-rank WZW UMTCs, RECOMPUTED by us with Kac (an
+conformal weights -> twists) of known low-rank WZW modular categories, RECOMPUTED by us with Kac (an
 implementation independent of our sympy pipeline; see gen_kac_reference.py), NOT copied from a
 published table (out of caution -- reading a published table is a common-mode risk).
 `cross_check` compares OUR exact verifier output (twists T, central charge c) against it, up to
@@ -19,6 +19,7 @@ clearly labelled and subordinate to the deterministic recomputation.
 Outcomes: CORROBORATED (with `via`: "kac-recomputation" or "literature") / C_NOVEL (a catalogued
 family with an unexpected c -- candidate new OR a bug) / UNCATALOGUED / NOT_APPLICABLE.
 """
+import itertools
 import json
 import os
 
@@ -33,6 +34,7 @@ CORROBORATED = "CORROBORATED"
 C_NOVEL = "C_NOVEL"
 UNCATALOGUED = "UNCATALOGUED"
 NOT_APPLICABLE = "NOT_APPLICABLE"
+UNRESOLVED = "UNRESOLVED"
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -69,7 +71,7 @@ except (OSError, ValueError, KeyError):
 # WZW realisation in the Kac reference. Subordinate to the deterministic recomputation above. ----
 _phi = sympy.Rational(1, 2) + sympy.sqrt(5) / 2
 _LITERATURE = [
-    {"name": "Ising (16-fold-way sector)", "rank": 3, "dims": [1, 1, float(sympy.sqrt(2))],
+    {"name": "Ising (16-fold-way sector)", "rank": 3, "dims": [1, 1, sympy.sqrt(2)],
      "allowed_c": [sympy.Rational(k, 2) for k in (1, 3, 5, 7, -1, -3, -5, -7)],
      "source": "Kitaev 16-fold way, Ann. Phys. 321 (2006)"},
     {"name": "Z2xZ2 toric code", "rank": 4, "dims": [1, 1, 1, 1],
@@ -77,21 +79,42 @@ _LITERATURE = [
 ]
 
 
+def _exact_multiset_match(left, right):
+    """Exact multiset equality: equal / different / unknown."""
+    if len(left) != len(right):
+        return "different"
+    undecided = False
+    for perm in itertools.permutations(right):
+        statuses = [NF.zero_status(a - b) for a, b in zip(left, perm)]
+        if all(status == "zero" for status in statuses):
+            return "equal"
+        if "nonzero" not in statuses:
+            undecided = True
+    return "unknown" if undecided else "different"
+
+
 def _lit_lookup(rank, dim_values):
-    sig = (rank, tuple(sorted(round(float(sympy.N(d)), 6) for d in dim_values)))
+    undecided = False
     for ref in _LITERATURE:
-        if (ref["rank"], tuple(sorted(round(float(d), 6) for d in ref["dims"]))) == sig:
-            return ref
-    return None
+        if ref["rank"] != rank:
+            continue
+        status = _exact_multiset_match(
+            [sympy.sympify(d) for d in dim_values],
+            [sympy.sympify(d) for d in ref["dims"]])
+        if status == "equal":
+            return ref, "equal"
+        undecided = undecided or status == "unknown"
+    return None, "unknown" if undecided else "different"
 
 
 def cross_check(spec):
-    """Regress a verified UMTC's modular data against our independent Kac recomputation (and,
+    """Regress a proved pseudo-unitary MTC's data against the independent Kac recomputation (and,
     for non-WZW objects, a weaker literature sanity table). Untrusted -- corroboration only."""
     m = MOD.check(spec)
     if m["outcome"] != MOD.PROVED:
         return {"outcome": NOT_APPLICABLE, "profile": PROFILE,
-                "detail": "not a verified UMTC (modular checker: %s)" % m["outcome"]}
+                "detail": "not a proved pseudo-unitary MTC (modular checker: %s)"
+                          % m["outcome"]}
     data = m["data"]
     our_tw = _twist_multiset(data["twists"].values())
     c_num = _our_c(data["central_charge_gauss"])
@@ -99,27 +122,52 @@ def cross_check(spec):
     # primary: exact twist-multiset match against our own Kac recomputation.
     e = _KAC_INDEX.get(our_tw)
     if e is not None:
-        c_agree = abs((c_num - float(e["central_charge"])) % 8) < 1e-6 or \
-                  abs((c_num - float(e["central_charge"])) % 8 - 8) < 1e-6
+        c_gauss = sympy.sympify(data["central_charge_gauss"])
+        expected_c = sympy.Rational(str(e["central_charge"]))
+        c_status = NF.zero_status(
+            c_gauss - sympy.exp(sympy.I * sympy.pi * expected_c / 4))
+        if c_status == "unknown":
+            return {"outcome": UNRESOLVED, "profile": PROFILE, "via": "kac-recomputation",
+                    "matched": e["name"],
+                    "detail": "twists match exactly, but the central-charge phase equality "
+                              "could not be decided exactly"}
+        if c_status == "nonzero":
+            return {"outcome": C_NOVEL, "profile": PROFILE, "via": "kac-recomputation",
+                    "matched": e["name"], "kac_central_charge": e["central_charge"],
+                    "central_charge_gauss": str(c_gauss),
+                    "detail": "twists match the Kac recomputation but the exact central-charge "
+                              "phase differs; candidate finding or implementation error"}
         return {"outcome": CORROBORATED, "profile": PROFILE, "via": "kac-recomputation",
                 "matched": e["name"], "wzw": e["wzw"], "kac_central_charge": e["central_charge"],
-                "twists_agree": True, "c_agrees": c_agree,
+                "twists_agree": True, "c_agrees": True,
                 "detail": "twists (T) match our INDEPENDENT Kac recomputation of %s exactly "
                           "(relabelling-invariant); central charge agrees -- two independent "
                           "deterministic computations, E3" % e["name"]}
 
     # secondary (weaker): literature sanity for objects with no WZW realisation.
     dims = [sympy.sympify(v) for v in data["quantum_dimensions"].values()]
-    ref = _lit_lookup(len(dims), dims)
+    ref, family_status = _lit_lookup(len(dims), dims)
+    if family_status == "unknown":
+        return {"outcome": UNRESOLVED, "profile": PROFILE,
+                "detail": "the exact dimension multiset could not be compared to the "
+                          "secondary literature families"}
     if ref is not None:
         c_gauss = sympy.sympify(data["central_charge_gauss"])
-        matched_c = next((c for c in ref["allowed_c"]
-                          if NF.is_zero(sympy.expand(c_gauss - sympy.exp(sympy.I * sympy.pi * c / 4)))), None)
+        c_statuses = [
+            (c, NF.zero_status(
+                sympy.expand(c_gauss - sympy.exp(sympy.I * sympy.pi * c / 4))))
+            for c in ref["allowed_c"]]
+        matched_c = next((c for c, status in c_statuses if status == "zero"), None)
         if matched_c is not None:
             return {"outcome": CORROBORATED, "profile": PROFILE, "via": "literature",
                     "matched": ref["name"], "central_charge": str(matched_c), "source": ref["source"],
                     "detail": "no WZW realisation in the Kac reference; central charge matches a "
                               "hand-curated literature value for %s (WEAKER, secondary sanity)" % ref["name"]}
+        if any(status == "unknown" for _c, status in c_statuses):
+            return {"outcome": UNRESOLVED, "profile": PROFILE, "family": ref["name"],
+                    "central_charge_gauss": str(c_gauss),
+                    "detail": "family dimensions match exactly, but central-charge phase "
+                              "comparison is undecidable"}
         return {"outcome": C_NOVEL, "profile": PROFILE, "family": ref["name"],
                 "central_charge_gauss": str(c_gauss),
                 "detail": "catalogued family %s but the c is not a known value -- candidate new "

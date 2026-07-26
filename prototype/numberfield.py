@@ -1,11 +1,10 @@
 """Exact number-field arithmetic substrate (prototype, P1).
 
 Algebraic numbers handled through their minimal polynomials over Q. This gives:
-  - an EXACT zero test `is_zero` (0 is the unique algebraic number whose minimal
-    polynomial over Q is `t`) -- the authoritative test every checker verdict
-    rests on. It is never numerical: a heuristic threshold would make an
-    `EXACT_CERTIFIED` grade a fiction. It is also not a speed compromise -- the
-    minimal polynomial is cheaper on these expressions than 40-digit evaluation;
+  - a three-valued EXACT zero decision `zero_status`; the compatibility helper
+    `is_zero` returns a Boolean only when that decision closes and raises
+    `ExactDecisionUnknown` otherwise. A heuristic threshold would make an
+    `EXACT_CERTIFIED` grade a fiction;
   - the Galois conjugates of x (the roots of its minimal polynomial);
   - a canonical field Q(theta) for a set of generators (a primitive element),
     the basis for object identity / dedup and, later, the Galois obstructions.
@@ -28,6 +27,14 @@ _T = sympy.Symbol("_nf_t")
 _QQBAR = None
 
 
+class FieldConstructionError(ValueError):
+    """The exact common field could not be constructed."""
+
+
+class ExactDecisionUnknown(RuntimeError):
+    """An exact Boolean decision was requested but the backend did not close it."""
+
+
 def _qqbar_is_zero(x):
     """Exact zero test of the concrete (symbol-free) algebraic number x via Sage QQbar, or None if
     Sage is unavailable or x is not coercible to an algebraic number (then the caller falls back)."""
@@ -48,52 +55,40 @@ def _qqbar_is_zero(x):
 
 
 def is_zero(x):
-    """Exact zero test: x = 0 iff its minimal polynomial over Q is `t`.
+    """Exact Boolean zero test, raising if the exact decision is unavailable.
 
-    Every checker verdict and every identity/equivalence verdict rests on this
-    test, so it is an exact certificate, never a heuristic. The minimal polynomial
-    is computed by exact algebraic methods (no floating point, no
-    separation-bound guess), and 0 is the unique algebraic number whose minimal
-    polynomial is `t`. This is how Lean/mathlib represents algebraic numbers, so
-    the test is Lean-portable -- the substrate the `EXACT_CERTIFIED` grade needs.
-
-    It is not a speed compromise: reducing a bounded algebraic number to its
-    minimal polynomial is cheaper on the checkers' expressions than evaluating it
-    to 40 digits ever was (a true zero resolves immediately; only a genuine
-    nonzero pays the minpoly, and the loops short-circuit on the first one).
+    Terminal callers normally use `zero_status` and map "unknown" to their typed
+    UNRESOLVED outcome. This helper exists for callers that genuinely require a
+    Boolean and makes an undecided result impossible to confuse with nonzero.
     """
-    x = sympy.expand(x)
-    if x == 0:
-        return True
-    if getattr(x, "free_symbols", set()):
-        # symbolic (e.g. the categorification solver's unknowns): identically zero
-        return bool(sympy.simplify(x) == 0)
-    z = _qqbar_is_zero(x)           # compiled exact backend (Sage QQbar): exact AND tower-robust,
-    if z is not None:               # where sympy's minimal_polynomial blows up (deg>=3 composites).
-        return z
-    try:
-        return sympy.minimal_polynomial(x, _T) == _T
-    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
-        return x.equals(0) is True
+    status = zero_status(x)
+    if status == "unknown":
+        raise ExactDecisionUnknown("could not decide exact zero equality")
+    return status == "zero"
 
 
-# The historical name for the exact test; `is_zero` is now exact by default, so
-# this is a synonym kept for callers that want to state intent explicitly.
+# Historical synonym kept for callers that want to state intent explicitly.
 is_zero_exact = is_zero
 
 
 def zero_status(x):
     """Three-valued exact zero test: "zero", "nonzero", or "unknown".
 
-    `is_zero` collapses "unknown" to False (via the `.equals(0)` fallback when
-    `minimal_polynomial` raises), which would let a checker emit a false DISPROVED on a
-    genuinely-zero-but-hard residue. A checker that must never emit a wrong verdict uses
-    this instead and maps "unknown" to UNRESOLVED rather than guessing nonzero."""
+    A checker maps "unknown" to UNRESOLVED rather than guessing nonzero."""
     x = sympy.expand(x)
     if x == 0:
         return "zero"
+    if x.atoms(sympy.Float):
+        return "unknown"
     if getattr(x, "free_symbols", set()):
-        return "zero" if sympy.simplify(x) == 0 else "nonzero"
+        simplified = sympy.simplify(x)
+        if simplified == 0:
+            return "zero"
+        eq = simplified.equals(0)
+        return {True: "zero", False: "nonzero"}.get(eq, "unknown")
+    z = _qqbar_is_zero(x)
+    if z is not None:
+        return "zero" if z else "nonzero"
     try:
         return "zero" if sympy.minimal_polynomial(x, _T) == _T else "nonzero"
     except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
@@ -132,9 +127,9 @@ class Field:
                 _minpoly, coeffs = sympy.primitive_element(gens, _T)
                 self.theta = sum(c * g for c, g in zip(coeffs, gens))
                 self.K = sympy.QQ.algebraic_field(self.theta)
-            except Exception:                              # noqa: BLE001
-                self.theta = None
-                self.K = sympy.QQ
+            except Exception as exc:                       # noqa: BLE001
+                raise FieldConstructionError(
+                    "could not construct the exact common algebraic field") from exc
         self.one = self.K.one
         self.zero = self.K.zero
         self.degree = self.K.mod.degree() if self.theta is not None else 1
@@ -159,20 +154,16 @@ class Field:
 
 
 def exact_sign(x):
-    """Sign (+1 / -1 / 0) of a real algebraic number, decided EXACTLY where sympy can
-    (is_positive / is_negative / the exact zero test), with a high-precision evaluation
-    only as a last resort. Callers that select by sign (e.g. the Frobenius-Perron
-    eigenvector) use this instead of a float threshold; when the last-resort numeric
-    step is reached it fails safe (a mis-sign only mis-selects a candidate that an exact
-    downstream check then rejects)."""
+    """Sign (+1 / -1 / 0) of a real algebraic number, or None if undecided."""
     x = sympy.sympify(x)
     if x.is_positive:
         return 1
     if x.is_negative:
         return -1
-    if x.is_zero or is_zero(x):
+    status = zero_status(x)
+    if status == "zero":
         return 0
-    return 1 if sympy.re(sympy.N(x, 40)) > 0 else -1
+    return None
 
 
 def minpoly(x):

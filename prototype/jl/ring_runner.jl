@@ -12,6 +12,18 @@ include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 using .Solve, .GaugeClasses
 import JSON
 
+const PROFILE_DATA_FIELDS = (
+    "rank", "twist_h", "twist_h_exact", "twist_h_by_label_exact",
+    "gauss", "gauss_phase_exact", "central_charge_mod_8_exact",
+    "pseudo_unitary", "unitarizability",
+    "spherical_structure", "spherical_structure_origin",
+    "ribbon_structure", "ribbon_structure_origin",
+    "muger_center_kind", "muger_center_simple_labels",
+    "global_dimension", "fp_global_dimension", "lower_rung")
+
+profile_data(data) = Dict{String,Any}(
+    field => data[field] for field in PROFILE_DATA_FIELDS if haskey(data, field))
+
 function main(specpath, outdir)
     t0 = time()
     mkpath(outdir)
@@ -24,6 +36,12 @@ function main(specpath, outdir)
                               get(j, "source", Dict{String,Any}()))
     code_snapshot = get(ENV, "AUTOTQFT_CODE_SNAPSHOT", "")
     isempty(code_snapshot) || (source["git_sha"] = code_snapshot)
+    braided_completeness_mode =
+        get(ENV, "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS", "0")
+    braided_completeness_setting_valid =
+        braided_completeness_mode in ("0", "1")
+    request_braided_completeness =
+        braided_completeness_mode == "1"
     res = Dict{String,Any}(
         "schema" => "ring_result@v2", "ring" => ring,
         "source" => source,
@@ -37,7 +55,9 @@ function main(specpath, outdir)
                       "global_f_coverage_requested" =>
                           get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
                       "global_f_completeness_requested" =>
-                          get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"),
+                          get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
+                      "global_braided_completeness_requested" =>
+                          request_braided_completeness),
         "budget_s" => tryparse(Float64, get(ENV, "RING_BUDGET_S", "")),   # window stamp source
         "f_classes" => Any[], "braidings" => Any[])
     function emit(status)
@@ -82,14 +102,26 @@ function main(specpath, outdir)
         data = length(v) >= 3 ? v[3] : Dict{String,Any}()
         vspec = joinpath(outdir, "verified_$(ring).json")  # the run's OWN artifact: ingest reads
         cp(specpath, vspec; force = true)                  # from the run dir, never the intake dir
-        push!(res["braidings"], Dict("f_k" => 1, "k" => 1, "spec" => basename(vspec),
-                                     "verdict" => String(v[1]), "detail" => v[2],
-                                     "twist_h" => get(data, "twist_h", nothing),
-                                     "seconds" => round(tv, digits = 2)))
+        row = Dict{String,Any}(
+            "f_k" => 1, "k" => 1, "spec" => basename(vspec),
+            "verdict" => String(v[1]), "detail" => v[2],
+            "seconds" => round(tv, digits = 2))
+        merge!(row, profile_data(data))
+        push!(res["braidings"], row)
         if v[1] == :DISPROVED
             return emit("GATE_FAILED")
         elseif v[1] in (:INPUT_INCOMPLETE, :UNRESOLVED, :UNSUPPORTED, :ERROR)
             return emit("UNRESOLVED")                      # fail closed: incomplete is never OK
+        end
+        if request_braided_completeness ||
+           !braided_completeness_setting_valid
+            res["braided_completeness"] = Dict{String,Any}(
+                "scope" => "all_braided_catalogue_entries_under_equivalence_v1",
+                "certified" => false,
+                "reason" => !braided_completeness_setting_valid ?
+                    "invalid global braided-completeness setting" :
+                    "a supplied full-data presentation does not enumerate every F/R equivalence class")
+            return emit("UNRESOLVED")
         end
         return emit("OK")
     end
@@ -286,6 +318,11 @@ function main(specpath, outdir)
     end
 
     # ---- R layer: hexagons per certified F, classifier per braiding ----
+    # Retain the exact pairs in memory until the joint F/R equivalence quotient
+    # closes.  `braidings` remains the raw-solution list; catalogue identity is
+    # recorded separately below.
+    braided_pairs = Any[]
+    braided_pair_rows = Any[]
     for r in res["f_classes"]
         r["verdict"] == "PROVED" || continue
         k = Int(r["k"])
@@ -303,9 +340,12 @@ function main(specpath, outdir)
             push!(res["braidings"], Dict("f_k" => k, "status" => "ERROR", "detail" => hs[2], "seconds" => secs))
         elseif hs isa Tuple
             push!(res["braidings"], Dict("f_k" => k, "status" => "INVALID", "detail" => hs[2], "seconds" => secs))
-        elseif hs === :nonfield
+        elseif hs === :field_unresolved
             push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED_FIELD",
-                                         "detail" => "non-cyclotomic F-values (Hecke tier-2 pending)", "seconds" => secs))
+                                         "detail" => "cyclotomic home not found within the "
+                                                     * "released conductor search; higher "
+                                                     * "conductor or Hecke tier-2 required",
+                                         "seconds" => secs))
         elseif hs === nothing
             push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED",
                                          "detail" => "hexagon ideal not 0-dim / not triangular", "seconds" => secs))
@@ -315,23 +355,158 @@ function main(specpath, outdir)
                 Solve.emit_spec(labels, unit, Nd, ft, p; rtab = rt, ring = ring, cat = "$(k)_R$m")
                 v = Solve.Verify.verify_modular(p)
                 data = length(v) >= 3 ? v[3] : Dict{String,Any}()
-                push!(res["braidings"], Dict("f_k" => k, "k" => m, "spec" => basename(p),
-                                             "verdict" => String(v[1]), "detail" => v[2],
-                                             "twist_h" => get(data, "twist_h", nothing),
-                                             "seconds" => secs))
+                row = Dict{String,Any}(
+                    "f_k" => k, "k" => m, "spec" => basename(p),
+                    "verdict" => String(v[1]), "detail" => v[2],
+                    "seconds" => secs)
+                merge!(row, profile_data(data))
+                push!(res["braidings"], row)
+                push!(braided_pairs, (ft, rt))
+                push!(braided_pair_rows, row)
             end
             # S2 in the PRODUCTION chain: hexagon completeness per certified F (the middle
             # quantifier is certified inline, not left to a separate campaign)
-            wd = get(ENV, "WITNESS_DIR", "")
-            wh = isempty(wd) ? nothing : (d = joinpath(wd, ring); mkpath(d); joinpath(d, "hex_$k.json"))
+            hexproof = joinpath(outdir, "hex_completeness")
+            mkpath(hexproof)
+            wh = joinpath(hexproof, "hex_$k.json")
             println("stage: hexagon completeness start (F-class ", k, ")"); flush(stdout)
             hb("hexagon_completeness", "start"; f_k = k)
             tc = @elapsed hc = Solve.hexagon_completeness(labels, unit, Nd, ft, length(hs); witness = wh)
             hb("hexagon_completeness", "done"; f_k = k)
+            if get(hc, "witness", nothing) isa Dict &&
+               haskey(hc["witness"], "file")
+                hc["witness"]["file"] =
+                    joinpath(basename(hexproof), String(hc["witness"]["file"]))
+            end
             hc["seconds"] = round(tc, digits = 2)
             hc["f_k"] = k
             push!(get!(res, "hex_completeness", Any[]), hc)
         end
+    end
+
+    # ---- global braided completeness: parent cover + every raw R solution +
+    #      exact joint (F,R) quotient ---------------------------------------
+    #
+    # A hexagon vdim certificate counts raw R tables for one displayed F
+    # table.  It does not quotient an F-preserving residual gauge action on R,
+    # and it does not merge relabelled F representatives.  The exact
+    # `Aut(N) semidirect Gauge` quotient therefore uses the joint character
+    # matrix across every certified F table and every extracted R table.
+    if !haveF
+        proved_f = sort([
+            Int(r["k"]) for r in res["f_classes"]
+            if r["verdict"] == "PROVED"])
+        hex_rows = Dict(
+            Int(hc["f_k"]) => hc for hc in get(res, "hex_completeness", Any[]))
+        pair_counts = Dict(
+            k => count(row -> Int(row["f_k"]) == k, braided_pair_rows)
+            for k in proved_f)
+        covered_f = sort([
+            k for k in proved_f
+            if haskey(hex_rows, k) &&
+               get(hex_rows[k], "certified", false) &&
+               get(hex_rows[k], "trust", "") in ("theorem", "witnessed") &&
+               get(hex_rows[k], "extracted", -1) == pair_counts[k]])
+        solution_coverage = Dict{String,Any}(
+            "scope" => "all_raw_hexagon_solutions_per_certified_f_table",
+            "certified" => covered_f == proved_f,
+            "reason" => covered_f == proved_f ?
+                "every certified F table has a theorem or independently replayed exact distinct-solution count" :
+                "one or more certified F tables lacks an admitted exact hexagon-solution count",
+            "parent_f_indices" => proved_f,
+            "covered_f_indices" => covered_f)
+
+        rejected_tags = Set([
+            "DISPROVED", "INPUT_INVALID", "GATE_FAILED"])
+        unresolved_tags = Set([
+            "INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "ERROR"])
+        n_rejected = count(
+            row -> String(get(row, "verdict", "")) in rejected_tags,
+            braided_pair_rows)
+        n_unresolved = count(
+            row -> String(get(row, "verdict", "")) in unresolved_tags ||
+                   isempty(String(get(row, "verdict", ""))),
+            braided_pair_rows)
+        terminal = Dict{String,Any}(
+            "total" => length(braided_pair_rows),
+            "classified" => length(braided_pair_rows) - n_rejected - n_unresolved,
+            "rejected" => n_rejected,
+            "unresolved" => n_unresolved)
+
+        pair_manifest = [
+            Dict("pair" => i, "f_k" => Int(row["f_k"]),
+                 "r_k" => Int(row["k"]))
+            for (i, row) in enumerate(braided_pair_rows)]
+        quotient = Dict{String,Any}(
+            "scope" => "catalogue_entries",
+            "equivalence" => "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R",
+            "gauge_action_ruleset" => GaugeClasses.JOINT_GAUGE_RULESET,
+            "certified" => false, "route" => "pending",
+            "reason" => "the exact joint F/R quotient did not close",
+            "pairs" => pair_manifest)
+        can_quotient =
+            get(solution_coverage, "certified", false) &&
+            n_rejected == 0 && n_unresolved == 0
+        if can_quotient
+            fkeys = Solve.pentagon_keys(labels, unit, Nc)
+            non = [x for x in labels if x != unit]
+            rkeys = NTuple{3,String}[
+                (a, b, c) for a in non for b in non for c in labels
+                if Nc(a, b, c)]
+            tq = @elapsed q = GaugeClasses.classify_braided_orbits(
+                braided_pairs, fkeys, rkeys, labels, unit, Nd)
+            classes = q["classes"]
+            orbits = q["orbits"]
+            quotient = Dict{String,Any}(
+                "scope" => "catalogue_entries",
+                "equivalence" =>
+                    "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R",
+                "gauge_action_ruleset" =>
+                    GaugeClasses.JOINT_GAUGE_RULESET,
+                "certified" => get(q, "certified", false),
+                "route" => "exact_joint_aut_gauge_orbits",
+                "reason" => get(q, "certified", false) ?
+                    "joint F/R zero-pattern and character invariants plus exhaustive Aut(N) partition every exact pair" :
+                    "an Aut(N) image is absent from the complete extracted F/R pair set",
+                "trust" => "exact_checker",
+                "n_gauge_classes" => length(classes),
+                "n_orbits" => length(orbits),
+                "gauge_classes" => classes,
+                "orbits" => orbits,
+                "automorphisms" => q["automorphisms"],
+                "pairs" => pair_manifest,
+                "seconds" => round(tq, digits = 2))
+            for (ci, members) in enumerate(classes), i in members
+                braided_pair_rows[i]["braided_gauge_class"] = ci
+            end
+            for (oi, members) in enumerate(orbits), i in members
+                braided_pair_rows[i]["braided_equivalence_orbit"] = oi
+            end
+        end
+        parent_complete =
+            haskey(res, "f_completeness") &&
+            get(res["f_completeness"], "certified", false)
+        braided_complete =
+            parent_complete &&
+            get(solution_coverage, "certified", false) &&
+            get(quotient, "certified", false) &&
+            n_rejected == 0 && n_unresolved == 0
+        res["braided_completeness"] = Dict{String,Any}(
+            "scope" => "all_braided_catalogue_entries_under_equivalence_v1",
+            "certified" => braided_complete,
+            "reason" => braided_complete ?
+                "global F coverage, every per-F raw hexagon solution set, terminal checking, and the exact joint F/R quotient are certified" :
+                !parent_complete ?
+                "global F catalogue completeness is not certified" :
+                !get(solution_coverage, "certified", false) ?
+                "one or more raw hexagon solution sets is not admitted as complete" :
+                n_rejected != 0 || n_unresolved != 0 ?
+                "one or more extracted F/R pairs lacks a positive terminal classifier verdict" :
+                "the exact joint F/R equivalence quotient is incomplete",
+            "parent_f_completeness" => parent_complete,
+            "solution_coverage" => solution_coverage,
+            "quotient" => quotient,
+            "terminal_verifier" => terminal)
     end
     coverage_request = get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
     completeness_request = get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
@@ -340,7 +515,11 @@ function main(specpath, outdir)
        (coverage_request == "1" && haskey(res, "f_completeness") &&
         !get(res["f_completeness"]["coverage"], "certified", false)) ||
        (completeness_request == "1" && haskey(res, "f_completeness") &&
-        !get(res["f_completeness"], "certified", false))
+        !get(res["f_completeness"], "certified", false)) ||
+       !braided_completeness_setting_valid ||
+       (request_braided_completeness &&
+        (!haskey(res, "braided_completeness") ||
+         !get(res["braided_completeness"], "certified", false)))
         return emit("UNRESOLVED")
     end
     emit("OK")

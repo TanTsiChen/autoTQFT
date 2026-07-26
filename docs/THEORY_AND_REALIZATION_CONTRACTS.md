@@ -429,33 +429,53 @@ braiding or a canonical ribbon structure may replace direct equations only via
 a theorem-application certificate whose applicability premises are checked.
 
 Pseudo-unitarity is a verified classification predicate (ADR 0011), distinct
-from and weaker than the full unitarizability of §4.2. The contract names two
-**gauge-invariant** exact predicates, evaluated *intrinsically*, without a
-supplied dagger structure or a solved existential: (i) the categorical dimension
-$|d_a|$ read from the associator bubble $[F^{a a^* a}_a]_{\mathbf 1,\mathbf 1}$
-equals the Frobenius–Perron dimension — tested through the gauge-invariant
-product $\mathrm{bubble}(a)\,\mathrm{bubble}(a^*)$, so the Frobenius–Schur
-$\pm1$ remains a legitimate invariant — and (ii) the **monodromy-modulus
-condition** $|R^{ab}_c\,R^{ba}_c| = 1$, a gauge-invariant NECESSARY condition
-for a unitary braiding (corrected 2026-07-24: the earlier name "the braiding is
-unitarisable" overstated what the test establishes). **Implementation status
-(2026-07-24): the IMPLEMENTED classification flag is predicate (i) alone**
-(`prototype/jl/src/Verify.jl`: pseudo_unitary ⇔ $|d_{cat}|=d_{FP}$ per label);
-predicate (ii) is a registered contract-level strengthening, pending
-implementation — this document must not claim it runs. Flag true ⇒ classified
-pseudo-unitary (the UMTC branch); flag false ⇒ classified non-unitary MTC
-(e.g. Yang–Lee) — a catalogue entry, never a rejection.
-This intrinsic pseudo-unitarity is strictly weaker than the §4.2 existential
-for the plain reason that NECESSITY is not EXISTENCE (corrected 2026-07-24: an
-earlier sentence attributed the gap to gauge-dependent reading — wrong, both
-quantities are genuinely gauge-invariant): the predicates are necessary
-conditions that neither construct nor certify a dagger structure, and that a
-unitary gauge exists — full unitarizability, the `EXISTS`
-`CompletionProblemSpec` of §4.2 — is a separate, stronger claim that is not
-discharged by these checks and remains an explicit recorded residual. The
-`UnitaryModularTensorCategoryProfile` (modular predicates plus a compatible
-proved unitary structure) is therefore the full-unitarizability profile above
-the pseudo-unitary classification.
+from and weaker than the full unitarizability of §4.2. For a simple object
+$a$, let
+
+\[
+ |a|^2 =
+ \frac{1}{
+   \mathrm{bubble}(a)\,\mathrm{bubble}(a^*)},
+ \qquad
+ \dim(\mathcal C)=\sum_a |a|^2 .
+\]
+
+The reciprocal product, not either individual bubble, is invariant under the
+full nonzero vertex-basis gauge group. The implemented exact predicate is the
+intrinsic global equality
+
+\[
+ \dim(\mathcal C)=\operatorname{FPdim}(\mathcal C)
+ =\sum_a \operatorname{FPdim}(a)^2 .
+\]
+
+It is not a per-object absolute-value comparison. When this equality holds,
+the pseudo-unitary fusion category has the canonical spherical structure with
+positive dimensions $\operatorname{FPdim}(a)$; on the braided branch the
+checker may therefore derive the canonical twist and modular data. A
+nondegenerate result is tagged `MTC_pseudounitary`, with the separate field
+`unitarizability=UNRESOLVED` unless a compatible unitary-structure certificate
+is supplied. This follows the pseudo-unitary/canonical-spherical theorem of
+[Etingof–Nikshych–Ostrik](https://arxiv.org/abs/math/0203060).
+
+When the equality fails, non-pseudo-unitarity disproves unitarizability, but
+the `(N,F,R)` contract alone contains no pivotal, spherical, or ribbon
+witness. The current checker therefore certifies only the braided rung and
+the exact Müger-center type
+(`nondegenerate_braided_nonunitary`,
+`degenerate_braided_nonunitary`, or `symmetric_nonunitary`). It MUST NOT emit
+`MTC_nonunitary` or derive gauge-dependent $S,T$ data until an explicit
+pivotal/spherical/ribbon contract and checker are supplied. Historical
+`MTC_nonunitary` labels require re-verification under that future contract.
+
+The gauge-invariant condition
+$|R^{ab}_cR^{ba}_c|=1$ is only a necessary diagnostic for a compatible unitary
+braiding; it is neither pseudo-unitarity nor a proof of unitarizability and is
+not part of the implemented flag. Full unitarizability remains the `EXISTS`
+`CompletionProblemSpec` of §4.2. Even when it exists, uniqueness does not prove
+existence; see [Reutter](https://arxiv.org/abs/1906.09710). The
+`UnitaryModularTensorCategoryProfile` is therefore strictly above
+`MTC_pseudounitary` and requires a compatible proved unitary structure.
 
 The ambiguous bare label `SuperModularCategoryProfile` is not released in v1.
 

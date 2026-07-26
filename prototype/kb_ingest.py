@@ -21,6 +21,7 @@ import sys
 from copy import deepcopy
 
 import jsonschema
+import classification_semantics as CS
 import kb_validity
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,17 @@ EVENTS = os.path.join(KB, "events.jsonl")
 # drifted one means code and canon disagree about the guarantee vocabulary: fail loudly).
 RULESET = "autotqft-rules@0.2"
 PREVIOUS_RULESET = "autotqft-rules@0.1"
+
+
+def _classification_from_verdict(row, profile):
+    asserted = row["verdict"]
+    effective = CS.effective_type(asserted, row)
+    out = {"type": effective, "profile": profile}
+    if effective != asserted:
+        out["detail"] = (
+            "historical asserted type %s lacks the structured evidence required "
+            "by the current profile contract" % asserted)
+    return out
 
 
 def _registry_current():
@@ -289,7 +301,8 @@ def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
                 if wits:
                     e["grades"]["strata_witnesses"] = wits
                 changed.append(e["id"])
-        elif r.get("kind") == "hexcert" and r.get("certified"):
+        elif (r.get("kind") == "hexcert" and r.get("certified") and
+              r.get("trust") in ("theorem", "witnessed")):
             m = _re.match(r"^solved_(FR_\d+_\d+_\d+_\d+)_(\d+)$", r.get("input", ""))
             if not m:
                 continue
@@ -299,8 +312,10 @@ def ingest_s2_certs(results_path, witness_dir=None, replay_path=None):
                      % (r["extracted"], r["method"]))
             if e is None or e.get("grades", {}).get("braiding_completeness") == grade:
                 continue
-            e.setdefault("grades", {})["braiding_completeness"] = grade
             w = wref(r["input"], "", r["input"] + "_hex.json")
+            if r.get("trust") == "witnessed" and not (w and w["replayed"]):
+                continue
+            e.setdefault("grades", {})["braiding_completeness"] = grade
             if w:
                 e["grades"]["braiding_completeness_witness"] = w
             changed.append(e["id"])
@@ -418,8 +433,13 @@ def ingest_families(gh_grades_path):
 
 
 def _make_twist_matcher():
-    """The optional closed-loop grade: derived twist fingerprint vs the ring's own DB twistfactors.
-    Returns None (production mode: no external data) unless ANYONWIKI_DIR is set (answer-key mode)."""
+    """Optional external T-candidate corroboration.
+
+    Exact internally derived phases are compared to admitted rational candidates
+    from the source decimals.  Numeric-only rows receive an explicitly legacy
+    tolerance grade.  Neither path proves source identity, S equality, or
+    categorical equivalence.
+    """
     if not os.environ.get("ANYONWIKI_DIR"):
         return None
     import db_anyonwiki as AW
@@ -428,19 +448,52 @@ def _make_twist_matcher():
     root = AW.corpus_dir()
     db_fps = {}
 
-    def matcher(ring, tw):
+    def matcher(ring, tw_exact=None, tw_numeric=None):
         if ring not in db_fps:
             try:
-                db_fps[ring] = [RJ._canon(x) for x in RT._db_structures(
-                    AW.parse_ring(os.path.join(root, "data", "FusionRings", ring)))]
-            except Exception:                              # noqa: BLE001
-                db_fps[ring] = []
+                parsed = AW.parse_ring(
+                    os.path.join(root, "data", "FusionRings", ring))
+                db_fps[ring] = {
+                    "exact": RJ._db_candidate_fps(parsed),
+                    "numeric": [RJ._canon(x)
+                                for x in RT._db_structures(parsed)],
+                    "n_source_rows": parsed.get("n_twist_rows", 0),
+                    "n_unadmitted_rows": len(
+                        parsed.get("twist_candidate_errors", [])),
+                    "source_error": None,
+                }
+            except Exception as exc:                       # noqa: BLE001
+                db_fps[ring] = {
+                    "exact": [], "numeric": [],
+                    "n_source_rows": 0, "n_unadmitted_rows": 0,
+                    "source_error": "%s: %s"
+                                    % (type(exc).__name__, exc),
+                }
         fps = db_fps[ring]
-        if not fps:
-            return "VERIFIED_NO_DB_DATA"
-        fp = RJ._canon(tw)
-        hit = any(len(d) == len(fp) and all(abs(a - b) < 1e-4 for a, b in zip(fp, d)) for d in fps)
-        return "ROUNDTRIP_CONFIRMED" if hit else "NONUNITARY_BEYOND_DB"
+        if fps["source_error"]:
+            return RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+        if fps["n_source_rows"] == 0:
+            return RJ.VERIFIED_NO_EXTERNAL_TWIST_DATA
+        if not fps["exact"]:
+            return RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+        if tw_exact is not None:
+            fp = RJ._canon_exact(tw_exact)
+            if fp in fps["exact"]:
+                return RJ.EXTERNAL_TWIST_CANDIDATE_MATCH
+            return (
+                RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+                if fps["n_unadmitted_rows"]
+                else RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH)
+        fp = RJ._canon(tw_numeric)
+        hit = any(len(d) == len(fp) and
+                  all(abs(a - b) < RJ.TOL for a, b in zip(fp, d))
+                  for d in fps["numeric"])
+        if hit:
+            return RJ.LEGACY_NUMERIC_TWIST_MATCH
+        return (
+            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+            if fps["n_unadmitted_rows"]
+            else RJ.LEGACY_NUMERIC_TWIST_MISMATCH)
     return matcher
 
 
@@ -564,7 +617,7 @@ def ingest_ring_result(result_path, specs_dir):
                     "schema": "kb-entry@v2", "id": "SOLVED:%s/1/R1" % ring, "phase": "debug",
                     "spine_id": None, "gauge_class": None,
                     "parent_id": pe["id"], "parent_payload_sha256": pe.get("payload_sha256", ""),
-                    "classification": {"type": row["verdict"], "profile": "modular@v1"},
+                    "classification": _classification_from_verdict(row, "modular@v1"),
                     "grades": {},
                     "window": _window("modular", "none",
                                       "Verify.verify_modular full-data ladder via ring_pipeline",
@@ -574,8 +627,14 @@ def ingest_ring_result(result_path, specs_dir):
                     "payload": pay, "payload_sha256": psha,
                 }
                 tw = row.get("twist_h")
+                derived = {}
                 if tw is not None:
-                    entry["derived"] = {"twist_h": tw}
+                    derived["twist_h"] = tw
+                if row.get("gauss") is not None:
+                    derived["gauss"] = row["gauss"]
+                derived.update(CS.explicit_profile_evidence(row))
+                if derived:
+                    entry["derived"] = derived
                 plan[cfn] = entry
                 changed.append(entry["id"])
     else:
@@ -686,7 +745,7 @@ def ingest_ring_result(result_path, specs_dir):
                 "id": "SOLVED:%s/%s/R%s" % (ring, fk, m), "phase": "debug",
                 "spine_id": None, "gauge_class": None,
                 "parent_id": pe["id"], "parent_payload_sha256": fsha,
-                "classification": {"type": row["verdict"], "profile": "modular@v1"},
+                "classification": _classification_from_verdict(row, "modular@v1"),
                 "grades": {},
                 "window": _window("modular", "none",
                                   "Solve.solve_hexagon (Singular over Q(zeta_N)) -> "
@@ -697,16 +756,32 @@ def ingest_ring_result(result_path, specs_dir):
                 "payload": pay, "payload_sha256": psha,
             }
             tw = row.get("twist_h")
+            tw_exact = row.get("twist_h_exact")
+            derived = {}
             if tw is not None:
-                entry["derived"] = {"twist_h": tw}
-                if matcher and row["verdict"] in ("UMTC", "MTC_nonunitary"):
-                    entry["grades"]["closed_loop"] = matcher(ring, tw)
+                derived["twist_h"] = tw
+            if matcher and (tw_exact is not None or tw is not None) and \
+                    CS.is_current_modular(entry["classification"]["type"]):
+                entry["grades"]["closed_loop"] = matcher(
+                    ring, tw_exact=tw_exact, tw_numeric=tw)
+            if row.get("gauss") is not None:
+                derived["gauss"] = row["gauss"]
+            derived.update(CS.explicit_profile_evidence(row))
+            if derived:
+                entry["derived"] = derived
             plan[cfile] = entry
             changed.append(entry["id"])
         # 4) inline S2: hexagon-completeness grades from the production chain (step 5)
         for hc in doc.get("hex_completeness", []):
-            if not hc.get("certified"):
-                continue                                   # honest lanes make no claim
+            if (not hc.get("certified") or
+                    hc.get("trust") not in ("theorem", "witnessed")):
+                continue
+            witness = _bound_run_witness(hc.get("witness"), result_path)
+            if hc.get("trust") == "witnessed":
+                replay = hc.get("replay")
+                if (witness is None or not isinstance(replay, dict) or
+                        replay.get("replayed") is not True):
+                    continue
             fn = "SOLVED__%s__%s.json" % (ring, hc["f_k"])
             e = plan.get(fn)
             if e is None:
@@ -719,11 +794,10 @@ def ingest_ring_result(result_path, specs_dir):
             if e.get("grades", {}).get("braiding_completeness") == grade:
                 continue
             e.setdefault("grades", {})["braiding_completeness"] = grade
-            w = hc.get("witness")
-            if isinstance(w, dict) and "file" in w:
+            if witness is not None:
                 e["grades"]["braiding_completeness_witness"] = {
-                    "file": w["file"], "sha256": w["sha256"],
-                    "replayed": False}                     # the replay STATION flips this, never ingest
+                    "file": witness["file"], "sha256": witness["sha256"],
+                    "replayed": True}
             if fn not in plan:
                 e.setdefault("history", []).append({"seq": None,
                                                     "changed": ["grades.braiding_completeness"],
@@ -814,6 +888,12 @@ def ingest_braidings(log_path, outdir):
         rtab = {}
         if os.path.exists(rspec_path):
             rtab = json.load(open(rspec_path)).get("R", {})
+        effective = CS.effective_type(ty)
+        classification = {"type": effective}
+        if effective != ty:
+            classification["detail"] = (
+                "retired log bridge asserted %s; current-profile re-verification "
+                "is required" % ty)
         entry = {
             "schema": "kb-entry@v1",
             "id": "SOLVED:%s/%s/R%d" % (ring, idx, k),
@@ -821,7 +901,7 @@ def ingest_braidings(log_path, outdir):
             "parent": pe["id"],
             "object": {"rank": pe["object"]["rank"], "labels": pe["object"]["labels"],
                        "unit": pe["object"]["unit"], "N": pe["object"]["N"], "R": rtab},
-            "classification": {"type": ty},
+            "classification": classification,
             "grades": {},
             "provenance": {"f_r_origin": "solver",
                            "source": pe["provenance"].get("source", {}),
@@ -832,8 +912,9 @@ def ingest_braidings(log_path, outdir):
         }
         if tw is not None:
             entry["derived"] = {"twist_h": tw}
-            if matcher and ty in ("UMTC", "MTC_nonunitary"):
-                entry["grades"]["closed_loop"] = matcher(ring, tw)
+            if matcher and CS.is_current_modular(effective):
+                entry["grades"]["closed_loop"] = matcher(
+                    ring, tw_numeric=tw)
         _save_entry(cid_file, entry)
         n_new += 1
         parents_touched.add(pe["id"])

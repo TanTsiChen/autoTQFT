@@ -17,7 +17,10 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane
   with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`,
   `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
-- `src/Enumerate.jl` — the L0 ring enumerator (docs/design/ring-enumerator.md): all multiplicity-free based rings of rank n, one canonical representative per isomorphism class, with Aut(N) and a deterministic-exhaustion certificate.
+- `src/Enumerate.jl` — the L0 ring enumerator (docs/design/ring-enumerator.md): proposes the exact
+  multiplicity-free rank-\(n\) list, one canonical representative per isomorphism class, with
+  Aut(N) and a deterministic complete-run record. Durable subtree artifacts and independent
+  cover replay are still required before the list is admitted as a released exhaustion result.
 - `src/Presolve.jl` — the W1 structural-elimination knife: exact, bijective solitary-linear-term eliminations (vdim-preserving) iterated to fixpoint over sparse monomials BEFORE any engine sees the system.
 - `src/MSolveEngine.jl` — msolve (F4 + FGLM rational parametrization) as an UNTRUSTED alternative 0-dim solver behind the same certify gates; pure subprocess + parse (`MSOLVE_BIN` env-located), all trust decisions stay in Solve.jl.
 - `src/SparsePoly.jl` — the replayer's minimal exact multivariate polynomial layer (own monomial order, division, S-polynomials, standard-monomial count); the witness replay chain touches no Groebner engine.

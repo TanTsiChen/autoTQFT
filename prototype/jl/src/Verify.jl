@@ -9,19 +9,155 @@ import JSON
 export verify_based_ring, verify_fusion_category, verify_braided, verify_modular
 
 const QQBAR = QQBarField()
-rebuild(x) = haskey(x, "rat") ? QQb(Nemo.QQ(x["rat"][1], x["rat"][2])) :
-                                qqbar_from(Vector{Int}(x["coeffs"]), x["re"], x["im"])
+const SPEC_FIELDS = Set([
+    "schema", "ring", "cat", "labels", "unit", "N", "F", "R",
+    "unrecognised", "multiplicity_free"])
 
-function load_spec(path)
+_is_json_integer(x) = x isa Integer && !(x isa Bool)
+_is_json_number(x) = x isa Real && !(x isa Bool) && isfinite(x)
+
+"""Canonical JSON rational syntax used for exact phase invariants."""
+function _rational_string(q)
+    p, d = numerator(q), denominator(q)
+    d == 1 ? string(p) : string(p) * "/" * string(d)
+end
+
+"""Exact phase h in [0,1) for a QQBar root of unity z = exp(2πih)."""
+function _root_of_unity_phase(z)
+    n, k = root_of_unity_as_args(z)
+    Nemo.QQ(k, n)
+end
+
+function _exact_fields(x, expected, what)
+    x isa AbstractDict || throw(ArgumentError("$what must be an object"))
+    actual = Set(keys(x))
+    actual == Set(expected) ||
+        throw(ArgumentError("$what has fields $(sort!(collect(actual))); expected $(sort!(collect(expected)))"))
+end
+
+function _machine_integer(x, what)
+    _is_json_integer(x) || throw(ArgumentError("$what must be an integer (booleans are not integers)"))
+    typemin(Int) <= x <= typemax(Int) ||
+        throw(ArgumentError("$what is outside the verifier's addressable integer range"))
+    Int(x)
+end
+
+function rebuild(x)
+    x isa AbstractDict || throw(ArgumentError("algebraic number must be an object"))
+    fields = Set(keys(x))
+    if fields == Set(["rat"])
+        rat = x["rat"]
+        rat isa AbstractVector && length(rat) == 2 ||
+            throw(ArgumentError("rational value must be {rat:[numerator,denominator]}"))
+        all(_is_json_integer, rat) ||
+            throw(ArgumentError("rational numerator and denominator must be integers (not booleans)"))
+        rat[2] != 0 || throw(ArgumentError("rational denominator must be nonzero"))
+        return QQb(Nemo.QQ(rat[1], rat[2]))
+    elseif fields == Set(["coeffs", "re", "im"])
+        raw = x["coeffs"]
+        raw isa AbstractVector && length(raw) >= 2 ||
+            throw(ArgumentError("algebraic polynomial must contain at least two coefficients"))
+        all(_is_json_integer, raw) ||
+            throw(ArgumentError("algebraic polynomial coefficients must be integers (not booleans)"))
+        raw[end] != 0 || throw(ArgumentError("algebraic polynomial has zero leading coefficient"))
+        _is_json_number(x["re"]) && _is_json_number(x["im"]) ||
+            throw(ArgumentError("algebraic root selector must contain finite real numbers"))
+        return qqbar_from(BigInt.(raw), x["re"], x["im"])
+    end
+    throw(ArgumentError(
+        "algebraic number must use exactly one of {rat} or {coeffs,re,im}"))
+end
+
+function _load_common(path, expected_schema)
     j = JSON.parsefile(path)
-    labels = String.(j["labels"]); unit = String(j["unit"])
+    _exact_fields(j, SPEC_FIELDS, "$expected_schema document")
+    j["schema"] == expected_schema ||
+        throw(ArgumentError("expected a $expected_schema document"))
+    j["ring"] isa String || throw(ArgumentError("ring must be a string"))
+    j["cat"] isa String || throw(ArgumentError("cat must be a string"))
+
+    raw_labels = j["labels"]
+    raw_labels isa AbstractVector && !isempty(raw_labels) ||
+        throw(ArgumentError("labels must be a non-empty array"))
+    all(x -> x isa String && !isempty(x) && !occursin("|", x), raw_labels) ||
+        throw(ArgumentError("every label must be a non-empty string without '|'"))
+    labels = Vector{String}(raw_labels)
+    length(Set(labels)) == length(labels) ||
+        throw(ArgumentError("basis labels must be unique"))
+    j["unit"] isa String || throw(ArgumentError("unit must be a string"))
+    unit = j["unit"]
+    unit in labels || throw(ArgumentError("unit must be one of the basis labels"))
+
+    raw_N = j["N"]
+    raw_N isa AbstractVector || throw(ArgumentError("N must be an array"))
     Nd = Dict{Tuple{String,String,String},Int}()
-    for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+    for t in raw_N
+        t isa AbstractVector && length(t) == 4 ||
+            throw(ArgumentError("fusion coefficient row is not a 4-tuple"))
+        all(x -> x isa String, t[1:3]) ||
+            throw(ArgumentError("fusion coefficient labels must be strings"))
+        key = (t[1], t[2], t[3])
+        all(x -> x in labels, key) ||
+            throw(ArgumentError("fusion coefficient $(join(key, '|')) uses a label outside the basis"))
+        haskey(Nd, key) && throw(ArgumentError("duplicate fusion coefficient $(join(key, '|'))"))
+        n = _machine_integer(t[4], "fusion multiplicity N[$(join(key, ','))]")
+        n >= 0 || throw(ArgumentError("fusion multiplicity N[$(join(key, ','))] must be nonnegative"))
+        Nd[key] = n
+    end
+
+    j["F"] isa AbstractDict || throw(ArgumentError("F must be an object"))
+    j["R"] isa AbstractDict || throw(ArgumentError("R must be an object"))
+    raw_unrecognised = j["unrecognised"]
+    raw_unrecognised isa AbstractVector && all(x -> x isa String, raw_unrecognised) ||
+        throw(ArgumentError("unrecognised must be an array of strings"))
+    j["multiplicity_free"] isa Bool ||
+        throw(ArgumentError("multiplicity_free must be a boolean"))
+    multiplicity_free = j["multiplicity_free"]
+    multiplicity_free && any(n > 1 for n in values(Nd)) &&
+        throw(ArgumentError(
+            "multiplicity_free=true contradicts a fusion coefficient greater than one"))
+    return j, labels, unit, Nd, Vector{String}(raw_unrecognised), multiplicity_free
+end
+
+function _load_spec_envelope(path)
+    j, labels, unit, Nd, unrecognised, multiplicity_free =
+        _load_common(path, "spec@v1")
     F = Dict{NTuple{6,String},QQBarFieldElem}()
-    for (k, x) in j["F"]; F[NTuple{6,String}(String.(split(k, "|")))] = rebuild(x); end
+    for (k, x) in j["F"]
+        p = split(k, "|")
+        length(p) == 6 || throw(ArgumentError("F-symbol key $k does not have 6 segments"))
+        all(a -> a in labels, p) ||
+            throw(ArgumentError("F-symbol key $k contains a label outside the basis"))
+        key = NTuple{6,String}(p)
+        haskey(F, key) && throw(ArgumentError("duplicate logical F-symbol key $k"))
+        F[key] = rebuild(x)
+    end
     R = Dict{NTuple{3,String},QQBarFieldElem}()
-    if haskey(j, "R"); for (k, x) in j["R"]; R[NTuple{3,String}(String.(split(k, "|")))] = rebuild(x); end; end
-    return labels, unit, Nd, F, R
+    for (k, x) in j["R"]
+        p = split(k, "|")
+        length(p) == 3 || throw(ArgumentError("R-symbol key $k does not have 3 segments"))
+        all(a -> a in labels, p) ||
+            throw(ArgumentError("R-symbol key $k contains a label outside the basis"))
+        key = NTuple{3,String}(p)
+        haskey(R, key) && throw(ArgumentError("duplicate logical R-symbol key $k"))
+        R[key] = rebuild(x)
+    end
+    return (data = (labels, unit, Nd, F, R),
+            unrecognised = unrecognised,
+            multiplicity_free = multiplicity_free)
+end
+
+load_spec(path) = _load_spec_envelope(path).data
+
+function _safe_load(loader, path)
+    try
+        return loader(path), nothing
+    catch e
+        # Verdict detail is persisted by the batch drivers. Keep the useful
+        # validation message, but never leak a machine-local absolute path.
+        msg = replace(sprint(showerror, e), path => basename(path))
+        return nothing, (:INPUT_INVALID, "invalid exact specification: " * msg)
+    end
 end
 
 # ---- Rung 0: based-ring axioms (faithful port of the Python BasedRingProfile@v1 checker). ----
@@ -30,12 +166,27 @@ end
 # included). The dual is DERIVED from the pairing (search proposes only N), so a broken pairing is a
 # DISPROVED here, not a missing input. Integer arithmetic throughout; first violated predicate reported.
 function verify_based_ring(labels, unit, Nd)
+    labels isa AbstractVector ||
+        return (:INPUT_INVALID, "based_ring/shape: labels must be an array")
     isempty(labels) && return (:INPUT_INVALID, "based_ring/shape: empty basis")
+    all(a -> a isa String && !isempty(a) && !occursin("|", a), labels) ||
+        return (:INPUT_INVALID,
+                "based_ring/shape: labels must be non-empty strings without '|'")
     length(Set(labels)) == length(labels) || return (:INPUT_INVALID, "based_ring/shape: duplicate basis labels")
+    unit isa String || return (:INPUT_INVALID, "based_ring/shape: unit must be a string")
     unit in labels || return (:INPUT_INVALID, "based_ring/shape: unit not in basis")
-    for ((a, b, c), n) in Nd
+    Nd isa AbstractDict ||
+        return (:INPUT_INVALID, "based_ring/shape: N must be a dictionary")
+    for (key, n) in Nd
+        key isa Tuple && length(key) == 3 && all(a -> a isa String, key) ||
+            return (:INPUT_INVALID,
+                    "based_ring/shape: every N key must be a triple of string labels")
+        a, b, c = key
         (a in labels && b in labels && c in labels) ||
             return (:INPUT_INVALID, "based_ring/index_closure: ($a,$b,$c) outside basis")
+        _is_json_integer(n) ||
+            return (:INPUT_INVALID,
+                    "based_ring/integrality: N[$a,$b,$c] must be an integer, not $(typeof(n))")
         n >= 0 || return (:INPUT_INVALID, "based_ring/integrality: N[$a,$b,$c]=$n < 0")
     end
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
@@ -97,30 +248,77 @@ end
 # checker (the embedding regression in jl/v2_checker_test.jl locks this).
 
 function load_spec_v2(path)
-    j = JSON.parsefile(path)
-    j["schema"] == "spec@v2" || error("not a spec@v2 document: $(get(j, "schema", "?"))")
-    labels = String.(j["labels"]); unit = String(j["unit"])
-    Nd = Dict{Tuple{String,String,String},Int}()
-    for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end
+    _load_spec_v2_envelope(path).data
+end
+
+function _canonical_index(s, key)
+    occursin(r"^[1-9][0-9]*$", s) ||
+        throw(ArgumentError(
+            "multiplicity index '$s' in key $key is not a canonical positive decimal integer"))
+    v = tryparse(Int, s)
+    v === nothing &&
+        throw(ArgumentError("multiplicity index '$s' in key $key is outside the addressable range"))
+    v
+end
+
+function _load_spec_v2_envelope(path)
+    j, labels, unit, Nd, unrecognised, multiplicity_free =
+        _load_common(path, "spec@v2")
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{NTuple{6,String},Dict{NTuple{4,Int},QQBarFieldElem}}()
     for (k, x) in j["F"]
-        p = String.(split(k, "|"))
-        get!(FM, NTuple{6,String}(p[1:6]), Dict{NTuple{4,Int},QQBarFieldElem}())[
-            NTuple{4,Int}(parse.(Int, p[7:10]))] = rebuild(x)
+        p = split(k, "|")
+        length(p) == 10 || throw(ArgumentError("F-symbol key $k does not have 10 segments"))
+        all(a -> a in labels, p[1:6]) ||
+            throw(ArgumentError("F-symbol key $k contains a label outside the basis"))
+        a, b, c, d, e, f = p[1:6]
+        idx = NTuple{4,Int}(_canonical_index(s, k) for s in p[7:10])
+        al, be, ga, de = idx
+        (al <= Nv(a, b, e) && be <= Nv(e, c, d) &&
+         ga <= Nv(b, c, f) && de <= Nv(a, f, d)) ||
+            throw(ArgumentError("F-symbol key $k has an out-of-range multiplicity index"))
+        block = get!(FM, NTuple{6,String}(p[1:6]),
+                     Dict{NTuple{4,Int},QQBarFieldElem}())
+        haskey(block, idx) && throw(ArgumentError("duplicate logical F-symbol key $k"))
+        block[idx] = rebuild(x)
     end
     RM = Dict{NTuple{3,String},Dict{NTuple{2,Int},QQBarFieldElem}}()
-    if haskey(j, "R")
-        for (k, x) in j["R"]
-            p = String.(split(k, "|"))
-            get!(RM, NTuple{3,String}(p[1:3]), Dict{NTuple{2,Int},QQBarFieldElem}())[
-                NTuple{2,Int}(parse.(Int, p[4:5]))] = rebuild(x)
-        end
+    for (k, x) in j["R"]
+        p = split(k, "|")
+        length(p) == 5 || throw(ArgumentError("R-symbol key $k does not have 5 segments"))
+        all(a -> a in labels, p[1:3]) ||
+            throw(ArgumentError("R-symbol key $k contains a label outside the basis"))
+        a, b, c = p[1:3]
+        idx = NTuple{2,Int}(_canonical_index(s, k) for s in p[4:5])
+        all(v -> v <= Nv(a, b, c), idx) ||
+            throw(ArgumentError("R-symbol key $k has an out-of-range multiplicity index"))
+        block = get!(RM, NTuple{3,String}(p[1:3]),
+                     Dict{NTuple{2,Int},QQBarFieldElem}())
+        haskey(block, idx) && throw(ArgumentError("duplicate logical R-symbol key $k"))
+        block[idx] = rebuild(x)
     end
-    labels, unit, Nd, FM, RM
+    return (data = (labels, unit, Nd, FM, RM),
+            unrecognised = unrecognised,
+            multiplicity_free = multiplicity_free)
+end
+
+function _v1_metadata_gate(envelope)
+    envelope.multiplicity_free ||
+        return (:UNSUPPORTED,
+                "spec@v1 declares matrix-valued/non-scalar data; use the spec@v2 profile")
+    isempty(envelope.unrecognised) ||
+        return (:INPUT_INCOMPLETE,
+                "exact specification has $(length(envelope.unrecognised)) unrecognised symbols")
+    nothing
 end
 
 function verify_fusion_category_v2(path)
-    labels, unit, Nd, FM, _ = load_spec_v2(path)
+    loaded, input_error = _safe_load(_load_spec_v2_envelope, path)
+    input_error === nothing || return input_error
+    isempty(loaded.unrecognised) ||
+        return (:INPUT_INCOMPLETE,
+                "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
+    labels, unit, Nd, FM, _ = loaded.data
     br = verify_based_ring(labels, unit, Nd)           # rung 0 handles N>1 natively
     br[1] == :PROVED || return br
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
@@ -138,13 +336,54 @@ function verify_fusion_category_v2(path)
         blk === nothing && return Z
         get(blk, (al, be, ga, de), Z)
     end
+    # Convention-fixed entries may be omitted, but a supplied redundant entry
+    # must agree exactly. Otherwise FMel would silently certify a different
+    # table from the one stated by the input.
+    for (base, blk) in FM
+        a, b, c, d, e, f = base
+        all(x in labels for x in base) ||
+            return (:INPUT_INVALID, "F-symbol key $(join(base, '|')) contains a label outside the basis")
+        for ((al, be, ga, de), value) in blk
+            (1 <= al <= Nv(a, b, e) && 1 <= be <= Nv(e, c, d) &&
+             1 <= ga <= Nv(b, c, f) && 1 <= de <= Nv(a, f, d)) ||
+                return (:INPUT_INVALID,
+                        "F-symbol $(join(base, '|'))|$al|$be|$ga|$de has an out-of-range index")
+            expected = !allowed(a, b, c, d, e, f) ? Z :
+                       a == unit ? ((e == b && f == d && be == ga) ? O : Z) :
+                       b == unit ? ((e == a && f == c && be == de) ? O : Z) :
+                       c == unit ? ((e == d && f == b && al == de) ? O : Z) : nothing
+            expected === nothing && continue
+            value == expected ||
+                return (:INPUT_INVALID,
+                        "redundant F-symbol $(join(base, '|'))|$al|$be|$ga|$de " *
+                        "contradicts its canonical value")
+        end
+    end
     nonunit = [x for x in labels if x != unit]
     for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
         allowed(a, b, c, d, e, f) || continue
-        need = Nv(a, b, e) * Nv(e, c, d) * Nv(b, c, f) * Nv(a, f, d)
         blk = get(FM, (a, b, c, d, e, f), nothing)
-        (blk === nothing || length(blk) < need) &&
-            return (:INPUT_INCOMPLETE, "missing F entries in block ($a|$b|$c|$d|$e|$f)")
+        blk === nothing &&
+            return (:INPUT_INCOMPLETE, "missing F block ($a|$b|$c|$d|$e|$f)")
+        for al in 1:Nv(a, b, e), be in 1:Nv(e, c, d),
+            ga in 1:Nv(b, c, f), de in 1:Nv(a, f, d)
+            haskey(blk, (al, be, ga, de)) ||
+                return (:INPUT_INCOMPLETE,
+                        "missing F entry ($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
+        end
+    end
+    # Rigidity is not implied by pentagon plus invertible associator blocks.
+    # With the simple-unit pairing already certified at rung 0, the standard
+    # skeletal rigidity criterion is the non-vanishing of the unit-to-unit
+    # bubble entry [F^{a,a*,a}_a]_{(1,1,1),(1,1,1)} for every simple a.
+    for a in labels
+        a == unit && continue
+        duals = [b for b in labels if Nv(a, b, unit) == 1]
+        length(duals) == 1 ||
+            return (:DISPROVED, "rigidity: $a does not have a unique simple dual")
+        da = only(duals)
+        iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
+            return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
     # M1 lift: the FULL associator matrix (rows (e,al,be), cols (f,ga,de)) invertible
     for a in labels, b in labels, c in labels, d in labels
@@ -192,15 +431,47 @@ function verify_fusion_category_v2(path)
 end
 
 function verify_fusion_category(path)
-    labels, unit, Nd, Ftab, _ = load_spec(path)
+    loaded, input_error = _safe_load(_load_spec_envelope, path)
+    input_error === nothing || return input_error
+    metadata_error = _v1_metadata_gate(loaded)
+    metadata_error === nothing || return metadata_error
+    labels, unit, Nd, Ftab, _ = loaded.data
     br = verify_based_ring(labels, unit, Nd)           # the ladder: rung 0 before the pentagon rung
     br[1] == :PROVED || return br
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED, "scalar spec@v1 checker does not support fusion multiplicity N>1")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
+    # The compact table omits convention-fixed unit-leg and forbidden entries.
+    # If one is supplied redundantly, require exact agreement rather than
+    # silently replacing it inside FK.
+    for (key, value) in Ftab
+        a, b, c, d, e, f = key
+        all(x in labels for x in key) ||
+            return (:INPUT_INVALID, "F-symbol key $(join(key, '|')) contains a label outside the basis")
+        expected = !allowed(a, b, c, d, e, f) ? Z :
+                   a == unit ? ((e == b && f == d) ? O : Z) :
+                   b == unit ? ((e == a && f == c) ? O : Z) :
+                   c == unit ? ((e == d && f == b) ? O : Z) : nothing
+        expected === nothing && continue
+        value == expected ||
+            return (:INPUT_INVALID,
+                    "redundant F-symbol $(join(key, '|')) contradicts its canonical value")
+    end
     nonunit = [x for x in labels if x != unit]
     for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
         allowed(a, b, c, d, e, f) || continue
         haskey(Ftab, (a, b, c, d, e, f)) || return (:INPUT_INCOMPLETE, "missing F-symbol ($a|$b|$c|$d|$e|$f)")
+    end
+    # A pentagon solution with a vanishing duality bubble is a semisimple
+    # monoidal presentation, not a rigid fusion-category presentation.
+    for a in labels
+        a == unit && continue
+        duals = [b for b in labels if Nc(a, b, unit)]
+        length(duals) == 1 ||
+            return (:DISPROVED, "rigidity: $a does not have a unique simple dual")
+        iszero(FK(a, only(duals), a, a, unit, unit)) &&
+            return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
     # M1: associator non-degeneracy -- every F-matrix [F^{abc}_d]_{e,f} must be INVERTIBLE (a
     # degenerate pentagon solution with vanishing blocks is NOT a fusion category; the Python checker
@@ -236,8 +507,24 @@ function verify_braided(path)
     labels, unit, Nd, Ftab, Rtab = load_spec(path)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
+    for a in labels, b in labels, c in labels
+        get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0) ||
+            return (:DISPROVED,
+                    "braided commutativity: N[$a,$b,$c]=$(get(Nd,(a,b,c),0)) != " *
+                    "N[$b,$a,$c]=$(get(Nd,(b,a,c),0))")
+    end
     R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
     Rinv(a, b, c) = (v = R(a, b, c); iszero(v) ? Z : O / v)
+    for (key, value) in Rtab
+        a, b, c = key
+        all(x in labels for x in key) ||
+            return (:INPUT_INVALID, "R-symbol key $(join(key, '|')) contains a label outside the basis")
+        expected = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : nothing
+        expected === nothing && continue
+        value == expected ||
+            return (:INPUT_INVALID,
+                    "redundant R-symbol $(join(key, '|')) contradicts its canonical value")
+    end
     nonunit = [x for x in labels if x != unit]
     for a in nonunit, b in nonunit, c in labels
         Nc(a, b, c) || continue
@@ -265,7 +552,7 @@ function verify_braided(path)
 end
 
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."
-function perron_dims(labels, Nd)
+function perron_dims(labels, unit, Nd)
     Zx, _ = polynomial_ring(Nemo.ZZ, "x")
     n = length(labels)
     d = Dict{String,QQBarFieldElem}()
@@ -278,17 +565,36 @@ function perron_dims(labels, Nd)
         isempty(reals) && return nothing
         d[a] = maximum(reals)
     end
-    du = d[labels[findfirst(==("1"), labels)]]   # d_unit; unit is "1"
+    du = d[unit]
     return Dict(a => d[a] / du for a in labels)
 end
 
-# ---- The modular-rung CLASSIFIER (ADR 0011). Returns a TYPE tag, not a UMTC yes/no. `DISPROVED`
+# ---- The modular-rung CLASSIFIER (ADR 0011). Returns a TYPE tag, not a yes/no. `DISPROVED`
 # is reserved for INCONSISTENT data (fails a universal axiom); every self-consistent object is
-# classified in the lattice  fusion -> braided -> {symmetric | pre-modular | modular}  x  {unitary |
-# non-unitary}. The unitary flag is pseudo-unitarity (d_cat == d_FP), a gauge-invariant criterion.
+# classified in the lattice fusion -> braided -> {symmetric | pre-modular | modular}, together
+# with the gauge-invariant pseudo-unitarity predicate
+# dim(C) == FPdim(C). Pseudo-unitarity is not a
+# proof of existence of a compatible positive dagger structure, so this verifier never promotes
+# it to a UnitaryModularTensorCategoryProfile claim.
 function verify_modular(path)
-    labels, unit, Nd, Ftab, Rtab = load_spec(path)
+    loaded, input_error = _safe_load(_load_spec_envelope, path)
+    input_error === nothing || return input_error
+    metadata_error = _v1_metadata_gate(loaded)
+    metadata_error === nothing || return metadata_error
+    labels, unit, Nd, Ftab, Rtab = loaded.data
     n = length(labels)
+    # Verify the complete lower rung before deriving any dimensions or modular
+    # data. An invalid presentation must not be masked by a pre-check failure.
+    # Rank one has a unique trivial braiding even though its compact R table is
+    # empty; for higher rank an empty R table means only fusion data was supplied.
+    has_nonunit = any(a != unit for a in labels)
+    if isempty(Rtab) && has_nonunit
+        pv = verify_fusion_category(path)
+        pv[1] == :PROVED || return pv
+    else
+        br = verify_braided(path)
+        br[1] == :PROVED || return br
+    end
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     Nv(a, b, c) = QQb(get(Nd, (a, b, c), 0))
     FK, _, Z, O = fk_closure(labels, unit, Nc, Ftab)
@@ -297,88 +603,166 @@ function verify_modular(path)
         st = [b for b in labels if get(Nd, (a, b, unit), 0) == 1]
         dual[a] = length(st) == 1 ? st[1] : a
     end
-    dFP = perron_dims(labels, Nd)
+    dFP = perron_dims(labels, unit, Nd)
     dFP === nothing && return (:UNRESOLVED, "no positive Perron eigenvector")
-    # CATEGORICAL (pivotal) dims d_cat[a] = 1 / [F^{a a* a}_a]_{1,1} -- NOT Frobenius-Perron. These
-    # carry the ribbon/modular data; d_cat == d_FP iff the category is pseudo-unitary. (Using FP for a
-    # non-unitary category gives |theta| != 1, a FALSE Vafa violation -- the bug that motivated ADR 0011.)
+    # The individual reciprocal bubble 1/F^{a,a*,a}_a is NOT gauge invariant
+    # when a != a*: a general vertex-basis change rescales the a and a*
+    # bubbles inversely. The gauge-invariant squared norm is their reciprocal
+    # product. Pseudo-unitarity is DEFINED by equality of global and FP
+    # dimensions, not by an arbitrary presented pivotal dimension.
     bub = Dict(a => FK(a, dual[a], a, a, unit, unit) for a in labels)
-    any(iszero(bub[a]) for a in labels) && return (:UNRESOLVED, "degenerate F-bubble")
-    dcat = Dict(a => O / bub[a] for a in labels)                     # 1/bubble = nu_a * d_a (FS-signed)
-    # Pseudo-unitary iff |categorical dim| == FP dim -- compared as |d_cat|^2 = d_cat*conj(d_cat) ==
-    # d_FP^2, robust BOTH to the Frobenius-Schur sign nu_a = +-1 (1/bubble carries it) AND to a complex
-    # bubble from a non-spherical pivotal (where d_cat is genuinely complex; d_cat^2 would then wrongly
-    # fail). When pseudo-unitary the TRUE dims are the FP ones (positive), used for twist/S/c: 1/bubble's
-    # FS sign would flip theta (semion i -> -i, c=1 -> -1). Only a genuine non-pseudo-unitary category
-    # uses the categorical dims.
-    pseudo_unitary = all(dcat[a] * conj(dcat[a]) == dFP[a]^2 for a in labels)
-    d = pseudo_unitary ? dFP : dcat
+    any(iszero(bub[a]) for a in labels) &&
+        return (:DISPROVED, "rigidity: zero F-bubble")
+    norm2 = Dict(a => O / (bub[a] * bub[dual[a]]) for a in labels)
+    all(isreal(norm2[a]) && norm2[a] > 0 for a in labels) ||
+        return (:UNRESOLVED,
+                "the reconstructed simple-object squared norms are not positive real; " *
+                "the declared F convention is insufficient for this profile")
+    global_dim = sum(norm2[a] for a in labels)
+    fp_global_dim = sum(dFP[a]^2 for a in labels)
+    pseudo_unitary = global_dim == fp_global_dim
     su(tag) = pseudo_unitary ? tag : Symbol(string(tag) * "_nonunitary")
+    base_data = Dict{String,Any}(
+        "rank" => n,
+        "pseudo_unitary" => pseudo_unitary,
+        "unitarizability" => pseudo_unitary ? "UNRESOLVED" :
+                                                "DISPROVED_BY_NON_PSEUDOUNITARITY",
+        "spherical_structure" => pseudo_unitary ? "PROVED" : "NOT_SUPPLIED",
+        "spherical_structure_origin" => pseudo_unitary ?
+            "canonical_from_pseudounitarity" : "none",
+        "global_dimension" => string(global_dim),
+        "fp_global_dimension" => string(fp_global_dim))
 
     # ---- fusion rung: no braiding data -> a fusion category (not braided) ----
-    if isempty(Rtab)
-        pv = verify_fusion_category(path)
-        pv[1] == :PROVED || return pv
-        return (su(:fusion), "rank=$n fusion category (no braiding data); pseudo_unitary=$pseudo_unitary")
+    if isempty(Rtab) && has_nonunit
+        return (su(:fusion),
+                "rank=$n fusion category (no braiding data); " *
+                "pseudo_unitary=$pseudo_unitary; full unitarizability " *
+                (pseudo_unitary ? "unresolved" : "excluded by non-pseudo-unitarity"),
+                base_data)
     end
 
-    # ---- braided rung: pentagon + hexagon ----
-    br = verify_braided(path)
-    br[1] == :PROVED || return br
+    # ---- braided rung: pentagon + hexagon already verified above ----
     R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
+    transparent = [
+        a for a in labels
+        if all(!Nc(a, b, c) || isone(R(a, b, c) * R(b, a, c))
+               for b in labels, c in labels)
+    ]
+    center_kind = length(transparent) == 1 && only(transparent) == unit ? "trivial" :
+                  length(transparent) == n ? "symmetric" : "nontrivial"
+    merge!(base_data, Dict{String,Any}(
+        "muger_center_simple_labels" => transparent,
+        "muger_center_kind" => center_kind,
+        "ribbon_structure" => pseudo_unitary ? "PROVED" : "NOT_SUPPLIED",
+        "ribbon_structure_origin" => pseudo_unitary ?
+            "canonical_spherical_structure_plus_braiding" : "none"))
+
+    # The N/F/R contract contains no pivotal, spherical, or ribbon witness.
+    # For a pseudo-unitary fusion category ENO's canonical spherical structure
+    # supplies that missing structure and makes the trace formulas below
+    # meaningful. Outside the pseudo-unitary branch, N/F/R alone certifies the
+    # braided and Müger-centre rungs, but not an MTC or modular data.
+    if !pseudo_unitary
+        tag = center_kind == "trivial" ? :nondegenerate_braided_nonunitary :
+              center_kind == "symmetric" ? :symmetric_nonunitary :
+                                           :degenerate_braided_nonunitary
+        return (tag,
+                "rank=$n braided fusion category; Müger center=$center_kind; " *
+                "non-pseudo-unitary, so unitarizability is excluded; " *
+                "no pivotal/spherical/ribbon witness was supplied, hence no MTC claim",
+                base_data)
+    end
+
+    # On the pseudo-unitary branch the canonical spherical dimensions are the
+    # positive Frobenius-Perron dimensions.
+    d = dFP
     theta = Dict(a => (sum(Nv(a, a, c) * d[c] * R(a, a, c) for c in labels) / d[a]) for a in labels)
-    # a braided category whose (categorical) twist is not a root of unity is braided-but-not-ribbon
-    # (a non-spherical pivotal): a valid TYPE, NOT an inconsistency.
+    # Failure of the derived canonical twist to have finite order cannot refute
+    # the already-proved braided category. It signals a convention/checker
+    # mismatch in this stronger derived profile and therefore fails closed.
     all(is_root_of_unity(theta[a]) for a in labels) ||
-        return (:braided_nonribbon, "rank=$n braided; twist not a root of unity (non-spherical pivotal)")
+        return (:UNRESOLVED,
+                "pseudo-unitary braided category proved, but the reconstructed " *
+                "canonical twist was not certified as finite order",
+                merge(base_data, Dict("lower_rung" => "braided_pseudounitary")))
 
     D2 = sum(d[a]^2 for a in labels); Dtot = sqrt(D2)
-    iszero(Dtot) && return (:UNRESOLVED, "total quantum dimension D^2 = 0 (degenerate / non-spherical pivotal)")
+    iszero(Dtot) &&
+        return (:UNRESOLVED, "canonical total quantum dimension D^2 = 0", base_data)
     Sij(a, b) = sum(Nv(dual[a], b, c) * theta[c] / (theta[a] * theta[b]) * d[c] for c in labels) / Dtot
     S = matrix(QQBAR, [Sij(labels[i], labels[j]) for i in 1:n, j in 1:n])
     Cmat = matrix(QQBAR, [labels[j] == dual[labels[i]] ? O : Z for i in 1:n, j in 1:n])
     Tv = [theta[labels[i]] for i in 1:n]
     cc = sum(d[a]^2 * theta[a] for a in labels) / Dtot               # e^{2πic/8} (Gauss sum)
-    # the DERIVED S/T signature: the twist multiset h_a = arg(theta_a)/2pi mod 1 (numeric), emitted as a
-    # STRUCTURED field for the closed-loop round-trip (ADR 0012: cross-stack data is a defined structure,
-    # never a prose string the other stack must re-parse) -- does the derived S/T reproduce the DB's S/T?
-    twh = sort([mod(angle(cnum(theta[a])) / (2 * pi), 1.0) for a in labels])
-    braided_data = Dict{String,Any}("rank" => n, "twist_h" => twh, "pseudo_unitary" => pseudo_unitary)
+    # Exact root-of-unity phases are available directly from Calcium.  Preserve
+    # both the label-indexed T data and its sorted relabelling-invariant
+    # fingerprint as canonical rational strings.  `twist_h` remains a numeric
+    # compatibility/display field for verdicts@v1; no scientific equality or
+    # catalogue identity decision may depend on it.
+    twist_phase = Dict(a => _root_of_unity_phase(theta[a]) for a in labels)
+    twist_h_exact = sort(collect(values(twist_phase)))
+    twist_h_by_label_exact = Dict(
+        a => _rational_string(twist_phase[a]) for a in labels)
+    braided_data = merge(copy(base_data), Dict{String,Any}(
+        "twist_h" => Float64.(twist_h_exact),
+        "twist_h_exact" => _rational_string.(twist_h_exact),
+        "twist_h_by_label_exact" => twist_h_by_label_exact))
 
-    # ---- pre-modular (S degenerate): distinguish symmetric (trivial monodromy) ----
-    if iszero(det(S))
-        symmetric = all(!Nc(a, b, c) ? true : isone(R(a, b, c) * R(b, a, c))
-                        for a in labels, b in labels, c in labels)
-        return (su(symmetric ? :symmetric : :premodular),
-                "rank=$n $(symmetric ? "symmetric" : "pre-modular") (S degenerate); pseudo_unitary=$pseudo_unitary",
+    # Müger degeneracy is checked directly from the exact double braiding; the
+    # derived S determinant is an independent consistency check, not the sole
+    # classification oracle.
+    s_degenerate = iszero(det(S))
+    center_degenerate = center_kind != "trivial"
+    s_degenerate == center_degenerate ||
+        return (:UNRESOLVED,
+                "direct Müger-center and reconstructed S-determinant tests disagree",
+                merge(braided_data, Dict("lower_rung" => "braided_pseudounitary")))
+    if center_degenerate
+        symmetric = center_kind == "symmetric"
+        return (symmetric ? :symmetric : :premodular,
+                "rank=$n $(symmetric ? "symmetric" : "pre-modular") " *
+                "(nontrivial Müger center); pseudo_unitary=true; " *
+                "full unitarizability unresolved",
                 braided_data)
     end
     # ---- modular consistency: S symmetric, S^2 = C, (ST)^3 = cc S^2, |Gauss|=1 ----
-    # SEMANTICS (ADR 0011, corrected 2026-07-20): these are the DEFINING identities of MODULARITY,
-    # NOT universal consistency axioms.  This block is reached ONLY after `verify_braided` PROVED,
-    # so the braided data is already exactly self-consistent (hexagons hold) -- a failure here means
-    # the object is NON-MODULAR, never INCONSISTENT.  Issuing DISPROVED was a false negative (caught
-    # on FR_7_1_2_11: hexagons to 1e-50, yet S^2 != C by O(1)).  The structural cause is a
-    # NON-SPHERICAL pivotal: on a non-self-dual object the categorical dim d_cat[a] can be complex
-    # with d_cat[a] != d_cat[a*], so the naive S-formula is not the true (spherical) modular S.
-    # We CLASSIFY (honest type + evidence), reserving DISPROVED for genuinely inconsistent data.
-    spherical = all(d[a] == d[dual[a]] for a in labels)      # spherical <=> d_a = d_{a*}
+    # These identities cross-check the canonical spherical/ribbon derivation.
+    # Their failure cannot refute the lower braided category and, after direct
+    # triviality of the Müger center has been proved, is treated as an
+    # unresolved verifier/convention defect rather than a new mathematical
+    # "non-modular" type.
     ST = S * diagonal_matrix(Tv)
     s_sym = (S == transpose(S)); s2c = (S * S == Cmat)
     st3 = (ST * ST * ST == cc * (S * S)); gok = iszero(cc * conj(cc) - O)
     if !(s_sym && s2c && st3 && gok)
         why = !s_sym ? "S not symmetric" : !s2c ? "S^2 != charge conjugation" :
               !st3 ? "(ST)^3 != e^{2πic/8} S^2" : "|Gauss| != 1"
-        tag = spherical ? :nonmodular : :braided_nonspherical
-        return (su(tag),
-                "rank=$n self-consistent braided (hexagons hold) but NON-MODULAR " *
-                "($(spherical ? "spherical" : "non-spherical pivotal: d_a != d_{a*}"); $why); " *
-                "pseudo_unitary=$pseudo_unitary",
-                braided_data)
+        return (:UNRESOLVED,
+                "pseudo-unitary nondegenerate braided category proved, but the " *
+                "reconstructed canonical modular data failed an internal identity: $why",
+                merge(braided_data,
+                      Dict("lower_rung" => "nondegenerate_braided_pseudounitary")))
     end
+    # A numeric complex pair is retained for plots and legacy reports, while
+    # the scientific invariant is the exact root-of-unity phase.  Failure to
+    # establish finite order cannot be replaced by a floating argument.
+    is_root_of_unity(cc) ||
+        return (:UNRESOLVED,
+                "the exact modular identities hold, but the Gauss anomaly was " *
+                "not certified as a root of unity",
+                merge(braided_data,
+                      Dict("lower_rung" => "nondegenerate_braided_pseudounitary")))
+    gauss_phase = _root_of_unity_phase(cc)
+    central_charge_mod_8 = 8 * gauss_phase
     gz = cnum(cc)
-    return (pseudo_unitary ? :UMTC : :MTC_nonunitary,               # unitary MTC = UMTC (v1 terminal)
-            "rank=$n e^{2πic/8}=$(cc) unitary=$pseudo_unitary",
-            merge(braided_data, Dict{String,Any}("gauss" => [real(gz), imag(gz)])))
+    return (:MTC_pseudounitary,
+            "rank=$n e^{2πic/8}=$(cc) pseudo_unitary=true; " *
+            "full unitarizability unresolved",
+            merge(braided_data, Dict{String,Any}(
+                "gauss" => [real(gz), imag(gz)],
+                "gauss_phase_exact" => _rational_string(gauss_phase),
+                "central_charge_mod_8_exact" =>
+                    _rational_string(central_charge_mod_8))))
 end
 end

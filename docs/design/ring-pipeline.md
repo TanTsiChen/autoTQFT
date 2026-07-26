@@ -21,8 +21,10 @@ One typed intake, three producers:
 
 A producer's only obligation is to emit a valid, possibly **partial-layer** `spec@v1` (any of
 `N` / `N+F` / `N+F+R` / object-level `S,T`) with a source stamp. Schema validation is the first
-door: malformed input bounces as `INPUT_INVALID` and never enters the chain. Early R3 identity
-dedup: the same object arriving from several producers is processed once.
+door: malformed input bounces as `INPUT_INVALID` and never enters the chain. Source-local rows
+remain distinct at intake. A rank-plus-signature or T-fingerprint collision is not an object
+identity proof. Processing may cache byte-identical inputs, but scientific R3 dedup happens only
+after reconstruction, using a versioned exact spine and a certified equivalence witness.
 
 ## The chain (verify-first, propose/verify at every layer)
 
@@ -34,20 +36,27 @@ verify the PRESENT layers                      <- nothing is trusted, layer 0 in
   N        : rung-0 based-ring axioms (unit, pairing/duality, associativity, Frobenius)
   +F       : pentagon + M1 associator invertibility
   +R       : both hexagons
-  S,T only : modular-data admissibility (no F/R to check yet)
+  exact S,T only : modular-data admissibility (no F/R to check yet)
+  decimal/signature row : preserve the source row; propose exact candidates or stay unresolved
   any present layer fails -> intake-DISPROVED (see verdict semantics)
   |
   v
 solve the MISSING layers, certifying each proposal before the next layer solves
   no F : pentagon solver  -> checker certifies every candidate F   -> R4 completeness certificate
   no R : hexagon solver (per certified F) -> checker certifies every R -> classifier (type lattice)
-  S,T only : Verlinde -> N -> the two solves above -> ROUND-TRIP: derived S/T must match the input
+  exact S,T only : Verlinde -> N -> the two solves above -> ROUND-TRIP: derived S/T must match input
+  decimal/signature row : candidate comparisons are corroboration only; never an identity edge
   (the solvers themselves are fail-closed: they refuse an N the rung-0 checker has not passed)
   |
   v
-tail: classifier verdicts -> R4 -> R3 (gauge-class kernel invariants -> spine dedup)
+tail: classifier verdicts -> R4 -> R3 (exact joint F/R quotient -> versioned spine dedup)
       -> R5 characterization -> KB ingest (intent-event-first) -> ledger/report refresh
 ```
+
+The historical external “union” grouped source rows by rank and twist/signature fingerprints.
+That is useful calibration, but it is not the tail's R3 operation. The current external-source
+gate therefore requires lossless row enumeration, pinned provenance, and explicit source-row to
+reconstructed-spine mappings before it can make an object-level union claim.
 
 ## Verdict semantics (two very different "negatives")
 
@@ -119,6 +128,29 @@ remain nonzero on that stratum. Every surviving child solves the **full chart id
 localized reduced ideal with a bidirectionally replayed elimination trace). Generator cores may
 prune an empty child but never enumerate a nonempty one. Exact tables are checker-certified and
 then quotient-deduplicated across charts and fusion-ring automorphisms with explicit witnesses.
+
+### Braided completeness: raw hexagon solutions are not catalogue entries
+
+For one displayed F-table, an admitted hexagon count proves that every raw R-table in that
+presentation was extracted. It does not quotient the residual vertex gauge that preserves that
+F-table, and it does not identify pairs related by a fusion-ring automorphism carrying one
+F-representative to another. Global braided completeness is therefore the conjunction of:
+
+1. certified global F completeness;
+2. an admitted exact raw-solution count for every certified F-table;
+3. a terminal exact classifier verdict for every retained `(F,R)` pair; and
+4. an exhaustive joint `Aut(N) semidirect Gauge` quotient over all pairs.
+
+The joint character matrix uses the checker convention
+`F' = F u_ab^e u_ec^d/(u_bc^f u_af^d)` and
+`R' = R u_ab^c/u_ba^c`, bound in artifacts as
+`equivalence@v1-joint-fr-gauge@2`. The strict test mode is
+`AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS=1`; an open parent, raw count, verifier row, automorphism
+image, or joint quotient makes the ring `UNRESOLVED`.
+
+The relative R sign was reversed in the historical spine implementation. F-only spines remain
+valid, but all pre-correction R-spines and their relation edges are quarantined and must be
+reminted before braided identity or entry-level coverage can be claimed.
 
 Until a positive-completeness ruleset is released, KB ingest retains R4 only as
 `grades.slice_completeness`; it must not populate the global completeness grade or a witnessed
@@ -293,16 +325,23 @@ wave stopped fail-closed without harvest. Exact positive F-symbol evidence later
 historical `R6_013` NOCAT assertion. An independently reconstructed tensor-closed
 `Rep(D(S3))` subcategory likewise invalidated `R6_015`. The append-only validity registry
 preserves both objects and binds their current `INVALIDATED` states to the exact positive evidence
-bytes.
+bytes. A later e52 no-ingest audit produced 24 exact `R6_026` F-tables before its downstream
+R4-completeness phase crossed the soft 8 GiB memory envelope and was recorded as `MEM_BUDGET`;
+all 24 passed the independent fusion-category verifier. One
+canonical exact table is retained as regression evidence and binds a third invalidation event.
+The unfinished count or quotient cannot weaken this existential counterexample.
 
-`c4_nocat_v2` therefore fixes a disjoint partition: 22 active ring/spec/N-payload identities and
-two exact validity-event-bound exclusions. `ops launch nocat` scrubs ambient solver and
+The corrected `c4_nocat_v2` therefore fixes a disjoint partition: 21 active
+ring/spec/N-payload identities and three exact validity-event-bound exclusions. `ops launch nocat`
+scrubs ambient solver and
 diagnostic variables, pins Julia and BLAS/OpenMP to one thread, snapshots `HEAD`, and runs with
-ingestion disabled. Harvest is refused unless the active 22 artifacts are present exactly once,
-every witness hash, global pivot manifest, and N payload passes validation, both excluded targets
-are still bound to their current validity events, and the partition equals the historical NOCAT
-set. Only then may the single writer append rules@0.2 and upgrade the 22 active entries. Resume
-uses the same snapshot and run directory.
+ingestion disabled. Harvest is refused unless the active 21 artifacts are present exactly once,
+every witness hash, global pivot manifest, and N payload passes validation, all three excluded
+targets are still bound to their current validity events, and the partition equals the historical
+NOCAT set. Only then may the single writer append rules@0.2 and upgrade the 21 active entries.
+Resume uses the same snapshot and run directory. The already-running e52 snapshot still treats
+`R6_026` as active, so its whole-set barrier is permanently red; it may yield audit evidence but
+cannot be harvested.
 
 ## Exact-theory reference-machine pressure profile
 

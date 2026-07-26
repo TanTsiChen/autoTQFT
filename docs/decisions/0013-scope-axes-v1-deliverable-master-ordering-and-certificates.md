@@ -1,12 +1,22 @@
 # 0013 — Ultimate scope as three axes; v1 = a certified-complete classification; master ordering: theory-complete (multiplicity included) → realization → demand-pulled extensions; E4 via single-field certificates
 
 **Status:** accepted
+The scope axes and master ordering stand. The historical “Stage-A 83/83
+unitary round-trips,” unqualified rank-≤6 certified-completeness premise, and use of a
+modular-data fingerprint as a model-to-theory identifier are superseded in
+strength by ADR 0017, ADR 0018, and the 2026-07-25 theory audit. They are calibration or
+candidate-correspondence results until compatible unitary witnesses, replayed
+L0 exhaustion, global F/R coverage and quotient certificates, and exact
+source/object mapping are present. Under ADR 0018, every completeness claim is
+relative to an explicit rank-by-multiplicity window; no finite multiplicity cap
+is a permanent boundary.
 **Date:** 2026-07-19
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (terminal object; lattice = primary realization), [0005](0005-realization-production-topology.md) (realization topology; object-spined KB), [0006](0006-verification-engine.md) (propose/verify; no external-DB dependency), [0007](0007-discovery-engine.md) (**two coupled loops: TQFT objects first, then realizations** — this ADR confirms that order), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions; E-ladder bars), [0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) (closed loop), [0011](0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) (classifier; scope hierarchy; Julia engine), [0012](0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md) (exact core; structured contracts)
 
 ## Context
 
-The classifier (0011), the Stage-A closed loop (83/83 unitary round-trips), and the Singular-native
+The classifier (0011), the historical Stage-A T-fingerprint calibration (83/83 rows under its
+then-current labels), and the Singular-native
 solver (Fibonacci + Ising solved from N alone, all checker-certified) are now demonstrated facts, and
 the trust question was sharpened ("the arithmetic frontier lives in C" — FLINT/Antic/Calcium/Singular;
 Hecke's high-level number-field algorithms are the Julia-native exception). On that evidence the
@@ -38,22 +48,31 @@ release is a point in the product of the three axes; the axes advance independen
 
 ### D2 — The v1 terminal deliverable is a certified-complete classification, not a checker
 
-> **v1 = the certified-complete classification catalogue of low-rank, multiplicity-free,
-> categorifiable topological orders (bosonic, semisimple, unitary AND non-unitary), every entry
-> exactly verified, fully classified on the type lattice, evidence-graded, and closed-loop-validated
-> against external DBs used strictly as oracles.**
+> **v1 = the certified-complete classification catalogue of low-rank
+> categorifiable topological orders (bosonic, semisimple, unitary AND
+> non-unitary) in each explicitly declared finite rank-by-multiplicity window,
+> every entry exactly verified, fully classified on the type lattice,
+> evidence-graded, and closed-loop-validated against external DBs used strictly
+> as oracles.**
 
-- **Certified-complete claims at rank ≤ 6** (the interval where our L0 enumeration is cross-matched
-  ring-by-ring with the corpus); graded *coverage* claims at ranks 7–9; rank walls are honest
+- **Target:** certified-complete claims at rank ≤ 6 within each declared
+  multiplicity window after the L0 lists are independently replayed,
+  global F/R coverage and the relevant equivalence quotients are certified, and the clean restart
+  closes source accounting. Corpus cross-matching and deterministic complete-run records alone do
+  not meet this gate. Ranks 7–9 remain graded coverage; rank walls are honest
   TIMEOUT/UNRESOLVED grades, never silent.
 - Completeness counts (R4, `vdim_radical`) are what elevate a catalogue to a *classification*.
 - The release gate stays the north star's: **DB max grade = released rule-set coverage** — rule set
   frozen + documented + versioned, T0/curation done, independent review. Having run ≠ released.
-- Until D3.4 lands, every claim carries an explicit **multiplicity-free qualifier**.
+- Until D3.4 lands, every claim carries an explicit **multiplicity-free
+  qualifier**. After it lands, every claim instead carries its finite maximum-
+  multiplicity coordinate. ADR 0018 requires subsequent higher-cap windows.
 
 ### D3 — Theory-side completion bar (the gate to the realization phase)
 
-"Done" for the categorifiable narrow-TQFT stage means, over the FULL narrow region:
+"Done" for the categorifiable narrow-TQFT stage means saturation over every
+finite region declared in that rule release. It never means that unrun higher
+multiplicity windows are empty or permanently out of scope:
 
 1. **Verifier**: all four decisions (R2/R3/R4/R5) exact + graded + certificate-bearing.
 2. **Solver**: the full ladder (pentagon + hexagon) natively on the exact core, with in-process
@@ -65,7 +84,9 @@ release is a point in the product of the three axes; the axes advance independen
    operational meaning of "propose new topological data".
 4. **Multiplicity N>1 is INSIDE this bar** (project-lead ruling): sequence = multiplicity-free search
    loop architecture first → the matrix-valued F/R capability (tensor pentagon, GL gauge, data-model
-   rev) → full-region search. Only then is the theory side "complete".
+   rev) → an expanding sequence of certified finite-window searches with no
+   fixed multiplicity ceiling. Only then is the theory side "complete" at its
+   released window ceiling.
 
 ### D4 — Master ordering: theory-complete → realization side → demand-pulled extensions
 
@@ -83,8 +104,9 @@ This confirms 0007's loop order and fixes the program sequence:
     `C`, `Z(C) ≅ C ⊠ C̄` — doubled orders). The verified `(N, F)` data IS the construction input: the
     KB becomes a model factory. Non-chiral first.
   - **R2 · model→theory extraction (numerical)**: extract `(S, T, c)` from ground states (MES overlaps,
-    topological entanglement entropy, momentum polarization, entanglement spectra) and identify the
-    theory by the SAME twist/S fingerprint matching as the Stage-A closed loop. The numerical stack
+    topological entanglement entropy, momentum polarization, entanglement spectra) and nominate
+    theory correspondences using modular-signature matching, followed by ambiguity accounting and
+    exact reconstructed-spine evidence. The numerical stack
     (ED/tensor networks) is an **untrusted proposer** (0006) entering through **structured contracts**
     (0012). The lattice lane's "verified" is numerical-within-scoped-claims — **lane-relative** (its own
     apex), never conflated with exact.
@@ -147,11 +169,15 @@ distinct objective functions — previously conflated, now separated (project-le
   corpus, then the 20 rank-8/9 S/T-only rings; recognition maxdeg; hexagon on Singular.jl; in-process
   vdim) → `J` KB join (one object spine; Gannon–Höhn 2nd source) → `F` v1 freeze + release → `C`
   single-field certificates (parallel) → `A` autonomous search productized (mult-free → multiplicity
-  capability → full region) → **theory side DONE** → **stack review (D6: trusted-minimal /
+  capability → versioned multiplicity windows) → **theory side DONE at the
+  released window ceiling** → **stack review (D6: trusted-minimal /
   engineering-optimal / multi-stack-if-safe; feeds the realization numerics choice)** → `R`
   realization (R1 → R2 → R3) → demand-pulled extensions.
-- v1 language carries the multiplicity-free qualifier until D3.4 lands.
+- v1 language carries the multiplicity-free qualifier until D3.4 lands; after
+  it lands, the exact finite multiplicity window is mandatory and no completed
+  cap becomes permanent.
 - The realization phase activates the 0004/0005 designs (and 0009's realization track) rather than
-  inventing new ones; the Stage-A fingerprint matcher is reused as the model→theory identifier.
+  inventing new ones; the modular-signature matcher is reused as a candidate generator for
+  model→theory correspondence, followed by ambiguity accounting and exact spine evidence.
 - My earlier informal sketch that put profile extensions (fermionic/SET/higher-dim) before the
   realization phase is overridden by D4.

@@ -3,7 +3,9 @@ self-enumerated canon (rings/rings_rank*.json), under scheduler-policy@v1.
 
 PRODUCT NAMING: rings are `R{rank}_{index:03d}` -- the catalogue's own ids, zero external
 source tags (the product/annex separation); provenance pins the canon list_sha256 (self-
-referential: the enumerator's exhaustion certificate is the source).
+referential: the enumerator's current complete-run record is the source).  Production admission
+must not promote that provenance pin into an exhaustion claim until the independently replayed
+L0 certificate exists.
 
 scheduler-policy@v1 (versioned, mechanical): rank ascending, then N-row count ascending
 (smallest first -- the observed cost axis), encoded in zero-padded filename sort order;

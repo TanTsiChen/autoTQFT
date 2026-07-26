@@ -1,9 +1,10 @@
 # The L0 ring enumerator — owning the catalogue's first quantifier
 
-Status: design + first build landed (Enumerate.jl; see the 2026-07-21 addendum below) (S1 of the science-goal audit; task #46). ADR 0016 fixes what an entry is; this
-fixes where the RING LIST comes from: today "all fusion rings of rank r" is inherited from
-AnyonWiki — the last external link in the completeness claim. The enumerator replaces it with our
-own certified enumeration; the corpus then demotes to a validation-annex oracle here too.
+Status: design + first build landed; assurance correction 2026-07-25. `Enumerate.jl` has a
+deterministic static subtree partition and has completed ranks 1--7, but it does not yet have
+durable subtree artifacts, budget/resume, or an independent exhaustion replayer. Those outputs
+are exact candidate lists and complete-run records, not yet admitted exhaustion certificates.
+ADR 0016 fixes what an entry is; this design fixes where the ring list must ultimately come from.
 
 ## Object
 
@@ -13,7 +14,7 @@ simple-unit pairing `N(a,b,1) = δ_{b,a*}`, associativity, and the duality compa
 (anti-multiplicativity, Frobenius reciprocity — checked even where derivable: the enumerator's
 output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec_{S3}).
 
-## Method: canonical-form backtracking (isomorph-free by construction)
+## Implemented method: exact backtracking with leaf canonicalization
 
 1. **Duality first.** Enumerate involutions `*` on `{x_2..x_n}` up to conjugation by S_{n-1}
    (i.e., the number of self-dual elements; pairs are interchangeable) — a tiny outer loop that
@@ -21,24 +22,31 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
 2. **Cell order.** Fill `N(a,b,c)` (non-unit triples, quotiented by the duality symmetries
    `N(a,b,c) = N(b*,a*,c*) = N(a*,c,b)` — one representative per Frobenius orbit) in a fixed
    canonical cell order (lex on orbit representatives).
-3. **Propagation + pruning at every assignment:** partial associativity residues (any fully
-   determined instance of `Σ_e N(a,b,e)N(e,c,d) = Σ_e N(b,c,e)N(a,e,d)` must already hold;
-   any instance whose remaining cells cannot fix a violated bound prunes), pairing totals
-   (each `a` has exactly one dual — built in), and the row-growth bound from
-   Frobenius–Perron positivity (the partial fusion matrix `N_a` must admit a positive
-   eigenvector — cheap necessary integer bounds applied incrementally).
-4. **Canonicity test (McKay-style canonical augmentation):** a completed (or extended) partial
-   table is kept only if it is the lexicographic minimum of its `Stab(*)`-orbit. Output is
-   therefore one representative per ring-isomorphism class, with `Aut(N)` obtained for free as
-   the stabilizer computed during the final canonicity check.
+3. **Implemented sound pruning:** a branch dies only when an associativity identity whose two
+   sides are already fully determined fails. Pairing and Frobenius symmetries are built into the
+   cells. Interval propagation, FP-positivity bounds, and partial canonical augmentation are
+   prospective optimizations; they are not present in `enum@v1` and may be added only with a
+   soundness regression.
+4. **Leaf canonicity:** a completed table is retained only if it is the lexicographic minimum of
+   its `Stab(*)` orbit. Output has one representative per ring-isomorphism class, with `Aut(N)`
+   computed as the leaf stabilizer. The current implementation does not prune noncanonical
+   partial branches.
 5. **Layer-0 propose/verify:** every emitted ring is passed through `Verify.verify_based_ring`
    before it exists downstream — the enumerator is an untrusted proposer like everything else.
 
-## The completeness certificate (honest grading)
+## Exhaustion assurance (honest grading)
 
-- **v1 grade — deterministic exhaustion:** the search is a pure function of (n, cell order,
-  pruning rules); the certificate is the REPLAYABLE RUN: rule-set version, node/prune/accept
-  counters per depth, and the content hash of the emitted list. Same program, same tree.
+- **Current grade — deterministic complete-run record:** the search is a pure function of
+  `(n, cell order, pruning rules)`. A successful invocation visits every in-memory subtree,
+  records its prefix and counters, rung-0 checks every accepted leaf, and hashes the emitted
+  list under a declared encoding. Counters are telemetry; they do not independently prove that
+  no subtree or accepted leaf was omitted.
+- **Required release grade — replayable exhaustion:** persist each deterministic subtree as an
+  independently addressable artifact with input/ruleset binding, accepted-leaf digest, terminal
+  counters, and a completed/pending state; implement budgeted execution and lossless resume; then
+  independently rebuild the prefix partition, replay pruning/leaf checks, verify the disjoint
+  cover, and recompute the final list digest. A full-rank claim is admitted only when every
+  subtree is closed and the union is checker-clean.
 - **Upgrade path (same program as A1's witnesses):** an independent second implementation
   (different language or different cell order — the tree differs, the LIST must not) turns
   common-mode exhaustion into a cross-checked one; the Lean lane's eventual target is the
@@ -82,7 +90,7 @@ pentagon-key count × field degree — the telemetry program feeds exactly this)
 budgets. Policy (rank order, exhaust-vs-deepen weighting, retry budgets for censored items) is a
 versioned artifact authored at the rule-evolution gate; the loop executes it mechanically.
 
-## Parallel instantiation + PARTIAL-EXHAUSTION certificates (added 2026-07-21, lead's catch)
+## Parallel instantiation; durable partial exhaustion still pending
 
 The serial-first build violated our own instantiation discipline; corrected as follows.
 
@@ -94,16 +102,17 @@ The serial-first build violated our own instantiation discipline; corrected as f
   Julia — no Singular, no global state — so Julia THREADS are the legal grain here, unlike the
   Singular-backed lanes (process isolation). Same rules, different engine evidence, different
   grain: this is what "the rules are general" buys.
-- **PARTIAL-EXHAUSTION semantics (the completeness-level analog of the honest TIMEOUT
-  verdict)**: certificates are PER-SUBTREE counters plus their deterministic sum. A budgeted
-  run that finishes subtrees 1..j holds a *certified partial cover* ("these subtrees are
-  exhausted; here is the resumable remainder") instead of all-or-nothing — window-relative
-  honesty extended to enumeration completeness itself. Full budget/resume machinery lands when
-  ranks 8–9 need it; the certificate shape is in place now.
+- The implementation currently launches every subtree and returns only after all finish.
+  Per-subtree prefixes and counters make the partition visible, but there is no budget input,
+  durable completion artifact, resume reader, or independent replay. Therefore an interrupted
+  run currently certifies nothing and loses its unfinished work. These mechanisms are a hard
+  prerequisite to the rank-8/9 production campaign, not something to add after it starts.
 
 ## Staging + integration
 
-Ranks 1–5 first (counts small, walls known), then 6–7, then 8–9 (the corpus's own frontier).
+Ranks 1–7 have complete deterministic-run outputs and exact corpus reconciliation. They remain
+pre-release evidence until the exhaustion artifact/replayer above is implemented and those ranks
+are replayed under it. Ranks 8–9 follow only after that gate.
 Julia, exact integers, in the exact-core env; parallelism (if needed at ranks 8–9) = the GENERAL
 rules instantiated over disjoint duality-type subtrees (rule 1: subtree independence; rule 4:
 partition of the involution classes; rule 7: output canonical, order-independent).

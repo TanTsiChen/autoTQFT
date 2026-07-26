@@ -246,7 +246,13 @@
     "witness": {"$ref": "#/$defs/vdim_witness_ref"},
     "replay": {"$ref": "#/$defs/vdim_replay"},
     "witness_error": {"type": "string"},
-    "localization": {"$ref": "#/$defs/localized_slice"}
+    "localization": {"$ref": "#/$defs/localized_slice"},
+    "gauge_complement_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "minItems": 1,
+     "uniqueItems": true
+    }
    }
   },
   "positive_slice": {
@@ -380,6 +386,164 @@
     "quotient": {"$ref": "#/$defs/f_quotient"},
     "terminal_verifier": {"$ref": "#/$defs/terminal_verifier"}
    }
+  },
+  "braided_terminal_verifier": {
+   "type": "object",
+   "required": ["total", "classified", "rejected", "unresolved"],
+   "additionalProperties": false,
+   "properties": {
+    "total": {"type": "integer", "minimum": 0},
+    "classified": {"type": "integer", "minimum": 0},
+    "rejected": {"type": "integer", "minimum": 0},
+    "unresolved": {"type": "integer", "minimum": 0}
+   }
+  },
+  "braided_solution_coverage": {
+   "type": "object",
+   "required": [
+    "scope",
+    "certified",
+    "reason",
+    "parent_f_indices",
+    "covered_f_indices"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "all_raw_hexagon_solutions_per_certified_f_table"},
+    "certified": {"type": "boolean"},
+    "reason": {"type": "string"},
+    "parent_f_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    },
+    "covered_f_indices": {
+     "type": "array",
+     "items": {"type": "integer", "minimum": 1},
+     "uniqueItems": true
+    }
+   }
+  },
+  "braided_pair": {
+   "type": "object",
+   "required": ["pair", "f_k", "r_k"],
+   "additionalProperties": false,
+   "properties": {
+    "pair": {"type": "integer", "minimum": 1},
+    "f_k": {"type": "integer", "minimum": 1},
+    "r_k": {"type": "integer", "minimum": 1}
+   }
+  },
+  "braided_quotient": {
+   "type": "object",
+   "required": [
+    "scope",
+    "equivalence",
+    "certified",
+    "route",
+    "reason",
+    "pairs"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {"const": "catalogue_entries"},
+    "equivalence": {
+     "const": "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R"
+    },
+    "gauge_action_ruleset": {
+     "const": "equivalence@v1-joint-fr-gauge@2"
+    },
+    "certified": {"type": "boolean"},
+    "route": {"enum": ["pending", "exact_joint_aut_gauge_orbits"]},
+    "reason": {"type": "string"},
+    "trust": {"const": "exact_checker"},
+    "n_gauge_classes": {"type": "integer", "minimum": 0},
+    "n_orbits": {"type": "integer", "minimum": 0},
+    "gauge_classes": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1},
+      "minItems": 1,
+      "uniqueItems": true
+     }
+    },
+    "orbits": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1},
+      "minItems": 1,
+      "uniqueItems": true
+     }
+    },
+    "automorphisms": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1
+     },
+     "minItems": 1
+    },
+    "pairs": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/braided_pair"}
+    },
+    "seconds": {"type": "number", "minimum": 0}
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {"route": {"const": "exact_joint_aut_gauge_orbits"}},
+      "required": ["route"]
+     },
+     "then": {
+      "required": [
+       "gauge_action_ruleset",
+       "trust",
+       "n_gauge_classes",
+       "n_orbits",
+       "gauge_classes",
+       "orbits",
+       "automorphisms",
+       "seconds"
+      ]
+     }
+    }
+   ]
+  },
+  "braided_completeness": {
+   "type": "object",
+   "required": ["scope", "certified", "reason"],
+   "additionalProperties": false,
+   "properties": {
+    "scope": {
+     "const": "all_braided_catalogue_entries_under_equivalence_v1"
+    },
+    "certified": {"type": "boolean"},
+    "reason": {"type": "string"},
+    "parent_f_completeness": {"type": "boolean"},
+    "solution_coverage": {"$ref": "#/$defs/braided_solution_coverage"},
+    "quotient": {"$ref": "#/$defs/braided_quotient"},
+    "terminal_verifier": {"$ref": "#/$defs/braided_terminal_verifier"}
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {"certified": {"const": true}},
+      "required": ["certified"]
+     },
+     "then": {
+      "required": [
+       "parent_f_completeness",
+       "solution_coverage",
+       "quotient",
+       "terminal_verifier"
+      ]
+     }
+    }
+   ]
   }
  },
  "properties": {
@@ -477,6 +641,9 @@
   "hex_completeness": {
    "type": "array",
    "items": {"type": "object"}
+  },
+  "braided_completeness": {
+   "$ref": "#/$defs/braided_completeness"
   }
  },
  "allOf": [

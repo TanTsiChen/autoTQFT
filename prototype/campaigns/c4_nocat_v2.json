@@ -1,7 +1,7 @@
 {
  "schema": "nocat-recert-manifest@v2",
  "id": "c4-nocat-v2",
- "ruling": "C4 completeness audit; R6_013 and R6_015 excluded by bound exact positive evidence",
+ "ruling": "C4 completeness audit; R6_013, R6_015, and R6_026 excluded by validity events bound to exact positive evidence",
  "ruleset": "autotqft-rules@0.2",
  "execution": {
   "budget_seconds": 3600,
@@ -79,11 +79,6 @@
    "payload_sha256": "d57c056a800cd29dc530bc19d09312cb289f254651f57070db8a2c6c4a6788ea"
   },
   {
-   "ring": "R6_026",
-   "spec": "0043_R6_026.json",
-   "payload_sha256": "d1dd01ea11236523d6601d7be14445a6130f75d9dabbfda4472fcab2f8950868"
-  },
-  {
    "ring": "R6_035",
    "spec": "0050_R6_035.json",
    "payload_sha256": "d364c0ea14596a7df1e61cc06524c68640381f195dbc473a67d224dc502d801e"
@@ -154,6 +149,11 @@
    "ring": "R6_015",
    "payload_sha256": "d3b748e495c22ee3dfe6929800b020955cb4dceedb7c41fc595c86a245f256f3",
    "validity_event_id": "EV-1599596aefd3bb909867cf23"
+  },
+  {
+   "ring": "R6_026",
+   "payload_sha256": "d1dd01ea11236523d6601d7be14445a6130f75d9dabbfda4472fcab2f8950868",
+   "validity_event_id": "EV-3a22b03c706a223a39be0ff1"
   }
  ]
 }

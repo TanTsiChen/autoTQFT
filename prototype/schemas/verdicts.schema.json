@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "verdicts@v1",
   "title": "autoTQFT classifier verdicts (Julia exact verify/classify -> Python), ADR 0012 D3",
-  "description": "The Julia->Python data contract: a versioned envelope of per-categorification verdicts. Machine-consumed invariants are STRUCTURED fields (twist_h a numeric array, gauss [re,im]); `detail` is human-readable and is NEVER machine-parsed. Records may carry extra fields (forward-compatible); the core fields are required.",
+  "description": "The Julia->Python data contract: a versioned envelope of per-categorification verdicts. Exact phase invariants use canonical rational strings; twist_h and gauss are numeric compatibility/display fields only. `detail` is human-readable and is NEVER machine-parsed. Records may carry extra fields (forward-compatible); the core fields are required.",
   "type": "object",
   "required": ["schema", "results"],
   "properties": {
@@ -18,18 +18,66 @@
           "time": {"type": "number"},
           "rank": {"type": "integer"},
           "twist_h": {
-            "description": "the derived twist multiset h_a = arg(theta_a)/2pi mod 1 (present for braided+ objects)",
+            "description": "legacy numeric display of the sorted twist multiset; scientific equality uses twist_h_exact",
             "type": "array",
             "items": {"type": "number"}
           },
+          "twist_h_exact": {
+            "description": "exact sorted twist multiset h_a mod 1 as canonical rational strings",
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "twist_h_by_label_exact": {
+            "description": "exact label-indexed T phases h_a mod 1 as canonical rational strings",
+            "type": "object",
+            "additionalProperties": {"type": "string"}
+          },
           "gauss": {
-            "description": "the Gauss sum e^{2pi i c/8} as [re, im] (present for modular objects)",
+            "description": "numeric display of the Gauss anomaly as [re, im]; scientific equality uses gauss_phase_exact",
             "type": "array",
             "items": {"type": "number"},
             "minItems": 2,
             "maxItems": 2
           },
-          "pseudo_unitary": {"type": "boolean"}
+          "gauss_phase_exact": {
+            "description": "exact h in [0,1) with Gauss anomaly exp(2 pi i h), as a canonical rational string",
+            "type": "string"
+          },
+          "central_charge_mod_8_exact": {
+            "description": "exact chiral central charge modulo 8 as a canonical rational string",
+            "type": "string"
+          },
+          "pseudo_unitary": {"type": "boolean"},
+          "unitarizability": {
+            "enum": ["PROVED", "DISPROVED_BY_NON_PSEUDOUNITARITY", "UNRESOLVED"]
+          },
+          "spherical_structure": {
+            "enum": ["PROVED", "NOT_SUPPLIED"]
+          },
+          "spherical_structure_origin": {"type": "string"},
+          "ribbon_structure": {
+            "enum": ["PROVED", "NOT_SUPPLIED"]
+          },
+          "ribbon_structure_origin": {"type": "string"},
+          "muger_center_kind": {
+            "enum": ["trivial", "nontrivial", "symmetric"]
+          },
+          "muger_center_simple_labels": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "global_dimension": {
+            "type": "string",
+            "description": "exact intrinsic global dimension in the checker's canonical serialization"
+          },
+          "fp_global_dimension": {
+            "type": "string",
+            "description": "exact Frobenius-Perron global dimension in the checker's canonical serialization"
+          },
+          "lower_rung": {
+            "type": "string",
+            "description": "strongest lower profile retained when a derived stronger check is unresolved"
+          }
         }
       }
     }

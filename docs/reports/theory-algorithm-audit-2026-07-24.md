@@ -1,15 +1,16 @@
 # Theory algorithm audit before C4 recertification and clean-room restart
 
 Date: 2026-07-24; updated 2026-07-25
-Status: active replacement-snapshot gate; all stopped C4 attempts remained no-ingest, and no
-harvest or database ingest occurred
+Status: active replacement-snapshot gate; the running e52 C4 attempt remains no-ingest and became
+audit-only after exposing an exact `R6_026` counterexample; no harvest or database ingest occurred
 
 ## Decision
 
-Scientific correctness is the first optimization criterion. Runtime and memory improvements are
-accepted only when theorem scope, fail-closed verdict semantics, and independent replay remain
-unchanged. In particular, no engine status, presolver flag, resource limit, or benchmark result is
-product evidence.
+Scientific correctness and completeness strictly dominate runtime and memory efficiency; they
+are constraints on optimization, not entries in a weighted objective. Runtime and memory
+improvements are accepted only when theorem scope, exhaustive coverage, fail-closed verdict
+semantics, and independent replay remain unchanged or become stronger. In particular, no engine
+status, presolver flag, resource limit, bounded miss, or benchmark result is product evidence.
 
 There is no useful instance-independent claim that one exact-polynomial algorithm is globally
 optimal. The operational standard is:
@@ -26,8 +27,8 @@ optimal. The operational standard is:
 
 This audit distinguishes three gates:
 
-- the **C4 gate** audits the 24 historical NOCAT assertions: 22 remain active proof targets and
-  two are now exact-positive-evidence-bound invalidations;
+- the **C4 gate** audits the 24 historical NOCAT assertions: 21 remain active proof targets and
+  three are now exact-positive-evidence-bound invalidations;
 - the **positive-F gate** covers enumeration of every gauge-equivalence class of categorification,
   including lower gauge strata;
 - the **restart gate** covers enumeration and end-to-end verification of the governed database.
@@ -223,6 +224,17 @@ Table 2. This proves existence of a fusion category independently of the old sin
 pipeline. The append-only validity event therefore invalidates `NOCAT:R6_015`; the original
 record remains audit history.
 
+The subsequently launched e52 no-ingest audit produced 24 exact F-symbol candidate tables for
+`R6_026` in 65.7 seconds. Its downstream R4-completeness phase then crossed the soft 8 GiB
+memory envelope and was recorded as `MEM_BUDGET`. All 24 candidates pass the independent exact
+fusion-category verifier. This unfinished enumeration
+cannot establish the number of gauge classes, but a single verified table already disproves
+`NOCAT:R6_026`. One canonical exact table is retained as a regression fixture and bound to a
+third append-only invalidation event. Because the running snapshot still includes `R6_026` among
+its active emptiness targets, its whole-set harvest barrier is permanently red. It may continue
+only as a no-ingest audit for further counterexamples; the corrected manifest has 21 active
+targets plus three invalidations and requires a new frozen run.
+
 Fibonacci is a positive control for the toric route: at least one exact branch survives, so the
 proposer cannot promote a known fusion category to `EMPTY`. Smith-torsion and tampered-analysis
 negative controls independently exercise the non-vacuous replay boundary.
@@ -320,6 +332,32 @@ that the internal degree/exponent ladder cannot define the scientific result; th
 watchdog may still stop a worker honestly. A whole-set harvest remains forbidden while even one
 active target is timed out or unresolved.
 
+## Follow-up semantic audit beyond C4
+
+The same rule was applied to adjacent legacy theory paths:
+
+| Boundary | Finding | Correction |
+|---|---|---|
+| Legacy Python categorification enumeration | Zero-dimensionality and verified candidates were labeled `COMPLETE` even when the distinct count, lower strata, or gauge quotient were not certified; a failed gauge-witness search was treated as inequivalence | `COMPLETE` now requires count, strata, and quotient gates; otherwise verified candidates are retained under `UNRESOLVED` |
+| Legacy Python braiding enumeration | A zero-dimensional hexagon ideal plus `sympy.solve` could be labeled `COMPLETE` without a certified distinct count | Missing or unsupported radical count now yields `UNRESOLVED` |
+| Legacy Python end-to-end discovery | Equal modular data were merged although `(S,T)` is not a complete equivalence invariant | Only an explicit exact gauge witness merges candidates; an indeterminate collision remains separate and blocks classification completeness |
+| Gannon--Höhn S-matrix relabeling | The invariant-preserving permutation search silently stopped after 20,000 candidates, so a late match could become a false mismatch | The exact backtracking search now streams every admissible permutation with no semantic cap |
+| Hexagon cyclotomic-home search | Failure to find a conductor at `N <= 60` was described as “non-cyclotomic” | It remains `UNRESOLVED_FIELD` and is described as a conductor-search/Hecke-tier capability gap; the cap never proves non-cyclotomicity |
+| Hexagon radical-count admission | An engine-cited radical distinct count could populate the same KB completeness grade as an independently replayed witness | Ordinary hexagon witnesses now replay immediately; ingest and coverage admit only theorem or witnessed trust, while radical-only matches remain explicit engine evidence pending a squarefree witness |
+| Global braided catalogue | A complete raw hexagon count for each displayed F-table had no separate exact quotient of all `(F,R)` pairs | Strict mode now requires global F completeness, every admitted raw R count, terminal classification, and an exhaustive joint `Aut(N) semidirect Gauge` quotient |
+| Joint F/R gauge action | The historical spine code used the inverse R character relative to the checker’s F convention | The shared action now uses `R' = R u_ab^c/u_ba^c`, is bound as `equivalence@v1-joint-fr-gauge@2`, and has an asymmetric `Z3` regression; all 199 historical R-spines are quarantined pending remint, while F-spines are unaffected |
+| External decimal twist intake | One unrecognized twist token raised out of `parse_ring`; the T-ledger caught that exception and silently skipped the entire ring | Every raw source row now retains its source-local block/row ID and tokens; candidate failure is row-local and any potentially affected comparison becomes `UNRESOLVED` |
+| External corpus sweep completion | The historical Verlinde sweep tested only the first S block of each successfully parsed S-bearing ring, and corpus self-check commands could still exit successfully after source parse skips | The v2 sweep enumerates every source ring and every S block; parse/check failures are retained in the artifact and all corpus commands fail closed |
+| Kac source-object enumeration | The v0 generator silently skipped failed finite sweep points and deduplicated distinct WZW source records by T fingerprint | The v1 generator accounts for every finite sweep point, refuses artifact replacement on any call/parse gap, retains every source-local WZW object, and records T collisions as non-identifying annotations |
+| External source pins | The v1 source manifest could be overwritten by a partial environment and pinned AnyonWiki by git HEAD without binding dirty source bytes | The v2 writer requires AnyonWiki, Gannon--Höhn, and Kac together, hashes actual source content, omits local paths, and writes atomically only after the full pin validates |
+| Historical `verified_local_db` | Rows sharing a T fingerprint were described as a deduplicated object union and Kac agreement used the global `VERIFIED` label | The compatibility artifact is now a source-local modular-signature index; no row is merged as a categorical object and Kac supplies signature corroboration only |
+| L0 enumerator artifacts | Static subtree counters were described as durable partial-exhaustion certificates although execution was all-or-nothing and had no checkpoint/replayer | Current output is explicitly a deterministic complete-run record; durable subtree artifacts, budget/resume, cover replay, and accepted-leaf digests are required before any released exhaustion claim |
+| Categorical profile semantics | Pseudo-unitarity was treated as full unitarizability, and bare non-pseudo-unitary `(N,F,R)` was promoted to a ribbon/MTC profile | Intrinsic squared norms and global-dimension equality define pseudo-unitarity; the pseudo branch is `MTC_pseudounitary` with unitarizability unresolved, while the non-pseudo branch stops at exact braided/Müger-center tags until pivotal/ribbon data are supplied |
+
+These legacy Python paths are diagnostics and regression oracles, not the production
+completeness authority. The Julia exact-core coverage, replay, and quotient contracts remain the
+governed path.
+
 ## Implemented algorithm changes
 
 The following changes preserve or strengthen the proof boundary:
@@ -385,17 +423,20 @@ For every C4 `EMPTY`, the independent replayer:
 
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
-| L0 ring enumeration | Frobenius-orbit binary backtracking | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; durable budget/resume is absent | Add incremental constraints, partial canonical augmentation or stabilizer chains, and deterministic subtree checkpoints before rank 8--9 |
+| L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the present artifact is neither durable nor independently replayed | Add incremental constraints and sound partial symmetry pruning, then deterministic subtree artifacts, budget/resume, cover replay, and leaf digests; replay ranks 1--7 before rank 8--9 |
 | Based-ring verification | Independent exact `O(n^5)` check | Small at ranks at most 9 and not a measured wall | Keep as the independent verifier |
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim is now replayable through a sparse Rabinowitsch model | Pressure-test larger reduced systems; keep radical-only mismatches residual |
-| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric branch proofs, deterministic exact chart fallback, and unbounded exact witness fallback | R5_004, R6_010, and R6_003 replay globally; exact positive evidence invalidates the historical R6_013 and R6_015 NOCAT assertions | Freeze and run the v2 partition: 22 active no-ingest targets plus both bound invalidations |
-| Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata; a future surviving locus still needs enumeration | Replace the governed strata fixture; keep an actual surviving locus fail-closed until its deterministic full-ideal child chart exists |
+| C4 EMPTY | Direct or bounded core identities, exact full-determinant toric branch proofs, deterministic exact chart fallback, and unbounded exact witness fallback | R5_004, R6_010, and R6_003 replay globally; exact positive evidence invalidates the historical R6_013, R6_015, and R6_026 NOCAT assertions | Freeze and run the corrected v2 partition: 21 active no-ingest targets plus all three bound invalidations |
+| Positive F enumeration | Full solve on one gauge-fixed slice; replayed empty-strata fast path implemented | The current corpus closes by the main chart plus empty strata, but the general surviving-locus route is absent | Implement and independently replay the deterministic full-ideal child chart now, using a constructed exact survivor if necessary; then replace the governed strata fixture |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
-| Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Pressure-test larger systems; bind any future child chart to its full ideal, trace, localized count, and shared exact quotient |
+| Positive completeness witness | Slice/coverage/quotient and presolve-localized vdim implemented | A genuinely surviving lower-stratum child chart and radical-only witness remain pending | Bind the required child chart to its full ideal, trace, localized count, and shared exact quotient; pressure-test larger systems without making pressure success an admission rule |
 | Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
-| Hexagon completeness | Rebuilds field/systems and recomputes algebra | Repeated work and non-cyclotomic field wall remain | Cache immutable field/system data; reuse proof state where sound; finish Hecke tier 2 |
+| Hexagon completeness | Per-F raw counts plus strict global joint `(F,R)` quotient are implemented | Repeated work, radical-only evidence, and unresolved coefficient-field homes remain; governed production artifacts predate the joint quotient | Cache immutable field/system data; add squarefree/radical replay, extend conductor coverage and Hecke tier 2, then rerun strict global braided completeness |
+| Gauge/spine identity | Corrected shared joint F/R action is implemented and regression-tested | The historical 199 R-spines use the inverse relative R character and are not current identity evidence | Remint every R-spine under `equivalence@v1-joint-fr-gauge@2`, recompute relation edges, and reconcile entry coverage; retain old IDs only as audit history |
 | Modular classifier | Exact QQBar ladder | Rechecks fusion/braiding prerequisites on several paths | Refactor to one monotone verification ladder |
+| Unitary and refinement profiles | Pseudo-unitary canonical-ribbon branch is separated from unitarizability; non-pseudo bare `(N,F,R)` stops at braided tags; ADR 0018 accepts the full child scope | The compatible-unitary-structure constructor/checker and explicit pivotal/spherical plus balanced/ribbon input, equivalence, and enumeration contracts are absent | Implement the accepted hierarchy and unitary witness axis before claiming complete TQFT-profile coverage |
+| External validation sources | Source-local decimal rows and unadmitted candidates are now distinguishable; T matching is explicitly non-identifying; sweep/pin writers now fail closed | Local source corpora are not mounted in the present environment. The committed source pin, Kac reference, and Verlinde calibration predate the new completeness contracts, and object-level entity resolution using N/S/source IDs is absent | Regenerate `sources-manifest@v2`, `KacReference@v1`, every-S-block Verlinde validation, and the source ledgers from the same pins; then build object-level mappings. Keep the T-signature ledger as annex corroboration only |
 | Batch scheduling | Coarse file-size proxy | File bytes do not predict exact-algebra cost | Schedule from variables/generators/terms/strata and measured RSS; keep single-writer barriers |
 | Artifact checkpointing | Some aggregate JSON rewrites | Coarse recovery and potentially quadratic I/O remain outside C4 | Use per-item immutable fragments and one validated merge |
 
@@ -409,7 +450,7 @@ stratum remains inadmissible until the child-chart lane closes it.
 
 The replacement campaign may launch only after:
 
-- the active 22-target set and the exact `R6_013` and `R6_015` invalidations form the complete, disjoint
+- the active 21-target set and the exact `R6_013`, `R6_015`, and `R6_026` invalidations form the complete, disjoint
   historical NOCAT partition;
 - C4, witness round-trip, schema/harvest, deterministic-output, and pre-push suites pass;
 - the single-thread execution policy and all algorithm knobs are manifest-bound;
@@ -422,8 +463,9 @@ The historical baseline at `01c01c5` and `c4_nocat_v1` remain audit references, 
 frozen wave proved that they are not the launch snapshot. The replacement candidate passes the
 C4, positive-completeness, witness-roundtrip, gate, and v2-checker suites; globally replays
 `R5_004`, `R6_010`, and `R6_003`; and binds both historical corrections to exact positive
-evidence. `c4_nocat_v2` is the launch manifest. It runs 22 active targets no-ingest and carries
-both validity-bound exclusions through the whole-set barrier.
+evidence. The corrected `c4_nocat_v2` is the next launch manifest. It runs 21 active targets
+no-ingest and carries all three validity-bound exclusions through the whole-set barrier. The e52
+snapshot predates the third invalidation and is not harvestable.
 
 ## Positive-F gate
 
@@ -447,31 +489,94 @@ enumeration result.
 
 ## Whole-database restart gate
 
-After C4 and corpus-scoped positive-F coverage close, a clean-room restart remains scientifically desirable. It is the
-direct demonstration that current contracts, algorithms, and proof admissions regenerate the
-database without inheriting historical state. It should also wait for:
+After C4 closes, a clean-room restart is required to demonstrate that current contracts,
+algorithms, and proof admissions regenerate the database without inheriting historical state.
+It is scientifically admissible only after these semantic obligations close:
 
-1. parse-once verifier and classifier prerequisite reuse;
-2. hexagon/completeness reconstruction reuse;
-3. structural scheduling and resource admission;
-4. a Manifest-matched sysimage built from the frozen snapshot;
-5. the enumerator redesign for every rank whose ring list is regenerated;
-6. deterministic worker-count and interruption/resume pilots.
+1. positive-F coverage includes a deterministic full-ideal child chart for every surviving
+   lower stratum, with replayed chart counts and one exact cross-chart quotient;
+2. hexagon enumeration is complete over the declared coefficient-field scope, every
+   unsupported field or solver stop is explicit, and the strict global joint `(F,R)` quotient
+   closes;
+3. every regenerated multiplicity-free rank has a replayed exhaustion certificate from the
+   ring enumerator;
+4. multiplicity capability covers a finite, versioned rank-by-maximum-multiplicity window,
+   including its own ring-list exhaustion and `equivalence@v2` quotient. For the
+   rank-at-most-6 external-reproduction slice, a pinned lossless census fixes
+   `m_external`; the current value 2 is provisional evidence only. Reproduction is
+   followed by separately certified windows above `m_external`, with no permanent
+   finite multiplicity ceiling;
+5. the compatible-unitary-structure profile and the fusion-parent pivotal/spherical plus
+   braided-parent balanced/ribbon refinement hierarchy have a declared release scope. A bare
+   parent remains a valid lower-rung object, but it cannot stand in for enumeration of its
+   refinement children;
+6. every R-spine is reminted under `equivalence@v1-joint-fr-gauge@2` (or the released
+   multiplicity successor), and all relation edges are recomputed;
+7. pinned external corpora pass lossless source enumeration, candidate-recognition accounting,
+   every-S-block validation, all-source content pinning, finite Kac sweep accounting, and
+   object-level entity resolution for the declared validation window; and
+8. all bounded proposers have tested fallthrough to an exact route or an explicit incomplete
+   outcome.
 
-The restart is layered: ring-list regeneration and reconciliation; N-only pentagon/C4; positive F
-enumeration and completeness; hexagon completeness and classification; gauge/spine materialization;
-whole-set coverage and clean-room reports. Each layer is a barrier.
+Execution-readiness work remains valuable but cannot substitute for those gates: parse-once
+reuse, immutable proof-state reuse, structural scheduling, a Manifest-matched sysimage, and
+deterministic interruption/resume pilots should be completed before launching the expensive
+wave. Failure to finish an engineering improvement may justify a slower run or a larger machine;
+it may not narrow the restart proposition.
+
+The restart is layered: source and ruleset freeze; ring-list regeneration and reconciliation;
+N-only pentagon/C4; positive F enumeration and completeness; ribbon-refinement and compatible
+unitary profiles; hexagon completeness and classification; gauge/spine materialization; external
+object-level reconciliation; whole-set coverage and clean-room reports. Each layer is a barrier.
+
+## Current fail-closed coverage baseline
+
+After excluding historical R-spines minted with the inverted relative R character, the canonical
+audit reports:
+
+- 98 current F-spines and 199 named-deferred stale R-spines out of 297;
+- 387 definitively covered entries, 4848 named-deferred entries, and 325 unaccounted entries out
+  of 5560;
+- 21 current historical NOCAT records without the required global proof admission; and
+- 346 total leaks across the audit's tracked sets.
+
+The 4848 deferred entries include stale-R members and the already named rank-8 tail; they are not
+current equivalence evidence. The 346 total is an audit-set sum, not a count of distinct physical
+categories. This RED state is the scientifically correct restart baseline. The historical
+1012/5235 membership numerator and GREEN report relied on stale R-spine evidence and may not be
+used for current closure.
 
 ## Revised implementation order
 
-1. Freeze the validity-bound v2 snapshot and rerun the 22 active C4 targets no-ingest; validate
-   the full 22-plus-two historical partition, then perform the single controlled harvest.
-2. Run the governed positive-strata replacement campaign. If it exposes a surviving locus,
-   implement and independently replay the full-ideal child chart before admission.
-3. Refactor parse-once verification, hexagon proof-state reuse, and Hecke tier 2.
-4. Redesign enumeration pruning, symmetry handling, and durable subtree resume before rank 8--9.
-5. Finish the genesis-blocking multiplicity stations.
-6. Freeze the full-restart snapshot and execute the layered clean-room replay.
+0. Finish this semantic audit, keep stale R-spines and external signature proxies quarantined,
+   run the full regression suite, and freeze one review snapshot. ADR 0018 accepts the full
+   refinement hierarchy and the no-permanent-cap multiplicity policy; the pinned source
+   census, not the current provisional value 2, freezes the first multiplicity cap.
+1. Freeze the corrected validity-bound v2 snapshot and rerun the 21 active C4 targets no-ingest;
+   validate the full 21-plus-three historical partition, then perform the single controlled
+   harvest.
+2. Implement and independently replay the general full-ideal child-chart route, including
+   cross-chart quotient evidence; do not wait for a natural corpus survivor.
+3. Run the governed positive-strata replacement campaign and require every locus to close through
+   replayed emptiness or the child-chart route.
+4. Close the multiplicity-free braided lane: squarefree/radical replay, unresolved coefficient
+   fields and Hecke tier 2, strict joint `(F,R)` completeness, and a validation-scale corrected
+   R-spine remint.
+5. Implement the compatible-unitary-structure checker/constructor and the versioned
+   pivotal/spherical and balanced/ribbon refinement contracts required by the approved
+   catalogue scope. Preserve all child orbits, including non-spherical pivotal and balanced
+   non-ribbon children; the pseudo-unitary canonical child is a fast path, not a quotient.
+6. Redesign enumeration pruning, symmetry handling, and durable subtree resume; independently
+   replay ranks 1--7, then exhaust ranks 8--9.
+7. Run the pinned rank-at-most-6 multiplicity census; then finish the genesis-blocking
+   multiplicity stations in their corrected order: matrix hexagon and controls; D3.4
+   quotient mini-trial; `equivalence@v2`; matrix solver; bounded multiplicity-ring
+   enumeration; external-slice re-close; and separately versioned higher-cap discovery
+   windows.
+8. Run the pinned external-source audit and build object-level mappings using N/S/source IDs;
+   retain T fingerprints only as corroboration.
+9. Remint the production spine under the final equivalence version, freeze the full-restart
+   snapshot, and execute the layered clean-room replay.
 
 ## Algorithm references
 

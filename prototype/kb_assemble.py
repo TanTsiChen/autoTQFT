@@ -23,6 +23,7 @@ import sys
 
 import jsonschema
 
+import classification_semantics as CS
 import db_schema as DBS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,13 +51,15 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
         ring, cat = spec["ring"], spec["cat"]
         okey = "%s/%s" % (ring, cat)
         res = report.get(fname, {})
+        asserted_type = res.get("classifier", "UNCLASSIFIED")
+        current_type = CS.effective_type(asserted_type, res)
         entry = {
             "schema": "kb-entry@v1",
             "id": "AW:" + okey,
             "phase": "debug",
             "object": {"rank": len(spec["labels"]), "labels": spec["labels"], "unit": spec["unit"],
                        "N": spec["N"], "F": spec["F"], "R": spec["R"]},
-            "classification": {"type": res.get("classifier", "UNCLASSIFIED")},
+            "classification": {"type": current_type},
             "grades": {},
             "provenance": {
                 "f_r_origin": "recognized",
@@ -66,13 +69,23 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
                            "pin": "prototype/jl Project+Manifest"},
             },
         }
-        if res.get("detail"):
+        if current_type != asserted_type:
+            entry["classification"]["detail"] = (
+                "historical asserted type %s requires current-profile re-verification"
+                % asserted_type)
+        elif res.get("detail"):
             entry["classification"]["detail"] = res["detail"]
         if res.get("grade"):
             entry["grades"]["closed_loop"] = res["grade"]
         rt = res.get("roundtrip") or {}
+        derived = {}
         if "our_twist_fp" in rt:
-            entry["derived"] = {"twist_h": [float(x) for x in rt["our_twist_fp"]]}
+            derived["twist_h"] = [float(x) for x in rt["our_twist_fp"]]
+        if rt.get("our_twist_fp_exact"):
+            derived["twist_h_exact"] = list(rt["our_twist_fp_exact"])
+        derived.update(CS.explicit_profile_evidence(res))
+        if derived:
+            entry["derived"] = derived
         g = ghmap.get(okey)
         if g and g["gh_matches"]:
             entry["grades"]["gh_matches"] = g["gh_matches"]

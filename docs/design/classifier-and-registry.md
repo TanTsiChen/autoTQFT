@@ -53,19 +53,30 @@ Grading, Lean (E4), and propose/verify are orthogonal to the framework — they 
 - **type_lattice** (finite, enumerable — the point of scoping to categorifiable + semisimple +
   multiplicity-free data):
   ```
-  fusion ──(braiding)──▶ braided ──(twist)──▶ [ braided_nonribbon | ribbon ]
-                                    ribbon ──(det S)──▶ { symmetric | pre-modular | modular }
-      every node × { unitary | non-unitary }        (pseudo-unitary gate: d_cat == d_FP)
+  fusion parent ──▶ pivotal children ──▶ spherical children
+        │
+        └─(braiding)─▶ braided parent ──▶ balanced children ──▶ ribbon children
+                                                               │
+                                                               └─▶ modular
+      orthogonal evidence axes: pseudo-unitarity; compatible unitary structure
   ```
+  The complete proposed child quantifiers are specified in
+  [categorical-refinement-profiles.md](categorical-refinement-profiles.md);
+  ADR 0018 accepts their scope, while their schemas, checkers, equivalence, and
+  enumeration remain to be implemented.
   det-S gate, split criterion: symmetric vs pre-modular is decided by the Muger center
   (symmetric = EVERY object transparent; pre-modular = a proper transparent subcategory);
   det S ≠ 0 → modular.
-  Axis gate, labeled honestly: the implemented flag is PSEUDO-unitarity
-  (`d_cat == d_FP`, gauge-invariant); unitarizability ("a unitary structure EXISTS") is a
-  strictly stronger claim not decided by this flag (cf. docs/THEORY_AND_REALIZATION_CONTRACTS.md).
-- **classify:** `prototype/jl/src/Verify.jl::verify_modular` — categorical dims `d_cat = 1/[F^{a a* a}_a]_{1,1}`
-  → twist → S-matrix → tag. `MTC (unitary) = UMTC` is the v1 terminal (ADR 0004); non-unitary /
-  pre-modular / symmetric / braided-non-ribbon / fusion are the other nodes.
+  Axis gate, labeled honestly: the implemented PSEUDO-unitarity flag is the
+  global equality `sum squared_norm(a) == FPdim(C)`, with
+  `squared_norm(a)=1/(bubble(a) bubble(a*))`. Unitarizability ("a compatible
+  unitary structure EXISTS") is strictly stronger.
+- **classify:** `prototype/jl/src/Verify.jl::verify_modular` — prove the lower
+  rung first. On the pseudo-unitary branch, use the canonical spherical
+  dimensions to derive twist and S and tag `MTC_pseudounitary`; the UMTC profile
+  additionally requires a separate compatible-unitary-structure proof. On the
+  non-pseudo branch, `(N,F,R)` supports braided/Müger-center tags only until
+  explicit pivotal/spherical/ribbon data are supplied.
 - **invariants (R5):** central charge `e^{2πic/8}` (Gauss sum), rank, number field, Galois orbit,
   named-family / NOVEL.
 - **grade:** E2 (exact QQBar) now; E3 (sympy cross-check) available; E4 (Lean) the apex.

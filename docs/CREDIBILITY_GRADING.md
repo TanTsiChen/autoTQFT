@@ -87,14 +87,16 @@ same reason.
 
 Propositions: based-ring and fusion consistency, F/R coherence, rigidity,
 braided/ribbon/modular structure, exact topological data, categorification
-existence or obstruction. For the modular lane the consistency axioms are
-`L0`–`L4`; unitarity is a verified classification predicate recorded with the
-verdict (ADR 0011): a `PROVED` modular result carries the gauge-invariant
-pseudo-unitarity flag (the categorical `|d_a|`, read gauge-invariantly from the
-F-bubble product, equals the Frobenius–Perron dimension; unitarisable braiding
-`|R^{ab}_c R^{ba}_c| = 1`) — flag true ⇒ the UMTC branch, flag false ⇒ a
-classified non-unitary MTC catalogue entry (e.g. Yang–Lee), never a rejection;
-the presented-gauge caveat remains the residual. The rungs are
+existence or obstruction. The checker records the gauge-invariant
+pseudo-unitarity predicate
+$\sum_a|a|^2=\sum_a\operatorname{FPdim}(a)^2$, where
+$|a|^2=1/(\mathrm{bubble}(a)\mathrm{bubble}(a^*))$. A positive,
+nondegenerate braided result may use the canonical spherical structure and is
+tagged `MTC_pseudounitary`; compatible full unitarizability is a separate
+existential claim. A negative pseudo-unitarity result obstructs
+unitarizability, but `(N,F,R)` alone does not prove a non-unitary ribbon/MTC
+profile, so the implemented terminal tag remains at the braided/Müger-center
+rung pending an explicit pivotal/spherical/ribbon witness. The rungs are
 **method-agnostic** and keyed on the independence of the re-check, not on who
 produced the witness:
 

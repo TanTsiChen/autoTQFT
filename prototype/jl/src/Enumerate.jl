@@ -2,7 +2,9 @@
 
 Enumerates ALL multiplicity-free based rings of rank n -- basis {1 = x_1, ..., x_n}, an
 involution `*` fixing the unit, structure constants N in {0,1} -- one canonical representative
-per ring-isomorphism class, with Aut(N) and a deterministic-exhaustion certificate.
+per ring-isomorphism class, with Aut(N) and a deterministic complete-run record.  A released
+exhaustion claim additionally requires durable subtree artifacts and independent cover replay;
+the current implementation does not yet provide those mechanisms.
 
 Method (isomorph-free by construction):
   1. DUALITY FIRST: the self-dual count s is an isomorphism invariant, so duality types are
@@ -26,10 +28,14 @@ rule 7: the partition is a fixed function of n alone, never of the thread count,
 certificates are jobs-invariant).  Subtrees run on Julia THREADS: this engine is pure-functional
 integer Julia with no global state -- by rule 3 (isolation grain = ENGINE EVIDENCE, never
 assumption) the thread grain is legal here, unlike the Singular-backed lanes.  Each subtree
-carries its own counters; the exhaustion certificate is per-subtree + the deterministic sum --
-which also gives PARTIAL-EXHAUSTION semantics: a budgeted run that finishes subtrees 1..j holds
-a certified partial cover and a resumable remainder (the completeness-level analog of the
-honest TIMEOUT verdict).  Output is sorted canonically (order independent of scheduling).
+carries its own counters and prefix manifest, and output is sorted canonically (order independent
+of scheduling).
+
+CURRENT ASSURANCE BOUNDARY: ``enumerate_rings`` launches every subtree and returns only after all
+finish.  It has no budget input, durable per-subtree artifact, resume reader, or independent
+exhaustion replayer.  Its counters are therefore a deterministic complete-run record, not yet a
+partial-exhaustion certificate.  Those missing mechanisms are required before the rank-8/9
+campaign may claim durable partial or full exhaustion.
 """
 module Enumerate
 
@@ -237,17 +243,26 @@ end
 
 # ---- the enumerator ----
 
-"""Enumerate all mult-free based rings of rank n. Returns (rings, cert). Deterministic:
-the subtree partition is a fixed function of n; output sorted canonically; certificates are
-per-subtree counters + their sum (partial-exhaustion semantics: a finished subtree's counters
-stand on their own)."""
+"""Enumerate all mult-free based rings of rank n. Returns (rings, run_records).
+
+The subtree partition is a fixed function of n and output is canonically
+sorted.  The records describe a completed in-memory run; they are not durable
+resume artifacts or independently replayed exhaustion certificates.
+"""
 function enumerate_rings(n::Int)
     rings = Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}()
     cert = Vector{Dict{String,Any}}()
     if n == 1
         push!(rings, ([1], Dict((1, 1, 1) => 1), 1))
-        push!(cert, Dict("layout" => [1], "nodes" => 1, "prunes" => 0, "leaves" => 1,
-                         "accepts" => 1, "subtrees" => 1, "threads" => 1))
+        push!(cert, Dict(
+            "layout" => [1], "nodes" => 1, "prunes" => 0, "leaves" => 1,
+            "accepts" => 1, "subtrees" => 1, "threads" => 1,
+            "complete_run" => true, "durable_resume" => false,
+            "per_subtree" => [
+                Dict("subtree" => 1, "prefix" => Int[],
+                     "nodes" => 1, "prunes" => 0, "leaves" => 1,
+                     "accepts" => 1, "completed" => true),
+            ]))
         return rings, cert
     end
     for dual in duality_layouts(n)
@@ -275,14 +290,25 @@ function enumerate_rings(n::Int)
         for st in states
             append!(rings, st.rings)
         end
-        push!(cert, Dict("layout" => copy(dual), "n_orbit_cells" => length(orbits),
-                         "stab_order" => length(stab), "prefix_depth" => k,
-                         "subtrees" => length(prefixes), "threads" => Threads.nthreads(),
-                         "nodes" => sum(s.nodes for s in states; init = 0),
-                         "prunes" => sum(s.prunes for s in states; init = 0),
-                         "leaves" => sum(s.leaves for s in states; init = 0),
-                         "accepts" => sum(s.accepts for s in states; init = 0),
-                         "per_subtree_accepts" => [s.accepts for s in states]))
+        per_subtree = [
+            Dict("subtree" => i, "prefix" => Int.(prefixes[i]),
+                 "nodes" => states[i].nodes,
+                 "prunes" => states[i].prunes,
+                 "leaves" => states[i].leaves,
+                 "accepts" => states[i].accepts,
+                 "completed" => true)
+            for i in eachindex(states)
+        ]
+        push!(cert, Dict(
+            "layout" => copy(dual), "n_orbit_cells" => length(orbits),
+            "stab_order" => length(stab), "prefix_depth" => k,
+            "subtrees" => length(prefixes), "threads" => Threads.nthreads(),
+            "nodes" => sum(s.nodes for s in states; init = 0),
+            "prunes" => sum(s.prunes for s in states; init = 0),
+            "leaves" => sum(s.leaves for s in states; init = 0),
+            "accepts" => sum(s.accepts for s in states; init = 0),
+            "complete_run" => true, "durable_resume" => false,
+            "per_subtree" => per_subtree))
     end
     sort!(rings; by = r -> (count(a -> r[1][a] != a, 2:n), cellvec_of(n, r[2])))
     rings, cert

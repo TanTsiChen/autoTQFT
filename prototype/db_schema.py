@@ -18,8 +18,10 @@ exact verifier before it can affect KB validity.
 """
 import functools
 import json
+import math
 import os
 import re
+from fractions import Fraction
 
 import jsonschema
 
@@ -33,6 +35,23 @@ FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
+def _canonical_fraction(value, field):
+    """Parse the canonical JSON rational syntax used by exact phase fields."""
+    if not isinstance(value, str):
+        raise jsonschema.ValidationError("%s must be a rational string" % field)
+    try:
+        q = Fraction(value)
+    except (ValueError, ZeroDivisionError):
+        raise jsonschema.ValidationError("%s is not a rational string" % field)
+    canonical = str(q.numerator) if q.denominator == 1 else \
+        "%d/%d" % (q.numerator, q.denominator)
+    if value != canonical:
+        raise jsonschema.ValidationError(
+            "%s must use canonical reduced rational syntax (got %r, expected %r)"
+            % (field, value, canonical))
+    return q
+
+
 @functools.lru_cache(maxsize=None)
 def schema(filename):
     with open(os.path.join(_HERE, "schemas", filename)) as fh:
@@ -42,7 +61,7 @@ def schema(filename):
 def validate_spec(doc):
     """Validate a spec@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("spec.schema.json"))
-    return doc
+    return _validate_spec_common(doc, f_segments=6, r_segments=3)
 
 
 def validate_fusion_realization(doc):
@@ -65,12 +84,9 @@ def _v2_index_bounds(doc):
     def die(key, msg):
         raise jsonschema.ValidationError("spec@v2 %r: %s" % (key, msg))
     def idx(key, s):
-        try:
-            v = int(s)
-        except ValueError:
-            die(key, "non-integer multiplicity index %r" % s)
-        v >= 1 or die(key, "multiplicity index %r < 1" % s)
-        return v
+        if re.fullmatch(r"[1-9][0-9]*", s) is None:
+            die(key, "multiplicity index %r is not a canonical positive decimal integer" % s)
+        return int(s)
     def bound(key, v, trip, what):
         n = N.get(trip, 0)
         v <= n or die(key, "%s index %d exceeds N%s = %d" % (what, v, trip, n))
@@ -94,10 +110,63 @@ def _v2_index_bounds(doc):
     return doc
 
 
+def _validate_spec_common(doc, f_segments, r_segments):
+    """Validate cross-field clauses that JSON Schema cannot express."""
+    labels = doc["labels"]
+    label_set = set(labels)
+    if len(label_set) != len(labels):
+        raise jsonschema.ValidationError("basis labels must be unique")
+    if doc["unit"] not in label_set:
+        raise jsonschema.ValidationError("unit must be one of the basis labels")
+
+    seen = set()
+    for row in doc["N"]:
+        a, b, c, n = row
+        key = (a, b, c)
+        if key in seen:
+            raise jsonschema.ValidationError(
+                "duplicate fusion coefficient N%s; coefficients must be aggregated" % (key,))
+        seen.add(key)
+        if any(x not in label_set for x in key):
+            raise jsonschema.ValidationError("fusion coefficient N%s uses an unknown label" % (key,))
+        if n < 0:
+            raise jsonschema.ValidationError("fusion coefficient N%s is negative" % (key,))
+    if doc["multiplicity_free"] and any(row[3] > 1 for row in doc["N"]):
+        raise jsonschema.ValidationError(
+            "multiplicity_free=true contradicts a fusion coefficient greater than one")
+
+    def check_table(table, segments, name):
+        for key, value in table.items():
+            parts = key.split("|")
+            if len(parts) != segments:
+                raise jsonschema.ValidationError(
+                    "%s key %r has %d segments, expected %d"
+                    % (name, key, len(parts), segments))
+            label_parts = parts[:6] if name == "F" else parts[:3]
+            if any(x not in label_set for x in label_parts):
+                raise jsonschema.ValidationError(
+                    "%s key %r uses an unknown label" % (name, key))
+            if "rat" in value:
+                if value["rat"][1] == 0:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a zero rational denominator" % (name, key))
+            else:
+                if value["coeffs"][-1] == 0:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a zero polynomial leading coefficient" % (name, key))
+                if not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a non-finite root selector" % (name, key))
+    check_table(doc["F"], f_segments, "F")
+    check_table(doc["R"], r_segments, "R")
+    return doc
+
+
 def validate_spec_v2(doc):
     """Validate a spec@v2 document (schema shape + the code-authoritative multiplicity
     index bounds); raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("spec_v2.schema.json"))
+    _validate_spec_common(doc, f_segments=10, r_segments=5)
     return _v2_index_bounds(doc)
 
 
@@ -117,6 +186,172 @@ def spec_to_v2(doc):
 def validate_verdicts(doc):
     """Validate a verdicts@v1 document; raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("verdicts.schema.json"))
+    for artifact, row in doc["results"].items():
+        verdict = row["verdict"]
+        pseudo = row.get("pseudo_unitary")
+        unitarizability = row.get("unitarizability")
+        spherical = row.get("spherical_structure")
+        ribbon = row.get("ribbon_structure")
+        center = row.get("muger_center_kind")
+        transparent = row.get("muger_center_simple_labels")
+
+        if not math.isfinite(row["time"]) or row["time"] < 0:
+            raise jsonschema.ValidationError(
+                "verdict %r has a non-finite or negative runtime" % artifact)
+        for field in ("twist_h", "gauss"):
+            if field in row and any(not math.isfinite(x) for x in row[field]):
+                raise jsonschema.ValidationError(
+                    "verdict %r has non-finite %s data" % (artifact, field))
+
+        exact_twists = None
+        if "twist_h_exact" in row:
+            exact_twists = [
+                _canonical_fraction(x, "%s.twist_h_exact" % artifact)
+                for x in row["twist_h_exact"]]
+            if any(not 0 <= x < 1 for x in exact_twists):
+                raise jsonschema.ValidationError(
+                    "exact twist phases must lie in [0,1)")
+            if exact_twists != sorted(exact_twists):
+                raise jsonschema.ValidationError(
+                    "twist_h_exact must be a sorted multiset")
+            if row.get("rank") is not None and len(exact_twists) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "twist_h_exact length must equal rank")
+            if "twist_h" in row and (
+                    len(row["twist_h"]) != len(exact_twists) or
+                    any(abs(float(q) - x) > 1e-12
+                        for q, x in zip(exact_twists, row["twist_h"]))):
+                raise jsonschema.ValidationError(
+                    "numeric twist_h display disagrees with twist_h_exact")
+        if "twist_h_by_label_exact" in row:
+            by_label = [
+                _canonical_fraction(x, "%s.twist_h_by_label_exact" % artifact)
+                for x in row["twist_h_by_label_exact"].values()]
+            if any(not 0 <= x < 1 for x in by_label):
+                raise jsonschema.ValidationError(
+                    "label-indexed exact twist phases must lie in [0,1)")
+            if row.get("rank") is not None and \
+                    len(row["twist_h_by_label_exact"]) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "twist_h_by_label_exact size must equal rank")
+            if exact_twists is not None and sorted(by_label) != exact_twists:
+                raise jsonschema.ValidationError(
+                    "label-indexed twists disagree with twist_h_exact")
+        gauss_phase = None
+        if "gauss_phase_exact" in row:
+            gauss_phase = _canonical_fraction(
+                row["gauss_phase_exact"], "%s.gauss_phase_exact" % artifact)
+            if not 0 <= gauss_phase < 1:
+                raise jsonschema.ValidationError(
+                    "gauss_phase_exact must lie in [0,1)")
+        if "central_charge_mod_8_exact" in row:
+            central_charge = _canonical_fraction(
+                row["central_charge_mod_8_exact"],
+                "%s.central_charge_mod_8_exact" % artifact)
+            if not 0 <= central_charge < 8:
+                raise jsonschema.ValidationError(
+                    "central_charge_mod_8_exact must lie in [0,8)")
+            if gauss_phase is None or central_charge != 8 * gauss_phase:
+                raise jsonschema.ValidationError(
+                    "exact central charge must equal 8*gauss_phase_exact")
+
+        # Orthogonal profile axes must agree. In particular, pseudo-unitarity
+        # is necessary for unitarizability, but is not sufficient for it.
+        if unitarizability == "PROVED" and pseudo is not True:
+            raise jsonschema.ValidationError(
+                "unitarizability=PROVED requires pseudo_unitary=true")
+        if unitarizability == "DISPROVED_BY_NON_PSEUDOUNITARITY" and pseudo is not False:
+            raise jsonschema.ValidationError(
+                "non-pseudo-unitarity obstruction requires pseudo_unitary=false")
+        if pseudo is False and unitarizability in ("PROVED", "UNRESOLVED"):
+            raise jsonschema.ValidationError(
+                "pseudo_unitary=false is inconsistent with %s" % unitarizability)
+        if transparent is not None:
+            if len(transparent) != len(set(transparent)):
+                raise jsonschema.ValidationError(
+                    "Muger-center simple-label list contains duplicates")
+            if center == "trivial" and len(transparent) != 1:
+                raise jsonschema.ValidationError(
+                    "trivial Muger center must contain exactly the tensor unit")
+            if center == "symmetric" and row.get("rank") is not None and \
+                    len(transparent) != row["rank"]:
+                raise jsonschema.ValidationError(
+                    "symmetric category must list every simple in the Muger center")
+            if center == "nontrivial" and row.get("rank") is not None and not \
+                    (1 < len(transparent) < row["rank"]):
+                raise jsonschema.ValidationError(
+                    "nontrivial proper Muger center has an inconsistent simple count")
+
+        if verdict == "MTC_pseudounitary":
+            if pseudo is not True or unitarizability not in ("UNRESOLVED", "PROVED"):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary requires explicit pseudo-unitarity and a "
+                    "separate unitarizability status")
+            if not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary requires exact label-indexed twists, "
+                    "twist fingerprint, Gauss phase, and central charge")
+            if spherical not in (None, "PROVED") or ribbon not in (None, "PROVED") or \
+                    center not in (None, "trivial"):
+                raise jsonschema.ValidationError(
+                    "MTC_pseudounitary contradicts its canonical spherical/ribbon "
+                    "or trivial-center evidence")
+        if verdict == "UMTC":
+            current_axes = any(value is not None for value in (
+                pseudo, unitarizability, spherical, ribbon, center))
+            if current_axes and not (
+                    pseudo is True and unitarizability == "PROVED" and
+                    spherical in (None, "PROVED") and ribbon in (None, "PROVED") and
+                    center in (None, "trivial")):
+                raise jsonschema.ValidationError(
+                    "a current UMTC claim requires pseudo_unitary=true and a proved "
+                    "compatible unitary structure; field-less UMTC remains readable "
+                    "only as a historical tag")
+            if current_axes and not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "a current UMTC claim requires exact modular phase data")
+        if verdict == "MTC_nonunitary":
+            current_axes = any(value is not None for value in (
+                pseudo, unitarizability, spherical, ribbon, center))
+            if current_axes and not (
+                    pseudo is False and
+                    unitarizability == "DISPROVED_BY_NON_PSEUDOUNITARITY" and
+                    spherical == "PROVED" and ribbon == "PROVED" and
+                    center == "trivial"):
+                raise jsonschema.ValidationError(
+                    "a current non-unitary MTC claim requires supplied proved "
+                    "spherical/ribbon structure and a trivial Muger center")
+            if current_axes and not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "a current non-unitary MTC claim requires exact modular phase data")
+        if verdict in ("nondegenerate_braided_nonunitary",
+                       "degenerate_braided_nonunitary",
+                       "symmetric_nonunitary"):
+            if (pseudo is not False or
+                    unitarizability != "DISPROVED_BY_NON_PSEUDOUNITARITY"):
+                raise jsonschema.ValidationError(
+                    "%s requires the explicit non-pseudo-unitarity obstruction" % verdict)
+            expected_center = {
+                "nondegenerate_braided_nonunitary": "trivial",
+                "degenerate_braided_nonunitary": "nontrivial",
+                "symmetric_nonunitary": "symmetric",
+            }[verdict]
+            if center != expected_center or ribbon != "NOT_SUPPLIED":
+                raise jsonschema.ValidationError(
+                    "%s requires Muger center=%s and ribbon_structure=NOT_SUPPLIED"
+                    % (verdict, expected_center))
+            if any(field in row for field in (
+                    "twist_h", "twist_h_exact", "twist_h_by_label_exact",
+                    "gauss", "gauss_phase_exact", "central_charge_mod_8_exact")):
+                raise jsonschema.ValidationError(
+                    "%s may not carry derived ribbon/modular data without a "
+                    "ribbon-structure witness" % verdict)
     return doc
 
 
@@ -321,6 +556,144 @@ def validate_ring_result(doc):
         if fcomp["certified"] is not expected_complete:
             raise jsonschema.ValidationError(
                 "overall F completeness does not equal coverage plus quotient completeness")
+    for hc in doc.get("hex_completeness", []):
+        if not isinstance(hc, dict):
+            raise jsonschema.ValidationError("hexagon completeness row is not an object")
+        certified = hc.get("certified")
+        trust = hc.get("trust")
+        if not isinstance(certified, bool) or trust not in (
+                "theorem", "engine", "witnessed", "residual"):
+            raise jsonschema.ValidationError(
+                "hexagon completeness row lacks typed certified/trust semantics")
+        if certified:
+            extracted = hc.get("extracted")
+            counted = hc.get("vdim_radical", hc.get("vdim"))
+            if (not isinstance(extracted, int) or extracted < 0 or
+                    counted != extracted or trust == "residual"):
+                raise jsonschema.ValidationError(
+                    "certified hexagon completeness has inconsistent count or trust")
+        if trust == "witnessed":
+            replay = hc.get("replay")
+            if (not certified or not isinstance(hc.get("witness"), dict) or
+                    not isinstance(replay, dict) or
+                    replay.get("replayed") is not True):
+                raise jsonschema.ValidationError(
+                    "witnessed hexagon completeness lacks an exact replay")
+            if any(v is False for v in replay.get("checks", {}).values()):
+                raise jsonschema.ValidationError(
+                    "witnessed hexagon completeness replay contains a failed check")
+    braided = doc.get("braided_completeness")
+    if braided is not None and "solution_coverage" in braided:
+        if pent.get("status") != "SOLVED" or "f_completeness" not in doc:
+            raise jsonschema.ValidationError(
+                "global braided completeness requires the N-only SOLVED lane")
+        parent_complete = doc["f_completeness"]["certified"]
+        if braided["parent_f_completeness"] is not parent_complete:
+            raise jsonschema.ValidationError(
+                "braided completeness is not bound to global F completeness")
+        proved_f = sorted(
+            int(row["k"]) for row in doc["f_classes"]
+            if row.get("verdict") == "PROVED")
+        solution = braided["solution_coverage"]
+        if solution["parent_f_indices"] != proved_f:
+            raise jsonschema.ValidationError(
+                "braided solution coverage does not name every certified F table")
+        hex_rows = doc.get("hex_completeness", [])
+        if len({int(row["f_k"]) for row in hex_rows}) != len(hex_rows):
+            raise jsonschema.ValidationError(
+                "hexagon completeness has duplicate F-table rows")
+        raw_pairs = [
+            row for row in doc["braidings"]
+            if isinstance(row.get("k"), int) and isinstance(row.get("f_k"), int)]
+        pair_counts = {
+            k: sum(1 for row in raw_pairs if int(row["f_k"]) == k)
+            for k in proved_f
+        }
+        admitted_hex = sorted(
+            int(row["f_k"]) for row in hex_rows
+            if int(row["f_k"]) in pair_counts and
+            row.get("certified") is True and
+            row.get("trust") in ("theorem", "witnessed") and
+            row.get("extracted") == pair_counts[int(row["f_k"])])
+        if solution["covered_f_indices"] != admitted_hex:
+            raise jsonschema.ValidationError(
+                "braided solution coverage is inconsistent with admitted hexagon counts")
+        if solution["certified"] is not (admitted_hex == proved_f):
+            raise jsonschema.ValidationError(
+                "braided raw-solution coverage has inconsistent certification")
+
+        rejected_tags = {"DISPROVED", "INPUT_INVALID", "GATE_FAILED"}
+        unresolved_tags = {
+            "INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "ERROR"}
+        n_rejected = sum(
+            row.get("verdict", "") in rejected_tags for row in raw_pairs)
+        n_unresolved = sum(
+            not row.get("verdict") or row.get("verdict") in unresolved_tags
+            for row in raw_pairs)
+        expected_terminal = {
+            "total": len(raw_pairs),
+            "classified": len(raw_pairs) - n_rejected - n_unresolved,
+            "rejected": n_rejected,
+            "unresolved": n_unresolved,
+        }
+        if braided["terminal_verifier"] != expected_terminal:
+            raise jsonschema.ValidationError(
+                "braided completeness terminal-verifier accounting is inconsistent")
+
+        quotient = braided["quotient"]
+        expected_pairs = [
+            {"pair": i, "f_k": int(row["f_k"]), "r_k": int(row["k"])}
+            for i, row in enumerate(raw_pairs, 1)]
+        if quotient["pairs"] != expected_pairs:
+            raise jsonschema.ValidationError(
+                "braided quotient pair manifest is not bound to the raw F/R list")
+        if quotient["route"] == "exact_joint_aut_gauge_orbits":
+            pair_ids = list(range(1, len(raw_pairs) + 1))
+            if quotient["n_gauge_classes"] != len(quotient["gauge_classes"]):
+                raise jsonschema.ValidationError(
+                    "braided quotient gauge-class count is inconsistent")
+            if quotient["n_orbits"] != len(quotient["orbits"]):
+                raise jsonschema.ValidationError(
+                    "braided quotient orbit count is inconsistent")
+            _validate_partition(
+                quotient["gauge_classes"], pair_ids,
+                "braided F/R gauge classes")
+            _validate_partition(
+                quotient["orbits"], pair_ids,
+                "braided F/R equivalence orbits")
+            orbit_sets = [set(group) for group in quotient["orbits"]]
+            if any(not any(set(group) <= orbit for orbit in orbit_sets)
+                   for group in quotient["gauge_classes"]):
+                raise jsonschema.ValidationError(
+                    "braided equivalence orbit splits a joint F/R gauge class")
+            obj = doc["object"]
+            _validate_ring_automorphisms(
+                quotient["automorphisms"], obj["labels"], obj["unit"], obj["N"])
+            for ci, members in enumerate(quotient["gauge_classes"], 1):
+                if any(raw_pairs[i - 1].get("braided_gauge_class") != ci
+                       for i in members):
+                    raise jsonschema.ValidationError(
+                        "raw braiding row has an inconsistent joint gauge-class index")
+            for oi, members in enumerate(quotient["orbits"], 1):
+                if any(raw_pairs[i - 1].get(
+                        "braided_equivalence_orbit") != oi for i in members):
+                    raise jsonschema.ValidationError(
+                        "raw braiding row has an inconsistent equivalence-orbit index")
+        elif quotient["certified"]:
+            raise jsonschema.ValidationError(
+                "a pending braided quotient cannot be certified")
+        expected_braided = (
+            parent_complete and solution["certified"] and
+            quotient["certified"] and n_rejected == 0 and n_unresolved == 0)
+        if braided["certified"] is not expected_braided:
+            raise jsonschema.ValidationError(
+                "global braided completeness is not the conjunction of its proof obligations")
+    requested_braided = bool(
+        (doc.get("env") or {}).get("global_braided_completeness_requested"))
+    if requested_braided and status == "OK" and (
+            braided is None or braided.get("certified") is not True):
+        raise jsonschema.ValidationError(
+            "OK under the global braided-completeness mode requires a certified joint quotient")
     if status == "OK" and pent["status"] == "F_PRESENT" and pent.get("n_certified") != 1:
         raise jsonschema.ValidationError("F_PRESENT/OK requires the supplied F-table to be certified")
     if status == "OK" and pent["status"] == "FULL_DATA":

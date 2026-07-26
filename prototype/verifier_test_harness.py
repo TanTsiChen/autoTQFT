@@ -2,9 +2,10 @@
 the DB is the graded answer key, never the deliverable).
 
 For each DB fusion ring we feed the EXACT integer fusion tensor to our full pipeline
-(`discover._resolve_ring`: categorify L1 -> braid L2 -> collect UMTCs) in a time-budgeted child
+(`discover._resolve_ring`: categorify L1 -> braid L2 -> collect pseudo-unitary
+MTC presentations) in a time-budgeted child
 process, and score it on several dimensions against the answer key (the DB's own modular structures,
-graded by whether they are Kac-verified in verified_local_db):
+annotated by the Kac signature-corroboration helpers in verified_local_db):
 
   capability   -- which ladder rung it reaches (based / fusion(F) / braided(R) / modular) and where
                   it stops and why (UNRESOLVED = Groebner frontier / timeout / crash).
@@ -12,7 +13,8 @@ graded by whether they are Kac-verified in verified_local_db):
                   structures for that ring (e.g. the Ising ring must yield 8), and is the count
                   independently certified (0-dim Groebner + Singular vdim)?
   correctness  -- do the central charges (and, deeper, the twist multisets) it computes match the
-                  DB's?  A disagreement on a Kac-VERIFIED ring is almost certainly OUR bug.
+                  DB's?  Kac signature agreement strengthens the oracle but does not identify a
+                  categorical object; every disagreement remains a finding to adjudicate.
   stability    -- wall time, timeout, crash/exception, determinism (optional second run).
 
 This is a TEST of the verifier: every run is a probe for a capability gap, a correctness bug, or an
@@ -39,11 +41,15 @@ def _our_c_mod8(c_gauss):
 
 
 def answer_key(record):
-    """The DB's expected UMTCs for this fusion ring: one per modular structure (twist row), each with
-    its central charge (mod 8), twist fingerprint, and dims.  This is what our verifier SHOULD find."""
+    """The DB's listed modular-data structures for this fusion ring.
+
+    They are a regression oracle, not a complete category-equivalence quotient.
+    """
     expected = []
     for block in record["twist_blocks"]:
         for row in block:
+            if row is None:
+                continue
             expected.append({"c_mod8": round(gauss_c_mod8(record["dims"], row), 4),
                              "twist_fp": [str(x) for x in modular_fingerprint(row)],
                              "dims": _dims_key(record["dims"])})
@@ -53,21 +59,34 @@ def answer_key(record):
 def _resolve_child(spec, q):
     try:
         import identity as ID
-        entry, umtcs = DISC._resolve_ring(spec)
-        # DEDUP by modular data (S,T), mirroring discover(): _resolve_ring returns the RAW braiding
-        # witnesses (gauge copies included), whereas the DB lists DISTINCT modular structures -- so
-        # the count is only comparable after the same (S,T) dedup (else we over-count).
+        entry, presentations = DISC._resolve_ring(spec)
+        # Merge only when an explicit F/R-gauge witness proves equivalence.
+        # Equal modular data are not a complete invariant and therefore cannot
+        # justify a count-reducing quotient.
         distinct = []
-        for (_fk, c_gauss, uspec) in umtcs:
-            if any(ID.modular_equivalent(uspec, s)["outcome"] == ID.MODULAR_EQUIVALENT for _c, s in distinct):
-                continue
-            distinct.append((c_gauss, uspec))
+        quotient_certified = True
+        for (_fk, gauss_phase, pspec) in presentations:
+            merged = False
+            for _phase, representative in distinct:
+                modular = ID.modular_equivalent(pspec, representative)
+                if modular["outcome"] == ID.DISTINCT:
+                    continue
+                gauge = ID.gauge_equivalent(pspec, representative)
+                if gauge["outcome"] == ID.EQUIVALENT:
+                    merged = True
+                    break
+                quotient_certified = False
+            if not merged:
+                distinct.append((gauss_phase, pspec))
         found = []
-        for (c_gauss, uspec) in distinct:
-            m = MOD.check(uspec)
+        for (gauss_phase, pspec) in distinct:
+            m = MOD.check(pspec)
             tw = list(m["data"]["twists"].values()) if m["outcome"] == MOD.PROVED else []
-            found.append({"c_mod8": round(_our_c_mod8(c_gauss), 4), "twist_fp": _numeric_twist_fp(tw)})
-        q.put({"ok": True, "entry": entry, "found": found, "n_raw": len(umtcs)})
+            found.append({"c_mod8": round(_our_c_mod8(gauss_phase), 4),
+                          "twist_fp": _numeric_twist_fp(tw)})
+        q.put({"ok": True, "entry": entry, "found": found,
+               "n_raw": len(presentations),
+               "quotient_certified": quotient_certified})
     except Exception:                                                   # noqa: BLE001
         q.put({"ok": False, "error": traceback.format_exc().splitlines()[-1]})
 
@@ -121,20 +140,31 @@ def test_ring(record, time_budget=60):
                   capability=rung + ("" if not entry["unresolved"] else " [UNRESOLVED present]"),
                   count_certified=entry["count_certified"])
 
-    # completeness: our number of modular UMTCs found vs DB's number of structures
+    # A count comparison is a scientific completeness claim only after both the
+    # presentation enumeration and category-equivalence quotient close.
     result["n_found"] = len(found)
     result["n_raw_braidings"] = out.get("n_raw")
-    result["completeness"] = ("match" if len(found) == len(expected)
-                              else "MISMATCH(%d found / %d expected)" % (len(found), len(expected)))
+    result["classification_quotient_certified"] = out["quotient_certified"]
+    count_comparison = ("match" if len(found) == len(expected)
+                        else "MISMATCH(%d found / %d listed)" %
+                        (len(found), len(expected)))
+    result["count_comparison_to_db"] = count_comparison
+    if entry.get("enumeration_complete") and out["quotient_certified"]:
+        result["completeness"] = count_comparison
+    else:
+        result["completeness"] = (
+            "UNRESOLVED (presentation enumeration or equivalence quotient open)")
 
-    # correctness: the multiset of central charges (mod 8) we compute vs the DB's
+    # Corroboration: every candidate phase should occur in the DB answer key.
+    # Extra presentations do not become an error merely because the quotient is open.
     exp_c = sorted(e["c_mod8"] for e in expected)
     our_c = sorted(f["c_mod8"] for f in found)
 
-    def _close(a, b):
-        return len(a) == len(b) and all(abs((x - y) % 8) < 1e-3 or abs((x - y) % 8 - 8) < 1e-3
-                                        for x, y in zip(a, b))
-    result["correctness_c"] = "match" if _close(our_c, exp_c) else "MISMATCH"
+    def _close_one(x, y):
+        return abs((x - y) % 8) < 1e-3 or abs((x - y) % 8 - 8) < 1e-3
+
+    corroborated = all(any(_close_one(x, y) for y in exp_c) for x in our_c)
+    result["correctness_c"] = "match" if corroborated else "MISMATCH"
     if result["correctness_c"] == "MISMATCH":
         result["c_detail"] = {"ours": our_c, "db": exp_c}
     return result
@@ -170,7 +200,7 @@ if __name__ == "__main__":
                    "reports": reports}, fh, indent=2)
     # aggregate: capability frontier + any correctness/completeness failure (the findings)
     fails = [r for r in reports if r.get("correctness_c") == "MISMATCH"
-             or (r.get("completeness") or "").startswith("MISMATCH")
+             or r.get("completeness") != "match"
              or r["stability"] != "ok"]
     print("\n%d/%d clean; %d need attention (correctness/completeness/stability):"
           % (len(reports) - len(fails), len(reports), len(fails)))

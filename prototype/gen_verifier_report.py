@@ -1,7 +1,10 @@
-"""Generate the VERIFIER VALIDATION REPORT -- the capstone artifact of the union-bar campaign
-(task #42/#43): the consolidated case for the verifier's CORRECTNESS and COMPLETENESS against the
-full external answer key (AnyonWiki x Gannon-Hoehn x Kac), plus the HONESTY pillar that makes the
-first two meaningful.
+"""Generate the historical external-corpus calibration report.
+
+The pinned fixtures predate the current profile, source-accounting and
+completeness contracts. This generator preserves their measured counts while
+rendering them at their actual assurance grade: source-signature calibration
+and local solver evidence, not an object-level union, compatible-unitarity
+proof, or released completeness theorem.
 
 The report is a DERIVED VIEW: every number is pulled from a committed evidence fixture and cited
 with its artifact + sha256 -- regenerate after each campaign wave; the FINAL version accompanies
@@ -73,30 +76,32 @@ def main(out_path):
 
     A("# Verifier validation report — the external-DB campaign")
     A("")
-    A("**Status: IN-PROGRESS snapshot (regenerated per campaign wave; the FINAL version accompanies")
-    A("the ledger genesis). GENERATED — do not hand-edit; every number cites its committed artifact.**")
+    A("**Status: HISTORICAL CALIBRATION SNAPSHOT. GENERATED — do not hand-edit; every number cites")
+    A("its committed artifact. Scientific labels are interpreted under ADR 0017 and the")
+    A("2026-07-25 theory audit, not under the older fixture vocabulary.**")
     A("")
-    A("## The claim (stated precisely)")
+    A("## Assurance boundary")
     A("")
-    A("On the COMPLETE union of the external answer key (AnyonWiki × Gannon–Höhn × Kac), within the")
-    A("declared reach window (ranks 1–5 full; 6–7 full-corpus — closed loop C 120/120, 710/710")
-    A("graded, per the tables below; 8–9 partial; window expanding), the verifier produces")
-    A("**zero incorrect verdicts** and **proven-complete enumerations**, and every out-of-window or")
-    A("blocked item carries a **mechanical explanation** — nothing silently skipped. This is a")
-    A("window-relative claim; the window itself is versioned and grows with the roadmap.")
+    A("These fixtures record a valuable campaign over a historical 564-row rank-plus-signature")
+    A("ledger and source categorification files. They do **not** establish a complete object-level")
+    A("union, compatible unitarizability, full S/T equality in the AnyonWiki lane, or released")
+    A("enumeration completeness. The current release claim requires a lossless pinned source-row")
+    A("inventory, explicit source-row→exact-spine mappings, replayed L0 exhaustion, global F/R")
+    A("coverage and joint equivalence quotients. The rows below preserve historical status strings")
+    A("only so the old artifacts remain auditable.")
     A("")
-    A("## Pillar 1 — Correctness (zero false verdicts)")
+    A("## Pillar 1 — Historical calibration evidence")
     A("")
     A("| Evidence | Result | Artifact |")
     A("|---|---|---|")
-    A("| Closed loop A: derived S/T vs AnyonWiki's own (ranks 1–5) | **%d/83 unitary UMTC ROUNDTRIP_CONFIRMED, 0 unitary mismatches** | %s |"
+    A("| AnyonWiki shipped-F/R lane, ranks 1–5 | **%d/83 rows historically labeled `ROUNDTRIP_CONFIRMED`**: derived T multiset matched an admitted candidate from a finite-decimal twist row. No S comparison, source-identity proof, categorical-equivalence proof, or compatible-unitarity witness | %s |"
       % (rt_agg.get("ROUNDTRIP_CONFIRMED", 0), c_rt))
-    A("| Closed loop B: rank-8/9 frontier (F/R exist in NO external DB) | **%d/%d derived UMTC fingerprints confirm the rings' own DB S/T** | %s |"
+    A("| Rank-8/9 historical frontier | **%d/%d legacy-profile braidings had a derived T fingerprint hit** in the ring-level external candidates; this is not an object mapping or S comparison | %s |"
       % (sb_conf, sb_conf, c_sb))
-    A("| Closed loop C: ranks 6–7 chain (710 corpus cats) | **%d/%d unitary modular ROUNDTRIP_CONFIRMED, 0 unitary mismatches**; +%d non-unitary modular derived beyond the DB | %s |"
+    A("| Ranks 6–7 historical chain | **%d/%d rows historically labeled `ROUNDTRIP_CONFIRMED`** under the same T-only comparison; +%d rows were classified outside the external pseudo-unitary listing under the old profile | %s |"
       % (r67_agg.get("ROUNDTRIP_CONFIRMED", 0), r67_agg.get("ROUNDTRIP_CONFIRMED", 0),
          r67_agg.get("NONUNITARY_BEYOND_DB", 0), c_r67))
-    A("| Cross-source consistency | **%d multi-source union rows, 0 c-disagreements** | %s |"
+    A("| Cross-source signature consistency | **%d multi-source signature buckets, 0 recorded c-disagreements**; bucket equality is not object identity | %s |"
       % (mu["multi_source_rows"], c_union))
     gagg = ghs["aggregate"]
     A("| S-MATRIX-level cross-check vs GH | full S: **%d/%d S_MATCH, 0 mismatches** (overall-sign freedom tracked); row-0 (qdims/√disc): **%d MATCH / 1 mismatch = a caught GH data error**; D²: **%d/%d MATCH** | %s |"
@@ -105,24 +110,24 @@ def main(out_path):
          gagg["disc"].get("DISC_MATCH", 0), c_ghs))
     A("| Solver-output certification | **%d/%d candidates exact-checker certified across every solved ring** (incl. the 2 triang.lib closures: 8/8 + 64/64) | %s, %s, %s, %s |"
       % (n_cert, n_cand, c_v13, c_v45, c_p89, c_tc))
-    A("| Physics constants | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion | %s, %s |" % (c_sb, c_rt))
+    A("| Physics constants within the historical exact payloads | c(Vec)=0, c(semion)=1, c(Ising)=1/2, c(Fib)=14/5; Ising 16-fold-way odd half 8/8; sVec fermion. Profile labels still require current re-admission | %s, %s |" % (c_sb, c_rt))
     A("| Cohomology identities | 128=|H³((Z₂)³)| at |Aut|=168=|GL(3,2)|; 27=|H³((Z₃)²)| at |Aut|=48=|GL(2,3)| | %s |" % c_co)
-    A("| Gauge-invariance consistency | gauge-equivalent F-reps yield IDENTICAL braiding sets | %s |" % c_sb)
+    A("| Historical gauge regression | old fixtures reported identical braiding sets across tested F representatives; rerun under `equivalence@v1-joint-fr-gauge@2` is required because the old R character was inverted | %s |" % c_sb)
     A("| Rejection tests (earlier campaign) | metamorphic 18/18 invariances; negative 80/80 axiom-breaking inputs rejected | STATUS.md (committed results) (citation debt: prose source, not a sha-pinned fixture — to be re-pointed at the committed fixtures) |")
     A("")
-    A("## Pillar 2 — Completeness (nothing missed, and the accounting is complete)")
+    A("## Pillar 2 — Historical accounting and local solver counts")
     A("")
     A("| Evidence | Result | Artifact |")
     A("|---|---|---|")
-    A("| R4 enumeration certificates | **%s: every solved ring certified vdim == extracted** (23/23 + the 2 triang.lib closures, vdim %s; zero multiplicity) | %s, %s |"
+    A("| Historical R4 main-chart counts | **%s: engine-side vdim == extracted** for the recorded runs (23/23 + the 2 triang.lib closures, vdim %s; multiplicity-free). This does not by itself prove global strata, radical completeness, or the equivalence quotient | %s, %s |"
       % ("PASS" if (r4_all and all(r["certified"] for r in tc_r4)) else "FAIL",
          "/".join(str(r["vdim"]) for r in tc_r4), c_r4, c_tc))
-    A("| Corpus class reconciliation | **%d/%d rings: automorphism-orbit count == corpus count** (slice = Σ|orbit|×residual) | %s |"
+    A("| Historical corpus count reconciliation | **%d/%d rings had equal old automorphism-orbit and corpus counts**. Equality is calibration, not an independent completeness theorem; joint F/R remint is required | %s |"
       % (orb_ok, len(orb_rows), c_co))
     prov = mu.get("reproduced_by_provenance", {})
-    A("| One-by-one coverage: union | **%d rows, EVERY row verdicted** (%s)%s | %s |"
+    A("| Historical signature-ledger accounting | **%d legacy rows carried a status** (%s)%s. The old parser/join was not a lossless object-level source inventory; pinned-corpus regeneration is required | %s |"
       % (mu["rows"], ", ".join("%s=%d" % kv for kv in sorted(mu["aggregate"].items())),
-         ("; REPRODUCED split honestly: **%d solver-lane (input = N only, true independent reproduction) + %d recognized-lane (their F/R verified + closed-loop; upgrades to solver-lane in the #50 production campaign)**"
+         ("; historical provenance split: **%d solver-lane + %d recognized-input lane**"
           % (prov.get("solver_lane", 0), prov.get("recognized_lane_only", 0))) if prov else "",
          c_union))
     A("| One-by-one coverage: GH | **%d/%d entries graded**, all 3 in-reach mismatches mechanically explained | %s |"
@@ -130,15 +135,15 @@ def main(out_path):
     A("| One-by-one coverage: ranks 6–7 | **%d/%d cats graded** (%s) | %s |"
       % (len(r67["results"]), len(r67["results"]),
          ", ".join("%s=%d" % kv for kv in sorted(r67_agg.items())), c_r67))
-    A("| Recognition window widened (deg-16 ladder + any-conductor cyclotomic rung) | INPUT_INCOMPLETE **176 → %d** across ranks 6–7 (the 11th-root wall closed: FR_5_1_0_10 145/145 recognized); residual %d = the deep-real field-structure frontier, probe-certified beyond deg 24 | %s |"
+    A("| Historical recognition window | INPUT_INCOMPLETE **176 → %d** across ranks 6–7 after the degree-16 and cyclotomic proposer rungs; residual %d stayed unresolved by those rungs. This is an algorithm boundary, not proof that no exact representation exists | %s |"
       % (r67_cls.get("INPUT_INCOMPLETE", 0), r67_cls.get("INPUT_INCOMPLETE", 0), c_r67))
     A("| Honest TIMEOUT lane (budgeted, resumable) | **%d** budget verdicts, all on the single densest ring FR_6_1_0_14 — the guillotine falls on the expensive tail only, never a stalled campaign | %s |"
       % (r67_cls.get("TIMEOUT", 0), c_r67))
-    A("| Rank-8/9 braiding layer CLOSED | **%d/%d certified F-classes swept, %d braidings ALL classified, 0 timeouts, 0 unresolved** (%s) | %s |"
+    A("| Historical rank-8/9 braiding run | **%d/%d F inputs swept, %d braidings classified in that run** (%s). Coefficient-field completeness, global braided coverage, joint quotient replay, and current profile admission remain open | %s |"
       % (hx["n_f_specs"], hx["n_f_specs"], hx["total_braidings"],
          ", ".join("%s=%d" % kv for kv in sorted(hx["type_totals"].items())), c_hx))
     A("| One-by-one coverage: rings | 353/353 based-ring PROVED | union ledger rings section |")
-    A("| Boundary accounting | every blocked item names its wall: 11th-root recognition frontier (maxdeg), multiplicity>1 (5fieldsx), budgeted TIMEOUTs, extractor UNRESOLVED (2) — **zero unexplained items** | %s, %s |"
+    A("| Historical boundary accounting | recorded rows named the then-known walls. The current audit additionally requires preservation of every unadmitted source row and explicit object mapping before any no-leak claim | %s, %s |"
       % (c_gh, c_union))
     A("")
     A("## Pillar 3 — Honesty / calibration (what makes 1 and 2 meaningful)")
@@ -153,13 +158,13 @@ def main(out_path):
     A("  ~1e-50) were DISPROVED at the modular block — root cause a NON-SPHERICAL pivotal (complex")
     A("  categorical dims on a non-self-dual pair). Fixed under the rule-evolution gate: non-modular")
     A("  self-consistent braided data now CLASSIFIES (:nonmodular / :braided_nonspherical), with the")
-    A("  UMTC control unchanged and corpus errors still DISPROVING. This is the strongest calibration")
+    A("  historical pseudo-unitary control unchanged and corpus errors still DISPROVING. This is strong calibration")
     A("  evidence in the campaign: the bar tests the verifier too, not only the corpus. (%s)" % c_vf)
     A("- Non-answers are first-class and graded: TIMEOUT (budgeted), UNRESOLVED (named cause),")
     A("  INPUT_INCOMPLETE (recognition), UNSUPPORTED (multiplicity), BEYOND_CURRENT_REACH (window).")
-    A("- Discoveries beyond the oracle are reported as findings, not errors: non-unitary MTCs")
-    A("  derived beyond AnyonWiki's unitary-only listings; corpus counting conventions discovered")
-    A("  (up-to-automorphism; braidings up-to-reversal) and verified campaign-wide.")
+    A("- Results outside the oracle are findings, not automatic errors. Historical non-pseudo-unitary")
+    A("  `(N,F,R)` rows now stop at the braided rung until ribbon refinements are supplied. Old")
+    A("  corpus-count agreements remain calibration until the corrected joint quotient is replayed.")
     A("")
     A("## Corpus findings — external-DB errors caught by the one-by-one bar")
     A("")
@@ -188,17 +193,15 @@ def main(out_path):
     A("identical convention) — no global convention can produce that. Most plausible upstream")
     A("cause: an F-gauge/R pairing mismatch in the corpus generation.")
     A("")
-    A("## Remaining for the FINAL report")
+    A("## Required before a current validation report")
     A("")
-    A("The recognition window is closed to its deep-real frontier (%d cats, probe-certified beyond"
-      % r67_cls.get("INPUT_INCOMPLETE", 0))
-    A("deg 24 — the per-ring field-structure program); the S-track makes every completeness")
-    A("quantifier constructive (hexagon certificates, R4 stratification, replayable witnesses,")
-    A("the L0 enumerator owning the ring list); the spherical-structure capability may upgrade the")
-    A("nonmodular/braided_nonspherical entries to terminal verdicts; then the E2E clean-room replay")
-    A("of the FULL union through ring_pipeline alone (the autonomy test + genesis rehearsal), from")
-    A("which the FINAL version of this report is generated. The reach window's frontier program")
-    A("(high-rank long tail) continues beyond v1.")
+    A("Re-run from pinned corpora with lossless source enumeration; map source-local N/S/T records")
+    A("to reconstructed exact spines; close C4 child charts and global positive strata; certify")
+    A("coefficient-field-complete hexagon enumeration and the corrected joint F/R quotient; remint")
+    A("all R-spines under the versioned gauge ruleset; independently replay L0 exhaustion; implement")
+    A("compatible-unitary and general ribbon-refinement profiles; and close the declared finite")
+    A("multiplicity window with `equivalence@v2`. Only the subsequent clean-room restart may generate")
+    A("a current release-facing validation report.")
     A("")
 
     open(out_path, "w").write("\n".join(L) + "\n")

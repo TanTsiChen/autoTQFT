@@ -271,17 +271,9 @@ function mint_ring(ring, recs)
     rkeys = NTuple{3,String}[(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
     commutative = all(get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0)
                       for a in labels, b in labels, c in labels)
-    MJ = nothing
-    if commutative && !isempty(rkeys)
-        verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
-        vidx = Dict(v => i for (i, v) in enumerate(verts))
-        MR = Nemo.zero_matrix(Nemo.ZZ, length(rkeys), max(length(verts), 1))
-        for (r, (a, b, c)) in enumerate(rkeys)             # R'^{ab}_c = (λ^{ba}_c/λ^{ab}_c) R^{ab}_c
-            haskey(vidx, (b, a, c)) && (MR[r, vidx[(b, a, c)]] += 1)
-            haskey(vidx, (a, b, c)) && (MR[r, vidx[(a, b, c)]] -= 1)
-        end
-        MJ = vcat(MF, MR)
-    end
+    MJ = commutative && !isempty(rkeys) ?
+         GaugeClasses.joint_gauge_matrix(keys6, rkeys, labels, unit, Nc) :
+         nothing
     rval(R) = Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys]
     for orbit in orbits
         dkey(i) = (Solve._cjson(_inv_sorted(sigs[i])), _ser_tab(fval(Ftabs[i])))
@@ -303,9 +295,9 @@ function mint_ring(ring, recs)
         jsigs = [_signature(jval(fi, R), MJ, kcJ) for (fi, R, _) in kids]
         jrel = [[(σ, begin
                       Fp = GaugeClasses.relabel_table(Ftabs[fi], keys6, σ)
-                      Rp = Dict(k => get(R, (σ[k[1]], σ[k[2]], σ[k[3]]), QQBAR(0)) for k in rkeys)
+                      Rp = GaugeClasses.relabel_r_table(R, rkeys, σ)
                       _signature(vcat(Nemo.QQBarFieldElem[get(Fp, k, QQBAR(0)) for k in keys6],
-                                      Nemo.QQBarFieldElem[Rp[k] for k in rkeys]), MJ, kcJ)
+                                      Nemo.QQBarFieldElem[get(Rp, k, QQBAR(0)) for k in rkeys]), MJ, kcJ)
                   end) for σ in auts] for (fi, R, _) in kids]
         for jo in _orbits(length(kids), jsigs, jrel)
             jd(i) = (Solve._cjson(_inv_sorted(jsigs[i])), _ser_tab(jval(kids[i][1], kids[i][2])))
@@ -315,7 +307,9 @@ function mint_ring(ring, recs)
             _emit(Dict("kind" => "spine", "level" => "R", "spine_id" => _sid([obj0["N"], canon, jcanon]),
                        "ring" => ring, "parent_spine" => sid, "representative" => kids[jrep][3],
                        "members" => sort([kids[i][3] for i in jo]),
-                       "orbit_size" => length(jo), "invariant_vector" => jinv))
+                       "orbit_size" => length(jo), "invariant_vector" => jinv,
+                       "equivalence_ruleset" =>
+                           GaugeClasses.JOINT_GAUGE_RULESET))
             n_minted += 1
         end
     end

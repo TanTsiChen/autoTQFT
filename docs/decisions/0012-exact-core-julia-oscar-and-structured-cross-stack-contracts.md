@@ -1,6 +1,12 @@
 # 0012 — The exact core is Julia/Oscar (sympy demoted); cross-stack communication is structured-contract-only
 
 **Status:** accepted
+The exact-core and structured-contract decisions stand. The historical
+rank-1--5 “83/83 unitary UMTC ROUNDTRIP_CONFIRMED” sentence is superseded by
+ADR 0017 and the 2026-07-25 external-source audit: those rows are historical
+pseudo-unitary-branch classifications with T-fingerprint candidate
+corroboration, not compatible-unitarity proofs, S-matrix comparisons, or
+object-identity edges.
 **Date:** 2026-07-19
 **Builds on:** [0006](0006-verification-engine.md) (propose/verify; exact→Lean; no external-DB dependency; the solver is untrusted), [0008](0008-layered-search-tooling-assurance.md) (tooling ladder; L0 exact substrate), [0009](0009-verifier-scope-and-phased-roadmap.md) (E-ladder: E2 exact / E3 cross-check / E4 Lean apex), [0011](0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) (the Julia/Calcium exact engine; the classifier)
 
@@ -106,6 +112,7 @@ Nemo/Arb PSLQ), leaving Python as pure DB-IO + orchestration + the independent o
   a clean verdict, never a silent skip or a mid-verify crash). A regression test (`db_schema_test.py`)
   locks the positives and every off-contract mutation. Not yet done: full JSON-Schema parity on the
   Julia side (JSONSchema.jl) — the defensive subset is sufficient because the producer is authoritative.
-- No change to verdicts' scientific content: the rank-1..5 closed-loop result is unchanged (83/83
-  unitary UMTC ROUNDTRIP_CONFIRMED; 25 non-unitary derived beyond the DB); only its provenance is now
-  structured end-to-end.
+- No change was made at that time to the historical verdict payloads: 83 rows carried
+  `ROUNDTRIP_CONFIRMED` and 25 were classified beyond the external twist listing. Under the current
+  contract, the former means T-fingerprint candidate corroboration on a historical
+  pseudo-unitary branch; it does not prove unitarizability, S equality, or object identity.

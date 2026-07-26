@@ -42,9 +42,11 @@ profile predicates, the topological data and the record model — are what matte
 - `s2_campaign.py` — certificate campaigns (strata/hexagon/spine/edges sweeps from a code snapshot, resumable TIMEOUT_BUDGET lane).
 - `kb_validity.py` + `nocat_recert.py` + `campaigns/c4_nocat_v2.json` — append-only evidence
   validity and two-phase C4 re-certification. The historical 24 NOCAT assertions are partitioned
-  into 22 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`
-  and the constructive `Rep(D(S3))` subcategory realization of `R6_015`;
-  the whole-set barrier checks both sides before rules@0.2 release and serialized KB harvest.
+  into 21 active no-ingest targets plus exact-positive-evidence-bound invalidations for `R6_013`,
+  the constructive `Rep(D(S3))` subcategory realization of `R6_015`, and an independently
+  verified exact F-table for `R6_026`; the whole-set barrier checks both sides before rules@0.2
+  release and serialized KB harvest. The older e52 snapshot still contains `R6_026` as an active
+  target and is therefore audit-only, never harvestable.
   `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
@@ -106,6 +108,9 @@ Each higher checker runs the lower one first as a necessary condition.
   cross-checkable, not just the rational case; an ideal it still cannot read is reported
   un-cross-checkable, never silently mishandled. Absent, the core stays pure-Python at E2 and
   records the missing capability as a first-class blocker.
+  In the Julia production path, ordinary hexagon-vdim witnesses replay immediately. A
+  radical-only engine count is retained with `trust=engine` but cannot populate the
+  release-facing braiding-completeness grade until a replayable squarefree witness exists.
 
 ## Cheap obstructions (the cascade's cheap tier, ADR 0006 §3)
 
@@ -169,30 +174,27 @@ Each higher checker runs the lower one first as a necessary condition.
 
 ## Categorification completeness (R4, ADR 0007)
 
-- `completeness.py` — does a fusion ring have EXACTLY *k* fusion-category structures?
-  `enumerate_categorifications` turns `categorify`'s "found some" into a **complete**
-  count: the gauge freedom (a torus acting on the F-symbols) is removed by a
+- `completeness.py` — legacy Python candidate enumerator for fusion-category structures.
+  It removes continuous gauge freedom by a
   **transverse gauge-fix** — the gauge acts on `log F` through an exponent matrix
   `M` (entries ±1), so fixing a full-row-rank set of F-symbols to 1 kills exactly
-  the continuous gauge; a **Gröbner basis certifies the gauge-fixed pentagon ideal
-  is 0-dimensional** (finitely many solutions ⟹ the enumeration is complete); each
-  solution is pentagon-verified and the survivors are quotiented by gauge
-  equivalence (`identity.fusion_gauge_equivalent`, R3c F-only) into distinct
-  categories. Outcomes `COMPLETE` (k, 0-dim-certified) / `NONE` (a cheap d-number
-  obstruction rules out all, k=0) / `UNRESOLVED` (residual positive-dimensional
-  component) / `UNSUPPORTED` (multiplicity). Validated against the known counts:
-  Vec 1, Fibonacci 2 (unitary + Yang–Lee), Z₃ 3 (H³(Z₃,U(1))), Ising 2. Honest
-  ceiling: the slice reaches every category whose gauge-fixed F-symbols are
-  nonzero; an F-symbol forced to 0 lies on a lower stratum not enumerated — a
-  first-class completeness blocker (recorded in the result). C4 can prove a lower-stratum
+  the continuous gauge. A Gröbner basis may certify that the slice is
+  zero-dimensional, but `COMPLETE` additionally requires three independent logical
+  obligations: exhaustive distinct-point enumeration, coverage of every lower gauge
+  stratum, and a complete gauge-orbit quotient. The helper
+  `identity.fusion_gauge_equivalent` proves SAME by an explicit witness; returning
+  false does not prove DISTINCT. The legacy path therefore returns `UNRESOLVED`
+  whenever any count, stratum, or quotient obligation is missing, while preserving
+  every checker-verified candidate. The Julia exact-core coverage and quotient
+  contracts are the production authority. Known-count fixtures remain regressions:
+  Vec 1, Fibonacci 2, Z₃ 3 and Ising 2; they are not substitutes for certificates.
+  C4 can prove a lower-stratum
   union empty for a no-categorification claim, but that monotone EMPTY route does not
   enumerate a surviving lower stratum; global positive-F enumeration remains open until
   every surviving chart is solved and quotient-deduplicated. When the optional
-  `singular_backend` is present it independently re-computes the ideal's dimension and
-  `vdim_radical`, **differentially confirming** the count and raising it from E2 to
-  **E3 (`EXACT_CROSS_CHECKED`)** (Fibonacci/Z₃/Ising reach E3, `vdim` = 2/3/2, matching
-  the counts); Singular is untrusted and only cross-checks — the categories are still
-  pentagon-verified.
+  `singular_backend` is present it computes the non-degenerate radical count and
+  lower-stratum dimensions. Those results may close the count and stratum gates, but
+  they do not by themselves close the quotient.
   C4 also has a full-determinant toric **EMPTY-only** route: sparse exact storage represents the
   complete presolved polynomial system, while Smith character reduction and an exhaustive bounded
   zero/nonzero branch cover provide the proof. This is not a sparse substitute for a Gröbner
@@ -201,12 +203,14 @@ Each higher checker runs the lower one first as a necessary condition.
 - `braid_completeness.py` — the **hexagon analogue** of `completeness`: does a fusion
   category have EXACTLY *k* braidings? With F fixed, **no gauge-fix is needed** (the
   F-preserving diagonal gauge acts trivially on R), so the R-variety is generically
-  discrete; a **Gröbner basis certifies the hexagon ideal 0-dimensional**, each solution
-  is hexagon-verified and tagged modular (its `c` where modular). Outcomes `COMPLETE` (k,
-  0-dim-certified) / `NONE` (non-commutative fusion — no braiding, k=0, a priori) /
-  `UNRESOLVED` (residual positive-dimensional component, never a silent count) /
+  discrete. A zero-dimensional ideal does not imply that `sympy.solve` returned every
+  point, so `COMPLETE` requires a matching exact distinct count; without one, the
+  verified R-tables are retained under `UNRESOLVED`. Every candidate is
+  hexagon-verified and tagged modular. Outcomes `COMPLETE` (count-certified) /
+  `NONE` (non-commutative fusion — no braiding, k=0, a priori) / `UNRESOLVED`
+  (positive-dimensional, solver-incomplete, or count-uncertified) /
   `UNSUPPORTED` (multiplicity). Singular's `vdim_radical` (of the R-non-degenerate ideal,
-  now over ℚ(a)) cross-confirms the count at E3. Recovers: Fibonacci → 2 modular (c = ±14/5),
+  now over ℚ(a)) supplies the independent count. Recovers: Fibonacci → 2 modular (c = ±14/5),
   semion → 2 (c = ±1), Ising → 4.
 
 ## Characterization (R5, ADR 0009)
@@ -237,25 +241,26 @@ Each higher checker runs the lower one first as a necessary condition.
 
 ## Generative search — L0 → L1 → L2 (ADR 0008)
 
-The object pipeline: **L0** enumerate fusion rings → **L1** categorify (fusion ring →
-F-symbols, `completeness`) → **L2** braid (fusion category → R-symbols, `braid_completeness`)
-→ a braided / modular category (a UMTC + c). Each layer is an untrusted solver whose
-proposals the exact checkers certify, and L1/L2 carry a **completeness certificate**
-(a 0-dimensional Gröbner ideal), so "these are ALL the UMTCs of this rank" is a claim, not
-a hope.
+The legacy Python object pipeline is **L0** enumerate fusion rings → **L1** propose
+F-symbols → **L2** propose R-symbols → checker-verified braided/modular candidates.
+Zero-dimensionality alone is not a completeness certificate, and the final equivalence
+quotient is a separate obligation.
 
-- `discover.py` — the end-to-end driver: **give a rank, get all its UMTCs.** It runs
+- `discover.py` — the legacy end-to-end candidate-cover driver. It runs
   L0 → L1 → L2 over a rank via the *completeness* enumerators (not the plain solvers,
-  whose `sympy.solve` can silently return nothing where solutions exist), deduped by
-  object identity (R3b, up to (S,T) — a lower bound, the Mignard–Schauenburg caveat
-  surfaced), and emits a **characterized catalog**: each distinct UMTC run through R5
+  whose `sympy.solve` can silently return nothing where solutions exist). Candidates
+  are merged only by an explicit exact gauge witness. Equal `(S,T)` without such a
+  witness remains an unresolved quotient collision rather than being silently merged
+  (the Mignard–Schauenburg boundary). It emits a characterized candidate cover: each
+  representative is run through R5
   (`characterize`) for its central charge, named-family / NOVEL placement, Deligne
   primality and Galois-orbit size. Each ring resolves in a child process with a time
   budget; one that exceeds it (a genuine Gröbner frontier) is reported `UNRESOLVED` and
-  counted separately, never silently dropped, and the rank is `complete` only when every
-  ring resolves. At rank 2 it produces exactly the **four unitary rank-2 UMTCs** — semion
+  counted separately. A global `complete` result requires every layer count and the
+  equivalence quotient to be certified. Historical runs recovered the four unitary
+  rank-2 candidates — semion
   (c=1), anti-semion (c=−1), Fibonacci (c=14/5), Fibonacci-conjugate (c=−14/5) —
-  reproducing the Rowell–Stong–Wang rank-2 classification (Yang–Lee, non-unitary, is a
+  corresponding to the Rowell–Stong–Wang classification (Yang–Lee, non-unitary, is a
   CLASSIFIED in-scope entry per ADR 0011/0013 — this early driver predates that
   widening), and reaches the rank-3 Ising sector of the
   16-fold way; the higher-rank Gröbner/number-field frontier (Singular as primary solver)

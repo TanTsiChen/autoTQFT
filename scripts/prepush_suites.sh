@@ -19,7 +19,9 @@ echo "suite: privacy scan (incremental, verified frontier)"
 ./scripts/privacy_scan.sh incremental
 cd prototype
 for t in db_schema_test.py kb_ingest_test.py kb_validity_test.py \
-         fusion_realization_test.py nocat_recert_test.py ops_test.py run_manifest.py \
+         fusion_realization_test.py completeness_semantics_test.py \
+         recognition_semantics_test.py classification_semantics_test.py \
+         nocat_recert_test.py ops_test.py run_manifest.py \
          negative_test.py metamorphic_test.py lattice_contracts_test.py report_contracts_test.py; do
     echo "suite: $t"
     "$PY" "$t"

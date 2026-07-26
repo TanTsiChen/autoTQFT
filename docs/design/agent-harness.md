@@ -17,12 +17,14 @@ the repository IS the framework, agents are its clients.
 ## The inter-side interface (the load-bearing fact)
 
 The lattice speaks ONE sentence -- measured (S, T, c) with an error model -- and the theory
-side answers with the COMPLETE object: recognition (twists are rationals; rounding gates) ->
-st_intake (Verlinde integrality -> N) -> the solver-verifier chain (all F/R + completeness
-certificates) -> closed-loop (derived S/T must hit the measurement) -> spine identity match ->
-the DB entry.  Two honest boundaries: the MS-ambiguity table (fingerprint-colliding entry
-pairs, mechanically enumerated -- the lattice side knows exactly when S/T cannot identify),
-and the window (that N's solve walls must be cleared).
+side proposes a correspondence to a complete object: recognition produces exact candidates
+with explicit rounding gates; `st_intake` tests Verlinde integrality and proposes N; the
+solver-verifier chain reconstructs F/R with completeness certificates; the derived exact
+S/T must agree within the declared measurement model; and only then may a versioned exact
+spine support an identity edge. A measured modular signature can remain ambiguous even when
+S and T agree, so the ambiguity table records candidate correspondences rather than treating
+modular data as a complete categorical invariant. The second honest boundary is the solve
+window for the proposed N.
 
 ## AI-involvement spectrum
 

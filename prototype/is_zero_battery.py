@@ -1,7 +1,8 @@
-"""Validation battery for the exact zero test -- the safety net for migrating `is_zero`/`Field` off
+"""Validation battery for the exact zero decision -- the safety net for migrating `is_zero`/`Field` off
 sympy onto a compiled exact-arithmetic backend (Sage QQbar / PARI / Singular reduction).
 
-`is_zero` is the TRUST CORE: every verdict rests on it, so a backend swap must be a VALIDATED
+`zero_status` is part of the TRUST CORE: terminal callers fail closed on "unknown";
+the strict Boolean `is_zero` raises rather than guessing. A backend swap must be a VALIDATED
 migration, not a leap of faith.  This module holds a battery of algebraic expressions whose zero /
 nonzero status is known (computed to high precision at build time, so the battery is self-checking),
 spanning the exact regimes that break sympy: rational, quadratic, number-field TOWERS (Q(sqrt(phi),

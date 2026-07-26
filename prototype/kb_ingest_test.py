@@ -106,6 +106,43 @@ def main():
             assert parent["grades"]["slice_completeness"].startswith(
                 "CERTIFIED_COMPLETE_SLICE:")
             assert "slice_completeness_witness" in parent["grades"]
+
+            # Engine-cited hexagon counts remain run evidence but cannot populate
+            # the production completeness grade without a run-local,
+            # independently replayed witness.
+            solved["hex_completeness"] = [{
+                "f_k": 1, "dim": 0, "vdim": 2, "extracted": 2,
+                "certified": True, "trust": "engine",
+                "method": "engine-cited vdim == extracted",
+            }]
+            _write_json(solved_path, solved)
+            KI.ingest_ring_result(solved_path, rundir)
+            parent = json.load(open(os.path.join(objdir, "SOLVED__R2_999__1.json")))
+            assert "braiding_completeness" not in parent["grades"]
+
+            hexdir = os.path.join(rundir, "hex_completeness")
+            os.makedirs(hexdir)
+            hexpath = os.path.join(hexdir, "hex_1.json")
+            with open(hexpath, "wb") as fh:
+                fh.write(b"replayed hexagon completeness witness bytes\n")
+            hexdigest = hashlib.sha256(open(hexpath, "rb").read()).hexdigest()
+            solved["hex_completeness"][0].update({
+                "trust": "witnessed",
+                "witness": {
+                    "file": "hex_completeness/hex_1.json",
+                    "sha256": hexdigest,
+                    "kind": "vdim",
+                },
+                "replay": {
+                    "replayed": True,
+                    "checks": {"standard_monomials": 2},
+                },
+            })
+            _write_json(solved_path, solved)
+            KI.ingest_ring_result(solved_path, rundir)
+            parent = json.load(open(os.path.join(objdir, "SOLVED__R2_999__1.json")))
+            assert parent["grades"]["braiding_completeness"].startswith("CERTIFIED:")
+            assert parent["grades"]["braiding_completeness_witness"]["replayed"] is True
     finally:
         KI.KB, KI.EVENTS = old_kb, old_events
     print("kb_ingest_test: C4 boundary and positive-F slice/global separation pass")

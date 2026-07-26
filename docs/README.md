@@ -133,7 +133,7 @@ Deferred (drafted ahead of need; retained as sketches, see the
 - [design/](design/) — focused design docs (ring-pipeline, ring-enumerator,
   kb-schema, classifier-and-registry, replayable-witnesses, kb-entry-v2-bundle,
   agent-harness, agent-system, lattice-verifiables, realization-protocol,
-  multiplicity) — the
+  multiplicity, categorical-refinement-profiles) — the
   ROADMAP's design anchors; the status dashboard (scripts/dashboard.py) documents
   itself in the root README
 

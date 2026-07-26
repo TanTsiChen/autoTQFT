@@ -15,7 +15,11 @@ count is UP TO FUSION-RING AUTOMORPHISM; our slice counts labeled gauge classes)
 module GaugeClasses
 import Nemo
 
-export gauge_matrix, classify_tables, classify_orbits, relabel_table, ring_automorphisms
+export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
+       classify_braided_orbits, relabel_table, relabel_r_table, ring_automorphisms,
+       JOINT_GAUGE_RULESET
+
+const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
 "The keys-x-verts integer gauge-exponent matrix."
 function gauge_matrix(keys, labels, unit, Nc)
@@ -31,6 +35,31 @@ function gauge_matrix(keys, labels, unit, Nc)
         end
     end
     M
+end
+
+"""The joint `(F,R)` gauge-character matrix in the convention used by the exact
+pentagon/hexagon checkers.
+
+The F rows are those of `gauge_matrix`.  For a non-unit fusion vertex,
+
+    R'^{ab}_c = (u^{ab}_c / u^{ba}_c) R^{ab}_c,
+
+so an R row has `+1` in the `(a,b,c)` column and `-1` in the `(b,a,c)`
+column.  Keeping this convention in one shared constructor is essential:
+reversing only the R rows relative to the F rows changes the joint orbits and
+therefore changes braided-category identity.
+"""
+function joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
+    MF = gauge_matrix(fkeys, labels, unit, Nc)
+    non = [x for x in labels if x != unit]
+    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
+    vidx = Dict(v => i for (i, v) in enumerate(verts))
+    MR = Nemo.zero_matrix(Nemo.ZZ, length(rkeys), max(length(verts), 1))
+    for (r, (a, b, c)) in enumerate(rkeys)
+        haskey(vidx, (a, b, c)) && (MR[r, vidx[(a, b, c)]] += 1)
+        haskey(vidx, (b, a, c)) && (MR[r, vidx[(b, a, c)]] -= 1)
+    end
+    vcat(MF, MR)
 end
 
 """Exact gauge signature: zero pattern plus the ordered integer-left-kernel monomial invariants.
@@ -50,6 +79,25 @@ function _signature(F, keys, M, kcache)
         acc
     end for j in 1:Nemo.nrows(K))
     (Tuple(i in support for i in eachindex(keys)), invariants)
+end
+
+"""Exact torus-orbit signature for a value vector with the declared character
+matrix.  This is the table-independent core used by the joint `(F,R)` quotient."""
+function _value_signature(values, M, kcache)
+    QQBAR = Nemo.QQBarField()
+    support = Tuple(i for (i, value) in enumerate(values) if !iszero(value))
+    K = get!(kcache, support) do
+        Nemo.kernel(M[collect(support), :])
+    end
+    invariants = Tuple(begin
+        acc = QQBAR(1)
+        for (s, i) in enumerate(support)
+            e = Int(K[j, s])
+            e == 0 || (acc *= values[i]^e)
+        end
+        acc
+    end for j in 1:Nemo.nrows(K))
+    (Tuple(i in support for i in eachindex(values)), invariants)
 end
 
 function _classify(tabs, keys, labels, unit, Nc)
@@ -167,9 +215,94 @@ function classify_orbits(tabs, keys, labels, unit, Nd)
         "missing_images" => missing)
 end
 
+"""Exact `Aut(N) semidirect Gauge` partition of supplied `(F,R)` pairs.
+
+The quotient uses the complete zero pattern and integer-left-kernel invariants
+of the *joint* F/R character matrix.  Thus a residual gauge transformation
+that fixes the displayed F table but moves R is still quotiented correctly.
+Every relabelled image must occur among the supplied exact solutions; otherwise
+the result fails closed and cannot support an exactly-once catalogue claim.
+Returned classes/orbits use 1-based input indices.
+"""
+function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd)
+    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
+    M = joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
+    QQBAR = Nemo.QQBarField()
+    vals(F, R) = vcat(
+        Nemo.QQBarFieldElem[get(F, k, QQBAR(0)) for k in fkeys],
+        Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys])
+    kcache = Dict{Any,Any}()
+    signatures = [_value_signature(vals(F, R), M, kcache) for (F, R) in pairs]
+    groups = Dict{Any,Vector{Int}}()
+    for (i, signature) in enumerate(signatures)
+        push!(get!(groups, signature, Int[]), i)
+    end
+    classes = sort!(collect(values(groups)); by = minimum)
+    class_of = Dict{Any,Int}()
+    for (ci, members) in enumerate(classes)
+        class_of[signatures[first(members)]] = ci
+    end
+    automorphisms = ring_automorphisms(labels, unit, Nd)
+    parent = collect(eachindex(classes))
+    function root(i)
+        while parent[i] != i
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        end
+        i
+    end
+    function unite(i, j)
+        ri, rj = root(i), root(j)
+        ri == rj || (parent[max(ri, rj)] = min(ri, rj))
+    end
+    missing = Any[]
+    for (ci, members) in enumerate(classes)
+        F, R = pairs[first(members)]
+        for (ai, sigma) in enumerate(automorphisms)
+            Fp = relabel_table(F, fkeys, sigma)
+            Rp = relabel_r_table(R, rkeys, sigma)
+            if length(Fp) != length(fkeys) || length(Rp) != length(rkeys)
+                push!(missing, Dict(
+                    "class" => ci, "automorphism" => ai,
+                    "reason" => "relabelled F/R pair is incomplete"))
+                continue
+            end
+            signature = _value_signature(vals(Fp, Rp), M, kcache)
+            target = get(class_of, signature, 0)
+            if target == 0
+                push!(missing, Dict(
+                    "class" => ci, "automorphism" => ai,
+                    "reason" => "automorphism image is absent"))
+            else
+                unite(ci, target)
+            end
+        end
+    end
+    byroot = Dict{Int,Vector{Int}}()
+    class_index = zeros(Int, length(pairs))
+    for (ci, members) in enumerate(classes), i in members
+        class_index[i] = ci
+    end
+    for i in eachindex(pairs)
+        push!(get!(byroot, root(class_index[i]), Int[]), i)
+    end
+    orbits = sort!(collect(values(byroot)); by = minimum)
+    Dict{String,Any}(
+        "certified" => isempty(missing),
+        "method" => "exact joint F/R zero-pattern + integer-left-kernel invariants + exhaustive Aut(N)",
+        "classes" => classes, "orbits" => orbits,
+        "automorphisms" => [[sigma[a] for a in labels] for sigma in automorphisms],
+        "missing_images" => missing)
+end
+
 "The relabeled F-table `F∘sigma` for a fusion-ring automorphism `sigma::Dict{String,String}`."
 relabel_table(F, keys, sig) =
     Dict(k => F[(sig[k[1]], sig[k[2]], sig[k[3]], sig[k[4]], sig[k[5]], sig[k[6]])]
          for k in keys if haskey(F, (sig[k[1]], sig[k[2]], sig[k[3]], sig[k[4]], sig[k[5]], sig[k[6]])))
+
+"The relabeled R-table `R∘sigma` for a fusion-ring automorphism."
+relabel_r_table(R, keys, sig) =
+    Dict(k => R[(sig[k[1]], sig[k[2]], sig[k[3]])]
+         for k in keys if haskey(R, (sig[k[1]], sig[k[2]], sig[k[3]])))
 
 end # module

@@ -13,8 +13,9 @@ Rigorous in both directions, exactly, in integer arithmetic:
     DISTINCT (with the cheapest distinguishing invariant: rank, or the canonical
     form).
 
-A fusion-ring isomorphism is only NECESSARY for a braided/modular equivalence:
-two rings can be isomorphic while their UMTCs differ. The toric code is the
+A fusion-ring isomorphism is only NECESSARY for fusion-category, braided, or
+modular equivalence: two rings can be isomorphic while their categorifications
+differ. The toric code is the
 standard example -- its fusion-ring automorphism group is S_3 (any permutation
 of {e, m, f}), but only the Z_2 subgroup that fixes the twists (theta_f = -1
 while theta_e = theta_m = 1) lifts to a modular auto-equivalence. R3b refines
@@ -33,6 +34,7 @@ import itertools
 import sympy
 
 import verify_based_ring as VBR
+import verify_fusion_category as FC
 import verify_modular as MOD
 import numberfield as NF
 
@@ -41,8 +43,11 @@ PROFILE = "FusionRingIdentity@v0-draft"
 SAME = "SAME"
 DISTINCT = "DISTINCT"
 INPUT_INVALID = "INPUT_INVALID"
-MODULAR_EQUIVALENT = "MODULAR_EQUIVALENT"
-NOT_UMTC = "NOT_UMTC"
+MODULAR_DATA_EQUIVALENT = "MODULAR_DATA_EQUIVALENT"
+MODULAR_EQUIVALENT = MODULAR_DATA_EQUIVALENT       # source-level compatibility
+NOT_PSEUDOUNITARY_MTC = "NOT_PSEUDOUNITARY_MTC"
+NOT_UMTC = NOT_PSEUDOUNITARY_MTC                   # source-level compatibility
+INDETERMINATE = "INDETERMINATE"
 
 
 def _parse(spec):
@@ -176,8 +181,8 @@ def are_isomorphic(specA, specB):
         return {"outcome": SAME, "profile": PROFILE, "n_isomorphisms": len(isos),
                 "witness": isos[0],
                 "detail": "fusion-ring isomorphism exhibited and checked on every "
-                          "fusion coefficient (necessary, not sufficient, for UMTC "
-                          "equivalence -- see R3b)"}
+                          "fusion coefficient (necessary, not sufficient, for "
+                          "fusion-category or braided equivalence)"}
     la, lb = _parse(specA)[0], _parse(specB)[0]
     if len(la) != len(lb):
         cert = "different rank (%d vs %d)" % (len(la), len(lb))
@@ -193,7 +198,7 @@ def are_isomorphic(specA, specB):
 # ---------------------------------------------------------------------------
 
 def _modular_data(check_result):
-    """The twists (T) and the unnormalised Gauss sum of a PROVED UMTC. Comparing
+    """The twists (T) and unnormalised Gauss sum of a proved pseudo-unitary MTC. Comparing
     the twists under a fusion-ring isomorphism is exactly modular-data equivalence:
     the S-matrix is a fixed function S = f(N, theta, d) of the fusion ring and the
     twists (d is the Perron dimension, determined by N), so a fusion-ring iso that
@@ -206,28 +211,31 @@ def _modular_data(check_result):
 def modular_equivalent(specA, specB):
     """Refine fusion-ring identity with the gauge-invariant modular data (S, T).
 
-    Both inputs must be verified UMTCs (verify_modular PROVED). A UMTC equivalence
-    is in particular a fusion-ring isomorphism that carries the modular data, so we
-    scan the R3a isomorphisms and keep those under which BOTH the twists T and the
-    S-matrix coincide (exactly, via the number-field zero test).
+    Both inputs must be verified pseudo-unitary MTCs (`verify_modular` PROVED).
+    A braided equivalence is in particular a fusion-ring isomorphism carrying
+    the modular data, so scan the R3a isomorphisms and keep those under which
+    both T and S coincide exactly.
 
     Grading (honest about sufficiency):
       DISTINCT           -- no relabeling matches (S, T): rigorously inequivalent
-                            UMTCs, because modular data is gauge-invariant. If the
+                            braided categories, because modular data is
+                            gauge-invariant. If the
                             fusion rings already differ, that is the certificate.
-      MODULAR_EQUIVALENT -- some relabeling matches the full (S, T). This is strong
-                            evidence, NOT a proof: modular data is a complete
-                            invariant for UMTCs except for known exceptions
-                            (Mignard-Schauenburg). A rigorous SAME needs the explicit
-                            gauge equivalence on (F, R) -- R3c (future). The matching
-                            relabeling is returned as the candidate for that witness.
-      NOT_UMTC           -- a spec is not a verified UMTC; R3b compares two UMTCs.
+      MODULAR_DATA_EQUIVALENT
+                         -- some relabeling matches the full (S, T). This is
+                            evidence, NOT a category-equivalence proof: modular
+                            data have known collisions. A rigorous SAME needs an
+                            explicit gauge equivalence on (F, R). The matching
+                            relabeling is returned as a candidate witness.
+      NOT_PSEUDOUNITARY_MTC
+                         -- a spec is outside the exact modular-data profile.
     """
     ca, cb = MOD.check(specA), MOD.check(specB)
     for tag, c in (("A", ca), ("B", cb)):
         if c["outcome"] != MOD.PROVED:
-            return {"outcome": NOT_UMTC, "profile": PROFILE,
-                    "detail": "spec %s is not a verified UMTC (%s: %s); R3b compares two UMTCs"
+            return {"outcome": NOT_PSEUDOUNITARY_MTC, "profile": PROFILE,
+                    "detail": "spec %s is not a proved pseudo-unitary MTC (%s: %s); "
+                              "R3b compares exact modular data only inside that profile"
                               % (tag, c["outcome"], c["detail"])}
 
     isos = isomorphisms(specA, specB)
@@ -239,25 +247,39 @@ def modular_equivalent(specA, specB):
     thA, gA = _modular_data(ca)
     thB, gB = _modular_data(cb)
     obj = list(thA)
-    matching = [sig for sig in isos
-                if all(NF.is_zero(thA[a] - thB[sig[a]]) for a in obj)]
+    matching = []
+    undecided = []
+    for sig in isos:
+        statuses = [NF.zero_status(thA[a] - thB[sig[a]]) for a in obj]
+        if all(status == "zero" for status in statuses):
+            matching.append(sig)
+        elif "nonzero" not in statuses:
+            undecided.append(sig)
 
     if matching:
-        return {"outcome": MODULAR_EQUIVALENT, "profile": PROFILE,
+        return {"outcome": MODULAR_DATA_EQUIVALENT, "profile": PROFILE,
                 "n_matches": len(matching), "witness_relabeling": matching[0],
                 "sufficiency": "modular data (S, T) coincide under this relabeling; a "
-                               "complete invariant for UMTCs except for known exceptions "
-                               "(Mignard-Schauenburg). A rigorous equivalence certificate is "
-                               "the explicit gauge equivalence on (F, R) -- R3c (future).",
+                               "necessary invariant, not a complete category invariant. "
+                               "A rigorous equivalence certificate is an explicit gauge "
+                               "equivalence on (F, R).",
                 "detail": "indistinguishable by modular data under %d relabeling(s)"
                           % len(matching)}
 
+    if undecided:
+        return {"outcome": INDETERMINATE, "profile": PROFILE,
+                "n_undecided_relabelings": len(undecided),
+                "detail": "fusion rings are isomorphic, but exact modular-data equality "
+                          "could not be decided for %d relabeling(s); distinctness is not "
+                          "established" % len(undecided)}
+
     # Fusion-isomorphic, but no relabeling carries the modular data: rigorously
-    # distinct UMTCs (same fusion ring, different (S, T)).
+    # distinct braided categories (same fusion ring, different (S, T)).
     return {"outcome": DISTINCT, "profile": PROFILE,
             "certificate": "fusion-isomorphic but no relabeling matches the modular data (S, T)",
             "gauss_tilde": [str(gA), str(gB)],
-            "detail": "distinct UMTCs: identical fusion ring, inequivalent modular data"}
+            "detail": "distinct braided categories: identical fusion ring, "
+                      "inequivalent modular data"}
 
 
 # ---------------------------------------------------------------------------
@@ -268,11 +290,10 @@ def modular_equivalent(specA, specB):
 #
 # Gauge law (multiplicity-free), on the non-unit fusion vertices u^{ab}_c:
 #   [F~^{abc}_d]_{ef} = (u^{ab}_e u^{ec}_d) / (u^{bc}_f u^{af}_d) [F^{abc}_d]_{ef}
-#   R~^{ab}_c        = (u^{ba}_c / u^{ab}_c) R^{ab}_c
+#   R~^{ab}_c        = (u^{ab}_c / u^{ba}_c) R^{ab}_c
 # ---------------------------------------------------------------------------
 
 EQUIVALENT = "EQUIVALENT"
-INDETERMINATE = "INDETERMINATE"
 NOT_BRAIDED = "NOT_BRAIDED"
 
 
@@ -343,12 +364,13 @@ def _verify_gauge(specA, specB, sigma, u):
     for key in specA["f_symbols"]:
         a, b, c, d, e, f = key.split("|")
         rhs = FB(sigma[a], sigma[b], sigma[c], sigma[d], sigma[e], sigma[f])
-        if not NF.is_zero(_F_gauge(ug, a, b, c, d, e, f) * FA(a, b, c, d, e, f) - rhs):
+        if NF.zero_status(
+                _F_gauge(ug, a, b, c, d, e, f) * FA(a, b, c, d, e, f) - rhs) != "zero":
             return False
     for key in specA["r_symbols"]:
         a, b, c = key.split("|")
         rhs = RB(sigma[a], sigma[b], sigma[c])
-        if not NF.is_zero(_R_gauge(ug, a, b, c) * RA(a, b, c) - rhs):
+        if NF.zero_status(_R_gauge(ug, a, b, c) * RA(a, b, c) - rhs) != "zero":
             return False
     return True
 
@@ -371,9 +393,12 @@ def _gauge_equations(specA, specB, sigma):
         a, b, c, d, e, f = key.split("|")
         fa = FA(a, b, c, d, e, f)
         fb = FB(sigma[a], sigma[b], sigma[c], sigma[d], sigma[e], sigma[f])
-        if (fa == 0) != (fb == 0):
+        faz, fbz = NF.zero_status(fa), NF.zero_status(fb)
+        if "unknown" in (faz, fbz):
             return None
-        if fa == 0:
+        if (faz == "zero") != (fbz == "zero"):
+            return None
+        if faz == "zero":
             continue
         expo = {}
         add_vertex(expo, a, b, e, 1)
@@ -384,9 +409,12 @@ def _gauge_equations(specA, specB, sigma):
     for key in specA["r_symbols"]:
         a, b, c = key.split("|")
         ra, rb = RA(a, b, c), RB(sigma[a], sigma[b], sigma[c])
-        if (ra == 0) != (rb == 0):
+        raz, rbz = NF.zero_status(ra), NF.zero_status(rb)
+        if "unknown" in (raz, rbz):
             return None
-        if ra == 0:
+        if (raz == "zero") != (rbz == "zero"):
+            return None
+        if raz == "zero":
             continue
         expo = {}
         add_vertex(expo, a, b, c, 1)
@@ -422,7 +450,7 @@ def _eliminate(eqs, solved):
                 lhs = sympy.Integer(1)
                 for v, n in expo.items():
                     lhs *= solved[v] ** n
-                if not NF.is_zero(lhs - k):
+                if NF.zero_status(lhs - k) != "zero":
                     return None
             elif len(unsolved) == 1:
                 v0, e0 = unsolved[0], expo[unsolved[0]]
@@ -465,7 +493,7 @@ def _solve_gauge(specA, specB, sigma):
     if solved is None:
         return None
     u = {v: solved.get(v, sympy.Integer(1)) for eq in eqs for v in eq[0]}
-    if any(val == 0 for val in u.values()):
+    if any(NF.zero_status(val) != "nonzero" for val in u.values()):
         return None
     if _verify_gauge(specA, specB, sigma, u):
         return {"%s|%s|%s" % k: str(v) for k, v in u.items()}
@@ -473,7 +501,7 @@ def _solve_gauge(specA, specB, sigma):
 
 
 def gauge_equivalent(specA, specB):
-    """Rigorous braided/UMTC equivalence via an explicit gauge witness (R3c).
+    """Rigorous braided-category equivalence via an explicit gauge witness (R3c).
 
     Exhibits a fusion-ring relabeling sigma and a vertex gauge u, and verifies
     EXACTLY that gauge-transforming (F, R) of A and relabeling by sigma reproduces
@@ -515,12 +543,58 @@ def fusion_gauge_equivalent(specA, specB):
     equivalent? F-only, identity relabeling -- the R4 completeness enumerator uses
     it to quotient the categorifications of a ring into distinct categories.
     Returns True iff an explicit gauge on the F-symbols is exhibited and verified."""
-    a = dict(specA)
-    a.setdefault("r_symbols", {})
-    b = dict(specB)
-    b.setdefault("r_symbols", {})
+    a = MOD.BR.as_braided_spec(specA)
+    a["r_symbols"] = {}
+    b = MOD.BR.as_braided_spec(specB)
+    b["r_symbols"] = {}
     sigma = {lab: lab for lab in a["basis_labels"]}
     return _solve_gauge(a, b, sigma) is not None
+
+
+def fusion_category_equivalent(specA, specB):
+    """Prove fusion-category equivalence by an explicit F-gauge witness.
+
+    A failure to find a witness is not a distinctness proof: the multiplicative
+    gauge proposer is not a complete orbit-decision procedure.
+    """
+    for tag, spec in (("A", specA), ("B", specB)):
+        checked = FC.check(spec)
+        if checked["outcome"] != FC.PROVED:
+            return {
+                "outcome": INPUT_INVALID if checked["outcome"] != FC.UNRESOLVED
+                else INDETERMINATE,
+                "profile": PROFILE,
+                "detail": "spec %s is not a proved fusion category (%s: %s)"
+                          % (tag, checked["outcome"], checked["detail"]),
+            }
+    isos = isomorphisms(specA, specB)
+    if not isos:
+        return {"outcome": DISTINCT, "profile": PROFILE,
+                "certificate": "fusion rings are not isomorphic (R3a)",
+                "detail": "fusion categories with non-isomorphic Grothendieck rings "
+                          "cannot be equivalent"}
+    a = MOD.BR.as_braided_spec(specA)
+    a["r_symbols"] = {}
+    b = MOD.BR.as_braided_spec(specB)
+    b["r_symbols"] = {}
+    for sigma in isos:
+        u = _solve_gauge(a, b, sigma)
+        if u is not None:
+            return {
+                "outcome": EQUIVALENT,
+                "profile": PROFILE,
+                "level": "fusion-gauge-witness",
+                "relabeling": sigma,
+                "gauge": u,
+                "detail": "explicit F-symbol gauge equivalence exhibited and checked "
+                          "exactly",
+            }
+    return {
+        "outcome": INDETERMINATE,
+        "profile": PROFILE,
+        "detail": "fusion rings are isomorphic, but no complete F-gauge orbit "
+                  "decision or positive gauge witness is available",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -532,26 +606,62 @@ def equivalent(specA, specB):
     R3a (fusion ring) -> R3b (modular data) -> R3c (explicit gauge witness) and
     returns the strongest verdict reached:
 
-      EQUIVALENT          rigorous SAME -- an explicit gauge witness (`level`:
-                          gauge-witness), or the same fusion ring when there is no
-                          braided data to refine (`level`: fusion-ring).
+      EQUIVALENT          rigorous SAME at the explicitly supplied common profile:
+                          based-ring isomorphism, F-gauge witness, or F/R-gauge
+                          witness (recorded in `level`).
       DISTINCT            rigorously inequivalent -- differing fusion ring or
                           modular data.
-      MODULAR_EQUIVALENT  modular data coincide but no explicit gauge was found:
+      MODULAR_DATA_EQUIVALENT
+                          modular data coincide but no explicit gauge was found:
                           strong evidence, not a proof (Mignard-Schauenburg gap or
                           a solver limitation).
-      INDETERMINATE       braided but not modular, and no gauge found.
+      INDETERMINATE       profiles differ, a verifier is unresolved, or no
+                          complete gauge-orbit decision is available.
       INPUT_INVALID       an input is not a valid based ring.
     """
     fr = are_isomorphic(specA, specB)
     if fr["outcome"] in (INPUT_INVALID, DISTINCT):
         return fr
 
-    bA, bB = MOD.BR.check(specA), MOD.BR.check(specB)
-    if not (bA["outcome"] == MOD.BR.PROVED and bB["outcome"] == MOD.BR.PROVED):
+    has_f = ("f_symbols" in specA, "f_symbols" in specB)
+    if not any(has_f):
         return {"outcome": EQUIVALENT, "profile": PROFILE, "level": "fusion-ring",
                 "n_isomorphisms": fr["n_isomorphisms"], "witness": fr["witness"],
-                "detail": "same fusion ring; no braided data to refine (R3a)"}
+                "detail": "equivalent as based rings; neither input supplies "
+                          "fusion-category structure"}
+    if has_f[0] != has_f[1]:
+        return {"outcome": INDETERMINATE, "profile": PROFILE,
+                "underlying_based_ring": fr,
+                "detail": "the inputs expose different profiles (one has F-symbols "
+                          "and the other does not); only their based rings are proved "
+                          "isomorphic"}
+
+    fA, fB = FC.check(specA), FC.check(specB)
+    if fA["outcome"] != FC.PROVED or fB["outcome"] != FC.PROVED:
+        unresolved = FC.UNRESOLVED in (fA["outcome"], fB["outcome"])
+        return {"outcome": INDETERMINATE if unresolved else INPUT_INVALID,
+                "profile": PROFILE,
+                "detail": "fusion-category profile is not proved for both inputs "
+                          "(A=%s, B=%s)" % (fA["outcome"], fB["outcome"])}
+
+    has_r = ("r_symbols" in specA, "r_symbols" in specB)
+    if not any(has_r):
+        return fusion_category_equivalent(specA, specB)
+    if has_r[0] != has_r[1]:
+        underlying = fusion_category_equivalent(specA, specB)
+        return {"outcome": INDETERMINATE, "profile": PROFILE,
+                "underlying_fusion_category": underlying,
+                "detail": "the inputs expose different profiles (one has R-symbols "
+                          "and the other does not); braided-object equivalence is "
+                          "not a well-typed claim"}
+
+    bA, bB = MOD.BR.check(specA), MOD.BR.check(specB)
+    if not (bA["outcome"] == MOD.BR.PROVED and bB["outcome"] == MOD.BR.PROVED):
+        unresolved = MOD.BR.UNRESOLVED in (bA["outcome"], bB["outcome"])
+        return {"outcome": INDETERMINATE if unresolved else INPUT_INVALID,
+                "profile": PROFILE,
+                "detail": "braided profile is not proved for both inputs "
+                          "(A=%s, B=%s)" % (bA["outcome"], bB["outcome"])}
 
     mA, mB = MOD.check(specA), MOD.check(specB)
     if mA["outcome"] == MOD.PROVED and mB["outcome"] == MOD.PROVED:
@@ -563,7 +673,7 @@ def equivalent(specA, specB):
             return {"outcome": EQUIVALENT, "profile": PROFILE, "level": "gauge-witness",
                     "relabeling": ge["relabeling"], "gauge": ge["gauge"],
                     "detail": "rigorous SAME: explicit gauge equivalence on (F, R)"}
-        return me                                           # MODULAR_EQUIVALENT, not upgraded
+        return me                                           # modular-data match, not upgraded
 
     ge = gauge_equivalent(specA, specB)                     # braided, not modular
     return ge if ge["outcome"] in (EQUIVALENT, DISTINCT) else {
@@ -625,7 +735,20 @@ if __name__ == "__main__":
 
     print("all R3a identity self-tests passed")
 
-    # ---- R3b: modular-data equivalence (on the braided/modular fixtures) ----
+    # A based-ring isomorphism is not a fusion-category-equivalence verdict.
+    # The valid F-table is equivalent to itself by an explicit F-gauge witness,
+    # while a same-ring but invalid F-table is rejected rather than silently
+    # collapsed to the ring.
+    def loadfc(name):
+        with open(os.path.join(here, "fixtures", "fusion_category", name + ".json")) as fh:
+            return json.load(fh)
+
+    fcfib = loadfc("fibonacci")
+    assert equivalent(fcfib, fcfib)["level"] == "fusion-gauge-witness"
+    assert equivalent(fx["fibonacci"], fcfib)["outcome"] == INDETERMINATE
+    assert equivalent(fcfib, loadfc("fibonacci_bad_F"))["outcome"] == INPUT_INVALID
+
+    # ---- R3b: modular-data equivalence (on pseudo-unitary MTC fixtures) ----
     def loadb(name):
         with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
             return json.load(fh)
@@ -673,13 +796,14 @@ if __name__ == "__main__":
     # a category is (trivially) equivalent to itself
     assert gauge_equivalent(bfib, bfib)["outcome"] == EQUIVALENT
 
-    # gauge-and-recover, F law: gauge Fibonacci's F-symbols. The NON-CIRCULAR guard
-    # is that the pentagon/hexagon checkers still accept it as a UMTC with identical
+    # gauge-and-recover, F law: gauge Fibonacci's F-symbols. The non-circular guard
+    # is that the pentagon/hexagon checkers still accept it as a pseudo-unitary MTC with identical
     # modular data (a wrong gauge law would break the pentagon or move the data);
     # then R3c must recover an explicit gauge.
     fib_g = apply_gauge(bfib, {("tau", "tau", "tau"): sympy.Integer(3),
                                ("tau", "tau", "1"): sympy.Rational(1, 2)})
-    assert MOD.check(fib_g)["outcome"] == MOD.PROVED, "gauge must preserve the UMTC (F law)"
+    assert MOD.check(fib_g)["outcome"] == MOD.PROVED, \
+        "gauge must preserve the pseudo-unitary MTC (F law)"
     assert modular_equivalent(bfib, fib_g)["outcome"] == MODULAR_EQUIVALENT
     rg = gauge_equivalent(bfib, fib_g)
     print("  fib   vs gauged-fib   ->", rg["outcome"])
@@ -696,11 +820,12 @@ if __name__ == "__main__":
     print("\norchestrated identity verdict (R3):")
     # gauge-and-recover, R law (a != b vertices): gauge the toric code so the
     # braiding transforms non-trivially (R~^{em}_f = u^{em}_f/u^{me}_f R^{em}_f). The
-    # guard (still a UMTC) confirms the R law; the single equivalent() call below
+    # guard (still a pseudo-unitary MTC) confirms the R law; the single equivalent() call below
     # then recovers an explicit gauge -- one 9-variable solve, not several.
     toric_g = apply_gauge(btoric, {("e", "m", "f"): sympy.Integer(2),
                                    ("m", "e", "f"): sympy.Integer(3)})
-    assert MOD.check(toric_g)["outcome"] == MOD.PROVED, "gauge must preserve the UMTC (R law)"
+    assert MOD.check(toric_g)["outcome"] == MOD.PROVED, \
+        "gauge must preserve the pseudo-unitary MTC (R law)"
     rt = equivalent(btoric, toric_g)
     print("  %-16s -> %-12s (%s)" % ("toric vs gauged", rt["outcome"], rt.get("level")))
     assert rt["outcome"] == EQUIVALENT and rt["level"] == "gauge-witness", rt

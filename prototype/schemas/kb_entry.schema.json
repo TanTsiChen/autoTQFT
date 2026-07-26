@@ -90,20 +90,89 @@
    "properties": {
     "twist_h": {
      "type": "array",
+     "description": "legacy numeric display only; exact equality uses twist_h_exact",
      "items": {
       "type": "number"
      }
     },
+    "twist_h_exact": {
+     "type": "array",
+     "description": "exact sorted twist multiset as canonical rational strings",
+     "items": {
+      "type": "string"
+     }
+    },
+    "twist_h_by_label_exact": {
+     "type": "object",
+     "description": "exact label-indexed twist phases as canonical rational strings",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
     "gauss": {
      "type": "array",
+     "description": "numeric display only; exact equality uses gauss_phase_exact",
      "items": {
       "type": "number"
      },
      "minItems": 2,
      "maxItems": 2
     },
+    "gauss_phase_exact": {
+     "type": "string"
+    },
+    "central_charge_mod_8_exact": {
+     "type": "string"
+    },
     "pseudo_unitary": {
      "type": "boolean"
+    },
+    "unitarizability": {
+     "enum": [
+      "PROVED",
+      "DISPROVED_BY_NON_PSEUDOUNITARITY",
+      "UNRESOLVED"
+     ]
+    },
+    "spherical_structure": {
+     "enum": [
+      "PROVED",
+      "NOT_SUPPLIED"
+     ]
+    },
+    "spherical_structure_origin": {
+     "type": "string"
+    },
+    "ribbon_structure": {
+     "enum": [
+      "PROVED",
+      "NOT_SUPPLIED"
+     ]
+    },
+    "ribbon_structure_origin": {
+     "type": "string"
+    },
+    "muger_center_kind": {
+     "enum": [
+      "trivial",
+      "nontrivial",
+      "symmetric"
+     ]
+    },
+    "muger_center_simple_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "global_dimension": {
+     "type": "string"
+    },
+    "fp_global_dimension": {
+     "type": "string"
+    },
+    "lower_rung": {
+     "type": "string"
     }
    }
   },
@@ -116,7 +185,7 @@
    "properties": {
     "type": {
      "type": "string",
-     "description": "the classifier's type-lattice tag (UMTC, MTC_nonunitary, premodular, symmetric, fusion, ...) or a rung-limited tag (pentagon_PROVED) for partially-laddered entries"
+     "description": "the classifier's type-lattice tag (MTC_pseudounitary, MTC_nonunitary, premodular, symmetric, fusion, ...; historical UMTC means the pre-separation pseudo-unitary tag and is not a full unitarizability certificate) or a rung-limited tag (pentagon_PROVED) for partially-laddered entries"
     },
     "detail": {
      "type": "string"
@@ -129,7 +198,7 @@
    "properties": {
     "closed_loop": {
      "type": "string",
-     "description": "ROUNDTRIP_CONFIRMED / NONUNITARY_BEYOND_DB / NOT_MODULAR / ..."
+     "description": "External T-fingerprint corroboration grade. Current exact lane: EXTERNAL_TWIST_CANDIDATE_MATCH/MISMATCH; legacy numeric lane is labeled explicitly. No grade here proves external-source identity, S equality, or categorical equivalence."
     },
     "gh_matches": {
      "type": "array",

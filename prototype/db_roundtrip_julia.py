@@ -4,32 +4,44 @@ The sympy-engine round-trip (`verify_db_roundtrip.py`) stalls on high-degree num
 `CAT_BUDGET` TIMEOUT).  This driver runs the SAME closed loop on the exact Julia/Hecke/Calcium
 classifier, which verifies all rank-1..5 categorifications with 0 ERROR:
 
-    recognise F/R  ->  exact-verify (N,F,R)  ->  classify + DERIVE S/T (the twist multiset)
-    ->  require the derived twists to REPRODUCE one of the DB's own listed modular structures
-        (AnyonWiki `FusionRings/<ring>/twistfactors`).
+    propose exact F/R candidates -> exact-verify the candidate (N,F,R) table
+    -> classify + derive exact T phases
+    -> compare the exact derived twist multiset with a bounded rational candidate
+       proposed from one of AnyonWiki's finite-decimal `twistfactors` rows.
 
 It reads the classifier's `verdicts.json` (`verdicts@v1`: `verify_batch.jl` emits `twist_h` as a
-STRUCTURED array field per braided object, ADR 0012) and grades each categorification.  This is the
-TEST tier: a numeric twist-multiset
-match (tolerance `TOL`), the same tier as `verify_db_roundtrip`; the CERTIFICATE tier (exact S/T
-equality) follows the exact recognition of the DB's own S/T.
+STRUCTURED fields per braided object, ADR 0012) and grades each categorification.
+`twist_h_exact` is the authoritative exact rational fingerprint; `twist_h` is a
+legacy numeric display.  The external comparison remains a TEST-tier
+corroboration: finite decimals do not prove source identity, and this driver
+compares T only, not S or categorical equivalence.
 
 The DB is a regression ORACLE here, never a verification dependency: a mismatch is a FINDING to
 investigate (our exact derivation vs the DB's numeric listing), not an error in either direction.
 
 Per-cat grade (the classifier tag + a `roundtrip` evidence field):
-  ROUNDTRIP_CONFIRMED   modular (UMTC / MTC_nonunitary) AND derived twists match a DB structure
-  NONUNITARY_BEYOND_DB  a non-unitary MTC whose twists don't match -> EXPECTED: AnyonWiki's
-                        twistfactors list only unitary/pseudo-unitary modular data, so our exact
-                        non-unitary Galois-conjugate derivation (e.g. Yang-Lee h=4/5) is beyond it
-  VERIFIED_NO_DB_MATCH  a UNITARY modular object with NO DB match -> a genuine FINDING to investigate
-  VERIFIED_NO_DB_DATA   modular but the ring lists no modular data -> our derivation exceeds the DB
+  EXTERNAL_TWIST_CANDIDATE_MATCH
+                        exact derived T fingerprint equals an admitted rational
+                        candidate from an external decimal twist row
+  EXTERNAL_TWIST_CANDIDATE_MISMATCH
+                        exact derived T fingerprint has no external candidate match
+  LEGACY_NUMERIC_TWIST_MATCH / _MISMATCH
+                        old artifact lacks exact phases; tolerance comparison only
+  VERIFIED_NO_EXTERNAL_TWIST_DATA
+                        modular object but the ring lists no twist rows
+  EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+                        source twist rows exist, but at least one has no admitted
+                        exact candidate and therefore a mismatch cannot be decided
   NOT_MODULAR           classified below modular (symmetric / pre-modular) -> no S/T to round-trip
   NOT_BRAIDED           classified as fusion-only -> no braiding, no twist
-  REJECTED              DISPROVED (inconsistent) / non-ribbon -> a correct rejection, not a failure
-  UNRECOGNISED          an F/R value could not be recognised exactly (INPUT_INCOMPLETE)
+  NOT_RIBBON            a self-consistent braided presentation outside the current ribbon profile
+  REJECTED              DISPROVED (inconsistent)
+  UNRECOGNISED          no F/R exact candidate was admitted (INPUT_INCOMPLETE)
   MULTIPLICITY          matrix-valued R (UNSUPPORTED, multiplicity > 1)
   ERROR / UNRESOLVED    the classifier ERROR'd / returned UNRESOLVED
+  LEGACY_CLASSIFICATION_REVERIFY
+                        an old UMTC/non-unitary-MTC tag lacks the structured
+                        evidence required by the current profile contract
 
 Usage: python3 db_roundtrip_julia.py <verdicts.json> [out.json]     (env: ANYONWIKI_DIR)
 """
@@ -38,28 +50,41 @@ import os
 import re
 import sys
 from collections import Counter, OrderedDict
+from fractions import Fraction
 
 import db_anyonwiki as AW
 import db_schema as DBS
+import classification_semantics as CS
 import verify_db_roundtrip as RT
 
 TOL = 1e-4                                                   # < min gap between distinct p/q twists (q<=60)
 _TWH = re.compile(r"twist_h=\[([^\]]*)\]")
+EXTERNAL_TWIST_CANDIDATE_MATCH = "EXTERNAL_TWIST_CANDIDATE_MATCH"
+EXTERNAL_TWIST_CANDIDATE_MISMATCH = "EXTERNAL_TWIST_CANDIDATE_MISMATCH"
+LEGACY_NUMERIC_TWIST_MATCH = "LEGACY_NUMERIC_TWIST_MATCH"
+LEGACY_NUMERIC_TWIST_MISMATCH = "LEGACY_NUMERIC_TWIST_MISMATCH"
+VERIFIED_NO_EXTERNAL_TWIST_DATA = "VERIFIED_NO_EXTERNAL_TWIST_DATA"
+EXTERNAL_TWIST_RECOGNITION_UNRESOLVED = "EXTERNAL_TWIST_RECOGNITION_UNRESOLVED"
 
 # classifier verdict -> round-trip grade (for the non-modular tiers; modular tiers are graded by match)
-_MODULAR = {"UMTC", "MTC_nonunitary"}
+_MODULAR = CS.CURRENT_MODULAR_TYPES
 _GRADE = {
     "premodular": "NOT_MODULAR", "symmetric": "NOT_MODULAR",
     "premodular_nonunitary": "NOT_MODULAR", "symmetric_nonunitary": "NOT_MODULAR",
+    "degenerate_braided_nonunitary": "NOT_MODULAR",
+    "nondegenerate_braided_nonunitary": "RIBBON_PROFILE_UNRESOLVED",
     "fusion": "NOT_BRAIDED", "fusion_nonunitary": "NOT_BRAIDED",
     "INPUT_INCOMPLETE": "UNRECOGNISED", "UNSUPPORTED": "MULTIPLICITY",
-    "DISPROVED": "REJECTED", "braided_nonribbon": "REJECTED",
+    "DISPROVED": "REJECTED", "braided_nonribbon": "NOT_RIBBON",
     "ERROR": "ERROR", "UNRESOLVED": "UNRESOLVED",
+    CS.LEGACY_UMTC_REVERIFY: "LEGACY_CLASSIFICATION_REVERIFY",
+    CS.LEGACY_NONUNITARY_MTC_REVERIFY: "LEGACY_CLASSIFICATION_REVERIFY",
+    CS.LEGACY_PSEUDOUNITARY_MTC_REVERIFY: "LEGACY_CLASSIFICATION_REVERIFY",
 }
 
 
 def _canon(hs):
-    """Canonical twist fingerprint: sorted multiset of h mod 1 (6-digit), mod-1 wrap 1.0 -> 0.0."""
+    """Legacy numeric twist fingerprint; never an exact scientific identity key."""
     out = []
     for h in hs:
         v = round(float(h) % 1.0, 6)
@@ -67,6 +92,11 @@ def _canon(hs):
             v = 0.0
         out.append(round(v, 6))
     return tuple(sorted(out))
+
+
+def _canon_exact(hs):
+    """Exact sorted twist fingerprint from canonical rational strings/numbers."""
+    return tuple(sorted(Fraction(str(h)) % 1 for h in hs))
 
 
 def _parse_twist_h(detail):
@@ -77,22 +107,33 @@ def _parse_twist_h(detail):
 
 
 def _twist_fp(v):
-    """The derived twist fingerprint from the STRUCTURED verdict field `twist_h` (ADR 0012: the
-    Julia->Python boundary is structured data, not a prose string to re-parse).  The regex over
-    `detail` is a fallback for legacy pre-`verdicts@v1` files only."""
+    """Legacy numeric fingerprint for pre-exact-phase artifacts."""
     tw = v.get("twist_h")
     if tw is not None:
         return _canon(tw) if tw else None
     return _parse_twist_h(v.get("detail", ""))
 
 
+def _twist_fp_exact(v):
+    """Authoritative exact derived twist fingerprint, or None for legacy rows."""
+    tw = v.get("twist_h_exact")
+    return _canon_exact(tw) if tw is not None else None
+
+
 def _match(our, db_fps):
-    """`our` (a canon tuple) matches a DB fingerprint if same length and all sorted pairs within TOL."""
+    """Legacy tolerance matcher."""
     for fp in db_fps:
         cand = _canon(fp)
         if len(cand) == len(our) and all(abs(a - b) < TOL for a, b in zip(our, cand)):
             return True
     return False
+
+
+def _db_candidate_fps(record):
+    """Exact keys over admitted rational candidates, not external-source values."""
+    return [_canon_exact(row)
+            for block in record.get("twist_blocks", [])
+            for row in block if row is not None]
 
 
 def _ring_of(spec_file):
@@ -107,9 +148,22 @@ def _db_fps_for(ring, root, cache):
         return cache[ring]
     frdir = os.path.join(root, "data", "FusionRings", ring)
     try:
-        fps = RT._db_structures(AW.parse_ring(frdir))
-    except Exception:                                       # noqa: BLE001  (missing/odd ring -> no oracle)
-        fps = []
+        rec = AW.parse_ring(frdir)
+        fps = {
+            "exact_candidates": _db_candidate_fps(rec),
+            "legacy_numeric": RT._db_structures(rec),
+            "n_source_rows": rec.get("n_twist_rows", 0),
+            "unadmitted_rows": rec.get("twist_candidate_errors", []),
+            "source_error": None,
+        }
+    except Exception as exc:                                # noqa: BLE001
+        fps = {
+            "exact_candidates": [],
+            "legacy_numeric": [],
+            "n_source_rows": 0,
+            "unadmitted_rows": [],
+            "source_error": "%s: %s" % (type(exc).__name__, exc),
+        }
     cache[ring] = fps
     return fps
 
@@ -122,29 +176,70 @@ def roundtrip(verdicts_path, root):
         if "__cat" not in spec_file:                        # skip any non-categorification key (e.g. schema)
             continue
         v = verdicts[spec_file]
-        verdict, detail = v.get("verdict", ""), v.get("detail", "")
+        asserted = v.get("verdict", "")
+        verdict, detail = CS.effective_verdict(v), v.get("detail", "")
         ring, cat = _ring_of(spec_file)
         rec = {"ring": ring, "cat": cat, "classifier": verdict}
+        if verdict != asserted:
+            rec["asserted_classifier"] = asserted
+        rec.update(CS.explicit_profile_evidence(v))
         if verdict in _MODULAR:
-            our = _twist_fp(v)
+            our_exact = _twist_fp_exact(v)
+            our_numeric = _twist_fp(v)
             db_fps = _db_fps_for(ring, root, cache)
-            if our is None:
+            if our_exact is None and our_numeric is None:
                 rec["grade"] = "ERROR"
-                rec["detail"] = "modular verdict but no twist_h field (verdicts@v1 contract violated)"
-            elif not db_fps:
-                rec["grade"] = "VERIFIED_NO_DB_DATA"
-                rec["roundtrip"] = {"our_twist_fp": list(our), "n_db_structures": 0}
+                rec["detail"] = "modular verdict but no structured twist fingerprint"
+            elif db_fps["source_error"]:
+                rec["grade"] = EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+                rec["detail"] = "external twist source could not be parsed"
+                rec["roundtrip"] = {
+                    "source_error": db_fps["source_error"],
+                    "claim_scope": "external comparison unresolved; internal exact verdict unchanged",
+                }
+            elif db_fps["n_source_rows"] == 0:
+                rec["grade"] = VERIFIED_NO_EXTERNAL_TWIST_DATA
+                rec["roundtrip"] = {
+                    "our_twist_fp_exact": (
+                        [str(x) for x in our_exact] if our_exact is not None else None),
+                    "our_twist_fp": (
+                        list(our_numeric) if our_numeric is not None else None),
+                    "n_external_twist_rows": 0,
+                    "claim_scope": "no external T-fingerprint row to compare",
+                }
             else:
-                matched = _match(our, db_fps)
+                if our_exact is not None:
+                    matched = our_exact in db_fps["exact_candidates"]
+                    method = "exact equality to an admitted rational candidate from a finite-decimal T row"
+                else:
+                    matched = _match(our_numeric, db_fps["legacy_numeric"])
+                    method = "legacy numeric T-multiset tolerance %g" % TOL
                 if matched:
-                    rec["grade"] = "ROUNDTRIP_CONFIRMED"
-                elif verdict == "MTC_nonunitary":            # DB lists only unitary modular data
-                    rec["grade"] = "NONUNITARY_BEYOND_DB"
-                else:                                        # a UNITARY object the DB doesn't list -> real finding
-                    rec["grade"] = "VERIFIED_NO_DB_MATCH"
-                rec["roundtrip"] = {"our_twist_fp": list(our), "matched": matched,
-                                    "n_db_structures": len(db_fps),
-                                    "via": "twist-multiset (h mod 1, numeric tol=%g) vs the ring's own DB S/T" % TOL}
+                    rec["grade"] = (
+                        EXTERNAL_TWIST_CANDIDATE_MATCH if our_exact is not None
+                        else LEGACY_NUMERIC_TWIST_MATCH)
+                elif db_fps["unadmitted_rows"]:
+                    rec["grade"] = EXTERNAL_TWIST_RECOGNITION_UNRESOLVED
+                    rec["detail"] = (
+                        "no admitted candidate matched, but unadmitted source rows "
+                        "prevent a complete external comparison")
+                else:
+                    rec["grade"] = (
+                        EXTERNAL_TWIST_CANDIDATE_MISMATCH if our_exact is not None
+                        else LEGACY_NUMERIC_TWIST_MISMATCH)
+                rec["roundtrip"] = {
+                    "our_twist_fp_exact": (
+                        [str(x) for x in our_exact] if our_exact is not None else None),
+                    "our_twist_fp": (
+                        list(our_numeric) if our_numeric is not None else None),
+                    "matched": matched,
+                    "n_external_twist_rows": db_fps["n_source_rows"],
+                    "n_admitted_candidates": len(db_fps["exact_candidates"]),
+                    "n_unadmitted_rows": len(db_fps["unadmitted_rows"]),
+                    "via": method,
+                    "claim_scope": "T-fingerprint corroboration only; no S or category-equivalence claim",
+                    "external_source_identity": "UNPROVED_FROM_FINITE_DECIMALS",
+                }
         else:
             rec["grade"] = _GRADE.get(verdict, "OTHER:" + verdict)
             if detail:
@@ -156,30 +251,43 @@ def roundtrip(verdicts_path, root):
 def summarize(out):
     """Print the closed-loop distribution; return the aggregate Counter."""
     agg = Counter(r["grade"] for r in out.values())
-    print("Closed-loop round-trip on %d categorifications (Julia classifier -> derive S/T -> match DB):"
+    print("External T-fingerprint calibration on %d categorifications "
+          "(Julia classifier -> exact T -> admitted source candidates):"
           % len(out))
     for k, n in sorted(agg.items(), key=lambda kv: -kv[1]):
         print("  %-22s %d" % (k, n))
-    conf = agg.get("ROUNDTRIP_CONFIRMED", 0)
-    beyond = agg.get("NONUNITARY_BEYOND_DB", 0)
-    print("  -> %d/%d UNITARY modular categorifications round-trip CONFIRMED against the DB's own S/T"
-          % (conf, conf + agg.get("VERIFIED_NO_DB_MATCH", 0)))
-    print("  -> %d additional NON-UNITARY modular structures derived beyond the DB (it lists only unitary data)"
-          % beyond)
-    findings = [(f, r) for f, r in out.items() if r["grade"] == "VERIFIED_NO_DB_MATCH"]
+    conf = agg.get(EXTERNAL_TWIST_CANDIDATE_MATCH, 0)
+    mismatch = agg.get(EXTERNAL_TWIST_CANDIDATE_MISMATCH, 0)
+    print("  -> %d/%d current modular rows have an exact derived T fingerprint "
+          "matching an admitted external rational candidate"
+          % (conf, conf + mismatch))
+    findings = [(f, r) for f, r in out.items()
+                if r["grade"] == EXTERNAL_TWIST_CANDIDATE_MISMATCH]
     if findings:
-        print("  !! %d UNITARY no-DB-match FINDINGS (investigate: our derivation vs the DB):" % len(findings))
+        print("  !! %d exact-derived/external-candidate T mismatch FINDINGS:" % len(findings))
         for f, r in findings[:8]:
             print("     FINDING %-32s our_fp=%s (%d DB structures)"
-                  % (f, r["roundtrip"]["our_twist_fp"], r["roundtrip"]["n_db_structures"]))
+                  % (f, r["roundtrip"]["our_twist_fp_exact"],
+                     r["roundtrip"]["n_external_twist_rows"]))
     else:
-        print("  -> 0 unitary no-DB-match findings (no contradiction: every unitary object matched)")
+        print("  -> 0 exact-derived/external-candidate T mismatches")
     return agg
 
 
 def write_report(out, path):
     with open(path, "w") as fh:
-        json.dump({"schema": "DBRoundtripJulia@v0", "tol": TOL, "results": out}, fh, indent=2)
+        json.dump({"schema": "DBRoundtripJulia@v1",
+                   "legacy_numeric_tolerance": TOL,
+                   "evidence_boundary": {
+                       "compared": "exact derived T fingerprint vs admitted rational candidates",
+                       "not_proved": [
+                           "external finite-decimal source identity",
+                           "S-matrix equality",
+                           "modular-data completeness",
+                           "categorical equivalence",
+                       ],
+                   },
+                   "results": out}, fh, indent=2)
     print("wrote", path)
 
 

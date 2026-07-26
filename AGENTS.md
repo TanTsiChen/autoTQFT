@@ -50,6 +50,16 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 8. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
    they never issue scientific verdicts. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
+9. **Every finite bound has a declared semantic type** — it is either part of the stated
+   finite proposition, a lossless/exact transformation, a proposer-only search control, or
+   an operational stop. Only the first two may support a terminal scientific verdict.
+   Every proposer/operational miss remains explicit and has a tested fail-closed path.
+   Owner: [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
+10. **Positive witnesses and replay admission are monotone** — one independently verified exact
+    object immediately defeats a conflicting `NONE`/`NOCAT` claim, even if later enumeration
+    work is incomplete. An exact engine-side count remains useful evidence, but a
+    release-facing completeness grade requires its declared theorem or independently replayed
+    witness path. Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
 
 ## Environment
 

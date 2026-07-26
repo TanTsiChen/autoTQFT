@@ -1,5 +1,17 @@
 # Stage-1 standard audit (2026-07-22) — completed vs remaining, against the FINAL pass standard
 
+> **Assurance correction (2026-07-25):** this is a historical audit snapshot, not the current
+> completeness authority. Its “union” is a rank-plus-modular-signature ledger rather than
+> object-level entity resolution; its `ROUNDTRIP_CONFIRMED` rows compare T fingerprints in the
+> AnyonWiki lane, not full S/T; historical `UMTC` labels establish at most the pseudo-unitary
+> branch pending compatible unitary witnesses; and the L0 artifacts are complete-run records,
+> not independently replayed exhaustion certificates. Current gates and order live in ROADMAP
+> §5, ADR 0017, and the theory algorithm audit.
+> Its “Verlinde 46/46” row also means the first S block of each successfully
+> parsed S-bearing ring under the v1 command; that command did not account for
+> every S block or fail on source parse skips. It is not current source-sweep
+> completeness evidence.
+
 The pass standard (settled through four lead calibrations this cycle): the external union is
 the INSTRUMENT certifying the solver-verifier chain's absolute correctness; the test object is
 the MATRIX (union∩window) × (input degrees N-only / N+F / N+F+R / S,T-only), with cross-degree
@@ -30,7 +42,7 @@ register on a named path, and leaves only by resolution or refutation.
 1. HIGHEST PRIORITY: the 3 IN_REACH_UNMATCHED union rows — chain bug or new corpus finding; full-degree deep-dive each. *(Resolved after this audit: in-reach-unmatched went to ZERO — (G2)_3 multiplicity determination; live state in ROADMAP.)*
 2. Degree-matrix STATION: systematic per-element × per-degree sweep with cross-degree spine-equality assertion (protocol defined; station to build).
 3. #50 completion + escalated-budget retry waves (54+ TIMEOUT rings incl. the 16 light-tier).
-4. Walls blocking in-window cats: W1 (5 rings; FR_7_1_2_12 refuted, de-listed), W2 deep-real ×36, W4 non-cyclotomic (step 9); W7 residue (1 crackable, 2 knife-resistant, 1 undiagnosed); hex 18 retries.
+4. Walls blocking in-window cats: W1 (5 rings; FR_7_1_2_12 refuted, de-listed), W2 deep-real ×36, W4 coefficient-field home unresolved within the released conductor search (then called “non-cyclotomic”; step 9); W7 residue (1 crackable, 2 knife-resistant, 1 undiagnosed); hex 18 retries.
 5. Bookkeeping repairs: 452-row window-boundary annotation; unresolved-register station; quarantine-aware production accounting.
 6. Step-4 closure: FR_8_1_0_1 children-sharded mint (4223 entries, W5).
 

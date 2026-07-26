@@ -1,9 +1,10 @@
-"""Modular-data checker: is a braided fusion category modular (a UMTC)? (prototype)
+"""Modular-data checker for the legacy pseudo-unitary branch (prototype).
 
-Stage-4 verifier -- it reaches the terminal object of ADR 0004: a unitary modular
-tensor category = a (2+1)d TQFT object. Given a braided fusion category (checked
-by the hexagon verifier), it derives the topological data exactly from (N, F, R)
-and checks modularity.
+Given a braided fusion category (checked by the hexagon verifier), it derives
+topological data exactly from (N, F, R) on the pseudo-unitary branch and checks
+modularity. A positive result proves a pseudo-unitary modular tensor category,
+not the existence of a compatible positive dagger structure. Full
+unitarizability is a separate existential profile.
 
 Derived data (all exact):
   d_a          Frobenius-Perron dimension (Perron eigenvector of the fusion matrices)
@@ -22,14 +23,15 @@ real). This is exact AND fast -- a bare minimal_polynomial on the un-reduced
 (S~ T)^3 blows up, whereas domain arithmetic keeps every coefficient vector bounded.
 
 Outcomes:
-  PROVED       -- braided, S non-degenerate, admissible modular data, AND verified
-                  unitary: the categorical |d_a| (read from the F-bubble
-                  [F^{a a* a}_a]_{1,1}) equals the Frobenius-Perron dim, and every
-                  |R^{ab}_c| = 1. A unitary MTC. The one residual (data.assumptions):
-                  these are read in the presented gauge (unitary for standard/solver
-                  presentations); full unitarizability of an arbitrary gauge is not
-                  separately certified.
-  NOT_MODULAR  -- braided but S is degenerate (pre-modular, not a UMTC)
+  PROVED       -- braided, pseudo-unitary, S non-degenerate, and the requested
+                  modular-data identities hold. Full unitarizability remains
+                  UNRESOLVED unless separately witnessed.
+  NOT_MODULAR  -- braided but S is degenerate or another modular predicate fails.
+                  This is a
+                  classification below the requested profile, not inconsistency.
+  NOT_UNITARY  -- the valid braided presentation provably lies outside the legacy
+                  pseudo-unitary branch. The authoritative Julia classifier determines its
+                  non-unitary rung; this legacy FP-dimensional oracle never rejects it.
   DISPROVED    -- fails a lower rung (surfaced from the hexagon/pentagon checkers)
   INPUT_* / UNSUPPORTED / UNRESOLVED as usual
 The PROVED result carries the derived (d, theta, D2, central_charge_gauss).
@@ -44,6 +46,7 @@ CHECKER = "prototype-modular-checker@v0"
 
 PROVED = "PROVED"
 NOT_MODULAR = "NOT_MODULAR"
+NOT_UNITARY = "NOT_UNITARY"
 DISPROVED = "DISPROVED"
 INPUT_INVALID = "INPUT_INVALID"
 INPUT_INCOMPLETE = "INPUT_INCOMPLETE"
@@ -103,6 +106,21 @@ def _singular_over_K(labels, M, K):
     return False
 
 
+def _aggregate_zero_status(statuses):
+    """Conjunction of exact zero decisions.
+
+    A proved nonzero residual is decisive. Otherwise an undecided residual keeps
+    the profile check unresolved; it must never be collapsed into a negative
+    scientific verdict.
+    """
+    statuses = list(statuses)
+    if "nonzero" in statuses:
+        return "nonzero"
+    if "unknown" in statuses:
+        return "unknown"
+    return "zero"
+
+
 def check(spec):
     # ---- necessary condition: a valid braided fusion category (hexagon) ----
     br = BR.check(spec)
@@ -130,6 +148,105 @@ def check(spec):
     if d is None:
         return _res(UNRESOLVED, "quantum_dimensions", "no positive Perron eigenvector found")
 
+    # ---- legacy pseudo-unitary modular-data applicability gate ----
+    # This Python path derives theta and S from FP dimensions, which is valid only
+    # on the pseudo-unitary branch. A known failure therefore classifies the
+    # already-verified braided object outside this legacy profile; it is not an
+    # inconsistency. The Julia exact classifier owns the non-unitary rung.
+    def _mod1_status(x):
+        return NF.zero_status(sympy.expand(x * sympy.conjugate(x) - 1))
+
+    def _bubble(a):
+        return F(a, dual[a], a, a, unit, unit)
+
+    # An individual reciprocal bubble is gauge-covariant for a non-self-dual
+    # simple. The intrinsic squared norm is the reciprocal product for a and
+    # a*, and pseudo-unitarity is DEFINED by equality of the resulting global
+    # dimension with FPdim(C).
+    squared_norms = {
+        a: sympy.simplify(1 / (_bubble(a) * _bubble(dual[a])))
+        for a in labels
+    }
+    norm_signs = {a: NF.exact_sign(v) for a, v in squared_norms.items()}
+    undecided_norms = [a for a, sign in norm_signs.items() if sign != 1]
+    if undecided_norms:
+        return _res(
+            UNRESOLVED, "squared_norms",
+            "could not certify positive real simple-object squared norm(s): "
+            + ", ".join(undecided_norms),
+            {"squared_norms": {a: str(v) for a, v in squared_norms.items()}})
+    global_dim = sympy.expand(sum(squared_norms.values(), sympy.Integer(0)))
+    fp_global_dim = sympy.expand(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
+    pseudo_status = NF.zero_status(global_dim - fp_global_dim)
+    transparency = {}
+    for a in labels:
+        statuses = [
+            NF.zero_status(sympy.expand(R(a, b, c) * R(b, a, c) - 1))
+            for b in labels for c in labels if Nc(a, b, c)
+        ]
+        transparency[a] = (
+            False if "nonzero" in statuses else
+            None if "unknown" in statuses else
+            True)
+    transparent = [a for a in labels if transparency[a] is True]
+    if any(value is None for value in transparency.values()):
+        center_kind = None
+    elif transparent == [unit]:
+        center_kind = "trivial"
+    elif len(transparent) == len(labels):
+        center_kind = "symmetric"
+    else:
+        center_kind = "nontrivial"
+    monodromy_modulus_status = _aggregate_zero_status(
+        _mod1_status(R(a, b, c) * R(b, a, c))
+        for (a, b, c) in Rtab if Nc(a, b, c))
+    diagnostics = {
+        "pseudo_unitary": pseudo_status,
+        "monodromy_modulus": monodromy_modulus_status,
+    }
+    gate_data = {
+        "fp_dimensions": {a: str(d[a]) for a in labels},
+        "squared_norms": {a: str(v) for a, v in squared_norms.items()},
+        "global_dimension": str(global_dim),
+        "fp_global_dimension": str(fp_global_dim),
+        "muger_center_kind": center_kind,
+        "muger_center_simple_labels": transparent,
+        "pseudo_unitary_profile_checks": diagnostics,
+    }
+    if pseudo_status == "nonzero":
+        gate_data.update({
+            "spherical_structure": "NOT_SUPPLIED",
+            "spherical_structure_origin": "none",
+            "ribbon_structure": "NOT_SUPPLIED",
+            "ribbon_structure_origin": "none",
+        })
+        return _res(
+            NOT_UNITARY, "pseudo_unitary_profile:global_dimension",
+            "valid braided presentation is outside the legacy pseudo-unitary "
+            "modular-data profile because dim(C) != FPdim(C); its direct "
+            "Muger-center result is %s, but no pivotal/spherical/ribbon witness "
+            "was supplied; use the Julia classifier for the exact braided rung"
+            % (center_kind or "UNRESOLVED"),
+            gate_data)
+    if pseudo_status == "unknown":
+        return _res(
+            UNRESOLVED, "pseudo_unitary_profile:global_dimension",
+            "could not decide the exact global-dimension equality defining "
+            "pseudo-unitarity",
+            gate_data)
+    gate_data.update({
+        "spherical_structure": "PROVED",
+        "spherical_structure_origin": "canonical_from_pseudounitarity",
+        "ribbon_structure": "PROVED",
+        "ribbon_structure_origin": "canonical_spherical_structure_plus_braiding",
+    })
+    if center_kind is None:
+        return _res(
+            UNRESOLVED, "muger_center",
+            "pseudo-unitarity is proved, but exact double-braiding transparency "
+            "could not be decided for every simple object",
+            gate_data)
+
     # ---- twists ----
     theta = {}
     for a in labels:
@@ -145,9 +262,13 @@ def check(spec):
     # The S-matrix is kept unnormalised, S~ = D*S: the normalisation D = sqrt(D2)
     # is a nested radical that would leave K, so every axiom is phrased on S~ and
     # divides by the field element D2 = D^2 instead.
-    K = NF.Field(list(d.values()) + list(theta.values()))
-    dK = {a: K(d[a]) for a in labels}
-    thK = {a: K(theta[a]) for a in labels}
+    try:
+        K = NF.Field(list(d.values()) + list(theta.values()))
+        dK = {a: K(d[a]) for a in labels}
+        thK = {a: K(theta[a]) for a in labels}
+    except (NF.FieldConstructionError, ValueError, TypeError) as exc:
+        return _res(UNRESOLVED, "number_field",
+                    "could not construct/coerce into one exact modular-data field: %s" % exc)
     thI = {a: K.one / thK[a] for a in labels}                  # 1/theta_a
 
     def Ksum(terms):
@@ -187,18 +308,27 @@ def check(spec):
     D2 = sympy.expand(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
     D = sympy.sqrt(D2)
     Gtil = sympy.expand(sum((d[a] ** 2 * theta[a] for a in labels), sympy.Integer(0)))
-    data = {
+    data = dict(gate_data)
+    data.update({
         "quantum_dimensions": {a: str(d[a]) for a in labels},
         "twists": {a: str(theta[a]) for a in labels},
         "total_dimension": str(D),
         "dim_squared": str(D2),
         "gauss_tilde": str(Gtil),
         "central_charge_gauss": str(Gtil / D),
-    }
+    })
 
-    if _singular_over_K(labels, St, K):                        # det S = det S~ / D^n
+    s_singular = _singular_over_K(labels, St, K)               # det S = det S~ / D^n
+    if s_singular != (center_kind != "trivial"):
+        return _res(
+            UNRESOLVED, "canonical_modular_data:muger_center",
+            "direct Muger-center and reconstructed S-determinant tests disagree",
+            data)
+    if s_singular:
         return _res(NOT_MODULAR, "modularity",
-                    "S-matrix is degenerate (det S = 0): pre-modular, not a UMTC", data)
+                    "direct double braiding has a %s Muger center and the "
+                    "canonical S-matrix is degenerate: pre-modular, not modular"
+                    % center_kind, data)
 
     # ---- modular-data admissibility (rigorous, exact in K) ----
     def matmul(P, Q):
@@ -236,44 +366,34 @@ def check(spec):
     # anomaly: |gauss| = 1 (p+ p- = D^2)  <=>  G~ conj(G~) = D2.
     adm["central_charge_welldefined"] = (GtilK * cGtilK == D2K)
 
-    # ---- L5 unitarity (VERIFIED, not assumed) ---- both tests are GAUGE-INVARIANT, so a
-    # UMTC presented in any (even non-unitary) gauge is still recognised.
-    # * pseudo-unitarity: the bubble [F^{a a* a}_a]_{1,1} = nu_a / d_a^cat carries a gauge
-    #   factor u^{a a*}_1 / u^{a* a}_1, which cancels in the product bubble(a)*bubble(a*)
-    #   (= nu_a nu_a* / (d_a^cat d_a*^cat)). So |bubble(a)*bubble(a*)| * d_a * d_a* = 1 is a
-    #   gauge-invariant test that the categorical |d| equals the FP dim (the +/-1 FS sign
-    #   is a legitimate invariant, e.g. the semion's bubble is -1 with d=1).
-    # * unitary braiding: |R^{ab}_c| is gauge-dependent, but the monodromy R^{ab}_c R^{ba}_c
-    #   is gauge-invariant; |R^{ab}_c R^{ba}_c| = 1 tests the braiding is unitarisable.
-    def _mod1(x, scale=sympy.Integer(1)):               # |x|^2 * scale == 1, exact
-        return NF.is_zero(sympy.expand(x * sympy.conjugate(x) * scale - 1))
-
-    def _bubble(a):
-        return F(a, dual[a], a, a, unit, unit)
-    adm["pseudo_unitary"] = all(
-        _mod1(_bubble(a) * _bubble(dual[a]), d[a] ** 2 * d[dual[a]] ** 2)
-        for a in labels if a != unit)
-    adm["unitary_braiding"] = all(_mod1(R(a, b, c) * R(b, a, c)) for (a, b, c) in Rtab)
+    # The exact applicability gate above proved pseudo-unitarity before FP
+    # dimensions were used. Monodromy modulus is a separate diagnostic, not
+    # part of the definition.
+    adm["pseudo_unitary"] = True
+    adm["monodromy_modulus"] = monodromy_modulus_status == "zero"
     data["admissibility"] = adm
 
     gated = ["S_symmetric", "S_unitary", "verlinde_reproduces_fusion",
              "S_squared_is_charge_conjugation", "T_finite_order", "modular_relation_ST3",
              "twist_dual_symmetric", "central_charge_welldefined",
-             "pseudo_unitary", "unitary_braiding"]
+             "pseudo_unitary"]
     failed = [k for k in gated if not adm[k]]
     if failed:
-        return _res(DISPROVED, "admissibility:" + failed[0],
-                    "derived modular data fails admissibility: " + ", ".join(failed), data)
-    # L5 (pseudo-unitarity + unitary braiding) is now VERIFIED above, so the FP dimensions
-    # ARE the categorical dimensions -- no longer an assumption. The one residual: the
-    # bubble/|R| tests are read in the presented gauge (a unitary gauge for the standard
-    # presentations and the solver's output); that a unitary gauge exists for an ARBITRARY
-    # presentation (full unitarizability) is not separately certified.
+        return _res(
+            UNRESOLVED, "canonical_modular_data:" + failed[0],
+            "pseudo-unitary braided category proved, but the reconstructed "
+            "canonical modular data failed an internal identity: "
+            + ", ".join(failed),
+            data)
+    # Pseudo-unitarity licenses the positive spherical dimensions used above.
+    # It does not construct a compatible dagger/Hermitian structure.
+    data["pseudo_unitary"] = True
+    data["unitarizability"] = "UNRESOLVED"
     data["assumptions"] = [
-        "unitary gauge: the |bubble| = 1/FP_d and |R| = 1 checks are read in the presented "
-        "gauge (unitary for standard presentations / solver output); full unitarizability of "
-        "an arbitrary presentation is not separately certified"]
+        "full unitarizability is not implied by pseudo-unitarity and is not separately certified"]
     return _res(PROVED, None,
-                "a unitary MTC: modular (S non-degenerate) + admissible (S symmetric & unitary, "
-                "Verlinde, S²=C, T finite order, (ST)³, |Gauss|=D) + VERIFIED unitarity "
-                "(categorical |d| = FP dim via the F-bubble, |R| = 1)", data)
+                "a pseudo-unitary MTC: modular (S non-degenerate) + admissible (S symmetric, "
+                "Verlinde, S²=C, T finite order, (ST)³, |Gauss|=D) + VERIFIED "
+                "pseudo-unitarity dim(C) = FPdim(C); monodromy modulus is recorded "
+                "as a separate diagnostic; "
+                "full unitarizability remains unresolved", data)

@@ -1,0 +1,70 @@
+{
+ "checks": {
+  "gh_identity": null,
+  "precision_dps": 60,
+  "tolerance": "1e-30",
+  "unitarity_maxerr": "4.67e-61",
+  "verlinde_int_maxdev": "1.09e-60"
+ },
+ "determination": {
+  "max_multiplicity": 2,
+  "multiplicity_triples": [
+   [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    2
+   ]
+  ],
+  "nonzero_N": 53,
+  "window_attribution": "out-of-window:multiplicity (D3 release, milestone B)"
+ },
+ "object": {
+  "family": "A2-neutral-factor",
+  "id_status": "CANDIDATE_PENDING_PINNED_SOURCE_CROSSCHECK",
+  "ids": [
+   "GH:5fieldsx"
+  ],
+  "level": 4,
+  "rank": 5
+ },
+ "schema": "kac-peterson-mult@v1",
+ "twists": [
+  "0",
+  "6/7",
+  "3/7",
+  "8/7",
+  "6/7"
+ ],
+ "weights": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   0
+  ]
+ ]
+}

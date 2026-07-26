@@ -1,0 +1,46 @@
+{
+  "schema_version": "FusionCategoryPresentationSpec@v1-draft",
+  "convention_version": "autotqft-fusioncat-conventions@v0-draft",
+  "basis_labels": [
+    "1",
+    "X"
+  ],
+  "unit_label": "1",
+  "dual": {
+    "1": "1",
+    "X": "X"
+  },
+  "fusion_coefficients": [
+    {
+      "a": "1",
+      "b": "1",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "1",
+      "b": "X",
+      "c": "X",
+      "n": 1
+    },
+    {
+      "a": "X",
+      "b": "1",
+      "c": "X",
+      "n": 1
+    },
+    {
+      "a": "X",
+      "b": "X",
+      "c": "1",
+      "n": 1
+    },
+    {
+      "a": "X",
+      "b": "X",
+      "c": "X",
+      "n": 2
+    }
+  ],
+  "f_symbols": {}
+}

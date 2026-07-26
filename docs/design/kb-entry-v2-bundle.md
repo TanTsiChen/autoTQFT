@@ -26,11 +26,13 @@ Three structural gaps against the decided architecture:
 
 ## Proposed kb-entry@v2
 
-*(The implemented v2 differs from this sketch: `history` is not emitted (0/325
-entries); `gauge_class` is nullable in practice (225/325 entries null);
-`characterization` was dropped pending a ruling (see the destination note below);
-and the spine is minted (`kb/spine/` landed), so the "null until then" parenthetical
-on `spine_id` below is stale.)*
+*(The implemented 2026-07-26 snapshot differs from this sketch: 18/325 v2
+entries have nonempty `history`; `gauge_class` is nullable in practice
+(225/325 entries null); all 325 `spine_id` values are null even though the
+separate `kb/spine/` canon has landed; 200 v2 entries carry `derived`; and no v2
+entry currently carries `characterization`, although the schema permits both
+opaque optional fields. Their migration is owned by
+`characterization-and-construction-lineage.md`.)*
 
 ```
 {
@@ -63,12 +65,13 @@ on `spine_id` below is stale.)*
 }
 ```
 
-`characterization`/`derived` migrate INTO the payload section (they are profile-typed facts);
-family placement stays provisional until spine (kb-schema §2 note).
-[`characterization` destination pending a ruling: three docs name three destinations —
-the payload (here), `spine/` (kb-schema-and-implementation.md), and the envelope
-listing — and the implementation dropped the field; cross-reference
-kb-schema-and-implementation.md.]
+The original sketch placed `characterization`/`derived` in the payload. That
+single destination is rejected by the later audit: intrinsic spine claims,
+refinement-dependent facts, presentation-derived quantities,
+construction/TQFT lineage, and external-source family matches have different
+subjects and provenance. The required semantic split and still-open physical
+schema are owned by
+[`characterization-and-construction-lineage.md`](characterization-and-construction-lineage.md).
 
 ## registry/profiles.json (materialized, versioned)
 

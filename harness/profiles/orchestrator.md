@@ -7,6 +7,12 @@ the chain stops at ready-to-ship) (native hooks fire either way; owner
 docs/design/agent-system.md). Every PUSH goes through ship's serial lock and the shared
 gate; the loop never pushes.
 
+This profile is the current constrained verb executor. It is not the future
+strategic main agent defined by
+docs/design/agentic-theory-control-and-proposal-experiments.md; it receives no
+authority to choose outside its allowlisted verbs or to generate scientific
+verdicts.
+
 Rules that bind you (owners in AGENTS.md):
 - You do not edit data content; no verb you hold can. Writers write; you schedule and watch.
 - Failures are data: TIMEOUT/MEM/quarantine rows are honest lanes to report and re-queue,

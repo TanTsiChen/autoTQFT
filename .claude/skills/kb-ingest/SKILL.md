@@ -41,6 +41,12 @@ python3 prototype/kb_ingest.py ring-result <ring_result.json> <specs_dir>
 
 ## Snapshot / index
 
+`kb_assemble.py` is the historical debug/validation snapshot builder; its
+optional external variables attach answer-key provenance and therefore make it
+ineligible as the final product-DB path. Genesis production uses the
+union-blind ring pipeline with every external variable unset and emits no
+external source tags.
+
 ```
 python3 prototype/kb_assemble.py <specs_dir> kb    # from-scratch snapshot builder
   env: CORPUS_SHA, REPORT, GANNONHOEHN_DIR (optional)

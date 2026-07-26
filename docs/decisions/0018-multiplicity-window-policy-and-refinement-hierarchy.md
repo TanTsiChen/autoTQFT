@@ -38,13 +38,18 @@ For the rank-at-most-6 v1 slice, define:
 m_external =
   max max_{a,b,c} N^{ab}_c
   over every exactly reconstructed source object of rank <= 6
-  in the losslessly enumerated pinned external union
+  in the losslessly enumerated pinned object-level union of AnyonWiki,
+  Gannon--Hoehn--Yamauchi, and the versioned local Kac database
 ```
 
 Every source row must be accounted for. If its exact fusion tensor cannot yet be
 reconstructed, the census is incomplete rather than assigned a smaller
 multiplicity. The first external-reproduction window is then
 `rank <= 6, max N <= m_external`.
+Kac is not an online database, but its versioned generated records are a third
+external-database membership set. A Kac/Gannon--Hoehn common generation mode is
+recorded in the evidence graph and cannot be counted as an independent
+confirmation; it does not remove either record from the census.
 
 The current committed evidence gives the provisional hypothesis
 `m_external = 2`. The pinned lossless census may confirm it or force an increase

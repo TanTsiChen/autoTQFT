@@ -44,12 +44,36 @@ function ring_mode(paths)
         kdb = _ladder("AUTOTQFT_KNIFE_DB", (2, 3, 4))
         ks = _ladder("AUTOTQFT_KNIFE_S", (1, 2, 4, 8))
         konly = get(ENV, "AUTOTQFT_KNIFE_ONLY", "") == "1"
+        witness_smax = parse(Int, get(ENV, "AUTOTQFT_STRATA_WITNESS_SMAX", "16"))
+        witness_smax > 0 || error("AUTOTQFT_STRATA_WITNESS_SMAX must be positive")
         cover = get(ENV, "AUTOTQFT_STRATA_COVER", "auto")
         cover in ("auto", "product_then_pivots", "per_pivot") ||
             error("AUTOTQFT_STRATA_COVER must be auto, product_then_pivots, or per_pivot")
         gauge = get(ENV, "AUTOTQFT_STRATA_GAUGE", "m1_basis")
         gauge in ("none", "m1_basis") ||
             error("AUTOTQFT_STRATA_GAUGE must be none or m1_basis")
+        generator_core = get(
+            ENV, "AUTOTQFT_STRATA_GENERATOR_CORE",
+            "term_count_geometric_prefix")
+        generator_core == "term_count_geometric_prefix" ||
+            error("unsupported AUTOTQFT_STRATA_GENERATOR_CORE")
+        generator_core_threshold = parse(
+            Int, get(ENV, "AUTOTQFT_STRATA_GENERATOR_CORE_THRESHOLD", "4096"))
+        generator_core_threshold > 0 ||
+            error("AUTOTQFT_STRATA_GENERATOR_CORE_THRESHOLD must be positive")
+        bounded_gb = get(ENV, "AUTOTQFT_STRATA_BOUNDED_GB", "std")
+        bounded_gb in ("std", "slimgb") ||
+            error("AUTOTQFT_STRATA_BOUNDED_GB must be std or slimgb")
+        campaign_algorithm = Dict{String,Any}(
+            "knife_db" => collect(kdb),
+            "knife_s" => collect(ks),
+            "knife_only" => konly,
+            "witness_smax" => witness_smax,
+            "strata_gauge" => gauge,
+            "strata_cover" => cover,
+            "generator_core_strategy" => generator_core,
+            "generator_core_threshold" => generator_core_threshold,
+            "bounded_gb_engine" => bounded_gb)
         function progress(stage, event; extra...)
             detail = isempty(extra) ? "" :
                      " " * join(("$(String(k))=$(v)" for (k, v) in extra), " ")
@@ -60,12 +84,23 @@ function ring_mode(paths)
         t = @elapsed r = Solve.pentagon_strata_certificate(labels, unit, Nc; witness_dir = wdir,
                                                            knife_db = kdb, knife_s = ks,
                                                            knife_only = konly,
+                                                           witness_smax = witness_smax,
                                                            strata_cover = cover,
                                                            strata_gauge = gauge,
+                                                           generator_core_strategy =
+                                                               generator_core,
+                                                           generator_core_threshold =
+                                                               generator_core_threshold,
+                                                           bounded_gb_engine = bounded_gb,
                                                            progress = progress)
         println(rpad(ring, 14), " strata_certified=", r["certified"], " pivots=", get(r, "pivots", 0),
                 "  $(round(t, digits=1))s")
-        row = Dict{String,Any}("ring" => ring, "kind" => "strata", "seconds" => round(t, digits = 2))
+        row = Dict{String,Any}(
+            "ring" => ring, "kind" => "strata",
+            "seconds" => round(t, digits = 2),
+            "route" => get(r, "certified", false) ?
+                       "replayed_empty_pivot_strata" : "unresolved_strata",
+            "campaign_algorithm" => campaign_algorithm)
         merge!(row, r); _emit(row)
         flush(stdout)
     end

@@ -41,10 +41,17 @@ prototype/lean/certs/
 # Local Kac binary cache (Kac is Schellekens' software, kept local via KAC_BIN, not bundled)
 /prototype/.kac_cache/
 
+# Full Kac source capture and its validation-derived annex stay in the external-data
+# workspace unless redistribution is explicitly cleared. Their content hashes live in
+# sources/manifest.json; these fallback paths are ignored to prevent accidental history.
+/prototype/fixtures/kac_source_capture.json
+/prototype/fixtures/kac_validation_derived.json
+
 # Source classification DBs (AnyonWiki, Gannon-Hohn) are LOCAL third-party inputs (ANYONWIKI_DIR),
 # never vendored; the verified-local-DB artifact is a deterministically REGENERABLE derived file
-# that embeds their modular data for not-yet-recomputed elements. We commit the CODE + our OWN Kac
-# recomputation (fixtures/kac_reference.json); regenerate this locally:
+# that embeds their modular data for not-yet-recomputed elements. The small historical
+# fixtures/kac_reference.json remains audit history; do not enlarge it into a source mirror.
+# Regenerate validation material locally:
 #   ANYONWIKI_DIR=... python3 prototype/verified_local_db.py
 /prototype/fixtures/verified_local_db.json
 

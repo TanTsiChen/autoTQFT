@@ -166,7 +166,9 @@ rank <= 6
 max_{a,b,c} N^{ab}_c <= m_external
 
 m_external = the largest exactly reconstructed fusion multiplicity among every
-source object of rank <= 6 in the losslessly enumerated pinned external union
+source object of rank <= 6 in the losslessly enumerated pinned object-level
+union of AnyonWiki, Gannon--Hoehn--Yamauchi, and the versioned local Kac
+database
 ```
 
 The current committed evidence gives only the provisional hypothesis
@@ -174,6 +176,9 @@ The current committed evidence gives only the provisional hypothesis
 no special theoretical status. The lossless census must confirm or increase it. If any
 source row lacks an exact N reconstruction, the census remains incomplete rather than
 assigning a smaller cap.
+Kac records are a third external-database membership set, although not a third
+online set. Shared Kac generation provenance lowers corroboration independence
+without removing any source row from the census.
 
 After the external rank-at-most-6 slice re-closes, the project must increase `m_max`
 beyond `m_external` in separately versioned discovery windows. No finite `max N` is a

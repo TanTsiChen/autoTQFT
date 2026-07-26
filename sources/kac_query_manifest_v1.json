@@ -1,0 +1,92 @@
+{
+  "admission_window": {
+    "kac_capability_boundary": false,
+    "max_primaries": 15,
+    "purpose": "full_S_and_Fusion_source_capture_depth_for_this_validation_release",
+    "rationale": "Includes the full A2 level-4 parent needed to validate the known rank-5 multiplicity factor; this release coordinate is not a permanent boundary.",
+    "source_membership_boundary": false
+  },
+  "artifact_layer_contract": {
+    "external_source_capture": "Only fields and raw tokens actually returned by the pinned Kac program; absent fields remain absent.",
+    "product_database": "Union-blind autoTQFT output; no Kac bytes, source tags, or answer-key scheduling.",
+    "validation_derived": "autoTQFT exactification, reconstructed missing topological data, and theorem checks linked to immutable Kac source-record IDs."
+  },
+  "capability_boundary": false,
+  "deferred_capabilities": [
+    "higher Lie-rank and level windows selected from exact external-family mappings",
+    "semisimple tensor products",
+    "simple-current invariants and extensions",
+    "cosets",
+    "minimal models"
+  ],
+  "id": "kac-single-factor-wzw-baseline-v1",
+  "levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "query_family": "single_factor_affine_wzw",
+  "retain_every_query_point": true,
+  "schema": "kac-query-manifest@v1",
+  "source_capture_policy": {
+    "full_data_fields": [
+      "header",
+      "display",
+      "central_charge",
+      "s_matrix",
+      "fusion"
+    ],
+    "metadata_fields": [
+      "header",
+      "display",
+      "central_charge"
+    ],
+    "missing_field_state": "SOURCE_FIELD_ABSENT",
+    "no_backfill": true,
+    "unrequested_field_state": "SOURCE_NOT_REQUESTED"
+  },
+  "source_database": "Kac",
+  "source_kind": "local_external_database_generated_from_official_program",
+  "types_ranks": {
+    "A": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "B": [
+      2,
+      3,
+      4
+    ],
+    "C": [
+      2,
+      3,
+      4
+    ],
+    "D": [
+      4,
+      5
+    ],
+    "E": [
+      6,
+      7,
+      8
+    ],
+    "F": [
+      4
+    ],
+    "G": [
+      2
+    ]
+  }
+}

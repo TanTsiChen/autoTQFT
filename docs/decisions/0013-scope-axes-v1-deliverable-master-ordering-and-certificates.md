@@ -9,7 +9,10 @@ candidate-correspondence results until compatible unitary witnesses, replayed
 L0 exhaustion, global F/R coverage and quotient certificates, and exact
 source/object mapping are present. Under ADR 0018, every completeness claim is
 relative to an explicit rank-by-multiplicity window; no finite multiplicity cap
-is a permanent boundary.
+is a permanent boundary. ADR 0019 expands the historical L0-only autonomous
+search wording in D3.3 and the consequence path: Track T must build both
+category-coordinate L0 and symmetry-coordinate construction as independent
+production lanes with separate coverage propositions.
 **Date:** 2026-07-19
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (terminal object; lattice = primary realization), [0005](0005-realization-production-topology.md) (realization topology; object-spined KB), [0006](0006-verification-engine.md) (propose/verify; no external-DB dependency), [0007](0007-discovery-engine.md) (**two coupled loops: TQFT objects first, then realizations** — this ADR confirms that order), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions; E-ladder bars), [0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) (closed loop), [0011](0011-verifier-as-classifier-scope-hierarchy-julia-engine.md) (classifier; scope hierarchy; Julia engine), [0012](0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md) (exact core; structured contracts)
 

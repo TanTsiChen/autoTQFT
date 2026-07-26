@@ -43,11 +43,9 @@ change with migration and conflict review; prose in a non-owner cannot silently
 extend the canonical payload.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
-candidate requirements in this draft and become binding only when the
-referenced L1 version is `RELEASED`. *[Normativity regime, 2026-07-24
-(docs/DOCUMENTATION.md): the L1-release trigger is retired — bindingness =
-mechanical enforcement; releases are versioned-schema events through the
-rule-evolution gate.]* Every released schema, predicate, outcome
+design intent in this draft. They are binding only where a committed validator,
+hook or gate enforces them; versioned schema releases occur through the
+rule-evolution gate. Every released schema, predicate, outcome
 scheme, profile, and artifact type MUST have a stable identifier and an explicit
 version. Extensions add new versioned identifiers; they do not broaden an
 existing identifier silently.

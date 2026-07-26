@@ -1,27 +1,128 @@
 {
- "role": "hash-pinned snapshot anchors for the external answer key (validation ANNEX only; the product DB carries no external data). Corpora stay local -- never redistributed; env vars locate them.",
- "schema": "sources-manifest@v1",
+ "artifact_layer_contract": {
+  "external_source_capture": "Pinned source-local bytes/tokens, field absence and parse state only; no autoTQFT backfill.",
+  "product_database": "union-blind autoTQFT output with no external bytes, source tags or answer-key scheduling.",
+  "validation_derived": "autoTQFT exactification, completion and checks linked to immutable source-record IDs; never source fields."
+ },
+ "content_hash_contract": {
+  "file_identity": "SHA-256 of exact file bytes",
+  "migration_rule": "Copy the same snapshot bytes and change only machine-local environment paths. Never rewrite expected hashes to fit a different local snapshot.",
+  "tree_identity": "SHA-256 over records sorted by (NFC-normalized POSIX-relative path, type). A directory record is ASCII D, NUL, UTF-8(path), LF. A file record is ASCII F, NUL, UTF-8(path), NUL, lowercase ASCII file-SHA-256, LF. Final LF is included, so empty directories are identified. Absolute paths, mtimes, permissions and host metadata are excluded; symbolic links and special files are rejected. Each tree source names its own stable tree_root_contract; paths are never relative to the autoTQFT repository",
+  "tree_identity_algorithm": "autotqft-tree-sha256-nul@v1"
+ },
+ "external_union_inventory_status": "INCOMPLETE: source-local inventories, online authenticity records, and exact entity resolution must close separately",
+ "local_snapshot_presence_complete": true,
+ "role": "Hash-pinned snapshots for external validation only. The product database carries no external data; local paths are intentionally not persisted.",
+ "schema": "sources-manifest@v3",
+ "source_roles": {
+  "external_database_membership_sources": [
+   "anyonwiki",
+   "gannon_hoehn",
+   "kac"
+  ],
+  "local_generated_external_databases": [
+   "kac"
+  ],
+  "online_external_databases": [
+   "anyonwiki",
+   "gannon_hoehn"
+  ],
+  "union_semantics": "All three source-local record sets enter the versioned object-level union. Exact entity resolution determines duplicates; common-mode provenance changes corroboration independence, not membership."
+ },
  "sources": {
   "anyonwiki": {
    "env": "ANYONWIKI_DIR",
+   "file_suffix_counts": {
+    ".csv": 1253,
+    ".txt": 2795,
+    ".zip": 990
+   },
    "git_head": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
-   "kind": "git clone",
-   "note": "fusion rings + NumericCategories numerics; 353 rings ranks 1-9",
+   "kind": "online external database; local git snapshot",
+   "n_fusion_ring_directories": 353,
+   "n_hashed_files": 5038,
+   "note": "The content hash covers every regular file below data, including packaged copies. This local pin does not by itself certify online identity.",
+   "tree_root_contract": {
+    "id": "anyonwiki-data-root@v1",
+    "resolution": "Resolve ANYONWIKI_DIR as either the checkout root or a parent containing anyonwiki.github.io, then hash exactly the resolved external AnyonWiki checkout's own data directory; no autoTQFT-repo data directory is involved."
+   },
+   "tree_sha256": "ef0313c722ea5db0d7224f3aaf8ca5d9a2d128731105947ed856b1aca0c32ded",
    "url": "https://github.com/anyonwiki/anyonwiki.github.io"
   },
   "gannon_hoehn": {
    "env": "GANNONHOEHN_DIR",
-   "kind": "file snapshot",
-   "n_files": 1435,
-   "note": "the online VOA/MTC database (Gannon-Hoehn-Yamauchi), Version 0.5; km* records are Kac-generated (common-mode with the Kac source)",
-   "tree_sha256": "57e497c66118e84427e32f388d99660c605d3656b235ff9ebccaa1350fa2b7f9",
+   "file_suffix_counts": {
+    ".html": 482,
+    ".log": 1,
+    ".m": 477,
+    ".std": 476,
+    ".txt": 1
+   },
+   "kind": "online external database; local file snapshot",
+   "n_files": 1437,
+   "note": "Every regular local mirror file is hashed, including miss logs. Online link and byte reconciliation remains a separate incomplete obligation; km* rows share a generation mode with Kac.",
+   "tree_root_contract": {
+    "id": "gannon-hoehn-snapshot-root@v1",
+    "resolution": "Hash exactly the directory named by GANNONHOEHN_DIR; the configured parent path itself does not enter identity."
+   },
+   "tree_sha256": "94e8b7c17d98b387c5c962007122e403f2c9fd841a13719116912d07314e1066",
    "url": "https://www.math.ksu.edu/~gerald/voas/mtc/"
   },
   "kac": {
-   "binary_sha256": "cac91b4cbec71b8bfd8b5a1ad91c0147c5189cf7a2b597d9dc1291b0d0479f7b",
-   "env": "KAC_BIN",
-   "kind": "program binary",
-   "note": "Schellekens' Kac; we RECOMPUTE entries locally (a program, not a table) -- fixtures/kac_reference.json is our generated reference"
+   "archive_member": "Kac8",
+   "archive_member_sha256": "e4478f22d066117d3a63ddbffc9f058b6990e41742b377cddd55c0b0dfe7924a",
+   "archive_sha256": "e99c0f600efed5d2f2e836b41404bac572c9c3887f9ce89591f122640a8965c2",
+   "capture_implementation": {
+    "backend": {
+     "path": "prototype/kac_backend.py",
+     "sha256": "33f7c151d46f7ca8d5b7e995557c3b197db6229502c7b145e1d2cf15b13b819a"
+    },
+    "generator": {
+     "path": "prototype/gen_kac_reference.py",
+     "sha256": "6bce3e1508e1ac98557adbc0fed8d1e90b8ef5684bd7e092891d030f6b81efca"
+    },
+    "role": "Repository implementation used to execute, parse, normalize and retain the pinned Kac query capture."
+   },
+   "env": {
+    "archive": "KAC_ARCHIVE",
+    "binary": "KAC_BIN",
+    "source_capture": "KAC_SOURCE_CAPTURE",
+    "validation_derived": "KAC_VALIDATION_DERIVED"
+   },
+   "historical_mixed_layer_reference": {
+    "schema": "KacReference@v0",
+    "sha256": "44f816975d20b352124d1032b5b0137aa9612f9fe614adbab02d6bae2c6a0040",
+    "status": "AUDIT_HISTORY_ONLY_NOT_EXTERNAL_SOURCE_CAPTURE"
+   },
+   "kind": "local external database generated from pinned official software and a finite query manifest",
+   "note": "KAC_BIN must equal the pristine archive member. Runtime signing or quarantine changes occur only on an ephemeral copy. Generative replay requires a host or virtual environment capable of executing that exact member; a different-platform Kac binary is a distinct replay/source identity, never a replacement obtained by rebasing this hash. The finite query manifest is not Kac's capability boundary. Source capture, validation derivation and the blind product DB are non-interchangeable layers.",
+   "pristine_binary_sha256": "e4478f22d066117d3a63ddbffc9f058b6990e41742b377cddd55c0b0dfe7924a",
+   "query_manifest": {
+    "id": "kac-single-factor-wzw-baseline-v1",
+    "schema": "kac-query-manifest@v1",
+    "sha256": "31269303f7d81005475bc43778c97037e7b6ea37681c722e5d421e36ac725c1d"
+   },
+   "source_capture_snapshot": {
+    "artifact_layer": "external_source_capture",
+    "capture_terminal": true,
+    "document_sha256": "31855cdbd37b7a62b8c41958536ed6b8d3626eaf4486f5114d44c0dd49546f7c",
+    "n_query_points": 168,
+    "n_records": 168,
+    "query_projection_complete": true,
+    "schema": "KacSourceCapture@v1",
+    "sha256": "bfbc80a5b447e1155ac52ca753e7df2ecbc29b68d9f38a88c900c6c2c4c2ff3c"
+   },
+   "url": "https://www.nikhef.nl/~t58/Kac8.zip",
+   "validation_derived_snapshot": {
+    "artifact_layer": "validation_derived",
+    "exact_s_reconstruction_complete": false,
+    "n_derived_entries": 168,
+    "n_unresolved_source_records": 0,
+    "product_database_input": false,
+    "schema": "KacValidationDerived@v1",
+    "sha256": "c9a66b10cbcdeb9dca34d96d836766503c978a72a698f3cfba5b004f64b24934",
+    "source_document_sha256": "31855cdbd37b7a62b8c41958536ed6b8d3626eaf4486f5114d44c0dd49546f7c"
+   }
   }
  }
 }

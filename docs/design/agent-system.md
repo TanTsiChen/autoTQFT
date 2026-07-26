@@ -6,10 +6,18 @@ project's orchestrator as committed machinery instead of a human-driven chat ses
 The north star requires the framework to produce the DB autonomously; that is a property
 of a SYSTEM, not of any model.  Provider/vendor choice is incidental everywhere below.
 
+**Implementation correction (2026-07-26):** increments 1--3 below implement a
+deterministic execution and adjudication kernel. Creation-order FIFO is not the
+required strategic controller. The target has one main agent nominate eligible
+actions through a constrained action contract; whether candidate generation is
+performed by that agent or a specialized subagent remains experimental. The
+controlling design is
+`agentic-theory-control-and-proposal-experiments.md`.
+
 ## The loop
 
 ```
-schedule   pick the next executable task from the ledger (single task source)
+schedule   current: pick the next executable task FIFO; target: main agent nominates an eligible action
 session    load the task's profile prompt, run it on an untrusted executor backend
 adjudicate the per-kind mechanical validator issues the verdict (never the agent)
 advance    state moves ONLY through committed writers (ledger CLI; proposals inbox)
@@ -26,10 +34,14 @@ carrying an `exec:` note whose payload is an agent-task@v1 directive:
     exec: {"kind": "propose-lattice-model", "params": {"target": "..."}}
 
 Eligibility: state `queued`, every `depends_on` closed, directive well-formed with a
-registered kind.  Order: creation order (FIFO by create seq) — the standing
-work-the-queue-in-order rule, mechanized.  A malformed or unknown directive is reported
-as BAD_DIRECTIVE and skipped VISIBLY (never silently dropped).  Leases/in-progress
-marking for concurrent steps are increment 2; increment 1 is single-step.
+registered kind. The current order is creation-order FIFO. This is the safe
+deterministic kernel and fallback, not the final control policy. The target
+`main-agent-action@v1` path presents typed eligible state to one main agent,
+accepts a nominated action, then rechecks eligibility, capabilities, locks,
+budgets, frozen-run identity, and postconditions mechanically. A malformed or
+unknown directive is reported as BAD_DIRECTIVE and skipped VISIBLY (never
+silently dropped). Leases/in-progress marking for concurrent steps are
+increment 2; increment 1 is single-step.
 
 ## Sessions: executor backends are zero-trust plumbing
 
@@ -117,10 +129,12 @@ adjudicator additionally cross-checks the report's audit name against the kind's
 ## Theory-side autonomy (increment 3): verb kinds
 
 The system's DRIVING GOAL (the lead's ruling, 2026-07-23) is the TQFT theory side running
-fully autonomously first; the framework grows to the whole project from that spine.  The
-theory side has ZERO AI in its data path, so its autonomy is a different species from
-session kinds: **verb kinds** — deterministic execution of committed ops verbs with
-mechanical postconditions, no LLM, no backend, `backend: "verb"` in the manifest.
+fully autonomously first; the framework grows to the whole project from that spine. The
+currently registered theory campaign-lifecycle actions are **verb kinds** —
+deterministic execution of committed ops verbs with mechanical postconditions,
+no LLM and no backend, with `backend: "verb"` in the manifest. This describes
+the present worker kinds; it neither supplies the missing main-agent controller
+nor bans untrusted theory-proposal session kinds.
 
 - **ready predicates + WAITING**: a verb kind may declare `ready(task, directive)`;
   a not-yet-ready task (campaign still live) is a VISIBLE `WAITING:` skip at scheduling
@@ -225,7 +239,11 @@ standing CPU-contention rules).
    knife-trial — wall-digest has landed, see the verb-kinds table; first real
    target: W1, the Groebner-timeout wall of the ROADMAP register — the
    field-build frontier is a different, separately named wall), step-closure kinds.
-5. Concurrency across lanes, richer human-gate semantics, the adopted runtime backend
+5. **Main-agent control** — `main-agent-action@v1`, typed eligible-state view,
+   guarded nomination, deterministic fallback, recorded decisions, and bounded
+   delegation. Then run the factorized theory-proposal experiment; add a
+   permanent specialized proposer only if the experiment supports it.
+6. Concurrency across lanes, richer human-gate semantics, the adopted runtime backend
    for tool sessions, cluster backends.
 
 ## Trust frame (unchanged, stated once)

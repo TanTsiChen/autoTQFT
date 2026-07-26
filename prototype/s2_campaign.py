@@ -13,8 +13,8 @@ General-parallelism-rules instantiation (docs/design/ring-pipeline.md):
           julia it runs is the SNAPSHOT's, never the mutable working tree.
 
 Honest lanes: a budget expiry appends a TIMEOUT_BUDGET row (resumable -- rerun with a bigger
-budget; the resume scan treats TIMEOUT rows as not-done).  Resume: items whose key already has a
-non-TIMEOUT row in --results are SKIPPED (idempotent relaunch after a generation swap).
+budget; the resume scan treats operational exits and uncertified results as not-done). Resume:
+only items with a certified terminal row are skipped in the proof-bearing ring/hex modes.
 
 Usage:
   python3 s2_campaign.py --mode ring|hex --results <results.jsonl> --code <snapshot-prototype-dir>
@@ -24,8 +24,11 @@ Env: JULIA_BIN, JULIA_VERIFY_PROJECT (the julia env), JULIA_DEPOT_PATH / JULIA_S
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
+import math
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -51,15 +54,22 @@ def _collect(paths):
 
 
 def _done_keys(results, mode):
-    """keys with a terminal (non-TIMEOUT) row already in the campaign results file."""
+    """Keys with a scientifically terminal row already in the results file."""
     done = set()
     if os.path.exists(results):
         for line in open(results):
             if not line.strip():
                 continue
             row = json.loads(line)
-            if row.get("kind") in _DONEKINDS[mode] and \
-                    row.get("status") not in ("TIMEOUT_BUDGET", "CHILD_ERROR", "MEM_BUDGET"):
+            terminal = (
+                row.get("kind") in _DONEKINDS[mode] and
+                row.get("status") not in
+                    ("TIMEOUT_BUDGET", "CHILD_ERROR", "MEM_BUDGET") and
+                row.get("attempt_status", "OK") == "OK"
+            )
+            if mode in ("ring", "hex"):
+                terminal = terminal and row.get("certified") is True
+            if terminal:
                 k = row.get(_KEY[mode])                    # error rows are RERUNNABLE, like timeouts
                 if k:
                     done.add(k)
@@ -68,7 +78,7 @@ def _done_keys(results, mode):
 
 _CHILDREN = {}                                             # pid -> key (watchdog registry)
 _MEM_KILLED = set()                                        # pids the watchdog terminated
-_PEAK_RSS_KB = {}                                          # sampled per-child peak, advisory only
+_PEAK_RSS_KB = {}                                          # sampled worker-tree peak, advisory only
 _LOCK = threading.Lock()
 _WATCHDOG_POLL_S = 5
 
@@ -89,41 +99,190 @@ def _avail_gb():
         return None
 
 
+def _process_snapshot():
+    out = subprocess.run(
+        ["ps", "-axo", "pid=,ppid=,rss="],
+        capture_output=True, text=True, timeout=10, check=False).stdout
+    rows = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and all(part.isdigit() for part in parts):
+            pid, ppid, rss_kb = map(int, parts)
+            rows[pid] = (ppid, rss_kb)
+    return rows
+
+
+def _process_tree(root_pid, snapshot=None):
+    """Return root and every observed descendant as (pid, depth, RSS KiB)."""
+    if root_pid <= 1 or root_pid == os.getpid():
+        raise ValueError("refusing an unsafe process-tree root")
+    snapshot = _process_snapshot() if snapshot is None else snapshot
+    if root_pid not in snapshot:
+        return []
+    children = {}
+    for pid, (ppid, _rss_kb) in snapshot.items():
+        children.setdefault(ppid, []).append(pid)
+    rows = []
+    stack = [(root_pid, 0)]
+    seen = set()
+    while stack:
+        pid, depth = stack.pop()
+        if pid in seen or pid not in snapshot:
+            continue
+        seen.add(pid)
+        rows.append((pid, depth, snapshot[pid][1]))
+        stack.extend((child, depth + 1)
+                     for child in children.get(pid, ()))
+    return rows
+
+
+def _signal_if_present(pid, sig):
+    try:
+        os.kill(pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+def _kill_process_tree(root_pid, snapshot=None):
+    """Stop and kill exactly one worker tree."""
+    first = _process_tree(root_pid, snapshot)
+    depths = {pid: depth for pid, depth, _rss_kb in first}
+    for pid, _depth, _rss_kb in sorted(first, key=lambda row: row[1]):
+        _signal_if_present(pid, signal.SIGSTOP)
+    for pid, depth, _rss_kb in _process_tree(root_pid):
+        depths[pid] = max(depths.get(pid, depth), depth)
+        _signal_if_present(pid, signal.SIGSTOP)
+    depths.setdefault(root_pid, 0)
+    for pid, _depth in sorted(
+            depths.items(), key=lambda row: row[1], reverse=True):
+        _signal_if_present(pid, signal.SIGKILL)
+
+
+def _watchdog_sample(env_gb):
+    snapshot = _process_snapshot()
+    with _LOCK:
+        roots = list(_CHILDREN)
+    for root_pid in roots:
+        tree = _process_tree(root_pid, snapshot)
+        if not tree:
+            continue
+        rss_kb = sum(row[2] for row in tree)
+        breached = False
+        with _LOCK:
+            if root_pid not in _CHILDREN:
+                continue
+            _PEAK_RSS_KB[root_pid] = max(
+                _PEAK_RSS_KB.get(root_pid, 0), rss_kb)
+            if env_gb and rss_kb / (1 << 20) > env_gb:
+                _MEM_KILLED.add(root_pid)
+                breached = True
+        if breached:
+            _kill_process_tree(root_pid, snapshot)
+
+
 def _watchdog(env_gb, floor_gb, admission):
-    """rule 9a: per-child RSS envelope -> kill into MEM_BUDGET; global floor -> pause admission."""
+    """Worker-tree envelope -> MEM_BUDGET; global floor only pauses admission."""
     while True:
         time.sleep(_WATCHDOG_POLL_S)
-        with _LOCK:
-            pids = list(_CHILDREN)
-        if pids:
-            try:
-                out = subprocess.run(["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
-                                     capture_output=True, text=True, timeout=10).stdout
-                for line in out.splitlines():
-                    parts = line.split()
-                    if len(parts) == 2:
-                        pid, rss_kb = int(parts[0]), int(parts[1])
-                        with _LOCK:
-                            _PEAK_RSS_KB[pid] = max(_PEAK_RSS_KB.get(pid, 0), rss_kb)
-                        if env_gb and rss_kb / (1 << 20) > env_gb:
-                            with _LOCK:
-                                _MEM_KILLED.add(pid)
-                            os.kill(pid, 15)
-            except Exception:                              # noqa: BLE001
-                pass
+        try:
+            _watchdog_sample(env_gb)
+        except Exception:                                  # noqa: BLE001
+            pass
         if floor_gb:
             a = _avail_gb()
             if a is not None:
                 (admission.clear if a < floor_gb else admission.set)()
 
 
-def run_item(spec, mode, code, budget, julia, project, admission=None):
+def _sha_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _stamp(row, campaign, operational, input_binding=None):
+    for key, value in (
+            ("campaign", campaign), ("operational", operational)):
+        if key in row and row[key] != value:
+            raise ValueError("child row attempted to change governed campaign metadata")
+        row[key] = value
+    if input_binding is not None:
+        if "input_binding" in row and row["input_binding"] != input_binding:
+            raise ValueError("child row attempted to change governed input binding")
+        row["input_binding"] = input_binding
+    return row
+
+
+def _publish_governed_witnesses(base, key, attempt_root, row_docs):
+    """Publish only a certified attempt into the replay root.
+
+    Failed-attempt witness bytes remain under ``attempts`` for diagnosis and
+    cannot enter the whole-set replay partition.
+    """
+    certified = [
+        row for row in row_docs
+        if row.get("kind") == "strata" and
+        row.get("certified") is True and
+        row.get("attempt_status") == "OK"
+    ]
+    if len(certified) != 1:
+        return
+    refs = {
+        stratum["witness"]["file"]: stratum["witness"]["sha256"]
+        for stratum in certified[0].get("strata", [])
+    }
+    source = os.path.join(attempt_root, key)
+    if not os.path.isdir(source):
+        raise ValueError("certified attempt did not materialize its witness directory")
+    actual = {
+        os.path.basename(path): _sha_file(path)
+        for path in (
+            os.path.join(source, name)
+            for name in os.listdir(source)
+            if name.endswith(".json")
+        )
+    }
+    if actual != refs:
+        raise ValueError("certified attempt witness bytes differ from its result references")
+    certified_root = os.path.join(base, "certified")
+    os.makedirs(certified_root, exist_ok=True)
+    destination = os.path.join(certified_root, key)
+    if os.path.exists(destination):
+        existing = {
+            os.path.basename(path): _sha_file(path)
+            for path in (
+                os.path.join(destination, name)
+                for name in os.listdir(destination)
+                if name.endswith(".json")
+            )
+        }
+        if existing != refs:
+            raise ValueError("a different certified witness set already exists for the item")
+        return
+    os.replace(source, destination)
+
+
+def run_item(
+        spec, mode, code, budget, julia, project, admission=None,
+        child_env=None, campaign=None, operational=None, input_binding=None):
     """WORKER: one item in its own julia process, fragment sink; returns (key, rows, status).
     ring|hex items are spec FILES for s2_certify; spine items are RING IDS for spine_mint."""
     key = spec if mode in _RINGID_MODES else os.path.basename(spec).replace(".json", "")
     fd, frag = tempfile.mkstemp(suffix=".jsonl", prefix="s2frag_")
     os.close(fd)
-    env = dict(os.environ, RESULTS_JSONL=frag)
+    env = dict(os.environ if child_env is None else child_env)
+    env["RESULTS_JSONL"] = frag
+    attempt_id = "%s-%d-%d" % (key, os.getpid(), time.time_ns())
+    witness_base = env.get("WITNESS_DIR")
+    attempt_root = None
+    if campaign is not None and witness_base:
+        attempts_root = os.path.join(witness_base, "attempts")
+        os.makedirs(attempts_root, exist_ok=True)
+        attempt_root = tempfile.mkdtemp(
+            prefix=key + "_", dir=attempts_root)
+        env["WITNESS_DIR"] = attempt_root
     cmd = [julia, "--project=%s" % project]
     if os.environ.get("JULIA_SYSIMAGE"):
         cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
@@ -150,30 +309,42 @@ def run_item(spec, mode, code, budget, julia, project, admission=None):
             status = "CHILD_ERROR"
             errtail = (err_s or out_s or "")[-400:]        # the diagnosis must survive the child
     except subprocess.TimeoutExpired:
-        proc.kill()
+        _kill_process_tree(proc.pid)
         out_s, err_s = proc.communicate()
         status = "TIMEOUT_BUDGET"
     finally:
         with _LOCK:
             _CHILDREN.pop(proc.pid, None)
             peak_rss_kb = _PEAK_RSS_KB.pop(proc.pid, 0)
-    rows = []
+            _MEM_KILLED.discard(proc.pid)
+    row_docs = []
     if os.path.exists(frag):
         for line in open(frag):
             if line.strip():
                 row = json.loads(line)
+                row["attempt_id"] = attempt_id
+                row["attempt_status"] = status
                 if peak_rss_kb:
                     row["sampled_peak_rss_gb"] = round(peak_rss_kb / (1 << 20), 3)
-                rows.append(json.dumps(row, sort_keys=True))
+                if campaign is not None:
+                    _stamp(row, campaign, operational, input_binding)
+                row_docs.append(row)
         os.unlink(frag)
     if status != "OK":
         combined_tail = ((out_s or "")[-1200:] + "\n" + (err_s or "")[-1200:]).strip()
         errtail = errtail or combined_tail
         row = {_KEY[mode]: key, "kind": _TKIND[mode], "status": status,
-               "budget_s": budget, "detail": errtail}
+               "budget_s": budget, "detail": errtail,
+               "attempt_id": attempt_id, "attempt_status": status}
         if peak_rss_kb:
             row["sampled_peak_rss_gb"] = round(peak_rss_kb / (1 << 20), 3)
-        rows.append(json.dumps(row, sort_keys=True))
+        if campaign is not None:
+            _stamp(row, campaign, operational, input_binding)
+        row_docs.append(row)
+    if campaign is not None and witness_base and attempt_root and status == "OK":
+        _publish_governed_witnesses(
+            witness_base, key, attempt_root, row_docs)
+    rows = [json.dumps(row, sort_keys=True) for row in row_docs]
     return key, rows, status
 
 
@@ -191,7 +362,21 @@ def main():
                     help="rule 9a per-child peak-RSS ceiling; breach -> MEM_BUDGET row (0 = off)")
     ap.add_argument("--mem-floor-gb", type=float, default=0,
                     help="rule 9a global available-memory floor; breach pauses admission (0 = off)")
+    ap.add_argument(
+        "--manifest",
+        help="governed positive-strata manifest; valid only with --mode ring")
     args = ap.parse_args()
+    if args.jobs < 0:
+        ap.error("--jobs must be nonnegative")
+    if args.budget <= 0:
+        ap.error("--budget must be positive")
+    if (
+        not math.isfinite(args.mem_envelope_gb) or args.mem_envelope_gb < 0 or
+        not math.isfinite(args.mem_floor_gb) or args.mem_floor_gb < 0
+    ):
+        ap.error("memory controls must be finite and nonnegative")
+    if args.manifest and args.mode != "ring":
+        ap.error("--manifest is supported only by the positive-strata ring campaign")
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(args.code, "jl"))
     if args.mode in _RINGID_MODES:
@@ -204,6 +389,28 @@ def main():
         todo = [s for s in specs if os.path.basename(s).replace(".json", "") not in done
                 and json.load(open(s)).get("ring", os.path.basename(s).replace(".json", "")) not in done]
     jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
+    campaign = operational = child_env = None
+    input_bindings = {}
+    if args.manifest:
+        sys.path.insert(0, args.code)
+        import positive_strata
+        snapshot = os.environ.get("AUTOTQFT_CODE_SNAPSHOT", "")
+        campaign = positive_strata.campaign_identity(args.manifest, snapshot)
+        manifest = positive_strata.load_manifest(
+            args.manifest, repo=os.path.dirname(code))
+        child_env = positive_strata.algorithm_env(manifest)
+        operational = {
+            "budget_seconds": args.budget,
+            "jobs": jobs,
+            "mem_envelope_gb": args.mem_envelope_gb,
+            "threads_per_worker": 1,
+        }
+        for path in specs:
+            spec_doc = json.load(open(path))
+            input_bindings[os.path.abspath(path)] = {
+                "spec_sha256": _sha_file(path),
+                "n_payload_sha256": positive_strata._n_payload_sha(spec_doc),
+            }
     print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%ds code=%s"
           % (args.mode, len(todo), len(specs) - len(todo), jobs, args.budget, args.code))
     sys.stdout.flush()
@@ -216,8 +423,10 @@ def main():
                          args=(args.mem_envelope_gb, args.mem_floor_gb, admission),
                          daemon=True).start()
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        futs = {pool.submit(run_item, s, args.mode, args.code, args.budget, julia, project,
-                            admission): s
+        futs = {pool.submit(
+                    run_item, s, args.mode, args.code, args.budget, julia, project,
+                    admission, child_env, campaign, operational,
+                    input_bindings.get(os.path.abspath(s))): s
                 for s in todo}
         for fut in concurrent.futures.as_completed(futs):  # main thread ALONE writes the sink
             key, rows, status = fut.result()

@@ -1,14 +1,16 @@
 # kb/ — the structured debug knowledge base
 
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
-The verifier is still being validated against the known third-party answer key; every entry here is
-re-graded at the **ledger genesis** (genesis = the human gate at ROADMAP I.h: after the enumerator,
-constructive completeness certificates, multiplicity, and the E2E clean-room replay; rules frozen,
-evidence replayed into the ledger).
+The verifier is still being validated against three external answer keys:
+online AnyonWiki, online Gannon--Hoehn--Yamauchi, and the versioned local Kac
+database. None is scientific authority. Every entry here is re-graded at the
+**ledger genesis** (genesis = the human gate at ROADMAP I.h: after the
+enumerator, constructive completeness certificates, multiplicity, and the E2E
+clean-room replay; rules frozen, evidence replayed into the ledger).
 
 ## What this is
 
-One self-contained historical or current candidate record per materialized
+One historical or current candidate record per materialized
 presentation (`objects/<ring>__<cat>.json`, schema
 [`kb-entry@v2`](../prototype/schemas/kb_entry_v2.schema.json) — live entries stamp v2;
 [`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json) is historical) (current entries are pre-dedup slice
@@ -17,9 +19,9 @@ candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016
 
 - the **full exact data payload** — fusion ring `N`, F/R symbols as exact algebraic numbers
   (minpoly + root, the `spec@v1` convention) — *in* the record, regardless of origin;
-- **derived invariants** (twist multiset `h_a`), the **classification** on the type lattice
-  (ADR 0011), **grades** (closed-loop round-trip vs the DB oracles; Gannon–Höhn third-oracle
-  matches with Kac-independence flags);
+- **derived invariants** (twist multiset `h_a`), the **classification** on the
+  type lattice (ADR 0011), and historical **grades** and candidate matches
+  against external answer keys;
 - **provenance** — where each datum came from (`recognized` from a corpus's numerics, pinned by the
   corpus git SHA + the spec's sha256, or `solver`-produced by our engine) and the engine pin.
 
@@ -27,6 +29,15 @@ This debug tree is not coverage-complete and its files are not yet one-per-equiv
 External corpora stay local; entries cite them by pin. A recognized minpoly/root can define an
 exact candidate that our checker proves is internally consistent, while equality to the external
 finite-decimal source remains unproved unless separate source-identity evidence is attached.
+Some v2 braided children normalize their F table through a
+payload-hash-pinned parent reference, so self-containment is defined over the
+validated parent chain rather than each file in isolation.
+
+The current 69 `characterization.families` values are legacy GH
+fingerprint-match annotations. They are validation-annex material, not blind
+product characterization. Genesis must route them out of product entries and
+independently build any internal construction lineage under
+[`T-KB-CHAR`](../docs/design/characterization-and-construction-lineage.md).
 
 `index.json` is a historical curated view with 514 entries; it is not an index of all 5,560
 object files and currently omits ranks 6--7. The derived SQLite index can be rebuilt from the
@@ -72,6 +83,11 @@ the canonical records. Binary-as-canon is rejected (kills diff/audit/merge; nati
 hold minpoly+root payloads).
 
 ## Regeneration (deterministic)
+
+This command rebuilds the **historical debug/validation KB** and may attach
+external-answer-key provenance. It is not the final product-DB generator. The
+genesis clean-room product run leaves all external variables unset and emits no
+external bytes, source tags, or answer-key scheduling influence.
 
 ```
 python3 prototype/kb_assemble.py <specs_dir> kb

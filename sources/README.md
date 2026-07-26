@@ -1,0 +1,119 @@
+# External validation source pins
+
+**Audience:** validation maintainers and contributors migrating a workspace
+
+**Status:** active pre-release source contract
+
+**Purpose:** define what the repository pins, what remains external, and how a
+source snapshot is moved or versioned without rebasing its identity
+
+## Tracked and external layers
+
+The repository tracks:
+
+- `manifest.json`, the current three-source content pin;
+- `kac_query_manifest_v1.json`, the finite Kac query contract;
+- source-capture/validation schemas, writers, and hermetic tests; and
+- reports that reference source-record and artifact hashes.
+
+The separate external-data workspace holds:
+
+- the AnyonWiki and Gannon--Hoehn--Yamauchi snapshots;
+- the official Kac archive and its pristine extracted member; and
+- the full Kac source capture and linked validation-derived annex.
+
+Full external content is not committed pending source-specific redistribution
+review. The blind product DB never contains any of it.
+
+## Configure
+
+Set machine-local paths in the gitignored permanent environment:
+
+```text
+ANYONWIKI_DIR
+GANNONHOEHN_DIR
+KAC_ARCHIVE
+KAC_BIN
+KAC_SOURCE_CAPTURE
+KAC_VALIDATION_DERIVED
+```
+
+`KAC_BIN` must be byte-identical to the named member of `KAC_ARCHIVE`.
+Runtime codesigning or quarantine repair is applied only to an ephemeral
+execution copy.
+
+## Migrate without changing identity
+
+1. Copy the same external snapshot bytes to the new data workspace.
+2. Set the six env paths for that machine.
+3. From the repository revision that owns the manifest, run:
+
+   ```bash
+   python3 prototype/gen_sources_manifest.py --check
+   python3 prototype/gen_kac_reference.py --check-derived-v1
+   ```
+
+Do not run `--write` to make migration pass. The
+`autotqft-tree-sha256-nul@v1` identity excludes absolute paths, mtimes,
+permissions, usernames, and host metadata. It hashes records sorted by
+NFC-normalized POSIX-relative name and type, encoded as:
+
+```text
+directory: ASCII("D") + NUL + UTF-8(path) + LF
+file:      ASCII("F") + NUL + UTF-8(path) + NUL
+           + lowercase-ASCII(file-SHA-256) + LF
+```
+
+The final LF is included. Directory records make empty source directories part
+of identity. Symlinks, special files, and Unicode-normalization collisions fail
+closed.
+
+“Relative” means relative to the source entry's declared logical root, never
+relative to the autoTQFT repository or the external-data workspace:
+
+- `anyonwiki-data-root@v1` resolves `ANYONWIKI_DIR` to the checkout root (or
+  its named child when the configured path is the package parent), then hashes
+  exactly the AnyonWiki checkout's own `data/`; and
+- `gannon-hoehn-snapshot-root@v1` hashes exactly the directory named by
+  `GANNONHOEHN_DIR`.
+
+There is no autoTQFT-repo-level `data/` implied by this contract. The repo's
+`sources/` directory contains only pins and query contracts.
+
+Kac inputs are individually named file/canonical-document hashes, so no Kac
+tree root participates in their identity. Repo-relative generator/backend paths
+are only stable labels for Git-tracked implementation files; their bytes are
+hashed separately.
+
+If bytes differ, the contributor has a different source snapshot. Preserve the
+old manifest in Git history, assign the new source acquisition and query
+contract a versioned identity, regenerate its evidence, and review the change
+explicitly. Never “refresh” hashes merely because a path, user, machine, or
+filesystem changed.
+
+## Missing data and platform limits
+
+A contributor without the external package can run the hermetic test suite and
+the union-blind production machinery. External validation reports
+`UNAVAILABLE` until the package is configured; it does not rewrite the source
+pin or become a product failure.
+
+The captured JSON and validation-derived replay are portable. Re-executing the
+currently pinned Kac archive member requires a compatible host or VM. Another
+official platform binary is useful as an independently versioned corroboration
+path, not as a replacement for the pinned member.
+
+## What a matching pin proves
+
+A match proves byte identity with the configured local snapshot and the named
+capture artifacts. It does not by itself prove:
+
+- current online authenticity;
+- a complete source-local record inventory;
+- that the finite Kac query manifest exhausts Kac's capabilities;
+- exact entity resolution across the three databases;
+- correctness of an external claim; or
+- permission to redistribute the source content.
+
+Those are separate I.b obligations in
+[the ROADMAP](../docs/ROADMAP.md).

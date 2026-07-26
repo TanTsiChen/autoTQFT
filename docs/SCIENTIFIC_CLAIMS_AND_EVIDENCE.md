@@ -26,11 +26,9 @@ Exact mathematical consistency and lattice-realization evidence have different e
 The database MUST preserve these distinctions. A user-facing summary MAY be concise, but it MUST be derivable from the underlying claims and MUST link back to their scope, evidence, and provenance.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY**
-describe candidate policy in this draft. They become binding only for the
-referenced L0/L1 version after it is `RELEASED`. *[Normativity regime,
-2026-07-24 (docs/DOCUMENTATION.md): the L0/L1-release trigger is retired —
-bindingness = mechanical enforcement; releases are versioned-schema events
-through the rule-evolution gate.]*
+describe design intent in this draft. They are binding only where a committed
+validator, hook or gate enforces them; versioned schema releases occur through
+the rule-evolution gate.
 
 ## 2. Epistemic layers
 
@@ -149,9 +147,10 @@ exact construction-readiness without becoming the construction proof. A
 backend-specific `LatticeRealizationAdmissionProfile` evaluates current claim
 eligibility, target, data-coverage, applicability, and operational gates and
 emits an `AcceptanceRecord`; neither its passage nor the static profile claim
-is a lattice-realization claim. The candidate contracts, normative for claims only
-after the referenced L0/L1 versions are released, are in
+is a lattice-realization claim. The candidate design contracts are in
 [THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md).
+Only their mechanically enforced, versioned schema surfaces own released
+semantics.
 
 ## 4. Orthogonal status axes
 
@@ -560,7 +559,13 @@ Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe
 
 ### 8.3 Language-model contributions
 
-Scope (2026-07-20): everything in this subsection applies to rule-evolution/authoring lanes OUTSIDE the data path; runtime LLM proposals inside the autonomous loop are rejected (`docs/design/ring-enumerator.md`, technology selection).
+Scope correction (2026-07-26): language models may act as untrusted planners
+and candidate proposers inside the autonomous loop. The guarded canonical data
+path, frozen verifier, and completeness certificates remain mechanical.
+Runtime proposal is not authority, and its absence or failure has no negative
+or coverage meaning. Main-agent control is required; permanent specialized
+proposal is experimental
+(`docs/design/agentic-theory-control-and-proposal-experiments.md`).
 
 A language model MAY propose candidates, proof strategies, analysis specifications, competing hypotheses, annotations, or code changes. Such outputs MUST be marked with provenance such as `LLM_PROPOSED` and treated as untrusted until processed through the appropriate exact, software, numerical, or human review path.
 

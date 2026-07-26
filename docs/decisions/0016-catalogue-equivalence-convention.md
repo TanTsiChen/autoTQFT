@@ -84,4 +84,7 @@ engineering artifacts, not current braided-category identity evidence.
 
 The catalogue's "exactly once" acquires a constructive decision procedure inside the declared
 scope; equivalence claims beyond the scope (multiplicity, non-skeletal) are versioned out rather
-than silently assumed. The spine/kb_index build (pending) implements D5 verbatim.
+than silently assumed. The first spine/kb_index build has landed; F-spines
+remain usable, while the historical R-spines are quarantined under D8 and must
+be reminted with complete membership. Characterization and construction
+lineage still require their typed subject split before genesis.

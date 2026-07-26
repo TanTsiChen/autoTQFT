@@ -1,0 +1,125 @@
+{
+  "admission_routes": [
+    "replayed_empty_pivot_strata"
+  ],
+  "claim": "For each active target in this historical AnyonWiki-local subcampaign, every non-M1 pivot-zero locus of the declared main gauge chart is independently replayed empty. This campaign does not claim main-slice enumeration, the deferred W1 targets, the Gannon-Hoehn-Yamauchi or Kac sources, the object-level union of all three external databases, or any larger rank window.",
+  "deferred_targets": [
+    {
+      "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+      "ring": "FR_4_1_0_6"
+    },
+    {
+      "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+      "ring": "FR_5_1_0_6"
+    },
+    {
+      "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+      "ring": "FR_5_1_0_7"
+    },
+    {
+      "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+      "ring": "FR_5_1_0_10"
+    },
+    {
+      "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+      "ring": "FR_5_1_2_4"
+    }
+  ],
+  "execution": {
+    "algorithm": {
+      "bounded_gb_engine": "std",
+      "generator_core_strategy": "term_count_geometric_prefix",
+      "generator_core_threshold": 4096,
+      "knife_db": [
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "knife_only": true,
+      "knife_s": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "strata_cover": "auto",
+      "strata_gauge": "m1_basis",
+      "witness_smax": 16
+    },
+    "budget_seconds": 1800,
+    "ingest": false,
+    "jobs": 1,
+    "mem_envelope_gb": 8,
+    "resource_policy": {
+      "memory_is_hard_constraint": false,
+      "resource_exit": "UNRESOLVED",
+      "retry_may_raise_or_disable_limits": true
+    },
+    "threads_per_worker": 1
+  },
+  "id": "positive-strata-v1",
+  "schema": "positive-strata-manifest@v1",
+  "scope": {
+    "external_databases": [
+      {
+        "access": "online",
+        "name": "AnyonWiki"
+      },
+      {
+        "access": "online",
+        "name": "Gannon-Hoehn-Yamauchi"
+      },
+      {
+        "access": "local_generated",
+        "name": "Kac"
+      }
+    ],
+    "external_union_claim": false,
+    "kind": "anyonwiki_historical_positive_strata_subcampaign",
+    "project_external_validation_target": "object-level union of all three external databases after lossless source-local enumeration and exact entity resolution"
+  },
+  "source": {
+    "git_commit": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "name": "AnyonWiki",
+    "universe": {
+      "multiplicity_free": true,
+      "rank_max": 5,
+      "rank_min": 1,
+      "requires_numeric_categories": true
+    }
+  },
+  "supersedes": {
+    "path": "prototype/fixtures/s2_w7_campaign.json",
+    "schema": "s2-campaign-harvest@v1",
+    "sha256": "c2da0f70ea6fd24e594be0446ab70439540f88d9bb0cb3676f6bf23b56a677bc"
+  },
+  "survivor_policy": "Any surviving or undecided pivot blocks this replacement campaign and becomes a separate governed full-ideal child-chart obligation; it is never omitted or converted to an empty result.",
+  "targets": [
+    "FR_1_1_0_1",
+    "FR_2_1_0_1",
+    "FR_2_1_0_2",
+    "FR_3_1_0_1",
+    "FR_3_1_0_2",
+    "FR_3_1_0_3",
+    "FR_3_1_2_1",
+    "FR_4_1_0_1",
+    "FR_4_1_0_2",
+    "FR_4_1_0_3",
+    "FR_4_1_0_4",
+    "FR_4_1_0_5",
+    "FR_4_1_2_1",
+    "FR_4_1_2_2",
+    "FR_4_1_2_3",
+    "FR_4_1_2_4",
+    "FR_5_1_0_1",
+    "FR_5_1_0_2",
+    "FR_5_1_0_3",
+    "FR_5_1_0_4",
+    "FR_5_1_2_1",
+    "FR_5_1_2_3",
+    "FR_5_1_4_1"
+  ]
+}

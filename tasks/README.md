@@ -1,9 +1,9 @@
-# tasks/ — the machine-readable coordination ledger (pre-ledger form)
+# tasks/ — the machine-readable coordination ledger
 
-**Status:** operative; the minimal `TaskStateRecord` form anticipated by the
-documentation guide's "until a structured task ledger exists" conditional and
-registered in [core model](../docs/CORE_MODEL.md) §4. At ledger genesis these
-events replay into the ADR 0003 store like every other record class.
+**Status:** operative; this is the repository's execution-state ledger and
+implements the minimal `TaskStateRecord` form registered in
+[core model](../docs/CORE_MODEL.md) §4. It is not the future authoritative
+released-science ledger or its one-time genesis.
 
 ## Files
 

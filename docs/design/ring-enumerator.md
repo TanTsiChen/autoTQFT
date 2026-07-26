@@ -55,40 +55,52 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
   time — any diff is a finding on one side or the other (either our prune is unsound or the
   corpus list has a gap; both are results).
 
-## Search technology selection (decided, 2026-07-20): MECHANICAL core, LLM at the rule-evolution gate
+## Search technology selection: mechanical completeness, agentic control, experimental AI proposal
 
-The lead asked the question directly (LLM-based vs mechanical); the analysis by the search's four
-functions settles it:
+The search functions have different authority and therefore do not admit one
+blanket “LLM-based versus mechanical” answer:
 
 | Function | Nature | Verdict |
 |---|---|---|
 | coverage generation (certified lane) | finite CSP exhaustion | mechanical — completeness certificates only exist for deterministic search trees |
-| frontier scheduling | cost prediction + priority | mechanical execution of a VERSIONED policy (see below); policy authorship is meta-lane |
-| beyond-frontier discovery | interesting objects past certified bounds | construction library (proof-carrying families: pointed, TY, near-group, quantum groups, doubles, gaugings) + exhaustive low-rank — historically the ONLY sources; generative guessing of raw N dies at the constraint density |
-| target-directed entry | invariants → objects | constrained search (mechanical) |
+| frontier scheduling | state-dependent strategy and priority | one main agent nominates an eligible action; a deterministic kernel enforces contracts, locks, budgets, and postconditions; a deterministic fallback remains |
+| beyond-frontier discovery | interesting objects past certified bounds | the [symmetry-coordinate construction lane](symmetry-native-proposal-lane.md) supplies proof-carrying family coverage; optional heuristic proposals may add positives but no coverage |
+| target-directed entry | invariants → objects | constrained solvers and constructors, with AI proposal as an untrusted experimental input |
 
-Two decisive arguments: (1) DOMAIN STRUCTURE — hard algebraic constraints, small combinatorial
-core, completeness-as-deliverable, an exact verifier as fitness oracle: the best case for
-mechanical search, the worst case for generative proposals; (2) REPLAYABILITY — the autonomy
-loop must pass the E2E clean-room replay; any runtime LLM call makes proposals unreplayable and
-the determinism assertion unsatisfiable, so LLM has no legal position INSIDE the loop.
+Hard algebraic constraints, finite-window completeness, and replay make
+mechanical enumeration the correct owner of the L0 quantifier. That conclusion
+does not establish that generative proposals are useless or illegal. A
+stochastic proposal need not be rediscovered in a clean-room run: its frozen
+exact artifact can be independently reverified, while only deterministic
+enumerators and construction manifests contribute to completeness.
 
-LLM's position (irreplaceable, outside the data path, at the rule-evolution gate): author the
-scheduler policy / construction library / pruning lemmas (compiled into versioned code),
-interpret anomalies and outputs into conjectures for the Lean lane, curate the literature list
-of known exotic targets (annex). Admissible hybrid: LLM-AUTHORED heuristics (branch/variable
-order) compiled into code — they affect visit ORDER only, never the exhausted result set.
-Rejected: runtime LLM proposals; any LLM contribution to a completeness claim. This aligns with
-the north-star economics: the rate limiter is the rule/checker library — LLM accelerates rule
-AUTHORSHIP (the critical path), not candidate generation (compute-bounded, already cheap).
+AI may therefore plan, propose direct data or structured ansatzes, author
+candidate constructors, and engineer rules. During a frozen campaign it may
+not alter the verifier, and neither a model miss nor repeated failure excludes
+anything. Whether candidate generation belongs directly in the main agent, in
+an on-demand worker, or in a permanent specialized subagent is unresolved and
+must be measured under the protocol in
+[agentic-theory-control-and-proposal-experiments.md](agentic-theory-control-and-proposal-experiments.md).
 
-## The frontier scheduler (policy versioned, execution mechanical)
+The technology ruling therefore creates two required mechanical production
+quantifiers, not one search plus a heuristic shortcut. Category-coordinate L0
+remains the route here to a global finite `(rank, max N)` exhaustion claim. A
+symmetry-coordinate family producer may jump directly to a high-rank positive
+construction and retain a traceable theory-to-lattice seed, but its replayed
+cover says only that its declared family manifest was exhausted. Both routes
+meet only at exact category equivalence; modular fingerprints and family names
+do not deduplicate them.
 
-The scheduler decides work order, never content: inputs = the DB frontier (what exists, what is
-UNRESOLVED/TIMEOUT, which ranks are exhausted), the cost model (timing profile keyed by
-pentagon-key count × field degree — the telemetry program feeds exactly this), and per-wave
-budgets. Policy (rank order, exhaust-vs-deepen weighting, retry budgets for censored items) is a
-versioned artifact authored at the rule-evolution gate; the loop executes it mechanically.
+## The frontier controller (agent choice, mechanically constrained execution)
+
+The main agent decides work order and proposal strategy from the DB frontier
+(what exists, what is `UNRESOLVED`/`TIMEOUT`, and which windows are exhausted),
+coverage obligations, typed wall diagnostics, the cost model, and per-wave
+budgets. Its choice is untrusted. A committed control kernel checks that the
+action is eligible under the frozen action contract and then executes it;
+mechanical postconditions, not agent narration, advance state. Every choice and
+resolved input is recorded. A deterministic policy remains as a safe fallback
+and as a comparison arm, not as the only permitted intelligence.
 
 ## Parallel instantiation; durable partial exhaustion still pending
 
@@ -116,5 +128,8 @@ are replayed under it. Ranks 8–9 follow only after that gate.
 Julia, exact integers, in the exact-core env; parallelism (if needed at ranks 8–9) = the GENERAL
 rules instantiated over disjoint duality-type subtrees (rule 1: subtree independence; rule 4:
 partition of the involution classes; rule 7: output canonical, order-independent).
-Output contract: `rings@v1` (list of canonical N + duality + |Aut| + certificate block), consumed
-by ring_pipeline production mode as the search producer — closing the autonomy loop's front end.
+Output contract: `rings@v1` (list of canonical N + duality + |Aut| + a historically named
+`certificate` block whose `claim_grade` currently says
+`DETERMINISTIC_COMPLETE_RUN_RECORD`), consumed by ring_pipeline production mode as the search
+producer. The field name never promotes the block to a released exhaustion certificate; only
+the replayed assurance fields and independent cover replayer can do that.

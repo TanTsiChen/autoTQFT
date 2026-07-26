@@ -57,8 +57,11 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
   exponential branch table. Finite-field support is proposal-only; exact `QQ` re-solving and
   independent replay are mandatory.
 - `--no-ingest` for dry runs; otherwise KB ingestion happens serially in the main thread.
-- Production runs leave `ANYONWIKI_DIR` UNSET (the five firewalls: external data never enters
-  nor steers production). Only validation runs set it.
+- Production runs leave every external-source input unset:
+  `ANYONWIKI_DIR`, `GANNONHOEHN_DIR`, `KAC_ARCHIVE`, `KAC_BIN`,
+  `KAC_SOURCE_CAPTURE`, and `KAC_VALIDATION_DERIVED` (the five firewalls:
+  external data never enters or steers production). Only validation or
+  source-capture runs set the relevant variables.
 - Resume = re-run the same command: terminal rings (OK/GATE_FAILED/UNSUPPORTED/EMPTY) are
   skipped, UNRESOLVED/TIMEOUT re-run, ingestion re-attempts idempotently.
 - Registered production/NOCAT campaigns resume through

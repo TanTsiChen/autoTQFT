@@ -7,9 +7,10 @@ mechanical validator; verdicts never collapse) -> advance (ledger moves only thr
 committed CLI writer; accepted artifacts land in the proposals/ inbox, never in guarded
 trees).
 
-Increment 3 adds the THEORY-SIDE species: VERB kinds -- deterministic execution of
-committed ops verbs with mechanical postconditions, zero LLM anywhere (the theory side has
-no AI in the data path; its autonomy is verb execution + supervision).  A verb kind may
+Increment 3 adds the currently registered THEORY-SIDE worker species: VERB kinds --
+deterministic execution of committed ops verbs with mechanical postconditions and no LLM
+backend. This is an implementation fact, not a permanent ban on untrusted AI theory
+proposals; main-agent control and proposal placement remain later increments. A verb kind may
 declare a `ready` predicate: a not-yet-ready task (campaign still live) is a VISIBLE
 WAITING skip at scheduling time -- no lease, no ledger churn, no attempt burned; `loop`
 in poll mode sleeps and re-checks until the queue truly drains.  This mechanizes the
@@ -379,7 +380,7 @@ class AgentSystem:
                              % (doc["audit"], kind["audit"]))
         return doc, "report_contracts.validate_audit_report"
 
-    # -------------------------------------------------- verb kinds (theory side, zero LLM)
+    # ---------------- current theory verb kinds (deterministic, no LLM backend)
 
     def _registry(self):
         path = os.path.join(self.work, "campaigns.json")

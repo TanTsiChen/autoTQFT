@@ -12,10 +12,11 @@ the ledger genesis. Never hand-edit the rendered file.
 
 Usage: python3 gen_verifier_report.py [out.md]
 """
+import argparse
 import hashlib
 import json
 import os
-import sys
+import tempfile
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(_HERE, "fixtures")
@@ -87,8 +88,12 @@ def main(out_path):
     A("union, compatible unitarizability, full S/T equality in the AnyonWiki lane, or released")
     A("enumeration completeness. The current release claim requires a lossless pinned source-row")
     A("inventory, explicit source-row→exact-spine mappings, replayed L0 exhaustion, global F/R")
-    A("coverage and joint equivalence quotients. The rows below preserve historical status strings")
-    A("only so the old artifacts remain auditable.")
+    A("coverage and joint equivalence quotients. Historical `DISPROVED`, `corpus error`, and")
+    A("`refuted` labels below are measurements from the old campaign, not current external-error")
+    A("verdicts. Each candidate must be migrated to `external-error-dossier@v2`, bind the exact")
+    A("source/version/record/theorem, pass a complete convention and entity audit, and replay")
+    A("through an independent implementation before expert confirmation. The rows below preserve")
+    A("historical status strings only so the old artifacts remain auditable.")
     A("")
     A("## Pillar 1 — Historical calibration evidence")
     A("")
@@ -104,7 +109,7 @@ def main(out_path):
     A("| Cross-source signature consistency | **%d multi-source signature buckets, 0 recorded c-disagreements**; bucket equality is not object identity | %s |"
       % (mu["multi_source_rows"], c_union))
     gagg = ghs["aggregate"]
-    A("| S-MATRIX-level cross-check vs GH | full S: **%d/%d S_MATCH, 0 mismatches** (overall-sign freedom tracked); row-0 (qdims/√disc): **%d MATCH / 1 mismatch = a caught GH data error**; D²: **%d/%d MATCH** | %s |"
+    A("| S-MATRIX-level cross-check vs GH | full S: **%d/%d S_MATCH, 0 mismatches** (overall-sign freedom tracked); row-0 (qdims/√disc): **%d MATCH / 1 historical pairing-mismatch candidate** pending v2 theorem/replay re-adjudication; D²: **%d/%d MATCH** | %s |"
       % (gagg["verdict"].get("S_MATCH", 0), gagg["verdict"].get("S_MATCH", 0),
          gagg["row0"].get("ROW0_MATCH", 0), gagg["disc"].get("DISC_MATCH", 0),
          gagg["disc"].get("DISC_MATCH", 0), c_ghs))
@@ -148,17 +153,19 @@ def main(out_path):
     A("")
     A("## Pillar 3 — Honesty / calibration (what makes 1 and 2 meaningful)")
     A("")
-    A("- `DISPROVED` is issued ONLY on an exact axiom violation; self-consistent objects are")
-    A("  CLASSIFIED, never rejected off-profile (ADR 0011). The ranks 6–7 chain fired %d DISPROVED —"
+    A("- `DISPROVED` is issued only for an inconsistency in the candidate as interpreted by that")
+    A("  historical pipeline; self-consistent objects are CLASSIFIED, never rejected off-profile")
+    A("  (ADR 0011). The ranks 6–7 chain fired %d historical `DISPROVED` rows —"
       % r67_cls.get("DISPROVED", 0))
-    A("  ALL mechanically PROVEN corpus data errors (see Corpus findings below): the verifier both")
-    A("  fires and fires correctly.")
+    A("  each carries useful mismatch evidence, but attribution to an external-source error remains")
+    A("  pending under the stricter v2 source/version/theorem/independent-replay contract.")
     A("- **The attribution machinery fires BOTH ways.** The same bar caught a verifier-side FALSE")
     A("  NEGATIVE: 6 FR_7_1_2_11 cats whose braided data is exactly self-consistent (raw hexagons to")
     A("  ~1e-50) were DISPROVED at the modular block — root cause a NON-SPHERICAL pivotal (complex")
     A("  categorical dims on a non-self-dual pair). Fixed under the rule-evolution gate: non-modular")
     A("  self-consistent braided data now CLASSIFIES (:nonmodular / :braided_nonspherical), with the")
-    A("  historical pseudo-unitary control unchanged and corpus errors still DISPROVING. This is strong calibration")
+    A("  historical pseudo-unitary control unchanged and the other historical mismatch rows")
+    A("  unchanged. This is strong calibration")
     A("  evidence in the campaign: the bar tests the verifier too, not only the corpus. (%s)" % c_vf)
     A("- Non-answers are first-class and graded: TIMEOUT (budgeted), UNRESOLVED (named cause),")
     A("  INPUT_INCOMPLETE (recognition), UNSUPPORTED (multiplicity), BEYOND_CURRENT_REACH (window).")
@@ -166,19 +173,20 @@ def main(out_path):
     A("  `(N,F,R)` rows now stop at the braided rung until ribbon refinements are supplied. Old")
     A("  corpus-count agreements remain calibration until the corrected joint quotient is replayed.")
     A("")
-    A("## Corpus findings — external-DB errors caught by the one-by-one bar")
+    A("## Historical external-corpus mismatch candidates")
     A("")
-    A("The bar's purpose realized: per-entry checking surfaced PUBLISHED external-DB errors — axiom")
-    A("violations **in the raw ~63-digit numerics themselves** (evaluated at 30-digit precision with")
-    A("NO recognition in the loop; recognition separately audited clean at ≤ %.1e), and a" % cf_recog)
-    A("(h,d)-pairing misprint caught by the S-matrix-level lane.")
+    A("Per-entry checking surfaced three important mismatch candidates: apparent axiom violations")
+    A("in raw ~63-digit numerical payloads (evaluated at 30-digit precision with no recognition")
+    A("in the loop; recognition separately audited clean at ≤ %.1e), and an `(h,d)` pairing" % cf_recog)
+    A("disagreement in the S-matrix-level lane. These measurements justify v2 dossiers; they do")
+    A("not themselves satisfy the current exact-theorem and independent-replay release contract.")
     A("")
-    A("| Ring | Scope | Axiom violated | Raw residual | In-ring control floor | Our constructive truth | Artifact |")
+    A("| Ring | Scope | Historical tested relation | Raw residual | In-ring control floor | Historical interpretation | Artifact |")
     A("|---|---|---|---|---|---|---|")
     fid_ok = all(x.get("f_tables_identical") for x in cf1.get("f_table_identity", [])) and bool(cf1.get("f_table_identity"))
     A("| FR_6_1_0_6 | **%d of 32 cats** (families 3_*, 5_*, 6_{3,4}) | hexagon | **≥ %.1f** | ~%.0e (%d sibling cats, identical evaluation) | each broken F-family's actual braiding set (4 certified premodular_nonunitary); %s | %s |"
       % (len(cf1_broken), cf1_min_broken, cf1_max_ctrl, len(cf1_ctrl),
-         ("**DATA-INTERNAL proof**: passing and failing siblings share BYTE-IDENTICAL F-tables — no consistent reading convention can validate both R-sets, independent of our equation-form choice"
+         ("**strong data-internal candidate**: passing and failing siblings share byte-identical F-tables; the v2 migration must bind the exact identity and independent replay before release"
           if fid_ok else "F-identity check recorded"), c_cf1))
     tr2 = cf2.get("our_solver_truth") or {}
     tr2txt = ("%s; pentagon %s" % (tr2.get("pipeline_status"), (tr2.get("pentagon") or {}).get("status"))
@@ -188,10 +196,11 @@ def main(out_path):
     A("| GH `3fieldsx` (rank 3, h={0,2/7,6/7}) | the record's (h,d) PAIRING is inverted | — (data pairing, not an axiom) | no (h,d)-preserving bijection exists; dims match as a multiset (diff 0.0) | 68/69 ROW0_MATCH elsewhere; GH's own note \"order may be wrong, missprint in RSW\" carried mechanically | our pairing confirmed by the verified object (h_j=j(j+1)/7 vs d_j=sin((2j+1)π/7)/sin(π/7)) | %s |"
       % c_ghs)
     A("")
-    A("Convention transforms (reciprocal / transpose / both) were mechanically refuted as")
-    A("explanations, and family 6 of FR_6_1_0_6 SPLITS (braidings 1–2 pass, 3–4 fail under the")
-    A("identical convention) — no global convention can produce that. Most plausible upstream")
-    A("cause: an F-gauge/R pairing mismatch in the corpus generation.")
+    A("The historical campaign tested reciprocal, transpose, and combined convention variants,")
+    A("and family 6 of FR_6_1_0_6 split under its declared common convention. That is strong")
+    A("supporting evidence for a localized F-gauge/R pairing problem, not a current release")
+    A("verdict. The v2 dossier must enumerate every admissible mapping and replay the exact")
+    A("contradiction independently; the causal diagnosis remains a hypothesis.")
     A("")
     A("## Required before a current validation report")
     A("")
@@ -200,16 +209,45 @@ def main(out_path):
     A("coefficient-field-complete hexagon enumeration and the corrected joint F/R quotient; remint")
     A("all R-spines under the versioned gauge ruleset; independently replay L0 exhaustion; implement")
     A("compatible-unitary and general ribbon-refinement profiles; and close the declared finite")
-    A("multiplicity window with `equivalence@v2`. Only the subsequent clean-room restart may generate")
+    A("multiplicity window with `equivalence@v2`. Migrate every historical external mismatch into")
+    A("the v2 theorem/replay dossier contract or leave it `DISPUTED_UNRESOLVED`. Only the subsequent")
+    A("clean-room restart may generate")
     A("a current release-facing validation report.")
     A("")
 
-    open(out_path, "w").write("\n".join(L) + "\n")
+    content = "\n".join(L) + "\n"
+    parent = os.path.dirname(os.path.abspath(out_path))
+    os.makedirs(parent, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(
+        prefix=".%s." % os.path.basename(out_path), dir=parent)
+    try:
+        os.fchmod(fd, 0o644)
+        with os.fdopen(fd, "w") as fh:
+            fd = -1
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(temporary, out_path)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        if os.path.exists(temporary):
+            os.unlink(temporary)
     print("report written:", out_path)
 
 
-if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+def cli(argv=None):
+    parser = argparse.ArgumentParser(
+        description="regenerate the historical verifier calibration report")
+    parser.add_argument(
+        "output", nargs="?",
+        help="output Markdown path (defaults to the committed report)")
+    args = parser.parse_args(argv)
+    out = args.output if args.output else os.path.join(
         os.path.dirname(_HERE), "docs", "reports", "verifier-validation-report.md")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
     main(out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(cli())

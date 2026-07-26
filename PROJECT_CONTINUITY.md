@@ -72,6 +72,24 @@ When a local mechanism grows, ask:
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
 
+## Preserve both discovery coordinates
+
+The theory search has two required first quantifiers. Category-coordinate L0
+enumerates by categorical rank and fusion multiplicity and earns unbiased
+completeness inside a declared finite window. The symmetry-coordinate lane
+enumerates versioned construction families by root datum, level, global form
+and operations such as extension, condensation, coset and gauging; it reaches
+structured high-rank objects and can retain a theory-to-lattice construction
+lineage.
+
+Do not describe either lane as an optimization or fallback for the other.
+Family-parameter exhaustion is not global categorical exhaustion, while an L0
+rank window does not exhaust high-rank structured families. Both are
+production paths, both fail closed, and they merge only through exact category
+equivalence. External Kac records validate the frozen result and never seed the
+symmetry-coordinate producer. The full contract is
+[symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md).
+
 ## Separate proposals from authority
 
 Humans, LLMs, search algorithms, symbolic packages and numerical solvers are
@@ -88,6 +106,24 @@ roles.
 
 Use LLM effort generously for discovery and critique, but place confidence in
 replayable artifacts, deterministic tests and independently checked results.
+
+## Do not conflate agentic control with a proposer role
+
+The autonomous pipeline needs one main agent that reads the full typed state,
+chooses eligible actions, allocates work, and reacts to exact diagnostics. Its
+choices pass through a deterministic control kernel; mechanical postconditions
+and writers, not the agent, advance scientific state.
+
+That architecture does not answer whether a dedicated AI subagent should
+propose topological data. The main agent may propose directly, delegate a
+bounded hypothesis, or select a mechanical enumerator or constructor. A
+permanent specialized proposer is justified only by a controlled comparison
+that separates placement from representation and measures distinct verified
+yield, diversity, exactification/verifier load, and coordination cost. Failure
+to rediscover an object has no scientific meaning. Completeness remains owned
+by replayed L0 covers and symmetry-family manifests. The current design and
+experiment are in
+[agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md).
 
 ## Match the method to the claim
 
@@ -119,6 +155,14 @@ Likewise, do not accept a material stable slowdown merely to save a small
 amount of memory; prefer measured Pareto improvements and record genuine
 trade-offs as optional resource profiles. Numerical realization work has its
 own dimension- and backend-dependent resource profiles.
+
+This pressure profile belongs to algorithm development. After theory semantics
+and algorithms freeze, the final clean-room regeneration and three-external-DB
+validation should normally relax or disable the 8 GiB envelope so contributors
+can focus on completing the strict validation rather than reopening
+nonessential memory optimization. Continue to record resource telemetry and
+protect host stability, but do not make the final validation wait for an
+arbitrary memory target.
 
 ## Preserve negative and incomplete results
 
@@ -237,6 +281,81 @@ complete.
 Fingerprints are joins for corroboration and retrieval. Unless a proved
 complete invariant or explicit equivalence witness is attached, equal T, S/T,
 dimension or central-charge data do not merge categorical objects.
+
+Three data layers must remain mechanically distinguishable:
+
+1. **External-source capture** preserves the pinned source as observed. It may
+   losslessly parse tokens, but it does not replace decimals by exact formulas,
+   infer an absent matrix, or write our reconstructed F/R data into the source
+   record. `SOURCE_FIELD_ABSENT` is a legitimate fact about that source.
+2. **Validation-derived data** contains our exact candidates, completions and
+   theorem checks. Every record links to immutable source-record IDs and names
+   each transformation. It may establish that our chain reproduces a source
+   claim or that a source claim is inconsistent, but it never changes what the
+   source supplied.
+3. **The product DB** is generated blind from the declared scientific window.
+   It contains our objects and certificates without external bytes, source
+   tags, scheduling influence or answer-key provenance. External comparisons
+   live only in the validation annex.
+
+A source transcript may contain nondeterministic operational formatting such
+as PTY line endings, blank-only pagination, or timing footers. A versioned
+normalizer may remove only formatting proved to carry no source token or field
+boundary, while retaining every nonblank character and parsed raw line.
+Normalization rules and negative tests are part of the source-capture
+identity. Treating volatile whitespace as science creates false digest drift;
+dropping nonblank source content creates a worse, lossy record.
+
+“Expanding the Kac database” therefore means expanding the versioned finite
+query manifest and losslessly capturing the official program's answers. It
+does not mean filling fields that the program did not emit. Exactification and
+missing-layer reconstruction are our validation work and stay in layer 2.
+
+Snapshot identity is content-addressed, not location-addressed. Tree pins use
+portable normalized relative names plus exact file bytes in an unambiguous
+NUL-delimited record encoding; absolute paths, timestamps, permissions,
+usernames and host metadata are excluded, while symlinks and special files
+fail closed. Full third-party captures stay in the external-data workspace
+unless redistribution is explicitly cleared. To migrate, copy the same
+snapshot bytes, set the new machine's env paths, and run the non-mutating
+check. Never recompute or rewrite an expected hash merely because a path or
+machine changed. If the bytes differ, that is a different source snapshot and
+must receive a new versioned identity; if the bytes are unavailable, the
+external-validation lane is unavailable, not silently rebased and not a
+failure of the blind production lane.
+Execution portability is a separate capability: a captured JSON artifact is
+portable, while replaying a pinned platform-specific executable may require a
+compatible host or VM. A different-platform executable can add independent
+corroboration only under its own version and hash.
+
+## Treat an external-error claim as a theorem
+
+External databases are high-confidence calibration instruments. On every
+mismatch, first suspect our source acquisition, parser, exact recognition,
+normalization, convention translation, entity resolution, solver and checker.
+An absence, parse failure, unresolved recognition, finite search miss or
+single-convention mismatch is not evidence that a source is wrong.
+
+An external-error claim is admissible only when a machine-generated dossier
+binds all of the following:
+
+- the pinned source snapshot, source-local record, exact field or relation, and
+  raw tokens under judgment;
+- the source's actual claim and the applicable theorem or exact identity;
+- every substituted exact value and an independently replayable nonzero
+  residual, contradiction certificate or data-internal inconsistency;
+- source parsing and entity-mapping certificates, the complete relevant
+  convention/gauge/normalization sweep, and passing sibling or textbook
+  controls;
+- at least one independent implementation or replayer that does not reuse the
+  challenged parser/checker path; and
+- a claim scope no broader than the evidence.
+
+A localized typo/export signature is valuable causal evidence, but it is not a
+logical requirement. A systematic source defect may also be claimed if the
+theorem-level contradiction survives the full procedure; diffuse unexplained
+disagreement remains `DISPUTED_UNRESOLVED`. Human review at genesis confirms a
+complete strong dossier and may reject it, but must not supply missing proof.
 
 ## Classify every algorithmic bound before optimizing
 

@@ -17,8 +17,10 @@ release the rules (profiles, formal checkers, semantic crosswalks and evidence
 policies) once, and the machine then applies them to each candidate without a
 per-result human step — and **genesis**, the human review that ships the
 product database. LLMs may propose, critique and explain at either gate; they
-never issue the verdict. The rate-limiting resource is the
-released rule and checker library, not compute.
+may also operate between gates as untrusted planners, proposers, or engineers.
+Frozen checkers and mechanical state transitions, never an LLM, issue the
+verdict. The rate-limiting resource is the released rule and checker library,
+not compute.
 
 The current project ends at lattice proposals and numerical evidence. Material
 proposals belong to a later version.
@@ -42,6 +44,22 @@ the contract and report incomplete work or an operational outcome such as
 Use any scientifically useful method to generate candidates, including humans,
 LLMs, search programs, symbolic solvers and numerical methods. A proposer never
 accepts its own output; authority comes from an independent declared verifier.
+
+Autonomous operation is controlled by one main agent acting through a
+constrained, mechanically enforced action surface. This fixes where strategic
+planning lives but does not predetermine who generates a particular candidate.
+The main agent may propose directly, call a deterministic producer, or
+delegate to an untrusted worker. A permanent specialized topological-data
+proposer is adopted only if controlled experiments show a robust advantage
+over those alternatives; being an “agent system” does not by itself settle
+that method choice.
+
+The production theory search maintains two non-substitutable coordinate
+systems. Category-coordinate enumeration owns global completeness over
+declared finite `(rank, max N)` windows. Symmetry-coordinate construction owns
+coverage of declared root-data/family/operation manifests and may retain
+traceable realization seeds. Both must be built, neither inherits the other's
+coverage claim, and they meet only at exact category equivalence.
 
 ### "Verified" is lane-relative
 
@@ -117,6 +135,14 @@ Scientific records keep their inputs, methods, versions, dependencies,
 citations and attributed human actions. Current views may change, but published
 history is not rewritten to create a cleaner scientific story.
 
+External source capture, our validation-derived reconstruction and the blind
+product database are distinct provenance layers. Preserve a source's raw
+tokens, field absences and parse state without backfilling them from our
+calculations. Derived exact data link to, but never masquerade as or mutate, the
+external source record. An external-error claim is itself a versioned,
+record-scoped theorem obligation with independent mechanical replay; unresolved
+disagreement remains unresolved.
+
 ### Never truncate reusable information
 
 Do not silently clip records, evidence, memory, prompts or model inputs for
@@ -145,6 +171,17 @@ foundation.
 Compute, storage and LLM usage may be optimized, but cost alone does not lower
 the evidence standard or silently truncate necessary scientific work. A real
 resource limit is reported as incomplete work.
+
+The theory-side 8 GiB reference profile is a development pressure test, not a
+release or validation target. It is useful while algorithms are still being
+designed because it exposes avoidable asymptotic waste, duplicate
+representations, object-lifetime problems and uncontrolled worker growth. Once
+the theory rules and algorithms are frozen and the project enters the final
+clean-room regeneration and external-database validation phase, the default is
+to relax or disable that envelope and use the resources needed to complete the
+strict validation promptly. Telemetry and host-safety controls remain; memory
+tuning must not delay final validation unless it protects correctness or
+machine stability.
 
 ## Boundary
 

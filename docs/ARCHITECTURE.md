@@ -1,6 +1,15 @@
 # Architecture
 
-> **Superseded as current guidance (2026-07-20):** parts of this document predate the current canon and are retained as a record. Current canon: `docs/ROADMAP.md` (stage map; Stage-I scope = the FULL type lattice, unitary AND non-unitary), ADR 0011 (verifier as CLASSIFIER), ADR 0012 (Julia exact core), ADR 0016 (catalogue equivalence), `docs/design/ring-enumerator.md` §Search technology selection (search core MECHANICAL; LLM at the rule-evolution gate only).
+> **Superseded as current guidance (2026-07-20):** parts of this document
+> predate the current canon and are retained as a record. Current canon:
+> `docs/ROADMAP.md` (stage map; Stage-I scope = the full type lattice, unitary
+> and non-unitary), ADR 0011 (verifier as classifier), ADR 0012 (Julia exact
+> core), ADR 0016 (catalogue equivalence), and ADR 0019 plus
+> `docs/design/symmetry-native-proposal-lane.md` (both category-coordinate L0
+> and symmetry-coordinate construction are mandatory; their completeness
+> mechanisms remain mechanical). Main-agent control and AI-proposal placement
+> are reviewed in
+> `docs/design/agentic-theory-control-and-proposal-experiments.md`.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract
@@ -42,14 +51,17 @@ The system is divided logically into four planes.
 ### Proposal and planning plane
 
 This plane explores possibilities. On the theory side it includes exhaustive
-enumerators, construction-based generators, constraint solvers and stochastic
-search — MECHANICAL inside the autonomous loop (see
-`docs/design/ring-enumerator.md`, technology selection), with humans as a typed
-intake producer and LLM participation at the rule-evolution gate. On the
-realization side the R-search lane legitimately adds LLM proposers behind
-contracts (`docs/design/realization-protocol.md`). The plane proposes theory
-candidates, exact witnesses, lattice Hamiltonians, numerical run plans,
-competing hypotheses, and analysis plans.
+enumerators, construction-based generators, constraint solvers, stochastic
+search, human intake, and untrusted AI proposals. Deterministic L0 and
+symmetry-manifest producers retain the completeness quantifiers; heuristic
+proposals do not. One main agent is intended to select work through a
+constrained control kernel, while the value of a permanent specialized
+topological-data subagent remains experimental
+(`docs/design/agentic-theory-control-and-proposal-experiments.md`). On the
+realization side the R-search lane also uses LLM proposers behind contracts
+(`docs/design/realization-protocol.md`). The plane proposes theory candidates,
+exact witnesses, lattice Hamiltonians, numerical run plans, competing
+hypotheses, and analysis plans.
 
 Everything produced here is untrusted until processed by an appropriate
 authority. Proposal methods may be nondeterministic.
@@ -395,6 +407,14 @@ Neither belongs in the core categorical verifier.
 **Responsibility:** enumerate or propose fusion rules and richer categorical
 presentations under a declared `SearchScope`, and separately propose typed TQFT
 constructions when their required input profiles are available.
+
+The current production architecture has two non-substitutable coordinates.
+Category-coordinate L0 enumerates by categorical rank and fusion multiplicity
+and owns global finite-window completeness. Symmetry-coordinate construction
+enumerates versioned root-data/family/operation manifests and owns only
+family-relative coverage, while retaining construction and realization-seed
+lineage. Both pass the same exact checker and merge only through exact
+equivalence.
 
 **Inputs:** theory profile, bounds, construction constraints, known positive and
 negative knowledge, search strategy, and provenance.

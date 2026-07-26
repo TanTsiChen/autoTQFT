@@ -337,10 +337,16 @@ classification accuracy.
 The same versioned fixtures and realistic workloads SHOULD compare competing
 draft schemas, exact representations, certificate decompositions, backends,
 storage strategies, and LLM proposal/orchestration policies before one is
-adopted as current design. (Adoption decided for the search core: mechanical — LLM evaluation scope is gate-side authoring only.) Evaluation covers scientific correctness, refusal and
-failure semantics, coverage, valid-candidate and obstruction yield, diversity,
-migration, replay, privacy, replaceability, and long-term extension behavior.
-Fastest or cheapest is not automatically best.
+adopted as current design. For theory search, deterministic L0 and
+symmetry-manifest machinery own completeness, while AI proposal remains an
+untrusted experiment. The evaluation must factor proposal placement (main
+agent, on-demand worker, specialized subagent) from representation (direct
+data, structured ansatz, restricted constructor); see
+`docs/design/agentic-theory-control-and-proposal-experiments.md`. Evaluation
+covers scientific correctness, refusal and failure semantics, coverage,
+valid-candidate and obstruction yield, diversity, migration, replay, privacy,
+replaceability, and long-term extension behavior. Fastest or cheapest is not
+automatically best.
 
 LLM evaluations retain every privacy-admitted attempt, continuation, critique,
 selected and rejected output, context-coverage state, and downstream verifier

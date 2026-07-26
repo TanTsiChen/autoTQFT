@@ -126,8 +126,24 @@ def collect_rings():
     for f in sorted(os.listdir(rdir)):
         if f.startswith("rings_rank") and f.endswith(".json"):
             j = json.load(open(os.path.join(rdir, f)))
+            record = j.get("certificate")
+            has_record = isinstance(record, dict)
+            released_exhaustion = (
+                has_record and
+                record.get("claim_grade") ==
+                    "REPLAYED_EXHAUSTION_CERTIFICATE" and
+                record.get("durable_partial_resume") is True and
+                record.get("independent_exhaustion_replay") is True
+            )
             rows.append({"rank": j.get("rank"), "count": j.get("count"),
-                         "certificate": "certificate" in j})
+                         "complete_run_record": has_record,
+                         "released_exhaustion_certificate":
+                             released_exhaustion,
+                         "assurance": (
+                             record.get(
+                                 "claim_grade",
+                                 "LEGACY_DETERMINISTIC_COMPLETE_RUN_RECORD")
+                             if has_record else "ABSENT")})
     return {"status": "OK", "ranks": rows, "total": sum(r["count"] or 0 for r in rows)}
 
 
@@ -239,8 +255,11 @@ function render(s){
 
   <h2>Rings (own enumeration) — <span class="muted small">source: <code>${esc(s.canon.rings)}</code>;
     the 353-ring corpus is EXTERNAL (env-located), not this</span></h2>
-  ${table([{t:"rank",n:1},{t:"count",n:1},{t:"complete-run record"}],
-    rg.ranks.map(r => [esc(r.rank), esc(r.count), r.certificate ? "✓ present" : "— absent"]))}
+  ${table([{t:"rank",n:1},{t:"count",n:1},{t:"complete-run record"},
+           {t:"released exhaustion certificate"}],
+    rg.ranks.map(r => [esc(r.rank), esc(r.count),
+      r.complete_run_record ? "✓ present" : "— absent",
+      r.released_exhaustion_certificate ? "✓ replayed" : "— not admitted"]))}
   <div class="small muted">A complete-run record is not yet a released exhaustion certificate;
     durable subtree artifacts and independent cover replay remain required.</div>
 

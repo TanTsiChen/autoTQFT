@@ -14,18 +14,28 @@ measurement protocol, proposal pipeline and search engine. The lane/role frame i
 [agent-harness.md](agent-harness.md); the loop that runs it is
 [agent-system.md](agent-system.md).
 
+The Track-T [symmetry-coordinate proposal lane](symmetry-native-proposal-lane.md)
+may preserve typed realization seeds together with an exact construction
+lineage before Track R opens. Those seeds are a prioritized proposal source,
+not realization evidence: construction/affine symmetry, categorical symmetry,
+and microscopic lattice symmetry remain separate fields; the seed cannot
+affect theory admission; and only this Track-R protocol may upgrade it to a
+model-to-theory realization claim.
+
 ## 1. The construction-tier map (what backs a model)
 
 | tier | families | backing | role |
 |---|---|---|---|
-| exact, commuting-projector | Levin-Wen / string-net; (twisted) quantum double D^w(G) = Z(Vec_G^w), an LW special case | theorem: realizes Z(C), c = 0 | covers the **Witt-trivial** entries (= Drinfeld centers — the LW-reachable part of the non-chiral world; corrected 2026-07-24: c = 0 alone is NOT sufficient, see the theorem line below); ZERO search content |
+| exact, commuting-projector | Levin-Wen / string-net from compatible unitary spherical data; (twisted) quantum double D^w(G) = Z(Vec_G^w), an LW special case | theorem: realizes Z(C), c = 0 | covers the **unitary Witt-trivial** entries (= physical Drinfeld-center inputs — the LW-reachable part of the non-chiral unitary world; corrected 2026-07-24: c = 0 alone is NOT sufficient, see the theorem line below); ZERO search content |
 | exact, quadratic | free-Majorana family (Kitaev-honeycomb type) | solvable: quadratic fermions + static gauge structure (mechanically certifiable) | the 16-fold way: Ising/abelian families at c = nu/2 and stackings |
-| WW-boundary | Walker-Wang bulk from the entry's certified F/R data, boundary Hamiltonian chosen | two-segment: bulk exactly solvable (theorem) + boundary identification measured (anomaly-pinned) | ANY entry, catalogue-wide; by the admission ruling never merged with standalone realization (§1b) |
+| WW-boundary | Walker-Wang bulk from the entry's certified compatible-unitary braided/ribbon F/R data, boundary Hamiltonian chosen | two-segment: Hermitian bulk exactly solvable (theorem) + boundary identification measured (anomaly-pinned) | every realization-eligible unitary entry; non-unitary entries remain theory-only in the current scope; by the admission ruling never merged with standalone realization (§1b) |
 | argument-only | coupled-wire, parton + gauge fluctuations, FCI / model wavefunctions, perturbative gadgets | heuristic argument, NO theorem; the model itself is adjudicated numerically | everything else — the search lane's actual territory |
 
-**The LW/QD boundary is a THEOREM line (recorded 2026-07-24):** QD is an LW special case
-(D^w(G) = Z(Vec_G^w)); LW-reachable = Drinfeld centers = Witt-trivial = has a Lagrangian
-algebra = admits a gapped boundary (Davydov-Muger-Nikshych-Ostrik). c = 0 is necessary
+**The physical LW/QD boundary is a THEOREM line (recorded 2026-07-24,
+unitary input scope made explicit 2026-07-26):** QD is an LW special case
+(D^w(G) = Z(Vec_G^w)); within the compatible-unitary modular scope,
+LW-reachable = Drinfeld centers = Witt-trivial = has a Lagrangian
+algebra = admits a gapped boundary (Davydov-Muger-Nikshych-Ostrik). `c = 0` is necessary
 but NOT sufficient (the Witt-group central-charge homomorphism has nontrivial kernel:
 c = 0 Witt-nontrivial phases have protected edges without chirality). The tier-1 test is
 therefore machine-checkable: a per-entry LAGRANGIAN-ALGEBRA SCAN over the catalogue
@@ -44,13 +54,15 @@ few-body / small-local-dim realizations of factory-covered orders (the honeycomb
 2-body toric code is the paradigm); (c) independent second realizations via a different
 construction family.
 
-A mechanical **realization-coverage map** partitions the DB EXHAUSTIVELY (corrected
+A mechanical **realization-coverage map** partitions the compatible-unitary,
+realization-eligible catalogue EXHAUSTIVELY (corrected
 2026-07-24 — the earlier three-way split left c = 0 Witt-nontrivial entries in no
 class): center/Witt-trivial (factory-automatic) | 16-fold-way-reachable (Majorana
 template) | **c = 0 Witt-nontrivial** (protected edges without chirality; genuine-2d
 standalone realization belongs to the search lane, with the WW boundary available as
 scaffolding) | chiral-interacting (search target + WW scaffolding). The four classes
-cover the whole catalogue; class membership is assigned MECHANICALLY by the T-WITT
+cover that catalogue; non-unitary entries remain an explicit theory-only
+partition under ADR 0013. Class membership is assigned MECHANICALLY by the T-WITT
 Lagrangian scan, never read off the central charge alone. The search target list is
 read off this artifact.
 
@@ -60,7 +72,8 @@ read off this artifact.
 line, exact solvability in strict 2d is dead (Kapustin-Fidkowski for c != 0; conjectured
 for the class), generic models are what makes the closed loop non-circular, and they are
 what materials and quantum simulators ARE. **Final goal = REALIZATION COMPLETENESS
-relative to the catalogue**: per entry, deliver (a) a certified realization at some tier
+relative to the compatible-unitary realization-eligible catalogue**: per eligible entry,
+deliver (a) a certified realization at some tier
 (LW/QD | Majorana | Walker-Wang-boundary | generic), or (b) generic-model RV evidence
 PLUS a theorem-backed obstruction certificate (impossibility statements are catalogue
 content, like the NOCAT theorems), or (c) an honest NAMED-DEFERRED. Caveat on record:
@@ -68,8 +81,9 @@ content, like the NOCAT theorems), or (c) an honest NAMED-DEFERRED. Caveat on re
 
 **Walker-Wang-boundary tier — ADMITTED as a distinct named tier (lead ruling,
 2026-07-24), never merged with standalone realization.** Certificate semantics are
-two-segment: bulk exactly solvable (the 3+1d WW Hamiltonian is ALGORITHMIC from the
-entry's certified F/R data — our own catalogue feeds the construction) + boundary
+two-segment: bulk exactly solvable (the 3+1d Hermitian WW Hamiltonian is
+ALGORITHMIC from the entry's certified compatible-unitary braided/ribbon F/R
+data — our own catalogue feeds the construction) + boundary
 identification measured (boundary Hamiltonian choice and its phase diagram live in the
 measured lane; anomaly matching pins WHERE the target order lives, not that a given
 boundary term realizes it).  **Half-certificate semantics (lead ruling, 2026-07-24):
@@ -81,8 +95,9 @@ F/R data, commutation machine-checkable; effectively a theory-side claim). On th
 completeness map it appears as a SCAFFOLDING annotation on a still-named-deferred
 entry, never as tier certification; `WW-boundary-realized` is claimable only with
 the boundary identification measured.  Why admitted: (1) it is theorem-grade
-realization-relevant knowledge the classifier discipline must record — every chiral
-entry gains the certified-construction scaffold `WW-bulk-constructed` (the
+realization-relevant knowledge the classifier discipline must record — every
+compatible-unitary chiral entry gains the certified-construction scaffold
+`WW-bulk-constructed` (the
 certified-REALIZATION column itself stays empty until boundaries are measured);
 (2) it completes the GRADED
 CHIRAL-CONTROL LIST (corrected 2026-07-24 — two earlier "only" claims, here and in
@@ -90,12 +105,14 @@ CHIRAL-CONTROL LIST (corrected 2026-07-24 — two earlier "only" claims, here an
 the 16-fold way at c = nu/2; (ii) FQH pseudopotential parent Hamiltonians —
 quasi-exact (exact zero-mode ground states, numerical gap), covers the
 Laughlin-boson -> SU(2)_2 -> SU(2)_3 ladder; (iii) the WW thick-slab top boundary —
-bulk-exact with the boundary pinned by anomaly matching, covers EVERY chiral entry
+bulk-exact with the boundary pinned by anomaly matching, covers EVERY
+compatible-unitary chiral entry
 (algorithmic from our certified F/R data) but more weakly than (i)/(ii) (the
 boundary Hamiltonian still needs choosing; anomaly matching pins where the order
 lives, not the ground state itself). Calibration consumes them strong-first:
 family controls (i)/(ii) calibrate the extractors, the WW control extends
-coverage catalogue-wide; (3) one bulk gives lattice access to boundary realizations across the entire Witt
+coverage across the compatible-unitary catalogue; (3) one bulk gives lattice
+access to boundary realizations across the entire Witt
 class of the entry (fix the bulk, deform only the boundary), meshing with the T-WITT
 campaign map.  Permanent honesty clause: a finite-thickness slab is a genuine 2d
 system with net c = 0 (top and bottom chiral central charges cancel), so for c != 0

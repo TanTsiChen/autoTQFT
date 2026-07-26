@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "KacValidationDerived@v1",
+  "title": "autoTQFT validation data derived from immutable Kac source records",
+  "description": "Derived layer only. Exact candidates and checks link to a KacSourceCapture@v1 digest and are never represented as Kac source fields or product-DB inputs.",
+  "type": "object",
+  "required": [
+    "schema",
+    "artifact_layer",
+    "source_capture",
+    "layer_contract",
+    "derivation_summary",
+    "entries",
+    "unresolved_source_records",
+    "twist_fingerprint_coincidences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "KacValidationDerived@v1"
+    },
+    "artifact_layer": {
+      "const": "validation_derived"
+    },
+    "source_capture": {
+      "type": "object",
+      "required": [
+        "schema",
+        "document_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "KacSourceCapture@v1"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "layer_contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "derivation_summary": {
+      "type": "object",
+      "required": [
+        "n_source_records",
+        "n_derived_entries",
+        "n_unresolved_source_records",
+        "exact_s_reconstruction_complete",
+        "product_database_input"
+      ],
+      "properties": {
+        "n_source_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_derived_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_unresolved_source_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exact_s_reconstruction_complete": {
+          "type": "boolean"
+        },
+        "product_database_input": {
+          "const": false
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_record_id",
+          "central_charge_exact",
+          "conformal_weights_exact",
+          "twist_exponents_mod_1",
+          "source_field_states",
+          "exact_s_reconstruction",
+          "validation_status"
+        ],
+        "properties": {
+          "source_record_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "central_charge_exact": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(?:/[1-9][0-9]*)?$"
+          },
+          "conformal_weights_exact": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "twist_exponents_mod_1": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_field_states": {
+            "type": "object"
+          },
+          "exact_s_reconstruction": {
+            "type": "object"
+          },
+          "validation_status": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "unresolved_source_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_record_id",
+          "status"
+        ]
+      }
+    },
+    "twist_fingerprint_coincidences": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

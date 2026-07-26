@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "KacSourceCapture@v1",
+  "title": "Immutable finite-query capture of the pinned official Kac program",
+  "description": "Source layer only. Raw observations, explicit field absence and lossless parses are allowed; autoTQFT exactification, reconstructed topological data and product-DB fields are forbidden by prototype/gen_kac_reference.py.",
+  "type": "object",
+  "required": [
+    "schema",
+    "artifact_layer",
+    "source_database",
+    "generated_by",
+    "layer_contract",
+    "query_contract",
+    "capture_summary",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "KacSourceCapture@v1"
+    },
+    "artifact_layer": {
+      "const": "external_source_capture"
+    },
+    "source_database": {
+      "const": "Kac"
+    },
+    "generated_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "layer_contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "query_contract": {
+      "type": "object",
+      "required": [
+        "id",
+        "schema",
+        "capability_boundary",
+        "source_membership_boundary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema": {
+          "const": "kac-query-manifest@v1"
+        },
+        "manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capability_boundary": {
+          "const": false
+        },
+        "source_membership_boundary": {
+          "const": false
+        }
+      }
+    },
+    "capture_summary": {
+      "type": "object",
+      "required": [
+        "n_query_points",
+        "n_records",
+        "query_projection_complete",
+        "capture_terminal"
+      ],
+      "properties": {
+        "n_query_points": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_records": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "query_projection_complete": {
+          "const": true
+        },
+        "capture_terminal": {
+          "type": "boolean"
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source_record"
+      }
+    }
+  },
+  "$defs": {
+    "source_record": {
+      "type": "object",
+      "required": [
+        "source_record_id",
+        "source_database",
+        "query",
+        "source_membership",
+        "capture_depth",
+        "canonical_observation",
+        "observations",
+        "record_status"
+      ],
+      "properties": {
+        "source_record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_database": {
+          "const": "Kac"
+        },
+        "query": {
+          "type": "object"
+        },
+        "source_membership": {
+          "const": "RETAINED_QUERY_POINT"
+        },
+        "capture_depth": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_observation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observations": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/observation"
+          }
+        },
+        "record_status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "capture_status",
+        "normalized_transcript",
+        "normalized_transcript_sha256",
+        "requested_fields",
+        "fields"
+      ],
+      "properties": {
+        "capture_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_transcript": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalized_transcript_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "requested_fields": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "header",
+              "display",
+              "central_charge",
+              "s_matrix",
+              "fusion"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "fields": {
+          "type": "object",
+          "required": [
+            "header",
+            "display",
+            "central_charge",
+            "s_matrix",
+            "fusion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "header": {
+              "$ref": "#/$defs/source_field"
+            },
+            "display": {
+              "$ref": "#/$defs/source_field"
+            },
+            "central_charge": {
+              "$ref": "#/$defs/source_field"
+            },
+            "s_matrix": {
+              "$ref": "#/$defs/source_field"
+            },
+            "fusion": {
+              "$ref": "#/$defs/source_field"
+            }
+          }
+        }
+      }
+    },
+    "source_field": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "SOURCE_PRESENT_PARSED",
+            "SOURCE_FIELD_ABSENT",
+            "SOURCE_PARSE_UNRESOLVED",
+            "SOURCE_NOT_REQUESTED",
+            "SOURCE_CALL_FAILED"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -42,6 +42,32 @@
 > evidence `max N=2` is provisional only. After external re-closure the project expands
 > above `m_external`; no finite multiplicity cap is a permanent theory boundary.
 
+> **External membership correction (2026-07-26):** the external validation
+> union contains three databases: online AnyonWiki, online
+> Gannon--Hoehn--Yamauchi, and the versioned local Kac database generated from
+> pinned software and a finite query manifest. Common-mode generation changes
+> corroboration independence but never deletes source membership.
+
+> **Discovery/external-error correction (2026-07-26):** ADR 0019 requires two
+> independent production discovery coordinates: category-coordinate L0 and
+> symmetry-coordinate construction. Neither is a fallback or optimization for
+> the other. Historical “corpus error,” `DISPROVED`, and refutation counts below
+> are not current external-error verdicts; each must migrate to
+> `external-error-dossier@v2`, bind the pinned source/version/record and exact
+> theorem, pass the full interpretation audit, replay independently, and
+> receive expert confirmation. `FR_7_1_2_12` therefore remains a blind N-only
+> solver obligation as well as an external mismatch candidate.
+
+> **Agent/schema correction (2026-07-26):** the committed agent loop is a
+> deterministic FIFO execution/adjudication kernel, not yet the required
+> strategic main-agent controller. `T-MAIN-AGENT` owns the constrained action
+> contract; `T-AI-PROPOSE` will decide experimentally whether candidate
+> generation should remain with the main agent, use on-demand workers, or gain
+> a permanent topology-specialist subagent. Separately, the opaque
+> `characterization`/`derived` destination is not closed: `T-KB-CHAR` must
+> separate intrinsic/refinement claims, construction lineage, and external
+> source labels before genesis.
+
 **Audience:** current scientific and engineering contributors
 **Status:** historical phase detail; superseded as the coordination view by docs/ROADMAP.md
 **Purpose:** show what is complete, what is active, what comes next and what is blocked
@@ -52,15 +78,15 @@ design direction only to orient execution and links to the documents that own
 the underlying principles, capability order and scientific meaning. It creates
 no scientific verdict.
 
-There is no separate `TODO.md`. A minimal machine-readable pre-ledger now exists
+There is no separate `TODO.md`. The operating machine-readable task ledger lives
 at [`tasks/`](tasks/README.md) (append-only `TaskStateRecord` events + the resumable
 checkpoint, written via `scripts/task_ledger.py`); it records execution state.
 Coordination — accepted current work and its order — is owned by
 docs/ROADMAP.md plus the tasks/ ledger; this file is finer phase history. Git versions
-each state of this file; at the ledger genesis the events replay into the ADR 0003
-store and a canonical ledger will generate this view. [Note: tasks/ IS the
-operating ledger now — the "pre-ledger" framing and the plan to generate this
-view from it are retired.]
+each state of this file. The task ledger is not the future authoritative
+released-science ledger or its one-time genesis; those remain separate deferred
+contracts. The old plan to generate this historical prose view from a future
+ledger is retired.
 
 ## At a glance
 
@@ -350,7 +376,8 @@ verifier, never a deliverable.** Built on `main` (pushed):
   Validated: **Fibonacci → 2 (φ=1.618 + Yang–Lee 1−φ), Ising → 2, all checker-PROVED.**  The exact-core
   dep set is `{Singular, Nemo, Hecke}` — NOT full Oscar (its Polymake dep fails to precompile on macOS
   and is unused trust-surface; cf. task #40).  **Ranks 1–3 answer-key validation PASSED**
-  (`jl/solver_validate.jl`, baseline `fixtures/solver_validation_r13.json`, corpus pinned at SHA
+  (`prototype/jl/solver_validate.jl`, baseline
+  `prototype/fixtures/solver_validation_r13.json`, corpus pinned at SHA
   `a3cdcd4`): all 7 rings solved from N alone, **zero misses, zero false solutions** (every corpus
   F-class found, every candidate exact-certified); the historical frontier ring **FR_3_1_0_3 (64-var
   cubic pentagon): direct lex std ground >15 min → `stdfglm` (degrevlex+FGLM, in-process) solves it in

@@ -1,6 +1,15 @@
 # Scientific overview
 
-> **Superseded as current guidance (2026-07-20):** parts of this document predate the current canon and are retained as a record. Current canon: `docs/ROADMAP.md` (stage map; Stage-I scope = the FULL type lattice, unitary AND non-unitary), ADR 0011 (verifier as CLASSIFIER), ADR 0012 (Julia exact core), ADR 0016 (catalogue equivalence), `docs/design/ring-enumerator.md` §Search technology selection (search core MECHANICAL; LLM at the rule-evolution gate only).
+> **Superseded as current guidance (2026-07-20):** parts of this document
+> predate the current canon and are retained as a record. Current canon:
+> `docs/ROADMAP.md` (stage map; Stage-I scope = the full type lattice, unitary
+> and non-unitary), ADR 0011 (verifier as classifier), ADR 0012 (Julia exact
+> core), ADR 0016 (catalogue equivalence), and ADR 0019 plus
+> `docs/design/symmetry-native-proposal-lane.md` (both category-coordinate L0
+> and symmetry-coordinate construction are mandatory; their completeness
+> mechanisms remain mechanical). Main-agent control and the still-experimental
+> placement of AI theory proposal are specified in
+> `docs/design/agentic-theory-control-and-proposal-experiments.md`.
 
 **Audience:** physicists and scientific developers
 **Status:** active research-program overview
@@ -142,16 +151,27 @@ without erasing the history used by earlier evaluations.
 ## Candidate search
 
 Once an exact slice works on known examples, bounded search can propose new
-fusion rules and witnesses. *[Decided 2026-07-20 (CANDIDATE_SEARCH_DESIGN.md):
-the search core is MECHANICAL (canonical-form backtracking + proof-carrying
-construction library); LLM contributions enter only through the rule-evolution
-human gate — generative runtime proposals in the loop are rejected.]*
+fusion rules and witnesses. Category-coordinate finite-window enumeration and
+symmetry-coordinate family construction are both required and carry separate,
+mechanically replayed completeness claims. Runtime AI proposals are permitted
+only as untrusted heuristic discovery: a verified positive is useful, but a
+miss has no negative or coverage meaning. One main agent must control the
+pipeline through guarded actions; whether it should delegate topological-data
+proposal to a permanent specialized subagent remains a controlled experiment.
 
 Search may propose isolated objects or programs that generate candidate
-families. A fitness score is only proposal feedback: it is neither exact
+families. The two production coordinates carry different coverage theorems:
+category-coordinate L0 may exhaust a declared `(rank, max N)` window, while a
+symmetry-coordinate constructor may exhaust only its declared root-data and
+operation manifest. Both enter the same exact equivalence resolver, and the
+structured construction may retain a typed, non-evidentiary lattice
+realization seed. A fitness score is only proposal feedback: it is neither exact
 evidence nor a coverage certificate, and checking finitely many generated
 objects does not prove a universal family claim. The experimental boundary is
-defined in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md).
+defined in [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) and
+[the symmetry-coordinate design](design/symmetry-native-proposal-lane.md).
+The agent-placement experiment is defined in
+[the agentic theory-control design](design/agentic-theory-control-and-proposal-experiments.md).
 
 Every proposal enters the same verifier path. Search strategy affects coverage
 and priority, not the acceptance standard. The database retains accepted,

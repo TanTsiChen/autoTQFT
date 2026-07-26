@@ -1,6 +1,6 @@
 {
  "body": "orchestrator.md",
- "description": "Drives campaigns and shipping through committed ops verbs only; never edits data content; monitors long runs; serializes ships.",
+ "description": "Current constrained verb-execution role for campaigns and shipping; not the future strategic main-agent controller; never edits data content.",
  "name": "orchestrator",
  "schema": "harness-profile@v1",
  "surface": "role",

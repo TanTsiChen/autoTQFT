@@ -11,6 +11,13 @@
 > parsed S-bearing ring under the v1 command; that command did not account for
 > every S block or fail on source parse skips. It is not current source-sweep
 > completeness evidence.
+> The external validation union has three membership sources: the online
+> AnyonWiki and Gannon--Hoehn--Yamauchi databases plus the versioned local Kac
+> database. Kac/common-mode provenance changes evidence independence, not
+> source-row membership.
+> Its three corpus-error dossiers also predate the clarified theorem/replay
+> contract. They are historical candidate findings pending source-version-bound
+> mechanical re-adjudication, not grandfathered release claims.
 
 The pass standard (settled through four lead calibrations this cycle): the external union is
 the INSTRUMENT certifying the solver-verifier chain's absolute correctness; the test object is
@@ -28,7 +35,7 @@ register on a named path, and leaves only by resolution or refutation.
 | Ring layer (union layer 1) | 353/353 blind-enumerated + cross-checked — GREEN |
 | N-only degree | 55 true reproductions *(56 solver-lane per the phase-8 re-attribution — validation-campaign-record.md)* + the blind production run (#50): 296 v2 entries committed (12+ NOCAT theorems, full landscapes w/ inline certificates), 49/115 verdicted at the OOM crash |
 | N+F degree | hexagon sweep 235/235 exactly-once: 217 certified + 18 TIMEOUT-deferred *(this row counts hexagon completeness CERTIFICATES; the braiding classification sweep — verifier-validation-report.md: 235/235, 4721 braidings, 0 timeouts — is a different station over the same 235 F-classes)* |
-| N+F+R degree | closed loop C 120/120; r6-7 710 verdicts; 24 refutation theorems (dossiers: 2 REFUTED-DATA-INTERNAL + 1 REFUTED-CONVENTION-ROBUST) |
+| N+F+R degree | historical closed loop C 120/120; r6-7 710 verdicts; 24 then-labelled refutations, including three external-corpus dossiers now pending re-adjudication under the clarified source-version/theorem/replay contract |
 | S,T-only degree | Verlinde intake calibrated 46/46 exact-N; closed-loop twist hit exact |
 | Cross-degree comparator | spine canon: 297 spines, D5 collision-free keys, reversal-CLOSED (194 edges), residual-gauge orders, physics targets all hit |
 | Trust structure | witness@v1: 353/353 engine-free replays; Singular exits the trust base for replayed claims; registry rules@0.1; v2 windows incl. budgets |

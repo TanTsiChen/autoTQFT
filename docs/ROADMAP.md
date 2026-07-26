@@ -58,13 +58,13 @@ fermionic, non-semisimple, higher dimensions.
 | Phase | Content | Design anchors | Status |
 |---|---|---|---|
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
-| I.b | verifier validation vs external answer keys (source-local enumeration, object mapping, one-by-one report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json` | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 corpus findings + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution. Lossless source-row accounting and fail-closed sweep commands have landed. The committed `sources-manifest@v1`, `KacReference@v0`, and first-S-only Verlinde fixture remain historical: regenerate the all-source content pin, retain every Kac source object, check every S block, then build N/S/source-ID mappings to re-close I.b at #45 |
+| I.b | verifier validation vs external answer keys (source-local enumeration, object mapping, one-by-one report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json` | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 external mismatch candidates + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution, and none of the historical external-error labels is grandfathered under `external-error-dossier@v2`. The v3 all-source content manifest, immutable 168/168-terminal Kac source capture, and separately linked validation-derived artifact have now been generated; `KacReference@v0` remains historical. Exact Kac `S` reconstruction, migration of legacy consumers, the pinned every-S-block rerun for the online corpora, lossless source inventories, source-local N/S mappings, exact entity resolution, and v2 re-adjudication of every historical mismatch remain before I.b can close at #45 |
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings). Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
-| I.d | autonomous production machinery | `docs/design/ring-pipeline.md` (incl. the GENERAL parallelism rules, correctness-first); ring_pipeline v0; verify_parallel + honest TIMEOUT lane; dynamic KB | ✅ #44 machinery CLOSED (2026-07-21): all lanes (N-only / N+F / full-data F_PRESENT / S,T-only Verlinde), v2 ingest with window stamps + gauge classes, inline S2 certificates + witnesses, budgeted campaign driver (spine/edges modes), durable evidence archiving. The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it is calibration history, not full source-block coverage. The v2 sweep now accounts for every source ring and every S block and must be rerun with the pinned corpus at #45 |
-| I.e | own the FIRST quantifier: L0 ring enumerator + exhaustion certificate; search core MECHANICAL, LLM at the rule-evolution gate only | `docs/design/ring-enumerator.md` (incl. the technology-selection verdict + frontier scheduler); ADR 0007/0008 (layered search, search↔verify coupling) | 🔄 multiplicity-free ranks 1–7 have exact deterministic complete-run outputs (1/2/4/10/16/39/43) and corpus reconciliation, but the old counters are not durable/replayed partial-exhaustion certificates. Land subtree artifacts, budget/resume, cover replay, and leaf digests; replay 1–7 before rank 8–9. Multiplicity additionally needs a declared finite rank×maximum-multiplicity window and its own ring enumerator |
+| I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | 🔄 #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, budgeted driver, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. The committed agent scheduler is still creation-order FIFO, not the required strategic main-agent controller. Close `T-ASYS4`, then land `main-agent-action@v1`, guarded eligible-action nomination, frozen-run/source/coverage postconditions, deterministic fallback, and bounded delegation (`T-MAIN-AGENT`). The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
+| I.e | own both production first quantifiers: category-coordinate L0 global finite-window enumeration plus symmetry-coordinate family-parameter construction; evaluate heuristic AI proposal without assigning it completeness | `docs/design/ring-enumerator.md`; `docs/design/symmetry-native-proposal-lane.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md`; ADR 0007/0008/0019 | 🔄 L0 multiplicity-free ranks 1–7 have exact deterministic complete-run outputs (1/2/4/10/16/39/43) and corpus reconciliation, but the old counters are not durable/replayed partial-exhaustion certificates. Land subtree artifacts, budget/resume, cover replay, and leaf digests; replay 1–7 before rank 8–9. Multiplicity additionally needs a declared finite rank×maximum-multiplicity window and its own ring enumerator. The previously named construction library was not productized: freeze the structured-family and realization-seed contracts, land an exact `A1` `N/S/T -> F/R` pilot, then expand root-data and closure-operation manifests. Both lanes are mandatory; family coverage never substitutes for L0 completeness, and Kac remains validation-only. After the generic theory-proposal envelope exists, compare mechanical-only, main-agent-direct, on-demand-worker, and specialized-worker proposal while factoring placement from representation (`T-AI-PROPOSE`); the outcome may be no permanent specialized proposer |
 | I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. The immediate obligation is the governed positive-strata replacement. Strict joint `(F,R)` completeness, radical/squarefree replay and 18 hex field/time walls, compatible-unitary-structure evidence, and pivotal/spherical plus balanced/ribbon enumeration remain open. ADR 0018 accepts the full child hierarchy. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6; quotient route open pending D3.4) | ⏳ (#49), genesis-blocking. `spec@v2` and matrix pentagon controls landed; both currently explicit external multiplicity residuals now have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. Matrix hexagon, matrix F/R controls, and `equivalence@v2` remain open |
-| I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7 | ⏳ after I.e–I.g + #45; the layered license decision executes at its triggers |
+| I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g + #45. Before the one-shot supersession wave, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
 **THE MASTER METRIC — chain validation by WINDOWS, full-union clearance by GENESIS (the
@@ -79,6 +79,37 @@ future lossless source-object inventory after entity resolution by source-local
 IDs plus N/S/explicit mappings. Until that mapping exists, the old counts are
 calibration statistics only.
 
+**External-union membership correction (2026-07-26):** the external validation
+union has three membership sources. AnyonWiki and
+Gannon--Hoehn--Yamauchi are online external databases. Kac is a local external
+database generated from a pinned official distribution and a versioned finite
+query manifest. Its program-derived origin changes the provenance and
+independence grade, not membership. In particular, common-mode provenance
+between Gannon--Hoehn--Yamauchi `km*` rows and Kac is recorded without deleting
+either source record. The union cardinality is determined only after
+object-level entity resolution; neither adding source-local counts nor
+deduplicating by T fingerprints is admissible.
+
+**Source/completion boundary (2026-07-26):** an external database is never
+“completed” in place. Its source-capture layer records exactly the fields,
+tokens and absences present in the pinned source. Our exact recognitions and
+reconstructions of missing topological data live in a separate
+validation-derived layer linked by immutable source-record IDs. The product DB
+is a third, union-blind layer generated from our declared scope and carries no
+external data or source tags. Expanding the local Kac DB means expanding its
+versioned official-program query manifest and capturing the returned fields; it
+does not authorize calling our derived c/S/N/F/R values Kac source data.
+
+**Portable-pin boundary (2026-07-26):** source identity is exact content, not a
+machine path. Tree hashes use normalized repo-independent relative names and
+file bytes in an unambiguous NUL-delimited record encoding and exclude mtimes,
+permissions and host metadata; symlinks and special files fail closed. Kac's full
+capture/derived annex stays in the external-data workspace pending an explicit
+redistribution decision; `sources/manifest.json` records its content identity
+and env-variable names, never its local path. Migration copies the same bytes,
+changes env paths and runs `--check`; it never regenerates expected hashes to
+fit the new machine. Different bytes require a new versioned source snapshot.
+
 - **A (chain validated, current window):** for EVERY union element inside the declared
   capability window (mult-free × skeletal × solver reach), BLIND reproduction (zero external
   input) or refutation-with-proof — 100%, zero leaks. Out-of-window rows are NOT debts against
@@ -92,10 +123,12 @@ calibration statistics only.
   multiplicity (standing ruling). Out-of-window is SEQUENCING, never permanent exclusion:
   nothing leaks past genesis.
 
-Current truth: rings 353/353; union∩window cats r1–7 verdicted (24 refutation theorems =
-20 FR_6_1_0_6 + 4 FR_7_1_2_12 after the convergence wave enlarged the FR_6_1_0_6 finding
-from 12 to 20 broken entries — distinct counting from the I.b snapshot's "24 entries",
-which summed three findings including the GH pairing rows); the
+Current truth: rings 353/353 passed the historical based-ring check. The old
+ranks-1--7 campaign recorded 24 exact mismatch candidates (20
+`FR_6_1_0_6` rows plus four `FR_7_1_2_12` rows), but these are not current
+external-error verdicts or refutation theorems until migrated and re-adjudicated
+under the v2 source/version/theorem/independent-replay contract. The separate
+GH pairing candidate is likewise unresolved at the current claim layer. The
 blind production run HARVESTED (audited chain: 14 rings ingested — R3_003 + R5_011 solved
 with braidings, 12 historical engine-cited NOCAT records; **C4 ruling 2026-07-24:**
 all historical debug NOCAT records require current evidence-validity plus global proof replay.
@@ -131,35 +164,53 @@ replay — witnesses, windows, audits, the annexed validation record), earning t
 hand-off-able confidence we today grant the external corpora, by a stronger mechanism: every
 claim ships with its independently replayable proof.
 
-**REFUTATION EPISTEMICS (the lead's safeguard, 2026-07-22):** THE PRIOR (lead's calibration): external DBs are
-HIGHLY reliable — beyond a limited number of usually-OBVIOUS typos, their confidence is very
-high. Therefore on ANY mismatch the FIRST hypothesis is OUR-SIDE error (parse / convention /
-recognition / checker — our caught false-negative FR_7_1_2_11 is the standing proof), and the
-self-suspicion checklist runs to exhaustion with recorded artifacts BEFORE a refutation may
-even be drafted. A refutation must additionally fit the TYPO SIGNATURE — localized at the
-CAUSE level (one value, one pairing, one upstream script slip replicating over a family), never
-a diffuse systematic disagreement; diffuse mismatch defaults to "disputed, undecided —
-suspected our-side" even when we cannot find our bug. This prior is also what makes the union a
-certifying instrument: agreement with a high-confidence corpus is strong evidence FOR the
-chain. Refuting external data remains our HEAVIEST claim class. Every refutation carries a machine-generated DOSSIER (refutation-dossier@v1: judged data
-+ sha, declared convention mapping, the violated equation instances with all substituted
-values, residual magnitudes vs sibling-pass controls, recognition certificates, the swept
-convention variants) and a CONFIDENCE GRADE: REFUTED-DATA-INTERNAL (convention-independent
-contradiction, e.g. byte-identical F between passing and failing siblings) >
-REFUTED-CONVENTION-ROBUST (fails under every swept conventional variant) > REFUTED-AS-PARSED
-(fails under our declared mapping only — NOT a refutation verdict at all: it is an honest
-disagreement that the MACHINE, at judgment time, must escalate through the ladder
-(data-internal contradiction search, then the full convention-variant sweep); whatever cannot
-climb to the top two grades is MACHINE-classified "disputed, undecided" into the unresolved
-register — never left hanging as "refuted" for a human to finish). The escalation ladder is
-PART OF THE REFUTATION PATH, executed at judgment time, not deferred work. The HUMAN EXPERT
-REVIEW of the findings book at the GENESIS gate (a checklist item, not a new gate) then
-CONFIRMS strong-grade dossiers — if the review has to complete our work, that is itself a
-process defect. Refuted data is never deleted: row + dossier live in the annex permanently.
-The dossier retrofit is DONE (fixtures/refutation_dossiers.json): all three findings
-graded at the top two levels — FR_6_1_0_6 REFUTED-DATA-INTERNAL, FR_7_1_2_12
-REFUTED-CONVENTION-ROBUST, the GH pairing-misprint REFUTED-DATA-INTERNAL; the
-convention-sweep station and the dossier emitter live in the refutation path.
+**REFUTATION EPISTEMICS (the lead's safeguard, 2026-07-22; clarified
+2026-07-26):** THE PRIOR (lead's calibration): external DBs are HIGHLY reliable
+— beyond a limited number of often-obvious typos, their confidence is very
+high. Therefore on ANY mismatch the FIRST hypothesis is OUR-SIDE error (source
+acquisition / parse / convention / normalization / entity resolution /
+recognition / solver / checker — our caught false-negative FR_7_1_2_11 is the
+standing proof), and the self-suspicion checklist runs to exhaustion with
+recorded artifacts BEFORE a refutation may even be drafted. Missing fields,
+parse or recognition failure, bounded search misses and disagreement under one
+mapping are never external-error verdicts.
+
+Refuting external data remains our HEAVIEST claim class. Every refutation
+carries a machine-generated DOSSIER binding the pinned bytes and source-local
+record, the exact field or relation under judgment, the source's actual claim,
+the applicable theorem, all substituted exact values, an independently
+replayed nonzero residual/contradiction certificate, source parsing and
+entity-mapping certificates, the complete relevant convention variants, and
+passing controls. The claim scope is no broader than those bytes, that version,
+that record and that field/relation; one bad row never licenses “this database
+is wrong.” The structural and release-admission contract is
+`prototype/schemas/external_error_dossier_v2.schema.json` plus
+`prototype/external_error_dossier.py`.
+
+The TYPO SIGNATURE — one value, pairing, export slip or upstream generator slip
+replicated over a family — is strong causal evidence, not a logical
+prerequisite. A systematic defect may be claimed when a theorem-level
+contradiction survives the same complete procedure and an independent
+implementation. Diffuse unexplained disagreement defaults to
+`DISPUTED_UNRESOLVED`, even when we cannot find our bug. The confidence ladder
+is: `REFUTED-DATA-INTERNAL` (a convention-independent contradiction) or
+`REFUTED-THEOREM-REPLAYED` (a specified theorem fails exactly under every
+admissible mapping and an independent replayer) >
+`REFUTED-CONVENTION-ROBUST` (legacy strong grade, to migrate into one of the
+first two with explicit theorem/replay fields) > `REFUTED-AS-PARSED` (not a
+refutation verdict at all). Whatever cannot reach a strong grade is
+machine-classified unresolved. The escalation ladder is PART OF THE REFUTATION
+PATH, executed at judgment time, not deferred work. HUMAN EXPERT REVIEW at the
+GENESIS gate confirms or rejects a complete strong dossier; if review must
+supply missing proof, the dossier is incomplete. Refuted data is never
+deleted: source row plus dossier remain in the validation annex permanently.
+The historical v1 dossier retrofit exists
+(`prototype/fixtures/refutation_dossiers.json`): FR_6_1_0_6 and the GH pairing finding
+carry data-internal arguments, while FR_7_1_2_12 carries the legacy
+`REFUTED-CONVENTION-ROBUST` grade. Before any of these findings is a current
+release claim, the dossier writer/schema must migrate them to the clarified
+contract, bind source versions and exact theorem/replay fields mechanically,
+and re-adjudicate them. Historical prose does not grandfather a refutation.
 
 **Enforcement — the NO-LEAK audit (`prototype/coverage_audit.py`):** every tracked set must
 partition into DEFINITIVE + NAMED-DEFERRED with zero third-state items; the audit is RED until
@@ -182,8 +233,9 @@ bias defenses, proposal P-ladder and search engine, contracts plan) +
 [design/lattice-verifiables.md](design/lattice-verifiables.md) (data inventory; the
 modular-data-level bar).
 
-Shape: the two CALIBRATION pillars — Levin–Wen factory from OUR certified F-data
-(achiral: exact Z(C) answers) and the bosonic-FQH pseudopotential family (chiral:
+Shape: the two CALIBRATION pillars — Levin–Wen factory from our certified
+compatible-unitary spherical F-data (achiral: exact Z(C) answers) and the
+bosonic-FQH pseudopotential family (chiral:
 Laughlin-boson → SU(2)_2 → SU(2)_3 ⊃ Fibonacci) — calibrate the measurement machinery;
 **exactly-solvable models are calibration objects, never search targets (the lead's
 ruling, 2026-07-23)** *[refined 2026-07-24: the "never" binds NEW-framework searches;
@@ -201,8 +253,12 @@ canon; correspondence edges are DB content. Contract discipline: the model-profi
 registry (statistics-agnostic envelope + `qudit@v2` + `orbital@v1`) with
 numerics-plan / extraction / correspondence @v1 siblings.
 
-**Final-goal canon (rulings of 2026-07-24, owner realization-protocol.md §1b):**
-REALIZATION COMPLETENESS relative to the catalogue — per entry, (a) a certified
+**Final-goal canon (rulings of 2026-07-24, unitary input scope reconciled with
+ADR 0013 on 2026-07-26; owner realization-protocol.md §1b):**
+REALIZATION COMPLETENESS relative to the released realization profile. The
+current Hermitian gapped-model profile applies to compatible-unitary entries;
+non-unitary mathematical entries remain explicitly theory-only rather than
+silently receiving LW/WW models. Per realization-eligible entry, deliver (a) a certified
 realization at a named tier (LW/QD | Majorana | **Walker-Wang-boundary** [ADMITTED as
 a distinct tier: bulk-exact + boundary-measured two-segment certificate; a finite slab
 has net c = 0, so no upgrade to standalone — the tier stays separate forever] |
@@ -234,13 +290,15 @@ stated generally for this.
 
 | Item | Status |
 |---|---|
-| Mechanization (no human/LLM in the data path, incl. transfer; logs never data carriers) | ✅ operative; log-bridge retirement pending |
+| Mechanized canonical data path (only committed writers/verifiers mutate canon; untrusted human/AI proposals remain outside guarded trees; logs never data carriers) | ✅ operative; log-bridge retirement pending |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
 | Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
-| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅ storage/event machinery. F-spine canon remains valid. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Current canonical audit: all 18 historical NOCAT rows have definitive proof admission under `autotqft-rules@0.2`; 98/297 spines are current and 199 are named-deferred; entry membership is 387 definitive + 4848 named-deferred + 325 unaccounted out of 5560. `coverage_audit` therefore remains intentionally RED with 325 leaks, all in spine membership. The previous 1012/5235 and GREEN metrics are historical only. The committed source manifest is also historical v1 and must be regenerated under the all-source content-pin contract |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅ storage/event machinery. F-spine canon remains valid. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Current canonical audit: all 18 historical NOCAT rows have definitive proof admission under `autotqft-rules@0.2`; 98/297 spines are current and 199 are named-deferred; entry membership is 387 definitive + 4848 named-deferred + 325 unaccounted out of 5560. `coverage_audit` therefore remains intentionally RED with 325 leaks, all in spine membership. The previous 1012/5235 and GREEN metrics are historical only. The committed `sources-manifest@v3` now pins all three local snapshots and the Kac query/generator/backend/capture chain; online authenticity, lossless source-local inventories and exact entity resolution remain open I.b obligations |
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |
+| Main-agent control | ⏳ current agent system is a FIFO execution kernel; `T-MAIN-AGENT` must land the constrained action contract and guarded strategic controller before autonomous theory closure |
+| Specialized AI theory proposer | 🧪 open method decision, not an assumed role; `T-AI-PROPOSE` compares main-agent direct proposal, on-demand delegation, and specialized workers across direct-data/structured-ansatz/constructor representations |
 | Remote/cluster execution (registered 2026-07-22, after the OOM crash showed one machine's ceiling) | 📐 design due BEFORE step 8: the ten parallel rules apply verbatim (scheduler limits REPLACE the local watchdog; walltime = budgets; snapshots/resume/single-writer port as-is); the certificate architecture makes the cluster UNTRUSTED COMPUTE (everything remote is a proposal, replayed locally); control plane = the local agent orchestrating over SSH (submit/poll/harvest), never touching data content — the mechanization red line unchanged |
 | Licensing (engine GPL-forced / trust-face MIT / DB CC-BY) | decided in layers; EXECUTES before repo-public or the first external contribution |
 
@@ -262,11 +320,18 @@ autonomy**, both components mechanically measured —
   event classification; the only human events are the two constitutional gates).
 - **Realization lane (Track R, activates at the Track-T DONE gate):** ceiling = the
   released INSTRUMENT/CONSTRUCTOR library (RV-ladder tiers, calibrated extractors,
-  tier constructors LW/QD | Majorana | WW-boundary | generic); an entry's reachable
-  state = one of the three completeness outcomes (certified-tier realization |
+  tier constructors LW/QD | Majorana | WW-boundary | generic) together with the
+  released realization-profile registry. A theory entry first receives a
+  mechanical profile-applicability result. Each eligible entry's reachable
+  state is one of the three completeness outcomes (certified-tier realization |
   theorem-backed obstruction certificate | NAMED-DEFERRED with a mechanical reason).
-  SATURATION = every entry in one of the three states at the current instrument
-  ceiling, zero third-state. AUTONOMY = the same two gates; measurement campaigns
+  An ineligible entry (currently, a non-unitary category under the Hermitian
+  gapped-model profile) must carry a typed applicability outcome with the exact
+  reason and is not a failed search; `OUT_OF_REALIZATION_PROFILE` is the
+  proposed contract token, not yet a released schema value. SATURATION = every theory entry has a
+  terminal applicability result and every eligible entry is in one of the
+  three outcome states at the current instrument ceiling, with zero untyped
+  residue. AUTONOMY = the same two gates; measurement campaigns
   are machine-run end to end. The rate-limiter statement generalizes: the
   realization lane's limiter is the instrument/constructor library, never compute.
 
@@ -278,8 +343,10 @@ events, in the master order (theory lane first).
 ## 4. The problem register (identified during development; every item named, none unknown)
 
 **Science/capability walls** (window-relative, honest lanes carry them):
-W1 Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10, FR_5_1_2_4; FR_7_1_2_12 de-listed —
-refuted CONVENTION-ROBUST; the production rank-6/7 wall tail — 75 quarantined rings — is the
+W1 Groebner-timeout rings (FR_4_1_0_6, FR_5_1_0_6/7/10,
+FR_5_1_2_4, and the blind N-only obligation for FR_7_1_2_12; its historical
+external-data mismatch cannot de-list the ring before v2 re-adjudication and
+does not prove that the ring has no categorification); the production rank-6/7 wall tail — 75 quarantined rings — is the
 same wall class) — **knife state 2026-07-24 (ledger T-ASYS4 seq 73-87)**: the PRESOLVE knife
 LANDED (solitary-linear + unit-monomial binomial elimination localized at the 1x1-block
 units, cheap-first threshold ladder, budget stop, target-size gate; exact, bijective,
@@ -349,17 +416,50 @@ Authoritative theory order:
 2. ✅ Completed: implement/replay the full-ideal surviving child-chart route, constructed exact
    survivor, and explicit cross-chart membership quotient;
 3. replace the governed positive-strata fixture;
-4. close multiplicity-free braiding completeness (field homes, squarefree replay, strict joint
+4. close `T-ASYS4`, then land the required main-agent controller:
+   `main-agent-action@v1`, typed eligible state, guarded action nomination,
+   frozen-run/source/coverage checks, deterministic fallback, recorded
+   decisions, and bounded delegation. The existing creation-order FIFO loop is
+   the execution kernel, not completion of this item;
+5. close multiplicity-free braiding completeness (field homes, squarefree replay, strict joint
    quotient) and validate the corrected R-spine mint;
-5. implement compatible-unitary evidence and the approved fusion-parent
+6. implement compatible-unitary evidence and the approved fusion-parent
    pivotal/spherical plus braided-parent balanced/ribbon refinement profiles;
-6. land durable L0 exhaustion artifacts, replay ranks 1--7, then enumerate ranks 8--9;
-7. run the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, then
+7. freeze the symmetry-coordinate producer and realization-seed contracts; land
+   a production-blind exact `A1` pilot through complete replayed `F/R`.
+   Exact root-data `N/S/T` generalization may proceed in parallel, but no
+   partial modular data is promoted to a full category and Track-R
+   adjudication remains frozen;
+8. run the factorized AI-proposal experiment under the frozen verifier and
+   source firewall: mechanical-only, main-agent-direct, on-demand worker, and
+   specialized worker, with proposal placement separated from direct-data,
+   structured-ansatz, and restricted-constructor representations. Hold
+   whole-system information, tools and total compute constant, count
+   coordination cost, and include a main-agent-only extra-sampling control.
+   Resolve whether a permanent topology-proposer profile is warranted; either
+   answer is acceptable, and no arm contributes a negative or completeness
+   claim;
+9. land durable category-coordinate L0 exhaustion artifacts, replay ranks
+   1--7, then enumerate ranks 8--9;
+10. run the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, then
    complete D3 in the corrected order through `equivalence@v2`, bounded
-   multiplicity-ring enumeration, external-slice re-close, and higher-cap discovery windows;
-8. complete pinned external source enumeration and object-level entity resolution;
-9. remint the final spine, freeze the full snapshot, and execute #45 as a layered clean-room
-   regeneration.
+   multiplicity-ring enumeration, external-slice re-close, higher-cap discovery
+   windows, and higher-Lie-type symmetry-coordinate `F/R`;
+11. losslessly enumerate every record in the pinned snapshots/versioned query
+   manifests of all three external databases, without claiming to exhaust any
+   source's unqueried capability or backfilling absent fields, and close
+   object-level entity resolution; retain the two-online-database subset as a
+   view, and grade Kac/common-mode corroboration separately without removing
+   Kac membership;
+12. close `T-KB-CHAR`: migrate external-source family/fingerprint tags to the
+   annex, regenerate internal construction edges independently, type every
+   intrinsic/refinement/derived claim to its actual subject, and eliminate
+   opaque catch-all fields from the released schema;
+13. remint the final spine, freeze the full snapshot, and execute #45 as a layered clean-room
+   regeneration. At this frozen final-validation stage, relax or disable the
+   development-time 8 GiB pressure envelope by default; retain telemetry and
+   host-safety controls while prioritizing prompt completion of the unchanged
+   exact validation contract.
 
 Lean (I.i) proceeds in parallel as grades allow; it cannot substitute for any missing quantified
 coverage above.

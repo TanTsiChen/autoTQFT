@@ -7,16 +7,18 @@ topological data, lattice proposals and numerical evidence. The v1 deliverable
 bar is a certified-complete classification catalogue
 ([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md)).
 
-The project begins from a deliberately theory-first direction:
+The project begins from a deliberately theory-first direction with two
+required discovery coordinates:
 
 ```text
-candidate fusion rules
-  -> exact categorical consistency or obstruction
-  -> exact categorical and topological data
-  -> typed TQFT construction
-  -> lattice-model proposals
-  -> reproducible numerical evidence
-  -> queryable scientific record
+category-coordinate finite-window enumeration ----\
+                                                    -> exact categorical consistency or obstruction
+symmetry-coordinate construction families --------/
+                                                    -> exact categorical and topological data
+                                                    -> typed TQFT construction
+                                                    -> lattice-model proposals
+                                                    -> reproducible numerical evidence
+                                                    -> queryable scientific record
 ```
 
 A later major version may connect this chain to material proposals. Material
@@ -24,8 +26,17 @@ search is not part of the current implementation.
 
 ## Scientific boundaries
 
-- Candidate generators may be exhaustive, heuristic, numerical, human-guided
-  or AI-assisted. Their output is a proposal, not a verdict.
+- Proposal methods may be exhaustive, constructive, heuristic, numerical,
+  human-guided, or AI-generated. One main agent is intended to control the
+  search through a constrained action surface; exact checkers and committed
+  writers, not that agent, control scientific admission and canonical state.
+  Deterministic enumeration and construction retain the completeness
+  obligations; a heuristic proposal contributes positives but no negative or
+  coverage claim.
+- Category-coordinate rank/multiplicity enumeration and symmetry-coordinate
+  family construction are both required production lanes. Their global-window
+  and family-manifest coverage claims remain distinct and merge only through
+  exact equivalence.
 - Exact mathematical claims require exact, replayable verification. Lean 4 is
   the intended highest assurance layer; symbolic packages may help construct
   witnesses but do not gain authority merely by producing them.
@@ -37,8 +48,12 @@ search is not part of the current implementation.
 - Lattice calculations provide numerical evidence, not an exact proof of a
   thermodynamic phase. Hamiltonian conformance, numerical runs and analyses are
   recorded separately.
-- LLMs may propose, critique and explain at any scale that is scientifically
-  useful. They do not issue authoritative scientific results.
+- LLMs may serve as the main planner, propose or critique candidates, and
+  assist engineering. Whether a permanent specialized topological-data
+  proposer subagent is useful remains an experiment, not an architectural
+  premise. During a frozen campaign they cannot alter the verifier or advance
+  canonical state, and they never issue authoritative scientific results. See
+  [the agentic-control design](docs/design/agentic-theory-control-and-proposal-experiments.md).
 - The durable object is the scientific record: claims, evidence, provenance,
   versions and history remain available even when current views change.
 

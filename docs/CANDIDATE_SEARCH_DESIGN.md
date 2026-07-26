@@ -2,8 +2,9 @@
 
 **Audience:** scientific search designers, verifier authors and reviewers
 **Status:** draft design hypothesis; no search engine had been selected at drafting —
-technology selection since DECIDED 2026-07-20 (mechanical core; generative runtime
-proposals rejected; see the superseding-framing note below)
+the completeness-bearing cores are now mechanical, while runtime AI proposal
+and its placement remain controlled experiments (see the superseding-framing
+note below)
 **Purpose:** define the authority boundary and first experiments for candidate search
 
 ## Decision
@@ -26,20 +27,32 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > coupled system — the verifier's localized residue is the search's fitness) and
 > [ADR 0008](decisions/0008-layered-search-tooling-assurance.md) (the **layered**
 > search L0 enumerate fusion rings → L1 categorify → L2 braid → L3 invariant index,
-> with three entry points; the tooling ladder; reproduce existing low-rank databases
-> before novelty). The "two proposal lanes" below (direct enumeration vs.
-> generator-program evolution) are an implementation choice *within L0*, not the
-> top-level architecture. Read this note's specifics through ADR 0007/0008.
-> Technology selection DECIDED 2026-07-20: mechanical core (canonical-form backtracking + proof-carrying construction library); LLM at the rule-evolution gate only; generative runtime proposals rejected — see `docs/design/ring-enumerator.md`.
+> with typed entry points; the tooling ladder; reproduce existing low-rank
+> databases before novelty). [ADR 0019](decisions/0019-dual-discovery-coordinates-and-symmetry-lineage.md)
+> now fixes the top-level production topology: category-coordinate L0 and
+> symmetry-coordinate construction are two mandatory, independently certified
+> search coordinates. The historical "two proposal lanes" below meant direct
+> enumeration versus runtime generator-program evolution and is not that
+> architecture. Canonical-form backtracking and a versioned proof-carrying
+> construction library own completeness. Heuristic runtime AI proposals may
+> add independently verified positives but never exclusions or coverage. The
+> system requires main-agent control, while direct main-agent proposal versus
+> delegation to a specialized topology worker remains an experiment. See
+> `docs/design/ring-enumerator.md`,
+> `docs/design/symmetry-native-proposal-lane.md`, and
+> `docs/design/agentic-theory-control-and-proposal-experiments.md`.
 
-*[Superseded by the 2026-07-20 technology decision (note above): the
-generator-program lane and its controlled comparison are retired; the T0
-nomenclature is historical; enumeration campaigns already run R1-R7.]*
+*[Historical protocol: the exact T0 experiment below was never the production
+topology and its nomenclature is obsolete; category-coordinate enumeration
+campaigns already run R1-R7. Generator-program, structured-ansatz, and direct
+data proposal have been reopened only as heuristic experimental
+representations under the newer agentic-control design. They do not replace
+the required symmetry-coordinate construction lane.]*
 
-The first search experiment will begin only after T0 and the first exact
-fusion-rule/based-ring verifier slice work end to end. It will compare bounded
-direct enumeration with a restricted generator-program lane while holding the
-canonical input and exact verifier fixed.
+The current experiment follows the factorized placement-by-representation
+protocol in the agentic-control design. It holds the canonical input and exact
+verifier fixed and separately compares mechanical generation, main-agent
+direct proposal, on-demand delegation, and specialized proposal.
 
 The central boundaries are:
 
@@ -117,7 +130,9 @@ checks does not create a graded probability of mathematical consistency.
 The versioned exact verifier alone produces profile-scoped proof, refutation or
 unresolved outcomes. Search code cannot modify the verifier, canonicalizer,
 predicate definitions, acceptance profile or reference expectations used to
-judge its own proposals.
+judge its own proposals during a frozen campaign. Development-time changes
+invalidate that campaign identity and enter the ordinary rule-evolution gate
+before a new campaign starts.
 
 ### Scientific archive and operational population
 
@@ -147,8 +162,9 @@ coverage certificate.
 
 ### Generator-program lane
 
-*[Superseded by the 2026-07-20 technology decision (note above): the
-generator-program lane is retired; enumeration campaigns already run R1-R7.]*
+*[Current status: this is a possible heuristic proposal representation, not a
+completeness-bearing production coordinate. Any permanent role awaits the
+controlled experiment in the agentic-control design.]*
 
 A restricted program produces candidate objects or witness ansatzes from typed
 inputs. The evolved surface should be a declared, isolated and scientifically
@@ -162,9 +178,9 @@ quantifier and exact proof.
 
 ## First controlled experiment
 
-*[Superseded by the 2026-07-20 technology decision (note above): the controlled
-comparison between the lanes is retired with the generator-program lane; the T0
-nomenclature is historical; enumeration campaigns already run R1-R7.]*
+*[Historical experiment sketch: superseded by the factorized
+placement-by-representation experiment in the agentic-control design. The
+metrics and authority boundaries below remain useful.]*
 
 After T0 and the based-ring checker are available, run both lanes against the
 same candidate schema, exact predicates and declared resource envelope.
@@ -190,9 +206,10 @@ record as described in [Benchmark strategy](BENCHMARK_STRATEGY.md).
 
 ## Generated-code boundary
 
-*[Superseded by the 2026-07-20 technology decision (note above): generative
-runtime proposals were rejected, so no generated-code lane will run; the boundary
-below stands as the historical design position.]*
+*[Current status: restricted generated programs remain an experimental
+proposal representation. They have no production or completeness role unless
+reviewed and promoted as deterministic construction machinery through rule
+evolution. The safety boundary below remains active.]*
 
 Generated code is outside the exact trusted computing base. Before this lane
 executes arbitrary generated code, the project must define restricted inputs

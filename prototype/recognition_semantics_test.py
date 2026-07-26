@@ -11,6 +11,7 @@ import db_roundtrip_julia as RJ
 import db_verify_julia as DVJ
 import gen_kac_reference as GKR
 import gen_sources_manifest as GSM
+import gen_verifier_report as GVR
 import kac_peterson as KP
 import kb_ingest as KI
 import st_intake as STI
@@ -20,6 +21,8 @@ import verify_db_roundtrip as RT
 import json
 import os
 import tempfile
+import zipfile
+from unittest import mock
 
 
 def main():
@@ -305,35 +308,120 @@ def main():
         assert not empty_crosscheck["source_projection_complete"]
         assert not empty_crosscheck["scientific_pass"]
 
-    # A T fingerprint is not an object-identity key. The finite Kac sweep must
-    # retain every source-local WZW object and only annotate signature
-    # collisions. Any unparseable sweep point prevents artifact production.
-    def two_coincident_kac_rows(_t, _r, level):
-        c = 1.0 if level == 1 else 1.5
-        return c, [GKR.sympy.Rational(0), GKR.sympy.Rational(1, 4)], [1.0, 1.0]
+    # A T fingerprint is not an object-identity key. Kac source capture retains
+    # every query point and only what the source printed. Exact c/T and
+    # fingerprint coincidences appear only in the separately linked
+    # validation-derived artifact.
+    def two_coincident_kac_rows(_kind, _rank, level, include_full_data):
+        c_token = (
+            "1.000000000000000"
+            if level == 1 else "1.500000000000000")
+        transcript = (
+            "Algebra A 1 %d\r\n"
+            "CFT A1 level %d; 2 primaries (2 simple currents)\r\n"
+            "> Display\r\n"
+            " L.  Grnd.  Weights     Wts. \r\n"
+            "  0  (0,1)  0.0000000   0    \r\n"
+            "  1  (1,0)  0.2500000   1/4  \r\n" %
+            (level, level))
+        if include_full_data:
+            transcript += (
+                "> S\r\n"
+                "S(0,0) =      0.70710678 \r\n"
+                "S(0,1) =      0.70710678 \r\n"
+                "S(1,1) =     -0.70710678 \r\n"
+                "> Fusion\r\n"
+                "(0) x (0) =  (0) \r\n"
+                "(0) x (1) =  (1) \r\n"
+                "(1) x (1) =  (0) \r\n")
+        transcript += (
+            "> Browse Central charge\r\n"
+            "Central charge              %s\r\n"
+            "> Quit\r\n" % c_token)
+        return GKR.KAC.parse_source_output(
+            transcript, include_full_data=include_full_data)
 
-    kac_doc = GKR._build_reference(
-        modular_data=two_coincident_kac_rows,
+    kac_source = GKR._build_source_capture(
+        capture=two_coincident_kac_rows,
         types_ranks={"A": [1]}, levels=[1, 2], max_primaries=9)
-    assert len(kac_doc["source_enumeration"]) == 2
-    assert len(kac_doc["entries"]) == 2
-    assert [entry["source_id"] for entry in kac_doc["entries"]] == [
-        "KAC:SU(2)_1", "KAC:SU(2)_2"]
-    assert kac_doc["sweep"]["counts"] == {"ADMITTED": 2}
-    assert kac_doc["twist_fingerprint_coincidences"][0][
-        "source_ids"] == ["KAC:SU(2)_1", "KAC:SU(2)_2"]
+    assert kac_source["schema"] == "KacSourceCapture@v1"
+    assert kac_source["artifact_layer"] == "external_source_capture"
+    assert len(kac_source["records"]) == 2
+    assert kac_source["capture_summary"]["record_status_counts"] == {
+        "SOURCE_CAPTURE_COMPLETE": 2}
+    assert kac_source["query_contract"] == {
+        "capability_boundary": False,
+        "id": "parameterized-nonproduction-query",
+        "manifest_sha256": None,
+        "path": None,
+        "schema": "kac-query-manifest@v1",
+        "source_membership_boundary": False,
+    }
+    source_blob = json.dumps(kac_source)
+    assert "central_charge_exact" not in source_blob
+    assert "quantum_dimensions_from_printed_s" not in source_blob
 
-    def incomplete_kac_row(_t, _r, _level):
-        return None, None, None
+    kac_derived = GKR._build_validation_derived(kac_source)
+    assert kac_derived["schema"] == "KacValidationDerived@v1"
+    assert kac_derived["artifact_layer"] == "validation_derived"
+    assert len(kac_derived["entries"]) == 2
+    assert [entry["source_record_id"] for entry in kac_derived["entries"]] == [
+        "KAC:parameterized-nonproduction-query:A:1:1",
+        "KAC:parameterized-nonproduction-query:A:1:2",
+    ]
+    assert kac_derived["twist_fingerprint_coincidences"][0][
+        "source_record_ids"] == [
+            "KAC:parameterized-nonproduction-query:A:1:1",
+            "KAC:parameterized-nonproduction-query:A:1:2",
+        ]
+    compatible_decimal = GKR._printed_decimal_comparison(
+        "13.090909090909092", GKR.Fraction(144, 11))
+    assert compatible_decimal["status"] == (
+        "SOURCE_DECIMAL_NUMERICALLY_COMPATIBLE")
+    assert "error verdict" in compatible_decimal["claim_scope"]
+    incompatible_decimal = GKR._printed_decimal_comparison(
+        "13.3", GKR.Fraction(144, 11))
+    assert incompatible_decimal["status"] == (
+        "SOURCE_DERIVED_DISAGREEMENT_REQUIRES_REVIEW")
 
+    leaked_source = json.loads(json.dumps(kac_source))
+    leaked_source["records"][0]["central_charge_exact"] = "1"
     try:
-        GKR._build_reference(
-            modular_data=incomplete_kac_row,
-            types_ranks={"A": [1]}, levels=[1], max_primaries=9)
-    except RuntimeError as exc:
-        assert "artifact not written" in str(exc)
+        GKR._validate_source_capture(leaked_source)
+    except ValueError as exc:
+        assert "leaked" in str(exc)
     else:
-        raise AssertionError("incomplete Kac sweep was admitted")
+        raise AssertionError(
+            "validation-derived exact value was admitted as a source field")
+    assert GKR.QUERY_MANIFEST["capability_boundary"] is False
+    assert sum(
+        len(ranks) * len(GKR.LEVELS)
+        for ranks in GKR.TYPES_RANKS.values()) == 168
+
+    def incomplete_kac_row(_kind, _rank, _level, _include_full_data):
+        return GKR.KAC.parse_source_output(
+            None, include_full_data=False)
+
+    incomplete_source = GKR._build_source_capture(
+        capture=incomplete_kac_row,
+        types_ranks={"A": [1]}, levels=[1], max_primaries=9)
+    assert incomplete_source["capture_summary"][
+        "query_projection_complete"] is True
+    assert incomplete_source["capture_summary"]["capture_terminal"] is False
+    assert incomplete_source["records"][0]["record_status"] == (
+        GKR.KAC.SOURCE_CALL_FAILED)
+    incomplete_derived = GKR._build_validation_derived(incomplete_source)
+    assert incomplete_derived["entries"] == []
+    assert incomplete_derived["unresolved_source_records"] == [{
+        "source_record_id":
+            "KAC:parameterized-nonproduction-query:A:1:1",
+        "status": "SOURCE_METADATA_UNRESOLVED",
+        "field_states": {
+            "header": GKR.KAC.SOURCE_CALL_FAILED,
+            "display": GKR.KAC.SOURCE_CALL_FAILED,
+            "central_charge": GKR.KAC.SOURCE_CALL_FAILED,
+        },
+    }]
 
     historical_kac = {
         "schema": "KacReference@v0",
@@ -342,25 +430,20 @@ def main():
             "central_charge": 1.5,
         }],
     }
-    upgraded_kac = GKR._upgrade_v0_document(historical_kac)
-    assert upgraded_kac["entries"][0]["central_charge"] == "3/2"
+    legacy_audit = GKR._audit_legacy_v0_document(historical_kac)
+    assert legacy_audit["historical_artifact_class"] == (
+        "MIXED_LAYER_NOT_SOURCE_CAPTURE")
+    assert legacy_audit["mutation_performed"] is False
+    assert legacy_audit["all_affine_formula_checks_agree"] is True
     assert historical_kac["entries"][0]["central_charge"] == 1.5
     wrong_kac = json.loads(json.dumps(historical_kac))
     wrong_kac["entries"][0]["central_charge"] = 1.6
-    try:
-        GKR._upgrade_v0_document(wrong_kac)
-    except ValueError as exc:
-        assert "disagrees" in str(exc)
-    else:
-        raise AssertionError("incorrect historical central charge was upgraded")
+    wrong_audit = GKR._audit_legacy_v0_document(wrong_kac)
+    assert wrong_audit["all_affine_formula_checks_agree"] is False
     wrong_exact_kac = json.loads(json.dumps(historical_kac))
     wrong_exact_kac["entries"][0]["central_charge"] = "15000000001/10000000000"
-    try:
-        GKR._upgrade_v0_document(wrong_exact_kac)
-    except ValueError as exc:
-        assert "disagrees" in str(exc)
-    else:
-        raise AssertionError("incorrect exact central charge was upgraded")
+    wrong_exact_audit = GKR._audit_legacy_v0_document(wrong_exact_kac)
+    assert wrong_exact_audit["all_affine_formula_checks_agree"] is False
 
     fp = (GKR.Fraction(0), GKR.Fraction(1, 4))
     coincident_kac_sources = {
@@ -382,9 +465,10 @@ def main():
         coincident_kac_sources[fp], 2.0, (1.0, 2.0))
     assert assessed["compatible_source_ids"] == ["KAC:second"]
 
-    # The validation-source manifest is an all-source pin. It binds actual
-    # AnyonWiki bytes in addition to git HEAD and refuses partial regeneration
-    # before touching the committed manifest.
+    # The validation-source manifest pins all three local snapshots without
+    # claiming that local presence closes online authenticity, source-row
+    # inventory, or object-level entity resolution. Every regular source file
+    # is represented, including packaged AnyonWiki bytes and GHY miss logs.
     with tempfile.TemporaryDirectory() as td:
         aw = os.path.join(td, "aw")
         aw_ring = os.path.join(
@@ -394,30 +478,199 @@ def main():
         os.makedirs(gh)
         with open(os.path.join(aw_ring, "qdims.csv"), "w") as fh:
             fh.write("1,1\n")
+        with open(os.path.join(aw_ring, "source-copy.zip"), "wb") as fh:
+            fh.write(b"packaged-source")
         with open(os.path.join(gh, "source.std"), "w") as fh:
             fh.write("source\n")
+        with open(os.path.join(gh, "_misses.log"), "w") as fh:
+            fh.write("missing-source-row\n")
+        aw_clone = os.path.join(td, "aw-at-another-absolute-path")
+        aw_clone_ring = os.path.join(
+            aw_clone, "data", "FusionRings", "FR_1_1_0_1")
+        os.makedirs(aw_clone_ring)
+        with open(os.path.join(aw_clone_ring, "qdims.csv"), "w") as fh:
+            fh.write("1,1\n")
+        with open(os.path.join(aw_clone_ring, "source-copy.zip"), "wb") as fh:
+            fh.write(b"packaged-source")
+        aw_tree_identity = GSM._tree_sha(os.path.join(aw, "data"))
+        assert aw_tree_identity[0] == (
+            "a547606aeff4cecc4642386cdb4ef65b35b3032858e90b84c3cacfbc20b333a0")
+        assert aw_tree_identity == GSM._tree_sha(
+            os.path.join(aw_clone, "data"))
+        os.utime(os.path.join(aw_ring, "qdims.csv"), (1, 1))
+        os.chmod(os.path.join(aw_ring, "qdims.csv"), 0o600)
+        assert GSM._tree_sha(os.path.join(aw, "data")) == aw_tree_identity
+        empty_source_record = os.path.join(
+            aw, "data", "FusionRings", "FR_EMPTY_TEST")
+        os.makedirs(empty_source_record)
+        assert GSM._tree_sha(os.path.join(aw, "data")) != aw_tree_identity
+        os.rmdir(empty_source_record)
+        assert GSM._tree_sha(os.path.join(aw, "data")) == aw_tree_identity
+        symlink_path = os.path.join(aw_ring, "machine-local-link")
+        try:
+            os.symlink(os.path.join(aw_ring, "qdims.csv"), symlink_path)
+            try:
+                GSM._tree_sha(os.path.join(aw, "data"))
+            except RuntimeError as exc:
+                assert "symbolic links" in str(exc)
+            else:
+                raise AssertionError("machine-local symlink entered source identity")
+        finally:
+            if os.path.lexists(symlink_path):
+                os.unlink(symlink_path)
         kac_bin = os.path.join(td, "kac")
         with open(kac_bin, "wb") as fh:
             fh.write(b"kac-test-binary")
+        kac_archive = os.path.join(td, "Kac8.zip")
+        with zipfile.ZipFile(kac_archive, "w") as archive:
+            archive.writestr("Kac8", b"kac-test-binary")
+        kac_source_path = os.path.join(td, "kac_source_capture.json")
+        kac_derived_path = os.path.join(
+            td, "kac_validation_derived.json")
+        kac_legacy_path = os.path.join(td, "kac_reference.json")
+        with open(kac_source_path, "w") as fh:
+            json.dump(kac_source, fh)
+        with open(kac_derived_path, "w") as fh:
+            json.dump(kac_derived, fh)
+        with open(kac_legacy_path, "w") as fh:
+            json.dump(historical_kac, fh)
 
         source_manifest = GSM._build_manifest(
-            aw, gh, kac_bin, git_head_reader=lambda _root: "a" * 40)
-        assert source_manifest["source_set_complete"] is True
+            aw, gh, kac_bin, kac_archive,
+            git_head_reader=lambda _root: "a" * 40,
+            kac_source_capture_path=kac_source_path,
+            kac_validation_derived_path=kac_derived_path,
+            kac_legacy_reference_path=kac_legacy_path)
+        assert source_manifest["local_snapshot_presence_complete"] is True
+        assert source_manifest["content_hash_contract"][
+            "migration_rule"].startswith("Copy the same snapshot bytes")
+        assert source_manifest["content_hash_contract"][
+            "tree_identity_algorithm"] == "autotqft-tree-sha256-nul@v1"
+        assert source_manifest["external_union_inventory_status"].startswith(
+            "INCOMPLETE:")
         assert set(source_manifest["sources"]) == {
             "anyonwiki", "gannon_hoehn", "kac"}
+        assert source_manifest["source_roles"] == {
+            "external_database_membership_sources": [
+                "anyonwiki", "gannon_hoehn", "kac"],
+            "online_external_databases": [
+                "anyonwiki", "gannon_hoehn"],
+            "local_generated_external_databases": ["kac"],
+            "union_semantics": (
+                "All three source-local record sets enter the versioned "
+                "object-level union. Exact entity resolution determines "
+                "duplicates; common-mode provenance changes corroboration "
+                "independence, not membership."),
+        }
         assert source_manifest["sources"]["anyonwiki"][
             "n_fusion_ring_directories"] == 1
         assert source_manifest["sources"]["anyonwiki"][
-            "n_hashed_files"] == 1
+            "tree_root_contract"]["id"] == "anyonwiki-data-root@v1"
+        assert source_manifest["sources"]["anyonwiki"][
+            "n_hashed_files"] == 2
+        assert source_manifest["sources"]["anyonwiki"][
+            "file_suffix_counts"] == {".csv": 1, ".zip": 1}
+        assert source_manifest["sources"]["gannon_hoehn"][
+            "file_suffix_counts"] == {".log": 1, ".std": 1}
+        assert source_manifest["sources"]["gannon_hoehn"][
+            "tree_root_contract"]["id"] == (
+                "gannon-hoehn-snapshot-root@v1")
+        assert source_manifest["sources"]["kac"][
+            "archive_member_sha256"] == source_manifest["sources"]["kac"][
+                "pristine_binary_sha256"]
+        assert set(source_manifest["sources"]["kac"][
+            "capture_implementation"]) == {"generator", "backend", "role"}
+        assert source_manifest["sources"]["kac"][
+            "capture_implementation"]["generator"]["path"] == (
+                "prototype/gen_kac_reference.py")
+        assert source_manifest["sources"]["kac"][
+            "capture_implementation"]["backend"]["path"] == (
+                "prototype/kac_backend.py")
+        assert len(source_manifest["sources"]["kac"][
+            "capture_implementation"]["backend"]["sha256"]) == 64
+        assert source_manifest["sources"]["kac"][
+            "source_capture_snapshot"]["artifact_layer"] == (
+                "external_source_capture")
+        assert source_manifest["sources"]["kac"][
+            "validation_derived_snapshot"]["artifact_layer"] == (
+                "validation_derived")
+        assert source_manifest["sources"]["kac"][
+            "historical_mixed_layer_reference"]["status"] == (
+                "AUDIT_HISTORY_ONLY_NOT_EXTERNAL_SOURCE_CAPTURE")
+        assert source_manifest["artifact_layer_contract"][
+            "product_database"].startswith("union-blind")
         assert td not in json.dumps(source_manifest)
         try:
             GSM._build_manifest(
-                aw, os.path.join(td, "missing"), kac_bin,
-                git_head_reader=lambda _root: "a" * 40)
+                aw, os.path.join(td, "missing"), kac_bin, kac_archive,
+                git_head_reader=lambda _root: "a" * 40,
+                kac_source_capture_path=kac_source_path,
+                kac_validation_derived_path=kac_derived_path,
+                kac_legacy_reference_path=kac_legacy_path)
         except RuntimeError as exc:
             assert "GANNONHOEHN_DIR" in str(exc)
         else:
             raise AssertionError("partial source manifest was admitted")
+        with open(kac_bin, "ab") as fh:
+            fh.write(b"-mutated")
+        try:
+            GSM._build_manifest(
+                aw, gh, kac_bin, kac_archive,
+                git_head_reader=lambda _root: "a" * 40,
+                kac_source_capture_path=kac_source_path,
+                kac_validation_derived_path=kac_derived_path,
+                kac_legacy_reference_path=kac_legacy_path)
+        except RuntimeError as exc:
+            assert "differ" in str(exc)
+        else:
+            raise AssertionError("mutated KAC_BIN was admitted as official source")
+
+    # Help and dry-run are mechanically non-mutating; every write requires the
+    # explicit --write action.
+    candidate = {
+        "schema": "sources-manifest@test",
+        "sources": {},
+    }
+    with mock.patch.object(
+            GSM, "_configured_manifest",
+            side_effect=AssertionError("--help evaluated source inputs")):
+        try:
+            GSM.main(["--help"])
+        except SystemExit as exc:
+            assert exc.code == 0
+        else:
+            raise AssertionError("argparse --help did not terminate")
+    with tempfile.TemporaryDirectory() as td:
+        output = os.path.join(td, "manifest.json")
+        with mock.patch.object(
+                GSM, "_configured_manifest", return_value=candidate):
+            assert GSM.main(["--dry-run", "--output", output]) == 0
+            assert not os.path.exists(output)
+            assert GSM.main(["--write", "--output", output]) == 0
+            assert json.load(open(output)) == candidate
+            assert GSM.main(["--check", "--output", output]) == 0
+            with open(output, "w") as fh:
+                json.dump({"schema": "sources-manifest@old", "sources": {}}, fh)
+            assert GSM.main(["--check", "--output", output]) == 1
+
+    with mock.patch.object(
+            GKR.KAC, "available",
+            side_effect=AssertionError("--help invoked Kac")):
+        try:
+            GKR.main(["--help"])
+        except SystemExit as exc:
+            assert exc.code == 0
+        else:
+            raise AssertionError("Kac writer --help did not terminate")
+    with mock.patch.object(
+            GVR, "_load",
+            side_effect=AssertionError("--help loaded report fixtures")):
+        try:
+            GVR.cli(["--help"])
+        except SystemExit as exc:
+            assert exc.code == 0
+        else:
+            raise AssertionError("report generator --help did not terminate")
 
     # The second currently known external multiplicity row, GH:5fieldsx, is
     # independently reconstructed as the neutral rank-5 factor of A2 level 4.

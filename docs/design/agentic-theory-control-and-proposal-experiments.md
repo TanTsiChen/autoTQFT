@@ -1,0 +1,331 @@
+# Agentic theory control and AI-proposal experiments
+
+**Audience:** agent-system, theory-search, verifier, and governance builders
+**Status:** design review; the main-agent requirement is fixed, while a
+specialized AI topological-data proposer remains an experimental decision
+**Owners:** `T-MAIN-AGENT` (required control architecture) and
+`T-AI-PROPOSE` (proposal-placement experiment)
+**Purpose:** separate the required main-agent control architecture from the
+open question of whether a theory-proposal subagent improves scientific search
+
+## Conclusion of the architecture review
+
+autoTQFT should be an **agent system with one main agent controlling the
+pipeline through a constrained action surface**. That requirement does not
+imply that the system should have a permanent AI subagent whose job is to emit
+topological data. The latter is a search-method choice and must be decided by
+controlled experiments.
+
+Four roles must remain distinct:
+
+```text
+main agent
+  chooses goals, actions, budgets, workers, retries, and proposal strategies
+        |
+        v
+constrained control kernel
+  checks action schemas, dependencies, locks, frozen-run identity, and budgets
+        |
+        +----> mechanical workers / CAS / enumerators / constructors
+        |
+        +----> optional AI subagents (untrusted proposals or engineering)
+        |
+        v
+exact verification and admission
+  independently checks mathematics, equivalence, coverage, and writer gates
+```
+
+The main agent is the operating intelligence. It is not a scientific
+authority. A subagent, when used, is a replaceable worker and gains no authority
+from specialization.
+
+“Main agent” describes where strategic control lives, not where every
+candidate must be authored. The main agent may submit a candidate through the
+same untrusted proposal contract, delegate candidate generation, or choose a
+mechanical producer. Agentic control therefore does not imply a recursive
+agent swarm or a dedicated proposer role.
+
+## What the repository implements today
+
+The current `harness/system/agent_system.py` is a useful deterministic
+execution kernel, not yet the intended main-agent architecture:
+
+- scheduling is creation-order FIFO over ledger tasks carrying `exec:`
+  directives;
+- the only generative AI task kind is `propose-lattice-model`;
+- the theory-side kinds `campaign-retry-wave`, `harvest-validate`, and
+  `wall-digest` are zero-LLM committed verbs;
+- the `orchestrator` profile is attached to those verb records but is not run
+  as a reasoning session;
+- accepted agent artifacts can land only in `proposals/lattice_models/`,
+  `proposals/audits/`, or `proposals/ops/`; and
+- no theory-candidate contract, theory-proposer task kind, main-agent action
+  contract, or nested/subagent protocol exists.
+
+Thus a human or an external coding agent currently supplies the strategic
+control that the committed system itself lacks. Adding a theory proposer before
+the main-agent action boundary is designed would optimize a worker role before
+the system has its controller.
+
+## Verification cost is asymmetric, but not uniformly cheap
+
+The repository supports the intuition that checking a supplied presentation is
+often cheaper than discovering it, but it does not support the blanket claim
+that every topological-data validation is cheap.
+
+Current committed telemetry reports:
+
+- for a full exact ladder with fewer than 500 F entries, median wall time is
+  about 9.8 seconds and p90 about 12.3 seconds;
+- for 1,500--2,999 F entries, median is about 96 seconds and p90 about
+  217 seconds; and
+- the largest bucket contains runs above 2,200 seconds.
+
+The committed debug objects range from small kilobyte presentations to roughly
+175 kB and 1,331 F entries even at rank five. High rank, multiplicity spaces,
+large coefficient fields, and complete refinement data grow the payload and
+the equation set further.
+
+More importantly, checking one concrete `N/F/R` presentation is only R2-like
+work. The following remain separate and may dominate:
+
+- parsing and exact algebraic-number reconstruction;
+- proving total field/embedding and symbol coverage;
+- compatible-unitary, pivotal, spherical, balanced, and ribbon refinement;
+- exact category equivalence and novelty;
+- exhaustive enumeration of every completion or refinement; and
+- independent replay or formal assurance.
+
+This still leaves a strong propose/verify asymmetry worth exploiting. It means
+the AI-proposal question is empirical and representation-dependent.
+
+## Main-agent policy
+
+### The main agent may
+
+- read the ledger, roadmap, campaign registry, coverage state, artifacts, and
+  typed diagnostics;
+- choose among mechanically eligible actions rather than merely accept FIFO;
+- enqueue proposal, campaign, audit, replay, and engineering tasks;
+- select a worker implementation or subagent profile;
+- allocate and revise operational time, memory, and parallelism within
+  declared host-safety limits;
+- use exact verifier residues and operational diagnostics to choose the next
+  proposal or repair;
+- pause exploration to close mandatory coverage obligations; and
+- draft rule, checker, or algorithm changes for the rule-evolution gate.
+
+### The control kernel, not the agent, must enforce
+
+- task/action schema validation and dependency closure;
+- campaign snapshot and frozen ruleset identity;
+- external-source firewalls for blind production;
+- one-writer and data-path restrictions;
+- resource isolation and process ownership;
+- explicit accounting for every member of a completeness manifest;
+- typed operational outcomes with no verdict collapse;
+- certificate replay, equivalence, coverage, and admission postconditions; and
+- the two human gates.
+
+The main agent may choose an action; it may not declare that the action
+succeeded. Mechanical postconditions advance state.
+
+### “The agent cannot touch the verifier” is a runtime rule
+
+During a frozen scientific campaign, neither the main agent nor a worker may
+modify the checker, profile, equivalence relation, canonicalizer, evidence
+threshold, or source interpretation that judges the campaign.
+
+During development, an AI engineer may inspect and propose changes to any of
+those components. Such a change is ordinary rule evolution: separate branch or
+change set, focused counterexamples and conformance tests, version bump where
+semantics change, human review, then a new frozen campaign. Prohibiting AI from
+ever editing verifier code would prevent the present development workflow;
+allowing runtime self-modification would destroy the evidence boundary.
+
+## Completeness and heuristic discovery
+
+The two discovery coordinates retain their separate completeness owners:
+
+- category-coordinate L0 earns global completeness only through a
+  deterministic, independently replayed finite-window cover; and
+- symmetry-coordinate construction earns family completeness only through a
+  frozen, replayed parameter/operation manifest and total constructor.
+
+An AI proposal may feed either lane, suggest a new constructor, or jump outside
+their current scopes. A verified positive candidate is scientifically useful
+immediately. An AI miss, timeout, duplicate stream, or stopped search has no
+negative or completeness meaning.
+
+If an AI discovers a reusable construction rule, that rule can later contribute
+to completeness only after it becomes reviewed, versioned, deterministic
+machinery with its own coverage proof. The model session itself never becomes
+part of the completeness certificate.
+
+## The specialized topo-data subagent is an open method choice
+
+The propose/verify asymmetry justifies testing AI candidate generation. It does
+not by itself justify a separate subagent. Placement and representation are two
+independent design axes.
+
+Possible placements are:
+
+| Placement | Potential advantage | Potential cost |
+|---|---|---|
+| main agent proposes directly | already holds global frontier, coverage, and scheduling context; no handoff | proposal work can crowd out control reasoning and correlate planner and proposer errors |
+| general worker on demand | isolates a bounded hypothesis and can be replaced per task | context transfer and result integration may exceed the benefit |
+| permanent specialized proposer | reusable topology context, independent hypotheses, model diversity, and bounded parallel campaigns | role ossification, duplicated context, coordination cost, and a biased proposal monoculture |
+
+A permanent subagent is useful only if specialization or independent search
+adds robust scientific yield or diversity beyond what the main agent can obtain
+directly. “Subagent” is not itself a scientific method.
+
+### Provisional routing policy before that experiment closes
+
+The system should not wait for the permanent-role decision before it can search.
+Until comparative evidence exists, the main agent should route proposal work
+by the following defeasible policy:
+
+1. use the deterministic enumerator, constructor, or exact solver whenever the
+   task lies inside one of their declared domains;
+2. let the main agent submit a bounded proposal directly when the hypothesis is
+   small, depends strongly on the global frontier, and does not displace
+   mandatory coverage work;
+3. use an on-demand general worker when a self-contained context can produce a
+   genuinely independent hypothesis, when context isolation reduces leakage,
+   or when bounded parallel diversity is valuable; and
+4. do not assume a permanent topology specialist. Register one only after the
+   controlled experiment below demonstrates reproducible marginal value.
+
+This is a routing default, not a scientific ranking. A verified object has the
+same admission status regardless of which route proposed it. The main agent
+must retain a deterministic no-AI fallback and may not create recursive
+delegation or new capabilities merely by selecting a worker.
+
+Possible proposal representations are:
+
+| Representation | Proposed output | Fit to current architecture | Main risk |
+|---|---|---|---|
+| direct-data proposer | full or partial exact `N/F/R` and refinement payload | simple proposal/check loop for small objects | tensor volume, exact-number syntax, duplicates, and poor scaling |
+| structured-ansatz proposer | family, gauge/basis choice, constraints, partial symbols, or repair hypothesis | aligns with the symmetry lane and solver interfaces | needs a typed ansatz compiler and exact coverage semantics |
+| generator-program proposer | restricted code or declarative constructor that emits candidates | highest leverage and potentially replayable after review | sandboxing, semantic review, and accidental promotion of finite tests to a family theorem |
+
+A feedback-driven variant of any option may consume localized exact residues and
+try again. It must use a search-facing checker as an oracle while final
+admission uses a pinned independent replay path, so adaptive search cannot turn
+an implementation quirk into authority.
+
+The likely high-leverage route is structured ansatz or restricted constructor
+proposal rather than token-by-token emission of large F/R tables, but the
+repository does not yet contain evidence sufficient to make that a permanent
+choice. Direct data remains a legitimate experimental arm, especially for
+small objects, local repairs, and algebraic-pattern tests.
+
+## Experiment required before registering a permanent subagent
+
+First land one non-canonical `theory-proposal@v1` envelope capable of carrying
+references to multiple payload kinds without pretending they have equal
+semantics. Factor the experiment so “who proposes” is not confused with “what
+is proposed.” Under the same fixed checker and source firewall, compare:
+
+1. a mechanical-only baseline selected by the main agent;
+2. direct proposal by the main agent through the same envelope;
+3. on-demand delegation of the same proposal task and representation to a
+   separate worker; and
+4. a specialized topology worker, tested on both structured ansatzes or
+   restricted constructors and direct exact or exactifiable data on
+   appropriately small instances.
+
+The main-agent and worker comparisons must receive equivalent allowed inputs,
+feedback, exactification tools, and budgets. The representation comparison must
+hold placement fixed where possible. Otherwise a result cannot tell whether
+specialization, delegation, representation, or merely extra compute caused the
+difference.
+
+Two budget controls are required. First, compare equal total inference and
+tool budgets at the whole-system level, including context transfer and
+coordination. Second, compare every delegated arm against a main-agent-only arm
+that may spend the same marginal budget on additional independent proposals.
+Without the second control, a “subagent advantage” may mean only that the
+experiment bought more samples.
+
+The experiment has two parts:
+
+- **calibration:** held-out known/synthetic objects and deliberately invalid
+  controls test whether the method can produce and repair useful proposals
+  without evaluator leakage; and
+- **blind discovery:** no external-database content, identifiers, ordering, or
+  answer-key scheduling is available until the proposal set is frozen.
+
+Report a vector, not one score:
+
+- schema-valid, exactly representable, and checker-valid proposal rates;
+- distinct exact equivalence classes and construction lineages;
+- verifier and exactification cost per distinct admitted candidate;
+- duplicate, malformed, unresolved, and operational-failure rates;
+- diversity across rank, multiplicity, number-field degree, and family;
+- sensitivity across model, prompt/policy, feedback mode, and repeated runs;
+- human interventions and agent/subagent coordination overhead; and
+- whether a useful pattern can be compiled into deterministic machinery.
+
+All scientific outcomes come from the unchanged verifier and replay paths.
+Search efficiency selects a proposal method; it never changes the admission
+bar.
+
+The permanent-role decision is made from a pre-registered vector of results,
+not one successful anecdote or aggregate score. A specialized profile is
+registered only if its advantage over main-agent-direct and on-demand workers
+is robust across held-out strata and repeated runs, and the benefit is not
+explained solely by more context, tools, or compute. If that evidence is absent,
+the system keeps a generic proposal contract and uses the main agent or
+one-off workers as appropriate; this is a successful experimental conclusion,
+not a failure to be “agentic.”
+
+## Clean-room and retention semantics
+
+Stochastic rediscovery is not a scientific proof obligation. Every admitted
+candidate must be re-verifiable from a frozen exact presentation and evidence
+bundle, while its discovery transcript is provenance rather than authority.
+
+The final restart should therefore distinguish:
+
+1. **generative replay:** L0 windows and symmetry manifests rerun from declared
+   mathematical parameters and earn their coverage claims; and
+2. **retained-proposal replay:** internally generated, out-of-window heuristic
+   candidates are independently reverified from their exact proposal artifacts
+   without consulting an external database.
+
+Requiring a stochastic model to rediscover the same object would make a valid
+database non-reproducible for no scientific benefit. Conversely, feeding
+retained heuristic candidates into a completeness count would be invalid. The
+product and its release views must label these two provenance routes
+separately.
+
+## Implementation order
+
+1. Freeze a `main-agent-action@v1` contract over typed state and an allowlisted
+   verb/task registry.
+2. Replace unconditional FIFO selection with: main agent nominates one eligible
+   action; the deterministic kernel validates and executes it; a safe
+   deterministic fallback remains available.
+3. Add mechanical guards for frozen-run identity, source firewall, mandatory
+   manifest accounting, and state-advance postconditions.
+4. Add optional worker/subagent delegation without granting nested agents new
+   capabilities beyond their registered profile.
+5. Only then add the generic theory-proposal envelope and run the comparison
+   above.
+6. Register a permanent topo-data proposer profile only if the experiment
+   identifies a useful role and representation. Otherwise the main agent
+   continues to use mechanical workers and creates one-off experimental
+   subagents when justified.
+
+## Open decisions
+
+- whether the main agent nominates one action at a time or a bounded DAG that
+  the control kernel expands;
+- the exact division between a proposal payload and generated code;
+- whether search-facing and admission checkers need process or implementation
+  separation for adaptive AI campaigns;
+- what minimum retained provenance is scientifically useful without committing
+  full private transcripts; and
+- the experiment's first rank/family/field strata and fixed compute budgets.

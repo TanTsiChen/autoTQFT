@@ -13,10 +13,19 @@ inside it, **including data transfer**. Stage boundaries are versioned structure
 
 ## The interface
 
-One typed intake, three producers:
+One typed intake, four producers:
 
 - **search enumerator** (production mode) — proposes new based rings `N`;
-- **external-DB adapters** (answer-key mode) — AnyonWiki / Gannon–Höhn / Kac entries, converted;
+- **symmetry-coordinate construction generator** (production mode) — proposes
+  exact family-derived candidates from versioned internal parameters
+  (WZW/quantum-group, pointed, TY, doubles, extensions, condensations, gaugings,
+  and related proof-carrying constructions); its family-relative assurance and
+  optional realization-seed boundary are specified in
+  [symmetry-native-proposal-lane.md](symmetry-native-proposal-lane.md);
+- **external answer-key adapters** — AnyonWiki and Gannon--Hoehn--Yamauchi are
+  online external databases; Kac is a local external database generated from a
+  pinned official program and finite query manifest; all three supply
+  source-local membership records;
 - **human** — hand-authored candidates.
 
 A producer's only obligation is to emit a valid, possibly **partial-layer** `spec@v1` (any of
@@ -25,6 +34,21 @@ door: malformed input bounces as `INPUT_INVALID` and never enters the chain. Sou
 remain distinct at intake. A rank-plus-signature or T-fingerprint collision is not an object
 identity proof. Processing may cache byte-identical inputs, but scientific R3 dedup happens only
 after reconstruction, using a versioned exact spine and a certified equivalence witness.
+
+For an external adapter, that typed spec is a **validation-derived candidate**,
+not the source record itself. The adapter first emits an immutable
+external-source capture containing raw tokens, source-local identity, field
+presence and parse state. It may then emit a separately linked exact candidate.
+An absent source field remains `SOURCE_FIELD_ABSENT`; reconstructed N/S/T/F/R
+never appear under a source-field key. Product computation is a third
+provenance layer, on a union-blind path that emits neither source bytes nor
+external provenance.
+The symmetry-coordinate generator belongs to that product path: it consumes
+only internal family manifests, never Kac output or an external source row. Its
+family cover is not an L0/global completeness certificate, and exact `N/S/T`
+without replayed complete `F/R` remains a partial candidate. Category-coordinate
+L0 and symmetry-coordinate construction are both required production lanes;
+neither is an optimization or fallback for the other.
 
 ## The chain (verify-first, propose/verify at every layer)
 
@@ -57,6 +81,9 @@ The historical external “union” grouped source rows by rank and twist/signat
 That is useful calibration, but it is not the tail's R3 operation. The current external-source
 gate therefore requires lossless row enumeration, pinned provenance, and explicit source-row to
 reconstructed-spine mappings before it can make an object-level union claim.
+That object-level union contains all three external databases. The two-online
+subset remains a useful view, and Kac/common-mode provenance changes
+corroboration independence rather than membership.
 
 ## Verdict semantics (two very different "negatives")
 
@@ -489,13 +516,22 @@ profiles from Hilbert-space dimension, sparsity, target eigenpairs, bond dimensi
 hardware backend. They inherit the general correctness, isolation, telemetry, and admission rules,
 not the 8 GiB number.
 
+The 8 GiB profile is specifically a development pressure test. Once the theory
+rules, algorithms and source contracts are frozen for the final clean-room
+regeneration and three-external-database validation, the campaign default
+relaxes or disables that envelope. The final phase continues to record peak RSS,
+worker counts and host stops, but it prioritizes completing the unchanged exact
+validation contract over further nonessential memory tuning.
+
 ## Modes
 
 - **production**: search `N` in; no recognition station anywhere (solver output is born exact);
   every product entry self-justified by our chain, `f_r_origin=solver`.
 - **answer-key**: external numerics -> recognition -> exact comparison against our own results;
   everything lands in the **validation annex** (union ledger, grade fixtures, reports), never the
-  product DB.
+  product DB. Its artifacts are typed as either immutable external-source
+  capture or validation-derived reconstruction; the latter links to, but never
+  mutates or backfills, the former.
 
 ## Parallelism (agreed rules, 2026-07-20)
 

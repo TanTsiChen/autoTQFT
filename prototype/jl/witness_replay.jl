@@ -13,6 +13,10 @@ const Witness = Solve.Witness
 function _emit(row)
     out = get(ENV, "RESULTS_JSONL", "")
     isempty(out) && return
+    campaign = get(ENV, "AUTOTQFT_CAMPAIGN_IDENTITY", "")
+    operational = get(ENV, "AUTOTQFT_CAMPAIGN_OPERATIONAL", "")
+    isempty(campaign) || (row["campaign"] = JSON.parse(campaign))
+    isempty(operational) || (row["operational"] = JSON.parse(operational))
     open(out, "a") do fh
         JSON.print(fh, row); write(fh, "\n")
     end
@@ -33,11 +37,32 @@ nok = 0; nfail = 0; failures = String[]
 for rdir in sort(filter(isdir, readdir(wroot; join = true)))
     ring = basename(rdir)
     spec = joinpath(ringdir, ring * ".json")
-    isfile(spec) || (println("SKIP $ring: no ring spec"); continue)
+    witnesses = sort(filter(f -> endswith(f, ".json"), readdir(rdir; join = true)))
+    if !isfile(spec)
+        for w in witnesses
+            global nfail += 1
+            push!(failures, "$ring/$(basename(w))")
+            _emit(Dict(
+                "kind" => "witness_replay", "system" => "strata",
+                "ring" => ring, "witness" => basename(w),
+                "replayed" => false,
+                "checks" => Dict("spec_present" => false),
+                "seconds" => 0.0))
+        end
+        println("FAIL $ring: no ring spec")
+        continue
+    end
     labels, unit, Nd = _ringN(spec)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    for w in sort(filter(f -> endswith(f, ".json"), readdir(rdir; join = true)))
-        t = @elapsed rep = Witness.replay_pentagon(w, labels, unit, Nc)
+    if isempty(witnesses)
+        println(rpad(ring, 14), " no strata witnesses")
+        continue
+    end
+    t = @elapsed replays =
+        Witness.replay_pentagon_strata(witnesses, labels, unit, Nc)
+    length(replays) == length(witnesses) ||
+        error("replay result cardinality differs from the witness set")
+    for (w, rep) in zip(witnesses, replays)
         ok = rep["replayed"] === true
         ok ? (global nok += 1) : (global nfail += 1; push!(failures, "$ring/$(basename(w))"))
         _emit(Dict("kind" => "witness_replay", "system" => "strata", "ring" => ring,
@@ -52,7 +77,18 @@ end
 for w in sort(filter(f -> endswith(f, "_hex.json"), readdir(wroot; join = true)))
     name = replace(basename(w), "_hex.json" => "")
     spec = joinpath(hexdir, name * ".json")
-    isfile(spec) || (println("SKIP $name: no hex spec"); continue)
+    if !isfile(spec)
+        global nfail += 1
+        push!(failures, basename(w))
+        _emit(Dict(
+            "kind" => "witness_replay", "system" => "hexagon",
+            "input" => name, "witness" => basename(w),
+            "replayed" => false,
+            "checks" => Dict("spec_present" => false),
+            "seconds" => 0.0))
+        println("FAIL $name: no hex spec")
+        continue
+    end
     labels, unit, Nd, Ftab, _ = Solve.Verify.load_spec(spec)
     t = @elapsed rep = Witness.replay_hexagon(w, labels, unit, Nd, Ftab)
     ok = rep["replayed"] === true

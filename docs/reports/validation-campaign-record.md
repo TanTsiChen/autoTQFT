@@ -19,7 +19,12 @@ Hand-maintained; append per wave; never a substitute for the fixtures.
 > The historical Kac reference also deduplicated T-coincident source records,
 > and the 46-ring Verlinde calibration tested only one S block per successfully
 > parsed S-bearing ring. Current source re-closure requires their lossless
-> regenerations under the theory audit.
+> regenerations under the theory audit. The three historical “corpus
+> findings” also predate `external-error-dossier@v2`: they remain strong
+> mismatch candidates, not current external-error verdicts, until each binds
+> the pinned source/version/record and exact violated theorem, passes the full
+> parser/entity/convention/solver/checker audit, replays through an independent
+> implementation, and receives expert confirmation.
 
 ## Phase 0 — instrument building (pre-campaign)
 
@@ -32,20 +37,26 @@ with negative/metamorphic/textbook-fixture suites. See `git log` up to the campa
 
 353/353 AnyonWiki rings based-ring PROVED; 279 categorifications verified; closed loop A:
 derived T fingerprints vs admitted external candidates — 83/83 historical
-matches (`fixtures/db_roundtrip_julia_report.json`). Kac reference recomputed
-locally (`fixtures/kac_reference.json`); the historically named
+matches (`prototype/fixtures/db_roundtrip_julia_report.json`). Kac reference
+recomputed locally (`prototype/fixtures/kac_reference.json`); the historically named
 `verified_local_db` modular-signature index was built with per-source evidence
-tags (`fixtures/verified_local_db.json`).
+tags (`prototype/fixtures/verified_local_db.json`).
 
 ## Phase 2 — the frontier from N alone (ranks 8–9) and the second source
 
 Solver-only frontier: 235 certified F-classes; the full hexagon sweep classified 4721 braidings
-(0 timeout, 0 unresolved) — closed loop B (`fixtures/hexagon_stage_b_first_close.json`,
-`fixtures/hex_full_sweep.json`). Gannon–Höhn added as a genuinely independent second source:
-476/476 one-by-one grades (`fixtures/gh_one_by_one_grades.json`), then the S-MATRIX-level
-upgrade — full-S 7/7, row-0 68/1, D² 83/83 (`fixtures/gh_s_level.json`, commit `1658d63`).
-The 3-source signature ledger: 564 historical modular rows carried a status
-(`fixtures/union_ledger.json`).
+(0 timeout, 0 unresolved) — closed loop B
+(`prototype/fixtures/hexagon_stage_b_first_close.json`,
+`prototype/fixtures/hex_full_sweep.json`). Gannon–Höhn added as a genuinely
+independent second source: 476/476 one-by-one grades
+(`prototype/fixtures/gh_one_by_one_grades.json`), then the S-MATRIX-level
+upgrade — full-S 7/7, row-0 68/1, D² 83/83
+(`prototype/fixtures/gh_s_level.json`, commit `1658d63`).
+The three-external-database signature ledger: 564 historical fingerprint rows
+carried a status (`prototype/fixtures/union_ledger.json`). AnyonWiki and
+Gannon--Hoehn--Yamauchi are online; Kac is a versioned local generated database.
+The ledger is not an object union, and common-mode provenance affects
+corroboration independence rather than source membership.
 
 ## Phase 3 — ranks 6–7 and the recognition wall (v1)
 
@@ -53,18 +64,22 @@ The r67 chain (710 categorifications): 523+ real verdicts, 176 INPUT_INCOMPLETE 
 recognition frontier; closed loop C v1: 56/56 unitary confirmed
 (commit `963ad01`). First DISPROVED ever fired (16) — investigated one by one.
 
-## Phase 4 — the findings (the bar's teeth)
+## Phase 4 — historical mismatch candidates (the bar's teeth)
 
-- **Corpus finding #1** — AnyonWiki `FR_6_1_0_6`: hexagon violations in the RAW numerics
+- **Historical candidate #1** — AnyonWiki `FR_6_1_0_6`: the campaign measured
+  hexagon residuals in the raw numerics
   (residual O(10) vs sibling floor ~1e-31); finalized at 20/32 cats with the DATA-INTERNAL
-  proof (passing/failing siblings share byte-identical F-tables)
-  (`fixtures/corpus_finding_fr_6_1_0_6.json`, commits `423dd42` → convergence wave).
-- **Corpus finding #2** — AnyonWiki `FR_7_1_2_12`: the ring's ENTIRE published data (4 cats)
-  violates the pentagon in the raw numerics (`fixtures/corpus_finding_fr_7_1_2_12.json`,
+  argument that passing/failing siblings share byte-identical F-tables; v2
+  exact-theorem and independent replay remain required
+  (`prototype/fixtures/corpus_finding_fr_6_1_0_6.json`, commits `423dd42` → convergence wave).
+- **Historical candidate #2** — AnyonWiki `FR_7_1_2_12`: the campaign measured
+  a pentagon disagreement in all four published rows
+  (`prototype/fixtures/corpus_finding_fr_7_1_2_12.json`,
   commit `963ad01`).
-- **Corpus finding #3** — Gannon–Höhn `3fieldsx`: the (h,d) pairing inverted (their own
-  "missprint in RSW" note harvested mechanically) — caught by the S-level lane
-  (`fixtures/gh_s_level.json`, commit `1658d63`).
+- **Historical candidate #3** — Gannon–Höhn `3fieldsx`: the campaign found an
+  `(h,d)` pairing disagreement and retained the source's own “missprint in
+  RSW” note as supporting, not dispositive, evidence
+  (`prototype/fixtures/gh_s_level.json`, commit `1658d63`).
 
 ## Phase 5 — the recognition upgrade and v2 (the widened window)
 
@@ -77,17 +92,20 @@ lesson, commit `1d4394c` wave): closed loop C final — **120/120 unitary confir
 
 ## Phase 6 — the attribution machinery fires BOTH ways
 
-v2's 14 new DISPROVED were split mechanically: 8 more corpus errors (finding #1's family 3)
-vs 6 whose raw braided data is SELF-CONSISTENT (~1e-50) — a verifier-side FALSE NEGATIVE
+v2's 14 new historical `DISPROVED` rows were split mechanically: eight joined
+candidate #1's mismatch pattern, while six had raw braided data that was
+self-consistent (~1e-50) — a verifier-side false negative
 (non-spherical pivotal: complex categorical dims on a non-self-dual pair). Fixed under the
 rule-evolution gate: non-modular self-consistent braided data now CLASSIFIES, never DISPROVES
-(commit `db8c216`, `fixtures/verifier_finding_nonspherical_fr_7_1_2_11.json`). The strongest
+(commit `db8c216`,
+`prototype/fixtures/verifier_finding_nonspherical_fr_7_1_2_11.json`). The strongest
 calibration evidence of the campaign: the bar tests the verifier too, not only the corpus.
 
 ## Phase 7 — convergence (this record's snapshot)
 
-Delta re-verify under the corrected rule; final v2 distribution: **24 DISPROVED (all proven
-corpus errors)**, 136 UMTC, 54 MTC_nonunitary, 4 braided_nonspherical + 2 nonmodular,
+Delta re-verify under the corrected rule; final historical v2 distribution:
+**24 `DISPROVED` mismatch rows pending current v2 external-error
+re-adjudication**, 136 UMTC, 54 MTC_nonunitary, 4 braided_nonspherical + 2 nonmodular,
 36 deep-real, 8 TIMEOUT (one dense ring, resumable), 6 UNRESOLVED. Union ledger:
 **REPRODUCED_BY_OURS 110/564** — split honestly by epistemic lane: **55 solver-lane (input =
 N only: true independent reproduction) + 55 recognized-lane (their F/R verified + closed-loop;

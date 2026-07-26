@@ -9,8 +9,8 @@ human/LLM judgment — is graded for credibility, and what the single word
 "verified" is allowed to mean.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
-candidate requirements in this draft and become binding only when a referenced
-released version adopts them. This document **assembles existing primitives** —
+design intent in this draft. They are binding only where a committed validator,
+hook or gate enforces them. This document **assembles existing primitives** —
 the epistemic classes and outcome schemes of [CORE_MODEL.md](CORE_MODEL.md), the
 assurance ladder of
 [VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md),

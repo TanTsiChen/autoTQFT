@@ -19,7 +19,11 @@ dynamic scientific state will come from structured records and generated views.
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
 | What does "verified" mean, and how is credibility graded? | [Credibility grading](CREDIBILITY_GRADING.md) |
 | Why were the core design decisions made? | [Decision records](decisions/) |
-| How will candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
+| How are the two production discovery coordinates built? | [Category-coordinate L0](design/ring-enumerator.md) and [symmetry-coordinate construction](design/symmetry-native-proposal-lane.md) |
+| How will replaceable candidate-search methods be compared? | [Candidate search design](CANDIDATE_SEARCH_DESIGN.md) |
+| How does the main agent control theory work, and should proposal be delegated? | [Agentic theory control and proposal experiments](design/agentic-theory-control-and-proposal-experiments.md) |
+| Where do characterization, derived facts, and construction lineage belong? | [Characterization and construction lineage](design/characterization-and-construction-lineage.md) |
+| How are external snapshots copied and checked without rebasing hashes? | [External validation source pins](../sources/README.md) |
 | What has been completed, what is active and what comes next? | [Roadmap](ROADMAP.md) (stage map); [Project status](../STATUS.md) (finer phase history) |
 | In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |
@@ -33,15 +37,20 @@ dynamic scientific state will come from structured records and generated views.
   [theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md),
   [claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md), and the relevant
   executable contract or test-set manifest.
-- Candidate-search work: [candidate search design](CANDIDATE_SEARCH_DESIGN.md),
-  then the exact verifier contract and relevant benchmark snapshot.
+- Candidate-search work: [category-coordinate L0](design/ring-enumerator.md)
+  and [symmetry-coordinate construction](design/symmetry-native-proposal-lane.md),
+  then [candidate search design](CANDIDATE_SEARCH_DESIGN.md),
+  [agentic control and proposal experiments](design/agentic-theory-control-and-proposal-experiments.md),
+  the exact verifier contract, and the relevant benchmark snapshot.
 - Lattice and numerical work: scientific overview, then the realization and
   numerical-evidence sections of those same domain notes and the relevant
   benchmark snapshot.
 - Knowledge-base and API work: system overview, then the
   [core model](CORE_MODEL.md),
   [knowledge-base notes](KNOWLEDGE_BASE_AND_GOVERNANCE.md), and
-  [write-integrity notes](WRITE_PROTOCOL_AND_INTEGRITY.md).
+  [write-integrity notes](WRITE_PROTOCOL_AND_INTEGRITY.md). Characterization
+  and construction-lineage migration additionally reads the
+  [focused split design](design/characterization-and-construction-lineage.md).
 - Repository and release work: Contributing, then
   [repository governance](REPOSITORY_GOVERNANCE.md),
   [privacy policy](PRIVACY_AND_INFORMATION_POLICY.md), and the relevant
@@ -132,8 +141,9 @@ Deferred (drafted ahead of need; retained as sketches, see the
 
 - [design/](design/) — focused design docs (ring-pipeline, ring-enumerator,
   kb-schema, classifier-and-registry, replayable-witnesses, kb-entry-v2-bundle,
-  agent-harness, agent-system, lattice-verifiables, realization-protocol,
-  multiplicity, categorical-refinement-profiles) — the
+  agent-harness, agent-system, agentic theory control, characterization and
+  construction lineage, symmetry-native proposal, lattice-verifiables,
+  realization-protocol, multiplicity, categorical-refinement-profiles) — the
   ROADMAP's design anchors; the status dashboard (scripts/dashboard.py) documents
   itself in the root README
 

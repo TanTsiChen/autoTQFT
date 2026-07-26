@@ -1,4 +1,4 @@
-"""The 3-source T-FINGERPRINT LEDGER: AnyonWiki x Gannon-Hoehn x Kac.
+"""Three-external-database T-FINGERPRINT LEDGER.
 
 Each row is one rank-plus-twist-multiset fingerprint and retains every source
 record that landed on it.  It is a corroboration/indexing artifact, not an
@@ -6,6 +6,9 @@ object-level union: distinct modular categories can share T data, and a single
 fingerprint match may not be copied into a verdict for every object in the row.
 An object-complete external test bar requires separate entity resolution using
 fusion data, S where available, explicit source mappings, and source-local IDs.
+The external validation union has three membership sources: online AnyonWiki,
+online Gannon-Hoehn-Yamauchi, and the versioned local Kac database. Shared
+generation provenance affects corroboration independence, not membership.
 
 Three entry types describe the source granularities:
   RING             AnyonWiki's 353 fusion rings      -> 353/353 based-ring PROVED (db_crosscheck)
@@ -348,11 +351,15 @@ if __name__ == "__main__":
     doc = {
         "schema": "union-ledger@v2",
         "artifact_scope": (
-            "rank-plus-T-fingerprint corroboration ledger; not an object-level "
-            "union and not a category-equivalence or completeness certificate"),
+            "three-external-database rank-and-T-fingerprint corroboration "
+            "ledger; not an object-level union and not a category-equivalence "
+            "or completeness certificate"),
         "object_level_union_status": (
-            "DEFERRED: requires source-local object enumeration and entity "
-            "resolution using N/S/explicit mappings in addition to T"),
+            "DEFERRED: union membership comes from AnyonWiki, "
+            "Gannon-Hoehn-Yamauchi, and the versioned local Kac database and "
+            "requires source-local object enumeration plus entity resolution "
+            "using N/S/explicit mappings; common-mode provenance changes "
+            "independence weight, not membership"),
         "source_enumeration_complete":
             src_counts["source_enumeration_complete"],
         "source_projection_complete":

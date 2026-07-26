@@ -2,7 +2,11 @@
 
 **Audience:** search, verifier and knowledge-base designers; scientific leads
 **Status:** accepted (design baseline; refined during implementation)
-§3's LLM/ML search interface superseded by `docs/design/ring-enumerator.md` §technology selection (mechanical core; LLM at the rule-evolution gate); §1/§4's coupled search↔verify architecture remains governing (cited by ROADMAP I.e).
+§3's fixed LLM/ML division of labour is superseded: mechanical replay owns
+completeness, one main agent owns strategic control, and the placement and
+representation of heuristic AI proposal remain experimental
+(`docs/design/agentic-theory-control-and-proposal-experiments.md`). §1/§4's
+coupled search↔verify architecture remains governing (cited by ROADMAP I.e).
 **Purpose:** fix the goal-derived architecture of the discovery engine — what the
 project searches and verifies, and how search and verification couple
 

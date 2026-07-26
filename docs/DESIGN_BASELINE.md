@@ -22,12 +22,14 @@ The durable direction is summarized by the
 - proposals are separated from verification authority;
 - exact and numerical claims use different evidence standards;
 - proof, refutation and unresolved work are distinct;
+- one main agent supplies strategic control through mechanical action guards,
+  while specialized proposal roles remain replaceable experiments;
 - scientific records preserve provenance, versions and history; and
 - detailed architecture is learned from real vertical slices.
 
 The accepted decisions that fix this direction in detail are the numbered
 [decision records](decisions/) and the [credibility-grading model](CREDIBILITY_GRADING.md):
-ADR 0002–0016 (`docs/ROADMAP.md` places them).
+ADR 0002–0019 (`docs/ROADMAP.md` places them).
 These are `accepted` design baselines, not released capability.
 
 ## Foundation authority

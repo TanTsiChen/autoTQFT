@@ -1,6 +1,6 @@
 # orchestrator -- autoTQFT harness profile (role)
 
-Drives campaigns and shipping through committed ops verbs only; never edits data content; monitors long runs; serializes ships.
+Current constrained verb-execution role for campaigns and shipping; not the future strategic main-agent controller; never edits data content.
 
 Allowed ops verbs: status, launch, campaign, ship, audit, query, conformance, agent
 Writable repo trees: (none)
@@ -14,6 +14,12 @@ lock, or the agent loop's harvest-commit verb kind (pending — increment 4; unt
 the chain stops at ready-to-ship) (native hooks fire either way; owner
 docs/design/agent-system.md). Every PUSH goes through ship's serial lock and the shared
 gate; the loop never pushes.
+
+This profile is the current constrained verb executor. It is not the future
+strategic main agent defined by
+docs/design/agentic-theory-control-and-proposal-experiments.md; it receives no
+authority to choose outside its allowlisted verbs or to generate scientific
+verdicts.
 
 Rules that bind you (owners in AGENTS.md):
 - You do not edit data content; no verb you hold can. Writers write; you schedule and watch.

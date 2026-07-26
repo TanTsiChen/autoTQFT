@@ -24,11 +24,16 @@ These refine ADR 0006/0008/0009; they do not change direction.
 
 ## Decisions
 
-### D1 — External DBs are a graded ANSWER KEY that TESTS the verifier, never a deliverable
+### D1 — External DBs are graded ANSWER KEYS, never the product
 
-The goal is not to build a trustworthy external DB; it is to build our verifier, whose certified
-output (the ledger) is the deliverable. AnyonWiki / Gannon–Höhn / Kac are **untrusted, graded
-regression oracles** (ADR 0006 §2): we cross-check them mechanically (committed code, never an LLM
+The goal is not to repair or publish a more complete external DB; it is to build our own blind,
+certified product DB and use the external union to test the producing chain. The external
+validation union has three
+membership sources: AnyonWiki and Gannon--Höhn--Yamauchi are online external
+databases, while Kac is a local external database generated from a pinned
+official program and a versioned finite query manifest. All three are
+**untrusted, graded regression
+oracles** (ADR 0006 §2): we cross-check them mechanically (committed code, never an LLM
 comparing numbers), recompute the reference set ourselves deterministically (a published table is a
 common-mode risk), and feed their data to the verifier to test its **capability, correctness, and
 stability**. Independence of the corroboration edges is unequal and a "consensus" is only as strong
@@ -38,21 +43,36 @@ provenance; **Gannon–Höhn's `km*` entries are themselves Kac-generated** → 
 Kac recomputation — do not double-count). The artifact historically named
 `verified-local-DB` is therefore a broad-coverage modular-signature test index
 with per-source provenance/confidence, not a verified category set or an
-object-level union — verification is the verifier's job.
+object-level union — verification is the verifier's job. The object-level
+external union is formed from all three databases after lossless source-local
+enumeration and exact entity resolution. Common-mode generation affects the
+independence weight of a comparison, not whether the Kac or Gannon--Höhn row
+exists, is retained, or must receive a terminal disposition.
 
-### D2 — The linchpin: the closed-loop DB→object (complete + round-trip verify → certified object)
+The data model has three non-interchangeable layers. `external-source capture`
+records exactly what a pinned source supplied, including raw tokens, absent
+fields and parse state. `validation-derived` records contain our exact
+recognitions, completions and checks, linked to the immutable source record.
+The `product DB` is generated blind and contains neither external bytes nor
+external source tags. In particular, reconstructing missing topological data
+does not “complete” the external DB and must never alter its source record.
+
+### D2 — The linchpin: source claim → separate reconstruction → round-trip validation
 
 Verifying only the part a DB gives is **necessary but not sufficient**: a set of modular data can
 satisfy every S/T-axiom (Verlinde, S²=C, Gauss) yet not be categorifiable. The real proof — and the
-mechanism by which our ledger eventually supersedes the DBs — is the closed loop:
+mechanism by which our product eventually supersedes answer-key dependence — is the closed loop:
 
-> DB entry (N + S/T/c, no F/R) → **complete** the missing F/R (the solver) → **verify** the full
-> (N,F,R) is a consistent UMTC → **derive** its S/T and require it to **reproduce the DB's S/T
-> exactly** → emit a certified object.
+> immutable source record (whatever N/S/T/c/F/R it actually supplies) → create a separate exact
+> validation candidate → **reconstruct** missing F/R in that derived layer → **verify** the full
+> object under the applicable typed profile → derive its observable data and require an exact or
+> precision-certified match to the source claims actually present → emit a validation edge to an
+> independently certified product object.
 
 This does two things at once: a constructive existence proof (not just admissibility), and the
 strongest validation of our own solver+verifier (the DB's S/T is the oracle for our solved result;
-a mismatch means our bug or the DB's). It is the concrete form of ADR 0009 D1 ("completion IS
+a mismatch begins an our-side-first investigation, not an error verdict). It is the concrete form
+of ADR 0009 D1 ("completion IS
 verification; solving is the sparse-input case") applied to real external data. **Not yet built.**
 It requires D3–D5 below; each missing piece is where the loop currently breaks.
 
@@ -70,16 +90,41 @@ per-element minimal polynomial. Decision: implement **fixed-primitive-element (o
 tower `is_zero`** — the same "right representation makes it cheap" lesson as CRootOf, one level up.
 Tooling escalation stays per-wall (ADR 0008): sympy core → Singular for ideals/solve → tower field.
 
-### D4 — The local DB stores the FULL Kac-computed modular data (S and N), with self-checks
+### D4 — Kac source capture is lossless; exactification and self-checks are separate
 
-The deterministic Kac recomputation must be complete, not partial: beyond c + conformal weights +
-quantum dims, store the **S-matrix** and the **fusion rules N** (Kac's `S` and `Fusion` commands),
-re-derive and assert the internal relations (Verlinde(S)=N, Gauss(T,d)=c, |p₊|=D) rather than trust
-the printout. This lifts the answer key from "c-level" to "full S/T-level" — the level the D2
-closed-loop must match against — and cross-checks our verifier's derived S and N, not just c. Scope
-caveat: Kac gives **object-level (S,T,N,c), never F/R**, and covers only the WZW-reachable family;
-it enriches the object oracle but never supplies the categorical (gauge-level) data, which stays the
-solver's job.
+For every point requested by the versioned finite query manifest, the local
+external Kac DB records the official program output actually requested and
+received: source-local query identity, raw central-charge and conformal-weight
+tokens, raw S entries, raw Fusion rows, explicit field-presence/parse states
+and a content digest. The released source capture asks Kac for its **S-matrix**
+and **fusion rules N** wherever the query manifest declares those fields. It
+does not replace Kac decimals by affine-formula rationals, derive quantum
+dimensions and call them source fields, or synthesize any field Kac did not
+emit.
+
+A separate validation-derived artifact may reconstruct exact c/T/S candidates,
+parse integer N, and assert relations such as Verlinde(S)=N,
+Gauss(T,d)=c and |p₊|=D. Those checks test both our chain and the source claim;
+they do not rewrite the source DB. This lifts validation from c-level to the
+full object-data level without crossing provenance layers. Kac supplies
+object-level data from the queried families, never F/R; our F/R reconstruction
+remains validation-derived and our product DB remains blind. The finite query
+manifest defines only this version of the local external DB, not Kac's
+capability boundary.
+
+### D6 — A claim that an external record is wrong is itself a certified result
+
+Missing source fields, parse failures, unresolved exact recognition, bounded
+search misses and one-convention mismatches remain nonterminal. A source-error
+claim requires a machine-generated dossier binding the source bytes and
+version, source-local object and challenged field/relation, the applicable
+theorem, exact substituted values, an independently replayed contradiction,
+complete relevant convention/entity-resolution checks, and controls. The
+verdict is scoped to precisely that record and claim. A typo-like causal
+signature strengthens attribution but is not logically necessary: a systematic
+defect can be claimed if it survives the same theorem-level procedure; diffuse
+unexplained disagreement remains unresolved. Human review confirms or rejects
+the finished dossier and never supplies a missing proof.
 
 ### D5 — Typed-open input includes object-level (S/T) as a first-class entry point
 

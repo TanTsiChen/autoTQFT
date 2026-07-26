@@ -12,19 +12,21 @@ kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The verifier's *
 ([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
 E-graded, with a certificate and a first-class blocker:
 
-- **R2 consistency** — is it a valid TQFT? (the ladder below)
+- **R2 consistency** — which declared categorical profile, if any, does the
+  supplied presentation satisfy? (the ladder below)
 - **R3 identity** — is it the same as X? (`identity.py`)
 - **R4 completeness** — are these all, up to equivalence? (`completeness.py`, `braid_completeness.py`)
 - **R5 characterization** — what is it, and how does it relate? (`characterize.py`)
 
 R2 is an exact-checker ladder up the categorical hierarchy from a based ring to a
-modular tensor category (a (2+1)d TQFT object, per
-[ADR 0004](../docs/decisions/0004-tqft-boundary-and-realizations.md)), each rung a
+modular tensor category, each rung a
 necessary condition checked before the next. Consistency is the axiom set L0–L4;
 unitarity is a verified CLASSIFICATION predicate, not a consistency rung — the
 classifier semantics of [ADR 0011](../docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)
 (authority: `jl/src/Verify.jl`) supersede this lane's historical L5 gate: non-unitary
-objects are classified catalogue entries, never rejections. Results are
+objects are classified catalogue entries, never rejections. A unitary TQFT
+claim additionally needs the typed construction, compatible-unitary evidence
+and invertible/anomaly data required by ADR 0017 and the active contracts. Results are
 stored through the pre-ledger persistence of
 [ADR 0003](../docs/decisions/0003-pre-ledger-persistence.md).
 
@@ -66,6 +68,42 @@ profile predicates, the topological data and the record model — are what matte
   idempotent; the registry rule-set release is also a mechanized writer action).
 - Witness chain — `jl/witness_replay.jl` + the witness-replay playbook (engine-free replay of emitted witness@v1 certificates through SparsePolys).
 
+## External validation snapshots
+
+The two online external databases and the local Kac external database are
+validation inputs, never production dependencies. Raw corpora, the Kac
+archive/executable, and the full Kac source/derived captures live in the
+separate external-data workspace. Configure them with `ANYONWIKI_DIR`,
+`GANNONHOEHN_DIR`, `KAC_ARCHIVE`, `KAC_BIN`, `KAC_SOURCE_CAPTURE`, and
+`KAC_VALIDATION_DERIVED`; none of their absolute paths is committed.
+
+[`sources/manifest.json`](../sources/README.md) pins exact content. Its tree identity is computed from
+records sorted by NFC-normalized POSIX-relative name, each encoded exactly as
+typed NUL-delimited directory/file records (file records additionally carry
+the ASCII file SHA-256), so empty directories are identified while absolute
+paths, mtimes, permissions and machines do not affect it. Symlinks and special
+files fail closed. Relative names are rooted at the source-specific logical
+root recorded in the manifest—AnyonWiki's resolved `data/` or exactly
+`GANNONHOEHN_DIR`—never at the autoTQFT repo. A new contributor copies the same
+snapshot package, changes only the env paths, then runs:
+
+```bash
+python3 prototype/gen_sources_manifest.py --check
+python3 prototype/gen_kac_reference.py --check-derived-v1
+```
+
+Never use `--write` to make a migrated machine pass. A hash mismatch means
+different bytes and therefore a different versioned external snapshot. Missing
+corpora make the external-validation lane unavailable; they do not block the
+blind production chain or the hermetic pre-push suites.
+
+The pinned Kac executable is platform-specific even though the captured JSON is
+portable. A contributor on an incompatible host can check the capture,
+recompute the validation-derived layer, and do all ordinary work; full
+official-program generative replay needs a compatible host or VM. Another
+official platform binary is useful independent corroboration but receives its
+own version and binary hash rather than replacing this pin.
+
 ## The ladder (R2 consistency)
 
 - `verify_based_ring.py` — `BasedRingProfile@v1` (L0): the fusion-ring axioms, exactly.
@@ -84,7 +122,7 @@ profile predicates, the topological data and the record model — are what matte
   S symmetric, T finite order, (ST)³ = e^{2πi c/8} S², |Gauss| = D); a degenerate S →
   `NOT_MODULAR`. It also evaluates the two gauge-invariant unitarity tests:
   pseudo-unitarity via the F-bubble `[F^{a a* a}_a]_{1,1}` (the categorical |d| equals
-  the Frobenius-Perron dim) and unitarisable braiding via the monodromy
+  the Frobenius-Perron dim) and a unit-modulus monodromy diagnostic
   `R^{ab}_c R^{ba}_c` (|R| = 1). NOTE (ADR 0011): this legacy sympy lane historically
   folded these into a pass/fail gate — superseded semantics kept only as the E3 oracle;
   the Julia classifier records them as the unitarity classification flag (non-unitary =
@@ -142,9 +180,10 @@ Each higher checker runs the lower one first as a necessary condition.
   solving the pentagon equations (sympy, untrusted), then *certify* each candidate
   with the L0 pentagon checker plus a non-degeneracy check — trust rests on the
   checker, not the solver. A cheap d-number obstruction can refute categorifiability
-  first. From the fusion rules alone it returns every categorification: Fibonacci →
-  2 branches (unitary + non-unitary Yang–Lee, a Galois orbit), Z₃ → 3 (the
-  H³(Z₃, U(1)) associator cocycles); multiplicity → `UNSUPPORTED`. This is the
+  first. On the regression fixtures it finds Fibonacci's two branches
+  (Fibonacci and Yang–Lee, a Galois orbit) and the three H³(Z₃, U(1))
+  associator cocycles; multiplicity → `UNSUPPORTED`. These fixture counts are
+  not a general completeness guarantee for this proposer. This is the
   discovery direction (produce the data), atop the checkers (verify the data).
 
 ## Object identity — the linchpin (R3, ADR 0007)
@@ -162,15 +201,16 @@ Each higher checker runs the lower one first as a necessary condition.
   e,m,f), Vec_S₃ 6 (`Aut(S₃)`).
 
   **R3b — modular-data refinement.** Fusion-ring identity is only *necessary* for
-  UMTC equivalence, so `modular_equivalent` sharpens it with the gauge-invariant
+  categorical equivalence, so `modular_equivalent` sharpens it with the gauge-invariant
   modular data. It scans the R3a isomorphisms and keeps those carrying the twists
   **T** (exactly): the S-matrix is a fixed function `S = f(N, θ, d)` of the fusion
   ring and the twists, so a fusion-ring iso that carries **T** carries **S** too —
-  comparing twists is *necessary and sufficient*. `DISTINCT` when none match
-  (rigorously inequivalent UMTCs — modular data is gauge-invariant);
-  `MODULAR_EQUIVALENT` when some relabeling matches (strong evidence, *not* a proof
-  — modular data is complete for UMTCs except for the known Mignard–Schauenburg
-  exceptions; the rigorous certificate is R3c). Concretely: the toric code's
+  comparing twists is sufficient for equality of the derived modular data under
+  that relabeling, not for equivalence of the underlying category. `DISTINCT`
+  when none match (different gauge-invariant modular data proves inequivalence);
+  `MODULAR_DATA_EQUIVALENT` when some relabeling matches (candidate corroboration only
+  because inequivalent categories can share modular data; the rigorous positive
+  certificate is R3c). Concretely: the toric code's
   fusion-automorphism S₃ (6) collapses to the twist-preserving Z₂ (2), and semion
   vs anti-semion — identical fusion ring and S-matrix — are separated by the twist
   alone (θ_s = i vs −i, c = 1 vs −1).
@@ -231,7 +271,8 @@ Each higher checker runs the lower one first as a necessary condition.
 
 ## Characterization (R5, ADR 0009)
 
-- `characterize.py` — the fourth verifier decision: given a verified UMTC (R2 `PROVED`),
+- `characterize.py` — the fourth verifier decision: given a checker-accepted
+  modular presentation,
   **what IS this object?** Like R2/R3/R4 it is exact and E-graded with a certificate and a
   blocker, but its output is structural **facts** (not a boolean), a tiered record:
 
@@ -287,7 +328,8 @@ quotient is a separate obligation.
 - `braid.py` — the **L2** braiding solver: given a fusion category (N + F), propose
   R-symbols by solving the hexagon equations (untrusted, sympy) and certify each by the
   exact hexagon checker (`verify_braided`), tagging those that are modular (`verify_modular`,
-  a UMTC) with their central charge `c` — the analogue of `categorify` (pentagon → F).
+  without thereby proving compatible unitarity) with their central charge `c` — the analogue
+  of `categorify` (pentagon → F).
   From the bare fusion category alone it recovers the braidings: Fibonacci → 2 modular
   (c = ±14/5), semion → 2 (c = ±1), Ising → 4. `BRAIDABLE` (found some, checker-verified,
   each modular-tagged) / `NOT_BRAIDABLE` (e.g. non-commutative fusion) / `UNSUPPORTED`
@@ -295,16 +337,18 @@ quotient is a separate obligation.
 
 
 
-- `fusion_rings.py` — the coarsest generative layer (L0): from integer constraints
-  alone (rank, multiplicity bound) enumerate **every fusion ring** of that rank,
+- `fusion_rings.py` — the coarsest legacy generative layer (L0): from integer constraints
+  alone (rank, multiplicity bound) enumerate fusion-ring candidates of that rank,
   checker-verified (`verify_based_ring`) and deduped up to fusion-ring canonical form
   (R3a). This is where *new* fusion rings first appear — L1/categorify only fills in a
   *given* ring. The search is cut losslessly (fix the unit/duality entries, reduce the
   free `N^c_{ab}` by their Frobenius orbits) and solved by **backtracking with
   associativity forward-checking** — each associativity equation is checked once, when
   its last dependency orbit is assigned, so a partial table that breaks associativity
-  is pruned immediately. Bounded ⟹ finite ⟹ exhaustive ⟹ **complete** for (rank, m).
-  It **reproduces AnyonWiki's multiplicity-free classification exactly at rank 1..6 =
+  is pruned immediately. An uninterrupted traversal of the entire bounded tree
+  is mathematically exhaustive for its declared `(rank, m)` proposition, but a
+  release-facing completeness claim still needs durable cover/replay evidence.
+  Historical runs **reproduced AnyonWiki's multiplicity-free classification at rank 1..6 =
   1/2/4/10/16/39** (two independent enumerations agreeing) — the reproduce-existing-
   databases milestone. rank ≤5 is fast (<5 s), rank 6 ~10 min (`--full`); rank ≥7 is
   the frontier for THIS python enumerator (stronger pruning / representative enumeration

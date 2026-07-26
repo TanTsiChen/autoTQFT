@@ -48,9 +48,8 @@ kb/
 ├── rings/<ring-id>.json          FusionRing records (N payload; ring-level verdict summary)
 ├── objects/<entry-id>.json       F- and R-objects: ENVELOPE + TYPED PAYLOAD (ADR 0015 D1)
 │     envelope: id, phase, spine, parent, classification, grades, provenance, history,
-│               characterization [destination pending a ruling — three docs name three
-│               destinations (the envelope here; the payload in kb-entry-v2-bundle.md;
-│               spine/ below) and the implementation dropped the field]
+│               typed claim/edge references after T-KB-CHAR; the current opaque optional
+│               characterization/derived fields are migration-only
 │     payload:  "object_schema": "umtc-v1" (F/R algnum tables) — new profiles arrive as NEW
 │               payload types ("umtc-mult-v1", "super-v1", …), never breaking old entries
 │     NORMALIZATION (a deliberate deviation from naive per-record self-containment): a CHILD
@@ -59,9 +58,8 @@ kb/
 │     copied 512× is noise, not auditability). "Self-contained" is defined at the OBJECT-CHAIN
 │     level: child + its parent chain, integrity pinned by the payload hashes.
 ├── spine/<spine-id>.json         members[], relations[{other, kind}], minted_by (run pin);
-│     characterization/families MIGRATE here when spine lands (family identity is a gauge-class
-│     invariant — its current placement on entries is provisional) [characterization
-│     destination pending a ruling — see the envelope note above; cf. kb-entry-v2-bundle.md]
+│     intrinsic category claims may target the spine, but construction lineage,
+│     refinement facts, and external-source family matches do NOT collapse here
 ├── sources/manifest.json         source pins (SHIPPED at repo root as sources/manifest.json,
 │     not under kb/ — the drawn placement here is the original sketch)
 ├── events.jsonl                  append-only state transitions, run-pinned (exists)
@@ -74,6 +72,9 @@ kb-real/   (R phase; same pattern: models/, edges/, events.jsonl; numerical-scop
 Conventions: sorted keys, no timestamps, content-derived hashes → unchanged inputs re-emit zero
 diffs. Sharding: `objects/` splits by ring prefix when counts demand; oversized payloads
 (multiplicity-era F-tensors) move to content-addressed blobs referenced by sha (ADR 0003).
+
+The characterization/derived semantic split and genesis migration are owned by
+[`characterization-and-construction-lineage.md`](characterization-and-construction-lineage.md).
 
 ## 3. Derived index (SQLite, uncommitted; rebuilt from canon)
 

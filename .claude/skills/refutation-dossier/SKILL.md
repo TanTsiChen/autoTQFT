@@ -21,30 +21,55 @@ even be drafted.
      residuals vs sibling-pass controls);
    - suspect the checker: does the same rung pass its fixture battery
      (`python3 prototype/run_manifest.py`)?
-2. **Data-internal contradiction search**: can the source be shown inconsistent with ITSELF,
-   convention-free (e.g. byte-identical F between a passing and a failing sibling)? That is
-   the top grade: REFUTED-DATA-INTERNAL.
-3. **Convention sweep** (`prototype/convention_sweep.py` — the station): the violated
-   equations must fail under EVERY swept conventional variant for
-   REFUTED-CONVENTION-ROBUST.
-4. **Typo-signature test**: a real refutation is localized at CAUSE level (one value, one
-   pairing, one upstream script slip replicating over a family). Diffuse systematic
-   disagreement defaults to "disputed, undecided — suspected our-side" EVEN IF no our-side
-   bug was found.
+2. **Bind the exact claim**: identify the pinned source bytes, source-local
+   record, precise field or relation, the source's actual assertion, and the
+   exact theorem or identity that would contradict it. Absence, failed parsing,
+   failed recognition, a bounded miss, or a disagreement under one mapping is
+   not an external-error proposition.
+3. **Complete the acquisition and interpretation audit**: source/version,
+   parser, normalization, entity resolution, every admissible convention,
+   solver, and checker must each carry a terminal artifact. A finite
+   convention sweep is adequate only when the dossier proves that the list is
+   complete for the bound claim.
+4. **Replay independently**: a second implementation with a distinct parser or
+   canonicalization path and arithmetic/checking kernel must recompute the
+   exact nonzero residual or contradiction. Repeating the same implementation
+   in another process is not independent replay.
+5. **Data-internal contradiction search**: a source-internal inconsistency
+   (for example, byte-identical F data paired with mutually incompatible R
+   claims under one source convention) can support
+   `REFUTED_DATA_INTERNAL`, but it still binds the exact identity, source
+   record, controls, and independent replay.
+6. **Cause analysis**: a typo, pairing slip, or repeated upstream-generator
+   defect is strong supporting evidence, not a logical prerequisite. A
+   systematic error may be claimed only when the same exact theorem/replay
+   standard closes. Diffuse disagreement defaults to
+   `DISPUTED_UNRESOLVED`, even when no our-side bug has been found.
 
 ## Grades and routing
 
-REFUTED-DATA-INTERNAL > REFUTED-CONVENTION-ROBUST > AS-PARSED. AS-PARSED is NOT a refutation
-verdict: it must be escalated through steps 2-3 at judgment time; whatever cannot climb to
-the top two grades is machine-classified "disputed, undecided" into the unresolved register —
-never left as "refuted" for a human to finish.
+The current strong grades are `REFUTED_DATA_INTERNAL` and
+`REFUTED_THEOREM_REPLAYED`. `DISPUTED_UNRESOLVED` is accepted as an honest
+non-release outcome. Historical `REFUTED-CONVENTION-ROBUST` and
+`REFUTED-AS-PARSED` rows are not grandfathered: they must migrate to the v2
+contract or remain unresolved. A human cannot supply missing proof at review;
+that would demonstrate that the dossier was incomplete.
 
-## The dossier (refutation-dossier@v1)
+## The dossier (`external-error-dossier@v2`)
 
-Machine-generated, one per refutation: judged data + sha, declared convention mapping, the
-violated equation instances with all substituted values, residual magnitudes vs sibling-pass
-controls, recognition certificates, the swept variants. Reference emitters:
-`prototype/corpus_finding_fr6106.py`, `corpus_finding_fr71212.py`. Refuted rows + dossiers
-live in the annex permanently (never deleted); the human expert review at the genesis gate
-CONFIRMS strong-grade dossiers — if that review has to complete the work, that is itself a
-process defect. Record the outcome in the ledger and the union ledger's row annotation.
+The mechanical contract is
+`prototype/schemas/external_error_dossier_v2.schema.json`, enforced by
+`prototype/external_error_dossier.py`. It binds the source snapshot, record,
+claim paths, exact primary contradiction, independent replay, complete audit
+matrix, controls, review events, and `database_wide=false`. Numeric residuals
+may be diagnostic but cannot carry the theorem claim. A typo-cause block, when
+present, records `logical_prerequisite=false`.
+
+The historical emitters `prototype/corpus_finding_fr6106.py` and
+`prototype/corpus_finding_fr71212.py` produce calibration evidence only. Their
+v1 rows require an explicit v2 migration; do not relabel or hand-edit the old
+fixture. Source rows and every dossier outcome live in the validation annex
+permanently. Only a strong v2 dossier with a terminal `HUMAN_EXPERT`
+confirmation event is release-facing, and its claim scope never exceeds the
+named source version, record, field, or relation. Record the review outcome in
+the ledger and the source-row annotation.

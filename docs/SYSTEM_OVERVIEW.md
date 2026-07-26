@@ -28,11 +28,21 @@ typed TQFT construction ----> lattice proposals ----> numerical evidence
 
 ### Proposal layer
 
-Mechanical enumerators, symbolic solvers and constructive routines create
-candidates and possible witnesses inside the loop; humans are a typed intake;
-LLM participation sits at the rule-evolution gate, never in the data path
-(`docs/design/ring-enumerator.md`). This layer is intentionally flexible and
-may be nondeterministic. It has no authority to accept its own output.
+Mechanical enumerators, symbolic solvers, constructive routines, humans, and
+AI systems may create untrusted candidates and possible witnesses. The target
+system has one main agent choosing eligible actions through a constrained
+control kernel; whether a dedicated AI topological-data worker is useful is an
+experimental method choice
+(`docs/design/agentic-theory-control-and-proposal-experiments.md`). Track T has
+two mandatory production coordinates whose completeness mechanisms are
+mechanical: category-coordinate L0 earns global completeness over a declared
+finite `(rank, max N)` window, while symmetry-coordinate construction earns
+coverage only over a declared family/operation manifest and may retain a typed
+realization seed
+(`docs/design/symmetry-native-proposal-lane.md`). Neither replaces the other;
+their candidates meet only at exact equivalence. This layer is intentionally
+flexible and may be nondeterministic. It has no authority to accept its own
+output.
 
 A deterministic search scorer or ranker still belongs to this proposal layer;
 only the released exact-verifier path can establish an exact scientific claim.
@@ -79,13 +89,14 @@ The system distinguishes three roles:
 - a verifier establishes a precisely scoped machine claim;
 - a view or explainer helps people understand recorded evidence.
 
-LLMs may participate in the third role (views/explainers), in engineering, and
-at the rule-evolution gate; inside the theory-side search loop the proposers
-are mechanical (`docs/design/ring-enumerator.md`) — the LLM-proposer role is
-legitimate only in the realization-side R-search lane, behind contracts
-(`docs/design/realization-protocol.md`). LLMs are never part of the trusted
-kernel. Generated code is treated like any other proposed implementation and
-must pass independent conformance and release gates before its results become
+LLMs may participate in all untrusted roles: main-agent planning, proposal,
+views/explanation, and engineering. The currently committed theory task kinds
+are mechanical verbs, but that implementation fact is not a permanent
+theory-proposal ban. A heuristic theory proposal can establish no negative or
+coverage claim, while the two production completeness coordinates remain
+deterministic and replayed. LLMs are never part of the trusted kernel.
+Generated code is treated like any other proposed implementation and must pass
+independent conformance and release gates before its results become
 authoritative.
 
 Repository CI checks engineering integrity only. It does not verify TQFT

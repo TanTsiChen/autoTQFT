@@ -30,9 +30,9 @@ window for the proposed N.
 
 | lane | AI role | trust semantics |
 |---|---|---|
-| T (theory) | thinnest: orchestrator + engineer at the rule gate; ZERO AI in the data path | exact / witnessed |
+| T (theory) | one main agent controls eligible actions; deterministic enumerators/constructors own completeness; AI candidate proposal may be direct or delegated but a permanent topology-specialist role awaits experiment | every proposal untrusted; exact / witnessed admission and coverage remain mechanical |
 | R-verify (numerics) | ANALYST: read Hamiltonian -> nominate symmetries -> choose method (= algorithm: ED \| DMRG \| ...; the library/implementation — ITensor, TeNPy — is a SEPARATE field, the two independent untrusted proposers of the cross-check pair per lattice-verifiables.md) -> assemble the run -> extract GSD, TEE, S/T; judgment lands as pre-registered code-evaluable criteria, extraction sessions BLINDED from targets (protocol owner: docs/design/realization-protocol.md) | scoped (error models; two independent implementations cross-checked) |
-| R-search (lattice proposal) | LLM-BASED SEARCHER, legitimately: emits family + coupling-region proposals (2+1 now, 3+1 slot — the slot is now exercised by the admitted Walker-Wang-boundary tier: 3+1d bulk in Stage-I scope as the chiral positive control, realization-protocol.md 2026-07-24) with mechanism dossiers and falsifiers through the P-ladder + multi-fidelity funnel (engine owner: docs/design/realization-protocol.md); no conflict with the theory-side LLM ban -- the proposal is data, validation is mechanical end-to-end, the search is RECORDED not replayed | untrusted proposal, adjudicated downstream |
+| R-search (lattice proposal) | LLM-BASED SEARCHER: emits family + coupling-region proposals (2+1 now, 3+1 slot — the slot is now exercised by the admitted Walker-Wang-boundary tier: 3+1d bulk in Stage-I scope as the chiral positive control, realization-protocol.md 2026-07-24) with mechanism dossiers and falsifiers through the P-ladder + multi-fidelity funnel (engine owner: docs/design/realization-protocol.md); the proposal is data, validation is mechanical end-to-end, the search is RECORDED not replayed | untrusted proposal, adjudicated downstream |
 
 Named FUTURE producer (registered, not scoped): an EXPERIMENTAL intake lane -- real-device
 measurement stacks (instrument-control MCP servers and the like) speak the same one-sentence
@@ -57,8 +57,10 @@ realization is INSIDE Stage I).
 2. VERBS (ops.py grows lanes): model analyze | numerics plan/run | extract | match; humans
    and AI call the same verbs.  No verb edits data content; adjudication verbs do not exist
    -- adjudication belongs to verifiers.
-3. ROLES (harness profiles): orchestrator / analyst / proposer / engineer = system prompt +
-   allowed verb set + writable contract set.
+3. ROLES (harness profiles): main agent / constrained verb executor / analyst /
+   proposer / engineer = system prompt + allowed verb set + writable contract
+   set. The current `orchestrator` profile is only the constrained verb
+   executor; it is not yet the strategic main-agent implementation.
 4. GOVERNANCE: the no-leak audit, honest lanes, registries, and dossiers extend to the R
    lanes unchanged.
 

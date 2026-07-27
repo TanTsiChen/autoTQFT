@@ -115,12 +115,17 @@ explains the design. Each turn names what forced it.
    super-modular categorical data is already v1 classification content). Stage
    I contains BOTH tracks; Track R opens at the Track-T DONE gate.
 7. **Autonomy machinery** (docs/design/agent-system.md). The committed system
-   currently supplies a creation-order execution kernel: ledger tasks drive
-   untrusted sessions and deterministic verb workers through mechanical
-   adjudication into a non-canonical proposals inbox; lease/retry supervision
-   escalates to a HUMAN-GATE queue. It does **not** yet supply the required
-   strategic main-agent controller. That controller must nominate eligible
-   actions through a constrained contract. Whether it delegates
+   now supplies both the deterministic execution kernel and the constrained
+   strategic controller. `main-agent-state@v1` content-binds every eligible
+   ledger action to the released ruleset, coverage state, exact registered
+   profile, source mode, and campaign snapshot/item accounting; a tool-free
+   main agent copies one action into `main-agent-action@v1`, after which the
+   kernel recomputes the state before lease. Invalid, stale or unavailable
+   control falls back to fresh FIFO without consuming a task attempt.
+   Untrusted sessions and deterministic verb workers still pass through the
+   original mechanical adjudicators into a non-canonical proposals inbox;
+   lease/retry supervision escalates to a HUMAN-GATE queue. Whether the main
+   agent delegates
    topological-data generation to a permanent specialist is an experiment, not
    a foregone role. Exactly two human gates exist (rule evolution; genesis);
    agents never issue scientific verdicts, and canonical state transitions
@@ -237,8 +242,9 @@ was paid for with a concrete mistake where not.
   NOCAT records. **C4 closure (2026-07-26):** all 18 active historical NOCAT records
   now have globally replayed admission under `autotqft-rules@0.2`; six false NOCAT
   assertions are separately invalidated by exact positive evidence.
-- Agent system increments 1–3 (loop, supervision, audit kinds, theory-side
-  campaign lifecycle as verb kinds).
+- Agent system increments 1–5 (loop, supervision, audit kinds, theory-side
+  campaign lifecycle, current-state/algorithm/commit closure, and constrained
+  main-agent control).
 - W1 knife line: presolve knife landed and regression-gated; R6_012
   2979 → 264 variables; wall-tail sample sweep: 7/10 rings far below the
   300-variable feasibility line; engine walls identified as structural.
@@ -298,13 +304,51 @@ was paid for with a concrete mistake where not.
   quotient-support lifting above that band, and permits finite-field support only as an untrusted
   proposal followed by fresh `QQ` membership, exact full-width cofactors and independent replay.
   A same-machine A/B rejected broad compaction because saving about 0.15 GiB cost 78 seconds.
-  All three pressure endpoints and their seven witnesses now replay from `N`; a new frozen
-  23-target whole-set run is still required.
+  All three pressure endpoints and their seven witnesses replay from `N`. The subsequent frozen
+  `ddaf40d` campaign ran with time and memory watchdogs disabled, certified all 23 active targets,
+  and produced 21 referenced witnesses. A fresh process replayed all 21, and the whole-set
+  validator checked exact target, witness, replay, source and code-snapshot partitions before the
+  single writer replaced `s2_w7_campaign.json`. Five W1 main-slice targets remain explicitly
+  unresolved; the fixture does not claim either other external source or the three-source union.
+- The post-W7 generality gate reviews the full solver-to-certificate-to-verifier
+  chain before later theory stages inherit its routing policy. Sparse storage
+  and streaming are lossless representations; exact eliminations are
+  reconstructible equivalences; Laurent-character hexagon and torus gauge
+  quotient are theorem-domain specializations; values such as `6/3/64`,
+  tracked width `4096`, lower-quarter modular proposal, near-full promotion,
+  and the two-pivot switch are empirically calibrated routes only. They are
+  not learned policies, universal constants, or scientific caps. The verifier
+  consumes none of them, and route failure remains nonterminal. Exact
+  differential regressions include generic-versus-Laurent `Vec(Z2)` counting
+  and explicit non-binomial fallthrough. Repeat the generality audit after
+  braided/refinement/multiplicity closure and before clean-room regeneration.
+- Agent-system increment 4 is closed without enlarging agent scientific
+  authority. Current `run_summary.json`, not append-only quarantine history,
+  owns wave state; an unrecorded current `UNRESOLVED` is synthesized into the
+  residual set. The next-wave verb enqueues strict validation, a finite
+  diagnostic retry only for a wholly unattributed positive-budget timeout
+  tail, or a wall-bound advisory algorithm proposal. `algorithm-proposal@v1`
+  permits only an existing-replayer accelerator or an untrusted proposer
+  behind the exact verifier, with complete fallback and a mandatory
+  falsifier. The allowlisted knife twin gate passes on the current exact
+  controls. A harvest commit is local-only and requires a frozen strict
+  whole-set ACCEPT manifest plus SHA-256 coverage of the exact staged set
+  through the native hook; it cannot reuse the human data acknowledgement,
+  delete files, add an unbound blob, or push.
+- Agent-system increment 5 is closed without adding a scientific trust path.
+  The main agent selects exactly one content-bound existing action; it cannot
+  supply commands, parameters, budgets, profiles, capabilities, writers,
+  verifier changes, rule changes, or verdicts. Campaign actions bind the
+  resolvable Git snapshot, committed frozen manifest when present, exact
+  registry-item count/digest, and current run-summary identity. Blind
+  production is ineligible while any external-source variable is set.
+  Hermetic controls prove non-FIFO selection, reject capability tampering and
+  stale ledger state before lease, and reject invalid campaign identity or
+  item accounting. Session delegation is exactly one level to the task's
+  pre-registered worker profile; controller failure uses the same FIFO kernel
+  and does not burn a scientific-task attempt.
 
 **Not done (the authoritative order is ROADMAP §5):**
-- Freeze the repaired bounded-provenance snapshot, run all 23 governed positive-strata targets
-  no-ingest, replay every witness independently, and replace the fixture only after the whole-set
-  barrier passes.
 - Close multiplicity-free braiding: the exact Laurent-character route has
   closed all 18 historical raw-count timeouts (seven Smith-index systems,
   eleven exact contradictions, 18/18 fresh replays). Carry those counts, the
@@ -338,12 +382,6 @@ was paid for with a concrete mistake where not.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.
-- Agent-system increment 4: knife-trial verb, harvest-commit verb (machine-
-  attestation guard path is RULED, build to it), algorithm-proposal@v1.
-- Main-agent control after increment 4: the current creation-order loop is
-  only the deterministic execution kernel. Land `main-agent-action@v1`, typed
-  eligible state, guarded nomination, frozen-run/source/coverage checks,
-  recorded decisions, deterministic fallback, and bounded delegation.
 - Run the factorized theory-proposal experiment only after the main-agent and
   complete theory-profile dependencies close. Compare main-agent-direct,
   on-demand, and specialized workers without confounding placement with
@@ -433,8 +471,7 @@ was paid for with a concrete mistake where not.
 2. Read this file's §3 twice. Read PROJECT_CONTINUITY.md for the proof-
    boundary style. Skim the ledger tail (`task_ledger.py show`) — the last
    twenty notes ARE the current context.
-3. Pick up the queue at its head (the governed positive-strata replacement, then global braided
-   completeness unless the lead
-   redirects), and before the first substantive
+3. Pick up the queue at its head (global braided completeness, followed by the
+   accepted refinement hierarchy unless the lead redirects), and before the first substantive
    design exchange with the lead, re-read §3's collaboration discipline: one
    question at a time, pressure-test, no canon mid-discussion.

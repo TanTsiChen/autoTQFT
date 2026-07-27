@@ -350,9 +350,9 @@ bounded degree 2/3/4/6/8, `knife_only=1`, no ingest, and replayed witnesses:
 
 Every ring had exactly two residual non-M1 pivots. The successful proof set emitted eight
 emptiness witnesses, all eight independently replayed. Thus all 23 current positive-strata
-targets have an empty-strata route in audit evidence; none currently demonstrates a genuinely
-surviving child chart. A governed replacement campaign is still required before changing the
-released fixture.
+targets had an empty-strata route in audit evidence; none demonstrated a genuinely
+surviving child chart. At that audit stage, a governed replacement campaign was still required
+before changing the released fixture.
 
 The selected deterministic policy is per-pivot for at most two residual pivots and product-first
 for three or more. On the three rings where both routes completed, aggregate wall time improved
@@ -407,6 +407,16 @@ fall back, plus a valid 2-of-256 proposal whose exact full-width witness replays
 validate the routing and trust boundaries; they do not replace the governed 23-target whole-set
 rerun.
 
+The later frozen `ddaf40d` campaign supplied that missing whole-set evidence. With both resource
+watchdogs disabled, one immutable snapshot certified all 23 active targets under one campaign
+identity. The run referenced 21 distinct witness files; a fresh Julia process replayed all 21 and
+all binding and cofactor-identity checks passed. The whole-set validator then confirmed the exact
+23-row target partition, exact witness-file partition, replay partition, source-tree pin, manifest
+hash and code-tree identity before the committed writer replaced the historical fixture. The five
+W1 main-slice targets remain named-deferred, so this closes only the declared AnyonWiki-local
+positive-strata subcampaign; it is not main-slice enumeration and does not evaluate the
+three-database external union.
+
 ### Presolve-localized positive completeness follow-up
 
 The positive lane now propagates every original M1-backed 1x1 coordinate through the exact
@@ -450,6 +460,83 @@ The v2 manifest consequently enables the unbounded exact witness fallback. “Un
 that the internal degree/exponent ladder cannot define the scientific result; the outer operational
 watchdog may still stop a worker honestly. A whole-set harvest remains forbidden while even one
 active target is timed out or unresolved.
+
+## Post-W7 generality audit of solver-to-verifier routing
+
+The frozen W7 barrier was the right checkpoint for a generality audit: the
+positive-strata milestone was closed, while `T-ASYS4`, the strategic
+main-agent controller, braided completion, and the final clean restart had
+not yet inherited the current routing policy. `T-ASYS4` increment 4
+subsequently crossed this gate with exact route controls and no additional
+scientific authority. `T-MAIN-AGENT` then crossed it by exposing route
+diagnostics only as content-bound scheduling state: the controller can choose
+an existing exact action but cannot modify its proposition, fallback,
+certificate, verifier, or admission postcondition. This review covers the
+73-commit development wave after `f128ef0` through `ddaf40d` and the current
+presolve, solve, witness, toric, child-chart, gauge-quotient, verifier, and
+release-admission paths.
+
+In this report, an **empirically calibrated route value** means a constant
+chosen from pressure measurements or exact A/B runs. It does not mean a
+machine-learned policy, a theorem, a universal constant, or a scientific
+boundary. The following distinctions are mandatory:
+
+| Class | Current examples | Scientific contract |
+|---|---|---|
+| Lossless representation | Sparse monomial storage, occurrence indices, streamed canonical hashes, hash-indexed deduplication | Represents the same exact object; byte binding and independent replay must be invariant |
+| Exact equivalence transformation | Solitary-linear and localized-unit elimination, scalar-row normalization, exact Smith row operations while retaining the full relation system | May reduce work only under mechanically checked hypotheses; reconstruction or replay proves equivalence |
+| Theorem-specific exact specialization | Laurent-character analysis for complete paired-inverse binomial hexagon systems, multiplicity-free torus gauge quotient, exhaustive determinant support charts | Has terminal force only inside its checked theorem domain; outside that domain the general exact route remains available |
+| Empirically calibrated routing | Presolve queue costs and term guards, tracked-width and lower-quarter provenance bands, near-full promotion, pivot-count switching, bounded discovery ladders | Selects which exact proposer/emitter runs first; a miss or route failure cannot narrow the proposition or become a verdict |
+| Operational or capability boundary | Host watchdogs, optional toric materialization limits, current cyclotomic conductor search, current multiplicity-free implementation | Must return a typed nonterminal result or use a complete fallback; it cannot be interpreted as nonexistence |
+| Terminal authority | Full exact identities, exhaustive covers and quotients, independently replayed certificates, exact theorem checks in the verifier and release barrier | No empirical routing value is an input to the scientific verdict |
+
+The audit found no known route-dependent scientific admission. In
+particular, the verifier does not read solver routing environment variables;
+release admission still requires theorem-grade or independently replayed
+evidence, terminal point accounting, the global F-cover and exact quotient,
+and, for braided output, every per-F raw count plus the joint quotient.
+Bounded subideals remain negative-emptiness proposers only and never define a
+positive enumeration.
+
+The audit did identify generality risks that must not be mistaken for
+soundness proofs:
+
+- constants such as the presolve `6/3/64` guards, tracked-width `4096`,
+  modular-proposal minimum `256`, lower-quarter and near-full bands, and the
+  two-pivot switch are corpus-calibrated routing choices rather than
+  universal optima;
+- the governed W7 barrier proves the frozen 23-target proposition, not route
+  optimality or completeness for future structural families;
+- the full child-chart implementation has a forced Fibonacci survivor and a
+  constructed cross-chart control, but still has thin natural-corpus
+  survivor coverage;
+- Laurent-character hexagon analysis is exact only when the complete system
+  has all inverse pairs and every generator is monomial or binomial; an
+  explicit non-binomial regression must fall through;
+- the multiplicity-free torus gauge quotient cannot be exported to
+  multiplicity-bearing categories, where the gauge group is nonabelian; and
+- the present conductor and multiplicity windows are capability gaps and
+  versioned finite propositions, never permanent ontology.
+
+The route-invariance matrix now checks incremental versus one-shot exact
+Groebner ideals, cost-aware versus ordinary positive-F coverage,
+tracked-versus-quotient-versus-modular-proposed bounded provenance with exact
+full-list replay, toric survivor and tamper controls, and the same
+`Vec(Z2)` hexagon system through Laurent-character and generic exact
+Groebner counting. These tests do not prove universal performance; they
+mechanically enforce that the specialized routes preserve the result on
+overlapping domains.
+
+This is the first of two required generality gates. It closed before
+`T-ASYS4` increment 4 and remained a prerequisite for the subsequently
+landed main-agent policy. A second freeze audit is
+required after braided/refinement/multiplicity implementation and before the
+clean-room database restart. That later audit must review every newly added
+specialization, rerun cross-route differentials on a structurally broader
+set, confirm all misses fail closed, and verify that no operational budget is
+encoded as a scientific boundary. Neither gate requires optimizing every
+constant: exactness, completeness, accuracy, rigor, and availability of the
+general route dominate routing efficiency.
 
 ## Follow-up semantic audit beyond C4
 
@@ -567,7 +654,7 @@ For every C4 `EMPTY`, the independent replayer:
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim and nonreduced distinct-point counts are replayable through a sparse Rabinowitsch model plus characteristic-zero trace-form rank | Pressure-test larger reduced systems without turning pressure success into an admission rule |
 | C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | **Complete for the historical C4 set:** one frozen run now has 18/18 replayed active `EMPTY` artifacts, while exact positive evidence invalidates R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 | Preserve the released barrier as a regression; move to the general positive child-chart lane |
-| Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance uses complete tracked transformations, exact quotient-support lifting, or finite-field-proposed support followed by mandatory exact `QQ` readmission | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; every provenance route, modular false-support fallback, and all three pressure endpoints replay | Freeze the repaired snapshot, run the governed positive-strata replacement, and retain the forced-atlas and provenance-routing regressions |
+| Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance uses complete tracked transformations, exact quotient-support lifting, or finite-field-proposed support followed by mandatory exact `QQ` readmission | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; the frozen 23-target campaign and all 21 witness replays passed the whole-set barrier, with five W1 main-slice targets still explicitly unresolved | Preserve the governed fixture, forced-atlas and provenance-routing regressions; close the named W1 main-slice obligations only through their own complete campaigns |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, trace-form distinct counts, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | No current corpus table naturally occupies a child chart, so the surviving-child control remains constructed | Pressure-test larger systems without making pressure success an admission rule; retain nonreduced and child-chart negative controls |
 | Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
@@ -861,10 +948,10 @@ quantifiers remains unresolved.
    historical partition, and only then perform the single controlled harvest.
 2. **Completed:** implement and independently replay the general full-ideal child-chart route,
    including a constructed exact survivor and explicit cross-chart quotient membership evidence.
-3. **Active:** freeze the repaired bounded-provenance snapshot, rerun the governed
-   positive-strata replacement campaign, and require every locus to close through replayed
-   emptiness or the child-chart route. The two historical wall instances pass as pre-freeze
-   scale cards, but only the complete 23-target barrier can close this item.
+3. **Completed:** the frozen `ddaf40d` positive-strata replacement certified all 23 active
+   targets with watchdogs disabled; 21/21 witnesses replayed in a fresh process, the exact
+   whole-set barrier passed, and the writer replaced the fixture without absorbing the five
+   named W1 main-slice residuals or claiming the external union.
 4. Close the multiplicity-free braided lane: the 18 historical raw-count walls are now exactly
    replayed; carry those counts, the trace-form fallback, terminal pair accounting and exhaustive
    joint-membership replay into governed strict artifacts, resolve remaining coefficient fields

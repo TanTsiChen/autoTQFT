@@ -59,8 +59,10 @@ realization is INSIDE Stage I).
    -- adjudication belongs to verifiers.
 3. ROLES (harness profiles): main agent / constrained verb executor / analyst /
    proposer / engineer = system prompt + allowed verb set + writable contract
-   set. The current `orchestrator` profile is only the constrained verb
-   executor; it is not yet the strategic main-agent implementation.
+   set. `main-agent` is the tool-free strategic nomination profile over
+   `main-agent-action@v1`; `orchestrator` remains the separate constrained verb
+   executor. The deterministic kernel, not either profile, checks capabilities,
+   source/snapshot/accounting state and every downstream postcondition.
 4. GOVERNANCE: the no-leak audit, honest lanes, registries, and dossiers extend to the R
    lanes unchanged.
 

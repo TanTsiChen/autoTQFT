@@ -1,0 +1,15 @@
+{
+ "body": "main-agent.md",
+ "description": "Nominates exactly one content-bound eligible action for the theory pipeline; the deterministic kernel rechecks every capability, identity, firewall, and postcondition.",
+ "name": "main-agent",
+ "schema": "harness-profile@v1",
+ "surface": "agent",
+ "tools": [],
+ "verbs": [
+  "status",
+  "audit",
+  "query",
+  "agent"
+ ],
+ "writable": []
+}

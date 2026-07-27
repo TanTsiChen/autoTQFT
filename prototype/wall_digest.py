@@ -47,6 +47,7 @@ _LEGACY_STAGE = re.compile(r"^stage: (pentagon solve|R4 completeness|hexagon sol
                            r"hexagon completeness) start")
 _LEGACY_MAP = {"pentagon solve": "pentagon_solve", "R4 completeness": "r4_completeness",
                "hexagon solve": "hexagon_solve", "hexagon completeness": "hexagon_completeness"}
+_CLOSURE_TERMINAL = {"OK", "EMPTY", "COUNTEREXAMPLE"}
 
 
 def _rank(ring):
@@ -83,11 +84,81 @@ def _burning_stage(ring_dir):
     return None, None
 
 
-def digest(run_dir):
+def current_residual_rows(run_dir):
+    """Current non-closure rows, with quarantine retained only as evidence.
+
+    quarantine.jsonl is an append-only attempt history. A successful resume
+    must not remain a current TIMEOUT merely because its earlier row is still
+    present. Conversely, a current UNRESOLVED status may have no quarantine
+    row and must not disappear from closure accounting. The overwritten
+    run_summary therefore owns current state; the latest quarantine row for a
+    current residual supplies detail. Older runs without a summary fall back
+    to one latest row per ring.
+    """
     qpath = os.path.join(run_dir, "quarantine.jsonl")
-    rows = []
+    history = []
     if os.path.exists(qpath):
-        rows = [json.loads(l) for l in open(qpath) if l.strip()]
+        history = [json.loads(line) for line in open(qpath) if line.strip()]
+    latest = {}
+    for row in history:
+        latest[row.get("ring", "?")] = row
+
+    summary_path = os.path.join(run_dir, "run_summary.json")
+    if not os.path.exists(summary_path):
+        return list(latest.values())
+    try:
+        summary = json.load(open(summary_path))
+        rows = summary.get("rows")
+    except OSError:
+        return list(latest.values())
+    except (ValueError, AttributeError) as exc:
+        raise ValueError("run_summary is not a valid object: %s" %
+                         type(exc).__name__)
+    if not isinstance(rows, list):
+        raise ValueError("run_summary.rows must be a list")
+    if (
+        isinstance(summary.get("n_specs"), int) and
+        summary["n_specs"] != len(rows)
+    ):
+        raise ValueError("run_summary row count does not match n_specs")
+
+    residuals = []
+    seen = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError("run_summary row %d is not an object" % index)
+        status = row.get("status")
+        if not isinstance(status, str) or not status:
+            raise ValueError(
+                "run_summary row %d has no status" % index)
+        effective = (
+            status[5:-1]
+            if status.startswith("SKIP(") and status.endswith(")")
+            else status)
+        ring = row.get("ring")
+        if not isinstance(ring, str) or not ring:
+            spec = row.get("spec", "?")
+            ring = spec[:-5] if isinstance(spec, str) and spec.endswith(".json") else spec
+        if not isinstance(ring, str) or not ring:
+            raise ValueError(
+                "run_summary row %d has no ring identity" % index)
+        if ring in seen:
+            raise ValueError("run_summary repeats ring %s" % ring)
+        seen.add(ring)
+        if effective in _CLOSURE_TERMINAL:
+            continue
+        evidence = dict(latest.get(ring, {}))
+        evidence["ring"] = ring
+        evidence["reason"] = effective
+        evidence.setdefault(
+            "detail",
+            "current run summary is nonterminal; no quarantine detail was emitted")
+        residuals.append(evidence)
+    return residuals
+
+
+def digest(run_dir):
+    rows = current_residual_rows(run_dir)
     per_ring, summary = [], {}
     for r in rows:
         ring = r.get("ring", "?")

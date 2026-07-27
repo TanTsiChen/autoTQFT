@@ -124,6 +124,13 @@ char_monomial = Solve.Witness._hexagon_toric_analysis(
 @assert char_monomial.dimension == -1
 @assert char_monomial.document["inconsistency_reason"] ==
         "unit_monomial"
+char_nonbinomial = Solve.Witness._hexagon_toric_analysis(
+    SPoly{Tchar}[
+        char_inverse,
+        rchar^2 + rchar + ochar])
+@assert !char_nonbinomial.applicable
+@assert char_nonbinomial.document["reason"] ==
+        "non_binomial_generator"
 
 # Vec(S3) is a genuine fusion category with the trivial associator, while its
 # noncommutative fusion ring forbids a braiding.  This is an exact empty-
@@ -253,6 +260,24 @@ z2_hex_checks = z2_hex_certificate["replay"]["checks"]
 @assert z2_hex_checks[
     "duplicate_character_constants_consistent"] === true
 @assert z2_hex_checks["lattice_point_count_exact"] === true
+
+# The Laurent-character route is a theorem-specific exact specialization, not
+# a replacement for the general exact ideal. Rebuild this same complete
+# Vec(Z2) hexagon system and force the generic Groebner route: its exact
+# quotient dimension must agree with both the extracted tables and the Smith
+# lattice count.
+z2_generic_system = Solve._hexagon_system(
+    z2_labels, z2_unit, z2_N, z2_F;
+    ordering = :degrevlex)
+@assert !(z2_generic_system in ((:trivial,), (:field_unresolved,)))
+z2_generic_ring, _, z2_generic_gens, _, _, _, _, _, _ =
+    z2_generic_system
+z2_generic_basis = Singular.std(
+    Singular.Ideal(z2_generic_ring, z2_generic_gens))
+@assert Singular.dimension(z2_generic_basis) == 0
+@assert Int(Singular.vdim(z2_generic_basis)) ==
+        length(z2_braidings) ==
+        z2_hex_checks["toric_point_count"]
 
 # A stored Smith index is only a proposal.  Changing it while leaving the
 # complete generator binding untouched must fail exact replay.

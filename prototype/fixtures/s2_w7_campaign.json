@@ -1,82 +1,931 @@
 {
+ "attempts": {
+  "CERTIFIED": 23
+ },
+ "campaign": {
+  "algorithm": {
+   "bounded_gb_engine": "std",
+   "generator_core_strategy": "term_count_geometric_prefix",
+   "generator_core_threshold": 4096,
+   "knife_db": [
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "knife_only": true,
+   "knife_s": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ],
+   "strata_cover": "auto",
+   "strata_gauge": "m1_basis",
+   "witness_smax": 16
+  },
+  "claim": "For each active target in this historical AnyonWiki-local subcampaign, every non-M1 pivot-zero locus of the declared main gauge chart is independently replayed empty. This campaign does not claim main-slice enumeration, the deferred W1 targets, the Gannon-Hoehn-Yamauchi or Kac sources, the object-level union of all three external databases, or any larger rank window.",
+  "code_snapshot": "ddaf40d5e393a5d6c0d6cae6dd3bbc8371c3c6ca",
+  "id": "positive-strata-v1",
+  "manifest_sha256": "9e7c283e39a9ca1fcc1fd125f277adcad0b24adc7e811c4409f6299d8fe221ba",
+  "prototype_tree_git_oid": "a024ad8c19796b7d57d222e244fef78d5c15fc24",
+  "resource_policy": {
+   "closure_requires_zero_resource_exits": true,
+   "memory_is_hard_constraint": false,
+   "resource_exit": "UNRESOLVED",
+   "retry_may_raise_or_disable_limits": true,
+   "time_is_hard_constraint": false
+  },
+  "scope": {
+   "external_databases": [
+    {
+     "access": "online",
+     "name": "AnyonWiki"
+    },
+    {
+     "access": "online",
+     "name": "Gannon-Hoehn-Yamauchi"
+    },
+    {
+     "access": "local_generated",
+     "name": "Kac"
+    }
+   ],
+   "external_union_claim": false,
+   "kind": "anyonwiki_historical_positive_strata_subcampaign",
+   "project_external_validation_target": "object-level union of all three external databases after lossless source-local enumeration and exact entity resolution"
+  },
+  "source": {
+   "git_commit": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+   "name": "AnyonWiki",
+   "universe": {
+    "multiplicity_free": true,
+    "rank_max": 5,
+    "rank_min": 1,
+    "requires_numeric_categories": true
+   }
+  },
+  "survivor_policy": "Any surviving or undecided pivot blocks this replacement campaign and becomes a separate governed full-ideal child-chart obligation; it is never omitted or converted to an empty result."
+ },
  "coverage": {
-  "hex": "235/235 exactly-once",
-  "strata": "23/23 exactly-once"
- },
- "generation": {
-  "budgets": {
-   "ring": 5400
-  },
-  "code_snapshot": "2c7d298",
-  "generation": 3,
-  "purpose": "W7 knife campaign: the 9 strata wall rings",
-  "results": "results_gen3.jsonl",
-  "witnesses": "witnesses/"
- },
- "hex": {
-  "outcomes": {
-   "TIMEOUT_BUDGET": 18,
-   "certified": 217
-  },
-  "timeout_inputs": [
-   "solved_FR_8_1_0_1_102",
-   "solved_FR_8_1_0_1_103",
-   "solved_FR_8_1_0_1_125",
-   "solved_FR_8_1_0_1_128",
-   "solved_FR_8_1_0_1_26",
-   "solved_FR_8_1_0_1_27",
-   "solved_FR_9_1_8_2_1",
-   "solved_FR_9_1_8_2_10",
-   "solved_FR_9_1_8_2_11",
-   "solved_FR_9_1_8_2_12",
-   "solved_FR_9_1_8_2_13",
-   "solved_FR_9_1_8_2_14",
-   "solved_FR_9_1_8_2_15",
-   "solved_FR_9_1_8_2_16",
-   "solved_FR_9_1_8_2_17",
-   "solved_FR_9_1_8_2_18",
-   "solved_FR_9_1_8_2_19",
-   "solved_FR_9_1_8_2_2"
-  ]
- },
- "schema": "s2-campaign-harvest@v1",
- "strata": {
-  "certified_rings": [
-   "FR_1_1_0_1",
-   "FR_2_1_0_1",
-   "FR_2_1_0_2",
-   "FR_3_1_0_1",
-   "FR_3_1_0_2",
-   "FR_3_1_0_3",
-   "FR_3_1_2_1",
-   "FR_4_1_0_1",
-   "FR_4_1_0_2",
-   "FR_4_1_0_3",
-   "FR_4_1_0_4",
-   "FR_4_1_2_1",
-   "FR_4_1_2_2",
-   "FR_4_1_2_3",
-   "FR_5_1_0_1",
-   "FR_5_1_0_2",
-   "FR_5_1_0_4",
-   "FR_5_1_2_1",
-   "FR_5_1_4_1"
+  "active_exactly_once": true,
+  "active_targets": 23,
+  "anyonwiki_source_slice": 28,
+  "certified_targets": 23,
+  "deferred_targets": [
+   {
+    "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+    "ring": "FR_4_1_0_6"
+   },
+   {
+    "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+    "ring": "FR_5_1_0_6"
+   },
+   {
+    "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+    "ring": "FR_5_1_0_7"
+   },
+   {
+    "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+    "ring": "FR_5_1_0_10"
+   },
+   {
+    "reason": "W1: main-slice F-symbol enumeration remains UNRESOLVED; omission from this replacement is explicit and non-terminal",
+    "ring": "FR_5_1_2_4"
+   }
   ],
-  "outcomes": {
-   "TIMEOUT_BUDGET": 4,
-   "certified": 19
-  },
-  "timeout_rings": [
-   "FR_4_1_0_5",
-   "FR_4_1_2_4",
-   "FR_5_1_0_3",
-   "FR_5_1_2_3"
-  ]
+  "external_union_evaluated": false,
+  "witnesses_expected": 21,
+  "witnesses_replayed": 21
  },
- "witness_replay": {
-  "failures": [],
-  "note": "every emitted witness replayed through the engine-free SparsePolys chain -- no sampling",
-  "replayed_ok": 353,
-  "total": 353
- }
+ "evidence": {
+  "replay_sha256": "eabe889888106a0c84c08484db706ec603fd716ff15d75ca37c521cc7385b142",
+  "results_sha256": "090305955509c0c92fd55117c8215d2330eb592f9bd8e01154a5795537a74821",
+  "witness_set_sha256": "3a1cf3dff0b0cdd7900133e59cb1bd7a67172fde4f49ecab7e81e8f1cdd23042"
+ },
+ "schema": "positive-strata-campaign@v1",
+ "targets": [
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 0,
+   "n_payload_sha256": "cf165e98cde9ba406f311c5f20defc7b4a26532979ad60101387519d6a642024",
+   "pivots": 0,
+   "ring": "FR_1_1_0_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 0.9,
+   "spec_sha256": "97a180b338941f28111bbdd800e985158a459b9392f3107b490fc0dfa3f4d7a1",
+   "strata_cover": "trivial",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 0,
+   "n_payload_sha256": "87bbe8eab806a36a9a5723c30cf5dad15d39f2a78477c60a293bdd6aefe5838e",
+   "pivots": 0,
+   "ring": "FR_2_1_0_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.19,
+   "spec_sha256": "34d03b226cac24294cb3da5c3e5a839cfa1b1d4a5ea90bffe1df7fc969cb19b6",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 0,
+   "n_payload_sha256": "f272b322711d9d34cc2a11d580430c98b280f730bfe4e885d6143c94cdbcde50",
+   "pivots": 1,
+   "ring": "FR_2_1_0_2",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.37,
+   "spec_sha256": "6bc8db48ef6511343410d3832fd3aae849dc48bc8085ded5b7e1200396452b35",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_2_1_0_2/strata_pivot3.json",
+     "kind": "empty",
+     "pivot": "2|2|2|2|1|2",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_2_1_0_2",
+     "sha256": "5d4a748afdedf7174c0e1b93a4b3973f43bb0456b19e90090a0ef112d4e06850"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 3,
+   "n_payload_sha256": "175d2a344c1e702962302317976c5c3c184fdc19342ce3ef8f868b355a61fac3",
+   "pivots": 3,
+   "ring": "FR_3_1_0_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.19,
+   "spec_sha256": "2de4027185b2fee5ed7b8dfb9914ef80786e59266b2be7ded9281c9561a82636",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 3,
+   "n_payload_sha256": "bf13b10e256838c64f3007ddffc274aec6c97bbe4d2456213ad6e1133eeb0869",
+   "pivots": 4,
+   "ring": "FR_3_1_0_2",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.4,
+   "spec_sha256": "0398ddf3490d34e1f465977a2b22c4c1a2f60f833cc7d19923938c9a64e22b24",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_3_1_0_2/strata_pivot18.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_3_1_0_2",
+     "sha256": "f807ec243c93d7c069a37c4ebd5528b3dfc4567401f7a81dd90c956c39f554cb"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 4,
+   "n_payload_sha256": "88fde862f73b0ffaa0936db1255fe65c35ec74fafa3fc5d4db6a814fb85bb896",
+   "pivots": 7,
+   "ring": "FR_3_1_0_3",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 179.81,
+   "spec_sha256": "0840d6ecf342b44a45f136ebb3ece5d3dd7f8ea357e4a9dbc864790355b08568",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 3,
+   "witnesses": [
+    {
+     "file": "FR_3_1_0_3/strata_pivot2.json",
+     "kind": "empty",
+     "pivot": "2|2|2|2|1|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_3_1_0_3",
+     "sha256": "2769fa41f24ff6cbe34554db23100ba255b61ab3043fe36ca60f56e9de81b9d4"
+    },
+    {
+     "file": "FR_3_1_0_3/strata_pivot9.json",
+     "kind": "empty",
+     "pivot": "2|2|3|3|1|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_3_1_0_3",
+     "sha256": "9f5bcf32d92ed774f714dcd993ca0dc3797221bd1f32e1c5520ff9af5a4ee121"
+    },
+    {
+     "file": "FR_3_1_0_3/strata_pivot10.json",
+     "kind": "empty",
+     "pivot": "2|2|3|3|3|2",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_3_1_0_3",
+     "sha256": "9391df5136484aa733794f3447df36b4bc2d216379dc8a5ce2c34fd4bfd7aed2"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 2,
+   "n_payload_sha256": "b45758ed4fb1f99ea3037d8024d4610faa423063f6a7e73dcad62bd267893a27",
+   "pivots": 2,
+   "ring": "FR_3_1_2_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.18,
+   "spec_sha256": "0150792a940301711a006a836761279b732865622508640e307ad7f98a02ad6b",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 6,
+   "n_payload_sha256": "fa58c96d320d49334306b31547c036d89167f15f8fd13cb13741bdc8e9a27a4d",
+   "pivots": 6,
+   "ring": "FR_4_1_0_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.18,
+   "spec_sha256": "fce06b29606650dc6891f4d6b78903fe91d532ae0420f598b74fbaa56865a2df",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 9,
+   "n_payload_sha256": "dc102bbb1d6bb3df6e5b7c9f7a4d15ea0f9b2a0bf3047287f2cdfec88d56ea42",
+   "pivots": 10,
+   "ring": "FR_4_1_0_2",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.56,
+   "spec_sha256": "288a1336c16f8b9c9762cce449caf6a63c7e07f48d0f8b26a0cb63ebc308d67b",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_4_1_0_2/strata_pivot23.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_2",
+     "sha256": "49e27edf9cae6b1fbeac9a81f0d2aa83c7a62605a3deba7e71ce7f5ef2707037"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 10,
+   "n_payload_sha256": "10b260c37604f633ff9b738c2c3efb66e47d8b183fed21c513c2a4f2b6f0f0ec",
+   "pivots": 12,
+   "ring": "FR_4_1_0_3",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.52,
+   "spec_sha256": "876ceb6d033b30a81ef0e665d0529c0e3fc12823a0145f932978bfd4e5b95f45",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_4_1_0_3/strata_pivot27.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_3",
+     "sha256": "1a4e8d8862bd0c4b3347bf5ca5ff02d8cc9d1d64f13df6de561ece0a1b9f7c7f"
+    },
+    {
+     "file": "FR_4_1_0_3/strata_pivot39.json",
+     "kind": "empty",
+     "pivot": "3|3|4|4|1|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_3",
+     "sha256": "b84315da8e6541193f75fe657169bec25c85521182da8bfb618f53d93f768a54"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 12,
+   "n_payload_sha256": "80b12ef2d2d0004421dd283cae6c341c97e019e47b98203fd05d74cff97275ce",
+   "pivots": 14,
+   "ring": "FR_4_1_0_4",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.74,
+   "spec_sha256": "c54ea78211dabd1a1196fc73c82a1940b74cfa60ee1390846bd82daaeb34da90",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_4_1_0_4/strata_pivot31.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_4",
+     "sha256": "d164ba5a93ff1c5d41774405ec1df9467feea0bf6d39eea0ab4685a5155cfde1"
+    },
+    {
+     "file": "FR_4_1_0_4/strata_pivot32.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_4",
+     "sha256": "9df067d95aa149f96b4d44241d4bf077c1efe55b7d78431f8624c8221965e9e6"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 13,
+   "n_payload_sha256": "a5f73cde5d6a9d8bd52856b4c5b806ee2347acd1a489e9ce9437c693e0f713bc",
+   "pivots": 15,
+   "ring": "FR_4_1_0_5",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.59,
+   "spec_sha256": "a332b632fb7e13acb3d8be3740e19da574a86243852676f41728cd636c82f103",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_4_1_0_5/strata_pivot3.json",
+     "kind": "empty",
+     "pivot": "2|2|2|2|1|2",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_5",
+     "sha256": "13d1001a7e2abecc2c8fbd28975fe9b11f488397fcecfdbd072a67722b0073ee"
+    },
+    {
+     "file": "FR_4_1_0_5/strata_pivot52.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_0_5",
+     "sha256": "3502b6c8258a3e434b4c6a6f81fdb68ef4166f81f7835461a3b72cb3541df412"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 6,
+   "n_payload_sha256": "9dfe1bdf6ac4162e592df24c733d6a072dc49ceb85c197847a63c52b566226c0",
+   "pivots": 6,
+   "ring": "FR_4_1_2_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.22,
+   "spec_sha256": "fe36a3a7ccb3b5e0c824261bfae348ef8841b32810141e45079c2cb40b082e78",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 8,
+   "n_payload_sha256": "4110ea4b2c68cb672b389ab03e89beed50bbbfcd66785a316ad53fa58b4b5ab5",
+   "pivots": 8,
+   "ring": "FR_4_1_2_2",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.25,
+   "spec_sha256": "e4f7320c79e8990048f2431b462bdcae4b9a769e9f7664e98dd2fc56ca531b4d",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 8,
+   "n_payload_sha256": "9ffeb2b994597f473322b92cecc8c2141de43a0463e060afbd9c3ccdf4f04f1e",
+   "pivots": 9,
+   "ring": "FR_4_1_2_3",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.51,
+   "spec_sha256": "dd3a7bdca6ac09972836477c9c46b9602b32e088712e9c1f4969ebe12217ad27",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_4_1_2_3/strata_pivot51.json",
+     "kind": "empty",
+     "pivot": "4|4|4|4|1|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_2_3",
+     "sha256": "d7616398c7d43c5d7be6c72a324c1c73134d11bf8e0a0f9ed4ddda5b14cd6fc4"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 12,
+   "n_payload_sha256": "9dbccac8ecf1ecf855943db5612eefafee75593cfc3abc2bd0a2272f5ccb668f",
+   "pivots": 14,
+   "ring": "FR_4_1_2_4",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 133.68,
+   "spec_sha256": "0665dd8ea801592a2ad7c5d2f56b60f367914d00c93fa3c3a3b3c19cc52c22a0",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_4_1_2_4/strata_pivot31.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|3|4",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_2_4",
+     "sha256": "fb0c5f3e3430d772edb3f955d7b87ff3adcb8bec1f8c2c37c8d2a8d879c4d0c0"
+    },
+    {
+     "file": "FR_4_1_2_4/strata_pivot35.json",
+     "kind": "empty",
+     "pivot": "3|3|3|4|2|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_4_1_2_4",
+     "sha256": "98568f253a43ad0912f6e048900db1508dcb5a50127b4c861ee4333b170c0e0c"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 15,
+   "n_payload_sha256": "d9f295eef12595b7970b0ea7b037782e88d964d9712671f7aba3371d69d28c73",
+   "pivots": 15,
+   "ring": "FR_5_1_0_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.24,
+   "spec_sha256": "4f1457b5d77dafdfaca21afa875259ac4b4043b427bf49a38274ded3df57949a",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 15,
+   "n_payload_sha256": "108487290172afbfccd1fe420c26c16fbfb1236ed569c9c6f383bd558b1de99e",
+   "pivots": 16,
+   "ring": "FR_5_1_0_2",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.42,
+   "spec_sha256": "23218e915bef2480ce84046d87042304704e49ea9f7128fa071af58736f8f72c",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_5_1_0_2/strata_pivot108.json",
+     "kind": "empty",
+     "pivot": "5|5|5|5|1|5",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_0_2",
+     "sha256": "49c73c969baa0d3accdd0191d7dad1d11756dd03d2a9396f9e8f8fbeb8fca399"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 20,
+   "n_payload_sha256": "eaca62bcd1c87d27fef4c86c997b455bd1c54f32d73f23042e16d0c71981044b",
+   "pivots": 22,
+   "ring": "FR_5_1_0_3",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 7.95,
+   "spec_sha256": "70d19b81ba43ce696264de1c4dd06c64ff1cc2f7383bdd6c5caa81cde7ac74b0",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_5_1_0_3/strata_pivot37.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|5",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_0_3",
+     "sha256": "a5b8c4d25151a7546875d4fd01f106800cdac1084ec71ea9b579d79c698b159a"
+    },
+    {
+     "file": "FR_5_1_0_3/strata_pivot50.json",
+     "kind": "empty",
+     "pivot": "3|3|5|5|5|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_0_3",
+     "sha256": "e11be27c7ef69b36bb275df8ace696aab6e8167c431ee4127f8b90cbe92bcaaa"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 23,
+   "n_payload_sha256": "37e517c56f21322e9605961dbd0caa93275939f3d8f155897089d97cafbd6987",
+   "pivots": 24,
+   "ring": "FR_5_1_0_4",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 2.49,
+   "spec_sha256": "1be8ddff4922fe827efec0e19f3c82f145b7b2f47da30595a7fc77d7c097dede",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 1,
+   "witnesses": [
+    {
+     "file": "FR_5_1_0_4/strata_pivot42.json",
+     "kind": "empty",
+     "pivot": "3|3|3|3|1|5",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_0_4",
+     "sha256": "09ee745e0b76f859fcfdf6a343511f3462170eeb4064d94cfdaa1cf8b5be79cd"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 15,
+   "n_payload_sha256": "bafcde6218755915b479cf45d63f73c34b540afae70854a18f5be35333371306",
+   "pivots": 15,
+   "ring": "FR_5_1_2_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.2,
+   "spec_sha256": "5b4aac63ece96342016638d3774b26ebe4316d2f795841accca35fcd1643919c",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 20,
+   "n_payload_sha256": "9c44fd6a19673cc304feef9b1e175b22caf995f4774f27e8f7af81bf775982c0",
+   "pivots": 22,
+   "ring": "FR_5_1_2_3",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 99.94,
+   "spec_sha256": "2c63d404a5639aea38fea93d8c87c1947e6446e91d22bbf2daac3b01713faf50",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 2,
+   "witnesses": [
+    {
+     "file": "FR_5_1_2_3/strata_pivot38.json",
+     "kind": "empty",
+     "pivot": "3|3|3|4|2|5",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_2_3",
+     "sha256": "76752115573ba25f9eb489f25dee3bcdb2924841af07b7b7356f46bbcb87bb56"
+    },
+    {
+     "file": "FR_5_1_2_3/strata_pivot50.json",
+     "kind": "empty",
+     "pivot": "3|3|5|5|5|3",
+     "replay_checks": {
+      "binding_bub": true,
+      "binding_claim_kind": true,
+      "binding_field": true,
+      "binding_gauge_complement": true,
+      "binding_gens_hash_encoding": true,
+      "binding_gens_sha256": true,
+      "binding_n_gens": true,
+      "binding_nvars": true,
+      "binding_pivot_index": true,
+      "binding_s_nonnegative": true,
+      "binding_single_cofactor_row": true,
+      "binding_strata_scope": true,
+      "cofactor_identity_bub_s": true
+     },
+     "ring": "FR_5_1_2_3",
+     "sha256": "b8003d4386b19f19280d34db767bd914b0479d7540c7172e462a5c6ab825cc9a"
+    }
+   ]
+  },
+  {
+   "attempts": {
+    "CERTIFIED": 1
+   },
+   "m1_pivots": 12,
+   "n_payload_sha256": "051a549b77400cbc0d9f3293d00d5a1ea7c6e899cfc8bdb868740e0d9d583e1a",
+   "pivots": 12,
+   "ring": "FR_5_1_4_1",
+   "route": "replayed_empty_pivot_strata",
+   "seconds": 1.27,
+   "spec_sha256": "56b1bdcb14fed372f529f1aac5042b0dab6035fe9b840dfdf8edc6d4b966e077",
+   "strata_cover": "per_pivot",
+   "strata_pivots": 0,
+   "witnesses": []
+  }
+ ]
 }

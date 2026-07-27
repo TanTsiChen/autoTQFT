@@ -6,18 +6,20 @@ project's orchestrator as committed machinery instead of a human-driven chat ses
 The north star requires the framework to produce the DB autonomously; that is a property
 of a SYSTEM, not of any model.  Provider/vendor choice is incidental everywhere below.
 
-**Implementation correction (2026-07-26):** increments 1--3 below implement a
-deterministic execution and adjudication kernel. Creation-order FIFO is not the
-required strategic controller. The target has one main agent nominate eligible
-actions through a constrained action contract; whether candidate generation is
-performed by that agent or a specialized subagent remains experimental. The
+**Implementation correction and closure (2026-07-27):** increments 1--4 below
+implement the deterministic execution and adjudication kernel. Increment 5
+adds the required strategic controller: one main agent nominates exactly one
+content-bound eligible action, and the kernel rechecks it before the existing
+executor/adjudicator runs. Creation-order FIFO remains the deterministic
+fallback, not the strategic policy. Whether candidate generation is performed
+by the main agent or a specialized subagent remains experimental. The
 controlling design is
 `agentic-theory-control-and-proposal-experiments.md`.
 
 ## The loop
 
 ```
-schedule   current: pick the next executable task FIFO; target: main agent nominates an eligible action
+schedule   main agent nominates one typed eligible action; invalid/stale/unavailable -> FIFO fallback
 session    load the task's profile prompt, run it on an untrusted executor backend
 adjudicate the per-kind mechanical validator issues the verdict (never the agent)
 advance    state moves ONLY through committed writers (ledger CLI; proposals inbox)
@@ -33,15 +35,25 @@ carrying an `exec:` note whose payload is an agent-task@v1 directive:
 
     exec: {"kind": "propose-lattice-model", "params": {"target": "..."}}
 
-Eligibility: state `queued`, every `depends_on` closed, directive well-formed with a
-registered kind. The current order is creation-order FIFO. This is the safe
-deterministic kernel and fallback, not the final control policy. The target
-`main-agent-action@v1` path presents typed eligible state to one main agent,
-accepts a nominated action, then rechecks eligibility, capabilities, locks,
-budgets, frozen-run identity, and postconditions mechanically. A malformed or
-unknown directive is reported as BAD_DIRECTIVE and skipped VISIBLY (never
-silently dropped). Leases/in-progress marking for concurrent steps are
-increment 2; increment 1 is single-step.
+Eligibility: state `queued`, every `depends_on` closed, directive well-formed
+with a registered kind, and the kind's ready predicate passes. The strategic
+path serializes the complete eligible set as `main-agent-state@v1`, including
+ledger, released-ruleset and coverage digests; exact directive and registered
+profile-capability fingerprints; source mode; and, for a campaign, its Git
+snapshot, committed manifest where applicable, exact registry-item
+accounting, and current run-summary partition. The main agent emits one
+`main-agent-action@v1` nomination by copying one action fingerprint.
+
+Before taking a lease, the kernel recomputes the state and cross-checks every
+field. Unknown tasks, changed capabilities, nested delegation, stale state,
+bad campaign identity, incomplete closure accounting, and a contaminated blind
+production environment fail closed. A controller parse error, contract
+failure, timeout, or stale view consumes no scientific-task attempt; the
+kernel derives a fresh state and selects its creation-order FIFO fallback.
+A malformed or unknown ledger directive remains a visible `BAD_DIRECTIVE`
+skip. The low-level FIFO `step`/`loop` surface remains available explicitly for
+debugging and as the fallback implementation; the ops CLI defaults to
+main-agent scheduling.
 
 ## Sessions: executor backends are zero-trust plumbing
 
@@ -78,6 +90,14 @@ manifest (`agent-run@v1`: task, kind, profile, backend, model, timings, sha256 o
 prompt/output/artifact, verdict, adjudicator).  Manifests carry run ids and repo-relative
 paths only — never machine-local absolute paths.
 
+Main-agent decisions have an additional portable record under
+`proposals/control/`: the exact typed state, the action document, and a
+`main-agent-run@v1` manifest binding both plus the controller output hash and
+the downstream execution manifest. Raw prompts and output remain in the local
+work directory. Only an accepted or mechanically generated fallback action is
+persisted; backend error text remains local. The selected ledger task receives
+a writer-generated note binding the state and action digests.
+
 ## State advance
 
 The loop hand-writes NOTHING: ledger moves through `scripts/task_ledger.py` (the
@@ -86,19 +106,25 @@ committed writer; `done` only with evidence), accepted artifacts land in the
 `writable` tree), deliberately OUTSIDE the guarded data path.  Promotion out of the
 inbox (into kb/rings/fixtures) is a separate, downstream, guarded step the loop never
 performs.  The loop never pushes; it commits ONLY via the harvest-commit verb kind under
-the publication ruling below (post-ACCEPTED, through the ordinary native hooks)
-(pending — increment 4; until it lands the chain stops at ready-to-ship).
+the publication ruling below (post-ACCEPTED, through the ordinary native hooks).
+The commit verb does not generate or edit scientific data: a committed writer
+must already have produced the exact bytes, and a strict whole-set validation
+must content-bind them first.
 
-## Task kinds (registry as of increment 3)
+## Task kinds (registry as of increment 4)
 
 | kind | profile | executor | adjudicator | destination | attempts |
 |---|---|---|---|---|---|
 | propose-lattice-model | proposer | session (no tools) | `lattice_contracts.validate_lattice_model` | `proposals/lattice_models/` | 3 |
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
+| algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
-| harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: accounting green + zero deferred/quarantine + events.jsonl seq contiguity; explicit partial-checkpoint mode is non-closure | `proposals/ops/` | 2 |
-| wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` — mechanical triage of a campaign's unresolved tail: every quarantined ring attributed to a named wall or honestly UNATTRIBUTED | `proposals/ops/` | 2 |
+| campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
+| harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |
+| wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
+| knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
+| harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a
@@ -137,8 +163,8 @@ fully autonomously first; the framework grows to the whole project from that spi
 currently registered theory campaign-lifecycle actions are **verb kinds** —
 deterministic execution of committed ops verbs with mechanical postconditions,
 no LLM and no backend, with `backend: "verb"` in the manifest. This describes
-the present worker kinds; it neither supplies the missing main-agent controller
-nor bans untrusted theory-proposal session kinds.
+the worker kinds beneath the increment-5 main-agent controller; it does not ban
+untrusted theory-proposal session kinds.
 
 - **ready predicates + WAITING**: a verb kind may declare `ready(task, directive)`;
   a not-yet-ready task (campaign still live) is a VISIBLE `WAITING:` skip at scheduling
@@ -181,8 +207,20 @@ nor bans untrusted theory-proposal session kinds.
   1..max range (intent+commit pairs legitimately share a seq; line-number == seq is
   the task_ledger convention, not this file's — a checker that assumed it false-red
   flagged a healthy log on first live fire, caught via the refutation prior); the
-  artifact records the remaining quarantine tally and residual count — the
-  input to the next wave decision, never a closure waiver.
+  artifact records the current residual tally — the input to the next wave
+  decision, never a closure waiver. `quarantine.jsonl` remains append-only
+  attempt history. The overwritten `run_summary.json` owns current state, so a
+  successfully resumed old timeout cannot remain falsely current and a current
+  `UNRESOLVED` row cannot disappear merely because it emitted no quarantine
+  line.
+- **campaign-next-wave**: recomputes the current digest and enqueues exactly one
+  typed continuation (plus a waiting follow-up after a retry). Zero current
+  residuals route to strict harvest validation. A tail containing a named wall
+  routes to an advisory algorithm proposal. Only an entirely unattributed
+  positive-budget timeout tail may use the finite diagnostic budget ladder;
+  memory is not raised automatically, a disabled watchdog is not reintroduced,
+  and reaching the ladder end routes to algorithm/forensics work while keeping
+  the scientific obligation open.
 - **The publication boundary (the lead's ruling, 2026-07-23)**: the loop HAS local
   data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
   commits the kb delta through the ordinary native hooks with a mechanically generated
@@ -190,10 +228,14 @@ nor bans untrusted theory-proposal session kinds.
   DISTINCT guard path (lead ruling, 2026-07-24): the commit verb kind does NOT
   export AUTOTQFT_DATA_COMMIT=1 (that would silently convert the human
   acknowledgment into an automatic one); instead the pre-commit guard gains a
-  second acceptance mode, AUTOTQFT_MACHINE_COMMIT=<manifest-hash>, verified
-  against the adjudicator's ACCEPT manifest which must cover every staged
-  file — the audit trail permanently distinguishes "human acknowledged" from
-  "machine attested with evidence".  PUSH
+  second acceptance mode, `AUTOTQFT_MACHINE_COMMIT=<manifest-hash>`. The token
+  identifies one staged `harvest-commit` run manifest. That manifest binds its
+  artifact and every other staged blob; its artifact in turn binds the prior
+  strict `harvest-validate` manifest, whole-set postconditions, frozen campaign
+  snapshot, and every writer-produced file. An extra, missing, changed,
+  deleted, symlinked, or unbound staged path fails. The native append-only
+  guard still runs. This permanently distinguishes "human acknowledged" from
+  "machine attested with evidence". PUSH
   stays outside the loop: publication to the shared remote remains an explicit
   orchestrator action until capability graduation (criterion FIXED, lead ruling
   2026-07-24): TEN consecutive fully-clean supervised cycles — clean = zero lease
@@ -203,11 +245,44 @@ nor bans untrusted theory-proposal session kinds.
   flips the flag). The machine builds the dossier; the flip stays human.  Local commits observe the
   governance unpushed-commit ceiling; reaching it parks the loop at the gate.
 
-A full theory-side cycle is now an ordinary ledger chain (depends_on ordering):
-retry-wave -> harvest-validate -> audit-claims; `agent loop --poll 600` drains it
-unattended once the running campaign exits.
+A full theory-side cycle is now an ordinary ledger chain (depends-on ordering):
+retry-wave -> campaign-next-wave -> harvest-validate -> audit-claims ->
+harvest-commit. `agent loop --poll 600` drains the mechanical portion once the
+running campaign exits. A named wall branches to algorithm-proposal ->
+implementation -> knife-trial instead. The main agent now chooses among
+simultaneously eligible branches; the kernel retains FIFO liveness when the
+controller is unavailable or invalid.
 
-## The algorithm-evolution lane (theory side; increment-4 scope)
+## Strategic control (increment 5)
+
+The main agent receives no general command or mutation surface. Its action
+contract can select only an action already materialized in the typed state:
+
+- a committed verb uses `execution_mode=mechanical`, delegation depth zero,
+  and the registered orchestrator capability digest;
+- a session task uses `execution_mode=registered_worker`, delegation depth
+  exactly one, and the exact profile descriptor, prompt, tools, verbs, and
+  writable-tree digest already registered for that kind;
+- the action cannot supply a command, parameters, budget, backend, profile,
+  tool, writer, verifier, rule, or scientific verdict;
+- blind production is absent from the eligible set while any of the six
+  external-source variables is set; values and machine paths are never
+  persisted;
+- closure actions require the mechanical coverage audit and a complete current
+  run-summary partition; their ordinary strict adjudicators still rerun the
+  stronger scientific postconditions; and
+- a campaign action binds the resolvable Git snapshot, exact registry item-list
+  digest/count, committed frozen manifest bytes where required, and current
+  summary digest. Any change invalidates the action before lease.
+
+This implements bounded delegation without recursive authority: the main
+agent's controller session has no tools, and the selected worker receives only
+its pre-existing profile. The worker remains untrusted, and acceptance still
+comes exclusively from the per-kind validator or committed verb
+postcondition. The main-agent action is therefore a scheduling decision, not a
+new trust path.
+
+## The algorithm-evolution lane (theory side; increment 4)
 
 The walls register and the TIMEOUT honest lanes are not just retry queues — they are the
 DEMAND QUEUE for algorithm evolution, the AI role that attacks both checker capability
@@ -247,16 +322,21 @@ and may be disabled when the unchanged exact obligation requires it.
    `agent loop | gate | reclaim`.
 3. **Theory-side campaign lifecycle as verb kinds** — DELIVERED (this section);
    surface adds `agent loop --poll N` and `campaign resume`.
-4. **Harvest-commit verb kind** (the publication ruling above), **wave-iteration
-   policy** (spawning the NEXT retry wave from the previous wave's quarantine tally),
-   **the remaining algorithm-evolution lane kinds** (algorithm-proposal /
-   knife-trial — wall-digest has landed, see the verb-kinds table; first real
-   target: W1, the Groebner-timeout wall of the ROADMAP register — the
-   field-build frontier is a different, separately named wall), step-closure kinds.
-5. **Main-agent control** — `main-agent-action@v1`, typed eligible-state view,
-   guarded nomination, deterministic fallback, recorded decisions, and bounded
-   delegation. Then run the factorized theory-proposal experiment; add a
-   permanent specialized proposer only if the experiment supports it.
+4. **Increment-4 closure — DELIVERED:** machine-attested local
+   harvest-commit; current-state wave iteration that spawns the next typed
+   task; advisory `algorithm-proposal@v1` with exact fallback and mandatory
+   falsifier; and the allowlisted exact knife twin gate. The first real gate
+   reruns positive-strata campaign contracts plus Julia intake, C4, positive,
+   hexagon, replay, tamper, and generic-versus-specialized route controls.
+5. **Main-agent control — DELIVERED:** `main-agent-action@v1`, typed
+   eligible-state view, guarded one-action nomination, source/snapshot/
+   accounting/capability rechecks, deterministic FIFO fallback, portable
+   decision records, and one-level registered-worker delegation. Hermetic
+   controls force a non-FIFO choice and reject capability tampering, stale
+   ledger state, source-firewall contamination, invalid campaign snapshots,
+   and inconsistent item accounting before lease. Next run the factorized
+   theory-proposal experiment; add a permanent specialized proposer only if
+   the experiment supports it.
 6. Concurrency across lanes, richer human-gate semantics, the adopted runtime backend
    for tool sessions, cluster backends.
 

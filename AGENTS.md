@@ -161,9 +161,12 @@ templates.
 - Ops verbs (orchestration face, docs/design/agent-harness.md): `python3 prototype/ops.py
   status | launch | campaign | ship | audit | query | conformance | agent` (harvest stays
   with the kb-ingest playbook; an ops verb for it is planned, not yet implemented)
-- Agent system (the current deterministic execution kernel; owner
-  docs/design/agent-system.md): `agent next | step | enqueue | loop [--poll N] |
-  gate | reclaim` — creation-order scheduler over ledger `exec:` tasks ->
+- Agent system (constrained main-agent control over the deterministic
+  execution kernel; owner docs/design/agent-system.md):
+  `agent state | next | step | enqueue | loop [--poll N] | gate | reclaim` —
+  the default `step`/`loop` path gives one content-bound typed eligible-state
+  view to the tool-free main agent, mechanically rechecks its single
+  nomination, then runs the ledger `exec:` task ->
   executor (session kinds on an untrusted backend: claude-cli | openai-compat |
   fake; the currently registered theory VERB kinds run committed ops verbs
   without an LLM)
@@ -172,12 +175,16 @@ templates.
   escalates exhausted tasks to the blocked HUMAN-GATE queue (`agent gate`); WAITING
   tasks (campaign still live) are visible skips, polled by `--poll`.  The theory-side
   campaign lifecycle chains as verb kinds: retry-wave (`campaign resume`) ->
-  harvest-validate -> audit-claims -> local KB commit (RULED; the commit verb kind is
-  increment-4 work, pending — until it lands the chain stops at ready-to-ship; the
-  loop's authority ends at the local commit either way: PUSH stays outside the loop;
-  ruling + details in docs/design/agent-system.md). This FIFO kernel is not yet
-  the intended main-agent controller; its action contract and guarded
-  nomination path are tracked separately.
+  current-state next-wave routing -> harvest-validate -> audit-claims -> local
+  machine-attested harvest commit. The commit path requires an ACCEPTED strict
+  validation manifest whose hashes cover the exact staged set; it never reuses
+  the human data acknowledgement. The loop's authority ends at the local
+  commit: PUSH stays outside the loop (details in
+  docs/design/agent-system.md). A stale, malformed, timed-out, or unavailable
+  controller consumes no scientific-task attempt and uses the freshly derived
+  creation-order FIFO fallback; `--scheduler fifo` exposes that same fallback
+  directly. Campaign snapshot, source firewall, item accounting, coverage and
+  registered worker capabilities are rebound before lease.
 - Environment availability:
   `"$AUTOTQFT_PYTHON" scripts/check_environment.py core|theory|production|external|formal`
 - Full repository conformance audit (includes NO-LEAK accounting but is not

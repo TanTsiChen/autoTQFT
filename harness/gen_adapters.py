@@ -36,8 +36,9 @@ def load_profiles():
 
 
 def render_claude_agent(p):
-    return ("---\nname: %s\ndescription: %s\ntools: %s\n---\n\n%s"
-            % (p["name"], p["description"], ", ".join(p["tools"]), p["_body"]))
+    tools = (" " + ", ".join(p["tools"])) if p["tools"] else ""
+    return ("---\nname: %s\ndescription: %s\ntools:%s\n---\n\n%s"
+            % (p["name"], p["description"], tools, p["_body"]))
 
 
 def render_generic(p):

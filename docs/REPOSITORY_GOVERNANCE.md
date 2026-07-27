@@ -20,7 +20,18 @@ committing:
 5. use an outcome-oriented message.
 
 A commit does not require every repository test when focused coverage is clear.
-The repository does not implement a custom commit program.
+The repository does not replace Git with a general custom commit framework.
+One narrow machine path exists for a completed scientific harvest: the
+agent-system `harvest-commit` verb may create a local commit only from an
+ACCEPTED strict whole-set validation manifest. It still calls ordinary Git and
+the native hooks. `AUTOTQFT_MACHINE_COMMIT` is the SHA-256 of the staged
+acceptance manifest, whose transitive hashes must cover the exact staged set;
+it is not interchangeable with the human `AUTOTQFT_DATA_COMMIT=1`
+acknowledgement. The machine path cannot delete files, cannot include an extra
+staged blob, cannot bypass append-only checks, and cannot push.
+
+Commit authorship always comes from the contributor's standard Git
+configuration. Repository tooling does not fabricate a model/vendor coauthor.
 
 ## Pushes
 

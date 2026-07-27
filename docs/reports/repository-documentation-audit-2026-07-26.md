@@ -30,7 +30,8 @@ The audit removed several dangerous shortcuts from the written design:
   identity;
 - category-coordinate and symmetry-coordinate searches carry different
   completeness propositions and both are required;
-- the current FIFO agent loop is not the strategic main-agent controller; and
+- deterministic FIFO execution and strategic main-agent nomination are
+  distinct layers; and
 - being an agent system does not decide whether a permanent topology-proposer
   subagent is useful.
 
@@ -93,9 +94,10 @@ program.
 Historical zero-dimensional counts, bounded solver misses, failed gauge
 witness searches, and static subtree counters no longer masquerade as
 completeness. The full-ideal child-chart route, exact cover replay, terminal
-point checks, and explicit `Aut(N)`-then-gauge membership edges are recorded,
-while the governed positive-strata replacement and later braided/refinement
-obligations remain open.
+point checks, and explicit `Aut(N)`-then-gauge membership edges are recorded.
+The governed 23-target positive-strata replacement has since passed with 21/21
+fresh witness replays; the five named W1 main-slice residuals and later
+braided/refinement obligations remain open.
 
 The 199 historical R-spines remain quarantined because the relative R gauge
 character had the wrong sign. The 98 F-spines remain valid. The current
@@ -176,10 +178,14 @@ a typed, constrained action surface. The deterministic kernel, verifier,
 writers, coverage checks, and human gates—not the main agent—advance
 authoritative state.
 
-The current `harness/system/agent_system.py` is a creation-order FIFO execution
-and adjudication kernel. It is not the intended strategic controller.
-`T-MAIN-AGENT` owns the missing `main-agent-action@v1` contract and guarded
-nomination path.
+`harness/system/agent_system.py` now retains the creation-order FIFO execution
+and adjudication kernel as a deterministic fallback behind
+`main-agent-action@v1`. The tool-free main agent selects one content-bound
+eligible action; the kernel rechecks ledger/ruleset/coverage state,
+registered capabilities, source mode, campaign snapshot and exact item
+accounting before lease. Invalid or stale control consumes no task attempt and
+falls back to fresh FIFO. This closes `T-MAIN-AGENT` without giving the model
+scientific, writer, or rule authority.
 
 Whether topological-data proposal should be performed directly by the main
 agent, delegated to an on-demand worker, or assigned to a permanent specialist
@@ -210,7 +216,7 @@ independently generate internal construction edges before genesis.
 | Kac validation-derived layer | 168 linked entries; zero unresolved source records; exact-S reconstruction explicitly incomplete | Product-DB data or exact identity with an autoTQFT category |
 | KB coverage | 98/297 current spines; 199 R-spines quarantined; 387 definitive members + 4848 named-deferred + 325 unaccounted | Accounting green or scientific closure |
 | L0 | deterministic complete-run records through rank 7 | durable replayed subtree-cover certificates or rank 8–9 exhaustion |
-| Agent system | deterministic task execution/adjudication kernel and supervised verb kinds | strategic main-agent control or a justified permanent theory proposer |
+| Agent system | constrained main-agent nomination over the deterministic execution/adjudication kernel, with exact state/capability guards and FIFO fallback | a justified permanent theory proposer; that remains an experiment rather than an architecture requirement |
 | External databases | all three local snapshots are content-pinned | online authenticity reconciliation, lossless all-row inventories, exact object entity resolution, or final one-by-one validation |
 
 ## Authoritative remaining order
@@ -218,32 +224,37 @@ independently generate internal construction edges before genesis.
 The detailed dependencies live in ROADMAP section 5 and the task ledger. The
 current high-level order is:
 
-1. replace the governed positive-strata fixture;
-2. close agent-system increment 4, then land the constrained main-agent
-   controller;
-3. close multiplicity-free braided completeness and the corrected joint
+0. ✅ complete the post-W7 solver-to-verifier generality gate, including
+   explicit classification of empirical routing values and cross-route exact
+   differentials; repeat this gate after later theory semantics freeze and
+   before clean-room regeneration;
+1. ✅ close agent-system increments 4 and 5: current-state wave routing,
+   advisory algorithm proposals, the exact knife twin gate,
+   machine-attested local harvest commits, and constrained content-bound
+   main-agent nomination with fresh FIFO fallback;
+2. close multiplicity-free braided completeness and the corrected joint
    quotient;
-4. implement compatible-unitary and pivotal/spherical/balanced/ribbon
+3. implement compatible-unitary and pivotal/spherical/balanced/ribbon
    refinement profiles;
-5. land the symmetry-coordinate contracts and an exact production-blind `A1`
+4. land the symmetry-coordinate contracts and an exact production-blind `A1`
    `N/S/T -> F/R` pilot;
-6. run the factorized AI-proposal-placement/representation experiment;
-7. land durable L0 cover artifacts, replay ranks 1–7, then enumerate ranks
+5. run the factorized AI-proposal-placement/representation experiment;
+6. land durable L0 cover artifacts, replay ranks 1–7, then enumerate ranks
    8–9;
-8. perform the rank-at-most-6 three-source multiplicity census and finish the
+7. perform the rank-at-most-6 three-source multiplicity census and finish the
    declared multiplicity windows without making them permanent;
-9. losslessly inventory and entity-resolve all three external databases;
-10. migrate typed characterization and construction lineage;
-11. remint the final spine, freeze the rules/source/equivalence snapshot, and
+8. losslessly inventory and entity-resolve all three external databases;
+9. migrate typed characterization and construction lineage;
+10. remint the final spine, freeze the rules/source/equivalence snapshot, and
     run union-blind clean-room regeneration plus independent replay; and
-12. validate the frozen output one by one against the entity-resolved
+11. validate the frozen output one by one against the entity-resolved
     three-database union.
 
 ## Mechanical checks at this checkpoint
 
 - 98 Markdown files; zero broken local links; zero unbalanced fenced-code
   blocks; zero conflict markers; zero machine-local absolute paths.
-- Task ledger validation passes with 145 events, 41 tasks, and 23 open tasks.
+- Task ledger validation passes with 157 events, 41 tasks, and 20 open tasks.
 - The source manifest matches the configured portable snapshots.
 - Kac backend normalization and source-boundary regressions pass.
 - A complete 168-point Kac generative replay from the env-located external

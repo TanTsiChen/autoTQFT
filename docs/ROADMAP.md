@@ -60,9 +60,9 @@ fermionic, non-semisimple, higher dimensions.
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
 | I.b | verifier validation vs external answer keys (source-local enumeration, object mapping, one-by-one report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json` | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 external mismatch candidates + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution, and none of the historical external-error labels is grandfathered under `external-error-dossier@v2`. The v3 all-source content manifest, immutable 168/168-terminal Kac source capture, and separately linked validation-derived artifact have now been generated; `KacReference@v0` remains historical. Exact Kac `S` reconstruction, migration of legacy consumers, the pinned every-S-block rerun for the online corpora, lossless source inventories, source-local N/S mappings, exact entity resolution, and v2 re-adjudication of every historical mismatch remain before I.b can close at #45 |
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings). Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
-| I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | 🔄 #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, a snapshot-isolated driver with disable-able operational watchdogs, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. The committed agent scheduler is still creation-order FIFO, not the required strategic main-agent controller. Close `T-ASYS4`, then land `main-agent-action@v1`, guarded eligible-action nomination, frozen-run/source/coverage postconditions, deterministic fallback, and bounded delegation (`T-MAIN-AGENT`). The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
+| I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | ✅ #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, a snapshot-isolated driver with disable-able operational watchdogs, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. `T-ASYS4` increment 4 closed current-summary wave state, bounded diagnostic routing, wall-bound advisory algorithm proposals, the exact knife twin gate, and local-only machine-attested harvest commits. `T-MAIN-AGENT` then landed `main-agent-action@v1`: a tool-free main agent selects one content-bound eligible action; the kernel rechecks ledger/ruleset/coverage state, exact registered capabilities, campaign snapshot, source firewall, item/manifest accounting and current-summary identity before the original per-kind executor/adjudicator runs. Invalid, stale, unavailable or timed-out control falls back to fresh FIFO without consuming a scientific-task attempt. Session delegation is exactly one level to the pre-registered profile; the action cannot create commands, capabilities, verdicts, writers or rule changes. The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
 | I.e | own both production first quantifiers: category-coordinate L0 global finite-window enumeration plus symmetry-coordinate family-parameter construction; evaluate heuristic AI proposal without assigning it completeness | `docs/design/ring-enumerator.md`; `docs/design/symmetry-native-proposal-lane.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md`; ADR 0007/0008/0019 | 🔄 L0 multiplicity-free ranks 1–7 have exact deterministic complete-run outputs (1/2/4/10/16/39/43) and corpus reconciliation, but the old counters are not durable/replayed partial-exhaustion certificates. Land subtree artifacts, budget/resume, cover replay, and leaf digests; replay 1–7 before rank 8–9. Multiplicity additionally needs a declared finite rank×maximum-multiplicity window and its own ring enumerator. The previously named construction library was not productized: freeze the structured-family and realization-seed contracts, land an exact `A1` `N/S/T -> F/R` pilot, then expand root-data and closure-operation manifests. Both lanes are mandatory; family coverage never substitutes for L0 completeness, and Kac remains validation-only. After the generic theory-proposal envelope exists, compare mechanical-only, main-agent-direct, on-demand-worker, and specialized-worker proposal while factoring placement from representation (`T-AI-PROPOSE`); the outcome may be no permanent specialized proposer |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. Zero-dimensional multiplicity is now removed by an exact characteristic-zero trace-form replay rather than an admitted radical-engine count, and the strict joint `(F,R)` quotient emits/replays every class×automorphism membership edge. The exact Laurent-character hexagon route has closed all 18 historical raw-count timeouts in a commit-bound whole-set audit: seven Smith-index systems contain 3,153 raw braidings in total and eleven character-relation systems are empty; every parent and witness rechecked independently. The first positive-strata replacement attempt exposed an emitter regression after exact bounded membership had already been proved: a redundant target lift discarded available provenance. Complete tracked-basis extraction repaired that wall, but the next pressure run caught an overbroad tracked route on `FR_3_1_0_3` at more than 24 GB and worse wall time. The corrected router retains complete tracked and quotient-support exact paths and admits finite-field-proposed support only after fresh `QQ` membership, exact full-width identity reconstruction and independent replay. A same-machine A/B rejected using that compaction on wider inputs because its small memory reduction cost substantial time. `FR_3_1_0_3`, `FR_4_1_2_4`, and `FR_5_1_2_3` now pass their selected exact routes and fresh replay; these remain pre-freeze scale cards, not campaign closure. The immediate obligations are the repaired governed 23-target positive-strata rerun and fresh strict braided artifacts with complete terminal-pair accounting, coefficient-field coverage, joint quotient replay and corrected R-spine minting. Compatible-unitary-structure evidence and pivotal/spherical plus balanced/ribbon enumeration remain open. ADR 0018 accepts the full child hierarchy. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. Zero-dimensional multiplicity is now removed by an exact characteristic-zero trace-form replay rather than an admitted radical-engine count, and the strict joint `(F,R)` quotient emits/replays every class×automorphism membership edge. The exact Laurent-character hexagon route has closed all 18 historical raw-count timeouts in a commit-bound whole-set audit: seven Smith-index systems contain 3,153 raw braidings in total and eleven character-relation systems are empty; every parent and witness rechecked independently. The first positive-strata replacement attempt exposed an emitter regression after exact bounded membership had already been proved: a redundant target lift discarded available provenance. Complete tracked-basis extraction repaired that wall, but the next pressure run caught an overbroad tracked route on `FR_3_1_0_3` at more than 24 GB and worse wall time. The corrected router retains complete tracked and quotient-support exact paths and admits finite-field-proposed support only after fresh `QQ` membership, exact full-width identity reconstruction and independent replay. A same-machine A/B rejected using that compaction on wider inputs because its small memory reduction cost substantial time. The frozen `ddaf40d` no-watchdog campaign then certified all 23 active targets under one proposition; a fresh process replayed all 21 referenced complete-list-bound witnesses, and the whole-set validator confirmed exact target, witness, replay, source and snapshot partitions before the single writer replaced the fixture. Five W1 main-slice targets remain explicitly unresolved, and the fixture expressly records that the three-database external union was not evaluated. The immediate I.f obligation is now fresh strict braided artifacts with complete terminal-pair accounting, coefficient-field coverage, joint quotient replay and corrected R-spine minting. Compatible-unitary-structure evidence and pivotal/spherical plus balanced/ribbon enumeration remain open. ADR 0018 accepts the full child hierarchy. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6; quotient route open pending D3.4) | ⏳ (#49), genesis-blocking. `spec@v2` and matrix pentagon controls landed; both currently explicit external multiplicity residuals now have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. Matrix hexagon, matrix F/R controls, and `equivalence@v2` remain open |
 | I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g + #45. Before the one-shot supersession wave, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -300,7 +300,7 @@ stated generally for this.
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |
-| Main-agent control | ⏳ current agent system is a FIFO execution kernel; `T-MAIN-AGENT` must land the constrained action contract and guarded strategic controller before autonomous theory closure |
+| Main-agent control | ✅ `main-agent-action@v1` selects one typed eligible action; the deterministic kernel rechecks exact state/capability/source/snapshot/accounting bindings, records the decision, and retains FIFO fallback without changing scientific authority |
 | Specialized AI theory proposer | 🧪 open method decision, not an assumed role; `T-AI-PROPOSE` compares main-agent direct proposal, on-demand delegation, and specialized workers across direct-data/structured-ansatz/constructor representations |
 | Remote/cluster execution (registered 2026-07-22, after the OOM crash showed one machine's ceiling) | 📐 design due BEFORE step 8: the ten parallel rules apply verbatim (scheduler limits replace the local watchdog operationally; scheduler exits remain resumable residuals, never scientific ceilings; snapshots/input bindings/resume/single-writer port as-is); the certificate architecture makes the cluster UNTRUSTED COMPUTE (everything remote is a proposal, replayed locally); control plane = the local agent orchestrating over SSH (submit/poll/harvest), never touching data content — the mechanization red line unchanged |
 | Licensing (engine GPL-forced / trust-face MIT / DB CC-BY) | decided in layers; EXECUTES before repo-public or the first external contribution |
@@ -376,7 +376,13 @@ subtree artifacts/budget/resume/replay; the current in-memory prefix partition a
 partial-exhaustion certificate. Separately, the historical FR_8_1_0_1 spine mint timed out at
 7200s (128 parents × 4096 children); its harvested F-orbits remain useful, but all historical
 R-spines are quarantined after the joint-action correction. W6 multiplicity → S4/#49;
-W7 STRATA scaling — BROKEN by the bounded-membership knife (2026-07-21): degree-bounded std + lift_std-tracked cofactors certify emptiness in seconds where the full Groebner ran 2h+ (FR_4_1_0_4: 14/14 pivots at degBound=2, s=1; every released witness engine-free replayed 353/353). The released gen-3 fixture remains honestly 19/23 with four TIMEOUT rows. A later no-ingest audit closed all four using db<=8, s<=16 and eight replayed per-pivot witnesses; deterministic routing now uses per-pivot for at most two residual pivots and product-first otherwise. A governed replacement campaign is still required before the fixture or KB state changes.
+W7 STRATA scaling — CLOSED for the declared historical 23-target subcampaign (2026-07-26):
+degree-bounded standard bases with replayable exact cofactors replace the old 2h+ full-Gröbner
+wall. The governed `ddaf40d` snapshot certified 23/23 active targets with no resource watchdog;
+21/21 referenced witnesses replayed in a fresh process, and the whole-set validator admitted the
+single-writer `positive-strata-campaign@v1` fixture. Five W1 main-slice targets remain
+named-deferred. This closure is AnyonWiki-local and does not evaluate either other external source
+or the three-source object union.
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
 → witness@v1 IMPLEMENTED (emit + engine-free replay, roundtrip-proven with negative controls;
@@ -427,25 +433,40 @@ Authoritative theory order:
    and same-snapshot 10 GiB resume are operational history, not a scientific boundary;
 2. ✅ Completed: implement/replay the full-ideal surviving child-chart route, constructed exact
    survivor, and explicit cross-chart membership quotient;
-3. freeze the repaired bounded-provenance snapshot, rerun all 23 governed positive-strata
-   targets, independently replay every referenced witness, and replace the fixture only after the
-   whole-set barrier passes;
-4. close `T-ASYS4`, then land the required main-agent controller:
-   `main-agent-action@v1`, typed eligible state, guarded action nomination,
-   frozen-run/source/coverage checks, deterministic fallback, recorded
-   decisions, and bounded delegation. The existing creation-order FIFO loop is
-   the execution kernel, not completion of this item;
-5. close multiplicity-free braiding completeness (the 18 historical raw-count walls are exactly
+3. ✅ Completed: the frozen `ddaf40d` snapshot certified all 23 governed positive-strata
+   targets with watchdogs disabled; 21/21 witnesses replayed independently, the whole-set barrier
+   passed, and the single writer replaced the fixture while retaining five explicit W1 residuals
+   and `external_union_evaluated=false`;
+4. ✅ Completed: run the post-W7 generality audit before routing policy can
+   propagate into later theory stages. The audit classifies lossless
+   representations, exact transformations, theorem-specific specializations,
+   empirically calibrated routes, capability boundaries, and terminal
+   authority separately; the route-invariance matrix now includes the same
+   `Vec(Z2)` hexagon system under Laurent-character and generic exact
+   Groebner counting, plus explicit non-binomial fallthrough;
+5. ✅ Completed: close `T-ASYS4` increment 4 with current-state wave
+   iteration, advisory wall-bound algorithm proposals, the allowlisted exact
+   knife twin gate, and a local-only machine-attested harvest commit. The
+   machine path requires a frozen strict ACCEPT manifest that content-binds
+   every writer file and the exact staged set; it never reuses the human data
+   acknowledgement and never pushes;
+6. ✅ Completed: land the required main-agent controller:
+   `main-agent-action@v1`, typed eligible state, guarded one-action
+   nomination, frozen-run/source/coverage/item-accounting checks,
+   deterministic fallback, portable decision records, and one-level
+   registered-worker delegation. Creation-order FIFO remains the execution
+   fallback rather than the strategic policy;
+7. close multiplicity-free braiding completeness (the 18 historical raw-count walls are exactly
    replayed; remaining work is field homes and Hecke tier 2, terminal pair accounting, governed
    trace-form fallback plus exhaustive joint-quotient replay) and validate the corrected R-spine mint;
-6. implement compatible-unitary evidence and the approved fusion-parent
+8. implement compatible-unitary evidence and the approved fusion-parent
    pivotal/spherical plus braided-parent balanced/ribbon refinement profiles;
-7. freeze the symmetry-coordinate producer and realization-seed contracts; land
+9. freeze the symmetry-coordinate producer and realization-seed contracts; land
    a production-blind exact `A1` pilot through complete replayed `F/R`.
    Exact root-data `N/S/T` generalization may proceed in parallel, but no
    partial modular data is promoted to a full category and Track-R
    adjudication remains frozen;
-8. run the factorized AI-proposal experiment under the frozen verifier and
+10. run the factorized AI-proposal experiment under the frozen verifier and
    source firewall: mechanical-only, main-agent-direct, on-demand worker, and
    specialized worker, with proposal placement separated from direct-data,
    structured-ansatz, and restricted-constructor representations. Hold
@@ -454,23 +475,23 @@ Authoritative theory order:
    Resolve whether a permanent topology-proposer profile is warranted; either
    answer is acceptable, and no arm contributes a negative or completeness
    claim;
-9. land durable category-coordinate L0 exhaustion artifacts, replay ranks
+11. land durable category-coordinate L0 exhaustion artifacts, replay ranks
    1--7, then enumerate ranks 8--9;
-10. run the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, then
+12. run the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, then
    complete D3 in the corrected order through `equivalence@v2`, bounded
    multiplicity-ring enumeration, external-slice re-close, higher-cap discovery
    windows, and higher-Lie-type symmetry-coordinate `F/R`;
-11. losslessly enumerate every record in the pinned snapshots/versioned query
+13. losslessly enumerate every record in the pinned snapshots/versioned query
    manifests of all three external databases, without claiming to exhaust any
    source's unqueried capability or backfilling absent fields, and close
    object-level entity resolution; retain the two-online-database subset as a
    view, and grade Kac/common-mode corroboration separately without removing
    Kac membership;
-12. close `T-KB-CHAR`: migrate external-source family/fingerprint tags to the
+14. close `T-KB-CHAR`: migrate external-source family/fingerprint tags to the
    annex, regenerate internal construction edges independently, type every
    intrinsic/refinement/derived claim to its actual subject, and eliminate
    opaque catch-all fields from the released schema;
-13. remint the final spine, freeze the full snapshot, and execute #45 as a layered clean-room
+15. remint the final spine, freeze the full snapshot, and execute #45 as a layered clean-room
    regeneration. At this frozen final-validation stage, relax or disable the
    development-time 8 GiB pressure envelope by default; retain telemetry and
    host-safety controls while prioritizing prompt completion of the unchanged

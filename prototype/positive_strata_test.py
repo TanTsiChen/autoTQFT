@@ -42,6 +42,29 @@ reject(
     lambda: ps._validate_execution(bad_resource_policy),
     "scientifically non-semantic")
 
+# The manifest remains loadable after its writer has replaced the exact bound
+# predecessor.  The released state is accepted only with complete manifest,
+# target, witness-replay, and evidence-digest receipts.
+released = json.load(open(os.path.join(HERE, "fixtures", "s2_w7_campaign.json")))
+manifest_sha256 = ps._sha_file(MANIFEST)
+assert ps._validate_released_fixture(
+    released, manifest, manifest_sha256) == set(manifest["targets"])
+bad_release = copy.deepcopy(released)
+bad_release["campaign"]["manifest_sha256"] = "0" * 64
+reject(
+    lambda: ps._validate_released_fixture(bad_release, manifest, manifest_sha256),
+    "not manifest-bound")
+bad_release = copy.deepcopy(released)
+bad_release["targets"].pop()
+reject(
+    lambda: ps._validate_released_fixture(bad_release, manifest, manifest_sha256),
+    "coverage is incomplete")
+bad_release = copy.deepcopy(released)
+bad_release["targets"][2]["witnesses"][0]["replay_checks"]["cofactor_identity_bub_s"] = False
+reject(
+    lambda: ps._validate_released_fixture(bad_release, manifest, manifest_sha256),
+    "malformed or unreplayed")
+
 # No external answer-key location or host thread setting reaches a governed child.
 poisoned = {
     key: "poison" for key in

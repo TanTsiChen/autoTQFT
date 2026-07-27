@@ -309,7 +309,11 @@ def main():
             if r["ingest"] and not args.no_ingest:
                 kb_ingest.ingest_ring_result(*r["ingest"])  # serialized: events.jsonl seq stays strict
             counts[r["status"]] = counts.get(r["status"], 0) + 1
-            rows[sp] = {"spec": os.path.basename(sp), "status": r["status"]}
+            rows[sp] = {
+                "spec": os.path.basename(sp),
+                "ring": r["ring"],
+                "status": r["status"],
+            }
             print("%-40s %s" % (os.path.basename(sp), r["status"]))
             sys.stdout.flush()
     try:                                                   # coarse peak-RSS telemetry (advisory):

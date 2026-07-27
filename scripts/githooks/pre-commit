@@ -3,11 +3,19 @@
 # vendor-neutral (edit-time interception is a per-harness nicety; THIS is the floor).
 #   1) guarded-tree changes need the explicit AUTOTQFT_DATA_COMMIT=1 acknowledgment
 #      ("a committed writer produced these bytes" -- visible in the transcript, on you);
+#      OR the distinct AUTOTQFT_MACHINE_COMMIT=<accept-manifest-sha256> path,
+#      which mechanically binds the exact staged harvest set;
 #   2) append-only ledgers must be PURE APPENDS (old blob = byte prefix of staged blob).
 root=$(git rev-parse --show-toplevel) || exit 2
 staged=$(git diff --cached --name-only)
 hits=$(printf '%s\n' "$staged" | grep -E '^(kb/|rings/|prototype/fixtures/|tasks/ledger\.jsonl)' | grep -v '/README\.md$')
-if [ -n "$hits" ] && [ "$AUTOTQFT_DATA_COMMIT" != "1" ]; then
+if [ -n "$AUTOTQFT_MACHINE_COMMIT" ] && [ "$AUTOTQFT_DATA_COMMIT" = "1" ]; then
+  echo "COMMIT BLOCKED: human data acknowledgement and machine attestation are distinct modes" >&2
+  exit 2
+fi
+if [ -n "$AUTOTQFT_MACHINE_COMMIT" ]; then
+  python3 "$root/scripts/hooks/machine_commit_check.py" || exit $?
+elif [ -n "$hits" ] && [ "$AUTOTQFT_DATA_COMMIT" != "1" ]; then
   echo "COMMIT BLOCKED: staged changes touch the mechanized data path:" >&2
   printf '  %s\n' "$hits" >&2
   echo "Run the committed writer for that tree, then re-commit with AUTOTQFT_DATA_COMMIT=1" >&2

@@ -58,10 +58,11 @@
 > receive expert confirmation. `FR_7_1_2_12` therefore remains a blind N-only
 > solver obligation as well as an external mismatch candidate.
 
-> **Agent/schema correction (2026-07-26):** the committed agent loop is a
-> deterministic FIFO execution/adjudication kernel, not yet the required
-> strategic main-agent controller. `T-MAIN-AGENT` owns the constrained action
-> contract; `T-AI-PROPOSE` will decide experimentally whether candidate
+> **Agent/schema correction (updated 2026-07-27):** the committed agent loop
+> retains deterministic FIFO execution/adjudication as the fallback beneath
+> `main-agent-action@v1`. The main agent now nominates one content-bound
+> eligible action, and the kernel rechecks source/snapshot/accounting/
+> capability state before lease. `T-AI-PROPOSE` will decide experimentally whether candidate
 > generation should remain with the main agent, use on-demand workers, or gain
 > a permanent topology-specialist subagent. Separately, the opaque
 > `characterization`/`derived` destination is not closed: `T-KB-CHAR` must

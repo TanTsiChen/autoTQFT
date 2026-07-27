@@ -1,7 +1,7 @@
 # Agentic theory control and AI-proposal experiments
 
 **Audience:** agent-system, theory-search, verifier, and governance builders
-**Status:** design review; the main-agent requirement is fixed, while a
+**Status:** main-agent control implemented and mechanically gated; a
 specialized AI topological-data proposer remains an experimental decision
 **Owners:** `T-MAIN-AGENT` (required control architecture) and
 `T-AI-PROPOSE` (proposal-placement experiment)
@@ -47,25 +47,41 @@ agent swarm or a dedicated proposer role.
 
 ## What the repository implements today
 
-The current `harness/system/agent_system.py` is a useful deterministic
-execution kernel, not yet the intended main-agent architecture:
+The current `harness/system/agent_system.py` now separates strategic
+nomination from deterministic execution:
 
-- scheduling is creation-order FIFO over ledger tasks carrying `exec:`
-  directives;
+- `main-agent-state@v1` exposes every currently eligible ledger action with
+  exact ledger, ruleset, coverage, directive, registered-profile, source-mode,
+  campaign-snapshot, manifest/item-accounting, and current-summary bindings;
+- one tool-free main-agent session emits `main-agent-action@v1` by selecting
+  exactly one existing action fingerprint;
+- the kernel recomputes the state before lease, rejects any stale or altered
+  nomination, and executes through the pre-existing per-kind adjudicator;
+- controller failure consumes no scientific task attempt and selects the
+  fresh creation-order FIFO fallback;
 - the only generative AI task kind is `propose-lattice-model`;
-- the theory-side kinds `campaign-retry-wave`, `harvest-validate`, and
-  `wall-digest` are zero-LLM committed verbs;
+- the theory-side kinds `campaign-retry-wave`, `campaign-next-wave`,
+  `harvest-validate`, `wall-digest`, `knife-trial`, and `harvest-commit`
+  are zero-LLM committed verbs; the last is local-only and requires an exact
+  staged-set machine attestation;
+- `algorithm-proposal@v1` is a separate advisory engineering contract bound to
+  a mechanical wall digest, exact fallback, controls, and a mandatory
+  falsifier; it cannot issue theory candidates or scientific verdicts;
 - the `orchestrator` profile is attached to those verb records but is not run
   as a reasoning session;
 - accepted agent artifacts can land only in `proposals/lattice_models/`,
-  `proposals/audits/`, or `proposals/ops/`; and
-- no theory-candidate contract, theory-proposer task kind, main-agent action
-  contract, or nested/subagent protocol exists.
+  `proposals/audits/`, `proposals/algorithms/`, `proposals/ops/`, or the
+  decision-record-only `proposals/control/`;
+- session actions delegate exactly once to the already registered worker
+  profile; mechanical actions do not delegate, and the nomination cannot add
+  capabilities; and
+- no topological-data theory-candidate contract or theory-proposer task kind
+  exists yet.
 
-Thus a human or an external coding agent currently supplies the strategic
-control that the committed system itself lacks. Adding a theory proposer before
-the main-agent action boundary is designed would optimize a worker role before
-the system has its controller.
+The controller boundary is therefore ready for the proposal-placement
+experiment. Adding a theory proposer is no longer blocked by missing control
+architecture, but it remains blocked by the generic proposal envelope and
+controlled comparison below.
 
 ## Verification cost is asymmetric, but not uniformly cheap
 
@@ -303,26 +319,26 @@ separately.
 
 ## Implementation order
 
-1. Freeze a `main-agent-action@v1` contract over typed state and an allowlisted
-   verb/task registry.
-2. Replace unconditional FIFO selection with: main agent nominates one eligible
-   action; the deterministic kernel validates and executes it; a safe
-   deterministic fallback remains available.
-3. Add mechanical guards for frozen-run identity, source firewall, mandatory
-   manifest accounting, and state-advance postconditions.
-4. Add optional worker/subagent delegation without granting nested agents new
-   capabilities beyond their registered profile.
-5. Only then add the generic theory-proposal envelope and run the comparison
-   above.
+1. ✅ `main-agent-action@v1` over typed state and the allowlisted task
+   registry.
+2. ✅ Main-agent one-action nomination, deterministic revalidation/execution,
+   and creation-order FIFO fallback.
+3. ✅ Frozen-run identity, blind-source firewall, exact registry/manifest item
+   accounting, coverage binding, and unchanged downstream state-advance
+   postconditions.
+4. ✅ One-level delegation to the exact registered worker capability; no
+   nomination can add a profile, tool, verb, writable tree, or nested
+   controller.
+5. Next add the generic theory-proposal envelope and run the comparison above.
 6. Register a permanent topo-data proposer profile only if the experiment
    identifies a useful role and representation. Otherwise the main agent
    continues to use mechanical workers and creates one-off experimental
-   subagents when justified.
+   workers when justified.
 
 ## Open decisions
 
-- whether the main agent nominates one action at a time or a bounded DAG that
-  the control kernel expands;
+- whether evidence from real control waves ever justifies extending the
+  deliberately single-action v1 contract to a bounded DAG;
 - the exact division between a proposal payload and generated code;
 - whether search-facing and admission checkers need process or implementation
   separation for adaptive AI campaigns;

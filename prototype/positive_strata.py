@@ -169,6 +169,115 @@ def _legacy_target_set(doc):
     return set(certified) | set(timed_out)
 
 
+def _validate_released_fixture(doc, manifest, manifest_sha256):
+    campaign = doc.get("campaign", {})
+    coverage = doc.get("coverage", {})
+    targets = doc.get("targets")
+    evidence = doc.get("evidence", {})
+    expected_source = {
+        "name": manifest["source"]["name"],
+        "git_commit": manifest["source"]["git_commit"],
+        "universe": manifest["source"]["universe"],
+    }
+    expected_campaign = {
+        "id": manifest["id"],
+        "manifest_sha256": manifest_sha256,
+        "claim": manifest["claim"],
+        "scope": manifest["scope"],
+        "source": expected_source,
+        "survivor_policy": manifest["survivor_policy"],
+        "algorithm": manifest["execution"]["algorithm"],
+        "resource_policy": manifest["execution"]["resource_policy"],
+    }
+    if (
+        doc.get("schema") != FIXTURE_SCHEMA or
+        set(doc) != {
+            "schema", "campaign", "coverage", "attempts", "targets", "evidence"} or
+        not isinstance(campaign, dict) or
+        set(campaign) != {
+            "id", "manifest_sha256", "code_snapshot", "prototype_tree_git_oid",
+            "claim", "scope", "source", "survivor_policy", "algorithm",
+            "resource_policy"} or
+        any(campaign.get(key) != value for key, value in expected_campaign.items()) or
+        not COMMIT.fullmatch(str(campaign.get("code_snapshot", ""))) or
+        not COMMIT.fullmatch(str(campaign.get("prototype_tree_git_oid", "")))
+    ):
+        raise ValueError("released positive-strata fixture is not manifest-bound")
+
+    active = manifest["targets"]
+    deferred = manifest["deferred_targets"]
+    if (
+        not isinstance(targets, list) or
+        [row.get("ring") for row in targets if isinstance(row, dict)] != active or
+        doc.get("attempts") != {"CERTIFIED": len(active)} or
+        coverage != {
+            "active_exactly_once": True,
+            "active_targets": len(active),
+            "anyonwiki_source_slice": len(active) + len(deferred),
+            "certified_targets": len(active),
+            "deferred_targets": deferred,
+            "external_union_evaluated": False,
+            "witnesses_expected": coverage.get("witnesses_expected"),
+            "witnesses_replayed": coverage.get("witnesses_expected"),
+        } or
+        not isinstance(coverage.get("witnesses_expected"), int) or
+        isinstance(coverage.get("witnesses_expected"), bool) or
+        coverage["witnesses_expected"] < 0 or
+        set(evidence) != {
+            "results_sha256", "replay_sha256", "witness_set_sha256"} or
+        any(not SHA256.fullmatch(str(value)) for value in evidence.values())
+    ):
+        raise ValueError("released positive-strata fixture coverage is incomplete")
+
+    target_keys = {
+        "ring", "attempts", "route", "seconds", "spec_sha256",
+        "n_payload_sha256", "pivots", "m1_pivots", "strata_pivots",
+        "strata_cover", "witnesses",
+    }
+    witness_keys = {"file", "kind", "pivot", "ring", "sha256", "replay_checks"}
+    witness_files = set()
+    witness_count = 0
+    for row in targets:
+        counts = [row.get(key) for key in ("pivots", "m1_pivots", "strata_pivots")]
+        seconds = row.get("seconds")
+        witnesses = row.get("witnesses")
+        if (
+            set(row) != target_keys or
+            row.get("attempts") != {"CERTIFIED": 1} or
+            row.get("route") != "replayed_empty_pivot_strata" or
+            not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or
+            not math.isfinite(seconds) or seconds < 0 or
+            any(not SHA256.fullmatch(str(row.get(key, "")))
+                for key in ("spec_sha256", "n_payload_sha256")) or
+            any(not isinstance(value, int) or isinstance(value, bool) or value < 0
+                for value in counts) or
+            row["pivots"] != row["m1_pivots"] + row["strata_pivots"] or
+            row.get("strata_cover") not in ("trivial", "per_pivot", "product") or
+            not isinstance(witnesses, list)
+        ):
+            raise ValueError("released positive-strata target row is malformed")
+        for witness in witnesses:
+            checks = witness.get("replay_checks") if isinstance(witness, dict) else None
+            if (
+                not isinstance(witness, dict) or set(witness) != witness_keys or
+                witness.get("kind") != "empty" or witness.get("ring") != row["ring"] or
+                not isinstance(witness.get("pivot"), str) or not witness["pivot"] or
+                not isinstance(witness.get("file"), str) or
+                not witness["file"].startswith(row["ring"] + "/") or
+                not SHA256.fullmatch(str(witness.get("sha256", ""))) or
+                not isinstance(checks, dict) or not checks or
+                not all(value is True for value in checks.values()) or
+                witness["file"] in witness_files
+            ):
+                raise ValueError(
+                    "released positive-strata witness receipt is malformed or unreplayed")
+            witness_files.add(witness["file"])
+            witness_count += 1
+    if witness_count != coverage["witnesses_expected"]:
+        raise ValueError("released positive-strata witness accounting is incomplete")
+    return set(active)
+
+
 def load_manifest(path, repo=None):
     repo = _REPO if repo is None else os.path.realpath(repo)
     doc = json.load(open(path))
@@ -260,13 +369,21 @@ def load_manifest(path, repo=None):
     if (
         supersedes["schema"] != "s2-campaign-harvest@v1" or
         not SHA256.fullmatch(str(supersedes["sha256"])) or
-        not os.path.isfile(old_path) or _sha_file(old_path) != supersedes["sha256"]
+        not os.path.isfile(old_path)
     ):
-        raise ValueError("superseded positive-strata fixture bytes do not match the manifest")
-    old = json.load(open(old_path))
-    if old.get("schema") != supersedes["schema"]:
-        raise ValueError("superseded positive-strata fixture schema differs")
-    if set(targets) != _legacy_target_set(old):
+        raise ValueError("positive-strata fixture transition binding is incomplete")
+    fixture = json.load(open(old_path))
+    if _sha_file(old_path) == supersedes["sha256"]:
+        if fixture.get("schema") != supersedes["schema"]:
+            raise ValueError("superseded positive-strata fixture schema differs")
+        fixture_targets = _legacy_target_set(fixture)
+    elif fixture.get("schema") == FIXTURE_SCHEMA:
+        fixture_targets = _validate_released_fixture(
+            fixture, doc, _sha_file(path))
+    else:
+        raise ValueError(
+            "positive-strata fixture is neither the bound predecessor nor a bound release")
+    if set(targets) != fixture_targets:
         raise ValueError("active targets do not exactly replace the released strata target set")
     return doc
 

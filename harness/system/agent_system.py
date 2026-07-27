@@ -1,4 +1,4 @@
-"""agent_system: the autonomous work loop, increments 1-3 (docs/design/agent-system.md).
+"""agent_system: the autonomous work loop, increments 1-5 (docs/design/agent-system.md).
 
 The orchestrator loop as committed machinery: schedule (ledger `exec:` tasks, create-order
 FIFO, visible skips) -> session (generated profile prompt + task prompt on an untrusted
@@ -7,19 +7,31 @@ mechanical validator; verdicts never collapse) -> advance (ledger moves only thr
 committed CLI writer; accepted artifacts land in the proposals/ inbox, never in guarded
 trees).
 
-Increment 3 adds the currently registered THEORY-SIDE worker species: VERB kinds --
+Increment 3 adds the theory-side campaign VERB kinds --
 deterministic execution of committed ops verbs with mechanical postconditions and no LLM
-backend. This is an implementation fact, not a permanent ban on untrusted AI theory
-proposals; main-agent control and proposal placement remain later increments. A verb kind may
-declare a `ready` predicate: a not-yet-ready task (campaign still live) is a VISIBLE
-WAITING skip at scheduling time -- no lease, no ledger churn, no attempt burned; `loop`
-in poll mode sleeps and re-checks until the queue truly drains.  This mechanizes the
-campaign lifecycle: retry-wave (campaign resume at escalated budget) -> harvest-validate
-(default whole-set scope requires accounting green, zero deferred/quarantine,
-and event-log contiguity; explicit partial checkpoints are non-closure) ->
-claims-audit (session kind), chained by
-ordinary ledger depends_on.  The KB COMMIT stays OUTSIDE the loop: publication is not the
-loop's authority.
+backend. Increment 4 adds current-state wave iteration, the advisory
+algorithm-proposal contract, an allowlisted exact knife twin gate, and a local-only
+harvest commit. The latter can run only from a content-bound ACCEPTED whole-set
+validation manifest; a distinct machine-attestation hook covers the exact staged set.
+It never reuses the human data acknowledgement and never pushes. This is an
+implementation fact, not a permanent ban on untrusted AI theory proposals.
+
+Increment 5 adds the constrained strategic controller.  One main-agent session
+may nominate exactly one action from a typed, content-bound eligible-state view.
+The deterministic kernel rechecks the state, action fingerprint, registered
+profile capabilities, campaign snapshot, source firewall, coverage state, and
+ordinary task readiness before execution.  A malformed, stale, unavailable, or
+timed-out controller burns no scientific-task attempt and falls back to the
+same creation-order FIFO kernel.  Session work is delegated at most one level
+to the task's already registered profile; no nomination creates a command,
+capability, scientific verdict, canonical write, or rule change.
+
+A verb kind may declare a `ready` predicate: a not-yet-ready task (campaign still live)
+is a VISIBLE WAITING skip at scheduling time -- no lease, no ledger churn, no attempt
+burned; `loop` in poll mode sleeps and re-checks until the queue truly drains. Campaign
+state comes from the current run summary; append-only quarantine history supplies
+evidence but cannot keep a successfully resumed item falsely open or hide a current
+UNRESOLVED item.
 
 Supervision (increment 2): every attempt takes a LEASE (in_progress + a lease note);
 stale leases are reclaimed, never silently stolen; a kind's attempt budget exhausting
@@ -39,7 +51,9 @@ committed side is artifact + agent-run@v1 manifest with content hashes and run i
 import hashlib
 import json
 import os
+import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -53,6 +67,31 @@ VERDICTS = ("ACCEPTED", "REJECTED_CONTRACT", "PARSE_ERROR", "TIMEOUT_BUDGET",
 _FAIL_NOTE = re.compile(r"^agent-run \S+: (REJECTED_CONTRACT|PARSE_ERROR|"
                         r"TIMEOUT_BUDGET|RUNNER_ERROR)")
 _LEASE_NOTE = re.compile(r"^agent-lease (\S+) started=(\d+)$")
+_TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+_HEX_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_GIT_OID = re.compile(r"^[0-9a-f]{40,64}$")
+_GUARDED_WRITER_PATHS = (
+    "kb/",
+    "rings/",
+    "prototype/fixtures/",
+    "tasks/ledger.jsonl",
+)
+_EXTERNAL_SOURCE_VARS = (
+    "ANYONWIKI_DIR",
+    "GANNONHOEHN_DIR",
+    "KAC_ARCHIVE",
+    "KAC_BIN",
+    "KAC_SOURCE_CAPTURE",
+    "KAC_VALIDATION_DERIVED",
+)
+_SOURCE_MODES = (
+    "blind_production",
+    "external_validation",
+    "repository_only",
+    "operational_evidence",
+    "proposal_only",
+)
+_CLOSURE_KINDS = ("harvest-validate", "harvest-commit")
 
 
 class RunnerError(Exception):
@@ -147,6 +186,20 @@ def _no_local_paths(doc):
                          "refs only" % m.group(0))
 
 
+def _no_absolute_strings(value, where="document"):
+    """Reject any absolute filesystem string from a portable control artifact."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _no_absolute_strings(item, "%s.%s" % (where, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _no_absolute_strings(item, "%s[%d]" % (where, index))
+    elif isinstance(value, str):
+        if value.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", value):
+            raise ValueError(
+                "%s contains an absolute filesystem path" % where)
+
+
 def _extract_json(text):
     """The single JSON object in the session output (fences and prose tolerated)."""
     i, j = text.find("{"), text.rfind("}")
@@ -188,6 +241,16 @@ class AgentSystem:
                 "tools": ("Read", "Glob", "Grep", "Bash"),
                 "budget_s": 1500, "max_attempts": 2,
             },
+            "algorithm-proposal": {
+                "profile": "algorithm-proposer",
+                "ready": self._ready_algorithm_digest,
+                "prompt": self._prompt_algorithm_proposal,
+                "adjudicate": self._adjudicate_algorithm_proposal,
+                "dest": os.path.join("proposals", "algorithms"),
+                "slug_key": "proposal",
+                "tools": ("Read", "Glob", "Grep", "Bash"),
+                "budget_s": 1800, "max_attempts": 2,
+            },
             "campaign-retry-wave": {
                 "executor": "verb", "profile": "orchestrator",
                 "ready": self._ready_campaign_exited,
@@ -208,6 +271,26 @@ class AgentSystem:
                 "execute": self._exec_wall_digest,
                 "dest": os.path.join("proposals", "ops"),
                 "slug_key": "campaign", "budget_s": 300, "max_attempts": 2,
+            },
+            "campaign-next-wave": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_campaign_exited,
+                "execute": self._exec_next_wave,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "campaign", "budget_s": 300, "max_attempts": 2,
+            },
+            "knife-trial": {
+                "executor": "verb", "profile": "orchestrator",
+                "execute": self._exec_knife_trial,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "protocol", "budget_s": 1800, "max_attempts": 2,
+            },
+            "harvest-commit": {
+                "executor": "verb", "profile": "orchestrator",
+                "execute": self._exec_harvest_commit,
+                "commit_after_accept": True,
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "campaign", "budget_s": 0, "max_attempts": 2,
             },
         }
 
@@ -282,6 +365,588 @@ class AgentSystem:
         picks.sort(key=lambda x: x[0])
         return [(t, d) for _, t, d in picks], skips
 
+    # ------------------------------------------ strategic main-agent control
+
+    @staticmethod
+    def _canonical_json(doc):
+        return json.dumps(
+            doc, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=True).encode()
+
+    @staticmethod
+    def _pretty_json(doc):
+        return (
+            json.dumps(
+                doc, indent=1, sort_keys=True, ensure_ascii=True) +
+            "\n"
+        ).encode()
+
+    def _profile_capability(self, profile):
+        """Return the exact registered capability surface for one worker.
+
+        The descriptor, prompt body, and generated generic surface are all
+        bound.  The action may only echo this record; it cannot add tools,
+        verbs, writable trees, or a different profile.
+        """
+        descriptor_rel = "harness/profiles/%s.json" % profile
+        descriptor_path = self._p(*descriptor_rel.split("/"))
+        descriptor_bytes = open(descriptor_path, "rb").read()
+        descriptor = json.loads(descriptor_bytes)
+        if (
+            descriptor.get("schema") != "harness-profile@v1" or
+            descriptor.get("name") != profile
+        ):
+            raise ValueError(
+                "registered profile %s has an invalid descriptor" % profile)
+        body_rel = "harness/profiles/%s" % descriptor.get("body", "")
+        body_rel = self._repo_rel(body_rel)
+        generated_rel = "harness/generated/%s.system.md" % profile
+        body_bytes = open(self._p(*body_rel.split("/")), "rb").read()
+        generated_bytes = open(
+            self._p(*generated_rel.split("/")), "rb").read()
+        digest = _sha256(
+            b"profile\0" + descriptor_bytes +
+            b"\0body\0" + body_bytes +
+            b"\0generated\0" + generated_bytes)
+        return {
+            "profile": profile,
+            "surface": descriptor.get("surface"),
+            "tools": descriptor.get("tools"),
+            "verbs": descriptor.get("verbs"),
+            "writable": descriptor.get("writable"),
+            "capability_sha256": digest,
+        }
+
+    def _control_surface_sha256(self):
+        """Bind the code and contracts that construct/adjudicate a nomination."""
+        paths = (
+            os.path.abspath(__file__),
+            self._p("prototype", "main_agent_contracts.py"),
+            self._p(
+                "harness", "contracts",
+                "main-agent-action.v1.schema.json"),
+            self._p("harness", "profiles", "main-agent.json"),
+            self._p("harness", "profiles", "main-agent.md"),
+            self._p(
+                "harness", "generated",
+                "main-agent.system.md"),
+        )
+        pieces = []
+        for path in paths:
+            with open(path, "rb") as handle:
+                data = handle.read()
+            pieces.extend(
+                (os.path.basename(path).encode(), b"\0", data, b"\0"))
+        return _sha256(b"".join(pieces))
+
+    def _ruleset_state(self):
+        rel = "kb/registry/profiles.json"
+        path = self._p(*rel.split("/"))
+        try:
+            raw = open(path, "rb").read()
+            doc = json.loads(raw)
+            current = doc.get("current")
+            if (
+                not isinstance(current, str) or not current or
+                current not in doc.get("rulesets", {})
+            ):
+                raise ValueError("registry has no current ruleset")
+            return {
+                "available": True,
+                "current": current,
+                "registry": rel,
+                "registry_sha256": _sha256(raw),
+            }
+        except (OSError, ValueError, TypeError):
+            return {
+                "available": False,
+                "current": None,
+                "registry": rel,
+                "registry_sha256": None,
+            }
+
+    def _coverage_state(self):
+        """Small typed view of the complete mechanical coverage audit.
+
+        The full audit stays at the machine-local output path.  The persisted
+        state records only its portable digest and closure-relevant fields.
+        An unavailable audit blocks closure actions but not repair work.
+        """
+        os.makedirs(self.work, exist_ok=True)
+        out = os.path.join(self.work, "main_agent_coverage.json")
+        try:
+            if os.path.exists(out):
+                os.remove(out)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    self._p("prototype", "coverage_audit.py"),
+                    "--json", out,
+                ],
+                capture_output=True, text=True, cwd=self.root,
+                timeout=300)
+            if not os.path.isfile(out):
+                raise OSError(
+                    "coverage audit produced no machine-readable artifact")
+            raw = open(out, "rb").read()
+            doc = json.loads(raw)
+            return {
+                "available": True,
+                "accounting_green": bool(
+                    doc.get("accounting_green", doc.get("green"))),
+                "audited_scope_complete": bool(
+                    doc.get("audited_scope_complete", False)),
+                "leaks_total": doc.get("leaks_total"),
+                "deferred_total": doc.get("deferred_total"),
+                "audit_sha256": _sha256(raw),
+                "process_exit": result.returncode,
+            }
+        except (
+            OSError, ValueError, TypeError, subprocess.TimeoutExpired
+        ):
+            return {
+                "available": False,
+                "accounting_green": False,
+                "audited_scope_complete": False,
+                "leaks_total": None,
+                "deferred_total": None,
+                "audit_sha256": None,
+                "process_exit": None,
+            }
+
+    def _campaign_binding(self, campaign_id, campaign):
+        """Portable frozen identity for a registry campaign.
+
+        Machine-local run/snapshot paths never enter the state.  The recorded
+        Git OID must resolve to a commit.  When a campaign has a committed
+        manifest, the extracted frozen copy must equal that commit's bytes.
+        """
+        snapshot = campaign.get("snapshot")
+        if (
+            not isinstance(snapshot, str) or
+            not _GIT_OID.fullmatch(snapshot) or
+            self._git(
+                "cat-file", "-e", snapshot + "^{commit}",
+                check=False).returncode != 0
+        ):
+            raise ValueError(
+                "campaign %s lacks a resolvable frozen Git snapshot" %
+                campaign_id)
+        items = campaign.get("items")
+        item_count = campaign.get("n_items")
+        if (
+            not isinstance(items, list) or
+            not isinstance(item_count, int) or
+            isinstance(item_count, bool) or
+            item_count < 0 or
+            len(items) != item_count
+        ):
+            raise ValueError(
+                "campaign %s lacks exact registry-item accounting" %
+                campaign_id)
+        items_sha256 = _sha256(self._canonical_json(items))
+        run_summary = {
+            "present": False,
+            "sha256": None,
+            "declared_items": None,
+            "rows": None,
+            "complete": False,
+        }
+        run_dir = campaign.get("run_dir")
+        if isinstance(run_dir, str):
+            summary_path = os.path.join(run_dir, "run_summary.json")
+            if os.path.isfile(summary_path) and not os.path.islink(summary_path):
+                summary_raw = open(summary_path, "rb").read()
+                summary_doc = json.loads(summary_raw)
+                rows = summary_doc.get("rows")
+                if not isinstance(rows, list) or len(rows) > item_count:
+                    raise ValueError(
+                        "campaign %s has malformed current item accounting" %
+                        campaign_id)
+                declared = summary_doc.get("n_specs", item_count)
+                if (
+                    not isinstance(declared, int) or
+                    isinstance(declared, bool) or
+                    declared != item_count
+                ):
+                    raise ValueError(
+                        "campaign %s run summary disagrees with its registry "
+                        "manifest" % campaign_id)
+                run_summary = {
+                    "present": True,
+                    "sha256": _sha256(summary_raw),
+                    "declared_items": declared,
+                    "rows": len(rows),
+                    "complete": len(rows) == item_count,
+                }
+
+        manifest = None
+        manifest_rel = campaign.get("manifest_rel")
+        if campaign.get("kind") == "nocat" and manifest_rel is None:
+            raise ValueError(
+                "campaign %s NOCAT accounting lacks its committed manifest" %
+                campaign_id)
+        if manifest_rel is not None:
+            manifest_rel = self._repo_rel(manifest_rel)
+            committed = subprocess.run(
+                [
+                    "git", "-C", self.root, "show",
+                    snapshot + ":" + manifest_rel,
+                ],
+                capture_output=True)
+            snap_dir = campaign.get("snap_dir")
+            frozen_path = (
+                os.path.join(snap_dir, *manifest_rel.split("/"))
+                if isinstance(snap_dir, str) else None)
+            if (
+                committed.returncode != 0 or
+                not frozen_path or
+                os.path.islink(frozen_path) or
+                not os.path.isfile(frozen_path)
+            ):
+                raise ValueError(
+                    "campaign %s frozen manifest is unavailable" %
+                    campaign_id)
+            frozen = open(frozen_path, "rb").read()
+            if committed.stdout != frozen:
+                raise ValueError(
+                    "campaign %s frozen manifest differs from its Git snapshot" %
+                    campaign_id)
+            manifest = {
+                "path": manifest_rel,
+                "sha256": _sha256(frozen),
+            }
+        binding = {
+            "campaign": campaign_id,
+            "kind": campaign.get("kind"),
+            "snapshot": snapshot,
+            "snapshot_verified": True,
+            "manifest": manifest,
+            "accounting": {
+                "source": (
+                    "committed_manifest_plus_registry_items"
+                    if manifest is not None else
+                    "registry_items"),
+                "item_count": item_count,
+                "items_sha256": items_sha256,
+                "current_run_summary": run_summary,
+            },
+            "operational": {
+                "budget_s": campaign.get("budget"),
+                "jobs": campaign.get("jobs"),
+                "mem_envelope_gb": campaign.get(
+                    "mem_envelope_gb"),
+            },
+        }
+        _no_local_paths(binding)
+        return binding
+
+    def _source_mode(self, directive, campaign):
+        explicit = directive.get("params", {}).get("source_mode")
+        if explicit is not None and explicit not in _SOURCE_MODES:
+            raise ValueError(
+                "source_mode must be one of %s" % (_SOURCE_MODES,))
+        if campaign is not None and campaign.get("kind") == "production":
+            if explicit not in (None, "blind_production"):
+                raise ValueError(
+                    "a production campaign cannot override blind source mode")
+            return "blind_production"
+        if explicit is not None:
+            return explicit
+        kind = directive["kind"]
+        if kind in (
+            "campaign-retry-wave", "campaign-next-wave",
+            "harvest-validate", "wall-digest", "knife-trial",
+            "harvest-commit", "algorithm-proposal",
+        ):
+            return "operational_evidence"
+        if kind.startswith("audit-"):
+            return "repository_only"
+        return "proposal_only"
+
+    def _strategic_action_record(
+            self, task, directive, coverage, external_present,
+            campaign_registry):
+        """Construct one action the controller may only select, never alter."""
+        _no_local_paths(directive)
+        _no_absolute_strings(directive, "directive")
+        kind = self.kinds[directive["kind"]]
+        profile = self._profile_capability(kind["profile"])
+        registered_tools = list(kind.get("tools", ()))
+        if (
+            kind.get("executor") != "verb" and
+            set(registered_tools) - set(profile.get("tools") or [])
+        ):
+            raise ValueError(
+                "kind %s requests tools outside profile %s" %
+                (directive["kind"], kind["profile"]))
+        campaign = None
+        campaign_id = directive.get("params", {}).get("campaign")
+        if campaign_id is not None:
+            if not isinstance(campaign_id, str) or not campaign_id:
+                raise ValueError("campaign id must be a non-empty string")
+            campaign = campaign_registry.get(campaign_id)
+            if campaign is None:
+                raise ValueError(
+                    "campaign %s is absent from the operational registry" %
+                    campaign_id)
+        source_mode = self._source_mode(directive, campaign)
+        if source_mode == "blind_production" and external_present:
+            raise ValueError(
+                "SOURCE_FIREWALL: blind production has external variables set: %s" %
+                ",".join(external_present))
+        if (
+            directive["kind"] in _CLOSURE_KINDS and
+            not coverage["available"]
+        ):
+            raise ValueError(
+                "COVERAGE_GUARD: the mechanical coverage audit is unavailable")
+        if (
+            directive["kind"] in _CLOSURE_KINDS and
+            not coverage["accounting_green"]
+        ):
+            raise ValueError(
+                "COVERAGE_GUARD: accounting is red; closure action is ineligible")
+        if (
+            directive["kind"] in _CLOSURE_KINDS and
+            not coverage["audited_scope_complete"] and
+            not (
+                directive["kind"] == "harvest-validate" and
+                directive.get("params", {}).get(
+                    "allow_partial_checkpoint") is True
+            )
+        ):
+            raise ValueError(
+                "COVERAGE_GUARD: audited scope is incomplete; strict closure "
+                "action is ineligible")
+
+        is_verb = kind.get("executor") == "verb"
+        campaign_binding = (
+            self._campaign_binding(campaign_id, campaign)
+            if campaign is not None else None)
+        if (
+            directive["kind"] in _CLOSURE_KINDS and
+            campaign_binding is not None and
+            not campaign_binding["accounting"][
+                "current_run_summary"]["complete"]
+        ):
+            raise ValueError(
+                "MANIFEST_GUARD: closure requires a complete current "
+                "run-summary partition")
+        record = {
+            "task": task["task"],
+            "title": task["title"],
+            "created_seq": task["created_seq"],
+            "depends_on": list(task["depends_on"]),
+            "kind": directive["kind"],
+            "params": directive.get("params", {}),
+            "directive_sha256": _sha256(
+                self._canonical_json(directive)),
+            "execution_mode": (
+                "mechanical" if is_verb else "registered_worker"),
+            "profile": profile["profile"],
+            "capability_sha256": profile["capability_sha256"],
+            "capabilities": {
+                "tools": profile["tools"],
+                "verbs": profile["verbs"],
+                "writable": profile["writable"],
+            },
+            "delegation_depth": 0 if is_verb else 1,
+            "source_mode": source_mode,
+            "campaign": campaign_binding,
+            "postcondition_owner": (
+                "registered per-kind mechanical adjudicator"),
+        }
+        fingerprint = _sha256(self._canonical_json(record))
+        record["action_fingerprint"] = fingerprint
+        _no_local_paths(record)
+        _no_absolute_strings(record, "eligible_action")
+        return record
+
+    def main_agent_state(self):
+        """Return the complete typed state from which one action may be nominated."""
+        picks, base_skips = self.eligible()
+        coverage = self._coverage_state()
+        campaign_registry = self._registry().get("campaigns", {})
+        if not isinstance(campaign_registry, dict):
+            raise ValueError(
+                "operational campaign registry must contain an object")
+        external_present = sorted(
+            name for name in _EXTERNAL_SOURCE_VARS
+            if os.environ.get(name, "").strip())
+        actions, skips = [], [
+            {"task": task, "reason": reason}
+            for task, reason in base_skips
+        ]
+        for task, directive in picks:
+            try:
+                actions.append(
+                    self._strategic_action_record(
+                        task, directive, coverage, external_present,
+                        campaign_registry))
+            except (OSError, ValueError, TypeError) as exc:
+                skips.append({
+                    "task": task["task"],
+                    "reason": "CONTROL_GUARD: " + str(exc),
+                })
+        ledger_path = self._p("tasks", "ledger.jsonl")
+        ledger_raw = (
+            open(ledger_path, "rb").read()
+            if os.path.isfile(ledger_path) else b"")
+        head = self._git("rev-parse", "HEAD").stdout.strip()
+        state = {
+            "schema": "main-agent-state@v1",
+            "repository": {
+                "head": head,
+                "ledger_sha256": _sha256(ledger_raw),
+                "control_surface_sha256":
+                    self._control_surface_sha256(),
+                "ruleset": self._ruleset_state(),
+            },
+            "coverage": coverage,
+            "source_firewall": {
+                "checked_variables": list(_EXTERNAL_SOURCE_VARS),
+                "external_variables_present": external_present,
+                "blind_production_eligible": not external_present,
+            },
+            "eligible_actions": actions,
+            "visible_skips": skips,
+            "fallback": {
+                "policy": "creation_order_fifo",
+                "action_fingerprint": (
+                    actions[0]["action_fingerprint"]
+                    if actions else None),
+            },
+            "authority": {
+                "main_agent_role": "nomination_only",
+                "scientific_admission":
+                    "registered_mechanical_postconditions",
+                "canonical_state_advance": "committed_writers_only",
+                "maximum_delegation_depth": 1,
+            },
+        }
+        _no_local_paths(state)
+        _no_absolute_strings(state, "main_agent_state")
+        return state
+
+    def _prompt_main_agent(self, state, state_rel, state_sha):
+        schema = open(self._p(
+            "harness", "contracts",
+            "main-agent-action.v1.schema.json")).read()
+        example = open(self._p(
+            "harness", "contracts", "examples",
+            "fifo.main-agent-action.json")).read()
+        return "\n".join([
+            "Select exactly one action from the typed state below.",
+            "",
+            "State artifact: %s" % state_rel,
+            "State SHA-256: %s" % state_sha,
+            "",
+            "Copy every nomination field from one eligible action exactly.",
+            "Set selection_source to main_agent. The deterministic kernel will",
+            "reject a stale state, a changed fingerprint, a new capability, or",
+            "any scientific/canonical authority claim.",
+            "",
+            "Typed eligible state:",
+            json.dumps(state, indent=1, sort_keys=True),
+            "",
+            "Contract schema:",
+            schema,
+            "",
+            "Shape-only example (replace every state/action binding):",
+            example,
+            "",
+            "Output ONLY the JSON document.",
+        ])
+
+    def _adjudicate_main_agent_action(
+            self, text, state, state_rel, state_sha):
+        doc = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        from main_agent_contracts import validate_main_agent_action
+        validate_main_agent_action(doc)
+        if doc["selection_source"] != "main_agent":
+            raise ValueError(
+                "a controller session must use selection_source=main_agent")
+        if doc["state"] != {
+            "artifact": state_rel,
+            "sha256": state_sha,
+        }:
+            raise ValueError(
+                "main-agent action does not bind the supplied state artifact")
+        matches = [
+            action for action in state["eligible_actions"]
+            if action["action_fingerprint"] ==
+            doc["nomination"]["action_fingerprint"]
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                "nominated action fingerprint is not uniquely eligible")
+        action = matches[0]
+        expected = {
+            key: action[key]
+            for key in (
+                "task", "kind", "action_fingerprint",
+                "execution_mode", "profile", "capability_sha256",
+                "delegation_depth",
+            )
+        }
+        if doc["nomination"] != expected:
+            raise ValueError(
+                "nomination fields differ from the bound eligible action")
+        return doc, action
+
+    @staticmethod
+    def _fallback_action(state, state_rel, state_sha, reason):
+        fingerprint = state["fallback"]["action_fingerprint"]
+        matches = [
+            action for action in state["eligible_actions"]
+            if action["action_fingerprint"] == fingerprint
+        ]
+        if len(matches) != 1:
+            return None, None
+        action = matches[0]
+        doc = {
+            "schema": "main-agent-action@v1",
+            "decision": "fifo-fallback",
+            "selection_source": "deterministic_fifo_fallback",
+            "state": {
+                "artifact": state_rel,
+                "sha256": state_sha,
+            },
+            "nomination": {
+                key: action[key]
+                for key in (
+                    "task", "kind", "action_fingerprint",
+                    "execution_mode", "profile",
+                    "capability_sha256", "delegation_depth",
+                )
+            },
+            "rationale": {
+                "objective":
+                    "Preserve progress through the deterministic eligible queue.",
+                "evidence": [
+                    "The controller did not produce a current valid nomination.",
+                    "The typed state designates this action as the FIFO fallback.",
+                ],
+                "expected_progress":
+                    "Execute one already-eligible action under its registered "
+                    "mechanical postconditions.",
+                "open_obligations":
+                    "Controller failure has no scientific meaning and retires "
+                    "no task; fallback reason: %s" % reason,
+            },
+            "authority": {
+                "scientific_verdict": False,
+                "agent_direct_canonical_write": False,
+                "rule_evolution": False,
+                "source_firewall": "kernel_rechecked",
+                "admission_authority":
+                    "mechanical_postconditions_only",
+            },
+        }
+        return doc, action
+
     # -------------------------------------------------- supervision (increment 2)
 
     def _failed_attempts(self, task):
@@ -339,7 +1004,7 @@ class AgentSystem:
             "Output ONLY the JSON document (no prose before or after).",
         ])
 
-    def _adjudicate_lattice_model(self, text, kind):
+    def _adjudicate_lattice_model(self, text, kind, directive=None):
         doc = _extract_json(text)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
         from lattice_contracts import validate_lattice_model
@@ -382,7 +1047,7 @@ class AgentSystem:
             "End your session by outputting ONLY the JSON document (no prose after).",
         ])
 
-    def _adjudicate_report(self, text, kind):
+    def _adjudicate_report(self, text, kind, directive=None):
         doc = _extract_json(text)
         sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
         from report_contracts import validate_audit_report
@@ -392,7 +1057,120 @@ class AgentSystem:
                              % (doc["audit"], kind["audit"]))
         return doc, "report_contracts.validate_audit_report"
 
+    # ------------------------------------------- task kind: algorithm proposal
+
+    def _prompt_algorithm_proposal(self, task, directive, kind):
+        schema = open(self._p(
+            "harness", "contracts",
+            "algorithm-proposal.v1.schema.json")).read()
+        example = open(self._p(
+            "harness", "contracts", "examples",
+            "w1.algorithm-proposal.json")).read()
+        params = directive.get("params", {})
+        digest = params.get("digest_artifact")
+        return "\n".join([
+            "TASK %s: %s" % (task["task"], task["title"]),
+            "",
+            "Parameters:",
+            json.dumps(params, indent=1, sort_keys=True),
+            "",
+            "Read the mechanical wall digest at %r and the exact code paths it"
+            % digest,
+            "names. Emit exactly ONE algorithm-proposal@v1 JSON document.",
+            "Requirements enforced by the validator:",
+            "- verdict_scope is advisory; this is an experiment proposal, not a result;",
+            "- use only a certificate-producing accelerator with existing exact replay",
+            "  or an untrusted proposer behind the existing exact verifier;",
+            "- preserve the proposition, exact fallback, and nonterminal miss semantics;",
+            "- include known-good, negative, and frontier controls plus a mandatory",
+            "  falsifier and explicit time/space/thread expectations;",
+            "- label every new certificate form as rule evolution;",
+            "- English only; no absolute filesystem paths or personal information.",
+            "",
+            "The contract schema:",
+            schema,
+            "",
+            "A reference example (shape only):",
+            example,
+            "",
+            "Output ONLY the JSON document.",
+        ])
+
+    def _adjudicate_algorithm_proposal(self, text, kind, directive=None):
+        doc = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        from algorithm_contracts import validate_algorithm_proposal
+        validate_algorithm_proposal(doc)
+        expected = (directive or {}).get("params", {}).get("digest_artifact")
+        if expected and doc["wall"]["digest_artifact"] != expected:
+            raise ValueError(
+                "algorithm proposal cites %r but its task binds %r" %
+                (doc["wall"]["digest_artifact"], expected))
+        wall_ids = (directive or {}).get("params", {}).get("wall_ids")
+        if (
+            wall_ids is not None and
+            doc["wall"]["wall_id"] not in wall_ids
+        ):
+            raise ValueError(
+                "algorithm proposal wall %r is not in its bound digest set %r" %
+                (doc["wall"]["wall_id"], wall_ids))
+        return doc, "algorithm_contracts.validate_algorithm_proposal"
+
     # ---------------- current theory verb kinds (deterministic, no LLM backend)
+
+    @staticmethod
+    def _repo_rel(path):
+        if not isinstance(path, str) or not path or "\\" in path:
+            raise ValueError("path must be a non-empty POSIX repository-relative string")
+        if path.startswith("/") or posixpath.normpath(path) != path:
+            raise ValueError("path is not canonical repository-relative: %r" % path)
+        if path in (".", "..") or path.startswith("../"):
+            raise ValueError("path escapes the repository: %r" % path)
+        return path
+
+    @staticmethod
+    def _guarded_writer_path(path):
+        return (
+            path == "tasks/ledger.jsonl" or
+            any(path.startswith(prefix)
+                for prefix in _GUARDED_WRITER_PATHS[:-1])
+        )
+
+    def _file_sha256(self, rel):
+        rel = self._repo_rel(rel)
+        path = self._p(*rel.split("/"))
+        if os.path.islink(path) or not os.path.isfile(path):
+            raise ValueError("attested file is absent, non-regular, or a symlink: %s" %
+                             rel)
+        with open(path, "rb") as handle:
+            return _sha256(handle.read())
+
+    def _git(self, *args, check=True, env=None):
+        result = subprocess.run(
+            ["git", "-C", self.root] + list(args),
+            capture_output=True, text=True, env=env)
+        if check and result.returncode != 0:
+            raise RunnerError("git %s failed" % " ".join(args[:2]))
+        return result
+
+    def _differs_from_head(self, rel):
+        rel = self._repo_rel(rel)
+        old = subprocess.run(
+            ["git", "-C", self.root, "show", "HEAD:" + rel],
+            capture_output=True)
+        if old.returncode != 0:
+            return True
+        with open(self._p(*rel.split("/")), "rb") as handle:
+            return old.stdout != handle.read()
+
+    @staticmethod
+    def _slug(value):
+        return re.sub(r"[^A-Za-z0-9_-]", "-", str(value))[:60]
+
+    def _artifact_rel(self, task, kind, doc):
+        slug = self._slug(doc.get(kind["slug_key"], "artifact"))
+        return os.path.join(
+            kind["dest"], "%s__%s.json" % (task["task"], slug))
 
     def _registry(self):
         path = os.path.join(self.work, "campaigns.json")
@@ -416,6 +1194,181 @@ class AgentSystem:
         if self._pid_alive(c["pid"]):
             return False, "WAITING: campaign %s still live (pid %s)" % (cid, c["pid"])
         return True, ""
+
+    def _ready_algorithm_digest(self, task, directive):
+        rel = directive.get("params", {}).get("digest_artifact")
+        try:
+            rel = self._repo_rel(rel)
+        except ValueError as exc:
+            return False, "BAD_DIRECTIVE: %s" % exc
+        if not (
+            rel.startswith("proposals/ops/") and
+            rel.endswith(".json")
+        ):
+            return False, "BAD_DIRECTIVE: algorithm digest must be a proposals/ops JSON"
+        if not os.path.isfile(self._p(*rel.split("/"))):
+            return False, "WAITING: algorithm digest artifact is not available yet"
+        return True, ""
+
+    def _ensure_task(self, task_id, title, directive, depends_on):
+        if not isinstance(task_id, str) or not _TASK_ID.fullmatch(task_id):
+            raise ValueError("next task id must be a portable identifier")
+        note = EXEC_PREFIX + json.dumps(
+            directive, sort_keys=True, separators=(",", ":"))
+        tasks = self._fold_ledger()
+        if task_id in tasks:
+            old = tasks[task_id]
+            old_directive, reason = self._directive(old)
+            if (
+                old["title"] == title and
+                old["depends_on"] == depends_on and
+                reason is None and
+                old_directive == directive
+            ):
+                return False
+            raise ValueError("next task id %r already exists with different content" %
+                             task_id)
+        args = ["add", task_id, title, "--note", note]
+        if depends_on:
+            args += ["--depends", ",".join(depends_on)]
+        self._ledger_cli(*args)
+        return True
+
+    def _exec_next_wave(self, task, directive, budget_s):
+        """Choose and enqueue the next typed campaign action.
+
+        Blind budget escalation is diagnostic only: it occurs solely for an
+        unattributed timeout tail and for a finite number of rungs. Named
+        walls route to algorithm work, never to indefinite retry. The
+        scientific obligation remains open in every branch.
+        """
+        params = directive.get("params", {})
+        cid = params.get("campaign")
+        next_id = params.get("next_task")
+        if not cid:
+            raise ValueError("directive params need 'campaign'")
+        if not next_id:
+            raise ValueError("directive params need 'next_task'")
+        c = self._registry()["campaigns"].get(cid)
+        if c is None:
+            raise ValueError("unknown campaign %r in the ops registry" % cid)
+        rung = params.get("diagnostic_rung", 0)
+        max_rungs = params.get("max_diagnostic_rungs", 2)
+        multiplier = params.get("budget_multiplier", 2)
+        if not (
+            isinstance(rung, int) and rung >= 0 and
+            isinstance(max_rungs, int) and max_rungs >= 0 and
+            isinstance(multiplier, int) and multiplier >= 1
+        ):
+            raise ValueError("diagnostic rung policy must use nonnegative integer "
+                             "rungs and a positive integer multiplier")
+
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import wall_digest
+        digest = wall_digest.digest(c["run_dir"])
+        digest["campaign"] = cid
+        current_artifact = self._artifact_rel(
+            task, self.kinds["campaign-next-wave"],
+            {"campaign": cid})
+        walls = set(digest["summary_by_wall"])
+        created = []
+
+        if digest["unresolved"] == 0:
+            next_directive = {
+                "kind": "harvest-validate",
+                "params": {"campaign": cid},
+            }
+            commit_files = params.get("commit_files")
+            if commit_files is not None:
+                next_directive["params"]["commit_files"] = commit_files
+            title = "Validate whole-set closure for %s" % cid
+            self._ensure_task(
+                next_id, title, next_directive, [task["task"]])
+            created.append(next_id)
+            action = "harvest_validate"
+        elif (
+            walls == {"UNATTRIBUTED_NO_FORENSICS"} and
+            rung < max_rungs and
+            int(c.get("budget", 0)) > 0
+        ):
+            followup = params.get("followup_task")
+            if not followup:
+                raise ValueError(
+                    "an unattributed diagnostic retry needs 'followup_task'")
+            next_budget = int(c["budget"]) * multiplier
+            retry_params = {
+                "campaign": cid,
+                "budget": next_budget,
+            }
+            if "jobs" in c:
+                retry_params["jobs"] = int(c["jobs"])
+            if "mem_envelope_gb" in c:
+                retry_params["mem_envelope_gb"] = float(
+                    c["mem_envelope_gb"])
+            retry_directive = {
+                "kind": "campaign-retry-wave",
+                "params": retry_params,
+            }
+            self._ensure_task(
+                next_id,
+                "Diagnostic retry wave %d for %s" % (rung + 1, cid),
+                retry_directive,
+                [task["task"]])
+            followup_params = {
+                "campaign": cid,
+                "next_task": params.get(
+                    "post_retry_task",
+                    followup + "-NEXT"),
+                "followup_task": params.get(
+                    "post_retry_followup_task",
+                    followup + "-FOLLOWUP"),
+                "diagnostic_rung": rung + 1,
+                "max_diagnostic_rungs": max_rungs,
+                "budget_multiplier": multiplier,
+            }
+            if params.get("commit_files") is not None:
+                followup_params["commit_files"] = params["commit_files"]
+            self._ensure_task(
+                followup,
+                "Choose the next action after diagnostic wave %d for %s" %
+                (rung + 1, cid),
+                {"kind": "campaign-next-wave",
+                 "params": followup_params},
+                [next_id])
+            created += [next_id, followup]
+            action = "diagnostic_retry"
+        else:
+            proposal_directive = {
+                "kind": "algorithm-proposal",
+                "params": {
+                    "digest_artifact":
+                        current_artifact.replace(os.sep, "/"),
+                    "wall_ids": sorted(walls),
+                },
+            }
+            self._ensure_task(
+                next_id,
+                "Propose a falsifiable exact route for %s" % cid,
+                proposal_directive,
+                [task["task"]])
+            created.append(next_id)
+            action = "algorithm_proposal"
+
+        return {
+            "kind": "campaign-next-wave",
+            "campaign": cid,
+            "diagnostic_rung": rung,
+            "maximum_diagnostic_rungs": max_rungs,
+            "unresolved": digest["unresolved"],
+            "summary_by_wall": digest["summary_by_wall"],
+            "forensics_gap": digest["forensics_gap"]["present"],
+            "wall_digest": digest,
+            "action": action,
+            "created_tasks": created,
+            "scientific_obligation_retired": False,
+        }, (
+            "current run-summary state + mechanical wall digest + "
+            "bounded diagnostic escalation policy")
 
     def _ops(self, *argv, timeout=None):
         r = subprocess.run([sys.executable, self._p("prototype", "ops.py")]
@@ -451,6 +1404,86 @@ class AgentSystem:
         if "mem_envelope_gb" in params:
             doc["mem_envelope_gb"] = float(params["mem_envelope_gb"])
         return doc, "ops.py campaign resume + registry pid-live postcondition"
+
+    def _exec_knife_trial(self, task, directive, budget_s):
+        """Run the named exact route-invariance twin gate.
+
+        The protocol name maps to a committed command list. Directives cannot
+        inject shell or choose a weaker checker. A timeout is operational and
+        admits nothing; any test mismatch rejects the proposed method.
+        """
+        params = directive.get("params", {})
+        protocol = params.get("protocol")
+        if protocol != "exact-route-invariance@v1":
+            raise ValueError(
+                "knife-trial protocol must be 'exact-route-invariance@v1'")
+        julia = os.environ.get("JULIA_BIN", "").strip()
+        project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+        python = os.environ.get("AUTOTQFT_PYTHON", sys.executable).strip()
+        julia = shutil.which(julia) if julia else None
+        if not julia:
+            raise RunnerError("knife trial needs the configured Julia executable")
+        expected_project = self._p("prototype", "jl")
+        if os.path.realpath(project) != os.path.realpath(expected_project):
+            raise RunnerError("knife trial needs this checkout's pinned Julia project")
+        base = [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + project,
+        ]
+        image = os.environ.get("JULIA_SYSIMAGE", "").strip()
+        if image:
+            base += ["-J", image]
+        tests = [
+            ("positive-strata campaign contracts", [
+                python, self._p("prototype", "positive_strata_test.py")]),
+            ("exact intake gate", base + [
+                self._p("prototype", "jl", "gate_test.jl")]),
+            ("C4 route and witness controls", base + [
+                self._p("prototype", "jl", "c4_test.jl")]),
+            ("positive and hexagon route invariance", base + [
+                self._p("prototype", "jl",
+                        "positive_completeness_test.jl")]),
+        ]
+        env = dict(os.environ)
+        for name in (
+            "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+            "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS",
+        ):
+            env[name] = "1"
+        deadline = None if budget_s == 0 else time.monotonic() + budget_s
+        rows = []
+        for name, command in tests:
+            timeout = None if deadline is None else max(
+                0.001, deadline - time.monotonic())
+            started = time.monotonic()
+            result = subprocess.run(
+                command, cwd=self.root, env=env,
+                capture_output=True, text=True, timeout=timeout)
+            seconds = round(time.monotonic() - started, 3)
+            if result.returncode != 0:
+                raise ValueError(
+                    "knife twin gate failed at %s; method is not admissible" %
+                    name)
+            rows.append({
+                "test": name,
+                "status": "PASS",
+                "seconds": seconds,
+            })
+        return {
+            "kind": "knife-trial",
+            "protocol": protocol,
+            "tests": rows,
+            "known_good_reproduction": True,
+            "certificate_replay_controls": True,
+            "fail_closed_negative_controls": True,
+            "scientific_verdict": False,
+            "admissible_effect":
+                "engineering route may proceed; theorem scope is unchanged",
+        }, (
+            "committed exact-route twin gate: known-good reproduction + "
+            "certificate replay + fail-closed controls")
 
     @staticmethod
     def _events_contiguous(path):
@@ -495,17 +1528,32 @@ class AgentSystem:
         n_events, contiguous = self._events_contiguous(events_path)
         quarantine = {}
         c = self._registry()["campaigns"].get(cid)
-        if c and os.path.exists(os.path.join(c["run_dir"], "quarantine.jsonl")):
-            for line in open(os.path.join(c["run_dir"], "quarantine.jsonl")):
-                row = json.loads(line)
-                key = row.get("reason", "?")
-                quarantine[key] = quarantine.get(key, 0) + 1
+        if c is None:
+            raise ValueError("unknown campaign %r in the ops registry" % cid)
+        if (
+            not allow_partial and
+            not (
+                isinstance(c.get("snapshot"), str) and
+                _GIT_OID.fullmatch(c["snapshot"])
+            )
+        ):
+            raise ValueError(
+                "whole-set validation requires a frozen campaign snapshot")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import wall_digest
+        for row in wall_digest.current_residual_rows(c["run_dir"]):
+            key = row.get("reason", "?")
+            quarantine[key] = quarantine.get(key, 0) + 1
         accounting_green = bool(
             audit.get("accounting_green", audit.get("green")))
         audited_scope_complete = bool(
             audit.get("audited_scope_complete", False))
         residual_count = sum(quarantine.values())
         doc = {"kind": "harvest-validate", "campaign": cid,
+               "campaign_kind": c.get("kind"),
+               "campaign_snapshot": c.get("snapshot"),
+               "campaign_run": os.path.basename(
+                   os.path.normpath(c["run_dir"])),
                "validation_scope": (
                    "partial_checkpoint" if allow_partial else
                    "whole_set_closure"),
@@ -519,6 +1567,28 @@ class AgentSystem:
                "events": {"count": n_events, "contiguous": contiguous},
                "quarantine_remaining": quarantine,
                "operational_residual_count": residual_count}
+        commit_files = params.get("commit_files")
+        if commit_files is not None:
+            if allow_partial:
+                raise ValueError(
+                    "a partial checkpoint cannot attest a commit set")
+            if not (
+                isinstance(commit_files, list) and commit_files and
+                all(isinstance(path, str) for path in commit_files)
+            ):
+                raise ValueError(
+                    "commit_files must be a non-empty list of paths")
+            if len(set(commit_files)) != len(commit_files):
+                raise ValueError("commit_files contains duplicates")
+            bound = {}
+            for path in sorted(commit_files):
+                path = self._repo_rel(path)
+                if not self._guarded_writer_path(path):
+                    raise ValueError(
+                        "harvest validation may attest only guarded writer "
+                        "output, got %s" % path)
+                bound[path] = self._file_sha256(path)
+            doc["commit_files_sha256"] = bound
         if not accounting_green:
             raise ValueError("coverage accounting RED (%s leaks) -- validation blocked, the "
                              "red list is the todo inventory" % audit.get("leaks_total"))
@@ -559,6 +1629,202 @@ class AgentSystem:
         doc["campaign"] = cid
         return doc, "wall_digest.digest (named-wall registry + death signatures; " \
                     "unattributed stays unattributed)"
+
+    def _accepted_validation(self, rel, expected_sha):
+        rel = self._repo_rel(rel)
+        if not (
+            rel.startswith("proposals/ops/") and
+            rel.endswith(".run.json")
+        ):
+            raise ValueError(
+                "validation_manifest must be a proposals/ops run manifest")
+        manifest_bytes = open(
+            self._p(*rel.split("/")), "rb").read()
+        if (
+            not isinstance(expected_sha, str) or
+            not _HEX_SHA256.fullmatch(expected_sha) or
+            _sha256(manifest_bytes) != expected_sha
+        ):
+            raise ValueError("validation manifest digest mismatch")
+        manifest = json.loads(manifest_bytes)
+        if not (
+            manifest.get("schema") == "agent-run@v1" and
+            manifest.get("kind") == "harvest-validate" and
+            manifest.get("verdict") == "ACCEPTED" and
+            manifest.get("backend") == "verb"
+        ):
+            raise ValueError(
+                "validation manifest is not an ACCEPTED harvest-validate run")
+        artifact_rel = self._repo_rel(manifest.get("artifact"))
+        artifact_bytes = open(
+            self._p(*artifact_rel.split("/")), "rb").read()
+        if _sha256(artifact_bytes) != manifest.get("artifact_sha256"):
+            raise ValueError("validation artifact digest mismatch")
+        doc = json.loads(artifact_bytes)
+        if not (
+            doc.get("kind") == "harvest-validate" and
+            doc.get("validation_scope") == "whole_set_closure" and
+            doc.get("coverage_accounting_green") is True and
+            doc.get("coverage_audited_scope_complete") is True and
+            doc.get("whole_set_closure_eligible") is True and
+            doc.get("operational_residual_count") == 0 and
+            doc.get("events", {}).get("contiguous") is True and
+            isinstance(doc.get("campaign_snapshot"), str) and
+            _GIT_OID.fullmatch(doc["campaign_snapshot"])
+        ):
+            raise ValueError(
+                "validation artifact is not eligible for whole-set commit")
+        files = doc.get("commit_files_sha256")
+        if not isinstance(files, dict) or not files:
+            raise ValueError(
+                "validation artifact does not bind guarded writer output")
+        for path, digest in files.items():
+            path = self._repo_rel(path)
+            if not self._guarded_writer_path(path):
+                raise ValueError(
+                    "validation artifact binds a non-writer path: %s" % path)
+            if (
+                not isinstance(digest, str) or
+                not _HEX_SHA256.fullmatch(digest) or
+                self._file_sha256(path) != digest
+            ):
+                raise ValueError(
+                    "validated writer output changed after acceptance: %s" %
+                    path)
+        return manifest, doc, artifact_rel
+
+    def _exec_harvest_commit(self, task, directive, budget_s):
+        params = directive.get("params", {})
+        source_rel = params.get("validation_manifest")
+        source_sha = params.get("validation_manifest_sha256")
+        source_manifest, source_doc, source_artifact = (
+            self._accepted_validation(source_rel, source_sha))
+        campaign = source_doc.get("campaign")
+        if not isinstance(campaign, str) or not _TASK_ID.fullmatch(campaign):
+            raise ValueError(
+                "validated campaign id is not portable enough for a commit")
+        message = "Record validated harvest for %s" % campaign
+        supplied_message = params.get("message")
+        if supplied_message is not None and supplied_message != message:
+            raise ValueError(
+                "harvest commit message is mechanically derived from campaign id")
+        expected_campaign = params.get("campaign")
+        if expected_campaign and expected_campaign != campaign:
+            raise ValueError(
+                "harvest commit campaign does not match validation artifact")
+        changed = [
+            path for path in source_doc["commit_files_sha256"]
+            if self._differs_from_head(path)
+        ]
+        if not changed:
+            raise ValueError(
+                "validated commit set contains no writer delta relative to HEAD")
+        return {
+            "kind": "harvest-commit",
+            "campaign": campaign,
+            "source_validation_manifest": source_rel,
+            "source_validation_manifest_sha256": source_sha,
+            "source_validation_artifact": source_artifact,
+            "source_validation_artifact_sha256":
+                source_manifest["artifact_sha256"],
+            "writer_files": sorted(source_doc["commit_files_sha256"]),
+            "writer_files_changed": sorted(changed),
+            "message": message,
+            "push_performed": False,
+        }, (
+            "accepted whole-set validation + exact writer-file hashes; "
+            "local commit only, no push")
+
+    def _post_harvest_commit(
+            self, task, directive, rel, mrel, doc, manifest):
+        """Bind, stage, machine-verify, and locally commit one accepted harvest."""
+        hooks = self._git("config", "core.hooksPath", check=False)
+        if hooks.returncode != 0 or hooks.stdout.strip() != "scripts/githooks":
+            raise RunnerError(
+                "machine harvest commit requires the repository-native hooks")
+        staged = self._git(
+            "diff", "--cached", "--quiet", check=False)
+        if staged.returncode not in (0, 1):
+            raise RunnerError("could not inspect the git index")
+        if staged.returncode == 1:
+            raise RunnerError(
+                "machine harvest commit requires an initially empty index")
+        upstream = self._git(
+            "rev-parse", "--abbrev-ref", "--symbolic-full-name",
+            "@{upstream}", check=False)
+        if upstream.returncode != 0:
+            raise RunnerError("machine harvest commit requires a configured upstream")
+        ahead = self._git(
+            "rev-list", "--count", "@{upstream}..HEAD")
+        if int(ahead.stdout.strip()) >= 20:
+            raise RunnerError(
+                "unpushed-commit ceiling reached; loop must park before committing")
+
+        source_manifest, source_doc, source_artifact = (
+            self._accepted_validation(
+                doc["source_validation_manifest"],
+                doc["source_validation_manifest_sha256"]))
+        desired = set(source_doc["commit_files_sha256"])
+        desired.update({
+            doc["source_validation_manifest"],
+            source_artifact,
+            rel.replace(os.sep, "/"),
+            "tasks/ledger.jsonl",
+        })
+        changed = sorted(
+            path for path in desired
+            if self._differs_from_head(path))
+        source_changed = set(source_doc["commit_files_sha256"]) & set(changed)
+        if not source_changed:
+            raise RunnerError(
+                "writer output no longer differs from HEAD at commit time")
+
+        gate = subprocess.run(
+            [self._p("scripts", "prepush_suites.sh")],
+            cwd=self.root, capture_output=True, text=True)
+        if gate.returncode != 0:
+            raise RunnerError("pre-push gate failed before harvest commit")
+        for path, digest in source_doc["commit_files_sha256"].items():
+            if self._file_sha256(path) != digest:
+                raise RunnerError(
+                    "writer output changed while the commit gate ran")
+
+        commit_files = {
+            path: self._file_sha256(path)
+            for path in changed
+        }
+        manifest["commit_files_sha256"] = commit_files
+        with open(self._p(*mrel.split("/")), "w") as handle:
+            json.dump(manifest, handle, indent=1, sort_keys=True)
+            handle.write("\n")
+        stage_paths = changed + [mrel.replace(os.sep, "/")]
+        staged_by_us = False
+        try:
+            self._git("add", "--", *stage_paths)
+            staged_by_us = True
+            token = self._file_sha256(mrel.replace(os.sep, "/"))
+            env = dict(os.environ)
+            env.pop("AUTOTQFT_DATA_COMMIT", None)
+            env["AUTOTQFT_MACHINE_COMMIT"] = token
+            check = subprocess.run(
+                [sys.executable,
+                 self._p("scripts", "hooks", "machine_commit_check.py")],
+                cwd=self.root, env=env, capture_output=True, text=True)
+            if check.returncode != 0:
+                raise RunnerError("machine-attestation preflight failed")
+            commit = self._git(
+                "commit", "-q", "-m", doc["message"],
+                env=env, check=False)
+            if commit.returncode != 0:
+                raise RunnerError("git commit rejected the machine attestation")
+            head = self._git("rev-parse", "HEAD").stdout.strip()
+            return head
+        except Exception:
+            if staged_by_us:
+                self._git(
+                    "restore", "--staged", "--", *stage_paths,
+                    check=False)
+            raise
 
     # -------------------------------------------------- state advance (committed writers)
 
@@ -615,6 +1881,10 @@ class AgentSystem:
                 verdict, detail = "RUNNER_ERROR", str(e)
             except ValueError as e:
                 verdict, detail = "REJECTED_CONTRACT", str(e)
+            except OSError as e:
+                verdict, detail = "RUNNER_ERROR", (
+                    "verb could not access a required local resource "
+                    "(%s)" % type(e).__name__)
             model = "verb"
             text = json.dumps(doc, sort_keys=True) if doc is not None else detail
             open(os.path.join(run_dir, "output.txt"), "w").write(text or "")
@@ -630,7 +1900,8 @@ class AgentSystem:
             if text is not None:
                 open(os.path.join(run_dir, "output.txt"), "w").write(text)
                 try:
-                    doc, adjudicator = kind["adjudicate"](text, kind)
+                    doc, adjudicator = kind["adjudicate"](
+                        text, kind, directive)
                     _no_local_paths(doc)
                     verdict = "ACCEPTED"
                 except ParseError as e:
@@ -644,9 +1915,7 @@ class AgentSystem:
                   "run": run_id, "backend": backend_name, "seconds": seconds,
                   "detail": detail, "skips": skips}
         if verdict == "ACCEPTED":
-            slug = re.sub(r"[^A-Za-z0-9_-]", "-",
-                          str(doc.get(kind["slug_key"], "artifact")))[:60]
-            rel = os.path.join(kind["dest"], "%s__%s.json" % (task["task"], slug))
+            rel = self._artifact_rel(task, kind, doc)
             artifact = json.dumps(doc, indent=1, sort_keys=True) + "\n"
             os.makedirs(self._p(kind["dest"]), exist_ok=True)
             open(self._p(rel), "w").write(artifact)
@@ -668,6 +1937,29 @@ class AgentSystem:
                                              adjudicator, backend_name))
             result.update(artifact=rel.replace(os.sep, "/"),
                           manifest=mrel.replace(os.sep, "/"))
+            if kind.get("commit_after_accept"):
+                try:
+                    commit_sha = self._post_harvest_commit(
+                        task, directive, rel, mrel, doc, manifest)
+                    result["commit"] = commit_sha
+                except (RunnerError, ValueError, OSError) as exc:
+                    detail = str(exc)
+                    verdict = "RUNNER_ERROR"
+                    result.update(verdict=verdict, detail=detail)
+                    fail_note = (
+                        "agent-run %s: RUNNER_ERROR -- %s" %
+                        (run_id, detail[:300]))
+                    failed = self._failed_attempts(task) + 1
+                    if failed >= kind["max_attempts"]:
+                        self._ledger_cli(
+                            "set", task["task"], "blocked", "--note",
+                            "HUMAN-GATE: %d/%d attempts exhausted; %s" %
+                            (failed, kind["max_attempts"], fail_note))
+                        result["escalated"] = "HUMAN-GATE"
+                    else:
+                        self._ledger_cli(
+                            "set", task["task"], "queued", "--note",
+                            fail_note)
         else:
             fail_note = "agent-run %s: %s -- %s" % (run_id, verdict, detail[:300])
             failed = self._failed_attempts(task) + 1
@@ -681,6 +1973,212 @@ class AgentSystem:
         open(os.path.join(run_dir, "run.json"), "w").write(
             json.dumps(result, indent=1, sort_keys=True) + "\n")
         return result
+
+    def strategic_step(
+            self, controller_backend="claude-cli",
+            worker_backend="claude-cli", controller_budget_s=300):
+        """Nominate one eligible action, then execute it through ``step``.
+
+        A controller failure is operational and does not touch a scientific
+        task's lease or attempt count.  The state is re-derived after the
+        session.  Any stale or invalid nomination is replaced by a mechanical
+        FIFO action from a fresh state; both paths use the identical downstream
+        executor and adjudicator.
+        """
+        if controller_backend not in BACKENDS:
+            raise ValueError(
+                "unknown controller backend %r" % controller_backend)
+        if worker_backend not in BACKENDS:
+            raise ValueError("unknown worker backend %r" % worker_backend)
+        _timeout_seconds(controller_budget_s)
+
+        state = self.main_agent_state()
+        if not state["eligible_actions"]:
+            return {
+                "verdict": "NOOP",
+                "controller_verdict": "NOOP",
+                "selection_source": None,
+                "skips": [
+                    (row["task"], row["reason"])
+                    for row in state["visible_skips"]
+                ],
+            }
+
+        run_id = "MAIN-%d" % time.time_ns()
+        control_dir = self._p("proposals", "control")
+        os.makedirs(control_dir, exist_ok=True)
+        local_dir = os.path.join(self.work, "agent_runs", run_id)
+        os.makedirs(local_dir, exist_ok=True)
+        state_rel = "proposals/control/%s.state.json" % run_id
+        state_bytes = self._pretty_json(state)
+        with open(self._p(*state_rel.split("/")), "wb") as handle:
+            handle.write(state_bytes)
+        state_sha = _sha256(state_bytes)
+
+        profile = "main-agent"
+        system_prompt = open(self._p(
+            "harness", "generated",
+            profile + ".system.md")).read()
+        task_prompt = self._prompt_main_agent(
+            state, state_rel, state_sha)
+        open(os.path.join(local_dir, "system.md"), "w").write(
+            system_prompt)
+        open(os.path.join(local_dir, "task.md"), "w").write(
+            task_prompt)
+
+        started = time.time()
+        text, model, controller_verdict, detail = None, None, None, ""
+        action_doc, action = None, None
+        try:
+            result = BACKENDS[controller_backend](
+                system_prompt, task_prompt, controller_budget_s,
+                tools=(), cwd=self.root)
+            text, model = result["text"], result["model"]
+        except subprocess.TimeoutExpired:
+            controller_verdict = "TIMEOUT_BUDGET"
+            detail = "main-agent controller exceeded its operational budget"
+        except RunnerError as exc:
+            controller_verdict = "RUNNER_ERROR"
+            detail = str(exc)
+        if text is not None:
+            open(os.path.join(local_dir, "output.txt"), "w").write(text)
+            try:
+                action_doc, action = self._adjudicate_main_agent_action(
+                    text, state, state_rel, state_sha)
+                current = self.main_agent_state()
+                if self._canonical_json(current) != self._canonical_json(state):
+                    controller_verdict = "REJECTED_STALE_STATE"
+                    detail = (
+                        "eligible state changed while the controller reasoned")
+                    action_doc, action = None, None
+                else:
+                    controller_verdict = "ACCEPTED"
+            except ParseError as exc:
+                controller_verdict = "PARSE_ERROR"
+                detail = str(exc)
+            except (OSError, ValueError, TypeError) as exc:
+                controller_verdict = "REJECTED_CONTRACT"
+                detail = str(exc)
+
+        if action_doc is None:
+            fresh = self.main_agent_state()
+            if self._canonical_json(fresh) != self._canonical_json(state):
+                state = fresh
+                state_rel = (
+                    "proposals/control/%s.fallback.state.json" % run_id)
+                state_bytes = self._pretty_json(state)
+                with open(self._p(*state_rel.split("/")), "wb") as handle:
+                    handle.write(state_bytes)
+                state_sha = _sha256(state_bytes)
+            action_doc, action = self._fallback_action(
+                state, state_rel, state_sha, controller_verdict)
+            if action_doc is None:
+                return {
+                    "verdict": "NOOP",
+                    "controller_verdict": controller_verdict,
+                    "selection_source": None,
+                    "detail": detail,
+                    "skips": [
+                        (row["task"], row["reason"])
+                        for row in state["visible_skips"]
+                    ],
+                }
+            sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+            from main_agent_contracts import validate_main_agent_action
+            validate_main_agent_action(action_doc)
+
+        _no_local_paths(action_doc)
+        action_rel = "proposals/control/%s.action.json" % run_id
+        action_bytes = self._pretty_json(action_doc)
+        with open(self._p(*action_rel.split("/")), "wb") as handle:
+            handle.write(action_bytes)
+        action_sha = _sha256(action_bytes)
+
+        manifest_rel = "proposals/control/%s.run.json" % run_id
+        manifest = {
+            "schema": "main-agent-run@v1",
+            "run": run_id,
+            "profile": profile,
+            "backend": controller_backend,
+            "model": model,
+            "started": int(started),
+            "seconds": round(time.time() - started, 2),
+            "controller_verdict": controller_verdict,
+            "selection_source": action_doc["selection_source"],
+            "state": state_rel,
+            "state_sha256": state_sha,
+            "action": action_rel,
+            "action_sha256": action_sha,
+            "prompt_sha256": _sha256(
+                system_prompt + "\n" + task_prompt),
+            "output_sha256": (
+                _sha256(text) if text is not None else None),
+            "selected_task": action["task"],
+            "action_fingerprint": action["action_fingerprint"],
+            "execution": None,
+        }
+        _no_local_paths(manifest)
+        with open(self._p(*manifest_rel.split("/")), "wb") as handle:
+            handle.write(self._pretty_json(manifest))
+
+        self._ledger_cli(
+            "note", action["task"],
+            "main-agent-decision %s: source=%s state=%s action=%s" %
+            (
+                run_id, action_doc["selection_source"],
+                state_sha[:16], action_sha[:16],
+            ))
+        try:
+            execution = self.step(
+                backend=worker_backend, task_id=action["task"])
+        except SystemExit:
+            execution = {
+                "verdict": "RUNNER_ERROR",
+                "task": action["task"],
+                "kind": action["kind"],
+                "detail":
+                    "nominated task lost eligibility before lease; no "
+                    "scientific verdict was issued",
+                "control_race": True,
+            }
+        manifest["execution"] = {
+            "verdict": execution["verdict"],
+            "task": execution.get("task"),
+            "kind": execution.get("kind"),
+            "run": execution.get("run"),
+            "artifact": execution.get("artifact"),
+            "manifest": execution.get("manifest"),
+        }
+        with open(self._p(*manifest_rel.split("/")), "wb") as handle:
+            handle.write(self._pretty_json(manifest))
+        open(os.path.join(local_dir, "run.json"), "w").write(
+            json.dumps({
+                "controller_verdict": controller_verdict,
+                "selection_source": action_doc["selection_source"],
+                "state": state_rel,
+                "action": action_rel,
+                "manifest": manifest_rel,
+                "execution": execution,
+                "detail": detail,
+            }, indent=1, sort_keys=True) + "\n")
+        return {
+            "verdict": execution["verdict"],
+            "controller_verdict": controller_verdict,
+            "selection_source": action_doc["selection_source"],
+            "task": action["task"],
+            "kind": action["kind"],
+            "state": state_rel,
+            "action": action_rel,
+            "manifest": manifest_rel,
+            "execution": execution,
+            "detail": (
+                "" if controller_verdict == "ACCEPTED" else
+                "controller failed closed; deterministic FIFO fallback ran"),
+            "skips": [
+                (row["task"], row["reason"])
+                for row in state["visible_skips"]
+            ],
+        }
 
     # -------------------------------------------------- the loop (increment 2)
 
@@ -702,6 +2200,37 @@ class AgentSystem:
                 out.append({"verdict": "ABORT",
                             "detail": "backend failed twice consecutively; stopping "
                                       "the loop instead of burning attempts"})
+                break
+        return out
+
+    def strategic_loop(
+            self, controller_backend="claude-cli",
+            worker_backend="claude-cli", controller_budget_s=300,
+            max_steps=20):
+        """Run strategic nominations until NOOP or a worker backend failure."""
+        out = []
+        reclaimed = self.reclaim()
+        if reclaimed:
+            out.append({"verdict": "RECLAIMED", "tasks": reclaimed})
+        consecutive_worker_errors = 0
+        for _ in range(max_steps):
+            result = self.strategic_step(
+                controller_backend=controller_backend,
+                worker_backend=worker_backend,
+                controller_budget_s=controller_budget_s)
+            out.append(result)
+            if result["verdict"] == "NOOP":
+                break
+            consecutive_worker_errors = (
+                consecutive_worker_errors + 1
+                if result["verdict"] == "RUNNER_ERROR" else 0)
+            if consecutive_worker_errors >= 2:
+                out.append({
+                    "verdict": "ABORT",
+                    "detail":
+                        "worker execution failed twice consecutively; "
+                        "controller fallback cannot turn failure into progress",
+                })
                 break
         return out
 

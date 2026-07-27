@@ -10,15 +10,31 @@ task, kind, profile, backend, model, content hashes, verdict, adjudicator).  An 
 lands here only after its kind's MECHANICAL adjudicator accepted it
 (`prototype/lattice_contracts.py` for `lattice_models/`,
 `prototype/report_contracts.py` for `audits/` — advisory-only reports;
-for `ops/` — verb-kind artifacts from campaign-retry-wave / harvest-validate /
-wall-digest (`harness/system/agent_system.py`), zero LLM: the artifact is the committed
+`prototype/algorithm_contracts.py` for `algorithms/` — wall-bound advisory
+experiment plans with exact fallback and a mandatory falsifier; for `ops/` —
+verb-kind artifacts from campaign-retry-wave / campaign-next-wave /
+harvest-validate / wall-digest / knife-trial / harvest-commit
+(`harness/system/agent_system.py`), zero LLM: the artifact is the committed
 verb's structured doc and the adjudicator recorded in the manifest is the verb's own
 mechanical postcondition — registry pid-live after `campaign resume`; coverage_audit
-green + kb/events.jsonl seq contiguity; wall_digest's named-wall attribution), but
+green + current residual closure + kb/events.jsonl seq contiguity; wall
+attribution; exact twin-gate replay; or staged-set machine attestation), but
 acceptance means contract-valid (or postcondition-met), not true, not realized, not
 canonical.
 
-Deliberately OUTSIDE the guarded data path: promotion into canonical trees (kb/, rings/,
-fixtures/) is a separate downstream, guarded step that the agent loop never performs.
+`control/` is not a candidate inbox. It records each strategic scheduling
+decision as a content-bound `main-agent-state@v1`,
+`main-agent-action@v1`, and `main-agent-run@v1` triple. The action selects one
+already eligible fingerprint and has no scientific or canonical authority.
+Backend error text and raw transcripts remain machine-local; the portable
+manifest retains only hashes, registered identities, and the downstream
+execution reference. A mechanically generated FIFO fallback uses the same
+action contract when the controller output is missing, invalid, or stale.
+
+Deliberately OUTSIDE the guarded data path: committed writers, not proposal
+sessions, produce canonical-tree bytes. The loop may locally commit such bytes
+only after strict whole-set validation content-binds them and the native
+machine-attestation hook proves that every staged blob is covered. It never
+pushes.
 Full session transcripts are machine-local (`$AUTOTQFT_WORK/agent_runs/<run_id>/`),
 recorded-not-replayed; manifests carry run ids and repo-relative paths only.

@@ -201,7 +201,18 @@ search-tree exhaustion is a different proof obligation.
   back to the complete input width, and check the full identity. A modular miss or failed `QQ`
   recheck falls back to the complete tracked route. Above the tracked-width band, the emitter
   finds the target's bounded-basis quotient support and lifts only those exact basis targets.
-  Every routing value is an engineering choice, not a degree, generator, field, or proof cap.
+  Every routing value is empirically calibrated from pressure cards and A/B
+  measurements; it is not machine-learned, a universal mathematical
+  constant, a degree/generator/field cap, or a proof boundary. Values such as
+  the tracked-width band, its lower-quarter modular-proposal band, the
+  near-full promotion fraction, and the per-pivot/product switch may change
+  which exact route is attempted first, but never the proposition, admitted
+  identity, complete fallback, or verifier. Route-invariance regressions force
+  a common target and ideal family through tracked and quotient-support
+  provenance, then exercise a redundant 256-generator presentation through
+  modular-proposed/exact-`QQ`-readmitted provenance with complete-list replay.
+  A separate hexagon regression forces the identical `Vec(Z2)` system through
+  both Laurent-character and generic exact Groebner counting.
   Every admitted route reconstructs `bub^s = Σ c_i f_i` against the complete bound generator
   list, and the same engine-free replayer checks it. A route failure is only an emission failure.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,

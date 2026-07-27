@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "autotqft:algorithm-proposal@v1",
+ "title": "algorithm-proposal@v1 -- advisory proposal for an operational theory wall",
+ "description": "Documenting schema. The authoritative semantic validator is prototype/algorithm_contracts.py. An accepted document is a well-formed experiment proposal, never a proof, scientific verdict, verifier mutation, or completeness claim.",
+ "type": "object",
+ "required": [
+  "schema",
+  "proposal",
+  "verdict_scope",
+  "wall",
+  "hypothesis",
+  "method",
+  "certificate",
+  "validation",
+  "falsifier",
+  "resources",
+  "provenance"
+ ],
+ "properties": {
+  "schema": {"const": "algorithm-proposal@v1"},
+  "proposal": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+  "verdict_scope": {"const": "advisory"},
+  "wall": {
+   "type": "object",
+   "required": ["wall_id", "digest_artifact", "observed_bottleneck"],
+   "properties": {
+    "wall_id": {"type": "string", "minLength": 1},
+    "digest_artifact": {"type": "string", "minLength": 1},
+    "observed_bottleneck": {"type": "string", "minLength": 1}
+   }
+  },
+  "hypothesis": {"type": "string", "minLength": 1},
+  "method": {
+   "type": "object",
+   "required": [
+    "summary",
+    "insertion_slot",
+    "exact_fallback",
+    "miss_semantics",
+    "proposition_change",
+    "new_certificate_form",
+    "requires_rule_evolution"
+   ],
+   "properties": {
+    "summary": {"type": "string", "minLength": 1},
+    "insertion_slot": {
+     "enum": ["certificate_producing_accelerator", "untrusted_proposer"]
+    },
+    "exact_fallback": {"type": "string", "minLength": 1},
+    "miss_semantics": {"const": "nonterminal"},
+    "proposition_change": {"const": "none"},
+    "new_certificate_form": {"type": "boolean"},
+    "requires_rule_evolution": {"type": "boolean"}
+   }
+  },
+  "certificate": {
+   "type": "object",
+   "required": ["form", "independent_checker", "terminal_authority"],
+   "properties": {
+    "form": {"type": "string", "minLength": 1},
+    "independent_checker": {"type": "string", "minLength": 1},
+    "terminal_authority": {"const": "existing_exact_verifier_or_replayer"}
+   }
+  },
+  "validation": {
+   "type": "object",
+   "required": [
+    "known_good_controls",
+    "negative_controls",
+    "frontier_cases",
+    "required_checks"
+   ],
+   "properties": {
+    "known_good_controls": {
+     "type": "array",
+     "minItems": 1,
+     "items": {"type": "string", "minLength": 1}
+    },
+    "negative_controls": {
+     "type": "array",
+     "minItems": 1,
+     "items": {"type": "string", "minLength": 1}
+    },
+    "frontier_cases": {
+     "type": "array",
+     "minItems": 1,
+     "items": {"type": "string", "minLength": 1}
+    },
+    "required_checks": {
+     "type": "array",
+     "minItems": 3,
+     "items": {"type": "string", "minLength": 1}
+    }
+   }
+  },
+  "falsifier": {
+   "type": "object",
+   "required": ["condition", "action_on_trigger"],
+   "properties": {
+    "condition": {"type": "string", "minLength": 1},
+    "action_on_trigger": {"const": "reject_or_revise_method"}
+   }
+  },
+  "resources": {
+   "type": "object",
+   "required": [
+    "expected_time_complexity",
+    "expected_space_complexity",
+    "thread_policy",
+    "pressure_profile_role"
+   ],
+   "properties": {
+    "expected_time_complexity": {"type": "string", "minLength": 1},
+    "expected_space_complexity": {"type": "string", "minLength": 1},
+    "thread_policy": {"type": "string", "minLength": 1},
+    "pressure_profile_role": {"const": "diagnostic_not_scientific_boundary"}
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "required": ["trail"],
+   "properties": {"trail": {"type": "string", "minLength": 1}}
+  }
+ }
+}

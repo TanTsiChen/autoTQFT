@@ -1,0 +1,56 @@
+{
+ "schema": "algorithm-proposal@v1",
+ "proposal": "w1-support-aware-exact-provenance",
+ "verdict_scope": "advisory",
+ "wall": {
+  "wall_id": "W1_class_pentagon_groebner",
+  "digest_artifact": "proposals/ops/T-WALL__campaign.json",
+  "observed_bottleneck": "Exact cofactor provenance grows much faster than the reduced membership support."
+ },
+ "hypothesis": "Lift only exact quotient targets used by the final identity while retaining complete input binding and independent replay.",
+ "method": {
+  "summary": "Use support discovery only to choose an exact extraction route; reconstruct the admitted identity over the exact coefficient field and full generator width.",
+  "insertion_slot": "certificate_producing_accelerator",
+  "exact_fallback": "Run the complete exact provenance route or leave the obligation unresolved.",
+  "miss_semantics": "nonterminal",
+  "proposition_change": "none",
+  "new_certificate_form": false,
+  "requires_rule_evolution": false
+ },
+ "certificate": {
+  "form": "Existing sparse cofactor identity bound to the complete generator list.",
+  "independent_checker": "Existing engine-free exact witness replayer.",
+  "terminal_authority": "existing_exact_verifier_or_replayer"
+ },
+ "validation": {
+  "known_good_controls": [
+   "Small exact systems with known complete identities.",
+   "A common target forced through tracked and quotient-support routes."
+  ],
+  "negative_controls": [
+   "Tampered cofactor and complete-generator binding.",
+   "Finite-field support proposal that fails exact rational readmission."
+  ],
+  "frontier_cases": [
+   "A governed wall instance with complete-source provenance and no resource verdict promoted to science."
+  ],
+  "required_checks": [
+   "scientific_output_equivalence",
+   "certificate_replay",
+   "fail_closed_miss"
+  ]
+ },
+ "falsifier": {
+  "condition": "Any admitted identity fails full-list replay, any route changes the exact result, or the method merely exchanges substantial time for a small memory reduction.",
+  "action_on_trigger": "reject_or_revise_method"
+ },
+ "resources": {
+  "expected_time_complexity": "Measured against the complete exact fallback on the same frozen inputs.",
+  "expected_space_complexity": "Measured without discarding exact provenance or positive solutions.",
+  "thread_policy": "One exact worker by default; parallelism is operational and does not alter the claim.",
+  "pressure_profile_role": "diagnostic_not_scientific_boundary"
+ },
+ "provenance": {
+  "trail": "Read the mechanical wall digest, inspected the exact witness and replay paths, and separated proposal-only support selection from terminal exact evidence."
+ }
+}

@@ -28,7 +28,7 @@ Verbs:
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED
                                   committed reports for conclusions (the lead's ruling)
-  agent next | step | enqueue | loop | gate | reclaim
+  agent state | next | step | enqueue | loop | gate | reclaim
                                   the autonomous work loop (scheduler over ledger `exec:`
                                   tasks -> untrusted executor backend -> mechanical
                                   adjudication -> ledger advance; loop drains to NOOP with
@@ -574,9 +574,9 @@ def cmd_ship(args):
             tail = ((g.stdout or "") + (g.stderr or "")).strip().splitlines()[-10:]
             raise SystemExit("REFUSED: prepush suites failed:\n%s" % "\n".join(tail))
         subprocess.run(["git", "-C", REPO, "add"] + args.files, check=True)
-        subprocess.run(["git", "-C", REPO, "commit", "-q", "-m",
-                        args.message + "\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"],
-                       check=True)
+        subprocess.run(
+            ["git", "-C", REPO, "commit", "-q", "-m", args.message],
+            check=True)
         r = _sh(["git", "-C", REPO, "push", "origin", "main"])
         print(last)
         print((r.stdout + r.stderr).strip().splitlines()[-1])
@@ -637,21 +637,58 @@ def cmd_agent(args):
     sys.path.insert(0, os.path.join(REPO, "harness", "system"))
     import agent_system
     s = agent_system.AgentSystem()
-    if args.action == "next":
-        picks, skips = s.eligible()
-        for t, d in picks:
-            print("%-12s %-24s %s" % (t["task"], d["kind"], t["title"]))
-        for tid, reason in skips:
-            print("%-12s SKIP %s" % (tid, reason))
-        if not picks:
-            print("NOOP: no eligible agent task")
+    if args.action == "state":
+        print(json.dumps(s.main_agent_state(), indent=1, sort_keys=True))
+    elif args.action == "next":
+        if args.scheduler == "main-agent":
+            state = s.main_agent_state()
+            for action in state["eligible_actions"]:
+                print("%-12s %-24s %s" % (
+                    action["task"], action["kind"], action["title"]))
+            for row in state["visible_skips"]:
+                print("%-12s SKIP %s" % (
+                    row["task"], row["reason"]))
+            if not state["eligible_actions"]:
+                print("NOOP: no eligible agent task")
+            elif state["fallback"]["action_fingerprint"]:
+                fallback = [
+                    action for action in state["eligible_actions"]
+                    if action["action_fingerprint"] ==
+                    state["fallback"]["action_fingerprint"]
+                ][0]
+                print("FIFO fallback:", fallback["task"])
+        else:
+            picks, skips = s.eligible()
+            for t, d in picks:
+                print("%-12s %-24s %s" % (
+                    t["task"], d["kind"], t["title"]))
+            for tid, reason in skips:
+                print("%-12s SKIP %s" % (tid, reason))
+            if not picks:
+                print("NOOP: no eligible agent task")
     elif args.action == "step":
-        r = s.step(backend=args.backend, task_id=args.id, budget_s=args.budget)
+        if args.scheduler == "main-agent" and args.id is None:
+            r = s.strategic_step(
+                controller_backend=args.controller_backend,
+                worker_backend=args.backend,
+                controller_budget_s=args.controller_budget)
+        else:
+            r = s.step(
+                backend=args.backend, task_id=args.id,
+                budget_s=args.budget)
         print(json.dumps(r, indent=1, sort_keys=True))
         raise SystemExit(0 if r["verdict"] in ("ACCEPTED", "NOOP") else 1)
     elif args.action == "loop":
         while True:
-            rs = s.loop(backend=args.backend, max_steps=args.max_steps)
+            if args.scheduler == "main-agent":
+                rs = s.strategic_loop(
+                    controller_backend=args.controller_backend,
+                    worker_backend=args.backend,
+                    controller_budget_s=args.controller_budget,
+                    max_steps=args.max_steps)
+            else:
+                rs = s.loop(
+                    backend=args.backend, max_steps=args.max_steps)
             for r in rs:
                 print(json.dumps(r, sort_keys=True), flush=True)
             bad = [r for r in rs if r["verdict"] in ("RUNNER_ERROR", "ABORT")]
@@ -727,12 +764,25 @@ def main():
     sub.add_parser("audit")
     sub.add_parser("conformance")
     p = sub.add_parser("agent")
-    p.add_argument("action", choices=["next", "step", "enqueue", "loop", "gate",
-                                      "reclaim"])
+    p.add_argument("action", choices=["state", "next", "step", "enqueue", "loop",
+                                      "gate", "reclaim"])
     p.add_argument("id", nargs="?"); p.add_argument("title", nargs="?")
     p.add_argument("--kind"); p.add_argument("--param", action="append")
     p.add_argument("--backend", default="claude-cli",
                    choices=["claude-cli", "openai-compat", "fake"])
+    p.add_argument(
+        "--controller-backend", default="claude-cli",
+        choices=["claude-cli", "openai-compat", "fake"],
+        help="main-agent scheduler only; worker tasks still use --backend")
+    p.add_argument(
+        "--scheduler", default="main-agent",
+        choices=["main-agent", "fifo"],
+        help="step/loop default to constrained main-agent nomination; fifo is "
+             "the explicit deterministic fallback/debug surface")
+    p.add_argument(
+        "--controller-budget", type=int, default=300,
+        help="operational main-agent session watchdog; 0 disables it, and a "
+             "stop falls back to FIFO without consuming a task attempt")
     p.add_argument("--budget", type=int, default=None)
     p.add_argument("--max-steps", type=int, default=20)
     p.add_argument("--poll", type=int, default=0,

@@ -289,10 +289,18 @@ was paid for with a concrete mistake where not.
   union. A constructed exact ideal supplies the required genuinely surviving child regression;
   the current corpus still has no natural survivor. Eight GiB is only a soft pressure profile and
   is not used by the atlas as a scientific bound.
+- The first governed positive-strata replacement attempt exposed an emitter regression, not a
+  failed theorem: exact bounded membership had already produced `[1]`, after which a redundant
+  target lift discarded the available provenance and entered a long Singular wall. The repaired
+  path carries a sparse transformation through the same bounded basis at moderate input width;
+  the exact quotient-support route remains for wider presentations. Both historical wall rings
+  now close in pre-freeze scale cards, and all four witnesses replay from `N` in fresh processes.
+  A new frozen 23-target whole-set run is still required.
 
 **Not done (the authoritative order is ROADMAP §5):**
-- Replace the governed positive-strata fixture with a complete no-ingest campaign result and
-  validate it as a whole set before its controlled writer changes governed state.
+- Freeze the repaired bounded-provenance snapshot, run all 23 governed positive-strata targets
+  no-ingest, replay every witness independently, and replace the fixture only after the whole-set
+  barrier passes.
 - Close multiplicity-free braiding: the exact Laurent-character route has
   closed all 18 historical raw-count timeouts (seven Smith-index systems,
   eleven exact contradictions, 18/18 fresh replays). Carry those counts, the

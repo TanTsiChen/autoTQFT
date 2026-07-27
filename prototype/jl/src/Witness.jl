@@ -825,6 +825,78 @@ function _lift_std_sparse_no_copy(
     Singular.sideal{S}(R, basis_ptr), Singular.Module(R, transform_ptr)
 end
 
+"""Carry exact provenance through one bounded standard-basis computation.
+
+For moderate input width this is strictly preferable to first computing an
+untracked basis and then asking `lift(I, target)` to rediscover the provenance:
+the latter may enter a much larger syzygy computation even when the bounded
+basis is already `[1]`.  A degree bound can make this computation incomplete,
+but it cannot make the emitted identity false.  The target reduction, composed
+transformation row, direct in-engine equality, and engine-free replay all have
+to agree before the result is admitted.
+"""
+function _tracked_sparse_bounded_lift(
+        R, selected, b, smax::Int, degBound::Int;
+        required_power = nothing)
+    isempty(selected) &&
+        error("tracked bounded lift requires at least one generator")
+    required_power === nothing ||
+        (0 <= required_power <= smax) ||
+        error("required membership power is outside the declared range")
+    I = Singular.Ideal(R, selected)
+    G = nothing
+    transformation = nothing
+    membership_target = nothing
+    quotient = nothing
+    remainder = nothing
+    unit = nothing
+    try
+        G, transformation = Singular.with_degBound(
+            () -> _lift_std_sparse_no_copy(I), degBound)
+        s = required_power === nothing ?
+            _membership_power(R, b, G, smax) :
+            Int(required_power)
+        s === nothing &&
+            error("tracked bounded basis did not prove the required membership")
+        basis_size = Singular.ngens(G)
+        println(
+            "witness: tracked sparse bounded basis ", basis_size,
+            " elements; reducing membership target")
+        flush(stdout)
+        p = b^s
+        membership_target = Singular.Ideal(R, [p])
+        quotient, remainder, unit =
+            Singular.lift(G, membership_target, true, true, true)
+        all(iszero, Array(remainder[1])) ||
+            error("tracked bounded reduction left a remainder (raise degBound)")
+        isone(unit[1, 1]) ||
+            error("tracked bounded reduction unit != 1")
+        quotient_row = Array(quotient[1])
+        length(quotient_row) == basis_size ||
+            error("tracked bounded quotient has an invalid width")
+        sum((quotient_row[j] * G[j] for j in eachindex(quotient_row));
+            init = zero(R)) == p ||
+            error("tracked bounded reduction returned an invalid identity")
+        row = _sparse_transformation_row(
+            transformation, quotient, basis_size, length(selected))
+        sum((row[i] * selected[i] for i in eachindex(selected));
+            init = zero(R)) == p ||
+            error("tracked sparse bounded lift returned an invalid identity")
+        (
+            s = s,
+            row = row,
+            basis_size = basis_size,
+            quotient_support = count(!iszero, quotient_row),
+            lift_strategy = "tracked_sparse_bounded_basis")
+    finally
+        for object in (
+                unit, remainder, quotient, membership_target,
+                transformation, G, I)
+            object === nothing || finalize(object)
+        end
+    end
+end
+
 """Lift only the bounded-basis rows used by one exact membership quotient.
 
 The untracked bounded basis is a proposer.  Exact division first writes the
@@ -933,7 +1005,8 @@ function _quotient_support_target_lift(
         s = s,
         row = row,
         basis_size = basis_size,
-        quotient_support = length(used))
+        quotient_support = length(used),
+        lift_strategy = "quotient_support_target_lift")
 end
 
 """Apply a sparse lift transformation only to the quotient row used by a target."""
@@ -952,6 +1025,32 @@ function _sparse_transformation_row(Tm, Q, basis_size::Int, input_size::Int)
     length(row) == input_size ||
         error("sparse lift transformation has an invalid rank")
     row
+end
+
+"""Select between two exact bounded-provenance algorithms.
+
+`tracked_basis_route_threshold` is an engineering routing threshold, never a
+mathematical cap: both branches must produce the same kind of exact polynomial
+identity and both are checked identically.  The sparse tracked-basis path avoids
+the observed target-lift wall at moderate width.  The quotient-support path
+remains available for very wide presentations where retaining provenance for
+every input column can dominate the standard-basis computation.
+"""
+function _bounded_exact_lift(
+        R, selected, b, smax::Int, degBound::Int, engine::String;
+        required_power = nothing,
+        tracked_basis_route_threshold::Int = GENERATOR_CORE_THRESHOLD)
+    tracked_basis_route_threshold > 0 ||
+        error("tracked-basis routing threshold must be positive")
+    if engine == "std" &&
+       length(selected) <= tracked_basis_route_threshold
+        return _tracked_sparse_bounded_lift(
+            R, selected, b, smax, degBound;
+            required_power = required_power)
+    end
+    _quotient_support_target_lift(
+        R, selected, b, smax, degBound, engine;
+        required_power = required_power)
 end
 
 """Untrusted finite-field proposal for the support of one QQ identity.
@@ -1462,11 +1561,13 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             lift_generators =
                 normalization === nothing ?
                 gens[active] : normalization.generators
-            bounded_lift = _quotient_support_target_lift(
+            bounded_lift = _bounded_exact_lift(
                 R, lift_generators, b, effective_smax, Int(degBound),
                 bounded_gb_engine;
                 required_power =
-                    normalization === nothing ? exact_power : nothing)
+                    normalization === nothing ? exact_power : nothing,
+                tracked_basis_route_threshold =
+                    generator_core_threshold)
             core_context = Dict{String,Any}(
                 "strategy" => exact_core !== nothing ? "exact_candidate_core" :
                               length(gens) <= generator_core_threshold ?
@@ -1475,8 +1576,9 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 "discovery_gb" => bounded_gb_engine,
                 "lift_strategy" =>
                     normalization === nothing ?
-                    "quotient_support_target_lift" :
-                    "localized_unit_content_quotient_support_target_lift",
+                    bounded_lift.lift_strategy :
+                    "localized_unit_content_" *
+                    bounded_lift.lift_strategy,
                 "priority" => length(core_priority),
                 "selected" => length(active), "total" => length(gens))
             core_context["bounded_basis"] =

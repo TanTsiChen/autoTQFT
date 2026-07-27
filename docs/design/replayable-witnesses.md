@@ -192,6 +192,13 @@ search-tree exhaustion is a different proof obligation.
   way. Likewise, a near-full geometric generator prefix is promoted to the full allowed set,
   because omitted reductions can make a smaller ideal far harder without strengthening the
   theorem.
+  Bounded provenance has two exact emitter algorithms. At moderate input width, a sparse
+  transformation is carried through the same bounded standard-basis computation and only the
+  target quotient row is composed. For wider presentations, the emitter may first find the small
+  quotient support and lift only those basis targets. Their routing threshold is an engineering
+  choice, not a degree, generator, or proof cap: both algorithms must reconstruct an exact
+  `bub^s = Σ c_i f_i` row against the complete bound generator list, and the same engine-free
+  replayer checks it. A route failure is only an emission failure.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
@@ -238,7 +245,13 @@ search-tree exhaustion is a different proof obligation.
   Smith-torsion, an inconsistent character system, and a Fibonacci positive control whose branch
   must survive. It also covers v3 global membership, exact finite-field-support compaction followed
   by `QQ` recheck, materialized-versus-streamed hash equality, durable replay, and tamper
-  rejection. The real `R7_029` artifact reconstructs 73 determinants and a 12,491-generator
+  rejection. The bounded-provenance regression separately forces both the sparse tracked-basis
+  and quotient-support routes, binds redundant original generators, and replays both identities.
+  Pre-freeze scale cards for the two historical positive-strata walls closed both pivots of
+  `FR_4_1_2_4` in 161.49 seconds and both pivots of `FR_5_1_2_3` in 124.5 seconds; all four
+  witnesses replayed with every scope, hash, and cofactor check true in fresh processes. These
+  are algorithm diagnostics, not a substitute for the governed 23-target barrier.
+  The real `R7_029` artifact reconstructs 73 determinants and a 12,491-generator
   transformed localized ideal, then replays one 23-support identity plus all three gauge strata.
   In the formal C4 campaign, its first attempt crossed the soft 8 GiB pressure envelope and made
   no scientific claim; a same-snapshot 10 GiB resume emitted the replayed artifact. The complete

@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-ASYS4",
-  "base_commit": "6ef89244f2571f0d32612f70997aa8e2ce0e572f",
+  "base_commit": "f5f0478e1a5572c6bfea77c0121e4905b2f42a1b",
   "done": [
     "C4 algorithm and proof-boundary audit",
     "115-ring M1-versus-full gauge-rank census",
@@ -58,10 +58,11 @@
     "General positive-F support-rank atlas over the complete determinant-localized Pentagon ideal, with independently replayed leaf counts and exhaustive cover metadata",
     "Constructed exact surviving-child regression and forced-atlas Fibonacci end-to-end validation",
     "Explicit exact Aut(N)-then-Gauge membership edges and replay across the union of all chart outputs",
-    "Exact Laurent-character hexagon certificates with direct contradiction replay and Smith-index counting; a commit-bound whole-set audit closed all 18 historical raw-count timeouts with 18 exact parent checks, 18 unique hash-bound artifacts and 18 fresh replays"
+    "Exact Laurent-character hexagon certificates with direct contradiction replay and Smith-index counting; a commit-bound whole-set audit closed all 18 historical raw-count timeouts with 18 exact parent checks, 18 unique hash-bound artifacts and 18 fresh replays",
+    "Positive-strata bounded-certificate provenance repaired: moderate-width ideals retain sparse tracked transformations, wider ideals retain exact quotient-support lifting, and both historical wall rings plus all four witnesses pass fresh replay"
   ],
   "remaining": [
-    "Replace the governed positive-strata fixture with a complete no-ingest campaign result",
+    "Freeze the repaired bounded-provenance snapshot, complete all 23 governed positive-strata targets no-ingest, replay every referenced witness, and replace the fixture only after the whole-set barrier passes",
     "Close hexagon coefficient-field completeness, including Hecke tier-2, without treating a field-search cap as a negative result",
     "Close strict global braided completeness under equivalence@v1-joint-fr-gauge@2 and validate a corrected R-spine remint",
     "Implement the accepted full fusion-parent pivotal/spherical and braided-parent balanced/ribbon hierarchy, including its equivalence, checkers, solvers, and compatible-unitary witness axis",

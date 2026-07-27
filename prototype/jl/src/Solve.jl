@@ -3509,9 +3509,10 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
         core_priority = vcat(collect((nbase + 1):length(gens)), [length(Igens)])
         # W7 KNIFE, bounded-membership FIRST: a degree-bounded std is orders of magnitude
         # cheaper than the full one, and finding bub^s (or 1) inside it PROVES the saturated
-        # locus empty outright.  When a witness is requested, run lift_std directly: its
-        # replayable identity subsumes the old preliminary std/reduce pass and avoids computing
-        # the same bounded basis twice.  The full Groebner/saturation path is opt-in fallback.
+        # locus empty outright.  When a witness is requested, carry sparse provenance through
+        # the bounded basis at moderate input width; very wide presentations retain the exact
+        # quotient-support fallback.  Either route must emit and replay the same full-list-bound
+        # polynomial identity.  The full Groebner/saturation path is opt-in fallback.
         d = nothing; sat_used = false; saturation_power = nothing
         knife = nothing; wref = nothing
         resumed = false; resumed_cover = nothing

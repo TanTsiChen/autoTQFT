@@ -207,9 +207,10 @@ priority_probe = Solve.Witness.bounded_membership_candidate(
 @assert priority_probe.indices == [3, 4]
 
 # The low-level no-copy sparse tracked-basis helper must reproduce every basis
-# row exactly.  Separately, quotient-support target lifting must keep the
-# durable witness bound to every original generator, including redundant
-# associates and monomial multiples.
+# row exactly.  Moderate-width bounded extraction must carry that sparse
+# provenance through the same basis computation and keep the durable witness
+# bound to every original generator, including redundant associates and
+# monomial multiples.
 Rtarget, (xtarget, ytarget) = Singular.polynomial_ring(
     Singular.QQ, ["x", "y"]; ordering = :degrevlex)
 target_gens = [
@@ -234,7 +235,7 @@ Solve.Witness.emit_empty(
     system = "target_specific_lift_regression")
 target_doc = JSON.parsefile(target_path)
 @assert target_doc["context"]["generator_core"]["lift_strategy"] ==
-        "quotient_support_target_lift"
+        "tracked_sparse_bounded_basis"
 @assert target_doc["context"]["generator_core"]["selected"] == 4
 @assert target_doc["context"]["generator_core"]["total"] == 4
 target_conv, target_type = Solve.Witness._convT(nothing)
@@ -247,6 +248,24 @@ target_replay = Solve.Witness._replay(
     target_doc, target_sparse_gens, nothing;
     expected_bub = target_sparse_bub)
 @assert target_replay["replayed"] === true
+
+# The quotient-support fallback remains exact for presentations above the
+# engineering routing threshold.  The threshold selects an algorithm only; it
+# is not part of the claim and cannot admit a failed identity.
+target_quotient_path = tempname()
+Solve.Witness.emit_empty(
+    target_quotient_path, Rtarget, target_gens;
+    bub = xtarget, smax = 1, exact_core = [1, 2, 3, 4],
+    exact_power = 1, degBound = 2,
+    generator_core_threshold = 2,
+    system = "quotient_support_lift_regression")
+target_quotient_doc = JSON.parsefile(target_quotient_path)
+@assert target_quotient_doc["context"]["generator_core"]["lift_strategy"] ==
+        "quotient_support_target_lift"
+target_quotient_replay = Solve.Witness._replay(
+    target_quotient_doc, target_sparse_gens, nothing;
+    expected_bub = target_sparse_bub)
+@assert target_quotient_replay["replayed"] === true
 
 # An unbounded exact proposer core is recomputed only on that core, then its
 # cofactors are mapped back to the complete generator list and replayed.
@@ -296,7 +315,7 @@ Solve.Witness.emit_empty(
 content_doc = JSON.parsefile(content_path)
 @assert content_doc["s"] == 5
 @assert content_doc["context"]["generator_core"]["lift_strategy"] ==
-        "localized_unit_content_quotient_support_target_lift"
+        "localized_unit_content_tracked_sparse_bounded_basis"
 content_conv, content_type = Solve.Witness._convT(nothing)
 content_sparse_gens = [
     Solve.Witness.sing2sp(g, 3, content_conv, content_type)

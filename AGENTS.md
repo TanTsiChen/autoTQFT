@@ -66,6 +66,15 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    finite proposition, a lossless/exact transformation, a proposer-only search control, or
    an operational stop. Only the first two may support a terminal scientific verdict.
    Every proposer/operational miss remains explicit and has a tested fail-closed path.
+   In particular, fusion `max N` bounds the objects in one versioned
+   multiplicity window but never truncates the equations of an admitted
+   object; `cyclotomic_route_max_conductor` only chooses a coefficient
+   representation and has a complete general-field fallback.
+   Public identifiers and configuration keys must name both the quantity and
+   its semantic role (for example `fusion_multiplicity_window_max` or
+   `cyclotomic_route_max_conductor`); do not introduce a bare `maxN`, `limit`,
+   or `threshold` where mathematical, routing, and operational bounds could be
+   confused.
    Owner: [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
 10. **Positive witnesses and replay admission are monotone** — one independently verified exact
     object immediately defeats a conflicting `NONE`/`NOCAT` claim, even if later enumeration

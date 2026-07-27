@@ -486,8 +486,8 @@ boundary. The following distinctions are mandatory:
 | Lossless representation | Sparse monomial storage, occurrence indices, streamed canonical hashes, hash-indexed deduplication | Represents the same exact object; byte binding and independent replay must be invariant |
 | Exact equivalence transformation | Solitary-linear and localized-unit elimination, scalar-row normalization, exact Smith row operations while retaining the full relation system | May reduce work only under mechanically checked hypotheses; reconstruction or replay proves equivalence |
 | Theorem-specific exact specialization | Laurent-character analysis for complete paired-inverse binomial hexagon systems, multiplicity-free torus gauge quotient, exhaustive determinant support charts | Has terminal force only inside its checked theorem domain; outside that domain the general exact route remains available |
-| Empirically calibrated routing | Presolve queue costs and term guards, tracked-width and lower-quarter provenance bands, near-full promotion, pivot-count switching, bounded discovery ladders | Selects which exact proposer/emitter runs first; a miss or route failure cannot narrow the proposition or become a verdict |
-| Operational or capability boundary | Host watchdogs, optional toric materialization limits, current cyclotomic conductor search, current multiplicity-free implementation | Must return a typed nonterminal result or use a complete fallback; it cannot be interpreted as nonexistence |
+| Empirically calibrated routing | Presolve queue costs and term guards, tracked-width and lower-quarter provenance bands, near-full promotion, pivot-count switching, bounded discovery ladders, small-cyclotomic conductor preference | Selects which exact proposer/emitter runs first; a miss or route failure cannot narrow the proposition or become a verdict |
+| Operational or capability boundary | Host watchdogs, optional toric materialization limits, current multiplicity-free implementation | Must return a typed nonterminal result or use a complete fallback; it cannot be interpreted as nonexistence |
 | Terminal authority | Full exact identities, exhaustive covers and quotients, independently replayed certificates, exact theorem checks in the verifier and release barrier | No empirical routing value is an input to the scientific verdict |
 
 The audit found no known route-dependent scientific admission. In
@@ -515,8 +515,10 @@ soundness proofs:
   explicit non-binomial regression must fall through;
 - the multiplicity-free torus gauge quotient cannot be exported to
   multiplicity-bearing categories, where the gauge group is nonabelian; and
-- the present conductor and multiplicity windows are capability gaps and
-  versioned finite propositions, never permanent ontology.
+- the finite cyclotomic conductor ceiling is now only a coefficient-
+  representation route because a general embedded primitive-field fallback is
+  complete for the displayed algebraic coefficients; the fusion-multiplicity
+  window remains a versioned finite proposition, never permanent ontology.
 
 The route-invariance matrix now checks incremental versus one-shot exact
 Groebner ideals, cost-aware versus ordinary positive-F coverage,
@@ -548,8 +550,8 @@ The same rule was applied to adjacent legacy theory paths:
 | Legacy Python braiding enumeration | A zero-dimensional hexagon ideal plus `sympy.solve` could be labeled `COMPLETE` without a certified distinct count | Missing or unsupported radical count now yields `UNRESOLVED` |
 | Legacy Python end-to-end discovery | Equal modular data were merged although `(S,T)` is not a complete equivalence invariant | Only an explicit exact gauge witness merges candidates; an indeterminate collision remains separate and blocks classification completeness |
 | Gannon--Höhn S-matrix relabeling | The invariant-preserving permutation search silently stopped after 20,000 candidates, so a late match could become a false mismatch | The exact backtracking search now streams every admissible permutation with no semantic cap |
-| Hexagon cyclotomic-home search | Failure to find a conductor at `N <= 60` was described as “non-cyclotomic” | It remains `UNRESOLVED_FIELD` and is described as a conductor-search/Hecke-tier capability gap; the cap never proves non-cyclotomicity |
-| Hexagon radical-count admission | An engine-cited radical distinct count could populate the same KB completeness grade as an independently replayed witness | The replayed Groebner basis now supplies the quotient's standard-monomial basis and exact trace pairing; over `QQ` or a cyclotomic field its rank is the distinct geometric-point count. Ingest and coverage admit only theorem or successful replay; the radical engine is proposer/diagnostic only |
+| Hexagon cyclotomic-home search | Failure to find a conductor at `N <= 60` was described as “non-cyclotomic” and later retained as `UNRESOLVED_FIELD` | The finite conductor search is now a route only. A miss constructs the exact embedded primitive field generated by every displayed F-value, with no finite primitive-element search cap; witnesses bind the monic irreducible polynomial and exact root index, and replay is independent of the route ceiling |
+| Hexagon radical-count admission | An engine-cited radical distinct count could populate the same KB completeness grade as an independently replayed witness | The replayed Groebner basis now supplies the quotient's standard-monomial basis and exact trace pairing; over `QQ` or any declared characteristic-zero number field its rank is the distinct geometric-point count. Ingest and coverage admit only theorem or successful replay; the radical engine is proposer/diagnostic only |
 | Global braided catalogue | A complete raw hexagon count for each displayed F-table had no separate exact quotient of all `(F,R)` pairs | Strict mode now requires global F completeness, every admitted raw R count, terminal classification, and an exhaustive joint `Aut(N) semidirect Gauge` quotient |
 | Joint F/R gauge action | The historical spine code used the inverse R character relative to the checker’s F convention | The shared action now uses `R' = R u_ab^c/u_ba^c`, is bound as `equivalence@v1-joint-fr-gauge@2`, and has an asymmetric `Z3` regression; all 199 historical R-spines are quarantined pending remint, while F-spines are unaffected |
 | External decimal twist intake | One unrecognized twist token raised out of `parse_ring`; the T-ledger caught that exception and silently skipped the entire ring | Every raw source row now retains its source-local block/row ID and tokens; candidate failure is row-local and any potentially affected comparison becomes `UNRESOLVED` |
@@ -658,7 +660,7 @@ For every C4 `EMPTY`, the independent replayer:
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, trace-form distinct counts, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | No current corpus table naturally occupies a child chart, so the surviving-child control remains constructed | Pressure-test larger systems without making pressure success an admission rule; retain nonreduced and child-chart negative controls |
 | Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
-| Hexagon completeness | Per-F raw counts, replayed empty-ideal cores, exact trace-form distinct counts, and a strict global joint `(F,R)` quotient with exhaustive replayed Aut(N) memberships are implemented | Repeated work and unresolved coefficient-field homes remain; governed production artifacts predate the corrected joint quotient and trace-form route. A 512-solution rank-8 diagnostic produced and replayed the complete generic Gröbner witness in about three minutes and 2.04 MB, so the current external-validation window is feasible; an exact torus-character/Smith count remains a justified future route for larger all-binomial systems, not a replacement for present evidence | Finish the pinned historical hexagon rerun, extend conductor coverage and Hecke tier 2, then rerun strict global braided completeness. Introduce a toric count only with complete equation/constant consistency and finite-lattice-index replay |
+| Hexagon completeness | Per-F raw counts, replayed empty-ideal cores, exact trace-form distinct counts, a complete Laurent-character/Smith route, a general embedded primitive coefficient-field fallback, and a strict global joint `(F,R)` quotient with exhaustive replayed Aut(N) memberships are implemented | The historical 18 raw-count walls are closed, and cross-route tests cover cyclotomic, non-cyclotomic degree-three, and degree-six compositum arithmetic. Governed production artifacts still predate the corrected joint quotient, general-field descriptor, strict terminal allowlist, and trace-form route | Run the fresh governed strict global braided campaign, replay every field/count/classifier/quotient obligation, then validate the corrected R-spine mint |
 | Gauge/spine identity | Corrected shared joint F/R action is implemented and regression-tested | The historical 199 R-spines use the inverse relative R character and are not current identity evidence | Remint every R-spine under `equivalence@v1-joint-fr-gauge@2`, recompute relation edges, and reconcile entry coverage; retain old IDs only as audit history |
 | Modular classifier | Exact QQBar ladder | Rechecks fusion/braiding prerequisites on several paths | Refactor to one monotone verification ladder |
 | Unitary and refinement profiles | Pseudo-unitary canonical-ribbon branch is separated from unitarizability; non-pseudo bare `(N,F,R)` stops at braided tags; ADR 0018 accepts the full child scope | The compatible-unitary-structure constructor/checker and explicit pivotal/spherical plus balanced/ribbon input, equivalence, and enumeration contracts are absent | Implement the accepted hierarchy and unitary witness axis before claiming complete TQFT-profile coverage |
@@ -926,9 +928,11 @@ character-relation contradictions, for 3,153 raw braidings in total.
 
 This closes the historical raw hexagon enumeration/count wall, not the global braided catalogue.
 The governed strict run must still account for a terminal exact classifier verdict for every
-retained pair, replay the joint `Aut(N) semidirect Gauge` quotient, close coefficient-field homes
-outside the current tier, and remint the corrected R-spines. Any residual at those later
-quantifiers remains unresolved.
+retained pair, replay every general-field/count witness and the joint
+`Aut(N) semidirect Gauge` quotient, and remint the corrected R-spines. The
+scalar coefficient-field home has since been closed by the exact embedded
+primitive-field fallback. Any residual at the remaining later quantifiers
+remains unresolved.
 
 ## Revised implementation order
 
@@ -954,8 +958,9 @@ quantifiers remains unresolved.
    named W1 main-slice residuals or claiming the external union.
 4. Close the multiplicity-free braided lane: the 18 historical raw-count walls are now exactly
    replayed; carry those counts, the trace-form fallback, terminal pair accounting and exhaustive
-   joint-membership replay into governed strict artifacts, resolve remaining coefficient fields
-   and Hecke tier 2, then run a validation-scale corrected R-spine remint.
+   joint-membership replay into governed strict artifacts, including the
+   general embedded-field descriptor/replay route, then run a validation-scale
+   corrected R-spine remint.
 5. Implement the compatible-unitary-structure checker/constructor and the versioned
    pivotal/spherical and balanced/ribbon refinement contracts required by the approved
    catalogue scope. Preserve all child orbits, including non-spherical pivotal and balanced

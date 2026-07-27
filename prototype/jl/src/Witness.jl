@@ -15,8 +15,9 @@
 #      quotient-algebra trace form in characteristic zero; emptiness = the identity bub^s in I
 #      (on the vanishing locus bub^s = 0 forces bub = 0, so {f = 0, bub != 0} is empty; with
 #      bub = 1, s = 0 this is 1 in I: the variety is empty over EVERY field extension).
-# Trust base of a replayed claim: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic for
-# hexagon witnesses) + SparsePolys + this file.  Singular exits the trust base for that claim.
+# Trust base of a replayed claim: Base rational arithmetic (+ Nemo/Hecke
+# exact number-field arithmetic for hexagon witnesses) + SparsePolys + this
+# file.  Singular exits the trust base for that claim.
 module Witness
 
 import Singular, Nemo, JSON, SHA
@@ -151,6 +152,13 @@ function _convT(K)
                     (c -> K(c), typeof(zero(K)))
 end
 
+function _coeff_field_doc(K, conductor, field_descriptor)
+    K === nothing && return "QQ"
+    field_descriptor === nothing ?
+        Dict{String,Any}("cyclotomic" => conductor) :
+        field_descriptor
+end
+
 _pq(s::AbstractString) = (p = split(s, "/"); parse(BigInt, p[1]) // parse(BigInt, p[2]))
 
 "deserialize one polynomial; `K === nothing` reads QQ coefficients, else power-basis vectors of K."
@@ -218,6 +226,7 @@ against the complete generator ideal, and the independent replay still checks bo
 inclusions and Buchberger's criterion."""
 function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
                  gauge_fixed::Bool = false, K = nothing, conductor::Int = 1,
+                 field_descriptor = nothing,
                  context_extra = Dict{String,Any}(),
                  basis = nothing)
     nv = Singular.nvars(R)
@@ -243,7 +252,8 @@ function emit_gb(path, R, gens, claim; ordering::Symbol, system::String,
     end
     doc = Dict{String,Any}(
         "schema" => "witness@v1", "ordering" => String(ordering), "nvars" => nv,
-        "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
+        "coeff_field" => _coeff_field_doc(
+            K, conductor, field_descriptor),
         "n_gens" => length(gens), "gens_hash_encoding" => "sparse_stream@v1",
         "gens_sha256" => singular_gens_sha(gens, conv; encoding = "sparse_stream@v1"),
         "context" => context,
@@ -1583,6 +1593,7 @@ plus the engine-free replay validate the certificate regardless of GB completene
 function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String,
                     gauge_fixed::Bool = false, pivot_index = nothing, K = nothing,
                     conductor::Int = 1, degBound = nothing,
+                    field_descriptor = nothing,
                     generator_core_strategy::String = GENERATOR_CORE_STRATEGY,
                     generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
                     core_priority::Vector{Int} = Int[],
@@ -1804,7 +1815,8 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
     core_context === nothing || (context["generator_core"] = core_context)
     doc = Dict{String,Any}(
         "schema" => "witness@v1", "ordering" => "degrevlex", "nvars" => nv,
-        "coeff_field" => K === nothing ? "QQ" : Dict("cyclotomic" => conductor),
+        "coeff_field" => _coeff_field_doc(
+            K, conductor, field_descriptor),
         "n_gens" => length(gens), "gens_hash_encoding" => "sparse_stream@v1",
         # A representation-native override is proposal data only.  It avoids
         # extracting dense exponent vectors back out of Singular when the
@@ -2695,10 +2707,14 @@ function _pentagon_sparse(labels, unit, Nc, gauge_fixed::Bool;
     (keys, nv, vars, U, gens)
 end
 
-"""hexagon generators on the sparse backend; returns (gens, nv, K, N) with K === nothing when the
-F-values are all rational.  Mirrors `_hexagon_system`'s field-home logic through the SAME
-`cyclotomic_home`, so emitter and replayer agree on the field or fail the conductor binding."""
-function _hexagon_sparse(labels, unit, Nd, Ftab; maxN = 60)
+"""Hexagon generators on the sparse backend; returns
+`(gens, nv, K, field_descriptor)` with `K === nothing` when the F-values are
+all rational.  Mirrors `_hexagon_system` through the same exact coefficient
+home, so emitter and replayer agree on both the abstract field and its pinned
+embedding or fail the field binding."""
+function _hexagon_sparse(labels, unit, Nd, Ftab;
+                         cyclotomic_route_max_conductor = 60,
+                         field_descriptor = nothing)
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, _, _, _ = Solve.Verify.fk_closure(labels, unit, Nc, Ftab)
     non = [x for x in labels if x != unit]
@@ -2708,9 +2724,18 @@ function _hexagon_sparse(labels, unit, Nd, Ftab; maxN = 60)
     end
     m = length(rkeys)
     m == 0 && return nothing                               # trivial systems carry no witness
-    home = Solve.cyclotomic_home(collect(values(Ftab)); maxN = maxN)
-    home === nothing && return nothing                     # field home not found within maxN
-    N, K, _, val2K = home
+    field_values = [
+        Ftab[key] for key in sort!(collect(keys(Ftab)))]
+    home =
+        field_descriptor === nothing ?
+        Solve.coefficient_home(
+            field_values;
+            cyclotomic_route_max_conductor =
+                cyclotomic_route_max_conductor) :
+        Solve.coefficient_home_from_descriptor(
+            field_values, field_descriptor)
+    K = home.field
+    val2K = home.val2field
     nv = 2m
     T = K === nothing ? Rational{BigInt} : typeof(zero(K))
     one_c = K === nothing ? one(Rational{BigInt}) : one(K)
@@ -2730,7 +2755,7 @@ function _hexagon_sparse(labels, unit, Nd, Ftab; maxN = 60)
         end
     end
     gens = Solve._hexagon_gens(labels, unit, Nc, FK, rkeys, m, vars, Z, O, co)
-    (gens, nv, K, N)
+    (gens, nv, K, home.descriptor)
 end
 
 """Normalize one nonzero binomial as the character equation `x^row = constant`.
@@ -2782,7 +2807,7 @@ characters `x^a=c`:
 No generator is discarded.  Scalar multiples and identical character equations are
 canonicalized only after their exact constants have been compared.  Character-zero
 checks and Smith normal form use exact integer arithmetic; constants stay in `QQ` or
-the exact cyclotomic coefficient field.
+the declared exact embedded number field.
 """
 function _hexagon_toric_analysis(gens::Vector{SPoly{T}}) where {T}
     isempty(gens) &&
@@ -3042,7 +3067,8 @@ end
 """Emit a replayable exact Laurent-character/Smith hexagon point-count witness."""
 function emit_hexagon_toric(
         path, R, gens, candidate;
-        K = nothing, conductor::Int = 1)
+        K = nothing, conductor::Int = 1,
+        field_descriptor = nothing)
     candidate.applicable ||
         error("hexagon toric witness is not applicable")
     candidate.point_count === nothing &&
@@ -3059,9 +3085,8 @@ function emit_hexagon_toric(
     doc = Dict{String,Any}(
         "schema" => "hexagon-toric-witness@v1",
         "nvars" => nv,
-        "coeff_field" =>
-            K === nothing ?
-            "QQ" : Dict("cyclotomic" => conductor),
+        "coeff_field" => _coeff_field_doc(
+            K, conductor, field_descriptor),
         "n_gens" => length(gens),
         "gens_hash_encoding" =>
             "sparse_stream@v1",
@@ -3253,13 +3278,15 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
     out(true)
 end
 
-"replay context binding: the coefficient field the witness declares, rebuilt independently."
+"Replay context binding: rebuild and canonically validate the declared exact field."
 function _field_of(doc)
-    cf = doc["coeff_field"]
-    cf == "QQ" && return (nothing, 1)
-    N = Int(cf["cyclotomic"])
-    K, _ = Nemo.cyclotomic_field(N)
-    (K, N)
+    descriptor = get(
+        doc, "coeff_field", nothing)
+    descriptor === nothing &&
+        error("witness has no coefficient-field descriptor")
+    home = Solve.coefficient_home_from_descriptor(
+        Nemo.QQBarFieldElem[], descriptor)
+    (home.field, home.descriptor)
 end
 
 # ---- independent replay of the presolve elimination trace ----
@@ -5330,22 +5357,49 @@ function _replay_hexagon_toric(doc, gens)
 end
 
 "Replay a hexagon-system witness (Groebner or Laurent-character) against (N, F) alone."
-function replay_hexagon(path::String, labels, unit, Nd, Ftab; maxN = 60)
+function replay_hexagon(path::String, labels, unit, Nd, Ftab)
     doc = JSON.parsefile(path)
-    K, N = _field_of(doc)
-    sys = _hexagon_sparse(labels, unit, Nd, Ftab; maxN = maxN)
+    declared_field = get(doc, "coeff_field", nothing)
+    declared_field === nothing &&
+        return Dict{String,Any}(
+            "replayed" => false,
+            "checks" => Dict{String,Any}(
+                "binding_coefficient_field" => false,
+                "coefficient_field_error" =>
+                    "missing coefficient-field descriptor"))
+    sys = try
+        _hexagon_sparse(
+            labels, unit, Nd, Ftab;
+            field_descriptor = declared_field)
+    catch err
+        return Dict{String,Any}(
+            "replayed" => false,
+            "checks" => Dict{String,Any}(
+                "binding_coefficient_field" => false,
+                "coefficient_field_error" =>
+                    string(nameof(typeof(err)))))
+    end
     sys === nothing && return Dict{String,Any}("replayed" => false, "checks" =>
         Dict{String,Any}("binding_system" =>
-            "no sparse hexagon system (trivial or field home unresolved within maxN)"))
-    gens, nv, Kr, Nr = sys
+            "no nontrivial sparse hexagon system"))
+    gens, nv, K, field_descriptor = sys
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])),
-                               "binding_conductor" => (Kr === nothing ? (K === nothing) : (K !== nothing && N == Nr)))
-    (checks0["binding_nvars"] && checks0["binding_conductor"]) ||
+                               "binding_coefficient_field" =>
+                                   declared_field == field_descriptor)
+    (checks0["binding_nvars"] &&
+     checks0["binding_coefficient_field"]) ||
         return Dict{String,Any}("replayed" => false, "checks" => checks0)
-    get(doc, "schema", "") ==
-        "hexagon-toric-witness@v1" &&
-        return _replay_hexagon_toric(doc, gens)
-    _replay(doc, gens, Kr === nothing ? nothing : K)
+    replay =
+        get(doc, "schema", "") ==
+        "hexagon-toric-witness@v1" ?
+        _replay_hexagon_toric(doc, gens) :
+        _replay(doc, gens, K)
+    replay_checks = get!(
+        replay, "checks", Dict{String,Any}())
+    for (key, value) in checks0
+        replay_checks[key] = value
+    end
+    replay
 end
 
 end # module

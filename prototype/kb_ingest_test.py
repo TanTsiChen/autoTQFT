@@ -139,6 +139,7 @@ def main():
                         "binding_gens_hash_encoding": True,
                         "binding_gens_sha256": True,
                         "binding_n_gens": True,
+                        "binding_coefficient_field": True,
                         "cofactor_identities": True,
                         "membership_reductions": True,
                         "buchberger": True,

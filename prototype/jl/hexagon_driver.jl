@@ -28,13 +28,6 @@ function main()
             println(rpad(name, 30), " INPUT_INVALID (", sols[2], ")")
             _emit(Dict("input" => name, "status" => "INPUT_INVALID", "why" => sols[2], "seconds" => round(t, digits = 2)))
             flush(stdout); continue
-        elseif sols === :field_unresolved
-            detail = "cyclotomic home not found within the released conductor search; " *
-                     "higher conductor or Hecke tier-2 required"
-            println(rpad(name, 30), " UNRESOLVED_FIELD (", detail, ")")
-            _emit(Dict("input" => name, "status" => "UNRESOLVED_FIELD",
-                       "detail" => detail, "seconds" => round(t, digits = 2)))
-            flush(stdout); continue
         elseif sols === nothing
             println(rpad(name, 30), " UNRESOLVED (hexagon ideal not 0-dim / not triangular)  $(round(t, digits=1))s")
             _emit(Dict("input" => name, "status" => "UNRESOLVED", "seconds" => round(t, digits = 2)))

@@ -219,13 +219,44 @@ println("solve_pentagon(z2-broken) -> ", s); @assert s isa Solve.PentagonInvalid
 h = Solve.solve_hexagon(["1","a","b"], "1", z3bad, Dict{NTuple{6,String},Nemo.QQBarFieldElem}())
 println("solve_hexagon(z3-broken)  -> ", h); @assert h isa Tuple && h[1] === :INVALID_RING
 
-# A finite conductor search is a capability window, never a proof that a
-# coefficient is non-cyclotomic.  The same exact value must be unresolved below
-# its conductor and admitted once the search includes it.
+# A finite conductor search is a routing window, never a proof that a
+# coefficient is non-cyclotomic and no longer a pipeline capability boundary.
+# The tier-1 helper misses below the conductor, while the public coefficient
+# home falls through to an exact embedded field.
 zeta5 = Nemo.root_of_unity(Solve.QQBAR, 5)
-@assert Solve.cyclotomic_home([zeta5]; maxN = 4) === nothing
-home5 = Solve.cyclotomic_home([zeta5]; maxN = 5)
+@assert Solve.cyclotomic_home(
+    [zeta5]; max_conductor = 4) === nothing
+home5 = Solve.cyclotomic_home(
+    [zeta5]; max_conductor = 5)
 @assert home5 !== nothing && home5[1] == 5
+fallback5 = Solve.coefficient_home(
+    [zeta5];
+    cyclotomic_route_max_conductor = 4)
+@assert fallback5.route == "embedded_primitive@v1"
+@assert Solve._embedded_value(
+    fallback5.field, fallback5.embedding_root,
+    fallback5.val2field[zeta5]) == zeta5
+
+# Tier 2 must construct the actual compositum, not merely one source field.
+# sqrt(2) and cbrt(2) generate a degree-six field; every input and their sum
+# is recovered through exact factorization plus the pinned QQBar embedding.
+sqrt2 = sqrt(Solve.QQBAR(2))
+cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
+general_home = Solve.coefficient_home(
+    [sqrt2, cbrt2];
+    cyclotomic_route_max_conductor = 2)
+@assert general_home.route == "embedded_primitive@v1"
+@assert Nemo.degree(general_home.field) == 6
+for value in (sqrt2, cbrt2, sqrt2 + cbrt2)
+    preimage = Solve._value_in_embedded_field(
+        value, general_home.field,
+        general_home.embedding_root)
+    @assert preimage !== nothing
+    @assert Solve._embedded_value(
+        general_home.field,
+        general_home.embedding_root,
+        preimage) == value
+end
 
 # Cross-stack algebraic reconstruction must refuse an approximate selector
 # that cannot distinguish two nearby exact roots. It may never guess a root.

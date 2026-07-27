@@ -83,6 +83,56 @@ xknil = spvar(1, 1, one(Knil))
 @assert Solve.Witness._trace_form_rank(
     [xknil^2], :degrevlex) == 1
 
+# The generic certificate arithmetic must not secretly remain cyclotomic-only.
+# Work over Q(cuberoot(2)), emit a GB with a genuinely non-rational
+# coefficient, reconstruct the declared embedding from its descriptor, and
+# replay the trace-form point count in that independently rebuilt field.
+cbrt2 = Nemo.root(Solve.QQBAR(2), 3)
+general_trace_home = Solve.coefficient_home(
+    [cbrt2];
+    cyclotomic_route_max_conductor = 2)
+@assert general_trace_home.route ==
+        "embedded_primitive@v1"
+Ktrace = general_trace_home.field
+atrace = general_trace_home.val2field[cbrt2]
+Strace = Singular.CoefficientRing(Ktrace)
+Rtrace, tracevars = Singular.polynomial_ring(
+    Strace, ["x"]; ordering = :degrevlex)
+trace_gens = [
+    tracevars[1]^2 - Rtrace(atrace)]
+trace_path =
+    joinpath(work, "trace_form_embedded_field.json")
+Solve.Witness.emit_gb(
+    trace_path, Rtrace, trace_gens,
+    Dict{String,Any}(
+        "vdim" => 2,
+        "distinct_points" => 2,
+        "point_count_method" =>
+            "trace_form_rank_char0");
+    ordering = :degrevlex,
+    system = "trace_form_embedded_field",
+    K = Ktrace,
+    field_descriptor =
+        general_trace_home.descriptor)
+trace_doc = JSON.parsefile(trace_path)
+trace_replay_home =
+    Solve.coefficient_home_from_descriptor(
+        [cbrt2], trace_doc["coeff_field"])
+Ktrace_replay = trace_replay_home.field
+xtrace_replay = spvar(
+    1, 1, one(Ktrace_replay))
+atrace_replay =
+    trace_replay_home.val2field[cbrt2]
+trace_sparse_gens = [
+    xtrace_replay^2 -
+    spconst(1, atrace_replay)]
+trace_replay = Solve.Witness._replay(
+    trace_doc, trace_sparse_gens,
+    Ktrace_replay)
+@assert trace_replay["replayed"] === true
+@assert trace_replay["checks"][
+    "trace_form_rank"] == 2
+
 # Character normalization must retain torsion exponents and the complete
 # integer relation lattice.  With r*s=1, r^2=2 and r^4=4 are consistent and
 # have exactly two geometric points; replacing 4 by 5 gives an explicit
@@ -269,7 +319,7 @@ z2_hex_checks = z2_hex_certificate["replay"]["checks"]
 z2_generic_system = Solve._hexagon_system(
     z2_labels, z2_unit, z2_N, z2_F;
     ordering = :degrevlex)
-@assert !(z2_generic_system in ((:trivial,), (:field_unresolved,)))
+@assert z2_generic_system != (:trivial,)
 z2_generic_ring, _, z2_generic_gens, _, _, _, _, _, _ =
     z2_generic_system
 z2_generic_basis = Singular.std(
@@ -303,6 +353,74 @@ for (k, table) in enumerate(sols)
     @assert verdict[1] in (:PROVED, :DISPROVED)
     global proved += verdict[1] == :PROVED
 end
+
+# Force the Fibonacci F-table past the finite cyclotomic routing window.  The
+# complete hexagon solve and its engine-free witness replay must continue over
+# the exact embedded primitive field; the conductor route ceiling changes only
+# the selected representation, not the scientific domain.
+fib_general_F = first(sols)
+fib_general_braidings = Solve.solve_hexagon(
+    labels, unit, Nd, fib_general_F;
+    cyclotomic_route_max_conductor = 2)
+@assert fib_general_braidings isa Vector
+@assert length(fib_general_braidings) == 2
+fib_general_witness =
+    joinpath(work, "fib_hex_embedded_field.json")
+fib_general_certificate = Solve.hexagon_completeness(
+    labels, unit, Nd, fib_general_F,
+    length(fib_general_braidings);
+    cyclotomic_route_max_conductor = 2,
+    witness = fib_general_witness)
+@assert fib_general_certificate["certified"] === true
+@assert fib_general_certificate["trust"] == "witnessed"
+@assert fib_general_certificate["replay"]["replayed"] === true
+fib_general_doc = JSON.parsefile(
+    fib_general_witness)
+@assert haskey(
+    fib_general_doc["coeff_field"],
+    "embedded_primitive")
+# Replay reconstructs the field representation declared by the witness.  Its
+# validity must not depend on the local cyclotomic fast-route threshold used by
+# either the emitter or the replayer.
+fib_general_default_replay =
+    Solve.Witness.replay_hexagon(
+        fib_general_witness,
+        labels, unit, Nd, fib_general_F)
+@assert fib_general_default_replay[
+    "replayed"] === true
+@assert fib_general_default_replay[
+    "checks"]["binding_coefficient_field"] === true
+
+# The primitive polynomial alone does not license a different embedding.  For
+# this Galois quadratic field, the input values belong to the image of either
+# embedding, so field-membership alone still passes.  Their power-basis
+# coordinates differ, however, and the independently rebuilt complete
+# hexagon-generator hash must reject the changed embedding.
+fib_general_tampered = deepcopy(fib_general_doc)
+@assert Int(fib_general_tampered["coeff_field"][
+    "embedded_primitive"]["degree"]) == 2
+fib_general_root_index =
+    Int(fib_general_tampered["coeff_field"][
+        "embedded_primitive"]["root_index"])
+fib_general_tampered["coeff_field"][
+    "embedded_primitive"]["root_index"] =
+        fib_general_root_index == 1 ? 2 : 1
+fib_general_tampered_path =
+    joinpath(work, "fib_hex_embedded_field_tampered.json")
+open(fib_general_tampered_path, "w") do fh
+    JSON.print(fh, fib_general_tampered)
+end
+fib_general_tampered_replay =
+    Solve.Witness.replay_hexagon(
+        fib_general_tampered_path,
+        labels, unit, Nd, fib_general_F)
+@assert fib_general_tampered_replay[
+    "replayed"] === false
+@assert fib_general_tampered_replay[
+    "checks"]["binding_coefficient_field"] === true
+@assert fib_general_tampered_replay[
+    "checks"]["binding_gens_sha256"] === false
+
 accounting = Dict{String,Any}(
     "total" => length(sols), "proved" => proved,
     "disproved" => length(sols) - proved, "unresolved" => 0)

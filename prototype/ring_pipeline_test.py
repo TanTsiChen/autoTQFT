@@ -8,7 +8,11 @@ import tempfile
 import time
 
 import ring_pipeline as RP
-from db_schema_test import _ring_result_counterexample
+from db_schema_test import (
+    _ring_result_braided_complete,
+    _ring_result_counterexample,
+    _ring_result_solved,
+)
 
 
 def _alive_non_zombie(pid):
@@ -53,6 +57,19 @@ def main():
     assert "COUNTEREXAMPLE" in RP.TERMINAL
     assert RP._timeout_seconds(0) is None
     assert RP._timeout_seconds(17) == 17
+    strict_braided = {
+        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS": "1",
+    }
+    assert RP._strict_evidence_absent(
+        _ring_result_solved(), strict_braided)
+    assert not RP._strict_evidence_absent(
+        _ring_result_braided_complete(),
+        strict_braided)
+    # A strict request never changes the terminal meaning of a counterexample:
+    # it has no globally solved F parent on which to demand braided coverage.
+    assert not RP._strict_evidence_absent(
+        _ring_result_counterexample(),
+        strict_braided)
     with tempfile.TemporaryDirectory() as td:
         spec_path = os.path.join(td, "R7_999.json")
         with open(spec_path, "w") as fh:

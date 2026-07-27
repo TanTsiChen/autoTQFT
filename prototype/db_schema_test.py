@@ -189,6 +189,18 @@ def _trace_vdim_replay(vdim, distinct):
     return replay
 
 
+def _hex_vdim_replay(n=1):
+    replay = _vdim_replay(n)
+    replay["checks"]["binding_coefficient_field"] = True
+    return replay
+
+
+def _hex_trace_vdim_replay(vdim, distinct):
+    replay = _trace_vdim_replay(vdim, distinct)
+    replay["checks"]["binding_coefficient_field"] = True
+    return replay
+
+
 def _toric_hex_replay(n=2, route="smith_lattice_index"):
     checks = {
         "binding_schema": True,
@@ -197,6 +209,7 @@ def _toric_hex_replay(n=2, route="smith_lattice_index"):
         "binding_gens_hash_encoding": True,
         "binding_gens_sha256": True,
         "binding_n_gens": True,
+        "binding_coefficient_field": True,
         "all_variables_units": True,
         "binding_analysis_model": True,
         "binding_character_lattice": True,
@@ -242,7 +255,7 @@ def _hex_completeness_row():
             "file": "hex_completeness/hex_1.json",
             "kind": "vdim", "sha256": "c" * 64,
         },
-        "replay": _vdim_replay(2),
+        "replay": _hex_vdim_replay(2),
     }
 
 
@@ -511,11 +524,35 @@ def _ring_result_braided_complete():
         "k": 1,
         "spec": "solved_R1.json",
         "verdict": "MTC_pseudounitary",
+        "detail": "exact pseudo-unitary modular classification",
+        "seconds": 0.1,
+        "rank": 2,
+        "pseudo_unitary": True,
+        "unitarizability": "UNRESOLVED",
+        "spherical_structure": "PROVED",
+        "spherical_structure_origin": "canonical_from_pseudounitarity",
+        "ribbon_structure": "PROVED",
+        "ribbon_structure_origin":
+            "canonical_spherical_structure_plus_braiding",
+        "muger_center_kind": "trivial",
+        "muger_center_simple_labels": ["1"],
+        "global_dimension": "2",
+        "fp_global_dimension": "2",
+        "twist_h": [0.0, 0.0],
+        "twist_h_exact": ["0", "0"],
+        "twist_h_by_label_exact": {"1": "0", "x": "0"},
+        "gauss": [1.0, 0.0],
+        "gauss_phase_exact": "0",
+        "central_charge_mod_8_exact": "0",
         "braided_gauge_class": 1,
         "braided_equivalence_orbit": 1,
     }]
     hex_row = _hex_completeness_row()
-    hex_row.update({"vdim": 1, "extracted": 1, "replay": _vdim_replay(1)})
+    hex_row.update({
+        "vdim": 1,
+        "extracted": 1,
+        "replay": _hex_vdim_replay(1),
+    })
     out["hex_completeness"] = [hex_row]
     out["braided_completeness"] = {
         "scope": "all_braided_catalogue_entries_under_equivalence_v1",
@@ -664,7 +701,7 @@ def main():
         "vdim_radical": 1,
         "extracted": 1,
         "method": "exact characteristic-zero trace-form rank",
-        "replay": _trace_vdim_replay(4, 1),
+        "replay": _hex_trace_vdim_replay(4, 1),
     })
     hex_trace_witnessed["hex_completeness"] = [trace_hex_row]
     DBS.validate_ring_result(hex_trace_witnessed)
@@ -901,6 +938,9 @@ def main():
     hex_negatives = [
         (lambda d: d["hex_completeness"][0].pop("trust"),
          "hexagon completeness omits its trust type"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_coefficient_field"),
+         "hexagon witness omits its exact coefficient-field binding"),
         (lambda d: d["hex_completeness"][0]["replay"].__setitem__("replayed", False),
          "witnessed hexagon completeness lacks a successful replay"),
         (lambda d: d["hex_completeness"][0].__setitem__("extracted", 3),
@@ -930,7 +970,7 @@ def main():
             "vdim": 4,
             "vdim_radical": 1,
             "extracted": 1,
-            "replay": _trace_vdim_replay(4, 1),
+            "replay": _hex_trace_vdim_replay(4, 1),
         })
         r["hex_completeness"] = [row]
         mut(r)
@@ -1051,6 +1091,29 @@ def main():
         _rejects(r, DBS.validate_ring_result, why)
 
     braided_negatives = [
+        (lambda d: d["braidings"][0].__setitem__(
+            "verdict", "future_or_malformed_type"),
+         "an unregistered classifier string is counted as a terminal braided type"),
+        (lambda d: d["braidings"].append({
+            "f_k": 1, "status": "UNRESOLVED",
+        }),
+         "strict braided closure ignores a non-pair operational residual"),
+        (lambda d: d["braidings"][0].__setitem__("k", True),
+         "a Boolean is accepted as a raw R-table index"),
+        (lambda d: d["braidings"][0].pop("spec"),
+         "a terminal raw F/R pair lacks its exact-spec reference"),
+        (lambda d: d["braidings"][0].__setitem__("spec", "../outside.json"),
+         "a terminal raw F/R pair escapes its artifact directory"),
+        (lambda d: d["braidings"][0].pop("pseudo_unitary"),
+         "a terminal braided type omits its profile-axis evidence"),
+        (lambda d: d["braidings"][0].pop("spherical_structure_origin"),
+         "a strict terminal pair omits canonical structure provenance"),
+        (lambda d: d["braidings"][0].__setitem__(
+            "ribbon_structure_origin", "none"),
+         "a strict pseudo-unitary pair contradicts canonical ribbon provenance"),
+        (lambda d: d["braidings"][0].__setitem__(
+            "verdict", "premodular"),
+         "a terminal braided type contradicts its Muger-center evidence"),
         (lambda d: d["braided_completeness"]["solution_coverage"].__setitem__(
             "covered_f_indices", []),
          "braided raw-solution coverage omits a certified parent F table"),

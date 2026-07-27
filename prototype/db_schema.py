@@ -33,6 +33,27 @@ RING_RESULT_V1 = "ring_result@v1"
 RING_RESULT_V2 = "ring_result@v2"
 FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
+    "MTC_pseudounitary",
+    "premodular",
+    "symmetric",
+    "nondegenerate_braided_nonunitary",
+    "degenerate_braided_nonunitary",
+    "symmetric_nonunitary",
+})
+CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS = frozenset({
+    "rank",
+    "pseudo_unitary",
+    "unitarizability",
+    "spherical_structure",
+    "spherical_structure_origin",
+    "ribbon_structure",
+    "ribbon_structure_origin",
+    "muger_center_kind",
+    "muger_center_simple_labels",
+    "global_dimension",
+    "fp_global_dimension",
+})
 
 
 def _canonical_fraction(value, field):
@@ -298,6 +319,23 @@ def validate_verdicts(doc):
                 raise jsonschema.ValidationError(
                     "MTC_pseudounitary contradicts its canonical spherical/ribbon "
                     "or trivial-center evidence")
+        if verdict in ("premodular", "symmetric"):
+            expected_center = {
+                "premodular": "nontrivial",
+                "symmetric": "symmetric",
+            }[verdict]
+            if (pseudo is not True or
+                    unitarizability not in ("UNRESOLVED", "PROVED") or
+                    spherical != "PROVED" or ribbon != "PROVED" or
+                    center != expected_center):
+                raise jsonschema.ValidationError(
+                    "%s requires the canonical pseudo-unitary spherical/ribbon "
+                    "branch and Muger center=%s"
+                    % (verdict, expected_center))
+            if not all(field in row for field in (
+                    "twist_h_exact", "twist_h_by_label_exact")):
+                raise jsonschema.ValidationError(
+                    "%s requires exact canonical twist data" % verdict)
         if verdict == "UMTC":
             current_axes = any(value is not None for value in (
                 pseudo, unitarizability, spherical, ribbon, center))
@@ -809,6 +847,9 @@ def validate_ring_result(doc):
                 raise jsonschema.ValidationError(
                     "witnessed hexagon completeness replay contains a failed check")
             checks = replay.get("checks", {})
+            if checks.get("binding_coefficient_field") is not True:
+                raise jsonschema.ValidationError(
+                    "hexagon witness is not bound to its exact coefficient field")
             if "toric_point_count" in checks:
                 toric_count = checks.get("toric_point_count")
                 if (checks.get("exact_laurent_character_claim") is not True or
@@ -904,7 +945,35 @@ def validate_ring_result(doc):
                 "hexagon completeness has duplicate F-table rows")
         raw_pairs = [
             row for row in doc["braidings"]
-            if isinstance(row.get("k"), int) and isinstance(row.get("f_k"), int)]
+            if isinstance(row.get("k"), int) and
+            not isinstance(row.get("k"), bool) and
+            isinstance(row.get("f_k"), int) and
+            not isinstance(row.get("f_k"), bool)]
+        all_braiding_rows_are_pairs = (
+            len(raw_pairs) == len(doc["braidings"]))
+        pair_coordinates = [
+            (int(row["f_k"]), int(row["k"])) for row in raw_pairs]
+        if len(pair_coordinates) != len(set(pair_coordinates)):
+            raise jsonschema.ValidationError(
+                "raw braided pair coordinates are not unique")
+        for row in raw_pairs:
+            f_k = int(row["f_k"])
+            r_k = int(row["k"])
+            if f_k not in proved_f or r_k < 1:
+                raise jsonschema.ValidationError(
+                    "raw braided pair is not bound to a certified parent F table")
+            spec = row.get("spec")
+            if (not isinstance(spec, str) or not spec or
+                    os.path.isabs(spec) or "\0" in spec or
+                    ".." in spec.replace("\\", "/").split("/")):
+                raise jsonschema.ValidationError(
+                    "raw braided pair lacks a safe exact-spec reference")
+        for f_k in proved_f:
+            r_indices = sorted(
+                r_k for parent, r_k in pair_coordinates if parent == f_k)
+            if r_indices != list(range(1, len(r_indices) + 1)):
+                raise jsonschema.ValidationError(
+                    "raw R indices are not consecutive within one parent F table")
         pair_counts = {
             k: sum(1 for row in raw_pairs if int(row["f_k"]) == k)
             for k in proved_f
@@ -923,16 +992,78 @@ def validate_ring_result(doc):
                 "braided raw-solution coverage has inconsistent certification")
 
         rejected_tags = {"DISPROVED", "INPUT_INVALID", "GATE_FAILED"}
-        unresolved_tags = {
-            "INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "ERROR"}
+        n_classified = sum(
+            row.get("verdict", "") in CURRENT_BRAIDED_TERMINAL_VERDICTS
+            for row in raw_pairs)
         n_rejected = sum(
             row.get("verdict", "") in rejected_tags for row in raw_pairs)
-        n_unresolved = sum(
-            not row.get("verdict") or row.get("verdict") in unresolved_tags
-            for row in raw_pairs)
+        # Unknown/future classifier labels fail closed.  Adding a scientific
+        # terminal type requires an explicit contract update; arbitrary text
+        # is never interpreted as a positive braided classification.
+        n_unresolved = len(raw_pairs) - n_classified - n_rejected
+        obj = doc["object"]
+        labels = set(obj["labels"])
+        unit = obj["unit"]
+        for pair_index, row in enumerate(raw_pairs, 1):
+            if row.get("verdict", "") not in \
+                    CURRENT_BRAIDED_TERMINAL_VERDICTS:
+                continue
+            if "seconds" not in row or "detail" not in row:
+                raise jsonschema.ValidationError(
+                    "terminal braided pair %d lacks its exact classifier record"
+                    % pair_index)
+            missing_profile = (
+                CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS - set(row))
+            if missing_profile:
+                raise jsonschema.ValidationError(
+                    "terminal braided pair %d lacks current profile fields: %s"
+                    % (pair_index, ", ".join(sorted(missing_profile))))
+            classifier_row = dict(row)
+            classifier_row["time"] = classifier_row["seconds"]
+            validate_verdicts({
+                "schema": VERDICTS_V1,
+                "results": {"pair-%d" % pair_index: classifier_row},
+            })
+            if row.get("rank") != obj["rank"]:
+                raise jsonschema.ValidationError(
+                    "terminal braided pair rank disagrees with its parent ring")
+            twists = row.get("twist_h_by_label_exact")
+            if twists is not None and set(twists) != labels:
+                raise jsonschema.ValidationError(
+                    "terminal braided pair twists do not name the parent labels")
+            transparent = row.get("muger_center_simple_labels")
+            if (not isinstance(transparent, list) or
+                    not set(transparent) <= labels or unit not in transparent):
+                raise jsonschema.ValidationError(
+                    "terminal braided pair has an invalid Muger-center label set")
+            center = row.get("muger_center_kind")
+            if row.get("pseudo_unitary") is True and (
+                    row.get("spherical_structure") != "PROVED" or
+                    row.get("spherical_structure_origin") !=
+                    "canonical_from_pseudounitarity" or
+                    row.get("ribbon_structure") != "PROVED" or
+                    row.get("ribbon_structure_origin") !=
+                    "canonical_spherical_structure_plus_braiding"):
+                raise jsonschema.ValidationError(
+                    "pseudo-unitary terminal pair lacks its canonical "
+                    "spherical/ribbon provenance")
+            if row.get("pseudo_unitary") is False and (
+                    row.get("spherical_structure") != "NOT_SUPPLIED" or
+                    row.get("spherical_structure_origin") != "none" or
+                    row.get("ribbon_structure") != "NOT_SUPPLIED" or
+                    row.get("ribbon_structure_origin") != "none"):
+                raise jsonschema.ValidationError(
+                    "non-pseudo-unitary terminal pair invents unsupported "
+                    "spherical/ribbon provenance")
+            if center == "trivial" and set(transparent) != {unit}:
+                raise jsonschema.ValidationError(
+                    "trivial Muger center is not exactly the tensor unit")
+            if center == "symmetric" and set(transparent) != labels:
+                raise jsonschema.ValidationError(
+                    "symmetric Muger center does not contain every parent label")
         expected_terminal = {
             "total": len(raw_pairs),
-            "classified": len(raw_pairs) - n_rejected - n_unresolved,
+            "classified": n_classified,
             "rejected": n_rejected,
             "unresolved": n_unresolved,
         }
@@ -1026,6 +1157,8 @@ def validate_ring_result(doc):
         expected_braided = (
             parent_complete and solution["certified"] and
             quotient["certified"] and n_rejected == 0 and n_unresolved == 0)
+        expected_braided = (
+            expected_braided and all_braiding_rows_are_pairs)
         if braided["certified"] is not expected_braided:
             raise jsonschema.ValidationError(
                 "global braided completeness is not the conjunction of its proof obligations")

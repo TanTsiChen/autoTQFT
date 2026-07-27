@@ -311,7 +311,7 @@ def a2_level4_factor_document():
     weights, twists, S, uerr = a2_level4_factor_modular_data()
     N, maxdev = verlinde(S)
     gh_identity = _gh_a2_factor_crosscheck(twists, S)
-    max_n = max(N.values())
+    max_fusion_multiplicity = max(N.values())
     multiplicity = sorted(
         [list(wa), list(wb), list(wc), n]
         for (a, b, c), n in N.items() if n > 1
@@ -327,7 +327,7 @@ def a2_level4_factor_document():
             "id_status": _source_identity_status(gh_identity),
         },
         "determination": {
-            "max_multiplicity": max_n,
+            "max_multiplicity": max_fusion_multiplicity,
             "multiplicity_triples": multiplicity,
             "nonzero_N": len(N),
             "window_attribution": (
@@ -395,7 +395,7 @@ def main(argv=None):
 
     weights, twists, S, uerr = g2_modular_data(3)
     N, maxdev = verlinde(S)
-    maxN = max(N.values())
+    max_multiplicity = max(N.values())
     mult = sorted([list(a) for a in (wa, wb, wc)] + [n]
                   for (a, b, c), n in N.items() if n > 1
                   for wa, wb, wc in [(weights[a], weights[b], weights[c])])
@@ -406,11 +406,12 @@ def main(argv=None):
                    "ids": ["GH:kmG2_3", "KAC:(G2)_3"],
                    "id_status": _source_identity_status(gh_identity)},
         "determination": {
-            "max_multiplicity": maxN,
+            "max_multiplicity": max_multiplicity,
             "multiplicity_triples": mult,
             "nonzero_N": len(N),
             "window_attribution": "out-of-window:multiplicity (D3 release, milestone B)"
-                                  if maxN > 1 else "in-window:multiplicity-free",
+                                  if max_multiplicity > 1
+                                  else "in-window:multiplicity-free",
         },
         "checks": {"unitarity_maxerr": mp.nstr(uerr, 3),
                    "verlinde_int_maxdev": mp.nstr(maxdev, 3),
@@ -433,7 +434,7 @@ def main(argv=None):
     _write_json_atomic(out, doc)
     _write_json_atomic(a2_out, a2_doc)
     print("(G2)_3: max multiplicity %d  (%d nonzero N; unitarity %s; int dev %s)"
-          % (maxN, len(N), doc["checks"]["unitarity_maxerr"],
+          % (max_multiplicity, len(N), doc["checks"]["unitarity_maxerr"],
              doc["checks"]["verlinde_int_maxdev"]))
     print("wrote", out)
     print("A2_4 factor: max multiplicity %d  "

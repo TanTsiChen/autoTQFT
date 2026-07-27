@@ -353,8 +353,10 @@ was paid for with a concrete mistake where not.
   closed all 18 historical raw-count timeouts (seven Smith-index systems,
   eleven exact contradictions, 18/18 fresh replays). Carry those counts, the
   trace-form fallback, terminal pair accounting and exhaustive joint-quotient
-  membership replay into governed artifacts; close remaining coefficient-field
-  homes and Hecke tier 2; then run strict global braided completeness and a
+  membership replay into governed artifacts. Scalar coefficient-field coverage
+  is now closed by an exact embedded primitive-field fallback; the finite
+  cyclotomic conductor ceiling is only an emitter route, and replay is
+  threshold-independent. Run strict global braided completeness and then a
   validation-scale corrected R-spine mint.
 - Implement compatible-unitary-structure evidence and the approved explicit
   pivotal/spherical plus balanced/ribbon refinement contracts, equivalence, and

@@ -175,6 +175,18 @@ F-representative to another. Global braided completeness is therefore the conjun
 3. a terminal exact classifier verdict for every retained `(F,R)` pair; and
 4. an exhaustive joint `Aut(N) semidirect Gauge` quotient over all pairs.
 
+The coefficient-field representation is not a fifth scientific quantifier.
+The emitter first tries a small cyclotomic home as a performance route and,
+on any miss, constructs the exact embedded primitive number field generated
+by all displayed F-values. The parameter
+`cyclotomic_route_max_conductor` controls only that first routing attempt; it
+does not truncate the hexagon equations or solution set. Witnesses bind either
+`QQ`, an exact cyclotomic field, or a general primitive field by its monic
+irreducible polynomial and an exact root-order index. Replay reconstructs the
+declared field and embedding from the witness, proves every input coefficient
+belongs to it by exact QQBar equality, and rebuilds the complete generator
+hash. It does not consult the emitter's route ceiling.
+
 The raw-count station now has two exact, replayed presentations. General polynomial systems use
 the complete-ideal Groebner witness and, when needed, the characteristic-zero trace-form
 distinct-point count. If every hexagon variable has its explicit inverse equation and every
@@ -191,6 +203,15 @@ The joint character matrix uses the checker convention
 `equivalence@v1-joint-fr-gauge@2`. The strict test mode is
 `AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS=1`; an open parent, raw count, verifier row, automorphism
 image, or joint quotient makes the ring `UNRESOLVED`.
+
+For `ring_result@v2`, terminal pair accounting is fail-closed. The current
+allowlist is `MTC_pseudounitary`, `premodular`, `symmetric`,
+`nondegenerate_braided_nonunitary`,
+`degenerate_braided_nonunitary`, and `symmetric_nonunitary`. Each row must
+carry the profile-axis and Müger-center evidence required by that exact tag.
+An unknown or future string is unresolved until a versioned contract change;
+it can never be counted as a positive classification merely because it is
+nonempty text.
 
 The relative R sign was reversed in the historical spine implementation. F-only spines remain
 valid, but all pre-correction R-spines and their relation edges are quarantined and must be
@@ -680,8 +701,9 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 | rung-0 based-ring gate | `prototype/jl/src/Verify.jl` `verify_based_ring` (+ fail-closed in both solvers) |
 | pentagon solver | `prototype/jl/src/Solve.jl` `solve_pentagon` |
 | F certification | `Verify.verify_fusion_category` (rung 0 + pentagon + M1) |
-| hexagon solver | `Solve.solve_hexagon` (exact Laurent-character contradiction prepass plus general cyclotomic tier 1; Hecke tier 2 pending) |
+| hexagon solver | `Solve.solve_hexagon` (exact Laurent-character contradiction prepass; small-cyclotomic routing tier plus general exact embedded primitive-field fallback over the same complete ideal) |
 | R certification + classifier | `Verify.verify_modular` (type lattice, ADR 0011) |
+| strict braided independent replay | `prototype/jl/braided_result_replay.jl` (current multiplicity-free N-only lane; all F/R specs, F atlas, field/count witnesses, terminal rows, F and joint quotients, after Python contract validation) |
 | R4 completeness | `Solve.pentagon_completeness` (in-process vdim / radical) |
 | R3 gauge/orbit identity | `prototype/jl/src/GaugeClasses.jl` (kernel invariants, orbits) |
 | R5 characterization | `prototype/kb_assemble.py` |

@@ -21,6 +21,15 @@ const PROFILE_DATA_FIELDS = (
     "muger_center_kind", "muger_center_simple_labels",
     "global_dimension", "fp_global_dimension", "lower_rung")
 
+const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
+    "MTC_pseudounitary",
+    "premodular",
+    "symmetric",
+    "nondegenerate_braided_nonunitary",
+    "degenerate_braided_nonunitary",
+    "symmetric_nonunitary",
+])
+
 profile_data(data) = Dict{String,Any}(
     field => data[field] for field in PROFILE_DATA_FIELDS if haskey(data, field))
 
@@ -669,12 +678,6 @@ function main(specpath, outdir)
             push!(res["braidings"], Dict("f_k" => k, "status" => "ERROR", "detail" => hs[2], "seconds" => secs))
         elseif hs isa Tuple
             push!(res["braidings"], Dict("f_k" => k, "status" => "INVALID", "detail" => hs[2], "seconds" => secs))
-        elseif hs === :field_unresolved
-            push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED_FIELD",
-                                         "detail" => "cyclotomic home not found within the "
-                                                     * "released conductor search; higher "
-                                                     * "conductor or Hecke tier-2 required",
-                                         "seconds" => secs))
         elseif hs === nothing
             push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED",
                                          "detail" => "hexagon ideal not 0-dim / not triangular", "seconds" => secs))
@@ -747,18 +750,22 @@ function main(specpath, outdir)
 
         rejected_tags = Set([
             "DISPROVED", "INPUT_INVALID", "GATE_FAILED"])
-        unresolved_tags = Set([
-            "INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "ERROR"])
+        n_classified = count(
+            row -> String(get(row, "verdict", "")) in
+                   CURRENT_BRAIDED_TERMINAL_VERDICTS,
+            braided_pair_rows)
         n_rejected = count(
             row -> String(get(row, "verdict", "")) in rejected_tags,
             braided_pair_rows)
-        n_unresolved = count(
-            row -> String(get(row, "verdict", "")) in unresolved_tags ||
-                   isempty(String(get(row, "verdict", ""))),
-            braided_pair_rows)
+        # Fail closed on every unknown or future tag.  A new classifier type
+        # becomes terminal only through an explicit contract/version update;
+        # an arbitrary string can never satisfy the middle quantifier.
+        n_unresolved =
+            length(braided_pair_rows) -
+            n_classified - n_rejected
         terminal = Dict{String,Any}(
             "total" => length(braided_pair_rows),
-            "classified" => length(braided_pair_rows) - n_rejected - n_unresolved,
+            "classified" => n_classified,
             "rejected" => n_rejected,
             "unresolved" => n_unresolved)
 

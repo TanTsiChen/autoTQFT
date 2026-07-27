@@ -171,6 +171,38 @@ def _timeout_seconds(budget):
     return None if budget == 0 else budget
 
 
+def _strict_evidence_absent(result, env):
+    """Whether the current request is stronger than one valid terminal artifact.
+
+    Resume is an execution optimization only.  It may reuse an artifact exactly
+    when that artifact already contains every requested proof layer; a terminal
+    status alone cannot erase a newly requested scientific quantifier.
+    """
+    if result.get("pentagon", {}).get("status") != "SOLVED":
+        return False
+    fcomp = result.get("f_completeness", {})
+    wants_coverage = env.get(
+        "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1"
+    wants_complete = env.get(
+        "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"
+    wants_full_atlas = env.get(
+        "AUTOTQFT_F_COVERAGE_ROUTE", "auto") == "full_ideal_atlas"
+    wants_braided = env.get(
+        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS", "0") == "1"
+    return (
+        (wants_coverage and
+         not fcomp.get("coverage", {}).get("certified", False)) or
+        (wants_complete and
+         not fcomp.get("certified", False)) or
+        (wants_full_atlas and
+         fcomp.get("coverage", {}).get("route") !=
+         "full_ideal_child_chart_atlas") or
+        (wants_braided and
+         not result.get(
+             "braided_completeness", {}).get("certified", False))
+    )
+
+
 def _quarantine(rundir, ring, reason, detail):
     """MAIN-THREAD ONLY (append serialization)."""
     with open(os.path.join(rundir, "quarantine.jsonl"), "a") as fh:
@@ -196,23 +228,9 @@ def run_one(spec_path, rundir, budget, julia, project):
         try:
             prev = db_schema.validate_ring_result(json.load(open(rpath)))
             if prev["pipeline_status"] in TERMINAL:
-                solved = prev.get("pentagon", {}).get("status") == "SOLVED"
-                fcomp = prev.get("f_completeness", {})
-                wants_coverage = os.environ.get(
-                    "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1"
-                wants_complete = os.environ.get(
-                    "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"
-                wants_full_atlas = os.environ.get(
-                    "AUTOTQFT_F_COVERAGE_ROUTE", "auto") == "full_ideal_atlas"
-                coverage_open = not fcomp.get("coverage", {}).get("certified", False)
-                quotient_open = not fcomp.get("certified", False)
-                atlas_open = (
-                    fcomp.get("coverage", {}).get("route") !=
-                    "full_ideal_child_chart_atlas")
-                if solved and ((wants_coverage and coverage_open) or
-                               (wants_complete and quotient_open) or
-                               (wants_full_atlas and atlas_open)):
-                    raise ValueError("resume requests F evidence absent from the prior artifact")
+                if _strict_evidence_absent(prev, os.environ):
+                    raise ValueError(
+                        "resume requests strict evidence absent from the prior artifact")
                 ing = (rpath, outdir) if prev["pipeline_status"] in ("OK", "EMPTY") else None
                 return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
         except (jsonschema.ValidationError, ValueError):
@@ -332,6 +350,9 @@ def main():
                    os.environ.get("AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1",
                "f_coverage_route":
                    os.environ.get("AUTOTQFT_F_COVERAGE_ROUTE", "auto"),
+               "global_braided_completeness_requested":
+                   os.environ.get(
+                       "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS", "0") == "1",
                "peak_child_rss_gb": peak_gb,               # advisory; never trust-chain
                "ingest": not args.no_ingest, "total_seconds": round(time.time() - t0, 2)}
     with open(os.path.join(args.run, "run_summary.json"), "w") as fh:

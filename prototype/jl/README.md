@@ -13,7 +13,8 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag.
 - `src/Solve.jl` — typed pentagon outcomes, C4 global no-completion admission, triang.lib
-  fallback, hexagon tier-1, and R4 completeness. Engine lanes: opt-in msolve engine
+  fallback, exact hexagons over a small-cyclotomic route plus a general
+  embedded primitive-field fallback, and R4 completeness. Engine lanes: opt-in msolve engine
   (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane
   with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`,
   `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
@@ -29,6 +30,13 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - `src/GaugeClasses.jl` — kernel-invariant gauge classes, orbits.
 - `verify_batch.jl` — verify every spec in a directory (used by `../db_verify_julia.py`).
 - `witness_replay.jl` — the replay station: sweep a campaign's emitted witness@v1 files and replay EVERY one engine-free through the SparsePolys chain (rows via `RESULTS_JSONL`; exit 1 on any failed replay).
+- `braided_result_replay.jl` — independently replay one strict
+  multiplicity-free N-only `ring_result@v2`: reload and reverify every emitted
+  F/R spec, replay the full F atlas and every hexagon field/count witness, and
+  reconstruct the F-only plus joint `(F,R)` Aut(N)-by-Gauge membership
+  partitions. Campaign admission runs `db_schema.validate_ring_result` first
+  and then this fresh-process exact replay; neither check substitutes for the
+  other.
 - `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v2` artifact.
 - `hexagon_driver.jl` — per F-table spec, solve both hexagons, classify each braiding, report the derived twist fingerprint.
 - `r4_certify.jl` — certify the solver's extracted count against the gauge-fixed pentagon ideal's distinct-solution count (in-process Singular vdim).

@@ -1,0 +1,504 @@
+#!/usr/bin/env julia
+# Independently replay one strict N-only ring_result@v2 braided closure.
+#
+# This process does not trust the producer's in-memory replay.  It reloads every
+# emitted F/R spec, reruns the exact terminal checkers, replays the full F atlas
+# and every hexagon witness, and reconstructs both the F-only and joint (F,R)
+# Aut(N)-by-Gauge membership partitions from their explicit edges.
+#
+# Usage:
+#   OUT=<optional-json> julia --project=<env> braided_result_replay.jl \
+#       <ring_result.json>
+
+include(joinpath(@__DIR__, "src", "Solve.jl"))
+include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
+using .Solve, .GaugeClasses
+import JSON, SHA
+
+const PROFILE_DATA_FIELDS = (
+    "rank", "twist_h", "twist_h_exact",
+    "twist_h_by_label_exact", "gauss",
+    "gauss_phase_exact", "central_charge_mod_8_exact",
+    "pseudo_unitary", "unitarizability",
+    "spherical_structure", "spherical_structure_origin",
+    "ribbon_structure", "ribbon_structure_origin",
+    "muger_center_kind", "muger_center_simple_labels",
+    "global_dimension", "fp_global_dimension", "lower_rung")
+
+const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
+    "MTC_pseudounitary",
+    "premodular",
+    "symmetric",
+    "nondegenerate_braided_nonunitary",
+    "degenerate_braided_nonunitary",
+    "symmetric_nonunitary",
+])
+
+_sha256(path) =
+    SHA.bytes2hex(SHA.sha256(read(path)))
+
+function _artifact_path(root::String, relative)
+    relative isa AbstractString ||
+        error("artifact reference is not a string")
+    isabspath(relative) &&
+        error("artifact reference is absolute")
+    normalized = normpath(String(relative))
+    any(==(".."), splitpath(normalized)) &&
+        error("artifact reference escapes its ring directory")
+    path = abspath(joinpath(root, normalized))
+    isfile(path) ||
+        error("referenced artifact is absent")
+    # Lexical `..` rejection is insufficient when a referenced path contains
+    # a symlink.  Bind replay to the physical ring directory as well.
+    resolved_root = realpath(root)
+    resolved_path = realpath(path)
+    root_prefix =
+        resolved_root *
+        string(Base.Filesystem.path_separator)
+    (resolved_path == resolved_root ||
+     startswith(resolved_path, root_prefix)) ||
+        error("artifact reference escapes its ring directory")
+    resolved_path
+end
+
+function _load_spec_bound(path, labels, unit, Nd)
+    labels2, unit2, Nd2, Ftab, Rtab =
+        Solve.Verify.load_spec(path)
+    labels2 == labels ||
+        error("spec labels disagree with ring_result")
+    unit2 == unit ||
+        error("spec unit disagrees with ring_result")
+    Nd2 == Nd ||
+        error("spec fusion tensor disagrees with ring_result")
+    Ftab, Rtab
+end
+
+_partition(raw) = [Int.(members) for members in raw]
+
+_plain(value::AbstractDict) =
+    Dict{String,Any}(
+        String(key) => _plain(item)
+        for (key, item) in value)
+_plain(value::AbstractVector) =
+    Any[_plain(item) for item in value]
+_plain(value) = value
+
+function _profile_matches(row, data)
+    all(
+        haskey(row, field) == haskey(data, field) &&
+        (!haskey(data, field) || row[field] == data[field])
+        for field in PROFILE_DATA_FIELDS)
+end
+
+function _main(result_path::String)
+    result_path = abspath(result_path)
+    ringdir = dirname(result_path)
+    doc = JSON.parsefile(result_path)
+    get(doc, "schema", "") == "ring_result@v2" ||
+        error("input is not ring_result@v2")
+    get(doc, "pipeline_status", "") == "OK" ||
+        error("strict braided replay requires pipeline_status=OK")
+    braided = get(doc, "braided_completeness", nothing)
+    braided isa AbstractDict &&
+        get(braided, "certified", false) ||
+        error("ring_result does not claim strict braided completeness")
+
+    object = doc["object"]
+    labels = String.(object["labels"])
+    unit = String(object["unit"])
+    Nd = Dict{Tuple{String,String,String},Int}()
+    for row in object["N"]
+        Nd[(
+            String(row[1]), String(row[2]),
+            String(row[3]))] = Int(row[4])
+    end
+    Nc(a, b, c) =
+        get(Nd, (a, b, c), 0) > 0
+
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "schema" => "braided-result-replay@v1",
+        "ring" => String(doc["ring"]),
+        "ring_result_sha256" => _sha256(result_path),
+        "replayed" => ok,
+        "checks" => checks)
+    checks["multiplicity_free_input_bound"] =
+        Int(object["rank"]) == length(labels) &&
+        unit in labels &&
+        length(Nd) == length(object["N"]) &&
+        all(
+            length(row) == 4 &&
+            row[4] isa Integer &&
+            !(row[4] isa Bool) &&
+            Int(row[4]) == 1
+            for row in object["N"])
+    checks["multiplicity_free_input_bound"] ||
+        return out(false)
+    run_env = get(
+        doc, "env", Dict{String,Any}())
+    checks["strict_request_bound"] =
+        get(
+            run_env,
+            "global_f_coverage_requested",
+            false) === true &&
+        get(
+            run_env,
+            "global_f_completeness_requested",
+            false) === true &&
+        get(
+            run_env,
+            "global_braided_completeness_requested",
+            false) === true &&
+        get(run_env, "f_coverage_route", "") ==
+            "full_ideal_atlas"
+    checks["strict_request_bound"] ||
+        return out(false)
+
+    f_rows = sort(
+        [row for row in doc["f_classes"]
+         if get(row, "verdict", "") == "PROVED"];
+        by = row -> Int(row["k"]))
+    f_indices = Int.(getindex.(f_rows, "k"))
+    checks["terminal_f_index_set"] =
+        f_indices == collect(1:length(f_rows)) &&
+        length(f_rows) == length(doc["f_classes"])
+    checks["terminal_f_index_set"] ||
+        return out(false)
+
+    ftabs = Any[]
+    for row in f_rows
+        path = _artifact_path(
+            ringdir, row["spec"])
+        Ftab, Rtab = _load_spec_bound(
+            path, labels, unit, Nd)
+        isempty(Rtab) ||
+            return out(false)
+        verdict =
+            Solve.Verify.verify_fusion_category(path)
+        String(verdict[1]) == String(row["verdict"]) &&
+            verdict[2] == row["detail"] ||
+            return out(false)
+        push!(ftabs, Ftab)
+    end
+    checks["all_f_specs_exactly_reverified"] = true
+
+    fcomp = doc["f_completeness"]
+    coverage = fcomp["coverage"]
+    checks["f_completeness_claim_bound"] =
+        get(fcomp, "certified", false) &&
+        get(coverage, "certified", false) &&
+        get(
+            fcomp["quotient"],
+            "certified", false)
+    checks["f_completeness_claim_bound"] ||
+        return out(false)
+    fkeys = Solve.pentagon_keys(
+        labels, unit, Nc)
+    if isempty(fkeys)
+        checks["f_coverage_replayed"] =
+            length(ftabs) == 1 &&
+            isempty(first(ftabs)) &&
+            get(coverage, "certified", false)
+    else
+        checks["f_coverage_replayed"] =
+            get(coverage, "route", "") ==
+                "full_ideal_child_chart_atlas" &&
+            haskey(coverage, "atlas") &&
+            get(
+                Solve.replay_full_ideal_child_atlas(
+                    _plain(coverage["atlas"]),
+                    labels, unit, Nc,
+                    joinpath(
+                        ringdir,
+                        "f_completeness")),
+                "replayed", false)
+    end
+    checks["f_coverage_replayed"] ||
+        return out(false)
+
+    fquotient = fcomp["quotient"]
+    f_classes =
+        _partition(fquotient["gauge_classes"])
+    f_orbits =
+        _partition(fquotient["orbits"])
+    f_replay =
+        GaugeClasses.replay_orbit_memberships(
+            ftabs, fkeys, labels, unit, Nd,
+            f_classes, f_orbits,
+            fquotient["membership_witnesses"])
+    checks["f_quotient_replayed"] =
+        get(f_replay, "replayed", false) &&
+        get(
+            fquotient["membership_replay"],
+            "replayed", false) &&
+        get(
+            f_replay, "checks",
+            Dict{String,Any}()) ==
+        get(
+            fquotient["membership_replay"],
+            "checks", nothing) &&
+        Int(fquotient["n_gauge_classes"]) ==
+            length(f_classes) &&
+        Int(fquotient["n_orbits"]) ==
+            length(f_orbits)
+    checks["f_quotient_replayed"] ||
+        return out(false)
+    f_automorphisms = [
+        [sigma[label] for label in labels]
+        for sigma in
+            GaugeClasses.ring_automorphisms(
+                labels, unit, Nd)]
+    checks["f_automorphisms_complete"] =
+        f_automorphisms ==
+        fquotient["automorphisms"]
+    checks["f_automorphisms_complete"] ||
+        return out(false)
+
+    raw_rows = [
+        row for row in doc["braidings"]
+        if get(row, "f_k", nothing) isa Integer &&
+           !(get(row, "f_k", nothing) isa Bool) &&
+           get(row, "k", nothing) isa Integer &&
+           !(get(row, "k", nothing) isa Bool)]
+    checks["all_braiding_rows_are_terminal_pairs"] =
+        length(raw_rows) == length(doc["braidings"])
+    checks["all_braiding_rows_are_terminal_pairs"] ||
+        return out(false)
+    pairs = Any[]
+    pair_counts = Dict(
+        k => 0 for k in f_indices)
+    terminal_ok = true
+    for row in raw_rows
+        f_k = Int(row["f_k"])
+        f_k in f_indices || begin
+            terminal_ok = false
+            break
+        end
+        path = _artifact_path(
+            ringdir, row["spec"])
+        Ftab, Rtab = _load_spec_bound(
+            path, labels, unit, Nd)
+        Ftab == ftabs[f_k] || begin
+            terminal_ok = false
+            break
+        end
+        verdict = Solve.Verify.verify_modular(path)
+        data =
+            length(verdict) >= 3 ?
+            verdict[3] : Dict{String,Any}()
+        tag = String(verdict[1])
+        if tag != String(row["verdict"]) ||
+           verdict[2] != row["detail"] ||
+           !(tag in
+             CURRENT_BRAIDED_TERMINAL_VERDICTS) ||
+           !_profile_matches(row, data)
+            terminal_ok = false
+            break
+        end
+        pair_counts[f_k] += 1
+        pair_counts[f_k] == Int(row["k"]) || begin
+            terminal_ok = false
+            break
+        end
+        push!(pairs, (Ftab, Rtab))
+    end
+    checks["all_pair_specs_exactly_reverified"] =
+        terminal_ok
+    terminal_ok || return out(false)
+
+    hex_rows = Dict(
+        Int(row["f_k"]) => row
+        for row in doc["hex_completeness"])
+    hex_ok =
+        Set(keys(hex_rows)) == Set(f_indices)
+    for f_k in f_indices
+        hex_ok || break
+        row = hex_rows[f_k]
+        declared_count =
+            haskey(row, "vdim_radical") ?
+            row["vdim_radical"] :
+            get(row, "vdim", nothing)
+        hex_ok =
+            get(row, "certified", false) &&
+            declared_count isa Integer &&
+            !(declared_count isa Bool) &&
+            Int(declared_count) ==
+                Int(row["extracted"]) &&
+            Int(row["extracted"]) ==
+                pair_counts[f_k]
+        hex_ok || break
+        if get(row, "trust", "") == "theorem"
+            non = [label for label in labels
+                   if label != unit]
+            rkeys = [
+                (a, b, c) for a in non
+                for b in non for c in labels
+                if Nc(a, b, c)]
+            hex_ok =
+                isempty(rkeys) &&
+                Int(row["dim"]) == 0 &&
+                Int(row["vdim"]) == 1 &&
+                Int(row["extracted"]) == 1 &&
+                pair_counts[f_k] == 1
+        elseif get(row, "trust", "") ==
+               "witnessed"
+            ref = row["witness"]
+            witness_path = _artifact_path(
+                ringdir, ref["file"])
+            hex_ok =
+                _sha256(witness_path) ==
+                    String(ref["sha256"])
+            hex_ok || break
+            replay =
+                Solve.Witness.replay_hexagon(
+                    witness_path, labels, unit,
+                    Nd, ftabs[f_k])
+            hex_ok =
+                get(replay, "replayed", false) &&
+                get(
+                    row["replay"],
+                    "replayed", false) &&
+                replay["checks"] ==
+                    row["replay"]["checks"] &&
+                Int(row["extracted"]) ==
+                    pair_counts[f_k]
+        else
+            hex_ok = false
+        end
+    end
+    checks["all_hexagon_counts_replayed"] =
+        hex_ok
+    hex_ok || return out(false)
+
+    quotient = braided["quotient"]
+    pair_manifest = [
+        Dict{String,Any}(
+            "pair" => i,
+            "f_k" => Int(row["f_k"]),
+            "r_k" => Int(row["k"]))
+        for (i, row) in enumerate(raw_rows)]
+    checks["binding_pair_manifest"] =
+        pair_manifest == quotient["pairs"]
+    checks["binding_pair_manifest"] ||
+        return out(false)
+
+    non = [label for label in labels
+           if label != unit]
+    rkeys = NTuple{3,String}[
+        (a, b, c) for a in non for b in non
+        for c in labels if Nc(a, b, c)]
+    joint_classes =
+        _partition(quotient["gauge_classes"])
+    joint_orbits =
+        _partition(quotient["orbits"])
+    joint_replay =
+        GaugeClasses.replay_braided_orbit_memberships(
+            pairs, fkeys, rkeys, labels, unit, Nd,
+            joint_classes, joint_orbits,
+            quotient["membership_witnesses"])
+    checks["joint_quotient_replayed"] =
+        get(quotient, "certified", false) &&
+        get(joint_replay, "replayed", false) &&
+        get(
+            quotient["membership_replay"],
+            "replayed", false) &&
+        get(
+            joint_replay, "checks",
+            Dict{String,Any}()) ==
+        get(
+            quotient["membership_replay"],
+            "checks", nothing) &&
+        Int(quotient["n_gauge_classes"]) ==
+            length(joint_classes) &&
+        Int(quotient["n_orbits"]) ==
+            length(joint_orbits)
+    checks["joint_quotient_replayed"] ||
+        return out(false)
+    checks["joint_ruleset_current"] =
+        get(quotient, "gauge_action_ruleset", "") ==
+        GaugeClasses.JOINT_GAUGE_RULESET
+    checks["joint_ruleset_current"] ||
+        return out(false)
+    checks["joint_automorphisms_complete"] =
+        f_automorphisms ==
+        quotient["automorphisms"]
+    checks["joint_automorphisms_complete"] ||
+        return out(false)
+
+    assignments_ok = true
+    for (class_index, members) in
+        enumerate(joint_classes), member in members
+        assignments_ok &=
+            Int(raw_rows[member][
+                "braided_gauge_class"]) ==
+            class_index
+    end
+    for (orbit_index, members) in
+        enumerate(joint_orbits), member in members
+        assignments_ok &=
+            Int(raw_rows[member][
+                "braided_equivalence_orbit"]) ==
+            orbit_index
+    end
+    checks["pair_class_assignments_exact"] =
+        assignments_ok
+    assignments_ok || return out(false)
+
+    terminal = braided["terminal_verifier"]
+    checks["terminal_accounting_exact"] =
+        Int(terminal["total"]) == length(raw_rows) &&
+        Int(terminal["classified"]) ==
+            length(raw_rows) &&
+        Int(terminal["rejected"]) == 0 &&
+        Int(terminal["unresolved"]) == 0
+    checks["terminal_accounting_exact"] ||
+        return out(false)
+    checks["solution_coverage_exact"] =
+        get(
+            braided["solution_coverage"],
+            "certified", false) &&
+        Int.(braided["solution_coverage"][
+            "parent_f_indices"]) == f_indices &&
+        Int.(braided["solution_coverage"][
+            "covered_f_indices"]) == f_indices
+    checks["solution_coverage_exact"] ||
+        return out(false)
+    out(all(values(checks)))
+end
+
+function main()
+    length(ARGS) == 1 ||
+        error("usage: braided_result_replay.jl <ring_result.json>")
+    result = try
+        _main(ARGS[1])
+    catch err
+        if get(
+                ENV, "AUTOTQFT_REPLAY_DEBUG",
+                "0") == "1"
+            showerror(
+                stderr, err,
+                catch_backtrace())
+            println(stderr)
+        end
+        Dict{String,Any}(
+            "schema" => "braided-result-replay@v1",
+            "replayed" => false,
+            "checks" => Dict{String,Any}(
+                "exception_free" => false),
+            "error_type" =>
+                string(nameof(typeof(err))))
+    end
+    output = get(ENV, "OUT", "")
+    if isempty(output)
+        JSON.print(stdout, result)
+        println()
+    else
+        open(output, "w") do io
+            JSON.print(io, result)
+        end
+    end
+    get(result, "replayed", false) ||
+        exit(1)
+end
+
+main()

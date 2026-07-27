@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import stat
 import tempfile
 from types import SimpleNamespace
 
@@ -36,6 +37,9 @@ success = {
     "campaign": campaign,
     "input_binding": binding,
 }
+
+assert s2._timeout_seconds(0) is None
+assert s2._timeout_seconds(17) == 17
 
 with tempfile.TemporaryDirectory() as td:
     results = os.path.join(td, "results.jsonl")
@@ -129,6 +133,54 @@ with tempfile.TemporaryDirectory() as td:
     assert os.path.isfile(published)
     assert s2._sha_file(published) == digest
 
+# A disabled wall-clock limit still runs the ordinary process-isolated path,
+# while child chatter is bounded and does not affect the scientific row.
+with tempfile.TemporaryDirectory() as td:
+    code = os.path.join(td, "snapshot", "prototype")
+    os.makedirs(os.path.join(code, "jl"))
+    spec = os.path.join(td, "FR_1_1_0_1.json")
+    with open(spec, "w") as handle:
+        json.dump({"ring": "FR_1_1_0_1"}, handle)
+    fake_julia = os.path.join(td, "fake-julia")
+    with open(fake_julia, "w") as handle:
+        handle.write(
+            "#!/usr/bin/env python3\n"
+            "import json, os\n"
+            "print('strata_progress ring=FR_1_1_0_1 stage=stratum "
+            "event=attempt pivot=1 degBound=2', flush=True)\n"
+            "print('inner-loop diagnostic that must remain in memory', flush=True)\n"
+            "print('strata_progress ring=FR_1_1_0_1 stage=stratum "
+            "event=attempt pivot=1 degBound=3', flush=True)\n"
+            "with open(os.environ['RESULTS_JSONL'], 'w') as fh:\n"
+            "    fh.write(json.dumps({'ring':'FR_1_1_0_1','kind':'strata',"
+            "'certified':True}) + '\\n')\n")
+    os.chmod(
+        fake_julia,
+        os.stat(fake_julia).st_mode | stat.S_IXUSR)
+    key, rows, status = s2.run_item(
+        spec, "ring", code, 0, fake_julia, os.path.join(code, "jl"))
+    assert key == "FR_1_1_0_1" and status == "OK"
+    row = json.loads(rows[0])
+    assert row["certified"] is True and row["attempt_status"] == "OK"
+
+    slow_julia = os.path.join(td, "slow-julia")
+    with open(slow_julia, "w") as handle:
+        handle.write(
+            "#!/usr/bin/env python3\n"
+            "import time\n"
+            "print('strata_progress ring=FR_1_1_0_1 stage=stratum "
+            "event=attempt pivot=1 degBound=2', flush=True)\n"
+            "time.sleep(60)\n")
+    os.chmod(
+        slow_julia,
+        os.stat(slow_julia).st_mode | stat.S_IXUSR)
+    _key, timeout_rows, timeout_status = s2.run_item(
+        spec, "ring", code, 0.05, slow_julia, os.path.join(code, "jl"))
+    assert timeout_status == "TIMEOUT_BUDGET"
+    timeout_row = json.loads(timeout_rows[0])
+    assert timeout_row["status"] == "TIMEOUT_BUDGET"
+    assert timeout_row["attempt_status"] == "TIMEOUT_BUDGET"
+
 print(
     "s2_campaign_test: governed setup, generation-safe resume, and "
-    "certified witness publication pass")
+    "certified witness publication plus unlimited attempts pass")

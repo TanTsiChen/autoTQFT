@@ -479,6 +479,25 @@ function _sp_eval(p, vals)
     acc
 end
 
+"""Read presolve controls as proposer-only operational limits.
+
+Zero disables either limit. A stopped presolve still returns an exact partial
+transformation and the caller continues with the complete exact solver, so
+these controls never bound the mathematical proposition.
+"""
+function _presolve_limits(pop_env::String)
+    raw_budget = parse(
+        Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
+    raw_budget >= 0 ||
+        error("presolve watchdog must be nonnegative")
+    raw_pops = parse(Int, get(ENV, pop_env, string(typemax(Int))))
+    raw_pops >= 0 ||
+        error("presolve queue-pop control must be nonnegative")
+    (
+        budget = iszero(raw_budget) ? Inf : raw_budget,
+        max_pops = iszero(raw_pops) ? typemax(Int) : raw_pops)
+end
+
 """Convert the Singular generators to SparsePolys, run the presolve knife (staged,
 flushed progress -- probe #1 on R6_012 burned its budget in silence, so every stage
 must be legible from runner.log even when a cap fires), print the reduction stats.
@@ -499,15 +518,10 @@ function _presolve_reduce(
     end
     println("presolve: conversion done, ", length(gens), " gens  t=",
             round(time() - t0; digits = 1), "s"); flush(stdout)
-    pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
-    max_pops = parse(
-        Int,
-        get(
-            ENV, "AUTOTQFT_PRESOLVE_MAX_POPS",
-            string(typemax(Int))))
+    limits = _presolve_limits("AUTOTQFT_PRESOLVE_MAX_POPS")
     red, trace, inc, fin = Presolve.presolve_sparse(sps, nvv;
-        budget_s = pbudget,
-        max_pops = max_pops,
+        budget_s = limits.budget,
+        max_pops = limits.max_pops,
         units = units,
         localized_monomial_zeros = localized_monomial_zeros,
         progress = (kind, pops, elims) ->
@@ -532,16 +546,12 @@ preserves the usual reverse-order back-substitution semantics.
 """
 function _presolve_continue(red, nvv; units::Set{Int} = Set{Int}())
     t0 = time()
-    pbudget = parse(Float64, get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", "Inf"))
-    max_pops = parse(
-        Int,
-        get(
-            ENV, "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
-            string(typemax(Int))))
+    limits = _presolve_limits(
+        "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS")
     reduced, trace, inconsistent, finished = Presolve.presolve_sparse(
         red, nvv;
-        budget_s = pbudget,
-        max_pops = max_pops,
+        budget_s = limits.budget,
+        max_pops = limits.max_pops,
         units = units,
         localized_monomial_zeros = true,
         progress = (kind, pops, elims) ->
@@ -1118,6 +1128,8 @@ function _c4_exact_standard_basis(
             "std", "slimgb", "incremental_std_v1",
             "subset_unit_then_std_v1") ||
         error("unsupported exact C4 Groebner strategy")
+    probe_budget_seconds >= 0 ||
+        error("exact C4 proposer budget must be nonnegative")
     if strategy == "incremental_std_v1"
         return _c4_incremental_std(
             R, generators;
@@ -1127,9 +1139,8 @@ function _c4_exact_standard_basis(
     if strategy == "subset_unit_then_std_v1" &&
        length(generators) >
            _c4_adaptive_initial_count(
-               generators, C4_INCREMENTAL_GB_MAX_BATCH)
-        probe_budget_seconds > 0 ||
-            error("exact C4 proposer budget must be positive")
+               generators, C4_INCREMENTAL_GB_MAX_BATCH) &&
+       probe_budget_seconds > 0
         order = sort!(
             collect(eachindex(generators));
             by = i -> (
@@ -1784,7 +1795,9 @@ function solve_pentagon(labels, unit, Nc)
                 get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
                     string(TORIC_MAX_BRANCH_VARIABLES)))
             1 <= max_branches <= TORIC_MAX_BRANCH_VARIABLES ||
-                error("C4 toric branch-variable limit is outside the released bound")
+                error(
+                    "C4 toric proposer branch control is outside the " *
+                    "current implementation range; exact fallback remains available")
             (enabled = enabled_raw == "1",
              max_branch_variables = max_branches)
         catch
@@ -1803,7 +1816,7 @@ function solve_pentagon(labels, unit, Nc)
             Int,
             get(ENV, "AUTOTQFT_C4_EXACT_PROBE_BUDGET", "300"))
         (exact_gb_probe_budget === nothing ||
-         exact_gb_probe_budget <= 0) &&
+         exact_gb_probe_budget < 0) &&
             return _unresolved("invalid exact C4 proposer budget";
                 evidence = Dict("stage" => "C4.config"))
         toric_exact_probe_budget = tryparse(
@@ -3730,7 +3743,9 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
                 string(TORIC_MAX_BRANCH_VARIABLES)))
         1 <= toric_max <= TORIC_MAX_BRANCH_VARIABLES ||
-            error("C4 toric branch-variable limit is outside the released bound")
+            error(
+                "C4 toric proposer branch control is outside the current " *
+                "implementation range; exact fallback remains available")
         (slice_db = sdb, strata_db = tdb, witness_smax = sm, fallback_raw = fb,
          strata_gauge = sg, generator_core_strategy = gcs,
          generator_core_threshold = gct, bounded_gb_engine = bge,

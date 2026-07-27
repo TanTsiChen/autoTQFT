@@ -15,6 +15,26 @@ def _sha(path):
 
 
 def main():
+    assert KAC._watchdog_seconds(0) is None
+    assert KAC._watchdog_seconds("0") is None
+    assert KAC._watchdog_seconds(7) == 7
+    for invalid in (-1, float("inf"), "not-a-number"):
+        try:
+            KAC._watchdog_seconds(invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid Kac watchdog was accepted")
+    assert KAC._response_complete(None, b"banner\r\n> ")
+    assert not KAC._response_complete("S", b"S(0,0) = 1\r\n")
+    assert KAC._response_complete("S", b"S(0,0) = 1\r\n> ")
+    assert KAC._response_complete(
+        "Browse Central charge",
+        b"Central charge 1\r\n(OK/Explain/Auto/Help):")
+    assert not KAC._response_complete("Quit", b"CPU time used 1")
+    assert KAC._response_complete(
+        "Quit", b"CPU time used 1", child_closed=True)
+
     with tempfile.TemporaryDirectory() as temporary:
         source = os.path.join(temporary, "official-Kac8")
         with open(source, "wb") as handle:
@@ -155,8 +175,8 @@ def main():
     assert malformed["fields"]["fusion"]["unparsed_lines"]
 
     print(
-        "kac_backend_test: immutable source, lossless source tokens, "
-        "field absence, and private execution copy pass")
+        "kac_backend_test: immutable source, protocol-framed capture, "
+        "lossless source tokens, field absence, and private execution copy pass")
 
 
 if __name__ == "__main__":

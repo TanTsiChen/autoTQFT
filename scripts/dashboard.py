@@ -52,7 +52,7 @@ def collect_repo():
 
 
 def collect_coverage():
-    """GREEN / RED straight from coverage_audit's own JSON; anything else is UNAVAILABLE."""
+    """NO-LEAK accounting and completion of the explicitly audited sets."""
     tmp = os.path.join(OUT_DIR, "coverage.json")
     os.makedirs(OUT_DIR, exist_ok=True)
     try:
@@ -67,8 +67,17 @@ def collect_coverage():
                 "repair": "python3 prototype/kb_index.py  (rebuild the derived index), then "
                           "python3 prototype/coverage_audit.py"}
     doc = json.load(open(tmp))
-    return {"status": "GREEN" if doc["green"] else "RED", "leaks_total": doc["leaks_total"],
-            "sets": doc["sets"], "invariant": doc["invariant"]}
+    accounting_green = doc.get("accounting_green", doc["green"])
+    return {
+        "status": "GREEN" if accounting_green else "RED",
+        "leaks_total": doc["leaks_total"],
+        "deferred_total": doc.get(
+            "deferred_total", sum(row["deferred"] for row in doc["sets"])),
+        "audited_scope_complete": bool(
+            doc.get("audited_scope_complete", False)),
+        "sets": doc["sets"],
+        "invariant": doc["invariant"],
+    }
 
 
 def collect_ledger():
@@ -222,8 +231,9 @@ function render(s){
       r.setAttribute('data-theme', d==='dark'?'light':'dark')">light / dark</button></header>
 
   <div class="hero"><span class="n">${esc(heroN)}</span>
-    <div>${chip(cov.status)}<div class="meta small">NO-LEAK coverage leaks — red blocks step closures;
-    the red list IS the todo inventory<br><span class="muted">source: <code>${esc(s.canon.coverage)}</code>
+    <div>${chip(cov.status)}<div class="meta small">NO-LEAK accounting — red blocks closure;
+    green is not scientific completion · deferred ${esc(cov.deferred_total)} ·
+    audited scope ${cov.audited_scope_complete ? "COMPLETE" : "OPEN"} · not a Track-T completion claim<br><span class="muted">source: <code>${esc(s.canon.coverage)}</code>
     ${cov.status==="UNAVAILABLE" ? "· "+esc(cov.why)+" · repair: <code>"+esc(cov.repair)+"</code>" : ""}</span></div></div></div>
 
   ${cov.sets ? table([{t:"coverage set"},{t:"total",n:1},{t:"definitive",n:1},{t:"deferred",n:1},{t:"unaccounted",n:1},{t:"unaccounted sample"}],

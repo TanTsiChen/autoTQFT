@@ -39,11 +39,13 @@ profile predicates, the topological data and the record model — are what matte
 
 ## Current drivers (the mechanical chain)
 
-- `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), per-ring budgets, quarantine, idempotent resume, `--jobs`.
-- `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`), chunk budgets → honest TIMEOUT lane.
+- `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`.
+- `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`); optional chunk/spec watchdogs produce an honest unresolved TIMEOUT lane, never scientific completion.
 - `s2_campaign.py` — certificate campaigns
   (strata/hexagon/spine/edges sweeps from a code snapshot, resumable
-  `TIMEOUT_BUDGET` lane). Its governed positive-strata mode proves that
+  `TIMEOUT_BUDGET` lane; `--budget 0` disables the operational time limit).
+  Child output remains a bounded in-memory diagnostic tail rather than an
+  algebraic inner-loop I/O workload. Its governed positive-strata mode proves that
   `--code` is the exact tracked `prototype/` tree at the recorded commit,
   rejects mixed-generation result sinks, resolves the complete ordered spec
   partition against the source-local AnyonWiki tree pin, and removes all six
@@ -116,6 +118,11 @@ recompute the validation-derived layer, and do all ordinary work; full
 official-program generative replay needs a compatible host or VM. Another
 official platform binary is useful independent corroboration but receives its
 own version and binary hash rather than replacing this pin.
+
+Kac capture waits for the program's protocol prompt or process exit, not a
+short idle interval. `KAC_COMMAND_WATCHDOG_SECONDS=0` (the default) disables
+the optional transport watchdog; any positive-watchdog expiry rejects the
+whole observation so a truncated transcript cannot become source evidence.
 
 ## The ladder (R2 consistency)
 
@@ -324,8 +331,9 @@ quotient is a separate obligation.
   (the Mignard–Schauenburg boundary). It emits a characterized candidate cover: each
   representative is run through R5
   (`characterize`) for its central charge, named-family / NOVEL placement, Deligne
-  primality and Galois-orbit size. Each ring resolves in a child process with a time
-  budget; one that exceeds it (a genuine Gröbner frontier) is reported `UNRESOLVED` and
+  primality and Galois-orbit size. Each ring resolves in a child process; its
+  optional wall-clock watchdog defaults to disabled. A positive-watchdog exit
+  is reported `UNRESOLVED` and
   counted separately. A global `complete` result requires every layer count and the
   equivalence quotient to be certified. Historical runs recovered the four unitary
   rank-2 candidates — semion

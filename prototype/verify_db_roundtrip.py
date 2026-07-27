@@ -136,7 +136,9 @@ def roundtrip_ring(ring_id, aw_root, budget=CAT_BUDGET, max_cats=0):
     """Check every NumericCategories categorification of `ring_id`, then compare its derived
     numeric T multiset with admitted candidates from the external decimal twist rows.
     Each cat's exact verify runs in a time-budgeted child so a high-degree-field stall -> TIMEOUT
-    (honest) and the batch continues."""
+    (honest) and the batch continues.  `budget=0` disables the watchdog."""
+    if budget < 0:
+        raise ValueError("verification budget must be nonnegative")
     frdir = os.path.join(aw_root, "data", "FusionRings", ring_id)
     ncdir = os.path.join(aw_root, "data", "NumericCategories", ring_id)
     try:
@@ -162,7 +164,7 @@ def roundtrip_ring(ring_id, aw_root, budget=CAT_BUDGET, max_cats=0):
         q = ctx.Queue()
         p = ctx.Process(target=_verify_cat_child, args=(spec, q))
         p.start()
-        p.join(budget)
+        p.join(None if budget == 0 else budget)
         if p.is_alive():
             p.terminate(); p.join()
             results.append({"cat": cat, "status": TIMEOUT,
@@ -219,6 +221,13 @@ def roundtrip_ring(ring_id, aw_root, budget=CAT_BUDGET, max_cats=0):
         "selection_kind": (
             "full" if selection_complete
             else "diagnostic_prefix"),
+        "operational_time_limit_seconds": budget,
+        "operational_residuals": sum(
+            row["status"] == TIMEOUT for row in results),
+        "scientific_complete": False,
+        "scientific_complete_reason": (
+            "legacy numeric T calibration is not the object-level external-union "
+            "validation lane"),
         "results": results,
     }
 
@@ -235,6 +244,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     lo, hi = (int(x) for x in (sys.argv[1].split("-") if len(sys.argv) > 1 else ["1", "3"]))
     cap = int(sys.argv[2]) if len(sys.argv) > 2 else 0                 # 0 = all cats per ring
+    budget = int(sys.argv[3]) if len(sys.argv) > 3 else CAT_BUDGET   # 0 = watchdog off
     ncroot = os.path.join(root, "data", "NumericCategories")
     rings = sorted(d for d in os.listdir(ncroot)
                    if lo <= int(d.split("_")[1]) <= hi and _has_numeric_cats(root, d))
@@ -244,7 +254,8 @@ if __name__ == "__main__":
         print("  DIAGNOSTIC PREFIX: at most %d categorifications per ring; "
               "no full-source coverage claim" % cap)
     for ring_id in rings:
-        rep = roundtrip_ring(ring_id, root, max_cats=cap)
+        rep = roundtrip_ring(
+            ring_id, root, budget=budget, max_cats=cap)
         reports.append(rep)
         by = {}
         for r in rep["results"]:
@@ -270,6 +281,7 @@ if __name__ == "__main__":
             "rank_range": [lo, hi],
             "selection": {
                 "cap_cats_per_ring": cap,
+                "operational_time_limit_seconds": budget,
                 "source_categorifications_total": source_total,
                 "source_categorifications_selected": source_selected,
                 "scope_complete": all(

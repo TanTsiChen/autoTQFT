@@ -39,6 +39,13 @@ ALGORITHM_KEYS = {
     "strata_gauge", "strata_cover", "generator_core_strategy",
     "generator_core_threshold", "bounded_gb_engine",
 }
+RESOURCE_POLICY = {
+    "time_is_hard_constraint": False,
+    "memory_is_hard_constraint": False,
+    "resource_exit": "UNRESOLVED",
+    "retry_may_raise_or_disable_limits": True,
+    "closure_requires_zero_resource_exits": True,
+}
 STRATA_ENV = {
     "AUTOTQFT_KNIFE_DB", "AUTOTQFT_KNIFE_S", "AUTOTQFT_KNIFE_ONLY",
     "AUTOTQFT_STRATA_WITNESS_SMAX", "AUTOTQFT_STRATA_GAUGE",
@@ -129,11 +136,7 @@ def _validate_execution(execution):
     ):
         raise ValueError("manifest positive-strata algorithm is unsupported or incomplete")
     resource = execution.get("resource_policy")
-    if resource != {
-        "memory_is_hard_constraint": False,
-        "resource_exit": "UNRESOLVED",
-        "retry_may_raise_or_disable_limits": True,
-    }:
+    if resource != RESOURCE_POLICY:
         raise ValueError("manifest must declare resource limits scientifically non-semantic")
     memory = execution.get("mem_envelope_gb")
     if (
@@ -142,12 +145,13 @@ def _validate_execution(execution):
         execution.get("ingest") is not False or
         not isinstance(execution.get("budget_seconds"), int) or
         isinstance(execution.get("budget_seconds"), bool) or
-        execution["budget_seconds"] <= 0 or
+        execution["budget_seconds"] < 0 or
         not isinstance(memory, (int, float)) or isinstance(memory, bool) or
         not math.isfinite(memory) or memory < 0
     ):
         raise ValueError(
-            "manifest must specify a serial, single-threaded, budgeted, no-ingest run")
+            "manifest must specify a serial, single-threaded, no-ingest run "
+            "with nonnegative, disable-able resource watchdogs")
     return algorithm
 
 

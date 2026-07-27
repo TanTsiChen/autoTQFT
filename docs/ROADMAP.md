@@ -60,7 +60,7 @@ fermionic, non-semisimple, higher dimensions.
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
 | I.b | verifier validation vs external answer keys (source-local enumeration, object mapping, one-by-one report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json` | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 external mismatch candidates + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution, and none of the historical external-error labels is grandfathered under `external-error-dossier@v2`. The v3 all-source content manifest, immutable 168/168-terminal Kac source capture, and separately linked validation-derived artifact have now been generated; `KacReference@v0` remains historical. Exact Kac `S` reconstruction, migration of legacy consumers, the pinned every-S-block rerun for the online corpora, lossless source inventories, source-local N/S mappings, exact entity resolution, and v2 re-adjudication of every historical mismatch remain before I.b can close at #45 |
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, hexagon tier-1, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window; walls named (deep-real recognition ×36 cats, Hecke tier-2, stdfglm-timeout rings). Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
-| I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | 🔄 #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, budgeted driver, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. The committed agent scheduler is still creation-order FIFO, not the required strategic main-agent controller. Close `T-ASYS4`, then land `main-agent-action@v1`, guarded eligible-action nomination, frozen-run/source/coverage postconditions, deterministic fallback, and bounded delegation (`T-MAIN-AGENT`). The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
+| I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | 🔄 #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, a snapshot-isolated driver with disable-able operational watchdogs, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. The committed agent scheduler is still creation-order FIFO, not the required strategic main-agent controller. Close `T-ASYS4`, then land `main-agent-action@v1`, guarded eligible-action nomination, frozen-run/source/coverage postconditions, deterministic fallback, and bounded delegation (`T-MAIN-AGENT`). The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
 | I.e | own both production first quantifiers: category-coordinate L0 global finite-window enumeration plus symmetry-coordinate family-parameter construction; evaluate heuristic AI proposal without assigning it completeness | `docs/design/ring-enumerator.md`; `docs/design/symmetry-native-proposal-lane.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md`; ADR 0007/0008/0019 | 🔄 L0 multiplicity-free ranks 1–7 have exact deterministic complete-run outputs (1/2/4/10/16/39/43) and corpus reconciliation, but the old counters are not durable/replayed partial-exhaustion certificates. Land subtree artifacts, budget/resume, cover replay, and leaf digests; replay 1–7 before rank 8–9. Multiplicity additionally needs a declared finite rank×maximum-multiplicity window and its own ring enumerator. The previously named construction library was not productized: freeze the structured-family and realization-seed contracts, land an exact `A1` `N/S/T -> F/R` pilot, then expand root-data and closure-operation manifests. Both lanes are mandatory; family coverage never substitutes for L0 completeness, and Kac remains validation-only. After the generic theory-proposal envelope exists, compare mechanical-only, main-agent-direct, on-demand-worker, and specialized-worker proposal while factoring placement from representation (`T-AI-PROPOSE`); the outcome may be no permanent specialized proposer |
 | I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. The immediate obligation is the governed positive-strata replacement. Strict joint `(F,R)` completeness, radical/squarefree replay and 18 hex field/time walls, compatible-unitary-structure evidence, and pivotal/spherical plus balanced/ribbon enumeration remain open. ADR 0018 accepts the full child hierarchy. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6; quotient route open pending D3.4) | ⏳ (#49), genesis-blocking. `spec@v2` and matrix pentagon controls landed; both currently explicit external multiplicity residuals now have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. Matrix hexagon, matrix F/R controls, and `equivalence@v2` remain open |
@@ -215,7 +215,10 @@ and re-adjudicate them. Historical prose does not grandfather a refutation.
 **Enforcement — the NO-LEAK audit (`prototype/coverage_audit.py`):** every tracked set must
 partition into DEFINITIVE + NAMED-DEFERRED with zero third-state items; the audit is RED until
 then, red audits block step closures and the DONE gate, and the red list IS the todo inventory
-(no progress claim outranks it).
+(no progress claim outranks it). Accounting GREEN is necessary but not sufficient:
+it says no item was lost, not that named-deferred obligations were solved. Scientific
+closure additionally requires zero deferred items in the quantified set; an explicit
+partial checkpoint remains non-closure.
 
 **Track-T DONE gate:** every declared multiplicity-free and bounded-multiplicity ring window is
 self-enumerated with replayed exhaustion evidence; F, braiding, and ribbon-refinement
@@ -299,24 +302,30 @@ stated generally for this.
 | Two human gates only (rule evolution; genesis) | ✅ operative |
 | Main-agent control | ⏳ current agent system is a FIFO execution kernel; `T-MAIN-AGENT` must land the constrained action contract and guarded strategic controller before autonomous theory closure |
 | Specialized AI theory proposer | 🧪 open method decision, not an assumed role; `T-AI-PROPOSE` compares main-agent direct proposal, on-demand delegation, and specialized workers across direct-data/structured-ansatz/constructor representations |
-| Remote/cluster execution (registered 2026-07-22, after the OOM crash showed one machine's ceiling) | 📐 design due BEFORE step 8: the ten parallel rules apply verbatim (scheduler limits REPLACE the local watchdog; walltime = budgets; snapshots/resume/single-writer port as-is); the certificate architecture makes the cluster UNTRUSTED COMPUTE (everything remote is a proposal, replayed locally); control plane = the local agent orchestrating over SSH (submit/poll/harvest), never touching data content — the mechanization red line unchanged |
+| Remote/cluster execution (registered 2026-07-22, after the OOM crash showed one machine's ceiling) | 📐 design due BEFORE step 8: the ten parallel rules apply verbatim (scheduler limits replace the local watchdog operationally; scheduler exits remain resumable residuals, never scientific ceilings; snapshots/input bindings/resume/single-writer port as-is); the certificate architecture makes the cluster UNTRUSTED COMPUTE (everything remote is a proposal, replayed locally); control plane = the local agent orchestrating over SSH (submit/poll/harvest), never touching data content — the mechanization red line unchanged |
 | Licensing (engine GPL-forced / trust-face MIT / DB CC-BY) | decided in layers; EXECUTES before repo-public or the first external contribution |
 
 **The two enterprises (kept from the original roadmap — still the governing economics):**
 populating the DB to the current ceiling is an automated, compute-bounded activity; RAISING the
 ceiling — authoring profiles, rules, and formal checkers — is the human effort and the critical
 path. The reachable grade of any entry equals the coverage of the released rule/checker library
-(ADR 0001 D6); the rate limiter is the rule library, never compute.
+(ADR 0001 D6). That library sets the epistemic ceiling. Compute can be the
+operational rate limiter and may motivate algorithm or hardware changes, but
+it never lowers the ceiling or converts an unfinished feasible computation into
+a terminal grade.
 
-**The north-star success metric (FIXED, lead ruling 2026-07-24; supersedes the open
-example list in STATUS.md):** per lane, the two-component criterion **saturation x
-autonomy**, both components mechanically measured —
+**The north-star progress metric (FIXED, lead ruling 2026-07-24; supersedes the open
+example list in STATUS.md):** per lane, the two-component criterion **accounting
+saturation x autonomy**, both components mechanically measured. It is a progress
+metric below the stricter Track-T DONE gate, not a substitute for scientific
+completion —
 
 - **Theory lane (Track T):** ceiling = the released rule/checker library; an entry's
-  reachable state = its verification grade under that library. SATURATION = 100% of
+  reachable state = its verification grade under that library. ACCOUNTING SATURATION = 100% of
   entries at their reachable grade (DEFINITIVE + NAMED-DEFERRED with a mechanical
-  reason, zero third-state — exactly `coverage_audit` green, which is already the
-  enforcement). AUTONOMY = non-gate human events per production wave = 0 (ledger
+  reason, zero third-state — exactly `coverage_audit` accounting green, which is
+  already the enforcement). Named-deferred items remain scientific obligations,
+  so this condition alone never closes Track T. AUTONOMY = non-gate human events per production wave = 0 (ledger
   event classification; the only human events are the two constitutional gates).
 - **Realization lane (Track R, activates at the Track-T DONE gate):** ceiling = the
   released INSTRUMENT/CONSTRUCTOR library (RV-ladder tiers, calibrated extractors,
@@ -332,8 +341,8 @@ autonomy**, both components mechanically measured —
   terminal applicability result and every eligible entry is in one of the
   three outcome states at the current instrument ceiling, with zero untyped
   residue. AUTONOMY = the same two gates; measurement campaigns
-  are machine-run end to end. The rate-limiter statement generalizes: the
-  realization lane's limiter is the instrument/constructor library, never compute.
+  are machine-run end to end. Operational resources may set the pace of either
+  lane, but they never define its scientific scope or reachable grade.
 
 PROGRESS = the ceiling itself rising (rule/instrument releases — the human critical
 path), with the machine re-saturating automatically after each release. The unified
@@ -382,8 +391,9 @@ gauge-class field (schema evolution), quarantine durable archiving, log-bridge
 retirement, verify_phase → verify_parallel, cross-lane rung-0 differential
 test, canonical JSON serialization in emit_spec, and timing profiles for
 keycount×degree buckets + peak RSS + contention flags. The earlier
-`s2_certify` no-budget debt is closed by process-per-item
-`s2_campaign.py`, explicit `TIMEOUT_BUDGET`/`MEM_BUDGET`, and resumable
+bare-serial `s2_certify` debt is closed by process-per-item
+`s2_campaign.py`, an explicit optional wall-clock limit (`0` disables it),
+honest `TIMEOUT_BUDGET`/`MEM_BUDGET`, bounded diagnostic output, and resumable
 scientifically terminal rows. Sysimage selection now requires both the
 production Manifest hash and a machine-local runtime fingerprint; a migrated
 image with embedded old depot or Julia paths is ignored until rebuilt.

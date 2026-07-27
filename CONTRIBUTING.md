@@ -24,13 +24,16 @@ then change the algorithm, budget, or hardware. Never change the proposition or
 evidence threshold to make a run finish. Before accepting a performance change,
 exercise the relevant exact checker and independent replay path and show that
 the scientific contract is unchanged or stronger. Faster or smaller execution
-is not scientific evidence.
+is not scientific evidence. If the complexity remains feasible, a resource stop
+delays the obligation; it does not retire it. A whole-set or database-completion
+claim requires zero resource-stopped residual.
 
-The theory-side 8 GiB reference machine is a soft pressure test for algorithm
-and object-lifetime quality, not an admission threshold. Numerical realization
-work declares its own resource profiles. The canonical project-wide decision
-order is in the [project principles](docs/PROJECT_CONSTITUTION.md); the exact
-theory execution policy is in the
+The theory-side 8 GiB reference machine is a soft diagnostic for avoidable
+algorithmic time/space complexity, representation waste and object-lifetime
+quality—not an optimization target or admission threshold. Numerical
+realization work declares its own resource profiles. The canonical
+project-wide decision order is in the
+[project principles](docs/PROJECT_CONSTITUTION.md); the exact theory execution policy is in the
 [ring-pipeline design](docs/design/ring-pipeline.md).
 
 ## Before changing code or data
@@ -87,9 +90,12 @@ The content scan is incremental against a verified frontier; a scanner-rule
 change or a missing frontier forces the cold full rescan automatically, and CI
 re-runs the full `privacy_scan.sh all` audit weekly.
 
-`"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is the broader closure audit and includes
+`"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is the broader repository
+conformance audit and includes
 the NO-LEAK coverage audit. It may therefore remain red during a named,
 honestly incomplete theory stage; it is not an installation-health command.
+An accounting-green audit is likewise not a scientific-completion result while
+its deferred count is nonzero.
 
 CI runs the same privacy test and scan. It does not install or exercise the
 scientific Python/Julia stack. A passing repository check establishes only

@@ -51,6 +51,8 @@ def _cleanup(parent, child_pid):
 
 def main():
     assert "COUNTEREXAMPLE" in RP.TERMINAL
+    assert RP._timeout_seconds(0) is None
+    assert RP._timeout_seconds(17) == 17
     with tempfile.TemporaryDirectory() as td:
         spec_path = os.path.join(td, "R7_999.json")
         with open(spec_path, "w") as fh:

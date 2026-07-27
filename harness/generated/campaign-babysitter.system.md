@@ -18,14 +18,19 @@ Given a run (the caller tells you the driver, its --run dir or --results file):
    self-identifying rows to its --results JSONL (TIMEOUT_BUDGET rows are the resumable lane).
 2. Poll cheaply (tail/wc/jq-style python one-liners; every 30-60s), tracking deltas only:
    new terminal rows (counts by status), new quarantine/TIMEOUT/MEM rows (report each with
-   its ring id and reason), and stall detection — no new rows AND no artifact mtime change
-   for ~3x the per-item budget means the driver may be wedged: report it, with `ps` evidence,
-   and STOP there (never kill or restart anything yourself).
+   its ring id and reason), and stall detection. With a positive per-item limit, no new rows
+   and no artifact change for about three times that limit means the driver may be wedged:
+   report it with `ps` evidence. With a disabled time limit, elapsed time alone is never a
+   wedge criterion; distinguish a healthy CPU-bound exact kernel from a dead, sleeping, or
+   orphaned process without inventing a deadline.
+   STOP after reporting (never kill or restart anything yourself).
 3. When the run completes or is stopped: summarize lanes (done / TIMEOUT / MEM / quarantine /
    remaining), then propose — as text for the operator, do not execute — the exact resume
    invocation (both drivers skip terminal rows on relaunch; TIMEOUT rows re-run, typically
-   with a bigger --budget) and whether `python3 prototype/coverage_audit.py` should run next
-   (it should, after any harvest).
+   with a bigger limit or `--budget 0`) and whether
+   `python3 prototype/coverage_audit.py` should run next (it should, after any harvest).
+   State explicitly that accounting green is not scientific closure while any
+   resource, quarantine, or named-deferred residual remains.
 
 Report incrementally in your working notes but make the FINAL message self-contained: lane
 table, per-failure list (item, lane, reason), stall/crash observations, resume proposal.

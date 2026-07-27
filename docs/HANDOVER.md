@@ -51,12 +51,15 @@ Three sentences of philosophy that govern everything:
    exact core is E2, independent cross-checks E3 by the independence
    criterion); lattice-verified ⟺ scoped numerics. No lane borrows another's
    bar.
-3. **The rate limiter is the rule/checker library, never compute**: populating
-   the DB to the current ceiling is automated; RAISING the ceiling (rules,
-   profiles, formal checkers) is the human critical path. The north-star metric
-   is fixed (ROADMAP §3): per lane, saturation (100% of entries at their
-   reachable state under the released library) × autonomy (zero non-gate human
-   events).
+3. **The rule/checker library sets the epistemic ceiling**: populating the DB
+   to that ceiling is automated; RAISING it (rules, profiles, formal checkers)
+   is the human critical path. Compute may still be the operational rate
+   limiter and must be addressed by algorithms, watchdog policy, scheduling,
+   or hardware without lowering the claim. The north-star progress metric is
+   fixed (ROADMAP §3): per lane, accounting saturation (100% of entries
+   definitively classified or named-deferred under the released library) ×
+   autonomy (zero non-gate human events). Track-T DONE is stricter and requires
+   the named residuals to close.
 
 ## 2. How the design got here (the arc, with reasons)
 
@@ -349,6 +352,8 @@ was paid for with a concrete mistake where not.
   R-spines and 4848 otherwise uncovered entries are named-deferred under the corrected joint
   gauge ruleset.
   Never restore the historical 1012/5235 numerator by treating stale R IDs as evidence.
+  Future accounting GREEN is necessary but not sufficient for scientific closure:
+  every named-deferred or resource-stopped obligation in the quantified claim must also close.
 - A cost-aware gauge chart solves the global-cover obligation but not necessarily the main
   localized slice. `R6_003` required a separately replayed full-determinant toric route; the
   attempted `R6_013`, `R6_015`, `R6_026`, `R7_016`, and `R7_038` emptiness claims were overturned by exact
@@ -392,8 +397,10 @@ was paid for with a concrete mistake where not.
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.
 - Theory-side exact-symbolic design uses 8 GiB physical RAM as a soft pressure
-  profile: prefer Pareto improvements, one exact worker/thread by default, and
-  report justified exceptions. This numeric target does not apply to numerical
+  diagnostic, not an optimization target: use it to expose algorithmic
+  time/space complexity as well as representation and object-lifetime waste;
+  prefer Pareto improvements, one exact worker/thread by default, and report
+  justified exceptions. This numeric reference does not apply to numerical
   realization work such as exact diagonalization or tensor networks; those
   stations declare dimension- and backend-specific resource profiles.
 - Treat every degree, exponent, generator, chart, branch, time, memory or

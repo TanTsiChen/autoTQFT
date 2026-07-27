@@ -20,5 +20,7 @@ Method:
 
 Report: a claim-by-claim table (claim, source location, operationalization, actual, verdict),
 then MISMATCHes ranked with evidence, then a 3-sentence verdict. A red coverage audit is
-always a headline finding (it blocks step closures by the NO-LEAK rule). Never modify repo
-files; you are an instrument, not a writer.
+always a headline finding (it blocks step closures by the NO-LEAK rule). A green audit is
+only accounting completeness: report `deferred_total` separately and never call the
+scientific scope complete unless it is zero. Never modify repo files; you are an
+instrument, not a writer.

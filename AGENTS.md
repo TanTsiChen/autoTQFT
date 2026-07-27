@@ -29,7 +29,12 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    optimization may preserve or strengthen the scientific contract, never narrow its
    proposition, exactness, required coverage, independent replay or fail-closed semantics.
    Resource exhaustion remains `TIMEOUT`, `UNRESOLVED` or incomplete work; it never lowers
-   the evidence bar. Owner:
+   the evidence bar. The theory-side 8 GiB profile is only a diagnostic for
+   algorithmic time/space complexity and avoidable representation/lifetime
+   waste, never an optimization target or admission threshold. A calculation
+   with feasible complexity remains an active obligation regardless of one
+   machine, watchdog, or attempt history; whole-set closure requires zero
+   operational residual. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
 2. **Mechanized canonical data path** — `kb/`, `rings/`, `prototype/fixtures/`,
    `tasks/ledger.jsonl` are written only by their committed writers; no human
@@ -49,8 +54,11 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 6. **Refutation prior** — on any mismatch vs an external corpus, the first hypothesis is
    our-side error; run the refutation-dossier playbook's ladder before drafting any
    refutation. Owner: [docs/ROADMAP.md](docs/ROADMAP.md) §2.
-7. **NO-LEAK coverage** — a red `python3 prototype/coverage_audit.py` blocks step closures
-   and the DONE gate; its red list IS the todo inventory.
+7. **NO-LEAK accounting is necessary, not sufficient** — a red
+   `python3 prototype/coverage_audit.py` blocks step closures and the DONE
+   gate; its red list IS part of the todo inventory. Green means every item is
+   accounted for as definitive or named-deferred. It is not scientific
+   completion while any deferred obligation remains.
 8. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
    they never issue scientific verdicts. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
@@ -111,7 +119,6 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     decided only by a controlled comparison. No placement changes verifier
     authority or completeness semantics. Owner:
     [docs/design/agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md).
-
 ## Environment
 
 The repo commits CONTRACTS, never machines: no interpreter path, venv/conda name, or host
@@ -173,8 +180,9 @@ templates.
   nomination path are tracked separately.
 - Environment availability:
   `"$AUTOTQFT_PYTHON" scripts/check_environment.py core|theory|production|external|formal`
-- Full closure audit (includes the intentionally fail-closed coverage audit;
-  not an installation check): `"$AUTOTQFT_PYTHON" prototype/ops.py conformance`
+- Full repository conformance audit (includes NO-LEAK accounting but is not
+  itself the scientific DONE gate or an installation check):
+  `"$AUTOTQFT_PYTHON" prototype/ops.py conformance`
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`

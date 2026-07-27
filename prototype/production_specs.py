@@ -9,8 +9,9 @@ L0 certificate exists.
 
 scheduler-policy@v1 (versioned, mechanical): rank ascending, then N-row count ascending
 (smallest first -- the observed cost axis), encoded in zero-padded filename sort order;
-budget TIERS are the launcher's two-phase split (ranks 1-5 short, 6-7 long). Deterministic:
-same canon -> same specs, same order, same manifest.
+optional watchdog tiers may protect a launch host, but never change this target set or
+support completion.  Every resource residual is rerun with a raised or disabled
+watchdog.  Deterministic: same canon -> same specs, same order, same manifest.
 
 Usage: python3 production_specs.py <out_dir> [max_rank=7]
 """
@@ -50,7 +51,8 @@ def emit(out_dir, max_rank=7):
                          "file": fn, "canon_list_sha256": canon_sha,
                          "spec_sha256": hashlib.sha256(blob.encode()).hexdigest()})
     man = {"schema": "production-campaign@v1", "policy": "scheduler-policy@v1: rank-asc, "
-           "size-asc; budget tiers at launch (ranks 1-5 short, 6-7 long)",
+           "size-asc; optional watchdogs are scientifically non-semantic and "
+           "resource residuals remain open",
            "n_specs": len(rows), "rings": rows}
     json.dump(man, open(os.path.join(out_dir, "campaign_manifest.json"), "w"),
               indent=1, sort_keys=True)

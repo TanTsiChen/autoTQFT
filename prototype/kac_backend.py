@@ -22,9 +22,15 @@ Protocol (from the Kac manual, driven over a pty): interactive '>' prompt;
   Fusion                       print commutative fusion-product rows
   Browse Central charge        print c
   Quit
+
+Transport framing waits for Kac's actual prompt/process-exit boundary. The
+optional KAC_COMMAND_WATCHDOG_SECONDS value is operational only and defaults to
+0 (disabled); expiry rejects the complete observation rather than returning a
+truncated transcript.
 """
 import atexit
 import hashlib
+import math
 import os
 import platform
 import re
@@ -117,11 +123,47 @@ def _runnable():
         return True
 
 
-def _run_session(cmds, per_cmd=1.5):
-    """Drive Kac over a pty with the command list; return its full text output, or None."""
+def _watchdog_seconds(value):
+    """Normalize the optional transport watchdog; zero disables it."""
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "Kac command watchdog must be a finite nonnegative number") from exc
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError(
+            "Kac command watchdog must be a finite nonnegative number")
+    return None if seconds == 0 else seconds
+
+
+def _response_complete(command, payload, child_closed=False):
+    """Return whether Kac reached the protocol boundary for ``command``."""
+    normalized = payload.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    stripped = normalized.rstrip(b" \t")
+    if command == "Quit":
+        return child_closed
+    ordinary_prompt = stripped == b">" or stripped.endswith(b"\n>")
+    if command == "Browse Central charge":
+        return (
+            ordinary_prompt or
+            re.search(
+                rb"\(OK/Explain/Auto/Help\):\s*$", normalized) is not None)
+    return ordinary_prompt
+
+
+def _run_session(cmds, per_cmd=0):
+    """Drive Kac over a pty and return complete protocol-framed output.
+
+    ``per_cmd`` is an operational transport watchdog.  Zero disables it.
+    A watchdog expiry, broken protocol boundary, or failed write rejects the
+    whole observation instead of returning a possibly truncated transcript.
+    """
     if not _runnable():
         return None
     run_bin = _RUN_BIN
+    watchdog = _watchdog_seconds(per_cmd)
+    pid = None
+    fd = None
     try:
         import pty
         import select
@@ -135,46 +177,66 @@ def _run_session(cmds, per_cmd=1.5):
             os.execv(run_bin, [run_bin])
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 80, 200, 0, 0))
 
-        def rd(sec, idle=0.5):
-            """Read until idle, with ``sec`` only as a host-safety ceiling.
-
-            The ceiling must exceed the largest declared source response.
-            Treating it as a short per-command budget silently truncated large
-            Display/S/Fusion outputs and is forbidden by the source-capture
-            completeness contract.
-            """
-            b, t, last = b"", time.time(), time.time()
-            while time.time() - t < sec:
-                r, _, _ = select.select([fd], [], [], 0.1)
+        def rd(command):
+            """Read through Kac's response terminator, not through an idle gap."""
+            payload = b""
+            started = time.monotonic()
+            while True:
+                if _response_complete(command, payload):
+                    return payload, True
+                wait = 0.1
+                if watchdog is not None:
+                    remaining = watchdog - (time.monotonic() - started)
+                    if remaining <= 0:
+                        return payload, False
+                    wait = min(wait, remaining)
+                r, _, _ = select.select([fd], [], [], wait)
                 if r:
                     try:
                         d = os.read(fd, 65536)
                     except OSError:
-                        break
+                        return (
+                            payload,
+                            _response_complete(
+                                command, payload, child_closed=True))
                     if not d:
-                        break
-                    b += d
-                    last = time.time()
-                elif time.time() - last > idle:
-                    break
-            return b
+                        return (
+                            payload,
+                            _response_complete(
+                                command, payload, child_closed=True))
+                    payload += d
 
-        rd(2)                                                          # startup banner
+        _, ready = rd(None)                                            # startup banner
+        if not ready:
+            return None
         out = b""
         for cmd in cmds:
             try:
                 os.write(fd, (cmd + "\n").encode())
             except OSError:
-                break
-            time.sleep(0.2)
-            out += rd(per_cmd)
-        try:
-            os.kill(pid, 9)
-        except Exception:                                              # noqa: BLE001
-            pass
+                return None
+            response, complete = rd(cmd)
+            if not complete:
+                return None
+            out += response
         return out.decode("utf-8", "replace")
     except Exception:                                                  # noqa: BLE001
         return None
+    finally:
+        if pid:
+            try:
+                os.kill(pid, 9)
+            except OSError:
+                pass
+            try:
+                os.waitpid(pid, 0)
+            except OSError:
+                pass
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
 
 
 SOURCE_PRESENT_PARSED = "SOURCE_PRESENT_PARSED"
@@ -516,7 +578,8 @@ def capture_source_record(algtype, rank, level, include_full_data):
         commands.extend(["S", "Fusion"])
     commands.extend(["Browse Central charge", "OK", "Quit"])
     out = _run_session(
-        commands, per_cmd=60.0 if include_full_data else 30.0)
+        commands,
+        per_cmd=os.environ.get("KAC_COMMAND_WATCHDOG_SECONDS", "0"))
     record = parse_source_output(out, include_full_data)
     record["query"] = {
         "family": "single_factor_affine_wzw",

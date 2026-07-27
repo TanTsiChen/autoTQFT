@@ -73,6 +73,31 @@ one_shot_positive = Singular.std(Singular.Ideal(Rprobe, positive_gens))
 @assert all(iszero(Singular.reduce(g, incremental_positive.basis))
             for g in positive_gens)
 
+# Zero disables proposer-only limits rather than disabling the complete route.
+old_presolve_budget = get(ENV, "AUTOTQFT_PRESOLVE_BUDGET", nothing)
+old_presolve_pops = get(ENV, "AUTOTQFT_TEST_PRESOLVE_POPS", nothing)
+try
+    ENV["AUTOTQFT_PRESOLVE_BUDGET"] = "0"
+    ENV["AUTOTQFT_TEST_PRESOLVE_POPS"] = "0"
+    limits = Solve._presolve_limits("AUTOTQFT_TEST_PRESOLVE_POPS")
+    @assert isinf(limits.budget)
+    @assert limits.max_pops == typemax(Int)
+finally
+    old_presolve_budget === nothing ?
+        delete!(ENV, "AUTOTQFT_PRESOLVE_BUDGET") :
+        (ENV["AUTOTQFT_PRESOLVE_BUDGET"] = old_presolve_budget)
+    old_presolve_pops === nothing ?
+        delete!(ENV, "AUTOTQFT_TEST_PRESOLVE_POPS") :
+        (ENV["AUTOTQFT_TEST_PRESOLVE_POPS"] = old_presolve_pops)
+end
+many_gens = vcat(fill(xprobe, 64), [xprobe - 1])
+no_probe = Solve._c4_exact_standard_basis(
+    Rprobe, many_gens, collect(eachindex(many_gens));
+    strategy = "subset_unit_then_std_v1",
+    probe_budget_seconds = 0)
+@assert Singular.dimension(no_probe.basis) == -1
+@assert no_probe.selected == length(many_gens)
+
 # The bounded proposer runs its Groebner call in a forked Singular process.
 # Integer hit/miss results cross that boundary exactly, and neither a completed
 # child nor an expired operational deadline damages the parent kernel.

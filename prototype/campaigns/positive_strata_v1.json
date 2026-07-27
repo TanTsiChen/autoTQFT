@@ -54,9 +54,11 @@
     "jobs": 1,
     "mem_envelope_gb": 8,
     "resource_policy": {
+      "closure_requires_zero_resource_exits": true,
       "memory_is_hard_constraint": false,
       "resource_exit": "UNRESOLVED",
-      "retry_may_raise_or_disable_limits": true
+      "retry_may_raise_or_disable_limits": true,
+      "time_is_hard_constraint": false
     },
     "threads_per_worker": 1
   },

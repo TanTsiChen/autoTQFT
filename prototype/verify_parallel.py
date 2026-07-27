@@ -39,6 +39,14 @@ def _auto_jobs(n_items):
     return max(1, min((os.cpu_count() or 4) - 2, n_items))
 
 
+def _watchdog_seconds(value, name):
+    if value is None or value == 0:
+        return None
+    if value < 0:
+        raise ValueError("%s must be nonnegative" % name)
+    return value
+
+
 def _launch(cdir, out, julia, project):
     log = open(os.path.join(cdir, "classify.log"), "a")
     p = subprocess.Popen([julia, "--project=%s" % project,
@@ -62,7 +70,13 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     specs = sorted(f for f in os.listdir(spec_dir) if f.endswith(".json") and f != "verdicts.json")
     if not specs:
         raise SystemExit("no specs in %s" % spec_dir)
+    if jobs is not None and jobs < 0:
+        raise ValueError("jobs must be nonnegative")
     jobs = jobs or _auto_jobs(len(specs))
+    raw_chunk_budget = chunk_budget
+    raw_spec_budget = spec_budget
+    chunk_budget = _watchdog_seconds(chunk_budget, "chunk_budget")
+    spec_budget = _watchdog_seconds(spec_budget, "spec_budget")
     # SMALLEST-FIRST within every chunk: with budgets, the guillotine must fall on the expensive
     # tail, never queue the cheap majority behind a front-loaded monster (largest-first burned a
     # whole chunk phase on six stuck heads). Order affects only scheduling, never results (rule 7).
@@ -77,8 +91,10 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
     manifest = {"schema": "verify-parallel-run@v1", "jobs": jobs, "n_specs": len(specs),
-                "chunk_budget_s": chunk_budget, "spec_budget_s": spec_budget,
-                "chunks": [], "chunk_timeouts": [], "spec_timeouts": []}
+                "chunk_budget_s": raw_chunk_budget,
+                "spec_budget_s": raw_spec_budget,
+                "chunks": [], "chunk_timeouts": [], "spec_timeouts": [],
+                "spec_failures": []}
 
     procs = []
     for i, chunk in enumerate(chunks):
@@ -122,8 +138,12 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
                 if any(f in unfinished for f in e["chunk"]):
                     print("CHUNK %d incomplete -- see %s/classify.log" % (e["i"], e["cdir"]))
             raise SystemExit("refusing to merge: %d spec(s) unfinished and no budgets set" % len(unfinished))
-        sb = spec_budget or chunk_budget
-        print("singleton retries: %d unfinished specs, %ds each, %d concurrent" % (len(unfinished), sb, jobs))
+        sb = (
+            spec_budget if raw_spec_budget is not None
+            else chunk_budget)
+        sb_label = "off" if sb is None else "%ds" % sb
+        print("singleton retries: %d unfinished specs, watchdog=%s, %d concurrent"
+              % (len(unfinished), sb_label, jobs))
         import concurrent.futures
 
         def _single(f):
@@ -144,6 +164,16 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
             for f, got in pool.map(_single, unfinished):   # threads only WAIT on subprocesses
                 if f in got:
                     results[f] = got[f]
+                elif sb is None:
+                    results[f] = {
+                        "verdict": "UNRESOLVED",
+                        "detail": (
+                            "singleton worker exited without a verdict; "
+                            "no time limit was active"),
+                        "time": 0.0,
+                    }
+                    manifest["spec_failures"].append(f)
+                    print("  %s -> UNRESOLVED (worker exited without verdict)" % f)
                 else:
                     results[f] = {"verdict": "TIMEOUT",
                                   "detail": "exceeded per-spec budget %ds (resumable)" % sb,
@@ -158,8 +188,14 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     doc = {"schema": "verdicts@v1", "results": results}
     db_schema.validate_verdicts(doc)
     json.dump(doc, open(out_json, "w"))
+    manifest["all_specs_accounted"] = True
+    manifest["operational_residual_count"] = (
+        len(manifest["spec_timeouts"]) + len(manifest["spec_failures"]))
+    manifest["resource_limits_are_scientifically_nonsemantic"] = True
+    manifest["whole_set_closure_eligible"] = not (
+        manifest["spec_timeouts"] or manifest["spec_failures"])
     json.dump(manifest, open(out_json + ".run.json", "w"), indent=1, sort_keys=True)
-    print("parallel classify COMPLETE: %d specs, %d chunks (jobs=%d), %d chunk-timeouts, %d TIMEOUT verdicts"
+    print("parallel classify ACCOUNTED: %d specs, %d chunks (jobs=%d), %d chunk-timeouts, %d TIMEOUT verdicts"
           % (len(specs), len(chunks), jobs, len(manifest["chunk_timeouts"]), len(manifest["spec_timeouts"])))
 
 

@@ -59,6 +59,18 @@ def main():
         {"certified": True, "trust": "witnessed",
          "replay": {"replayed": False}})
 
+    # Exhaustive accounting is necessary but not sufficient for scientific
+    # closure: a named timeout/capability wall remains an open obligation.
+    accounting_only = CA._summary([
+        {"unaccounted": 0, "deferred": 1},
+    ])
+    assert accounting_only["accounting_green"]
+    assert not accounting_only["audited_scope_complete"]
+    fully_closed = CA._summary([
+        {"unaccounted": 0, "deferred": 0},
+    ])
+    assert fully_closed["audited_scope_complete"]
+
     # A historical R-spine minted under the inverted relative R character is a
     # named remint obligation, never current equivalence or coverage evidence.
     # An entry also covered by a current F/R spine remains definitive.

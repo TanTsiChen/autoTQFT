@@ -483,32 +483,48 @@ fallback presolve passes, calibrated after `R7_029` passed 100,000 pops before i
 Each stopped prefix is still an exact replayable transformation; the pop count selects a
 reproducible proposal state, while the wall-clock limit remains only a host-protection backstop.
 Neither 120,000 nor any future calibration is a completeness bound, and any downstream miss must
-continue to a general exact route or remain explicitly unresolved.
+continue to a general exact route or remain explicitly unresolved. Setting either
+presolve limit to zero disables it; this changes proposer cost only.
 
 ## Exact-theory reference-machine pressure profile
 
 Exact-symbolic theory stations are designed under a soft 8 GiB physical-RAM reference profile.
-This is a pressure test for algorithm and object-lifetime quality, not a hard scientific gate:
+This is a diagnostic for algorithmic time/space complexity, representation,
+and object-lifetime quality. It is not an optimization objective or a hard
+scientific gate:
 
+- investigate asymptotic time and space, repeated work, and explosive branching before
+  treating high RSS as an isolated memory-management problem;
 - prefer Pareto improvements in wall time and peak RSS; do not accept a substantial stable
   slowdown for a small memory saving;
 - remove dense sparse-data encodings, repeated full systems, quadratic queues, and overlapping
   proposal/replay working sets before considering time-for-space exchanges;
 - use one exact worker and one within-worker thread as the baseline; admit additional ring
    processes only from measured per-worker-process-tree RSS and a host reserve;
-- target roughly 5.5--6 GiB for a large reference worker when practical, and record justified
-  exceptions with both time and memory;
+- leave measured host headroom when practical and record both time and memory;
+  no RSS band is an implementation target or acceptance condition;
 - keep operational watchdog limits host- and campaign-specific. A resource kill is a resumable
    verdict, never evidence about the mathematical claim. The portable watchdog uses a
    conservative sum of sampled RSS across the Julia worker and all observed Singular
    descendants; fork-shared pages may therefore be counted more than once. This deliberate
    host-protection bias is operational only, can be overridden or disabled for a governed
-   retry, and cannot narrow a theorem or turn a resource stop into a negative result.
+   retry, and cannot narrow a theorem or turn a resource stop into a negative result;
+- treat wall-clock limits the same way: a positive per-item limit is an optional
+  host-protection watchdog, while `--budget 0` disables it. A campaign may keep
+  isolation, resume, and exact admission without imposing an arbitrary deadline.
 
 `ops campaign resume` therefore accepts explicit budget, job-count, and memory-envelope
 overrides while preserving the same frozen code snapshot and run directory. Omitted flags inherit
-the registered values; `--mem-envelope-gb 0` disables the soft watchdog. This is an operational
-escalation mechanism for `MEM_BUDGET`, not a way to alter theorem scope or proof admission.
+the registered values; `--budget 0` disables the wall-clock limit and
+`--mem-envelope-gb 0` disables the soft memory watchdog. These are operational
+escalation mechanisms for `TIMEOUT_BUDGET` and `MEM_BUDGET`, not ways to alter
+theorem scope or proof admission.
+
+Observability must remain lower-order work. Resource watchdog samples update
+current and peak state in memory and persist only terminal summaries. The S2
+driver drains child output through a pipe and retains only a bounded diagnostic
+tail in memory. It does not persist algebraic inner-loop or per-sample RSS
+events.
 
 This numeric reference applies only to the theory-side exact-symbolic pipeline. Numerical
 realization tasks, including exact diagonalization and tensor networks, declare separate resource
@@ -571,17 +587,23 @@ The general rules:
    worker count; anything order-dependent is canonicalized before emission.
 8. **Boundary contracts.** Every parallel boundary passes schema validation, exactly like every
    serial one.
-9. **Stations are BORN parallel (and budgeted).** A new mechanical station that sweeps a corpus
-   (mint, certify, replay, classify, ...) is implemented against the committed budgeted driver
-   from its FIRST full run — per-item process isolation, per-item budgets, resume markers,
-   fragment sinks, single-writer merge. A bare serial sweep is permitted only as a smoke test
+9. **Stations are BORN parallel (with explicit resource policy).** A new
+   mechanical station that sweeps a corpus (mint, certify, replay, classify,
+   ...) is implemented against the committed campaign driver from its FIRST
+   full run — per-item process isolation, an explicit optional per-item
+   wall-clock limit, resume markers, fragment sinks, and single-writer merge.
+   A zero time limit means disabled, not ungoverned: process identity, host
+   safety, resume, and terminal accounting remain mandatory. A bare serial
+   sweep is permitted only as a smoke test
    on validation-scale inputs; launching one against a full corpus is a rule violation, not a
    shortcut. (Observed failure that fixed this rule: the first spine mint ran serial with no
-   budget and no resume marker, and one ring ground a single core for ~2h.) The construction
+   isolation, no progress visibility, and no resume marker, and one ring ground
+   a single core for about two hours.) The construction
    plan names each step's execution harness EXPLICITLY — "which driver" is part of the design,
    never an at-launch improvisation.
-9a. **Memory is a budgeted resource, exactly like wall-clock.** Each campaign class carries a
-   per-worker-process-tree RSS ENVELOPE from its own telemetry (p95 of recorded peaks); admission sets
+9a. **Memory is an explicit host-protection resource, like wall-clock.** During
+   algorithm-development pressure runs, each campaign class may carry a
+   per-worker-process-tree RSS envelope from its own telemetry; admission sets
    jobs = min(cpu rule, floor((total RAM - system reserve) / envelope)); workers get a GC
    heap-size hint; and the driver's WATCHDOG samples the aggregate RSS of each Julia worker
    and its exact-engine descendants -- a tree breaching its
@@ -589,11 +611,15 @@ The general rules:
    solo retry with the full-machine envelope), and a breached global available-memory floor
    PAUSES admission, never kills. Forced by the 2026-07-22 OOM crash that took the whole
    machine and every running campaign with it: a global catastrophe becomes a per-item named
-   verdict.
+   verdict. A zero envelope disables this soft diagnostic, particularly for
+   final validation, while ordinary host-safety controls and telemetry remain.
 9b. **A step "closes" at its QUANTIFIED claim, counted in the finest unit.** "29/30
    rings" hid 19.3% entry-level spine coverage (one ring held 81% of all entries). Progress
    accounting uses the deliverable's own quantifier -- entries, not containers -- and a step
    with ANY residue stays OPEN; residues move to named walls but never flip the step's state.
+   Accounting green is necessary but not sufficient: resource-stopped and other
+   named-deferred items remain scientific obligations, and whole-set closure requires
+   their count to be zero.
 10. **Campaign isolation.** Long-running campaigns launch from CODE SNAPSHOTS pinned to a commit
    (`git archive <sha>`), never from the mutable working tree — a multi-phase campaign's later
    phases start fresh processes that would otherwise load mid-edit code, silently mixing two code

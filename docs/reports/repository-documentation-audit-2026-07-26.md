@@ -70,6 +70,14 @@ uncontrolled workers, but it is not a theorem boundary or release condition.
 After rules and algorithms freeze, final clean-room regeneration and external
 validation normally relax or disable that envelope while retaining telemetry
 and host-safety controls. Numerical realization has separate resource profiles.
+No RSS band is an implementation target. Wall-clock limits are likewise
+optional operational watchdogs (`--budget 0` disables them); diagnostics must
+remain bounded rather than becoming a symbolic inner-loop I/O workload.
+
+Operational limits now have an explicit disabled state, and feasible
+resource-stopped work remains an active residual until solved. NO-LEAK green
+is documented as accounting completeness only; whole-set scientific closure
+requires zero named-deferred and resource residuals.
 
 ### Finite windows
 
@@ -200,7 +208,7 @@ independently generate internal construction edges before genesis.
 |---|---|---|
 | Kac finite source capture | 168/168 query records retained; all terminal; generator, execution/parser backend, query manifest, archive member, capture, and derived binding content-pinned | Kac capability exhaustion, exact S reconstruction, permission to redistribute the full capture, or three-source union closure |
 | Kac validation-derived layer | 168 linked entries; zero unresolved source records; exact-S reconstruction explicitly incomplete | Product-DB data or exact identity with an autoTQFT category |
-| KB coverage | 98/297 current spines; 199 R-spines quarantined; 387 definitive members + 4848 named-deferred + 325 unaccounted | Green release coverage |
+| KB coverage | 98/297 current spines; 199 R-spines quarantined; 387 definitive members + 4848 named-deferred + 325 unaccounted | Accounting green or scientific closure |
 | L0 | deterministic complete-run records through rank 7 | durable replayed subtree-cover certificates or rank 8–9 exhaustion |
 | Agent system | deterministic task execution/adjudication kernel and supervised verb kinds | strategic main-agent control or a justified permanent theory proposer |
 | External databases | all three local snapshots are content-pinned | online authenticity reconciliation, lossless all-row inventories, exact object entity resolution, or final one-by-one validation |

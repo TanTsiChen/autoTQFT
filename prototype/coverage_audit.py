@@ -1,11 +1,15 @@
-"""coverage_audit: the NO-LEAK invariant, mechanized (the lead's ruling, 2026-07-22).
+"""coverage_audit: the NO-LEAK accounting invariant, mechanized.
 
 EVERY tracked quantifier set must partition EXHAUSTIVELY into
     DEFINITIVE (verified at its rung, or refuted)  +  DEFERRED (a NAMED wall, per item)
 with ZERO items in any third state.  "Deferred" is legitimate (a wall waiting for a new
-algorithm/technique); "unaccounted" is a leak and FAILS the audit.  This is parallel rule 4
-(exactly-once partition) lifted to the PROJECT level: a step may not close, and the DONE gate
-may not pass, while this audit is red.  Run it after every harvest and before every closure.
+algorithm/technique); "unaccounted" is a leak and FAILS the audit.
+
+NO-LEAK GREEN is only an accounting statement. `audited_scope_complete`
+additionally requires zero deferred obligations in the sets actually listed by
+this report. It is still not a Track-T or whole-project completion claim. A
+resource exit may be named and therefore accounting-green, but it remains
+unfinished work. Run this after every checkpoint and before every closure.
 
 Usage: python3 coverage_audit.py [--json out.json]      exit 0 iff zero unaccounted anywhere
 Env: PROD_RUN (production run dir), S2_RESULTS (merged s2 results), defaults to committed
@@ -101,6 +105,22 @@ def _spine_coverage(entry_ids, spines):
         "rank8_tail": rank8_tail,
         "deferred": deferred,
         "unaccounted": uncovered - deferred,
+    }
+
+
+def _summary(sets):
+    """Separate exhaustive accounting from completion of the audited sets."""
+    leaks_total = sum(row["unaccounted"] for row in sets)
+    deferred_total = sum(row["deferred"] for row in sets)
+    accounting_green = leaks_total == 0
+    return {
+        # Backward-compatible alias for old dashboard/receipts. New closure
+        # code must read audited_scope_complete, never infer it from green.
+        "green": accounting_green,
+        "accounting_green": accounting_green,
+        "audited_scope_complete": accounting_green and deferred_total == 0,
+        "leaks_total": leaks_total,
+        "deferred_total": deferred_total,
     }
 
 
@@ -257,10 +277,15 @@ def audit():
                         [r["input"] for r in hx
                          if not _hex_admitted(r) and r.get("status") != "TIMEOUT_BUDGET"]))
 
-    leaks_total = sum(s["unaccounted"] for s in out)
-    doc = {"schema": "coverage-audit@v1", "green": leaks_total == 0,
-           "leaks_total": leaks_total, "sets": out,
-           "invariant": "every element is DEFINITIVE or NAMED-DEFERRED; a third state fails the audit"}
+    doc = {
+        "schema": "coverage-audit@v1",
+        **_summary(out),
+        "sets": out,
+        "invariant": (
+            "accounting_green means every element is DEFINITIVE or NAMED-DEFERRED; "
+            "audited_scope_complete additionally requires zero deferred "
+            "obligations in these listed sets and is not a whole-project claim"),
+    }
     return doc
 
 
@@ -273,5 +298,13 @@ if __name__ == "__main__":
                  ("(" + ", ".join(s["unaccounted_sample"]) + ")") if s["unaccounted"] else ""))
     if "--json" in sys.argv:
         json.dump(doc, open(sys.argv[sys.argv.index("--json") + 1], "w"), indent=1, sort_keys=True)
-    print("COVERAGE AUDIT:", "GREEN" if doc["green"] else "RED (%d leaks)" % doc["leaks_total"])
-    sys.exit(0 if doc["green"] else 1)
+    print(
+        "NO-LEAK ACCOUNTING:",
+        "GREEN" if doc["accounting_green"] else
+        "RED (%d leaks)" % doc["leaks_total"])
+    print(
+        "AUDITED COVERAGE SCOPE:",
+        "COMPLETE" if doc["audited_scope_complete"] else
+        "OPEN (%d deferred, %d unaccounted)" %
+        (doc["deferred_total"], doc["leaks_total"]))
+    sys.exit(0 if doc["accounting_green"] else 1)

@@ -147,14 +147,16 @@ to runtime, memory, throughput and implementation convenience. Performance is
 not a competing objective that can buy a weaker theorem, smaller search
 domain, incomplete source inventory or more optimistic label.
 
-For exact theory work, use an 8 GiB physical machine as a soft design-pressure
-profile: avoid duplicate representations, uncontrolled worker multiplication
-and avoidable asymptotic waste. It is not an admission rule or hard scientific
-constraint. A larger machine or slower exact route is acceptable when needed.
-Likewise, do not accept a material stable slowdown merely to save a small
-amount of memory; prefer measured Pareto improvements and record genuine
-trade-offs as optional resource profiles. Numerical realization work has its
-own dimension- and backend-dependent resource profiles.
+For exact theory work, use an 8 GiB physical machine as a soft diagnostic
+profile, not an optimization objective. It should trigger review of
+algorithmic time/space complexity first, alongside duplicate representations,
+object lifetimes, repeated work and uncontrolled worker multiplication. It is
+not an admission rule or hard scientific constraint, and "fits in 8 GiB" is
+not a success criterion. A larger machine or slower exact route is acceptable
+when needed. Likewise, do not accept a material stable slowdown merely to save
+a small amount of memory; prefer measured Pareto improvements and record
+genuine trade-offs as optional resource profiles. Numerical realization work
+has its own dimension- and backend-dependent resource profiles.
 
 This pressure profile belongs to algorithm development. After theory semantics
 and algorithms freeze, the final clean-room regeneration and three-external-DB
@@ -163,6 +165,18 @@ can focus on completing the strict validation rather than reopening
 nonessential memory optimization. Continue to record resource telemetry and
 protect host stability, but do not make the final validation wait for an
 arbitrary memory target.
+
+A finite timeout or memory envelope is an operational observation, not a
+complexity theorem. If the exact route remains computationally feasible, keep
+the item in the active residual set and change the algorithm, watchdog,
+hardware, or schedule. A whole-set result is not complete until that residual
+set is empty. “Named-deferred” prevents loss of an obligation; it does not
+convert the obligation into a scientific result.
+
+Instrumentation can itself dominate exact algebra. Do not turn symbolic
+inner-loop or frequent resource events into a local-file workload. Keep
+diagnostics bounded and use occasional direct inspection when a run genuinely
+stalls; observer-distorted timing is not algorithmic evidence.
 
 ## Preserve negative and incomplete results
 

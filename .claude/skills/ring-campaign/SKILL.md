@@ -34,9 +34,14 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
 - Intake is spec@v1 (partial layers OK: N-only / N+F / N+F+R). One in-process Julia run per
   ring: rung-0 gate → verify present layers → solve missing → certify → R4 → classify.
 - `--jobs 0` = auto. `--mem-envelope-gb` arms the rule-9a worker-process-tree RSS
-  watchdog (breach → honest MEM_BUDGET quarantine, not an OOM crash — set it; the OOM
-  catastrophe is why it exists). The portable aggregate is conservative for fork-shared
-  pages; it is a soft host-pressure control and can be explicitly raised or disabled.
+  watchdog (breach → honest MEM_BUDGET quarantine, not an OOM crash). Use it for an
+  intentional pressure profile; `0` disables it, especially during final validation.
+  The OOM catastrophe is why explicit host protection exists, not a reason to make one
+  envelope a scientific boundary. The portable aggregate is conservative for fork-shared
+  pages.
+- A positive `--budget` is also an operational watchdog and `--budget 0` disables it.
+  Any resource-stopped item remains in the active residual set; whole-set closure requires
+  zero residual.
 - In the manifest-bound C4 lane, `AUTOTQFT_C4_BOUNDED_STAGE_BUDGET` limits only the
   forked bounded Gröbner proposer. Expiry falls through to the general exact solver and has
   no scientific meaning. Do not describe this as a general per-stage budget.
@@ -44,7 +49,9 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
   prefix. The wall-clock presolve budget is only a host-protection backstop; neither stop is a
   mathematical bound or a negative result. The corrected C4 v2 manifest currently uses 120,000
   pops after `R7_029` passed 100,000 before reaching its exact fixpoint; this is a calibrated
-  operational value, never a permanent scientific cap.
+  operational value, never a permanent scientific cap. Zero disables the presolve
+  wall-clock or queue-pop control; a partial exact trace still falls through to the
+  complete solver.
 - C4 has 18 active targets plus six validity-bound invalidations. The formal frozen no-ingest
   campaign first produced 17 replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029`
   under the soft 8 GiB pressure envelope. A same-snapshot resume at 10 GiB reran only
@@ -79,14 +86,16 @@ python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
 ```
 
 - `--code` points at a CODE SNAPSHOT (rule 10: campaigns launch from a snapshot, never the
-  mutable working tree). Items are spec files for ring/hex, RING IDS for spine/edges.
+  mutable working tree). Governed positive-strata runs additionally bind each declared
+  spec hash. Items are spec files for ring/hex, RING IDS for spine/edges.
 - Per-item budget expiry appends a resumable TIMEOUT_BUDGET row; relaunch skips non-TIMEOUT
   keys. `WITNESS_DIR` passes through for witness emission.
 
 ## After any campaign
 
 1. `python3 prototype/coverage_audit.py` — a red audit blocks step closure (NO-LEAK rule);
-   its red list IS the todo inventory.
+   its red list IS the todo inventory. Green is only accounting completeness; named-deferred
+   or operational residuals still block scientific closure.
 2. Witness sweeps → the witness-replay skill.
 3. Update `tasks/` (ledger state + checkpoint): ledger updates go through
    `python3 scripts/task_ledger.py` ONLY (hand edits are hook-blocked). Reconcile

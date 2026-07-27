@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hermetic contract tests for the governed positive-strata barrier."""
 import json
+import copy
 import os
 import shutil
 import subprocess
@@ -31,6 +32,15 @@ assert manifest["source"]["data_tree"] == {
     "root_contract": "anyonwiki-data-root@v1",
     "sha256": "ef0313c722ea5db0d7224f3aaf8ca5d9a2d128731105947ed856b1aca0c32ded",
 }
+watchdogs_off = copy.deepcopy(manifest["execution"])
+watchdogs_off["budget_seconds"] = 0
+watchdogs_off["mem_envelope_gb"] = 0
+ps._validate_execution(watchdogs_off)
+bad_resource_policy = copy.deepcopy(watchdogs_off)
+bad_resource_policy["resource_policy"].pop("time_is_hard_constraint")
+reject(
+    lambda: ps._validate_execution(bad_resource_policy),
+    "scientifically non-semantic")
 
 # No external answer-key location or host thread setting reaches a governed child.
 poisoned = {

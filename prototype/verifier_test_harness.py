@@ -104,6 +104,8 @@ def _numeric_twist_fp(twists):
 
 def test_ring(record, time_budget=60):
     """Run our verifier on one DB ring and score it across dimensions vs the answer key."""
+    if time_budget < 0:
+        raise ValueError("time_budget must be nonnegative")
     spec = AW.to_based_ring_spec(record)
     expected = answer_key(record)
     ctx = mp.get_context("fork")
@@ -111,7 +113,7 @@ def test_ring(record, time_budget=60):
     p = ctx.Process(target=_resolve_child, args=(spec, q))
     t0 = time.time()
     p.start()
-    p.join(time_budget)
+    p.join(None if time_budget == 0 else time_budget)
     elapsed = time.time() - t0
     result = {"id": record["id"], "rank": record["rank"], "elapsed_s": round(elapsed, 1),
               "n_expected": len(expected)}

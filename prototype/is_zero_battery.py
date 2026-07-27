@@ -80,13 +80,15 @@ def _field_child(build_fn, gens, q):
 def cross_check_field(build_fn, budget=25, label="Field"):
     """Run a field-construction `build_fn(gens)` over FIELD_CASES in time-budgeted children; report
     BUILT(degree) / TIMEOUT / ERROR per case.  TIMEOUT is exactly the primitive-element blow-up a
-    compiled backend must eliminate."""
+    compiled backend must eliminate.  `budget=0` disables the diagnostic watchdog."""
+    if budget < 0:
+        raise ValueError("battery budget must be nonnegative")
     ctx = mp.get_context("fork")
     rows, n_built, n_to, n_err = [], 0, 0, 0
     for name, gens in FIELD_CASES:
         q = ctx.Queue()
         p = ctx.Process(target=_field_child, args=(build_fn, gens, q))
-        p.start(); p.join(budget)
+        p.start(); p.join(None if budget == 0 else budget)
         if p.is_alive():
             p.terminate(); p.join()
             rows.append((name, "TIMEOUT")); n_to += 1
@@ -102,13 +104,16 @@ def cross_check_field(build_fn, budget=25, label="Field"):
 
 def cross_check(is_zero_fn, budget=20, label="is_zero"):
     """Run `is_zero_fn` over the battery in time-budgeted children; return per-case verdicts and a
-    summary (n_ok / n_wrong / n_timeout / n_error)."""
+    summary (n_ok / n_wrong / n_timeout / n_error).  `budget=0` disables
+    the diagnostic watchdog."""
+    if budget < 0:
+        raise ValueError("battery budget must be nonnegative")
     ctx = mp.get_context("fork")
     rows, n_ok, n_wrong, n_to, n_err = [], 0, 0, 0, 0
     for name, expr, expected in BATTERY:
         q = ctx.Queue()
         p = ctx.Process(target=_child, args=(is_zero_fn, expr, q))
-        p.start(); p.join(budget)
+        p.start(); p.join(None if budget == 0 else budget)
         if p.is_alive():
             p.terminate(); p.join()
             rows.append((name, expected, "TIMEOUT")); n_to += 1

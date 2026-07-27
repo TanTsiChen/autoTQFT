@@ -9,6 +9,15 @@
   "threads_per_worker": 1,
   "mem_envelope_gb": 8,
   "ingest": false,
+  "resource_policy": {
+   "algorithmic_controls_are_proposer_only": true,
+   "closure_requires_zero_resource_exits": true,
+   "exact_fallback_required_after_miss": true,
+   "memory_is_hard_constraint": false,
+   "resource_exit": "UNRESOLVED",
+   "retry_may_raise_or_disable_limits": true,
+   "time_is_hard_constraint": false
+  },
   "algorithm": {
    "pentagon_engine": "singular",
    "pentagon_presolve": true,

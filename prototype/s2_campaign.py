@@ -1,6 +1,9 @@
-"""s2_campaign: the BUDGETED S2 certificate campaign driver (closes the registered debt: the
-serial s2_certify loop had no per-item budget, so one heavy strata ring stalled a whole campaign
-generation for hours).
+"""s2_campaign: the isolated, resumable S2 certificate campaign driver.
+
+The original serial s2_certify loop let one heavy strata ring stall a whole
+campaign for hours.  A positive per-item wall-clock limit provides an
+operational watchdog; ``--budget 0`` disables that limit without changing the
+scientific proposition or admission rule.
 
 General-parallelism-rules instantiation (docs/design/ring-pipeline.md):
   rule 3  process-per-ITEM isolation (Singular kernel per process; the budget grain IS the
@@ -12,9 +15,13 @@ General-parallelism-rules instantiation (docs/design/ring-pipeline.md):
   rule 10 campaign isolation: launch from a code snapshot; this driver takes --code so the
           julia it runs is the SNAPSHOT's, never the mutable working tree.
 
-Honest lanes: a budget expiry appends a TIMEOUT_BUDGET row (resumable -- rerun with a bigger
-budget; the resume scan treats operational exits and uncertified results as not-done). Resume:
-only items with a certified terminal row are skipped in the proof-bearing ring/hex modes.
+Honest lanes: a budget expiry appends a TIMEOUT_BUDGET row (resumable -- rerun
+with a bigger or disabled limit; the resume scan treats operational exits and
+uncertified results as not-done). Resume: only items with a certified terminal
+row are skipped in the proof-bearing ring/hex modes.
+
+Child output is drained through a pipe and retained only as a bounded in-memory
+error tail, so diagnostics do not create an unbounded memory or file-I/O load.
 
 Usage:
   python3 s2_campaign.py --mode ring|hex --results <results.jsonl> --code <snapshot-prototype-dir>
@@ -23,6 +30,7 @@ Env: JULIA_BIN, JULIA_VERIFY_PROJECT (the julia env), JULIA_DEPOT_PATH / JULIA_S
      WITNESS_DIR pass through to children.
 """
 import argparse
+import collections
 import concurrent.futures
 import hashlib
 import json
@@ -140,6 +148,43 @@ _MEM_KILLED = set()                                        # pids the watchdog t
 _PEAK_RSS_KB = {}                                          # sampled worker-tree peak, advisory only
 _LOCK = threading.Lock()
 _WATCHDOG_POLL_S = 5
+_OUTPUT_TAIL_CHARS = 2400
+
+
+class _OutputTail:
+    """Bounded diagnostic tail; scientific data never travels through stdout."""
+
+    def __init__(self, limit=_OUTPUT_TAIL_CHARS):
+        self.limit = limit
+        self.parts = collections.deque()
+        self.size = 0
+
+    def append(self, text):
+        if len(text) >= self.limit:
+            self.parts.clear()
+            self.parts.append(text[-self.limit:])
+            self.size = self.limit
+            return
+        self.parts.append(text)
+        self.size += len(text)
+        while self.size > self.limit and self.parts:
+            self.size -= len(self.parts.popleft())
+
+    def text(self):
+        return "".join(self.parts)[-self.limit:]
+
+
+def _drain_child_output(stream, tail):
+    try:
+        for line in stream:
+            tail.append(line)
+    finally:
+        stream.close()
+
+
+def _timeout_seconds(budget):
+    """Translate the CLI's zero sentinel to subprocess' unlimited timeout."""
+    return None if budget == 0 else budget
 
 
 def _avail_gb():
@@ -353,25 +398,31 @@ def run_item(
         cmd += [os.path.join(code, "jl", "s2_certify.jl"), mode, os.path.abspath(spec)]
     status = "OK"
     errtail = ""
-    out_s = err_s = ""
+    tail = _OutputTail()
     if admission is not None:
         admission.wait()                                   # rule 9a: global floor pauses admission
     proc = subprocess.Popen(cmd, cwd=code, env=env,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, bufsize=1)
+    reader = threading.Thread(
+        target=_drain_child_output,
+        args=(proc.stdout, tail),
+        daemon=True)
+    reader.start()
     with _LOCK:
         _CHILDREN[proc.pid] = key
     try:
-        out_s, err_s = proc.communicate(timeout=budget)
+        proc.wait(timeout=_timeout_seconds(budget))
         if proc.pid in _MEM_KILLED:
             status = "MEM_BUDGET"                          # rule 9a honest lane (resumable)
         elif proc.returncode != 0:
             status = "CHILD_ERROR"
-            errtail = (err_s or out_s or "")[-400:]        # the diagnosis must survive the child
     except subprocess.TimeoutExpired:
         _kill_process_tree(proc.pid)
-        out_s, err_s = proc.communicate()
+        proc.wait()
         status = "TIMEOUT_BUDGET"
     finally:
+        reader.join()
         with _LOCK:
             _CHILDREN.pop(proc.pid, None)
             peak_rss_kb = _PEAK_RSS_KB.pop(proc.pid, 0)
@@ -390,8 +441,7 @@ def run_item(
                 row_docs.append(row)
         os.unlink(frag)
     if status != "OK":
-        combined_tail = ((out_s or "")[-1200:] + "\n" + (err_s or "")[-1200:]).strip()
-        errtail = errtail or combined_tail
+        errtail = errtail or tail.text().strip()
         row = {_KEY[mode]: key, "kind": _TKIND[mode], "status": status,
                "budget_s": budget, "detail": errtail,
                "attempt_id": attempt_id, "attempt_status": status}
@@ -408,7 +458,8 @@ def run_item(
 
 
 def main():
-    ap = argparse.ArgumentParser(description="budgeted S2 certificate campaign driver")
+    ap = argparse.ArgumentParser(
+        description="isolated, resumable S2 certificate campaign driver")
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--mode", required=True, choices=["ring", "hex", "spine", "edges"],
                     help="ring|hex drive s2_certify on spec files; spine|edges drive "
@@ -416,7 +467,9 @@ def main():
     ap.add_argument("--results", required=True, help="campaign results.jsonl (single-writer: this driver)")
     ap.add_argument("--code", required=True, help="code SNAPSHOT prototype dir (rule 10: never the working tree)")
     ap.add_argument("--jobs", type=int, default=0, help="0 = mechanical default min(cpu-2, n_items)")
-    ap.add_argument("--budget", type=int, default=1800, help="per-item wall-clock budget, seconds")
+    ap.add_argument(
+        "--budget", type=int, default=1800,
+        help="per-item wall-clock limit in seconds; 0 disables the limit")
     ap.add_argument("--mem-envelope-gb", type=float, default=0,
                     help="rule 9a per-child peak-RSS ceiling; breach -> MEM_BUDGET row (0 = off)")
     ap.add_argument("--mem-floor-gb", type=float, default=0,
@@ -430,8 +483,8 @@ def main():
     args = ap.parse_args()
     if args.jobs < 0:
         ap.error("--jobs must be nonnegative")
-    if args.budget <= 0:
-        ap.error("--budget must be positive")
+    if args.budget < 0:
+        ap.error("--budget must be nonnegative")
     if (
         not math.isfinite(args.mem_envelope_gb) or args.mem_envelope_gb < 0 or
         not math.isfinite(args.mem_floor_gb) or args.mem_floor_gb < 0
@@ -489,8 +542,9 @@ def main():
             "mem_envelope_gb": args.mem_envelope_gb,
             "threads_per_worker": 1,
         }
-    print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%ds code=%s"
-          % (args.mode, len(todo), len(specs) - len(todo), jobs, args.budget, args.code))
+    budget_label = "%ds" % args.budget if args.budget else "off"
+    print("s2_campaign %s: %d items (%d already done), jobs=%d budget=%s code=%s"
+          % (args.mode, len(todo), len(specs) - len(todo), jobs, budget_label, args.code))
     sys.stdout.flush()
     counts = {}
     t0 = time.time()

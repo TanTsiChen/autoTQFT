@@ -83,20 +83,28 @@ sparsely.
 
 ## Theory reference-machine pressure profile
 
-Future exact-symbolic theory design uses a physical 8 GiB RAM machine as a soft reference profile.
-This applies to ring enumeration, pentagon/hexagon algebra, gauge/stratum work, witness emission,
-and independent replay.
+Future exact-symbolic theory design uses a physical 8 GiB RAM machine as a soft
+diagnostic profile. This applies to ring enumeration, pentagon/hexagon algebra,
+gauge/stratum work, witness emission, and independent replay.
 
-- It is a design-pressure tool, not a theorem-admission rule or an absolute hard constraint.
+- It is a design diagnostic, not an optimization target, theorem-admission
+  rule, or absolute hard constraint.
 - A single exact worker is the baseline. C4 pins one Julia thread and one BLAS/OpenMP thread;
   ring-level parallelism is process-level and admitted from measured memory.
-- The practical target for a large worker is roughly 5.5--6 GiB peak RSS, leaving operating-system
-  and runtime margin. A justified exception may exceed this; it must report both time and memory.
-- Optimization should remove duplicate live representations and superlinear data structures before
-  considering a time-for-space exchange.
+- Leave operating-system and runtime headroom when practical, but no RSS band
+  is an implementation target or acceptance condition.
+- Review asymptotic time and space, repeated work, and explosive branching
+  before treating peak RSS as an isolated memory-management problem.
+- Optimization should remove duplicate live representations and superlinear
+  data structures before considering a time-for-space exchange; do not accept
+  a material stable slowdown merely to save a small amount of memory.
 - Campaign watchdog envelopes remain host-specific operational limits. They are not scientific
-  thresholds and need not equal the 8 GiB design reference.
-
+  thresholds and need not equal the 8 GiB design reference. Every watchdog has
+  an explicit disabled state; a feasible resource-stopped item remains open,
+  and whole-set closure requires zero operational residual.
+- Algebraic diagnostics must remain lower-order work: avoid persistent
+  inner-loop or frequent resource-event streams, keep diagnostic state bounded,
+  and inspect a genuinely stalled process only as needed.
 The 8 GiB figure does **not** apply to the numerical/realization side. Exact diagonalization and
 tensor-network tasks have resource models set by Hilbert-space dimension, sparsity, target
 eigenpairs, bond dimension, precision, and accelerator backend. They require their own declared
@@ -447,7 +455,8 @@ The following changes preserve or strengthen the proof boundary:
   independent replay remain mandatory.
 - Presolve uses deterministic iteration, an occurrence index, a head-index queue, direct sparse
   input, and a replayable Laurent elimination trace. The campaign pins initial and fallback
-  queue-pop counts for a reproducible exact prefix; wall time is only an operational backstop.
+  queue-pop counts for a reproducible exact prefix; wall time is only an operational
+  backstop, and zero disables either control.
 - C4 is certificate-first, but the final witness path retains an unbounded exact fallback.
   Bounded misses fall through; an outer resource stop remains `TIMEOUT_BUDGET` or `UNRESOLVED`.
 - Large systems use deterministic term-count windows for candidate discovery; smaller systems use
@@ -729,6 +738,7 @@ The corrected manifest now calibrates both presolve queue-pop budgets to 120,000
 case passed 100,000 pops before reaching its 851-elimination fixpoint. The number is operational:
 every prefix is exact and replayable, a stopped prefix must fall through to another exact route
 or remain unresolved, and neither 120,000 nor any future calibration is a theorem boundary.
+Zero disables the queue-pop or wall-clock control for an unbounded presolve attempt.
 
 The frozen replacement campaign supplied the required common-snapshot evidence. Its 8 GiB pass
 completed 17 targets but stopped `R7_029` at a measured 8.132 GiB with `MEM_BUDGET`; no

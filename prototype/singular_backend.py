@@ -87,9 +87,18 @@ def _poly_over_K(p, gens, K, a="a"):
     return "+".join(terms) if terms else "0"
 
 
-def _run(script, timeout=180):
+def _timeout_seconds(timeout):
+    if timeout is None or timeout == 0:
+        return None
+    if timeout < 0:
+        raise ValueError("Singular timeout must be nonnegative or None")
+    return timeout
+
+
+def _run(script, timeout=0):
     out = subprocess.run([_SINGULAR, "-q"], input=script,
-                         capture_output=True, text=True, timeout=timeout)
+                         capture_output=True, text=True,
+                         timeout=_timeout_seconds(timeout))
     vals = {}
     for line in out.stdout.splitlines():
         tok = line.split()
@@ -98,7 +107,7 @@ def _run(script, timeout=180):
     return vals, out.stdout
 
 
-def lex_groebner(polys, gens, timeout=180):
+def lex_groebner(polys, gens, timeout=0):
     """The LEX Groebner basis of <polys> in Q[gens] via Singular `stdfglm` (compute a fast
     degrevlex basis, then FGLM-convert to lex).  Singular's compiled Buchberger handles the
     tens-of-variables pentagon/hexagon systems in seconds where sympy.groebner's pure-Python lex
@@ -123,7 +132,8 @@ def lex_groebner(polys, gens, timeout=180):
              "exit;"]
     try:
         out = subprocess.run([_SINGULAR, "-q"], input=" ".join(lines),
-                             capture_output=True, text=True, timeout=timeout)
+                             capture_output=True, text=True,
+                             timeout=_timeout_seconds(timeout))
     except subprocess.TimeoutExpired:
         return {"available": True, "supported": False, "reason": "Singular stdfglm timed out"}
     dim, basis, collecting = None, [], False
@@ -141,7 +151,7 @@ def lex_groebner(polys, gens, timeout=180):
     return {"available": True, "supported": True, "dim": dim, "basis": basis}
 
 
-def zero_dimensional_count(polys, gens, nondeg=None):
+def zero_dimensional_count(polys, gens, nondeg=None, timeout=0):
     """Krull dimension of the ideal <polys> in Q[gens], and -- if 0-dimensional --
     both `vdim` (the Q-vector-space dimension: solution count WITH multiplicity over
     Q-bar) and `vdim_radical` (the vdim of the radical: the number of DISTINCT
@@ -188,6 +198,14 @@ def zero_dimensional_count(polys, gens, nondeg=None):
         lines += ["I=sat(I, ideal(%s))[1];" % prod]
     lines += ['ideal G=std(I);', '"DIM",dim(G);',
               'if(dim(G)==0){"VDIM",vdim(G); "VDIMRAD",vdim(std(radical(I)));}', "exit;"]
-    vals, _out = _run(" ".join(lines))
+    try:
+        vals, _out = _run(" ".join(lines), timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {
+            "available": True,
+            "supported": False,
+            "reason": "Singular exact count exceeded an operational watchdog; "
+                      "rerun with a raised limit or timeout=0",
+        }
     return {"available": True, "supported": True, "dim": vals.get("DIM"),
             "vdim": vals.get("VDIM"), "vdim_radical": vals.get("VDIMRAD")}

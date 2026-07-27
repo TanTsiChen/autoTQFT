@@ -213,12 +213,16 @@ For repository changes, run:
 ./scripts/prepush_suites.sh
 ```
 
-`"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is a broader closure audit:
+`"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is a broader repository
+conformance audit:
 it includes
 `coverage_audit.py`. During an honestly incomplete theory stage that audit may
 be red by design. A red coverage audit is not an installation failure, and it
 must not be hidden or weakened to manufacture a green result. Consult the
 roadmap for the current named gaps.
+Conversely, accounting green only proves that every item is either definitive
+or named-deferred. It is necessary for closure, but scientific completion also
+requires the deferred count for the quantified claim to be zero.
 
 ## Scientific run modes
 
@@ -244,12 +248,24 @@ receive external database locations. Campaign-specific commands, input
 partitions, budgets, resume rules, and harvest barriers belong to the campaign
 manifest and its driver rather than this generic runbook.
 
-The theory-side 8 GiB reference is a soft algorithm and object-lifetime
-pressure test. Scientific correctness, completeness, accuracy, and rigor
+A positive `--budget` is a per-item operational wall-clock limit.
+`--budget 0` disables it; this does not change the mathematical proposition,
+certificate replay, or admission rule. A timeout is always resumable unresolved
+work; a feasible item remains in the residual set until it is computed or
+settled by a different exact proof. Whole-set closure requires that resource
+residual to be empty. The S2 driver retains only a bounded diagnostic output
+tail in memory and persists terminal result rows rather than turning algebraic
+inner loops into file-I/O workloads.
+
+The theory-side 8 GiB reference is a soft diagnostic, not an optimization
+target. It should expose avoidable algorithmic time/space complexity, repeated
+work, representation waste, object-lifetime problems, and uncontrolled
+parallelism. Scientific correctness, completeness, accuracy, and rigor
 strictly dominate memory and runtime. If a sound complete calculation exceeds
 the reference machine, report the operational outcome and change the
 algorithm, budget, or hardware; do not narrow the proposition or evidence
-threshold. During final external-database validation the soft memory envelope
+threshold, and do not accept a poor time-for-space trade merely to fit the
+reference. During final external-database validation the soft memory envelope
 may be relaxed so validation can finish without turning memory optimization
 into a competing objective.
 
@@ -274,6 +290,13 @@ source-capture-to-validation derivation. It does not prove that the downloaded
 online bytes are authentic or current, that every source record has been
 inventoried, or that cross-source duplicates have been resolved. Those are
 separate external-union obligations.
+
+Kac source capture is protocol-framed: the driver waits for Kac's actual
+interactive response boundary rather than treating a quiet interval as
+completion. `KAC_COMMAND_WATCHDOG_SECONDS` is an optional transport watchdog;
+it defaults to `0` (disabled). A positive value is operational only, and any
+expiry rejects the entire observation rather than admitting a truncated source
+record.
 
 External data is an answer key for validation, not an input to the blind
 product database. autoTQFT may complete missing topological fields in order to
@@ -335,10 +358,12 @@ Treat outcomes according to their layer:
 - `TIMEOUT`, memory termination, native-process failure, and `UNRESOLVED` are
   operational outcomes, never refutations;
 - a failed exact checker is meaningful only within that checker's declared
-  input and proposition contract; and
+  input and proposition contract;
 - a red coverage audit records incomplete accounting and blocks closure. It
   does not imply that an already replayed positive or negative theorem is
-  false.
+  false; and
+- a green coverage audit records complete accounting, not scientific
+  completion, while any named-deferred item remains.
 
 Do not change manifests, source hashes, mathematical scope, or evidence
 thresholds to make an environment or campaign pass.

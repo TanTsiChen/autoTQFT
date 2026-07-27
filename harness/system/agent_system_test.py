@@ -21,7 +21,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from agent_system import AgentSystem, _REPO_CODE                     # noqa: E402
+from agent_system import AgentSystem, _REPO_CODE, _timeout_seconds  # noqa: E402
 
 
 def build_root(tmp):
@@ -56,6 +56,15 @@ def fake_output(tmp, name, text):
 
 
 def main():
+    assert _timeout_seconds(0) is None
+    assert _timeout_seconds(17) == 17
+    try:
+        _timeout_seconds(-1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("negative agent watchdog was accepted")
+
     tmp = tempfile.mkdtemp(prefix="agent_system_test_")
     root = build_root(tmp)
     s = AgentSystem(root=root, work=os.path.join(tmp, "work"))
@@ -77,8 +86,9 @@ def main():
     print("retry wave: explicit soft-memory override propagated and recorded")
     resume_probe._exec_retry_wave(
         {}, {"params": {
-            "campaign": "c-memory", "budget": 14400, "jobs": 0}}, 30)
+            "campaign": "c-memory", "budget": 14400, "jobs": 0}}, 0)
     assert resume_call["args"][-2:] == ("--jobs", "0")
+    assert resume_call["kwargs"]["timeout"] is None
     print("retry wave: explicit invalid jobs value reaches the validating ops verb")
     directive = 'exec: {"kind": "propose-lattice-model", "params": {"target": "t"}}'
 
@@ -228,22 +238,42 @@ def main():
     assert r["verdict"] == "REJECTED_CONTRACT" and "machine-local" in r["detail"], r
     print("leak guard: machine-local path in artifact -> REJECTED_CONTRACT")
 
-    harv = 'exec: {"kind": "harvest-validate", "params": {"campaign": "c-test"}}'
-    ledger(root, "add", "HV1", "harvest after c-test", "--note", harv)
+    strict_harv = (
+        'exec: {"kind": "harvest-validate", '
+        '"params": {"campaign": "c-test"}}')
+    partial_harv = (
+        'exec: {"kind": "harvest-validate", '
+        '"params": {"campaign": "c-test", '
+        '"allow_partial_checkpoint": true}}')
     os.makedirs(os.path.join(root, "prototype"), exist_ok=True)
     open(os.path.join(root, "prototype", "coverage_audit.py"), "w").write(
         "import json,sys\n"
-        "json.dump({'green': True, 'leaks_total': 0}, open(sys.argv[2], 'w'))\n")
+        "json.dump({'green': True, 'accounting_green': True, "
+        "'audited_scope_complete': False, 'leaks_total': 0, "
+        "'deferred_total': 1}, open(sys.argv[2], 'w'))\n")
     os.makedirs(os.path.join(root, "kb"), exist_ok=True)
     with open(os.path.join(root, "kb", "events.jsonl"), "w") as fh:
         # seq 2 SHARED by two lines: the legal intent+commit pair shape
         fh.write('{"seq": 1}\n{"seq": 2}\n{"seq": 2}\n{"seq": 3}\n')
+    ledger(root, "add", "HV0", "strict closure with residual", "--note",
+           strict_harv)
+    r = s.step(backend="fake", task_id="HV0")
+    assert r["verdict"] == "REJECTED_CONTRACT"
+    assert "operational residual" in r["detail"], r
+    print("harvest-validate: strict closure rejects a TIMEOUT residual")
+
+    ledger(root, "add", "HV1", "partial checkpoint after c-test", "--note",
+           partial_harv)
     r = s.step(backend="fake", task_id="HV1")
     assert r["verdict"] == "ACCEPTED", r
     doc = json.load(open(os.path.join(root, r["artifact"])))
-    assert doc["coverage_green"] and doc["events"] == {"count": 3, "contiguous": True}
+    assert doc["coverage_accounting_green"]
+    assert doc["validation_scope"] == "partial_checkpoint"
+    assert doc["coverage_audited_scope_complete"] is False
+    assert doc["whole_set_closure_eligible"] is False
+    assert doc["events"] == {"count": 3, "contiguous": True}
     assert doc["quarantine_remaining"] == {"TIMEOUT_BUDGET": 1}, doc
-    print("harvest-validate: green audit + paired-seq events accepted + tally")
+    print("harvest-validate: explicit partial checkpoint accepted without closure")
 
     import tempfile as _tf
     p_mono = os.path.join(tmp, "events_mono.jsonl")
@@ -251,7 +281,8 @@ def main():
     assert AgentSystem._events_contiguous(p_mono)[1] is False, "monotonicity must fail"
     print("harvest-validate: seq regression (1,3,2) rejected")
 
-    ledger(root, "add", "HV2", "harvest with broken event log", "--note", harv)
+    ledger(root, "add", "HV2", "harvest with broken event log", "--note",
+           partial_harv)
     with open(os.path.join(root, "kb", "events.jsonl"), "a") as fh:
         fh.write('{"seq": 5}\n')                           # gap: 3 -> 5
     r = s.step(backend="fake", task_id="HV2")

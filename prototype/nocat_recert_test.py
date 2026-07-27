@@ -1,5 +1,6 @@
 """Whole-set barrier regression for the two-phase C4 NOCAT re-certification campaign."""
 import hashlib
+import copy
 import json
 import os
 import tempfile
@@ -38,6 +39,7 @@ def main():
                 "budget_seconds": 60, "jobs": 1,
                 "threads_per_worker": 1,
                 "mem_envelope_gb": 1, "ingest": False,
+                "resource_policy": dict(NR.RESOURCE_POLICY),
                 "algorithm": {
                     "pentagon_engine": "singular",
                     "pentagon_presolve": True,
@@ -78,6 +80,22 @@ def main():
             manifest_path, specdir, kb_dir=test_kb, repo=td) == [
             os.path.join(specdir, spec_name)
         ]
+        watchdogs_off = copy.deepcopy(manifest)
+        watchdogs_off["execution"]["budget_seconds"] = 0
+        watchdogs_off["execution"]["mem_envelope_gb"] = 0
+        watchdogs_off["execution"]["algorithm"][
+            "presolve_budget_seconds"] = 0
+        watchdogs_off["execution"]["algorithm"]["presolve_max_pops"] = 0
+        watchdogs_off["execution"]["algorithm"][
+            "presolve_fallback_max_pops"] = 0
+        watchdogs_off["execution"]["algorithm"][
+            "c4_bounded_stage_budget_seconds"] = 0
+        _write(manifest_path, watchdogs_off)
+        assert NR.resolve_specs(
+            manifest_path, specdir, kb_dir=test_kb, repo=td) == [
+            os.path.join(specdir, spec_name)
+        ]
+        _write(manifest_path, manifest)
         spec["F"] = {"1|1|1|1|1|1": {"rat": [1, 1]}}
         _write(os.path.join(specdir, spec_name), spec)
         try:

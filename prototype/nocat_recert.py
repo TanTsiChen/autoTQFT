@@ -8,6 +8,7 @@ import argparse
 import glob
 import hashlib
 import json
+import math
 import os
 import re
 
@@ -31,6 +32,15 @@ ALGORITHM_KEYS = {
     "c4_unbounded_fallback", "c4_toric_full_determinant",
     "c4_toric_max_branch_variables",
     "stop_after_fusion_counterexample",
+}
+RESOURCE_POLICY = {
+    "time_is_hard_constraint": False,
+    "memory_is_hard_constraint": False,
+    "resource_exit": "UNRESOLVED",
+    "retry_may_raise_or_disable_limits": True,
+    "closure_requires_zero_resource_exits": True,
+    "algorithmic_controls_are_proposer_only": True,
+    "exact_fallback_required_after_miss": True,
 }
 
 
@@ -63,13 +73,13 @@ def _validate_algorithm(execution):
             alg["presolve_m1_units"] is not True or
             not isinstance(alg["presolve_budget_seconds"], int) or
             isinstance(alg["presolve_budget_seconds"], bool) or
-            alg["presolve_budget_seconds"] <= 0 or
+            alg["presolve_budget_seconds"] < 0 or
             not isinstance(alg["presolve_max_pops"], int) or
             isinstance(alg["presolve_max_pops"], bool) or
-            alg["presolve_max_pops"] <= 0 or
+            alg["presolve_max_pops"] < 0 or
             not isinstance(alg["presolve_fallback_max_pops"], int) or
             isinstance(alg["presolve_fallback_max_pops"], bool) or
-            alg["presolve_fallback_max_pops"] <= 0 or
+            alg["presolve_fallback_max_pops"] < 0 or
             alg["c4_certificate_first"] is not True or
             alg["c4_gauge_basis"] != "cost_aware" or
             alg["c4_candidate_search"] != "adaptive_term_count" or
@@ -82,7 +92,7 @@ def _validate_algorithm(execution):
             alg["c4_bounded_gb"] != "std" or
             not isinstance(alg["c4_bounded_stage_budget_seconds"], int) or
             isinstance(alg["c4_bounded_stage_budget_seconds"], bool) or
-            alg["c4_bounded_stage_budget_seconds"] <= 0 or
+            alg["c4_bounded_stage_budget_seconds"] < 0 or
             not _positive_ladder(alg["c4_slice_degree_bounds"]) or
             not _positive_ladder(alg["c4_strata_degree_bounds"]) or
             alg["c4_strata_gauge"] != "m1_basis" or
@@ -109,12 +119,17 @@ def load_manifest(path, kb_dir=None, repo=None):
     if doc.get("schema") != SCHEMA or doc.get("ruleset") != kb_ingest.RULESET:
         raise ValueError("manifest schema or target ruleset is not current")
     execution = doc.get("execution", {})
+    budget = execution.get("budget_seconds")
+    memory = execution.get("mem_envelope_gb")
     if (execution.get("jobs") != 1 or execution.get("threads_per_worker") != 1 or
             execution.get("ingest") is not False or
-            execution.get("budget_seconds", 0) <= 0 or
-            execution.get("mem_envelope_gb", 0) <= 0):
-        raise ValueError("manifest must specify a single-threaded, serial, budgeted, "
-                         "no-ingest compute phase")
+            not isinstance(budget, int) or isinstance(budget, bool) or budget < 0 or
+            not isinstance(memory, (int, float)) or isinstance(memory, bool) or
+            not math.isfinite(memory) or memory < 0):
+        raise ValueError("manifest must specify a single-threaded, serial, no-ingest "
+                         "compute phase with nonnegative, disable-able watchdogs")
+    if execution.get("resource_policy") != RESOURCE_POLICY:
+        raise ValueError("manifest must declare resource limits scientifically non-semantic")
     _validate_algorithm(execution)
     rows = doc.get("rings", [])
     invalidated = doc.get("invalidated_targets")

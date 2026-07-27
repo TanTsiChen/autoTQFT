@@ -1,9 +1,8 @@
-"""s2_harvest: campaign-generation harvest -- results + witness-replay rows + the generation
-manifest -> ONE canonical fixture, with the COVERAGE CHECK as a hard gate (partition rule 4:
-every target exactly once; overlap or missing coverage is a refusal, never a warning).
+"""Legacy S2 campaign accounting checkpoint.
 
-Usage: python3 s2_harvest.py <results.jsonl> <replay.jsonl|-> <gen_manifest.json>
-                             <ring_spec_dir> <hex_spec_dir> <out_fixture.json>
+This writer records an exact target partition and operational residuals.  It is
+not a scientific closure gate: the governed positive-strata replacement binds
+the frozen snapshot, exact witness set, and independent replay one-for-one.
 """
 import glob
 import json
@@ -27,9 +26,16 @@ def main(results, replay, manifest, ringdir, hexdir, out):
     skeys, hkeys = [r["ring"] for r in strata], [r["input"] for r in hexr]
     if len(skeys) != len(set(skeys)) or len(hkeys) != len(set(hkeys)):
         raise SystemExit("HARVEST REFUSED: duplicate result rows (overlap)")
-    if set(ring_targets) - set(skeys) or set(hex_targets) - set(hkeys):
-        raise SystemExit("HARVEST REFUSED: missing coverage: %s %s"
-                         % (sorted(set(ring_targets) - set(skeys)), sorted(set(hex_targets) - set(hkeys))))
+    ring_missing = set(ring_targets) - set(skeys)
+    ring_extra = set(skeys) - set(ring_targets)
+    hex_missing = set(hex_targets) - set(hkeys)
+    hex_extra = set(hkeys) - set(hex_targets)
+    if ring_missing or ring_extra or hex_missing or hex_extra:
+        raise SystemExit(
+            "CHECKPOINT REFUSED: target partition mismatch: "
+            "ring_missing=%s ring_extra=%s hex_missing=%s hex_extra=%s" %
+            (sorted(ring_missing), sorted(ring_extra),
+             sorted(hex_missing), sorted(hex_extra)))
 
     def outcome(r):
         if r.get("status") == "TIMEOUT_BUDGET":
@@ -40,8 +46,18 @@ def main(results, replay, manifest, ringdir, hexdir, out):
 
     rep = _rows(replay)
     rep_ok = sum(1 for r in rep if r.get("replayed"))
+    residual_count = (
+        sum(outcome(row) != "certified" for row in strata) +
+        sum(outcome(row) != "certified" for row in hexr) +
+        (len(rep) - rep_ok))
     doc = {
         "schema": "s2-campaign-harvest@v1",
+        "artifact_role": "legacy_accounting_checkpoint",
+        "scientific_complete": False,
+        "scientific_complete_reason": (
+            "this legacy writer does not bind the expected witness set and "
+            "cannot support whole-set admission"),
+        "operational_residual_count": residual_count,
         "generation": json.load(open(manifest)),
         "coverage": {"strata": "%d/%d exactly-once" % (len(strata), len(ring_targets)),
                      "hex": "%d/%d exactly-once" % (len(hexr), len(hex_targets))},
@@ -74,7 +90,7 @@ def main(results, replay, manifest, ringdir, hexdir, out):
             with tarfile.open(os.path.join(dst, "witnesses.tar.gz"), "w:gz") as tf:
                 tf.add(wdir, arcname="witnesses")
         print("archived campaign evidence ->", dst)
-    print("harvest ->", out)
+    print("legacy accounting checkpoint ->", out)
     print(json.dumps({k: doc[k] for k in ("coverage",)}, sort_keys=True))
     print("strata:", doc["strata"]["outcomes"], " hex:", doc["hex"]["outcomes"],
           " replay:", "%d/%d" % (rep_ok, len(rep)))

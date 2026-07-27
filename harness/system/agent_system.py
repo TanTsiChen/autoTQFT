@@ -15,14 +15,18 @@ declare a `ready` predicate: a not-yet-ready task (campaign still live) is a VIS
 WAITING skip at scheduling time -- no lease, no ledger churn, no attempt burned; `loop`
 in poll mode sleeps and re-checks until the queue truly drains.  This mechanizes the
 campaign lifecycle: retry-wave (campaign resume at escalated budget) -> harvest-validate
-(coverage audit green + event-log contiguity) -> claims-audit (session kind), chained by
+(default whole-set scope requires accounting green, zero deferred/quarantine,
+and event-log contiguity; explicit partial checkpoints are non-closure) ->
+claims-audit (session kind), chained by
 ordinary ledger depends_on.  The KB COMMIT stays OUTSIDE the loop: publication is not the
 loop's authority.
 
 Supervision (increment 2): every attempt takes a LEASE (in_progress + a lease note);
 stale leases are reclaimed, never silently stolen; a kind's attempt budget exhausting
 escalates the task to `blocked` with a HUMAN-GATE note -- the async human-gate queue in
-its minimal form (`gate()` lists it; the loop never blocks on a human).  `loop()` runs
+its minimal form (`gate()` lists it; the loop never blocks on a human). This
+operational pause never retires a feasible scientific obligation or supports a
+terminal scientific verdict. `loop()` runs
 steps until NOOP, an attempt ceiling, or a consecutively-failing backend.
 
 Executor backends are zero-trust plumbing (the CAS-backend pattern): claude-cli (tool
@@ -76,8 +80,9 @@ def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
     model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if model:
         cmd += ["--model", model]
-    r = subprocess.run(cmd, input=task_prompt, capture_output=True, text=True,
-                       timeout=budget_s, cwd=cwd)
+    r = subprocess.run(
+        cmd, input=task_prompt, capture_output=True, text=True,
+        timeout=_timeout_seconds(budget_s), cwd=cwd)
     if r.returncode != 0:
         raise RunnerError("claude-cli exit %d: %s" % (r.returncode,
                                                       (r.stderr or "").strip()[-400:]))
@@ -103,7 +108,8 @@ def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None)
     if key:
         req.add_header("Authorization", "Bearer " + key)
     try:
-        with urllib.request.urlopen(req, timeout=budget_s) as resp:
+        with urllib.request.urlopen(
+                req, timeout=_timeout_seconds(budget_s)) as resp:
             doc = json.load(resp)
     except Exception as e:                                             # noqa: BLE001
         raise RunnerError("openai-compat request failed: %s" % str(e)[:400])
@@ -118,6 +124,12 @@ BACKENDS = {"fake": _run_fake, "claude-cli": _run_claude_cli,
 
 
 # ---------------------------------------------------------------- helpers
+
+def _timeout_seconds(budget_s):
+    """Zero disables an operational agent/verb watchdog."""
+    if budget_s < 0:
+        raise ValueError("agent budget must be nonnegative")
+    return None if budget_s == 0 else budget_s
 
 def _sha256(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
@@ -424,7 +436,7 @@ class AgentSystem:
             args += [
                 "--mem-envelope-gb",
                 str(params["mem_envelope_gb"])]
-        r = self._ops(*args, timeout=budget_s)
+        r = self._ops(*args, timeout=_timeout_seconds(budget_s))
         out = (r.stdout or "") + (r.stderr or "")
         if r.returncode != 0:
             raise RunnerError("campaign resume failed: %s" % out.strip()[-400:])
@@ -465,11 +477,15 @@ class AgentSystem:
     def _exec_harvest_validate(self, task, directive, budget_s):
         params = directive.get("params", {})
         cid = params.get("campaign", "")
+        allow_partial = params.get("allow_partial_checkpoint", False)
+        if not isinstance(allow_partial, bool):
+            raise ValueError("allow_partial_checkpoint must be Boolean")
         out_json = os.path.join(self.work, "harvest_audit_%s.json" % task["task"])
         r = subprocess.run([sys.executable,
                             self._p("prototype", "coverage_audit.py"),
                             "--json", out_json],
-                           capture_output=True, text=True, timeout=budget_s,
+                           capture_output=True, text=True,
+                           timeout=_timeout_seconds(budget_s),
                            cwd=self.root)
         if r.returncode != 0 and not os.path.exists(out_json):
             raise RunnerError("coverage_audit did not run: %s"
@@ -484,18 +500,47 @@ class AgentSystem:
                 row = json.loads(line)
                 key = row.get("reason", "?")
                 quarantine[key] = quarantine.get(key, 0) + 1
+        accounting_green = bool(
+            audit.get("accounting_green", audit.get("green")))
+        audited_scope_complete = bool(
+            audit.get("audited_scope_complete", False))
+        residual_count = sum(quarantine.values())
         doc = {"kind": "harvest-validate", "campaign": cid,
-               "coverage_green": bool(audit.get("green")),
+               "validation_scope": (
+                   "partial_checkpoint" if allow_partial else
+                   "whole_set_closure"),
+               "coverage_accounting_green": accounting_green,
+               "coverage_audited_scope_complete":
+                   audited_scope_complete,
                "coverage_leaks": audit.get("leaks_total"),
+               "coverage_deferred": audit.get("deferred_total"),
+               "whole_set_closure_eligible": (
+                   audited_scope_complete and residual_count == 0),
                "events": {"count": n_events, "contiguous": contiguous},
-               "quarantine_remaining": quarantine}
-        if not audit.get("green"):
-            raise ValueError("coverage audit RED (%s leaks) -- harvest blocked, the "
+               "quarantine_remaining": quarantine,
+               "operational_residual_count": residual_count}
+        if not accounting_green:
+            raise ValueError("coverage accounting RED (%s leaks) -- validation blocked, the "
                              "red list is the todo inventory" % audit.get("leaks_total"))
         if not contiguous:
             raise ValueError("kb/events.jsonl seq NOT contiguous at %d -- event-log "
                              "integrity broken, do not commit" % n_events)
-        return doc, "coverage_audit --json green + events.jsonl seq contiguity"
+        if not allow_partial:
+            if residual_count:
+                raise ValueError(
+                    "whole-set closure has %d operational residual(s); "
+                    "retry with raised or disabled watchdogs" % residual_count)
+            if not audited_scope_complete:
+                raise ValueError(
+                    "whole-set closure has named deferred obligations; "
+                    "NO-LEAK accounting green does not complete the audited scope")
+        adjudicator = (
+            "partial checkpoint only: NO-LEAK accounting + event-log integrity; "
+            "not scientific closure"
+            if allow_partial else
+            "audited_scope_complete + zero operational residuals + "
+            "event-log integrity; applies only to the declared campaign scope")
+        return doc, adjudicator
 
     def _exec_wall_digest(self, task, directive, budget_s):
         """Mechanical triage of a campaign's unresolved tail (algorithm-evolution lane,
@@ -538,7 +583,8 @@ class AgentSystem:
             return {"verdict": "NOOP", "skips": skips}
         task, directive = picks[0]
         kind = self.kinds[directive["kind"]]
-        budget = budget_s or kind["budget_s"]
+        budget = kind["budget_s"] if budget_s is None else budget_s
+        _timeout_seconds(budget)
         is_verb = kind.get("executor") == "verb"
 
         run_id = "%s-%d" % (task["task"], int(time.time()))

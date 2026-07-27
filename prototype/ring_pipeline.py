@@ -16,6 +16,9 @@ quarantine writes and KB ingestion are serialized in the main thread (events.jso
 read-modify-write and must never interleave).  Within-ring parallelism is deliberately absent: a
 ring's latency is dominated by one Groebner basis, and campaigns have plenty of rings.
 
+A positive ``--budget`` is an operational wall-clock limit.  ``--budget 0``
+disables it; this never changes theorem scope or proof admission.
+
 Usage:
   python3 ring_pipeline.py --run <run_dir> [--jobs 1] [--budget 1800] [--no-ingest] <spec.json | dir> ...
 
@@ -163,6 +166,11 @@ def _collect(paths):
     return specs
 
 
+def _timeout_seconds(budget):
+    """Translate the CLI's zero sentinel to subprocess' unlimited timeout."""
+    return None if budget == 0 else budget
+
+
 def _quarantine(rundir, ring, reason, detail):
     """MAIN-THREAD ONLY (append serialization)."""
     with open(os.path.join(rundir, "quarantine.jsonl"), "a") as fh:
@@ -224,7 +232,7 @@ def run_one(spec_path, rundir, budget, julia, project):
         with _LOCK:
             _CHILDREN[proc.pid] = ring
         try:
-            proc.wait(timeout=budget)
+            proc.wait(timeout=_timeout_seconds(budget))
             with _LOCK:
                 mem_killed = proc.pid in _MEM_KILLED
             if mem_killed:                                 # rule 9a honest lane (resumable)
@@ -267,7 +275,9 @@ def main():
                     help="concurrent rings (process-per-ring workers); 0 = mechanical default "
                          "min(cpu_count-2, n_specs) -- an efficiency parameter ONLY (results are "
                          "jobs-invariant by construction); explicit value always wins")
-    ap.add_argument("--budget", type=int, default=1800, help="per-ring wall-clock budget, seconds")
+    ap.add_argument(
+        "--budget", type=int, default=1800,
+        help="per-ring wall-clock limit in seconds; 0 disables the limit")
     ap.add_argument("--no-ingest", action="store_true", help="stop after artifacts (no KB writes)")
     ap.add_argument("--mem-envelope-gb", type=float, default=0,
                     help="rule 9a sampled aggregate worker-tree RSS envelope; "
@@ -275,8 +285,8 @@ def main():
     args = ap.parse_args()
     if args.jobs < 0:
         ap.error("--jobs must be nonnegative")
-    if args.budget <= 0:
-        ap.error("--budget must be positive")
+    if args.budget < 0:
+        ap.error("--budget must be nonnegative")
     if not math.isfinite(args.mem_envelope_gb) or args.mem_envelope_gb < 0:
         ap.error("--mem-envelope-gb must be finite and nonnegative")
     julia = os.environ.get("JULIA_BIN", "julia")

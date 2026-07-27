@@ -97,7 +97,7 @@ the publication ruling below (post-ACCEPTED, through the ordinary native hooks)
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
-| harvest-validate | orchestrator | verb (zero LLM) | coverage audit green + events.jsonl seq contiguity | `proposals/ops/` | 2 |
+| harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: accounting green + zero deferred/quarantine + events.jsonl seq contiguity; explicit partial-checkpoint mode is non-closure | `proposals/ops/` | 2 |
 | wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` — mechanical triage of a campaign's unresolved tail: every quarantined ring attributed to a named wall or honestly UNATTRIBUTED | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
@@ -116,7 +116,11 @@ adjudicator additionally cross-checks the report's audit name against the kind's
 - **Retry & escalation**: a failed attempt returns the task to `queued` (retryable);
   when a kind's attempt budget exhausts, the task escalates to `blocked` with a
   `HUMAN-GATE:` note.  `gate()` lists that queue — the async human gate in minimal form:
-  the loop parks the decision and moves on, it never waits on a human.
+  the loop parks the decision and moves on, it never waits on a human. This is
+  an operational attention queue, not a scientific terminal state or permission
+  to abandon feasible work. It cannot support `done`, whole-set closure, or a
+  negative verdict; a new exact route, disabled/raised watchdog, or different
+  hardware must keep the obligation live.
 - **Backend failure**: `loop()` aborts after two consecutive RUNNER_ERROR results
   (backend down) instead of burning attempt budgets; TIMEOUT_BUDGET and RUNNER_ERROR
   attempts do count toward escalation, so a flaky backend surfaces at the gate rather
@@ -151,10 +155,13 @@ nor bans untrusted theory-proposal session kinds.
   parameters recorded in the verb params, per-campaign tunable) whose purpose is to
   DISCRIMINATE compute-bound from wall-bound; a top-rung timeout is handed to
   wall-digest for attribution, and an ATTRIBUTED-to-a-named-wall task NEVER
-  re-enters the ladder (the 2026-07-23 stop ruling is the precedent: diagnosed
-  walls do not get budget-doubled) — it routes to the knife/capability line or
-  the HUMAN-GATE queue; budget beyond the ladder only ever arrives as an explicit
-  parameter of a NEW task —
+  re-enters that blind ladder (the 2026-07-23 stop ruling is the precedent:
+  diagnosed walls do not get budget-doubled mechanically). Attribution is only
+  the off-switch for blind escalation, never for the scientific obligation: the
+  item routes to algorithm work, an explicitly disabled/raised watchdog,
+  different hardware, or the operational attention queue and remains open.
+  Resources beyond the diagnostic ladder arrive as explicit parameters of a
+  NEW task —
   memory-envelope escalation is likewise explicit verb data, used for an attributed
   `MEM_BUDGET` outcome and never interpreted as a change in theorem scope;
   ring_pipeline's idempotent resume re-runs exactly the TIMEOUT/UNRESOLVED rings on the
@@ -162,14 +169,20 @@ nor bans untrusted theory-proposal session kinds.
   registry.  Items live in the machine-local registry, never in the committed ledger
   (no machine paths in canon).
 - **harvest-validate**: mechanizes the kb-ingest playbook's post-ingestion checks
-  (production ingest is inline in ring_pipeline): coverage audit must be GREEN (a red
-  list is the todo inventory and BLOCKS harvest) and kb/events.jsonl must satisfy its
+  (production ingest is inline in ring_pipeline). Its default
+  `whole_set_closure` scope requires accounting GREEN, zero named-deferred
+  items in the audited sets, zero quarantine, and
+  `audited_scope_complete`. This is eligibility for the declared campaign
+  scope, not a Track-T or whole-project completion claim. An explicitly
+  requested `allow_partial_checkpoint` may record an accepted accounting
+  checkpoint, but the artifact states that it is not scientific closure. A red
+  list is the todo inventory and blocks either mode. `kb/events.jsonl` must satisfy its
   REAL seq invariant — monotone non-decreasing with the distinct seqs a gapless
   1..max range (intent+commit pairs legitimately share a seq; line-number == seq is
   the task_ledger convention, not this file's — a checker that assumed it false-red
   flagged a healthy log on first live fire, caught via the refutation prior); the
-  artifact records the remaining quarantine tally — the input to the next wave
-  decision.
+  artifact records the remaining quarantine tally and residual count — the
+  input to the next wave decision, never a closure waiver.
 - **The publication boundary (the lead's ruling, 2026-07-23)**: the loop HAS local
   data-COMMIT authority — after harvest-validate returns ACCEPTED, a commit verb kind
   commits the kb delta through the ordinary native hooks with a mechanically generated
@@ -185,7 +198,7 @@ nor bans untrusted theory-proposal session kinds.
   orchestrator action until capability graduation (criterion FIXED, lead ruling
   2026-07-24): TEN consecutive fully-clean supervised cycles — clean = zero lease
   expiries, zero adjudication rejections, zero gate escalations, and a green
-  coverage audit after each cycle, all ledger-auditable — make the case
+  accounting-green audit after each cycle, all ledger-auditable — make the case
   MECHANICAL; the graduation act itself is a rule-evolution-gate event (the lead
   flips the flag). The machine builds the dossier; the flip stays human.  Local commits observe the
   governance unpushed-commit ceiling; reaching it parks the loop at the gate.
@@ -197,8 +210,8 @@ unattended once the running campaign exits.
 ## The algorithm-evolution lane (theory side; increment-4 scope)
 
 The walls register and the TIMEOUT honest lanes are not just retry queues — they are the
-DEMAND QUEUE for algorithm evolution, the AI role that attacks the project's actual rate
-limiter (the rule/checker library, never compute).  The lane's shape, approved
+DEMAND QUEUE for algorithm evolution, the AI role that attacks both checker capability
+and operational scaling without confusing either with theorem scope. The lane's shape, approved
 2026-07-23:
 
 ```
@@ -220,9 +233,10 @@ method emits witnesses the OLD trusted checker replays — the W7 knife pattern;
 base unchanged, adoption = engineering); (b) untrusted proposers behind the existing
 verifier (the CAS-backend pattern).  Forbidden: accepting a method because it
 terminates.  A NEW certificate form or rule semantics = rule evolution = human gate 1.
-AI never adjudicates "this wall is honestly hard": deferred items stay NAMED-DEFERRED
-until a mechanical result closes them.  Trial budgets queue behind production (the
-standing CPU-contention rules).
+AI never adjudicates "this wall is honestly hard": deferred items stay
+NAMED-DEFERRED and scientifically open until a mechanical result closes them.
+Trial watchdogs queue behind production (the standing CPU-contention rules)
+and may be disabled when the unchanged exact obligation requires it.
 
 ## Increment ladder
 

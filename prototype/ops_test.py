@@ -32,11 +32,15 @@ def main():
     assert raised[raised.index("--budget") + 1] == "14400"
     assert raised[raised.index("--jobs") + 1] == "2"
     assert raised[raised.index("--mem-envelope-gb") + 1] == "12.0"
+    no_timeout, budget, _, _ = ops._resume_pipeline_command(
+        base_campaign, budget_override=0)
+    assert budget == 0
+    assert no_timeout[no_timeout.index("--budget") + 1] == "0"
     unbounded, _, _, memory = ops._resume_pipeline_command(
         base_campaign, mem_envelope_override=0)
     assert memory == 0.0 and "--mem-envelope-gb" not in unbounded
     for kwargs in (
-            {"budget_override": 0},
+            {"budget_override": -1},
             {"jobs_override": 0},
             {"mem_envelope_override": -1},
             {"mem_envelope_override": float("nan")},
@@ -122,7 +126,9 @@ def main():
                 os.killpg(proc.pid, signal.SIGKILL)
             if proc.poll() is None:
                 proc.wait(timeout=10)
-    print("ops_test: resume resources, retry progress, and exact process-group kill pass")
+    print(
+        "ops_test: resume resources, retry progress, "
+        "and exact process-group kill pass")
 
 
 if __name__ == "__main__":

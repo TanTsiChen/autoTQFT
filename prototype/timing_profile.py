@@ -4,10 +4,11 @@ Sweeps the committed evidence fixtures (and any ring_result.json files under the
 arguments) for the `seconds`/`time` fields the mechanization retrofit put at every stage boundary,
 and renders per-stage, per-rank wall-clock distributions into fixtures/timing_profile.json.
 
-Uses: (1) BUDGET CALIBRATION -- ring_pipeline per-ring budgets set from observed p90/max instead of
-guesses; (2) SCALING CURVES -- where the next wall is (the engine choice itself was decided by a
-timing benchmark); (3) UPGRADE BASELINES -- engine/version bumps re-validate against these numbers.
-Wall-clock is machine- and load-dependent: entries are advisory, carry no machine/user identifiers,
+Uses: (1) optional watchdog calibration and retry planning; (2) scaling curves
+that expose algorithmic walls; (3) upgrade baselines.  No observed percentile
+or maximum is a work-allocation ceiling.  A whole-set validation reruns every
+resource residual with raised or disabled watchdogs.  Wall-clock is machine-
+and load-dependent: entries are advisory, carry no machine/user identifiers,
 and verdicts NEVER depend on them.
 
 Usage: python3 timing_profile.py [run_dir ...]     (also reads R67_VERDICTS env if set)

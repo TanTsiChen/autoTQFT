@@ -170,18 +170,32 @@ foundation.
 
 Compute, storage and LLM usage may be optimized, but cost alone does not lower
 the evidence standard or silently truncate necessary scientific work. A real
-resource limit is reported as incomplete work.
+resource limit is reported as incomplete work. If the exact calculation has
+feasible time and space complexity, it remains an active scientific obligation:
+one timeout, memory stop, machine profile, or retry ladder cannot redefine it
+as permanently out of scope. “Intractable” may describe a demonstrated
+algorithmic frontier; it may not be inferred from one operational budget.
+Whole-set and database-completion claims require zero operational residual.
 
-The theory-side 8 GiB reference profile is a development pressure test, not a
-release or validation target. It is useful while algorithms are still being
-designed because it exposes avoidable asymptotic waste, duplicate
-representations, object-lifetime problems and uncontrolled worker growth. Once
-the theory rules and algorithms are frozen and the project enters the final
-clean-room regeneration and external-database validation phase, the default is
-to relax or disable that envelope and use the resources needed to complete the
-strict validation promptly. Telemetry and host-safety controls remain; memory
-tuning must not delay final validation unless it protects correctness or
-machine stability.
+The theory-side 8 GiB reference profile is a development diagnostic, not an
+optimization objective, release target, or validation target. Its purpose is
+to make avoidable waste visible. Memory pressure can reveal representation and
+object-lifetime problems, but more importantly it can expose poor algorithmic
+time/space complexity, repeated work, explosive branching, and uncontrolled
+worker growth. The response is to review the algorithm and its complete
+resource behavior, not to optimize toward an 8 GiB score or trade substantial
+time for a small memory saving. Once the theory rules and algorithms are frozen
+and the project enters the final clean-room regeneration and
+external-database validation phase, the default is to relax or disable that
+envelope and use the resources needed to complete the strict validation
+promptly. Telemetry and host-safety controls remain; memory tuning must not
+delay final validation unless it protects correctness or machine stability.
+
+Operational watchdogs must have an explicit disabled state. Positive limits are
+host-protection and diagnostic choices, not theorem parameters. Proposer-only
+bounds are allowed only with a tested exact fallback or an explicit unresolved
+outcome. A NO-LEAK accounting partition is useful, but named-deferred work is
+still open work and cannot by itself support scientific completion.
 
 ## Boundary
 

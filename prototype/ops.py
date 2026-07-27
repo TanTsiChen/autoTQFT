@@ -229,8 +229,8 @@ def _resume_pipeline_command(
         campaign.get("mem_envelope_gb", 0)
         if mem_envelope_override is None
         else float(mem_envelope_override))
-    if budget <= 0:
-        raise ValueError("resume budget must be positive")
+    if budget < 0:
+        raise ValueError("resume budget must be nonnegative")
     if jobs <= 0:
         raise ValueError("resume jobs must be positive")
     if not math.isfinite(mem_envelope) or mem_envelope < 0:
@@ -337,7 +337,12 @@ def cmd_status(args):
         sys.path.insert(0, _HERE)
         import coverage_audit
         doc = coverage_audit.audit()
-        out["audit"] = {"green": doc["green"], "leaks": doc["leaks_total"]}
+        out["audit"] = {
+            "accounting_green": doc["accounting_green"],
+            "audited_scope_complete": doc["audited_scope_complete"],
+            "deferred": doc["deferred_total"],
+            "leaks": doc["leaks_total"],
+        }
     except Exception as e:                                 # noqa: BLE001
         out["audit"] = {"error": str(e)[:120]}
     if args.json:
@@ -356,8 +361,21 @@ def cmd_launch(args):
     manifest_rel = None
     nocat_spec_dir = None
     nocat_algorithm = None
-    jobs, budget, mem_envelope = args.jobs, args.budget, args.mem_envelope_gb
+    jobs = 2 if args.jobs is None else args.jobs
+    budget = 3600 if args.budget is None else args.budget
+    # Resource protection is opt-in for non-manifest launches.  The theory
+    # development profile supplies 8 GiB explicitly; a hidden default must not
+    # terminate an otherwise feasible scientific computation.
+    mem_envelope = (
+        0.0 if args.mem_envelope_gb is None else args.mem_envelope_gb)
     threads_per_worker = 1
+    if jobs < 0:
+        raise SystemExit("REFUSED: launch jobs must be nonnegative")
+    if budget < 0:
+        raise SystemExit("REFUSED: launch budget must be nonnegative")
+    if not math.isfinite(mem_envelope) or mem_envelope < 0:
+        raise SystemExit(
+            "REFUSED: launch memory envelope must be finite and nonnegative")
     if args.kind == "nocat":
         if len(args.items) != 2:
             raise SystemExit("nocat launch requires: <committed-manifest.json> <spec-dir>")
@@ -403,10 +421,21 @@ def cmd_launch(args):
         items = [line for line in resolved.stdout.splitlines() if line.strip()]
         policy = man["execution"]
         nocat_algorithm = policy["algorithm"]
-        jobs = int(policy["jobs"])
+        jobs = (
+            int(policy["jobs"]) if args.jobs is None else args.jobs)
         threads_per_worker = int(policy["threads_per_worker"])
-        budget = int(policy["budget_seconds"])
-        mem_envelope = float(policy["mem_envelope_gb"])
+        budget = (
+            int(policy["budget_seconds"])
+            if args.budget is None else args.budget)
+        mem_envelope = (
+            float(policy["mem_envelope_gb"])
+            if args.mem_envelope_gb is None else args.mem_envelope_gb)
+        if jobs < 0 or budget < 0:
+            raise SystemExit(
+                "REFUSED: manifest jobs and budget must be nonnegative")
+        if not math.isfinite(mem_envelope) or mem_envelope < 0:
+            raise SystemExit(
+                "REFUSED: manifest memory envelope must be finite and nonnegative")
     rundir = os.path.join(WORK, "run_%s" % cid)
     os.makedirs(rundir, exist_ok=True)
     log = os.path.join(rundir, "campaign.log")
@@ -562,8 +591,15 @@ def cmd_audit(_args):
     for s in doc["sets"]:
         flag = "OK " if s["unaccounted"] == 0 else "LEAK"
         print(flag, s["set"], "unaccounted=%d" % s["unaccounted"])
-    print("AUDIT:", "GREEN" if doc["green"] else "RED (%d)" % doc["leaks_total"])
-    return 0 if doc["green"] else 1
+    print(
+        "NO-LEAK ACCOUNTING:",
+        "GREEN" if doc["accounting_green"] else
+        "RED (%d)" % doc["leaks_total"])
+    print(
+        "AUDITED COVERAGE SCOPE:",
+        "COMPLETE" if doc["audited_scope_complete"] else
+        "OPEN (%d deferred)" % doc["deferred_total"])
+    return 0 if doc["accounting_green"] else 1
 
 
 def cmd_conformance(_args):
@@ -664,12 +700,24 @@ def main():
     p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("launch")
     p.add_argument("kind"); p.add_argument("items", nargs="+")
-    p.add_argument("--jobs", type=int, default=2); p.add_argument("--budget", type=int, default=3600)
-    p.add_argument("--mem-envelope-gb", type=float, default=6)
+    p.add_argument(
+        "--jobs", type=int, default=None,
+        help="worker count; omitted uses the manifest policy or 2")
+    p.add_argument(
+        "--budget", type=int, default=None,
+        help="per-item wall-clock limit in seconds; omitted uses the manifest "
+             "policy or 3600, and 0 disables the limit")
+    p.add_argument(
+        "--mem-envelope-gb", type=float, default=None,
+        help="soft per-worker memory watchdog; omitted uses the manifest policy "
+             "or leaves it off, and 0 disables it")
     p = sub.add_parser("campaign")
     p.add_argument("action", choices=["list", "kill", "log", "resume", "harvest"])
     p.add_argument("id", nargs="?")
-    p.add_argument("--budget", type=int); p.add_argument("--jobs", type=int)
+    p.add_argument(
+        "--budget", type=int,
+        help="resume wall-clock limit in seconds; 0 disables the limit")
+    p.add_argument("--jobs", type=int)
     p.add_argument(
         "--mem-envelope-gb", type=float,
         help="resume override for the soft per-worker memory pressure envelope; "

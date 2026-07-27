@@ -11,9 +11,10 @@
 #   1. G subset I         -- each cofactor identity, by direct multiply/sum/compare;
 #   2. I subset <G>       -- each f_i reduces to 0 under multivariate division by G;
 #   3. G is a GB          -- Buchberger: every S-polynomial reduces to 0;
-#   4. the claim, combinatorially -- vdim = #standard monomials; emptiness = the single identity
-#      bub^s in I (on the vanishing locus bub^s = 0 forces bub = 0, so {f = 0, bub != 0} is empty;
-#      with bub = 1, s = 0 this is 1 in I: the variety is empty over EVERY field extension).
+#   4. the claim -- vdim = #standard monomials; distinct geometric points = rank of the
+#      quotient-algebra trace form in characteristic zero; emptiness = the identity bub^s in I
+#      (on the vanishing locus bub^s = 0 forces bub = 0, so {f = 0, bub != 0} is empty; with
+#      bub = 1, s = 0 this is 1 in I: the variety is empty over EVERY field extension).
 # Trust base of a replayed claim: Base rational arithmetic (+ Nemo cyclotomic-field arithmetic for
 # hexagon witnesses) + SparsePolys + this file.  Singular exits the trust base for that claim.
 module Witness
@@ -1157,9 +1158,13 @@ function _compact_membership_core(
     (indices = active, s = active_s, probes = probes)
 end
 
-"""Cheap, untrusted C4 proposer: try the exact bounded-membership strategy without tracking a
-cofactor matrix.  A hit only creates `PentagonEmptyCandidate`; the admission path recomputes a
-lifted identity and independently replays it."""
+"""Cheap, untrusted membership proposer.
+
+Try an exact degree-bounded reduction without retaining a cofactor matrix.  A hit is only a
+candidate core and exponent: every caller that makes a mathematical emptiness claim must
+recompute a lifted identity over the exact coefficient field and replay it against the complete
+generator list.  A bounded miss has no scientific meaning.
+"""
 function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
                                       degree_bounds = (2, 3, 4, 6, 8),
                                       generator_core_strategy::String =
@@ -2489,6 +2494,109 @@ end
 
 # ---- the replay core (trusted arithmetic only) ----
 
+"""Exact Gaussian rank over the coefficient field, using no numerical threshold."""
+function _exact_matrix_rank(matrix::Matrix{T}) where {T}
+    work = copy(matrix)
+    nrows, ncols = size(work)
+    pivot_row = 1
+    for column in 1:ncols
+        pivot = findfirst(
+            row -> !iszero(work[row, column]),
+            pivot_row:nrows)
+        pivot === nothing && continue
+        pivot = first(pivot_row:nrows) + pivot - 1
+        if pivot != pivot_row
+            for j in 1:ncols
+                work[pivot_row, j], work[pivot, j] =
+                    work[pivot, j], work[pivot_row, j]
+            end
+        end
+        for row in (pivot_row + 1):nrows
+            iszero(work[row, column]) && continue
+            factor = work[row, column] / work[pivot_row, column]
+            for j in column:ncols
+                work[row, j] -= factor * work[pivot_row, j]
+            end
+        end
+        pivot_row += 1
+        pivot_row > nrows && break
+    end
+    pivot_row - 1
+end
+
+"""Return the rank of the trace pairing on `A = K[x]/<G>`.
+
+For a finite commutative algebra over a characteristic-zero field, the radical of
+`(a,b) -> Tr(m_ab)` is the nilradical.  Its exact rank is therefore
+`dim_K(A_red)`, i.e. the number of geometric points counted without
+multiplicity.  The replay constructs the standard-monomial basis from the
+already verified Groebner basis, reduces every basis product with the local
+division code, and performs exact field elimination.  Singular and its radical
+implementation are not used.
+"""
+function _trace_form_rank(G::Vector{SPoly{T}}, ord::Symbol) where {T}
+    basis = standard_monomials(G, ord)
+    basis === nothing && return nothing
+    d = length(basis)
+    standard_monomial_count(G, ord) == d || return nothing
+    d == 0 && return 0
+    nv = G[1].nv
+    sample = nothing
+    for g in G
+        if !iszero(g)
+            sample = first(values(g.terms))
+            break
+        end
+    end
+    sample === nothing && return nothing
+    one_c = one(sample)
+    zero_c = zero(sample)
+    monomials = [
+        SPoly{T}(
+            nv,
+            Dict{Vector{Int},T}(copy(exponent) => one_c))
+        for exponent in basis
+    ]
+    basis_index = Dict{Any,Int}(
+        Tuple(exponent) => i for (i, exponent) in enumerate(basis))
+    function normal_form(poly)
+        remainder = reduce_full(poly, G, ord)
+        for exponent in keys(remainder.terms)
+            haskey(basis_index, Tuple(exponent)) || return nothing
+        end
+        remainder
+    end
+
+    # Commutativity leaves d(d+1)/2 distinct products.  Retaining their exact
+    # sparse normal forms avoids recomputing them when the trace Gram matrix is
+    # assembled without forcing a dense d^3 structure-constant tensor.  This
+    # cache is an implementation choice, not a premise.
+    products = Dict{Tuple{Int,Int},SPoly{T}}()
+    for i in 1:d, j in i:d
+        remainder = normal_form(monomials[i] * monomials[j])
+        remainder === nothing && return nothing
+        products[(i, j)] = remainder
+    end
+    product(i, j) = products[i <= j ? (i, j) : (j, i)]
+
+    basis_traces = [zero_c for _ in 1:d]
+    for i in 1:d, j in 1:d
+        basis_traces[i] +=
+            get(product(i, j).terms, basis[j], zero_c)
+    end
+    gram = Matrix{T}(undef, d, d)
+    for i in 1:d, j in i:d
+        value = zero_c
+        for (exponent, coefficient) in product(i, j).terms
+            value += coefficient *
+                     basis_traces[basis_index[Tuple(exponent)]]
+        end
+        gram[i, j] = value
+        gram[j, i] = value
+    end
+    _exact_matrix_rank(gram)
+end
+
 function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) where {T}
     nv = Int(doc["nvars"])
     ord = Symbol(doc["ordering"])
@@ -2539,7 +2647,22 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
     smc = standard_monomial_count(G, ord)                  # 4. the claim, combinatorially
     checks["standard_monomials"] = smc
     checks["claim_vdim"] = (smc !== nothing && smc == Int(doc["claim"]["vdim"]))
-    out(checks["claim_vdim"])
+    checks["claim_vdim"] || return out(false)
+    claim = doc["claim"]
+    if haskey(claim, "distinct_points")
+        checks["binding_point_count_method"] =
+            get(claim, "point_count_method", nothing) ==
+            "trace_form_rank_char0"
+        checks["binding_point_count_method"] || return out(false)
+        trace_rank = _trace_form_rank(G, ord)
+        checks["trace_form_rank"] = trace_rank
+        claimed = claim["distinct_points"]
+        checks["claim_distinct_points"] =
+            claimed isa Integer && !(claimed isa Bool) &&
+            trace_rank !== nothing && trace_rank == Int(claimed)
+        return out(checks["claim_distinct_points"])
+    end
+    out(true)
 end
 
 "replay context binding: the coefficient field the witness declares, rebuilt independently."

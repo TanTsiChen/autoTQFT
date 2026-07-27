@@ -2712,12 +2712,17 @@ function _localized_pentagon_completeness(
     isempty(gauge_complement) ||
         (base["gauge_complement_indices"] = gauge_complement)
 
-    function witnessed(vd)
+    function witnessed(vd; distinct_points = nothing)
         witness === nothing && return (nothing, nothing, nothing)
         try
+            claim = Dict{String,Any}("vdim" => vd)
+            if distinct_points !== nothing
+                claim["distinct_points"] = distinct_points
+                claim["point_count_method"] = "trace_form_rank_char0"
+            end
             ref = Witness.emit_localized_vdim(
                 witness, localized.ring, localized.gens,
-                Dict{String,Any}("vdim" => vd);
+                claim;
                 trace = trace, kept = kept, trace_units = trace_units,
                 original_nvars = nvv, gauge_fixed = true,
                 reduced_nvars = localized.reduced_nvars,
@@ -2775,28 +2780,45 @@ function _localized_pentagon_completeness(
     vr = Singular.vdim(Gr)
     merge!(base, Dict{String,Any}(
         "dim" => 0, "vdim" => vd, "vdim_radical" => vr,
-        "certified" => vr == extracted,
-        "trust" => vr == extracted ? "engine" : "residual",
+        "certified" => false,
+        "trust" => "residual",
         "method" => vr == extracted ?
-                    "localized radical vdim == extracted (multiplicity only)" :
+                    "localized radical vdim == extracted (engine-cited; trace-form replay pending)" :
                     vr > extracted ?
-                    "UNDER-ENUMERATION PROVED on the all-M1-unit localization" :
-                    "COUNT INCONSISTENCY: extracted exceeds localized radical vdim"))
-    witness === nothing ||
-        (base["witness_error"] =
-            "localized radical-path claim not witnessable yet (engine-cited)")
+                    "UNDER-ENUMERATION CANDIDATE on the all-M1-unit localization (engine-cited)" :
+                    "COUNT INCONSISTENCY CANDIDATE: extracted exceeds localized radical vdim"))
+    w, rep, err = witnessed(vd; distinct_points = vr)
+    if w !== nothing
+        base["witness"] = w
+        base["replay"] = rep
+        if vr == extracted
+            base["certified"] = true
+            base["trust"] = "witnessed"
+            base["method"] =
+                "exact characteristic-zero trace-form rank == extracted (multiplicity removed)"
+        elseif vr > extracted
+            base["method"] =
+                "UNDER-ENUMERATION PROVED by exact characteristic-zero trace-form rank"
+        else
+            base["method"] =
+                "COUNT INCONSISTENCY PROVED: extraction exceeds exact trace-form point count"
+        end
+    elseif err !== nothing
+        base["witness_error"] = err
+    end
     base
 end
 
 """Certify the pentagon enumeration COMPLETE: the number of DISTINCT solutions of the gauge-fixed
 pentagon ideal must equal the number of extracted solutions.  In-process Singular (ADR 0012 -- this
 retires the last banned subprocess-string path): a degrevlex `std` + `vdim` (count WITH multiplicity);
-`vdim == extracted` already certifies (zero multiplicity), and only on a mismatch is the RADICAL
-computed to separate multiplicity (vdim_radical == extracted) from PROVEN under-enumeration
-(vdim_radical > extracted -- never silently absorbed).  Mirrors the solver's FAST path (the raw
-gauge-fixed ideal).  When the solver supplies an exact presolve handoff, the certificate instead
-counts the all-M1-unit localization of the reduced ideal through a replayable Rabinowitsch
-presentation; this is bijective to the category-relevant open subset of the original slice."""
+`vdim == extracted` already certifies zero multiplicity.  On a mismatch, a radical computation
+may propose the distinct count, but admission comes from an independent exact replay of the
+characteristic-zero quotient-algebra trace-form rank; a larger rank proves under-enumeration and
+is never silently absorbed.  Mirrors the solver's FAST path (the raw gauge-fixed ideal).  When
+the solver supplies an exact presolve handoff, the certificate instead counts the all-M1-unit
+localization of the reduced ideal through a replayable Rabinowitsch presentation; this is
+bijective to the category-relevant open subset of the original slice."""
 function pentagon_completeness(labels, unit, Nc, extracted::Int;
                                witness = nothing,
                                proof_context::Dict{Symbol,Any} =
@@ -2879,14 +2901,43 @@ function pentagon_completeness(labels, unit, Nc, extracted::Int;
     ret = Dict{String,Any}(
         "scope" => "main_gauge_slice", "dim" => 0, "vdim" => vd,
         "vdim_radical" => vr, "extracted" => extracted,
-        "certified" => vr == extracted,
-        "trust" => vr == extracted ? "engine" : "residual",
-        "method" => vr == extracted ? "vdim_radical == extracted (multiplicity only)" :
+        "certified" => false,
+        "trust" => "residual",
+        "method" => vr == extracted ?
+                    "vdim_radical == extracted (engine-cited; trace-form replay pending)" :
                     vr > extracted ?
-                    "UNDER-ENUMERATION PROVED: vdim_radical > extracted" :
-                    "COUNT INCONSISTENCY: extracted exceeds vdim_radical")
-    witness === nothing ||
-        (ret["witness_error"] = "radical-path claim not witnessable yet (engine-cited)")
+                    "UNDER-ENUMERATION CANDIDATE: engine radical count exceeds extraction" :
+                    "COUNT INCONSISTENCY CANDIDATE: extraction exceeds engine radical count")
+    isempty(gauge_complement) ||
+        (ret["gauge_complement_indices"] = gauge_complement)
+    w, rep, err = witnessed(
+        () -> Witness.emit_gb(
+            witness, R, gens,
+            Dict{String,Any}(
+                "vdim" => vd,
+                "distinct_points" => vr,
+                "point_count_method" => "trace_form_rank_char0");
+            ordering = :degrevlex, system = "pentagon",
+            gauge_fixed = true, context_extra = witness_context,
+            basis = G))
+    if w !== nothing
+        ret["witness"] = w
+        ret["replay"] = rep
+        if vr == extracted
+            ret["certified"] = true
+            ret["trust"] = "witnessed"
+            ret["method"] =
+                "exact characteristic-zero trace-form rank == extracted (multiplicity removed)"
+        elseif vr > extracted
+            ret["method"] =
+                "UNDER-ENUMERATION PROVED by exact characteristic-zero trace-form rank"
+        else
+            ret["method"] =
+                "COUNT INCONSISTENCY PROVED: extraction exceeds exact trace-form point count"
+        end
+    elseif err !== nothing
+        ret["witness_error"] = err
+    end
     return ret
 end
 
@@ -3043,8 +3094,9 @@ the hexagon system's distinct-solution count must equal the extracted R-table co
 Nondegeneracy is BUILT IN (`R*S = 1`).  This is a solution-set certificate, not by itself a
 braided-moduli or exactly-once catalogue certificate: an F-preserving residual gauge
 transformation can still move R, and relabelings can identify pairs.  The joint `(F,R)`
-`Aut(N) semidirect Gauge` quotient is a separate obligation.  degrevlex std + vdim; the radical
-is computed only on a vdim mismatch (multiplicity vs proven under-enumeration)."""
+`Aut(N) semidirect Gauge` quotient is a separate obligation.  The algebra lane uses degrevlex
+std + vdim; on a vdim mismatch, an engine radical count is only a proposal and the exact
+characteristic-zero trace-form replay supplies the admissible distinct-point count."""
 function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60, witness = nothing)
     sys = _hexagon_system(labels, unit, Nd, Ftab; ordering = :degrevlex, maxN = maxN)
     sys === (:trivial,) && return Dict{String,Any}(
@@ -3085,10 +3137,37 @@ function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60,
             "certified" => ok, "trust" => ok ? "engine" : "residual",
             "method" => "inconsistent (no braidings)")
         if ok
+            # A unit ideal already settles the science, but lifting 1 against
+            # every hexagon generator can dominate the entire run.  Let an
+            # untracked bounded basis propose a much smaller proving core,
+            # compact it by exact deletion probes, then recompute the cofactor
+            # identity over the exact coefficient field and replay it against
+            # the COMPLETE generator list.  The finite ladder and compaction
+            # count are proposal heuristics only: any miss falls back to the
+            # unbounded exact emitter and can never become an EMPTY claim.
+            candidate = witness === nothing ? nothing : try
+                Witness.bounded_membership_candidate(
+                    R, gens; bub = one(R), smax = 0,
+                    degree_bounds = (2, 3, 4, 6, 8),
+                    core_compaction = "ddmin",
+                    core_compaction_max_probes = 64)
+            catch
+                nothing
+            end
             w, rep, err = witnessed(
                 () -> Witness.emit_empty(
                     witness, R, gens; system = "hexagon", K = Kw,
-                    conductor = condN))
+                    conductor = condN,
+                    smax = 0,
+                    degBound =
+                        candidate === nothing ?
+                        nothing : candidate.degBound,
+                    exact_core =
+                        candidate === nothing ?
+                        nothing : candidate.indices,
+                    exact_power =
+                        candidate === nothing ?
+                        nothing : candidate.s))
             if w !== nothing
                 ret["witness"] = w
                 ret["replay"] = rep
@@ -3129,16 +3208,40 @@ function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60,
     method = vr == extracted ?
              "vdim_radical == extracted (multiplicity only; engine-cited)" :
              vr > extracted ?
-             "UNDER-ENUMERATION PROVED: vdim_radical > extracted" :
-             "COUNT INCONSISTENCY: extracted exceeds vdim_radical"
+             "UNDER-ENUMERATION CANDIDATE: engine radical count exceeds extraction" :
+             "COUNT INCONSISTENCY CANDIDATE: extraction exceeds engine radical count"
     ret = Dict{String,Any}(
         "dim" => 0, "vdim" => vd, "vdim_radical" => vr,
-        "extracted" => extracted, "certified" => vr == extracted,
-        "trust" => vr == extracted ? "engine" : "residual",
+        "extracted" => extracted, "certified" => false,
+        "trust" => "residual",
         "method" => method)
-    witness === nothing ||
-        (ret["witness_error"] =
-            "radical-path claim not witnessable yet (engine-cited)")
+    w, rep, err = witnessed(
+        () -> Witness.emit_gb(
+            witness, R, gens,
+            Dict{String,Any}(
+                "vdim" => vd,
+                "distinct_points" => vr,
+                "point_count_method" => "trace_form_rank_char0");
+            ordering = :degrevlex, system = "hexagon", K = Kw,
+            conductor = condN, basis = G))
+    if w !== nothing
+        ret["witness"] = w
+        ret["replay"] = rep
+        if vr == extracted
+            ret["certified"] = true
+            ret["trust"] = "witnessed"
+            ret["method"] =
+                "exact characteristic-zero trace-form rank == extracted (multiplicity removed)"
+        elseif vr > extracted
+            ret["method"] =
+                "UNDER-ENUMERATION PROVED by exact characteristic-zero trace-form rank"
+        else
+            ret["method"] =
+                "COUNT INCONSISTENCY PROVED: extraction exceeds exact trace-form point count"
+        end
+    elseif err !== nothing
+        ret["witness_error"] = err
+    end
     return ret
 end
 

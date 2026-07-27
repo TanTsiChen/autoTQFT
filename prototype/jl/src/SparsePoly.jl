@@ -8,7 +8,7 @@
 module SparsePolys
 
 export SPoly, spzero, spconst, spvar, mono_lt, lead, reduce_full, s_poly, buchberger_certified,
-       standard_monomial_count
+       standard_monomial_count, standard_monomials
 
 "exponent-dict polynomial: nv variables, terms = {exponent vector => NONZERO coefficient}."
 struct SPoly{T}
@@ -179,6 +179,51 @@ function standard_monomial_count(gs::Vector{SPoly{T}}, ord::Symbol) where {T}
     end
     rec(1)
     count
+end
+
+"""Enumerate the standard monomials of a zero-dimensional Groebner basis.
+
+This is the constructive companion to `standard_monomial_count`: it returns the exponent
+vectors of the canonical quotient basis, sorted by the declared monomial order.  `nothing`
+means that zero-dimensionality is not proved by pure powers in the leading ideal; the unit
+ideal has the empty basis.  The routine uses only the independently replayed leading
+monomials and is therefore suitable for quotient-algebra calculations in a witness replay.
+"""
+function standard_monomials(gs::Vector{SPoly{T}}, ord::Symbol) where {T}
+    isempty(gs) && return nothing
+    nv = gs[1].nv
+    leads = [lead(g, ord)[1] for g in gs]
+    bounds = fill(-1, nv)
+    for lm in leads
+        i = findfirst(!iszero, lm)
+        i === nothing && return Vector{Vector{Int}}()
+        if lm[i] > 0 && all(lm[t] == 0 for t in 1:nv if t != i)
+            bounds[i] = bounds[i] < 0 ? lm[i] : min(bounds[i], lm[i])
+        end
+    end
+    any(b -> b < 0, bounds) && return nothing
+
+    basis = Vector{Vector{Int}}()
+    e = zeros(Int, nv)
+    function rec(i)
+        if i > nv
+            any(lm -> _divides(e, lm), leads) || push!(basis, copy(e))
+            return
+        end
+        for x in 0:(bounds[i] - 1)
+            e[i] = x
+            if any(lm -> all(t <= i ? e[t] >= lm[t] : lm[t] == 0
+                             for t in 1:nv), leads)
+                e[i] = 0
+                return
+            end
+            rec(i + 1)
+        end
+        e[i] = 0
+    end
+    rec(1)
+    sort!(basis; lt = (a, b) -> mono_lt(ord, a, b))
+    basis
 end
 
 end # module

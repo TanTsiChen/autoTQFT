@@ -189,7 +189,10 @@
       "membership_reductions": {"const": true},
       "buchberger": {"const": true},
       "claim_vdim": {"const": true},
-      "standard_monomials": {"type": "integer", "minimum": 0}
+      "standard_monomials": {"type": "integer", "minimum": 0},
+      "binding_point_count_method": {"const": true},
+      "trace_form_rank": {"type": "integer", "minimum": 0},
+      "claim_distinct_points": {"const": true}
      }
     }
    }
@@ -749,6 +752,13 @@
      },
      "minItems": 1
     },
+    "membership_witnesses": {
+     "type": "array",
+     "items": {"$ref": "#/$defs/orbit_membership_witness"}
+    },
+    "membership_replay": {
+     "$ref": "#/$defs/orbit_membership_replay"
+    },
     "pairs": {
      "type": "array",
      "items": {"$ref": "#/$defs/braided_pair"}
@@ -770,6 +780,8 @@
        "gauge_classes",
        "orbits",
        "automorphisms",
+       "membership_witnesses",
+       "membership_replay",
        "seconds"
       ]
      }

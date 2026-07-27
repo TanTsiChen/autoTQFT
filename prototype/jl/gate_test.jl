@@ -127,6 +127,24 @@ z3_joint = GaugeClasses.classify_braided_orbits(
 @assert z3_joint["certified"] === true
 @assert z3_joint["classes"] == [[1, 2], [3]]
 @assert z3_joint["orbits"] == [[1, 2], [3]]
+@assert z3_joint["membership_replay"]["replayed"] === true
+@assert length(z3_joint["membership_witnesses"]) ==
+        length(z3_joint["classes"]) *
+        length(z3_joint["automorphisms"])
+z3_bad_edges = deepcopy(z3_joint["membership_witnesses"])
+pop!(z3_bad_edges)
+@assert GaugeClasses.replay_braided_orbit_memberships(
+    [(z3_F, z3_R), (z3_F_g, z3_R_g), (z3_F, z3_R_conj)],
+    z3_fkeys, z3_rkeys, z3_labels, "1", z3_N,
+    z3_joint["classes"], z3_joint["orbits"],
+    z3_bad_edges)["replayed"] === false
+z3_malformed_edges = deepcopy(z3_joint["membership_witnesses"])
+z3_malformed_edges[1]["source"] = "not-an-index"
+@assert GaugeClasses.replay_braided_orbit_memberships(
+    [(z3_F, z3_R), (z3_F_g, z3_R_g), (z3_F, z3_R_conj)],
+    z3_fkeys, z3_rkeys, z3_labels, "1", z3_N,
+    z3_joint["classes"], z3_joint["orbits"],
+    z3_malformed_edges)["replayed"] === false
 
 # Convention-fixed entries can be omitted. If supplied, they must agree;
 # contradictory unit-leg F/R entries may not be silently overwritten.

@@ -179,9 +179,12 @@ Each higher checker runs the lower one first as a necessary condition.
   cross-checkable, not just the rational case; an ideal it still cannot read is reported
   un-cross-checkable, never silently mishandled. Absent, the core stays pure-Python at E2 and
   records the missing capability as a first-class blocker.
-  In the Julia production path, ordinary hexagon-vdim witnesses replay immediately. A
-  radical-only engine count is retained with `trust=engine` but cannot populate the
-  release-facing braiding-completeness grade until a replayable squarefree witness exists.
+  In the Julia production path, ordinary hexagon-vdim witnesses replay immediately. On a
+  multiplicity mismatch, the radical engine is only a proposer/diagnostic: the replayed
+  quotient Groebner basis supplies its standard-monomial basis, and the exact rank of the
+  characteristic-zero trace pairing certifies the number of distinct geometric points.
+  A failed or absent trace-form replay remains residual and cannot populate the
+  release-facing braiding-completeness grade.
 
 ## Cheap obstructions (the cascade's cheap tier, ADR 0006 §3)
 

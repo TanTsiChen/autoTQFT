@@ -795,14 +795,18 @@ function main(specpath, outdir)
                 "certified" => get(q, "certified", false),
                 "route" => "exact_joint_aut_gauge_orbits",
                 "reason" => get(q, "certified", false) ?
-                    "joint F/R zero-pattern and character invariants plus exhaustive Aut(N) partition every exact pair" :
-                    "an Aut(N) image is absent from the complete extracted F/R pair set",
+                    "joint F/R zero-pattern and character invariants plus replayed exhaustive Aut(N) memberships partition every exact pair" :
+                    "an Aut(N) image is absent or the exact joint membership replay failed",
                 "trust" => "exact_checker",
                 "n_gauge_classes" => length(classes),
                 "n_orbits" => length(orbits),
                 "gauge_classes" => classes,
                 "orbits" => orbits,
                 "automorphisms" => q["automorphisms"],
+                "membership_witnesses" =>
+                    q["membership_witnesses"],
+                "membership_replay" =>
+                    q["membership_replay"],
                 "pairs" => pair_manifest,
                 "seconds" => round(tq, digits = 2))
             for (ci, members) in enumerate(classes), i in members

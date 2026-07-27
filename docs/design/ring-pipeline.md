@@ -246,8 +246,10 @@ branches counted by vdim), so the certificate MIGRATES to the reduced ring via t
 4. **Certificate on the reduced ring** — completeness is
    `vdim(K) == #distinct localized solutions`. The witness binds the trace, independently rebuilds
    `J` and every `p_i` from `N`, checks the Groebner/cofactor identities and Buchberger criterion,
-   and re-derives the standard-monomial count without a Groebner engine. Direct vdim equality is
-   witnessed; a radical-only equality is still engine-cited and cannot support global admission.
+   and re-derives the standard-monomial count without a Groebner engine. When multiplicity makes
+   `vdim(K)` larger than the extracted distinct count, it builds the exact quotient-algebra trace
+   pairing and replays its rank. In characteristic zero this is `dim(K/rad K)`, so an engine
+   radical calculation is only a proposer/diagnostic and cannot support admission by itself.
 5. **Per-solution trust unchanged** — every extended solution is checker-certified
    individually; a zero under a negative trace exponent marks the candidate spurious, and any
    table with a zero M1-backed 1x1 coordinate is dropped before counting. Neither case can remove

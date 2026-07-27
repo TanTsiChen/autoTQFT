@@ -179,6 +179,16 @@ def _vdim_replay(n=1):
     }}
 
 
+def _trace_vdim_replay(vdim, distinct):
+    replay = _vdim_replay(vdim)
+    replay["checks"].update({
+        "binding_point_count_method": True,
+        "trace_form_rank": distinct,
+        "claim_distinct_points": True,
+    })
+    return replay
+
+
 def _hex_completeness_row():
     return {
         "f_k": 1, "dim": 0, "vdim": 2, "extracted": 2,
@@ -469,6 +479,23 @@ def _ring_result_braided_complete():
             "gauge_classes": [[1]],
             "orbits": [[1]],
             "automorphisms": [["1", "x"]],
+            "membership_witnesses": [{
+                "source_class": 1,
+                "source": 1,
+                "automorphism": 1,
+                "target_class": 1,
+                "target": 1,
+            }],
+            "membership_replay": {
+                "replayed": True,
+                "checks": {
+                    "binding_gauge_classes": True,
+                    "binding_edge_cardinality": True,
+                    "edge_partition_exhaustive": True,
+                    "all_memberships_exact": True,
+                    "binding_orbits": True,
+                },
+            },
             "pairs": [{"pair": 1, "f_k": 1, "r_k": 1}],
             "seconds": 0.1,
         },
@@ -567,6 +594,27 @@ def main():
     hex_witnessed = _ring_result_solved()
     hex_witnessed["hex_completeness"] = [_hex_completeness_row()]
     DBS.validate_ring_result(hex_witnessed)
+    hex_trace_witnessed = _ring_result_solved()
+    trace_hex_row = _hex_completeness_row()
+    trace_hex_row.update({
+        "vdim": 4,
+        "vdim_radical": 1,
+        "extracted": 1,
+        "method": "exact characteristic-zero trace-form rank",
+        "replay": _trace_vdim_replay(4, 1),
+    })
+    hex_trace_witnessed["hex_completeness"] = [trace_hex_row]
+    DBS.validate_ring_result(hex_trace_witnessed)
+    r4_trace_witnessed = _ring_result_solved(coverage_complete=True)
+    r4_trace_witnessed["r4"].update({
+        "vdim": 4,
+        "vdim_radical": 1,
+        "method": "exact characteristic-zero trace-form rank",
+        "replay": _trace_vdim_replay(4, 1),
+    })
+    r4_trace_witnessed["f_completeness"]["coverage"]["slice"]["replay"] = (
+        r4_trace_witnessed["r4"]["replay"])
+    DBS.validate_ring_result(r4_trace_witnessed)
     localized = _ring_result_solved()
     localized["r4"]["localization"] = {
         "scope": "all_m1_1x1_nonzero",
@@ -792,6 +840,30 @@ def main():
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
+    trace_hex_negatives = [
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].__setitem__(
+            "trace_form_rank", 2),
+         "hexagon trace-form rank disagrees with extraction"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_point_count_method"),
+         "hexagon trace-form count lacks its method binding"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].__setitem__(
+            "standard_monomials", 3),
+         "hexagon replay vdim disagrees with its declared multiplicity count"),
+    ]
+    for mut, why in trace_hex_negatives:
+        r = _ring_result_solved()
+        row = _hex_completeness_row()
+        row.update({
+            "vdim": 4,
+            "vdim_radical": 1,
+            "extracted": 1,
+            "replay": _trace_vdim_replay(4, 1),
+        })
+        r["hex_completeness"] = [row]
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
     localized_negatives = [
         (lambda d: d["r4"]["localization"].__setitem__("scope", "some_units_nonzero"),
          "localized R4 weakens the mathematical all-M1-unit scope"),
@@ -893,6 +965,12 @@ def main():
         (lambda d: d["braided_completeness"]["quotient"].__setitem__(
             "automorphisms", [["x", "1"]]),
          "joint quotient carries a non-unit-fixing permutation"),
+        (lambda d: d["braided_completeness"]["quotient"].__setitem__(
+            "membership_witnesses", []),
+         "joint quotient omits an Aut(N) membership edge"),
+        (lambda d: d["braided_completeness"]["quotient"][
+            "membership_replay"].__setitem__("replayed", False),
+         "joint quotient membership replay fails"),
         (lambda d: d["braided_completeness"].__setitem__(
             "parent_f_completeness", False),
          "braided completeness is detached from its global F parent"),
@@ -941,7 +1019,8 @@ def main():
          len(ring_result_negatives) + len(toric_result_negatives) +
          len(counterexample_negatives) +
          len(grade_negatives) + len(solved_negatives) +
-         len(hex_negatives) + len(braided_negatives) +
+         len(hex_negatives) + len(trace_hex_negatives) +
+         len(braided_negatives) +
          len(child_atlas_negatives) + 2)
     print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
           "%d off-contract rejected)" % n)

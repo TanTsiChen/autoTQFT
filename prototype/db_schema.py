@@ -640,8 +640,20 @@ def validate_ring_result(doc):
         if r4["trust"] == "witnessed":
             if not r4["certified"] or "witness" not in r4 or "replay" not in r4:
                 raise jsonschema.ValidationError("witnessed R4 slice lacks its witness or replay")
-            if r4["replay"]["checks"]["standard_monomials"] != r4["extracted"]:
-                raise jsonschema.ValidationError("R4 replay count does not match its local extraction")
+            checks = r4["replay"]["checks"]
+            if checks["standard_monomials"] != r4.get("vdim"):
+                raise jsonschema.ValidationError(
+                    "R4 replay multiplicity count does not match its declared vdim")
+            replay_count = checks.get(
+                "trace_form_rank", checks["standard_monomials"])
+            if replay_count != r4["extracted"]:
+                raise jsonschema.ValidationError(
+                    "R4 replay distinct count does not match its local extraction")
+            if "trace_form_rank" in checks and (
+                    checks.get("binding_point_count_method") is not True or
+                    checks.get("claim_distinct_points") is not True):
+                raise jsonschema.ValidationError(
+                    "R4 trace-form point count lacks its exact claim binding")
         accounting = _terminal_f_verdicts(doc["f_classes"])
         if fcomp["terminal_verifier"] != accounting:
             raise jsonschema.ValidationError("global F completeness verifier accounting is inconsistent")
@@ -796,6 +808,20 @@ def validate_ring_result(doc):
             if any(v is False for v in replay.get("checks", {}).values()):
                 raise jsonschema.ValidationError(
                     "witnessed hexagon completeness replay contains a failed check")
+            checks = replay.get("checks", {})
+            if checks.get("standard_monomials") != hc.get("vdim"):
+                raise jsonschema.ValidationError(
+                    "hexagon replay multiplicity count does not match its declared vdim")
+            replay_count = checks.get(
+                "trace_form_rank", checks.get("standard_monomials"))
+            if replay_count != hc.get("extracted"):
+                raise jsonschema.ValidationError(
+                    "hexagon replay distinct count does not match its extraction")
+            if "trace_form_rank" in checks and (
+                    checks.get("binding_point_count_method") is not True or
+                    checks.get("claim_distinct_points") is not True):
+                raise jsonschema.ValidationError(
+                    "hexagon trace-form point count lacks its exact claim binding")
     braided = doc.get("braided_completeness")
     if braided is not None and "solution_coverage" in braided:
         if pent.get("status") != "SOLVED" or "f_completeness" not in doc:
@@ -883,6 +909,47 @@ def validate_ring_result(doc):
             obj = doc["object"]
             _validate_ring_automorphisms(
                 quotient["automorphisms"], obj["labels"], obj["unit"], obj["N"])
+            memberships = quotient.get("membership_witnesses")
+            replay = quotient.get("membership_replay")
+            if (not isinstance(memberships, list) or
+                    len(memberships) !=
+                    len(quotient["gauge_classes"]) *
+                    len(quotient["automorphisms"])):
+                raise jsonschema.ValidationError(
+                    "braided quotient lacks an exhaustive Aut(N) membership witness set")
+            seen_memberships = set()
+            for edge in memberships:
+                if not isinstance(edge, dict) or set(edge) != {
+                        "source_class", "source", "automorphism",
+                        "target_class", "target"}:
+                    raise jsonschema.ValidationError(
+                        "braided quotient membership witness is malformed")
+                values = list(edge.values())
+                if any(not isinstance(value, int) or isinstance(value, bool)
+                       for value in values):
+                    raise jsonschema.ValidationError(
+                        "braided quotient membership indices must be integers")
+                source_class = edge["source_class"]
+                target_class = edge["target_class"]
+                automorphism = edge["automorphism"]
+                if (not 1 <= source_class <= len(quotient["gauge_classes"]) or
+                        not 1 <= target_class <= len(quotient["gauge_classes"]) or
+                        not 1 <= automorphism <= len(quotient["automorphisms"]) or
+                        edge["source"] !=
+                        quotient["gauge_classes"][source_class - 1][0] or
+                        edge["target"] !=
+                        quotient["gauge_classes"][target_class - 1][0] or
+                        (source_class, automorphism) in seen_memberships):
+                    raise jsonschema.ValidationError(
+                        "braided quotient membership witness is inconsistent")
+                seen_memberships.add((source_class, automorphism))
+            if (not isinstance(replay, dict) or
+                    replay.get("replayed") is not True or
+                    not isinstance(replay.get("checks"), dict) or
+                    any(value is False
+                        for value in replay["checks"].values())):
+                raise jsonschema.ValidationError(
+                    "braided quotient memberships lack an independent exact replay")
             for ci, members in enumerate(quotient["gauge_classes"], 1):
                 if any(raw_pairs[i - 1].get("braided_gauge_class") != ci
                        for i in members):

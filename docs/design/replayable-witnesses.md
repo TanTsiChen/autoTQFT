@@ -222,9 +222,13 @@ search-tree exhaustion is a different proof obligation.
   exactly matching its two raw braidings. Changing the stored lattice index fails replay.
   A formerly nonuniform rank-9 hexagon wall with 128 all-unit variables and 886 complete
   generators reduces to 640 canonical character rows of rank 128; an explicit relation has
-  nontrivial exact cyclotomic constant and proves emptiness without a Groebner computation.
-  This wall result is development evidence until the governed all-target rerun freezes and
-  validates its artifacts.
+  nontrivial exact cyclotomic constant and proves emptiness without a Groebner computation. A
+  commit-bound audit at `6ef89244f2571f0d32612f70997aa8e2ce0e572f` then reran all 18 historical
+  raw-count timeouts: six systems have 512 points, one has 81, and eleven are inconsistent.
+  All 18 fusion parents passed the exact checker, every result and witness was unique and
+  hash-bound, and all 18 witnesses replayed again in a fresh process. This closes that raw
+  hexagon count wall; it does not substitute for per-pair terminal classification or the global
+  joint quotient.
 - **Evidence**: the current round-trip fixture has 5 positive replays (Ising: R4 vdim 4 +
   hexagon vdim 4 over Q(ζ₈); Fibonacci: R4 vdim 2 + one product-covered stratum +
   hexagon vdim over Q(ζ₅)) + 2 NEGATIVE controls (a

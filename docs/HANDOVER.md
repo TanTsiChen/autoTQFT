@@ -293,10 +293,13 @@ was paid for with a concrete mistake where not.
 **Not done (the authoritative order is ROADMAP §5):**
 - Replace the governed positive-strata fixture with a complete no-ingest campaign result and
   validate it as a whole set before its controlled writer changes governed state.
-- Close multiplicity-free braiding: carry the implemented trace-form
-  distinct-point replay and exhaustive joint-quotient membership replay into
-  governed artifacts; close coefficient-field homes and Hecke tier 2; then run
-  strict global braided completeness and a validation-scale corrected R-spine mint.
+- Close multiplicity-free braiding: the exact Laurent-character route has
+  closed all 18 historical raw-count timeouts (seven Smith-index systems,
+  eleven exact contradictions, 18/18 fresh replays). Carry those counts, the
+  trace-form fallback, terminal pair accounting and exhaustive joint-quotient
+  membership replay into governed artifacts; close remaining coefficient-field
+  homes and Hecke tier 2; then run strict global braided completeness and a
+  validation-scale corrected R-spine mint.
 - Implement compatible-unitary-structure evidence and the approved explicit
   pivotal/spherical plus balanced/ribbon refinement contracts, equivalence, and
   exhaustive child enumeration.

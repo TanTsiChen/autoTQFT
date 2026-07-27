@@ -784,10 +784,18 @@ trivial-associator `Vec(Z2)` control gives exactly two points. Characteristic ze
 finite torus fibre reduced, so the index is both multiplicity count and distinct-point count.
 Non-binomial systems retain the complete Groebner/trace-form route unchanged.
 
-This closes an algorithm-design gap but not the governed braided campaign. The final code
-snapshot must rerun every historical hexagon wall, retain exact terminal artifacts, and leave any
-field, non-binomial, positive-dimensional, extraction, or replay residual unresolved. Only that
-whole-target rerun can update the braided coverage state.
+Commit `6ef89244f2571f0d32612f70997aa8e2ce0e572f` supplied the required whole-target raw-count
+audit. All 18 historical timeout parents independently rechecked as fusion categories, all 18
+inputs occurred exactly once, all witness hashes matched, and all 18 witnesses replayed in a
+fresh process. The exact result partition is six systems with 512 raw braidings, one with 81,
+and eleven empty systems; equivalently, seven Smith-index witnesses and eleven explicit
+character-relation contradictions, for 3,153 raw braidings in total.
+
+This closes the historical raw hexagon enumeration/count wall, not the global braided catalogue.
+The governed strict run must still account for a terminal exact classifier verdict for every
+retained pair, replay the joint `Aut(N) semidirect Gauge` quotient, close coefficient-field homes
+outside the current tier, and remint the corrected R-spines. Any residual at those later
+quantifiers remains unresolved.
 
 ## Revised implementation order
 
@@ -809,10 +817,10 @@ whole-target rerun can update the braided coverage state.
    including a constructed exact survivor and explicit cross-chart quotient membership evidence.
 3. **Active:** run the governed positive-strata replacement campaign and require every locus to close through
    replayed emptiness or the child-chart route.
-4. Close the multiplicity-free braided lane: carry the implemented trace-form distinct counts
-   and exhaustive joint-membership replay into governed artifacts, resolve coefficient fields
-   and Hecke tier 2, then run strict `(F,R)` completeness and a validation-scale corrected
-   R-spine remint.
+4. Close the multiplicity-free braided lane: the 18 historical raw-count walls are now exactly
+   replayed; carry those counts, the trace-form fallback, terminal pair accounting and exhaustive
+   joint-membership replay into governed strict artifacts, resolve remaining coefficient fields
+   and Hecke tier 2, then run a validation-scale corrected R-spine remint.
 5. Implement the compatible-unitary-structure checker/constructor and the versioned
    pivotal/spherical and balanced/ribbon refinement contracts required by the approved
    catalogue scope. Preserve all child orbits, including non-spherical pivotal and balanced

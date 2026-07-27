@@ -369,24 +369,43 @@ Singular's lift/syzygy path for more than one hour and forty-five minutes withou
 certificate. The same route had already timed out on `FR_5_1_2_3` after finding a 2,385-element
 bounded basis.
 
-The repair carries a sparse transformation through the same bounded standard-basis computation
-for moderate-width ideals, composes only the quotient row used by the target, and verifies the
-resulting polynomial identity before serialization. Very wide presentations retain the
-quotient-support algorithm because tracking every input column can dominate there. The shared
-threshold selects an emitter algorithm only: it cannot truncate the ideal, change a claim, or
-admit a failed row. Both paths remain regression-tested and both feed the same engine-free replay.
+The first repair carried a sparse transformation through the same bounded standard-basis
+computation, composed only the quotient row used by the target, and verified the resulting
+polynomial identity before serialization. Very wide presentations retained the quotient-support
+algorithm because tracking every input column can dominate there. The routing threshold was
+strictly an engineering choice: neither route could truncate the ideal, change a claim, or admit
+a failed row.
 
-Two pre-freeze scale cards exercise the repaired path on the actual historical walls:
+The next frozen-run pressure test then caught an overbroad part of that repair. After five targets
+had certified, `FR_3_1_0_3` retained provenance for a 327-row basis over 518 input columns. The
+worker exceeded 24 GB and had already run longer than the previous exact endpoint, which had
+finished in 177.09 seconds near 2 GiB. Continuing on a larger host would have hidden a genuine
+time-and-space algorithm regression. The run was stopped without harvest or scientific claim.
 
-- `FR_4_1_2_4`: both residual pivots certified in 161.49 seconds; the degree-8 unit-ideal
-  witness uses the complete 1,934-generator list and a one-element bounded basis.
-- `FR_5_1_2_3`: both residual pivots certified in 124.5 seconds; its first witness retains the
-  complete 2,385-element bounded basis.
+The corrected three-route design keeps complete tracked provenance where it is fast and retains
+quotient-support lifting above the tracked-width band. Only in the lower quarter of that band may
+a finite-field transformation propose a smaller input support. That proposal is never evidence:
+the emitter re-runs membership over `QQ`, extracts new exact `QQ` cofactors, expands them back to
+the complete input width, and verifies the full polynomial identity. A modular miss, coefficient
+cancellation, failed `QQ` recheck, or extraction failure falls back to the complete exact route.
+The witness still hashes the complete generator list, and the engine-free replayer rebuilds that
+list from `N`.
 
-All four witness hashes matched their references, and a fresh process reconstructed each complete
-Pentagon system from `N` and passed every field, gauge, pivot, generator-hash, saturation, and
-cofactor-identity check. These runs validate the algorithm change; they do not replace the
-governed 23-target whole-set rerun.
+Three pre-freeze scale cards and one same-machine A/B fix the routing policy:
+
+- `FR_3_1_0_3`: finite-field support proposed 7 of 518 columns; all seven survived exact `QQ`
+  rechecking. The complete endpoint certified in 175.18 seconds at 1.97 GiB, and all three
+  witnesses replayed.
+- `FR_4_1_2_4`: broad modular compaction certified in 205.3 seconds at 3.38 GiB, whereas complete
+  tracked provenance certified in 127.0 seconds at 3.53 GiB. Saving about 0.15 GiB at a large time
+  penalty is a rejected time-for-space trade; this wider input remains on the tracked route.
+- `FR_5_1_2_3`: complete tracked provenance certified both residual pivots in 94.8 seconds at
+  1.85 GiB, and both witnesses replayed.
+
+The unit regression separately forces a modular false-support case to fail `QQ` rechecking and
+fall back, plus a valid 2-of-256 proposal whose exact full-width witness replays. These diagnostics
+validate the routing and trust boundaries; they do not replace the governed 23-target whole-set
+rerun.
 
 ### Presolve-localized positive completeness follow-up
 
@@ -548,7 +567,7 @@ For every C4 `EMPTY`, the independent replayer:
 | Pentagon construction | Backend-generic exact builder | Fast for C4; generator mass still controls downstream cost | Keep; emit structural telemetry for scheduling |
 | Presolve | Exact sparse elimination with replay trace | Positive localized vdim and nonreduced distinct-point counts are replayable through a sparse Rabinowitsch model plus characteristic-zero trace-form rank | Pressure-test larger reduced systems without turning pressure success into an admission rule |
 | C4 EMPTY | Direct or bounded core identities, exact full-determinant toric/hybrid branch proofs, exact global localized-ideal membership, deterministic exact chart fallback, unbounded exact witness fallback, and exact constructive realization checks | **Complete for the historical C4 set:** one frozen run now has 18/18 replayed active `EMPTY` artifacts, while exact positive evidence invalidates R6_013, R6_015, R6_026, R7_016, R7_027, and R7_038 | Preserve the released barrier as a regression; move to the general positive child-chart lane |
-| Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance now keeps sparse transformations for moderate-width ideals instead of rediscovering them through target lift | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; both exact provenance routes and the two historical wall instances replay | Freeze the repaired snapshot, run the governed positive-strata replacement, and retain the forced-atlas and dual-provenance regressions |
+| Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance uses complete tracked transformations, exact quotient-support lifting, or finite-field-proposed support followed by mandatory exact `QQ` readmission | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; every provenance route, modular false-support fallback, and all three pressure endpoints replay | Freeze the repaired snapshot, run the governed positive-strata replacement, and retain the forced-atlas and provenance-routing regressions |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, trace-form distinct counts, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | No current corpus table naturally occupies a child chart, so the surviving-child control remains constructed | Pressure-test larger systems without making pressure success an admission rule; retain nonreduced and child-chart negative controls |
 | Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |

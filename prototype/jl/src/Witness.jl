@@ -28,6 +28,7 @@ const GENERATOR_CORE_STRATEGY = "term_count_geometric_prefix"
 const BOUNDED_GB_ENGINE = "std"
 const LARGE_WORKING_SET_GENERATORS = 32768
 const MODULAR_SUPPORT_PRIME = 32003
+const BOUNDED_MODULAR_SUPPORT_MIN_GENERATORS = 256
 
 # ---- shared canonical serialization.  The emitter and replayer produce the same byte stream
 # ---- independently; the emitter streams one Singular polynomial at a time so hashing does not
@@ -1027,14 +1028,120 @@ function _sparse_transformation_row(Tm, Q, basis_size::Int, input_size::Int)
     row
 end
 
-"""Select between two exact bounded-provenance algorithms.
+"""Use finite-field provenance only to propose a smaller exact `QQ` core.
+
+The modular row has no proof status: characteristic reduction may erase
+coefficients or select a support that does not work over `QQ`.  We therefore
+recompute bounded membership over `QQ`, extract a fresh exact cofactor row on
+that smaller core, expand it back to the complete input width, and check the
+full polynomial identity.  Any modular miss, bad-prime effect, or exact
+recheck failure returns `nothing` and leaves the complete exact route
+mandatory.
+"""
+function _modular_support_exact_lift(
+        R, selected, b, power::Int, smax::Int, degBound::Int,
+        engine::String)
+    engine == "std" || return nothing
+    length(selected) >= BOUNDED_MODULAR_SUPPORT_MIN_GENERATORS ||
+        return nothing
+    local_support = try
+        _modular_membership_support(
+            R, selected, b, power, degBound;
+            prime = MODULAR_SUPPORT_PRIME)
+    catch err
+        (err isa InterruptException || err isa OutOfMemoryError) && rethrow()
+        println(
+            "witness: modular support proposer unavailable (",
+            nameof(typeof(err)), "); retaining complete exact route")
+        flush(stdout)
+        nothing
+    end
+    GC.gc(true)
+    (
+        local_support !== nothing &&
+        !isempty(local_support) &&
+        length(local_support) < length(selected)
+    ) || return nothing
+
+    compact = selected[local_support]
+    exact_power = try
+        _bounded_membership_probe(
+            R, compact, b, power, degBound, engine)
+    catch err
+        (err isa InterruptException || err isa OutOfMemoryError) && rethrow()
+        nothing
+    end
+    if exact_power === nothing
+        println(
+            "witness: modular support ", length(local_support), "/",
+            length(selected),
+            " failed exact QQ recheck; retaining complete exact route")
+        flush(stdout)
+        return nothing
+    end
+
+    exact = try
+        _tracked_sparse_bounded_lift(
+            R, compact, b, smax, degBound;
+            required_power = exact_power)
+    catch tracked_error
+        (
+            tracked_error isa InterruptException ||
+            tracked_error isa OutOfMemoryError
+        ) && rethrow()
+        try
+            _quotient_support_target_lift(
+                R, compact, b, smax, degBound, engine;
+                required_power = exact_power)
+        catch quotient_error
+            (
+                quotient_error isa InterruptException ||
+                quotient_error isa OutOfMemoryError
+            ) && rethrow()
+            println(
+                "witness: compact exact provenance extraction failed; ",
+                "retaining complete exact route")
+            flush(stdout)
+            return nothing
+        end
+    end
+
+    row = [zero(R) for _ in eachindex(selected)]
+    for (local_index, original_index) in enumerate(local_support)
+        row[original_index] = exact.row[local_index]
+    end
+    p = b^exact.s
+    sum((row[i] * selected[i] for i in eachindex(selected));
+        init = zero(R)) == p ||
+        error("modular-support exact recheck returned an invalid full-width identity")
+    println(
+        "witness: modular support ", length(local_support), "/",
+        length(selected), " passed exact QQ recheck")
+    flush(stdout)
+    (
+        s = exact.s,
+        row = row,
+        basis_size = exact.basis_size,
+        quotient_support = exact.quotient_support,
+        lift_strategy =
+            "modular_support_exact_" * exact.lift_strategy,
+        modular_support_prime = MODULAR_SUPPORT_PRIME,
+        modular_support_input = length(selected),
+        modular_support_selected = length(local_support))
+end
+
+"""Select among exact bounded-provenance algorithms.
 
 `tracked_basis_route_threshold` is an engineering routing threshold, never a
 mathematical cap: both branches must produce the same kind of exact polynomial
-identity and both are checked identically.  The sparse tracked-basis path avoids
-the observed target-lift wall at moderate width.  The quotient-support path
-remains available for very wide presentations where retaining provenance for
-every input column can dominate the standard-basis computation.
+identity and both are checked identically.  In the lower quarter of the
+tracked-width band, where retained `QQ` provenance has shown coefficient
+explosion, a finite-field row may propose a smaller support; only a fresh
+exact `QQ` recheck can admit that compaction.  Wider systems keep the faster
+complete sparse tracked-basis path instead of paying a time-for-space
+compaction pass.  The quotient-support path remains available above the
+tracked-width band, where retaining every input column can dominate the
+standard-basis computation.
 """
 function _bounded_exact_lift(
         R, selected, b, smax::Int, degBound::Int, engine::String;
@@ -1044,9 +1151,29 @@ function _bounded_exact_lift(
         error("tracked-basis routing threshold must be positive")
     if engine == "std" &&
        length(selected) <= tracked_basis_route_threshold
+        candidate_power = required_power
+        compact_support_route = (
+            length(selected) >=
+                BOUNDED_MODULAR_SUPPORT_MIN_GENERATORS &&
+            length(selected) <=
+                tracked_basis_route_threshold ÷ 4
+        )
+        if candidate_power === nothing && compact_support_route
+            candidate_power = _bounded_membership_probe(
+                R, selected, b, smax, degBound, engine)
+            candidate_power === nothing &&
+                error(
+                    "bounded basis did not prove the required membership")
+        end
+        if candidate_power !== nothing && compact_support_route
+            compact = _modular_support_exact_lift(
+                R, selected, b, Int(candidate_power), smax,
+                degBound, engine)
+            compact === nothing || return compact
+        end
         return _tracked_sparse_bounded_lift(
             R, selected, b, smax, degBound;
-            required_power = required_power)
+            required_power = candidate_power)
     end
     _quotient_support_target_lift(
         R, selected, b, smax, degBound, engine;
@@ -1585,6 +1712,18 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 bounded_lift.basis_size
             core_context["quotient_support"] =
                 bounded_lift.quotient_support
+            if hasproperty(bounded_lift, :modular_support_prime)
+                core_context["support_proposer"] =
+                    "finite_field_untrusted"
+                core_context["modular_support_prime"] =
+                    bounded_lift.modular_support_prime
+                core_context["modular_support_input"] =
+                    bounded_lift.modular_support_input
+                core_context["modular_support_selected"] =
+                    bounded_lift.modular_support_selected
+                core_context["support_admission"] =
+                    "fresh_exact_QQ_membership_and_full_width_identity"
+            end
             if normalization !== nothing
                 core_context["unit_content_generators"] =
                     normalization.nontrivial

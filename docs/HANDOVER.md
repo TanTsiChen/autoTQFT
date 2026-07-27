@@ -291,11 +291,15 @@ was paid for with a concrete mistake where not.
   is not used by the atlas as a scientific bound.
 - The first governed positive-strata replacement attempt exposed an emitter regression, not a
   failed theorem: exact bounded membership had already produced `[1]`, after which a redundant
-  target lift discarded the available provenance and entered a long Singular wall. The repaired
-  path carries a sparse transformation through the same bounded basis at moderate input width;
-  the exact quotient-support route remains for wider presentations. Both historical wall rings
-  now close in pre-freeze scale cards, and all four witnesses replay from `N` in fresh processes.
-  A new frozen 23-target whole-set run is still required.
+  target lift discarded the available provenance and entered a long Singular wall. Complete
+  tracked provenance repaired it, but the next frozen pressure run exposed an overbroad use of
+  that route on `FR_3_1_0_3`: more than 24 GB and worse wall time than the previous exact path.
+  The corrected router keeps complete tracked provenance on the wider systems, retains exact
+  quotient-support lifting above that band, and permits finite-field support only as an untrusted
+  proposal followed by fresh `QQ` membership, exact full-width cofactors and independent replay.
+  A same-machine A/B rejected broad compaction because saving about 0.15 GiB cost 78 seconds.
+  All three pressure endpoints and their seven witnesses now replay from `N`; a new frozen
+  23-target whole-set run is still required.
 
 **Not done (the authoritative order is ROADMAP §5):**
 - Freeze the repaired bounded-provenance snapshot, run all 23 governed positive-strata targets

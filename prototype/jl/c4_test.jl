@@ -267,6 +267,43 @@ target_quotient_replay = Solve.Witness._replay(
     expected_bub = target_sparse_bub)
 @assert target_quotient_replay["replayed"] === true
 
+# A finite-field transformation may only propose support.  The admitted row is
+# recomputed over QQ, expanded back to the complete 256-generator width, and
+# replayed against that complete generator list.
+modular_target_gens = copy(target_gens)
+append!(
+    modular_target_gens,
+    [
+        (k + 2) * (xtarget + ytarget) +
+        (xtarget - ytarget) * ytarget^(1 + mod(k, 2))
+        for k in 1:252
+    ])
+modular_target_path = tempname()
+Solve.Witness.emit_empty(
+    modular_target_path, Rtarget, modular_target_gens;
+    bub = xtarget, smax = 1, exact_power = 1, degBound = 2,
+    system = "modular_support_exact_recheck_regression")
+modular_target_doc = JSON.parsefile(modular_target_path)
+modular_core =
+    modular_target_doc["context"]["generator_core"]
+@assert modular_core["lift_strategy"] ==
+        "modular_support_exact_tracked_sparse_bounded_basis"
+@assert modular_core["support_proposer"] ==
+        "finite_field_untrusted"
+@assert modular_core["support_admission"] ==
+        "fresh_exact_QQ_membership_and_full_width_identity"
+@assert modular_core["modular_support_input"] == 256
+@assert modular_core["modular_support_selected"] == 2
+@assert modular_core["selected"] == 256
+@assert modular_core["total"] == 256
+modular_sparse_gens = [
+    Solve.Witness.sing2sp(g, 2, target_conv, target_type)
+    for g in modular_target_gens]
+modular_target_replay = Solve.Witness._replay(
+    modular_target_doc, modular_sparse_gens, nothing;
+    expected_bub = target_sparse_bub)
+@assert modular_target_replay["replayed"] === true
+
 # An unbounded exact proposer core is recomputed only on that core, then its
 # cofactors are mapped back to the complete generator list and replayed.
 unbounded_core_path = tempname()

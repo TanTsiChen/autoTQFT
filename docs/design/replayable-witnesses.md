@@ -192,13 +192,18 @@ search-tree exhaustion is a different proof obligation.
   way. Likewise, a near-full geometric generator prefix is promoted to the full allowed set,
   because omitted reductions can make a smaller ideal far harder without strengthening the
   theorem.
-  Bounded provenance has two exact emitter algorithms. At moderate input width, a sparse
-  transformation is carried through the same bounded standard-basis computation and only the
-  target quotient row is composed. For wider presentations, the emitter may first find the small
-  quotient support and lift only those basis targets. Their routing threshold is an engineering
-  choice, not a degree, generator, or proof cap: both algorithms must reconstruct an exact
-  `bub^s = Σ c_i f_i` row against the complete bound generator list, and the same engine-free
-  replayer checks it. A route failure is only an emission failure.
+  Bounded provenance has two complete exact extraction routes plus one untrusted support
+  proposer. Within the tracked-width band, a sparse transformation is carried through the same
+  bounded standard-basis computation and only the target quotient row is composed. In its lower
+  quarter, where rational provenance can suffer coefficient explosion, a finite-field
+  transformation may propose a smaller generator support. That proposal has no proof status:
+  the emitter must re-prove membership over `QQ`, extract fresh exact `QQ` cofactors, expand them
+  back to the complete input width, and check the full identity. A modular miss or failed `QQ`
+  recheck falls back to the complete tracked route. Above the tracked-width band, the emitter
+  finds the target's bounded-basis quotient support and lifts only those exact basis targets.
+  Every routing value is an engineering choice, not a degree, generator, field, or proof cap.
+  Every admitted route reconstructs `bub^s = Σ c_i f_i` against the complete bound generator
+  list, and the same engine-free replayer checks it. A route failure is only an emission failure.
 - **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
@@ -245,12 +250,18 @@ search-tree exhaustion is a different proof obligation.
   Smith-torsion, an inconsistent character system, and a Fibonacci positive control whose branch
   must survive. It also covers v3 global membership, exact finite-field-support compaction followed
   by `QQ` recheck, materialized-versus-streamed hash equality, durable replay, and tamper
-  rejection. The bounded-provenance regression separately forces both the sparse tracked-basis
-  and quotient-support routes, binds redundant original generators, and replays both identities.
-  Pre-freeze scale cards for the two historical positive-strata walls closed both pivots of
-  `FR_4_1_2_4` in 161.49 seconds and both pivots of `FR_5_1_2_3` in 124.5 seconds; all four
-  witnesses replayed with every scope, hash, and cofactor check true in fresh processes. These
-  are algorithm diagnostics, not a substitute for the governed 23-target barrier.
+  rejection. The bounded-provenance regression separately forces the sparse tracked-basis,
+  quotient-support, and finite-field-proposed/exact-`QQ`-readmitted routes, binds redundant
+  original generators, and replays every identity against the complete list. A pressure card
+  caught an overbroad tracked route on `FR_3_1_0_3`: it exceeded 24 GB and the old exact route's
+  wall time. Modular support proposed 7 of 518 columns, fresh `QQ` extraction admitted all seven,
+  and the complete endpoint returned to 175.18 seconds at 1.97 GiB with all three witnesses
+  replayed. A same-machine `FR_4_1_2_4` A/B rejected broad modular compaction: 205.3 seconds at
+  3.38 GiB versus 127.0 seconds at 3.53 GiB for complete tracked provenance. The wider system
+  therefore keeps the faster tracked route rather than trading time for a small space reduction.
+  `FR_5_1_2_3` likewise closes through complete tracked provenance in 94.8 seconds at 1.85 GiB,
+  with both witnesses freshly replayed. These are algorithm diagnostics, not a substitute for
+  the governed 23-target barrier.
   The real `R7_029` artifact reconstructs 73 determinants and a 12,491-generator
   transformed localized ideal, then replays one 23-support identity plus all three gauge strata.
   In the formal C4 campaign, its first attempt crossed the soft 8 GiB pressure envelope and made

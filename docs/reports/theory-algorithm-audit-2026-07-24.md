@@ -762,6 +762,33 @@ subsequently released `autotqft-rules@0.2` and upgraded all 18 active NOCAT entr
 for this historical set; it does not close positive F-symbol enumeration or the clean-room
 database restart.
 
+## Hexagon follow-up: exact character structure before generic elimination
+
+The braided-wall review found that the historical hexagon timeout class is nonuniform. Several
+rank-9 inputs close quickly with the general basis algorithm, while a neighboring input remains
+inside Singular standard-basis construction. Treating all of them as one timeout class would hide
+the actual algebraic structure.
+
+For the inspected hard input, the complete hexagon system has 128 variables and 886 generators.
+Every variable has its explicit inverse partner, every generator is binomial, and exact
+normalization gives 640 distinct character rows of integer rank 128. Their complete integer left
+kernel has rank 512. One explicit relation has a nontrivial exact cyclotomic constant, so the
+system is empty. This is a theorem about the full system, not a sparse-core or bounded-search
+inference.
+
+The implementation now checks this applicability before generic Groebner elimination. It emits
+`hexagon-toric-witness@v1`, binds the full generator stream and canonical row stream, and replays
+an empty claim by directly checking the stored integer relation. For a consistent full-rank
+system, replay checks a complete `ZZ` relation basis and recomputes the Smith lattice index; the
+trivial-associator `Vec(Z2)` control gives exactly two points. Characteristic zero makes that
+finite torus fibre reduced, so the index is both multiplicity count and distinct-point count.
+Non-binomial systems retain the complete Groebner/trace-form route unchanged.
+
+This closes an algorithm-design gap but not the governed braided campaign. The final code
+snapshot must rerun every historical hexagon wall, retain exact terminal artifacts, and leave any
+field, non-binomial, positive-dimensional, extraction, or replay residual unresolved. Only that
+whole-target rerun can update the braided coverage state.
+
 ## Revised implementation order
 
 0. **Completed:** finish this semantic audit, keep stale R-spines and external signature proxies

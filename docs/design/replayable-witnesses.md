@@ -46,6 +46,43 @@ and computes its rank by exact field Gaussian elimination. It does not construct
 element. The radical engine may propose the expected rank, but only the trace replay can admit
 that count.
 
+### Exact Laurent-character hexagon witness
+
+There is a theorem-equivalent second presentation for a complete hexagon system when every
+variable has its explicit paired inverse equation and every nonzero generator is a monomial or
+binomial. On that all-unit locus, each binomial is canonically
+
+`x^a = c`, with `a in Z^n` and `c != 0`.
+
+Let `A` contain all distinct character rows and let `c` contain their exact constants in `QQ` or
+the cyclotomic coefficient field. Over an algebraic closure:
+
+1. the system is consistent exactly when `c^lambda = 1` for every
+   `lambda` in the complete integer left kernel of `A`;
+2. if `rank(A) < n`, a consistent solution set has positive dimension;
+3. if `rank(A) = n`, the number of geometric points is
+   `[Z^n : rowspan_Z(A)]`, the product of the nonzero Smith invariants.
+
+The first statement uses that the multiplicative group of an algebraically closed field is
+divisible, so a character on the row lattice extends to `Z^n`. In characteristic zero the finite
+kernel in the full-rank case is reduced; consequently the Smith index is both scheme length and
+distinct geometric-point count. No row may be divided by its exponent gcd: doing so would choose
+roots and change the equation.
+
+`hexagon-toric-witness@v1` binds the complete reconstructed generator stream and the canonical
+character-row stream. An empty witness carries either a directly checkable unit monomial,
+conflicting duplicate character, or explicit nonzero integer relation with `lambda*A = 0` and
+`c^lambda != 1`. Replay verifies that relation directly rather than trusting the emitter's kernel
+basis. A consistent finite witness is replayed by computing a complete `ZZ`-kernel basis, checking
+every constant relation, and recomputing the Smith invariants. Singular is absent from both proof
+paths.
+
+This is not a sparse approximation, generator core, or bounded search. It is an exact
+presentation of the same complete ideal under mechanically checked applicability hypotheses.
+Any non-binomial system falls through unchanged to the general Groebner/trace-form route. The
+hexagon solver may use a proved character contradiction to avoid a redundant Groebner search,
+but that early empty result remains an untrusted proposal until the witness above replays.
+
 Saturation claims remain a separate obligation: a saturation certificate is a witness for the
 saturated ideal plus cofactor identities `bub^s · h_j = Σ c_i f_i` exhibiting the saturation
 containments. Where such a decomposition is not witnessable, the certificate remains residual.
@@ -180,6 +217,14 @@ search-tree exhaustion is a different proof obligation.
   `QQ[x,y]/(x^2,y^2)` replays `vdim=4` and distinct-point rank `1`; a changed point claim is
   rejected. The same exact rank path is exercised over a cyclotomic field, matching the
   production hexagon coefficient lane.
+- **Laurent-character hexagon evidence**: the non-braided `Vec(S3)` control replays an exact
+  character contradiction and the trivial-associator `Vec(Z2)` control replays Smith index two,
+  exactly matching its two raw braidings. Changing the stored lattice index fails replay.
+  A formerly nonuniform rank-9 hexagon wall with 128 all-unit variables and 886 complete
+  generators reduces to 640 canonical character rows of rank 128; an explicit relation has
+  nontrivial exact cyclotomic constant and proves emptiness without a Groebner computation.
+  This wall result is development evidence until the governed all-target rerun freezes and
+  validates its artifacts.
 - **Evidence**: the current round-trip fixture has 5 positive replays (Ising: R4 vdim 4 +
   hexagon vdim 4 over Q(ζ₈); Fibonacci: R4 vdim 2 + one product-covered stratum +
   hexagon vdim over Q(ζ₅)) + 2 NEGATIVE controls (a

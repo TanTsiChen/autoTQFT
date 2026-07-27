@@ -189,6 +189,50 @@ def _trace_vdim_replay(vdim, distinct):
     return replay
 
 
+def _toric_hex_replay(n=2, route="smith_lattice_index"):
+    checks = {
+        "binding_schema": True,
+        "binding_system": True,
+        "binding_nvars": True,
+        "binding_gens_hash_encoding": True,
+        "binding_gens_sha256": True,
+        "binding_n_gens": True,
+        "all_variables_units": True,
+        "binding_analysis_model": True,
+        "binding_character_lattice": True,
+        "toric_route": route,
+        "exact_laurent_character_claim": True,
+        "binding_claim_kind": True,
+        "binding_point_count_method": True,
+        "toric_point_count": n,
+        "claim_vdim": True,
+        "claim_distinct_points": True,
+    }
+    if route == "smith_lattice_index":
+        checks.update({
+            "all_generators_laurent_binomial": True,
+            "complete_integer_relation_basis": True,
+            "all_character_relations_trivial": True,
+            "duplicate_character_constants_consistent": True,
+            "binding_relation_consistency": True,
+            "binding_dimension": True,
+            "smith_invariants_exact": True,
+            "lattice_point_count_exact": True,
+        })
+    elif route == "character_relation_contradiction":
+        checks.update({
+            "all_generators_laurent_binomial": True,
+            "contradiction_character_relation": True,
+            "contradiction_constant_nontrivial": True,
+            "binding_contradiction_constant": True,
+            "binding_relation_consistency": True,
+            "binding_analysis_claim": True,
+        })
+    else:
+        raise AssertionError("test helper received an unsupported toric route")
+    return {"replayed": True, "checks": checks}
+
+
 def _hex_completeness_row():
     return {
         "f_k": 1, "dim": 0, "vdim": 2, "extracted": 2,
@@ -199,6 +243,25 @@ def _hex_completeness_row():
             "kind": "vdim", "sha256": "c" * 64,
         },
         "replay": _vdim_replay(2),
+    }
+
+
+def _toric_hex_completeness_row(n=2, route="smith_lattice_index"):
+    contradiction = route != "smith_lattice_index"
+    return {
+        "f_k": 1,
+        "dim": -1 if contradiction else 0,
+        "vdim": n,
+        "extracted": n,
+        "certified": True,
+        "trust": "witnessed",
+        "method": "exact replayed Laurent-character result",
+        "witness": {
+            "file": "hex_completeness/hex_1_toric.json",
+            "kind": "vdim",
+            "sha256": "d" * 64,
+        },
+        "replay": _toric_hex_replay(n, route),
     }
 
 
@@ -605,6 +668,15 @@ def main():
     })
     hex_trace_witnessed["hex_completeness"] = [trace_hex_row]
     DBS.validate_ring_result(hex_trace_witnessed)
+    hex_toric_witnessed = _ring_result_solved()
+    hex_toric_witnessed["hex_completeness"] = [
+        _toric_hex_completeness_row()]
+    DBS.validate_ring_result(hex_toric_witnessed)
+    hex_toric_empty = _ring_result_solved()
+    hex_toric_empty["hex_completeness"] = [
+        _toric_hex_completeness_row(
+            0, "character_relation_contradiction")]
+    DBS.validate_ring_result(hex_toric_empty)
     r4_trace_witnessed = _ring_result_solved(coverage_complete=True)
     r4_trace_witnessed["r4"].update({
         "vdim": 4,
@@ -863,6 +935,37 @@ def main():
         r["hex_completeness"] = [row]
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
+
+    toric_hex_negatives = [
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].__setitem__(
+            "toric_point_count", 3),
+         "hexagon Laurent-character count disagrees with extraction"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].__setitem__(
+            "exact_laurent_character_claim", False),
+         "hexagon Laurent-character replay lacks an exact claim"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "complete_integer_relation_basis"),
+         "hexagon Smith route omits the complete integer relation basis"),
+        (lambda d: d["hex_completeness"][0].__setitem__("dim", -1),
+         "positive Smith count is mislabeled as an empty variety"),
+    ]
+    for mut, why in toric_hex_negatives:
+        r = _ring_result_solved()
+        r["hex_completeness"] = [
+            _toric_hex_completeness_row()]
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    toric_contradiction_bad = _ring_result_solved()
+    toric_contradiction_bad["hex_completeness"] = [
+        _toric_hex_completeness_row(
+            0, "character_relation_contradiction")]
+    toric_contradiction_bad["hex_completeness"][0]["replay"]["checks"].pop(
+        "contradiction_constant_nontrivial")
+    _rejects(
+        toric_contradiction_bad,
+        DBS.validate_ring_result,
+        "hexagon contradiction route omits its nontrivial constant check")
 
     localized_negatives = [
         (lambda d: d["r4"]["localization"].__setitem__("scope", "some_units_nonzero"),

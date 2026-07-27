@@ -2492,6 +2492,353 @@ function _hexagon_sparse(labels, unit, Nd, Ftab; maxN = 60)
     (gens, nv, K, N)
 end
 
+"""Normalize one nonzero binomial as the character equation `x^row = constant`.
+
+The orientation is canonical: the first nonzero exponent is positive.  No gcd
+division is allowed, because `x^(d*a)=c` and `x^a=c'` are not equivalent without
+choosing a root of `c`.
+"""
+function _hexagon_character(generator::SPoly)
+    terms = collect(generator.terms)
+    length(terms) == 2 ||
+        error("a hexagon character must be a nonzero binomial")
+    exponent1, coefficient1 = terms[1]
+    exponent2, coefficient2 = terms[2]
+    row = exponent1 .- exponent2
+    constant = -coefficient2 / coefficient1
+    first_nonzero = findfirst(!iszero, row)
+    first_nonzero === nothing &&
+        error("normalized hexagon binomial has zero character row")
+    if row[first_nonzero] < 0
+        row = -row
+        constant = inv(constant)
+    end
+    row, constant
+end
+
+function _hexagon_character_matrix(rows, nv::Int)
+    matrix = Nemo.zero_matrix(Nemo.ZZ, length(rows), nv)
+    for i in eachindex(rows), j in 1:nv
+        matrix[i, j] = rows[i][j]
+    end
+    matrix
+end
+
+"""Exact Laurent-character analysis of an all-unit hexagon system.
+
+Every hexagon variable has a paired inverse variable through `r_i*s_i-1`, so on the
+hexagon variety every coordinate lies in the algebraic torus.  If every remaining
+generator is a monomial or binomial, the complete system is therefore a system of
+characters `x^a=c`:
+
+* one nonzero monomial, two identical characters with different constants, or an
+  integer relation among character rows whose constants violate the same relation
+  proves emptiness;
+* a consistent row lattice of rank `nvars` has exactly the Smith lattice index many
+  geometric points over an algebraic closure;
+* lower rank proves positive dimension.
+
+No generator is discarded.  Scalar multiples and identical character equations are
+canonicalized only after their exact constants have been compared.  Character-zero
+checks and Smith normal form use exact integer arithmetic; constants stay in `QQ` or
+the exact cyclotomic coefficient field.
+"""
+function _hexagon_toric_analysis(gens::Vector{SPoly{T}}) where {T}
+    isempty(gens) &&
+        return (
+            applicable = false, dimension = nothing,
+            point_count = nothing,
+            document = Dict{String,Any}(
+                "applicable" => false,
+                "reason" => "empty_generator_list"))
+    nv = gens[1].nv
+    all(g -> g.nv == nv, gens) ||
+        error("hexagon toric analysis saw inconsistent variable counts")
+    iseven(nv) ||
+        return (
+            applicable = false, dimension = nothing,
+            point_count = nothing,
+            document = Dict{String,Any}(
+                "applicable" => false,
+                "reason" => "unpaired_variable_count"))
+    sample = first(values(first(gens).terms))
+    one_c = one(sample)
+    m = nv ÷ 2
+    variables = [spvar(nv, i, one_c) for i in 1:nv]
+    one_sp = spconst(nv, one_c)
+    inverse_rows = [
+        variables[i] * variables[m + i] - one_sp
+        for i in 1:m]
+    all_variables_units =
+        all(row -> any(==(row), gens), inverse_rows)
+    all_variables_units ||
+        return (
+            applicable = false, dimension = nothing,
+            point_count = nothing,
+            document = Dict{String,Any}(
+                "applicable" => false,
+                "reason" => "inverse_pair_equations_missing"))
+
+    one_term = findfirst(g -> length(g.terms) == 1, gens)
+    non_binomial =
+        findfirst(g -> length(g.terms) > 2, gens)
+    non_binomial === nothing ||
+        return (
+            applicable = false, dimension = nothing,
+            point_count = nothing,
+            document = Dict{String,Any}(
+                "applicable" => false,
+                "reason" => "non_binomial_generator",
+                "generator" => non_binomial))
+    if one_term !== nothing
+        document = Dict{String,Any}(
+            "applicable" => true,
+            "unit_model" => "paired_inverse_equations@v1",
+            "unit_pairs" => m,
+            "input_generators" => length(gens),
+            "character_rows" => 0,
+            "character_rank" => nothing,
+            "canonical_relation_basis_rows" => nothing,
+            "relation_consistency" => "not_needed",
+            "inconsistent" => true,
+            "inconsistency_reason" => "unit_monomial",
+            "contradiction_generator" => one_term,
+            "dimension" => -1,
+            "smith_invariants" => String[],
+            "lattice_index" => "0",
+            "point_count" => "0")
+        return (
+            applicable = true, dimension = -1,
+            point_count = BigInt(0),
+            document = document)
+    end
+
+    rows = Vector{Vector{Int}}()
+    constants = T[]
+    generator_indices = Int[]
+    row_position = Dict{Any,Int}()
+    direct_conflict = nothing
+    for (generator_index, generator) in enumerate(gens)
+        row, constant =
+            _hexagon_character(generator)
+        signature = Tuple(row)
+        if haskey(row_position, signature)
+            previous = row_position[signature]
+            if constants[previous] != constant &&
+               direct_conflict === nothing
+                direct_conflict = (
+                    previous = previous,
+                    current_generator = generator_index,
+                    previous_generator =
+                        generator_indices[previous],
+                    current_constant = constant)
+            end
+            continue
+        end
+        row_position[signature] = length(rows) + 1
+        push!(rows, row)
+        push!(constants, constant)
+        push!(generator_indices, generator_index)
+    end
+    row_document = [
+        Dict{String,Any}(
+            "row" => [
+                Any[i, string(exponent)]
+                for (i, exponent) in enumerate(row)
+                if exponent != 0],
+            "constant" => _ser_c(constants[k]),
+            "generator" => generator_indices[k])
+        for (k, row) in enumerate(rows)]
+    rows_sha256 =
+        SHA.bytes2hex(SHA.sha256(
+            Solve._cjson(row_document)))
+    matrix = _hexagon_character_matrix(rows, nv)
+    rank = Int(Nemo.rank(matrix))
+
+    if direct_conflict !== nothing
+        conflict = direct_conflict
+        previous = conflict.previous
+        document = Dict{String,Any}(
+            "applicable" => true,
+            "unit_model" => "paired_inverse_equations@v1",
+            "unit_pairs" => m,
+            "input_generators" => length(gens),
+            "character_rows" => length(rows),
+            "character_rows_sha256" => rows_sha256,
+            "character_rank" => rank,
+            "canonical_relation_basis_rows" =>
+                length(rows) - rank,
+            "relation_consistency" => "violated",
+            "inconsistent" => true,
+            "inconsistency_reason" =>
+                "duplicate_character_constants",
+            "contradiction_generators" => [
+                conflict.previous_generator,
+                conflict.current_generator],
+            "contradiction_constants" => [
+                _ser_c(constants[previous]),
+                _ser_c(conflict.current_constant)],
+            "dimension" => -1,
+            "smith_invariants" => String[],
+            "lattice_index" => "0",
+            "point_count" => "0")
+        return (
+            applicable = true, dimension = -1,
+            point_count = BigInt(0),
+            document = document)
+    end
+
+    relations = Nemo.kernel(matrix; side = :left)
+    relations * matrix ==
+        Nemo.zero_matrix(
+            Nemo.ZZ, Nemo.nrows(relations), nv) ||
+        error("invalid integer character-kernel basis")
+    Nemo.nrows(relations) ==
+        length(rows) - rank ||
+        error("incomplete integer character-kernel basis")
+    bad_relation = nothing
+    for i in 1:Nemo.nrows(relations)
+        relation_constant = one_c
+        sparse_relation = Any[]
+        for j in eachindex(constants)
+            exponent = BigInt(relations[i, j])
+            exponent == 0 && continue
+            relation_constant *=
+                constants[j]^exponent
+            push!(
+                sparse_relation,
+                Any[j, string(exponent)])
+        end
+        if relation_constant != one_c
+            bad_relation = (
+                index = i, relation = sparse_relation,
+                constant = relation_constant)
+            break
+        end
+    end
+    if bad_relation !== nothing
+        document = Dict{String,Any}(
+            "applicable" => true,
+            "unit_model" => "paired_inverse_equations@v1",
+            "unit_pairs" => m,
+            "input_generators" => length(gens),
+            "character_rows" => length(rows),
+            "character_rows_sha256" => rows_sha256,
+            "character_rank" => rank,
+            "canonical_relation_basis_rows" =>
+                Nemo.nrows(relations),
+            "relation_consistency" => "violated",
+            "inconsistent" => true,
+            "inconsistency_reason" =>
+                "character_relation",
+            "contradiction_relation" =>
+                bad_relation.relation,
+            "contradiction_constant" =>
+                _ser_c(bad_relation.constant),
+            "dimension" => -1,
+            "smith_invariants" => String[],
+            "lattice_index" => "0",
+            "point_count" => "0")
+        return (
+            applicable = true, dimension = -1,
+            point_count = BigInt(0),
+            document = document)
+    end
+
+    dimension = nv - rank
+    invariants = BigInt[]
+    lattice_index = nothing
+    point_count = nothing
+    if rank == nv
+        smith = Nemo.snf(matrix)
+        invariants = [
+            abs(BigInt(smith[i, i]))
+            for i in 1:rank]
+        all(>(0), invariants) ||
+            error("invalid hexagon Smith invariant")
+        lattice_index =
+            prod(invariants; init = BigInt(1))
+        point_count = lattice_index
+    end
+    document = Dict{String,Any}(
+        "applicable" => true,
+        "unit_model" => "paired_inverse_equations@v1",
+        "unit_pairs" => m,
+        "input_generators" => length(gens),
+        "character_rows" => length(rows),
+        "character_rows_sha256" => rows_sha256,
+        "character_rank" => rank,
+        "canonical_relation_basis_rows" =>
+            Nemo.nrows(relations),
+        "relation_consistency" => "all_trivial",
+        "inconsistent" => false,
+        "inconsistency_reason" => nothing,
+        "dimension" => dimension,
+        "smith_invariants" =>
+            string.(invariants),
+        "lattice_index" =>
+            lattice_index === nothing ?
+            nothing : string(lattice_index),
+        "point_count" =>
+            point_count === nothing ?
+            nothing : string(point_count))
+    (
+        applicable = true, dimension = dimension,
+        point_count = point_count,
+        document = document)
+end
+
+"""Convert the complete Singular hexagon system once and run the exact toric analysis."""
+function hexagon_toric_analysis(R, gens; K = nothing)
+    nv = Singular.nvars(R)
+    conv, T = _convT(K)
+    sparse = [
+        sing2sp(generator, nv, conv, T)
+        for generator in gens]
+    _hexagon_toric_analysis(sparse)
+end
+
+"""Emit a replayable exact Laurent-character/Smith hexagon point-count witness."""
+function emit_hexagon_toric(
+        path, R, gens, candidate;
+        K = nothing, conductor::Int = 1)
+    candidate.applicable ||
+        error("hexagon toric witness is not applicable")
+    candidate.point_count === nothing &&
+        error("hexagon toric witness has no finite point count")
+    conv, _ = _convT(K)
+    nv = Singular.nvars(R)
+    claim = Dict{String,Any}(
+        "kind" => "vdim",
+        "vdim" => candidate.point_count,
+        "distinct_points" =>
+            candidate.point_count,
+        "point_count_method" =>
+            "laurent_character_smith_char0")
+    doc = Dict{String,Any}(
+        "schema" => "hexagon-toric-witness@v1",
+        "nvars" => nv,
+        "coeff_field" =>
+            K === nothing ?
+            "QQ" : Dict("cyclotomic" => conductor),
+        "n_gens" => length(gens),
+        "gens_hash_encoding" =>
+            "sparse_stream@v1",
+        "gens_sha256" =>
+            singular_gens_sha(
+                gens, conv;
+                encoding = "sparse_stream@v1"),
+        "context" => Dict{String,Any}(
+            "system" => "hexagon",
+            "ambient" =>
+                "all_variables_units_via_paired_inverses",
+            "method" =>
+                "complete_laurent_character_lattice@v1"),
+        "analysis" => candidate.document,
+        "claim" => claim)
+    _write(path, doc)
+end
+
 # ---- the replay core (trusted arithmetic only) ----
 
 """Exact Gaussian rank over the coefficient field, using no numerical threshold."""
@@ -4330,7 +4677,418 @@ function replay_pentagon(
     _replay(doc, gens, nothing; expected_bub = expected_bub)
 end
 
-"Replay a hexagon-system witness (vdim / emptiness) against (N, F) alone."
+function _parse_hexagon_relation(raw, nrows::Int)
+    raw isa Vector ||
+        error("hexagon contradiction relation is not a list")
+    relation = zeros(BigInt, nrows)
+    previous = 0
+    for item in raw
+        item isa Vector && length(item) == 2 ||
+            error("invalid sparse hexagon contradiction relation")
+        index_raw, exponent_raw = item
+        index_raw isa Integer &&
+            !(index_raw isa Bool) ||
+            error("invalid hexagon relation row index")
+        index = Int(index_raw)
+        1 <= index <= nrows && index > previous ||
+            error("noncanonical hexagon relation row index")
+        exponent_raw isa AbstractString ||
+            error("hexagon relation exponent is not an exact integer string")
+        exponent = parse(BigInt, exponent_raw)
+        exponent != 0 ||
+            error("zero exponent in sparse hexagon relation")
+        relation[index] = exponent
+        previous = index
+    end
+    any(!iszero, relation) ||
+        error("empty hexagon contradiction relation")
+    relation
+end
+
+function _hexagon_relation_constant(constants, relation)
+    value = one(first(constants))
+    for i in eachindex(constants)
+        iszero(relation[i]) ||
+            (value *= constants[i]^relation[i])
+    end
+    value
+end
+
+"""Replay an exact Laurent-character/Smith hexagon count from `(N,F)` alone.
+
+The contradiction route checks the stored integer relation directly; it does
+not trust the emitter's choice of a kernel basis.  The consistent route
+recomputes a complete integer-kernel basis over `ZZ`, verifies every constant
+relation, and then recomputes the Smith invariants.  Singular is absent from
+both proof paths.
+"""
+function _replay_hexagon_toric(doc, gens)
+    checks = Dict{String,Any}()
+    out(ok) = Dict{String,Any}(
+        "replayed" => ok, "checks" => checks)
+    checks["binding_schema"] =
+        get(doc, "schema", "") ==
+        "hexagon-toric-witness@v1"
+    context = get(doc, "context", Dict())
+    checks["binding_system"] =
+        get(context, "system", "") == "hexagon" &&
+        get(context, "ambient", "") ==
+            "all_variables_units_via_paired_inverses" &&
+        get(context, "method", "") ==
+            "complete_laurent_character_lattice@v1"
+    checks["binding_nvars"] =
+        !isempty(gens) &&
+        gens[1].nv == Int(get(doc, "nvars", -1))
+    checks["binding_gens_hash_encoding"] =
+        get(doc, "gens_hash_encoding", "") ==
+        "sparse_stream@v1"
+    checks["binding_gens_sha256"] =
+        checks["binding_gens_hash_encoding"] &&
+        gens_sha(
+            gens; encoding = "sparse_stream@v1") ==
+        get(doc, "gens_sha256", "")
+    checks["binding_n_gens"] =
+        length(gens) == Int(get(doc, "n_gens", -1))
+    all(checks[key] for key in (
+        "binding_schema", "binding_system",
+        "binding_nvars", "binding_gens_hash_encoding",
+        "binding_gens_sha256", "binding_n_gens")) ||
+        return out(false)
+
+    nv = gens[1].nv
+    iseven(nv) || return out(false)
+    m = nv ÷ 2
+    sample = first(values(first(gens).terms))
+    one_c = one(sample)
+    variables = [spvar(nv, i, one_c) for i in 1:nv]
+    one_sp = spconst(nv, one_c)
+    inverse_rows = [
+        variables[i] * variables[m + i] - one_sp
+        for i in 1:m]
+    checks["all_variables_units"] =
+        all(row -> any(==(row), gens), inverse_rows)
+    checks["all_variables_units"] || return out(false)
+
+    stored = get(doc, "analysis", nothing)
+    checks["binding_analysis_model"] =
+        stored isa AbstractDict &&
+        get(stored, "applicable", false) === true &&
+        get(stored, "unit_model", "") ==
+            "paired_inverse_equations@v1" &&
+        get(stored, "unit_pairs", nothing) == m &&
+        get(stored, "input_generators", nothing) ==
+            length(gens)
+    checks["binding_analysis_model"] || return out(false)
+    reason = get(stored, "inconsistency_reason", nothing)
+
+    point_count = nothing
+    toric_route = nothing
+    if reason == "unit_monomial"
+        checks["all_generators_laurent_monomial_or_binomial"] =
+            all(generator -> length(generator.terms) <= 2, gens)
+        generator_index =
+            get(stored, "contradiction_generator", nothing)
+        checks["unit_monomial_contradiction"] =
+            checks["all_generators_laurent_monomial_or_binomial"] &&
+            generator_index isa Integer &&
+            !(generator_index isa Bool) &&
+            1 <= generator_index <= length(gens) &&
+            length(gens[Int(generator_index)].terms) == 1
+        checks["binding_character_lattice"] =
+            get(stored, "character_rows", nothing) == 0 &&
+            get(stored, "character_rank", "not-null") === nothing &&
+            get(
+                stored,
+                "canonical_relation_basis_rows",
+                "not-null") === nothing &&
+            get(stored, "relation_consistency", "") ==
+                "not_needed"
+        checks["binding_analysis_claim"] =
+            get(stored, "inconsistent", false) === true &&
+            get(stored, "dimension", nothing) == -1 &&
+            get(stored, "smith_invariants", nothing) == Any[] &&
+            get(stored, "lattice_index", nothing) == "0" &&
+            get(stored, "point_count", nothing) == "0"
+        all(checks[key] for key in (
+            "unit_monomial_contradiction",
+            "binding_character_lattice",
+            "binding_analysis_claim")) ||
+            return out(false)
+        point_count = BigInt(0)
+        toric_route = "unit_monomial_contradiction"
+    else
+        checks["all_generators_laurent_binomial"] =
+            all(generator -> length(generator.terms) == 2, gens)
+        checks["all_generators_laurent_binomial"] ||
+            return out(false)
+
+        rows = Vector{Vector{Int}}()
+        constants = typeof(one_c)[]
+        generator_indices = Int[]
+        row_position = Dict{Any,Int}()
+        duplicate_constants_consistent = true
+        for (generator_index, generator) in
+                enumerate(gens)
+            row, constant =
+                _hexagon_character(generator)
+            signature = Tuple(row)
+            if haskey(row_position, signature)
+                previous = row_position[signature]
+                constants[previous] == constant ||
+                    (duplicate_constants_consistent = false)
+                continue
+            end
+            row_position[signature] = length(rows) + 1
+            push!(rows, row)
+            push!(constants, constant)
+            push!(generator_indices, generator_index)
+        end
+        row_document = [
+            Dict{String,Any}(
+                "row" => [
+                    Any[i, string(exponent)]
+                    for (i, exponent) in enumerate(row)
+                    if exponent != 0],
+                "constant" => _ser_c(constants[k]),
+                "generator" => generator_indices[k])
+            for (k, row) in enumerate(rows)]
+        rows_sha256 =
+            SHA.bytes2hex(SHA.sha256(
+                Solve._cjson(row_document)))
+        matrix = _hexagon_character_matrix(rows, nv)
+        rank = Int(Nemo.rank(matrix))
+        relation_rank = length(rows) - rank
+        checks["binding_character_lattice"] =
+            get(stored, "character_rows", nothing) ==
+                length(rows) &&
+            get(stored, "character_rows_sha256", "") ==
+                rows_sha256 &&
+            get(stored, "character_rank", nothing) ==
+                rank &&
+            get(
+                stored,
+                "canonical_relation_basis_rows",
+                nothing) == relation_rank
+        checks["binding_character_lattice"] ||
+            return out(false)
+
+        if reason == "duplicate_character_constants"
+            contradiction =
+                get(stored, "contradiction_generators", nothing)
+            valid_indices =
+                contradiction isa Vector &&
+                length(contradiction) == 2 &&
+                all(
+                    index ->
+                        index isa Integer &&
+                        !(index isa Bool) &&
+                        1 <= index <= length(gens),
+                    contradiction)
+            if valid_indices
+                first_index, second_index =
+                    Int.(contradiction)
+                first_row, first_constant =
+                    _hexagon_character(gens[first_index])
+                second_row, second_constant =
+                    _hexagon_character(gens[second_index])
+                checks["duplicate_character_contradiction"] =
+                    first_index != second_index &&
+                    first_row == second_row &&
+                    first_constant != second_constant
+                checks["binding_contradiction_constants"] =
+                    get(
+                        stored,
+                        "contradiction_constants",
+                        nothing) ==
+                    Any[
+                        _ser_c(first_constant),
+                        _ser_c(second_constant)]
+            else
+                checks["duplicate_character_contradiction"] =
+                    false
+                checks["binding_contradiction_constants"] =
+                    false
+            end
+            checks["binding_relation_consistency"] =
+                get(stored, "relation_consistency", "") ==
+                "violated"
+            all(checks[key] for key in (
+                "duplicate_character_contradiction",
+                "binding_contradiction_constants",
+                "binding_relation_consistency")) ||
+                return out(false)
+            point_count = BigInt(0)
+            toric_route =
+                "duplicate_character_contradiction"
+        elseif reason == "character_relation"
+            relation = try
+                _parse_hexagon_relation(
+                    get(
+                        stored,
+                        "contradiction_relation",
+                        nothing),
+                    length(rows))
+            catch
+                nothing
+            end
+            if relation === nothing
+                checks["contradiction_character_relation"] =
+                    false
+                checks["contradiction_constant_nontrivial"] =
+                    false
+                checks["binding_contradiction_constant"] =
+                    false
+            else
+                relation_matrix =
+                    Nemo.zero_matrix(
+                        Nemo.ZZ, 1, length(rows))
+                for i in eachindex(relation)
+                    relation_matrix[1, i] = relation[i]
+                end
+                checks["contradiction_character_relation"] =
+                    relation_matrix * matrix ==
+                    Nemo.zero_matrix(Nemo.ZZ, 1, nv)
+                relation_constant =
+                    _hexagon_relation_constant(
+                        constants, relation)
+                checks["contradiction_constant_nontrivial"] =
+                    relation_constant != one_c
+                checks["binding_contradiction_constant"] =
+                    get(
+                        stored,
+                        "contradiction_constant",
+                        nothing) ==
+                    _ser_c(relation_constant)
+            end
+            checks["binding_relation_consistency"] =
+                get(stored, "relation_consistency", "") ==
+                "violated"
+            all(checks[key] for key in (
+                "contradiction_character_relation",
+                "contradiction_constant_nontrivial",
+                "binding_contradiction_constant",
+                "binding_relation_consistency")) ||
+                return out(false)
+            point_count = BigInt(0)
+            toric_route =
+                "character_relation_contradiction"
+        elseif reason === nothing &&
+               get(stored, "inconsistent", true) === false
+            relations =
+                Nemo.kernel(matrix; side = :left)
+            checks["complete_integer_relation_basis"] =
+                Nemo.nrows(relations) == relation_rank &&
+                relations * matrix ==
+                    Nemo.zero_matrix(
+                        Nemo.ZZ, relation_rank, nv)
+            all_relations_trivial =
+                checks["complete_integer_relation_basis"]
+            if all_relations_trivial
+                for i in 1:Nemo.nrows(relations)
+                    relation =
+                        [
+                            BigInt(relations[i, j])
+                            for j in 1:length(constants)]
+                    if _hexagon_relation_constant(
+                            constants, relation) != one_c
+                        all_relations_trivial = false
+                        break
+                    end
+                end
+            end
+            checks["all_character_relations_trivial"] =
+                all_relations_trivial
+            checks["duplicate_character_constants_consistent"] =
+                duplicate_constants_consistent
+            dimension = nv - rank
+            checks["binding_relation_consistency"] =
+                get(stored, "relation_consistency", "") ==
+                "all_trivial"
+            checks["binding_dimension"] =
+                get(stored, "dimension", nothing) ==
+                dimension
+            dimension == 0 || return out(false)
+            smith = Nemo.snf(matrix)
+            invariants = [
+                abs(BigInt(smith[i, i]))
+                for i in 1:rank]
+            all(>(0), invariants) ||
+                return out(false)
+            point_count =
+                prod(
+                    invariants;
+                    init = BigInt(1))
+            checks["smith_invariants_exact"] =
+                get(
+                    stored,
+                    "smith_invariants",
+                    nothing) == string.(invariants)
+            checks["lattice_point_count_exact"] =
+                get(stored, "lattice_index", nothing) ==
+                    string(point_count) &&
+                get(stored, "point_count", nothing) ==
+                    string(point_count)
+            all(checks[key] for key in (
+                "complete_integer_relation_basis",
+                "all_character_relations_trivial",
+                "duplicate_character_constants_consistent",
+                "binding_relation_consistency",
+                "binding_dimension",
+                "smith_invariants_exact",
+                "lattice_point_count_exact")) ||
+                return out(false)
+            toric_route = "smith_lattice_index"
+        else
+            checks["binding_inconsistency_reason"] =
+                false
+            return out(false)
+        end
+
+        if point_count == 0
+            checks["binding_analysis_claim"] =
+                get(stored, "inconsistent", false) === true &&
+                get(stored, "dimension", nothing) == -1 &&
+                get(stored, "smith_invariants", nothing) == Any[] &&
+                get(stored, "lattice_index", nothing) == "0" &&
+                get(stored, "point_count", nothing) == "0"
+            checks["binding_analysis_claim"] ||
+                return out(false)
+        end
+    end
+
+    checks["toric_route"] = toric_route
+    checks["exact_laurent_character_claim"] =
+        toric_route !== nothing &&
+        point_count !== nothing
+    claim = get(doc, "claim", Dict())
+    checks["binding_claim_kind"] =
+        get(claim, "kind", "") == "vdim"
+    checks["binding_point_count_method"] =
+        get(claim, "point_count_method", "") ==
+        "laurent_character_smith_char0"
+    checks["toric_point_count"] = point_count
+    checks["claim_vdim"] =
+        get(claim, "vdim", nothing) isa Integer &&
+        !(get(claim, "vdim", nothing) isa Bool) &&
+        BigInt(claim["vdim"]) == point_count
+    checks["claim_distinct_points"] =
+        get(
+            claim, "distinct_points",
+            nothing) isa Integer &&
+        !(get(
+            claim, "distinct_points",
+            nothing) isa Bool) &&
+        BigInt(claim["distinct_points"]) ==
+            point_count
+    out(all(checks[key] for key in (
+        "exact_laurent_character_claim",
+        "binding_claim_kind",
+        "binding_point_count_method",
+        "claim_vdim",
+        "claim_distinct_points")))
+end
+
+"Replay a hexagon-system witness (Groebner or Laurent-character) against (N, F) alone."
 function replay_hexagon(path::String, labels, unit, Nd, Ftab; maxN = 60)
     doc = JSON.parsefile(path)
     K, N = _field_of(doc)
@@ -4343,6 +5101,9 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab; maxN = 60)
                                "binding_conductor" => (Kr === nothing ? (K === nothing) : (K !== nothing && N == Nr)))
     (checks0["binding_nvars"] && checks0["binding_conductor"]) ||
         return Dict{String,Any}("replayed" => false, "checks" => checks0)
+    get(doc, "schema", "") ==
+        "hexagon-toric-witness@v1" &&
+        return _replay_hexagon_toric(doc, gens)
     _replay(doc, gens, Kr === nothing ? nothing : K)
 end
 

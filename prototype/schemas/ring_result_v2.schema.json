@@ -197,6 +197,66 @@
     }
    }
   },
+  "hexagon_toric_replay": {
+   "type": "object",
+   "required": ["replayed", "checks"],
+   "additionalProperties": false,
+   "properties": {
+    "replayed": {"const": true},
+    "checks": {
+     "type": "object",
+     "required": [
+      "binding_schema",
+      "binding_system",
+      "binding_nvars",
+      "binding_gens_hash_encoding",
+      "binding_gens_sha256",
+      "binding_n_gens",
+      "all_variables_units",
+      "binding_analysis_model",
+      "binding_character_lattice",
+      "toric_route",
+      "exact_laurent_character_claim",
+      "binding_claim_kind",
+      "binding_point_count_method",
+      "toric_point_count",
+      "claim_vdim",
+      "claim_distinct_points"
+     ],
+     "properties": {
+      "binding_schema": {"const": true},
+      "binding_system": {"const": true},
+      "binding_nvars": {"const": true},
+      "binding_gens_hash_encoding": {"const": true},
+      "binding_gens_sha256": {"const": true},
+      "binding_n_gens": {"const": true},
+      "all_variables_units": {"const": true},
+      "binding_analysis_model": {"const": true},
+      "binding_character_lattice": {"const": true},
+      "toric_route": {
+       "enum": [
+        "unit_monomial_contradiction",
+        "duplicate_character_contradiction",
+        "character_relation_contradiction",
+        "smith_lattice_index"
+       ]
+      },
+      "exact_laurent_character_claim": {"const": true},
+      "binding_claim_kind": {"const": true},
+      "binding_point_count_method": {"const": true},
+      "toric_point_count": {"type": "integer", "minimum": 0},
+      "claim_vdim": {"const": true},
+      "claim_distinct_points": {"const": true}
+     }
+    }
+   }
+  },
+  "hexagon_replay": {
+   "oneOf": [
+    {"$ref": "#/$defs/vdim_replay"},
+    {"$ref": "#/$defs/hexagon_toric_replay"}
+   ]
+  },
   "stratum": {
    "type": "object",
    "required": ["pivot", "dim", "witness", "replay"],
@@ -925,7 +985,12 @@
   },
   "hex_completeness": {
    "type": "array",
-   "items": {"type": "object"}
+   "items": {
+    "type": "object",
+    "properties": {
+     "replay": {"$ref": "#/$defs/hexagon_replay"}
+    }
+   }
   },
   "braided_completeness": {
    "$ref": "#/$defs/braided_completeness"

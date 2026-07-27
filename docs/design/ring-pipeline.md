@@ -175,6 +175,16 @@ F-representative to another. Global braided completeness is therefore the conjun
 3. a terminal exact classifier verdict for every retained `(F,R)` pair; and
 4. an exhaustive joint `Aut(N) semidirect Gauge` quotient over all pairs.
 
+The raw-count station now has two exact, replayed presentations. General polynomial systems use
+the complete-ideal Groebner witness and, when needed, the characteristic-zero trace-form
+distinct-point count. If every hexagon variable has its explicit inverse equation and every
+complete generator is monomial/binomial, the same ideal is a Laurent-character system. Exact
+integer relations decide consistency; a full-rank Smith lattice index counts all geometric points
+and equals scheme length in characteristic zero. Replay binds every original generator, checks
+the all-unit and binomial hypotheses, then directly verifies the contradiction relation or the
+complete relation lattice plus Smith invariants. A non-binomial generator forces the general
+route. This structural route changes neither the raw solution set nor any quotient obligation.
+
 The joint character matrix uses the checker convention
 `F' = F u_ab^e u_ec^d/(u_bc^f u_af^d)` and
 `R' = R u_ab^c/u_ba^c`, bound in artifacts as
@@ -670,7 +680,7 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 | rung-0 based-ring gate | `prototype/jl/src/Verify.jl` `verify_based_ring` (+ fail-closed in both solvers) |
 | pentagon solver | `prototype/jl/src/Solve.jl` `solve_pentagon` |
 | F certification | `Verify.verify_fusion_category` (rung 0 + pentagon + M1) |
-| hexagon solver | `Solve.solve_hexagon` (cyclotomic tier 1; Hecke tier 2 pending) |
+| hexagon solver | `Solve.solve_hexagon` (exact Laurent-character contradiction prepass plus general cyclotomic tier 1; Hecke tier 2 pending) |
 | R certification + classifier | `Verify.verify_modular` (type lattice, ADR 0011) |
 | R4 completeness | `Solve.pentagon_completeness` (in-process vdim / radical) |
 | R3 gauge/orbit identity | `prototype/jl/src/GaugeClasses.jl` (kernel invariants, orbits) |

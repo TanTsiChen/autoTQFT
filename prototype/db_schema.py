@@ -809,19 +809,79 @@ def validate_ring_result(doc):
                 raise jsonschema.ValidationError(
                     "witnessed hexagon completeness replay contains a failed check")
             checks = replay.get("checks", {})
-            if checks.get("standard_monomials") != hc.get("vdim"):
-                raise jsonschema.ValidationError(
-                    "hexagon replay multiplicity count does not match its declared vdim")
-            replay_count = checks.get(
-                "trace_form_rank", checks.get("standard_monomials"))
-            if replay_count != hc.get("extracted"):
-                raise jsonschema.ValidationError(
-                    "hexagon replay distinct count does not match its extraction")
-            if "trace_form_rank" in checks and (
-                    checks.get("binding_point_count_method") is not True or
-                    checks.get("claim_distinct_points") is not True):
-                raise jsonschema.ValidationError(
-                    "hexagon trace-form point count lacks its exact claim binding")
+            if "toric_point_count" in checks:
+                toric_count = checks.get("toric_point_count")
+                if (checks.get("exact_laurent_character_claim") is not True or
+                        checks.get("binding_point_count_method") is not True or
+                        checks.get("claim_vdim") is not True or
+                        checks.get("claim_distinct_points") is not True):
+                    raise jsonschema.ValidationError(
+                        "hexagon Laurent-character count lacks its exact claim binding")
+                if (toric_count != hc.get("vdim") or
+                        toric_count != hc.get("extracted") or
+                        ("vdim_radical" in hc and
+                         toric_count != hc.get("vdim_radical"))):
+                    raise jsonschema.ValidationError(
+                        "hexagon Laurent-character point count disagrees with the declared counts")
+                route = checks.get("toric_route")
+                route_checks = {
+                    "unit_monomial_contradiction": (
+                        "all_generators_laurent_monomial_or_binomial",
+                        "unit_monomial_contradiction",
+                        "binding_analysis_claim",
+                    ),
+                    "duplicate_character_contradiction": (
+                        "all_generators_laurent_binomial",
+                        "duplicate_character_contradiction",
+                        "binding_contradiction_constants",
+                        "binding_relation_consistency",
+                        "binding_analysis_claim",
+                    ),
+                    "character_relation_contradiction": (
+                        "all_generators_laurent_binomial",
+                        "contradiction_character_relation",
+                        "contradiction_constant_nontrivial",
+                        "binding_contradiction_constant",
+                        "binding_relation_consistency",
+                        "binding_analysis_claim",
+                    ),
+                    "smith_lattice_index": (
+                        "all_generators_laurent_binomial",
+                        "complete_integer_relation_basis",
+                        "all_character_relations_trivial",
+                        "duplicate_character_constants_consistent",
+                        "binding_relation_consistency",
+                        "binding_dimension",
+                        "smith_invariants_exact",
+                        "lattice_point_count_exact",
+                    ),
+                }
+                if (route not in route_checks or
+                        any(checks.get(key) is not True
+                            for key in route_checks[route])):
+                    raise jsonschema.ValidationError(
+                        "hexagon Laurent-character replay lacks its route-specific exact checks")
+                contradiction = route != "smith_lattice_index"
+                if ((contradiction and
+                     (toric_count != 0 or hc.get("dim") != -1)) or
+                        (not contradiction and
+                         (toric_count <= 0 or hc.get("dim") != 0))):
+                    raise jsonschema.ValidationError(
+                        "hexagon Laurent-character route has inconsistent dimension semantics")
+            else:
+                if checks.get("standard_monomials") != hc.get("vdim"):
+                    raise jsonschema.ValidationError(
+                        "hexagon replay multiplicity count does not match its declared vdim")
+                replay_count = checks.get(
+                    "trace_form_rank", checks.get("standard_monomials"))
+                if replay_count != hc.get("extracted"):
+                    raise jsonschema.ValidationError(
+                        "hexagon replay distinct count does not match its extraction")
+                if "trace_form_rank" in checks and (
+                        checks.get("binding_point_count_method") is not True or
+                        checks.get("claim_distinct_points") is not True):
+                    raise jsonschema.ValidationError(
+                        "hexagon trace-form point count lacks its exact claim binding")
     braided = doc.get("braided_completeness")
     if braided is not None and "solution_coverage" in braided:
         if pent.get("status") != "SOLVED" or "f_completeness" not in doc:

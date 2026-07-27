@@ -83,11 +83,53 @@ xknil = spvar(1, 1, one(Knil))
 @assert Solve.Witness._trace_form_rank(
     [xknil^2], :degrevlex) == 1
 
+# Character normalization must retain torsion exponents and the complete
+# integer relation lattice.  With r*s=1, r^2=2 and r^4=4 are consistent and
+# have exactly two geometric points; replacing 4 by 5 gives an explicit
+# relation contradiction.  Duplicate-character and unit-monomial
+# contradictions exercise the two shorter exact proof forms.
+Tchar = Rational{BigInt}
+rchar = spvar(2, 1, one(Tchar))
+schar = spvar(2, 2, one(Tchar))
+ochar = spconst(2, one(Tchar))
+char_inverse = rchar * schar - ochar
+char_consistent = Solve.Witness._hexagon_toric_analysis(
+    SPoly{Tchar}[
+        char_inverse,
+        rchar^2 - spconst(2, Tchar(2)),
+        rchar^4 - spconst(2, Tchar(4))])
+@assert char_consistent.applicable
+@assert char_consistent.dimension == 0
+@assert char_consistent.point_count == 2
+@assert char_consistent.document["smith_invariants"] ==
+        ["1", "2"]
+char_inconsistent = Solve.Witness._hexagon_toric_analysis(
+    SPoly{Tchar}[
+        char_inverse,
+        rchar^2 - spconst(2, Tchar(2)),
+        rchar^4 - spconst(2, Tchar(5))])
+@assert char_inconsistent.dimension == -1
+@assert char_inconsistent.document["inconsistency_reason"] ==
+        "character_relation"
+char_duplicate = Solve.Witness._hexagon_toric_analysis(
+    SPoly{Tchar}[
+        char_inverse,
+        rchar - ochar,
+        rchar - spconst(2, Tchar(3, 2))])
+@assert char_duplicate.dimension == -1
+@assert char_duplicate.document["inconsistency_reason"] ==
+        "duplicate_character_constants"
+char_monomial = Solve.Witness._hexagon_toric_analysis(
+    SPoly{Tchar}[char_inverse, rchar])
+@assert char_monomial.dimension == -1
+@assert char_monomial.document["inconsistency_reason"] ==
+        "unit_monomial"
+
 # Vec(S3) is a genuine fusion category with the trivial associator, while its
 # noncommutative fusion ring forbids a braiding.  This is an exact empty-
-# hexagon control: the bounded/core-compaction lane may propose the short
-# identity, but only the full-generator hash and independent cofactor replay
-# certify that no R-table exists.
+# hexagon control.  Its complete all-unit system is Laurent binomial, so a
+# directly replayed nontrivial integer character relation proves that no
+# R-table exists; no equation is omitted and no Groebner result is trusted.
 s3_permutations = [
     (1, 2, 3), (2, 1, 3), (1, 3, 2),
     (3, 2, 1), (2, 3, 1), (3, 1, 2)]
@@ -126,10 +168,107 @@ s3_hex_certificate = Solve.hexagon_completeness(
 @assert s3_hex_certificate["certified"] === true
 @assert s3_hex_certificate["trust"] == "witnessed"
 @assert s3_hex_certificate["replay"]["replayed"] === true
-s3_hex_context = JSON.parsefile(s3_hex_witness)["context"]
+s3_hex_doc = JSON.parsefile(s3_hex_witness)
+@assert s3_hex_doc["schema"] ==
+        "hexagon-toric-witness@v1"
+s3_hex_context = s3_hex_doc["context"]
 @assert s3_hex_context["system"] == "hexagon"
-@assert s3_hex_context["generator_core"]["selected"] <=
-        s3_hex_context["generator_core"]["total"]
+@assert s3_hex_context["ambient"] ==
+        "all_variables_units_via_paired_inverses"
+s3_hex_checks = s3_hex_certificate["replay"]["checks"]
+@assert s3_hex_checks["exact_laurent_character_claim"] === true
+@assert s3_hex_checks["toric_point_count"] == 0
+@assert s3_hex_checks["toric_route"] in (
+    "unit_monomial_contradiction",
+    "duplicate_character_contradiction",
+    "character_relation_contradiction")
+s3_tampered_doc = deepcopy(s3_hex_doc)
+if s3_hex_checks["toric_route"] ==
+        "character_relation_contradiction"
+    exponent =
+        parse(
+            BigInt,
+            s3_tampered_doc["analysis"][
+                "contradiction_relation"][1][2])
+    s3_tampered_doc["analysis"][
+        "contradiction_relation"][1][2] =
+        string(exponent + 1)
+elseif s3_hex_checks["toric_route"] ==
+       "duplicate_character_contradiction"
+    s3_tampered_doc["analysis"][
+        "contradiction_constants"][1] = "tampered"
+else
+    s3_tampered_doc["analysis"][
+        "contradiction_generator"] =
+        length(s3_N) + 10_000
+end
+s3_tampered_path =
+    joinpath(work, "vec_s3_hex_empty_tampered.json")
+open(s3_tampered_path, "w") do fh
+    JSON.print(fh, s3_tampered_doc)
+end
+s3_tampered_replay = Solve.Witness.replay_hexagon(
+    s3_tampered_path,
+    s3_labels, s3_unit, s3_N, s3_F)
+@assert s3_tampered_replay["replayed"] === false
+
+# The consistent pointed control exercises the other half of the theorem:
+# for Vec(Z2) with trivial associator, the full-rank character row lattice has
+# Smith index two, giving exactly the two raw braidings R(s,s)=+/-1.
+z2_labels = ["1", "s"]
+z2_unit = "1"
+z2_N = Dict(
+    ("1", "1", "1") => 1,
+    ("1", "s", "s") => 1,
+    ("s", "1", "s") => 1,
+    ("s", "s", "1") => 1)
+z2_F = Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
+    ("s", "s", "s", "s", "1", "1") =>
+        Solve.QQBAR(1))
+z2_spec = joinpath(work, "vec_z2_trivial.json")
+Solve.emit_spec(
+    z2_labels, z2_unit, z2_N, z2_F, z2_spec;
+    ring = "vec_z2_trivial", cat = "1")
+@assert Solve.Verify.verify_fusion_category(z2_spec)[1] ==
+        :PROVED
+z2_braidings = Solve.solve_hexagon(
+    z2_labels, z2_unit, z2_N, z2_F)
+@assert z2_braidings isa Vector
+@assert length(z2_braidings) == 2
+z2_hex_witness =
+    joinpath(work, "vec_z2_hex_count.json")
+z2_hex_certificate = Solve.hexagon_completeness(
+    z2_labels, z2_unit, z2_N, z2_F,
+    length(z2_braidings);
+    witness = z2_hex_witness)
+@assert z2_hex_certificate["certified"] === true
+@assert z2_hex_certificate["trust"] == "witnessed"
+@assert z2_hex_certificate["replay"]["replayed"] === true
+z2_hex_checks = z2_hex_certificate["replay"]["checks"]
+@assert z2_hex_checks["toric_route"] ==
+        "smith_lattice_index"
+@assert z2_hex_checks["toric_point_count"] == 2
+@assert z2_hex_checks["complete_integer_relation_basis"] === true
+@assert z2_hex_checks["all_character_relations_trivial"] === true
+@assert z2_hex_checks[
+    "duplicate_character_constants_consistent"] === true
+@assert z2_hex_checks["lattice_point_count_exact"] === true
+
+# A stored Smith index is only a proposal.  Changing it while leaving the
+# complete generator binding untouched must fail exact replay.
+z2_tampered_doc = JSON.parsefile(z2_hex_witness)
+z2_tampered_doc["analysis"]["lattice_index"] = "3"
+z2_tampered_path =
+    joinpath(work, "vec_z2_hex_count_tampered.json")
+open(z2_tampered_path, "w") do fh
+    JSON.print(fh, z2_tampered_doc)
+end
+z2_tampered_replay = Solve.Witness.replay_hexagon(
+    z2_tampered_path,
+    z2_labels, z2_unit, z2_N, z2_F)
+@assert z2_tampered_replay["replayed"] === false
+@assert z2_tampered_replay["checks"][
+    "lattice_point_count_exact"] === false
 
 proved = 0
 for (k, table) in enumerate(sols)

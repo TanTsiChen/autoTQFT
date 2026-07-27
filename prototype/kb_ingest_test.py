@@ -135,7 +135,16 @@ def main():
                 },
                 "replay": {
                     "replayed": True,
-                    "checks": {"standard_monomials": 2},
+                    "checks": {
+                        "binding_gens_hash_encoding": True,
+                        "binding_gens_sha256": True,
+                        "binding_n_gens": True,
+                        "cofactor_identities": True,
+                        "membership_reductions": True,
+                        "buchberger": True,
+                        "claim_vdim": True,
+                        "standard_monomials": 2,
+                    },
                 },
             })
             _write_json(solved_path, solved)

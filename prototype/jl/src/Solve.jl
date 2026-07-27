@@ -3067,6 +3067,26 @@ function solve_hexagon(labels, unit, Nd, Ftab; maxN = 60)
     sys === (:trivial,) && return [Dict{NTuple{3,String},Nemo.QQBarFieldElem}()]
     sys === (:field_unresolved,) && return :field_unresolved
     R, vars, gens, m, rkeys, rational_only, K, zq, _ = sys
+
+    # A Laurent-character contradiction is already an exact proof that the
+    # complete hexagon system is empty.  Use it before asking a generic
+    # Groebner engine to rediscover the same fact.  This solver result remains
+    # only a proposal: `hexagon_completeness` independently emits and replays
+    # the integer-relation witness before any database admission.
+    toric = try
+        Witness.hexagon_toric_analysis(
+            R, gens;
+            K = rational_only ? nothing : K)
+    catch
+        nothing
+    end
+    toric !== nothing &&
+        toric.applicable &&
+        toric.dimension == -1 &&
+        return Dict{
+            NTuple{3,String},
+            Nemo.QQBarFieldElem}[]
+
     G = try
         Gf = Singular.LibStandard.stdfglm(Singular.Ideal(R, gens))
         Gf.isGB = true
@@ -3127,6 +3147,70 @@ function hexagon_completeness(labels, unit, Nd, Ftab, extracted::Int; maxN = 60,
         end
     end
     Kw = rational_only ? nothing : K
+
+    # Hexagon variables are paired with explicit inverses.  When every
+    # complete generator is monomial/binomial, the system is exactly a
+    # Laurent-character problem: integer relations decide consistency and a
+    # full-rank Smith lattice index counts all geometric points in
+    # characteristic zero.  This is a theorem-side alternative presentation
+    # of the SAME complete ideal, not a sparse approximation.  Any
+    # non-binomial generator falls through unchanged to the general
+    # Groebner/trace-form route below.
+    toric = try
+        Witness.hexagon_toric_analysis(
+            R, gens; K = Kw)
+    catch
+        nothing
+    end
+    if toric !== nothing && toric.applicable
+        if toric.dimension > 0
+            return Dict{String,Any}(
+                "dim" => toric.dimension,
+                "extracted" => extracted,
+                "certified" => false,
+                "trust" => "residual",
+                "method" =>
+                    "exact Laurent-character lattice has positive dimension")
+        end
+        point_count = toric.point_count
+        matches = point_count == extracted
+        ret = Dict{String,Any}(
+            "dim" => toric.dimension,
+            "vdim" => point_count,
+            "extracted" => extracted,
+            "certified" => false,
+            "trust" => "residual",
+            "method" =>
+                toric.dimension == -1 ?
+                "exact Laurent-character contradiction (all R variables are units; replay pending)" :
+                "exact Laurent-character Smith index (replay pending)")
+        w, rep, err = witnessed(
+            () -> Witness.emit_hexagon_toric(
+                witness, R, gens, toric;
+                K = Kw, conductor = condN))
+        if w !== nothing
+            ret["witness"] = w
+            ret["replay"] = rep
+            if matches
+                ret["certified"] = true
+                ret["trust"] = "witnessed"
+                ret["method"] =
+                    toric.dimension == -1 ?
+                    "exact replayed Laurent-character contradiction (no braidings)" :
+                    "exact replayed Laurent-character Smith lattice index == extracted"
+            elseif point_count > extracted
+                ret["method"] =
+                    "UNDER-ENUMERATION PROVED by replayed Laurent-character Smith lattice index"
+            else
+                ret["method"] =
+                    "COUNT INCONSISTENCY PROVED: extraction exceeds replayed Laurent-character point count"
+            end
+        elseif err !== nothing
+            ret["witness_error"] = err
+        end
+        return ret
+    end
+
     I = Singular.Ideal(R, gens)
     G = Singular.std(I)
     d = Singular.dimension(G)

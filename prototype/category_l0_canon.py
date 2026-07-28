@@ -420,6 +420,17 @@ def _replace(path, raw):
         raise
 
 
+def _create_staging_directory(path):
+    parent = os.path.dirname(path)
+    if not parent or parent == path:
+        raise ValueError("category L0 staging output has no safe parent")
+    os.makedirs(parent, exist_ok=True)
+    try:
+        os.mkdir(path)
+    except FileExistsError as exc:
+        raise ValueError("category L0 staging output already exists") from exc
+
+
 def write_staging(evidence_root, output_directory):
     _require_source_blind_environment()
     _require_clean_committed_release()
@@ -429,10 +440,7 @@ def write_staging(evidence_root, output_directory):
     rings_root = os.path.realpath(os.path.join(_ROOT, "rings"))
     if output == rings_root or os.path.commonpath([rings_root, output]) == rings_root:
         raise ValueError("staging output cannot be inside the canonical rings tree")
-    try:
-        os.mkdir(output)
-    except FileExistsError as exc:
-        raise ValueError("category L0 staging output already exists") from exc
+    _create_staging_directory(output)
     for rank, document in sorted(documents.items()):
         _write_new(
             os.path.join(output, "rings_rank%d.json" % rank),

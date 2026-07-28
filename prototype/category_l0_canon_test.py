@@ -98,6 +98,13 @@ def main():
         allow_writer_targets=True))
 
     with tempfile.TemporaryDirectory(
+            prefix="autotqft-category-l0-staging-parent-") as temporary:
+        nested = os.path.join(temporary, "not-yet-present", "staging")
+        CANON._create_staging_directory(nested)
+        assert os.path.isdir(nested)
+        _must_fail(lambda: CANON._create_staging_directory(nested))
+
+    with tempfile.TemporaryDirectory(
             prefix="autotqft-category-l0-canon-") as evidence:
         _run_fixture(["build", evidence, "4"])
         release = RELEASE._assemble_release(

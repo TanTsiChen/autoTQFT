@@ -67,6 +67,13 @@ def main():
     schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     manifest = A1.load_manifest(MANIFEST_PATH)
+    campaign_manifest, campaign_manifest_raw = CAMPAIGN._exact_json_file(
+        MANIFEST_PATH,
+        "test A1 S1 family manifest",
+        require_canonical=False)
+    assert campaign_manifest == manifest
+    with open(MANIFEST_PATH, "rb") as manifest_handle:
+        assert campaign_manifest_raw == manifest_handle.read()
     artifacts = A1.build_manifest_artifacts(manifest)
     assert len(artifacts) == 4
     assert [

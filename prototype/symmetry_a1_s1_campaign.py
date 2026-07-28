@@ -77,7 +77,7 @@ def _is_sha256(value):
         all(character in "0123456789abcdef" for character in value))
 
 
-def _canonical_file(path, label):
+def _exact_json_file(path, label, *, require_canonical=True):
     try:
         with open(path, "rb") as handle:
             raw = handle.read()
@@ -87,7 +87,7 @@ def _canonical_file(path, label):
         document = CI.loads_exact_json(raw.decode("utf-8"))
     except (UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
         raise ValueError("%s is not strict exact JSON" % label) from exc
-    if CI.canonical_bytes(document) != raw:
+    if require_canonical and CI.canonical_bytes(document) != raw:
         raise ValueError("%s is not canonical exact JSON" % label)
     return document, raw
 
@@ -165,13 +165,13 @@ def _write_or_compare(path, document):
     pending = path + ".pending-" + _sha256(raw)
 
     if os.path.exists(path):
-        existing, existing_raw = _canonical_file(
+        existing, existing_raw = _exact_json_file(
             path, "resumed A1 S1 campaign artifact")
         if existing_raw != raw or existing != document:
             raise ValueError(
                 "resumed A1 S1 campaign artifact differs from exact replay")
         if os.path.exists(pending):
-            pending_document, pending_raw = _canonical_file(
+            pending_document, pending_raw = _exact_json_file(
                 pending, "resumed pending A1 S1 campaign artifact")
             if pending_raw != raw or pending_document != document:
                 raise ValueError(
@@ -190,7 +190,7 @@ def _write_or_compare(path, document):
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError:
-        pending_document, pending_raw = _canonical_file(
+        pending_document, pending_raw = _exact_json_file(
             pending, "resumed pending A1 S1 campaign artifact")
         if pending_raw != raw or pending_document != document:
             raise ValueError(
@@ -198,7 +198,7 @@ def _write_or_compare(path, document):
     try:
         os.link(pending, path)
     except FileExistsError:
-        existing, existing_raw = _canonical_file(
+        existing, existing_raw = _exact_json_file(
             path, "resumed A1 S1 campaign artifact")
         if existing_raw != raw or existing != document:
             raise ValueError(
@@ -407,9 +407,9 @@ def materialize_evidence(
 def load_evidence(root, *, fresh_validate_members=True):
     """Validate persisted byte bindings without granting fresh-replay authority."""
     root = os.path.realpath(os.path.abspath(root))
-    run, _run_raw = _canonical_file(
+    run, _run_raw = _exact_json_file(
         os.path.join(root, RUN_FILE), "A1 S1 campaign run")
-    replay, _replay_raw = _canonical_file(
+    replay, _replay_raw = _exact_json_file(
         os.path.join(root, REPLAY_FILE), "A1 S1 campaign replay")
     if (
             run.get("schema") != RUN_SCHEMA or
@@ -458,7 +458,7 @@ def load_evidence(root, *, fresh_validate_members=True):
                 row.get("artifact") != expected_artifact or
                 not _is_sha256(row.get("artifact_sha256"))):
             raise ValueError("A1 S1 persisted member binding is malformed")
-        artifact, artifact_raw = _canonical_file(
+        artifact, artifact_raw = _exact_json_file(
             os.path.join(root, *row["artifact"].split("/")),
             "A1 S1 persisted member artifact")
         if _sha256(artifact_raw) != row["artifact_sha256"]:
@@ -497,7 +497,7 @@ def load_evidence(root, *, fresh_validate_members=True):
                     not _is_sha256(item.get("sha256")) or
                     not isinstance(item.get("identity_id"), str)):
                 raise ValueError("A1 S1 persisted origin identity binding differs")
-            identity, raw = _canonical_file(
+            identity, raw = _exact_json_file(
                 os.path.join(root, *item["file"].split("/")),
                 "A1 S1 persisted origin identity")
             expected = expected_identities[item["role"]]
@@ -518,8 +518,10 @@ def run_campaign(manifest_path, output_root, *, repo=REPO):
     _require_source_blind_environment()
     snapshot = _require_clean_snapshot(repo)
     output_root = _outside_repository(output_root, repo)
-    manifest, manifest_raw = _canonical_file(
-        manifest_path, "A1 S1 family manifest")
+    manifest, manifest_raw = _exact_json_file(
+        manifest_path,
+        "A1 S1 family manifest",
+        require_canonical=False)
     A1.validate_manifest(manifest)
     expected_manifest_path = _repo_file(repo, MANIFEST_RELATIVE)
     if (
@@ -536,7 +538,7 @@ def run_campaign(manifest_path, output_root, *, repo=REPO):
         relative = "members/level-%04d/artifact.json" % level
         path = os.path.join(output_root, *relative.split("/"))
         if os.path.isfile(path):
-            artifact, _raw = _canonical_file(
+            artifact, _raw = _exact_json_file(
                 path, "resumed A1 S1 member")
             A1.validate_artifact(artifact)
         else:
@@ -567,8 +569,10 @@ def validate_campaign(manifest_path, output_root, *, repo=REPO):
         output_root, fresh_validate_members=False)
     if run["code_snapshot"] != snapshot:
         raise ValueError("A1 S1 campaign replay uses a different snapshot")
-    manifest, manifest_raw = _canonical_file(
-        manifest_path, "A1 S1 family manifest")
+    manifest, manifest_raw = _exact_json_file(
+        manifest_path,
+        "A1 S1 family manifest",
+        require_canonical=False)
     A1.validate_manifest(manifest)
     expected_manifest_path = _repo_file(repo, MANIFEST_RELATIVE)
     if (
@@ -602,7 +606,7 @@ def promote_campaign(manifest_path, output_root, *, repo=REPO):
     run = persisted["run"]
     artifacts = []
     for row in persisted["persisted_members"]:
-        artifact, _raw = _canonical_file(
+        artifact, _raw = _exact_json_file(
             os.path.join(output_root, *row["artifact"].split("/")),
             "promoted A1 S1 member")
         artifacts.append(artifact)
@@ -626,9 +630,10 @@ def validate_promoted_release(*, repo=REPO):
     run, artifacts, persisted = load_evidence(
         root, fresh_validate_members=False)
     _validate_historical_implementation(repo, run)
-    manifest, manifest_raw = _canonical_file(
+    manifest, manifest_raw = _exact_json_file(
         os.path.join(repo, *MANIFEST_RELATIVE.split("/")),
-        "committed A1 S1 family manifest")
+        "committed A1 S1 family manifest",
+        require_canonical=False)
     A1.validate_manifest(manifest)
     if (
             run["family_manifest"]["file"] != MANIFEST_RELATIVE or

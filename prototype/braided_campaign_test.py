@@ -72,6 +72,16 @@ def main():
         manifest["scientific_contract"]["output_authority"] ==
         campaign.OUTPUT_AUTHORITY)
 
+    original_canon_loader = campaign.L0_CANON.load_canon
+    try:
+        campaign.L0_CANON.load_canon = lambda _repo: (_ for _ in ()).throw(
+            ValueError("released canon unavailable"))
+        _rejects(
+            lambda: campaign._canon_spec(campaign.REPO, "R1_001"),
+            "the braided consumer bypassed the released canon")
+    finally:
+        campaign.L0_CANON.load_canon = original_canon_loader
+
     parent_only_result = {
         "output_authority": campaign.OUTPUT_AUTHORITY,
         "f_classes": [{

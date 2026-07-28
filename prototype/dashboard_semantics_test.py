@@ -1,4 +1,4 @@
-"""The status view must not promote L0 run records to exhaustion certificates."""
+"""The status view must report only a validated released L0 canon."""
 import importlib.util
 import os
 
@@ -12,7 +12,11 @@ def main():
         "autotqft_dashboard", MODULE)
     dashboard = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(dashboard)
-    rows = dashboard.collect_rings()["ranks"]
+    state = dashboard.collect_rings()
+    assert state["status"] == "OK"
+    assert state["canon_schema"] == "category-l0-canon@v1"
+    assert state["total"] == 115
+    rows = state["ranks"]
     assert rows
     for row in rows:
         assert "certificate" not in row
@@ -20,12 +24,12 @@ def main():
         assert isinstance(row["released_exhaustion_certificate"], bool)
         if row["released_exhaustion_certificate"]:
             assert row["complete_run_record"]
-            assert row["assurance"] == "REPLAYED_EXHAUSTION_CERTIFICATE"
-    # The committed ranks 1--7 are historical deterministic run records only.
-    assert not any(
-        row["released_exhaustion_certificate"]
-        for row in rows if 1 <= row["rank"] <= 7)
-    print("dashboard_semantics_test: L0 assurance labels stay fail-closed")
+            assert row["assurance"] == "REPLAYED_EXHAUSTION"
+    assert [row["rank"] for row in rows] == list(range(1, 8))
+    assert all(row["released_exhaustion_certificate"] for row in rows)
+    print(
+        "dashboard_semantics_test: released L0 assurance is manifest-bound "
+        "and fail-closed")
 
 
 if __name__ == "__main__":

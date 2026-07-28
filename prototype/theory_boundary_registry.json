@@ -65,7 +65,7 @@
       "semantic_class": "scientific_window",
       "status": "active",
       "summary": "The first explicit category-coordinate based-ring manifest selects every categorical rank 1--7 at fusion_multiplicity_window_max=1. It claims all based rings only inside those coordinates after every rank campaign passes durable cover and fresh replay; it claims neither all categorifications nor any unlisted rank or larger multiplicity. The endpoint values are not capability or permanent scientific boundaries.",
-      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 has now been generated and freshly replayed from clean snapshot 703d0b8608b08839d2ce7e5361ae7e9d735d7d1f, with 1/2/4/10/16/39/43 accepted rings and a 115-ring REPLAYED_FINITE_WINDOW_EXHAUSTION release. The canonical release artifact and a release-only rings@v2 single writer are present; promotion and consumer migration remain pending, so production_specs still relies on historical rings@v1 and remains non-authoritative",
+      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 was generated and freshly replayed from clean snapshot 703d0b8608b08839d2ce7e5361ae7e9d735d7d1f, with 1/2/4/10/16/39/43 accepted rings and a 115-ring REPLAYED_FINITE_WINDOW_EXHAUSTION release. The release-only single writer has promoted all seven rings@v2 files and published the exact category-l0-canon@v1 set manifest last. Product intake and the strict braided campaign now require the fully validated release-bound canon and have no historical rings@v1 fallback",
       "locations": [
         "prototype/production_specs.py",
         "prototype/jl/enum_rings.jl",
@@ -77,6 +77,7 @@
         "prototype/schemas/category_l0_release_v1.schema.json",
         "prototype/schemas/category_l0_canon_v1.schema.json",
         "rings/category_l0_multfree_ranks_1_7_release_v1.json",
+        "rings/category_l0_canon_v1.json",
         "prototype/enum_reconcile.py",
         "docs/ROADMAP.md",
         "PROJECT_CONTINUITY.md"
@@ -121,12 +122,16 @@
         {
           "path": "rings/category_l0_multfree_ranks_1_7_release_v1.json",
           "token": "\"claim_grade\":\"REPLAYED_FINITE_WINDOW_EXHAUSTION\""
+        },
+        {
+          "path": "rings/category_l0_canon_v1.json",
+          "token": "\"schema\":\"category-l0-canon@v1\""
         }
       ],
       "controls": [],
       "miss_semantics": "Objects above the named rank window are out-of-window sequencing obligations, not absent or disproved.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Commit the clean cross-rank release and its reviewed single writer, promote the release-bound rings@v2 set, make every product consumer require the exact canon manifest instead of historical rings@v1, and replay the complete N-to-refinement pipeline required by product profiles. Expand rank or multiplicity only through a new versioned window or an in-scope frozen-union/discovery obligation; never treat 7 or 1 as permanent.",
+      "autonomous_db_action": "Use the released manifest-bound rings@v2 canon to replay the complete N-to-refinement pipeline required by product profiles. Expand rank or multiplicity only through a new versioned window or an in-scope frozen-union/discovery obligation; never treat 7 or 1 as permanent.",
       "required_tests": [
         "replayed disjoint L0 subtree cover and accepted-leaf digest at every admitted rank",
         "release-only rings@v2 derivation with complete rank-set, replay-byte, and collision-safe identity mutation controls",

@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 
+import category_l0_canon as L0_CANON
 import db_schema
 import kb_validity
 
@@ -62,6 +63,7 @@ SOLVED_ENTRY = re.compile(
     r"^SOLVED:(R[1-9][0-9]*_[0-9]{3})/([1-9][0-9]*)(?:/R([1-9][0-9]*))?$")
 
 EXTERNAL_SOURCE_ENVIRONMENT = frozenset({
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
     "GANNONHOEHN_DIR",
     "KAC_ARCHIVE",
@@ -198,23 +200,37 @@ def _fusion_tensor_payload_sha256(spec):
     })
 
 
-def _canon_spec(repo, ring):
+def _load_canon_state(repo):
+    manifest, documents = L0_CANON.load_canon(repo)
+    rows = {
+        row["categorical_rank"]: row
+        for row in manifest["rank_files"]
+    }
+    if set(rows) != set(documents):
+        raise ValueError("released own-canon rank universe is inconsistent")
+    return manifest, documents, rows
+
+
+def _canon_spec(repo, ring, *, canon_state=None):
     match = OWN_CANON_RING.fullmatch(ring)
     if match is None:
         raise ValueError("campaign target is not an own-canon ring: %r" % ring)
     categorical_rank = int(match.group(1))
     canon_position = int(match.group(2))
-    canon_path = os.path.join(
-        repo, "rings", "rings_rank%d.json" % categorical_rank)
-    canon = json.load(open(canon_path))
-    if (canon.get("schema") != "rings@v1" or
-            canon.get("rank") != categorical_rank or
-            canon.get("count") != len(canon.get("rings", [])) or
-            not 1 <= canon_position <= len(canon["rings"]) or
-            not SHA256.fullmatch(str(
-                canon.get("certificate", {}).get("list_sha256", "")))):
-        raise ValueError("%s own-canon list is malformed" % ring)
-    record = canon["rings"][canon_position - 1]
+    _manifest, documents, rows = (
+        _load_canon_state(repo) if canon_state is None else canon_state)
+    if categorical_rank not in documents or categorical_rank not in rows:
+        raise ValueError("%s is outside the released own canon" % ring)
+    canon = documents[categorical_rank]
+    canon_row = rows[categorical_rank]
+    records = canon["replay"]["rings"]
+    if (
+            canon["rank"] != categorical_rank or
+            canon["count"] != canon_row["count"] or
+            canon["count"] != len(records) or
+            not 1 <= canon_position <= len(records)):
+        raise ValueError("%s released own-canon list is malformed" % ring)
+    record = records[canon_position - 1]
     fusion_rows = [
         [str(left), str(right), str(output), int(multiplicity)]
         for left, right, output, multiplicity in record["N"]
@@ -239,7 +255,7 @@ def _canon_spec(repo, ring):
         raise ValueError(
             "%s is not a multiplicity-free rank-%d target" %
             (ring, categorical_rank))
-    return canon, record, spec
+    return canon_row, record, spec
 
 
 def _entry_fusion_tensor_payload_sha256(entry):
@@ -254,11 +270,13 @@ def _entry_fusion_tensor_payload_sha256(entry):
     })
 
 
-def _current_product_snapshot(repo=REPO, kb_dir=KB):
+def _current_product_snapshot(repo=REPO, kb_dir=KB, *, canon_state=None):
     """Return the current valid own-canon F-parent/R-child snapshot.
 
     Named ``FR_*`` slice entries are intentionally outside this selector.
     """
+    canon_state = (
+        _load_canon_state(repo) if canon_state is None else canon_state)
     folded_validity = kb_validity.current_validity(kb=kb_dir, repo=repo)
     parent_entries = {}
     child_entries = []
@@ -282,7 +300,7 @@ def _current_product_snapshot(repo=REPO, kb_dir=KB):
                 "%s payload bytes do not match payload_sha256" % entry["id"])
         ring = match.group(1)
         expected_fusion_tensor_sha256 = _fusion_tensor_payload_sha256(
-            _canon_spec(repo, ring)[2])
+            _canon_spec(repo, ring, canon_state=canon_state)[2])
         if (_entry_fusion_tensor_payload_sha256(entry) !=
                 expected_fusion_tensor_sha256):
             raise ValueError(
@@ -339,7 +357,9 @@ def _current_product_snapshot(repo=REPO, kb_dir=KB):
     }
 
 
-def load_manifest(path, repo=REPO, kb_dir=KB):
+def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
+    canon_state = (
+        _load_canon_state(repo) if canon_state is None else canon_state)
     doc = json.load(open(path))
     required_top_level = {
         "schema", "id", "claim", "scope", "scientific_contract",
@@ -363,7 +383,7 @@ def load_manifest(path, repo=REPO, kb_dir=KB):
     if scope != expected_scope:
         raise ValueError("strict braided campaign scope is not the released scope")
     expected_scientific_contract = {
-        "input": "N_only_spec@v3_scalar_from_own_canon",
+        "input": "N_only_spec@v3_scalar_from_category-l0-canon@v1",
         "exact_value_contract": EXACT_VALUE_CONTRACT,
         "f_coverage": F_COVERAGE_CONTRACT,
         "f_point_count_model": F_POINT_COUNT_MODEL,
@@ -381,7 +401,8 @@ def load_manifest(path, repo=REPO, kb_dir=KB):
         raise ValueError(
             "strict braided campaign resource semantics are not current")
 
-    snapshot = _current_product_snapshot(repo=repo, kb_dir=kb_dir)
+    snapshot = _current_product_snapshot(
+        repo=repo, kb_dir=kb_dir, canon_state=canon_state)
     declared_snapshot = doc["historical_product_snapshot"]
     required_snapshot_keys = {
         "fusion_parent_count", "fusion_parent_identity_sha256",
@@ -424,7 +445,8 @@ def load_manifest(path, repo=REPO, kb_dir=KB):
     for target_ordinal, row in enumerate(targets, start=1):
         ring = row["ring"]
         categorical_rank, canon_position = _ring_sort_key(ring)
-        canon, _record, spec = _canon_spec(repo, ring)
+        canon_row, _record, spec = _canon_spec(
+            repo, ring, canon_state=canon_state)
         expected_spec_name = "%04d_%s.json" % (target_ordinal, ring)
         ring_entries = snapshot["entries_by_ring"][ring]
         if (set(row) != required_target_keys or
@@ -433,7 +455,7 @@ def load_manifest(path, repo=REPO, kb_dir=KB):
                 row.get("spec") != expected_spec_name or
                 os.path.basename(row["spec"]) != row["spec"] or
                 row.get("canon_list_sha256") !=
-                canon["certificate"]["list_sha256"] or
+                canon_row["accepted_ring_list_sha256"] or
                 row.get("fusion_tensor_payload_sha256") !=
                 _fusion_tensor_payload_sha256(spec) or
                 row.get("spec_content_sha256") !=
@@ -447,7 +469,10 @@ def load_manifest(path, repo=REPO, kb_dir=KB):
 
 
 def prepare_specs(manifest_path, spec_dir, repo=REPO, kb_dir=KB):
-    manifest = load_manifest(manifest_path, repo=repo, kb_dir=kb_dir)
+    canon_state = _load_canon_state(repo)
+    manifest = load_manifest(
+        manifest_path, repo=repo, kb_dir=kb_dir,
+        canon_state=canon_state)
     os.makedirs(spec_dir, exist_ok=True)
     expected_names = {target["spec"] for target in manifest["targets"]}
     existing_names = {
@@ -460,7 +485,8 @@ def prepare_specs(manifest_path, spec_dir, repo=REPO, kb_dir=KB):
             "spec directory contains JSON outside the campaign: %s" %
             ", ".join(unexpected_names))
     for target in manifest["targets"]:
-        spec = _canon_spec(repo, target["ring"])[2]
+        spec = _canon_spec(
+            repo, target["ring"], canon_state=canon_state)[2]
         if _content_sha256(spec) != target["spec_content_sha256"]:
             raise ValueError(
                 "%s generated spec differs from the manifest" % target["ring"])

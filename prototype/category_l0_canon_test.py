@@ -75,6 +75,24 @@ def _test_manifest(largest_rank):
     return RELEASE.validate_manifest(manifest)
 
 
+def _write_repository_canon(root, release_raw, manifest, documents):
+    rings = os.path.join(root, "rings")
+    os.makedirs(rings, exist_ok=True)
+    with open(
+            os.path.join(rings, os.path.basename(CANON.RELEASE_RELATIVE)),
+            "wb") as handle:
+        handle.write(release_raw)
+    with open(
+            os.path.join(rings, os.path.basename(CANON.MANIFEST_RELATIVE)),
+            "wb") as handle:
+        handle.write(CI.canonical_bytes(manifest))
+    for rank, document in documents.items():
+        with open(
+                os.path.join(rings, "rings_rank%d.json" % rank),
+                "wb") as handle:
+            handle.write(CI.canonical_bytes(document))
+
+
 def main():
     CANON._require_source_blind_environment({})
     poisoned = {
@@ -175,10 +193,47 @@ def main():
             changed_release, CI.canonical_bytes(changed_release),
             manifest, documents))
 
+        with tempfile.TemporaryDirectory(
+                prefix="autotqft-category-l0-repository-") as repository:
+            _write_repository_canon(
+                repository, release_raw, manifest, documents)
+            loaded_manifest, loaded_documents = CANON.load_canon(repository)
+            assert loaded_manifest == manifest
+            assert loaded_documents == documents
+
+            changed_manifest = copy.deepcopy(manifest)
+            changed_manifest["rank_files"][0]["sha256"] = "5" * 64
+            _write_repository_canon(
+                repository, release_raw, changed_manifest, documents)
+            _must_fail(lambda: CANON.load_canon(repository))
+
+            _write_repository_canon(
+                repository, release_raw, manifest, documents)
+            missing_path = os.path.join(repository, "rings", "rings_rank3.json")
+            os.unlink(missing_path)
+            _must_fail(lambda: CANON.load_canon(repository))
+
+            _write_repository_canon(
+                repository, release_raw, manifest, documents)
+            extra_path = os.path.join(repository, "rings", "rings_rank99.json")
+            with open(extra_path, "wb") as handle:
+                handle.write(CI.canonical_bytes(documents[4]))
+            _must_fail(lambda: CANON.load_canon(repository))
+            os.unlink(extra_path)
+
+            changed_release = copy.deepcopy(release)
+            changed_release["producer_runtime"]["julia_version"] = (
+                "mutated-test-runtime")
+            _write_repository_canon(
+                repository, CI.canonical_bytes(changed_release),
+                manifest, documents)
+            _must_fail(lambda: CANON.load_canon(repository))
+
     print(
         "category_l0_canon_test: release-only derivation, complete rank-set "
-        "binding, embedded exact replay, independent based-ring identities, "
-        "source firewall, and mutations pass")
+        "binding, file-universe and release-digest enforcement, embedded "
+        "exact replay, independent based-ring identities, source firewall, "
+        "and mutations pass")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
-"""Enumerator <-> corpus reconciliation (task #46's validation annex): does OUR self-enumerated
-ring list per rank exactly match AnyonWiki's, up to ring isomorphism?
+"""Released L0 canon <-> corpus reconciliation (task #46's validation annex):
+does our independently replayed ring list per rank exactly match AnyonWiki's,
+up to ring isomorphism?
 
 Both sides are pushed through the SAME canonical key (Enumerate.canonical_key semantics,
 re-implemented here in Python for the corpus side -- an intentional second implementation of the
@@ -15,6 +16,7 @@ import json
 import os
 import sys
 
+import category_l0_canon as CANON
 import db_anyonwiki as AW
 import db_numeric_categories as DNC
 
@@ -91,12 +93,19 @@ def canonical_key(n, N):
 
 
 def main(rings_dir, lo, hi):
+    rings_dir = os.path.realpath(rings_dir)
+    if os.path.basename(rings_dir) != "rings":
+        raise ValueError("reconciliation input must be the repository rings tree")
+    _canon_manifest, canon_documents = CANON.load_canon(
+        os.path.dirname(rings_dir))
+    if not set(range(lo, hi + 1)) <= set(canon_documents):
+        raise ValueError("reconciliation window exceeds the released L0 canon")
     report = {"schema": "enum-reconciliation@v1", "ranks": {}}
     ok_all = True
     for n in range(lo, hi + 1):
-        doc = json.load(open(os.path.join(rings_dir, "rings_rank%d.json" % n)))
+        doc = canon_documents[n]
         ours = {}
-        for r in doc["rings"]:
+        for r in doc["replay"]["rings"]:
             key = (r["pair_count"], tuple(r["canonical_cellvec"]))
             assert key not in ours, "ENUMERATOR DUPLICATE at rank %d" % n
             ours[key] = True

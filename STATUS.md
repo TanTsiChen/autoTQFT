@@ -22,11 +22,13 @@
 > multiplicity-free ranks-1--7 based-ring window. Counts are
 > 1/2/4/10/16/39/43; the 115-ring cross-rank artifact has
 > `REPLAYED_FINITE_WINDOW_EXHAUSTION`, and three replay paths produced identical
-> canonical release bytes. A release-only `rings@v2` single writer and
-> adversarial controls are implemented, but canonical promotion and consumer
-> migration remain open. This closes the declared based-ring first quantifier,
-> not categorification, higher multiplicity/rank, absolute census, or Stage-I
-> product activation.
+> canonical release bytes. The release-only single writer has now promoted the
+> seven `rings@v2` files and published `category-l0-canon@v1` last; product
+> intake, the strict braided campaign, the reconciler, and the dashboard all
+> fail closed unless that complete manifest-bound canon validates. Adversarial
+> file-universe, digest, release-binding, and no-legacy-fallback controls pass.
+> This closes the declared based-ring first quantifier, not categorification,
+> higher multiplicity/rank, absolute census, or Stage-I product activation.
 
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.

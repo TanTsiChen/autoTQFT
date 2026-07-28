@@ -334,6 +334,13 @@ validates the complete set in memory, replaces rank files, and publishes the
 set-binding manifest last. A stopped promotion is therefore fail-closed and
 must be rerun before any consumer can validate the canon.
 
+The current ranks-1--7 release has completed this promotion. The commands
+above remain the recovery and successor-release procedure; routine operation
+must run `category_l0_canon.py validate` and must not regenerate or rewrite the
+canon. Product intake, the strict braided campaign, the external reconciler,
+and the dashboard all require the manifest-bound `rings@v2` universe and have
+no `rings@v1` fallback.
+
 The own-canon producer has two explicit authorities. A development candidate
 may be generated in an empty external work directory for contract inspection:
 

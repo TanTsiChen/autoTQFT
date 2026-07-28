@@ -107,10 +107,12 @@ profile predicates, the topological data and the record model — are what matte
   the canonical 115-ring `REPLAYED_FINITE_WINDOW_EXHAUSTION` release artifact.
   The new writer derives `rings@v2` only from that release and its exact
   evidence, embeds each complete replay, and publishes a complete-set manifest
-  last. Its focused controls pass, but canonical promotion and product-consumer
-  migration remain pending; the historical `rings@v1` files still have no
-  release authority. The governed CLIs reject every external-source variable
-  and the prior-product `KB_DIR` before generation, replay, or promotion.
+  last. Canonical promotion is complete: all product consumers require the
+  validated `category-l0-canon@v1` file universe and no historical `rings@v1`
+  fallback remains. File-universe, digest, release-binding, source-firewall,
+  and consumer-bypass mutations pass. The governed CLIs reject every
+  external-source variable and the prior-product `KB_DIR` before generation,
+  replay, or promotion.
 - `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
   launch gate and own-canon spec writer. The candidate manifest binds all
   non-retired boundary dispositions, registry/ruleset bytes, scientific

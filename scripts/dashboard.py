@@ -8,7 +8,8 @@ red) with the command that would repair it -- the no-verdict-collapse rule appli
 
 Panels (each names its source): NO-LEAK coverage (prototype/coverage_audit.py -- the hero
 number is the leak count), execution (tasks/ledger.jsonl + tasks/checkpoint.json), KB
-(kb/ counts, events tail, registry rule-set), rings (rings/rings_rank*.json), repo (git).
+(kb/ counts, events tail, registry rule-set), released L0 canon
+(rings/category_l0_canon_v1.json plus its bound rank files), repo (git).
 
 Commands:
   python3 scripts/dashboard.py build            write .autotqft/dashboard.html (static snapshot)
@@ -29,6 +30,12 @@ import time
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(_HERE)
+PROTOTYPE = os.path.join(ROOT, "prototype")
+if PROTOTYPE not in sys.path:
+    sys.path.insert(0, PROTOTYPE)
+
+import category_l0_canon as L0_CANON
+
 OUT_DIR = os.path.join(ROOT, ".autotqft")
 PY = sys.executable or "python"
 
@@ -130,30 +137,33 @@ def collect_kb():
 
 
 def collect_rings():
+    try:
+        manifest, documents = L0_CANON.load_canon(ROOT)
+    except Exception as exc:
+        return {
+            "status": "UNAVAILABLE",
+            "why": exc.__class__.__name__,
+            "repair": "python3 prototype/category_l0_canon.py validate",
+            "ranks": [],
+            "total": None,
+        }
     rows = []
-    rdir = os.path.join(ROOT, "rings")
-    for f in sorted(os.listdir(rdir)):
-        if f.startswith("rings_rank") and f.endswith(".json"):
-            j = json.load(open(os.path.join(rdir, f)))
-            record = j.get("certificate")
-            has_record = isinstance(record, dict)
-            released_exhaustion = (
-                has_record and
-                record.get("claim_grade") ==
-                    "REPLAYED_EXHAUSTION_CERTIFICATE" and
-                record.get("durable_partial_resume") is True and
-                record.get("independent_exhaustion_replay") is True
-            )
-            rows.append({"rank": j.get("rank"), "count": j.get("count"),
-                         "complete_run_record": has_record,
-                         "released_exhaustion_certificate":
-                             released_exhaustion,
-                         "assurance": (
-                             record.get(
-                                 "claim_grade",
-                                 "LEGACY_DETERMINISTIC_COMPLETE_RUN_RECORD")
-                             if has_record else "ABSENT")})
-    return {"status": "OK", "ranks": rows, "total": sum(r["count"] or 0 for r in rows)}
+    for rank, document in sorted(documents.items()):
+        replay = document["replay"]
+        rows.append({
+            "rank": rank,
+            "count": document["count"],
+            "complete_run_record": True,
+            "released_exhaustion_certificate": True,
+            "assurance": replay["claim_grade"],
+        })
+    return {
+        "status": "OK",
+        "canon_schema": manifest["schema"],
+        "release_sha256": manifest["release_sha256"],
+        "ranks": rows,
+        "total": manifest["total_accepted_based_ring_count"],
+    }
 
 
 def collect_state():

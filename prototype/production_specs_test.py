@@ -77,6 +77,30 @@ def main():
         _must_fail(lambda: PROD.validate_spec_directory(
             manifest, out, require_autonomous=True))
 
+        full_rows, full_specs = PROD._build_specs(PROD.REPO, 7)
+        expected_rank_counts = {1: 1, 2: 2, 3: 4, 4: 10,
+                                5: 16, 6: 39, 7: 43}
+        assert len(full_rows) == len(full_specs) == 115
+        assert [row["order"] for row in full_rows] == list(range(1, 116))
+        assert {row["ring"] for row in full_rows} == {
+            "R%d_%03d" % (rank, position)
+            for rank, count in expected_rank_counts.items()
+            for position in range(1, count + 1)
+        }
+        assert {
+            rank: sum(row["rank"] == rank for row in full_rows)
+            for rank in expected_rank_counts
+        } == expected_rank_counts
+        assert len({row["spec_sha256"] for row in full_rows}) == 115
+
+        original_canon_loader = PROD.L0_CANON.load_canon
+        try:
+            PROD.L0_CANON.load_canon = lambda _repo: (_ for _ in ()).throw(
+                ValueError("released canon unavailable"))
+            _must_fail(lambda: PROD._build_specs(PROD.REPO, 1))
+        finally:
+            PROD.L0_CANON.load_canon = original_canon_loader
+
         autonomous_out = os.path.join(root, "autonomous")
         _must_fail(lambda: PROD.emit(
             autonomous_out, 1, "autonomous_blind_product"))
@@ -129,8 +153,8 @@ def main():
                            invalid, "development_candidate"))
 
     print(
-        "production_specs_test: exact own-canon target set, spec bytes, "
-        "scientific windows, ruleset, and boundary launch gate pass")
+        "production_specs_test: released-canon-only exact target set, spec "
+        "bytes, scientific windows, ruleset, and boundary launch gate pass")
 
 
 if __name__ == "__main__":

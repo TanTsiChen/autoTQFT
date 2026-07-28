@@ -91,7 +91,20 @@ def main():
                 "prototype/production_specs.py",
                 "prototype/theory_boundary_gate.py",
                 "prototype/db_schema.py",
-                "rings/rings_rank1.json",
+                "prototype/category_l0_canon.py",
+                "prototype/category_l0_release.py",
+                "prototype/canonical_identity.py",
+                "prototype/kb_identity_v2.py",
+                "prototype/identity_domain_registry.py",
+                "prototype/identity_domain_registry_proposal.json",
+                "prototype/spine_origin.py",
+                "prototype/verify_based_ring.py",
+                "rings/category_l0_multfree_ranks_1_7_release_v1.json",
+                "rings/category_l0_canon_v1.json",
+                *(
+                    "rings/rings_rank%d.json" % rank
+                    for rank in range(1, 8)
+                ),
                 "kb/registry/profiles.json"):
             source = os.path.join(PROD.REPO, relative)
             target = os.path.join(root, relative)

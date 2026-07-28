@@ -1,9 +1,10 @@
-"""Emit and validate the own-canon blind-product campaign intake.
+"""Emit and validate the released-own-canon blind-product campaign intake.
 
-The campaign is generated only from committed own-canon ring lists. External
-database rows, tags, and paths are not inputs. Every manifest binds the exact
-theory-boundary registry disposition, ruleset registry, scientific windows,
-ring-list digests, and specification bytes.
+The campaign is generated only from the committed, independently replayed
+category-L0 canon. External database rows, tags, and paths are not inputs.
+Every manifest binds the exact theory-boundary registry disposition, ruleset
+registry, scientific windows, released ring-list digests, and specification
+bytes.
 
 The current repository has open theory boundaries. It may therefore emit an
 explicit ``development_candidate`` for contract testing, but autonomous
@@ -21,8 +22,8 @@ import argparse
 import hashlib
 import json
 import os
-import re
 
+import category_l0_canon as L0_CANON
 import db_schema as DBS
 import theory_boundary_gate as BOUNDARY
 
@@ -32,7 +33,6 @@ POLICY = (
     "scheduler-policy@v1: rank-asc, size-asc; operational stops are "
     "non-semantic and every resource residual remains open")
 AUTHORITIES = ("development_candidate", "autonomous_blind_product")
-SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
@@ -88,7 +88,7 @@ def _no_duplicate_object(pairs):
     return out
 
 
-def _load_json_file(path, label, *, allow_float=False):
+def _load_json_file(path, label):
     try:
         text = open(path, "rb").read().decode("utf-8")
     except UnicodeDecodeError as exc:
@@ -97,13 +97,10 @@ def _load_json_file(path, label, *, allow_float=False):
         return json.loads(
             text,
             object_pairs_hook=_no_duplicate_object,
-            parse_float=(
-                float if allow_float else
-                lambda _value: (
-                    (_ for _ in ()).throw(
-                        ValueError(
-                            "%s contains a floating-point JSON value" %
-                            label)))),
+            parse_float=lambda _value: (
+                (_ for _ in ()).throw(
+                    ValueError(
+                        "%s contains a floating-point JSON value" % label))),
             parse_constant=lambda _value: (
                 (_ for _ in ()).throw(
                     ValueError("%s contains a non-finite JSON value" % label))),
@@ -160,23 +157,33 @@ def _validate_rank_window(value):
 
 def _build_specs(repo, categorical_rank_window_max):
     _validate_rank_window(categorical_rank_window_max)
+    canon_manifest, canon_documents = L0_CANON.load_canon(repo)
+    canon_rows = {
+        row["categorical_rank"]: row
+        for row in canon_manifest["rank_files"]
+    }
+    requested_ranks = set(range(1, categorical_rank_window_max + 1))
+    if (
+            not requested_ranks <= set(canon_documents) or
+            not requested_ranks <= set(canon_rows)):
+        raise ValueError(
+            "requested categorical-rank window is outside the released "
+            "own canon")
     rows = []
     specs = {}
     order = 0
     for rank in range(1, categorical_rank_window_max + 1):
-        path = os.path.join(repo, "rings", "rings_rank%d.json" % rank)
-        document = _load_json_file(
-            path, "own-canon rank list", allow_float=True)
-        if (document.get("schema") != "rings@v1" or
-                document.get("rank") != rank or
-                document.get("count") != len(document.get("rings", [])) or
-                not SHA256.fullmatch(str(
-                    document.get("certificate", {}).get(
-                        "list_sha256", "")))):
-            raise ValueError("rank-%d own-canon list is malformed" % rank)
-        canon_sha = document["certificate"]["list_sha256"]
+        document = canon_documents[rank]
+        canon_row = canon_rows[rank]
+        records_source = document["replay"]["rings"]
+        if (
+                document["rank"] != rank or
+                document["count"] != canon_row["count"] or
+                document["count"] != len(records_source)):
+            raise ValueError("rank-%d released own canon is malformed" % rank)
+        canon_sha = canon_row["accepted_ring_list_sha256"]
         records = sorted(
-            enumerate(document["rings"], 1),
+            enumerate(records_source, 1),
             key=lambda item: (len(item[1]["N"]), item[0]))
         for canon_position, record in records:
             ring = "R%d_%03d" % (rank, canon_position)

@@ -85,6 +85,7 @@ _GIT_OID = re.compile(r"^[0-9a-f]{40,64}$")
 _GUARDED_WRITER_PATHS = (
     "kb/",
     "rings/",
+    "symmetry/",
     "prototype/fixtures/",
     "tasks/ledger.jsonl",
 )

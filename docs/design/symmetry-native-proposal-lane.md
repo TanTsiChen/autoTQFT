@@ -2,10 +2,14 @@
 
 **Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
 finite exact `A1` S1 family manifest. The listed S1 levels have complete
-materialized `N/F/R` and independent formula plus pentagon/hexagon replay. The
-two-coordinate/non-replacement boundary is fixed by the project lead; clean
-product integration, scalable identity at higher levels, broader root data,
-closure operations, and the generic quantum-group constructor remain open.
+materialized `N/F/R` and independent formula plus pentagon/hexagon replay. A
+governed no-ingest family campaign now persists and exactly resumes the whole
+manifest, finds one unique leaf in the released L0 canon for every member, and
+mints the ordinary exact scalar F and joint-F/R spine identities. The
+two-coordinate/non-replacement boundary is fixed by the project lead; the
+first clean campaign execution/promotion, a category-solver cross-path match,
+scalable identity before higher-level expansion, broader root data, closure
+operations, and the generic quantum-group constructor remain open.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
 typed realization seeds that they may supply to Track R. This document does not
@@ -267,12 +271,20 @@ The implementation is in `prototype/jl/src/A1WZW.jl`,
 `prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json`.
 
 This closes the category-producing S1 vertical slice only inside that released
-finite manifest. A clean checkpoint, merge against the real released L0
-window, and family-cover integration remain. Before high-level A1 expansion,
-the factorial generic based-ring relabeling minimum must be replaced by a
-lossless scalable identity procedure. Broader root data and construction
-operations are separate versioned family claims, not consequences of this
-manifest and not automatic Stage-I blockers.
+finite manifest. The governed campaign makes the family quantifier explicit:
+all listed members must persist exactly once, resume byte-identically, replay
+independently, and match one unique leaf in the real released L0 canon. Each
+complete member also enters the ordinary scalar `equivalence@v1` and joint
+`equivalence@v1-joint-fr-gauge@2` spine path; the symmetry lane does not define
+a private identity rule. The L0 match remains a based-ring origin and is not
+misreported as category equivalence. A future independently generated
+category-coordinate F/R presentation merges only if the complete ordinary
+spine identity agrees. The first clean execution and release promotion remain
+to be recorded. Before high-level A1 expansion, the factorial generic
+based-ring relabeling minimum must be replaced by a lossless scalable identity
+procedure. Broader root data and construction operations are separate
+versioned family claims, not consequences of this manifest and not automatic
+Stage-I blockers.
 
 ### S2 — closure operations
 
@@ -397,9 +409,11 @@ constraints while retaining exact lineage.
 ## 8. Release sequence and falsifiers
 
 1. Preserve the proposal-only S0 schema and freeze the S1 family-manifest,
-   structured-candidate, exact-origin, and construction-replay contracts in a
-   clean checkpoint. The levels-1--4 S1 implementation and external-source
-   firewall now supply local evidence; product-spine integration remains open.
+   structured-candidate, exact-origin, construction-replay, durable family
+   campaign, and ordinary scalar-spine contracts in a clean checkpoint. The
+   levels-1--4 S1 implementation, external-source firewall, real released-L0
+   leaf matches, and exact identity integration now supply local evidence;
+   the first governed clean run and promotion remain to be recorded.
 2. Merge each released A1 S1 member through the normal spine and require the
    matching category-coordinate edge when the member lies inside the released
    L0 window. Generate realization seeds only under their separately reviewed,

@@ -11,6 +11,7 @@ a capability boundary, default search cutoff, or permanent scientific limit.
 """
 
 import copy
+import hashlib
 import json
 import os
 import shutil
@@ -18,6 +19,7 @@ import subprocess
 import tempfile
 
 import canonical_identity as CI
+import category_l0_canon as L0_CANON
 import db_schema
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
@@ -30,9 +32,12 @@ REPLAY_SCHEMA = "symmetry-construction-replay@v1"
 ARTIFACT_SCHEMA = "symmetry-a1-s1-artifact@v1"
 PRIMARY_SCHEMA = "symmetry-a1-s1-primary-output@v1"
 INDEPENDENT_SCHEMA = "symmetry-a1-s1-independent-replay@v1"
+SPINE_INTEGRATION_SCHEMA = "symmetry-a1-s1-spine-integration@v1"
+FAMILY_REPLAY_SCHEMA = "symmetry-a1-s1-family-replay@v1"
 RULESET = "a1-wzw-q6j-fr@v1"
 DATA_PROFILE = "COMPLETE_EXACT_N_F_R"
 ADMISSION_GRADE = ORIGIN.FULL_CATEGORY_GRADE
+FAMILY_COVER_GRADE = "FAMILY_PARAMETER_COVER_REPLAYED"
 
 FORMULA_CONTRACT = {
     "label_convention": "doubled_spins_0_through_level",
@@ -78,6 +83,8 @@ _PRIMARY_SCRIPT = os.path.join(
     _HERE, "jl", "symmetry_a1_s1_generate.jl")
 _REPLAY_SCRIPT = os.path.join(
     _HERE, "jl", "symmetry_a1_s1_replay.jl")
+_SPINE_INTEGRATION_SCRIPT = os.path.join(
+    _HERE, "jl", "symmetry_a1_s1_spine_identity.jl")
 
 
 def _is_int(value):
@@ -126,6 +133,10 @@ def _run_json(command, *, environment=None):
     except (ValueError, json.JSONDecodeError) as exc:
         raise ValueError(
             "exact A1 S1 subprocess emitted invalid exact JSON") from exc
+
+
+def _sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
 
 
 def _validate_algnum(value):
@@ -646,6 +657,277 @@ def released_origin_adapter(
         "admission_grade": ADMISSION_GRADE,
         "based_ring_identity": based_ring_identity,
     }
+
+
+def ordinary_spine_integration(spec, *, environment=None):
+    """Mint the ordinary scalar F/R identities for one proved A1 spec.
+
+    The construction lane does not define a private category-equivalence
+    relation.  This adapter invokes the general exact verifier and the common
+    scalar ``equivalence@v1`` / joint-F/R canonicalization in a Julia process,
+    then independently remints both full identities through the Python
+    identity registry.  Agreement is byte-for-byte, not address-only.
+    """
+    db_schema.validate_spec_v3(spec)
+    if (
+            spec.get("indexing") != "scalar@v1" or
+            spec.get("multiplicity_free") is not True or
+            spec.get("unrecognised") != []):
+        raise ValueError(
+            "A1 S1 ordinary spine integration requires complete scalar data")
+    julia, project = _julia_runtime()
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-a1-s1-spine-") as temporary:
+        path = os.path.join(temporary, "spec.json")
+        with open(path, "wb") as handle:
+            handle.write(CI.canonical_bytes(spec))
+        result = _run_json(
+            [
+                julia,
+                "--project=" + project,
+                "--startup-file=no",
+                _SPINE_INTEGRATION_SCRIPT,
+                path,
+            ],
+            environment=environment)
+    required = {
+        "schema", "fusion_verifier_outcome", "braided_verifier_outcome",
+        "fusion_equivalence_ruleset", "braided_equivalence_ruleset",
+        "canonical_f_orbit_signature",
+        "canonical_joint_fr_orbit_signature",
+        "f_spine_identity", "r_spine_identity",
+    }
+    if (
+            not isinstance(result, dict) or set(result) != required or
+            result.get("schema") != SPINE_INTEGRATION_SCHEMA or
+            result.get("fusion_verifier_outcome") != "PROVED" or
+            result.get("braided_verifier_outcome") != "PROVED" or
+            result.get("fusion_equivalence_ruleset") != "equivalence@v1" or
+            result.get("braided_equivalence_ruleset") !=
+                "equivalence@v1-joint-fr-gauge@2"):
+        raise ValueError("invalid A1 S1 ordinary spine integration result")
+    f_identity = result["f_spine_identity"]
+    r_identity = result["r_spine_identity"]
+    K2.validate_spine_identity(f_identity, expected_level="F")
+    K2.validate_spine_identity(r_identity, expected_level="R")
+    expected_f = K2.mint_spine_identity(
+        "F", spec["labels"], spec["unit"], spec["N"],
+        canonical_f_orbit_signature=
+            result["canonical_f_orbit_signature"])
+    expected_r = K2.mint_spine_identity(
+        "R", spec["labels"], spec["unit"], spec["N"],
+        canonical_f_orbit_signature=
+            result["canonical_f_orbit_signature"],
+        canonical_joint_fr_orbit_signature=
+            result["canonical_joint_fr_orbit_signature"])
+    if (
+            not CI.compare_identity_for_write(expected_f, f_identity) or
+            not CI.compare_identity_for_write(expected_r, r_identity) or
+            not CI.compare_identity_for_write(
+                K2.expected_f_parent_identity(r_identity), f_identity)):
+        raise ValueError(
+            "Python and Julia disagree on the ordinary A1 S1 spine identity")
+    CI.canonical_bytes(result)
+    return result
+
+
+def _released_l0_state(repo):
+    manifest, documents = L0_CANON.load_canon(repo)
+    rank_rows = {
+        row["categorical_rank"]: row
+        for row in manifest["rank_files"]
+    }
+    ranks = sorted(documents)
+    if (
+            not ranks or ranks != sorted(rank_rows) or
+            any(
+                documents[rank]["fusion_multiplicity_window_max"] != 1
+                for rank in ranks)):
+        raise ValueError("released category L0 canon has an invalid window")
+    identities = {}
+    for rank in ranks:
+        document = documents[rank]
+        replay_identities = ORIGIN.validate_l0_replay(
+            document["replay"],
+            K2.mint_based_ring_identity,
+            K2.validate_based_ring_identity)
+        if len(replay_identities) != len(document["replay"]["rings"]):
+            raise ValueError("released category L0 identity list is incomplete")
+        identities[rank] = replay_identities
+    binding = {
+        "schema": manifest["schema"],
+        "file": L0_CANON.MANIFEST_RELATIVE,
+        "sha256": _sha256(CI.canonical_bytes(manifest)),
+        "release_file": manifest["release_file"],
+        "release_sha256": manifest["release_sha256"],
+        "release_manifest_sha256": manifest["release_manifest_sha256"],
+        "window_ring_set_sha256": manifest["window_ring_set_sha256"],
+        "categorical_rank_points": ranks,
+        "categorical_rank_window_max": max(ranks),
+        "fusion_multiplicity_window_max": 1,
+        "total_accepted_based_ring_count":
+            manifest["total_accepted_based_ring_count"],
+    }
+    CI.canonical_bytes(binding)
+    return binding, rank_rows, documents, identities
+
+
+def _match_released_l0(
+        based_ring_identity, rank_rows, documents, identities):
+    K2.validate_based_ring_identity(based_ring_identity)
+    matches = []
+    for rank in sorted(identities):
+        for index, identity in enumerate(identities[rank], 1):
+            if CI.compare_identity_for_write(
+                    based_ring_identity, identity):
+                matches.append((rank, index, identity))
+    if len(matches) != 1:
+        raise ValueError(
+            "A1 S1 member does not have one unique released L0 leaf")
+    rank, index, identity = matches[0]
+    leaf = documents[rank]["replay"]["rings"][index - 1]
+    row = rank_rows[rank]
+    match = {
+        "state": "MATCHED_RELEASED_L0_CANON",
+        "categorical_rank": rank,
+        "fusion_multiplicity_window_max": 1,
+        "canon_position": index,
+        "rank_file": row["file"],
+        "rank_file_sha256": row["sha256"],
+        "accepted_ring_list_sha256":
+            row["accepted_ring_list_sha256"],
+        "accepted_ring_sha256": _sha256(CI.canonical_bytes(leaf)),
+        "based_ring_identity": identity,
+    }
+    CI.canonical_bytes(match)
+    return match
+
+
+def build_family_replay(
+        manifest, artifacts, *, repo=_ROOT, environment=None,
+        independent_replay_result=None):
+    """Close one finite family manifest without extending its parameter set.
+
+    This family-level artifact proves three separate propositions for every
+    listed member: exact construction replay, one unique match in the released
+    category-coordinate L0 canon, and entry through the ordinary exact scalar
+    category-equivalence identity.  The L0 match is only a based-ring origin;
+    it is never promoted to category equivalence.
+    """
+    validate_manifest(manifest)
+    if not isinstance(artifacts, list) or not artifacts:
+        raise ValueError("A1 S1 family replay requires a nonempty artifact set")
+    validated = [
+        validate_artifact(artifact, environment=environment)
+        for artifact in artifacts
+    ]
+    expected_levels = [
+        point["level"] for point in manifest["parameter_points"]]
+    levels = [
+        artifact["family_member_identity"]["payload"]["coordinates"][
+            "level"]
+        for artifact in validated
+    ]
+    if levels != expected_levels or len(levels) != len(set(levels)):
+        raise ValueError(
+            "A1 S1 artifacts do not exhaust the finite manifest exactly once")
+    manifest_identities = {
+        CI.canonical_json(artifact["family_manifest_identity"])
+        for artifact in validated
+    }
+    if len(manifest_identities) != 1:
+        raise ValueError("A1 S1 artifacts bind different family manifests")
+    expected_manifest_identity = CI.mint_identity(
+        ORIGIN.FAMILY_MANIFEST_DOMAIN, "FM", manifest)
+    if not CI.compare_identity_for_write(
+            expected_manifest_identity,
+            validated[0]["family_manifest_identity"]):
+        raise ValueError("A1 S1 family replay manifest identity is stale")
+
+    replay = (
+        independent_replay(validated, environment=environment)
+        if independent_replay_result is None
+        else independent_replay_result)
+    expected_replay_fields = {
+        "schema": INDEPENDENT_SCHEMA,
+        "construction_ruleset": RULESET,
+        "admission_grade": ADMISSION_GRADE,
+        "replayed_levels": expected_levels,
+        "F_key_counts": [
+            len(artifact["construction_replay_identity"]["payload"][
+                "candidate"]["spec"]["F"])
+            for artifact in validated],
+        "R_key_counts": [
+            len(artifact["construction_replay_identity"]["payload"][
+                "candidate"]["spec"]["R"])
+            for artifact in validated],
+        "modular_classes": ["MTC_pseudounitary"] * len(validated),
+        "formula_reconstruction_passed": True,
+        "pentagon_passed": True,
+        "both_hexagons_passed": True,
+        "fresh_general_verifier_replay_passed": True,
+    }
+    if replay != expected_replay_fields:
+        raise ValueError("A1 S1 family independent replay is incomplete")
+
+    l0_binding, rank_rows, documents, identities = _released_l0_state(repo)
+    members = []
+    for artifact in validated:
+        member_identity = artifact["family_member_identity"]
+        construction_identity = artifact["construction_replay_identity"]
+        candidate = construction_identity["payload"]["candidate"]
+        based_ring_identity = candidate["based_ring_identity"]
+        l0_match = _match_released_l0(
+            based_ring_identity, rank_rows, documents, identities)
+        spine = ordinary_spine_integration(
+            candidate["spec"], environment=environment)
+        if (
+                not CI.compare_identity_for_write(
+                    spine["r_spine_identity"]["payload"][
+                        "based_ring_identity"],
+                    based_ring_identity) or
+                l0_match["categorical_rank"] !=
+                    len(candidate["spec"]["labels"])):
+            raise ValueError(
+                "A1 S1 ordinary category identity and L0 origin disagree")
+        level = candidate["coordinates"]["level"]
+        members.append({
+            "level": level,
+            "artifact": "members/level-%04d/artifact.json" % level,
+            "artifact_sha256": _sha256(CI.canonical_bytes(artifact)),
+            "family_member_identity_id": member_identity["id"],
+            "construction_replay_identity_id": construction_identity["id"],
+            "based_ring_identity": based_ring_identity,
+            "released_l0_match": l0_match,
+            "ordinary_spine_integration": spine,
+        })
+    artifact_set_sha256 = _sha256(b"\n".join(
+        CI.canonical_bytes(artifact) for artifact in validated))
+    document = {
+        "schema": FAMILY_REPLAY_SCHEMA,
+        "family_manifest_identity": expected_manifest_identity,
+        "construction_ruleset": RULESET,
+        "data_profile": DATA_PROFILE,
+        "admission_grade": ADMISSION_GRADE,
+        "family_cover_grade": FAMILY_COVER_GRADE,
+        "parameter_points": copy.deepcopy(manifest["parameter_points"]),
+        "artifact_set_sha256": artifact_set_sha256,
+        "released_l0_canon": l0_binding,
+        "members": members,
+        "independent_replay": replay,
+        "checks": {
+            "manifest_parameter_set_exhausted_exactly_once": True,
+            "all_member_artifacts_exactly_regenerated": True,
+            "all_member_formula_and_general_verifier_replays_passed": True,
+            "all_members_match_one_unique_released_l0_leaf": True,
+            "all_members_use_ordinary_exact_scalar_spine_identity": True,
+            "external_source_input_used": False,
+            "category_rank_census_claimed": False,
+            "unlisted_family_parameter_claimed": False,
+        },
+    }
+    CI.canonical_bytes(document)
+    return document
 
 
 def build_manifest_artifacts(manifest, *, environment=None):

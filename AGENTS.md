@@ -38,8 +38,9 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    acceptance never waives a theorem hypothesis, completeness obligation,
    exact replay, or product-activation gate. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
-2. **Mechanized canonical data path** — `kb/`, `rings/`, `prototype/fixtures/`,
-   `tasks/ledger.jsonl` are written only by their committed writers; no human
+2. **Mechanized canonical data path** — `kb/`, `rings/`, generated releases
+   below `symmetry/`, `prototype/fixtures/`, and `tasks/ledger.jsonl` are
+   written only by their committed writers; no human
    or LLM hand-edits canonical scientific state. AI-generated candidates may
    enter only as untrusted proposal artifacts outside those guarded trees and
    acquire authority only through the released verifier and writers. Owner:

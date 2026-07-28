@@ -8,7 +8,7 @@
 #   2) append-only ledgers must be PURE APPENDS (old blob = byte prefix of staged blob).
 root=$(git rev-parse --show-toplevel) || exit 2
 staged=$(git diff --cached --name-only)
-hits=$(printf '%s\n' "$staged" | grep -E '^(kb/|rings/|prototype/fixtures/|tasks/ledger\.jsonl)' | grep -v '/README\.md$')
+hits=$(printf '%s\n' "$staged" | grep -E '^(kb/|rings/|symmetry/|prototype/fixtures/|tasks/ledger\.jsonl)' | grep -v '/README\.md$')
 if [ -n "$AUTOTQFT_MACHINE_COMMIT" ] && [ "$AUTOTQFT_DATA_COMMIT" = "1" ]; then
   echo "COMMIT BLOCKED: human data acknowledgement and machine attestation are distinct modes" >&2
   exit 2

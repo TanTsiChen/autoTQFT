@@ -5,6 +5,7 @@ Canonical data trees are written ONLY by the committed writers:
 
     kb/                  <- prototype/kb_ingest.py, kb_assemble.py, kb_index.py (via ring_pipeline)
     rings/               <- the enumerator (prototype/jl enum lane via its driver)
+    symmetry/            <- released symmetry-family campaign writers
     prototype/fixtures/  <- campaign drivers and report generators
     tasks/ledger.jsonl   <- scripts/task_ledger.py (append-only)
 
@@ -20,7 +21,9 @@ import os
 import re
 import sys
 
-GUARDED = ("kb/", "rings/", "prototype/fixtures/", "tasks/ledger.jsonl")
+GUARDED = (
+    "kb/", "rings/", "symmetry/", "prototype/fixtures/",
+    "tasks/ledger.jsonl")
 EXEMPT_BASENAMES = ("README.md",)
 
 # The Bash tripwire is CLAUSE-LOCAL: a command is blocked only when a single pipeline clause
@@ -32,7 +35,8 @@ EXEMPT_BASENAMES = ("README.md",)
 CLAUSE_SPLIT = re.compile(r"\|\||&&|[|;\n]")
 WRITE_VERB = re.compile(
     r"(?:^|[\s(])(?:mv|cp|rm|tee|truncate|dd|rsync|ln)\b|\bsed\s+(?:-\S+\s+)*-i|>>?")
-GUARD_TOKEN = re.compile(r"(?<![\w.-])(?:kb|rings)/|prototype/fixtures/|tasks/ledger")
+GUARD_TOKEN = re.compile(
+    r"(?<![\w.-])(?:kb|rings|symmetry)/|prototype/fixtures/|tasks/ledger")
 
 
 def repo_root():
@@ -78,7 +82,8 @@ def main():
             sys.stderr.write(
                 "BLOCKED: '%s' is on the mechanized data path (%s). No hand edits -- these trees "
                 "are written only by their committed writers (kb_ingest/kb_assemble/ring_pipeline "
-                "for kb/, the enumerator for rings/, campaign drivers for prototype/fixtures/, "
+                "for kb/, the enumerator for rings/, symmetry-family campaign writers for "
+                "symmetry/, campaign drivers for prototype/fixtures/, "
                 "scripts/task_ledger.py for the ledger). Run the writer, or if the writer itself "
                 "is wrong, fix the writer and re-run. See CLAUDE.md 'data path'.\n" % (path, hit))
             return 2
@@ -90,7 +95,8 @@ def main():
             if GUARD_TOKEN.search(clause) and WRITE_VERB.search(clause):
                 sys.stderr.write(
                     "BLOCKED: clause %r looks like a direct shell write into a mechanized data "
-                    "tree (kb/, rings/, prototype/fixtures/, tasks/ledger.jsonl). Use the "
+                    "tree (kb/, rings/, symmetry/, prototype/fixtures/, tasks/ledger.jsonl). "
+                    "Use the "
                     "committed writer for that tree instead (see CLAUDE.md 'data path'). If "
                     "this is a false positive (a read-only clause), rephrase it without the "
                     "write-shaped token.\n" % clause.strip())

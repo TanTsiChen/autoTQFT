@@ -17,7 +17,9 @@ import sys
 
 _HEX = re.compile(r"^[0-9a-f]{64}$")
 _GIT_OID = re.compile(r"^[0-9a-f]{40,64}$")
-_GUARDED = ("kb/", "rings/", "prototype/fixtures/", "tasks/ledger.jsonl")
+_GUARDED = (
+    "kb/", "rings/", "symmetry/", "prototype/fixtures/",
+    "tasks/ledger.jsonl")
 
 
 def _git(root, *args, check=True):

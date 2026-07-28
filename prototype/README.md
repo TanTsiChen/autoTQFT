@@ -274,10 +274,13 @@ profile predicates, the topological data and the record model — are what matte
   gate. The level set is not permanent. The generic exact based-ring
   relabeling minimum is factorial for all-self-dual `A1` and must be replaced
   by a lossless scalable canonicalization before high-level expansion.
-- `symmetry_a1_s1.py` + `campaigns/symmetry_a1_s1_release_v1.json` +
+- `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
+  `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +
   `jl/src/A1WZW.jl` + `jl/symmetry_a1_s1_generate.jl` +
-  `jl/symmetry_a1_s1_replay.jl` — first released finite, production-blind
+  `jl/symmetry_a1_s1_replay.jl` +
+  `jl/symmetry_a1_s1_spine_identity.jl` — first released finite,
+  production-blind
   category-producing A1 slice. For exactly levels 1--4 it materializes every
   compact-gauge exact `N/F/R` coefficient using the positive-root q-Racah
   formula. The primary constructor imports no verifier; the independent
@@ -287,9 +290,16 @@ profile predicates, the topological data and the record model — are what matte
   `FULL_CATEGORY_REPLAYED`. The modular cross-check is
   `MTC_pseudounitary`; compatible unitarity and microscopic realization are
   not claimed. Level 5 is exercised only as a no-coded-cap control and is not
-  part of the released manifest. Higher-level expansion still requires the
-  lossless scalable based-ring identity work; the real L0 merge, clean release
-  checkpoint, broader root data, and closure operations remain open.
+  part of the released manifest. The governed no-ingest campaign persists and
+  resumes every member byte-exactly, closes the finite family quantifier,
+  matches levels 1--4 to the unique released L0 leaves at rank/position
+  `2/1`, `3/1`, `4/2`, and `5/3`, and independently remints ordinary scalar F
+  and joint-F/R spine identities in Python and Julia. An L0 match is only a
+  based-ring origin; a later category-coordinate F/R presentation merges only
+  after complete ordinary exact equivalence. The first clean campaign
+  execution/promotion remains to be recorded. Higher-level expansion still
+  requires the lossless scalable based-ring identity work; broader root data
+  and closure operations remain separately selected work.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).

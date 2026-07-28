@@ -341,6 +341,54 @@ canon. Product intake, the strict braided campaign, the external reconciler,
 and the dashboard all require the manifest-bound `rings@v2` universe and have
 no `rings@v1` fallback.
 
+The symmetry-coordinate A1 S1 release is a separate finite family campaign;
+it does not read Kac or either online database and does not inherit the L0
+rank-window completeness claim. From a clean source-blind checkout, run or
+exactly resume all four listed levels in the external work tree:
+
+```bash
+. .autotqft/env.local
+unset AUTOTQFT_EXTERNAL_DB_ROOT ANYONWIKI_DIR GANNONHOEHN_DIR
+unset KAC_ARCHIVE KAC_BIN KAC_SOURCE_CAPTURE KAC_VALIDATION_DERIVED KB_DIR
+a1_snapshot_id="$(git rev-parse HEAD)"
+a1_evidence_root="$AUTOTQFT_WORK/symmetry-a1-s1/a1-simply-connected-positive-q6j-fr-release-v1/$a1_snapshot_id"
+
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_campaign.py run \
+  "$a1_evidence_root"
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_campaign.py validate \
+  "$a1_evidence_root"
+```
+
+The driver has no scientific time or memory budget. Existing member files are
+accepted only if their canonical bytes regenerate exactly; missing members are
+computed, and the family replay is written last. It independently reconstructs
+every listed N/F/R table, reruns the general pentagon and both hexagons, binds
+one unique leaf in the released L0 canon, and mints the ordinary scalar F and
+joint-F/R spine identities. An L0 match is a based-ring origin only, never a
+category-equivalence verdict.
+
+After review, publish that exact evidence set with the committed single writer
+while the producer snapshot is still clean:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_campaign.py promote \
+  "$a1_evidence_root"
+```
+
+Commit the newly written `symmetry/a1_s1_levels_1_4_release_v1/` tree, then
+freshly verify the portable release with:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_campaign.py release-validate
+```
+
+Promotion grants family coverage only for levels 1--4 under the named global
+form and chirality. Level 4 is neither a capability boundary nor a permanent
+scientific boundary. A higher-level or broader-family release requires a new
+versioned manifest selected by the frozen union or a discovery claim; before a
+high-level A1 expansion, the factorial generic based-ring canonicalizer must be
+replaced losslessly.
+
 The own-canon producer has two explicit authorities. A development candidate
 may be generated in an empty external work directory for contract inspection:
 

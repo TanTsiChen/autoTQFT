@@ -5,13 +5,16 @@ import hashlib
 import json
 import os
 import sys
+import tempfile
 
 import jsonschema
 
 import canonical_identity as CI
+import category_l0_canon as L0_CANON
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 import symmetry_a1_s1 as A1
+import symmetry_a1_s1_campaign as CAMPAIGN
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -199,7 +202,121 @@ def main():
         "fresh_general_verifier_replay_passed": True,
     }
 
-    # A released symmetry origin gets authority only through a fresh replay.
+    # The family-level claim is the exact finite manifest, not four unrelated
+    # positive examples.  It also crosses the two proposal coordinates only at
+    # their proper layers: one unique released L0 based-ring leaf and the
+    # ordinary exact scalar F/R spine identity.
+    family = A1.build_family_replay(
+        manifest,
+        artifacts,
+        repo=os.path.dirname(HERE),
+        independent_replay_result=independent)
+    assert family["family_cover_grade"] == A1.FAMILY_COVER_GRADE
+    assert family["parameter_points"] == [
+        {"level": 1}, {"level": 2}, {"level": 3}, {"level": 4}]
+    assert [
+        (row["level"],
+         row["released_l0_match"]["categorical_rank"],
+         row["released_l0_match"]["canon_position"])
+        for row in family["members"]
+    ] == [(1, 2, 1), (2, 3, 1), (3, 4, 2), (4, 5, 3)]
+    assert all(
+        row["ordinary_spine_integration"][
+            "fusion_equivalence_ruleset"] == "equivalence@v1" and
+        row["ordinary_spine_integration"][
+            "braided_equivalence_ruleset"] ==
+                "equivalence@v1-joint-fr-gauge@2"
+        for row in family["members"])
+    assert len({
+        row["ordinary_spine_integration"]["r_spine_identity"]["id"]
+        for row in family["members"]
+    }) == 4
+
+    # Persistence is a byte-exact resume layer over the already validated
+    # scientific objects.  Avoid rerunning the expensive mathematical checks
+    # solely to exercise filesystem resume mechanics; this test's artifacts
+    # and family replay were genuinely reconstructed and checked immediately
+    # above.
+    implementation_rows = [
+        {"file": relative, "sha256": "0" * 64}
+        for relative in sorted(CAMPAIGN._IMPLEMENTATION_FILES)]
+    run_document = {
+        "schema": CAMPAIGN.RUN_SCHEMA,
+        "code_snapshot": "0" * 40,
+        "family_manifest": {
+            "file": CAMPAIGN.MANIFEST_RELATIVE,
+            "sha256": hashlib.sha256(
+                CI.canonical_bytes(manifest)).hexdigest(),
+        },
+        "construction_ruleset": A1.RULESET,
+        "parameter_points": copy.deepcopy(manifest["parameter_points"]),
+        "member_artifacts": [
+            "members/level-%04d/artifact.json" % point["level"]
+            for point in manifest["parameter_points"]],
+        "implementation": {
+            "files": implementation_rows,
+            "file_set_sha256": hashlib.sha256(
+                CI.canonical_bytes(implementation_rows)).hexdigest(),
+        },
+        "environment_contract": {
+            "external_source_input_used": False,
+            "prior_product_kb_input_used": False,
+            "operational_time_is_scientific_boundary": False,
+            "operational_memory_is_scientific_boundary": False,
+        },
+    }
+    original_validate_artifact = A1.validate_artifact
+    A1.validate_artifact = lambda artifact, **_kwargs: artifact
+    try:
+        with tempfile.TemporaryDirectory(
+                prefix="autotqft-a1-s1-campaign-test-") as run_root:
+            persisted = CAMPAIGN.materialize_evidence(
+                run_root, run_document, artifacts, family)
+            assert CAMPAIGN.materialize_evidence(
+                run_root, run_document, artifacts, family) == persisted
+            loaded_run, loaded_artifacts, loaded_replay = (
+                CAMPAIGN.load_evidence(run_root))
+            assert loaded_run == run_document
+            assert [CI.canonical_bytes(value) for value in loaded_artifacts] == [
+                CI.canonical_bytes(value) for value in artifacts]
+            assert loaded_replay == persisted
+
+            replay_path = os.path.join(
+                run_root, CAMPAIGN.REPLAY_FILE)
+            escaped = copy.deepcopy(persisted)
+            escaped["persisted_members"][0]["artifact"] = "../artifact.json"
+            with open(replay_path, "wb") as handle:
+                handle.write(CI.canonical_bytes(escaped))
+            rejects(
+                lambda: CAMPAIGN.load_evidence(run_root),
+                "persisted member path escaped its exact evidence slot",
+                "member binding is malformed")
+            with open(replay_path, "wb") as handle:
+                handle.write(CI.canonical_bytes(persisted))
+
+            changed_path = os.path.join(
+                run_root,
+                "members",
+                "level-0001",
+                "family_member_identity.json")
+            changed_identity = copy.deepcopy(
+                artifacts[0]["family_member_identity"])
+            changed_identity["payload"]["coverage_ordinal"] = 2
+            with open(changed_path, "wb") as handle:
+                handle.write(CI.canonical_bytes(changed_identity))
+            rejects(
+                lambda: CAMPAIGN.load_evidence(run_root),
+                "mutated resumed family-member identity",
+                "identity differs")
+    finally:
+        A1.validate_artifact = original_validate_artifact
+
+    # A released symmetry origin gets authority only through a fresh replay,
+    # and every member inside the real released ranks-1--7 L0 window carries
+    # the separate matching category-coordinate origin.  The test validator
+    # below authorizes only the already validated committed canon bytes; the
+    # production clean-genesis writer still supplies its fixed fresh L0 replay
+    # validator.
     first = artifacts[0]
     manifest_identity = first["family_manifest_identity"]
     member_identity = first["family_member_identity"]
@@ -207,6 +324,36 @@ def main():
     candidate = _candidate(first)
     based_ring_identity = candidate["based_ring_identity"]
     storage = {}
+    canon_manifest, canon_documents = L0_CANON.load_canon(
+        os.path.dirname(HERE))
+    rank_document = canon_documents[2]
+    l0_replay = rank_document["replay"]
+    l0_replay_raw = CI.canonical_bytes(l0_replay)
+    l0_replay_path = "category-l0/rank-0002/replay.json"
+    storage[l0_replay_path] = l0_replay_raw
+    category_origin = ORIGIN.category_origin_for_replay(
+        l0_replay_path,
+        l0_replay_raw,
+        l0_replay,
+        family["members"][0]["released_l0_match"]["canon_position"],
+        K2.mint_based_ring_identity,
+        K2.validate_based_ring_identity)
+
+    def released_canon_validator(
+            *, replay_binding, replay_bytes, replay):
+        assert replay_bytes == l0_replay_raw
+        assert replay == l0_replay
+        assert canon_manifest["release_sha256"] == family[
+            "released_l0_canon"]["release_sha256"]
+        return {
+            "claim_grade": "REPLAYED_EXHAUSTION",
+            "replay_sha256": replay_binding["sha256"],
+            "plan_id": replay["plan_id"],
+            "plan_sha256": replay["plan_sha256"],
+            "accepted_ring_list_sha256":
+                replay["accepted_ring_list_sha256"],
+        }
+
     evidence = {
         "schema": ORIGIN.SYMMETRY_EVIDENCE_SCHEMA,
         "construction_ruleset": A1.RULESET,
@@ -224,14 +371,12 @@ def main():
             replay_identity,
             storage),
         "l0_crosscheck": {
-            "state": "OUTSIDE_DECLARED_L0_WINDOW",
+            "state": "MATCHED_REPLAYED_L0",
             "declared_window": {
-                "categorical_rank_window_max": 1,
+                "categorical_rank_window_max": 7,
                 "fusion_multiplicity_window_max": 1,
             },
-            "observed_categorical_rank": 2,
-            "observed_fusion_multiplicity_max": 1,
-            "outside_coordinates": ["categorical_rank"],
+            "category_origin": category_origin,
         },
     }
     origin = {
@@ -244,9 +389,9 @@ def main():
         origin,
         based_ring_identity,
         artifact_loader=lambda path: storage[path],
-        l0_replay_validator=None,
+        l0_replay_validator=released_canon_validator,
         released_l0_window={
-            "categorical_rank_window_max": 1,
+            "categorical_rank_window_max": 7,
             "fusion_multiplicity_window_max": 1,
         },
         symmetry_validators={
@@ -259,7 +404,9 @@ def main():
         "A1 S1 release controls pass: finite manifest levels 1-4, "
         "exact q-6j N/F/R, level-5 no-cap control, source firewall, "
         "independent formula reconstruction, pentagon, both hexagons, "
-        "modular cross-check, mutation rejection, and fresh origin replay")
+        "modular cross-check, mutation rejection, exact family cover, "
+        "real released-L0 matches, ordinary exact scalar spine identities, "
+        "and fresh dual-origin replay")
 
 
 if __name__ == "__main__":

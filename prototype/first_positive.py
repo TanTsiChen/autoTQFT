@@ -75,6 +75,7 @@ _FRESH_REPLAY = {
 _GUARDED_REPOSITORY_ROOTS = (
     "kb",
     "rings",
+    "symmetry",
     "prototype/fixtures",
     "tasks",
 )

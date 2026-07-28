@@ -1,0 +1,53 @@
+{
+  "schema": "symmetry-category-crosspath-manifest@v1",
+  "id": "a1-s1-category-crosspath-level-1-v1",
+  "claim": "An N-only category-coordinate solve of the released R2_001 based ring exhausts its exact F and braided F/R orbits, and exactly one independently verified joint F/R identity equals the independently constructed positive-chiral A1 level-1 member.",
+  "category_target": {
+    "ring": "R2_001",
+    "categorical_rank": 2,
+    "canon_position": 1,
+    "canon_manifest": "rings/category_l0_canon_v1.json",
+    "canon_rank_file": "rings/rings_rank2.json",
+    "accepted_ring_list_sha256": "f418cb42698c9a2fbbb6947a59ab11a069068284ee209a8ab692c520186fbee3",
+    "based_ring_identity_id": "BR2-sha256-194b1a4bb1e91895d8fd02dcf1069f0bb603090cd31ae7226490557d230f7b49"
+  },
+  "symmetry_target": {
+    "family_release": "symmetry/a1_s1_levels_1_4_release_v1",
+    "level": 1
+  },
+  "scientific_contract": {
+    "category_input": "N_only_spec@v3_scalar_from_category-l0-canon@v1",
+    "f_coverage": "full_ideal_child_chart_atlas",
+    "f_equivalence": "equivalence@v1:Aut(N)_semidirect_Gauge",
+    "braided_coverage": "all_raw_hexagon_solutions_per_certified_f_table",
+    "braided_equivalence": "equivalence@v1-joint-fr-gauge@2",
+    "independent_category_replay": "braided-result-replay@v1",
+    "symmetry_replay": "symmetry-a1-s1-independent-replay@v1",
+    "crosspath_comparison": "collision_safe_exact_joint_F_R_spine_identity"
+  },
+  "phase_contract": {
+    "solve_reads_symmetry_release": false,
+    "comparison_starts_after_category_evidence_frozen": true,
+    "external_source_input_used": false,
+    "prior_product_kb_input_used": false,
+    "product_ingest_performed": false
+  },
+  "resource_policy": {
+    "time_is_hard_constraint": false,
+    "memory_is_hard_constraint": false,
+    "resource_exit": "UNRESOLVED",
+    "retry_may_raise_or_disable_operational_stops": true,
+    "closure_requires_zero_current_resource_exits": true,
+    "resource_telemetry_is_advisory": true
+  },
+  "claim_boundaries": {
+    "complete_exact_N_F_R_for_selected_member": true,
+    "global_category_census_claimed": false,
+    "unlisted_symmetry_parameter_claimed": false,
+    "compatible_unitarity_claimed": false,
+    "external_union_evaluated": false,
+    "novelty_claimed": false,
+    "microscopic_realization_claimed": false,
+    "topological_phase_claimed": false
+  }
+}

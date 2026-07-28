@@ -23,7 +23,7 @@ bleed in THEORY_AND_REALIZATION_CONTRACTS.md, CREDIBILITY_GRADING.md, SCIENCE_OV
 STATUS.md §L5 and prototype/README.md was cleaned in the 2026-07-23 full-corpus doc audit;
 the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle behavior.)
 
-## Invariants (enforced mechanically at commit/push/CI; see "The vendor-neutral frame")
+## Invariants (mechanically enforced where structurally decidable; scientific adequacy remains an explicit review obligation)
 
 1. **Scientific correctness strictly dominates performance and resource use** — an
    optimization may preserve or strengthen the scientific contract, never narrow its
@@ -156,19 +156,36 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     completeness to the claim without weakening it") +
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
-17. **Reference closure has two independent proofs** — a novelty manifest or
-    self-hashed replay assertion is not reference evidence. For our own canon,
-    each of the three external databases, and the versioned literature result
-    set, distinguish complete universe enumeration from authentication of each
-    raw record or citation to its exact comparison presentation. One
-    authenticated exact equivalent can establish a scoped known match without
-    closing unrelated universes. Scoped novelty requires every universe
-    replayed complete, every mapping authenticated, and every candidate pair
-    exactly distinct under a freshly replayed terminal decision. Source-local
-    membership is never deduplicated, database absence never proves novelty,
-    and this lane gains no external-error, ingest, or writer authority. Owner:
+17. **Reference closure separates finite databases from open literature** — a
+    novelty manifest or self-hashed replay assertion is not reference evidence.
+    For our own canon and each of the three external databases, distinguish
+    complete source-local universe enumeration from authentication of every raw
+    record to its exact comparison presentation. One authenticated exact
+    equivalent can establish a scoped known match without closing unrelated
+    finite universes. A scoped novelty claim requires every finite database
+    universe replayed complete, every database mapping authenticated, and every
+    candidate pair exactly distinct under a freshly replayed terminal decision.
+    Literature is open-world: after a positive is frozen, document the search
+    scope and methods, authenticate and exactly disposition every identified
+    plausible match, and obtain scientific review without claiming an
+    exhaustive literature universe or building a repository search engine.
+    Source-local membership is never deduplicated, database or search absence
+    never proves novelty, and this lane gains no external-error, ingest, or
+    writer authority. Owner:
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
+18. **External scientific dependencies are source-traceable** — every theorem,
+    classification, formula, convention, algorithmic correctness result, or
+    data interpretation used to support a scientific claim is bound near its
+    use to an inspected source with a stable version, precise locator, role,
+    hypotheses, and convention translation. A surname or theorem nickname is
+    not a reference, and a citation never substitutes for exact verification.
+    The pre-push checker validates declared binding integrity; contributors and
+    scientific reviewers remain responsible for finding dependencies and
+    deciding whether the source actually supports the proposition. Legacy
+    backfill remains explicit rather than being hidden behind a green
+    structural check. Owner:
+    [docs/SCIENTIFIC_REFERENCE_POLICY.md](docs/SCIENTIFIC_REFERENCE_POLICY.md).
 
 ## Environment
 

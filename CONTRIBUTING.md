@@ -57,7 +57,17 @@ Scientific additions should state:
 - the proposition or artifact being added;
 - whether it is a proposal, exact result, numerical result or human review;
 - its provenance and applicable profile; and
-- how another implementation can replay or challenge it.
+- how another implementation can replay or challenge it; and
+- every external scientific dependency under the
+  [scientific reference policy](docs/SCIENTIFIC_REFERENCE_POLICY.md): inspected
+  primary source where possible, stable version, precise theorem/equation/
+  section/page locator, repository role, hypotheses, and convention mapping.
+
+A citation is not a proof. Review both the source attribution and the exact
+checker or theorem-hypothesis bridge that gives the result authority. If either
+is unresolved, keep the affected scientific claim nonterminal. The structural
+reference check catches missing or dangling declared bindings; it cannot infer
+semantic coverage or source fitness.
 
 ## Validation
 
@@ -66,6 +76,7 @@ check:
 
 ```bash
 ./scripts/test_privacy_scan.sh
+"$AUTOTQFT_PYTHON" scripts/scientific_reference_check.py
 ```
 
 Agent harnesses of ANY vendor start at [AGENTS.md](AGENTS.md) (CLAUDE.md is a pointer to

@@ -116,6 +116,23 @@ Every result names its proposition, scope, assumptions and evidence type. A
 category is not an unspecified TQFT, numerical support is not an exact theorem,
 and a scoped search result is not a universal completeness claim.
 
+### Make external scientific dependencies traceable
+
+Every imported theorem, classification, formula, convention, algorithmic
+correctness result, or scientific data interpretation that supports a claim is
+bound to an inspected source, stable version, precise locator, repository role,
+and applicable hypotheses or convention translation. Names remembered from the
+literature are not evidence. Prefer the primary source; when a secondary
+exposition is used for an implementable convention, distinguish that role from
+the theorem authority.
+
+A reference is neither a proof nor a verifier. The repository still checks all
+hypotheses and exact identities required by its claim, and an unresolved source
+or theorem bridge leaves the affected claim open. External-database provenance
+and scientific bibliography remain separate: neither can authenticate the
+other. The exact placement, index, review, and structural checking contract is
+owned by the [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
+
 ### Scope completeness to the claim without weakening it
 
 Candidate completeness, candidate-specific novelty, finite-window census

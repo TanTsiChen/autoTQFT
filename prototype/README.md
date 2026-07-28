@@ -460,18 +460,21 @@ are separate propositions.
   `source_universe_own_canon_release.py` bind the pre-genesis novelty reference
   at 5,569 source items and 5,542 records. This is the historical/debug own
   canon, not the clean product canon that genesis must create.
-- `novelty_dossier.py` accounts for the own canon, all three external
-  source-local inventories, and a versioned literature result set. Universe
-  completeness and each raw-record-to-presentation mapping require separate
-  registered replay. Its original `novelty-reference-inventory@v1` cannot be
-  used for real-source release because it assumes every usable record is a
-  full local `spec@v3`; a successor adapter must consume the typed source-local
-  substrate above. Although four source-specific replay implementations now
-  exist, they are not yet wired into that successor dossier action; GHY also
-  retains 22 explicit mapping/adjudication residuals and the literature
-  universe is still open. The dossier therefore remains fail-closed and cannot
-  claim novelty, ingest data, write the product, or accuse an external source
-  of error.
+- `novelty_dossier.py` preserves the original fail-closed v1 contract over the
+  own canon, all three external source-local inventories, and a synthetic
+  versioned-literature-universe model. That literature model is legacy
+  compatibility evidence, not the Stage-I target: open literature is not a
+  finitely replayable database and no repository searcher is planned. The
+  original `novelty-reference-inventory@v1` also cannot be used for real-source
+  release because it assumes every usable record is a full local `spec@v3`.
+  A successor action must consume the typed finite-database substrate above,
+  separately prove universe enumeration and every record mapping, and attach a
+  documented candidate-bound open-literature audit after a positive is frozen.
+  Although four source-specific replay implementations now exist, they are not
+  yet wired into that successor action; GHY also retains 22 explicit
+  mapping/adjudication residuals. The v1 dossier therefore remains fail-closed
+  and cannot claim novelty, ingest data, write the product, or accuse an
+  external source of error.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;
@@ -517,11 +520,14 @@ the equations or scientific standards.
 - `obstructions.py` — rigorous NECESSARY conditions that rule out a braided/modular
   categorification of a fusion ring *without* the pentagon/hexagon solve:
   **commutative fusion** (braided ⇒ a commutative Grothendieck ring; self-contained)
-  and **FPdim(C) is a d-number** (Etingof–Nikshych–Ostrik). A failure is a cheap
+  and **FPdim(C) is a d-number** ([Ostrik, arXiv:0810.3242v2,
+  Corollary 1.3](https://arxiv.org/abs/0810.3242); the exact criterion used by
+  the checker is Section 2.3, Lemma 2.7). A failure is a cheap
   non-existence certificate — e.g. `Vec_S₃ → OBSTRUCTED` (non-commutative, so not
   braidable) — while passing every condition is *not* existence. Each condition
   records its trust basis (a directly-proved condition is more self-contained than
   one resting on a cited theorem).
+  <!-- scientific-ref: Ostrik_FPdim_d_number@arxiv_0810_3242v2 -->
 
 ## Categorification solver (L1, ADR 0006)
 

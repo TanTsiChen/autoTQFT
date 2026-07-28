@@ -17,6 +17,7 @@ dynamic scientific state will come from structured records and generated views.
 | How do I install, configure, migrate, or run autoTQFT? | [Install and operate](INSTALL_AND_OPERATE.md) |
 | What is autoTQFT trying to discover? | [Scientific overview](SCIENCE_OVERVIEW.md) |
 | What principles constrain decisions? | [Project principles](PROJECT_CONSTITUTION.md) |
+| How are paper-derived theorems, formulae and conventions cited and reviewed? | [Scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md) and [reference index](SCIENTIFIC_REFERENCES.md) |
 | How do proposals, verifiers and the database interact? | [System overview](SYSTEM_OVERVIEW.md) |
 | What does "verified" mean, and how is credibility graded? | [Credibility grading](CREDIBILITY_GRADING.md) |
 | Why were the core design decisions made? | [Decision records](decisions/) |
@@ -28,6 +29,7 @@ dynamic scientific state will come from structured records and generated views.
 | Which finite bounds or truncation-like controls exist, and how may they affect a claim? | [Theory boundary and truncation audit](reports/theory-boundary-and-truncation-audit-2026-07-27.md) and its [machine registry](../prototype/theory_boundary_registry.json) |
 | What blocks the one-category discovery gate and the separate repeated clean-genesis/full-union gate, and how are stronger implementations retained without forcing an absolute census? | [Roadmap](ROADMAP.md) section 5; [Stage-1 theory capability-boundary audit](reports/stage1-theory-capability-boundary-audit-2026-07-27.md) |
 | What did the current repository-wide documentation audit verify before this checkpoint? | [Repository documentation audit (2026-07-28)](reports/repository-documentation-audit-2026-07-28.md) |
+| Which scientific reference dependencies have been audited, and which legacy paths remain? | [Scientific-reference audit (2026-07-28)](reports/scientific-reference-audit-2026-07-28.md) |
 | What is the exact quotient for multiplicity-bearing F-symbols, and which computational decisions remain open? | [Multiplicity D3.4 quotient-route audit](reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md) |
 | What was accepted for ADR 0020–0023, and what implementation and release evidence remain before product activation? | [Theory rule-evolution gate audit](reports/theory-rule-evolution-gate-0020-0023-2026-07-27.md) |
 | Do ADR 0020–0023 and their implementations still satisfy the science-first decision order? | [Science-first ADR re-audit](reports/science-first-adr-0020-0023-reaudit-2026-07-27.md) |

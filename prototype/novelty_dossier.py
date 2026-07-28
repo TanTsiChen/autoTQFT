@@ -1,9 +1,17 @@
-"""Mechanical contract for versioned, reference-scoped candidate novelty.
+"""Legacy v1 mechanical contract for reference-scoped candidate novelty.
 
 The dossier binds one frozen discovery campaign, its candidate bytes, a
 verified first-positive result plus fresh replay, four source-local inventories
-(own canon and the three external databases), and a versioned literature
-scope.  Every source-local record receives one candidate-centered disposition.
+(own canon and the three external databases), and the original synthetic
+versioned-literature scope. Every source-local record receives one
+candidate-centered disposition.
+
+The finite-database split remains useful, but the v1 literature-universe model
+is compatibility-only and is not the Stage-I admission design. Open literature
+requires a documented candidate-bound human-reviewed audit after a positive is
+frozen; it is not a finitely exhaustive database and no search-universe
+replayer is to be released for this schema. A successor action must combine
+typed finite-source replay with that separate open-world evidence.
 
 This module never grants admission, ingest, product-writer, global-quotient,
 absolute-novelty, or external-error authority.
@@ -64,8 +72,10 @@ _CLAIM_LIMITS = {
 # cannot faithfully consume the released typed source-local universes.  The
 # own-canon, AnyonWiki, finite-Kac, and GHY universe implementations therefore
 # remain outside this registry until a successor adapter preserves their exact
-# invariant-only and nonterminal states; the literature counterpart is also
-# still open.  A future mapping replayer may authenticate one row without
+# invariant-only and nonterminal states. The literature registry is a legacy
+# v1 sentinel and must remain unreleased: current policy uses a separate
+# candidate-bound open-world audit, not a literature-universe replayer. A
+# future finite-source mapping replayer may authenticate one row without
 # claiming complete enumeration; that is enough for a monotone known-match
 # result but never for an all-distinct novelty closure.
 _INVENTORY_VALIDATOR_REGISTRY = {

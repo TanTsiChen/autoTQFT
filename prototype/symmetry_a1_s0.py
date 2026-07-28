@@ -10,6 +10,11 @@ cyclotomic arithmetic uses the distinguished formal generator
 larger field, compared with the minimal field needed by S and theta alone,
 also represents the exact topological anomaly phase selected by the WZW
 central-charge lift.
+
+Formula/convention source: scientific-ref:
+Bonderson_SU2k_q6j_FR@caltech_thesis_2007, Section 5.4.  This producer uses
+doubled spins and independently checks its exact modular identities; the
+reference does not grant product or verifier authority.
 """
 
 import functools

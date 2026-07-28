@@ -1,0 +1,122 @@
+# Scientific references
+
+**Audience:** scientific developers and reviewers
+**Status:** active reference index
+**Purpose:** resolve stable repository reference ids to inspected scientific
+sources, precise locators, and their permitted use
+
+This is a dependency index, not a literature search corpus or a claim of
+bibliographic completeness. Its use and review rules are owned by the
+[scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
+
+### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
+
+- **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
+- **Pin:** arXiv:0810.3242v2.
+- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates criterion.
+- **Repository role:** `FPdim(C)` is a d-number for every fusion category, so an exact failure is a categorifiability obstruction.
+- **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide the Lemma 2.7 criterion exactly; an undecidable algebraic-number operation remains unresolved.
+
+### `Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X`
+
+- **Source:** Victor G. Kac and Dale H. Peterson, [*Infinite-dimensional Lie algebras, theta functions and modular forms*](https://doi.org/10.1016/0001-8708(84)90032-X), *Advances in Mathematics* 53 (1984), 125--264.
+- **Pin:** published version, DOI 10.1016/0001-8708(84)90032-X.
+- **Locator:** Sections 4.4--4.5, the modular transformation properties and matrix of affine string functions.
+- **Repository role:** source for the affine Weyl alternating-sum modular `S` construction used by the WZW determination station.
+- **Applicability:** root lengths, Weyl-vector coordinates, level, dual Coxeter number, integrable-weight condition, phase sign, and normalization are repository-declared conventions and are checked independently; this source alone does not certify a rounded numerical fusion coefficient.
+
+### `Verlinde_fusion_from_modular_S@doi_10.1016_0550-3213_88_90603-7`
+
+- **Source:** Erik Verlinde, [*Fusion rules and modular transformations in 2D conformal field theory*](https://doi.org/10.1016/0550-3213(88)90603-7), *Nuclear Physics B* 300 (1988), 360--376.
+- **Pin:** published version, DOI 10.1016/0550-3213(88)90603-7.
+- **Locator:** equations (3.11)--(3.13), including the simultaneous diagonalization and fusion-coefficient identification.
+- **Repository role:** original modular-`S` fusion formula used by the WZW determination station.
+- **Applicability:** the original paper presents equation (3.13) as a conjectural general RCFT identification. Any theorem-level autoTQFT use must additionally bind a proof in the applicable affine-VOA or modular-category setting and check its hypotheses; the current numerical station is validation evidence, not a standalone certificate lane.
+
+### `Bonderson_SU2k_q6j_FR@caltech_thesis_2007`
+
+- **Source:** Parsa H. Bonderson, [*Non-Abelian Anyons and Interferometry*](https://doi.org/10.7907/5NDZ-W890), PhD thesis, California Institute of Technology (2007).
+- **Pin:** CaltechTHESIS record 2447, DOI 10.7907/5NDZ-W890.
+- **Locator:** Section 5.4, pages 81--82, the displayed `SU(2)_k` fusion, quantum-`6j` `F`, and `R` formulae.
+- **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
+- **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
+
+### `Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1`
+
+- **Source:** Orit Davidovich, Tobias Hagge, and Zhenghan Wang, [*On Arithmetic Modular Categories*](https://arxiv.org/abs/1305.2229) (2013).
+- **Pin:** arXiv:1305.2229v1.
+- **Locator:** Section 4.1, fusion-system stabilizer paragraph.
+- **Repository role:** identifies the full-gauge stabilizer on the valid fusion-system locus as the point-independent scalar coboundary subgroup.
+- **Applicability:** the multiplicity artifact records but does not itself verify all theorem hypotheses or the strict-unit-to-full-group bridge; no quotient authority follows until those obligations close.
+
+### `Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`
+
+- **Source:** Tobias Hagge and Matthew Titsworth, [*Geometric Invariants for Fusion Categories*](https://arxiv.org/abs/1509.03275) (2015).
+- **Pin:** arXiv:1509.03275v1.
+- **Locator:** Theorem 1.5.
+- **Repository role:** supplies the geometric-quotient interpretation whose set-theoretic fibers are gauge orbits.
+- **Applicability:** invoking the theorem requires the complete valid fusion-system locus and the stated reductive group action; it does not select a practical invariant presentation or enumerate quotient points.
+
+### `ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11`
+
+- **Source:** Pavel Etingof, Dmitri Nikshych, and Viktor Ostrik, [*On fusion categories*](https://arxiv.org/abs/math/0203060) (2005).
+- **Pin:** arXiv:math/0203060v11.
+- **Locator:** Theorem 2.28.
+- **Repository role:** fixed fusion rules admit only finitely many equivalence classes.
+- **Applicability:** rigidity establishes finite orbit support under its hypotheses; it neither constructs the quotient nor proves that a repository enumeration is exhaustive.
+
+### `EGO_corollary_7_4_n3@arxiv_math_0304194v2`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, and Viktor Ostrik, [*Classification of fusion categories of dimension pq*](https://arxiv.org/abs/math/0304194) (2003).
+- **Pin:** arXiv:math/0304194v2.
+- **Locator:** Corollary 7.4, specialized to `n=3`.
+- **Repository role:** supplies the upper bound of two complex monoidal classes for the named `Rep(A4)` near-group fusion ring after its hypotheses are mechanically checked.
+- **Applicability:** this is a ring-specific classification route, not a general product-`GL` quotient theorem or a matrix-category solver.
+
+### `ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11`
+
+- **Source:** Pavel Etingof, Dmitri Nikshych, and Viktor Ostrik, [*On fusion categories*](https://arxiv.org/abs/math/0203060) (2005).
+- **Pin:** arXiv:math/0203060v11.
+- **Locator:** Proposition 8.23.
+- **Repository role:** supplies the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
+- **Applicability:** pseudo-unitarity and the parent-category hypotheses must be proved first; the canonical child does not erase other pivotal or spherical children.
+
+### `Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2`
+
+- **Source:** Bruce Bartlett, [*Fusion categories via string diagrams*](https://arxiv.org/abs/1502.02882) (2015).
+- **Pin:** arXiv:1502.02882v2.
+- **Locator:** Section 4, especially the pivotal-indicator and pivotal-operator formulae; Theorem 5.4 for the pivotal-structure equations.
+- **Repository role:** binds the fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
+- **Applicability:** the implementation must translate its `F` convention to Bartlett's pairing convention and independently replay every exact block; a source citation does not establish that translation.
+
+### `Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2`
+
+- **Source:** Siu-Hung Ng and Peter Schauenburg, [*Higher Frobenius-Schur Indicators for Pivotal Categories*](https://arxiv.org/abs/math/0503167) (2005).
+- **Pin:** arXiv:math/0503167v2.
+- **Locator:** Section 5, canonical pivotal structures and Frobenius--Schur indicators under monoidal equivalence.
+- **Repository role:** makes the opposite canonical self-dual indicators a separator of the two pseudo-unitary `Rep(A4)` monoidal classes.
+- **Applicability:** the canonical pivotal structures and indicator values must be reconstructed exactly; this does not supply the classification upper bound.
+
+### `EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF used for locator replay.
+- **Locator:** equation (8.30).
+- **Repository role:** fixes the Drinfeld-isomorphism convention used to derive a pivotal child from a balanced braided parent.
+- **Applicability:** associator, evaluation/coevaluation, braiding orientation, and fair-duality basis must all be translated into the repository's stored `F/R` convention before applying the equation.
+
+### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
+
+- **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.
+- **Pin:** published version, DOI 10.2969/jmsj/1191593955.
+- **Locator:** Section 4, the unitary polygonal/associator presentation criterion.
+- **Repository role:** primary source for the basis-independent positive-Gram witness formulation of compatible unitarity.
+- **Applicability:** the checker verifies a supplied complete positive Hermitian metric and exact `F` isometries; rejection of one metric is not non-unitarizability.
+
+### `Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3`
+
+- **Source:** César Galindo, [*On braided and ribbon unitary fusion categories*](https://arxiv.org/abs/1209.2022) (2012; revised 2024).
+- **Pin:** arXiv:1209.2022v3.
+- **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
+- **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
+- **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.

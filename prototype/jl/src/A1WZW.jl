@@ -12,6 +12,13 @@ and the braiding convention is
     R^{ab}_c = (-1)^((a+b-c)/2)
         zeta^(c(c+2)-a(a+2)-b(b+2)).
 
+Formula/convention source:
+`scientific-ref: Bonderson_SU2k_q6j_FR@caltech_thesis_2007`, Section 5.4,
+pages 81--82.  Bonderson's half-integer spins are doubled here, and his
+`q_B = exp(2*pi*i/(k+2))` is related to this module's
+`q = exp(pi*i/(k+2))` by `q = sqrt(q_B)`.  With that translation, the displayed
+F sign, q-integers, and R phase agree exactly.
+
 This module constructs exact algebraic values only.  It does not verify the
 pentagon or hexagons and therefore grants no scientific authority by itself.
 The independent verifier owns those verdicts.

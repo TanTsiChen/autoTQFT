@@ -44,9 +44,11 @@ rows below record the 2026-07-27 state. Primary and separately implemented
 replayers now close universe enumeration for the pre-genesis own canon,
 AnyonWiki, GHY, and finite Kac v2. Exact necessary-invariant mapping is
 terminal for own canon, AnyonWiki, and Kac; GHY retains 21 field-absent records
-and one parse conflict. Source correctness, the literature universe, successor
-novelty-action integration, cross-source entity resolution, and blind-product
-comparison remain open and are not implied by those inventory results.
+and one parse conflict. Source correctness, candidate-bound open-literature
+review, successor novelty-action integration, cross-source entity resolution,
+and blind-product comparison remain open and are not implied by those inventory
+results. Open literature is not a finite universe and no exhaustive replay or
+repository searcher is planned; amended ADR 0024 is normative.
 
 **Claim-lane amendment:** ADR 0024 corrects an over-broad use of
 "candidate-triggered" in the initial audit. A capability is blocking only when

@@ -16,8 +16,11 @@ the three external databases. This is bounded by released manifests and the
 frozen union, not an absolute census. Since this point-in-time narrative was
 written, independently replayed source-local universes have landed for the
 pre-genesis own canon, AnyonWiki, GHY, and finite Kac v2; GHY retains 22
-mapping/adjudication residuals and literature/reference-action integration is
-open. A proposal-only artifact now independently replays those residuals as
+mapping/adjudication residuals and candidate-bound literature audit remain
+open. Literature review begins only after a candidate is frozen, uses general
+search tools and human domain review, and records evidence rather than
+building a provider-specific search engine. A separate proposal-only artifact
+independently replays the GHY residuals as
 20 source-listing-authenticated WZW coordinates with Kac necessary-invariant
 candidates, one broken locator, and one exact source-field cardinality
 conflict. It releases no mapping, source correction, equivalence, product
@@ -31,7 +34,12 @@ rings at ranks 1--7, and the first exact category/symmetry cross-path is
 released at A1 level 1 after a phase-separated N-only solve and fresh replay.
 ROADMAP and the ledger remain authoritative for exact counts and next work;
 the older 168-point Kac, S0-only, pre-L0-release, and pre-cross-path bullets
-below are historical state.
+below are historical state. A project-wide scientific-reference policy now
+requires inspected sources, precise result locators, hypotheses, and convention
+translations near every paper-derived claim. Its first pass corrected the
+d-number attribution and bound the current A1, multiplicity, `Rep(A4)`, and
+refinement mainlines; terminal exact-algebra and other legacy backfill remains
+an explicit cross-cutting task rather than a claimed closure.
 
 Reading order for a new contributor: AGENTS.md (boot order + invariants) →
 this file → docs/ROADMAP.md → docs/PROJECT_CONSTITUTION.md → ADRs 0011, 0012,
@@ -455,7 +463,9 @@ fail-closed novelty dossier. This does not mean that a novel category has been
 found or admitted. A new campaign must be created from the clean commit that
 contains these actions. `T-DISCOVERY` may then begin proposal and positive
 search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
-Gannon--Hoehn--Yamauchi, Kac, and literature reference universes.
+Gannon--Hoehn--Yamauchi, and Kac external-database evidence and mappings.
+Candidate-bound literature review is separate and starts only for a frozen
+positive; no dedicated literature searcher is part of the repository plan.
 
 Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
 `discovery-claim-registry@v1`, generic `theory-candidate@v1`, 52-entry

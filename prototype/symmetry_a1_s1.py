@@ -8,6 +8,11 @@ return ``FULL_CATEGORY_REPLAYED``.
 
 The first manifest is finite by proposition.  Its largest listed level is not
 a capability boundary, default search cutoff, or permanent scientific limit.
+
+Formula/convention source: scientific-ref:
+Bonderson_SU2k_q6j_FR@caltech_thesis_2007, Section 5.4.  The precise doubled-
+spin and square-root-of-q translation is documented in `jl/src/A1WZW.jl` and
+is independently reconstructed by the replay path.
 """
 
 import copy

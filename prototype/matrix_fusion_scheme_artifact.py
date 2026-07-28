@@ -72,6 +72,9 @@ GAUGE_RULES = {
         "equivalence@v2-matrix-gauge-witness@proposal",
 }
 
+# scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+# scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+# scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11
 THEOREM_BINDINGS = {
     "closed_orbit_stabilizer": {
         "id": (

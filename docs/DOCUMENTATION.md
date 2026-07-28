@@ -102,6 +102,10 @@ state of a decision rather than the maturity of a specification.
 - Put mechanisms, fields, exhaustive edge cases and commands in their owning
   contract or runbook, not in principles or overviews.
 - Prefer a link over copied normative text.
+- Cite every nontrivial external scientific dependency under the
+  [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md): use an
+  inspected source and a precise result locator near the claim, not a bare
+  author name or theorem nickname.
 - Separate current guidance, current status and historical evidence.
 - Weight high-level coverage by long-term scientific importance, not by the
   most recent engineering incident.

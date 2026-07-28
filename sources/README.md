@@ -166,8 +166,8 @@ replay exactly. These are source-local claims. They do not by themselves
 prove:
 
 - equality with a mutable online source after the recorded observation;
-- resolution of the 22 GHY mapping/adjudication residuals or completion of the
-  still-open literature universe;
+- resolution of the 22 GHY mapping/adjudication residuals or the separate
+  candidate-bound open-literature review required for a frozen positive;
 - source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
 - exact entity resolution across the three databases;

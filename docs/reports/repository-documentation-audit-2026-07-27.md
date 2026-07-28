@@ -8,6 +8,14 @@
 > the task ledger. The candidate-scoped verifier separation below remains
 > valid, but it is not the whole product-activation condition.
 
+> **Reference-boundary correction (2026-07-28):** references below to replaying
+> a versioned literature query/result universe describe the original
+> fail-closed `novelty-dossier@v1` model, not the current implementation target.
+> The normative successor fully replays and maps each finite database, then
+> performs a documented candidate-bound open-literature audit after a positive
+> is frozen. It neither builds a paper searcher nor claims exhaustive coverage
+> of all literature; see amended ADR 0024 and the current ROADMAP.
+
 **Audience:** scientific maintainers, contributors, and future main-agent
 implementers
 **Status:** closure audit for the current development checkpoint; not a

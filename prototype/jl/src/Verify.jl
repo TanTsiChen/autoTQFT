@@ -1141,6 +1141,7 @@ end
 
 # ---- Exact pivotal/spherical refinement predicates (proposal implementation).
 #
+# scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2
 # Bartlett's pairing-convention formula expresses T^i_{jk}, up to the
 # irrelevant yanking conjugation, as the product of pivotal indicators and
 # the three-apex-associator monodromy in a fair duality basis.  Scalarity and
@@ -1975,6 +1976,7 @@ end
 
 # ---- Exact balanced-to-Drinfeld-induced-pivotal lineage.
 #
+# scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30
 # EGNO (8.30) fixes
 #
 #   u_X = (ev_X tensor id) (c_{X,X*} tensor id)
@@ -2508,7 +2510,11 @@ end
 
 # ---- Exact compatible-unitary metric witness (proposal implementation).
 #
-# Galindo's F-matrix criterion says that a fusion category is unitarizable
+# scientific-ref: Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955
+# scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3
+# Yamagami Section 4 is the primary source for the unitary polygonal/F-matrix
+# criterion; Galindo Remark 2.2(ii) records the same criterion.  It says that a
+# fusion category is unitarizable
 # exactly when bases can be chosen in which every associator matrix is
 # unitary.  A positive Gram matrix on every fusion space is the
 # basis-independent coordinate form of that criterion.  This checker verifies
@@ -2958,6 +2964,7 @@ function _classify_unitary_ribbon_child(
                     "rejected_candidate_metric_only"))
     end
 
+    # scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3
     # Galindo Theorem 3.2 makes the verified braiding unitary for the proved
     # unitary parent.  Proposition 3.4 says ribbon structures form a torsor
     # under simple-object signs, and Theorem 3.5 supplies the unique unitary

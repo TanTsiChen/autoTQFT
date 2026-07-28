@@ -7,6 +7,8 @@
 # finite q-power sum, rebuilds the q-Racah expression independently, compares
 # every exact value, and then invokes the general-purpose verifier for the
 # pentagon, both hexagons, rigidity, invertibility, and modular classification.
+# Formula/convention source, independently reconstructed here:
+# scientific-ref: Bonderson_SU2k_q6j_FR@caltech_thesis_2007
 
 using JSON
 using Nemo

@@ -20,6 +20,10 @@ echo "suite: privacy scan (incremental, verified frontier)"
 ./scripts/privacy_scan.sh incremental
 echo "suite: check_environment_test.py"
 "$PY" scripts/check_environment_test.py
+echo "suite: scientific_reference_check_test.py"
+"$PY" scripts/scientific_reference_check_test.py
+echo "suite: scientific_reference_check.py"
+"$PY" scripts/scientific_reference_check.py
 cd prototype
 for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.py \
          fusion_rings_test.py fusion_realization_test.py mult_control_test.py \

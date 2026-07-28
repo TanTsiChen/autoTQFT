@@ -223,6 +223,10 @@ automorphisms =
 length(automorphisms) == 2 ||
     error("Rep(A4) ring automorphism census is not two")
 
+# scientific-ref: EGO_corollary_7_4_n3@arxiv_math_0304194v2
+# scientific-ref: ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11
+# scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2
+# scientific-ref: Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2
 document = Dict{String,Any}(
     "schema" =>
         "a4-neargroup-classification-certificate@proposal-v1",

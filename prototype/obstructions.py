@@ -24,6 +24,11 @@ import numberfield as NF
 
 PROFILE = "CheapObstructions@v0-draft"
 
+# scientific-ref: Ostrik_FPdim_d_number@arxiv_0810_3242v2
+D_NUMBER_TRUST_BASIS = (
+    "Ostrik, arXiv:0810.3242v2, Corollary 1.3 "
+    "(d-number criterion: Section 2.3, Lemma 2.7)")
+
 OBSTRUCTED = "OBSTRUCTED"
 NO_CHEAP_OBSTRUCTION = "NO_CHEAP_OBSTRUCTION"
 UNRESOLVED = "UNRESOLVED"
@@ -89,9 +94,13 @@ def _is_algebraic_integer(x):
 
 
 def _is_d_number(x):
-    """A totally-positive algebraic integer x is a d-number iff x / sigma(x) is an
-    algebraic integer for every Galois conjugate sigma(x). FPdim(C) of a fusion
-    category is a d-number (Etingof-Nikshych-Ostrik). Returns True/False/None."""
+    """Decide Ostrik's quotient-of-conjugates d-number criterion exactly.
+
+    An algebraic integer x is a d-number iff x / sigma(x) is an algebraic
+    integer for every Galois conjugate sigma(x) (arXiv:0810.3242v2,
+    Section 2.3, Lemma 2.7). Corollary 1.3 proves that FPdim(C) has this
+    property for every fusion category. Returns True/False/None.
+    """
     try:
         t = sympy.Symbol("t")
         conj = sympy.Poly(_minpoly(x, t), t).all_roots()
@@ -142,19 +151,20 @@ def check(spec):
         "witness": witness,
     })
 
-    # (2) FPdim(C) is a d-number -- number-theoretic, rests on ENO's theorem.
+    # (2) FPdim(C) is a d-number -- Ostrik, Corollary 1.3.  The exact
+    # quotient-of-conjugates test is the equivalent criterion in Lemma 2.7.
     d = _quantum_dims(labels, unit, Nc)
     if d is None:
         conditions.append({"name": "fpdim_is_d_number", "passed": None,
                            "necessary_for": "any categorification",
-                           "trust_basis": "Etingof-Nikshych-Ostrik (FPdim is a d-number)",
+                           "trust_basis": D_NUMBER_TRUST_BASIS,
                            "witness": "no positive Perron eigenvector"})
     else:
         FPdim = sympy.simplify(sum((d[a] ** 2 for a in labels), sympy.Integer(0)))
         dn = _is_d_number(FPdim)
         conditions.append({"name": "fpdim_is_d_number", "passed": dn,
                            "necessary_for": "any categorification",
-                           "trust_basis": "Etingof-Nikshych-Ostrik (FPdim is a d-number)",
+                           "trust_basis": D_NUMBER_TRUST_BASIS,
                            "witness": None if dn is not False else "FPdim=%s is not a d-number" % FPdim,
                            "fpdim": str(FPdim)})
 

@@ -13,6 +13,16 @@ level-k integrable weights (m1,m2): 2*m1+m2 <= k; kappa = k + 4.
 Identity cross-check against the GH record (twist multiset mod 1, qdims) runs when
 GANNONHOEHN_DIR is set; the fixture records both sides.
 
+Scientific dependencies:
+  scientific-ref: Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X
+  scientific-ref: Verlinde_fusion_from_modular_S@doi_10.1016_0550-3213_88_90603-7
+The Kac--Peterson source fixes the affine modular transformation and the
+Verlinde source gives equations (3.11)--(3.13).  The latter paper states the
+general RCFT identification conjecturally; this numerical determination
+station therefore has no standalone certificate authority.  A future
+theorem-level consumer must additionally bind an applicable proof and check
+its hypotheses.
+
 Implemented determinations:
   - G2 level 3;
   - the neutral rank-5 factor of A2 level 4 (`GH:5fieldsx`).

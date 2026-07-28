@@ -177,11 +177,15 @@ def enumerate_categorifications(spec):
     def Nc(a, b, c):
         return N.get((a, b, c), 0)
 
-    # cheap non-existence: FPdim not a d-number rules out every categorification.
+    # Cheap non-existence.  scientific-ref:
+    # Ostrik_FPdim_d_number@arxiv_0810_3242v2
+    # Corollary 1.3 makes failure of the exact d-number criterion an
+    # obstruction to every categorification.
     ob = OB.check(spec)
     dn = next((c for c in ob.get("conditions", []) if c["name"] == "fpdim_is_d_number"), None)
     if dn is not None and dn["passed"] is False:
-        return _res(NONE, "FPdim(C) is not a d-number (Etingof-Nikshych-Ostrik): "
+        return _res(NONE, "FPdim(C) is not a d-number "
+                          "(Ostrik, arXiv:0810.3242v2, Corollary 1.3): "
                           "no categorification exists", n_categorifications=0, certificate=dn,
                     count_certified=True)                 # a proof of non-existence, not enumeration
 

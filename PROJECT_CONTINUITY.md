@@ -90,6 +90,34 @@ successor or amendment where the normative rule changes. The owning rule is
 the decision-audit paragraph in
 [the project constitution](docs/PROJECT_CONSTITUTION.md).
 
+## Bind imported science to the result actually used
+
+A familiar theorem name or author list is not enough to support scientific
+code. Record the inspected source and stable version, the exact theorem,
+equation, section, page, or table, the proposition it supports here, and every
+hypothesis or convention translation that connects the source to the
+implementation. Keep that binding near the code or document claim; generated
+theorem-backed artifacts remain self-contained.
+
+The first repository-wide reference pass found that the d-number obstruction
+had been attributed to Etingof--Nikshych--Ostrik even though the precise
+`FPdim(C)` result and the implemented quotient-of-conjugates criterion are in
+Ostrik's arXiv:0810.3242v2, Corollary 1.3 and Section 2.3, Lemma 2.7. It also
+made visible that the original Verlinde paper presents its general RCFT
+identification conjecturally. These are scientific authority questions, not
+formatting defects.
+
+A citation never substitutes for the exact verifier or for checking theorem
+hypotheses. Conversely, a green citation-key checker only proves structural
+integrity; it cannot discover missing dependencies or decide that a source
+supports a claim. Prefer primary sources, label a secondary exposition when it
+only fixes an implementation convention, and keep a result nonterminal while
+its theorem bridge is unresolved. Scientific bibliography, external-database
+provenance, and candidate-bound novelty search are three separate evidence
+problems. The policy, index, and legacy backfill inventory are in
+[the scientific reference policy](docs/SCIENTIFIC_REFERENCE_POLICY.md) and
+[the scientific-reference audit](docs/reports/scientific-reference-audit-2026-07-28.md).
+
 ## Preserve both discovery coordinates
 
 The theory search has two required first quantifiers. Category-coordinate L0
@@ -120,10 +148,17 @@ The generic Stage-I mechanism now exists, but no discovery conclusion follows
 from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, first-positive
 exact verification, fresh replay, candidate-centered pair disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
-infrastructure. Reference closure still needs independent replayers for the
-own canon, all three source-local external inventories, and the versioned
-literature result set. Universe enumeration and each raw-record/citation-to-
-comparison-presentation mapping are separate proofs; novelty requires both.
+infrastructure. Candidate comparison against our own canon and the three
+external databases still needs independently released source-local replayers
+and authenticated record-to-presentation mappings. Finite database-universe
+enumeration and each mapping are separate proofs; novelty requires both.
+The candidate-bound literature audit is a separate open-world scientific
+review performed only after a candidate is frozen. It uses available general
+search tools, citation chains, domain knowledge, and human review; the
+repository records the search log, identified citations, close-hit
+dispositions, and exact candidate comparisons, but does not implement a
+provider-specific search engine or claim exhaustive coverage of all
+literature.
 
 Do not require global rank, multiplicity, family, braided-child, or database
 exhaustion before testing such a candidate unless its own data or equivalence

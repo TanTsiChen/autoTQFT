@@ -235,7 +235,12 @@ The first released finite S1 manifest covers exactly levels `{1,2,3,4}` of the
 simply connected, positive-chiral `A1` family. Labels are doubled spins
 `0,...,k`; the selected exact root is
 `zeta = exp(2 pi i/(8(k+2)))`, with `q = zeta^4`. The primary constructor uses
-the positive-triangle-square-root quantum Racah gauge
+the positive-triangle-square-root quantum Racah gauge. The formula and
+convention source is Bonderson's [Section 5.4, pages
+81--82](https://doi.org/10.7907/5NDZ-W890): its half-integer spins are doubled
+here and its `q_B` is this document's `q^2`. The independent exact replay, not
+the citation, supplies pentagon/hexagon authority.
+<!-- scientific-ref: Bonderson_SU2k_q6j_FR@caltech_thesis_2007 -->
 
 ```text
 [F^{abc}_d]_{e,f} = (-1)^((a+b+c+d)/2)

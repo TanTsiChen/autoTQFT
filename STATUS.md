@@ -76,9 +76,12 @@
 > dossier deliberately cannot establish a known match until a released
 > replayer authenticates at least one source-record-to-presentation mapping
 > that is then proved exactly equivalent. Scoped novelty has the strictly
-> stronger requirement: released replayers must close the own-canon, three
-> external-source, and literature universes, authenticate every mapping, and
-> reproduce every terminal exact distinction.
+> stronger finite-database requirement: released replayers must close the
+> own-canon and all three external-source universes, authenticate every
+> mapping, and reproduce every terminal exact distinction. Open literature is
+> handled only after a positive is frozen by a documented candidate-bound
+> review of identified plausible matches; database or search absence is never
+> novelty evidence, and no exhaustive literature universe is claimed.
 
 > **Completeness-semantics correction (2026-07-25):** historical statements below that call
 > the legacy Python `completeness.py`, `braid_completeness.py`, or `discover.py` paths

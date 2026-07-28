@@ -1,8 +1,9 @@
 # 0024 — Claim-calibrated verification lanes under one scientific authority
 
-**Status:** accepted and implemented for Stage-I launch 2026-07-27; no
-candidate or novelty verdict is implied, and released reference-universe plus
-record-mapping replayers remain open
+**Status:** accepted and implemented for Stage-I launch 2026-07-27; amended
+2026-07-28 to separate finite-database closure from open-literature review; no
+candidate or novelty verdict is implied, and released finite-reference
+universe plus record-mapping replayers remain open
 **Refines:** ADR 0009 and ADR 0011's single complete-and-verify engine, ADR
 0017's profile separation, and ADR 0022's parent/child refinement hierarchy
 **Does not weaken:** any local axiom, candidate-specific equivalence,
@@ -108,8 +109,9 @@ distinguishes:
 
 1. `object_coordinate_closure`: all coordinates for one presentation at one
    declared profile;
-2. `candidate_reference_universe_disposition`: all frozen own-canon,
-   three-source, and scoped-literature comparisons needed for novelty;
+2. `candidate_reference_scope_disposition`: all frozen own-canon and
+   three-source records, plus all plausible matches identified by the declared
+   candidate-bound literature audit, needed for novelty;
 3. `solution_family_exhaustion`: all exact solutions in a declared finite
    solver proposition;
 4. `global_equivalence_quotient_exhaustion`: an exactly-once quotient of that
@@ -147,7 +149,8 @@ fingerprint, failed witness search, or database miss cannot exclude a record.
 This all-record candidate disposition is not the all-pairs or all-solutions
 global quotient required by a census. Conversely, a global quotient over our
 own generated solutions does not replace comparison with every external
-source-local record and the declared literature scope.
+source-local record and every plausible match identified by the declared
+candidate-bound literature audit.
 
 ### D8 — Search and proof replay remain asymmetric
 
@@ -227,16 +230,41 @@ admission artifact, or novelty result. The implemented runtime layer adds:
   repository state, source firewall, runtime requirements, and artifact
   accounting are rechecked by the kernel.
 
-`novelty-dossier@v1` also separates two reference propositions that must not be
-conflated: complete enumeration of a versioned source or literature universe,
-and authentication of each raw record or citation to the exact comparison
-presentation. One authenticated exact equivalent is enough for a monotone
-scoped known-match result. Scoped novelty requires the own canon, all three
-external source-local inventories, and the literature result universe to be
-replayed complete, every mapping authenticated, and every pair disposition
-exactly distinct. No such replayers are released in v1, so the current dossier
-is mechanically incapable of manufacturing either conclusion from a manifest
-assertion, database absence, or self-hashed evidence.
+`novelty-dossier@v1` separates complete universe enumeration from authentication
+of each raw record or citation to an exact comparison presentation. One
+authenticated exact equivalent is enough for a monotone scoped known-match
+result. Its source inventories assume full local `spec@v3` records and its
+versioned-literature-universe model is now retained only as a fail-closed
+legacy compatibility contract. No replayers are released in v1, so it is
+mechanically incapable of manufacturing a conclusion from a manifest
+assertion, database absence, search absence, or self-hashed evidence.
+
+### 2026-07-28 amendment — finite database closure and open literature
+
+The normative Stage-I successor action treats reference evidence in two
+different epistemic classes:
+
+1. The pre-genesis own canon and each of the three frozen external databases
+   are finite source-local universes. A novelty claim requires complete
+   independent replay of every declared universe, authentication of every raw
+   record to the exact comparison data actually available, and a terminal
+   exact candidate disposition for every record. Field absence or an
+   unresolved mapping remains explicit and cannot be hidden by deduplication.
+2. Scientific literature is open-world. Only after an exact positive is frozen
+   does a candidate-bound review record its dates, tools, query routes,
+   citation chains, expert/domain inputs, screened results, and inclusion and
+   exclusion rationale. Every identified plausible match must be authenticated
+   and exactly compared or left unresolved. The resulting claim is scoped to
+   that documented audit and human scientific review; it never asserts an
+   exhaustive literature universe, and the repository does not build a
+   provider-specific or semantic paper search engine.
+
+This amendment does not weaken finite-database closure, candidate-specific
+equivalence, or independent replay. It prevents an impossible open-literature
+exhaustion claim from being mistaken for scientific rigor. The legacy v1
+schema and tests remain available to preserve and audit their original
+fail-closed proposition; they are not the target contract for Stage-I novelty
+admission.
 
 ## Consequences
 

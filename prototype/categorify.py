@@ -121,13 +121,16 @@ def solve(spec):
     def Nc(a, b, c):
         return N.get((a, b, c), 0)
 
-    # cheap refutation first (the d-number obstruction; commutativity is not
-    # required for a plain fusion categorification, so we ignore it here).
+    # Cheap refutation first.  scientific-ref:
+    # Ostrik_FPdim_d_number@arxiv_0810_3242v2
+    # The d-number obstruction is Corollary 1.3; commutativity is not
+    # required for a plain fusion categorification, so we ignore it here.
     ob = OB.check(spec)
     dn = next((c for c in ob.get("conditions", []) if c["name"] == "fpdim_is_d_number"), None)
     if dn is not None and dn["passed"] is False:
         return _res(NOT_CATEGORIFIABLE,
-                    "cheap refutation: FPdim(C) is not a d-number (Etingof-Nikshych-Ostrik)",
+                    "cheap refutation: FPdim(C) is not a d-number "
+                    "(Ostrik, arXiv:0810.3242v2, Corollary 1.3)",
                     certificate=dn)
 
     # ---- unknown all-non-unit F-symbols and the pentagon equations ----

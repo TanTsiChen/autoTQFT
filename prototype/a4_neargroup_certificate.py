@@ -39,6 +39,10 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 LOCAL_PATH = re.compile(
     r"(?:/Users/|/home/|[A-Za-z]:\\\\)")
 
+# scientific-ref: EGO_corollary_7_4_n3@arxiv_math_0304194v2
+# scientific-ref: ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11
+# scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2
+# scientific-ref: Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2
 EXPECTED_THEOREMS = {
     "classification": {
         "id": "EGO_corollary_7_4_n3@arxiv_math_0304194v2",

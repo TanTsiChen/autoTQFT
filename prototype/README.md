@@ -91,8 +91,9 @@ profile predicates, the topological data and the record model — are what matte
 ## Current drivers (the mechanical chain)
 
 - `jl/src/L0Exhaustion.jl` + `jl/l0_exhaustion_campaign.jl` +
-  `category_l0_release.py` — durable multiplicity-free L0 campaign and finite
-  cross-rank release path. A canonical plan enumerates every duality/prefix
+  `category_l0_release.py` + `category_l0_canon.py` — durable
+  multiplicity-free L0 campaign, finite cross-rank release, and single-writer
+  canonical promotion path. A canonical plan enumerates every duality/prefix
   subtree; completed subtrees are immutable and resumable; a positive
   operational subtree stop remains nonterminal; and a per-rank scientific
   exhaustion claim exists only after a fresh full-cover and accepted-leaf
@@ -101,10 +102,15 @@ profile predicates, the topological data and the record model — are what matte
   exactly ranks 1--7 with fusion multiplicity at most one. Its release artifact
   additionally binds every plan/index/replay and independently checks every
   based ring and collision-safe identity in Python. It claims based-ring
-  coverage only, not all categorifications. The governed clean-snapshot run is
-  still pending, so neither the manifest alone nor the historical `rings@v1`
-  files have released exhaustion authority. The governed CLI rejects every
-  external-source environment variable before generation or fresh replay.
+  coverage only, not all categorifications. Clean snapshot `703d0b8` has now
+  produced and freshly replayed all seven ranks (1/2/4/10/16/39/43 rings) and
+  the canonical 115-ring `REPLAYED_FINITE_WINDOW_EXHAUSTION` release artifact.
+  The new writer derives `rings@v2` only from that release and its exact
+  evidence, embeds each complete replay, and publishes a complete-set manifest
+  last. Its focused controls pass, but canonical promotion and product-consumer
+  migration remain pending; the historical `rings@v1` files still have no
+  release authority. The governed CLIs reject every external-source variable
+  and the prior-product `KB_DIR` before generation, replay, or promotion.
 - `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
   launch gate and own-canon spec writer. The candidate manifest binds all
   non-retired boundary dispositions, registry/ruleset bytes, scientific

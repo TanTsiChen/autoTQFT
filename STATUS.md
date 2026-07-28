@@ -17,6 +17,17 @@
 > source-local and dual-lane implementation state lives in ROADMAP, not in the
 > historical phase narrative below.
 
+> **Category-coordinate release checkpoint (2026-07-28):** clean snapshot
+> `703d0b8` generated and freshly replayed the complete declared
+> multiplicity-free ranks-1--7 based-ring window. Counts are
+> 1/2/4/10/16/39/43; the 115-ring cross-rank artifact has
+> `REPLAYED_FINITE_WINDOW_EXHAUSTION`, and three replay paths produced identical
+> canonical release bytes. A release-only `rings@v2` single writer and
+> adversarial controls are implemented, but canonical promotion and consumer
+> migration remain open. This closes the declared based-ring first quantifier,
+> not categorification, higher multiplicity/rank, absolute census, or Stage-I
+> product activation.
+
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.
 > It closes on at least one previously uncatalogued complete exact category at

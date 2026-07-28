@@ -465,6 +465,25 @@ def build_release(manifest, evidence_root):
 
 def _validate_release_with_replayer(
         release, evidence_root, *, fresh_replayer):
+    release, states = validate_release_evidence(release, evidence_root)
+    for state in states:
+        fresh_replayer(
+            state["campaign_directory_absolute"],
+            state["replay_bytes"])
+    return release
+
+
+def validate_release_evidence(release, evidence_root):
+    """Validate persisted release evidence without reexecuting its subtrees.
+
+    This is the downstream-writer seam for a release artifact that was already
+    emitted by :func:`build_release`.  It validates the release schema, every
+    bound plan/index/replay byte, the exact subtree cover summaries, every
+    accepted based ring, and every collision-safe based-ring identity.  It
+    deliberately does *not* grant release authority on its own: creating or
+    freshly revalidating a release still requires ``build_release`` or
+    ``validate_release``, both of which reexecute every subtree.
+    """
     try:
         _validator().validate(release)
     except jsonschema.ValidationError as exc:
@@ -478,11 +497,7 @@ def _validate_release_with_replayer(
         producer_runtime={"julia_version": runtime["julia_version"]})
     if CI.canonical_bytes(rebuilt) != CI.canonical_bytes(release):
         raise ValueError("category L0 release does not match its exact evidence")
-    for state in states:
-        fresh_replayer(
-            state["campaign_directory_absolute"],
-            state["replay_bytes"])
-    return release
+    return release, states
 
 
 def validate_release(release, evidence_root):

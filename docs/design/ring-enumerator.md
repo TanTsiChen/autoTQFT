@@ -148,18 +148,22 @@ The serial-first build violated our own instantiation discipline; corrected as f
 
 ## Staging + integration
 
-Ranks 1–7 have complete deterministic-run outputs and exact corpus
-reconciliation. They remain pre-release evidence until those ranks are rerun,
-freshly replayed, and assembled under the explicit finite release manifest from
-a clean frozen snapshot. Ranks 8–9 remain proposal/successor census work after
-that gate unless a later reviewed manifest actually selects them; passing the
+Ranks 1–7 have now been rerun from clean snapshot `703d0b8`, freshly replayed,
+and assembled under the explicit finite release manifest. The per-rank counts
+are 1/2/4/10/16/39/43 and the 115-ring cross-rank artifact carries
+`REPLAYED_FINITE_WINDOW_EXHAUSTION`; two separately invoked builders plus the
+initial member replays produced identical canonical bytes. The release-only
+`rings@v2` single writer and mutation controls are implemented. Promotion and
+consumer migration remain open, so the historical `rings@v1` files still
+cannot support the released claim. Ranks 8–9 remain proposal/successor census
+work unless a later reviewed manifest actually selects them; passing the
 rank-7 gate does not by itself expand the Stage-I scientific scope.
 Julia, exact integers, in the exact-core env; parallelism (if needed at ranks 8–9) = the GENERAL
 rules instantiated over disjoint duality-type subtrees (rule 1: subtree independence; rule 4:
 partition of the involution classes; rule 7: output canonical, order-independent).
-Output contract: `rings@v1` (list of canonical N + duality + |Aut| + a historically named
-`certificate` block whose `claim_grade` currently says
-`DETERMINISTIC_COMPLETE_RUN_RECORD`), consumed by ring_pipeline production mode as the search
-producer. The field name never promotes the block to a released exhaustion
-certificate; only the replayed assurance fields, fresh complete-cover replay,
-independent leaf/identity checks, and cross-rank release artifact can do that.
+Transition input remains `rings@v1` (canonical N + duality + |Aut| plus a
+historically named `certificate` block) until the reviewed writer is promoted.
+The target `rings@v2` embeds the exact replay, binds the canonical cross-rank
+release and collision-safe identity digest, and is covered by a manifest over
+the complete rank-file set. Product consumers must require that manifest; they
+may not infer release authority from the legacy field name or list alone.

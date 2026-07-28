@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/autotqft/schemas/category_l0_canon_v1.schema.json",
+  "title": "Released category-coordinate L0 canonical ring artifacts",
+  "oneOf": [
+    {"$ref": "#/$defs/rank_document"},
+    {"$ref": "#/$defs/canon_manifest"}
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "snapshot": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "release_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "schema",
+        "claim_grade",
+        "manifest_sha256",
+        "code_snapshot",
+        "window_ring_set_sha256",
+        "member_sha256",
+        "plan_id",
+        "plan_sha256",
+        "replay_sha256",
+        "accepted_ring_list_sha256",
+        "based_ring_identity_list_sha256"
+      ],
+      "properties": {
+        "file": {
+          "const": "rings/category_l0_multfree_ranks_1_7_release_v1.json"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "schema": {"const": "category-coordinate-window-release@v1"},
+        "claim_grade": {"const": "REPLAYED_FINITE_WINDOW_EXHAUSTION"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "code_snapshot": {"$ref": "#/$defs/snapshot"},
+        "window_ring_set_sha256": {"$ref": "#/$defs/sha256"},
+        "member_sha256": {"$ref": "#/$defs/sha256"},
+        "plan_id": {
+          "type": "string",
+          "pattern": "^L0P-sha256-[0-9a-f]{64}$"
+        },
+        "plan_sha256": {"$ref": "#/$defs/sha256"},
+        "replay_sha256": {"$ref": "#/$defs/sha256"},
+        "accepted_ring_list_sha256": {"$ref": "#/$defs/sha256"},
+        "based_ring_identity_list_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "rank_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_member_exact",
+        "replay_bytes_exact",
+        "accepted_ring_list_exact",
+        "all_rings_independently_rung0_proved",
+        "all_based_ring_identities_collision_safe",
+        "historical_ring_list_not_used_as_input"
+      ],
+      "properties": {
+        "release_member_exact": {"const": true},
+        "replay_bytes_exact": {"const": true},
+        "accepted_ring_list_exact": {"const": true},
+        "all_rings_independently_rung0_proved": {"const": true},
+        "all_based_ring_identities_collision_safe": {"const": true},
+        "historical_ring_list_not_used_as_input": {"const": true}
+      }
+    },
+    "rank_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "rank",
+        "count",
+        "fusion_multiplicity_window_max",
+        "release_binding",
+        "replay",
+        "checks"
+      ],
+      "properties": {
+        "schema": {"const": "rings@v2"},
+        "rank": {"type": "integer", "minimum": 1},
+        "count": {"type": "integer", "minimum": 0},
+        "fusion_multiplicity_window_max": {"const": 1},
+        "release_binding": {"$ref": "#/$defs/release_binding"},
+        "replay": {"type": "object"},
+        "checks": {"$ref": "#/$defs/rank_checks"}
+      }
+    },
+    "rank_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categorical_rank",
+        "file",
+        "sha256",
+        "count",
+        "accepted_ring_list_sha256",
+        "based_ring_identity_list_sha256"
+      ],
+      "properties": {
+        "categorical_rank": {"type": "integer", "minimum": 1},
+        "file": {
+          "type": "string",
+          "pattern": "^rings/rings_rank[1-9][0-9]*\\.json$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "count": {"type": "integer", "minimum": 0},
+        "accepted_ring_list_sha256": {"$ref": "#/$defs/sha256"},
+        "based_ring_identity_list_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "manifest_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "released_rank_set_exact",
+        "all_rank_files_bound",
+        "all_replays_independently_checked",
+        "all_based_ring_identities_collision_safe",
+        "source_blind_release_only",
+        "manifest_written_after_rank_files"
+      ],
+      "properties": {
+        "released_rank_set_exact": {"const": true},
+        "all_rank_files_bound": {"const": true},
+        "all_replays_independently_checked": {"const": true},
+        "all_based_ring_identities_collision_safe": {"const": true},
+        "source_blind_release_only": {"const": true},
+        "manifest_written_after_rank_files": {"const": true}
+      }
+    },
+    "canon_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "release_file",
+        "release_sha256",
+        "release_manifest_sha256",
+        "code_snapshot",
+        "window_ring_set_sha256",
+        "rank_files",
+        "total_accepted_based_ring_count",
+        "checks"
+      ],
+      "properties": {
+        "schema": {"const": "category-l0-canon@v1"},
+        "release_file": {
+          "const": "rings/category_l0_multfree_ranks_1_7_release_v1.json"
+        },
+        "release_sha256": {"$ref": "#/$defs/sha256"},
+        "release_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "code_snapshot": {"$ref": "#/$defs/snapshot"},
+        "window_ring_set_sha256": {"$ref": "#/$defs/sha256"},
+        "rank_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/rank_file"}
+        },
+        "total_accepted_based_ring_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checks": {"$ref": "#/$defs/manifest_checks"}
+      }
+    }
+  }
+}

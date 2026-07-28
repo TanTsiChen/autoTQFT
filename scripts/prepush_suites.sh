@@ -57,6 +57,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
          category_l0_release_test.py \
+         category_l0_canon_test.py \
          symmetry_a1_s0_test.py \
          symmetry_a1_s1_test.py \
          production_specs_test.py \

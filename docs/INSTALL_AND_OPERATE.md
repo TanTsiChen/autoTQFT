@@ -283,6 +283,57 @@ receive external database locations. Campaign-specific commands, input
 partitions, budgets, resume rules, and harvest barriers belong to the campaign
 manifest and its driver rather than this generic runbook.
 
+The category-coordinate L0 release uses an external evidence tree and never
+writes a partial result into `rings/`. From a clean source-blind checkout:
+
+```bash
+. .autotqft/env.local
+unset KB_DIR
+l0_snapshot_id="$(git rev-parse HEAD)"
+l0_evidence_root="$AUTOTQFT_WORK/category-l0/category-l0-multiplicity-free-ranks-1-through-7-v1/$l0_snapshot_id"
+mkdir -p "$l0_evidence_root/ranks"
+
+for l0_rank in 1 2 3 4 5 6 7; do
+  l0_rank_root="$l0_evidence_root/ranks/rank-$(printf '%04d' "$l0_rank")"
+  "$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+    --history-file=no --threads=auto \
+    ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+    prototype/jl/l0_exhaustion_campaign.jl run \
+    "$l0_rank" "$l0_rank_root" --code-snapshot "$l0_snapshot_id" \
+    --prefix-depth 8 --operational-max-new-subtrees 0
+  "$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+    --history-file=no --threads=auto \
+    ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+    prototype/jl/l0_exhaustion_campaign.jl replay "$l0_rank_root"
+done
+
+"$AUTOTQFT_PYTHON" prototype/category_l0_release.py build \
+  prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json \
+  "$l0_evidence_root" \
+  rings/category_l0_multfree_ranks_1_7_release_v1.json
+```
+
+The operational subtree stop is explicitly disabled. Thread count changes
+only scheduling over a fixed subtree partition and does not enter the plan or
+canonical result. The release builder independently checks every based ring
+and identity and freshly reexecutes every subtree before writing its output.
+Commit and review that release together with the committed single writer before
+promotion. On the resulting clean HEAD, promotion is:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/category_l0_canon.py build \
+  "$l0_evidence_root" "$AUTOTQFT_WORK/category-l0-canon-staging"
+"$AUTOTQFT_PYTHON" prototype/category_l0_canon.py promote \
+  "$l0_evidence_root"
+"$AUTOTQFT_PYTHON" prototype/category_l0_canon.py validate
+```
+
+`promote` derives every `rings@v2` byte from the committed release and its
+bound replay evidence; it never reads historical `rings@v1` as input. It
+validates the complete set in memory, replaces rank files, and publishes the
+set-binding manifest last. A stopped promotion is therefore fail-closed and
+must be rerun before any consumer can validate the canon.
+
 The own-canon producer has two explicit authorities. A development candidate
 may be generated in an empty external work directory for contract inspection:
 

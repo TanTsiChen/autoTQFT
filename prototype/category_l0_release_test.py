@@ -145,6 +145,8 @@ def main():
         RELEASE.build_release).parameters
     assert "fresh_replayer" not in inspect.signature(
         RELEASE.validate_release).parameters
+    assert "fresh_replayer" not in inspect.signature(
+        RELEASE.validate_release_evidence).parameters
     _governed_source_firewall_test()
 
     with tempfile.TemporaryDirectory(
@@ -168,6 +170,13 @@ def main():
             for member in release["members"]
         ] == [1, 2, 4, 10]
         assert release["total_accepted_based_ring_count"] == 17
+        evidence_release, evidence_states = RELEASE.validate_release_evidence(
+            release, evidence)
+        assert evidence_release == release
+        assert [
+            state["member"]["categorical_rank"]
+            for state in evidence_states
+        ] == [1, 2, 3, 4]
         RELEASE._validate_release_with_replayer(
             release, evidence, fresh_replayer=_test_replayer)
 

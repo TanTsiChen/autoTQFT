@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theory-candidate@v1",
+  "title": "autoTQFT generic untrusted theory-candidate envelope",
+  "type": "object",
+  "required": [
+    "schema",
+    "candidate_record_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "theory-candidate@v1"
+    },
+    "candidate_record_id": {
+      "type": "string",
+      "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "origin",
+        "payload",
+        "requested_claim"
+      ],
+      "properties": {
+        "authority": {
+          "const": "untrusted_proposal_only_no_verdict_no_writer"
+        },
+        "origin": {
+          "type": "object",
+          "required": [
+            "coordinate_lane",
+            "producer_kind",
+            "producer_ruleset"
+          ],
+          "properties": {
+            "coordinate_lane": {
+              "enum": [
+                "category_coordinate",
+                "symmetry_coordinate",
+                "cross_coordinate",
+                "outside_declared_coordinates"
+              ]
+            },
+            "producer_kind": {
+              "enum": [
+                "deterministic_enumerator",
+                "deterministic_constructor",
+                "exact_solver",
+                "main_agent",
+                "untrusted_worker",
+                "human_proposal"
+              ]
+            },
+            "producer_ruleset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "kind",
+            "file",
+            "media_type",
+            "payload_schema",
+            "byte_length",
+            "sha256",
+            "object_coordinate_closure_assertion"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "claimed_exact_presentation",
+                "partial_exact_constraints",
+                "structured_ansatz",
+                "generator_program",
+                "heuristic_candidate"
+              ]
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/-]+$",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "media_type": {
+              "enum": [
+                "application/json",
+                "text/plain"
+              ]
+            },
+            "payload_schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "object_coordinate_closure_assertion": {
+              "enum": [
+                "claimed_for_blocking_profile_unverified",
+                "not_claimed"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "requested_claim": {
+          "type": "object",
+          "required": [
+            "presentation_profile",
+            "blocking_profile",
+            "blocking_claims",
+            "optional_enrichment_profiles"
+          ],
+          "properties": {
+            "presentation_profile": {
+              "enum": [
+                "scalar@v1",
+                "multiplicity@v2"
+              ]
+            },
+            "blocking_profile": {
+              "$ref": "#/$defs/id"
+            },
+            "blocking_claims": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "optional_enrichment_profiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "discovery-claim-registry@v1",
+  "title": "autoTQFT claim-calibrated discovery registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "authority",
+    "completeness_dimensions",
+    "lanes",
+    "obligations",
+    "presentation_profiles",
+    "categorical_profiles",
+    "claim_scopes",
+    "discovery_campaign_allowed_claims"
+  ],
+  "properties": {
+    "schema": {
+      "const": "discovery-claim-registry@v1"
+    },
+    "authority": {
+      "const": "claim_planning_only_no_verdict_no_writer"
+    },
+    "completeness_dimensions": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/namedDescription"
+      }
+    },
+    "lanes": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "authority",
+          "source_access",
+          "claim_effect"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "authority": {
+            "enum": [
+              "untrusted_proposal_no_verdict",
+              "mechanical_contract",
+              "exact_verifier",
+              "exact_replay",
+              "exact_equivalence_and_scoped_review",
+              "exact_completeness_certificate",
+              "guarded_product_authority"
+            ]
+          },
+          "source_access": {
+            "enum": [
+              "forbidden",
+              "pinned_read_only_after_candidate_freeze",
+              "pinned_read_only_after_product_freeze"
+            ]
+          },
+          "claim_effect": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "lane",
+          "proposition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "lane": {
+            "$ref": "#/$defs/id"
+          },
+          "proposition": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "presentation_profiles": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "obligations"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "scalar@v1",
+              "multiplicity@v2"
+            ]
+          },
+          "obligations": {
+            "$ref": "#/$defs/idArray"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "categorical_profiles": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "parents",
+          "data_layers",
+          "obligations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parents": {
+            "$ref": "#/$defs/idArray"
+          },
+          "data_layers": {
+            "$ref": "#/$defs/idArray"
+          },
+          "obligations": {
+            "$ref": "#/$defs/idArray"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claim_scopes": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "parents",
+          "obligations",
+          "required_completeness_dimensions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parents": {
+            "$ref": "#/$defs/idArray"
+          },
+          "obligations": {
+            "$ref": "#/$defs/idArray"
+          },
+          "required_completeness_dimensions": {
+            "$ref": "#/$defs/idArray"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "discovery_campaign_allowed_claims": {
+      "$ref": "#/$defs/idArray"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "idArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "namedDescription": {
+      "type": "object",
+      "required": [
+        "id",
+        "meaning"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

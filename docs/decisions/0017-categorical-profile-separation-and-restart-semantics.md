@@ -4,7 +4,9 @@
 **Date:** 2026-07-25
 **Supersedes:** the pseudo-unitarity/UMTC and bare-`(N,F,R)` non-unitary-MTC
 interpretations in ADR 0009 D2 and ADR 0011 D5. Their classifier architecture,
-scope hierarchy, exact-engine choice, and four-decision contract remain in force.
+scope hierarchy, exact-engine choice, and four-decision contract remain in
+force. ADR 0024 makes the lower-rung preservation in D5 a general
+claim-calibrated execution rule.
 
 ## Context
 

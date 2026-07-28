@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "discovery-campaign@v1",
+  "title": "autoTQFT candidate-scoped no-ingest discovery campaign",
+  "type": "object",
+  "required": [
+    "schema",
+    "campaign_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "discovery-campaign@v1"
+    },
+    "campaign_id": {
+      "type": "string",
+      "pattern": "^discovery-campaign-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "code_snapshot",
+        "ruleset",
+        "claim_registry",
+        "theory_boundary_registry",
+        "theory_boundary_disposition",
+        "candidate",
+        "obligation_plan",
+        "source_firewall",
+        "scientific_control_firewall",
+        "execution_policy"
+      ],
+      "properties": {
+        "authority": {
+          "const": "candidate_scoped_no_ingest_no_product_writer"
+        },
+        "code_snapshot": {
+          "type": "object",
+          "required": [
+            "commit_sha",
+            "tree_sha",
+            "worktree_state"
+          ],
+          "properties": {
+            "commit_sha": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "tree_sha": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "worktree_state": {
+              "const": "clean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ruleset": {
+          "type": "object",
+          "required": [
+            "schema",
+            "file",
+            "file_sha256",
+            "ruleset"
+          ],
+          "properties": {
+            "schema": {
+              "const": "profiles-registry@v1"
+            },
+            "file": {
+              "const": "kb/registry/profiles.json"
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "ruleset": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "claim_registry": {
+          "$ref": "#/$defs/fileBinding"
+        },
+        "theory_boundary_registry": {
+          "type": "object",
+          "required": [
+            "schema",
+            "file",
+            "file_sha256",
+            "entry_count",
+            "nonretired_entry_count"
+          ],
+          "properties": {
+            "schema": {
+              "const": "theory-boundary-registry@v1"
+            },
+            "file": {
+              "const": "prototype/theory_boundary_registry.json"
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "entry_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "nonretired_entry_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "theory_boundary_disposition": {
+          "type": "object",
+          "required": [
+            "schema",
+            "semantics",
+            "entries"
+          ],
+          "properties": {
+            "schema": {
+              "const": "discovery-boundary-disposition@v1"
+            },
+            "semantics": {
+              "const": "accounting_only_does_not_close_or_waive_registry_gaps"
+            },
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "semantic_class",
+                  "registry_status",
+                  "claim_relation"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "semantic_class": {
+                    "enum": [
+                      "scientific_window",
+                      "capability_boundary",
+                      "proposer_control",
+                      "lossless_route_switch",
+                      "theorem_bound",
+                      "operational_stop",
+                      "diagnostic_scope",
+                      "representation_shape"
+                    ]
+                  },
+                  "registry_status": {
+                    "enum": [
+                      "active",
+                      "open_gap"
+                    ]
+                  },
+                  "claim_relation": {
+                    "enum": [
+                      "selected_exact_input_and_identity_requirement",
+                      "selected_nonenumerative_local_validity",
+                      "selected_local_matrix_validity_global_components_retained",
+                      "selected_profile_case_or_unresolved",
+                      "selected_reference_disposition_no_miss_authority",
+                      "scalar_production_route_not_selected",
+                      "retained_outside_selected_claim",
+                      "proposer_only_miss_nonterminal",
+                      "lossless_route_if_selected",
+                      "theorem_hypotheses_if_selected",
+                      "operational_nonterminal",
+                      "diagnostic_no_terminal_authority",
+                      "exact_representation_if_selected"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "candidate": {
+          "type": "object",
+          "required": [
+            "file",
+            "file_sha256",
+            "candidate_record_id"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/-]+$",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "candidate_record_id": {
+              "type": "string",
+              "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "obligation_plan": {
+          "type": "object"
+        },
+        "source_firewall": {
+          "type": "object",
+          "required": [
+            "schema",
+            "variables",
+            "source_blind_lanes",
+            "post_freeze_source_lanes"
+          ],
+          "properties": {
+            "schema": {
+              "const": "external-source-firewall@v1"
+            },
+            "variables": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "source_blind_lanes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "post_freeze_source_lanes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "scientific_control_firewall": {
+          "type": "object",
+          "required": [
+            "schema",
+            "ambient_policy",
+            "registry_controls",
+            "installed_controls"
+          ],
+          "properties": {
+            "schema": {
+              "const": "claim-control-firewall@v1"
+            },
+            "ambient_policy": {
+              "const": "scrub_every_registry_control_then_install_only_lane_explicit_controls"
+            },
+            "registry_controls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^AUTOTQFT_[A-Z0-9_]+$"
+              },
+              "uniqueItems": true
+            },
+            "installed_controls": {
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "execution_policy": {
+          "type": "object",
+          "required": [
+            "candidate_freeze_precedes_external_access",
+            "proposal_miss_outcome",
+            "resource_stop_semantics",
+            "optional_enrichment_failure_effect",
+            "product_ingest",
+            "product_writer",
+            "runtime_attestation_required"
+          ],
+          "properties": {
+            "candidate_freeze_precedes_external_access": {
+              "const": true
+            },
+            "proposal_miss_outcome": {
+              "const": "UNRESOLVED_NO_NEGATIVE_NO_COVERAGE_CLAIM"
+            },
+            "resource_stop_semantics": {
+              "const": "OPERATIONAL_NONTERMINAL_OBLIGATION_REMAINS_OPEN"
+            },
+            "optional_enrichment_failure_effect": {
+              "const": "NO_EFFECT_ON_PROVED_BLOCKING_LOWER_PROFILE"
+            },
+            "product_ingest": {
+              "const": "forbidden"
+            },
+            "product_writer": {
+              "const": "forbidden"
+            },
+            "runtime_attestation_required": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fileBinding": {
+      "type": "object",
+      "required": [
+        "schema",
+        "file",
+        "file_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._/-]+$",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "file_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

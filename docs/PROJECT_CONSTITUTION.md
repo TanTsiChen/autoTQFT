@@ -133,9 +133,26 @@ positive discovery supplies no finite-window, family-coverage, or database-
 genesis completeness claim. Those later claims still require their full
 constructive covers and exactly-once quotient evidence. Reclassifying an open
 obligation by the earliest claim it blocks never deletes or relaxes it. If a
-candidate uses a profile, coefficient field, multiplicity, or equivalence case
-whose exact capability is still open, that capability becomes a hard blocker
-for that candidate rather than a reason to lower its claimed profile.
+selected versioned claim requires a profile, coefficient-field operation,
+coordinate representation, or equivalence decision whose exact capability is
+still open, that specific proof obligation becomes a hard blocker rather than
+a reason to weaken the claim. The trigger is the proposition, not incidental
+candidate fields or implementation reach. In particular, supplied complete
+exact multiplicity data may prove one object through the matrix verifier
+without proving matrix-solver exhaustion or a global quotient. A close novelty
+match may still require a candidate-specific matrix-equivalence decision and
+remain unresolved if that decision is unavailable.
+
+Use one verifier semantics and authority through multiple typed execution
+lanes. The categorical profile is a branch DAG: fusion, braided, pivotal,
+balanced/ribbon, modular, and compatible-unitary checks run only for the
+blocking claim or as explicitly nonblocking enrichment. Extra supplied data
+remain content-bound even when outside the claim. A failed stronger structure
+cannot erase a proved lower-profile object, and an unrun stronger structure
+carries no inference. Candidate novelty, finite-window or family census, and
+product genesis are separate scope lanes. Their obligations are compiled from
+the claim rather than appended to every verifier invocation. See
+[ADR 0024](decisions/0024-claim-calibrated-verification-lanes.md).
 
 A capability already implemented beyond the current milestone is retained as
 a scientific asset. Reclassification is not authorization to delete it,
@@ -154,7 +171,8 @@ must not contaminate proposal intake. When such coupling exists, preserve the
 strong capability but separate it behind a typed, fail-closed, on-demand gate.
 The separation must leave its full proposition and replay path intact. It may
 remove irrelevant work from the discovery hot path, but it may not bypass any
-check actually required by the candidate's declared profile or novelty claim.
+check actually required by the selected categorical profile or scientific
+claim.
 
 ### Separate proof soundness from search completeness
 

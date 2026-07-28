@@ -136,14 +136,19 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     versioned novelty audit. It does not require an exhaustive high-rank table.
     This does not waive finite-window, family-coverage, global quotient,
     external-union, or clean-genesis obligations: those still block the claims
-    they support. Any open capability touched by a candidate becomes a hard
-    blocker for that candidate. Capabilities already stronger than the current
-    milestone are preserved and audited for their exact proposition,
-    generality, future consumer, regressions, and adverse coupling into the
-    discovery path; reclassification never authorizes deletion, narrowing, or
-    bypass of a candidate-required check. Owner:
+    they support. A capability becomes a hard blocker only when it is a
+    necessary proof obligation of the selected versioned claim, not merely
+    because a candidate contains multiplicity or optional stronger data or an
+    implementation can run it. The single verifier authority compiles separate
+    local-profile, optional-enrichment, novelty, census, and genesis lanes;
+    optional failure cannot erase a proved lower profile. Capabilities already
+    stronger than the current milestone are preserved and audited for their
+    exact proposition, generality, future consumer, regressions, and adverse
+    coupling into the discovery path; reclassification never authorizes
+    deletion, narrowing, or bypass of a claim-required check. Owner:
     [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md) ("Scope
     completeness to the claim without weakening it") +
+    [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
 
 ## Environment

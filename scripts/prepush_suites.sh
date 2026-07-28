@@ -40,6 +40,9 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          kb_identity_v2_test.py \
          canonical_identity_migration_test.py \
          migration_universe_test.py \
+         discovery_claims_test.py \
+         theory_candidate_test.py \
+         discovery_campaign_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
          symmetry_a1_s0_test.py \

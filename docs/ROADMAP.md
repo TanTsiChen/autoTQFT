@@ -526,8 +526,10 @@ The former single blocking chain mixed five propositions. Use these gates:
 
 - **Discovery:** needed to launch or close the current one-object discovery
   milestone.
-- **Candidate-triggered:** a hard admission obligation only when the supplied
-  candidate uses that profile or capability.
+- **Claim-required:** a hard admission obligation only when the selected
+  versioned proposition requires that local profile or exact decision. Data
+  presence and implementation reach do not by themselves trigger a stronger
+  lane.
 - **Census:** required for an exhaustive finite-window or symmetry-family
   coverage claim.
 - **Genesis:** required for the final own-canon database and three-source
@@ -542,20 +544,20 @@ universal prerequisite or to make the later component disappear.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
-| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign, currently blocked on the four launch/admission tasks below. It closes on complete exact candidate data at the claimed profile, independent replay, candidate-specific equivalence, a versioned novelty dossier, and clean reproduction. No exhaustive-window claim is implied. |
-| `T-DISC-CONTRACT` | Discovery launch | Release the claim-scoped no-ingest discovery campaign and generic theory-candidate envelope without weakening `production-campaign@v2`. |
+| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign, currently blocked on the three remaining launch/admission tasks: `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY`. It closes on complete exact candidate data at the claimed profile, independent replay, candidate-specific equivalence, a versioned novelty dossier, and clean reproduction. No exhaustive-window claim is implied. |
+| `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 49-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. Runtime solver/admission actions are owned by the three remaining dependent tasks. |
 | `T-DISC-POSITIVE` | Discovery launch | Add a first-positive exact solver route whose misses are unresolved and which makes no negative or exhaustion claim; preserve and differentially test the stronger all-completions route. |
 | `T-DISC-AGENT` | Discovery launch | Add registered main-agent theory-proposal and deterministic replay/admission actions without granting the agent verifier or writer authority. Carry claim-gate metadata into eligibility and scheduling so the existing global-coverage preference cannot make retained census/genesis work a de facto discovery prerequisite. |
 | `T-DISC-NOVELTY` | Discovery admission | Release candidate-specific exact equivalence plus the three-source/literature `novelty-dossier@v1`; unresolved close matches block novelty. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
 | `T-SYM` | Discovery + Census | Complete an exact independently replayed `A1 q`-`6j F/R` constructor so the symmetry lane can emit categories. Broader root-data/level/operation manifest coverage is a later family census. |
 | `T-46` | Discovery + Census | Rank-8/9 subtrees may propose candidates immediately with explicit incomplete coverage. Clean ranks-1--7 replay and a complete rank-8/9 cover are required only for the corresponding census claim. |
-| `T-BRAID-COMP` | Candidate-triggered + Census + Genesis | A braided candidate needs exact local hexagon/modularity checks and exact inequivalence against close matches. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
-| `T-49` | Candidate-triggered + Census + Genesis | A multiplicity-bearing or unresolved same-ring candidate triggers the relevant full matrix equations and `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis. |
-| `T-UNIT-RIB` | Candidate-triggered + Census + Genesis | Required for a candidate claimed ribbon, modular, or compatibly unitary. Exhaustive refinement-child enumeration and released product profiles remain later global obligations. |
-| `T-EXT-OBJECT` | Candidate-triggered + Genesis | Novelty requires comparing the candidate losslessly against every record in all three pinned sources and relevant literature; full source-to-source entity resolution remains a genesis validation obligation. |
-| `T-51` | Candidate-triggered + Census | Triggered if a candidate occupies the non-spherical pivotal branch; closing all six historical terminal rows belongs to catalogue census. |
-| `AUD-13` | Candidate-triggered + Genesis | If a candidate comparison touches the conflicted source record, use the exact repaired/source-local path and v2 dossier rules. Full corpus disposition remains external-validation work. |
+| `T-BRAID-COMP` | Claim-required + Census + Genesis | A braided claim needs the exact local hexagons and structural classification; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
+| `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
+| `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. Exhaustive refinement-child enumeration and released product profiles remain later global obligations. |
+| `T-EXT-OBJECT` | Claim-required + Genesis | Reference-scoped novelty requires comparing the frozen candidate losslessly against every record in all three pinned sources and relevant literature; full source-to-source entity resolution remains a genesis validation obligation. |
+| `T-51` | Claim-required + Census | Required only for a selected non-spherical pivotal claim or evidence path; closing all six historical terminal rows belongs to catalogue census. |
+| `AUD-13` | Claim-required + Genesis | If a novelty comparison must disposition the conflicted source record, use the exact repaired/source-local path and v2 dossier rules. Full corpus disposition remains external-validation work. |
 | `AUD-2` | Discovery + Maintenance | Every released discovery artifact needs exact tool/provenance binding. Retrofitting the same fields across historical artifacts is maintenance/census hardening. |
 | `T-EXT-CENSUS` | Census | Determine `m_external` for the pinned rank-at-most-6 three-source slice. It does not define a permanent multiplicity boundary and does not block a candidate whose exact profile is already supported. |
 | `T-SPINE` | Genesis | Restore exact entry-to-spine coverage under the released successor identity/equivalence rules. |

@@ -16,6 +16,15 @@
 > discovery. Current gates and order live in ROADMAP §5.1–5.2 and the
 > [Stage-1 capability-boundary audit](docs/reports/stage1-theory-capability-boundary-audit-2026-07-27.md).
 
+> **Claim-lane correction (2026-07-27):** ADR 0024 preserves one exact
+> verifier authority but rejects an unconditional linear verifier ladder.
+> Blocking work is compiled from the categorical profile and scientific claim
+> scope. Optional stronger data, multiplicity, and implementation reach do not
+> by themselves request solver exhaustion, a global quotient, refinement
+> census, or genesis. The planning registry is implemented; campaign,
+> candidate envelope, and candidate-scoped no-ingest contract are implemented.
+> Solver, admission-result, novelty-dossier, and scheduler wiring remain open.
+
 > **Completeness-semantics correction (2026-07-25):** historical statements below that call
 > the legacy Python `completeness.py`, `braid_completeness.py`, or `discover.py` paths
 > `COMPLETE` are milestone history, not current database authority. Zero-dimensionality does

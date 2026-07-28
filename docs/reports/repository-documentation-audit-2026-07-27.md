@@ -125,14 +125,15 @@ The documentation corpus now agrees on these rules:
 
 The full detailed contract is in the
 `stage1-theory-capability-boundary-audit-2026-07-27.md` report. The frozen
-dependency order is:
+dependency order, with current state, is:
 
-1. **Close `T-DISC-CONTRACT`.** Release `discovery-campaign@v1` and the generic
+1. **`T-DISC-CONTRACT` is closed.** The released planning contract includes
+   `discovery-campaign@v1` and the generic
    theory-candidate envelope. Bind snapshot, ruleset, allowed profiles and
    origins, exact candidate bytes, the seven-variable source firewall, and
    claim-specific boundary dispositions. Keep the path no-ingest and preserve
    `production-campaign@v2` unchanged.
-2. **Close the three contract-dependent implementation gaps.** Add the
+2. **Close the three remaining contract-dependent implementation gaps.** Add the
    generic first-positive exact solver route (`T-DISC-POSITIVE`), claim-gated
    main-agent proposal/replay/admission actions (`T-DISC-AGENT`), and
    candidate-centered exact equivalence plus `novelty-dossier@v1`
@@ -144,10 +145,12 @@ dependency order is:
    can propose complete categories. Either lane may provide the first accepted
    object; neither is removed from the program.
 4. **Close each candidate at exactly its declared profile.** Freeze candidate
-   bytes, reconstruct the complete coordinate universe, verify every exact
-   axiom, mint a proposal-authority collision-safe identity, and invoke only
-   the braided, refinement/unitary, multiplicity, or hard-equivalence
-   capabilities that the candidate actually triggers.
+   bytes, prove one-presentation object-coordinate closure, verify every exact
+   axiom, mint a proposal-authority collision-safe identity, and compile only
+   the local-profile and candidate-specific obligations required by the
+   selected claim. Optional stronger data remain bound and may enter a
+   separate nonblocking enrichment lane; they do not request solver
+   exhaustion or a global quotient.
 5. **Establish scoped novelty and independent replay.** Compare exactly with
    the own canon and every possible match in all records of the three pinned
    source inventories, audit the relevant literature, leave any close
@@ -166,9 +169,10 @@ mismatch dossiers; successor identity/profile release and remint; typed
 characterization and construction lineage; blind product regeneration; final
 clean-room validation; and genesis.
 
-At this checkpoint the ledger contains 47 tasks and 25 open tasks.
+At this follow-up checkpoint the ledger contains 47 tasks and 24 open tasks.
 `T-BRAID-COMP` and `T-SYM` are in progress. `T-DISCOVERY` remains explicitly
-blocked until its four launch/admission tasks close; exploratory candidate
+blocked until `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` close;
+the shared `T-DISC-CONTRACT` prerequisite is done. Exploratory candidate
 production may proceed without an exhaustion claim.
 
 ## Corpus and outbound checks
@@ -194,9 +198,15 @@ below after that gate runs.
 
 ## Closure validation
 
-The final observed results are:
+### Baseline closure snapshot and corpus-count correction
 
-- 125 Markdown files scanned; zero broken local links, unbalanced fenced-code
+The earlier baseline run reported 125 Markdown files. That raw filesystem
+traversal accidentally included ten ignored NumPy license files under the
+repository-local virtual environment. Those files are neither tracked nor
+eligible untracked repository content. The correct repository-owned Markdown
+count at that checkpoint was 115. The remaining baseline observations were:
+
+- 115 repository-owned Markdown files scanned; zero broken local links, unbalanced fenced-code
   files, unresolved conflict markers, machine-local home-directory paths, or
   Han-character persisted-prose hits;
 - every one of the 34 changed or new JSON files parsed successfully;
@@ -225,6 +235,23 @@ The final observed results are:
 The branch and `origin/main` were synchronized before staging. No external
 database, canonical product KB entry, released ruleset, legacy identity, or
 genesis disposition was changed by this closure.
+
+### ADR 0024 follow-up validation
+
+After adding the claim-calibrated discovery contract, the repository-owned
+corpus is 116 Markdown files when enumerated from Git-tracked files plus
+non-ignored untracked files. The follow-up pass found zero broken local links,
+unbalanced fenced-code files, conflict markers, machine-local home-directory
+paths, or Han-character persisted-prose hits. All five changed or new JSON
+files parsed strictly. `git diff --check` passed, the incremental privacy scan
+passed over 6,396 items from its verified frontier, and the task ledger
+validated with 209 events, 47 tasks, and 24 open tasks.
+
+The complete shared pre-push suite also passed with the three permanent new
+contract suites: claim-registry/obligation compilation, the untrusted theory
+candidate envelope, and the no-ingest discovery campaign. This follow-up did
+not change the Julia exact solver or verifier sources,
+`production-campaign@v2`, the canonical product KB, or any external database.
 
 ## Audit limit
 

@@ -1,0 +1,552 @@
+{
+  "schema": "discovery-claim-registry@v1",
+  "authority": "claim_planning_only_no_verdict_no_writer",
+  "completeness_dimensions": [
+    {
+      "id": "object_coordinate_closure",
+      "meaning": "Every coordinate required to specify one presentation at the declared categorical profile is present and independently checked; this says nothing about other solutions."
+    },
+    {
+      "id": "candidate_reference_universe_disposition",
+      "meaning": "Every record in the frozen own-canon and external reference universe has a candidate-centered exact disposition, and the declared literature scope is recorded."
+    },
+    {
+      "id": "solution_family_exhaustion",
+      "meaning": "Every exact solution in the declared finite solver proposition has been constructed or covered by a replayed completeness certificate."
+    },
+    {
+      "id": "global_equivalence_quotient_exhaustion",
+      "meaning": "The complete declared solution family has been partitioned exactly once under the released equivalence relation."
+    },
+    {
+      "id": "coverage_manifest_exhaustion",
+      "meaning": "Every member or branch in a finite rank, multiplicity, family, or operation manifest has a replayed terminal disposition."
+    },
+    {
+      "id": "product_item_accounting",
+      "meaning": "Every input, output, residual, identity edge, and external-validation record belonging to a frozen product release is accounted for exactly once."
+    }
+  ],
+  "lanes": [
+    {
+      "id": "proposal_search",
+      "authority": "untrusted_proposal_no_verdict",
+      "source_access": "forbidden",
+      "claim_effect": "May emit candidates or certificates; a miss, stop, or exhausted heuristic has no negative or completeness meaning."
+    },
+    {
+      "id": "candidate_intake",
+      "authority": "mechanical_contract",
+      "source_access": "forbidden",
+      "claim_effect": "Freezes candidate bytes, declared claims, exact parsing, provenance, source blindness, and no-writer authority."
+    },
+    {
+      "id": "fusion_validity",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks one supplied fusion-category presentation exactly; it does not enumerate other associators."
+    },
+    {
+      "id": "braided_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks one supplied braiding and its exact structural invariants without changing an already proved fusion claim."
+    },
+    {
+      "id": "pivotal_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks one supplied pivotal or spherical child independently of unrelated braided or census claims."
+    },
+    {
+      "id": "balanced_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks one balanced child and its exact Drinfeld-induced pivotal lineage."
+    },
+    {
+      "id": "ribbon_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks ribbon dual compatibility and the required induced-pivotal agreement for one child."
+    },
+    {
+      "id": "modular_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks nondegeneracy and modular identities for one declared ribbon child."
+    },
+    {
+      "id": "compatible_unitarity_enrichment",
+      "authority": "exact_verifier",
+      "source_access": "forbidden",
+      "claim_effect": "Checks a positive compatible dagger or metric witness bound to one exact parent and child."
+    },
+    {
+      "id": "independent_replay",
+      "authority": "exact_replay",
+      "source_access": "forbidden",
+      "claim_effect": "Reconstructs the admitted local claim from frozen bytes in a fresh process."
+    },
+    {
+      "id": "candidate_novelty",
+      "authority": "exact_equivalence_and_scoped_review",
+      "source_access": "pinned_read_only_after_candidate_freeze",
+      "claim_effect": "Disposes every frozen reference record relative to the candidate and records the literature scope; unresolved close matches keep novelty unresolved."
+    },
+    {
+      "id": "symmetry_family_coverage",
+      "authority": "exact_completeness_certificate",
+      "source_access": "forbidden",
+      "claim_effect": "Certifies a finite root-data, level, global-form, and operation manifest; it is not category-coordinate coverage."
+    },
+    {
+      "id": "finite_window_census",
+      "authority": "exact_completeness_certificate",
+      "source_access": "forbidden",
+      "claim_effect": "Certifies finite generator coverage, all exact completions, and the global exactly-once quotient."
+    },
+    {
+      "id": "blind_product_genesis",
+      "authority": "guarded_product_authority",
+      "source_access": "forbidden",
+      "claim_effect": "Generates a clean own-canon product only after its complete release proposition closes."
+    },
+    {
+      "id": "external_union_validation",
+      "authority": "guarded_product_authority",
+      "source_access": "pinned_read_only_after_product_freeze",
+      "claim_effect": "Validates the frozen product against every record in all three pinned external inventories without feeding those records into generation."
+    }
+  ],
+  "obligations": [
+    {
+      "id": "candidate_bytes_content_bound",
+      "lane": "candidate_intake",
+      "proposition": "The exact proposal bytes and their full collision-resistant identity are frozen before any external comparison."
+    },
+    {
+      "id": "strict_exact_input_parsing",
+      "lane": "candidate_intake",
+      "proposition": "The input rejects duplicate members, floating or nonfinite exact values, ambiguous roots, and contradictory metadata."
+    },
+    {
+      "id": "code_ruleset_profile_bound",
+      "lane": "candidate_intake",
+      "proposition": "The code snapshot, ruleset, categorical profile, presentation profile, and claim scope are immutable inputs."
+    },
+    {
+      "id": "source_blind_candidate_freeze",
+      "lane": "candidate_intake",
+      "proposition": "Candidate bytes are frozen with every registered external-source input absent."
+    },
+    {
+      "id": "no_product_writer_authority",
+      "lane": "candidate_intake",
+      "proposition": "A discovery artifact has proposal authority only and cannot call a product writer."
+    },
+    {
+      "id": "scalar_exact_coordinate_indexing",
+      "lane": "candidate_intake",
+      "proposition": "Scalar F and R keys use the released complete scalar coordinate convention."
+    },
+    {
+      "id": "matrix_exact_coordinate_indexing",
+      "lane": "candidate_intake",
+      "proposition": "Multiplicity F and R keys use the released full matrix coordinate and index-bound convention."
+    },
+    {
+      "id": "complete_exact_n_f_presentation",
+      "lane": "fusion_validity",
+      "proposition": "One declared fusion presentation contains the full N and F coordinate universe required by its presentation profile."
+    },
+    {
+      "id": "exact_based_ring_axioms",
+      "lane": "fusion_validity",
+      "proposition": "The supplied fusion tensor is an exact based ring with the declared unit and duality."
+    },
+    {
+      "id": "exact_associator_block_invertibility",
+      "lane": "fusion_validity",
+      "proposition": "Every required associator block is present and invertible."
+    },
+    {
+      "id": "exact_pentagon",
+      "lane": "fusion_validity",
+      "proposition": "Every pentagon equation holds exactly for the supplied presentation."
+    },
+    {
+      "id": "exact_rigidity",
+      "lane": "fusion_validity",
+      "proposition": "The declared duality and required rigidity bubbles are exact and nondegenerate."
+    },
+    {
+      "id": "complete_exact_r_presentation",
+      "lane": "braided_enrichment",
+      "proposition": "One declared braided presentation contains the full R coordinate universe required by its presentation profile."
+    },
+    {
+      "id": "exact_hexagons",
+      "lane": "braided_enrichment",
+      "proposition": "Both hexagon equations hold exactly for every required path-space block."
+    },
+    {
+      "id": "exact_muger_center",
+      "lane": "braided_enrichment",
+      "proposition": "The simple-object Muger center is computed from exact double braiding."
+    },
+    {
+      "id": "complete_exact_pivotal_child",
+      "lane": "pivotal_enrichment",
+      "proposition": "The supplied pivotal child contains every required coordinate bound to its fusion parent."
+    },
+    {
+      "id": "exact_pivotal_coherence",
+      "lane": "pivotal_enrichment",
+      "proposition": "Every pivotal coherence block holds exactly."
+    },
+    {
+      "id": "exact_spherical_trace_equality",
+      "lane": "pivotal_enrichment",
+      "proposition": "Left and right traces agree exactly on every simple object."
+    },
+    {
+      "id": "complete_exact_balanced_child",
+      "lane": "balanced_enrichment",
+      "proposition": "The supplied twist contains every required coordinate bound to its braided parent."
+    },
+    {
+      "id": "exact_balancing_coherence",
+      "lane": "balanced_enrichment",
+      "proposition": "Every balancing equation holds exactly on the complete path spaces."
+    },
+    {
+      "id": "exact_drinfeld_induced_pivotal_lineage",
+      "lane": "balanced_enrichment",
+      "proposition": "The balanced child is bound to the exact pivotal child induced by the released Drinfeld convention."
+    },
+    {
+      "id": "exact_ribbon_dual_compatibility",
+      "lane": "ribbon_enrichment",
+      "proposition": "The twist satisfies exact dual compatibility."
+    },
+    {
+      "id": "exact_ribbon_spherical_agreement",
+      "lane": "ribbon_enrichment",
+      "proposition": "Ribbon classification agrees with sphericality of the induced pivotal child under the released convention."
+    },
+    {
+      "id": "exact_braiding_nondegeneracy",
+      "lane": "modular_enrichment",
+      "proposition": "The exact Muger center is trivial for the declared modular child."
+    },
+    {
+      "id": "exact_modular_identities",
+      "lane": "modular_enrichment",
+      "proposition": "The released exact S and T identities hold for the declared ribbon child."
+    },
+    {
+      "id": "complete_positive_parent_metric_witness",
+      "lane": "compatible_unitarity_enrichment",
+      "proposition": "A complete exact positive parent dagger or metric witness is supplied or constructed."
+    },
+    {
+      "id": "exact_child_compatible_unitarity",
+      "lane": "compatible_unitarity_enrichment",
+      "proposition": "The positive parent witness is exactly compatible with the declared pivotal, balanced, or ribbon child."
+    },
+    {
+      "id": "fresh_process_exact_replay",
+      "lane": "independent_replay",
+      "proposition": "A fresh process reconstructs every blocking local-verification conclusion from the frozen artifact."
+    },
+    {
+      "id": "replay_tool_and_environment_binding",
+      "lane": "independent_replay",
+      "proposition": "The replay binds exact tool versions, rules, code, and relevant environment semantics."
+    },
+    {
+      "id": "own_canon_candidate_centered_equivalence",
+      "lane": "candidate_novelty",
+      "proposition": "Every possible own-canon match is excluded by a proved invariant or decided under exact candidate-centered equivalence."
+    },
+    {
+      "id": "three_source_inventory_item_accounting",
+      "lane": "candidate_novelty",
+      "proposition": "Every record in each of the three pinned external source inventories is accounted for without source-to-source deduplication."
+    },
+    {
+      "id": "external_candidate_centered_equivalence",
+      "lane": "candidate_novelty",
+      "proposition": "Every possible external match is excluded by a proved invariant or decided under exact candidate-centered equivalence."
+    },
+    {
+      "id": "all_close_matches_resolved",
+      "lane": "candidate_novelty",
+      "proposition": "No close match remains unresolved in the frozen reference universe."
+    },
+    {
+      "id": "versioned_literature_scope_audit",
+      "lane": "candidate_novelty",
+      "proposition": "The literature search scope, date, methods, and dispositions are recorded without treating a search miss as a theorem."
+    },
+    {
+      "id": "symmetry_parameter_manifest_exhaustion",
+      "lane": "symmetry_family_coverage",
+      "proposition": "Every member of the declared root-data, level, global-form, and construction-operation manifest is replayed."
+    },
+    {
+      "id": "symmetry_constructor_totality",
+      "lane": "symmetry_family_coverage",
+      "proposition": "The exact constructor has a terminal disposition for every manifest member."
+    },
+    {
+      "id": "symmetry_output_exact_equivalence_merge",
+      "lane": "symmetry_family_coverage",
+      "proposition": "Every constructed output is merged under exact category equivalence without inheriting category-coordinate coverage."
+    },
+    {
+      "id": "finite_generator_cover_exhaustion",
+      "lane": "finite_window_census",
+      "proposition": "Every generator branch in the declared finite scientific window is replayed to a terminal scientific disposition."
+    },
+    {
+      "id": "exact_solution_family_exhaustion",
+      "lane": "finite_window_census",
+      "proposition": "Every completion in the declared finite proposition is constructed or covered by an exact certificate."
+    },
+    {
+      "id": "global_exactly_once_equivalence_quotient",
+      "lane": "finite_window_census",
+      "proposition": "All completed objects are partitioned exactly once under the released equivalence relation."
+    },
+    {
+      "id": "clean_blind_product_restart",
+      "lane": "blind_product_genesis",
+      "proposition": "The own-canon database is regenerated from a clean frozen snapshot without external-source proposal input."
+    },
+    {
+      "id": "guarded_product_item_accounting",
+      "lane": "blind_product_genesis",
+      "proposition": "The guarded writer accounts for every product input, output, residual, and identity edge exactly once."
+    },
+    {
+      "id": "three_source_lossless_product_validation",
+      "lane": "external_union_validation",
+      "proposition": "The frozen product is compared with every source-local record in all three pinned external inventories."
+    },
+    {
+      "id": "external_source_entity_resolution",
+      "lane": "external_union_validation",
+      "proposition": "Cross-source and source-to-product identities are resolved without dropping source-local records."
+    },
+    {
+      "id": "canonical_spine_and_migration_replay",
+      "lane": "external_union_validation",
+      "proposition": "Released identities, spine edges, migrations, and supersessions replay under the final rules."
+    }
+  ],
+  "presentation_profiles": [
+    {
+      "id": "scalar@v1",
+      "obligations": [
+        "scalar_exact_coordinate_indexing"
+      ]
+    },
+    {
+      "id": "multiplicity@v2",
+      "obligations": [
+        "matrix_exact_coordinate_indexing"
+      ]
+    }
+  ],
+  "categorical_profiles": [
+    {
+      "id": "fusion_category",
+      "parents": [],
+      "data_layers": [
+        "fusion_tensor_n",
+        "associator_f"
+      ],
+      "obligations": [
+        "complete_exact_n_f_presentation",
+        "exact_based_ring_axioms",
+        "exact_associator_block_invertibility",
+        "exact_pentagon",
+        "exact_rigidity"
+      ]
+    },
+    {
+      "id": "braided_fusion_category",
+      "parents": [
+        "fusion_category"
+      ],
+      "data_layers": [
+        "braiding_r"
+      ],
+      "obligations": [
+        "complete_exact_r_presentation",
+        "exact_hexagons",
+        "exact_muger_center"
+      ]
+    },
+    {
+      "id": "pivotal_fusion_category",
+      "parents": [
+        "fusion_category"
+      ],
+      "data_layers": [
+        "pivotal_j"
+      ],
+      "obligations": [
+        "complete_exact_pivotal_child",
+        "exact_pivotal_coherence"
+      ]
+    },
+    {
+      "id": "spherical_fusion_category",
+      "parents": [
+        "pivotal_fusion_category"
+      ],
+      "data_layers": [],
+      "obligations": [
+        "exact_spherical_trace_equality"
+      ]
+    },
+    {
+      "id": "balanced_braided_fusion_category",
+      "parents": [
+        "braided_fusion_category"
+      ],
+      "data_layers": [
+        "twist_theta"
+      ],
+      "obligations": [
+        "complete_exact_balanced_child",
+        "exact_balancing_coherence",
+        "exact_drinfeld_induced_pivotal_lineage"
+      ]
+    },
+    {
+      "id": "ribbon_fusion_category",
+      "parents": [
+        "balanced_braided_fusion_category"
+      ],
+      "data_layers": [],
+      "obligations": [
+        "exact_ribbon_dual_compatibility",
+        "exact_ribbon_spherical_agreement"
+      ]
+    },
+    {
+      "id": "modular_category",
+      "parents": [
+        "ribbon_fusion_category"
+      ],
+      "data_layers": [],
+      "obligations": [
+        "exact_braiding_nondegeneracy",
+        "exact_modular_identities"
+      ]
+    },
+    {
+      "id": "compatible_unitary_ribbon_category",
+      "parents": [
+        "ribbon_fusion_category"
+      ],
+      "data_layers": [
+        "positive_dagger_metric"
+      ],
+      "obligations": [
+        "complete_positive_parent_metric_witness",
+        "exact_child_compatible_unitarity"
+      ]
+    }
+  ],
+  "claim_scopes": [
+    {
+      "id": "object_existence",
+      "parents": [],
+      "obligations": [
+        "candidate_bytes_content_bound",
+        "strict_exact_input_parsing",
+        "code_ruleset_profile_bound",
+        "source_blind_candidate_freeze",
+        "no_product_writer_authority",
+        "fresh_process_exact_replay",
+        "replay_tool_and_environment_binding"
+      ],
+      "required_completeness_dimensions": [
+        "object_coordinate_closure"
+      ]
+    },
+    {
+      "id": "reference_scoped_novelty",
+      "parents": [
+        "object_existence"
+      ],
+      "obligations": [
+        "own_canon_candidate_centered_equivalence",
+        "three_source_inventory_item_accounting",
+        "external_candidate_centered_equivalence",
+        "all_close_matches_resolved",
+        "versioned_literature_scope_audit"
+      ],
+      "required_completeness_dimensions": [
+        "candidate_reference_universe_disposition"
+      ]
+    },
+    {
+      "id": "symmetry_family_coverage",
+      "parents": [
+        "object_existence"
+      ],
+      "obligations": [
+        "symmetry_parameter_manifest_exhaustion",
+        "symmetry_constructor_totality",
+        "symmetry_output_exact_equivalence_merge"
+      ],
+      "required_completeness_dimensions": [
+        "coverage_manifest_exhaustion",
+        "global_equivalence_quotient_exhaustion"
+      ]
+    },
+    {
+      "id": "finite_window_census",
+      "parents": [
+        "object_existence"
+      ],
+      "obligations": [
+        "finite_generator_cover_exhaustion",
+        "exact_solution_family_exhaustion",
+        "global_exactly_once_equivalence_quotient"
+      ],
+      "required_completeness_dimensions": [
+        "solution_family_exhaustion",
+        "global_equivalence_quotient_exhaustion",
+        "coverage_manifest_exhaustion"
+      ]
+    },
+    {
+      "id": "product_genesis",
+      "parents": [
+        "finite_window_census"
+      ],
+      "obligations": [
+        "clean_blind_product_restart",
+        "guarded_product_item_accounting",
+        "three_source_lossless_product_validation",
+        "external_source_entity_resolution",
+        "canonical_spine_and_migration_replay"
+      ],
+      "required_completeness_dimensions": [
+        "candidate_reference_universe_disposition",
+        "product_item_accounting"
+      ]
+    }
+  ],
+  "discovery_campaign_allowed_claims": [
+    "object_existence",
+    "reference_scoped_novelty"
+  ]
+}

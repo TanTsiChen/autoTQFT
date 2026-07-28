@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "discovery-obligation-plan@v1",
+  "title": "autoTQFT claim-calibrated discovery obligation plan",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry",
+    "presentation_profile",
+    "blocking_profile",
+    "blocking_claims",
+    "optional_enrichment_profiles",
+    "blocking_lanes",
+    "nonblocking_enrichment_lanes",
+    "completeness_dimensions",
+    "forbidden_inferences"
+  ],
+  "properties": {
+    "schema": {
+      "const": "discovery-obligation-plan@v1"
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "schema",
+        "file_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "const": "discovery-claim-registry@v1"
+        },
+        "file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "presentation_profile": {
+      "enum": [
+        "scalar@v1",
+        "multiplicity@v2"
+      ]
+    },
+    "blocking_profile": {
+      "$ref": "#/$defs/id"
+    },
+    "blocking_claims": {
+      "$ref": "#/$defs/idArrayNonempty"
+    },
+    "optional_enrichment_profiles": {
+      "$ref": "#/$defs/idArray"
+    },
+    "blocking_lanes": {
+      "$ref": "#/$defs/laneArray"
+    },
+    "nonblocking_enrichment_lanes": {
+      "$ref": "#/$defs/laneArray"
+    },
+    "completeness_dimensions": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "disposition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "disposition": {
+            "enum": [
+              "required_for_blocking_claim",
+              "retained_outside_selected_claim"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "forbidden_inferences": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "idArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "idArrayNonempty": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "laneArray": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "obligations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "obligations": {
+            "$ref": "#/$defs/idArrayNonempty"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

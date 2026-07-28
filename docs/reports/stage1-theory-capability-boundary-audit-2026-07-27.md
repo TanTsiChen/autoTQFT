@@ -6,6 +6,13 @@ tracked in the task ledger
 **Scope:** the shared solver--verifier--agent path used to discover and admit a
 previously uncatalogued category
 
+**Claim-lane amendment:** ADR 0024 corrects an over-broad use of
+"candidate-triggered" in the initial audit. A capability is blocking only when
+it is a necessary proof obligation of the selected versioned claim. Incidental
+data presence, multiplicity, or implementation reach does not request solver
+exhaustion, a global quotient, or a stronger profile. The corrected
+claim/profile DAG and machine planning registry are normative below.
+
 ## 1. Decision boundary
 
 The current discovery milestone is intentionally lower than the long-term
@@ -38,7 +45,7 @@ five questions:
 
 1. What exact proposition does it currently prove?
 2. Is that proposition needed for every discovery candidate or only for a
-   candidate that triggers its profile?
+   selected claim whose exact profile requires it?
 3. Can the stronger implementation reject a valid lower-profile candidate,
    force unrelated global work, couple discovery to unfinished genesis state,
    or leak external information into proposal generation?
@@ -46,26 +53,27 @@ five questions:
    semantics?
 5. Which later census or genesis claim still consumes it?
 
-The permitted responses are **reuse**, **candidate-trigger**, **separate**, or
-**preserve for later**. Deletion, semantic narrowing, and bypass of a
-candidate-required check are not permitted responses.
+The permitted responses are **reuse for the blocking claim**, **optional
+enrichment**, **separate claim lane**, or **preserve for later**. Deletion,
+semantic narrowing, and bypass of a claim-required check are not permitted
+responses.
 
 ## 3. Findings
 
 | Component | Current stronger proposition and authority | Stage-1 interaction | Boundary decision |
 |---|---|---|---|
-| Exact local verifier (`prototype/jl/src/Verify.jl`) | Checks a supplied based ring, fusion category, braiding, modular profile, and explicitly invoked refinements exactly. It does not itself enumerate all categories. | This is the light, authoritative candidate check. The refinement and compatible-unitary functions are explicit calls rather than unconditional lower-profile gates. | **Reuse.** Freeze its profile/version during a campaign. Invoke only the candidate's declared profile; never reinterpret a lower-profile classification as rejection. |
+| Exact local verifier (`prototype/jl/src/Verify.jl`) | Checks a supplied based ring, fusion category, braiding, modular profile, and explicitly invoked refinements exactly. It does not itself enumerate all categories. | This is the authoritative local candidate check. Its cost is not uniformly light, especially for large fields and multiplicity blocks, so stronger profile branches must be explicit rather than unconditional. | **Reuse through the ADR-0024 profile DAG.** Freeze its profile/version during a campaign. Invoke every obligation of the blocking profile and only explicitly requested stronger branches; never reinterpret a stronger-branch failure as rejection of a proved lower profile. |
 | Supplied-full-data path (`prototype/jl/ring_runner.jl`) | A supplied scalar `(N,F,R)` object takes the verify-only path and can return `OK` only when global completeness flags are off. It grants no all-solutions claim. | Suitable for exact replay of a full scalar candidate, but not for product ingestion or refinement authority. | **Reuse with no-ingest authority.** Bind the complete input bytes and exact environment in a discovery artifact. |
 | N-only production solve path (`prototype/jl/ring_runner.jl`) | Even with global coverage flags off, the ordinary path continues through main-slice R4 counting, the scalar Aut(N)-by-gauge quotient, all extracted hexagon solutions, and hexagon completeness. Its NOCAT audit mode can stop at one positive F witness, but that artifact is semantically a counterexample to a named NOCAT claim. | Unconditionally using this path would make first-positive discovery pay for unrelated census work. Reusing the NOCAT label would conflate propositions. | **Separate.** Add a generic positive-witness route that stops only after a complete exact candidate for its declared profile is independently checked. It may issue no negative or completeness claim. Preserve the full production path unchanged and add differential controls on shared positive outputs. |
 | Blind product manifest and launcher (`prototype/production_specs.py`, `prototype/ops.py`) | `production-campaign@v2` binds a complete own-canon rank window, all global completeness settings, every theory-boundary entry, a clean Git snapshot, no-ingest staging, and source blindness. `ops launch production` always requires autonomous authority. | Its genesis blockers would incorrectly block first discovery, and its fixed N-only target set cannot carry arbitrary rank/symmetry/AI candidates. Relaxing it would weaken the final DB contract. | **Preserve for census/genesis.** Introduce a distinct `discovery-campaign@v1`; do not weaken or overload `production-campaign@v2`. |
-| Theory-boundary phase gate (`prototype/theory_boundary_gate.py`) | Has only `blind_product_generation` and `genesis_release`; every relevant open registry entry blocks those broad claims. | It has no candidate-profile disposition and therefore cannot distinguish required, candidate-triggered, and outside-claim retained gaps. | **Separate.** A discovery manifest must account for every registered boundary under claim-specific dispositions without treating outside-claim gaps as solved. |
+| Theory-boundary phase gate (`prototype/theory_boundary_gate.py`) | Has only `blind_product_generation` and `genesis_release`; every relevant open registry entry blocks those broad claims. | It has no candidate-profile disposition and therefore cannot distinguish claim-required, optional-enrichment, and outside-claim retained gaps. | **Separate.** A discovery manifest must account for every registered boundary under claim-specific dispositions without treating outside-claim gaps as solved. |
 | Main-agent control (`harness/system/agent_system.py` and the generated main-agent prompt) | Selects only registered existing actions and preserves deterministic adjudication. Current kinds cover lattice proposal, audits, algorithm proposal, and campaign verbs. The current prompt prioritizes mandatory coverage over optional exploration, which is coherent for its present task inventory. | There is no generic theory-candidate kind or candidate-admission contract, so `T-DISCOVERY` is not yet autonomously executable. Generic `proposal_only` source mode also does not by itself prove source-blind theory generation. If discovery actions were added without a claim-gated scheduling field and prompt update, the old global-coverage preference could recreate census as a de facto discovery prerequisite. | **Extend without changing authority.** Add a registered untrusted theory-proposal envelope and deterministic discovery-campaign/admission verbs. Expose each action's claim gate and order mandatory obligations within the selected claim, rather than treating every retained global obligation as discovery-critical. The main agent may select proposals but cannot mint verdicts or writers. |
 | External-source firewall | Product specs and ops scrub seven variables. Before this audit, environment checking and main-agent eligibility checked only six and omitted `AUTOTQFT_EXTERNAL_DB_ROOT`. No current source consumer reads that helper directly, and final production launch already scrubbed it, so prior scientific results are not invalidated. The control state could nevertheless over-report blind eligibility. | A discovery proposal must be frozen with all seven variables absent. Novelty analysis must occur only after the proposal bytes are frozen and in a separately typed external-validation phase. | **Fixed and strengthen.** The environment checker and main-agent state now cover the seventh variable. Add mutation tests to the discovery contract. |
 | Category-coordinate L0 durable exhaustion | The local proposal records immutable subtrees, resume state, accepted-leaf digests, and full-cover replay; a finite operational stop produces only a partial checkpoint. | Accepted based rings from partial exploratory subtrees may seed candidate solving, but the partial campaign cannot contribute an exhaustion claim. | **Reuse as proposal source.** Keep exploration provenance separate from released L0 cover evidence. Clean ranks-1--7 replay and full rank-8/9 exhaustion remain census work. |
 | Symmetry-coordinate A1 S0 pilot | Produces exact `N/S/theta` and family lineage with an external-source firewall. It explicitly lacks `F/R` and is product-ineligible. | The rejection of partial data is correct and must remain. Completing exact q-6j `F/R` makes this lane category-producing; broader family coverage is separate. | **Candidate producer after S1.** Preserve S0, complete independently replayed `F/R`, then expand root data and operations without claiming global categorical completeness. |
-| Scalar exact equivalence and global quotient | The Julia scalar quotient classifies a complete supplied set using exact gauge-character invariants and all based-ring automorphisms. The legacy pairwise Python path proves equality only by a positive witness; failure to find one is explicitly indeterminate. | Novelty needs a candidate-centered exact decision. Non-isomorphic based rings or a proved separating invariant can establish distinctness cheaply; close same-ring matches require a complete scalar orbit decision. Running the whole catalogue quotient for every candidate is unnecessary. | **Add a candidate-specific adapter.** Reuse the exact scalar invariants/actions, return `INDETERMINATE` on unsupported cases, and trigger global work only when the candidate claim requires it. Never infer non-equivalence from a missing witness. |
-| Multiplicity scheme and `equivalence@v2` staging | The fixed-`N` matrix scheme preserves all coordinates/equations and positive full-GL membership witnesses. The general quotient, negative orbit decision, and matrix F/R solver remain open. | It is isolated from the scalar production runner, which honestly returns `UNSUPPORTED` for `N>1`. A multiplicity-bearing candidate would immediately trigger these unresolved capabilities. | **Preserve and candidate-trigger.** Do not make multiplicity closure a universal first-discovery prerequisite and do not admit a multiplicity candidate until its exact solver/equivalence case closes. |
-| Pivotal, balanced/ribbon, and compatible-unitary staging | Exact proposal checkers and scalar lineage/quotient artifacts exist, but released profiles, complete metric existence, direct atomic evidence, product wiring, and multiplicity extension remain open. | These functions are not forced by the bare fusion or braided verifier. They become mandatory only for a candidate carrying the corresponding stronger claim. | **Preserve and candidate-trigger.** Keep them off unrelated hot paths; retain every exhaustive child obligation for the catalogue. |
+| Scalar exact equivalence and global quotient | The Julia scalar quotient classifies a complete supplied set using exact gauge-character invariants and all based-ring automorphisms. The legacy pairwise Python path proves equality only by a positive witness; failure to find one is explicitly indeterminate. | Novelty needs a candidate-centered exact decision. Non-isomorphic based rings or a proved separating invariant can establish distinctness cheaply; close same-ring matches require a complete scalar orbit decision. Running the whole catalogue quotient for every candidate is unnecessary. | **Add a candidate-specific adapter.** Reuse the exact scalar invariants/actions and return `INDETERMINATE` on unsupported cases. Invoke the candidate-centered orbit decision only for possible matches; retain the global quotient for census. Never infer non-equivalence from a missing witness. |
+| Multiplicity scheme and `equivalence@v2` staging | The fixed-`N` matrix scheme preserves all coordinates/equations and positive full-GL membership witnesses. The general quotient, negative orbit decision, and matrix F/R solver remain open. | A supplied complete exact multiplicity presentation can establish one fusion or braided object through the matrix verifier without a general solver or global quotient. A possible same-ring novelty match still needs an exact candidate-specific matrix-equivalence decision; an unsupported decision leaves novelty unresolved. | **Split local validity from search and quotient.** Select matrix coordinate verification for `multiplicity@v2`. Preserve the general solver and `equivalence@v2` for census/genesis, invoking only the needed candidate-centered equivalence case for novelty. |
+| Pivotal, balanced/ribbon, and compatible-unitary staging | Exact proposal checkers and scalar lineage/quotient artifacts exist, but released profiles, complete metric existence, direct atomic evidence, product wiring, and multiplicity extension remain open. | These functions are not forced by the bare fusion or braided verifier. They become mandatory only for the corresponding selected stronger profile; extra supplied data may instead be retained or checked as nonblocking enrichment. | **Preserve and compile by profile branch.** Keep them off unrelated hot paths; a stronger-branch failure cannot erase the exact lower-profile result, and every exhaustive child obligation remains for the catalogue. |
 | Collision-safe identity and normalized-record staging | The accepted successor design has proposal-only exact identities, all-root mechanics, and normalized immutable edges. It deliberately has no product authority and has not reminted the current KB. | A discovery artifact needs a collision-safe content identity and complete canonical payload, but it must not wait for the whole-repository remint or pretend to be a product spine. | **Reuse only at proposal authority.** Bind candidate bytes and full IDs locally; keep product persistence, released registries, migration, and remint in genesis. |
 | External inventories and object mapping | Three-source content pins and the finite Kac source capture exist. Lossless online inventories, every-block replay, full source-to-source entity resolution, and v2 mismatch adjudication remain incomplete. | Candidate novelty needs a lossless candidate-centered comparison against every source record, but it does not need every external record to be deduplicated against every other external record. | **Split candidate comparison from full mapping.** Build a versioned novelty dossier over complete source-local inventories and relevant literature; preserve full entity resolution for final validation. |
 | Global braided campaign, spine, KB migration, and clean genesis | These mechanisms support exhaustive parent/child accounting, exactly-once catalogue identity, full external validation, and the final blind DB. | They would over-block the first discovery if treated as universal admission checks. The stale historical R-spines also cannot be used as candidate novelty evidence. | **Preserve for census/genesis.** For a candidate, use corrected exact pairwise/close-set evidence; remint the full spine only after the successor rules release. |
@@ -75,12 +83,22 @@ candidate-required check are not permitted responses.
 
 ### A. Launch and admission boundary — must close before an autonomous run
 
-1. **Release `discovery-campaign@v1`.** It must bind the Git snapshot,
+ADR 0024 and `prototype/discovery_claim_registry.json` freeze the
+planning-only claim/profile DAG, separate blocking from optional-enrichment
+lanes, and reject census/genesis escalation inside a discovery plan. The
+generic `theory-candidate@v1` and candidate-scoped
+`discovery-campaign@v1` now bind exact proposal bytes, clean code and rules,
+all 49 non-retired theory-boundary entries, the two-phase source firewall, and
+a scrub of all 73 ambient scientific controls before lane-specific controls
+are installed. They have no verdict, ingest, or writer authority; solver
+results, admission, and novelty evidence remain separate dependent artifacts.
+
+1. **Released contract: `discovery-campaign@v1`.** It binds the Git snapshot,
    ruleset, allowed proposal profiles, complete candidate bytes, operational
    environment, all seven source-firewall variables, and claim-specific
    dispositions for every theory-boundary registry entry. It is always
    no-ingest and cannot call a product writer.
-2. **Release a generic theory-candidate envelope.** It must accept candidates
+2. **Released contract: generic theory-candidate envelope.** It accepts candidates
    from category-coordinate, symmetry-coordinate, deterministic constructor,
    main-agent, or experimental worker origins without changing their evidence
    bar. Partial data, exact full data, generated programs, and retained
@@ -99,7 +117,7 @@ candidate-required check are not permitted responses.
    action can invent a verifier, equivalence rule, writer, or scientific
    verdict.
 5. **Release candidate admission and replay.** Admission must reconstruct the
-   complete coordinate universe for the claimed profile, replay every exact
+   one-presentation object-coordinate closure for the claimed profile, replay every exact
    axiom, bind exact tool/ruleset provenance, reject duplicate JSON keys and
    partial payloads, and reproduce canonical bytes in a fresh process. Public
    release also closes the tool-version/provenance requirement in `AUD-2` for
@@ -141,8 +159,9 @@ For every positive proposal:
    authority;
 4. compare against the own canon using exact candidate-specific equivalence;
 5. run the three-source and literature novelty dossier;
-6. trigger braided, refinement/unitary, multiplicity, or hard equivalence work
-   only when the candidate requires it; and
+6. compile braided, refinement/unitary, matrix-coordinate, or hard-equivalence
+   work only when the selected claim requires it; retain optional stronger
+   data without inference or run it in a separate nonblocking lane; and
 7. reproduce the admitted artifact and dossier in a clean independent replay.
 
 Any failed or incomplete step returns `UNRESOLVED`, never a weaker scientific
@@ -176,8 +195,8 @@ The following remain active scientific obligations for their stronger claims:
   experiments.
 
 These tasks may continue when scientifically useful. They are not deleted,
-and none may silently re-enter the Stage-1 hot path unless a candidate or its
-declared claim triggers it.
+and none may silently re-enter the Stage-1 hot path unless the selected
+versioned claim requires its proposition.
 
 ## 5. Audit conclusion
 

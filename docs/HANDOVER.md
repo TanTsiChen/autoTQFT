@@ -413,31 +413,40 @@ below remains required for the stronger catalogue claim.
 The immediate order is: run category-coordinate candidate exploration in
 already supported exact profiles without making an exhaustion claim; complete
 the symmetry-coordinate lane's first full exact `F/R` constructor; send every
-positive through the frozen verifier; trigger matrix-gauge, braided,
-refinement/unitary, or external-object work only when the candidate's profile
-requires it; and accept nothing until clean replay and the scoped novelty
+positive through the frozen verifier; compile matrix-coordinate, braided,
+refinement/unitary, or external-object work only when the selected profile and
+claim require it; and accept nothing until clean replay and the scoped novelty
 dossier close. `T-DISCOVERY` owns that campaign. The complete task-by-task
 classification is ROADMAP §5.1. The detailed bullets below preserve the
-candidate-triggered, census, genesis, and maintenance obligations and must not
-be read as universal discovery blockers.
+claim-required, census, genesis, and maintenance obligations and must not be
+read as universal discovery blockers. ADR 0024 fixes the trigger: the selected
+proposition, not incidental data presence or implementation reach, compiles the
+blocking lane.
 
-`T-DISCOVERY` is intentionally blocked until `T-DISC-CONTRACT`,
-`T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` close. They respectively
-own the no-ingest campaign/candidate envelope, a generic first-positive exact
-solver route, guarded main-agent theory actions, and candidate-centered exact
-equivalence plus the three-source/literature novelty dossier. `T-SYM` and
-exploratory `T-46` work may produce proposals in parallel without an
-exhaustion claim.
+`T-DISC-CONTRACT` is closed. `T-DISCOVERY` is intentionally blocked on the
+three remaining tasks: `T-DISC-POSITIVE`, `T-DISC-AGENT`, and
+`T-DISC-NOVELTY`. They respectively own a generic first-positive exact solver
+route, guarded main-agent theory actions, and candidate-centered exact
+equivalence plus the three-source/literature novelty dossier. These three may
+proceed in parallel. `T-SYM` and exploratory `T-46` work may also produce
+proposals without an exhaustion claim.
+
+Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
+`discovery-claim-registry@v1`, generic `theory-candidate@v1`, 49-entry
+claim-specific boundary disposition, and no-ingest
+`discovery-campaign@v1` are implemented with adversarial non-escalation tests.
+They do not issue a verdict. Solver output, runtime admission/replay, the
+novelty dossier, and main-agent actions belong to the three dependent tasks.
 
 Do not delete machinery merely because it computes or certifies more than the
 current milestone requires. `T-CAP-REUSE-AUDIT` inventories those stronger
 capabilities and records their precise proposition, assurance, generality
 boundary, future consumer, regressions, and adverse interaction with Stage-1
-discovery. Audit a component before admitting a candidate that uses it;
+discovery. Audit a component before a selected claim relies on it;
 otherwise retain it for later census/genesis work without forcing it onto the
 first-discovery critical path. If it over-strengthens admission or triggers
 unrelated global work, split the route with exact differential tests rather
-than deleting the stronger capability or bypassing a candidate-required check.
+than deleting the stronger capability or bypassing a claim-required check.
 
 - Close multiplicity-free braiding: the exact Laurent-character route has
   closed all 18 historical raw-count timeouts (seven Smith-index systems,

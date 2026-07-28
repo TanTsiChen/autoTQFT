@@ -37,6 +37,12 @@ search is not part of the current implementation.
   family construction are both required production lanes. Their global-window
   and family-manifest coverage claims remain distinct and merge only through
   exact equivalence.
+- One released verifier semantics serves multiple claim-calibrated execution
+  lanes. A supplied object's declared profile selects its exact local checks;
+  candidate novelty, finite-window or family census, and product genesis add
+  separate obligations. Merely supplying multiplicity or optional stronger
+  data does not request solver exhaustion or a global quotient. See
+  [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md).
 - Exact mathematical claims require exact, replayable verification. Lean 4 is
   the intended highest assurance layer; symbolic packages may help construct
   witnesses but do not gain authority merely by producing them.

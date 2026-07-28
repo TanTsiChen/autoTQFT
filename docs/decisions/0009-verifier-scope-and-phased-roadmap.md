@@ -5,7 +5,9 @@ The P0–P4 phase plan is superseded as stage map by `docs/ROADMAP.md`; D2's
 unitary-v1 framing was first superseded by ADR 0011 (classifier), and its
 pseudo-unitarity/UMTC criterion is superseded by
 [ADR 0017](0017-categorical-profile-separation-and-restart-semantics.md).
-D1/D3–D6 stand.
+D1/D3–D6 stand. ADR 0024 clarifies D1's execution semantics: one verifier
+authority compiles multiple claim-calibrated lanes; an invocation need not run
+R2–R5 obligations belonging to a different proposition.
 **Date:** 2026-07-18
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (boundary), [0006](0006-verification-engine.md) (verification engine), [0007](0007-discovery-engine.md) (discovery engine), [0008](0008-layered-search-tooling-assurance.md) (layered search; the four decisions)
 

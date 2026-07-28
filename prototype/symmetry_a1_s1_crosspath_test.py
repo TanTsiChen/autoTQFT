@@ -3,6 +3,8 @@
 import copy
 import os
 
+import jsonschema
+
 import canonical_identity as CI
 import db_schema
 import kb_identity_v2 as K2
@@ -12,7 +14,7 @@ import symmetry_a1_s1_crosspath as CROSSPATH
 def rejects(function, label, contains=None):
     try:
         function()
-    except ValueError as exc:
+    except (ValueError, jsonschema.ValidationError) as exc:
         if contains is not None:
             assert contains in str(exc), (label, exc)
         return
@@ -100,14 +102,14 @@ def main():
         lambda: CROSSPATH._validate_strict_result(
             weakened_f, spec, run["code_snapshot"]),
         "global F completeness removed",
-        "strict global F/R authority")
+        "overall F completeness")
     weakened_braided = copy.deepcopy(result)
     weakened_braided["braided_completeness"]["certified"] = False
     rejects(
         lambda: CROSSPATH._validate_strict_result(
             weakened_braided, spec, run["code_snapshot"]),
         "global braided completeness removed",
-        "strict global F/R authority")
+        "global braided completeness")
     wrong_snapshot = copy.deepcopy(result)
     wrong_snapshot["source"]["git_sha"] = "0" * 40
     rejects(

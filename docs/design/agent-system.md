@@ -16,6 +16,16 @@ by the main agent or a specialized subagent remains experimental. The
 controlling design is
 `agentic-theory-control-and-proposal-experiments.md`.
 
+**Discovery-action correction and closure (2026-07-27):** the registry now
+also contains three zero-LLM mechanical kinds for a frozen
+`discovery-campaign@v1`: first-positive proposal, fresh candidate replay, and
+local admission check. Eligibility and pre/post execution rebind the exact
+claim plan, candidate bytes, clean committed repository snapshot, source and
+scientific-control firewalls, runtime-attestation contract, and item
+accounting. An action named “admission” runs only the registered exact
+validator/replayer; neither the main agent nor the action label issues a
+scientific admission verdict.
+
 ## The loop
 
 ```
@@ -111,7 +121,7 @@ The commit verb does not generate or edit scientific data: a committed writer
 must already have produced the exact bytes, and a strict whole-set validation
 must content-bind them first.
 
-## Task kinds (registry as of increment 4)
+## Task kinds (current registry)
 
 | kind | profile | executor | adjudicator | destination | attempts |
 |---|---|---|---|---|---|
@@ -125,6 +135,9 @@ must content-bind them first.
 | wall-digest | orchestrator | verb (zero LLM) | `wall_digest.digest` over current run-summary residuals; quarantine is append-only evidence, not current-state authority | `proposals/ops/` | 2 |
 | knife-trial | orchestrator | verb (zero LLM) | allowlisted `exact-route-invariance@v1` twin gate: known-good reproduction, exact replay, fail-closed negatives | `proposals/ops/` | 2 |
 | harvest-commit | orchestrator | verb (zero LLM) | strict ACCEPT manifest + exact staged-set machine attestation + native hooks; local commit only | `proposals/ops/` | 2 |
+| discovery-theory-proposal | orchestrator | verb (zero LLM) | frozen first-positive adapter; only exact positives escape, every miss remains unresolved | `proposals/ops/` | 2 |
+| discovery-candidate-replay | orchestrator | verb (zero LLM) | independent fresh-process replay of the bound positive presentation | `proposals/ops/` | 2 |
+| discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a

@@ -43,6 +43,20 @@ read the omitted helper directly and the final production launcher already
 scrubbed it, so the finding changes control assurance, not an existing
 scientific result.
 
+The subsequent parallel implementation wave also resolves the two adverse
+couplings above: first-positive search is now a distinct candidate-scoped
+route, and discovery scheduling carries an exact claim gate. Cross-audit found
+and corrected further identity hazards before closure: a claimed complete
+presentation may not be solver-replaced, terminal replay must rerun the exact
+verifier rather than trust self-hashed structure, and scientific subprocesses
+consume private snapshots of the bytes whose digests were recorded. These are
+mechanism corrections only; no prior discovery result existed to revise.
+The unified boundary gate then caught the new
+`--operational-timeout-seconds` option before closure. It is now classified in
+the existing operational-stop entry: absence disables it, a positive value is
+host control only, and expiration remains `UNRESOLVED` with no scientific
+force.
+
 Final environment-dependent replay exposed and closed one additional contract
 drift: the Julia F-quotient replayer emitted a true
 `complete_f_key_universe` check that the Python `ring_result@v2` schema had not
@@ -133,30 +147,36 @@ dependency order, with current state, is:
    origins, exact candidate bytes, the seven-variable source firewall, and
    claim-specific boundary dispositions. Keep the path no-ingest and preserve
    `production-campaign@v2` unchanged.
-2. **Close the three remaining contract-dependent implementation gaps.** Add the
-   generic first-positive exact solver route (`T-DISC-POSITIVE`), claim-gated
-   main-agent proposal/replay/admission actions (`T-DISC-AGENT`), and
-   candidate-centered exact equivalence plus `novelty-dossier@v1`
-   (`T-DISC-NOVELTY`). These may proceed in parallel after the shared contract
-   freezes.
-3. **Run both candidate coordinates.** Category-coordinate partial subtrees
+2. **The three contract-dependent implementation gaps are closed.** The
+   generic first-positive route (`T-DISC-POSITIVE`), claim-gated main-agent
+   proposal/replay/admission actions (`T-DISC-AGENT`), and candidate-centered
+   exact equivalence plus fail-closed `novelty-dossier@v1`
+   (`T-DISC-NOVELTY`) now have adversarial controls. No candidate or novelty
+   verdict was emitted by implementing them.
+3. **Close the reference-evidence mechanism.** `T-DISC-REFS` must release
+   complete replayed inventories for the own canon and all three external
+   sources, separately authenticate every raw-record-to-comparison-
+   presentation mapping, and replay the versioned literature query and result
+   accounting. This is candidate reference closure, not external-DB repair or
+   full source-to-source entity resolution.
+4. **Run both candidate coordinates.** Category-coordinate partial subtrees
    may propose based rings without an exhaustion claim. The symmetry lane must
    complete an independently replayed exact q-6j `F/R` constructor before it
    can propose complete categories. Either lane may provide the first accepted
    object; neither is removed from the program.
-4. **Close each candidate at exactly its declared profile.** Freeze candidate
+5. **Close each candidate at exactly its declared profile.** Freeze candidate
    bytes, prove one-presentation object-coordinate closure, verify every exact
    axiom, mint a proposal-authority collision-safe identity, and compile only
    the local-profile and candidate-specific obligations required by the
    selected claim. Optional stronger data remain bound and may enter a
    separate nonblocking enrichment lane; they do not request solver
    exhaustion or a global quotient.
-5. **Establish scoped novelty and independent replay.** Compare exactly with
+6. **Establish scoped novelty and independent replay.** Compare exactly with
    the own canon and every possible match in all records of the three pinned
    source inventories, audit the relevant literature, leave any close
    unresolved match unresolved, and reproduce the candidate and dossier in a
    fresh process.
-6. **Close `T-DISCOVERY` only on a positive.** The artifact remains outside the
+7. **Close `T-DISCOVERY` only on a positive.** The artifact remains outside the
    canonical product DB until genesis and carries no high-rank, finite-window,
    family-cover, or source-union completeness claim.
 
@@ -169,11 +189,12 @@ mismatch dossiers; successor identity/profile release and remint; typed
 characterization and construction lineage; blind product regeneration; final
 clean-room validation; and genesis.
 
-At this follow-up checkpoint the ledger contains 47 tasks and 24 open tasks.
-`T-BRAID-COMP` and `T-SYM` are in progress. `T-DISCOVERY` remains explicitly
-blocked until `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` close;
-the shared `T-DISC-CONTRACT` prerequisite is done. Exploratory candidate
-production may proceed without an exhaustion claim.
+At this follow-up checkpoint the generic discovery launch path is ready for a
+new clean committed campaign. `T-DISCOVERY` may begin exploratory candidate
+production without an exhaustion claim, while final novelty admission remains
+open on `T-DISC-REFS` and any exact capability required by the selected
+candidate. `T-BRAID-COMP` and `T-SYM` remain independent active scientific
+work; full census and genesis obligations remain unchanged.
 
 ## Corpus and outbound checks
 

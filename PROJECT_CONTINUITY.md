@@ -116,6 +116,15 @@ equivalence against the versioned known-reference universe and a documented
 literature/novelty audit. A complete candidate is not a complete search window,
 and an external-database absence is not a novelty proof.
 
+The generic Stage-I mechanism now exists, but no discovery conclusion follows
+from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, first-positive
+exact verification, fresh replay, candidate-centered pair disposition, the
+fail-closed novelty dossier, and claim-gated main-agent actions are launch
+infrastructure. Reference closure still needs independent replayers for the
+own canon, all three source-local external inventories, and the versioned
+literature result set. Universe enumeration and each raw-record/citation-to-
+comparison-presentation mapping are separate proofs; novelty requires both.
+
 Do not require global rank, multiplicity, family, braided-child, or database
 exhaustion before testing such a candidate unless its own data or equivalence
 case actually invokes that capability. Once invoked, the capability is a hard

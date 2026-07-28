@@ -544,18 +544,19 @@ universal prerequisite or to make the later component disappear.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
-| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign, currently blocked on the three remaining launch/admission tasks: `T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY`. It closes on complete exact candidate data at the claimed profile, independent replay, candidate-specific equivalence, a versioned novelty dossier, and clean reproduction. No exhaustive-window claim is implied. |
-| `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 49-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. Runtime solver/admission actions are owned by the three remaining dependent tasks. |
-| `T-DISC-POSITIVE` | Discovery launch | Add a first-positive exact solver route whose misses are unresolved and which makes no negative or exhaustion claim; preserve and differentially test the stronger all-completions route. |
-| `T-DISC-AGENT` | Discovery launch | Add registered main-agent theory-proposal and deterministic replay/admission actions without granting the agent verifier or writer authority. Carry claim-gate metadata into eligibility and scheduling so the existing global-coverage preference cannot make retained census/genesis work a de facto discovery prerequisite. |
-| `T-DISC-NOVELTY` | Discovery admission | Release candidate-specific exact equivalence plus the three-source/literature `novelty-dossier@v1`; unresolved close matches block novelty. |
+| `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign. The generic launch path is implemented and may begin from a new clean committed campaign; final admission still requires one actual positive, independent replay, exact candidate-specific equivalence, and reference closure under `T-DISC-REFS`. No exhaustive-window claim is implied. |
+| `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 49-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. |
+| `T-DISC-POSITIVE` | Discovery launch (done) | The candidate-scoped exact route accepts a complete claimed presentation only byte-for-byte after direct verification and may complete only a payload declared as partial constraints. Every miss or operational stop is unresolved; no negative, exhaustion, quotient, novelty, ingest, or writer claim is emitted. The stronger all-completions route remains unchanged. |
+| `T-DISC-AGENT` | Discovery launch (done) | Registered proposal, replay, and local admission-check actions carry the exact claim gate and frozen repository state through the deterministic kernel. The main agent nominates only; it cannot create a verifier, equivalence rule, verdict, or writer action. |
+| `T-DISC-NOVELTY` | Discovery admission infrastructure (done) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require fresh exact replay. The dossier has no released reference-universe or record-mapping replayers, so it currently fails closed rather than asserting novelty. |
+| `T-DISC-REFS` | Discovery admission | Release lossless, source-local inventories and replayers for our own canon, AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac, plus a versioned literature query/result replayer. Universe completeness and per-record raw-source/citation-to-exact-presentation authentication are separate propositions. One authenticated exact match may establish a scoped known match; novelty requires all five universes closed, every mapping authenticated, and every candidate comparison exactly distinct. Register the final dossier/reference action against a clean committed snapshot; a standalone manifest or hash-only development artifact has no admission authority. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
 | `T-SYM` | Discovery + Census | Complete an exact independently replayed `A1 q`-`6j F/R` constructor so the symmetry lane can emit categories. Broader root-data/level/operation manifest coverage is a later family census. |
 | `T-46` | Discovery + Census | Rank-8/9 subtrees may propose candidates immediately with explicit incomplete coverage. Clean ranks-1--7 replay and a complete rank-8/9 cover are required only for the corresponding census claim. |
 | `T-BRAID-COMP` | Claim-required + Census + Genesis | A braided claim needs the exact local hexagons and structural classification; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
 | `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
 | `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. Exhaustive refinement-child enumeration and released product profiles remain later global obligations. |
-| `T-EXT-OBJECT` | Claim-required + Genesis | Reference-scoped novelty requires comparing the frozen candidate losslessly against every record in all three pinned sources and relevant literature; full source-to-source entity resolution remains a genesis validation obligation. |
+| `T-EXT-OBJECT` | Genesis | Complete source-to-source entity resolution, cross-source joins, and full external product validation remain genesis obligations. `T-DISC-REFS` owns the narrower source-local inventories and mapping proofs needed for one candidate; its artifacts should be reused here without making global entity resolution a discovery prerequisite. |
 | `T-51` | Claim-required + Census | Required only for a selected non-spherical pivotal claim or evidence path; closing all six historical terminal rows belongs to catalogue census. |
 | `AUD-13` | Claim-required + Genesis | If a novelty comparison must disposition the conflicted source record, use the exact repaired/source-local path and v2 dossier rules. Full corpus disposition remains external-validation work. |
 | `AUD-2` | Discovery + Maintenance | Every released discovery artifact needs exact tool/provenance binding. Retrofitting the same fields across historical artifacts is maintenance/census hardening. |
@@ -573,28 +574,30 @@ universal prerequisite or to make the later component disappear.
 
 ### 5.2 Immediate execution order
 
-1. Freeze this claim boundary; inventory stronger already-built capabilities
-   without deleting or narrowing them; and keep the verifier, source firewall,
-   canonical identity, and candidate intake rules immutable during a discovery
-   run. Audit any such capability before a candidate relies on it, and test
-   whether it over-strengthens admission, forces unrelated global work, couples
-   intake to unfinished genesis state, or otherwise harms the discovery path.
-   Preserve but route non-triggered stronger work off the hot path; the rest of
-   the inventory may proceed off the discovery critical path.
-2. Feed complete candidate proposals from both coordinates: begin exact
+1. Close and commit the implemented launch boundary: the generic candidate and
+   campaign contracts, exact first-positive plus fresh replay, candidate pair
+   disposition, fail-closed dossier, and claim-gated scheduler actions. Start a
+   new campaign only from that clean committed snapshot; development artifacts
+   made against an earlier snapshot do not migrate by rewriting hashes.
+2. In parallel, close `T-DISC-REFS`: replay a lossless inventory for our own
+   canon and each of the three external sources, authenticate every
+   source-record-to-comparison-presentation mapping, and replay the versioned
+   literature query and result accounting. Do not deduplicate source-local
+   membership and do not treat database absence as novelty.
+3. Feed complete candidate proposals from both coordinates: begin exact
    category-coordinate exploration in supported profiles without attaching an
    exhaustion claim, while completing the symmetry lane's first full `F/R`
    constructor. Either lane may supply the first accepted object; both lanes
    remain required program capabilities.
-3. For each positive candidate, invoke only the capabilities its claimed
+4. For each positive candidate, invoke only the capabilities its claimed
    profile actually requires. Verify every coordinate and axiom exactly, then
    resolve exact equivalence first against our canon and close invariant
    matches, and then against all three source inventories and the relevant
    literature.
-4. Admit a discovery only after an independent clean replay and a scoped
+5. Admit a discovery only after an independent clean replay and a scoped
    novelty dossier. A failed proposal or unresolved equivalence remains
    unresolved and carries no negative meaning.
-5. After the first-discovery milestone, continue the retained census and
+6. After the first-discovery milestone, continue the retained census and
    genesis program below: global braiding/refinement and multiplicity
    quotients, both completeness coordinates, full external object mapping,
    identity remint, blind regeneration, and final clean-room validation.

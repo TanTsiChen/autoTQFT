@@ -1,6 +1,6 @@
 {
  "body": "main-agent.md",
- "description": "Nominates exactly one content-bound eligible action for the theory pipeline; the deterministic kernel rechecks every capability, identity, firewall, and postcondition.",
+ "description": "Nominates exactly one content-bound eligible action for the theory pipeline; discovery scheduling is claim-gated and the deterministic kernel rechecks every capability, identity, firewall, item, and postcondition.",
  "name": "main-agent",
  "schema": "harness-profile@v1",
  "surface": "agent",

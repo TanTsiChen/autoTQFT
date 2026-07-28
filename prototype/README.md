@@ -335,6 +335,45 @@ whole observation so a truncated transcript cannot become source evidence.
 
 Each higher checker runs the lower one first as a necessary condition.
 
+That dependency statement describes mathematical ancestry, not an
+unconditional Stage-I execution ladder. ADR 0024 compiles only the branch and
+claim lanes actually requested: optional braided or refinement data cannot
+erase a proved fusion result, and global solving, quotient, census, and genesis
+are separate propositions.
+
+## Candidate-scoped Stage-I discovery adapters
+
+- `theory_candidate.py` and `discovery_campaign.py` freeze an untrusted
+  proposal, exact claim plan, clean Git snapshot, source firewall, and no-writer
+  authority.
+- `first_positive.py` plus `jl/first_positive_runner.jl` may expose one exact
+  verifier-positive presentation. A claimed complete presentation is checked
+  as the same bytes; only a payload explicitly declared as partial constraints
+  may be completed. Timeouts, unsupported representations, solver misses, and
+  failed checks are `UNRESOLVED`, never nonexistence or completeness evidence.
+- `first_positive.py replay` and `jl/first_positive_replay.jl` independently
+  rerun the bound exact verifier in a fresh process before downstream use.
+- `candidate_equivalence.py` decides one frozen candidate/reference pair. It
+  first proves the candidate profile and the reference based ring. Exhaustive
+  nonisomorphism of their exact fusion tensors is a necessary-invariant
+  exclusion even when an external record has no F/R presentation. Same-ring
+  complete scalar presentations use exact character-lattice gauge orbits;
+  same-ring matrix-valued close matches remain unsupported rather than being
+  separated by a failed witness search.
+- `novelty_dossier.py` accounts for the own canon, all three external
+  source-local inventories, and a versioned literature result set. Universe
+  completeness and each raw-record-to-presentation mapping require separate
+  registered replay. No such replayers are released in v1, so the dossier
+  currently records unresolved reference closure and cannot claim novelty,
+  ingest data, write the product, or accuse an external source of error.
+
+The positive solver still consumes the complete solution lists returned by
+the current exact solver APIs before selecting the first verified witness;
+“first” therefore means first exposed verifier-positive, not a streaming or
+exhaustive claim. Partial scalar F constraints and general matrix solving are
+also still unsupported. These are named capability limits, not truncations of
+the equations or scientific standards.
+
 ## Exact substrate
 
 - `numberfield.py` — the exact-arithmetic foundation every checker verdict rests on

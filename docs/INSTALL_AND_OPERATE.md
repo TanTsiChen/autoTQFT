@@ -195,6 +195,26 @@ ingestion, and reconstructs them through the Julia spine reader. A pass is
 evidence for that exact environment and platform only; it does not establish
 support for an untested platform or release the proposed rule by itself.
 
+The Stage-I discovery adapters have additional environment-dependent exact
+controls. Run them after a theory installation or any change to the discovery
+candidate, runtime, solver, replay, equivalence, or dossier path:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/exact_runtime_attestation_test.py
+"$AUTOTQFT_PYTHON" prototype/first_positive_test.py
+"$AUTOTQFT_PYTHON" prototype/novelty_dossier_test.py
+"$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
+```
+
+The first three invoke the pinned Julia environment and are intentionally not
+treated as a substitute for the hermetic pre-push suite. They exercise exact
+runtime binding, claimed-presentation versus partial-constraint identity,
+fresh verifier replay, pairwise equivalence, forged-evidence rejection, and
+fail-closed reference accounting. A pass validates the mechanisms and test
+fixtures only; it does not produce a discovery or establish novelty. Actual
+discovery actions require a new campaign made from the clean committed
+snapshot containing the adapters.
+
 ## Environment profiles
 
 | Profile | Mechanically checked | What it does not claim |

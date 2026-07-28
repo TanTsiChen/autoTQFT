@@ -74,14 +74,19 @@ nomination from deterministic execution:
   decision-record-only `proposals/control/`;
 - session actions delegate exactly once to the already registered worker
   profile; mechanical actions do not delegate, and the nomination cannot add
-  capabilities; and
-- no topological-data theory-candidate contract or theory-proposer task kind
-  exists yet.
+  capabilities;
+- `theory-candidate@v1` now content-binds full exact presentations, partial
+  constraints, structured ansatzes, generator programs, and heuristic
+  payloads under one claim-scoped envelope; and
+- three mechanical discovery kinds now run the registered first-positive,
+  fresh-replay, and local admission-check adapters. Their names grant no
+  verdict authority, and no AI theory-proposer session kind exists yet.
 
 The controller boundary is therefore ready for the proposal-placement
 experiment. Adding a theory proposer is no longer blocked by missing control
-architecture, but it remains blocked by the generic proposal envelope and
-controlled comparison below.
+architecture or a generic proposal envelope; the remaining work is the
+controlled comparison below and, if justified, registration of a bounded
+untrusted proposer profile.
 
 ## Verification cost is asymmetric, but not uniformly cheap
 
@@ -239,10 +244,10 @@ small objects, local repairs, and algebraic-pattern tests.
 
 ## Experiment required before registering a permanent subagent
 
-First land one non-canonical `theory-proposal@v1` envelope capable of carrying
-references to multiple payload kinds without pretending they have equal
-semantics. Factor the experiment so “who proposes” is not confused with “what
-is proposed.” Under the same fixed checker and source firewall, compare:
+Use the implemented non-canonical `theory-candidate@v1` envelope, which carries
+multiple payload kinds without pretending they have equal semantics. Factor
+the experiment so “who proposes” is not confused with “what is proposed.”
+Under the same fixed checker and source firewall, compare:
 
 1. a mechanical-only baseline selected by the main agent;
 2. direct proposal by the main agent through the same envelope;
@@ -329,8 +334,10 @@ separately.
 4. ✅ One-level delegation to the exact registered worker capability; no
    nomination can add a profile, tool, verb, writable tree, or nested
    controller.
-5. Next add the generic theory-proposal envelope and run the comparison above.
-6. Register a permanent topo-data proposer profile only if the experiment
+5. ✅ Add the generic theory-candidate envelope and claim-gated mechanical
+   proposal/replay/admission actions.
+6. Next run the controlled placement and representation comparison above.
+7. Register a permanent topo-data proposer profile only if the experiment
    identifies a useful role and representation. Otherwise the main agent
    continues to use mechanical workers and creates one-off experimental
    workers when justified.

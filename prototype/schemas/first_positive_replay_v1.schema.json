@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "first-positive-replay@v1",
+  "title": "autoTQFT fresh-process exact replay of a first positive result",
+  "type": "object",
+  "required": [
+    "schema",
+    "replay_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "first-positive-replay@v1"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^first-positive-replay-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "result",
+        "output_spec",
+        "campaign_id",
+        "candidate_record_id",
+        "presentation_profile",
+        "blocking_profile",
+        "ruleset",
+        "runtime_attestation",
+        "verifier",
+        "process_freshness",
+        "replayed"
+      ],
+      "properties": {
+        "authority": {
+          "const": "fresh_process_exact_replay_no_admission_no_writer"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "result_id",
+            "file_sha256",
+            "byte_length"
+          ],
+          "properties": {
+            "result_id": {
+              "type": "string",
+              "pattern": "^first-positive-result-sha256:[0-9a-f]{64}$"
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "output_spec": {
+          "type": "object",
+          "required": [
+            "file_sha256",
+            "byte_length"
+          ],
+          "properties": {
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "campaign_id": {
+          "type": "string",
+          "pattern": "^discovery-campaign-sha256:[0-9a-f]{64}$"
+        },
+        "candidate_record_id": {
+          "type": "string",
+          "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+        },
+        "presentation_profile": {
+          "enum": [
+            "scalar@v1",
+            "multiplicity@v2"
+          ]
+        },
+        "blocking_profile": {
+          "enum": [
+            "fusion_category",
+            "braided_fusion_category"
+          ]
+        },
+        "ruleset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime_attestation": {
+          "type": "object"
+        },
+        "verifier": {
+          "type": "object",
+          "required": [
+            "implementation",
+            "outcome"
+          ],
+          "properties": {
+            "implementation": {
+              "enum": [
+                "Verify.verify_fusion_category",
+                "Verify.verify_braided",
+                "Verify.verify_fusion_category_v2",
+                "Verify.verify_braided_v2"
+              ]
+            },
+            "outcome": {
+              "const": "PROVED"
+            }
+          },
+          "additionalProperties": false
+        },
+        "process_freshness": {
+          "const": "new_julia_process_from_frozen_result_and_spec_bytes"
+        },
+        "replayed": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

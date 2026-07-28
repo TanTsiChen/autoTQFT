@@ -23,7 +23,15 @@
 > by themselves request solver exhaustion, a global quotient, refinement
 > census, or genesis. The planning registry is implemented; campaign,
 > candidate envelope, and candidate-scoped no-ingest contract are implemented.
-> Solver, admission-result, novelty-dossier, and scheduler wiring remain open.
+> The first-positive exact route, fresh replay, candidate-centered scalar
+> equivalence, fail-closed novelty dossier, and claim-gated scheduler actions
+> are implemented. This is launch infrastructure, not a novelty result. The
+> dossier deliberately cannot establish a known match until a released
+> replayer authenticates at least one source-record-to-presentation mapping
+> that is then proved exactly equivalent. Scoped novelty has the strictly
+> stronger requirement: released replayers must close the own-canon, three
+> external-source, and literature universes, authenticate every mapping, and
+> reproduce every terminal exact distinction.
 
 > **Completeness-semantics correction (2026-07-25):** historical statements below that call
 > the legacy Python `completeness.py`, `braid_completeness.py`, or `discover.py` paths

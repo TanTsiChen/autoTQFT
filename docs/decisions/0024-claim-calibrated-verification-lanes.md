@@ -1,9 +1,8 @@
 # 0024 — Claim-calibrated verification lanes under one scientific authority
 
-**Status:** accepted design 2026-07-27; the planning registry, generic
-candidate envelope, candidate-scoped campaign, and adversarial controls are
-implemented, while solver, admission-result, novelty-dossier, and scheduler
-wiring remain open
+**Status:** accepted and implemented for Stage-I launch 2026-07-27; no
+candidate or novelty verdict is implied, and released reference-universe plus
+record-mapping replayers remain open
 **Refines:** ADR 0009 and ADR 0011's single complete-and-verify engine, ADR
 0017's profile separation, and ADR 0022's parent/child refinement hierarchy
 **Does not weaken:** any local axiom, candidate-specific equivalence,
@@ -211,10 +210,33 @@ The adversarial regression proves:
 - mutated, cyclic, stale, or globally escalated plans fail closed.
 
 The campaign still does not constitute a solver result, verifier verdict,
-admission artifact, or `novelty-dossier@v1`. Runtime actions must enforce its
-source phases and emit the required tool/environment attestations. Those
-remain implementation obligations under `T-DISC-POSITIVE`, `T-DISC-AGENT`,
-and `T-DISC-NOVELTY`.
+admission artifact, or novelty result. The implemented runtime layer adds:
+
+- a path-free attestation of the pinned Python/Julia/exact-algebra runtime,
+  thread environment, platform, and operational-only resource controls;
+- a candidate-scoped first-positive route in which a
+  `claimed_exact_presentation` can succeed only by direct verification with
+  identical bytes, while only `partial_exact_constraints` may enter solver
+  completion and every miss remains unresolved;
+- independent fresh-process replay of every positive before downstream use;
+- candidate-centered exact pair dispositions: exhaustive nonisomorphic
+  based-ring data give a necessary-invariant exclusion, complete same-ring
+  scalar data use character-lattice decisions, and matrix close matches fail
+  closed; and
+- three deterministic discovery action kinds whose claim gate, frozen
+  repository state, source firewall, runtime requirements, and artifact
+  accounting are rechecked by the kernel.
+
+`novelty-dossier@v1` also separates two reference propositions that must not be
+conflated: complete enumeration of a versioned source or literature universe,
+and authentication of each raw record or citation to the exact comparison
+presentation. One authenticated exact equivalent is enough for a monotone
+scoped known-match result. Scoped novelty requires the own canon, all three
+external source-local inventories, and the literature result universe to be
+replayed complete, every mapping authenticated, and every pair disposition
+exactly distinct. No such replayers are released in v1, so the current dossier
+is mechanically incapable of manufacturing either conclusion from a manifest
+assertion, database absence, or self-hashed evidence.
 
 ## Consequences
 

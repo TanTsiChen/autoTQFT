@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exact-runtime-attestation@v1",
+  "title": "Path-free exact-algebra runtime observation",
+  "type": "object",
+  "required": [
+    "schema",
+    "attestation_id",
+    "observation_context",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "exact-runtime-attestation@v1"
+    },
+    "attestation_id": {
+      "type": "string",
+      "pattern": "^exact-runtime-attestation-sha256:[0-9a-f]{64}$"
+    },
+    "observation_context": {
+      "enum": [
+        "first_positive_solver_process",
+        "first_positive_fresh_replay_process",
+        "candidate_equivalence_solver_process",
+        "candidate_equivalence_fresh_replay_process"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "python_runtime",
+        "julia_runtime",
+        "oscar_environment",
+        "singular_runtime",
+        "platform",
+        "thread_environment",
+        "resource_controls"
+      ],
+      "properties": {
+        "python_runtime": {
+          "type": "object",
+          "required": [
+            "implementation",
+            "version"
+          ],
+          "properties": {
+            "implementation": {
+              "const": "CPython"
+            },
+            "version": {
+              "$ref": "#/$defs/version"
+            }
+          },
+          "additionalProperties": false
+        },
+        "julia_runtime": {
+          "type": "object",
+          "required": [
+            "implementation",
+            "version"
+          ],
+          "properties": {
+            "implementation": {
+              "const": "Julia"
+            },
+            "version": {
+              "$ref": "#/$defs/version"
+            }
+          },
+          "additionalProperties": false
+        },
+        "oscar_environment": {
+          "type": "object",
+          "required": [
+            "project_identity",
+            "project_toml_sha256",
+            "manifest_toml_sha256",
+            "manifest_julia_version",
+            "package_versions"
+          ],
+          "properties": {
+            "project_identity": {
+              "const": "prototype/jl/Project.toml+Manifest.toml"
+            },
+            "project_toml_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "manifest_toml_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "manifest_julia_version": {
+              "$ref": "#/$defs/version"
+            },
+            "package_versions": {
+              "type": "object",
+              "required": [
+                "Hecke",
+                "Nemo",
+                "Singular",
+                "Oscar"
+              ],
+              "properties": {
+                "Hecke": {
+                  "$ref": "#/$defs/presentPackage"
+                },
+                "Nemo": {
+                  "$ref": "#/$defs/presentPackage"
+                },
+                "Singular": {
+                  "$ref": "#/$defs/presentPackage"
+                },
+                "Oscar": {
+                  "$ref": "#/$defs/absentOrPresentPackage"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "singular_runtime": {
+          "type": "object",
+          "required": [
+            "julia_package_version",
+            "singular_jll_manifest_version"
+          ],
+          "properties": {
+            "julia_package_version": {
+              "$ref": "#/$defs/version"
+            },
+            "singular_jll_manifest_version": {
+              "$ref": "#/$defs/version"
+            }
+          },
+          "additionalProperties": false
+        },
+        "platform": {
+          "type": "object",
+          "required": [
+            "kernel",
+            "architecture",
+            "word_size_bits"
+          ],
+          "properties": {
+            "kernel": {
+              "$ref": "#/$defs/token"
+            },
+            "architecture": {
+              "$ref": "#/$defs/token"
+            },
+            "word_size_bits": {
+              "type": "integer",
+              "enum": [32, 64, 128]
+            }
+          },
+          "additionalProperties": false
+        },
+        "thread_environment": {
+          "type": "object",
+          "required": [
+            "julia_threads",
+            "variables"
+          ],
+          "properties": {
+            "julia_threads": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "variables": {
+              "type": "object",
+              "required": [
+                "JULIA_NUM_THREADS",
+                "OPENBLAS_NUM_THREADS",
+                "OMP_NUM_THREADS",
+                "MKL_NUM_THREADS",
+                "VECLIB_MAXIMUM_THREADS",
+                "BLIS_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS"
+              ],
+              "properties": {
+                "JULIA_NUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "OPENBLAS_NUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "OMP_NUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "MKL_NUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "VECLIB_MAXIMUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "BLIS_NUM_THREADS": {"$ref": "#/$defs/envValue"},
+                "NUMEXPR_NUM_THREADS": {"$ref": "#/$defs/envValue"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "resource_controls": {
+          "type": "object",
+          "required": [
+            "wall_time_seconds",
+            "memory_limit",
+            "semantics"
+          ],
+          "properties": {
+            "wall_time_seconds": {
+              "type": "string",
+              "pattern": "^(?:DISABLED|[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)$"
+            },
+            "memory_limit": {
+              "const": "NOT_INSTALLED"
+            },
+            "semantics": {
+              "const": "operational_only_nonterminal_on_exhaustion"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+(?:\\.[0-9A-Za-z+_-]+)+$",
+      "maxLength": 100
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.+-]+$",
+      "maxLength": 100
+    },
+    "envValue": {
+      "type": "string",
+      "pattern": "^(?:UNSET|[A-Za-z0-9_,.+-]+)$",
+      "maxLength": 100
+    },
+    "presentPackage": {
+      "type": "object",
+      "required": [
+        "manifest",
+        "runtime"
+      ],
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/version"
+        },
+        "runtime": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "additionalProperties": false
+    },
+    "absentOrPresentPackage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/presentPackage"
+        },
+        {
+          "type": "object",
+          "required": [
+            "manifest",
+            "runtime"
+          ],
+          "properties": {
+            "manifest": {
+              "const": "NOT_IN_PINNED_MANIFEST"
+            },
+            "runtime": {
+              "const": "NOT_IN_PINNED_PROJECT"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

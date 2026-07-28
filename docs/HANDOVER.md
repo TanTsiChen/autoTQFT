@@ -423,20 +423,32 @@ read as universal discovery blockers. ADR 0024 fixes the trigger: the selected
 proposition, not incidental data presence or implementation reach, compiles the
 blocking lane.
 
-`T-DISC-CONTRACT` is closed. `T-DISCOVERY` is intentionally blocked on the
-three remaining tasks: `T-DISC-POSITIVE`, `T-DISC-AGENT`, and
-`T-DISC-NOVELTY`. They respectively own a generic first-positive exact solver
-route, guarded main-agent theory actions, and candidate-centered exact
-equivalence plus the three-source/literature novelty dossier. These three may
-proceed in parallel. `T-SYM` and exploratory `T-46` work may also produce
-proposals without an exhaustion claim.
+The generic Stage-I launch infrastructure is closed: `T-DISC-CONTRACT`,
+`T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` implement the
+claim-calibrated candidate/campaign contracts, exact first-positive plus fresh
+replay, guarded main-agent actions, candidate-centered pair disposition, and a
+fail-closed novelty dossier. This does not mean that a novel category has been
+found or admitted. A new campaign must be created from the clean commit that
+contains these actions. `T-DISCOVERY` may then begin proposal and positive
+search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
+Gannon--Hoehn--Yamauchi, Kac, and literature reference universes.
 
 Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
 `discovery-claim-registry@v1`, generic `theory-candidate@v1`, 49-entry
 claim-specific boundary disposition, and no-ingest
 `discovery-campaign@v1` are implemented with adversarial non-escalation tests.
-They do not issue a verdict. Solver output, runtime admission/replay, the
-novelty dossier, and main-agent actions belong to the three dependent tasks.
+They do not issue a verdict. The dependent implementations now emit only
+proposal-authority or exact scoped evidence: a claimed complete presentation
+must verify without byte replacement, only declared partial constraints may be
+completed, and terminal evidence is replayed in a fresh exact process. The
+scoped-novelty branch of the dossier deliberately remains unresolved until
+released replayers prove both universe completeness and
+record-to-presentation authenticity for every record in scope. A scoped known
+match is monotone and needs only one
+authenticated record followed by exact equivalence; it does not wait for
+unrelated universe closure. Full
+source-to-source entity resolution remains later genesis work under
+`T-EXT-OBJECT`, not a discovery launch prerequisite.
 
 Do not delete machinery merely because it computes or certifies more than the
 current milestone requires. `T-CAP-REUSE-AUDIT` inventories those stronger

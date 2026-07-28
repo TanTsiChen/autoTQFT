@@ -19,7 +19,12 @@ negatives. Increment 5 adds the content-bound main-agent state/action contract,
 non-FIFO nomination, registered one-level worker capabilities, stale-state and
 capability-tamper rejection, deterministic FIFO fallback without burning a
 scientific task attempt, frozen-campaign identity, and the production source
-firewall.
+firewall. The claim-gated discovery controls additionally prove that the exact
+campaign plan, full frozen repository inputs, candidate and result identities,
+source/control scrub, and one-item accounting enter eligibility and the action
+fingerprint; optional enrichment and retained census/genesis work stay
+nonblocking, an unresolved proposal cannot enter replay, and an admission
+action remains a mechanical replay rather than an agent verdict.
 """
 import hashlib
 import json
@@ -40,10 +45,14 @@ def build_root(tmp):
     for d in ("scripts", "tasks", os.path.join("harness", "generated"),
               os.path.join("harness", "contracts", "examples"),
               os.path.join("harness", "profiles"),
-              "prototype", os.path.join("kb", "registry")):
+              "prototype", os.path.join("prototype", "schemas"),
+              os.path.join("prototype", "jl"),
+              os.path.join("kb", "registry")):
         os.makedirs(os.path.join(root, d))
     shutil.copy(os.path.join(_REPO_CODE, "scripts", "task_ledger.py"),
                 os.path.join(root, "scripts", "task_ledger.py"))
+    shutil.copy(os.path.join(_REPO_CODE, ".gitignore"),
+                os.path.join(root, ".gitignore"))
     for rel in (("harness", "contracts", "lattice-model.v1.schema.json"),
                 ("harness", "contracts", "audit-report.v1.schema.json"),
                 ("harness", "contracts", "algorithm-proposal.v1.schema.json"),
@@ -55,6 +64,31 @@ def build_root(tmp):
                  "fifo.main-agent-action.json"),
                 ("prototype", "main_agent_contracts.py"),
                 ("kb", "registry", "profiles.json")):
+        shutil.copy(os.path.join(_REPO_CODE, *rel), os.path.join(root, *rel))
+    for rel in (
+        ("prototype", "discovery_campaign.py"),
+        ("prototype", "discovery_claims.py"),
+        ("prototype", "theory_candidate.py"),
+        ("prototype", "theory_boundary_gate.py"),
+        ("prototype", "db_schema.py"),
+        ("prototype", "exact_runtime_attestation.py"),
+        ("prototype", "discovery_claim_registry.json"),
+        ("prototype", "theory_boundary_registry.json"),
+        ("prototype", "first_positive.py"),
+        ("prototype", "jl", "Project.toml"),
+        ("prototype", "jl", "Manifest.toml"),
+        ("prototype", "jl", "exact_runtime_probe.jl"),
+        ("prototype", "jl", "first_positive_runner.jl"),
+        ("prototype", "jl", "first_positive_replay.jl"),
+        ("prototype", "schemas", "discovery_campaign_v1.schema.json"),
+        ("prototype", "schemas", "discovery_claim_registry_v1.schema.json"),
+        ("prototype", "schemas", "discovery_obligation_plan_v1.schema.json"),
+        ("prototype", "schemas", "exact_runtime_attestation_v1.schema.json"),
+        ("prototype", "schemas", "first_positive_result_v1.schema.json"),
+        ("prototype", "schemas", "first_positive_replay_v1.schema.json"),
+        ("prototype", "schemas", "spec_v3.schema.json"),
+        ("prototype", "schemas", "theory_candidate_v1.schema.json"),
+    ):
         shutil.copy(os.path.join(_REPO_CODE, *rel), os.path.join(root, *rel))
     for prof in (
         "proposer", "claims-audit", "docs-consistency",
@@ -146,6 +180,63 @@ def _state_binding_from_prompt(root, prompt):
         state_rel,
         state_sha,
     )
+
+
+def discovery_campaign_fixture(
+        root, tmp, name, claims=("object_existence",), optional=()):
+    sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+    import discovery_campaign as DISCOVERY
+    import theory_candidate as CANDIDATE
+
+    candidate_root = os.path.join(tmp, name + "-candidate")
+    os.makedirs(candidate_root)
+    payload_name = "ansatz.json"
+    with open(os.path.join(candidate_root, payload_name), "w") as handle:
+        json.dump({
+            "schema": "agent-system-ansatz@test",
+            "family": "hermetic-control",
+        }, handle, sort_keys=True)
+    registry_path = os.path.join(
+        root, "prototype", "discovery_claim_registry.json")
+    envelope = CANDIDATE.build_envelope(
+        candidate_root,
+        payload_name,
+        "structured_ansatz",
+        "application/json",
+        "agent-system-ansatz@test",
+        "category_coordinate",
+        "main_agent",
+        "agent-system-test@v1",
+        "scalar@v1",
+        "fusion_category",
+        claims,
+        optional,
+        registry_path=registry_path)
+    envelope_name = "candidate.json"
+    with open(os.path.join(candidate_root, envelope_name), "w") as handle:
+        json.dump(envelope, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    commit = subprocess.run(
+        ["git", "-C", root, "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True).stdout.strip()
+    tree = subprocess.run(
+        ["git", "-C", root, "rev-parse", "HEAD^{tree}"],
+        capture_output=True, text=True, check=True).stdout.strip()
+    campaign = DISCOVERY.build_campaign(
+        candidate_root,
+        envelope_name,
+        {
+            "commit_sha": commit,
+            "tree_sha": tree,
+            "worktree_state": "clean",
+        },
+        repo=root,
+        claim_registry_path=registry_path)
+    campaign_path = os.path.join(tmp, name + ".campaign.json")
+    with open(campaign_path, "w") as handle:
+        json.dump(campaign, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    return campaign, campaign_path, candidate_root
 
 
 def main_agent_control_test(tmp):
@@ -348,6 +439,352 @@ def main_agent_control_test(tmp):
     assert "registry-item accounting" in reasons["C2"]
     print("main agent: blind-source, frozen-campaign, and item-accounting "
           "guards remove unsafe actions before nomination")
+
+
+def discovery_claim_gate_test(tmp):
+    base = os.path.join(tmp, "discovery-agent")
+    root = build_root(base)
+    subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.name", "Automation"],
+        check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.email",
+         "automation@example.invalid"],
+        check=True)
+    subprocess.run(["git", "-C", root, "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", root, "commit", "-qm", "discovery baseline"],
+        check=True)
+
+    object_campaign, object_path, object_root = discovery_campaign_fixture(
+        root, base, "object", optional=("braided_fusion_category",))
+    novelty_campaign, novelty_path, novelty_root = discovery_campaign_fixture(
+        root, base, "novelty", claims=("reference_scoped_novelty",))
+    result_path = os.path.join(base, "first-positive.json")
+    with open(result_path, "w") as handle:
+        json.dump({"schema": "fake-first-positive-input@v1"}, handle)
+
+    implementation_files = (
+        "prototype/discovery_campaign.py",
+        "prototype/discovery_claims.py",
+        "prototype/theory_candidate.py",
+        "prototype/theory_boundary_gate.py",
+        "prototype/discovery_claim_registry.json",
+        "prototype/theory_boundary_registry.json",
+        "prototype/schemas/discovery_campaign_v1.schema.json",
+        "prototype/schemas/discovery_claim_registry_v1.schema.json",
+        "prototype/schemas/discovery_obligation_plan_v1.schema.json",
+        "prototype/schemas/theory_candidate_v1.schema.json",
+    )
+    observed_environments = []
+
+    def fake_adapter(task, directive, budget_s, context, environment):
+        gate = context["claim_gate"]
+        forbidden = set(gate["source_firewall"]["variables"]) | set(
+            gate["scientific_control_firewall"]["registry_controls"])
+        assert not (forbidden - set(
+            gate["scientific_control_firewall"][
+                "installed_controls"])) & set(environment)
+        observed_environments.append(environment)
+        return ({
+            "schema": "fake-discovery-adapter-result@v1",
+            "campaign_id": gate["campaign"]["campaign_id"],
+            "campaign_sha256": gate["campaign"]["sha256"],
+            "candidate_record_id": gate["candidate"]["candidate_record_id"],
+            "obligation_plan_sha256": gate["obligation_plan_sha256"],
+            "outcome": "MECHANICALLY_REPLAYED_TEST_RESULT",
+            "authority": "no_agent_verdict_no_writer",
+        }, "fake_discovery_adapter.mechanical_replay")
+
+    adapters = {
+        "fake-proposal@v1": {
+            "action_kind": "discovery-theory-proposal",
+            "operation": "untrusted_test_proposal",
+            "source_phase": "source_blind",
+            "implementation_files": implementation_files,
+            "input_artifact_role": None,
+            "execute": fake_adapter,
+        },
+        "fake-replay@v1": {
+            "action_kind": "discovery-candidate-replay",
+            "operation": "fresh_exact_test_replay",
+            "source_phase": "source_blind",
+            "implementation_files": implementation_files,
+            "input_artifact_role": "first_positive_result",
+            "execute": fake_adapter,
+        },
+        "fake-object-admission@v1": {
+            "action_kind": "discovery-candidate-admission",
+            "operation": "mechanical_exact_profile_admission_replay",
+            "source_phase": "source_blind",
+            "implementation_files": implementation_files,
+            "input_artifact_role": "first_positive_result",
+            "allowed_blocking_claims": ("object_existence",),
+            "execute": fake_adapter,
+        },
+    }
+    work = os.path.join(base, "work")
+    os.makedirs(work)
+    registry = {
+        "campaigns": {
+            "disc-object": {
+                "kind": "discovery",
+                "campaign_file": object_path,
+                "candidate_root": object_root,
+                "artifacts": {"first_positive_result": result_path},
+            },
+            "disc-novelty": {
+                "kind": "discovery",
+                "campaign_file": novelty_path,
+                "candidate_root": novelty_root,
+                "artifacts": {"first_positive_result": result_path},
+            },
+        }
+    }
+    with open(os.path.join(work, "campaigns.json"), "w") as handle:
+        json.dump(registry, handle, indent=1, sort_keys=True)
+    system = AgentSystem(root=root, work=work)
+    system._discovery_adapters = adapters
+
+    def directive(kind, campaign, adapter):
+        return "exec: " + json.dumps({
+            "kind": kind,
+            "params": {"campaign": campaign, "adapter": adapter},
+        }, sort_keys=True, separators=(",", ":"))
+
+    ledger(root, "add", "D1", "Claim-gated theory proposal", "--note",
+           directive("discovery-theory-proposal", "disc-object",
+                     "fake-proposal@v1"))
+    ledger(root, "add", "D2", "Claim-gated exact replay", "--note",
+           directive("discovery-candidate-replay", "disc-object",
+                     "fake-replay@v1"))
+    ledger(root, "add", "D3", "Mechanical object admission replay", "--note",
+           directive("discovery-candidate-admission", "disc-object",
+                     "fake-object-admission@v1"))
+    ledger(root, "add", "D4", "Over-broad novelty admission", "--note",
+           directive("discovery-candidate-admission", "disc-novelty",
+                     "fake-object-admission@v1"))
+    ledger(root, "add", "D5", "Unregistered adapter", "--note",
+           directive("discovery-candidate-replay", "disc-object",
+                     "not-registered@v1"))
+
+    state = system.main_agent_state()
+    actions = {row["task"]: row for row in state["eligible_actions"]}
+    assert set(actions) == {"D1", "D2", "D3"}, actions
+    reasons = {row["task"]: row["reason"] for row in state["visible_skips"]}
+    assert "does not close claim scope" in reasons["D4"]
+    assert "not registered" in reasons["D5"]
+    gate = actions["D1"]["claim_gate"]
+    assert gate["schema"] == "main-agent-discovery-claim-gate@v1"
+    assert gate["obligation_plan"]["blocking_claims"] == ["object_existence"]
+    assert gate["scheduling_semantics"]["mandatory_scope"] == (
+        "selected_claim_blocking_obligations_only")
+    assert gate["scheduling_semantics"]["outside_claim_and_optional_work"] == (
+        "visible_but_not_promoted_to_mandatory")
+    assert gate["runtime_attestation"]["required_keys"] == (
+        object_campaign["body"]["execution_policy"][
+            "runtime_attestation_required"])
+    assert "braided_enrichment" in {
+        row["id"] for row in gate["obligation_plan"][
+            "nonblocking_enrichment_lanes"]}
+    assert not ({
+        "symmetry_family_coverage", "finite_window_census",
+        "blind_product_genesis", "external_union_validation",
+    } & {row["id"] for row in gate["obligation_plan"]["blocking_lanes"]})
+    assert actions["D2"]["claim_gate"]["item_accounting"][
+        "adapter_input"]["sha256"] == hashlib.sha256(
+            open(result_path, "rb").read()).hexdigest()
+    assert actions["D1"]["action_fingerprint"] == hashlib.sha256(
+        AgentSystem._canonical_json({
+            key: value for key, value in actions["D1"].items()
+            if key != "action_fingerprint"
+        })).hexdigest()
+    print("discovery claim gate: selected-claim obligations block; optional "
+          "enrichment and census/genesis remain nonblocking")
+
+    before = actions["D2"]["action_fingerprint"]
+    with open(result_path, "a") as handle:
+        handle.write("\n")
+    after = {
+        row["task"]: row for row in system.main_agent_state()["eligible_actions"]
+    }["D2"]["action_fingerprint"]
+    assert before != after
+    with open(result_path, "w") as handle:
+        json.dump({"schema": "fake-first-positive-input@v1"}, handle)
+    print("discovery claim gate: input item bytes are rebound into the action "
+          "fingerprint on every fresh eligibility pass")
+
+    original_campaign = open(object_path, "rb").read()
+
+    def mutating_adapter(task, directive, budget_s, context, environment):
+        with open(object_path, "ab") as handle:
+            handle.write(b"\n")
+        return fake_adapter(
+            task, directive, budget_s, context, environment)
+
+    adapters["fake-mutating-proposal@v1"] = {
+        **adapters["fake-proposal@v1"],
+        "execute": mutating_adapter,
+    }
+    try:
+        system._exec_discovery_action(  # noqa: SLF001 - kernel race control
+            {"task": "D-RACE"},
+            {
+                "kind": "discovery-theory-proposal",
+                "params": {
+                    "campaign": "disc-object",
+                    "adapter": "fake-mutating-proposal@v1",
+                },
+            },
+            0)
+        raise AssertionError("mid-action campaign mutation was accepted")
+    except ValueError as exc:
+        assert "claim gate changed during execution" in str(exc)
+    finally:
+        with open(object_path, "wb") as handle:
+            handle.write(original_campaign)
+        del adapters["fake-mutating-proposal@v1"]
+
+    mutated_campaign = json.loads(original_campaign)
+    mutated_campaign["campaign_id"] = (
+        "discovery-campaign-sha256:" + "0" * 64)
+    with open(object_path, "w") as handle:
+        json.dump(mutated_campaign, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    broken = system.main_agent_state()
+    broken_reasons = {
+        row["task"]: row["reason"] for row in broken["visible_skips"]}
+    assert "campaign identity is stale" in broken_reasons["D1"]
+    with open(object_path, "wb") as handle:
+        handle.write(original_campaign)
+
+    malformed_campaign = json.loads(original_campaign)
+    del malformed_campaign["body"]["execution_policy"][
+        "runtime_attestation_required"]
+    with open(object_path, "w") as handle:
+        json.dump(malformed_campaign, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    malformed = system.main_agent_state()
+    malformed_reasons = {
+        row["task"]: row["reason"] for row in malformed["visible_skips"]}
+    assert "campaign schema rejected" in malformed_reasons["D1"]
+    with open(object_path, "wb") as handle:
+        handle.write(original_campaign)
+
+    implementation_path = os.path.join(
+        root, "prototype", "db_schema.py")
+    implementation_raw = open(implementation_path, "rb").read()
+    with open(implementation_path, "ab") as handle:
+        handle.write(b"\n")
+    drifted = system.main_agent_state()
+    drift_reasons = {
+        row["task"]: row["reason"] for row in drifted["visible_skips"]}
+    assert "tracked discovery inputs differ" in drift_reasons["D1"]
+    with open(implementation_path, "wb") as handle:
+        handle.write(implementation_raw)
+    print("discovery claim gate: campaign mutation and unlisted transitive-code "
+          "drift make the action ineligible before lease")
+
+    external_name = "AUTOTQFT_EXTERNAL_DB_ROOT"
+    control_name = object_campaign["body"]["scientific_control_firewall"][
+        "registry_controls"][0]
+    old_external = os.environ.get(external_name)
+    old_control = os.environ.get(control_name)
+    os.environ[external_name] = "configured"
+    os.environ[control_name] = "configured"
+    try:
+        result = system.step(task_id="D1")
+    finally:
+        if old_external is None:
+            os.environ.pop(external_name, None)
+        else:
+            os.environ[external_name] = old_external
+        if old_control is None:
+            os.environ.pop(control_name, None)
+        else:
+            os.environ[control_name] = old_control
+    assert result["verdict"] == "ACCEPTED", result
+    receipt = json.load(open(os.path.join(root, result["artifact"])))
+    assert receipt["authority"] == (
+        "mechanical_adapter_receipt_no_agent_verdict_no_writer")
+    assert receipt["adapter_result"]["authority"] == (
+        "no_agent_verdict_no_writer")
+    assert receipt["runtime_attestation"] is None
+    assert observed_environments
+    print("discovery action: all source and scientific controls are scrubbed "
+          "before the registered adapter runs")
+
+    original_fake = BACKENDS["fake"]
+    fake_output(base, "invalid-controller.txt", "not JSON")
+    try:
+        strategic = system.strategic_step(
+            controller_backend="fake", worker_backend="fake")
+    finally:
+        BACKENDS["fake"] = original_fake
+    assert strategic["controller_verdict"] == "PARSE_ERROR", strategic
+    assert strategic["selection_source"] == "deterministic_fifo_fallback"
+    assert strategic["task"] == "D2", strategic
+    assert system._failed_attempts(system._fold_ledger()["D2"]) == 0
+    replay_receipt = json.load(open(os.path.join(
+        root, strategic["execution"]["artifact"])))
+    strategic_manifest = json.load(open(os.path.join(
+        root, strategic["manifest"])))
+    assert strategic_manifest["claim_gate_sha256"] == (
+        replay_receipt["claim_gate_sha256"])
+    assert replay_receipt["action_role"] == "replay"
+    assert replay_receipt["scientific_effect"] == (
+        "ONLY_THE_REGISTERED_MECHANICAL_RESULT_NOT_AN_AGENT_VERDICT")
+    print("discovery action: controller failure uses fresh FIFO without an "
+          "extra scientific attempt; replay remains mechanical authority")
+
+    default_work = os.path.join(base, "default-adapter-work")
+    os.makedirs(default_work)
+    with open(os.path.join(default_work, "campaigns.json"), "w") as handle:
+        json.dump({
+            "campaigns": {
+                "disc-object": {
+                    "kind": "discovery",
+                    "campaign_file": object_path,
+                    "candidate_root": object_root,
+                    "artifacts": {},
+                }
+            }
+        }, handle, indent=1, sort_keys=True)
+    default_system = AgentSystem(root=root, work=default_work)
+    ledger(root, "add", "DP1", "Registered first-positive proposal", "--note",
+           directive("discovery-theory-proposal", "disc-object",
+                     "first-positive-proposal@v1"))
+    proposal = default_system.step(task_id="DP1")
+    assert proposal["verdict"] == "ACCEPTED", proposal
+    proposal_receipt = json.load(open(os.path.join(
+        root, proposal["artifact"])))
+    assert proposal_receipt["adapter"][
+        "runtime_attestation_contract"] == (
+            "exact-runtime-attestation@v1")
+    assert proposal_receipt["adapter_result"]["body"]["execution"][
+        "outcome"] == "UNRESOLVED"
+    assert proposal_receipt["adapter_result"]["body"]["claim_limits"][
+        "negative_or_nonexistence_claim"] == "FORBIDDEN"
+    import exact_runtime_attestation as EXACT_RUNTIME
+    observed_runtime = proposal_receipt["adapter_result"]["body"][
+        "runtime_attestation"]
+    assert set(observed_runtime["body"]) == set(object_campaign["body"][
+        "execution_policy"]["runtime_attestation_required"])
+    assert proposal_receipt["runtime_attestation"][
+        "canonical_sha256"] == EXACT_RUNTIME.canonical_digest(
+            observed_runtime)
+    ledger(root, "add", "DR1", "Replay unresolved proposal", "--note",
+           directive("discovery-candidate-replay", "disc-object",
+                     "first-positive-replay@v1"))
+    unresolved_state = default_system.main_agent_state()
+    unresolved_reasons = {
+        row["task"]: row["reason"]
+        for row in unresolved_state["visible_skips"]}
+    assert "requires a verified-positive result" in unresolved_reasons["DR1"]
+    print("discovery proposal: the committed first-positive adapter records an "
+          "honest UNRESOLVED miss; replay stays ineligible and no negative or "
+          "completeness claim is created")
 
 
 def machine_attestation_test(tmp):
@@ -971,6 +1408,7 @@ def main():
     print("knife-trial: allowlisted exact twin gate crosses verb plumbing")
 
     main_agent_control_test(tmp)
+    discovery_claim_gate_test(tmp)
     machine_attestation_test(tmp)
 
     empty = build_root(os.path.join(tmp, "empty"))

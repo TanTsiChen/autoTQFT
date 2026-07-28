@@ -26,6 +26,16 @@ same creation-order FIFO kernel.  Session work is delegated at most one level
 to the task's already registered profile; no nomination creates a command,
 capability, scientific verdict, canonical write, or rule change.
 
+The Stage-I discovery extension registers separate first-positive proposal,
+fresh replay, and local-profile admission-check actions.  Each eligible action
+carries the exact validated ``discovery-campaign@v1`` obligation plan as a
+claim gate.  Its fingerprint binds the campaign/candidate bytes, full frozen
+repository snapshot, source and scientific-control firewalls, adapter inputs,
+and output accounting.  Optional enrichment and retained census/genesis work
+remain visible but are never promoted into the selected discovery claim.
+The action label has no verdict authority: admission-check still invokes only
+the registered exact verifier/replayer.
+
 A verb kind may declare a `ready` predicate: a not-yet-ready task (campaign still live)
 is a VISIBLE WAITING skip at scheduling time -- no lease, no ledger churn, no attempt
 burned; `loop` in poll mode sleeps and re-checks until the queue truly drains. Campaign
@@ -58,6 +68,8 @@ import subprocess
 import sys
 import time
 import urllib.request
+
+import jsonschema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO_CODE = os.path.dirname(os.path.dirname(_HERE))   # code imports (validators) stay real
@@ -219,6 +231,10 @@ class AgentSystem:
         self.root = root or _REPO_CODE
         self.work = work or os.path.expanduser(
             os.environ.get("AUTOTQFT_WORK", "~/autoTQFT-data/work"))
+        # A discovery adapter is committed executable plumbing, not a command
+        # supplied by the controller.  The production registry is fixed by
+        # repository code; hermetic tests replace this private instance map.
+        self._discovery_adapters = self._default_discovery_adapters()
         self.kinds = {
             "propose-lattice-model": {
                 "profile": "proposer", "prompt": self._prompt_lattice_model,
@@ -293,10 +309,448 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "ops"),
                 "slug_key": "campaign", "budget_s": 0, "max_attempts": 2,
             },
+            "discovery-theory-proposal": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_discovery_action,
+                "execute": self._exec_discovery_action,
+                "discovery_action_role": "proposal",
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "candidate_record_id",
+                "budget_s": 0, "max_attempts": 2,
+            },
+            "discovery-candidate-replay": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_discovery_action,
+                "execute": self._exec_discovery_action,
+                "discovery_action_role": "replay",
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "candidate_record_id",
+                "budget_s": 0, "max_attempts": 2,
+            },
+            "discovery-candidate-admission": {
+                "executor": "verb", "profile": "orchestrator",
+                "ready": self._ready_discovery_action,
+                "execute": self._exec_discovery_action,
+                "discovery_action_role": "admission_check",
+                "dest": os.path.join("proposals", "ops"),
+                "slug_key": "candidate_record_id",
+                "budget_s": 0, "max_attempts": 2,
+            },
         }
 
     def _p(self, *parts):
         return os.path.join(self.root, *parts)
+
+    # -------------------------------- claim-gated discovery action registry
+
+    def _default_discovery_adapters(self):
+        """Committed adapters that may back a discovery scheduling action.
+
+        Merely naming one of these IDs in a ledger directive grants no command
+        surface.  Eligibility also requires every implementation file to be
+        present in, and byte-identical to, the discovery campaign's frozen Git
+        snapshot.  The first-positive files are intentionally registered ahead
+        of availability: until their owning increment lands, those actions are
+        visible CONTROL_GUARD skips rather than placeholder commands.
+        """
+        contract_files = (
+            "prototype/discovery_campaign.py",
+            "prototype/discovery_claims.py",
+            "prototype/theory_candidate.py",
+            "prototype/theory_boundary_gate.py",
+            "prototype/discovery_claim_registry.json",
+            "prototype/theory_boundary_registry.json",
+            "prototype/schemas/discovery_campaign_v1.schema.json",
+            "prototype/schemas/discovery_claim_registry_v1.schema.json",
+            "prototype/schemas/discovery_obligation_plan_v1.schema.json",
+            "prototype/schemas/theory_candidate_v1.schema.json",
+        )
+        first_positive_files = contract_files + (
+            "prototype/db_schema.py",
+            "prototype/exact_runtime_attestation.py",
+            "prototype/first_positive.py",
+            "prototype/jl/Project.toml",
+            "prototype/jl/Manifest.toml",
+            "prototype/jl/exact_runtime_probe.jl",
+            "prototype/jl/first_positive_runner.jl",
+            "prototype/jl/first_positive_replay.jl",
+            "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+            "prototype/schemas/first_positive_result_v1.schema.json",
+            "prototype/schemas/first_positive_replay_v1.schema.json",
+            "prototype/schemas/spec_v3.schema.json",
+        )
+        return {
+            "first-positive-proposal@v1": {
+                "action_kind": "discovery-theory-proposal",
+                "operation": "untrusted_first_positive_search",
+                "source_phase": "source_blind",
+                "implementation_files": first_positive_files,
+                "input_artifact_role": None,
+                "result_contract": "first-positive-result@v1",
+                "runtime_attestation_contract":
+                    "exact-runtime-attestation@v1",
+                "execute": self._exec_discovery_first_positive,
+            },
+            "first-positive-replay@v1": {
+                "action_kind": "discovery-candidate-replay",
+                "operation": "fresh_exact_profile_replay",
+                "source_phase": "source_blind",
+                "implementation_files": first_positive_files,
+                "input_artifact_role": "first_positive_result",
+                "input_contract": "verified-first-positive-result@v1",
+                "result_contract": "first-positive-replay@v1",
+                "runtime_attestation_contract":
+                    "exact-runtime-attestation@v1",
+                "execute": self._exec_discovery_first_positive_replay,
+            },
+            "first-positive-object-admission@v1": {
+                "action_kind": "discovery-candidate-admission",
+                "operation": "mechanical_exact_profile_admission_replay",
+                "source_phase": "source_blind",
+                "implementation_files": first_positive_files,
+                "input_artifact_role": "first_positive_result",
+                "input_contract": "verified-first-positive-result@v1",
+                "result_contract": "first-positive-replay@v1",
+                "runtime_attestation_contract":
+                    "exact-runtime-attestation@v1",
+                # Reference-scoped novelty needs the separate exact novelty
+                # dossier.  This local-profile adapter may never impersonate it.
+                "allowed_blocking_claims": ("object_existence",),
+                "execute": self._exec_discovery_first_positive_replay,
+            },
+        }
+
+    @staticmethod
+    def _regular_local_file(path, label):
+        if (
+            not isinstance(path, str) or not path or
+            os.path.islink(path) or not os.path.isfile(path)
+        ):
+            raise ValueError("%s is absent, non-regular, or a symlink" % label)
+        return os.path.realpath(path)
+
+    @staticmethod
+    def _regular_local_directory(path, label):
+        if (
+            not isinstance(path, str) or not path or
+            os.path.islink(path) or not os.path.isdir(path)
+        ):
+            raise ValueError("%s is absent, non-directory, or a symlink" % label)
+        return os.path.realpath(path)
+
+    def _frozen_implementation_binding(self, snapshot, adapter_id, adapter):
+        files = []
+        for rel in adapter.get("implementation_files", ()):
+            rel = self._repo_rel(rel)
+            path = self._p(*rel.split("/"))
+            if os.path.islink(path) or not os.path.isfile(path):
+                raise ValueError(
+                    "discovery adapter %s is unavailable: %s" %
+                    (adapter_id, rel))
+            current = open(path, "rb").read()
+            committed = subprocess.run(
+                ["git", "-C", self.root, "show", snapshot + ":" + rel],
+                capture_output=True)
+            if committed.returncode != 0 or committed.stdout != current:
+                raise ValueError(
+                    "discovery adapter %s is not frozen at the campaign "
+                    "snapshot: %s" % (adapter_id, rel))
+            files.append({"file": rel, "sha256": _sha256(current)})
+        if not files:
+            raise ValueError(
+                "discovery adapter %s has no bound implementation" % adapter_id)
+        runtime_contract = adapter.get("runtime_attestation_contract")
+        if runtime_contract not in (None, "exact-runtime-attestation@v1"):
+            raise ValueError(
+                "discovery adapter %s has an unsupported runtime-attestation "
+                "contract" % adapter_id)
+        if (
+            adapter.get("result_contract") in {
+                "first-positive-result@v1", "first-positive-replay@v1",
+            } and
+            runtime_contract != "exact-runtime-attestation@v1"
+        ):
+            raise ValueError(
+                "discovery adapter %s omitted its required runtime "
+                "attestation" % adapter_id)
+        public = {
+            "id": adapter_id,
+            "action_kind": adapter["action_kind"],
+            "operation": adapter["operation"],
+            "source_phase": adapter["source_phase"],
+            "input_artifact_role": adapter.get("input_artifact_role"),
+            "input_contract": adapter.get("input_contract"),
+            "result_contract": adapter.get("result_contract"),
+            "runtime_attestation_contract": runtime_contract,
+            "allowed_blocking_claims": list(
+                adapter.get("allowed_blocking_claims", ())),
+            "implementation_files": files,
+        }
+        public["capability_sha256"] = _sha256(self._canonical_json(public))
+        return public
+
+    def _frozen_discovery_repository(self, snapshot):
+        """Bind every executable repository input despite kernel-owned writes.
+
+        ``tasks/ledger.jsonl`` and ``proposals/{control,ops}/`` are the two
+        state surfaces the existing loop necessarily changes between typed
+        state construction and lease.  Neither is imported or used as a
+        discovery scientific input.  Every other tracked path must match the
+        campaign snapshot, and every other untracked path is rejected.
+        """
+        commit = snapshot["commit_sha"]
+        expected_tree = snapshot["tree_sha"]
+        head = self._git("rev-parse", "HEAD").stdout.strip()
+        tree = self._git("rev-parse", "HEAD^{tree}").stdout.strip()
+        if head != commit or tree != expected_tree:
+            raise ValueError(
+                "discovery action requires the exact campaign commit and tree")
+        pathspec = (
+            ".",
+            ":(exclude)tasks/ledger.jsonl",
+            ":(exclude)proposals/control/**",
+            ":(exclude)proposals/ops/**",
+        )
+        for cached in (False, True):
+            argv = ["diff", "--quiet"]
+            if cached:
+                argv.append("--cached")
+            argv.extend(["HEAD", "--", *pathspec])
+            result = self._git(*argv, check=False)
+            if result.returncode == 1:
+                raise ValueError(
+                    "tracked discovery inputs differ from the campaign snapshot")
+            if result.returncode != 0:
+                raise ValueError("cannot audit the discovery worktree snapshot")
+        untracked = self._git(
+            "ls-files", "--others", "--exclude-standard").stdout.splitlines()
+        unsafe = [
+            path for path in untracked
+            if not (
+                path == "tasks/ledger.jsonl" or
+                path.startswith("proposals/control/") or
+                path.startswith("proposals/ops/"))
+        ]
+        if unsafe:
+            raise ValueError(
+                "untracked discovery input is outside the kernel-owned "
+                "runtime surfaces: %s" % unsafe[0])
+        return {
+            "head": head,
+            "tree": tree,
+            "worktree_policy":
+                "all_inputs_frozen_except_ledger_and_control_ops_records",
+            "mutable_noninput_paths": [
+                "tasks/ledger.jsonl",
+                "proposals/control/**",
+                "proposals/ops/**",
+            ],
+        }
+
+    def _discovery_action_context(self, directive):
+        """Recompute the complete private context and portable claim gate.
+
+        Local campaign/candidate/result paths live only in the machine-local
+        registry.  The controller sees content identities and item counts, not
+        paths.  Every call reparses and revalidates the campaign and therefore
+        serves both eligibility construction and the pre-lease fresh check.
+        """
+        params = directive.get("params")
+        if not isinstance(params, dict) or set(params) != {"campaign", "adapter"}:
+            raise ValueError(
+                "a discovery directive needs exactly campaign and adapter IDs")
+        campaign_id = params["campaign"]
+        adapter_id = params["adapter"]
+        if (
+            not isinstance(campaign_id, str) or not campaign_id or
+            not isinstance(adapter_id, str) or not adapter_id
+        ):
+            raise ValueError("discovery campaign and adapter IDs must be non-empty")
+        adapter = self._discovery_adapters.get(adapter_id)
+        if not isinstance(adapter, dict):
+            raise ValueError(
+                "discovery adapter %s is not registered" % adapter_id)
+        if adapter.get("action_kind") != directive["kind"]:
+            raise ValueError(
+                "discovery adapter %s is not registered for %s" %
+                (adapter_id, directive["kind"]))
+        if not callable(adapter.get("execute")):
+            raise ValueError(
+                "discovery adapter %s has no registered executor" % adapter_id)
+
+        registry = self._registry().get("campaigns", {})
+        if not isinstance(registry, dict):
+            raise ValueError("operational campaign registry must contain an object")
+        entry = registry.get(campaign_id)
+        if not isinstance(entry, dict) or entry.get("kind") != "discovery":
+            raise ValueError(
+                "discovery campaign %s is absent from the operational registry" %
+                campaign_id)
+        campaign_file = self._regular_local_file(
+            entry.get("campaign_file"), "discovery campaign file")
+        candidate_root = self._regular_local_directory(
+            entry.get("candidate_root"), "discovery candidate root")
+
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import discovery_campaign as DISCOVERY
+        raw = open(campaign_file, "rb").read()
+        campaign = DISCOVERY.CANDIDATE._load_json_bytes(
+            raw, "agent discovery campaign", allow_float=False)
+        claim_registry_path = self._p(
+            "prototype", "discovery_claim_registry.json")
+        try:
+            DISCOVERY.validate_campaign(
+                campaign,
+                root=candidate_root,
+                repo=self.root,
+                claim_registry_path=claim_registry_path)
+        except jsonschema.ValidationError as exc:
+            raise ValueError(
+                "discovery campaign schema rejected: %s" % exc.message
+            ) from exc
+
+        body = campaign["body"]
+        plan = body["obligation_plan"]
+        allowed_claims = tuple(adapter.get("allowed_blocking_claims", ()))
+        if allowed_claims and tuple(plan["blocking_claims"]) != allowed_claims:
+            raise ValueError(
+                "discovery adapter %s does not close claim scope %s" %
+                (adapter_id, plan["blocking_claims"]))
+
+        repository_binding = self._frozen_discovery_repository(
+            body["code_snapshot"])
+        snapshot = body["code_snapshot"]["commit_sha"]
+        adapter_binding = self._frozen_implementation_binding(
+            snapshot, adapter_id, adapter)
+        input_binding = None
+        input_role = adapter.get("input_artifact_role")
+        input_path = None
+        if input_role is not None:
+            artifacts = entry.get("artifacts")
+            if not isinstance(artifacts, dict):
+                raise ValueError(
+                    "discovery adapter input accounting is absent")
+            input_path = self._regular_local_file(
+                artifacts.get(input_role),
+                "discovery %s artifact" % input_role)
+            input_raw = open(input_path, "rb").read()
+            input_binding = {
+                "role": input_role,
+                "byte_length": len(input_raw),
+                "sha256": _sha256(input_raw),
+            }
+            if adapter.get("input_contract") == (
+                    "verified-first-positive-result@v1"):
+                import first_positive as FIRST_POSITIVE
+                input_document = DISCOVERY.CANDIDATE._load_json_bytes(
+                    input_raw, "agent first-positive input", allow_float=False)
+                try:
+                    FIRST_POSITIVE.validate_result(
+                        input_document,
+                        campaign_file,
+                        root=candidate_root,
+                        result_root=os.path.dirname(input_path),
+                        repo=self.root)
+                except jsonschema.ValidationError as exc:
+                    raise ValueError(
+                        "first-positive input schema rejected: %s" %
+                        exc.message) from exc
+                outcome = input_document["body"]["execution"]["outcome"]
+                if outcome != "VERIFIED_POSITIVE":
+                    raise ValueError(
+                        "fresh replay/admission requires a verified-positive "
+                        "result; unresolved proposal work remains open")
+                input_binding.update({
+                    "schema": input_document["schema"],
+                    "record_id": input_document["result_id"],
+                    "outcome": outcome,
+                })
+
+        plan_sha = _sha256(self._canonical_json(plan))
+        candidate = body["candidate"]
+        candidate_items = [candidate["candidate_record_id"]]
+        source_firewall = body["source_firewall"]
+        control_firewall = body["scientific_control_firewall"]
+        claim_gate = {
+            "schema": "main-agent-discovery-claim-gate@v1",
+            "authority": "scheduling_only_no_verdict_no_writer",
+            "action_role": self.kinds[directive["kind"]][
+                "discovery_action_role"],
+            "campaign": {
+                "campaign_id": campaign["campaign_id"],
+                "schema": campaign["schema"],
+                "byte_length": len(raw),
+                "sha256": _sha256(raw),
+            },
+            "code_snapshot": dict(body["code_snapshot"]),
+            "repository_recheck": repository_binding,
+            "candidate": {
+                "candidate_record_id": candidate["candidate_record_id"],
+                "envelope_sha256": candidate["file_sha256"],
+            },
+            # The exact compiler output is carried intact.  The agent layer
+            # does not restate or reinterpret its profile DAG, obligations, or
+            # completeness dispositions.
+            "obligation_plan": plan,
+            "obligation_plan_sha256": plan_sha,
+            "scheduling_semantics": {
+                "mandatory_scope":
+                    "selected_claim_blocking_obligations_only",
+                "outside_claim_and_optional_work":
+                    "visible_but_not_promoted_to_mandatory",
+                "proposal_miss": body["execution_policy"][
+                    "proposal_miss_outcome"],
+            },
+            # The campaign owns the required runtime-attestation vocabulary.
+            # The agent carries it exactly and later binds the validated
+            # adapter observation; it neither invents nor interprets runtime
+            # scientific status.
+            "runtime_attestation": {
+                "required_keys": list(body["execution_policy"][
+                    "runtime_attestation_required"]),
+            },
+            "source_firewall": {
+                "phase": adapter["source_phase"],
+                "binding_sha256": _sha256(
+                    self._canonical_json(source_firewall)),
+                "variables": list(source_firewall["variables"]),
+            },
+            "scientific_control_firewall": {
+                "binding_sha256": _sha256(
+                    self._canonical_json(control_firewall)),
+                "registry_controls": list(
+                    control_firewall["registry_controls"]),
+                "installed_controls": dict(
+                    control_firewall["installed_controls"]),
+            },
+            "item_accounting": {
+                "proposition": "one_frozen_candidate",
+                "declared_item_count": 1,
+                "items_sha256": _sha256(
+                    self._canonical_json(candidate_items)),
+                "adapter_input": input_binding,
+            },
+            "adapter": adapter_binding,
+        }
+        claim_gate["claim_gate_sha256"] = _sha256(
+            self._canonical_json(claim_gate))
+        _no_local_paths(claim_gate)
+        _no_absolute_strings(claim_gate, "discovery_claim_gate")
+        return {
+            "campaign": campaign,
+            "campaign_file": campaign_file,
+            "candidate_root": candidate_root,
+            "adapter": adapter,
+            "input_path": input_path,
+            "claim_gate": claim_gate,
+        }
+
+    def _ready_discovery_action(self, task, directive):
+        try:
+            self._discovery_action_context(directive)
+        except (OSError, RunnerError, ValueError, TypeError) as exc:
+            return False, "CONTROL_GUARD: %s" % exc
+        return True, ""
 
     # -------------------------------------------------- scheduler
 
@@ -691,6 +1145,16 @@ class AgentSystem:
                 raise ValueError(
                     "campaign %s is absent from the operational registry" %
                     campaign_id)
+        discovery_context = (
+            self._discovery_action_context(directive)
+            if kind.get("discovery_action_role") else None)
+        claim_gate = (
+            discovery_context["claim_gate"]
+            if discovery_context is not None else {
+                "schema": "main-agent-claim-gate@v1",
+                "mode": "not_applicable",
+                "mandatory_scope": "registered_action_postconditions",
+            })
         source_mode = self._source_mode(directive, campaign)
         if source_mode == "blind_production" and external_present:
             raise ValueError(
@@ -722,9 +1186,22 @@ class AgentSystem:
                 "action is ineligible")
 
         is_verb = kind.get("executor") == "verb"
-        campaign_binding = (
-            self._campaign_binding(campaign_id, campaign)
-            if campaign is not None else None)
+        if discovery_context is not None:
+            campaign_binding = {
+                "campaign": campaign_id,
+                "kind": "discovery",
+                "snapshot": claim_gate["code_snapshot"]["commit_sha"],
+                "snapshot_verified": True,
+                "manifest": {
+                    "schema": claim_gate["campaign"]["schema"],
+                    "sha256": claim_gate["campaign"]["sha256"],
+                },
+                "accounting": claim_gate["item_accounting"],
+            }
+        else:
+            campaign_binding = (
+                self._campaign_binding(campaign_id, campaign)
+                if campaign is not None else None)
         if (
             directive["kind"] in _CLOSURE_KINDS and
             campaign_binding is not None and
@@ -755,6 +1232,7 @@ class AgentSystem:
             "delegation_depth": 0 if is_verb else 1,
             "source_mode": source_mode,
             "campaign": campaign_binding,
+            "claim_gate": claim_gate,
             "postcondition_owner": (
                 "registered per-kind mechanical adjudicator"),
         }
@@ -785,7 +1263,7 @@ class AgentSystem:
                     self._strategic_action_record(
                         task, directive, coverage, external_present,
                         campaign_registry))
-            except (OSError, ValueError, TypeError) as exc:
+            except (OSError, RunnerError, ValueError, TypeError) as exc:
                 skips.append({
                     "task": task["task"],
                     "reason": "CONTROL_GUARD: " + str(exc),
@@ -847,6 +1325,11 @@ class AgentSystem:
             "Set selection_source to main_agent. The deterministic kernel will",
             "reject a stale state, a changed fingerprint, a new capability, or",
             "any scientific/canonical authority claim.",
+            "For a discovery action, its claim_gate is part of that fingerprint.",
+            "Treat only obligation_plan.blocking_lanes as mandatory. Optional",
+            "enrichment and retained census/genesis work remain nonblocking for",
+            "that action; their scientific obligations are preserved under their",
+            "own claim gates.",
             "",
             "Typed eligible state:",
             json.dumps(state, indent=1, sort_keys=True),
@@ -1116,6 +1599,292 @@ class AgentSystem:
                 "algorithm proposal wall %r is not in its bound digest set %r" %
                 (doc["wall"]["wall_id"], wall_ids))
         return doc, "algorithm_contracts.validate_algorithm_proposal"
+
+    # ---------------------- claim-gated discovery verbs (no controller verdict)
+
+    def _discovery_source_blind_environment(self, context):
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import discovery_campaign as DISCOVERY
+        environment = DISCOVERY.source_blind_environment(
+            context["campaign"],
+            os.environ,
+            root=context["candidate_root"],
+            repo=self.root)
+        gate = context["claim_gate"]
+        forbidden = set(gate["source_firewall"]["variables"]) | set(
+            gate["scientific_control_firewall"]["registry_controls"])
+        installed = set(
+            gate["scientific_control_firewall"]["installed_controls"])
+        if any(name in environment for name in forbidden - installed):
+            raise ValueError(
+                "discovery worker source/control firewall did not close")
+        return environment
+
+    def _record_discovery_artifact(self, campaign_id, role, path):
+        """Update machine-local operational routing, never repository canon."""
+        path = self._regular_local_file(path, "discovery action output")
+        registry_path = os.path.join(self.work, "campaigns.json")
+        registry = self._registry()
+        campaigns = registry.get("campaigns")
+        if not isinstance(campaigns, dict):
+            raise ValueError("operational campaign registry is malformed")
+        entry = campaigns.get(campaign_id)
+        if not isinstance(entry, dict) or entry.get("kind") != "discovery":
+            raise ValueError("discovery campaign disappeared before output accounting")
+        artifacts = entry.setdefault("artifacts", {})
+        if not isinstance(artifacts, dict):
+            raise ValueError("discovery artifact accounting is malformed")
+        artifacts[role] = path
+        os.makedirs(self.work, exist_ok=True)
+        temporary = registry_path + ".tmp.%d" % os.getpid()
+        with open(temporary, "w") as handle:
+            json.dump(registry, handle, indent=1, sort_keys=True)
+            handle.write("\n")
+        os.replace(temporary, registry_path)
+
+    def _discovery_runtime_attestation_binding(self, document, context):
+        """Bind, but do not interpret, the adapter validator's observation."""
+        import exact_runtime_attestation as EXACT_RUNTIME
+
+        try:
+            attestation = document["body"]["runtime_attestation"]
+        except (KeyError, TypeError) as exc:
+            raise ValueError(
+                "validated discovery result lacks runtime attestation"
+            ) from exc
+        required_keys = context["claim_gate"]["runtime_attestation"][
+            "required_keys"]
+        try:
+            EXACT_RUNTIME.validate_recorded(
+                attestation,
+                required_keys=required_keys,
+                repo=self.root)
+        except jsonschema.ValidationError as exc:
+            raise ValueError(
+                "discovery runtime-attestation schema rejected: %s" %
+                exc.message) from exc
+        return {
+            "schema": attestation["schema"],
+            "attestation_id": attestation["attestation_id"],
+            "observation_context": attestation["observation_context"],
+            "canonical_sha256": EXACT_RUNTIME.canonical_digest(attestation),
+        }
+
+    def _check_discovery_result_binding(self, document, context):
+        """Independently bind an adapter result to the selected claim gate."""
+        if not isinstance(document, dict):
+            raise ValueError("discovery adapter result is not an object")
+        gate = context["claim_gate"]
+        result_contract = context["adapter"].get("result_contract")
+        runtime_required = context["adapter"].get(
+            "runtime_attestation_contract") == (
+                "exact-runtime-attestation@v1")
+        if result_contract == "first-positive-result@v1":
+            import first_positive as FIRST_POSITIVE
+            result_path = context.get("adapter_output_path")
+            if not result_path:
+                raise ValueError("first-positive adapter output accounting is absent")
+            try:
+                FIRST_POSITIVE.validate_result(
+                    document,
+                    context["campaign_file"],
+                    root=context["candidate_root"],
+                    result_root=os.path.dirname(result_path),
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "first-positive result schema rejected: %s" %
+                    exc.message) from exc
+            observed = {
+                "campaign_id": document["body"]["campaign"]["campaign_id"],
+                "campaign_sha256": document["body"]["campaign"][
+                    "file_sha256"],
+                "candidate_record_id": document["body"]["candidate"][
+                    "candidate_record_id"],
+                "obligation_plan_sha256": document["body"][
+                    "obligation_plan"]["sha256"],
+            }
+            runtime_binding = (
+                self._discovery_runtime_attestation_binding(
+                    document, context)
+                if runtime_required else None)
+        else:
+            observed = {
+                field: document.get(field)
+                for field in (
+                    "campaign_id", "campaign_sha256",
+                    "candidate_record_id", "obligation_plan_sha256",
+                )
+            }
+            runtime_binding = None
+        if result_contract == "first-positive-replay@v1":
+            import first_positive as FIRST_POSITIVE
+            try:
+                FIRST_POSITIVE.validate_replay(
+                    document,
+                    context["input_path"],
+                    context["campaign_file"],
+                    root=context["candidate_root"],
+                    repo=self.root)
+            except jsonschema.ValidationError as exc:
+                raise ValueError(
+                    "first-positive replay schema rejected: %s" %
+                    exc.message) from exc
+            if (
+                document["body"]["campaign_id"] !=
+                    gate["campaign"]["campaign_id"] or
+                document["body"]["candidate_record_id"] !=
+                    gate["candidate"]["candidate_record_id"]
+            ):
+                raise ValueError(
+                    "first-positive replay has stale campaign/candidate binding")
+            return (
+                self._discovery_runtime_attestation_binding(
+                    document, context)
+                if runtime_required else None)
+        expected = {
+            "campaign_id": gate["campaign"]["campaign_id"],
+            "campaign_sha256": gate["campaign"]["sha256"],
+            "candidate_record_id": gate["candidate"]["candidate_record_id"],
+            "obligation_plan_sha256": gate["obligation_plan_sha256"],
+        }
+        for field, value in expected.items():
+            if observed[field] != value:
+                raise ValueError(
+                    "discovery adapter result has stale %s binding" % field)
+        return runtime_binding
+
+    def _discovery_action_output_dir(self, task, adapter_id):
+        path = os.path.realpath(os.path.join(
+            self.work, "discovery_actions",
+            "%s-%s-%d" % (
+                self._slug(task["task"]), self._slug(adapter_id),
+                time.time_ns())))
+        os.makedirs(path, exist_ok=False)
+        return path
+
+    def _run_discovery_command(self, argv, budget_s, environment):
+        result = subprocess.run(
+            argv, cwd=self.root, env=environment,
+            capture_output=True, text=True,
+            timeout=_timeout_seconds(budget_s))
+        if result.returncode != 0:
+            raise RunnerError(
+                "registered discovery adapter process failed "
+                "(exit %d)" % result.returncode)
+        return result
+
+    def _exec_discovery_first_positive(
+            self, task, directive, budget_s, context, environment):
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        command = [
+            sys.executable,
+            self._p("prototype", "first_positive.py"),
+            "run", context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output-dir", output_dir,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        result_path = os.path.join(output_dir, "first_positive_result.json")
+        result_path = self._regular_local_file(
+            result_path, "first-positive result")
+        validate = [
+            sys.executable,
+            self._p("prototype", "first_positive.py"),
+            "validate", result_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(validate, budget_s, environment)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import theory_candidate as CANDIDATE
+        document = CANDIDATE._load_json_bytes(
+            open(result_path, "rb").read(),
+            "first-positive result", allow_float=False)
+        context["adapter_output_path"] = result_path
+        context["adapter_output_artifact"] = (
+            "first_positive_result", result_path)
+        return document, "first_positive.validate_result"
+
+    def _exec_discovery_first_positive_replay(
+            self, task, directive, budget_s, context, environment):
+        result_path = context["input_path"]
+        output_dir = self._discovery_action_output_dir(
+            task, directive["params"]["adapter"])
+        replay_path = os.path.join(output_dir, "first_positive_replay.json")
+        command = [
+            sys.executable,
+            self._p("prototype", "first_positive.py"),
+            "replay", result_path, context["campaign_file"],
+            "--root", context["candidate_root"],
+            "--output", replay_path,
+            "--repo", self.root,
+        ]
+        self._run_discovery_command(command, budget_s, environment)
+        replay_path = self._regular_local_file(
+            replay_path, "first-positive replay")
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import theory_candidate as CANDIDATE
+        document = CANDIDATE._load_json_bytes(
+            open(replay_path, "rb").read(),
+            "first-positive replay", allow_float=False)
+        context["adapter_output_artifact"] = (
+            "first_positive_replay", replay_path)
+        return document, "first_positive.fresh_exact_replay"
+
+    def _exec_discovery_action(self, task, directive, budget_s):
+        context = self._discovery_action_context(directive)
+        environment = self._discovery_source_blind_environment(context)
+        executor = context["adapter"]["execute"]
+        document, adjudicator = executor(
+            task, directive, budget_s, context, environment)
+        runtime_attestation = self._check_discovery_result_binding(
+            document, context)
+        gate = context["claim_gate"]
+        try:
+            fresh_gate = self._discovery_action_context(directive)[
+                "claim_gate"]
+        except (OSError, ValueError, TypeError) as exc:
+            raise ValueError(
+                "discovery claim gate became invalid during execution: %s" %
+                exc) from exc
+        if self._canonical_json(fresh_gate) != self._canonical_json(gate):
+            raise ValueError(
+                "discovery claim gate changed during execution")
+        result_bytes = self._canonical_json(document)
+        receipt = {
+            "schema": "main-agent-discovery-action-receipt@v1",
+            "authority":
+                "mechanical_adapter_receipt_no_agent_verdict_no_writer",
+            "action_role": gate["action_role"],
+            "adapter": gate["adapter"],
+            "claim_gate_sha256": gate["claim_gate_sha256"],
+            "campaign_id": gate["campaign"]["campaign_id"],
+            "campaign_sha256": gate["campaign"]["sha256"],
+            "candidate_record_id": gate["candidate"]["candidate_record_id"],
+            "obligation_plan_sha256": gate["obligation_plan_sha256"],
+            "runtime_attestation": runtime_attestation,
+            "item_accounting": {
+                "input_item_count": 1,
+                "input_items_sha256": gate["item_accounting"]["items_sha256"],
+                "adapter_input": gate["item_accounting"]["adapter_input"],
+                "adapter_result_schema": document.get("schema"),
+                "adapter_result_sha256": _sha256(result_bytes),
+            },
+            "adapter_result": document,
+            "scientific_effect":
+                "ONLY_THE_REGISTERED_MECHANICAL_RESULT_NOT_AN_AGENT_VERDICT",
+        }
+        _no_local_paths(receipt)
+        _no_absolute_strings(receipt, "discovery_action_receipt")
+        output_artifact = context.get("adapter_output_artifact")
+        if output_artifact is not None:
+            role, path = output_artifact
+            self._record_discovery_artifact(
+                directive["params"]["campaign"], role, path)
+        return receipt, adjudicator
 
     # ---------------- current theory verb kinds (deterministic, no LLM backend)
 
@@ -2116,6 +2885,8 @@ class AgentSystem:
                 _sha256(text) if text is not None else None),
             "selected_task": action["task"],
             "action_fingerprint": action["action_fingerprint"],
+            "claim_gate_sha256": action["claim_gate"].get(
+                "claim_gate_sha256"),
             "execution": None,
         }
         _no_local_paths(manifest)
@@ -2124,10 +2895,16 @@ class AgentSystem:
 
         self._ledger_cli(
             "note", action["task"],
-            "main-agent-decision %s: source=%s state=%s action=%s" %
+            "main-agent-decision %s: source=%s state=%s action=%s%s" %
             (
                 run_id, action_doc["selection_source"],
                 state_sha[:16], action_sha[:16],
+                (
+                    " claim-gate=%s" % action["claim_gate"][
+                        "claim_gate_sha256"][:16]
+                    if action["claim_gate"].get("claim_gate_sha256") else
+                    ""
+                ),
             ))
         try:
             execution = self.step(

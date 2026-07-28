@@ -91,10 +91,14 @@ The system distinguishes three roles:
 
 LLMs may participate in all untrusted roles: main-agent planning, proposal,
 views/explanation, and engineering. The currently committed theory task kinds
-are mechanical verbs, but that implementation fact is not a permanent
-theory-proposal ban. A heuristic theory proposal can establish no negative or
-coverage claim, while the two production completeness coordinates remain
-deterministic and replayed. LLMs are never part of the trusted kernel.
+include claim-gated first-positive, replay, and local admission-check mechanical
+verbs, but that implementation fact is not a permanent theory-proposal ban. A
+heuristic theory proposal can establish no negative or coverage claim, while
+the two production completeness coordinates remain deterministic and
+replayed. Candidate novelty is a separate exact-evidence lane: pairwise
+equivalence, record-to-presentation authenticity, and complete reference-
+universe enumeration are distinct propositions. LLMs are never part of the
+trusted kernel.
 Generated code is treated like any other proposed implementation and must pass
 independent conformance and release gates before its results become
 authoritative.

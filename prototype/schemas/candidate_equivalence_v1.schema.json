@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "candidate-equivalence@v1",
+  "title": "Content-bound candidate-centered exact equivalence disposition",
+  "type": "object",
+  "required": ["schema", "equivalence_record_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "candidate-equivalence@v1"},
+    "equivalence_record_id": {
+      "type": "string",
+      "pattern": "^candidate-equivalence-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "categorical_profile",
+        "candidate",
+        "reference",
+        "implementation",
+        "kernel",
+        "runtime_attestation",
+        "semantic_limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "exact_candidate_centered_pair_disposition_only_no_global_quotient_no_admission_no_writer"
+        },
+        "categorical_profile": {
+          "enum": ["fusion_category", "braided_fusion_category"]
+        },
+        "candidate": {"$ref": "#/$defs/specBinding"},
+        "reference": {"$ref": "#/$defs/specBinding"},
+        "implementation": {
+          "type": "object",
+          "required": [
+            "kernel", "fusion_equivalence_ruleset",
+            "braided_equivalence_ruleset", "files"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kernel": {"const": "candidate-centered-scalar-character-lattice@v1"},
+            "fusion_equivalence_ruleset": {"const": "equivalence@v1"},
+            "braided_equivalence_ruleset": {
+              "const": "equivalence@v1-joint-fr-gauge@2"
+            },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/artifactBinding"}
+            }
+          }
+        },
+        "kernel": {"$ref": "#/$defs/kernel"},
+        "runtime_attestation": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["schema", "attestation_id", "observation_context", "body"]
+            }
+          ]
+        },
+        "semantic_limits": {
+          "type": "object",
+          "required": [
+            "global_equivalence_quotient",
+            "failed_witness_search",
+            "matrix_close_match",
+            "reference_n_only_nonisomorphic",
+            "reference_same_ring_incomplete",
+            "external_error_claim"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "global_equivalence_quotient": {"const": "not_claimed"},
+            "failed_witness_search": {"const": "never_distinct"},
+            "matrix_close_match": {
+              "const": "unresolved_until_released_equivalence_v2"
+            },
+            "reference_n_only_nonisomorphic": {
+              "const": "exact_necessary_invariant_exclusion"
+            },
+            "reference_same_ring_incomplete": {
+              "const": "indeterminate"
+            },
+            "external_error_claim": {"const": "not_authorized"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "specBinding": {
+      "type": "object",
+      "required": ["file", "byte_length", "sha256", "schema", "indexing"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "schema": {"const": "spec@v3"},
+        "indexing": {"enum": ["scalar@v1", "multiplicity@v2"]}
+      }
+    },
+    "artifactBinding": {
+      "type": "object",
+      "required": ["file", "byte_length", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "required": [
+        "schema",
+        "scope",
+        "outcome",
+        "categorical_profile",
+        "proof_kind",
+        "detail",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "candidate-equivalence-kernel@v1"},
+        "scope": {
+          "const": "one_frozen_candidate_one_frozen_reference_only_no_global_quotient"
+        },
+        "outcome": {
+          "enum": [
+            "EQUIVALENT",
+            "DISTINCT",
+            "INDETERMINATE",
+            "UNSUPPORTED",
+            "INPUT_INVALID"
+          ]
+        },
+        "categorical_profile": {
+          "enum": ["fusion_category", "braided_fusion_category"]
+        },
+        "proof_kind": {"type": "string", "minLength": 1},
+        "detail": {"type": "string", "minLength": 1},
+        "evidence": {"type": "object"}
+      }
+    }
+  }
+}

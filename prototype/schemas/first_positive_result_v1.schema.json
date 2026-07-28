@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "first-positive-result@v1",
+  "title": "autoTQFT candidate-scoped first exact positive result",
+  "type": "object",
+  "required": [
+    "schema",
+    "result_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "first-positive-result@v1"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^first-positive-result-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority",
+        "campaign",
+        "candidate",
+        "obligation_plan",
+        "input_spec",
+        "request",
+        "ruleset",
+        "runtime_attestation",
+        "execution",
+        "claim_limits",
+        "fresh_replay"
+      ],
+      "properties": {
+        "authority": {
+          "const": "exact_local_positive_solver_result_no_admission_no_writer"
+        },
+        "campaign": {
+          "type": "object",
+          "required": [
+            "campaign_id",
+            "file_sha256",
+            "byte_length"
+          ],
+          "properties": {
+            "campaign_id": {
+              "type": "string",
+              "pattern": "^discovery-campaign-sha256:[0-9a-f]{64}$"
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "candidate": {
+          "type": "object",
+          "required": [
+            "candidate_record_id",
+            "envelope_file_sha256",
+            "envelope_byte_length",
+            "payload_kind",
+            "payload_schema",
+            "payload_file_sha256",
+            "payload_byte_length"
+          ],
+          "properties": {
+            "candidate_record_id": {
+              "type": "string",
+              "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+            },
+            "envelope_file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "envelope_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "payload_kind": {
+              "enum": [
+                "claimed_exact_presentation",
+                "partial_exact_constraints",
+                "structured_ansatz",
+                "generator_program",
+                "heuristic_candidate"
+              ]
+            },
+            "payload_schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "payload_file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "payload_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "obligation_plan": {
+          "type": "object",
+          "required": [
+            "canonicalization",
+            "sha256"
+          ],
+          "properties": {
+            "canonicalization": {
+              "const": "canonical-json-sort-keys-utf8@v1"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        },
+        "input_spec": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/specBinding"
+            }
+          ]
+        },
+        "request": {
+          "type": "object",
+          "required": [
+            "presentation_profile",
+            "blocking_profile",
+            "blocking_claims",
+            "optional_enrichment_profiles"
+          ],
+          "properties": {
+            "presentation_profile": {
+              "enum": [
+                "scalar@v1",
+                "multiplicity@v2"
+              ]
+            },
+            "blocking_profile": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "blocking_claims": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "optional_enrichment_profiles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "ruleset": {
+          "type": "object",
+          "required": [
+            "id",
+            "registry_file_sha256"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "registry_file_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        },
+        "runtime_attestation": {
+          "type": "object"
+        },
+        "execution": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/positiveExecution"
+            },
+            {
+              "$ref": "#/$defs/unresolvedExecution"
+            }
+          ]
+        },
+        "claim_limits": {
+          "type": "object",
+          "required": [
+            "negative_or_nonexistence_claim",
+            "solution_family_exhaustion",
+            "global_equivalence_quotient_exhaustion",
+            "coverage_manifest_exhaustion",
+            "candidate_distinctness_or_novelty",
+            "product_ingest",
+            "product_writer"
+          ],
+          "properties": {
+            "negative_or_nonexistence_claim": {
+              "const": "FORBIDDEN"
+            },
+            "solution_family_exhaustion": {
+              "const": "NOT_CLAIMED"
+            },
+            "global_equivalence_quotient_exhaustion": {
+              "const": "NOT_CLAIMED"
+            },
+            "coverage_manifest_exhaustion": {
+              "const": "NOT_CLAIMED"
+            },
+            "candidate_distinctness_or_novelty": {
+              "const": "NOT_CLAIMED"
+            },
+            "product_ingest": {
+              "const": "FORBIDDEN"
+            },
+            "product_writer": {
+              "const": "FORBIDDEN"
+            }
+          },
+          "additionalProperties": false
+        },
+        "fresh_replay": {
+          "type": "object",
+          "required": [
+            "requirement",
+            "required_artifact_schema",
+            "carried_by_this_result"
+          ],
+          "properties": {
+            "requirement": {
+              "const": "REQUIRED_BEFORE_ADMISSION"
+            },
+            "required_artifact_schema": {
+              "const": "first-positive-replay@v1"
+            },
+            "carried_by_this_result": {
+              "const": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "specBinding": {
+      "type": "object",
+      "required": [
+        "schema",
+        "indexing",
+        "file_sha256",
+        "byte_length"
+      ],
+      "properties": {
+        "schema": {
+          "const": "spec@v3"
+        },
+        "indexing": {
+          "enum": [
+            "scalar@v1",
+            "multiplicity@v2"
+          ]
+        },
+        "file_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSpecBinding": {
+      "type": "object",
+      "required": [
+        "file",
+        "schema",
+        "indexing",
+        "file_sha256",
+        "byte_length"
+      ],
+      "properties": {
+        "file": {
+          "const": "verified_positive_spec.json"
+        },
+        "schema": {
+          "const": "spec@v3"
+        },
+        "indexing": {
+          "enum": [
+            "scalar@v1",
+            "multiplicity@v2"
+          ]
+        },
+        "file_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "verifier": {
+      "type": "object",
+      "required": [
+        "implementation",
+        "profile",
+        "outcome",
+        "detail"
+      ],
+      "properties": {
+        "implementation": {
+          "enum": [
+            "Verify.verify_fusion_category",
+            "Verify.verify_braided",
+            "Verify.verify_fusion_category_v2",
+            "Verify.verify_braided_v2"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "fusion_category",
+            "braided_fusion_category"
+          ]
+        },
+        "outcome": {
+          "const": "PROVED"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "route": {
+      "enum": [
+        "not_attempted",
+        "supplied_exact_presentation",
+        "scalar_pentagon_first_verified",
+        "scalar_full_ideal_first_verified",
+        "scalar_hexagon_first_verified",
+        "scalar_full_ideal_hexagon_first_verified"
+      ]
+    },
+    "positiveExecution": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "route",
+        "output_spec",
+        "verifier",
+        "solver_list_semantics"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "VERIFIED_POSITIVE"
+        },
+        "route": {
+          "$ref": "#/$defs/route"
+        },
+        "output_spec": {
+          "$ref": "#/$defs/outputSpecBinding"
+        },
+        "verifier": {
+          "$ref": "#/$defs/verifier"
+        },
+        "solver_list_semantics": {
+          "const": "first_exposed_verified_witness_only_no_exhaustion_inference"
+        }
+      },
+      "additionalProperties": false
+    },
+    "unresolvedExecution": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "route",
+        "reason"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "UNRESOLVED"
+        },
+        "route": {
+          "$ref": "#/$defs/route"
+        },
+        "reason": {
+          "enum": [
+            "PAYLOAD_IS_NOT_AN_EXACT_SPEC",
+            "BLOCKING_PROFILE_HAS_NO_RELEASED_POSITIVE_ROUTE",
+            "MATRIX_SOLVER_NOT_IMPLEMENTED_FOR_PARTIAL_PRESENTATION",
+            "PARTIAL_SCALAR_CONSTRAINT_SOLVER_NOT_IMPLEMENTED",
+            "CLAIMED_EXACT_PRESENTATION_DID_NOT_VERIFY",
+            "SUPPLIED_EXACT_CONSTRAINTS_DID_NOT_VERIFY",
+            "NO_EXACT_VERIFIED_POSITIVE",
+            "OPERATIONAL_TIMEOUT",
+            "RUNNER_PROCESS_FAILED",
+            "RUNNER_RESULT_INVALID"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

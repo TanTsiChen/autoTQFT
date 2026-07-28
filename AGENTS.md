@@ -46,7 +46,7 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    [docs/ROADMAP.md](docs/ROADMAP.md) §3 +
    docs/design/ring-pipeline.md. Writers: the kb-ingest and ring-campaign
    playbooks; the ledger CLI.
-3. **All focused suites pass before push** (the pre-push gate runs them, ~1 min). Commit/push
+3. **All focused suites pass before push** (the pre-push gate runs them). Commit/push
    cadence owner: [docs/REPOSITORY_GOVERNANCE.md](docs/REPOSITORY_GOVERNANCE.md).
 4. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
    operational states, never refutation or acceptance; failure to find a witness is not a
@@ -148,6 +148,19 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     deletion, narrowing, or bypass of a claim-required check. Owner:
     [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md) ("Scope
     completeness to the claim without weakening it") +
+    [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
+    [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
+17. **Reference closure has two independent proofs** — a novelty manifest or
+    self-hashed replay assertion is not reference evidence. For our own canon,
+    each of the three external databases, and the versioned literature result
+    set, distinguish complete universe enumeration from authentication of each
+    raw record or citation to its exact comparison presentation. One
+    authenticated exact equivalent can establish a scoped known match without
+    closing unrelated universes. Scoped novelty requires every universe
+    replayed complete, every mapping authenticated, and every candidate pair
+    exactly distinct under a freshly replayed terminal decision. Source-local
+    membership is never deduplicated, database absence never proves novelty,
+    and this lane gains no external-error, ingest, or writer authority. Owner:
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
     [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
 

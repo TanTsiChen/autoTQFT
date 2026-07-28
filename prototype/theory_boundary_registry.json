@@ -186,7 +186,7 @@
       "id": "symmetry_family_parameter_windows",
       "semantic_class": "scientific_window",
       "status": "open_gap",
-      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. The proposal-only A1 WZW S0 pilot is preserved, and the first released finite S1 manifest gives complete exact N/F/R plus independent formula and general pentagon/both-hexagon replay for simply connected positive-chiral levels 1--4. A governed no-ingest campaign now closes the explicit family set, durable exact resume, real released-L0 leaf matching, and ordinary scalar F/joint-FR spine integration in code; its first clean execution and promotion remain open, as do scalable identity before high-level expansion and every broader family manifest.",
+      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. The proposal-only A1 WZW S0 pilot is preserved, and the first released finite S1 manifest gives complete exact N/F/R plus independent formula and general pentagon/both-hexagon replay for simply connected positive-chiral levels 1--4. Clean snapshot 613ebcf completed the governed no-ingest family set, durable exact resume, real released-L0 leaf matching, ordinary scalar F/joint-FR spine integration, and a second fresh replay before writer-only promotion. Concrete category-solver F/R cross-path matching, scalable identity before high-level expansion, and every broader family manifest remain open.",
       "current_scope": "proposal-only exact A1 S0 N/S/theta plus a released finite A1 S1 COMPLETE_EXACT_N_F_R manifest at levels 1--4; the S1 primary and independent Julia/Nemo implementations use separate q-integer/q-6j reconstructions, compare every compact exact N/F/R key and value, and invoke the general exact fusion, braided, and modular verifiers under an external-source firewall; the family campaign requires every listed member exactly once, byte-identical resume, one unique released category-L0 leaf, and cross-language ordinary equivalence@v1/equivalence@v1-joint-fr-gauge@2 spine identities; an L0 leaf match is only a based-ring origin and no category-equivalence claim is inferred until an independently generated category-coordinate F/R presentation has the same complete ordinary spine identity; compatible unitarity, microscopic realization, unlisted levels, other global forms/root data, and closure operations are not claimed; the shared exact based-ring relabeling minimum remains factorial on this all-self-dual family, so high-level expansion still needs lossless scalable canonicalization; named finite-group controls and Kac-backed validation remain non-product inputs",
       "locations": [
         "prototype/fusion_realization.py",
@@ -203,6 +203,7 @@
         "prototype/jl/symmetry_a1_s1_spine_identity.jl",
         "prototype/symmetry_a1_s1_campaign.py",
         "prototype/symmetry_a1_s1_test.py",
+        "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
         "docs/design/symmetry-native-proposal-lane.md",
         "docs/ROADMAP.md"
       ],
@@ -256,6 +257,10 @@
           "token": "family_cover_grade"
         },
         {
+          "path": "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
+          "token": "\"family_cover_grade\":\"FAMILY_PARAMETER_COVER_REPLAYED\""
+        },
+        {
           "path": "docs/design/symmetry-native-proposal-lane.md",
           "token": "root datum"
         },
@@ -267,7 +272,7 @@
       "controls": [],
       "miss_semantics": "A family outside a frozen family manifest is unenumerated, not nonexistent; family coverage never substitutes for category-coordinate L0 coverage.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Freeze the implemented finite A1 S1 manifest in a clean checkpoint, replay every listed member, and integrate its exact origin through the real released category-coordinate window and ordinary exact equivalence path. Replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization before high-level A1 expansion. Expand levels, root data, global forms, or operations only under a new versioned manifest selected by the frozen union or a discovery claim. Level 4 is not a capability boundary, and Kac remains validation-only.",
+      "autonomous_db_action": "Preserve and freshly replay the released finite A1 S1 family, then close one concrete complete-category cross-path match when the category-coordinate solver independently emits the matching F/R presentation. Replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization before high-level A1 expansion. Expand levels, root data, global forms, or operations only under a new versioned manifest selected by the frozen union or a discovery claim. Level 4 is not a capability boundary, and Kac remains validation-only.",
       "required_tests": [
         "exact reconstruction and verifier admission of every generated family member",
         "byte-identical intrinsic member data when the finite level manifest is expanded",

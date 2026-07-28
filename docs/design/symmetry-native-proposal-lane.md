@@ -6,10 +6,12 @@ materialized `N/F/R` and independent formula plus pentagon/hexagon replay. A
 governed no-ingest family campaign now persists and exactly resumes the whole
 manifest, finds one unique leaf in the released L0 canon for every member, and
 mints the ordinary exact scalar F and joint-F/R spine identities. The
-two-coordinate/non-replacement boundary is fixed by the project lead; the
-first clean campaign execution/promotion, a category-solver cross-path match,
-scalable identity before higher-level expansion, broader root data, closure
-operations, and the generic quantum-group constructor remain open.
+clean snapshot `613ebcf` campaign and independent pre-promotion replay are now
+writer-promoted with `FAMILY_PARAMETER_COVER_REPLAYED`. The
+two-coordinate/non-replacement boundary is fixed by the project lead; a
+category-solver cross-path match, scalable identity before higher-level
+expansion, broader root data, closure operations, and the generic quantum-group
+constructor remain open.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
 typed realization seeds that they may supply to Track R. This document does not
@@ -279,8 +281,11 @@ complete member also enters the ordinary scalar `equivalence@v1` and joint
 a private identity rule. The L0 match remains a based-ring origin and is not
 misreported as category equivalence. A future independently generated
 category-coordinate F/R presentation merges only if the complete ordinary
-spine identity agrees. The first clean execution and release promotion remain
-to be recorded. Before high-level A1 expansion, the factorial generic
+spine identity agrees. Clean snapshot `613ebcf` completed the exact run and a
+second fresh replay before the dedicated writer promoted the 18-file release;
+the artifact-set SHA-256 is
+`6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`.
+Before high-level A1 expansion, the factorial generic
 based-ring relabeling minimum must be replaced by a lossless scalable identity
 procedure. Broader root data and construction operations are separate
 versioned family claims, not consequences of this manifest and not automatic
@@ -412,8 +417,8 @@ constraints while retaining exact lineage.
    structured-candidate, exact-origin, construction-replay, durable family
    campaign, and ordinary scalar-spine contracts in a clean checkpoint. The
    levels-1--4 S1 implementation, external-source firewall, real released-L0
-   leaf matches, and exact identity integration now supply local evidence;
-   the first governed clean run and promotion remain to be recorded.
+   leaf matches, and exact identity integration now supply the writer-promoted
+   clean-snapshot family release.
 2. Merge each released A1 S1 member through the normal spine and require the
    matching category-coordinate edge when the member lies inside the released
    L0 window. Generate realization seeds only under their separately reviewed,

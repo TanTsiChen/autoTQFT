@@ -296,10 +296,11 @@ profile predicates, the topological data and the record model — are what matte
   `2/1`, `3/1`, `4/2`, and `5/3`, and independently remints ordinary scalar F
   and joint-F/R spine identities in Python and Julia. An L0 match is only a
   based-ring origin; a later category-coordinate F/R presentation merges only
-  after complete ordinary exact equivalence. The first clean campaign
-  execution/promotion remains to be recorded. Higher-level expansion still
-  requires the lossless scalable based-ring identity work; broader root data
-  and closure operations remain separately selected work.
+  after complete ordinary exact equivalence. Clean snapshot `613ebcf` ran and
+  replayed the whole finite family again before writer-only promotion; the
+  released family has `FAMILY_PARAMETER_COVER_REPLAYED`. Higher-level
+  expansion still requires the lossless scalable based-ring identity work;
+  broader root data and closure operations remain separately selected work.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).

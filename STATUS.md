@@ -30,6 +30,21 @@
 > This closes the declared based-ring first quantifier, not categorification,
 > higher multiplicity/rank, absolute census, or Stage-I product activation.
 
+> **Symmetry-coordinate release checkpoint (2026-07-28):** clean snapshot
+> `613ebcf` ran and freshly replayed the complete finite simply connected,
+> positive-chiral A1 S1 manifest at levels 1--4. The dedicated writer promoted
+> 18 canonical files under `symmetry/a1_s1_levels_1_4_release_v1/`; the family
+> replay has `FAMILY_PARAMETER_COVER_REPLAYED`, binds artifact-set SHA-256
+> `6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`,
+> and was independently regenerated again before promotion. Every member has
+> complete exact N/F/R, one unique released-L0 based-ring leaf, and the ordinary
+> scalar F/joint-FR spine identity. This is not a category-equivalence inference
+> from ring equality and grants no unlisted level, broader family, compatible
+> unitarity, microscopic realization, rank census, or product activation. A
+> concrete independently generated category-coordinate F/R cross-path match
+> and lossless scalable based-ring identity before high-level expansion remain
+> open.
+
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.
 > It closes on at least one previously uncatalogued complete exact category at

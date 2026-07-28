@@ -239,6 +239,23 @@ def main():
         for row in family["members"]
     }) == 4
 
+    # The committed writer release must be exactly the family just freshly
+    # reconstructed above.  Historical implementation bytes are authenticated
+    # at the bound producer commit; no second mathematical replay is needed
+    # merely to compare the same in-process exact result with persisted bytes.
+    release_root = os.path.join(
+        os.path.dirname(HERE), *CAMPAIGN.RELEASE_ROOT_RELATIVE.split("/"))
+    released_run, released_artifacts, released = CAMPAIGN.load_evidence(
+        release_root, fresh_validate_members=False)
+    CAMPAIGN._validate_historical_implementation(
+        os.path.dirname(HERE), released_run)
+    assert released_run["code_snapshot"] == (
+        "613ebcf9f469d8031bf8b135510661c9dac2400e")
+    assert [CI.canonical_bytes(value) for value in released_artifacts] == [
+        CI.canonical_bytes(value) for value in artifacts]
+    assert released["family_replay"] == family
+    assert released["checks"] == CAMPAIGN.REPLAY_CHECKS
+
     # Persistence is a byte-exact resume layer over the already validated
     # scientific objects.  Avoid rerunning the expensive mathematical checks
     # solely to exercise filesystem resume mechanics; this test's artifacts

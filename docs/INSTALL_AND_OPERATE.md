@@ -389,6 +389,13 @@ versioned manifest selected by the frozen union or a discovery claim; before a
 high-level A1 expansion, the factorial generic based-ring canonicalizer must be
 replaced losslessly.
 
+The current release was produced from clean snapshot `613ebcf` and freshly
+replayed once more before promotion. Its family replay records
+`FAMILY_PARAMETER_COVER_REPLAYED`; the bound artifact-set SHA-256 is
+`6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`.
+Routine operation validates this release; it does not rerun or overwrite the
+writer output.
+
 The own-canon producer has two explicit authorities. A development candidate
 may be generated in an empty external work directory for contract inspection:
 

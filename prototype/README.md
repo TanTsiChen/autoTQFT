@@ -295,12 +295,27 @@ profile predicates, the topological data and the record model — are what matte
   matches levels 1--4 to the unique released L0 leaves at rank/position
   `2/1`, `3/1`, `4/2`, and `5/3`, and independently remints ordinary scalar F
   and joint-F/R spine identities in Python and Julia. An L0 match is only a
-  based-ring origin; a later category-coordinate F/R presentation merges only
-  after complete ordinary exact equivalence. Clean snapshot `613ebcf` ran and
+  based-ring origin; a category-coordinate F/R presentation merges only after
+  complete ordinary exact equivalence. Clean snapshot `613ebcf` ran and
   replayed the whole finite family again before writer-only promotion; the
   released family has `FAMILY_PARAMETER_COVER_REPLAYED`. Higher-level
   expansion still requires the lossless scalable based-ring identity work;
   broader root data and closure operations remain separately selected work.
+- `symmetry_a1_s1_crosspath.py` +
+  `campaigns/symmetry_a1_s1_category_crosspath_level_1_v1.json` — governed
+  two-phase comparison of the ordinary category and A1 construction lanes.
+  Phase one gives only released-L0 `R2_001` N data to the strict category
+  solver, freezes complete exact F and braided F/R coverage plus quotient
+  evidence, and reads neither the symmetry release nor the prior product KB.
+  Phase two freshly replays that evidence before loading A1 level 1, then runs
+  the general verifier and collision-safe scalar identity path on every
+  category presentation. Clean snapshot `56b25b5` certified 2 F orbits and 4
+  joint F/R orbits; pair 4 is the unique positive-chiral A1 level-1 match. A
+  second solve reproduced projection
+  `7c56d4b6c849ff532cd0635ead11a33debd84a1bb6d81fac442f13e6a9a2ddb7`
+  before writer promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This is one
+  complete N/F/R cross-path, not a unitarity, novelty, realization, family
+  expansion, or category-census claim.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).

@@ -1,0 +1,25 @@
+{
+ "aggregate_worker_tree_memory_envelope_gb": 0.0,
+ "budget_seconds": 0,
+ "counts": {
+  "OK": 1
+ },
+ "f_coverage_route": "full_ideal_atlas",
+ "global_braided_completeness_requested": true,
+ "global_f_completeness_requested": true,
+ "global_f_coverage_requested": true,
+ "ingest": false,
+ "jobs": 1,
+ "jobs_requested": 1,
+ "n_specs": 1,
+ "peak_child_rss_gb": 1.923,
+ "rows": [
+  {
+   "ring": "R2_001",
+   "spec": "R2_001.json",
+   "status": "OK"
+  }
+ ],
+ "schema": "ring_pipeline_run@v1",
+ "total_seconds": 22.31
+}

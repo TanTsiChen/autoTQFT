@@ -20,7 +20,12 @@ state audited on 2026-07-27. The first finite simply connected positive-chiral
 A1 S1 manifest at levels 1--4 has since been implemented with complete exact
 compact-gauge `N/F/R`, independent formula reconstruction, and fresh general
 pentagon/both-hexagon replay. This makes those declared members eligible for
-the exact origin path; it does not close clean product integration, scalable
+the exact origin path. Clean snapshot `56b25b5` has additionally closed the
+first concrete category/symmetry cross-path at A1 level 1: the source-blind
+N-only category phase independently replayed complete 2-orbit F and 4-orbit
+joint-F/R quotients before the A1 release was read, and pair 4 was the unique
+exact match. A second solve reproduced the same scientific projection before
+writer promotion. This does not close clean product integration, scalable
 high-level identity, other levels/root data, compatible unitarity, microscopic
 realization, or any global category census.
 
@@ -29,9 +34,10 @@ manifest now selects the multiplicity-free based-ring coordinates at ranks
 1--7, and a cross-rank release validator binds every durable plan/index/replay,
 fresh subtree replay, and independent Python based-ring/identity check. Its
 tests found and corrected a persisted empty-prefix defect that broke fresh
-rank-one replay. The clean-snapshot seven-rank run and release artifact remain
-open; the manifest proves no categorification, larger-multiplicity, unlisted-
-rank, or absolute-census claim by itself.
+rank-one replay. Clean snapshot `703d0b8` has since generated and freshly
+replayed the seven-rank window, and the release-only writer has promoted its
+115 rings to the manifest-bound `rings@v2` canon. This proves no
+categorification, larger-multiplicity, unlisted-rank, or absolute-census claim.
 
 **Subsequent reference-universe increment (2026-07-28):** the source-local
 rows below record the 2026-07-27 state. Primary and separately implemented

@@ -18,10 +18,12 @@ written, independently replayed source-local universes have landed for the
 pre-genesis own canon, AnyonWiki, GHY, and finite Kac v2; GHY retains 22
 mapping/adjudication residuals and literature/reference-action integration is
 open. The first finite A1 S1 manifest now supplies exact `N/F/R` at levels
-1--4, and the explicit category L0 manifest selects multiplicity-free based
-rings at ranks 1--7 but still needs a clean-snapshot release run. ROADMAP and
-the ledger remain authoritative for exact counts and next work; the older
-168-point Kac and S0-only bullets below are historical state.
+1--4, the category L0 manifest is released for all multiplicity-free based
+rings at ranks 1--7, and the first exact category/symmetry cross-path is
+released at A1 level 1 after a phase-separated N-only solve and fresh replay.
+ROADMAP and the ledger remain authoritative for exact counts and next work;
+the older 168-point Kac, S0-only, pre-L0-release, and pre-cross-path bullets
+below are historical state.
 
 Reading order for a new contributor: AGENTS.md (boot order + invariants) →
 this file → docs/ROADMAP.md → docs/PROJECT_CONSTITUTION.md → ADRs 0011, 0012,

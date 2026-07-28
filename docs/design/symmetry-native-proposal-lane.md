@@ -8,9 +8,12 @@ manifest, finds one unique leaf in the released L0 canon for every member, and
 mints the ordinary exact scalar F and joint-F/R spine identities. The
 clean snapshot `613ebcf` campaign and independent pre-promotion replay are now
 writer-promoted with `FAMILY_PARAMETER_COVER_REPLAYED`. The
-two-coordinate/non-replacement boundary is fixed by the project lead; a
-category-solver cross-path match, scalable identity before higher-level
-expansion, broader root data, closure operations, and the generic quantum-group
+two-coordinate/non-replacement boundary is fixed by the project lead. The first
+category-solver cross-path is now writer-released at A1 level 1 with
+`FULL_CATEGORY_CROSSPATH_REPLAYED`: the category phase froze a complete N-only
+solve and exact quotient before reading the symmetry release, and exactly one
+joint-F/R identity matched. Scalable identity before higher-level expansion,
+broader root data, closure operations, and the generic quantum-group
 constructor remain open.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
@@ -279,12 +282,32 @@ independently, and match one unique leaf in the real released L0 canon. Each
 complete member also enters the ordinary scalar `equivalence@v1` and joint
 `equivalence@v1-joint-fr-gauge@2` spine path; the symmetry lane does not define
 a private identity rule. The L0 match remains a based-ring origin and is not
-misreported as category equivalence. A future independently generated
+misreported as category equivalence. An independently generated
 category-coordinate F/R presentation merges only if the complete ordinary
 spine identity agrees. Clean snapshot `613ebcf` completed the exact run and a
 second fresh replay before the dedicated writer promoted the 18-file release;
 the artifact-set SHA-256 is
 `6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`.
+
+The first such merge is now concrete rather than prospective. The manifest
+`symmetry_a1_s1_category_crosspath_level_1_v1.json` selects only released-L0
+leaf `R2_001` and symmetry coordinate A1 level 1; it contains no expected F/R
+table or spine identity. In the first phase, clean snapshot `56b25b5` supplied
+that N-only leaf to the ordinary category solver with the external and prior-KB
+firewalls active, no ingest, and disabled operational stops. Independent replay
+certified complete global coverage and quotienting of 2 F orbits and all 4
+joint F/R orbits under `equivalence@v1-joint-fr-gauge@2`. Only after those
+category bytes were frozen did the second phase read the A1 release and run the
+general verifier/identity path on every presentation. Pair 4 alone had the
+same exact joint F/R identity as positive-chiral A1 level 1. A second full solve
+reproduced scientific projection SHA-256
+`7c56d4b6c849ff532cd0635ead11a33debd84a1bb6d81fac442f13e6a9a2ddb7`
+before the dedicated no-overwrite writer promoted
+`symmetry/a1_s1_category_crosspath_level_1_release_v1/`. This proves one
+complete exact N/F/R cross-path. It does not prove compatible unitarity,
+novelty, a microscopic realization, an unlisted family member, or a global
+category census.
+
 Before high-level A1 expansion, the factorial generic
 based-ring relabeling minimum must be replaced by a lossless scalable identity
 procedure. Broader root data and construction operations are separate
@@ -419,10 +442,11 @@ constraints while retaining exact lineage.
    levels-1--4 S1 implementation, external-source firewall, real released-L0
    leaf matches, and exact identity integration now supply the writer-promoted
    clean-snapshot family release.
-2. Merge each released A1 S1 member through the normal spine and require the
-   matching category-coordinate edge when the member lies inside the released
-   L0 window. Generate realization seeds only under their separately reviewed,
-   correctly scoped contracts.
+2. Preserve the released A1 level-1 category-coordinate cross-path as the first
+   exact control. Add another member edge only through the same phase-separated
+   N-only solve, complete claim-specific quotient, independent replay, and
+   ordinary exact identity comparison. Generate realization seeds only under
+   their separately reviewed, correctly scoped contracts.
 3. Expand exact `N/S/T` or full `F/R` to additional root data only through an
    explicit versioned family manifest selected by the frozen external union or
    a chosen discovery claim. Freeze production artifacts before any one-by-one

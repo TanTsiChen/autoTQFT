@@ -3,14 +3,15 @@
 > **Subsequent implementation note (2026-07-28):** this dated audit preserves
 > the state it inspected. The first finite A1 S1 manifest now provides complete
 > exact `N/F/R` for levels 1--4 with independent formula and general identity
-> replay, and the category-coordinate lane now has an explicit
-> multiplicity-free ranks-1--7 based-ring manifest plus a cross-rank release
-> validator. The machine registry now contains 58 grouped mechanisms and 21
-> Python command-line controls. Neither finite endpoint is permanent;
-> clean-snapshot category release evidence, product integration, broader
-> selected manifests, and the remaining registry gaps stay open. Current
-> status and scope-stop rules are authoritative only in ROADMAP and the task
-> ledger.
+> replay, and the category-coordinate lane has released the complete declared
+> multiplicity-free ranks-1--7 based-ring window. The first level-1 A1
+> category/symmetry cross-path is also released after an N-only complete solve,
+> independent quotient replay, unique exact joint-F/R match, and a second full
+> solve. The machine registry now contains 58 grouped mechanisms and 21 Python
+> command-line controls. Neither finite endpoint is permanent; product
+> integration, broader selected manifests, scalable high-level identity, and
+> the remaining registry gaps stay open. Current status and scope-stop rules
+> are authoritative only in ROADMAP and the task ledger.
 
 ## Ruling
 

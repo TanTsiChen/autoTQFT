@@ -7,6 +7,17 @@ scientific discovery claim
 verification, documentation, privacy, and release boundaries before the next
 clean-snapshot campaigns
 
+> **Subsequent release note (2026-07-28):** this audit remains the checkpoint
+> it reviewed. Clean snapshot `703d0b8` has since been promoted as the complete
+> declared ranks-1--7 multiplicity-free L0 canon; snapshot `613ebcf` has been
+> promoted as the finite A1 levels-1--4 S1 family; and snapshot `56b25b5` has
+> closed the first phase-separated complete category/symmetry cross-path at A1
+> level 1. The cross-path solved `R2_001` from N-only input before reading the
+> A1 release, replayed 2 F and 4 joint-F/R orbits, found one exact match, and
+> reproduced the same scientific projection in a second solve. These releases
+> do not close the blind product, three-source union, novelty, scalable
+> high-level identity, or Stage-I activation.
+
 ## Conclusion
 
 The current checkpoint moves Stage-I theory work toward its bounded production

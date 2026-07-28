@@ -396,6 +396,46 @@ replayed once more before promotion. Its family replay records
 Routine operation validates this release; it does not rerun or overwrite the
 writer output.
 
+The first category/symmetry cross-path is a separate phase-ordered release. Its
+manifest names `R2_001` and A1 level 1 but contains no expected F/R table or
+spine identity. From a clean source-blind checkout, freeze the category solve
+before running the comparison:
+
+```bash
+. .autotqft/env.local
+unset AUTOTQFT_EXTERNAL_DB_ROOT ANYONWIKI_DIR GANNONHOEHN_DIR
+unset KAC_ARCHIVE KAC_BIN KAC_SOURCE_CAPTURE KAC_VALIDATION_DERIVED KB_DIR
+crosspath_snapshot_id="$(git rev-parse HEAD)"
+crosspath_evidence_root="$AUTOTQFT_WORK/symmetry-a1-s1-category-crosspath/$crosspath_snapshot_id"
+
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_crosspath.py solve \
+  "$crosspath_evidence_root"
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_crosspath.py compare \
+  "$crosspath_evidence_root"
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_crosspath.py validate \
+  "$crosspath_evidence_root"
+```
+
+`solve` imports no symmetry module and records `symmetry_release_read=false`;
+it requests complete global F and braided coverage with no operational time or
+memory stop and performs no ingest. `compare` first freshly replays the frozen
+category evidence, then reads the A1 release and verifies every joint F/R
+presentation before exact identity comparison. For a successor release, the
+single writer performs another full category solve and requires the same
+scientific projection before publishing:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_crosspath.py promote \
+  "$crosspath_evidence_root"
+"$AUTOTQFT_PYTHON" prototype/symmetry_a1_s1_crosspath.py release-validate
+```
+
+The current immutable release was produced from `56b25b5`; it certifies 2 F
+orbits, 4 joint F/R orbits, and one exact A1 level-1 match (pair 4) under the
+declared equivalence. Routine operation runs `release-validate` only. It does
+not overwrite `symmetry/a1_s1_category_crosspath_level_1_release_v1/`, infer
+compatible unitarity, or expand the finite A1 manifest.
+
 The own-canon producer has two explicit authorities. A development candidate
 may be generated in an empty external work directory for contract inspection:
 

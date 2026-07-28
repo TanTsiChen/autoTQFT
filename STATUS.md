@@ -40,10 +40,18 @@
 > complete exact N/F/R, one unique released-L0 based-ring leaf, and the ordinary
 > scalar F/joint-FR spine identity. This is not a category-equivalence inference
 > from ring equality and grants no unlisted level, broader family, compatible
-> unitarity, microscopic realization, rank census, or product activation. A
-> concrete independently generated category-coordinate F/R cross-path match
-> and lossless scalable based-ring identity before high-level expansion remain
-> open.
+> unitarity, microscopic realization, rank census, or product activation.
+> Subsequently, clean snapshot `56b25b5` solved the matching released
+> `R2_001` leaf from N-only input without reading the symmetry release. The
+> strict category path replayed complete global coverage and quotienting for 2
+> F orbits and 4 joint F/R orbits; only after freezing that evidence did the
+> comparison load A1 level 1. Fresh general verification found exactly one
+> joint-F/R identity match, pair 4. A second full solve reproduced scientific
+> projection SHA-256
+> `7c56d4b6c849ff532cd0635ead11a33debd84a1bb6d81fac442f13e6a9a2ddb7`
+> before writer-only promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This
+> closes the concrete cross-path proposition only. Lossless scalable
+> based-ring identity remains required before high-level expansion.
 
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.

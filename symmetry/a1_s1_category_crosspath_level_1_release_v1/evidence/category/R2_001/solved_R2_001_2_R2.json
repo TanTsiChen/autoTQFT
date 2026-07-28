@@ -1,0 +1,1 @@
+{"F":{"2|2|2|2|1|1":{"rat":[-1,1]}},"N":[["1","1","1",1],["1","2","2",1],["2","1","2",1],["2","2","1",1]],"R":{"2|2|1":{"coeffs":[1,0,1],"root_index":2,"root_order":"real_imag_lex_exact@v1"}},"cat":"2_R2","indexing":"scalar@v1","labels":["1","2"],"multiplicity_free":true,"ring":"R2_001","schema":"spec@v3","unit":"1","unrecognised":[]}

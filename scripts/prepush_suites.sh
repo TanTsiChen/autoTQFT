@@ -60,6 +60,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          category_l0_canon_test.py \
          symmetry_a1_s0_test.py \
          symmetry_a1_s1_test.py \
+         symmetry_a1_s1_crosspath_test.py \
          production_specs_test.py \
          ops_test.py ring_pipeline_test.py run_manifest.py \
          negative_test.py numberfield_test.py metamorphic_test.py \

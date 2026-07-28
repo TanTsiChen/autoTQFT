@@ -54,6 +54,8 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          source_universe_ghy_test.py \
          ghy_online_capture_test.py \
          source_universe_ghy_online_test.py \
+         ghy_residual_resolution_test.py \
+         ghy_lee_yang_dossier_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
          category_l0_release_test.py \

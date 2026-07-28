@@ -196,8 +196,8 @@ result.
 
 The complete repository pre-push suite subsequently passed. It includes the
 schema and KB gates, exact solver/verifier and equivalence controls, discovery
-and novelty mechanism tests, every source/capture replay test, the 58-entry
-boundary registry and 51-entry non-retired phase disposition, category L0 and
+and novelty mechanism tests, every source/capture replay test, the 59-entry
+boundary registry and 52-entry non-retired phase disposition, category L0 and
 A1 S0/S1 controls, production/ops integration, negative and metamorphic
 verifier tests, lattice/report contracts, and the agent-system boundary. The
 first run found and rejected stale campaign fixtures that still expected the

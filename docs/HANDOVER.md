@@ -17,7 +17,15 @@ frozen union, not an absolute census. Since this point-in-time narrative was
 written, independently replayed source-local universes have landed for the
 pre-genesis own canon, AnyonWiki, GHY, and finite Kac v2; GHY retains 22
 mapping/adjudication residuals and literature/reference-action integration is
-open. The first finite A1 S1 manifest now supplies exact `N/F/R` at levels
+open. A proposal-only artifact now independently replays those residuals as
+20 source-listing-authenticated WZW coordinates with Kac necessary-invariant
+candidates, one broken locator, and one exact source-field cardinality
+conflict. It releases no mapping, source correction, equivalence, product
+input, or external-error claim. The conflict now also has a full-record,
+two-implementation `external-error-dossier@v2` candidate at strong grade, but
+its review is `PENDING`, its evidence is staged outside the repository, and it
+is explicitly not release-admissible; those adjudications remain open. The first
+finite A1 S1 manifest now supplies exact `N/F/R` at levels
 1--4, the category L0 manifest is released for all multiplicity-free based
 rings at ranks 1--7, and the first exact category/symmetry cross-path is
 released at A1 level 1 after a phase-separated N-only solve and fresh replay.
@@ -450,7 +458,7 @@ search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, Kac, and literature reference universes.
 
 Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
-`discovery-claim-registry@v1`, generic `theory-candidate@v1`, 51-entry
+`discovery-claim-registry@v1`, generic `theory-candidate@v1`, 52-entry
 claim-specific boundary disposition, and no-ingest
 `discovery-campaign@v1` are implemented with adversarial non-escalation tests.
 They do not issue a verdict. The dependent implementations now emit only

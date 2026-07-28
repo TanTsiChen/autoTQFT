@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-lee-yang-conflict-audit@v1",
+  "title": "Cross-implementation audit for a pending GHY external-error dossier",
+  "type": "object",
+  "required": ["schema", "audit_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-lee-yang-conflict-audit@v1"},
+    "audit_id": {
+      "type": "string",
+      "pattern": "^ghy-lee-yang-conflict-audit-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "certificates", "cross_checks", "our_side_audits",
+        "controls", "candidate_grade", "review_state", "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "mechanically_replayed_external_error_candidate_pending_human_review_no_release_authority"
+        },
+        "certificates": {
+          "type": "object",
+          "required": ["primary", "independent"],
+          "additionalProperties": false,
+          "properties": {
+            "primary": {"$ref": "#/$defs/certificateBinding"},
+            "independent": {"$ref": "#/$defs/certificateBinding"}
+          }
+        },
+        "cross_checks": {
+          "type": "object",
+          "required": [
+            "frozen_inputs_identical", "target_record_identity_identical",
+            "glossary_contract_identical",
+            "raw_endpoint_bindings_identical", "source_tokens_identical",
+            "exact_contradiction_identical", "full_record_accounting_both",
+            "conflict_locator_set", "primary_unresolved_locator_set",
+            "independent_unresolved_locator_set",
+            "shared_implementation_source_paths",
+            "primary_only_implementation_source_paths",
+            "independent_only_implementation_source_paths",
+            "core_parser_sources_distinct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "frozen_inputs_identical": {"const": true},
+            "target_record_identity_identical": {"const": true},
+            "glossary_contract_identical": {"const": true},
+            "raw_endpoint_bindings_identical": {"const": true},
+            "source_tokens_identical": {"const": true},
+            "exact_contradiction_identical": {"const": true},
+            "full_record_accounting_both": {"const": true},
+            "core_parser_sources_distinct": {"const": true},
+            "conflict_locator_set": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "primary_unresolved_locator_set": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "independent_unresolved_locator_set": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "shared_implementation_source_paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "primary_only_implementation_source_paths": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "independent_only_implementation_source_paths": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "our_side_audits": {
+          "type": "object",
+          "required": [
+            "source_acquisition", "parser", "normalization",
+            "entity_resolution", "conventions", "solver", "checker"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_acquisition": {"const": "PASSED"},
+            "parser": {"const": "PASSED"},
+            "normalization": {"const": "PASSED"},
+            "entity_resolution": {"const": "PASSED_EXHAUSTIVE_RECORD_LOCAL"},
+            "conventions": {"const": "PASSED_EXHAUSTIVE_SOURCE_SERIALIZATIONS"},
+            "solver": {"const": "NOT_APPLICABLE_NO_SOLVER_USED"},
+            "checker": {"const": "PASSED"}
+          }
+        },
+        "controls": {
+          "type": "object",
+          "required": [
+            "source_record_count", "primary_cardinality_consistent_count",
+            "independent_cardinality_consistent_count",
+            "primary_noncomparable_count", "independent_noncomparable_count",
+            "all_noncomparable_records_retained"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_record_count": {"type": "integer", "minimum": 1},
+            "primary_cardinality_consistent_count": {"type": "integer", "minimum": 0},
+            "independent_cardinality_consistent_count": {"type": "integer", "minimum": 0},
+            "primary_noncomparable_count": {"type": "integer", "minimum": 0},
+            "independent_noncomparable_count": {"type": "integer", "minimum": 0},
+            "all_noncomparable_records_retained": {"const": true}
+          }
+        },
+        "candidate_grade": {"const": "REFUTED_DATA_INTERNAL"},
+        "review_state": {"const": "PENDING"},
+        "claim_boundaries": {
+          "type": "object",
+          "required": [
+            "external_error_claimed", "release_admissible",
+            "human_review_complete", "source_record_rewritten",
+            "product_input_authorized", "writer_authority"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "external_error_claimed": {"const": false},
+            "release_admissible": {"const": false},
+            "human_review_complete": {"const": false},
+            "source_record_rewritten": {"const": false},
+            "product_input_authorized": {"const": false},
+            "writer_authority": {"const": false}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "certificateBinding": {
+      "type": "object",
+      "required": ["path", "sha256", "certificate_id", "implementation_id", "implementation_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "certificate_id": {"type": "string", "minLength": 1},
+        "implementation_id": {"type": "string", "minLength": 1},
+        "implementation_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

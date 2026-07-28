@@ -125,10 +125,10 @@ def main():
         assert body["execution_policy"]["product_writer"] == "forbidden"
         assert body["execution_policy"]["resource_stop_semantics"] == (
             "OPERATIONAL_NONTERMINAL_OBLIGATION_REMAINS_OPEN")
-        assert body["theory_boundary_registry"]["entry_count"] == 58
+        assert body["theory_boundary_registry"]["entry_count"] == 59
         assert body["theory_boundary_registry"][
-            "nonretired_entry_count"] == 51
-        assert len(body["theory_boundary_disposition"]["entries"]) == 51
+            "nonretired_entry_count"] == 52
+        assert len(body["theory_boundary_disposition"]["entries"]) == 52
         assert body["theory_boundary_disposition"]["semantics"] == (
             "accounting_only_does_not_close_or_waive_registry_gaps")
         assert "ready" not in body["theory_boundary_disposition"]
@@ -292,7 +292,7 @@ def main():
 
     print(
         "discovery_campaign_test: candidate/snapshot/ruleset/registry "
-        "bindings, 51-entry claim disposition, matrix-local split, two-phase "
+        "bindings, 52-entry claim disposition, matrix-local split, two-phase "
         "source firewall, 73-control ambient-mode scrub, nonsemantic "
         "resources, and no-ingest/no-writer authority pass")
 

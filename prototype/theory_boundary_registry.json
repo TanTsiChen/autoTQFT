@@ -421,6 +421,59 @@
       ]
     },
     {
+      "id": "ghy_residual_resolution_proposal_boundary",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "The GHY residual-resolution artifact exhaustively accounts for unresolved records in one frozen source universe, but remains an untrusted proposal. Raw listing context may authenticate a WZW coordinate and Kac may supply validation-derived exact necessary invariants; neither operation fills an absent source field, releases a comparison mapping, proves equivalence, corrects the source, or establishes an external error. The Lee--Yang cardinality case now has a separately replayed strong dossier candidate, but review remains PENDING and the candidate has no verdict authority.",
+      "current_scope": "ghy-residual-resolution-proposal@v1 over every SOURCE_FIELD_ABSENT or SOURCE_PARSE_UNRESOLVED record, plus a repo-shaped staging candidate for lee_yang-.qu2: exact input and artifact bindings, full 677-record accounting, primary .m/.std and independent HTML/glossary replay, exact 6 != 8 cardinality evidence, all 654 comparable siblings passing, every noncomparable record retained, external-error-dossier@v2 grade REFUTED_DATA_INTERNAL with review PENDING, and every release/writer claim false",
+      "locations": [
+        "prototype/ghy_residual_resolution.py",
+        "prototype/ghy_residual_resolution_independent.py",
+        "prototype/ghy_residual_resolution_test.py",
+        "prototype/schemas/ghy_residual_resolution_proposal_v1.schema.json",
+        "prototype/ghy_lee_yang_conflict.py",
+        "prototype/ghy_lee_yang_conflict_independent.py",
+        "prototype/ghy_lee_yang_dossier.py",
+        "prototype/ghy_lee_yang_dossier_test.py",
+        "prototype/schemas/ghy_lee_yang_conflict_certificate_v1.schema.json",
+        "prototype/schemas/ghy_lee_yang_conflict_audit_v1.schema.json",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/ghy_residual_resolution.py",
+          "token": "\"comparison_mapping_released\": False"
+        },
+        {
+          "path": "prototype/ghy_residual_resolution.py",
+          "token": "\"external_error_dossier_state\": \"NOT_CREATED_OR_RELEASED\""
+        },
+        {
+          "path": "prototype/schemas/ghy_residual_resolution_proposal_v1.schema.json",
+          "token": "untrusted_ghy_residual_resolution_proposal_no_mapping_no_equivalence_no_external_error_no_writer_authority"
+        },
+        {
+          "path": "prototype/ghy_lee_yang_dossier.py",
+          "token": "\"review\": {\"status\": \"PENDING\"}"
+        },
+        {
+          "path": "prototype/schemas/ghy_lee_yang_conflict_audit_v1.schema.json",
+          "token": "mechanically_replayed_external_error_candidate_pending_human_review_no_release_authority"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Every unresolved source record remains present and typed. Failure to authenticate a coordinate, locate an endpoint, map a presentation, or reconcile a source conflict is an open residual; it cannot become source absence, distinctness, equivalence, correctness, error, or product exclusion.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use the artifact only to prepare reviewable evidence. Release a validation-derived WZW mapping only after the scientific rule is explicitly approved and encoded in a successor action; retain broken locators without inference and route exact source conflicts through the independently replayed human-confirmed external-error dossier process.",
+      "required_tests": [
+        "every frozen unresolved record appears exactly once and source parse state is unchanged",
+        "primary and independent raw-listing coordinate reconstruction agree",
+        "Kac necessary-invariant artifacts and both source universes replay independently",
+        "Lee--Yang primary and independent representations account every source record, bind distinct checker hashes, and agree on exact source tokens and 6 != 8",
+        "omission, context, coordinate, count, profile, implementation-hash, dossier-state, false-review, generic-evidence, release-authority, and external-error mutations fail closed"
+      ]
+    },
+    {
       "id": "ghy_online_capture_transport_controls",
       "semantic_class": "operational_stop",
       "status": "active",

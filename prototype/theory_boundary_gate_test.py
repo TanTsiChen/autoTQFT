@@ -26,9 +26,9 @@ def _write(path, value):
 def main():
     blind = GATE.build_disposition("blind_product_generation")
     GATE.validate_disposition(blind)
-    assert blind["registry"]["entry_count"] == 58
-    assert blind["registry"]["nonretired_entry_count"] == 51
-    assert len(blind["entries"]) == 51
+    assert blind["registry"]["entry_count"] == 59
+    assert blind["registry"]["nonretired_entry_count"] == 52
+    assert len(blind["entries"]) == 52
     assert len(blind["blockers"]) == 14
     assert not blind["ready"]
     assert blind["blockers"] == sorted(blind["blockers"])
@@ -53,7 +53,7 @@ def main():
     mutations = []
     for path, value in (
             (("registry", "file_sha256"), "0" * 64),
-            (("registry", "entry_count"), 58.0),
+            (("registry", "entry_count"), 59.0),
             (("ready",), True),
             (("blockers",), blind["blockers"][:-1]),
             (("entries", 0, "blocks_phase"),

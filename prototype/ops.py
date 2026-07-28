@@ -44,6 +44,7 @@ import json
 import math
 import os
 import signal
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -53,6 +54,15 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
 WORK = os.path.expanduser(os.environ.get("AUTOTQFT_WORK", "~/autoTQFT-data/work"))
 REG = os.path.join(WORK, "campaigns.json")
+PRODUCTION_EXTERNAL_SOURCE_ENVIRONMENT = frozenset({
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
+    "ANYONWIKI_DIR",
+    "GANNONHOEHN_DIR",
+    "KAC_ARCHIVE",
+    "KAC_BIN",
+    "KAC_SOURCE_CAPTURE",
+    "KAC_VALIDATION_DERIVED",
+})
 NOCAT_ALGORITHM_ENV = {
     "AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
     "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_PRESOLVE_BUDGET",
@@ -212,12 +222,29 @@ def _campaign_progress(campaign):
     return min(progress, total) if isinstance(total, int) else progress
 
 
+def _pipeline_command(
+        kind, snapshot_directory, run_directory, items,
+        budget, jobs, mem_envelope):
+    if kind not in ("production", "nocat"):
+        raise ValueError("pipeline command requires production or NOCAT kind")
+    inner = [
+        sys.executable,
+        os.path.join(snapshot_directory, "prototype", "ring_pipeline.py"),
+        "--run", run_directory, "--jobs", str(jobs),
+        "--budget", str(budget)]
+    inner.append("--no-ingest")
+    if mem_envelope:
+        inner += ["--mem-envelope-gb", str(mem_envelope)]
+    inner += items
+    return inner
+
+
 def _resume_pipeline_command(
         campaign, *, budget_override=None, jobs_override=None,
         mem_envelope_override=None):
     """Build a production/NOCAT resume command with explicit resource overrides.
 
-    Resource settings are operational controls, not scientific scope.  In
+    Resource settings are operational controls, not scientific scope. In
     particular, a prior soft memory-pressure envelope must not become a
     permanent boundary merely because a campaign is being resumed.
     """
@@ -235,21 +262,179 @@ def _resume_pipeline_command(
         raise ValueError("resume jobs must be positive")
     if not math.isfinite(mem_envelope) or mem_envelope < 0:
         raise ValueError("resume memory envelope must be finite and nonnegative")
-    inner = [
-        sys.executable,
-        os.path.join(campaign["snap_dir"], "prototype", "ring_pipeline.py"),
-        "--run", campaign["run_dir"], "--jobs", str(jobs),
-        "--budget", str(budget)]
-    if campaign["kind"] == "nocat":
-        inner.append("--no-ingest")
-    if mem_envelope:
-        inner += ["--mem-envelope-gb", str(mem_envelope)]
-    inner += campaign["items"]
+    inner = _pipeline_command(
+        campaign["kind"],
+        campaign["snap_dir"],
+        campaign["run_dir"],
+        campaign["items"],
+        budget,
+        jobs,
+        mem_envelope,
+    )
     return inner, budget, jobs, mem_envelope
 
 
 def _sh(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def _committed_manifest_path(value, label):
+    path = os.path.realpath(
+        value if os.path.isabs(value) else os.path.join(REPO, value))
+    try:
+        inside = os.path.commonpath([REPO, path]) == REPO
+    except ValueError:
+        inside = False
+    if not inside:
+        raise SystemExit(
+            "REFUSED: %s manifest must live inside the repository" % label)
+    relative = os.path.relpath(path, REPO)
+    committed = _sh([
+        "git", "-C", REPO, "cat-file", "-e", "HEAD:%s" % relative,
+    ]).returncode == 0
+    if not committed:
+        raise SystemExit(
+            "REFUSED: %s manifest is not present in HEAD; freeze the code "
+            "and manifest before campaign launch" % label)
+    return path, relative
+
+
+def _archive_covers(relative, roots):
+    return any(
+        relative == root or relative.startswith(root.rstrip("/") + "/")
+        for root in roots)
+
+
+def _snapshot_production_inputs(
+        snapshot_root, manifest_relative, source_spec_directory):
+    """Validate and copy exact manifest-bound specs into the frozen snapshot."""
+    manifest_path = os.path.join(snapshot_root, manifest_relative)
+    source_spec_directory = os.path.realpath(source_spec_directory)
+    if not os.path.isdir(source_spec_directory):
+        raise SystemExit(
+            "REFUSED: production specification directory is absent")
+    command = [
+        sys.executable,
+        os.path.join(snapshot_root, "prototype", "production_specs.py"),
+        "validate",
+        manifest_path,
+        source_spec_directory,
+        "--repo", snapshot_root,
+        "--require-autonomous",
+    ]
+    resolved = _sh(command)
+    if resolved.returncode != 0:
+        raise SystemExit(
+            "REFUSED: production manifest/spec validation failed in the "
+            "frozen snapshot: %s" %
+            (resolved.stderr or resolved.stdout).strip()[-1000:])
+    source_paths = [
+        line.strip() for line in resolved.stdout.splitlines()
+        if line.strip()
+    ]
+    if not source_paths:
+        raise SystemExit(
+            "REFUSED: production manifest resolved no specifications")
+    target_directory = os.path.join(
+        snapshot_root, "_manifest_bound_production_specs")
+    os.makedirs(target_directory)
+    for source in source_paths:
+        source = os.path.realpath(source)
+        try:
+            inside = (
+                os.path.commonpath(
+                    [source_spec_directory, source]) ==
+                source_spec_directory)
+        except ValueError:
+            inside = False
+        if not inside or os.path.dirname(source) != source_spec_directory:
+            raise SystemExit(
+                "REFUSED: production manifest resolved a nonlocal spec path")
+        shutil.copyfile(
+            source, os.path.join(target_directory, os.path.basename(source)))
+
+    rebound = _sh([
+        sys.executable,
+        os.path.join(snapshot_root, "prototype", "production_specs.py"),
+        "validate",
+        manifest_path,
+        target_directory,
+        "--repo", snapshot_root,
+        "--require-autonomous",
+    ])
+    if rebound.returncode != 0:
+        raise SystemExit(
+            "REFUSED: copied production specifications failed frozen "
+            "revalidation: %s" %
+            (rebound.stderr or rebound.stdout).strip()[-1000:])
+    items = [
+        line.strip() for line in rebound.stdout.splitlines()
+        if line.strip()
+    ]
+    manifest = json.load(open(manifest_path))
+    if len(items) != manifest["n_specs"]:
+        raise SystemExit(
+            "REFUSED: frozen production specification count is inconsistent")
+    return manifest, items
+
+
+def _snapshot_production_environment(
+        snapshot_root, manifest_relative, spec_directory, base_environment,
+        *, verify_registry_closure=True):
+    """Revalidate and install only the frozen production environment."""
+    manifest_path = os.path.join(snapshot_root, manifest_relative)
+    if verify_registry_closure:
+        registry_check = _sh(
+            [
+                sys.executable,
+                os.path.join(
+                    snapshot_root,
+                    "prototype",
+                    "theory_boundary_registry_test.py"),
+            ],
+            cwd=snapshot_root,
+        )
+        if registry_check.returncode != 0:
+            raise SystemExit(
+                "REFUSED: frozen theory boundary registry is not closed over "
+                "the production sources: %s" %
+                (registry_check.stderr or registry_check.stdout).strip()[-1000:])
+    validation = _sh([
+        sys.executable,
+        os.path.join(snapshot_root, "prototype", "production_specs.py"),
+        "validate",
+        manifest_path,
+        spec_directory,
+        "--repo", snapshot_root,
+        "--require-autonomous",
+    ])
+    if validation.returncode != 0:
+        raise SystemExit(
+            "REFUSED: frozen production campaign no longer validates: %s" %
+            (validation.stderr or validation.stdout).strip()[-1000:])
+    manifest = json.load(open(manifest_path))
+    registry = json.load(open(os.path.join(
+        snapshot_root, "prototype", "theory_boundary_registry.json")))
+    audited_controls = {
+        control
+        for entry in registry["entries"]
+        for control in entry["controls"]
+    }
+    thread_controls = set(manifest["thread_environment"])
+    environment = dict(base_environment)
+    for key in (
+            audited_controls |
+            thread_controls |
+            PRODUCTION_EXTERNAL_SOURCE_ENVIRONMENT):
+        environment.pop(key, None)
+    environment.update(manifest["solver_environment"])
+    environment.update(manifest["thread_environment"])
+    if any(
+            key in environment
+            for key in PRODUCTION_EXTERNAL_SOURCE_ENVIRONMENT):
+        raise SystemExit(
+            "REFUSED: production source firewall did not close")
+    return environment
 
 
 def _env_manifest(cid, snapshot=None, snap_dir=None):
@@ -360,9 +545,13 @@ def cmd_launch(args):
     items = list(args.items)
     manifest_rel = None
     nocat_spec_dir = None
+    production_spec_dir = None
+    production_manifest = None
     nocat_algorithm = None
     jobs = 2 if args.jobs is None else args.jobs
-    budget = 3600 if args.budget is None else args.budget
+    budget = (
+        (0 if args.kind == "production" else 3600)
+        if args.budget is None else args.budget)
     # Resource protection is opt-in for non-manifest launches.  The theory
     # development profile supplies 8 GiB explicitly; a hidden default must not
     # terminate an otherwise feasible scientific computation.
@@ -376,23 +565,31 @@ def cmd_launch(args):
     if not math.isfinite(mem_envelope) or mem_envelope < 0:
         raise SystemExit(
             "REFUSED: launch memory envelope must be finite and nonnegative")
-    if args.kind == "nocat":
+    if args.kind == "production":
+        if len(args.items) != 2:
+            raise SystemExit(
+                "production launch requires: "
+                "<committed-manifest.json> <spec-dir>")
+        worktree_status = _sh([
+                "git", "-C", REPO, "status", "--porcelain",
+                "--untracked-files=all",
+        ])
+        if worktree_status.returncode != 0:
+            raise SystemExit(
+                "REFUSED: could not establish the production worktree state")
+        if worktree_status.stdout.strip():
+            raise SystemExit(
+                "REFUSED: autonomous production launch requires a clean "
+                "worktree matching HEAD")
+        _manifest, manifest_rel = _committed_manifest_path(
+            args.items[0], "production")
+        production_spec_dir = args.items[1]
+        items = []
+    elif args.kind == "nocat":
         if len(args.items) != 2:
             raise SystemExit("nocat launch requires: <committed-manifest.json> <spec-dir>")
-        manifest = os.path.realpath(args.items[0] if os.path.isabs(args.items[0])
-                                    else os.path.join(REPO, args.items[0]))
-        try:
-            inside = os.path.commonpath([REPO, manifest]) == REPO
-        except ValueError:
-            inside = False
-        if not inside:
-            raise SystemExit("REFUSED: NOCAT manifest must live inside the repository")
-        manifest_rel = os.path.relpath(manifest, REPO)
-        committed = _sh(["git", "-C", REPO, "cat-file", "-e",
-                         "HEAD:%s" % manifest_rel]).returncode == 0
-        if not committed:
-            raise SystemExit("REFUSED: NOCAT manifest is not present in HEAD; freeze the code "
-                             "and manifest before campaign launch")
+        _manifest, manifest_rel = _committed_manifest_path(
+            args.items[0], "NOCAT")
         nocat_spec_dir = args.items[1]
 
     sha = _sh(["git", "-C", REPO, "rev-parse", "HEAD"]).stdout.strip()
@@ -400,15 +597,23 @@ def cmd_launch(args):
     snap = os.path.join(WORK, "snap_%s" % cid)
     os.makedirs(snap, exist_ok=True)
     archive_paths = ["prototype", "kb/registry"]
+    if args.kind == "production":
+        archive_paths.append("rings")
+    if manifest_rel and not _archive_covers(manifest_rel, archive_paths):
+        archive_paths.append(manifest_rel)
     if _sh(["git", "-C", REPO, "cat-file", "-e",
             "HEAD:kb/validity_events.jsonl"]).returncode == 0:
         archive_paths.append("kb/validity_events.jsonl")
-    tar = subprocess.Popen(["git", "-C", REPO, "archive", "HEAD"] +
-                           archive_paths,
-                           stdout=subprocess.PIPE)
+    archive_command = ["git", "-C", REPO, "archive", "HEAD"]
+    if args.kind != "production":
+        archive_command += archive_paths
+    tar = subprocess.Popen(archive_command, stdout=subprocess.PIPE)
     subprocess.run(["tar", "-x", "-C", snap], stdin=tar.stdout, check=True)
     tar.wait()
-    if args.kind == "nocat":
+    if args.kind == "production":
+        production_manifest, items = _snapshot_production_inputs(
+            snap, manifest_rel, production_spec_dir)
+    elif args.kind == "nocat":
         snap_manifest = os.path.join(snap, manifest_rel)
         man = json.load(open(snap_manifest))
         resolved = _sh([
@@ -439,19 +644,10 @@ def cmd_launch(args):
     rundir = os.path.join(WORK, "run_%s" % cid)
     os.makedirs(rundir, exist_ok=True)
     log = os.path.join(rundir, "campaign.log")
-    if args.kind == "production":
-        inner = [sys.executable, os.path.join(snap, "prototype", "ring_pipeline.py"),
-                 "--run", rundir, "--jobs", str(jobs), "--budget", str(budget)]
-        if mem_envelope:
-            inner += ["--mem-envelope-gb", str(mem_envelope)]
-        inner += items
-    elif args.kind == "nocat":
-        inner = [sys.executable, os.path.join(snap, "prototype", "ring_pipeline.py"),
-                 "--run", rundir, "--jobs", str(jobs), "--budget", str(budget),
-                 "--no-ingest"]
-        if mem_envelope:
-            inner += ["--mem-envelope-gb", str(mem_envelope)]
-        inner += items
+    if args.kind in ("production", "nocat"):
+        inner = _pipeline_command(
+            args.kind, snap, rundir, items,
+            budget, jobs, mem_envelope)
     elif args.kind in ("s2-ring", "s2-hex", "s2-spine", "s2-edges"):
         mode = args.kind.split("-", 1)[1]
         inner = [sys.executable, os.path.join(snap, "prototype", "s2_campaign.py"),
@@ -464,7 +660,14 @@ def cmd_launch(args):
     else:
         raise SystemExit("unknown campaign kind %s" % args.kind)
     env = _env_manifest(cid, sha, snap)
-    if nocat_algorithm is not None:
+    if production_manifest is not None:
+        env = _snapshot_production_environment(
+            snap, manifest_rel,
+            os.path.dirname(items[0]), env)
+        product_kb_staging = os.path.join(rundir, "product_kb_staging")
+        os.makedirs(product_kb_staging)
+        env["KB_DIR"] = product_kb_staging
+    elif nocat_algorithm is not None:
         env = _nocat_algorithm_env(env, nocat_algorithm, threads_per_worker)
     with open(log, "w") as lf:
         proc = subprocess.Popen(inner, env=env, stdout=lf, stderr=subprocess.STDOUT,
@@ -477,10 +680,12 @@ def cmd_launch(args):
                              "budget": budget, "jobs": jobs,
                              "threads_per_worker": threads_per_worker,
                              "mem_envelope_gb": mem_envelope,
+                             "ingest": args.kind not in ("production", "nocat"),
                              "launched": int(time.time())}
     if manifest_rel:
         reg["campaigns"][cid]["manifest_rel"] = manifest_rel
-        reg["campaigns"][cid]["algorithm"] = nocat_algorithm
+        if nocat_algorithm is not None:
+            reg["campaigns"][cid]["algorithm"] = nocat_algorithm
     _save(reg)
     print("launched %s pid=%d snapshot=%s run=%s" % (cid, proc.pid, sha, rundir))
 
@@ -524,7 +729,19 @@ def cmd_campaign(args):
         except ValueError as exc:
             raise SystemExit("REFUSED: %s" % exc)
         env = _env_manifest(args.id, c["snapshot"], c["snap_dir"])
-        if c["kind"] == "nocat":
+        if c["kind"] == "production":
+            manifest_relative = c.get("manifest_rel")
+            if not manifest_relative:
+                raise SystemExit(
+                    "REFUSED: production registry entry lacks its frozen manifest")
+            env = _snapshot_production_environment(
+                c["snap_dir"], manifest_relative,
+                os.path.dirname(items[0]), env)
+            product_kb_staging = os.path.join(
+                c["run_dir"], "product_kb_staging")
+            os.makedirs(product_kb_staging, exist_ok=True)
+            env["KB_DIR"] = product_kb_staging
+        elif c["kind"] == "nocat":
             algorithm = c.get("algorithm")
             if not isinstance(algorithm, dict):
                 raise SystemExit("REFUSED: NOCAT registry entry lacks its frozen algorithm policy")

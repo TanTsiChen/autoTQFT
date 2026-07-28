@@ -1,0 +1,642 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "symmetry-a1-s0-artifact@proposal-v1",
+  "title": "Proposal-only exact A1 WZW S0 construction artifact",
+  "type": "object",
+  "required": [
+    "schema",
+    "family_manifest_identity",
+    "family_member_identity",
+    "construction_replay_identity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "symmetry-a1-s0-artifact@proposal-v1"
+    },
+    "family_manifest_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.family-manifest@v1"
+            },
+            "namespace": {
+              "const": "FM"
+            },
+            "payload": {
+              "$ref": "#/$defs/manifest"
+            }
+          }
+        }
+      ]
+    },
+    "family_member_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.family-member@v1"
+            },
+            "namespace": {
+              "const": "FPM"
+            },
+            "payload": {
+              "$ref": "#/$defs/member"
+            }
+          }
+        }
+      ]
+    },
+    "construction_replay_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.construction-replay@v1"
+            },
+            "namespace": {
+              "const": "CR"
+            },
+            "payload": {
+              "$ref": "#/$defs/replay"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "canonical-identity@v1"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "canonicalizer": {
+          "const": "autotqft-exact-json@v1"
+        },
+        "digest_algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "coordinates": {
+      "type": "object",
+      "required": [
+        "root_datum",
+        "global_form",
+        "chiral_orientation",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "root_datum": {
+          "const": "A1"
+        },
+        "global_form": {
+          "const": "simply_connected_SU2"
+        },
+        "chiral_orientation": {
+          "const": "positive_standard_zeta"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "status",
+        "coordinate_system",
+        "construction_ruleset",
+        "admission_grade",
+        "parameter_points",
+        "completeness_claim",
+        "scope_role",
+        "coefficient_convention",
+        "twist_convention",
+        "external_source_input_used",
+        "product_spine_eligible",
+        "absent_layers",
+        "mathematical_sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-family-manifest@proposal-v1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "proposal_only"
+        },
+        "coordinate_system": {
+          "type": "object",
+          "required": [
+            "root_datum",
+            "global_form",
+            "chiral_orientation",
+            "parameter"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "root_datum": {
+              "const": "A1"
+            },
+            "global_form": {
+              "const": "simply_connected_SU2"
+            },
+            "chiral_orientation": {
+              "const": "positive_standard_zeta"
+            },
+            "parameter": {
+              "const": "positive_integer_level"
+            }
+          }
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-s0@proposal-v1"
+        },
+        "admission_grade": {
+          "const": "EXACT_N_ST_PRESENT"
+        },
+        "parameter_points": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "level"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "completeness_claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_role": {
+          "const": "structural_pilot_not_permanent_window"
+        },
+        "coefficient_convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "twist_convention": {
+          "const": "topological_theta_with_vacuum_one_and_without_c_over_24_character_shift"
+        },
+        "external_source_input_used": {
+          "const": false
+        },
+        "product_spine_eligible": {
+          "const": false
+        },
+        "absent_layers": {
+          "$ref": "#/$defs/absent_layers"
+        },
+        "mathematical_sources": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "citation",
+              "doi"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doi": {
+                "type": "string",
+                "pattern": "^10\\.[0-9]{4,9}/[-._;()/:A-Za-z0-9]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": [
+        "schema",
+        "family_manifest_id",
+        "construction_ruleset",
+        "admission_grade",
+        "coverage_ordinal",
+        "coordinates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-family-member@v1"
+        },
+        "family_manifest_id": {
+          "type": "string",
+          "pattern": "^FM2-sha256-[0-9a-f]{64}$"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-s0@proposal-v1"
+        },
+        "admission_grade": {
+          "const": "EXACT_N_ST_PRESENT"
+        },
+        "coverage_ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        }
+      }
+    },
+    "rational_pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "field_element": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rational_pair"
+      }
+    },
+    "coefficient_field": {
+      "type": "object",
+      "required": [
+        "schema",
+        "primitive_root_order",
+        "generator_convention",
+        "basis",
+        "degree",
+        "minimal_polynomial_coefficients_ascending",
+        "element_encoding"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "oriented-cyclotomic-power-basis@v1"
+        },
+        "primitive_root_order": {
+          "type": "integer",
+          "minimum": 24
+        },
+        "generator_convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "degree": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimal_polynomial_coefficients_ascending": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "element_encoding": {
+          "const": "dense_ascending_power_basis_reduced_rational_pairs@v1"
+        }
+      }
+    },
+    "fusion_row": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "const": 1
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "present_layers": {
+      "const": [
+        "N",
+        "S_tilde",
+        "theta",
+        "quantum_dimensions",
+        "global_dimension",
+        "total_quantum_dimension",
+        "topological_anomaly_phase",
+        "wzw_central_charge_lift"
+      ]
+    },
+    "absent_layers": {
+      "const": [
+        "F",
+        "R",
+        "categorical_refinement_children",
+        "microscopic_realization"
+      ]
+    },
+    "exact_checks": {
+      "type": "object",
+      "required": [
+        "based_ring",
+        "fusion_associativity",
+        "fusion_dimension",
+        "s_symmetry",
+        "s_squared_charge_conjugation",
+        "fusion_diagonalization",
+        "balancing",
+        "modular_st",
+        "gauss",
+        "wzw_central_charge_gauss_compatibility"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "based_ring": {
+          "const": true
+        },
+        "fusion_associativity": {
+          "const": true
+        },
+        "fusion_dimension": {
+          "const": true
+        },
+        "s_symmetry": {
+          "const": true
+        },
+        "s_squared_charge_conjugation": {
+          "const": true
+        },
+        "fusion_diagonalization": {
+          "const": true
+        },
+        "balancing": {
+          "const": true
+        },
+        "modular_st": {
+          "const": true
+        },
+        "gauss": {
+          "const": true
+        },
+        "wzw_central_charge_gauss_compatibility": {
+          "const": true
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "schema",
+        "construction_ruleset",
+        "family_member_id",
+        "admission_grade",
+        "product_spine_eligible",
+        "coordinates",
+        "coefficient_field",
+        "simple_objects",
+        "unit_label",
+        "dual",
+        "fusion_coefficients",
+        "based_ring_identity",
+        "S_tilde",
+        "quantum_dimensions",
+        "theta",
+        "global_dimension",
+        "total_quantum_dimension",
+        "topological_anomaly_phase",
+        "wzw_central_charge_lift",
+        "present_layers",
+        "absent_layers",
+        "exact_checks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-a1-s0-candidate@proposal-v1"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-s0@proposal-v1"
+        },
+        "family_member_id": {
+          "type": "string",
+          "pattern": "^FPM2-sha256-[0-9a-f]{64}$"
+        },
+        "admission_grade": {
+          "const": "EXACT_N_ST_PRESENT"
+        },
+        "product_spine_eligible": {
+          "const": false
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        },
+        "coefficient_field": {
+          "$ref": "#/$defs/coefficient_field"
+        },
+        "simple_objects": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          }
+        },
+        "unit_label": {
+          "const": "0"
+        },
+        "dual": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fusion_coefficients": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fusion_row"
+          }
+        },
+        "based_ring_identity": {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        "S_tilde": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/field_element"
+            }
+          }
+        },
+        "quantum_dimensions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/field_element"
+          }
+        },
+        "theta": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/field_element"
+          }
+        },
+        "global_dimension": {
+          "$ref": "#/$defs/field_element"
+        },
+        "total_quantum_dimension": {
+          "$ref": "#/$defs/field_element"
+        },
+        "topological_anomaly_phase": {
+          "$ref": "#/$defs/field_element"
+        },
+        "wzw_central_charge_lift": {
+          "type": "object",
+          "required": [
+            "rat"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rat": {
+              "$ref": "#/$defs/rational_pair"
+            }
+          }
+        },
+        "present_layers": {
+          "$ref": "#/$defs/present_layers"
+        },
+        "absent_layers": {
+          "$ref": "#/$defs/absent_layers"
+        },
+        "exact_checks": {
+          "$ref": "#/$defs/exact_checks"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "required": [
+        "schema",
+        "construction_ruleset",
+        "admission_grade",
+        "family_manifest_id",
+        "family_member_id",
+        "candidate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-construction-replay@v1"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-s0@proposal-v1"
+        },
+        "admission_grade": {
+          "const": "EXACT_N_ST_PRESENT"
+        },
+        "family_manifest_id": {
+          "type": "string",
+          "pattern": "^FM2-sha256-[0-9a-f]{64}$"
+        },
+        "family_member_id": {
+          "type": "string",
+          "pattern": "^FPM2-sha256-[0-9a-f]{64}$"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        }
+      }
+    }
+  }
+}

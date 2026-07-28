@@ -19,6 +19,7 @@ from mpmath import fabs, mp, mpc
 
 import db_anyonwiki as AW
 import db_numeric_categories as DNC
+import db_schema as DBS
 
 mp.dps = 30
 RING = "FR_6_1_0_6"
@@ -93,7 +94,7 @@ def recognition_audit(spec_dir, cid, F, R):
     p = os.path.join(spec_dir, "%s__cat_%s.json" % (RING, cid))
     if not os.path.exists(p):
         return None
-    spec = json.load(open(p))
+    spec = DBS.load_spec_document(p)
     def shadow(v):
         return mpc(v["rat"][0]) / v["rat"][1] if "rat" in v else mpc(v["re"], v["im"])
     worst = 0.0

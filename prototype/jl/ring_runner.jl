@@ -29,6 +29,8 @@ const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 ])
+const OUTPUT_AUTHORITY =
+    "fusion_and_braided_parents_only_no_refinement_children"
 
 profile_data(data) = Dict{String,Any}(
     field => data[field] for field in PROFILE_DATA_FIELDS if haskey(data, field))
@@ -36,7 +38,7 @@ profile_data(data) = Dict{String,Any}(
 function main(specpath, outdir)
     t0 = time()
     mkpath(outdir)
-    j = JSON.parsefile(specpath)
+    j = Solve.Verify.load_spec_document(specpath)
     ring = String(get(j, "ring", replace(basename(specpath), ".json" => "")))
     labels = String.(j["labels"]); unit = String(j["unit"])
     Nd = Dict{Tuple{String,String,String},Int}()
@@ -59,13 +61,16 @@ function main(specpath, outdir)
         nocat_audit_mode == "1"
     res = Dict{String,Any}(
         "schema" => "ring_result@v2", "ring" => ring,
+        "output_authority" => OUTPUT_AUTHORITY,
         "source" => source,
         "object" => Dict("rank" => length(labels), "labels" => labels, "unit" => unit,
                          "N" => [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]),
-        # advisory engineering telemetry (budget calibration / scaling curves / upgrade baselines);
-        # NEVER part of the trust chain, and deliberately free of machine/user identifiers
+        # Mixed execution stamp, deliberately free of machine/user identifiers.
+        # Machine telemetry is advisory; the explicitly named request fields
+        # bind whether an OK completeness claim was actually requested.
         "env" => Dict("julia" => string(VERSION), "arch" => string(Sys.ARCH),
                       "cpu_threads" => Sys.CPU_THREADS,
+                      "julia_threads" => Threads.nthreads(),
                       "engine_pin" => "prototype/jl Project+Manifest",
                       "global_f_coverage_requested" =>
                           get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
@@ -139,6 +144,20 @@ function main(specpath, outdir)
             return emit("GATE_FAILED")
         elseif v[1] in (:INPUT_INCOMPLETE, :UNRESOLVED, :UNSUPPORTED, :ERROR)
             return emit("UNRESOLVED")                      # fail closed: incomplete is never OK
+        end
+        supplied_coverage_setting =
+            get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
+        supplied_completeness_setting =
+            get(ENV, "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0")
+        supplied_route_setting =
+            get(ENV, "AUTOTQFT_F_COVERAGE_ROUTE", "auto")
+        if !(supplied_coverage_setting in ("0", "1")) ||
+           !(supplied_completeness_setting in ("0", "1")) ||
+           !(supplied_route_setting in (
+               "auto", "full_ideal_atlas")) ||
+           supplied_coverage_setting == "1" ||
+           supplied_completeness_setting == "1"
+            return emit("UNRESOLVED")
         end
         if request_braided_completeness ||
            !braided_completeness_setting_valid
@@ -590,21 +609,25 @@ function main(specpath, outdir)
                     "n_gauge_classes" => length(cls), "n_orbits" => length(orbits),
                     "gauge_classes" => cls, "orbits" => orbits,
                     "automorphisms" => q["automorphisms"])
+                membership_witnesses = [
+                    Dict{String,Any}(
+                        "source_class" =>
+                            Int(edge["source_class"]),
+                        "source" =>
+                            certidx[Int(edge["source"])],
+                        "automorphism" =>
+                            Int(edge["automorphism"]),
+                        "target_class" =>
+                            Int(edge["target_class"]),
+                        "target" =>
+                            certidx[Int(edge["target"])])
+                    for edge in
+                        q["membership_witnesses"]]
+                quotient["membership_witnesses"] =
+                    membership_witnesses
+                quotient["membership_replay"] =
+                    q["membership_replay"]
                 if atlas_origins !== nothing
-                    membership_witnesses = [
-                        Dict{String,Any}(
-                            "source_class" =>
-                                Int(edge["source_class"]),
-                            "source" =>
-                                certidx[Int(edge["source"])],
-                            "automorphism" =>
-                                Int(edge["automorphism"]),
-                            "target_class" =>
-                                Int(edge["target_class"]),
-                            "target" =>
-                                certidx[Int(edge["target"])])
-                        for edge in
-                            q["membership_witnesses"]]
                     quotient["chart_origins"] = [
                         Dict{String,Any}(
                             "k" => i,
@@ -623,10 +646,6 @@ function main(specpath, outdir)
                             unique(
                                 [atlas_origins[i]
                                  for i in orbit])) > 1]
-                    quotient["membership_witnesses"] =
-                        membership_witnesses
-                    quotient["membership_replay"] =
-                        q["membership_replay"]
                     quotient["cross_chart_memberships"] = [
                         edge for edge in
                             membership_witnesses
@@ -855,10 +874,16 @@ function main(specpath, outdir)
     if !(coverage_request in ("0", "1")) ||
        !(completeness_request in ("0", "1")) ||
        !(coverage_route_request in ("auto", "full_ideal_atlas")) ||
-       (coverage_request == "1" && haskey(res, "f_completeness") &&
-        !get(res["f_completeness"]["coverage"], "certified", false)) ||
-       (completeness_request == "1" && haskey(res, "f_completeness") &&
-        !get(res["f_completeness"], "certified", false)) ||
+       (coverage_request == "1" &&
+        (!haskey(res, "f_completeness") ||
+         !get(
+             get(
+                 res["f_completeness"], "coverage",
+                 Dict{String,Any}()),
+             "certified", false))) ||
+       (completeness_request == "1" &&
+        (!haskey(res, "f_completeness") ||
+         !get(res["f_completeness"], "certified", false))) ||
        !braided_completeness_setting_valid ||
        (request_braided_completeness &&
         (!haskey(res, "braided_completeness") ||

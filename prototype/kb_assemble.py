@@ -3,7 +3,7 @@
 Joins the existing evidence artifacts into ONE complete record per object (the answer to "do we have
 a database or just evidence records"):
 
-    spec@v1 payloads (exact N/F/R)  x  the closed-loop report (classification + grade + twist fp)
+    legacy spec@v1 payloads (exact N/F/R) x the closed-loop report
     x  the GH third-oracle cross-check (matches + Kac-independence)   ->   kb/objects/<id>.json + index
 
 Every record is complete and self-contained (the full exact payload lives IN the record; provenance
@@ -46,7 +46,7 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
     for path in sorted(glob.glob(os.path.join(specs_dir, "*__cat*.json"))):
         fname = os.path.basename(path)
         raw = open(path, "rb").read()
-        spec = json.loads(raw)
+        spec = DBS.loads_spec_document(raw.decode("utf-8"))
         DBS.validate_spec(spec)
         ring, cat = spec["ring"], spec["cat"]
         okey = "%s/%s" % (ring, cat)
@@ -110,7 +110,8 @@ def assemble_solved(solved_dir, out_dir, note, corpus_sha):
         stem = os.path.basename(path)[len("solved_"):-len(".json")]
         ring, k = stem.rsplit("_", 1)
         raw = open(path, "rb").read()
-        spec = json.loads(raw)
+        spec = DBS.loads_spec_document(raw.decode("utf-8"))
+        DBS.validate_scalar_spec(spec)
         entry = {
             "schema": "kb-entry@v1",
             "id": "SOLVED:%s/%s" % (ring, k),

@@ -1,0 +1,19 @@
+{
+  "schema": "spine-identity-controls@v3",
+  "labels": ["1", "x"],
+  "unit": "1",
+  "N": [
+    ["x", "x", "1", 1],
+    ["1", "x", "x", 1],
+    ["x", "1", "x", 1],
+    ["1", "1", "1", 1]
+  ],
+  "canonical_f_orbit_signature": "[[1,0],[{\"rat\":[1,1]}]]",
+  "canonical_joint_fr_orbit_signature": "[[1,1],[{\"rat\":[-1,1]}]]",
+  "expected": {
+    "BR": "BR2-sha256-194b1a4bb1e91895d8fd02dcf1069f0bb603090cd31ae7226490557d230f7b49",
+    "F": "SP2-sha256-0aaea036ff1083ac4b20081ff64a860107f6f0a760091176e86f869d1ee559da",
+    "R": "SP2-sha256-a265c9d90a7fa06770db43dc49cfabfed664ebb0a231bf2b1406ca42898daf7f",
+    "NOCAT": "SP2-sha256-12f1f4c90cef1dafd6467dd514300f23e31c9ff7e1c73a196504bf42a227c8fa"
+  }
+}

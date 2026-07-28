@@ -51,6 +51,29 @@ _RINGID_MODES = ("spine", "edges")                         # items are RING IDS,
 _SCRIPT = {"spine": "spine_mint.jl", "edges": "spine_edges.jl"}
 
 
+def _unique_object(pairs):
+    document = {}
+    for key, value in pairs:
+        if key in document:
+            raise ValueError(
+                "duplicate JSON key %r in scientific campaign input" % key)
+        document[key] = value
+    return document
+
+
+def _load_item_document(path):
+    """Read a spec or legacy KB wrapper without duplicate-member collapse."""
+    with open(path, encoding="utf-8") as handle:
+        return json.load(
+            handle,
+            object_pairs_hook=_unique_object,
+            parse_constant=lambda value: (
+                (_ for _ in ()).throw(
+                    ValueError(
+                        "non-standard JSON constant %r in campaign input" %
+                        value))))
+
+
 def _collect(paths):
     out = []
     for p in paths:
@@ -132,7 +155,7 @@ def _governed_setup(
     child_env = module.algorithm_env(manifest)
     bindings = {}
     for path in specs:
-        spec_doc = json.load(open(path))
+        spec_doc = _load_item_document(path)
         key = spec_doc.get("ring")
         if not isinstance(key, str) or not key or key in bindings:
             raise ValueError("governed specs have missing or duplicate ring identities")
@@ -531,7 +554,7 @@ def main():
     else:
         todo = [
             path for path in specs
-            if json.load(open(path)).get(
+            if _load_item_document(path).get(
                 "ring", os.path.basename(path).replace(".json", "")) not in done
         ]
     jobs = args.jobs or max(1, min((os.cpu_count() or 4) - 2, len(todo)))
@@ -559,7 +582,7 @@ def main():
                     run_item, s, args.mode, args.code, args.budget, julia, project,
                     admission, child_env, campaign, operational,
                     (
-                        input_bindings.get(json.load(open(s)).get(
+                        input_bindings.get(_load_item_document(s).get(
                             "ring", os.path.basename(s).replace(".json", "")))
                         if campaign is not None else None
                     )): s

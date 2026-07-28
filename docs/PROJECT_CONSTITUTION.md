@@ -37,6 +37,26 @@ fail-closed semantics. If the available resources are insufficient, preserve
 the contract and report incomplete work or an operational outcome such as
 `TIMEOUT` or `UNRESOLVED`.
 
+Every proposed, accepted, implemented, or released decision remains
+scientifically auditable. Acceptance records what was authorized at one rule
+gate; it is not immunity from later counterexamples, stronger theorem checks,
+implementation evidence, or cross-decision review. Each decision audit must
+separate:
+
+- the mathematical definition and its hypotheses;
+- soundness, existence, enumeration completeness, equivalence completeness,
+  and database coverage;
+- the normative design from the currently activated product behavior;
+- scientific windows from proposer controls, lossless route switches,
+  capability boundaries, and operational stops; and
+- proved input invalidity from implementation or resource failure.
+
+If an audit finds a contradiction or an omitted proof obligation, authority is
+reduced or blocked immediately. Performance evidence can never waive the
+obligation. Historical ADR text remains historical; corrections are carried
+by an explicit amendment, successor decision, status annotation, test, and
+replayable audit record as appropriate.
+
 ## Principles
 
 ### Propose freely; verify independently
@@ -95,6 +115,46 @@ records the blocker, so a later released capability can promote it automatically
 Every result names its proposition, scope, assumptions and evidence type. A
 category is not an unspecified TQFT, numerical support is not an exact theorem,
 and a scoped search result is not a universal completeness claim.
+
+### Scope completeness to the claim without weakening it
+
+Candidate completeness, candidate-specific novelty, finite-window census
+completeness, and whole-database coverage are different propositions. An
+accepted discovery must contain all exact data required by its claimed
+category profile and must pass the corresponding independent checks. Its
+novelty claim must be stated relative to a versioned known-reference universe,
+must compare the candidate under the declared exact equivalence, and must
+include a documented literature audit; absence from an external database is
+not novelty evidence by itself.
+
+The discovery of one such object does not require an exhaustive table of every
+object in a rank, multiplicity, or symmetry-family window. Conversely, that
+positive discovery supplies no finite-window, family-coverage, or database-
+genesis completeness claim. Those later claims still require their full
+constructive covers and exactly-once quotient evidence. Reclassifying an open
+obligation by the earliest claim it blocks never deletes or relaxes it. If a
+candidate uses a profile, coefficient field, multiplicity, or equivalence case
+whose exact capability is still open, that capability becomes a hard blocker
+for that candidate rather than a reason to lower its claimed profile.
+
+A capability already implemented beyond the current milestone is retained as
+a scientific asset. Reclassification is not authorization to delete it,
+specialize away its general behavior, or stop testing it. Audit such a
+capability by recording the exact proposition it proves, its assurance level,
+its known domain and residuals, any empirical routing assumptions, its future
+census/genesis consumers, and the regressions that preserve it. Remove or
+supersede it only through an explicit scientific decision with lossless
+migration of still-valid evidence.
+
+The same audit must test adverse coupling into the nearer milestone. A stronger
+checker must not silently turn a valid lower-profile category into a rejection;
+a global quotient or census must not run as an unrelated prerequisite for
+local consistency; and genesis-only identity, provenance, or coverage state
+must not contaminate proposal intake. When such coupling exists, preserve the
+strong capability but separate it behind a typed, fail-closed, on-demand gate.
+The separation must leave its full proposition and replay path intact. It may
+remove irrelevant work from the discovery hot path, but it may not bypass any
+check actually required by the candidate's declared profile or novelty claim.
 
 ### Separate proof soundness from search completeness
 

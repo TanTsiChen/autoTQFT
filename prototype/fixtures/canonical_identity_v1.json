@@ -1,0 +1,47 @@
+{
+  "schema": "canonical-identity-controls@v1",
+  "vectors": [
+    {
+      "name": "spine_nested_unicode_bigint",
+      "domain": "autotqft.spine.f@equivalence-v1",
+      "namespace": "SP",
+      "payload": {
+        "a": [
+          true,
+          false,
+          null,
+          0,
+          -7,
+          123456789012345678901234567890,
+          "é",
+          "\n\"\\"
+        ],
+        "z": {
+          "b": 2,
+          "a": 1
+        }
+      },
+      "canonical_envelope_utf8_hex": "5b226175746f747166742d63616e6f6e6963616c2d6964656e74697479407631222c226175746f747166742e7370696e652e66406571756976616c656e63652d7631222c225350222c226175746f747166742d65786163742d6a736f6e407631222c7b2261223a5b747275652c66616c73652c6e756c6c2c302c2d372c3132333435363738393031323334353637383930313233343536373839302c22c3a9222c225c6e5c225c5c225d2c227a223a7b2261223a312c2262223a327d7d5d",
+      "digest": "ac562efbb8137a22d1e63d16cfac370765cabc17eb037205a6818281719b28d0",
+      "id": "SP2-sha256-ac562efbb8137a22d1e63d16cfac370765cabc17eb037205a6818281719b28d0"
+    },
+    {
+      "name": "validity_event_domain_separation",
+      "domain": "autotqft.kb.evidence-validity-event@v1",
+      "namespace": "EV",
+      "payload": {
+        "evidence": [
+          {
+            "outcome": "PROVED",
+            "path": "prototype/fixtures/example.json"
+          }
+        ],
+        "seq": 1,
+        "subject": "NOCAT:R2_001"
+      },
+      "canonical_envelope_utf8_hex": "5b226175746f747166742d63616e6f6e6963616c2d6964656e74697479407631222c226175746f747166742e6b622e65766964656e63652d76616c69646974792d6576656e74407631222c224556222c226175746f747166742d65786163742d6a736f6e407631222c7b2265766964656e6365223a5b7b226f7574636f6d65223a2250524f564544222c2270617468223a2270726f746f747970652f66697874757265732f6578616d706c652e6a736f6e227d5d2c22736571223a312c227375626a656374223a224e4f4341543a52325f303031227d5d",
+      "digest": "8f1be879c45bd31c5b4dd52ade04c08882765d6ad2ad53cdce1c86478ef6100b",
+      "id": "EV2-sha256-8f1be879c45bd31c5b4dd52ade04c08882765d6ad2ad53cdce1c86478ef6100b"
+    }
+  ]
+}

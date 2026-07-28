@@ -20,13 +20,31 @@ echo "suite: privacy scan (incremental, verified frontier)"
 echo "suite: check_environment_test.py"
 "$PY" scripts/check_environment_test.py
 cd prototype
-for t in db_schema_test.py kb_ingest_test.py kb_validity_test.py \
-         fusion_realization_test.py completeness_semantics_test.py \
+for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.py \
+         fusion_rings_test.py fusion_realization_test.py mult_control_test.py \
+         mult_control_a4_twisted_test.py \
+         a4_neargroup_certificate_test.py \
+         matrix_fusion_scheme_artifact_test.py \
+         completeness_semantics_test.py \
          recognition_semantics_test.py kac_backend_test.py \
          external_error_dossier_test.py \
          dashboard_semantics_test.py classification_semantics_test.py \
          positive_strata_test.py resource_semantics_test.py s2_campaign_test.py \
-         nocat_recert_test.py ops_test.py ring_pipeline_test.py run_manifest.py \
+         trace_form_independent_test.py \
+         nocat_recert_test.py braided_campaign_test.py \
+         canonical_identity_test.py \
+         identity_domain_registry_test.py \
+         scalar_refinement_artifact_test.py \
+         spine_origin_test.py \
+         spine_record_test.py \
+         kb_identity_v2_test.py \
+         canonical_identity_migration_test.py \
+         migration_universe_test.py \
+         theory_boundary_registry_test.py \
+         theory_boundary_gate_test.py \
+         symmetry_a1_s0_test.py \
+         production_specs_test.py \
+         ops_test.py ring_pipeline_test.py run_manifest.py \
          negative_test.py numberfield_test.py metamorphic_test.py \
          lattice_contracts_test.py report_contracts_test.py; do
     echo "suite: $t"

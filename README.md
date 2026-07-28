@@ -60,7 +60,12 @@ search is not part of the current implementation.
 ## Current status
 
 The [roadmap](docs/ROADMAP.md) is the canonical map of scope, stages, current
-status and todo. The [project status](STATUS.md) retains finer phase history.
+status and todo. The immediate theory milestone is candidate-scoped: discover,
+exactly verify, independently replay, and establish the novelty of at least one
+previously uncatalogued complete category at its claimed profile. Exhausting
+every category in a finite window remains a stronger retained census goal, not
+an admission prerequisite for that first discovery. The [project
+status](STATUS.md) retains finer phase history.
 
 ## Start here
 

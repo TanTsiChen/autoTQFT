@@ -59,6 +59,24 @@ def _res(outcome, predicate, detail, data=None):
             "predicate": predicate, "detail": detail, "data": data or {}}
 
 
+def _root_of_unity_torsion_exponent(field_degree):
+    """A theorem-complete exponent for every root of unity in a degree-D field.
+
+    If ``z`` in ``K`` has order ``n``, then ``Q(zeta_n) = Q(z)`` is a subfield
+    of ``K``.  The tower law therefore forces ``phi(n)`` to divide
+    ``D = [K:Q]``.  ``numberfield.root_of_unity_orders_in_field_degree``
+    exactly inverts the totient on every divisor of D, so their least common
+    multiple is divisible by every possible order.  Consequently
+    ``z**exponent == 1`` is an exact if-and-only-if torsion test for elements
+    already coerced into K; there is no empirical order cutoff.
+    """
+    orders = NF.root_of_unity_orders_in_field_degree(field_degree)
+    if not orders:
+        raise ValueError(
+            "a positive-degree number field has no torsion-order candidates")
+    return int(sympy.ilcm(*orders))
+
+
 def _quantum_dims(labels, unit, Nc):
     """Frobenius-Perron dimensions, normalised d_unit = 1. Returns a dict label -> exact value.
 
@@ -277,20 +295,19 @@ def check(spec):
             s = s + t
         return s
 
-    # T finite order: the twists must be roots of unity (Vafa). Checked exactly in K
-    # (theta^m = 1 for some m up to the field's root-of-unity bound). This both gates
-    # the result and licenses complex conjugation on the modular data to be the field
-    # reciprocal theta -> 1/theta below (d_a is real, so conj(d_a) = d_a).
-    maxord = max((m for m in range(1, 2 * K.degree * K.degree + 3)
-                  if sympy.totient(m) <= K.degree), default=1)
+    # T finite order: the twists must be roots of unity (Vafa).  These are all
+    # orders mathematically possible in K by inverse-totient enumeration plus
+    # the tower law; the finite list is a theorem, not a search cap.  Testing
+    # the sorted orders individually lets the common low-order case terminate
+    # early.  (One lcm exponent is equivalent but markedly slower in SymPy's
+    # dense algebraic-field representation.)
+    possible_torsion_orders = (
+        NF.root_of_unity_orders_in_field_degree(K.degree))
 
     def _is_root_of_unity(xk):
-        p = K.one
-        for _ in range(maxord):
-            p = p * xk
-            if p == K.one:
-                return True
-        return False
+        return any(
+            xk ** order == K.one
+            for order in possible_torsion_orders)
 
     t_finite = (thK[unit] == K.one) and all(_is_root_of_unity(thK[a]) for a in labels)
     twist_dual = all(thK[a] == thK[dual[a]] for a in labels)

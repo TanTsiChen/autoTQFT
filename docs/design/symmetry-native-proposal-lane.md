@@ -1,8 +1,9 @@
 # Symmetry-native structured proposals and realization seeds
 
-**Status:** architecture draft; the two-coordinate/non-replacement boundary is
-fixed by the project lead, while the first released family manifest and the
-generic quantum-group `F/R` constructor remain open rule-evolution decisions.
+**Status:** architecture draft with a proposal-only exact `A1` S0 vertical
+slice. The two-coordinate/non-replacement boundary is fixed by the project
+lead; the first released family manifest, complete `A1` `F/R`, and the generic
+quantum-group constructor remain open rule-evolution decisions.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
 typed realization seeds that they may supply to Track R. This document does not
@@ -68,6 +69,7 @@ versioned internal family manifest
   -> exact construction producer
   -> partial or full typed category candidate
   -> independent exact checker/classifier
+  -> typed exact origin gate
   -> exact equivalence and product-spine merge
                     |
                     +-> optional construction-lineage / realization-seed pair
@@ -114,6 +116,16 @@ The admission grades remain deliberately distinct:
 | `CONSTRUCTION_PRESENTATION_BOUND` | a named mathematical construction was bound to the parameters, but complete project-native `F/R` data were not replayed | presentation/annex evidence; no full-category admission |
 | `FULL_CATEGORY_REPLAYED` | every required `F/R` coefficient and refinement in the declared profile was represented and independently checked, with the exact quotient closed | eligible for the ordinary product-spine merge |
 
+Eligibility is still fail-closed at the merge. A symmetry origin binds exact
+canonical identities for the family manifest, family member, and construction
+replay, and a released construction validator must reconstruct the same
+canonical based-ring identity as the spine. The product writer supplies one
+frozen category-coordinate L0 window. An in-window symmetry object must also
+bind a matching authorized L0 accepted leaf; an outside-window object records
+the exact rank and maximum fusion multiplicity and inherits no L0-completeness
+claim. The origin cannot choose a smaller window, and assertion fields inside
+either replay do not self-authorize.
+
 The current project contract is not weakened: exact `N/S/T` or a family name
 does not substitute for complete `F/R` data. A future compact or lazy
 algorithmic representation may be admitted only through a separate
@@ -137,7 +149,8 @@ For a simple root datum and admissible level:
 1. enumerate integrable highest weights exactly;
 2. compute fusion coefficients by an exact representation-theoretic route such
    as Kac--Walton;
-3. compute conformal weights, central charge, and `T` exactly;
+3. compute conformal weights, a WZW chiral-central-charge lift, topological
+   twists, and the anomaly phase exactly;
 4. compute Kac--Peterson `S` as an exact cyclotomic Weyl sum;
 5. check modular identities and exact Verlinde reconstruction; and
 6. bind all object labels and conventions canonically.
@@ -150,6 +163,42 @@ described as fully independent theory.
 
 S0 produces exact partial candidates and high-rank characterization data. It
 does not yet produce a full category entry.
+
+The current proposal pilot implements the simply connected, positive-chiral
+`A1` construction at the explicit level set `{1,2,3,4}`. This is a structural
+test window, not a permanent level boundary. It uses labels `0,...,k`, the
+closed exact `A1` fusion rule, and `Q(zeta_(8(k+2)))` in a dense reduced power
+basis. The field is deliberately large enough to contain the exact anomaly
+phase `exp(2 pi i c/8)`, not merely `S` and the topological twists.
+
+The Python producer exactly replays the based-ring axioms, fusion dimensions,
+symmetry and square of unnormalized `S`, fusion diagonalization, balancing,
+the modular `ST` identity, both Gauss sums, and compatibility of
+`c=3k/(k+2)` with the anomaly phase. A separate Julia/Nemo implementation
+reconstructs the declared standard primitive root as an exact `QQBar` value,
+repeats those identities, and proves that the phase selects the positive total
+quantum dimension in the standard embedding. Fresh-process controls produce
+byte-identical artifacts with all external-source environment variables absent
+or poisoned. Expanding the finite level manifest preserves the intrinsic data
+of every old coordinate, while coverage-lineage identities correctly change
+with the manifest.
+
+This slice has grade `EXACT_N_ST_PRESENT`. Its manifest and candidate both
+declare `F`, `R`, categorical refinements, and microscopic realization absent;
+the proposal origin adapter honestly returns the partial grade and is rejected
+by the product-origin boundary. The implementation is in
+`prototype/symmetry_a1_s0.py`, its manifest is
+`prototype/campaigns/symmetry_a1_s0_pilot_v1.json`, and the independent replay
+is `prototype/jl/symmetry_a1_s0_replay.jl`.
+
+One scaling obligation is already visible. The shared proposal based-ring
+identity currently minimizes over every unit- and duality-compatible
+relabeling. That exact generic algorithm is tractable for the small pilot but
+grows factorially for an all-self-dual `A1` label set. Before using S0 as a
+high-level producer, replace that implementation with a lossless canonical
+labeling algorithm or certificate that reproduces the same canonical tensor.
+Do not hide the problem behind a permanent level cutoff or a
+presentation-dependent identity.
 
 ### S1 — complete `F/R` construction
 
@@ -262,6 +311,11 @@ L0, or by two closure operations is one category spine with multiple
 construction edges. Neither modular data nor a family label is an identity
 certificate.
 
+At least one typed exact origin is required for admission, but merging does not
+discard other independently replayed discovery paths. Additional family
+members and a matching L0 path remain content-bound construction or coverage
+edges attached to the one category spine.
+
 The category merge does not erase TQFT-presentation data. A WZW/Chern--Simons
 construction also carries chiral-central-charge lift, global form, discrete
 theta/spin structure, and anomaly information. Two presentations can share a
@@ -288,13 +342,15 @@ constraints while retaining exact lineage.
 
 ## 8. Release sequence and falsifiers
 
-1. Freeze schemas for the family manifest, structured candidate,
-   construction certificate, and realization seed. Add a firewall test proving
-   byte-identical internal output with external inputs unavailable.
-2. Pilot `A1` over a versioned finite level manifest. Produce exact
-   `N/S/T`, then exact `q`-`6j` `F/R`; replay every pentagon and hexagon and
-   merge through the normal spine. Generate only correctly scoped LW/WW and
-   coupled-wire seed records.
+1. Review and freeze schemas for the family manifest, structured candidate,
+   construction certificate, typed origin, and realization seed. The
+   proposal-only S0 schema and external-source firewall now supply local
+   evidence; no product rule has been released.
+2. Complete the `A1` pilot over a versioned finite level manifest. Exact S0
+   `N/S/theta` and anomaly data exist for levels 1--4. Next produce exact
+   `q`-`6j` `F/R`, replay every pentagon and hexagon independently, register
+   only that complete S1 validator, and merge through the normal spine.
+   Generate only correctly scoped LW/WW and coupled-wire seed records.
 3. Generalize exact `N/S/T` to all simple root data and replay a frozen internal
    manifest. Only after production artifacts are frozen, compare one by one
    with the pinned Kac source/derived artifacts. Include high-multiplicity
@@ -316,6 +372,8 @@ Release is blocked if any of the following occurs:
 - exact `N/S/T` is promoted to a complete category without complete `F/R`;
 - an algorithmic presentation cannot enumerate every required coefficient;
 - a family-relative cover is reported as global categorical completeness;
+- a symmetry origin selects its own L0 window or replay assertion fields are
+  treated as authority without the released validator;
 - an affine/categorical symmetry is silently called a microscopic symmetry;
 - an LW doubled realization is attributed to its undoubled chiral input;
 - a realization seed upgrades theory evidence or is reported as a realized
@@ -326,14 +384,16 @@ Release is blocked if any of the following occurs:
 
 The following must close before implementation is called production-ready:
 
-1. the first finite `A1` level manifest and its exact coefficient-field
-   convention;
+1. scientific review and release disposition for the proposal `A1` S0
+   manifest and `Q(zeta_(8(k+2)))` coefficient convention, followed by a
+   versioned expansion policy that never treats levels 1--4 as permanent;
 2. whether a future total algorithmic `F/R` presentation may be a canonical
    product representation, or whether every release must also materialize the
    full table (the current default is full replay/materialization);
 3. the generic quantum-group intertwiner and multiplicity-basis convention;
 4. the first closure operation after simple factors;
 5. which symmetry-to-lattice templates are admitted as typed seed generators;
-   and
-6. the independent replay implementation and eventual Lean certificate
-   boundary for each construction theorem.
+6. the independent replay and eventual Lean certificate boundary for each
+   construction theorem beyond the current Python/Julia S0 controls; and
+7. a lossless scalable based-ring canonical-labeling implementation that
+   reproduces the exact proposal identity without factorial enumeration.

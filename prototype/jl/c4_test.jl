@@ -9,6 +9,16 @@ include(joinpath(@__DIR__, "src", "Spine.jl"))
 using .Solve
 import JSON, SHA, Singular
 
+# KB/spine payloads do not retain a surrounding spec envelope. Their reader
+# must distinguish legacy selectors from the proposed exact-root value shape
+# without sending the latter back through ComplexF64.
+exact_root_payload = Dict(
+    "coeffs" => [1, 0, 1],
+    "root_order" => "real_imag_lex_exact@v1",
+    "root_index" => 1)
+@assert length(Spine._table(
+    Dict("1|1|1|1|1|1" => exact_root_payload), Val(6))) == 1
+
 # Toric scalar-deduplication keys preserve the complete exact normalized term
 # stream while keeping one runtime type even for very large determinants.
 signature_poly = Solve.Presolve.sp_from_sparse_terms([

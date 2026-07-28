@@ -279,15 +279,15 @@ def main_agent_control_test(tmp):
         '"target": "blind", "source_mode": "blind_production"}}')
     ledger(root, "add", "P1", "Blind production firewall probe",
            "--note", guarded)
-    old_external = os.environ.get("ANYONWIKI_DIR")
-    os.environ["ANYONWIKI_DIR"] = "configured"
+    old_external = os.environ.get("AUTOTQFT_EXTERNAL_DB_ROOT")
+    os.environ["AUTOTQFT_EXTERNAL_DB_ROOT"] = "configured"
     try:
         state = system.main_agent_state()
     finally:
         if old_external is None:
-            os.environ.pop("ANYONWIKI_DIR", None)
+            os.environ.pop("AUTOTQFT_EXTERNAL_DB_ROOT", None)
         else:
-            os.environ["ANYONWIKI_DIR"] = old_external
+            os.environ["AUTOTQFT_EXTERNAL_DB_ROOT"] = old_external
     assert not any(
         row["task"] == "P1" for row in state["eligible_actions"])
     assert "SOURCE_FIREWALL" in {

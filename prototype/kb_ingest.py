@@ -587,7 +587,7 @@ def ingest_ring_result(result_path, specs_dir):
         row = next((b for b in doc.get("braidings", []) if "verdict" in b), None)
         spath = os.path.join(specs_dir, row["spec"]) if row and row.get("spec") else None
         if row and spath and os.path.exists(spath):
-            spec = json.load(open(spath))
+            spec = db_schema.load_scalar_spec(spath)
             pfn, cfn = "SOLVED__%s__1.json" % ring, "SOLVED__%s__1__R1.json" % ring
             if not os.path.exists(os.path.join(objdir, pfn)):
                 pay, psha = _payload({"rank": len(spec["labels"]), "labels": spec["labels"],
@@ -653,7 +653,7 @@ def ingest_ring_result(result_path, specs_dir):
             spath = os.path.join(specs_dir, row["spec"])
             if not os.path.exists(spath):
                 continue
-            spec = json.load(open(spath))
+            spec = db_schema.load_scalar_spec(spath)
             gcls = row.get("gauge_class")
             detail = "certified by ring_pipeline (rung-0 gate + pentagon + M1)"
             gauge_class = None
@@ -737,7 +737,8 @@ def ingest_ring_result(result_path, specs_dir):
             rtab = {}
             spath = os.path.join(specs_dir, row.get("spec", ""))
             if row.get("spec") and os.path.exists(spath):
-                rtab = json.load(open(spath)).get("R", {})
+                rtab = db_schema.validate_scalar_spec(
+                    json.load(open(spath))).get("R", {})
             pay, psha = _payload({"rank": pobj["rank"], "labels": pobj["labels"],
                                   "unit": pobj["unit"], "N": pobj["N"], "R": rtab})
             entry = {

@@ -25,6 +25,12 @@ dynamic scientific state will come from structured records and generated views.
 | How does the main agent control theory work, and should proposal be delegated? | [Agentic theory control and proposal experiments](design/agentic-theory-control-and-proposal-experiments.md) |
 | Where do characterization, derived facts, and construction lineage belong? | [Characterization and construction lineage](design/characterization-and-construction-lineage.md) |
 | How are external snapshots copied and checked without rebasing hashes? | [External validation source pins](../sources/README.md) |
+| Which finite bounds or truncation-like controls exist, and how may they affect a claim? | [Theory boundary and truncation audit](reports/theory-boundary-and-truncation-audit-2026-07-27.md) and its [machine registry](../prototype/theory_boundary_registry.json) |
+| What exactly blocks the current one-category discovery milestone, and how are stronger census/genesis implementations retained without harming it? | [Stage-1 theory capability-boundary audit](reports/stage1-theory-capability-boundary-audit-2026-07-27.md) |
+| What did the final repository-wide documentation audit verify before this closure commit? | [Repository documentation audit (2026-07-27)](reports/repository-documentation-audit-2026-07-27.md) |
+| What is the exact quotient for multiplicity-bearing F-symbols, and which computational decisions remain open? | [Multiplicity D3.4 quotient-route audit](reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md) |
+| What was accepted for ADR 0020–0023, and what implementation and release evidence remain before product activation? | [Theory rule-evolution gate audit](reports/theory-rule-evolution-gate-0020-0023-2026-07-27.md) |
+| Do ADR 0020–0023 and their implementations still satisfy the science-first decision order? | [Science-first ADR re-audit](reports/science-first-adr-0020-0023-reaudit-2026-07-27.md) |
 | What has been completed, what is active and what comes next? | [Roadmap](ROADMAP.md) (stage map); [Project status](../STATUS.md) (finer phase history) |
 | In what dependency order will project capabilities be built? | [Roadmap](ROADMAP.md) |
 | What working experience should future contributors inherit? | [Project continuity](../PROJECT_CONTINUITY.md) |

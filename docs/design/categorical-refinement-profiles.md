@@ -1,7 +1,9 @@
 # Categorical refinement profiles — accepted release scope
 
 **Audience:** theory-track builders and rule-evolution reviewers
-**Status:** accepted scope 2026-07-25 under ADR 0018; implementation pending
+**Status:** accepted scope 2026-07-25 under ADR 0018; amended exact child
+contract accepted 2026-07-27 under ADR 0022; implementation partial and not
+product-authoritative
 **Owner:** `T-UNIT-RIB`
 **Authority:** ADR 0017 fixes the semantic separations; ADR 0018 accepts the
 release quantifiers. This document owns their implementation design.
@@ -22,10 +24,11 @@ The proposed catalogue hierarchy is:
 | pivotal child | monoidal natural isomorphism `j: Id -> **` | pivotal coherence |
 | spherical child | a pivotal child | equality of left and right traces on all simples |
 | braided parent | fusion parent plus `R` | both hexagons and exact Müger-center computation |
-| balanced child | braided parent plus compatible pivotal/twist data | balancing coherence |
-| ribbon child | balanced child | dual compatibility; equivalently the admitted spherical compatibility in the braided setting |
+| balanced child | braided parent plus twist; its pivotal child is derived through the versioned Drinfeld isomorphism | balancing coherence plus exact induced-pivotal binding |
+| ribbon child | balanced child | dual compatibility and independently replayed agreement with sphericality of the induced pivotal child |
 | modular child | ribbon child | nondegenerate braiding / invertible exact S |
-| compatible-unitary witness | positive Hermitian forms compatible with tensor, duality, F, and R data | exact positivity and isometry equations in the supplied presentation |
+| parent-unitarity witness | positive Hermitian forms compatible with tensor, duality, F, and R data | exact positivity and isometry equations in the supplied parent presentation |
+| child-compatible-unitarity witness | one parent-unitarity witness plus a specific pivotal/balanced/ribbon child | atomic dagger, duality, positivity, induced-pivotal, twist, and child-identity compatibility |
 
 Parent records remain valid even when no refinement has yet been found. Conversely, “no
 refinement exists” is a quantified negative claim: it requires an exhaustive exact
@@ -56,26 +59,239 @@ Existence of a pivotal structure on an arbitrary fusion category is not assumed.
 pipeline must be capable of returning either a complete finite child set or an honest
 `UNRESOLVED`; a general existence conjecture cannot be used as an implementation shortcut.
 
-## Compatible unitarity is a separate axis
+## Parent unitarizability and child compatibility are separate axes
 
 Pseudo-unitarity is the intrinsic global-dimension equality fixed by ADR 0017. It does
-not prove that compatible positive Hermitian forms exist. A unitary claim therefore
-requires an explicit metric/dagger witness or an exact existential construction.
+not prove that compatible positive Hermitian forms exist. Parent unitarizability
+therefore requires an explicit metric/dagger witness or an exact existential
+construction.
 
 If such a structure exists, uniqueness theorems reduce category-level duplication; they
 do not supply existence. In the braided unitary case, the braiding and unitary ribbon
-structure have strong uniqueness results, but the pipeline must first prove that the
-parent is unitarizable. The profile key therefore records the proved structure and its
-witness/equivalence class without treating an arbitrary presentation's ordinary singular
-values as invariants.
+structure have strong theorems, but they do not turn every enumerated ribbon child into a
+unitary ribbon child. The profile key therefore records parent unitarizability separately
+from child-compatible unitarity. The latter binds one exact child to the same
+dagger/metric and duality data, or to a replayed uniqueness-theorem application that
+identifies that child exactly. Ordinary singular values of an arbitrary presentation are
+not invariants.
 
-## Equivalence and storage
+## Exact coordinate contracts
+
+The refinement release must use separate child artifacts. A field such as
+`spherical_structure=PROVED` on an `(N,F,R)` classifier row can record existence of the
+distinguished pseudo-unitary child, but it cannot represent the set of child orbits and
+is not a completeness artifact. In particular, the strict multiplicity-free F/R campaign
+produces fusion and braided **parents**. Its current classifier fields are diagnostic
+evidence for a canonical child; they are not minted directly as final pivotal, balanced,
+or ribbon children.
+
+### Pivotal and spherical children
+
+Use the pairing-convention pivotal endofunctor. For every simple summand
+`c -> a tensor b`, recompute the canonical pivotal-operator block
+
+```text
+T^c_ab : Hom(c, a tensor b) -> Hom(c, a tensor b)
+```
+
+from the exact duality and associator data. A proposed pivotal child supplies one
+nonzero exact scalar `gamma[a]` per simple, with `gamma[unit] = 1`, and is admitted only
+when every block satisfies
+
+```text
+gamma[a] gamma[b] I = gamma[c] T^c_ab.
+```
+
+This is the coordinate form of a monoidal natural isomorphism from the identity to
+double dual. It works with multiplicities: a nonscalar pivotal-operator block is an exact
+obstruction, not a reason to project onto one entry. The checker independently rebuilds
+every block; a producer may not supply `T` as an unverified premise.
+
+The associated left and right dimensions are recomputed from the same duality convention.
+Spherical is an exact equality of the two traces on every simple. In the pairing
+convention this is equivalently the exact sign condition on the pivotal scalars; the
+implementation still checks trace equality so that a convention or indexing error cannot
+be hidden by the shortcut.
+
+Once the operator blocks have been proved scalar, the pivotal equations form a finite
+Laurent-character system. A complete solver binds the full equation list, checks all
+character relations, records the Smith invariants and exact constants, extracts every
+solution, and independently replays the count. If one pivotal solution exists, the full
+solution set is a torsor for `Aut_tensor(Id)`, equivalently the character group of the
+universal grading. This theorem is a completeness method, not permission to assume
+existence. The canonical pseudo-unitary spherical child is one theorem-backed base point;
+multiplying it by all tensor characters must retain every other pivotal orbit.
+
+### Balanced and ribbon children
+
+A proposed balanced child of a braided parent supplies one nonzero exact twist scalar
+`theta[a]` per simple, with `theta[unit] = 1`. Write `B_ab` for the declared
+basis column of `Hom(c,a tensor b)`. The accepted joint-gauge convention is
+
+```text
+c_ab(B_ab) = R^ab_c B_ba,
+R'^ab_c = U^ab_c R^ab_c (U^ba_c)^-1.
+```
+
+Thus the first R index is the source-basis row and the second is the
+target-basis column. For every channel the checker constructs the complete
+double-braiding block on the source space
+
+```text
+B^c_ab = R^ab_c R^ba_c
+```
+
+with the declared source and target fusion-space bases and requires
+
+```text
+theta[c] I = theta[a] theta[b] B^c_ab.
+```
+
+All multiplicity indices participate. Thus a nonscalar double braiding on a multiplicity
+space is correctly incompatible with a scalar twist for that channel; it is never tested
+through a trace or one diagonal entry. A balanced child is ribbon exactly when the
+categorical dual of its twist agrees with the twist of the dual object. For scalar simple
+components this reduces to the exact condition `theta[a*] = theta[a]`.
+
+The twist also determines a pivotal structure through the Drinfeld isomorphism. This is a
+required lineage edge, not optional derived metadata. The checker independently
+reconstructs the versioned Drinfeld isomorphism from the verified F/R and duality data,
+derives the pivotal coordinates from `theta`, replays them through every complete pivotal
+block, and binds the balanced child to that exact pivotal child. The composition direction,
+duality normalization, and gauge law are versioned parts of the convention.
+Producer-supplied induced-pivotal coordinates are not premises. Under the locked convention,
+`theta[a*] = theta[a]` and sphericality of the induced pivotal child are independently
+computed equivalent predicates; disagreement is `UNRESOLVED` evidence of a convention or
+implementation defect.
+
+The accepted coordinate profile is
+`egno-8.30__bartlett-pairing-fair__source-row-r@v1`. It uses
+
+```text
+u_X =
+  (ev_X tensor id_X**) compose
+  (c_X,X* tensor id_X**) compose
+  (id_X tensor coev_X*),
+j_X = u_X compose theta_X.
+```
+
+With the repository's F orientation and reconstructed fair pairing basis, its
+simple coordinates are
+
+```text
+u[a]
+  = fusion_dimension[a]
+    * fair_F[a,a*,a; a,unit,unit]
+    * fair_R[a,a*; unit]
+  = pivotal_indicator[a] * fair_R[a,a*; unit],
+gamma_induced[a] = u[a] * theta[a].
+```
+
+The fair R coordinate is transformed with the same
+`R' = U_ab R U_ba^-1` law as the parent. The implementation retains and
+exactly compares both forms of the duality factor. This is not optional
+normalization: the semion has pivotal indicator `-1`, so using the bare R
+value selects the wrong induced pivotal child.
+
+`Verify.verify_balanced_pivotal_lineage_v2` now implements this coordinate
+reconstruction in memory. Pointed `Z3`, semion, nontrivial-dimension
+Fibonacci, both `Rep(Z2)` ribbon children, a non-unit-modulus duality gauge,
+and multiplicity-bearing `Rep(A4)` pass. Separate scalar proposal primitives
+now prove the exact braided-stabilizer inclusion into the fusion stabilizer,
+complete raw-child action equivariance on both `u` and `gamma`, and descent of
+the verifier-derived lineage to child orbits. The strict-inclusion `V4`
+control has six fusion actions, two braided actions, three balanced orbits,
+and two induced pivotal orbits. A proposal-only scalar bundle now supplies
+canonical parent-bound child identities, typed lineage and completeness
+identities, and fresh exact replay from an embedded scalar `spec@v3` parent.
+It is not a released profile or product authority, and the multiplicity-v2
+extension remains open.
+
+These equations are again a complete Laurent-character system. The same
+relation/Smith/extraction/replay obligations apply. Balanced non-ribbon solutions remain
+children. Ribbon children alone proceed to exact `S`, `T`, Gauss phase, central charge,
+and modularity. The pseudo-unitary trace formula may propose the distinguished canonical
+twist, but the direct balancing and dual checks own admission and the complete torsor
+enumeration owns coverage.
+
+### Parent-unitarity and child-compatible-unitarity witnesses
+
+A parent-unitarity witness supplies a positive-definite Hermitian coordinate metric
+`G^c_ab` on every fusion space `Hom(c, a tensor b)`, with exact algebraic entries and an
+explicit conjugation embedding. Under presentation gauge `U^ab_c`, it transforms as
+`G' = U^-dagger G U^-1`. The checker verifies:
+
+1. Hermitian symmetry and exact positive definiteness;
+2. canonical identity metrics on the unit channels;
+3. every complete associator equation
+   `F^dagger (direct_sum_e G^e_ab tensor G^d_ec) F
+   = direct_sum_f G^f_bc tensor G^d_af`; and
+4. for a braided parent, every complete braiding equation
+   `(R^ab_c)^dagger G^c_ab R^ab_c = G^c_ba`.
+
+Ordinary Euclidean unitarity of matrices in one arbitrary vertex basis is neither
+necessary nor invariant. A gauge that makes displayed `F` or `R` matrices unitary is a
+proposal for the Gram witness, not the definition. Positive witnesses are checked
+directly. By
+[Galindo, Remark 2.2(ii)](https://arxiv.org/abs/1209.2022), citing Yamagami,
+*Polygonal presentations of semisimple tensor categories*, Section 4,
+the complete positive F-metric is equivalent to existence of a unitary fusion-category
+structure. Raw producer-supplied duality-adjoint scalars with no fixed convention are not
+premises, but compatible standard duality solutions must be derived or checked in the
+same versioned convention when the witness is materialized. For a verified braided
+parent, Galindo's Theorem 3.2 then makes every braiding unitary, while the explicit R
+equation is retained as direct replay evidence.
+
+This proves parent unitarizability, not compatibility of every refinement child. The
+catalogue records `parent_unitarizability` independently from
+`child_compatible_unitarity`; the latter is typed as
+`unitary_ribbon_compatibility` for a ribbon child. Each is three-valued. A positive child
+claim needs one atomic exact witness binding the parent presentation, dagger/metrics,
+standard duality solutions, induced pivotal data, twist, and exact child. It directly
+checks dagger-unitarity, positive ribbon quantum dimensions, and all relevant coherence,
+or supplies a replayable Galindo-Theorem-3.5 application that identifies the unique
+unitary ribbon child by exact coordinates. Merely proving that such a child exists does not
+identify which enumerated child it is.
+
+The required control is symmetric `Rep(Z2)` with its standard unitary structure. The two
+ribbon twists `theta[s]=+1` and `theta[s]=-1` on the nontrivial self-dual simple both remain
+catalogued. Only the first is unitary-ribbon-compatible; the second has negative ribbon
+quantum dimension. Thus a parent-unitarity witness cannot be copied to all ribbon children.
+
+The proposal theorem-application predicate
+`Verify.verify_unitary_ribbon_child_v2` now performs this separation locally.
+It combines exact Drinfeld lineage with a complete supplied positive
+parent-metric/F/R witness. Galindo Theorem 3.2, Proposition 3.4, and Theorem
+3.5 imply that the ribbon children differ from the canonical unitary child by
+simple-object signs; exact positivity of every simple ribbon quantum dimension
+therefore identifies the unique compatible child. An exact nonpositive
+dimension is a child-level obstruction, while rejection of the supplied
+metric leaves the positive existential proposition `UNRESOLVED`. The
+`Rep(Z2)` positive and negative children exercise the two outcomes.
+
+This closes only the theorem-application primitive. The general scalar bundle
+can persist the parent and refinement-child identities, but it does not bind a
+complete atomic unitary-child witness. Complete parent-metric existence, the
+direct atomic dagger/standard-duality witness, a released theorem
+certificate, and its dedicated replay remain required.
+
+A rejected witness is never a negative existential result. A parent or child
+`DISPROVED` claim requires an independently replayable exact decision of the corresponding
+full real-algebraic feasibility proposition, unless a checked theorem supplies a complete
+obstruction. Failure of numerical optimization, a bounded gauge search, or absence from an
+external database remains `UNRESOLVED`.
+
+## Joint equivalence, storage, and completeness
 
 - Every child key includes the parent equivalence orbit and the refinement orbit.
 - Fusion-ring automorphisms, vertex-basis gauge, and monoidal natural isomorphisms act
   jointly; quotienting them in separate, order-dependent hashes is insufficient.
 - The same spherical/ribbon object reached through two construction paths is stored once,
   with multiple provenance edges.
+- A balanced child stores a replayable edge to its induced pivotal child; that edge must
+  be equivariant for the exact homomorphism from the braided-parent stabilizer to the
+  fusion-parent stabilizer along the forgetful parent edge. Neither the lineage nor that
+  homomorphism can be replaced by an unrelated hash.
 - Canonical pseudo-unitary and unitary children carry theorem/construction provenance, not
   a special identity rule that suppresses other children.
 - Historical `UMTC` and `MTC_nonunitary` labels remain evidence assertions and do not
@@ -85,30 +301,132 @@ The input schema, refinement equivalence, child key, and completeness witness ne
 versioned release. Existing `spec@v1` and `spec@v2` are embedded only as parent data; they
 are not reinterpreted as carrying an omitted refinement.
 
+Refinement identity is not a hash of the parent followed by an unrelated hash of the
+new scalars. For each parent orbit, the exact parent stabilizer acts on the complete
+refinement data. The child quotient must emit and replay every parent-stabilizer image
+and every orbit-membership edge. Tensor natural automorphisms describe the torsor of
+pivotal or twist choices; they do not license collapsing all choices, since different
+choices can change traces and TQFT invariants. Induced-pivotal edges replay the
+forgetful-parent stabilizer homomorphism, while combined unitary-child witnesses transform
+under the corresponding child action.
+
+For scalar `equivalence@v1`, the quotient reconstructs the
+complete F and R coordinate key universes directly from `N`; caller order is
+irrelevant and any omitted, repeated, extra, or table-absent coordinate
+rejects certification. It then recomputes the fusion and braided parent
+stabilizers, the forgetful inclusion, every raw-child action edge, and every
+orbit-lineage target. The verifier independently owns complete Smith counts
+and the Drinfeld formula. `RefinementArtifacts` now composes those two proof
+surfaces only after both pass, binds complete exact F/R parent envelopes, and
+mints proposal-only child, lineage, and completeness identities.
+
+The child key pulls the parent and child to canonical based-ring coordinates,
+retains every automorphism attaining the minimal saturated-lattice parent
+signature, and serializes the complete sorted exact child-coordinate orbit
+under those minimizers. The bundle requires the resulting identity partition
+to equal the independently replayed parent-stabilizer quotient. Solver order
+and an arbitrary tie-breaking representative therefore cannot enter
+scientific identity.
+
+Fresh Julia replay regenerates the mathematical bundle from its embedded
+parent and compares canonical bytes. Independent Python code replays the
+strict schema, exact root syntax, registry-bound full identity envelopes,
+reference closure, partitions, counts, and classifications. This is
+cross-language persistence validation, not a second implementation of the
+category-theoretic checker. Pointed `Z3` passes gauge and presentation
+invariance, conjugate-braiding separation, and mutation controls; rank-one
+`Vec` proves that an empty explicit F/R coordinate universe remains valid.
+A complete empty character solution set also stays representable. Release,
+product storage, multiplicity `equivalence@v2`, compatible-metric existence,
+and atomic unitary-child evidence remain open.
+
+Each parent carries a separate terminal accounting row:
+
+```text
+parent identity
+raw pivotal/balanced solutions
+checker-admitted children
+spherical/ribbon partition
+refinement orbits
+parent-unitarizability status
+per-child compatible-unitarity status
+completeness witness or named unresolved blocker
+```
+
+No parent disappears when it has no admitted child. A certified empty refinement set is
+a theorem; every other zero result is unresolved. Resource stops are operational and
+resumable, never semantic limits.
+
 ## Implementation order inside theory step 5
 
-1. Specify exact pivotal, spherical, balancing/ribbon, and positive-metric tensors,
-   including basis-change laws and typed completeness semantics.
+1. Specify exact pivotal, spherical, balancing/ribbon, induced-Drinfeld/pivotal, parent
+   positive-metric, and child-compatible-unitarity tensors, including basis-change laws
+   and typed completeness semantics.
 2. Land checkers before solvers, with positive, negative, gauge-transformed, and
    non-spherical controls.
 3. Prove the refinement-equivalence key on a nontrivial mini-trial.
 4. Enumerate all pivotal/spherical children of fusion parents in the declared window.
-5. Enumerate all balanced/ribbon children of braided parents and derive exact S, T, Gauss
-   phase, and central charge only on admitted ribbon children.
-6. Construct/check compatible-unitary witnesses and attach the resulting axis.
+5. Enumerate all balanced/ribbon children of braided parents, bind every induced pivotal
+   child, and derive exact S, T, Gauss phase, and central charge only on admitted ribbon
+   children.
+6. Construct/check parent-unitarity witnesses, then separately prove or leave unresolved
+   each child's compatible-unitarity axis.
 7. Replay historical profile rows, retaining every unresolved existence or completeness
    obligation explicitly.
+
+Current proposal status (2026-07-27): exact pivotal/spherical,
+balancing/ribbon, and parent-unitarity predicates, each with a
+multiplicity-free wrapper, implement the complete pivotal-operator,
+double-braiding, and positive-metric equations. Pivotal controls cover
+non-spherical pointed `Z3` characters, a non-unitary duality gauge, the Yang--Lee
+negative pivotal indicator, a genuine `Rep(A4)` multiplicity-two block, and a nonscalar
+involutive obstruction. Balancing controls cover a ribbon and a balanced non-ribbon
+pointed `Z3` structure, an arbitrary non-unitary vertex-basis gauge transform,
+relabelling, incomplete inputs, and a multiplicity-two block whose trace and determinant
+agree with the target while the full matrix does not. This remains checker
+evidence until composed by the proposal-only scalar artifact; it is not a
+released child writer. The parent prerequisite is now
+stronger: the committed representation-theoretic writer constructs a genuine
+braided `Rep(A4)` parent from explicit intertwiners and the symmetric flip, and
+the exact matrix checker verifies both hexagons before the same complete
+balancing block is used. The parent-unitarity controls include
+pointed `Z3` in both unitary and non-unit-modulus gauges and the genuine
+`N^{3,3}_3=2` Rep(A4) parent before and after a non-diagonal, non-unitary
+`GL(2)` presentation change; non-Hermitian, indefinite, incomplete, and
+F/R-isometry mutations are rejected. A rejected metric remains a rejected candidate
+witness, never a proof of non-unitarizability. The metric predicate currently proves only
+a parent witness. The balanced-to-induced-pivotal coordinate primitive and
+positive-dimension child-specific unitary-ribbon theorem application are
+implemented locally. Persistent general scalar child and lineage artifacts
+now exist, but no atomic unitary-child theorem artifact exists. The complete
+character proposal
+enumerator now extracts all raw pivotal and balancing solutions through an exact Smith
+transformation; an independent relation-lattice/Smith/count checker verifies every
+assignment and catches missing or duplicate points. Pointed `Z3`, Yang--Lee, and
+`Rep(A4)` controls pass. The multiplicity-free parent-stabilizer quotient now exhausts
+ring automorphisms, filters them by exact F or joint F/R parent-orbit membership, and
+replays every child edge. A nontrivial `V4` cocycle control proves why all of `Aut(N)`
+cannot be used in place of the stabilizer. A second pointed `V4` control
+proves the proper braided-to-fusion stabilizer inclusion and lineage-orbit
+descent. The proposal scalar bundle now persists and freshly replays that
+completeness and lineage. Profile release, compatible-metric existence
+enumeration, the direct atomic unitary-child witness, and the multiplicity
+`equivalence@v2` stabilizer/orbit proof remain open.
 
 ## Accepted rule-evolution decision
 
 The accepted release scope is the full hierarchy above over whatever finite parent
 windows are declared: fusion parents with all pivotal/spherical children, braided parents
-with all balanced/ribbon children, and compatible unitarity as an independent proved
-axis. ADR 0018 accepts this quantified scope; it does not pre-approve a particular
-solver, certificate format, or generated verdict.
+with all balanced/ribbon children, parent unitarizability as an independent proved axis,
+and compatible unitarity resolved separately for each data-bearing child. ADR 0018
+accepts this quantified scope; it does not pre-approve a particular solver, certificate
+format, or generated verdict.
 
 Primary theorem guardrails:
 
+- Bruce Bartlett,
+  [Fusion categories via string diagrams](https://arxiv.org/abs/1502.02882):
+  canonical pivotal operators and explicit pivotal-structure equations.
 - Etingof, Nikshych, and Ostrik,
   [On fusion categories](https://arxiv.org/abs/math/0203060): the canonical positive
   spherical structure on a pseudo-unitary fusion category.

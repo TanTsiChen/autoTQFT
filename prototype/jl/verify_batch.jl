@@ -2,7 +2,7 @@
 # Batch verifier: load the ladder once, verify every exported spec in a directory, write verdicts.
 # Usage: julia --project=jl jl/verify_batch.jl <batch_dir> <out.json>
 # Every input file receives a verdict. The exact checker itself owns the full
-# spec@v1 contract and distinguishes INPUT_INVALID, INPUT_INCOMPLETE,
+# scalar spec@v1 or spec@v3 contract and distinguishes INPUT_INVALID, INPUT_INCOMPLETE,
 # UNSUPPORTED, mathematical DISPROVED, and successful profile classifications.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 using .Verify

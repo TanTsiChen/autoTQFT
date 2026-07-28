@@ -5,9 +5,18 @@
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the
-solver live. Contracts between the lanes are the versioned schemas in `schemas/` (spec@v2
-— `db_schema.py` SPEC_V2/validate_spec_v2 — and spec@v1, verdicts@v1,
+solver live. Contracts between the lanes are the versioned schemas in `schemas/` (compatibility-only
+legacy spec@v1/v2 and the accepted production exact-root spec@v3 from ADR 0020,
+the ring-specific and rule-gate-pending
+`a4-neargroup-classification-certificate@proposal-v1`,
+the proposal-only
+`matrix-fusion-scheme-and-gauge-action@proposal-v1` common D3.4 source,
+the proposal-only L0 `l0-exhaustion-*@v1` plan/subtree/index/replay family,
+verdicts@v1,
 ring_result@v2 (historical v1 remains read-only),
+the proposal-only collision-safe `canonical-identity@v1`, typed
+`spine-origin@v1`, `spine@v2`, validity-event-v2, and migration contracts from
+ADR 0023,
 kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The verifier's **four certified decisions**
 ([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
 E-graded, with a certificate and a first-class blocker:
@@ -26,7 +35,49 @@ classifier semantics of [ADR 0011](../docs/decisions/0011-verifier-as-classifier
 (authority: `jl/src/Verify.jl`) supersede this lane's historical L5 gate: non-unitary
 objects are classified catalogue entries, never rejections. A unitary TQFT
 claim additionally needs the typed construction, compatible-unitary evidence
-and invertible/anomaly data required by ADR 0017 and the active contracts. Results are
+and invertible/anomaly data required by ADR 0017 and the active contracts.
+Accepted ADR 0022 has a non-product exact checker for a supplied complete
+positive fusion-space metric and all F/R isometry equations. Product
+activation remains deferred. The checker is a parent-unitarity witness only:
+it neither identifies a unitary-compatible refinement child nor turns all
+ribbon children unitary.
+The in-memory `verify_balanced_pivotal_lineage_v2` primitive now locks EGNO
+(8.30) to the repository's Bartlett fair-pairing and source-row R convention,
+derives every induced pivotal coordinate, and requires ribbon/induced-spherical
+agreement. A separate theorem-application primitive combines that lineage
+with a complete supplied parent metric and positive ribbon dimensions;
+`Rep(Z2)` retains both ribbon children and proves compatibility only for the
+positive-dimension child. These are proposal predicates relative to supplied
+F/R, not product children. Separate scalar proposal primitives now replay the
+complete braided-to-fusion stabilizer inclusion, every raw-child action
+square, and lineage descent to child orbits; certified quotient paths also
+reject partial F/R key universes. The proposal-only scalar bundle now
+persists parent-bound child/lineage/completeness identities and freshly
+rebuilds all exact claims. Independent Python validation closes the
+persistence/reference boundary but is not a second categorical derivation.
+Direct atomic child witnesses, complete compatible-metric existence,
+released profiles, product wiring, and multiplicity equivalence remain open;
+rejection of one metric is not a non-unitarizability theorem, and
+release/completeness remain open. The matrix parent checker now also verifies both exact hexagons for an
+independently representation-constructed braided `Rep(A4)` control with
+`N^{3,3}_3=2`; this closes a checker control, not general matrix solving or
+`equivalence@v2`. A second fusion-only parent for the same near-group ring is
+constructed from the nontrivial invariant `V4` 3-cocycle; its exact matrix
+pentagon and opposite pivotal indicator pass independently, preventing the
+D3.4 mini-trial from silently testing only the ordinary `Rep(A4)` class. A
+deterministic proposal certificate embeds both selector-free exact-root
+parents, binds the ring-specific two-class theorem and canonical indicator
+sources, and independently replays exactly-once support plus eleven tamper
+controls. It remains rule-gated and does not release the general
+product-`GL` quotient or `equivalence@v2`.
+The common D3.4 source has a separate proposal artifact which embeds every
+strict-unit matrix-fusion coordinate and retained sparse equation, plus the
+complete product-`GL` factor and associator-path census. Fresh Julia
+regeneration and an independent pure-Python reconstruction agree exactly.
+The artifact verifies no quotient-theorem hypothesis, leaves the
+strict-unit-to-full-`G` bridge open, and supplies neither a solver nor a
+negative orbit decision.
+Results are
 stored through the pre-ledger persistence of
 [ADR 0003](../docs/decisions/0003-pre-ledger-persistence.md).
 
@@ -39,7 +90,26 @@ profile predicates, the topological data and the record model — are what matte
 
 ## Current drivers (the mechanical chain)
 
+- `jl/src/L0Exhaustion.jl` + `jl/l0_exhaustion_campaign.jl` — proposal-only
+  durable multiplicity-free L0 campaign. A canonical plan enumerates every duality/prefix
+  subtree; completed subtrees are immutable and resumable; a positive operational subtree stop
+  remains nonterminal; and a scientific exhaustion claim exists only after a fresh full-cover
+  and accepted-leaf replay. The contract and its schema/test have not yet been released or used
+  for the clean-snapshot rank 1--7 replacement campaign.
+- `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
+  launch gate and own-canon spec writer. The candidate manifest binds all
+  non-retired boundary dispositions, registry/ruleset bytes, scientific
+  windows, strict solver/thread environment, and every deterministic spec
+  byte. Current open gaps make autonomous authority fail closed; the
+  development-candidate mode is non-launchable. Production waves are
+  no-ingest and use an isolated staging KB; product minting remains behind a
+  future whole-set barrier and dedicated single writer.
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`.
+- `rank_one_braided_replay_test.py` — environment-dependent strict N-only
+  producer-to-independent-replayer regression. It locks the certified
+  non-atlas F-quotient membership seam as well as the joint F/R quotient, and
+  proves that supplied F or F/R data cannot satisfy a global-completeness
+  request.
 - `verify_parallel.py` + `merge_verdicts.py` — the committed parallel-classify instantiation of the GENERAL parallelism rules (`docs/design/ring-pipeline.md`); optional chunk/spec watchdogs produce an honest unresolved TIMEOUT lane, never scientific completion.
 - `s2_campaign.py` — certificate campaigns
   (strata/hexagon/spine/edges sweeps from a code snapshot, resumable
@@ -76,6 +146,117 @@ profile predicates, the topological data and the record model — are what matte
   The older e52 snapshot still contains `R6_026` as an active
   target and is therefore audit-only, never harvestable.
   `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
+- `canonical_identity.py` + `jl/src/CanonicalIdentity.jl` — pre-activation
+  implementation evidence for accepted ADR 0023 canonical scientific identity.
+  Independent strict exact-JSON parsers reject duplicate keys and ambiguous
+  values.
+  `kb_identity_v2.py` and `jl/src/Spine.jl` additionally canonicalize sparse
+  N-row order, retain the full F/joint-FR orbit-key preimage, validate
+  some full-identity relation references, keep event sequence outside identity,
+  canonically order event evidence, and publish only a serialized complete
+  staged spine/event set after canonical-byte equality. The latest local
+  successor increment also embeds and validates the exact expected F-parent
+  envelope of every R spine, while event v3 resolves and byte-compares its
+  complete subject identity and independently hashes and replays every cited
+  evidence artifact. `identity_domain_registry.py`,
+  `identity_domain_registry_proposal.json`, and
+  `jl/src/IdentityDomainRegistry.jl` independently bind the same nineteen
+  proposal identity profiles—BR, three SP levels, EV, five immutable edge
+  types, SR, the MRS/MSR/MUI/MUM migration surfaces, scalar pivotal and
+  balanced children, balanced-to-pivotal lineage, and scalar-refinement
+  completeness—to exact registry bytes. Staging mint/validate
+  calls reject caller-selected domains, a changed file digest, in-memory
+  mutation, and proposal-as-released use. The repo-relative lookup is portable;
+  the digest binds content rather than a machine path.
+  `spine_record.py` and
+  `schemas/normalized_spine_records_v1_proposal.schema.json` implement the
+  accepted normalized-record seam locally: origin, provenance, entry
+  membership, relation, and realization correspondence are independent
+  immutable full-envelope edges, while SR revisions contain only canonically
+  ordered exact references plus event-v3 and `supersedes` references.
+  Consumers resolve every endpoint, load and replay evidence as the exact edge
+  assertion, retain category and symmetry origins together, reject an
+  in-window symmetry edge without its separate matching category edge, and
+  turn incompatible same-layer membership/correspondence or
+  profile-declared exclusive claims into typed scientific-record conflicts.
+  New evidence creates a new acyclic record revision; presentation-local
+  names, representatives, rows, and orbit sizes remain in scoped edge context.
+  `scalar_refinement_artifact.py`,
+  `schemas/scalar_refinement_bundle_proposal_v1.schema.json`, and the Julia
+  `RefinementArtifacts` module close the proposal-only scalar refinement
+  persistence seam. One bundle embeds the exact verified F/R parent, the
+  complete raw Smith solutions, exact parent-stabilizer quotients, canonical
+  pivotal and balanced child identities, balanced-to-pivotal lineage, and one
+  completeness identity. Fresh Julia replay rebuilds the complete bundle from
+  its parent; the Python code independently validates canonical persistence,
+  exact roots, registry binding, full-envelope references, partitions, counts,
+  and classifications. It is not a second derivation of the categorical
+  mathematics and has no product or KB-write authority.
+  `migration_universe.py`,
+  `migration_surface_registry_proposal.json`, and
+  `schemas/migration_universe_v1_proposal.schema.json` implement the accepted
+  all-root closure mechanism without releasing a product manifest. Logical
+  root IDs, complete portable tree snapshots, exactly-once file
+  classifications, registered format-aware full semantic scans, complete MUI
+  item envelopes, and replayed MRS scans are all embedded in one MUM identity.
+  Both root-scanner and format-validator profiles are admitted by the
+  content-bound registry, so a caller-provided implementation cannot authorize
+  a new format. The aggregate item digest is only an integrity summary:
+  consumers validate
+  the full embedded items and rerun every root scanner. Different logical
+  roots with identical bytes remain distinct provenance occurrences; only two
+  logical IDs resolving to the same physical root are rejected as aliases.
+  Missing/changed roots, scanner-time mutation, unclassified files, unknown
+  surfaces or formats, omitted required surfaces, changed replay, and
+  incomplete item accounting fail closed. Physical machine paths never enter
+  the manifest.
+  These tools do not yet bind the successor gauge-lattice profile into product
+  identity, release the profile validators or registry, persist the product
+  snapshot, publish a real all-root manifest, assign dispositions, or supply
+  the independent remint evidence.
+  `canonical_gauge_lattice.py` and
+  `jl/src/CanonicalGaugeLattice.jl` now provide the isolated accepted
+  successor primitive: independent Smith/kernel paths reproduce the unique
+  saturated row-Hermite character basis and verify annihilation, full nullity,
+  saturation, exact gauge invariance, and non-orbit separation. It is not
+  wired into legacy IDs before the successor profile and migration.
+  `spine_origin.py` makes the proposal spine path fail closed unless its exact
+  based-ring identity has either an authorized L0 replay/leaf origin or a
+  released symmetry family/member/construction origin. The writer supplies
+  the frozen L0 window; in-window symmetry objects require a matching category
+  origin, while exact outside-window coordinates carry no L0-completeness
+  claim. Replay assertion fields and caller-selected smaller windows do not
+  self-authorize. The fixed category-origin adapter runs the committed Julia
+  campaign replay without a wall-time cap and accepts only byte-identical
+  canonical output from a clean matching code snapshot.
+  `canonical_identity_migration.py` accounts for every old record, membership,
+  parent, relation, campaign reference, historical mention, and test fixture
+  in the current repository; its genesis mode rejects omissions and unresolved
+  items within that development inventory. Genesis-ready validation now also
+  resolves each complete target envelope byte-for-byte in a closed target set
+  and rejects compatibility-only event-v2 targets. The local test set is not
+  release authority. The amended design additionally requires human-reviewed
+  release of the proposal identity-domain registry and edge-profile validators,
+  product wiring of the locally controlled canonical multi-origin record
+  assembly, and an all-authoritative-root migration manifest. These are
+  necessary proposal controls, not scientific migration evidence. They do not
+  release or mutate the current `SP-`/`EV-` KB. `kb_spine.py` and
+  `kb_validity.py` separately reject detectable short-ID collisions as
+  defense-in-depth while the human rule gate remains open.
+- `symmetry_a1_s0.py` +
+  `campaigns/symmetry_a1_s0_pilot_v1.json` +
+  `jl/symmetry_a1_s0_replay.jl` — proposal-only, production-blind exact
+  simply connected `A1` WZW S0 construction at the explicit structural pilot
+  levels 1--4. It emits exact `N`, unnormalized `S`, topological twists,
+  quantum/global dimensions, the positive total quantum dimension, and the
+  WZW central-charge/anomaly phase in `Q(zeta_(8(k+2)))`. Python and
+  independent Julia/Nemo implementations replay the exact modular identities;
+  fresh-process external-source poisoning leaves canonical output unchanged.
+  `F/R`, categorical refinements, and realization are explicitly absent, so
+  its honest `EXACT_N_ST_PRESENT` adapter fails the product-origin authority
+  gate. The level set is not permanent. The generic exact based-ring
+  relabeling minimum is factorial for all-self-dual `A1` and must be replaced
+  by a lossless scalable canonicalization before high-level expansion.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).
@@ -362,7 +543,8 @@ quotient is a separate obligation.
 
 
 - `fusion_rings.py` — the coarsest legacy generative layer (L0): from integer constraints
-  alone (rank, multiplicity bound) enumerate fusion-ring candidates of that rank,
+  alone (`categorical_rank`, `fusion_multiplicity_upper_bound`) enumerate
+  fusion-ring candidates in that finite window,
   checker-verified (`verify_based_ring`) and deduped up to fusion-ring canonical form
   (R3a). This is where *new* fusion rings first appear — L1/categorify only fills in a
   *given* ring. The search is cut losslessly (fix the unit/duality entries, reduce the
@@ -378,6 +560,8 @@ quotient is a separate obligation.
   the frontier for THIS python enumerator (stronger pruning / representative enumeration
   is future work) — the Julia enumerator has since self-enumerated ranks 1-7 exactly
   (rank 7 = 43 rings, corpus-reconciled; see rings/README.md).
+  `fusion_rings_test.py` rejects invalid windows and checks exact prefix invariance
+  when the fusion-multiplicity window is enlarged.
 
 ## The Lean (E4) lane — based-ring rung
 

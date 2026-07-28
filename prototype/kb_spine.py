@@ -10,11 +10,49 @@ Usage: python3 kb_spine.py <spine_records.jsonl>
 """
 import json
 import os
+import re
 import sys
 
 import kb_ingest
 
 JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
+SPINE_ID = re.compile(r"^SP-[0-9a-f]{16}$")
+_SPINE_STATION_FIELDS = {"minted_by", "relations", "residual_gauge"}
+
+
+def _loads_json_no_duplicates(text):
+    def object_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key in spine input")
+            result[key] = value
+        return result
+
+    return json.loads(text, object_pairs_hook=object_pairs)
+
+
+def _load_json_no_duplicates(path):
+    with open(path, encoding="utf-8") as fh:
+        return _loads_json_no_duplicates(fh.read())
+
+
+def _spine_identity_projection(doc):
+    """All persisted fields except explicitly mutable station evidence.
+
+    The released v1 address is still truncated and does not retain its full
+    canonical preimage.  Equality of this projection therefore does not close
+    ADR 0023, but inequality is enough to detect and refuse a possible short-ID
+    collision before any canonical write.
+    """
+    if (not isinstance(doc, dict) or
+            doc.get("schema") != "spine@v1" or
+            not isinstance(doc.get("spine_id"), str)):
+        raise ValueError("existing spine document has invalid identity shape")
+    return {
+        key: value for key, value in doc.items()
+        if key not in _SPINE_STATION_FIELDS
+    }
 
 
 def ingest_spines(records_path):
@@ -23,17 +61,25 @@ def ingest_spines(records_path):
     objdir = os.path.join(kb, "objects")
     os.makedirs(spdir, exist_ok=True)
     run = kb_ingest._run_pin(records_path, "spine_mint.jl records (ADR 0016 D5/D7)")
-    rows = [json.loads(l) for l in open(records_path) if l.strip()]
+    rows = [
+        _loads_json_no_duplicates(line)
+        for line in open(records_path, encoding="utf-8")
+        if line.strip()
+    ]
     raw = [r for r in rows if r.get("kind") == "spine"]
     errors = [r for r in rows if r.get("kind") == "spine_error"]
     byid = {}
     for r in raw:                                          # identical re-emissions (error-rerun
-        prev = byid.setdefault(r["spine_id"], r)           # overlap) collapse; DIFFERING content
+        spine_id = r.get("spine_id")
+        if not isinstance(spine_id, str) or not SPINE_ID.fullmatch(spine_id):
+            raise SystemExit(
+                "INGEST REFUSED: malformed released spine id")
+        prev = byid.setdefault(spine_id, r)                 # overlap) collapse; DIFFERING content
         if prev != r:                                      # under one id is a D5 violation
             raise SystemExit("INGEST REFUSED: spine id %s minted with differing content"
-                             % r["spine_id"])
+                             % spine_id)
     spines = list(byid.values())
-    entry_files = {json.load(open(os.path.join(objdir, fn)))["id"]: fn
+    entry_files = {_load_json_no_duplicates(os.path.join(objdir, fn))["id"]: fn
                    for fn in sorted(os.listdir(objdir)) if fn.endswith(".json")}
     plan_spines, plan_entries, changed = {}, {}, []
     for r in spines:
@@ -53,11 +99,23 @@ def ingest_spines(records_path):
         fn = r["spine_id"] + ".json"
         old = os.path.join(spdir, fn)
         if os.path.exists(old):
-            prev = json.load(open(old))
+            try:
+                prev = _load_json_no_duplicates(old)
+                previous_identity = _spine_identity_projection(prev)
+                incoming_identity = _spine_identity_projection(doc)
+            except ValueError as exc:
+                raise SystemExit(
+                    "INGEST REFUSED: existing spine %s is malformed: %s" %
+                    (r["spine_id"], exc))
+            if previous_identity != incoming_identity:
+                raise SystemExit(
+                    "INGEST REFUSED: existing spine short id %s has "
+                    "different immutable content" % r["spine_id"])
             # STATION fields survive a re-mint: the spine id is content-derived, so an
-            # identical id means the same orbit -- edges/residuals computed for it stay valid.
-            # (The bug this fixes: a re-ingest of mint records clobbered every relations[] and
-            # residual_gauge written by the edges station.)
+            # identity-projection match preserves edges/residuals computed for that orbit.
+            # A short ID alone is never treated as equality.  (The bug this also avoids:
+            # a re-ingest of mint records clobbered every relations[] and residual_gauge
+            # written by the edges station.)
             if prev.get("relations"):
                 doc["relations"] = prev["relations"]
             if "residual_gauge" in prev:
@@ -72,7 +130,8 @@ def ingest_spines(records_path):
             fn_e = entry_files.get(eid)
             if fn_e is None:
                 continue
-            e = plan_entries.get(fn_e) or json.load(open(os.path.join(objdir, fn_e)))
+            e = plan_entries.get(fn_e) or _load_json_no_duplicates(
+                os.path.join(objdir, fn_e))
             if e.get("schema") != "kb-entry@v2" or e.get("spine_id") == r["spine_id"]:
                 continue
             e["spine_id"] = r["spine_id"]
@@ -109,7 +168,11 @@ def ingest_edges(records_path):
     kb = kb_ingest.KB
     spdir = os.path.join(kb, "spine")
     run = kb_ingest._run_pin(records_path, "spine_edges.jl records (ADR 0016 D4 + residual gauge)")
-    rows = [json.loads(l) for l in open(records_path) if l.strip()]
+    rows = [
+        _loads_json_no_duplicates(line)
+        for line in open(records_path, encoding="utf-8")
+        if line.strip()
+    ]
     plan = {}
     def load(sid):
         fn = sid + ".json"
@@ -117,7 +180,7 @@ def ingest_edges(records_path):
             p = os.path.join(spdir, fn)
             if not os.path.exists(p):
                 return None
-            plan[fn] = json.load(open(p))
+            plan[fn] = _load_json_no_duplicates(p)
         return plan[fn]
     changed = set()
     for r in rows:

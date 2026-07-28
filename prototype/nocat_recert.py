@@ -186,7 +186,8 @@ def resolve_specs(manifest_path, spec_dir, kb_dir=None, repo=None):
         path = os.path.join(spec_dir, row["spec"])
         if not os.path.isfile(path):
             raise ValueError("missing manifest spec: %s" % row["spec"])
-        spec = db_schema.validate_spec(json.load(open(path)))
+        spec = db_schema.validate_spec(
+            db_schema.load_spec_document(path))
         if spec.get("ring") != row["ring"]:
             raise ValueError("manifest/spec ring mismatch for %s" % row["spec"])
         if spec.get("F") or spec.get("R"):

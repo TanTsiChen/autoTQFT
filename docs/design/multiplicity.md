@@ -37,7 +37,11 @@ index α ∈ {1..N^{ab}_c}:
 - **F-symbols become MATRICES**: [F^{abc}_d]_{(e,α,β),(f,γ,δ)} — block-indexed by the
   internal channel AND its multiplicity indices; the pentagon becomes matrix identities
   with sums over internal multiplicity labels.
-- **R-symbols become matrices** [R^{ab}_c]_{α,β} acting on the multiplicity space.
+- **R-symbols become matrices** [R^{ab}_c]_{α,β}. In the accepted joint-gauge
+  convention they are basis-expansion matrices
+  `c_ab(B_ab)=R^{ab}_c B_ba`: the first index is the source-basis row and the
+  second the target-basis column, so
+  `R'^{ab}_c=U^{ab}_c R^{ab}_c (U^{ba}_c)^-1`.
 - **The gauge group becomes CONTINUOUS AND NON-ABELIAN**: a gauge transformation is an
   element of ∏_{a,b,c} GL(N^{ab}_c) (mult-free: the torus of scalars). This single fact
   drives every design decision below.
@@ -61,6 +65,20 @@ index α ∈ {1..N^{ab}_c}:
   mechanically checked compatibility map; equality of displayed hash strings
   is not assumed.
 
+  A proposal-only supplied-witness replayer now checks one exact positive
+  membership claim: a unit-fixing fusion-ring automorphism pulls back the
+  source parent, one complete invertible matrix is supplied on every nonzero
+  fusion space, unit-adjacent matrices are fixed to the identity, and every
+  transformed F and R block is compared exactly. The Rep(A4) control exercises
+  both its nontrivial `1p <-> 1pp` ring automorphism and a non-diagonal
+  `GL(2)` change on `Hom(3 tensor 3,3)`. A separate exact bridge checks the
+  common unit scalar of a full gauge and removes it by a scalar coboundary,
+  proving that the strict-unit witness convention does not discard such
+  equivalences. These are necessary witness primitives, not the
+  `equivalence@v2` decision: failure to find or replay a supplied witness does
+  not prove inequivalence, and the primitives supply no global orbit coverage,
+  invariant-ring generation, canonical quotient point, or exactly-once count.
+
 ### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
 
 Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
@@ -71,12 +89,17 @@ unitarizability. A unitary claim requires supplied or constructed positive
 Hermitian forms and an exact check that F and R are unitary with respect to
 those forms. Modular S/T remain label-indexed scalar data after the necessary
 pivotal/spherical/ribbon structure has been supplied or constructed.
-Status (2026-07-25): the matrix PENTAGON checker is validated on both landed F-level
-vectors (embedding regression + Rep(A4) control). Independent Kac–Peterson/Verlinde
+Status (2026-07-27): the matrix PENTAGON checker is validated on both landed F-level
+vectors (embedding regression + Rep(A4) control). The proposal-only compatible-unitary
+metric checker also passes Rep(A4)'s exact `N^{3,3}_3=2` witness and rejects
+Hermiticity, positivity, completeness, and associator-isometry mutations; failure of
+one supplied metric never proves non-unitarizability. Independent Kac–Peterson/Verlinde
 recomputations determine the N-level data of both multiplicity rows in the current
 committed external-union snapshot: (G2)_3 has rank 6 and max N = 2; the neutral factor
 of (A2)_4 has rank 5, max N = 2, and its sole coefficient greater than one is
-\(N^{(1,1),(1,1)}_{(1,1)}=2\). The matrix HEXAGON lift and matrix F/R controls remain.
+\(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
+independently constructed matrix F/R control now exist; general matrix F/R
+solving remains open.
 
 Validation vectors, in order (corrected per the AUD-13 corpus reality check — no
 published machine-readable matrix F/R exists in our corpora):
@@ -94,24 +117,61 @@ admission margin. Their F/R-level data remain a later self-generation target. Th
 external-source sweep; the local fixture does not replace that source-object mapping;
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
 genuine N^{33}_3 = 2 channel (`prototype/mult_control.py`, its committed writer;
-`prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries, matrix pentagon
-PROVED. The control surfaced two CONTRACT clauses now normative for every spec@v2
+`prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
+R entries constructed from explicit representation matrices, intertwiners, and
+the symmetric flip; matrix pentagon and both matrix hexagons are PROVED. The
+control passes as legacy v2 and exact-root v3, and after a non-diagonal `GL(2)`
+joint F/R gauge change. The control surfaced two CONTRACT clauses now normative for every spec@v2
 producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
 "not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
 canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
 intertwiners is an illegal gauge and breaks every pentagon threading a unit internal).
 
+A second fusion-only parent for the same based ring is now constructed from
+the nontrivial strictly `Z3`-invariant class in `H^3(V4,U(1))`. Its normalized
+cocycle is mechanically checked without a bounded cochain search, its 123
+exact F entries pass the matrix pentagon, and the unique dimension-three
+object has reconstructed pivotal indicator `-1` rather than `+1`. The
+Etingof--Gelaki--Ostrik `n=3` classification shows why both parents, not only
+`Rep(A4)`, are mandatory in the D3.4 control quotient. This theorem-backed
+ring-specific route does not replace a general product-`GL` quotient
+algorithm.
+
 ### D3.3 Solver (matrix-valued pentagon)
 
-The variables are now matrix ENTRIES; system size multiplies by ∏ N² factors on top of
-the already-fatal v1 scale (the W1 finding: rank-6 mult-free = 2979 vars OOMs every
-general-purpose engine). CONSEQUENCE: the mult solver is NOT "v1 with more variables" —
-it launches only behind the W1 preprocessing knife — as landed: solitary-linear +
-unit-monomial binomial elimination localized at 1x1-block units, cheap-first
-threshold ladder, budget stop, target-size gate (docs/design/ring-pipeline.md,
-localized-completeness section); component splitting remains an unlanded idea —
-which is therefore a D3.3 PREREQUISITE, not an optimization.
-Sequencing per ADR 0013 stands: architecture now, capability after the knife.
+`MatrixFusionScheme.jl` now constructs the complete strict-unit system for any
+proved based ring whose finite path spaces are addressable by the host, with
+no configured rank, multiplicity, equation, degree, term, time or memory
+truncation. An unaddressable multiplicity makes this implementation path
+unavailable through a typed capability residual; it is never clipped and is
+never a mathematical rejection. Every non-unit matrix F
+entry is a coordinate; every pentagon contraction is generated. Full
+associator invertibility is encoded
+by adjoining a complete inverse matrix and both inverse identities for each
+block, while one inverse coordinate per duality bubble encodes rigidity.
+These auxiliary coordinates are uniquely determined and give an exact affine
+presentation of the determinant- and bubble-localized scheme. They are not a
+gauge slice or a time-for-space approximation.
+
+The exact `Rep(A4)` control instantiates 123 F coordinates, 123 inverse
+coordinates and three bubble inverses. After exact removal of tautologies and
+duplicate equations, its system contains 1,250 nontrivial pentagon generators,
+208 inverse generators and three rigidity generators. Every generator
+vanishes at the independently constructed, matrix-verifier-admitted parent;
+pentagon mutation, singular-block and bubble-localization controls fail. The
+multiplicity-free specialization is also compared directly with the scalar
+symbolic builder. These counts identify this fixture only and are not input
+bounds.
+
+A general matrix solver has **not** landed. Scalar W1 experience shows that a
+blind general-purpose Gröbner call is unlikely to be a satisfactory production
+algorithm, but it does not authorize a matrix-specific cutoff or make any
+particular presolve knife mandatory. A future proposer may use exact
+elimination, component splitting, invariant coordinates, charts or another
+route only when its transformation is lossless or independently replayable,
+its miss is nonterminal, and a complete fallback preserves the original
+scheme. D3.4 must first provide a quotient certificate capable of consuming
+the complete solution locus.
 
 ### D3.4 Completeness certificates under a continuous gauge group (the research core)
 
@@ -135,9 +195,49 @@ dedicated mini-trial before D3.3 work begins:
    not that no other orbit was missed. It must be paired with a global algebraic
    degree, quotient, or exhaustive-cover certificate.
 
-No route is selected. The mini-trial must exhibit a nontrivial exact example,
-state the quotient theorem it relies on, and replay both coverage and
-exactly-once counting before a route can be accepted.
+**Semantic ruling (2026-07-27):** the terminal object is the geometric quotient
+`Spec(O(X(R,B))^G)`, following Hagge--Titsworth's arbitrary-multiplicity
+fusion-scheme theorem and its closed-orbit premise from
+Davidovich--Hagge--Wang. Ocneanu rigidity supplies finiteness, not the missing
+computational certificate. The theorem does not select one production
+algorithm: complete invariant algebra, certified localized orbit-component
+decomposition, and an exhaustive slice atlas with complete polynomial orbit
+decision may enter the Rep(A4) mini-trial as mechanically equivalent quotient
+presentations. A finite trace-word set is terminal only if a checked theorem
+proves that it generates or separates on the complete localized solution
+scheme. The theorem audit, proof obligations, and exact Rep(A4) acceptance bar
+are recorded in
+`docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`.
+
+The two exact Rep(A4)-ring parents described above and the positive
+parent-witness replay in D3.1 are the lower-bound foundation for this
+mini-trial. The Etingof--Gelaki--Ostrik classification supplies a
+ring-specific two-class upper bound once its hypotheses are mechanically
+bound. That binding now exists as a deterministic proposal certificate: it
+embeds both selector-free exact-root `spec@v3` parents, reconstructs the ring
+hypotheses and complete based-ring automorphism group, replays the canonical
+indicators, and records exactly-once support. A separate exact replayer rejects
+targeted theorem, class, lift, cohomology, automorphism, invariant, accounting
+and authority mutations. The artifact remains
+`PROPOSAL_ONLY_RULE_GATE_REQUIRED`; it is not a released
+`equivalence@v2` rule and has no authority for a different ring.
+
+The complete localized strict-unit fusion scheme described in D3.3 supplies
+the common source ideal on which every general quotient presentation must
+operate. The ring-specific theorem certificate does not choose or close that
+general quotient algorithm.
+
+The common source now also has a proposal-only persistent artifact. It
+canonicalizes the based ring before construction, embeds the full coordinate
+list and all sparse equations, and records the complete product-`GL` factor
+and associator-path census. Rep(A4) binds 249 coordinates, 1,461 equations,
+19 full-group factors, 12 strict-unit variable factors, seven unit-adjacent
+identity factors, and 48 associator blocks. Fresh Julia regeneration and an
+independent pure-Python reconstruction agree byte-for-byte; mutations and
+authority overclaims fail closed. The artifact deliberately verifies no
+geometric-quotient theorem hypothesis, supplies no negative orbit decision,
+and records the still-open strict-unit-to-full-`G` theorem bridge. It is the
+common exact input to the quotient pilots, not an `equivalence@v2` result.
 
 ### D3.5 Window re-close (milestone B)
 
@@ -199,10 +299,15 @@ D3.1 typed input contract → D3.2 checker (+ its three validation vectors) → 
 quotient/completeness mini-trial → equivalence@v2 decision → D3.3 solver
 (behind the W1 preprocessing knife) → D3.6 bounded multiplicity-ring
 enumeration → D3.5 release + re-close. Only the `spec@v2` part of D3.1 has
-landed; the equivalence relation remains open. D3.2 is PARTIALLY COMPLETE — matrix
-pentagon is validated on both landed F-level vectors and both current external
-multiplicity rows have exact N-level determinations; matrix hexagon and matrix F/R
-controls remain. D3.3/D3.4 computations are bounded mini-trials by construction.
+landed as a released contract; the proposal-only exact positive parent-witness
+replayer, common full-equation/factor artifact, and ring-specific Rep(A4)
+exactly-once theorem certificate have landed, but the general equivalence
+relation remains open. D3.2 checker controls now include
+matrix pentagon, both matrix hexagons, and supplied compatible-unitary metrics
+on the genuine-multiplicity braided Rep(A4) vector. Both current external
+multiplicity rows also have exact N-level determinations. General matrix F/R
+solving and complete metric-existence artifacts remain; D3.3/D3.4 computations
+are bounded mini-trials by construction.
 This document closes the "design doc pending" cell at ROADMAP I.g. The window policy is
 accepted; the pinned census that determines `m_external`, the quotient route, and the
 implementation remain open.

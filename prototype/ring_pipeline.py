@@ -1,6 +1,8 @@
 """ring_pipeline: the one-command mechanical orchestrator (docs/design/ring-pipeline.md).
 
-intake spec@v1 (partial layers OK: N-only / N+F / N+F+R) -> schema gate -> jl/ring_runner.jl (rung-0
+intake scalar spec@v1 compatibility or exact spec@v3 production
+(partial layers OK: N-only / N+F / N+F+R) -> schema gate ->
+jl/ring_runner.jl (rung-0
 gate, verify present layers, solve missing ones, certify every proposal, R4, gauge classes, classify
 every braiding; ONE in-process Julia run per ring) -> ring_result@v2 validation -> route
 (quarantine | KB ingest) -> run summary.  Data plane only: no human/LLM connective tissue anywhere
@@ -217,10 +219,12 @@ def run_one(spec_path, rundir, budget, julia, project):
     def out(status, ring, quarantine=None, ingest=None):
         return {"status": status, "ring": ring, "quarantine": quarantine, "ingest": ingest}
     try:
-        doc = json.load(open(spec_path))
+        doc = db_schema.load_scalar_spec(spec_path)
     except Exception as e:                                 # noqa: BLE001
         ring = os.path.basename(spec_path)
-        return out("INPUT_INVALID", ring, quarantine=("INPUT_INVALID", "unreadable JSON: %s" % e))
+        return out(
+            "INPUT_INVALID", ring,
+            quarantine=("INPUT_INVALID", "invalid specification: %s" % e))
     ring = doc.get("ring") or os.path.basename(spec_path).replace(".json", "")
     outdir = os.path.join(rundir, ring)
     rpath = os.path.join(outdir, "ring_result.json")
@@ -235,10 +239,11 @@ def run_one(spec_path, rundir, budget, julia, project):
                 return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
         except (jsonschema.ValidationError, ValueError):
             pass                                           # invalid artifact -> re-run the ring
-    try:
-        db_schema.validate_spec(doc)                       # the interface: spec@v1 is the ONLY door in
-    except jsonschema.ValidationError as e:
-        return out("INPUT_INVALID", ring, quarantine=("INPUT_INVALID", e.message))
+    # The scalar runner retains legacy v1 as a compatibility input, while
+    # autonomous producers enter through exact-root scalar spec@v3. Matrix
+    # v2/v3 documents belong to the separately gated multiplicity lane and are
+    # never silently projected here. The byte loader above also rejects a
+    # repeated JSON member before it can be collapsed by the host parser.
     os.makedirs(outdir, exist_ok=True)
     cmd = [julia]
     if os.environ.get("JULIA_SYSIMAGE"):
@@ -287,7 +292,11 @@ def run_one(spec_path, rundir, budget, julia, project):
 
 def main():
     ap = argparse.ArgumentParser(description="the one-command mechanical ring pipeline")
-    ap.add_argument("paths", nargs="+", help="intake spec@v1 files and/or directories of them")
+    ap.add_argument(
+        "paths", nargs="+",
+        help=(
+            "intake scalar spec@v1 compatibility or "
+            "spec@v3 production files/directories"))
     ap.add_argument("--run", required=True, help="run directory (artifacts, quarantine, summary)")
     ap.add_argument("--jobs", type=int, default=0,
                     help="concurrent rings (process-per-ring workers); 0 = mechanical default "
@@ -344,6 +353,8 @@ def main():
     summary = {"schema": "ring_pipeline_run@v1", "n_specs": len(specs), "counts": counts,
                "rows": [rows[sp] for sp in specs],         # submission order: deterministic summary
                "jobs": jobs, "jobs_requested": args.jobs, "budget_seconds": args.budget,
+               "aggregate_worker_tree_memory_envelope_gb":
+                   args.mem_envelope_gb,
                "global_f_coverage_requested":
                    os.environ.get("AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1",
                "global_f_completeness_requested":

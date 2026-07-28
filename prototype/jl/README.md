@@ -10,24 +10,61 @@ independent E3 cross-check.
 Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contracts: `../schemas/`).
 
 ## Files
-- `src/Exact.jl` — algebraic-number core: rebuild each F/R value as a Nemo `QQBar` from its integer minimal polynomial + numeric value (roots + nearest-selection), exact `iszero`.
-- `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag.
+- `src/Exact.jl` — algebraic-number core: new `spec@v3` values use a primitive
+  irreducible integer minimal polynomial plus an exact public root-order index;
+  `serialize_qqbar` emits that identity without a numerical selector, while
+  legacy v1/v2 numeric selectors remain fail-closed compatibility inputs only.
+- `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag. Its matrix lane checks complete multiplicity pentagons and both complete matrix hexagons under the source-row/target-column R convention. It also contains the proposed, non-product-authoritative exact pivotal/spherical, balancing/ribbon, and compatible-unitary metric child predicates from ADR 0022; these predicates require a separately verified parent binding before any future DB admission. The metric checker uses complete positive fusion-space coordinate metrics and all F/R isometry equations, not Euclidean unitarity in the presented gauge.
+- `src/MatrixFusionScheme.jl` — the no-configured-truncation strict-unit
+  symbolic fusion scheme for arbitrary host-addressable multiplicities. It
+  creates every matrix F
+  coordinate and every pentagon equation, adjoins complete two-sided inverse
+  matrices for all associator blocks, and adjoins every duality-bubble inverse.
+  This is an exact affine presentation of the determinant- and
+  rigidity-localized scheme, not a gauge slice, solver, or D3.4 quotient.
+  Unaddressable indices produce a typed, nonterminal capability residual
+  before construction; they are never clipped or treated as mathematical
+  rejection.
 - `src/Solve.jl` — typed pentagon outcomes, C4 global no-completion admission, triang.lib
   fallback, exact hexagons over a small-cyclotomic route plus a general
   embedded primitive-field fallback, and R4 completeness. Engine lanes: opt-in msolve engine
   (`AUTOTQFT_PENTAGON_ENGINE=msolve` — the untrusted proposer lane) and the presolve knife lane
   with its env knobs (`AUTOTQFT_PENTAGON_PRESOLVE`, `AUTOTQFT_PRESOLVE_BUDGET`,
   `AUTOTQFT_PRESOLVE_UNITS`, `AUTOTQFT_MSOLVE_DRYRUN`, `AUTOTQFT_PRESOLVE_STATS_ONLY`).
+  It also contains the proposal-only complete Smith extractor for raw pivotal and balancing
+  character solutions; the independent checker in `Verify.jl` recomputes relations, the Smith
+  index, every assignment, distinctness, and the exact count.
 - `src/Enumerate.jl` — the L0 ring enumerator (docs/design/ring-enumerator.md): proposes the exact
   multiplicity-free rank-\(n\) list, one canonical representative per isomorphism class, with
-  Aut(N) and a deterministic complete-run record. Durable subtree artifacts and independent
-  cover replay are still required before the list is admitted as a released exhaustion result.
+  Aut(N), deterministic prefix partitions, and single-subtree enumeration.
+- `src/L0Exhaustion.jl` + `l0_exhaustion_campaign.jl` — proposal-only durable L0
+  plan/subtree/index/replay contracts. Completed subtrees are immutable and canonical,
+  interruption is losslessly resumable, a positive operational subtree stop remains
+  `PARTIAL_NONTERMINAL`, and only a fresh exact cover/leaf replay may emit
+  `REPLAYED_EXHAUSTION`. `l0_exhaustion_test.jl` covers resume, byte idempotence, prefix-depth
+  invariance, and tamper rejection. The contract is not release evidence until a clean frozen
+  snapshot reruns and freshly replays ranks 1--7.
 - `src/Presolve.jl` — the W1 structural-elimination knife: exact, bijective solitary-linear-term eliminations (vdim-preserving) iterated to fixpoint over sparse monomials BEFORE any engine sees the system.
 - `src/MSolveEngine.jl` — msolve (F4 + FGLM rational parametrization) as an UNTRUSTED alternative 0-dim solver behind the same certify gates; pure subprocess + parse (`MSOLVE_BIN` env-located), all trust decisions stay in Solve.jl.
 - `src/SparsePoly.jl` — the replayer's minimal exact multivariate polynomial layer (own monomial order, division, S-polynomials, standard-monomial count); the witness replay chain touches no Groebner engine.
 - `src/Spine.jl` — the catalogue-identity core (ADR 0016 D5/D7): the canonical-key machinery shared by the `spine_mint.jl` and `spine_edges.jl` drivers.
+- `src/RefinementArtifacts.jl`, `refinement_artifact_writer.jl`, and
+  `refinement_artifact_replay.jl` — proposal-only scalar ADR 0022 persistence.
+  They require a complete exact scalar `spec@v3` parent that passes the full
+  F/R checkers, reconstruct every pivotal and balanced Smith solution, replay
+  both exact parent-stabilizer quotients and lineage descent, and bind
+  canonical ADR 0023 parent/child/lineage/completeness envelopes. Fresh replay
+  rebuilds and canonical-byte compares the whole bundle from the embedded
+  parent. This same-core replay is not advertised as an independent
+  mathematical implementation and cannot write the product KB.
 - `src/Witness.jl` — replayable completeness witnesses (witness@v1): untrusted Singular-side emitter (cofactor lifts) + the trusted SparsePolys-side replayer checks (G ⊂ I, I ⊂ ⟨G⟩, Buchberger, the combinatorial claim).
-- `src/GaugeClasses.jl` — kernel-invariant gauge classes, orbits.
+- `src/GaugeClasses.jl` — kernel-invariant gauge classes and orbits. Its proposed
+  multiplicity-free refinement lane computes the exact F-only or joint F/R parent stabilizer
+  inside `Aut(N)`, acts on every complete label-scalar child, and independently replays all
+  membership edges. Its matrix lane can replay one supplied exact positive
+  `Aut(N)`-then-product-`GL` parent witness and can normalize a full gauge to
+  its strict-unit representative by an exact scalar coboundary. It cannot
+  decide nonmembership or replace the open D3.4 invariant-ring quotient.
 - `verify_batch.jl` — verify every spec in a directory (used by `../db_verify_julia.py`).
 - `witness_replay.jl` — the replay station: sweep a campaign's emitted witness@v1 files and replay EVERY one engine-free through the SparsePolys chain (rows via `RESULTS_JSONL`; exit 1 on any failed replay).
 - `braided_result_replay.jl` — independently replay one strict
@@ -36,13 +73,92 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   reconstruct the F-only plus joint `(F,R)` Aut(N)-by-Gauge membership
   partitions. Campaign admission runs `db_schema.validate_ring_result` first
   and then this fresh-process exact replay; neither check substitutes for the
-  other.
+  other. `../rank_one_braided_replay_test.py` exercises this producer/replayer
+  seam and the fail-closed supplied-data completeness-request boundary.
+- `src/CanonicalIdentity.jl` with `../canonical_identity.py`, the shared
+  fixture, and the two language tests — proposal-only ADR 0023 exact canonical
+  bytes, strict duplicate-key-rejecting exact-JSON parsing, full
+  domain-separated SHA-256 identities, canonical-byte idempotence, and
+  no-overwrite equal-address collision quarantine for temporary spine/event
+  ingestion. It does not yet replace released spine/event IDs.
 - `ring_runner.jl` — one ring end-to-end in process (rung-0 gate → verify present layers → solve missing layers → classify) → one `ring_result@v2` artifact.
 - `hexagon_driver.jl` — per F-table spec, solve both hexagons, classify each braiding, report the derived twist fingerprint.
 - `r4_certify.jl` — certify the solver's extracted count against the gauge-fixed pentagon ideal's distinct-solution count (in-process Singular vdim).
 - `solver_validate.jl` — solve the pentagon from N alone over a rank range and compare counts against the corpus ("prove the known before the frontier").
 - `class_orbit_rebaseline.jl` — partition solved candidates into gauge classes and fusion-ring-automorphism orbits (the corpus's counting semantics).
 - `gate_test.jl` — rung-0 intake-gate tests: `verify_based_ring` verdicts, solver fail-closed behaviour, PROVED-path regression.
+- `spec_v3_e2e_driver.jl` with `../spec_v3_e2e_test.py` — two fresh Julia
+  processes solve and canonically emit the same non-rational v3 Ising tables,
+  after which the exact checker, Python KB ingestion, and Julia spine reader
+  reconstruct one content-bound exact identity chain.
+- `matrix_hexagon_test.jl` with `../mult_control.py` and
+  `../mult_control_test.py` — independently constructs the braided
+  `Rep(A4)` parent from explicit representation matrices, intertwiners, and
+  the symmetric flip, then checks both exact matrix hexagons on the genuine
+  `N^{3,3}_3=2` channel under v2, v3, and a non-diagonal joint F/R gauge;
+  it also replays identity and nontrivial-label matrix parent witnesses.
+  An independently pentagon-verified `Vec(Z2 x Z2)` 3-cocycle with an
+  order-three label automorphism distinguishes pullback from inverse-pullback.
+  Incomplete and equation-mutated controls fail closed.
+- `matrix_fusion_scheme_test.jl` — differentially locks the
+  multiplicity-free contraction to the scalar builder, then evaluates every
+  symbolic pentagon, associator-inverse, and rigidity generator on the
+  independently constructed exact `Rep(A4)` parent. It also rejects a
+  pentagon-coordinate mutation, a singular 7-by-7 associator block, and a
+  broken bubble localization. The recorded Rep(A4) equation census is a
+  regression identity, not a bound on later inputs.
+- `matrix_fusion_scheme_artifact_writer.jl`,
+  `matrix_fusion_scheme_artifact_replay.jl`,
+  `matrix_fusion_scheme_artifact_test.jl`, and
+  `../matrix_fusion_scheme_artifact_test.py` — persist the complete common
+  D3.4 source rather than only its counts or an engine digest. The canonical
+  Rep(A4) proposal embeds all 249 coordinates, all 1,461 sparse equations,
+  all 19 product-`GL` factors, and all 48 associator path blocks. Julia
+  regenerates the complete bytes; pure Python independently reconstructs
+  every contraction, localization, factor, and path descriptor without
+  calling Julia, Singular, or a Gröbner engine. The fixed limitation block
+  denies quotient, solver, negative-orbit, child, and product authority and
+  leaves the strict-unit-to-full-`G` theorem bridge open.
+- `a4_neargroup_classification_test.jl` with
+  `../mult_control_a4_twisted.py` and
+  `../mult_control_a4_twisted_test.py` — constructs the second fusion parent
+  for the Rep(A4) near-group ring from a nontrivial strictly
+  `Z3`-invariant `V4` 3-cocycle, checks the full matrix pentagon, enumerates
+  the complete two-element based-ring automorphism group, and separates it
+  from ordinary `Rep(A4)` by the exact indicator of the unique
+  dimension-three object. The Python test proves cocycle nontriviality by an
+  unrestricted formal coboundary obstruction, not by a finite phase search.
+  Both admitted parents are also emitted deterministically as selector-free
+  multiplicity `spec@v3` documents and rechecked in a fresh exact path.
+  The literature theorem supplies only this ring-specific two-class upper
+  bound; general `equivalence@v2` remains open.
+- `a4_neargroup_certificate_writer.jl`,
+  `a4_neargroup_certificate_replay.jl`, and
+  `../a4_neargroup_certificate_test.py` — deterministically mint and
+  independently replay the proposal-only Rep(A4)-ring classification
+  certificate. The artifact binds the pinned theorem hypotheses, both exact
+  parents, cohomology identities, complete based-ring automorphism census,
+  canonical spherical indicators and exactly-once accounting. Eleven one-fault
+  mutations fail closed. Its fixed limitation block denies authority for a
+  general product-`GL` quotient, matrix solver, child quotient, or released
+  `equivalence@v2`.
+- `refinement_checker_test.jl` — exact proposal-checker controls for pivotal operators,
+  spherical trace equality, complete double-braiding blocks, and ribbon duality. The suite
+  includes Yang--Lee, non-spherical and balanced-nonribbon pointed `Z3` children, arbitrary
+  non-unitary gauges, the genuine-multiplicity `Rep(A4)` F control, and matrix obstructions
+  that scalar summaries would miss.
+- `refinement_solver_test.jl` — complete raw refinement-character extraction and independent
+  relation/Smith/count replay, including missing-point, duplicate-point, empty-system, and
+  positive-dimensional nonterminal controls. It also tests exact parent-stabilizer child orbits:
+  a `V4` cocycle parent has six ring automorphisms but only two stabilizers, preventing an
+  over-quotient.
+- `unitary_witness_test.jl` — proposal-only exact compatible-unitary metric controls. It
+  locks non-unit-modulus gauge covariance and the accepted source-row/target-column R
+  convention on pointed `Z3`, proves a genuine `N^{3,3}_3=2` Rep(A4) metric before and
+  after a non-diagonal, non-unitary `GL(2)` presentation change, and rejects
+  non-Hermitian, indefinite, incomplete, associator-incompatible, and
+  braiding-incompatible witnesses. Rejection applies only to the supplied metric and is
+  never a non-unitarizability theorem.
 - `c4_test.jl` — engine-empty-is-candidate regression, plain and presolve-localized global
   NOCAT admission, M1/strata partition, spine gate, and tampered-trace rejection.
 - `positive_completeness_test.jl` — locks the distinction between main-slice R4 and global

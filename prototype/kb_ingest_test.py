@@ -96,7 +96,10 @@ def main():
             solved_path = os.path.join(rundir, "solved_ring_result.json")
             _write_json(solved_path, solved)
             _write_json(os.path.join(rundir, "solved.json"), {
+                "schema": "spec@v3", "indexing": "scalar@v1",
+                "ring": "R2_999", "cat": "solved",
                 "labels": ["1", "x"], "unit": "1", "N": [], "F": {}, "R": {},
+                "unrecognised": [], "multiplicity_free": True,
             })
             KI.ingest_ring_result(solved_path, rundir)
             parent = json.load(open(os.path.join(objdir, "SOLVED__R2_999__1.json")))

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spec@v1",
   "title": "autoTQFT categorification spec (Python recognition -> Julia exact verify), ADR 0012 D3",
-  "description": "The Python->Julia data contract: a fusion ring plus proposed exact algebraic F/R candidates (a rational, or a defining polynomial + numeric root selector). The finite decimal source does not uniquely prove the candidate; recognition is untrusted, Julia reconstructs and exactly verifies the candidate table, and source identity remains separately graded. Frozen at v1: a new field requires spec@v2.",
+  "description": "Legacy Python->Julia compatibility contract: a fusion ring plus proposed exact algebraic F/R candidates (a rational, or a defining polynomial + numeric root selector). The finite decimal source does not uniquely prove the candidate; recognition is untrusted, Julia reconstructs and exactly verifies the candidate table, and source identity remains separately graded. Frozen at v1: a new field requires a successor contract. New exact solver output uses the accepted spec@v3 contract.",
   "type": "object",
   "required": ["schema", "ring", "cat", "labels", "unit", "N", "F", "R", "unrecognised", "multiplicity_free"],
   "additionalProperties": false,

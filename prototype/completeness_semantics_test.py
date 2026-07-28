@@ -6,6 +6,8 @@ import json
 import os
 import copy
 
+import sympy
+
 import braid as B
 import braid_completeness as BC
 import characterize as CH
@@ -177,6 +179,15 @@ def main():
         assert CH._factorization(labels, "1", Nc, dual, S)["prime"] is None
     finally:
         CH.NF.zero_status = original_characterize_zero_status
+
+    # Number-field torsion is theorem-bounded by the tower law and complete
+    # inverse-totient enumeration, not by a guessed maximum order.
+    assert MOD._root_of_unity_torsion_exponent(1) == 2
+    assert MOD._root_of_unity_torsion_exponent(2) == 12
+    assert MOD._root_of_unity_torsion_exponent(4) == 120
+    exact_large_order = CH._exact_root_of_unity_order(
+        sympy.exp(2 * sympy.pi * sympy.I / 841))
+    assert exact_large_order == (841, None)
 
     # A secondary-oracle equality miss that is exact-decision-unknown is not a
     # scientific disagreement or novelty claim.

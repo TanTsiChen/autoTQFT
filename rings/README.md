@@ -7,6 +7,12 @@ historical `certificate` blocks are not independently replayable exhaustion cert
 they lack durable subtree completion artifacts, budget/resume, a prefix-cover replayer, and
 accepted-leaf digests. They must not yet support a released “complete list” claim.
 
+A proposal replacement now exists in `prototype/jl/src/L0Exhaustion.jl` with canonical
+plan/subtree/index/replay artifacts, lossless resume, accepted-leaf digests, and a fresh
+full-cover replayer. It does not retroactively upgrade these files. The contract still requires
+review and a clean frozen-snapshot run plus fresh replay through rank 7 before any canonical
+`rings/` replacement.
+
 Validation annex: `prototype/fixtures/enumerator_reconciliation.json` — both our rings and the
 AnyonWiki corpus rings pushed through independently-implemented canonical keys:
 
@@ -15,7 +21,6 @@ AnyonWiki corpus rings pushed through independently-implemented canonical keys:
 | count | 1 | 2 | 4 | 10 | 16 | 39 | 43 |
 | vs corpus | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | (all EXACT MATCH)
 
-Ranks 8–9 (corpus: 96/142) are the enumeration frontier. The durable subtree certificate and
-resume machinery in
-[the enumerator design](../docs/design/ring-enumerator.md) must land and replay ranks 1--7
-before that campaign begins.
+Ranks 8–9 (corpus: 96/142) are the enumeration frontier. The proposed durable subtree contract in
+[the enumerator design](../docs/design/ring-enumerator.md) must be reviewed, released, and used
+to rerun and freshly replay ranks 1--7 before that campaign begins.

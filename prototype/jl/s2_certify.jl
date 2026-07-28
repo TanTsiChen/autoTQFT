@@ -20,7 +20,7 @@ end
 
 function ring_mode(paths)
     for path in paths
-        raw = JSON.parsefile(path)
+        raw = Solve.Verify.load_spec_document(path)
         spec = if haskey(raw, "payload") && haskey(raw["payload"], "object")
             raw["payload"]["object"]
         elseif haskey(raw, "object")

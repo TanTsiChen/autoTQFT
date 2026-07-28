@@ -20,7 +20,7 @@ end
 function main()
     counts = JSON.parsefile(ENV["COUNTS"])
     for path in ARGS
-        spec = JSON.parsefile(path)
+        spec = Solve.Verify.load_spec_document(path)
         ring = get(spec, "ring", replace(basename(path), ".json" => ""))
         haskey(counts, ring) || (println(rpad(ring, 14), " SKIP (no extracted count)"); continue)
         labels = String.(spec["labels"]); unit = String(spec["unit"])

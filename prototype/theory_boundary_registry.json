@@ -1,0 +1,2804 @@
+{
+  "schema": "theory-boundary-registry@v1",
+  "scope": {
+    "included": [
+      "theory-side object-generation windows",
+      "exact solver and verifier capability boundaries",
+      "positive-dimensional quotient and zero-dimensional exact-point extraction boundaries",
+      "C4, positive-strata, toric, witness, and coefficient-field routing controls",
+      "external-database capture, recognition, and validation windows",
+      "operational stops that can leave scientific work incomplete",
+      "content-identity shortening that can silently alias scientific records",
+      "historical semantic truncations whose removal must not regress"
+    ],
+    "excluded": [
+      "container lengths fixed by a mathematical data type",
+      "ordinary finite loops over a finite input object",
+      "UI pagination and log-tail presentation unless they can alter a persisted scientific aggregate",
+      "test-only values that do not enter a production, validation, or release path"
+    ],
+    "interpretation": "No truncation means that no hidden finite cap controls a terminal scientific verdict inside the declared finite proposition. It does not mean enumerating the unbounded set of all categorical ranks or all fusion multiplicities in one run."
+  },
+  "semantic_classes": {
+    "scientific_window": "A versioned finite coordinate of the proposition. A terminal claim may be made only inside that named window after exhaustive generation, exact verification, quotienting, and replay. Expansion requires a new run.",
+    "capability_boundary": "The implementation cannot yet close a required mathematical case. Crossing it must yield UNSUPPORTED, UNRESOLVED, or an explicit residual, never a negative or complete verdict.",
+    "proposer_control": "A finite search may find an exact replayable witness. Failure or exhaustion proves nothing and must fall through or remain explicitly incomplete.",
+    "lossless_route_switch": "A finite value chooses between exact representations or algorithms that preserve the complete object or have a complete exact fallback. The value itself has no terminal force.",
+    "theorem_bound": "A finite bound is complete only under an explicitly recorded theorem and mechanically checked hypotheses.",
+    "operational_stop": "A host, time, memory, process, or retry control. Exhaustion is nonterminal and the obligation remains open.",
+    "diagnostic_scope": "A manifest-selected subset, comparison depth, or diagnostic prefix. It may support only the explicitly named subclaim, never global database completeness.",
+    "representation_shape": "A finite number describes the arity or encoding of one complete mathematical object, not a search cutoff.",
+    "retired_semantic_truncation": "A former cap that could change a scientific result. Regression tests must keep it absent or preserve the complete replacement."
+  },
+  "pre_autonomous_db_policy": {
+    "scientific_window": "Freeze a versioned finite proposition, exhaust and replay it, then expand through successor windows. The unbounded union of all ranks, multiplicities, or family parameters has no single finite unlimited run.",
+    "capability_boundary": "Close the missing mathematical, representation, quotient, extraction, or persistence capability on every object admitted by the release window. No numeric relaxation can substitute for implementation.",
+    "proposer_control": "Retain a finite value only when every miss reaches a complete exact fallback or remains explicitly unresolved. Run forced-miss and one-at-a-time threshold-differential tests; an infinite proposer budget is not required.",
+    "lossless_route_switch": "Keep a finite efficient switch after proving complete-object preservation or complete exact fallback. Exercise both sides and compare representation-independent exact evidence; setting the switch to infinity is neither required nor generally useful.",
+    "theorem_bound": "Keep the theorem-complete finite set with mechanically checked hypotheses and boundary controls. Replace it only with an equally complete constructive theorem.",
+    "operational_stop": "Provide a disabled state, relax or disable the stop in final clean-room validation, resume every stopped item, and require zero current resource residuals before release.",
+    "diagnostic_scope": "Expand any release-facing selection to the complete declared validation scope and preserve every unselected item as explicit. Numeric recognition remains proposal-only even if its search window is enlarged.",
+    "representation_shape": "Do not relax fixed mathematical arity or content-binding metadata. Test portability, full-content preservation, and rejection of malformed encodings.",
+    "retired_semantic_truncation": "Keep the former truncation absent, retain its negative regression, and regenerate every release-facing artifact produced under the old semantics."
+  },
+  "release_rules": [
+    "Scientific correctness, completeness, accuracy, and rigor dominate time, RAM, and throughput.",
+    "Every production database release names finite categorical-rank and fusion-multiplicity windows; neither coordinate is permanent.",
+    "Within an admitted window, every proposer miss either reaches a complete exact route or remains a typed residual. No bounded miss can support NONE, EMPTY, NOCAT, acceptance, or completeness.",
+    "UNSUPPORTED may be operationally retry-terminal only for an explicitly out-of-window object. Any UNSUPPORTED result inside an admitted release window is a release blocker and must be recomputed after the capability or ruleset changes.",
+    "Operational budgets are disabled or relaxed for the final clean-room validation campaign, while host safety and telemetry remain available. Release requires zero current resource exits.",
+    "External finite decimals are observations, not exact algebraic truth. Increasing a recognition bound cannot by itself prove the source's intended exact value.",
+    "Authoritative scientific identities use versioned domain-separated canonical content, preserve enough information to detect an equal-digest/different-content collision, and fail closed; shortened hashes are display-only.",
+    "Before autonomous database generation, all open capability boundaries on the declared window must close and threshold-differential tests must show route-invariant terminal results.",
+    "Every autonomous product manifest must bind the exact boundary-registry digest and carry one explicit disposition for every non-retired entry. A missing, stale, or newly unclassified entry blocks launch rather than inheriting a default."
+  ],
+  "audited_environment_surfaces": [
+    "prototype/jl/src/*.jl",
+    "prototype/jl/ring_runner.jl",
+    "prototype/jl/s2_certify.jl",
+    "prototype/jl/c4_candidate_profile.jl",
+    "prototype/jl/witness_replay.jl"
+  ],
+  "entries": [
+    {
+      "id": "categorical_rank_release_window",
+      "semantic_class": "scientific_window",
+      "status": "active",
+      "summary": "The product candidate generator can emit own-canon N-only specifications through an explicit categorical-rank window whose CLI default is 7; autonomous authority remains separately boundary-gated, and release prose distinguishes a rank-at-most-6 closure target from graded ranks 7-9.",
+      "current_scope": "production_specs.emit(..., categorical_rank_window_max, authority); development_candidate is non-authoritative and no all-rank claim is made",
+      "locations": [
+        "prototype/production_specs.py",
+        "prototype/jl/enum_rings.jl",
+        "prototype/jl/src/L0Exhaustion.jl",
+        "prototype/jl/l0_exhaustion_campaign.jl",
+        "prototype/enum_reconcile.py",
+        "docs/ROADMAP.md",
+        "PROJECT_CONTINUITY.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/production_specs.py",
+          "token": "--categorical-rank-window-max"
+        },
+        {
+          "path": "prototype/production_specs.py",
+          "token": "range(1, categorical_rank_window_max + 1)"
+        },
+        {
+          "path": "prototype/jl/enum_rings.jl",
+          "token": "lo, hi = parse.(Int, split(get(ARGS, 1, \"1-4\"), \"-\"))"
+        },
+        {
+          "path": "prototype/enum_reconcile.py",
+          "token": "for n in range(lo, hi + 1)"
+        },
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "\"rank\" => rank"
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_campaign.jl",
+          "token": "rank = tryparse(Int, args[2])"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Objects above the named rank window are out-of-window sequencing obligations, not absent or disproved.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Freeze a versioned categorical_rank_window, replay L0 exhaustion and the entire N-to-refinement pipeline inside it, then expand through new versioned windows. Never replace this with one permanent maximum.",
+      "required_tests": [
+        "replayed disjoint L0 subtree cover and accepted-leaf digest at every admitted rank",
+        "from-zero full-pipeline replay for every admitted ring",
+        "prefix invariance when the rank window is enlarged"
+      ]
+    },
+    {
+      "id": "fusion_multiplicity_release_window",
+      "semantic_class": "scientific_window",
+      "status": "open_gap",
+      "summary": "The legacy L0 enumerator is exhaustive only for a fixed rank and fusion-coefficient upper bound. The current production enumerator and scalar solver are multiplicity-free; the observed external value 2 is provisional evidence, not a permanent ceiling.",
+      "current_scope": "legacy enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1); Julia L0 assigns only 0 or 1; production N>1 remains unsupported",
+      "locations": [
+        "prototype/fusion_rings.py",
+        "prototype/discover.py",
+        "prototype/jl/src/Enumerate.jl",
+        "docs/design/multiplicity.md",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/fusion_rings.py",
+          "token": "def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1)"
+        },
+        {
+          "path": "prototype/fusion_rings.py",
+          "token": "for v in range(fusion_multiplicity_upper_bound + 1)"
+        },
+        {
+          "path": "prototype/discover.py",
+          "token": "def discover(rank, fusion_multiplicity_upper_bound=1, time_budget=0)"
+        },
+        {
+          "path": "prototype/jl/src/Enumerate.jl",
+          "token": "for v in (Int8(0), Int8(1))"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A ring requiring a larger coefficient is outside the current finite proposition. It is not excluded from the scientific programme.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Losslessly census the pinned three-source union to determine the first external-reproduction coordinate, close the full multiplicity stack there, then certify windows above it. Use fusion_multiplicity_window_max or fusion_multiplicity_upper_bound, never bare maxN/N_max.",
+      "required_tests": [
+        "complete ring-list exhaustion for each declared rank-by-multiplicity window",
+        "matrix F and R verification plus equivalence@v2 quotient",
+        "prefix invariance under multiplicity-window expansion",
+        "old multiplicity-free UNSUPPORTED records are not accepted after the window expands",
+        "at least one certified window beyond the external-corpus frontier before genesis"
+      ]
+    },
+    {
+      "id": "symmetry_family_parameter_windows",
+      "semantic_class": "scientific_window",
+      "status": "open_gap",
+      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. An exact proposal-only A1 WZW S0 pilot now covers the explicit level set 1--4, but it has no F/R construction, full-category authority, or released family-exhaustion manifest.",
+      "current_scope": "proposal-only exact A1 simply-connected positive-chiral N/S/theta pilot at levels 1--4, with collision-safe lineage, an external-source firewall, and independent Julia/Nemo replay; the shared exact based-ring relabeling minimum is factorial on this all-self-dual family, so high-level expansion still needs lossless scalable canonicalization; named finite-group controls and Kac-backed validation remain non-product inputs",
+      "locations": [
+        "prototype/fusion_realization.py",
+        "prototype/symmetry_a1_s0.py",
+        "prototype/campaigns/symmetry_a1_s0_pilot_v1.json",
+        "prototype/schemas/symmetry_a1_s0_artifact_proposal_v1.schema.json",
+        "prototype/jl/symmetry_a1_s0_replay.jl",
+        "docs/design/symmetry-native-proposal-lane.md",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/fusion_realization.py",
+          "token": "unsupported constructive realization family"
+        },
+        {
+          "path": "prototype/symmetry_a1_s0.py",
+          "token": "RULESET = \"a1-wzw-s0@proposal-v1\""
+        },
+        {
+          "path": "prototype/campaigns/symmetry_a1_s0_pilot_v1.json",
+          "token": "\"scope_role\": \"structural_pilot_not_permanent_window\""
+        },
+        {
+          "path": "prototype/schemas/symmetry_a1_s0_artifact_proposal_v1.schema.json",
+          "token": "\"const\": \"EXACT_N_ST_PRESENT\""
+        },
+        {
+          "path": "prototype/jl/symmetry_a1_s0_replay.jl",
+          "token": "const GRADE = \"EXACT_N_ST_PRESENT\""
+        },
+        {
+          "path": "docs/design/symmetry-native-proposal-lane.md",
+          "token": "root datum"
+        },
+        {
+          "path": "docs/design/symmetry-native-proposal-lane.md",
+          "token": "family-parameter"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A family outside a frozen family manifest is unenumerated, not nonexistent; family coverage never substitutes for category-coordinate L0 coverage.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Review and freeze the S0 contracts, replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization, build the exact A1 q-6j F/R S1 constructor and independent full-category replay, then release and expand versioned family-parameter manifests. The level-1--4 pilot is not a permanent boundary, and Kac remains validation-only.",
+      "required_tests": [
+        "exact reconstruction and verifier admission of every generated family member",
+        "byte-identical intrinsic member data when the finite level manifest is expanded",
+        "byte-identical construction with every external-source environment variable absent or poisoned",
+        "independent Julia/Nemo replay of N, S, theta, dimensions, Gauss sums, the positive total quantum dimension, and the WZW central-charge phase",
+        "typed product-origin rejection of every S0 artifact that lacks complete F/R",
+        "exact identity equivalence between generic relabeling minimization and its scalable replacement across adversarial based-ring presentations",
+        "family-manifest exhaustion and resume replay",
+        "exact equivalence merge with category-coordinate output without using Kac as product input"
+      ]
+    },
+    {
+      "id": "named_family_and_novelty_catalogue_scope",
+      "semantic_class": "diagnostic_scope",
+      "status": "open_gap",
+      "summary": "The current named-family classifier and corroboration oracle compare against finite catalogues. Their NOVEL, C_NOVEL, and UNCATALOGUED outcomes are proposal or diagnostic labels, not proofs that a category is scientifically new.",
+      "current_scope": "a small intrinsic-pattern catalogue, a finite Kac-derived reference index, and two secondary literature controls; characterization/lineage migration remains open",
+      "locations": [
+        "prototype/characterize.py",
+        "prototype/oracle.py",
+        "docs/design/characterization-and-construction-lineage.md",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/characterize.py",
+          "token": "a small catalogue; NOVEL means 'not catalogued', not 'provably new'"
+        },
+        {
+          "path": "prototype/oracle.py",
+          "token": "This is NEVER a verification dependency"
+        },
+        {
+          "path": "docs/design/characterization-and-construction-lineage.md",
+          "token": "A family name is not automatically an intrinsic category property."
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "token": "T-KB-CHAR"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "No catalogue match means only not matched under the named catalogue version. It neither proves novelty nor raises or lowers category validity, completeness, or verification grade.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Replace bare novelty/family strings with typed, versioned match or no-match evidence; keep construction lineage, intrinsic invariants, and external labels separate. Autonomous search may prioritize a no-match candidate, but only a reviewed literature/construction/equivalence investigation may support a novelty claim.",
+      "required_tests": [
+        "catalogue expansion changes only typed characterization evidence and never category identity or validity",
+        "no-match outcomes cannot populate a terminal scientific novelty field",
+        "external-source family tags remain in the validation annex rather than blind-product lineage",
+        "known equivalences and construction lineages suppress duplicate novelty proposals without deleting source-local records"
+      ]
+    },
+    {
+      "id": "kac_external_capture_window",
+      "semantic_class": "scientific_window",
+      "status": "active",
+      "summary": "The local external Kac snapshot is generated over an explicit finite type/rank/level query manifest. Full S and fusion are requested only when the number of primaries is at most 15; larger queried objects retain source metadata.",
+      "current_scope": "single-factor affine WZW; listed Lie types/ranks; levels 1-8; full_data_max_primaries=15",
+      "locations": [
+        "sources/kac_query_manifest_v1.json",
+        "prototype/gen_kac_reference.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "sources/kac_query_manifest_v1.json",
+          "token": "\"max_primaries\": 15"
+        },
+        {
+          "path": "sources/kac_query_manifest_v1.json",
+          "token": "\"levels\": ["
+        },
+        {
+          "path": "prototype/gen_kac_reference.py",
+          "token": "n_primaries <= max_primaries"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A query above the full-data depth remains an enumerated Kac source record with absent/unrequested fields. It is neither removed from source membership nor a product-DB failure.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Expand the versioned query family and full-data depth as required by the declared external-validation release; never call this Kac's capability boundary and never feed it into blind production.",
+      "required_tests": [
+        "every query point retained with exact source-local identity",
+        "full-data versus metadata-only partition equals the manifest",
+        "portable content-pin replay on the official Kac program and archive"
+      ]
+    },
+    {
+      "id": "external_validation_depth_windows",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Several validation reports deliberately grade only finite reach slices even though source-local ingestion retains all rows.",
+      "current_scope": "Gannon-Hoehn grade_all defaults to full rank 1-5; union ledger labels rank 8-9 and above rather than dropping them",
+      "locations": [
+        "prototype/db_gannonhoehn.py",
+        "prototype/union_ledger.py",
+        "prototype/db_verify_julia.py",
+        "prototype/verify_db_roundtrip.py",
+        "prototype/db_closed_loop.py",
+        "prototype/verifier_test_harness.py",
+        "prototype/jl/solver_validate.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/db_gannonhoehn.py",
+          "token": "def grade_all(recs, kb_dir, full_lo=1, full_hi=5, skipped=())"
+        },
+        {
+          "path": "prototype/union_ledger.py",
+          "token": "if rank > 9"
+        },
+        {
+          "path": "prototype/union_ledger.py",
+          "token": "elif rank > 7"
+        },
+        {
+          "path": "prototype/union_ledger.py",
+          "token": "def build(full_lo=1, full_hi=5)"
+        },
+        {
+          "path": "prototype/db_verify_julia.py",
+          "token": "lo <= int(d.split(\"_\")[1]) <= hi"
+        },
+        {
+          "path": "prototype/verify_db_roundtrip.py",
+          "token": "lo, hi = (int(x) for x in (sys.argv[1].split(\"-\") if len(sys.argv) > 1 else [\"1\", \"3\"]))"
+        },
+        {
+          "path": "prototype/db_closed_loop.py",
+          "token": "lo, hi = (int(x) for x in sys.argv[1].split(\"-\"))"
+        },
+        {
+          "path": "prototype/verifier_test_harness.py",
+          "token": "\"rank_range\": [lo, hi]"
+        },
+        {
+          "path": "prototype/jl/solver_validate.jl",
+          "token": "lo, hi = parse.(Int, split(get(ARGS, 1, \"1-3\"), \"-\"))"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Rows outside a validation depth receive a named boundary; they are not omitted from the three-source union.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Replace report defaults with a release-bound validation manifest, expand until every union row at genesis has a definitive object-level outcome, and keep per-source inventory invariant.",
+      "required_tests": [
+        "source row count is independent of validation reach",
+        "every out-of-reach row has a typed boundary",
+        "genesis union has zero out-of-reach rows"
+      ]
+    },
+    {
+      "id": "governed_campaign_target_slices",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "C4 NOCAT, positive-strata, named FR, and current own-canon braided campaigns freeze finite target sets and make only target-set-local claims.",
+      "current_scope": "18 active C4 targets plus six exact invalidations; 23 positive-strata targets plus five deferred; current braided target manifest; named FR slice remains separate",
+      "locations": [
+        "prototype/campaigns/c4_nocat_v2.json",
+        "prototype/campaigns/positive_strata_v1.json",
+        "prototype/campaigns/braided_multfree_v1.json",
+        "prototype/kac_peterson.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/campaigns/c4_nocat_v2.json",
+          "token": "\"rings\": ["
+        },
+        {
+          "path": "prototype/campaigns/positive_strata_v1.json",
+          "token": "\"targets\": ["
+        },
+        {
+          "path": "prototype/campaigns/braided_multfree_v1.json",
+          "token": "\"finite_rank_window_exhaustion_claim\": false"
+        },
+        {
+          "path": "prototype/kac_peterson.py",
+          "token": "Implemented determinations:"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Untargeted rings remain outside that subcampaign; a green subcampaign is not a rank-window or global-DB theorem.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use these campaigns to close named development obligations, then run a separate scope-generated clean-room campaign whose inputs are only the frozen release coordinates.",
+      "required_tests": [
+        "exact target and result partition",
+        "whole-set witness replay",
+        "assertions forbidding rank-window and external-union claims"
+      ]
+    },
+    {
+      "id": "kac_product_comparison_rank",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "The validation-derived Kac tensor-product closure stops when a product rank would exceed the largest rank represented in the source comparison rows.",
+      "current_scope": "_kac_product_closure(kac_index, max_rank) with max_rank derived from source rows",
+      "locations": [
+        "prototype/verified_local_db.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/verified_local_db.py",
+          "token": "if len(fp1) * len(fp2) > max_rank"
+        },
+        {
+          "path": "prototype/verified_local_db.py",
+          "token": "max_rank = max((len(row) for *_, row in source_rows), default=9)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "This limits derived comparison candidates only. It does not remove Kac source rows or delimit the product database.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Bind the comparison rank to the external-validation manifest and keep source membership, validation-derived closure, and product generation as separate layers.",
+      "required_tests": [
+        "all source rows retained when the derived-product rank changes",
+        "derived comparison rows carry separate provenance"
+      ]
+    },
+    {
+      "id": "multiplicity_free_production_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "The production runner and scalar verifier reject any fusion coefficient greater than one.",
+      "current_scope": "compatibility-only legacy spec@v1 and accepted scalar spec@v3; N>1 -> UNSUPPORTED",
+      "locations": [
+        "prototype/jl/ring_runner.jl",
+        "prototype/jl/src/Verify.jl",
+        "prototype/verify_fusion_category.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/ring_runner.jl",
+          "token": "multiplicity N>1 (v1 solver is multiplicity-free)"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "scalar checker does not support fusion multiplicity N>1"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "UNSUPPORTED only; never NOCAT, EMPTY, or absent.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Complete the exact-root matrix solver/verifier/equivalence stack before any autonomous release window admits N>1.",
+      "required_tests": [
+        "N>1 never enters the scalar path",
+        "v1 embedding into v2 is equation-by-equation identical",
+        "matrix solver output independently passes the matrix verifier"
+      ]
+    },
+    {
+      "id": "matrix_multiplicity_stack_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Matrix pentagon and matrix hexagon verification, a no-truncation strict-unit matrix fusion-scheme constructor, a proposal artifact embedding the complete common equation source and product-GL factor/path census, both theorem-required exact Rep(A4)-ring parents, and a deterministic independently replayed ring-specific proposal certificate now exist. The common artifact is reconstructed independently in Julia/Singular and pure Python, but verifies no geometric-quotient theorem hypothesis and explicitly lacks the strict-unit-to-full-G theorem bridge. General matrix F/R solving, complete metric-existence evidence, child quotienting, and released equivalence@v2 under the nonabelian product of GL gauge groups remain unfinished.",
+      "current_scope": "spec@v2 and multiplicity spec@v3 intake; exact matrix pentagon and hexagon checkers; complete symbolic pentagon, associator-inverse, and rigidity-bubble equations for fixed N; a canonical proposal-only common-source artifact with complete embedded sparse polynomials and product-GL path data; both Rep(A4)-ring parent classes with N^33_3=2; a proposal-only exactly-once theorem certificate for that named ring; and proposal-only exact positive gauge and metric witnesses",
+      "locations": [
+        "prototype/jl/src/Verify.jl",
+        "prototype/jl/src/MatrixFusionScheme.jl",
+        "prototype/jl/src/MatrixFusionSchemeArtifacts.jl",
+        "prototype/jl/matrix_hexagon_test.jl",
+        "prototype/jl/matrix_fusion_scheme_test.jl",
+        "prototype/jl/matrix_fusion_scheme_artifact_writer.jl",
+        "prototype/jl/matrix_fusion_scheme_artifact_replay.jl",
+        "prototype/jl/matrix_fusion_scheme_artifact_test.jl",
+        "prototype/jl/a4_neargroup_classification_test.jl",
+        "prototype/jl/a4_neargroup_certificate_writer.jl",
+        "prototype/jl/a4_neargroup_certificate_replay.jl",
+        "prototype/matrix_fusion_scheme_artifact.py",
+        "prototype/matrix_fusion_scheme_artifact_test.py",
+        "prototype/a4_neargroup_certificate.py",
+        "prototype/a4_neargroup_certificate_test.py",
+        "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
+        "prototype/fixtures/a4_neargroup_classification_certificate.json",
+        "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
+        "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
+        "prototype/mult_control.py",
+        "prototype/mult_control_a4_twisted.py",
+        "prototype/mult_control_a4_twisted_test.py",
+        "docs/design/multiplicity.md",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "all pentagon equations hold (multiplicity lane)"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "both matrix hexagon equations hold"
+        },
+        {
+          "path": "prototype/jl/src/MatrixFusionScheme.jl",
+          "token": "No configured rank, multiplicity, degree,"
+        },
+        {
+          "path": "prototype/jl/src/MatrixFusionSchemeArtifacts.jl",
+          "token": "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED"
+        },
+        {
+          "path": "prototype/jl/matrix_hexagon_test.jl",
+          "token": "independently constructed braided Rep(A4)"
+        },
+        {
+          "path": "prototype/jl/matrix_fusion_scheme_test.jl",
+          "token": "complete Rep(A4) fusion scheme"
+        },
+        {
+          "path": "prototype/jl/matrix_fusion_scheme_artifact_writer.jl",
+          "token": "write_matrix_fusion_scheme_artifact"
+        },
+        {
+          "path": "prototype/jl/matrix_fusion_scheme_artifact_replay.jl",
+          "token": "replay_matrix_fusion_scheme_artifact"
+        },
+        {
+          "path": "prototype/jl/matrix_fusion_scheme_artifact_test.jl",
+          "token": "complete matrix fusion-scheme artifact"
+        },
+        {
+          "path": "prototype/matrix_fusion_scheme_artifact.py",
+          "token": "This module does not call Julia, Singular, or a Gröbner engine."
+        },
+        {
+          "path": "prototype/matrix_fusion_scheme_artifact_test.py",
+          "token": "independent full polynomial/action reconstruction"
+        },
+        {
+          "path": "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
+          "token": "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED"
+        },
+        {
+          "path": "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
+          "token": "Proposal-only complete matrix fusion-scheme and gauge-action artifact"
+        },
+        {
+          "path": "prototype/jl/a4_neargroup_classification_test.jl",
+          "token": "Rep(A4)-ring classification controls"
+        },
+        {
+          "path": "prototype/jl/a4_neargroup_certificate_writer.jl",
+          "token": "selector-free parent classes emitted"
+        },
+        {
+          "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
+          "token": "CERTIFICATE_PROVED"
+        },
+        {
+          "path": "prototype/a4_neargroup_certificate.py",
+          "token": "EXPECTED_CLASS_BINDINGS"
+        },
+        {
+          "path": "prototype/a4_neargroup_certificate_test.py",
+          "token": "tamper controls passed"
+        },
+        {
+          "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
+          "token": "PROPOSAL_ONLY_RULE_GATE_REQUIRED"
+        },
+        {
+          "path": "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
+          "token": "ring-specific theorem certificate"
+        },
+        {
+          "path": "prototype/mult_control.py",
+          "token": "symmetric tensor-factor"
+        },
+        {
+          "path": "prototype/mult_control_a4_twisted.py",
+          "token": "nontrivial_v4_3cocycle_control"
+        },
+        {
+          "path": "prototype/mult_control_a4_twisted_test.py",
+          "token": "formal normalized 2-cochain"
+        },
+        {
+          "path": "docs/design/multiplicity.md",
+          "token": "equivalence@v2"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The multiplicity child remains unsupported or unresolved and cannot contribute to completeness.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "First verify the strict-unit-to-full-G theorem bridge and compare exact quotient presentations from the common artifact; then select and prove the D3.4 quotient route, implement general matrix F/R solving and equivalence@v2, and close D3.6 L0 before widening the release multiplicity window.",
+      "required_tests": [
+        "nonabelian gauge-orbit equivalence witnesses",
+        "the complete localized matrix fusion scheme evaluates exactly at an independently constructed multiplicity-bearing parent",
+        "the complete common-source artifact regenerates byte-for-byte in Julia and an independent pure-Python reconstruction, with theorem-hypothesis and authority overclaims rejected",
+        "the Rep(A4)-ring proposal certificate regenerates byte-for-byte and independently rejects theorem, class, lift, invariant, automorphism, cohomology, exactly-once, and authority mutations",
+        "general matrix F/R solver output independently passes the closed matrix checker",
+        "complete quotient and stabilizer accounting"
+      ]
+    },
+    {
+      "id": "l0_exhaustion_artifact_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "A proposal implementation now emits canonical immutable per-subtree artifacts, resumes losslessly, binds accepted-leaf digests, and grants a scientific exhaustion claim only after a fresh full-cover replay. It has not yet been released or used to replay the historical rank 1-7 window from a clean frozen snapshot.",
+      "current_scope": "durable plan/subtree/index/replay contracts and interruption/tamper/prefix-invariance controls implemented locally; governed clean-snapshot rank 1-7 replay pending",
+      "locations": [
+        "prototype/jl/src/Enumerate.jl",
+        "prototype/jl/src/L0Exhaustion.jl",
+        "prototype/jl/l0_exhaustion_campaign.jl",
+        "prototype/jl/l0_exhaustion_test.jl",
+        "prototype/schemas/l0_exhaustion_v1.schema.json",
+        "docs/design/ring-enumerator.md",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Enumerate.jl",
+          "token": "const PREFIX_DEPTH = 8"
+        },
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "\"scientific_exhaustion_claim\" => true"
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_campaign.jl",
+          "token": "--operational-max-new-subtrees"
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_test.jl",
+          "token": "durable partial state, lossless resume"
+        },
+        {
+          "path": "prototype/schemas/l0_exhaustion_v1.schema.json",
+          "token": "\"REPLAYED_EXHAUSTION\""
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "token": "canonical immutable subtree artifacts, lossless resume, accepted-leaf digests"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A partial index, an unreplayed complete index, or an interrupted subtree set remains nonterminal. Only a fresh reconstruction of the exact planned cover and every accepted leaf may support the named finite-rank exhaustion claim.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Review and release the artifact contract, run it from a clean frozen snapshot, independently replay every subtree at ranks 1-7, and retain the complete plan, subtree, index, accepted-leaf, and replay identities before extending the rank window.",
+      "required_tests": [
+        "interruption/resume equals uninterrupted byte-for-byte leaf set",
+        "independent disjoint-cover replay",
+        "jobs and prefix scheduling invariance",
+        "counter, plan, duplicate-key, missing-subtree, and unexpected-subtree mutations fail closed",
+        "clean-snapshot governed replay of every historical rank 1-7 leaf"
+      ]
+    },
+    {
+      "id": "categorical_refinement_enumeration_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Accepted ADR 0022 keeps parent and child evidence separate, requires balanced children to bind their Drinfeld-induced pivotal child, and separates parent unitarizability from child-compatible unitarity. The proposal implementation now includes complete scalar pivotal/balancing enumeration, exact parent-stabilizer quotient and forgetful equivariance, canonical parent-bound child and lineage identities, and one persistent scalar bundle whose fresh Julia replay regenerates every mathematical claim while independent Python code replays the schema, exact-value, full-envelope reference, partition, count, and identity-registry boundary. Direct atomic child witnesses, compatible-metric existence completeness, multiplicity-v2 refinement orbits, a released artifact profile, and product wiring remain open.",
+      "current_scope": "ADR 0022 scientific semantics and the explicit EGNO/Bartlett/source-row coordinate convention are accepted but product activation is deferred. Exact scalar spec@v3 parents can now produce a proposal-only bundle binding full F/R parent envelopes, complete Smith-enumerated raw pivotal and balanced sets, stabilizer quotients, Drinfeld lineage, classification partitions, and a completeness identity. Z3 controls prove gauge and presentation invariance, distinct-parent separation, quotient agreement, mutation rejection, rank-one empty-coordinate support, and representability of a mathematically complete empty child set. The Julia replay is a fresh run of the same exact mathematical core, not a second mathematical implementation; Python independently owns only the persistence and identity boundary. No released child or lineage schema, direct atomic child witness, complete compatible-metric existence artifact, multiplicity equivalence@v2 child orbit, or product authority exists.",
+      "locations": [
+        "docs/design/categorical-refinement-profiles.md",
+        "docs/decisions/0022-exact-categorical-refinement-child-contract.md",
+        "prototype/jl/src/Verify.jl",
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/GaugeClasses.jl",
+        "prototype/jl/src/RefinementArtifacts.jl",
+        "prototype/jl/refinement_artifact_test.jl",
+        "prototype/jl/refinement_artifact_replay.jl",
+        "prototype/scalar_refinement_artifact.py",
+        "prototype/scalar_refinement_artifact_test.py",
+        "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
+        "prototype/fixtures/scalar_refinement_z3.artifact.proposal.json",
+        "prototype/jl/matrix_hexagon_test.jl",
+        "prototype/jl/unitary_witness_test.jl",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "docs/design/categorical-refinement-profiles.md",
+          "token": "pivotal"
+        },
+        {
+          "path": "docs/design/categorical-refinement-profiles.md",
+          "token": "ribbon"
+        },
+        {
+          "path": "docs/decisions/0022-exact-categorical-refinement-child-contract.md",
+          "token": "Parent unitarizability and child-compatible unitarity are distinct claims"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_balanced_refinement_v2"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_pivotal_refinement_v2"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_compatible_unitary_witness_v2"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_balanced_pivotal_lineage_v2"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_balanced_pivotal_action_equivariance_v2"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "verify_unitary_ribbon_child_v2"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "solve_refinement_character_system"
+        },
+        {
+          "path": "prototype/jl/src/GaugeClasses.jl",
+          "token": "classify_fusion_refinement_orbits"
+        },
+        {
+          "path": "prototype/jl/src/GaugeClasses.jl",
+          "token": "classify_refinement_stabilizer_forgetful_map"
+        },
+        {
+          "path": "prototype/jl/src/GaugeClasses.jl",
+          "token": "classify_refinement_lineage_orbit_map"
+        },
+        {
+          "path": "prototype/jl/src/RefinementArtifacts.jl",
+          "token": "function build_scalar_refinement_artifact(document::AbstractDict)"
+        },
+        {
+          "path": "prototype/jl/src/RefinementArtifacts.jl",
+          "token": "function replay_scalar_refinement_artifact(artifact)"
+        },
+        {
+          "path": "prototype/scalar_refinement_artifact.py",
+          "token": "def validate_artifact(artifact):"
+        },
+        {
+          "path": "prototype/jl/refinement_artifact_test.jl",
+          "token": "empty exact refinement sets remain representable"
+        },
+        {
+          "path": "prototype/jl/unitary_witness_test.jl",
+          "token": "genuine multiplicity Rep(A4) metric"
+        },
+        {
+          "path": "prototype/jl/matrix_hexagon_test.jl",
+          "token": "independently constructed braided Rep(A4)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A valid bare parent stays valid, but it cannot stand in for its unenumerated refinement children.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Extend the exact identity-bound bundle from scalar equivalence@v1 to multiplicity equivalence@v2, close compatible-metric existence and atomic witness persistence, then human-review and release the profile before product activation. Preserve separate completeness at every parent-child rung.",
+      "required_tests": [
+        "complete pivotal, balancing, ribbon, and compatible-metric checks",
+        "every balanced child derives and binds its pivotal child, with ribbon and induced-spherical predicates agreeing under nontrivial gauges and the braided-to-fusion parent stabilizer homomorphism replayed",
+        "symmetric Rep(Z2) retains both ribbon children while only the positive-dimension child receives the canonical unitary-ribbon proof",
+        "persistent child evidence bound to the matrix-hexagon-verified multiplicity-bearing parent",
+        "child enumeration with exact terminal counts",
+        "parent validity preserved when no compatible refinement exists",
+        "parent-stabilizer refinement quotient and independent replay"
+      ]
+    },
+    {
+      "id": "numeric_algebraic_root_selector_resolution",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Legacy spec@v1/v2 identifies a polynomial root through a finite-decimal selector. Accepted spec@v3 uses a primitive irreducible polynomial and exact real/imaginary-order root index, both language boundaries reject repeated JSON members before object materialization, and Darwin arm64 is the initial replay-qualified platform; legacy migration and identity-artifact remint remain open.",
+      "current_scope": "ADR 0020 is accepted prospectively: new strict exact evidence uses spec@v3 and duplicate-rejecting Python and Julia file readers; explicit byte/value-contract violations are typed INPUT_INVALID, while native-addressability, missing-file, and unknown parser/backend failures remain UNRESOLVED. Cancellation and process-level memory exhaustion propagate to the operational supervisor and cannot become verifier rows. v1/v2 remain compatibility-only, while the current KB and historical identities are not reminted",
+      "locations": [
+        "prototype/db_schema.py",
+        "prototype/jl/src/Exact.jl",
+        "prototype/jl/src/Verify.jl",
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/gate_test.jl",
+        "prototype/schemas/spec_v3.schema.json",
+        "docs/decisions/0020-exact-algebraic-root-identity.md",
+        "docs/reports/science-first-adr-0020-0023-reaudit-2026-07-27.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Exact.jl",
+          "token": "const EXACT_ROOT_ORDER = \"real_imag_lex_exact@v1\""
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "\"schema\" => \"spec@v3\""
+        },
+        {
+          "path": "prototype/db_schema.py",
+          "token": "def load_spec_document(path)"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "function load_spec_document(path)"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "struct SpecificationInputError <: Exception"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "exact-verifier implementation failure"
+        },
+        {
+          "path": "prototype/schemas/spec_v3.schema.json",
+          "token": "\"root_index\""
+        },
+        {
+          "path": "docs/decisions/0020-exact-algebraic-root-identity.md",
+          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Legacy ambiguous or distant selectors, malformed v3 identities, and byte documents with repeated object members fail closed. Pending migration or remint is an open capability obligation, not authority to reinterpret a historical row or emit the clean product DB.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use accepted spec@v3 for new strict evidence; before genesis, migrate or disposition every retained legacy artifact, remint every F and joint F/R identity, and run the empty-depot byte-determinism replay before admitting any additional implementation platform.",
+      "required_tests": [
+        "polynomials with roots closer than the current separation",
+        "top-level and nested duplicate JSON members rejected by both language boundaries and the production scalar door",
+        "only explicit byte/value-contract violations are INPUT_INVALID; native-addressability, missing-file, and unknown backend failures are UNRESOLVED, while cancellation propagates",
+        "scalar and matrix spec@v3 exact replay plus v1/v2 compatibility",
+        "supported-platform exact identity and byte-determinism replay",
+        "complete legacy-to-v3 migration and spine-remint accounting"
+      ]
+    },
+    {
+      "id": "truncated_digest_identity_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred: local proposal primitives now implement only part of those amendments, so the current identifiers and proposal shapes cannot yet support an absolute exactly-once claim.",
+      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, collision quarantine, and current-repository 1,953-item migration gate have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry now also binds scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. The normalized proposal gives origin, provenance, membership, relation, realization correspondence, and assembled record revisions independent OR/PV/MB/RL/RC/SR identities. It resolves every endpoint against exact envelope bytes, loads and replays evidence as the exact edge assertion, preserves category and symmetry origins together, rejects in-window symmetry without its separate matching category edge, keeps source-local presentation data edge-scoped, enforces mandatory same-layer membership/correspondence exclusivity, raises typed conflicts for unequal valid exclusive claims, and represents compatible additions through immutable acyclic supersession. Genesis-ready migration resolves every embedded target envelope byte-for-byte in a closed target set and rejects compatibility-only event-v2 targets. The all-root proposal mechanism separately binds an eleven-surface registry with admitted root-scanner and format-validator profiles, logical-root complete snapshots, exactly-once file classifications, registered format-aware complete item scans, full item and scan envelopes, scanner replay, and exact item accounting. It retains byte-identical distinct logical roots as separate provenance, rejects physical aliases and scanner-time mutation, and persists no machine paths. These paths remain unwired from production before a human-reviewed released successor profile. The all-root controls use synthetic roots only; no released registry or profile-validator set, product normalized-record persistence/snapshot writer, independent cross-language remint of the new identities, real disposition set, or released manifest over all real authoritative roots exists. The amended ADR 0023 scientific design was accepted on 2026-07-27, but production-v1 and the current KB are unchanged, and no item-specific disposition or independent full remint exists.",
+      "locations": [
+        "prototype/jl/src/Spine.jl",
+        "prototype/kb_spine.py",
+        "prototype/kb_spine_test.py",
+        "prototype/kb_validity.py",
+        "prototype/kb_validity_test.py",
+        "prototype/kb_index.py",
+        "prototype/canonical_identity.py",
+        "prototype/canonical_gauge_lattice.py",
+        "prototype/canonical_identity_test.py",
+        "prototype/identity_domain_registry.py",
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/identity_domain_registry_test.py",
+        "prototype/scalar_refinement_artifact.py",
+        "prototype/scalar_refinement_artifact_test.py",
+        "prototype/kb_identity_v2.py",
+        "prototype/kb_identity_v2_test.py",
+        "prototype/spine_origin.py",
+        "prototype/spine_origin_test.py",
+        "prototype/spine_record.py",
+        "prototype/spine_record_test.py",
+        "prototype/canonical_identity_migration.py",
+        "prototype/canonical_identity_migration_test.py",
+        "prototype/migration_surface_registry_proposal.json",
+        "prototype/migration_universe.py",
+        "prototype/migration_universe_test.py",
+        "prototype/jl/src/CanonicalIdentity.jl",
+        "prototype/jl/src/CanonicalGaugeLattice.jl",
+        "prototype/jl/src/IdentityDomainRegistry.jl",
+        "prototype/jl/src/RefinementArtifacts.jl",
+        "prototype/jl/canonical_identity_test.jl",
+        "prototype/jl/identity_domain_registry_test.jl",
+        "prototype/jl/refinement_artifact_test.jl",
+        "prototype/jl/spine_identity_v2_test.jl",
+        "prototype/schemas/canonical_identity_v1.schema.json",
+        "prototype/schemas/identity_domain_registry_v1_proposal.schema.json",
+        "prototype/schemas/scalar_refinement_bundle_proposal_v1.schema.json",
+        "prototype/schemas/spine_v2_proposal.schema.json",
+        "prototype/schemas/spine_origin_v1_proposal.schema.json",
+        "prototype/schemas/normalized_spine_records_v1_proposal.schema.json",
+        "prototype/schemas/kb_evidence_validity_event_v2_proposal.schema.json",
+        "prototype/schemas/kb_evidence_validity_event_v3_proposal.schema.json",
+        "prototype/schemas/canonical_identity_migration_v1.schema.json",
+        "prototype/schemas/migration_universe_v1_proposal.schema.json",
+        "prototype/fixtures/canonical_identity_v1.json",
+        "prototype/fixtures/spine_identity_v2_controls.json",
+        "docs/decisions/0016-catalogue-equivalence-convention.md",
+        "docs/decisions/0023-collision-safe-canonical-scientific-identity.md",
+        "docs/WRITE_PROTOCOL_AND_INTEGRITY.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "_sid(parts) = \"SP-\" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]"
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "SHA.sha256(Solve._cjson(body)))[1:24]"
+        },
+        {
+          "path": "prototype/kb_spine.py",
+          "token": "A short ID alone is never treated as equality."
+        },
+        {
+          "path": "prototype/kb_spine_test.py",
+          "token": "collisions fail closed before writes"
+        },
+        {
+          "path": "prototype/kb_validity.py",
+          "token": "return \"EV-\" + _event_digest(body)[:24]"
+        },
+        {
+          "path": "prototype/kb_validity_test.py",
+          "token": "validity writer appended an ambiguous event ID"
+        },
+        {
+          "path": "prototype/kb_index.py",
+          "token": "spine_id TEXT PRIMARY KEY"
+        },
+        {
+          "path": "prototype/canonical_identity.py",
+          "token": "def publish_identity_batch("
+        },
+        {
+          "path": "prototype/identity_domain_registry.py",
+          "token": "def validate_registry_binding(document, expected_sha256):"
+        },
+        {
+          "path": "prototype/identity_domain_registry_proposal.json",
+          "token": "\"activation\":\"proposal-only\""
+        },
+        {
+          "path": "prototype/scalar_refinement_artifact.py",
+          "token": "IDENTITY_DOMAIN_REGISTRY_SHA256 = ("
+        },
+        {
+          "path": "prototype/jl/src/RefinementArtifacts.jl",
+          "token": "canonical-parent-signature-minimizer-orbit@v1"
+        },
+        {
+          "path": "prototype/jl/src/IdentityDomainRegistry.jl",
+          "token": "function validate_registry_binding(registry, expected_sha256)"
+        },
+        {
+          "path": "prototype/kb_identity_v2.py",
+          "token": "def publish_spine_set("
+        },
+        {
+          "path": "prototype/kb_identity_v2.py",
+          "token": "def validate_validity_event_v3("
+        },
+        {
+          "path": "prototype/kb_identity_v2.py",
+          "token": "expected_f_parent_identity"
+        },
+        {
+          "path": "prototype/spine_origin.py",
+          "token": "def validate_spine_origin("
+        },
+        {
+          "path": "prototype/spine_origin.py",
+          "token": "def released_l0_replay_validator_from_julia("
+        },
+        {
+          "path": "prototype/spine_origin.py",
+          "token": "symmetry origin does not use the released L0 window"
+        },
+        {
+          "path": "prototype/spine_origin_test.py",
+          "token": "symmetry record self-selects a smaller L0 window"
+        },
+        {
+          "path": "prototype/spine_record.py",
+          "token": "def validate_record_set("
+        },
+        {
+          "path": "prototype/spine_record.py",
+          "token": "evidence replay does not establish the exact edge assertion"
+        },
+        {
+          "path": "prototype/spine_record_test.py",
+          "token": "normalized immutable edges, exact endpoint"
+        },
+        {
+          "path": "prototype/canonical_identity_migration.py",
+          "token": "def build_inventory(repo)"
+        },
+        {
+          "path": "prototype/canonical_identity_migration.py",
+          "token": "genesis migration requires a closed target-identity"
+        },
+        {
+          "path": "prototype/migration_surface_registry_proposal.json",
+          "token": "\"activation\":\"proposal-only\""
+        },
+        {
+          "path": "prototype/migration_universe.py",
+          "token": "def build_manifest("
+        },
+        {
+          "path": "prototype/migration_universe.py",
+          "token": "released migration-universe validation requires full"
+        },
+        {
+          "path": "prototype/migration_universe_test.py",
+          "token": "portable complete snapshots, exact format scans"
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "function _full_spine_identity("
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "unit-duality-layout-lexmin@v1"
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "function _canonical_f_orbit_signature("
+        },
+        {
+          "path": "prototype/jl/src/CanonicalGaugeLattice.jl",
+          "token": "function canonical_saturated_left_kernel("
+        },
+        {
+          "path": "prototype/canonical_gauge_lattice.py",
+          "token": "def canonical_saturated_left_kernel(exponent_matrix):"
+        },
+        {
+          "path": "prototype/jl/src/CanonicalIdentity.jl",
+          "token": "function loads_exact_json(text::AbstractString)"
+        },
+        {
+          "path": "prototype/fixtures/canonical_identity_v1.json",
+          "token": "SP2-sha256-ac562efbb8137a22d1e63d16cfac370765cabc17eb037205a6818281719b28d0"
+        },
+        {
+          "path": "docs/decisions/0016-catalogue-equivalence-convention.md",
+          "token": "The entry key = spine id = content hash"
+        },
+        {
+          "path": "docs/decisions/0023-collision-safe-canonical-scientific-identity.md",
+          "token": "Status: accepted (amended scientific-design decision, 2026-07-27; product"
+        },
+        {
+          "path": "docs/WRITE_PROTOCOL_AND_INTEGRITY.md",
+          "token": "A suspected collision or canonicalizer"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Any equal-ID/different-canonical-identity-envelope case is an integrity ambiguity and must quarantine. Equal exact object envelopes with different validated record/provenance data are not digest collisions; they require typed deterministic merge, conflict, or append-only supersession without losing an origin.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the independently replayed canonical saturated gauge-character primitive, normalized record proposal, and all-root scanner mechanism isolated from legacy IDs until released successor profiles bind them. Review every real authoritative root, surface class, and format validator; release the content-bound identity/surface registries; wire the normalized record persistence/snapshot consumer without weakening exact endpoint, evidence, conflict, supersession, or provenance semantics; then publish and replay the all-root manifest. Preserve full domain-separated envelopes and different-object-envelope collision quarantine. Product activation remains deferred until real dispositions, independent remint, and complete rollout close.",
+      "required_tests": [
+        "synthetic equal-prefix different-content spine records are rejected both within one batch and against an existing spine file",
+        "equal authoritative identity is idempotent only after canonical-byte equality is checked",
+      "validity-event references remain unambiguous under a forced short-prefix collision",
+        "event identities are invariant under log-sequence and evidence-reference presentation order while duplicate log occurrences are rejected",
+        "a genesis migration target resolves to the same complete envelope in the closed target set, and compatibility-only event-v2 cannot enter the clean product",
+        "independent implementations resolve identical content-bound registry entries; duplicate, unordered, reused, caller-selected, runtime-mutated, and proposal-as-released state fails closed",
+      "sparse-row order, simple-object names, incoming label order, backend kernel-basis choice, and arbitrary exact gauge transforms leave the full based-ring and spine identities unchanged under an independently replayed canonical saturated-lattice normal form",
+      "an R spine parent has the same exact based-ring and F-orbit envelope, and every validity subject, relation, migration target, and downstream correspondence embeds or resolves and byte-compares its complete expected identity envelope",
+      "one object reached through category, symmetry, or multiple construction paths retains a canonical nonempty set of every validated origin/provenance edge without changing object identity or misclassifying record evolution as a digest collision",
+      "every normalized edge endpoint resolves to the exact embedded envelope, every cited artifact replays the exact assertion, compatible evidence additions create immutable superseding revisions, and incompatible valid exclusive claims block the snapshot with a typed conflict",
+      "every real authoritative root is declared logically, every file is classified exactly once by a registered complete format scan, every required surface and semantic occurrence is embedded, byte-identical distinct roots retain provenance, physical aliases and concurrent mutation fail, and released consumption reruns every scanner",
+      "full remint binds a released all-canon root manifest and migrates every parent, member, relation, campaign exclusion, realization correspondence, and event subject without orphaned old IDs",
+        "independent implementations reproduce the domain-separated full canonical identity",
+        "a released identity-domain registry admits exactly one domain, namespace, canonicalizer, value language, and digest algorithm for each product profile and rejects caller-selected alternatives"
+      ]
+    },
+    {
+      "id": "native_integer_addressability",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "The current multiplicity-free L0 stores its fusion tensor in Int8, while later fusion multiplicities, multiplicity indices, several dimensions, and some serialized coefficients are converted to native Int even where the mathematical quantity is unbounded. The spec loader now reports an out-of-native-range valid multiplicity as UNRESOLVED rather than INPUT_INVALID, but the wider conversion audit remains open.",
+      "current_scope": "Int8 L0 tensor storage plus host-native Int addressability; exact coefficients otherwise commonly use BigInt. The public v3 spec loader has a tested typed capability residual, not a mathematical-invalid verdict, for a valid multiplicity above typemax(Int)",
+      "locations": [
+        "prototype/jl/src/Enumerate.jl",
+        "prototype/jl/src/Verify.jl",
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Enumerate.jl",
+          "token": "Nv::Array{Int8,3}"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "function _machine_integer(x, what)"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "tryparse(Int, s)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Out-of-range data is unsupported by the representation, not mathematically invalid.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Replace Int8 before widening the multiplicity enumerator, audit each native conversion, migrate mathematical integers to BigInt where feasible, and declare any remaining addressability precondition in every release window.",
+      "required_tests": [
+        "values above 32-bit range on a 64-bit host",
+        "valid values above native Int yield a clean UNRESOLVED capability result rather than invalid input or overflow",
+        "unknown implementation/backend failures remain UNRESOLVED",
+        "BigInt witness round-trip"
+      ]
+    },
+    {
+      "id": "nonradical_child_chart_count",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Accepted child-chart semantics preserve scheme length separately: exact vdim-equals-extracted proves the direct path without presupposing radicality, while any differing count requires independently replayed characteristic-zero trace-form rank. The strict-campaign replay remains open.",
+      "current_scope": "ADR 0021 and point-count model scheme_length_plus_trace_form_distinct_points_char0@v1 are accepted prospectively; artifacts minted under the old count semantics remain ineligible for the clean product",
+      "locations": [
+        "prototype/jl/src/ChildCharts.jl",
+        "prototype/jl/src/Witness.jl",
+        "prototype/jl/positive_completeness_test.jl",
+        "prototype/trace_form_independent_test.py",
+        "prototype/schemas/ring_result_v2.schema.json",
+        "docs/decisions/0021-nonradical-child-chart-point-count.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/ChildCharts.jl",
+          "token": "const FULL_IDEAL_POINT_COUNT_MODEL"
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "function trace_form_rank_singular"
+        },
+        {
+          "path": "prototype/trace_form_independent_test.py",
+          "token": "def trace_form_rank(polynomials, generators)"
+        },
+        {
+          "path": "prototype/schemas/ring_result_v2.schema.json",
+          "token": "scheme_length_plus_trace_form_distinct_points_char0@v1"
+        },
+        {
+          "path": "docs/decisions/0021-nonradical-child-chart-point-count.md",
+          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Trace-form, extraction, binding, or replay failure leaves the entire atlas UNRESOLVED; no partial child set becomes global coverage.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Apply accepted ADR 0021 to new strict evidence, retain the constructed nonradical control, and rerun the strict full-atlas/braided campaign so no old point-count certificate reaches the product.",
+      "required_tests": [
+        "synthetic nonradical zero-dimensional quotient with scheme length four and one distinct point",
+        "six radical/nonradical QQ controls agree between Julia exact sparse reduction and independent SymPy multiplication matrices",
+        "trace-form point count and point-count-model replay mutations",
+        "under-enumeration remains a hard unresolved result",
+        "strict campaign remint under the released point-count model"
+      ]
+    },
+    {
+      "id": "positive_dimensional_solution_quotient_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "A positive-dimensional coordinate solution set cannot be converted into a finite category list by imposing a numerical dimension cutoff or sampling points. Raw F/R coordinates contain gauge orbits; a complete catalogue needs a proved global quotient, exhaustive slice cover, stabilizer accounting, and exactly-once orbit count.",
+      "current_scope": "multiplicity-free full-ideal leaves and refinement-character systems fail closed on positive dimension; a theorem-backed, versioned, proposal-only two-class support certificate now passes for the Rep(A4) ring, but the scientific rule gate and general nonabelian multiplicity quotient route remain open",
+      "locations": [
+        "prototype/jl/src/ChildCharts.jl",
+        "prototype/jl/src/Verify.jl",
+        "prototype/fixtures/a4_neargroup_classification_certificate.json",
+        "prototype/jl/a4_neargroup_certificate_replay.jl",
+        "docs/design/multiplicity.md",
+        "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/ChildCharts.jl",
+          "token": "a full-rank child chart is positive-dimensional"
+        },
+        {
+          "path": "prototype/jl/src/Verify.jl",
+          "token": "A positive-dimensional system remains `UNRESOLVED`."
+        },
+        {
+          "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
+          "token": "general_product_gl_quotient_closed"
+        },
+        {
+          "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
+          "token": "Rep(A4)-ring combined gauge-and-relabelling support only"
+        },
+        {
+          "path": "docs/design/multiplicity.md",
+          "token": "POSITIVE-dimensional by construction"
+        },
+        {
+          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
+          "token": "Ring-specific classification theorem"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Any positive-dimensional residual leaves the parent or child enumeration UNRESOLVED. It cannot be replaced by a sampled finite list, a component count, or a local rigidity check.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "For every admitted release window, require either a replayed finite quotient theorem and exactly-once orbit accounting or zero positive-dimensional residuals. Complete the D3.4 nonabelian quotient mini-trial before multiplicity production; do not introduce a dimension, component, or sample-count cap.",
+      "required_tests": [
+        "synthetic positive-dimensional systems remain unresolved rather than sampled",
+        "nontrivial exact gauge quotient with stabilizers and replayed global cover",
+        "orbit count is invariant under presentation and gauge changes",
+        "release accounting rejects every positive-dimensional residual"
+      ]
+    },
+    {
+      "id": "zero_dimensional_exact_point_extraction_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Proving that an exact ideal is zero-dimensional and counting its quotient algebra do not by themselves construct every distinct exact F/R table. The current child-atlas producer tries shape-position and triangulation extraction and fails closed if both routes resist.",
+      "current_scope": "exact scheme length and trace-form distinct-point counts are replayable; general exact point extraction beyond the current shape/triangulation routes is not a released total procedure",
+      "locations": [
+        "prototype/jl/src/ChildCharts.jl",
+        "prototype/jl/src/Solve.jl",
+        "docs/design/ring-pipeline.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/ChildCharts.jl",
+          "token": "a zero-dimensional child chart resisted exact root extraction"
+        },
+        {
+          "path": "prototype/jl/src/ChildCharts.jl",
+          "token": "solutions_via_triang"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "zero-dimensional solution extraction failed"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Extraction failure leaves the whole atlas UNRESOLVED even when zero-dimensionality or the distinct-point count is known. A count without all exact tables cannot populate the database.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Add a replayable general exact-point route when an admitted window reaches this residual, or prove that the frozen window never invokes it. Release requires the extracted distinct tables, the independent count, and the exact verifier to agree for every leaf.",
+      "required_tests": [
+        "zero-dimensional non-shape ideal requiring a second exact extraction route",
+        "nonradical ideal with scheme length different from distinct-point count",
+        "under-extracted point list is rejected against the independent trace-form count",
+        "release accounting rejects every root-extraction residual"
+      ]
+    },
+    {
+      "id": "supplied_f_r_non_enumerative_route",
+      "semantic_class": "capability_boundary",
+      "status": "active",
+      "summary": "Verifying supplied F/R data proves validity of those tables but never enumerative completeness. Autonomous production must start from N-only inputs.",
+      "current_scope": "given-F/R verifier route coexists with N-only solve route",
+      "locations": [
+        "prototype/jl/ring_runner.jl",
+        "prototype/braided_campaign.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "recomputes the complete"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "N-only"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A valid supplied table is one existence witness only; absent supplied children prove nothing.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep supplied F/R as validation and regression inputs only. Freeze N-only generation in every completeness campaign and mechanically scrub external-source variables.",
+      "required_tests": [
+        "campaign specs contain empty F and R",
+        "external source environment is absent",
+        "historical child counts are never solver expectations"
+      ]
+    },
+    {
+      "id": "global_completeness_request_controls",
+      "semantic_class": "capability_boundary",
+      "status": "active",
+      "summary": "Global F coverage, F completeness, braided completeness, and the F-coverage route are explicit request controls. A run without the strict requests cannot support an enumerative claim.",
+      "current_scope": "strict braided campaign freezes all three completeness requests and the full_ideal_atlas route; the rank-one tensor-unit category uses its exact trivial theorem because its complete Pentagon coordinate set is empty",
+      "locations": [
+        "prototype/jl/ring_runner.jl",
+        "prototype/db_schema.py",
+        "prototype/db_schema_test.py",
+        "prototype/braided_campaign.py",
+        "prototype/rank_one_braided_replay_test.py",
+        "prototype/campaigns/braided_multfree_v1.json"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"AUTOTQFT_GLOBAL_F_COVERAGE\": \"1\""
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS\": \"1\""
+        },
+        {
+          "path": "prototype/db_schema.py",
+          "token": "OK under the global F-completeness mode requires a certified quotient"
+        },
+        {
+          "path": "prototype/rank_one_braided_replay_test.py",
+          "token": "supplied F or F/R data cannot satisfy a request"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_GLOBAL_F_COVERAGE",
+        "AUTOTQFT_GLOBAL_F_COMPLETENESS",
+        "AUTOTQFT_F_COVERAGE_ROUTE",
+        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS"
+      ],
+      "miss_semantics": "Without a strict request the result is at most a partial/existence result, regardless of how many children were found.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Make the strict profile mandatory and manifest-bound for clean-room production; reject ambient overrides and supplied-answer routes.",
+      "required_tests": [
+        "strict profile environment scrub",
+        "release admission refuses partial request modes",
+        "supplied F-only and F/R lanes remain unresolved under global completeness requests",
+        "rank-one trivial theorem and nontrivial full-atlas routes both pass independent replay",
+        "all per-F braided terminal counts reconcile with the joint quotient"
+      ]
+    },
+    {
+      "id": "presolve_partial_work_controls",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Presolve wall time and queue-pop counts stop only an exact sequence of replayable eliminations. Partial traces hand the complete residual system to later solving.",
+      "current_scope": "budget and pop controls accept zero as disabled; unit/component/statistics flags select exact preprocessing routes",
+      "locations": [
+        "prototype/jl/src/Presolve.jl",
+        "prototype/jl/src/Solve.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "iszero(raw_pops) ? typemax(Int) : raw_pops"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_PENTAGON_PRESOLVE",
+        "AUTOTQFT_PRESOLVE_BUDGET",
+        "AUTOTQFT_PRESOLVE_MAX_POPS",
+        "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
+        "AUTOTQFT_PRESOLVE_UNITS",
+        "AUTOTQFT_PRESOLVE_COMPONENTS",
+        "AUTOTQFT_PRESOLVE_STATS_ONLY"
+      ],
+      "miss_semantics": "The exact residual survives; a presolve stop has no mathematical verdict.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Disable proposer stops in the final strict profile or retain a tested exact residual handoff. Compare low, default, and disabled values.",
+      "required_tests": [
+        "partial trace reconstructs the original equations",
+        "zero/default/small pop limits have identical terminal results",
+        "presolve exception fails closed"
+      ]
+    },
+    {
+      "id": "c4_membership_proposer_controls",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Degree ladders, saturation-exponent search, generator prefixes/windows, core thresholds, gauge hints, and stage budgets propose exact membership identities or cheap gauges.",
+      "current_scope": "default degrees 2,3,4,6,8; witness_smax 16; generator-core threshold 4096; candidate window 4096; switch 32768; stage budget 0",
+      "locations": [
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "(2, 3, 4, 6, 8)"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "\"AUTOTQFT_C4_WITNESS_SMAX\", \"16\""
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "promote_near_full"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_C4_BOUNDED_GB",
+        "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET",
+        "AUTOTQFT_C4_CANDIDATE_SEARCH",
+        "AUTOTQFT_C4_CANDIDATE_WINDOW",
+        "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+        "AUTOTQFT_C4_CERTIFICATE_FIRST",
+        "AUTOTQFT_C4_GAUGE_BASIS",
+        "AUTOTQFT_C4_GAUGE_COMPLEMENT",
+        "AUTOTQFT_C4_GENERATOR_CORE",
+        "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
+        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS",
+        "AUTOTQFT_C4_STRATA_COVER",
+        "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS",
+        "AUTOTQFT_C4_STRATA_GAUGE",
+        "AUTOTQFT_C4_WITNESS_SMAX"
+      ],
+      "miss_semantics": "A miss proceeds to exact fallback or remains UNRESOLVED. A hit is admitted only after full-generator exact cofactor extraction and independent replay.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep finite values when they improve routing, but test lower/default/higher/disabled ladders and require result-set invariance. Never infer emptiness from ladder exhaustion.",
+      "required_tests": [
+        "forced bounded miss reaches exact fallback",
+        "witness hash binds the complete generator list",
+        "near-full promotion cannot omit tail equations",
+        "gauge-hint miss uses the deterministic exact complement"
+      ]
+    },
+    {
+      "id": "presolve_structural_growth_guards",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "Presolve applies an exact elimination only when its replacement and receiving polynomials satisfy finite term, power, target-size, and estimated-cost guards. A rejected elimination leaves the original variable and equation in the residual system.",
+      "current_scope": "max_terms=6; max_pow=3; max_target_terms=64; cost thresholds 64,1024,16384,Inf",
+      "locations": [
+        "prototype/jl/src/Presolve.jl",
+        "prototype/jl/src/Solve.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Presolve.jl",
+          "token": "max_terms::Int = 6, max_pow::Int = 3"
+        },
+        {
+          "path": "prototype/jl/src/Presolve.jl",
+          "token": "max_target_terms::Int = 64"
+        },
+        {
+          "path": "prototype/jl/src/Presolve.jl",
+          "token": "thresholds::Vector{Float64} = [64.0, 1024.0, 16384.0, Inf]"
+        },
+        {
+          "path": "prototype/jl/src/Presolve.jl",
+          "token": "variable simply stays"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A guard miss performs less exact simplification; it does not delete an equation or solution. The complete residual system proceeds downstream.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep finite guards when they prevent expression blow-up, but test aggressive, default, and effectively disabled settings against reconstruction of the same original ideal and terminal result.",
+      "required_tests": [
+        "a skipped elimination remains in the residual equations",
+        "every accepted trace step reconstructs the original system",
+        "guard changes preserve terminal outcomes on adversarial growth cases"
+      ]
+    },
+    {
+      "id": "c4_exact_fallback_and_probe_controls",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
+      "current_scope": "exact subset probe default 300; toric exact probe default 0; strict braided profile now freezes unbounded fallback to 1",
+      "locations": [
+        "prototype/jl/src/Solve.jl",
+        "prototype/braided_campaign.py",
+        "prototype/campaigns/c4_nocat_v2.json"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "\"AUTOTQFT_C4_EXACT_PROBE_BUDGET\", \"300\""
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "\"AUTOTQFT_C4_UNBOUNDED_FALLBACK\", \"0\""
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"AUTOTQFT_C4_UNBOUNDED_FALLBACK\": \"1\""
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_C4_EXACT_GB",
+        "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
+        "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
+        "AUTOTQFT_C4_UNBOUNDED_FALLBACK"
+      ],
+      "miss_semantics": "Probe exhaustion has no force. In a strict completeness run, bounded-ladder failure must enter the complete exact route; an operational stop remains UNRESOLVED.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Freeze unbounded fallback on every strict campaign and differential-test probe budgets 0, small, default, and large.",
+      "required_tests": [
+        "strict campaign freezes AUTOTQFT_C4_UNBOUNDED_FALLBACK=1",
+        "probe-budget changes preserve terminal outcome and witness replay",
+        "fallback failure is typed UNRESOLVED"
+      ]
+    },
+    {
+      "id": "incremental_groebner_batch_size",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "The incremental exact Groebner route starts with at least 64 generators, scales by 16 per variable, and caps one batch at 4096. It still reduces every pending original generator and grows to the complete finite ideal.",
+      "current_scope": "C4_INCREMENTAL_GB_MIN_INITIAL_BATCH=64; GENERATORS_PER_VARIABLE=16; MAX_BATCH=4096",
+      "locations": [
+        "prototype/jl/src/Solve.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "const C4_INCREMENTAL_GB_MAX_BATCH = 4096"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "Every pending original generator is reduced exactly"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "There is no omitted tail: all nonzero remainders are eventually added. A computation failure remains unresolved.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Do not set the batch size to infinity merely to remove a numerical constant. Preserve the termination proof and test batch-size invariance.",
+      "required_tests": [
+        "small and default batches generate the same ideal",
+        "a late indispensable generator is never dropped",
+        "complete-input witness replay"
+      ]
+    },
+    {
+      "id": "modular_support_and_core_compaction",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "Finite-field support discovery and bounded ddmin compaction can propose smaller exact-Q supports. Every accepted proposal is re-solved over QQ, expanded to the complete input width, and replayed.",
+      "current_scope": "support prime 32003; support activation 256 or 1024 generators by route; ddmin up to 64 probes and 8192 generators",
+      "locations": [
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "const MODULAR_SUPPORT_PRIME = 32003"
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "core_compaction_max_probes::Int = 64"
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "core_compaction_max_generators::Int = 8192"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A modular or compaction miss retains the original exact generator support; it never rejects an identity.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep only with exact QQ recheck and full-width identity replay. Differential-test disabled, false-support, and successful-support cases.",
+      "required_tests": [
+        "false modular support falls back",
+        "valid compact support expands to a full-width exact identity",
+        "changing the prime or disabling the route cannot change admission"
+      ]
+    },
+    {
+      "id": "bounded_provenance_and_lifetime_route_bands",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "Exact bounded witness emission selects complete tracked provenance, optional finite-field support proposal plus exact QQ recheck, or quotient-support lifting by empirical width bands. A separate large-working-set threshold only triggers garbage collection between complete proof phases.",
+      "current_scope": "tracked-basis route through 4096 selected generators; modular proposal only in the lower quarter and from 256 generators; quotient-support above the band; lifetime GC threshold 32768 generators",
+      "locations": [
+        "prototype/jl/src/Witness.jl",
+        "prototype/jl/src/Solve.jl",
+        "docs/reports/theory-algorithm-audit-2026-07-24.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "tracked_basis_route_threshold::Int = GENERATOR_CORE_THRESHOLD"
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "tracked_basis_route_threshold \u00f7 4"
+        },
+        {
+          "path": "prototype/jl/src/Witness.jl",
+          "token": "const LARGE_WORKING_SET_GENERATORS = 32768"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "large_working_set && GC.gc(true)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "All proving routes must produce the same full-width exact polynomial identity. A compact-support miss retains the complete exact route; the GC threshold changes only object lifetime.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Preserve route finiteness and the rejected time-for-space ruling. Differential-test below, inside, and above the tracked band, including modular false support and the quotient-support fallback.",
+      "required_tests": [
+        "tracked, quotient-support, and modular-proposed routes replay the same full identity",
+        "false support falls back without changing the result",
+        "crossing the GC threshold cannot change serialized scientific content"
+      ]
+    },
+    {
+      "id": "toric_smith_representation_switches",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "Smith-transform thresholds avoid materializing large dense transforms. Above them, the code chooses an exact rational row basis and retains every unselected binomial as an ordinary generator.",
+      "current_scope": "TORIC_SNF_TRANSFORM_LIMIT=4096; TORIC_SNF_FULL_ENTRY_LIMIT=3000000",
+      "locations": [
+        "prototype/jl/src/Toric.jl",
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Toric.jl",
+          "token": "const TORIC_SNF_TRANSFORM_LIMIT = 4096"
+        },
+        {
+          "path": "prototype/jl/src/Toric.jl",
+          "token": "const TORIC_SNF_FULL_ENTRY_LIMIT = 3_000_000"
+        },
+        {
+          "path": "prototype/jl/src/Toric.jl",
+          "token": "no equation is discarded"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The presentation changes but the complete relation ideal is retained; unsupported structure falls through to the general exact ideal.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain finite thresholds with an exact presentation-equivalence proof and below/above-threshold replay tests.",
+      "required_tests": [
+        "same localized ideal below and above each threshold",
+        "all unselected binomials remain present",
+        "witness replay reconstructs the selected route"
+      ]
+    },
+    {
+      "id": "toric_branch_materialization_limit",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "At most 12 residual nonunit variables are exhaustively materialized as 2^k toric zero/nonzero branches. Above the cap, branch materialization declines and the complete transformed/original ideal remains available.",
+      "current_scope": "TORIC_MAX_BRANCH_VARIABLES=12; campaign control constrained to 1-12",
+      "locations": [
+        "prototype/jl/src/Toric.jl",
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Toric.jl",
+          "token": "const TORIC_MAX_BRANCH_VARIABLES = 12"
+        },
+        {
+          "path": "prototype/jl/src/Toric.jl",
+          "token": "branch count exceeds the declared exact limit"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+        "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"
+      ],
+      "miss_semantics": "No branch-based certificate is produced; the general full ideal or one exact global localized identity decides, otherwise UNRESOLVED.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Do not set this cap to infinity: that can force exponential enumeration without adding completeness. Add an above-cap fallthrough test and compare multiple finite values.",
+      "required_tests": [
+        "k=max+1 reaches the general exact route",
+        "a global localized identity can close above-cap cases",
+        "branch-cap changes do not change the terminal result"
+      ]
+    },
+    {
+      "id": "coefficient_field_route_conductor",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "A conductor search through 60 tries the convenient cyclotomic representation first. A miss enters a general embedded primitive number field with no finite primitive-coefficient search bound.",
+      "current_scope": "cyclotomic_route_max_conductor=60",
+      "locations": [
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/Witness.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "cyclotomic_route_max_conductor = 60"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "deliberately no finite coefficient-search bound"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "primitive_coefficient_home(values)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "No negative or incomplete result; exact general-field fallback preserves every value and the descriptor replayer is threshold-independent.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep a finite route preference and test conductors below, at, and above the value's conductor. Do not confuse it with a coefficient-field scope.",
+      "required_tests": [
+        "general-field fallback above conductor 60",
+        "descriptor replay independent of emitter threshold",
+        "identical exact identities across field representations"
+      ]
+    },
+    {
+      "id": "positive_strata_proposer_controls",
+      "semantic_class": "proposer_control",
+      "status": "active",
+      "summary": "The historical positive-strata lane uses finite degree/exponent ladders, generator-core routing, and knife-only mode to find empty-stratum witnesses.",
+      "current_scope": "manifest degrees 2,3,4,6,8; powers 1,2,4,8,16; witness_smax 16; knife_only=true",
+      "locations": [
+        "prototype/jl/s2_certify.jl",
+        "prototype/jl/src/Solve.jl",
+        "prototype/positive_strata.py",
+        "prototype/campaigns/positive_strata_v1.json"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/campaigns/positive_strata_v1.json",
+          "token": "\"knife_only\": true"
+        },
+        {
+          "path": "prototype/campaigns/positive_strata_v1.json",
+          "token": "\"witness_smax\": 16"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "length(fixed) <= 2 ? \"per_pivot\" : \"product_then_pivots\""
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_KNIFE_DB",
+        "AUTOTQFT_KNIFE_ONLY",
+        "AUTOTQFT_KNIFE_S",
+        "AUTOTQFT_STRATA_BOUNDED_GB",
+        "AUTOTQFT_STRATA_COVER",
+        "AUTOTQFT_STRATA_GAUGE",
+        "AUTOTQFT_STRATA_GENERATOR_CORE",
+        "AUTOTQFT_STRATA_GENERATOR_CORE_THRESHOLD",
+        "AUTOTQFT_STRATA_WITNESS_SMAX"
+      ],
+      "miss_semantics": "A knife miss or surviving pivot is a full-ideal child-chart obligation. knife_only may close its named emptiness subcampaign but never global positive-F enumeration.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain as a development subcampaign only; the clean product path must enumerate every surviving full-ideal child chart.",
+      "required_tests": [
+        "survivor becomes an explicit child-chart residual",
+        "knife miss never emits EMPTY",
+        "full atlas result is independent of the knife ladder"
+      ]
+    },
+    {
+      "id": "c4_profile_only_controls",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "c4_candidate_profile.jl contains caps and filters for offline profiling, extraction, ddmin, basis combinations, pivots, and selected strata. It is not imported by the production solver.",
+      "current_scope": "profile defaults include window 2048, ddmin probes 64, basis combinations 10000, degree ladder 2,3,4,6,8, and smax 64",
+      "locations": [
+        "prototype/jl/c4_candidate_profile.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/c4_candidate_profile.jl",
+          "token": "AUTOTQFT_C4_PROFILE_BASIS_MAX_COMBINATIONS"
+        },
+        {
+          "path": "prototype/jl/c4_candidate_profile.jl",
+          "token": "AUTOTQFT_C4_PROFILE_MAX_GENERATORS"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_C4_PROFILE_ALLOW_ALTERNATIVE_PIVOTS",
+        "AUTOTQFT_C4_PROFILE_BASIS_DIRECT_ONLY",
+        "AUTOTQFT_C4_PROFILE_BASIS_HINT",
+        "AUTOTQFT_C4_PROFILE_BASIS_MAX_COMBINATIONS",
+        "AUTOTQFT_C4_PROFILE_BASIS_RETAIN",
+        "AUTOTQFT_C4_PROFILE_BASIS_SLICE_PIVOTS",
+        "AUTOTQFT_C4_PROFILE_BRIDGE_PIVOTS",
+        "AUTOTQFT_C4_PROFILE_BRIDGE_PRESOLVE",
+        "AUTOTQFT_C4_PROFILE_DDMIN",
+        "AUTOTQFT_C4_PROFILE_DDMIN_PROBES",
+        "AUTOTQFT_C4_PROFILE_DEGREE_BOUNDS",
+        "AUTOTQFT_C4_PROFILE_EXTRACT_DIR",
+        "AUTOTQFT_C4_PROFILE_GAUGE_COMPLEMENT",
+        "AUTOTQFT_C4_PROFILE_HINT",
+        "AUTOTQFT_C4_PROFILE_INCLUDE_INDICES",
+        "AUTOTQFT_C4_PROFILE_MAX_GENERATORS",
+        "AUTOTQFT_C4_PROFILE_PIVOTS",
+        "AUTOTQFT_C4_PROFILE_PIVOT_LOCAL",
+        "AUTOTQFT_C4_PROFILE_REFINE",
+        "AUTOTQFT_C4_PROFILE_SEARCH",
+        "AUTOTQFT_C4_PROFILE_SLICE",
+        "AUTOTQFT_C4_PROFILE_SMAX",
+        "AUTOTQFT_C4_PROFILE_STRATA",
+        "AUTOTQFT_C4_PROFILE_STRATA_PRESOLVE",
+        "AUTOTQFT_C4_PROFILE_WINDOW"
+      ],
+      "miss_semantics": "Only a profiling row is absent or incomplete; no production verdict may consume it.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the module physically and semantically outside production admission and scan production sources for PROFILE controls.",
+      "required_tests": [
+        "no profile control appears in the production runner or src modules",
+        "profile artifacts are never accepted as witnesses or release rows"
+      ]
+    },
+    {
+      "id": "engine_route_controls",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "Pentagon engine selection, exact-GB strategy, dry-run, and component reporting choose an implementation path; only exact verified artifacts can carry scientific force.",
+      "current_scope": "Singular is the strict campaign engine; msolve dry-run cannot admit output",
+      "locations": [
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/ring_runner.jl",
+        "prototype/braided_campaign.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "AUTOTQFT_MSOLVE_DRYRUN"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"AUTOTQFT_PENTAGON_ENGINE\": \"singular\""
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_PENTAGON_ENGINE",
+        "AUTOTQFT_MSOLVE_DRYRUN"
+      ],
+      "miss_semantics": "An unavailable engine or failed route is UNRESOLVED unless another complete exact route succeeds.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Freeze one strict engine stack for a campaign and retain cross-route exact differential controls.",
+      "required_tests": [
+        "dry-run cannot reach admission",
+        "alternative exact routes agree on small complete controls"
+      ]
+    },
+    {
+      "id": "nocat_existence_early_stop",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "NOCAT audit mode may stop after finding one exact fusion-category counterexample because one witness already refutes a nonexistence candidate. It cannot enumerate all F-symbol classes.",
+      "current_scope": "AUTOTQFT_NOCAT_AUDIT; C4 NOCAT manifest stop_after_fusion_counterexample=true; strict braided profile freezes it to 0",
+      "locations": [
+        "prototype/jl/ring_runner.jl",
+        "prototype/campaigns/c4_nocat_v2.json",
+        "prototype/braided_campaign.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"AUTOTQFT_NOCAT_AUDIT\": \"0\""
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_NOCAT_AUDIT"
+      ],
+      "miss_semantics": "The mode can settle only the existential counterclaim; remaining F classes stay unenumerated.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Forbid the mode in full database generation while preserving it for monotone counterexample adjudication.",
+      "required_tests": [
+        "one exact F witness invalidates NOCAT",
+        "early-stop output is never marked F-complete",
+        "strict braided profile sets the control to zero"
+      ]
+    },
+    {
+      "id": "minimal_polynomial_root_of_unity_inverse_totient",
+      "semantic_class": "theorem_bound",
+      "status": "active",
+      "summary": "The exact number-field helper enumerates every inverse totient order phi(n)=d from the prime-divisor theorem, requires cyclotomic-minimal-polynomial equality, and identifies the conjugate by exact coordinates in Q(v).",
+      "current_scope": "complete inverse-totient enumeration for the exact minimal-polynomial degree; no empirical conductor maximum and no numerical selector",
+      "locations": [
+        "prototype/numberfield.py",
+        "prototype/numberfield_test.py",
+        "prototype/fixtures/root_of_unity_exact_controls.json",
+        "prototype/jl/gate_test.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/numberfield.py",
+          "token": "def inverse_totient_orders(degree)"
+        },
+        {
+          "path": "prototype/numberfield.py",
+          "token": "to_number_field(candidate, v) == target"
+        },
+        {
+          "path": "prototype/numberfield_test.py",
+          "token": "900 in NF.inverse_totient_orders(240)"
+        },
+        {
+          "path": "prototype/fixtures/root_of_unity_exact_controls.json",
+          "token": "\"input_order\": 841"
+        },
+        {
+          "path": "prototype/jl/gate_test.jl",
+          "token": "Nemo.root_of_unity_as_args(value)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "If the exact minimal polynomial matches no cyclotomic polynomial in the complete inverse-totient set, the value is not a root of unity. If exact conjugate identity cannot be established, the helper returns no identity rather than guessing.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Retain the constructive inverse-totient proof, exact cyclotomic equality, and exact embedding match; differential-test it against Calcium on every supported release platform.",
+      "required_tests": [
+        "complete inverse-totient controls including order 900",
+        "noncyclotomic polynomials of matching degree",
+        "exact CRootOf conjugate identity",
+        "exact rational-exponential order above 840"
+      ]
+    },
+    {
+      "id": "number_field_root_of_unity_torsion_orders",
+      "semantic_class": "theorem_bound",
+      "status": "active",
+      "summary": "For a degree-D exact number field, the legacy Python modular oracle enumerates every order n with phi(n) dividing D by the tower law and checks those powers exactly.",
+      "current_scope": "all inverse-totient orders for every divisor of K.degree; no empirical maximum order",
+      "locations": [
+        "prototype/verify_modular.py",
+        "prototype/numberfield.py",
+        "prototype/completeness_semantics_test.py",
+        "prototype/fixtures/root_of_unity_exact_controls.json",
+        "prototype/jl/gate_test.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/verify_modular.py",
+          "token": "NF.root_of_unity_orders_in_field_degree(K.degree)"
+        },
+        {
+          "path": "prototype/numberfield.py",
+          "token": "def root_of_unity_orders_in_field_degree(field_degree)"
+        },
+        {
+          "path": "prototype/completeness_semantics_test.py",
+          "token": "_root_of_unity_torsion_exponent(4) == 120"
+        },
+        {
+          "path": "prototype/fixtures/root_of_unity_exact_controls.json",
+          "token": "\"input_order\": 900"
+        },
+        {
+          "path": "prototype/jl/gate_test.jl",
+          "token": "root-of-unity-exact-controls@v1"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Failure of every theorem-complete exact power test proves the element is not torsion in the declared exact field. The legacy modular oracle still maps its resulting internal-identity failure to UNRESOLVED rather than object inconsistency.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Retain the tower-law proof and inverse-totient implementation, and differentially compare this secondary Python oracle with Calcium's exact root_of_unity_as_args path.",
+      "required_tests": [
+        "degree 1, 2, and 4 torsion-order/exponent controls",
+        "differential comparison with Calcium root_of_unity_as_args",
+        "legacy modular internal-identity failure remains UNRESOLVED"
+      ]
+    },
+    {
+      "id": "a4_ring_specific_theorem_class_bound",
+      "semantic_class": "theorem_bound",
+      "status": "open_gap",
+      "summary": "The proposal-only Rep(A4) near-group certificate uses a cited characteristic-zero classification theorem to bound the named ring's monoidal-equivalence classes by two, then constructs and independently distinguishes two exact representatives. The number two is theorem output for one fully checked fusion tensor, not a search budget or a general matrix-quotient cap.",
+      "current_scope": "ring-specific two-class proposal certificate; exact replay and mutation controls implemented, but the product rule remains unreleased and the general nonabelian quotient is open",
+      "locations": [
+        "prototype/jl/a4_neargroup_certificate_writer.jl",
+        "prototype/jl/a4_neargroup_certificate_replay.jl",
+        "prototype/a4_neargroup_certificate_test.py",
+        "prototype/fixtures/a4_neargroup_classification_certificate.json",
+        "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
+        "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/a4_neargroup_certificate_writer.jl",
+          "token": "\"theorem_upper_bound\" => 2"
+        },
+        {
+          "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
+          "token": "exactly_once[\"theorem_upper_bound\"] == 2"
+        },
+        {
+          "path": "prototype/a4_neargroup_certificate_test.py",
+          "token": "\"verified_distinct_lower_bound\"] = 1"
+        },
+        {
+          "path": "prototype/fixtures/a4_neargroup_classification_certificate.json",
+          "token": "\"theorem_upper_bound\":2"
+        },
+        {
+          "path": "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
+          "token": "\"theorem_upper_bound\""
+        },
+        {
+          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
+          "token": "Ring-specific classification theorem"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "If any theorem hypothesis, source/version locator, exact representative, separating invariant, fusion-ring automorphism, cohomology partition, or exactly-once equality fails, the named quotient remains unresolved. No sampled or bounded search may replace the theorem upper bound.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the finite value only as theorem-bound evidence for this exact ring, complete the human rule-evolution review, and forbid extrapolation to any other fusion tensor. The general multiplicity lane still requires its own released equivalence@v2 quotient.",
+      "required_tests": [
+        "all theorem hypotheses are reconstructed from the bound fusion tensor",
+        "two exact parents independently pass the complete matrix checker",
+        "the two representatives remain distinct under the theorem's equivalence relation",
+        "the full finite based-ring automorphism and cohomology support replays",
+        "theorem, class, lift, invariant, automorphism, exactly-once, and authority mutations fail closed"
+      ]
+    },
+    {
+      "id": "retired_characterization_order_cap",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "The former characterization helper stopped multiplicative-order search at 840. It has been replaced by complete inverse-totient recognition and exact embedding identity.",
+      "current_scope": "no 840 cap; exact order 841 is a committed positive regression",
+      "locations": [
+        "prototype/characterize.py",
+        "prototype/completeness_semantics_test.py",
+        "prototype/theory_boundary_registry_test.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/characterize.py",
+          "token": "def _exact_root_of_unity_order(x)"
+        },
+        {
+          "path": "prototype/completeness_semantics_test.py",
+          "token": "sympy.I / 841"
+        },
+        {
+          "path": "prototype/theory_boundary_registry_test.py",
+          "token": "\"bound=840\" not in characterize_text"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Every exact root-of-unity identity has its exact order recovered without this historical cap; an exact-identity implementation failure remains a typed characterization blocker.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the no-cap and order-841 regressions; never restore a fixed maximum multiplicative order.",
+      "required_tests": [
+        "exact order 841 is recovered",
+        "replacement agrees on all current characterization controls",
+        "the source contains no bound=840 signature"
+      ]
+    },
+    {
+      "id": "l0_prefix_partition_depth",
+      "semantic_class": "lossless_route_switch",
+      "status": "active",
+      "summary": "PREFIX_DEPTH=8 fixes a jobs-invariant partition of the finite multiplicity-free assignment tree. Every prefix is retained and recursively exhausted, so the depth is scheduling rather than truncation.",
+      "current_scope": "PREFIX_DEPTH=8",
+      "locations": [
+        "prototype/jl/src/Enumerate.jl",
+        "prototype/jl/src/L0Exhaustion.jl",
+        "prototype/jl/l0_exhaustion_test.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Enumerate.jl",
+          "token": "const PREFIX_DEPTH = 8"
+        },
+        {
+          "path": "prototype/jl/src/Enumerate.jl",
+          "token": "fixed partition rule (jobs-invariant)"
+        },
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "\"requested_prefix_depth\""
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_test.jl",
+          "token": "prefix_depth = 0"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "No candidate is omitted solely by the depth; interrupted prefixes remain explicit once durable artifacts land.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep a finite scheduling depth and prove cover equivalence at smaller/larger depths. Do not confuse it with rank or multiplicity scope.",
+      "required_tests": [
+        "prefix union is disjoint and exhaustive",
+        "depth and jobs invariance",
+        "resume preserves every prefix obligation"
+      ]
+    },
+    {
+      "id": "l0_operational_subtree_stop",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "The durable L0 campaign can intentionally finish only a finite number of not-yet-completed subtrees in one invocation. This is a resumability and testing stop only: zero disables it, a positive value emits PARTIAL_NONTERMINAL, and no exhaustion claim is available until every planned subtree is freshly replayed.",
+      "current_scope": "operational_max_new_subtrees=0 means disabled; positive values cap new subtree artifacts in one invocation without changing the frozen plan",
+      "locations": [
+        "prototype/jl/src/L0Exhaustion.jl",
+        "prototype/jl/l0_exhaustion_campaign.jl",
+        "prototype/jl/l0_exhaustion_test.jl",
+        "prototype/schemas/l0_exhaustion_v1.schema.json"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "``operational_max_new_subtrees=0`` disables the operational stop"
+        },
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "\"PARTIAL_NONTERMINAL\""
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_campaign.jl",
+          "token": "--operational-max-new-subtrees"
+        },
+        {
+          "path": "prototype/jl/l0_exhaustion_test.jl",
+          "token": "operational_max_new_subtrees = 1"
+        },
+        {
+          "path": "prototype/schemas/l0_exhaustion_v1.schema.json",
+          "token": "\"PARTIAL_NONTERMINAL\""
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Every unbuilt subtree remains explicitly missing under the immutable complete plan. The campaign state is nonterminal, resume reconstructs the same obligations, and a partial run can never support a ring-count or absence claim.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Set the stop to zero for each final clean-room L0 run, or resume until the complete planned set is present; then require a fresh full-cover replay. Do not encode an arbitrary large sentinel as scientific infinity.",
+      "required_tests": [
+        "positive stop yields PARTIAL_NONTERMINAL and scientific_exhaustion_claim=false",
+        "resume preserves existing artifact bytes and completes the identical leaf set",
+        "zero disables the stop",
+        "replay rejects every missing or unexpected subtree"
+      ]
+    },
+    {
+      "id": "external_numeric_minpoly_recognition_windows",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "External finite-decimal exact-candidate recognition uses bounded polynomial degree, height, PSLQ steps, precision, and a root-of-unity denominator search. The older recognizer has a smaller degree/height and phase-denominator window.",
+      "current_scope": "HP degree rungs 1-8,9-10,11-12,13-16 with height/step caps; root-of-unity q<=1000; legacy maxdeg=8, maxcoeff=1e7, phase denominator 2520",
+      "locations": [
+        "prototype/db_numeric_categories.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/db_numeric_categories.py",
+          "token": "_HP_LADDER = ("
+        },
+        {
+          "path": "prototype/db_numeric_categories.py",
+          "token": "for q in range(1, 1001)"
+        },
+        {
+          "path": "prototype/db_numeric_categories.py",
+          "token": "def recognize(re_s, im_s, maxdeg=8, tol=None)"
+        },
+        {
+          "path": "prototype/db_numeric_categories.py",
+          "token": "limit_denominator(2520)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The value remains unrecognised and the exact-input lane is INPUT_INCOMPLETE. It is never rounded, dropped, or declared wrong.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Expand candidate windows where useful, but close strict external validation through exact source reconstruction or an explicit unresolved state. Infinite degree cannot uniquely recover an exact number from a finite decimal.",
+      "required_tests": [
+        "known values immediately above every rung",
+        "irreducible-factor and unique-root gates",
+        "recognition miss preserves source-row cardinality",
+        "no external-error dossier can cite recognition failure as contradiction"
+      ]
+    },
+    {
+      "id": "external_twist_rational_candidate_window",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "AnyonWiki finite-decimal twist tokens propose rationals with denominator at most 100000 under a uniqueness gate.",
+      "current_scope": "max_denominator=100000; configured tolerance 1e-12 tightened by 1/(4*max_denominator^2)",
+      "locations": [
+        "prototype/db_anyonwiki.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/db_anyonwiki.py",
+          "token": "def _rational_candidate(token, max_den=100000, tol=\"1e-12\")"
+        },
+        {
+          "path": "prototype/db_anyonwiki.py",
+          "token": "uniqueness_gate = Fraction(1, 4 * max_den * max_den)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The row remains in the source inventory with a structured recognition error; no exact twist is admitted.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Expand only as a candidate generator; exact validation must bind source intent by exact metadata/reconstruction or remain unresolved.",
+      "required_tests": [
+        "two rationals cannot clear the same declared window",
+        "failure retains the raw token and source-local row",
+        "candidate equality is checked exactly downstream"
+      ]
+    },
+    {
+      "id": "external_numeric_validation_tolerances",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "GH S-level, Kac-Peterson, source cross-check, intake, and historical round-trip lanes use finite precision, tolerances, and root-finder iteration controls.",
+      "current_scope": "GH DPS=50, symbolic tolerance 1e-30, decimal tolerance 1e-9, twist tolerance 1e-8, polyroots 400/300; Kac-Peterson tolerance 1e-30; other legacy comparisons range around 1e-4 to 1e-9",
+      "locations": [
+        "prototype/gh_s_level.py",
+        "prototype/kac_peterson.py",
+        "prototype/db_crosscheck.py",
+        "prototype/db_roundtrip_julia.py",
+        "prototype/st_intake.py",
+        "prototype/verified_local_db.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/gh_s_level.py",
+          "token": "DPS = 50"
+        },
+        {
+          "path": "prototype/gh_s_level.py",
+          "token": "maxsteps=400, extraprec=300"
+        },
+        {
+          "path": "prototype/kac_peterson.py",
+          "token": "TOL = mp.mpf(\"1e-30\")"
+        },
+        {
+          "path": "prototype/db_crosscheck.py",
+          "token": "TOL = 1e-9"
+        },
+        {
+          "path": "prototype/st_intake.py",
+          "token": "def verlinde_N(S, tol=1e-6)"
+        },
+        {
+          "path": "prototype/verified_local_db.py",
+          "token": "CTOL = 1e-4"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A tolerance mismatch is a finding or unresolved candidate only. It cannot prove product invalidity, object identity, or an external-source error.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain numerical lanes for proposal and diagnostics, then require exact/certified follow-up for every release-facing identity or contradiction.",
+      "required_tests": [
+        "precision escalation stability",
+        "ambiguous numeric matches remain unresolved",
+        "external-error schema requires an exact theorem residual and independent replay"
+      ]
+    },
+    {
+      "id": "finite_external_convention_variant_sweep",
+      "semantic_class": "diagnostic_scope",
+      "status": "open_gap",
+      "summary": "The legacy convention-sweep station checks eight curated F-table transformations. Exhausting that finite list establishes robustness only against those named readings, not against every source convention, gauge, normalization, orientation, or entity mapping.",
+      "current_scope": "eight named spec@v1 transformations; historical CONVENTION-ROBUST fixture and dossier grade are calibration evidence only",
+      "locations": [
+        "prototype/convention_sweep.py",
+        "prototype/fixtures/convention_sweep_FR_7_1_2_12.json",
+        "prototype/fixtures/refutation_dossiers.json",
+        "docs/ROADMAP.md",
+        "PROJECT_CONTINUITY.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/convention_sweep.py",
+          "token": "CONVENTION-ROBUST: all %d variants violate"
+        },
+        {
+          "path": "prototype/fixtures/convention_sweep_FR_7_1_2_12.json",
+          "token": "CONVENTION-ROBUST: all 8 variants violate"
+        },
+        {
+          "path": "prototype/fixtures/refutation_dossiers.json",
+          "token": "REFUTED-CONVENTION-ROBUST"
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "token": "legacy strong grade"
+        },
+        {
+          "path": "PROJECT_CONTINUITY.md",
+          "token": "convention/gauge/normalization sweep"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Failure of all eight variants is a named finite diagnostic result only. It cannot establish source error, convention-independent inconsistency, object identity, or exhaustive interpretation coverage.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Do not promote or regenerate the legacy grade. For each current mismatch, bind the source/version/object and prove that the complete relevant convention, gauge, normalization, orientation, parsing, and entity-mapping space has been handled by theorem-backed translation or an independently replayed exhaustive certificate under external-error-dossier@v2.",
+      "required_tests": [
+        "the eight-variant report cannot satisfy the v2 external-error dossier by itself",
+        "missing, failed, or unmodelled convention branches remain explicit unresolved obligations",
+        "a passing alternative interpretation retracts the mismatch without mutating source bytes",
+        "historical legacy grades are excluded from current release-facing external-error claims"
+      ]
+    },
+    {
+      "id": "scientific_worker_resource_stops",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Per-ring, per-spec, and per-chunk time budgets; memory envelopes; and worker/thread counts protect a host and schedule work. Zero disables the principal scientific watchdogs.",
+      "current_scope": "many development manifests use 1800 or 3600 seconds and an advisory 8 GiB envelope; final validation is required to relax or disable them",
+      "locations": [
+        "prototype/ring_pipeline.py",
+        "prototype/s2_campaign.py",
+        "prototype/nocat_recert.py",
+        "prototype/ops.py",
+        "prototype/verify_parallel.py",
+        "prototype/singular_backend.py",
+        "prototype/braided_campaign.py",
+        "prototype/discover.py",
+        "prototype/kac_backend.py",
+        "prototype/verifier_test_harness.py",
+        "prototype/jl/ring_runner.jl",
+        "prototype/jl/src/MSolveEngine.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "return None if budget == 0 else budget"
+        },
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "JULIA_HEAP_HINT"
+        },
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "--jobs"
+        },
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "--budget"
+        },
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "--mem-envelope-gb"
+        },
+        {
+          "path": "prototype/s2_campaign.py",
+          "token": "--mem-floor-gb"
+        },
+        {
+          "path": "prototype/nocat_recert.py",
+          "token": "budget = execution.get(\"budget_seconds\")"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "0 disables the limit"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--jobs"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--budget"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--mem-envelope-gb"
+        },
+        {
+          "path": "prototype/ring_pipeline.py",
+          "token": "--jobs"
+        },
+        {
+          "path": "prototype/ring_pipeline.py",
+          "token": "--budget"
+        },
+        {
+          "path": "prototype/ring_pipeline.py",
+          "token": "--mem-envelope-gb"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"time_is_hard_constraint\": False"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "\"memory_is_hard_constraint\": False"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "--ring-worker-count"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "--threads-per-worker"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "--operational-wall-time-seconds-per-ring"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "--aggregate-worker-tree-memory-envelope-gb"
+        },
+        {
+          "path": "prototype/discover.py",
+          "token": "`time_budget=0` to disable the operational limit"
+        },
+        {
+          "path": "prototype/kac_backend.py",
+          "token": "KAC_COMMAND_WATCHDOG_SECONDS"
+        },
+        {
+          "path": "prototype/verifier_test_harness.py",
+          "token": "p.join(None if time_budget == 0 else time_budget)"
+        },
+        {
+          "path": "prototype/jl/ring_runner.jl",
+          "token": "get(ENV, \"RING_BUDGET_S\", \"\")"
+        },
+        {
+          "path": "prototype/jl/src/MSolveEngine.jl",
+          "token": "timeout_s = 0"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "TIMEOUT_BUDGET, MEM_BUDGET, RUNNER_ERROR, or UNRESOLVED; the calculation remains an active obligation.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Use the 8 GiB theory profile only to expose poor complexity and waste. At final clean-room validation, relax/disable resource budgets, retain telemetry and host safety, and require zero resource exits.",
+      "required_tests": [
+        "zero sentinel disables the watchdog",
+        "resource exit cannot enter a definitive partition",
+        "same-snapshot resume preserves completed work",
+        "whole-set release refuses any current resource exit"
+      ]
+    },
+    {
+      "id": "diagnostic_category_prefix_caps",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Legacy database verification tools can select only the first max_cats/cap_cats categories per ring and use a per-category watchdog. The default cap 0 means all categories and manifests mark a positive cap incomplete.",
+      "current_scope": "max_cats=0/cap_cats=0 by default; CAT_BUDGET=60 with zero disabling",
+      "locations": [
+        "prototype/verify_db_roundtrip.py",
+        "prototype/db_verify_julia.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/verify_db_roundtrip.py",
+          "token": "CAT_BUDGET = 60"
+        },
+        {
+          "path": "prototype/verify_db_roundtrip.py",
+          "token": "selected = cdirs[:max_cats] if max_cats else cdirs"
+        },
+        {
+          "path": "prototype/db_verify_julia.py",
+          "token": "`cap_cats` is an explicitly incomplete diagnostic prefix"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Unselected categories are explicitly untested. The report is incomplete and cannot close a source or product window.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Set the category cap to zero for release validation and require exact input/result partition accounting.",
+      "required_tests": [
+        "positive cap is labelled incomplete",
+        "zero cap selects all categories",
+        "timeouts retain every unfinished category"
+      ]
+    },
+    {
+      "id": "agent_attempt_and_loop_stops",
+      "semantic_class": "operational_stop",
+      "status": "open_gap",
+      "summary": "The agent harness uses finite per-kind attempt budgets, a default 20-step loop, two consecutive backend-error stops, at most two blind diagnostic budget rungs, and a maximum delegation depth of one. Attempt or topology exhaustion moves control back to the main agent or a human gate but does not retire the scientific obligation.",
+      "current_scope": "max_attempts commonly 2 or 3; max_steps=20; max_diagnostic_rungs=2; maximum_delegation_depth=1",
+      "locations": [
+        "harness/system/agent_system.py",
+        "prototype/ops.py",
+        "prototype/main_agent_contracts.py",
+        "docs/design/agent-system.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "harness/system/agent_system.py",
+          "token": "max_rungs = params.get(\"max_diagnostic_rungs\", 2)"
+        },
+        {
+          "path": "harness/system/agent_system.py",
+          "token": "def loop(self, backend=\"claude-cli\", max_steps=20)"
+        },
+        {
+          "path": "harness/system/agent_system.py",
+          "token": "HUMAN-GATE"
+        },
+        {
+          "path": "harness/system/agent_system.py",
+          "token": "\"maximum_delegation_depth\": 1"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--controller-budget"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--max-steps"
+        },
+        {
+          "path": "prototype/ops.py",
+          "token": "--poll"
+        },
+        {
+          "path": "prototype/main_agent_contracts.py",
+          "token": "nomination[\"delegation_depth\"] in (0, 1)"
+        },
+        {
+          "path": "docs/design/agent-system.md",
+          "token": "one-level registered-worker delegation"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The ledger task is blocked/escalated, the current loop returns, or deeper delegation is refused; mathematical status stays open and deterministic scope coverage is unchanged.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Make the release barrier require no blocked or residual scientific tasks. Add supervisory resume/escalation semantics rather than setting attempts or delegation depth to infinity; deterministic generators, verifiers, and coverage manifests, not agent nesting, own scientific completeness.",
+      "required_tests": [
+        "attempt exhaustion cannot mark a scientific task done",
+        "release gate rejects blocked obligations",
+        "loop restart sees the same open task",
+        "delegation-depth refusal returns the obligation to the main agent without changing scientific status"
+      ]
+    },
+    {
+      "id": "artifact_identity_and_replay_controls",
+      "semantic_class": "representation_shape",
+      "status": "active",
+      "summary": "Code snapshot, campaign identity, operational identity, and replay identity environment values bind artifacts; they are not search bounds.",
+      "current_scope": "manifest- and content-bound metadata only",
+      "locations": [
+        "prototype/jl/ring_runner.jl",
+        "prototype/jl/witness_replay.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/ring_runner.jl",
+          "token": "AUTOTQFT_CODE_SNAPSHOT"
+        },
+        {
+          "path": "prototype/jl/witness_replay.jl",
+          "token": "AUTOTQFT_REPLAY_ID"
+        }
+      ],
+      "controls": [
+        "AUTOTQFT_CODE_SNAPSHOT",
+        "AUTOTQFT_CAMPAIGN_IDENTITY",
+        "AUTOTQFT_CAMPAIGN_OPERATIONAL",
+        "AUTOTQFT_REPLAY_ID"
+      ],
+      "miss_semantics": "Missing or mismatched identity fails artifact admission; it does not change the mathematical search space.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep content-bound portable identities and reject machine-path identity.",
+      "required_tests": [
+        "mismatched identity fails replay",
+        "moving identical bytes between machines preserves identity"
+      ]
+    },
+    {
+      "id": "schema_tuple_arity_not_search_bounds",
+      "semantic_class": "representation_shape",
+      "status": "active",
+      "summary": "JSON schema maxItems values for N rows, rational pairs, and outcome-dependent empty fields encode fixed tuple arity or legal document shape. They are not candidate truncations.",
+      "current_scope": "N row arity 4; rational pair arity 2; conditional empty arrays/objects for outcomes that cannot carry data",
+      "locations": [
+        "prototype/schemas/spec.schema.json",
+        "prototype/schemas/spec_v2.schema.json",
+        "prototype/schemas/ring_result_v2.schema.json"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/schemas/spec.schema.json",
+          "token": "\"maxItems\""
+        },
+        {
+          "path": "prototype/schemas/spec_v2.schema.json",
+          "token": "\"maxItems\""
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A wrong-arity document is invalid input; no candidate set is clipped.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep schema-shape limits distinct in names and documentation from mathematical search windows.",
+      "required_tests": [
+        "over- and under-arity rows are rejected",
+        "unbounded numbers of correctly shaped rows remain legal where intended"
+      ]
+    },
+    {
+      "id": "retired_gannon_hoehn_permutation_cap",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "The Gannon-Hoehn invariant-preserving relabeling search formerly stopped after 20000 candidates, allowing a late exact match to appear as a mismatch. It now streams every admissible permutation.",
+      "current_scope": "no MAX_MATCHINGS symbol; regression consumes at least 20001 generated matchings",
+      "locations": [
+        "prototype/db_gannonhoehn.py",
+        "prototype/completeness_semantics_test.py",
+        "docs/reports/theory-algorithm-audit-2026-07-24.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/completeness_semantics_test.py",
+          "token": "assert not hasattr(GH, \"MAX_MATCHINGS\")"
+        },
+        {
+          "path": "prototype/completeness_semantics_test.py",
+          "token": "20001"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "All admissible relabelings are exhausted; operational interruption remains explicit.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the no-cap regression and never reintroduce top-k matching in entity resolution.",
+      "required_tests": [
+        "a valid match after position 20000 is found",
+        "no MAX_MATCHINGS production symbol"
+      ]
+    },
+    {
+      "id": "retired_hexagon_conductor_scope_cap",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "A conductor-60 coefficient-field ceiling formerly restricted scalar hexagon completeness. It was replaced by a route-only cyclotomic preference plus an exact general embedded-field fallback.",
+      "current_scope": "60 is representation routing only",
+      "locations": [
+        "prototype/jl/src/Solve.jl",
+        "prototype/jl/src/Witness.jl",
+        "docs/reports/theory-algorithm-audit-2026-07-24.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "The finite cyclotomic conductor search is a routing preference only"
+        },
+        {
+          "path": "prototype/jl/src/Solve.jl",
+          "token": "primitive_coefficient_home(values)"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A conductor miss enters the general exact field rather than declaring unsupported coefficient scope.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep fallback and threshold-differential tests; never describe 60 as the supported coefficient-field maximum.",
+      "required_tests": [
+        "exact hexagon witness above conductor 60",
+        "same witness replays after changing the route threshold"
+      ]
+    },
+    {
+      "id": "legacy_python_solver_oracle_scope",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "The legacy SymPy categorification, braiding, and end-to-end discovery routes may under-enumerate algebraic solutions. They are proposal and regression oracles only; the Julia exact core is the production completeness authority.",
+      "current_scope": "legacy Python candidate generation with explicit count, stratum, and quotient blockers; no autonomous product authority",
+      "locations": [
+        "prototype/categorify.py",
+        "prototype/braid.py",
+        "prototype/completeness.py",
+        "prototype/braid_completeness.py",
+        "prototype/discover.py",
+        "prototype/completeness_semantics_test.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/categorify.py",
+          "token": "NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE"
+        },
+        {
+          "path": "prototype/braid.py",
+          "token": "NOT A COMPLETENESS ORACLE / NOT FOR PIPELINE USE"
+        },
+        {
+          "path": "prototype/discover.py",
+          "token": "The Julia exact-core pipeline is the production authority."
+        },
+        {
+          "path": "prototype/completeness_semantics_test.py",
+          "token": "Regression tests for completeness claims at legacy Python boundaries."
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A missing candidate, unsupported exact count, incomplete stratum cover, or undecided quotient remains UNRESOLVED and cannot remove an object or close a release window.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep every legacy Python solver route outside product admission. Use it for proposals and differential diagnostics only, and require the manifest-bound Julia solver, exact verifier, replay, and quotient for every autonomous release claim.",
+      "required_tests": [
+        "zero-dimensionality without a certified distinct count remains unresolved",
+        "failed equivalence-witness search does not prove distinctness",
+        "legacy proposal misses cannot enter release accounting"
+      ]
+    },
+    {
+      "id": "retired_external_twist_row_drop",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "An unrecognised AnyonWiki finite-decimal twist row formerly raised out of the ring parser, allowing a caller to skip the entire source ring. Recognition failure is now row-local and preserves the raw row and source cardinality.",
+      "current_scope": "every twist row is retained; an unadmitted rational candidate is explicit unresolved evidence",
+      "locations": [
+        "prototype/db_anyonwiki.py",
+        "prototype/union_ledger.py",
+        "prototype/recognition_semantics_test.py",
+        "docs/reports/theory-algorithm-audit-2026-07-24.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/db_anyonwiki.py",
+          "token": "Recognize one twist block without changing its source-row cardinality."
+        },
+        {
+          "path": "prototype/union_ledger.py",
+          "token": "\"unadmitted_twist_rows\": []"
+        },
+        {
+          "path": "prototype/recognition_semantics_test.py",
+          "token": "Recognition failure is row-local."
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "The source row remains present with raw tokens and a structured recognition failure; downstream exact comparison is unresolved.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the source-cardinality regression and regenerate every historical external-validation artifact that could have skipped a ring before genesis.",
+      "required_tests": [
+        "one failed twist row preserves the complete raw block",
+        "source inventory count is invariant under recognition-window changes",
+        "recognition failure cannot become source absence or an external-error claim"
+      ]
+    },
+    {
+      "id": "retired_first_s_block_validation_clip",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "The historical Verlinde calibration checked only the first S block of each successfully parsed S-bearing ring and could still finish after parse skips. The current validation surface enumerates every source ring and every S block and fails closed on projection gaps.",
+      "current_scope": "all S blocks are enumerated; historical 46/46 evidence remains calibration-only pending a pinned all-source rerun",
+      "locations": [
+        "prototype/st_intake.py",
+        "prototype/db_crosscheck.py",
+        "prototype/recognition_semantics_test.py",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/st_intake.py",
+          "token": "for local_index, raw_s in enumerate(rec[\"smatrices\"])"
+        },
+        {
+          "path": "prototype/db_crosscheck.py",
+          "token": "for t, S in enumerate(record[\"smatrices\"])"
+        },
+        {
+          "path": "prototype/recognition_semantics_test.py",
+          "token": "every S block, not merely the first block"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A later-block mismatch or any source parse gap makes the validation projection incomplete; earlier matching blocks cannot hide it.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep the multi-block and parse-failure regressions, and replace rather than grandfather every historical first-block-only validation artifact.",
+      "required_tests": [
+        "a mismatch in the second S block fails the corpus result",
+        "source parse errors fail the projection closed",
+        "the pinned final validation accounts for every S block in both online databases"
+      ]
+    },
+    {
+      "id": "retired_kac_query_projection_drop",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "The historical Kac v0 generator could omit a failed finite query point. The v1 source-capture writer now emits one source-local record for every manifest point, including explicit nonterminal call and parse states.",
+      "current_scope": "168 manifest query points retained in the current capture; nonterminal records block source closure without disappearing",
+      "locations": [
+        "prototype/gen_kac_reference.py",
+        "prototype/recognition_semantics_test.py",
+        "docs/reports/theory-algorithm-audit-2026-07-24.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/gen_kac_reference.py",
+          "token": "Build every query record without exactifying or dropping any point."
+        },
+        {
+          "path": "prototype/gen_kac_reference.py",
+          "token": "Kac query projection is incomplete or has duplicate IDs"
+        },
+        {
+          "path": "prototype/recognition_semantics_test.py",
+          "token": "\"query_projection_complete\"] is True"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A failed Kac call or parse remains an identified source record with nonterminal status and prevents source-window closure.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Never reuse KacReference@v0 as a complete source capture. Keep exact manifest cardinality and failed-query retention tests for every expanded Kac window.",
+      "required_tests": [
+        "manifest cardinality equals retained source-record cardinality",
+        "a forced call failure remains a source record",
+        "nonterminal Kac capture cannot pass external-validation closure"
+      ]
+    },
+    {
+      "id": "retired_t_fingerprint_object_collapse",
+      "semantic_class": "retired_semantic_truncation",
+      "status": "retired",
+      "summary": "Historical external artifacts treated a rank-plus-T fingerprint as a deduplication or object-identity key. Current artifacts retain every source-local record and use T coincidences only as non-identifying comparison buckets.",
+      "current_scope": "T fingerprints are corroboration and candidate indexes only; exact entity resolution remains an open external-validation obligation",
+      "locations": [
+        "prototype/union_ledger.py",
+        "prototype/verified_local_db.py",
+        "prototype/recognition_semantics_test.py",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/union_ledger.py",
+          "token": "corroboration/indexing artifact, not an"
+        },
+        {
+          "path": "prototype/verified_local_db.py",
+          "token": "never deduplicated as categorical objects"
+        },
+        {
+          "path": "prototype/recognition_semantics_test.py",
+          "token": "A T fingerprint is not an object-identity key."
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Coincident fingerprints retain all source-local identities; neither equality nor inequality of categories follows without exact entity resolution.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep multimap/collision regressions and rebuild the final three-source union through lossless source-local enumeration plus exact category equivalence, never fingerprint deduplication.",
+      "required_tests": [
+        "two source objects with one T fingerprint both survive",
+        "signature buckets preserve every source-local ID",
+        "the final union uses exact entity resolution rather than T fingerprints"
+      ]
+    }
+  ]
+}

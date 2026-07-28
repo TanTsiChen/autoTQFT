@@ -235,7 +235,11 @@ was paid for with a concrete mistake where not.
   remains open; T/signature joins are not an object union.
 - Enumerator: multiplicity-free ranks 1–7 have exact deterministic complete-run
   outputs (1/2/4/10/16/39/43) and corpus reconciliation. They do not yet carry
-  durable, independently replayed exhaustion certificates.
+  released, independently replayed exhaustion certificates. A local proposal
+  now supplies canonical immutable subtree artifacts, lossless resume,
+  accepted-leaf digests, tamper controls, and a fresh full-cover replayer; it
+  still needs review and a clean frozen-snapshot run plus fresh replay through
+  rank 7.
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
   replays); blind production harvested 14 rings incl. 12 historical engine-cited
@@ -295,6 +299,55 @@ was paid for with a concrete mistake where not.
   union. A constructed exact ideal supplies the required genuinely surviving child regression;
   the current corpus still has no natural survivor. Eight GiB is only a soft pressure profile and
   is not used by the atlas as a scientific bound.
+- The multiplicity lane now has a proposal-only exact parent-witness
+  replayer. Given a complete unit-fixing ring automorphism and one invertible
+  matrix on every fusion space, it checks every matrix F/R gauge equation.
+  Rep(A4) covers its nontrivial `1p <-> 1pp` automorphism combined with a
+  non-diagonal `GL(2)` change. An exact scalar-coboundary bridge also
+  normalizes full gauges to the checker's strict-unit convention. These prove
+  only supplied positive orbit membership and convention compatibility;
+  invariant-ring generation, quotient coverage and exactly-once counting
+  remain D3.4 obligations.
+- The common fixed-`N` D3.4 source scheme is now executable:
+  `MatrixFusionScheme.jl` generates every strict-unit matrix F coordinate,
+  every pentagon equation, full two-sided associator inverses, and every
+  rigidity-bubble inverse without a configured scientific or resource
+  truncation. An input outside host matrix-index addressability produces a
+  typed capability residual before construction and remains nonterminal; it
+  is never clipped or mathematically rejected.
+  Rep(A4) has 249 scientific coordinates and 1,461 retained equations in this
+  presentation, all exactly satisfied by the independently constructed
+  parent. These fixture counts are regression identities, not routing
+  thresholds. A proposal artifact now embeds all coordinates and sparse
+  equations plus all 19 product-`GL` factors and 48 associator path blocks.
+  Fresh Julia regeneration and an independent pure-Python reconstruction
+  agree exactly and reject structural, theorem-authority, quotient-authority,
+  duplicate-key, and canonical-byte mutations. The artifact expressly
+  verifies no quotient-theorem hypothesis and leaves the
+  strict-unit-to-full-`G` theorem bridge open. The code does not yet solve the
+  scheme, select a quotient presentation, decide negative orbit membership,
+  or prove quotient exhaustion.
+- The Rep(A4)-ring mini-trial must contain two classes. A second fusion-only
+  parent is now built by inserting the nontrivial strictly `Z3`-invariant
+  `V4` 3-cocycle into the same explicit representation/intertwiner data. The
+  finite cocycle equation and action invariance are exhausted, while
+  nontriviality is proved without a finite phase search by restriction to an
+  order-two subgroup. Its 123-entry F-table passes the independent matrix
+  pentagon; the ordinary and twisted parents have exact indicators `+1` and
+  `-1` on the unique dimension-three object. The exact ring test reconstructs
+  the `Z3+2` hypothesis and both unit-fixing based-ring automorphisms. The
+  Etingof--Gelaki--Ostrik two-class theorem supplies a Rep(A4)-specific upper
+  bound. The repository now carries a deterministic, machine-readable
+  proposal certificate which binds that theorem and the canonical-pivotal and
+  indicator-invariance sources to reconstructed ring hypotheses, both
+  selector-free exact-root `spec@v3` parents, their content hashes,
+  cohomology identities, the complete two-element ring-automorphism census,
+  opposite canonical indicators and exactly-once accounting. A separate
+  exact replayer accepts the artifact and rejects eleven one-fault mutations.
+  Its release status is intentionally
+  `PROPOSAL_ONLY_RULE_GATE_REQUIRED`: it closes the named-ring support
+  mini-trial, not the general product-`GL` quotient, matrix solver, child
+  quotient or released `equivalence@v2`.
 - The first governed positive-strata replacement attempt exposed an emitter regression, not a
   failed theorem: exact bounded membership had already produced `[1]`, after which a redundant
   target lift discarded the available provenance and entered a long Singular wall. Complete
@@ -348,7 +401,44 @@ was paid for with a concrete mistake where not.
   pre-registered worker profile; controller failure uses the same FIFO kernel
   and does not burn a scientific-task attempt.
 
-**Not done (the authoritative order is ROADMAP §5):**
+**Not done (the authoritative claim-gated order is ROADMAP §5):**
+
+Do not resume this backlog as one linear precondition chain. The current
+scientific milestone is one previously uncatalogued category with complete
+exact data at its claimed profile, independent exact replay, candidate-specific
+equivalence, and a versioned novelty audit. Exhaustive high-rank tables are not
+required for that milestone, but every global census and genesis obligation
+below remains required for the stronger catalogue claim.
+
+The immediate order is: run category-coordinate candidate exploration in
+already supported exact profiles without making an exhaustion claim; complete
+the symmetry-coordinate lane's first full exact `F/R` constructor; send every
+positive through the frozen verifier; trigger matrix-gauge, braided,
+refinement/unitary, or external-object work only when the candidate's profile
+requires it; and accept nothing until clean replay and the scoped novelty
+dossier close. `T-DISCOVERY` owns that campaign. The complete task-by-task
+classification is ROADMAP §5.1. The detailed bullets below preserve the
+candidate-triggered, census, genesis, and maintenance obligations and must not
+be read as universal discovery blockers.
+
+`T-DISCOVERY` is intentionally blocked until `T-DISC-CONTRACT`,
+`T-DISC-POSITIVE`, `T-DISC-AGENT`, and `T-DISC-NOVELTY` close. They respectively
+own the no-ingest campaign/candidate envelope, a generic first-positive exact
+solver route, guarded main-agent theory actions, and candidate-centered exact
+equivalence plus the three-source/literature novelty dossier. `T-SYM` and
+exploratory `T-46` work may produce proposals in parallel without an
+exhaustion claim.
+
+Do not delete machinery merely because it computes or certifies more than the
+current milestone requires. `T-CAP-REUSE-AUDIT` inventories those stronger
+capabilities and records their precise proposition, assurance, generality
+boundary, future consumer, regressions, and adverse interaction with Stage-1
+discovery. Audit a component before admitting a candidate that uses it;
+otherwise retain it for later census/genesis work without forcing it onto the
+first-discovery critical path. If it over-strengthens admission or triggers
+unrelated global work, split the route with exact differential tests rather
+than deleting the stronger capability or bypassing a candidate-required check.
+
 - Close multiplicity-free braiding: the exact Laurent-character route has
   closed all 18 historical raw-count timeouts (seven Smith-index systems,
   eleven exact contradictions, 18/18 fresh replays). Carry those counts, the
@@ -358,23 +448,93 @@ was paid for with a concrete mistake where not.
   cyclotomic conductor ceiling is only an emitter route, and replay is
   threshold-independent. Run strict global braided completeness and then a
   validation-scale corrected R-spine mint.
-- Implement compatible-unitary-structure evidence and the approved explicit
-  pivotal/spherical plus balanced/ribbon refinement contracts, equivalence, and
-  exhaustive child enumeration.
+- Implement the accepted ADR 0022 design without treating acceptance as
+  product activation: release the landed parent-unitarity metric checker and
+  explicit pivotal/spherical plus balanced/ribbon predicates only together
+  with balanced-to-Drinfeld-induced-pivotal binding, child-specific unitary
+  compatibility, complete compatible-metric existence, equivalence, and
+  exhaustive child enumeration. The convention-locked lineage primitive and
+  positive-dimension theorem application now pass `Z3`, semion, both
+  `Rep(Z2)` ribbon children, non-unitary presentation gauges, and
+  multiplicity-bearing `Rep(A4)`. The scalar proposal layer now
+  independently replays the complete braided-to-fusion stabilizer inclusion,
+  every raw-child action square, and lineage descent to child orbits; a
+  strict-inclusion pointed `V4` control gives six fusion actions, two braided
+  actions, three balanced orbits, and two pivotal orbits. The proposal-only
+  `RefinementArtifacts` bundle now persists exact F/R parent envelopes,
+  canonical scalar child identities, lineage identities, complete
+  Smith-count/quotient evidence, and one completeness identity. Fresh Julia
+  replay regenerates the whole bundle; independent Python code replays the
+  strict persistence boundary, including the R-to-F parent chain,
+  parent-spec based-ring identity, exact claim keys, Smith counts, finite
+  stabilizer groups, and complete action/quotient-lineage graphs. Z3 gauge/relabel
+  invariance, conjugate-parent separation, rank-one empty coordinates,
+  complete empty child sets, and mutations pass. This is not an independent
+  mathematical implementation or a released product profile. The direct
+  atomic unitary-child witness, complete metric existence, profile release,
+  historical migration, product wiring, and multiplicity
+  `equivalence@v2` remain open. Certified scalar quotient APIs derive the full
+  F/R key universe from `N` and fail closed on any caller-selected partial
+  coordinate set.
+- Implement the accepted ADR 0023 design without treating acceptance as
+  product activation. Preserve full exact identity envelopes and
+  different-object-envelope collision quarantine while adding the canonical
+  saturated gauge-lattice basis, registry-fixed identity domains, exact
+  F-parent/event-subject/reference closure, object-versus-record separation
+  with lossless multi-origin history, and a released all-canon migration-root
+  manifest. Independently replay each amendment before product activation;
+  migration and remint remain later gates. The isolated canonical-lattice
+  primitive now passes independent Python/SymPy and Julia/Nemo saturation,
+  exact-gauge, non-orbit, relabeling, and backend-basis mutation controls while
+  preserving every legacy fixture ID. Exact R-to-F parent-envelope closure and
+  event-v3 subject/evidence resolution plus replay now also pass locally.
+  A nineteen-entry proposal-only identity-domain registry is also content-bound
+  and independently replayed by Python and Julia; it fixes BR, NOCAT/F/R SP,
+  event-v3, OR/PV/MB/RL/RC, SR, MRS/MSR/MUI/MUM, pivotal/balanced child,
+  refinement-lineage, and refinement-completeness domains. Staging scientific calls
+  recheck its digest, reject caller-selected domains and runtime mutation, and
+  cannot consume it as released. Genesis-ready migration also resolves each
+  complete target in a closed set and rejects compatibility-only event-v2
+  targets, although the local set is not release authority. The normalized
+  record proposal now gives origin, provenance, membership, relation, and
+  realization correspondence immutable exact edge identities; SR revisions
+  canonically reference them, retain category and symmetry origins together,
+  replay evidence as exact assertions, reject unknown profiles and wrong
+  endpoints, preserve edge-scoped presentation context, and turn incompatible
+  valid exclusive claims into typed conflicts. Compatible evidence additions
+  mint an acyclic superseding revision rather than changing SP or old records.
+  The proposal all-root mechanism now content-binds a registry of eleven
+  required genesis surface classes, logical roots, complete directory
+  snapshots, exactly-once file classifications, content-bound root-scanner and
+  format-validator profiles, registered format-aware semantic scans, full item
+  envelopes, and replayed root-scan identities.
+  It retains byte-identical but logically distinct roots as separate
+  provenance, rejects physical-root aliases and scanner-time mutation, and
+  persists no machine path. This is synthetic mechanism evidence only: no
+  released real-root manifest or real disposition exists.
+  Next bind the lattice only through the human-reviewed released successor
+  profile and close registry/profile release, product record persistence,
+  independent remint, real dispositions, and real-root manifest publication.
 - Build the second required theory discovery coordinate: freeze the
   symmetry-family, construction-certificate, coverage, and realization-seed
   contracts; land a production-blind exact `A1` `N/S/T -> F/R` pilot; then
   expand root-data and closure-operation manifests. This is independent of,
   and cannot replace, category-coordinate L0.
-- Replace the L0 run record with durable subtree completion artifacts,
-  budget/resume and independent cover replay; replay ranks 1–7 before ranks
-  8–9.
+- Review and release the locally implemented durable L0 plan/subtree/index/replay
+  contract; run and freshly replay ranks 1–7 from a clean frozen snapshot
+  before ranks 8–9.
 - Complete I.g in the corrected order: pinned rank-at-most-6 multiplicity
-  census; matrix hexagon and matrix F/R controls; D3.4
-  quotient mini-trial; `equivalence@v2`; solver; bounded
-  multiplicity-ring enumeration; external-window re-close; higher-cap
-  discovery expansions. Arbitrary R traces and singular values do not solve
-  the general GL-gauge/unitarity problem.
+  census; use both theorem-required exact parents of the Rep(A4) near-group
+  ring, not only the braided `Rep(A4)` parent, for the D3.4
+  geometric-quotient mini-trial; prove the common artifact's
+  strict-unit-to-full-`G` theorem bridge;
+  `equivalence@v2`; general matrix F/R solver; bounded multiplicity-ring
+  enumeration; external-window re-close; higher-cap discovery expansions.
+  The quotient semantics are fixed by theorem, while invariant-algebra,
+  orbit-component, exhaustive-slice, or hybrid computational presentations
+  remain to be adjudicated by complete certificates on Rep(A4). Arbitrary R
+  traces and singular values do not solve the general GL-gauge/unitarity
+  problem.
 - Finish the pinned external source audit and object-level mapping; final
   R-spine remint follows the released equivalence version. The v3 all-source
   manifest and terminal 168-point lossless Kac source/derived split now exist.
@@ -445,7 +605,8 @@ was paid for with a concrete mistake where not.
 - Joint F/R equivalence must use the same vertex-basis convention as the
   checker. A global inversion of gauge coordinates is harmless only if applied
   to every character row; reversing the R rows relative to F changes braided
-  orbits and IDs.
+  orbits and IDs. In the matrix lift, `R'=U_ab R U_ba^-1` fixes the first
+  stored index as a source-basis row and the second as a target-basis column.
 - In the multiplicity lane, standard singular values and arbitrary block
   traces are presentation-dependent under the full GL gauge. Require a
   compatible metric witness or a proved separating invariant construction.

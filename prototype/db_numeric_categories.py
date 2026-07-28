@@ -379,8 +379,9 @@ def _recognize_minpoly_hp_cached(re_s, im_s, maxdeg, dps):
                 return {"coeffs": asc, "re": float(re), "im": (0.0 if is_real else float(im))}
             if deg_lo == 1:
                 # after the historical deg <= 8 window fails, try the pure-cyclotomic rung BEFORE
-                # the expensive 9-16 PSLQ rungs: any-conductor roots of unity are caught cheaply
-                # (deg <= 8 RUs were already caught above, so rung-1 outputs are unchanged)
+                # the expensive 9-16 PSLQ rungs: roots of unity in the declared q <= 1000
+                # proposal window are caught cheaply (deg <= 8 RUs were already caught
+                # above, so rung-1 outputs are unchanged)
                 ru = _try_root_of_unity(re_s, im_s)
                 if ru is not None:
                     return ru

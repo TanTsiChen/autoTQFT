@@ -39,7 +39,8 @@ campaign may claim durable partial or full exhaustion.
 """
 module Enumerate
 
-export enumerate_rings, canonical_key
+export enumerate_rings, canonical_key, duality_layouts,
+       layout_partition, enumerate_subtree, PREFIX_DEPTH
 
 const PREFIX_DEPTH = 8                                     # fixed partition rule (jobs-invariant)
 
@@ -189,9 +190,9 @@ function relabeled_vec(st::SState, σ)
 end
 
 function recurse!(st::SState, i::Int)
-    st.nodes += 1
+    st.nodes = Base.Checked.checked_add(st.nodes, 1)
     if i > length(st.orbits)
-        st.leaves += 1
+        st.leaves = Base.Checked.checked_add(st.leaves, 1)
         assoc_ok_full(st) || return
         v = cellvec(st)
         aut = 0
@@ -200,7 +201,7 @@ function recurse!(st::SState, i::Int)
             w < v && return                                # not the canonical representative
             w == v && (aut += 1)
         end
-        st.accepts += 1
+        st.accepts = Base.Checked.checked_add(st.accepts, 1)
         Nd = Dict{NTuple{3,Int},Int}()
         n = st.n
         for a in 1:n, b in 1:n, c in 1:n
@@ -214,7 +215,7 @@ function recurse!(st::SState, i::Int)
         if assoc_ok_partial(st)
             recurse!(st, i + 1)
         else
-            st.prunes += 1
+            st.prunes = Base.Checked.checked_add(st.prunes, 1)
         end
     end
     for t in st.orbits[i]; st.Nv[t...] = Int8(-1); end
@@ -222,6 +223,8 @@ end
 
 "Serially enumerate the consistent assignments of the first k orbit cells (the subtree prefixes)."
 function consistent_prefixes(n, dual, orbits, stab, k)
+    0 <= k <= length(orbits) ||
+        error("prefix depth exceeds the orbit-cell partition")
     prefixes = Vector{Vector{Int8}}()
     st = fresh_state(n, dual, orbits, stab)
     function walk(i, acc)
@@ -242,6 +245,88 @@ function consistent_prefixes(n, dual, orbits, stab, k)
 end
 
 # ---- the enumerator ----
+
+"""Build the deterministic prefix partition for one canonical duality layout.
+
+``prefix_depth`` is a scheduling coordinate only.  Every consistent prefix is
+retained, so changing it repartitions the same complete finite search tree.
+"""
+function layout_partition(
+        n::Int, dual::Vector{Int};
+        prefix_depth::Int = PREFIX_DEPTH)
+    n >= 1 || error("categorical rank must be positive")
+    prefix_depth >= 0 || error("prefix depth must be nonnegative")
+    dual in duality_layouts(n) ||
+        error("duality layout is not the canonical layout for this rank")
+    seen = Set{NTuple{3,Int}}()
+    orbits = Vector{Vector{NTuple{3,Int}}}()
+    for a in 2:n, b in 2:n, c in 2:n
+        (a, b, c) in seen && continue
+        orb = frobenius_orbit((a, b, c), dual)
+        for x in orb
+            push!(seen, x)
+        end
+        push!(orbits, orb)
+    end
+    sort!(orbits; by = first)
+    stab = duality_stabilizer(n, dual)
+    effective_depth = min(length(orbits), prefix_depth)
+    prefixes = consistent_prefixes(
+        n, dual, orbits, stab, effective_depth)
+    (
+        orbits = orbits,
+        stabilizer = stab,
+        prefix_depth = effective_depth,
+        prefixes = prefixes,
+    )
+end
+
+function _enumerate_subtree(
+        n::Int,
+        dual::Vector{Int},
+        orbits,
+        stabilizer,
+        prefix::Vector{Int8})
+    st = fresh_state(n, dual, orbits, stabilizer)
+    for (index, value) in enumerate(prefix)
+        for triple in orbits[index]
+            st.Nv[triple...] = value
+        end
+    end
+    recurse!(st, length(prefix) + 1)
+    st
+end
+
+"""Exhaust exactly one deterministic subtree and return its complete state.
+
+The supplied prefix must be one member of the complete consistent-prefix
+partition.  This is the primitive used by durable campaign writers and their
+independent replayer; it performs no persistence itself.
+"""
+function enumerate_subtree(
+        n::Int,
+        dual::Vector{Int},
+        prefix::AbstractVector{<:Integer};
+        prefix_depth::Int = length(prefix))
+    partition = layout_partition(
+        n, dual; prefix_depth = prefix_depth)
+    values = Int8[]
+    for value in prefix
+        value in (0, 1) ||
+            error("subtree prefix values must be binary")
+        push!(values, Int8(value))
+    end
+    length(values) == partition.prefix_depth ||
+        error("subtree prefix length does not match the effective depth")
+    values in partition.prefixes ||
+        error("subtree prefix is inconsistent or absent from the partition")
+    _enumerate_subtree(
+        n,
+        dual,
+        partition.orbits,
+        partition.stabilizer,
+        values)
+end
 
 """Enumerate all mult-free based rings of rank n. Returns (rings, run_records).
 
@@ -266,26 +351,15 @@ function enumerate_rings(n::Int)
         return rings, cert
     end
     for dual in duality_layouts(n)
-        seen = Set{NTuple{3,Int}}()
-        orbits = Vector{Vector{NTuple{3,Int}}}()
-        for a in 2:n, b in 2:n, c in 2:n
-            (a, b, c) in seen && continue
-            orb = frobenius_orbit((a, b, c), dual)
-            for x in orb; push!(seen, x); end
-            push!(orbits, orb)
-        end
-        sort!(orbits; by = first)
-        stab = duality_stabilizer(n, dual)
-        k = min(length(orbits), PREFIX_DEPTH)
-        prefixes = consistent_prefixes(n, dual, orbits, stab, k)
+        partition = layout_partition(n, dual)
+        orbits = partition.orbits
+        stab = partition.stabilizer
+        k = partition.prefix_depth
+        prefixes = partition.prefixes
         states = Vector{SState}(undef, length(prefixes))
         Threads.@threads for pi in 1:length(prefixes)
-            st = fresh_state(n, dual, orbits, stab)
-            for (i, v) in enumerate(prefixes[pi])
-                for t in orbits[i]; st.Nv[t...] = v; end
-            end
-            recurse!(st, k + 1)
-            states[pi] = st
+            states[pi] = _enumerate_subtree(
+                n, dual, orbits, stab, prefixes[pi])
         end
         for st in states
             append!(rings, st.rings)

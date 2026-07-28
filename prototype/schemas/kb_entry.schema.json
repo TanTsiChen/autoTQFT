@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "kb-entry@v1",
  "title": "autoTQFT knowledge-base entry (the object-spined verified DB record; ADR 0005/0013, task #41)",
- "description": "ONE complete, self-contained record per object: the full exact data payload (N, F, R in the spec@v1 algnum convention) + derived invariants + classification + grades + provenance. Provenance TAGS origins (recognized-from-corpus vs solver-produced); it never limits coverage -- the KB is a complete database, not a delta on external DBs. phase=debug entries predate the ledger genesis (verifier still under validation) and are re-graded at genesis. Debug-phase additive evolution 2026-07-20: optional parent/history + grades.completeness for the DYNAMIC KB (ingestion + upgrade semantics).",
+ "description": "ONE complete, self-contained record per object: the full exact data payload (N, F, R; historical records may use the legacy spec@v1 algebraic-value convention, while reminted solver records use the accepted exact-root spec@v3 convention) + derived invariants + classification + grades + provenance. Provenance TAGS origins (recognized-from-corpus vs solver-produced); it never limits coverage -- the KB is a complete database, not a delta on external DBs. phase=debug entries predate the ledger genesis (verifier still under validation) and are re-graded at genesis. Debug-phase additive evolution 2026-07-20: optional parent/history + grades.completeness for the DYNAMIC KB (ingestion + upgrade semantics).",
  "type": "object",
  "required": [
   "schema",
@@ -77,7 +77,7 @@
     },
     "F": {
      "type": "object",
-     "description": "exact algnum values (spec@v1 convention); may be absent for ring-only entries"
+     "description": "exact algebraic-value objects (compatibility-only legacy spec@v1 or accepted exact-root spec@v3 convention); may be absent for ring-only entries"
     },
     "R": {
      "type": "object"

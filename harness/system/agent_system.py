@@ -77,6 +77,7 @@ _GUARDED_WRITER_PATHS = (
     "tasks/ledger.jsonl",
 )
 _EXTERNAL_SOURCE_VARS = (
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
     "GANNONHOEHN_DIR",
     "KAC_ARCHIVE",

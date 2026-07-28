@@ -16,6 +16,8 @@ calculation, but it cannot change the proposition or the admission threshold.
 const FULL_IDEAL_CHART_TREE_VERSION = "support_rank_atlas@v1"
 const FULL_IDEAL_NONDEGENERACY_MODEL =
     "all_associator_block_determinants_rabinowitsch@v1"
+const FULL_IDEAL_POINT_COUNT_MODEL =
+    "scheme_length_plus_trace_form_distinct_points_char0@v1"
 
 abstract type FullIdealAtlasOutcome end
 
@@ -281,7 +283,9 @@ function _full_ideal_chart_context(tree, leaf, system)
         "m1_condition_count" => system.m1_count,
         "determinant_count" => system.determinant_count,
         "nondegeneracy_model" =>
-            FULL_IDEAL_NONDEGENERACY_MODEL)
+            FULL_IDEAL_NONDEGENERACY_MODEL,
+        "point_count_model" =>
+            FULL_IDEAL_POINT_COUNT_MODEL)
 end
 
 function _atlas_public_ref(proofdir, ref)
@@ -290,6 +294,51 @@ function _atlas_public_ref(proofdir, ref)
             basename(proofdir), String(ref["file"])),
         "kind" => String(ref["kind"]),
         "sha256" => String(ref["sha256"]))
+end
+
+"""Validate the point-count semantics of one independently replayed atlas leaf.
+
+The return value is the number of distinct extracted points that contributes
+to atlas accounting.  In particular, a nonreduced leaf contributes the
+trace-form rank, never its quotient scheme length.  `nothing` is fail-closed:
+the caller must reject the atlas rather than guess a count.
+"""
+function _replayed_child_leaf_count(row, replay)
+    get(replay, "replayed", false) || return nothing
+    counts = try
+        (
+            vdim = Int(row["vdim"]),
+            distinct_points =
+                Int(row["distinct_points"]),
+            extracted = Int(row["extracted"]))
+    catch
+        return nothing
+    end
+    counts.vdim >= 0 &&
+        counts.distinct_points >= 0 &&
+        counts.extracted >= 0 ||
+        return nothing
+    checks =
+        get(replay, "checks", Dict{String,Any}())
+    get(checks, "standard_monomials", -1) ==
+        counts.vdim ||
+        return nothing
+    method = String(get(row, "point_count_method", ""))
+    if method == "scheme_length_equals_extracted@v1"
+        counts.vdim ==
+            counts.distinct_points ==
+            counts.extracted ||
+            return nothing
+    elseif method == "trace_form_rank_char0"
+        get(checks, "trace_form_rank", -1) ==
+            counts.distinct_points ||
+            return nothing
+        counts.distinct_points == counts.extracted ||
+            return nothing
+    else
+        return nothing
+    end
+    counts.extracted
 end
 
 """Independently replay every leaf count and the exact deterministic cover."""
@@ -305,8 +354,12 @@ function replay_full_ideal_child_atlas(
     checks["binding_nondegeneracy_model"] =
         get(certificate, "nondegeneracy_model", "") ==
         FULL_IDEAL_NONDEGENERACY_MODEL
+    checks["binding_point_count_model"] =
+        get(certificate, "point_count_model", "") ==
+        FULL_IDEAL_POINT_COUNT_MODEL
     (checks["binding_tree_version"] &&
-     checks["binding_nondegeneracy_model"]) || return out(false)
+     checks["binding_nondegeneracy_model"] &&
+     checks["binding_point_count_model"]) || return out(false)
 
     keys = pentagon_keys(labels, unit, Nc)
     preferred = try
@@ -370,11 +423,9 @@ function replay_full_ideal_child_atlas(
         catch
             Dict{String,Any}("replayed" => false)
         end
-        get(replay, "replayed", false) || return out(false)
-        extracted = Int(get(row, "extracted", -1))
-        get(get(replay, "checks", Dict{String,Any}()),
-            "standard_monomials", -1) == extracted ||
-            return out(false)
+        extracted =
+            _replayed_child_leaf_count(row, replay)
+        extracted === nothing && return out(false)
         row["replay"] = replay
         push!(leaf_replays, replay)
         row["kind"] == "full_rank" && (raw_count += extracted)
@@ -391,8 +442,10 @@ end
 
 """Enumerate and replay the complete full-ideal positive-F atlas.
 
-Full-rank leaves may be empty or zero-dimensional.  A positive-dimensional
-leaf, a nonradical count (`vdim != distinct extracted points`), a failed exact
+Full-rank leaves may be empty or zero-dimensional.  A nonradical
+zero-dimensional quotient is counted by the characteristic-zero trace-form
+rank, then matched against the independently extracted distinct exact points.
+A positive-dimensional leaf, a failed trace-form replay, a failed exact
 candidate check, or a nonempty rank-deficient residual leaves the entire
 result unresolved.  No partial atlas is returned as global coverage.
 """
@@ -407,6 +460,8 @@ function enumerate_full_ideal_child_atlas(
             "tree_version" => FULL_IDEAL_CHART_TREE_VERSION,
             "nondegeneracy_model" =>
                 FULL_IDEAL_NONDEGENERACY_MODEL,
+            "point_count_model" =>
+                FULL_IDEAL_POINT_COUNT_MODEL,
             "algebra_certified" => true,
             "trivial" => true,
             "raw_extracted" => 1,
@@ -496,6 +551,9 @@ function enumerate_full_ideal_child_atlas(
         extracted_assignments =
             Dict{Int,Nemo.QQBarFieldElem}[]
         vdim = 0
+        distinct_points = 0
+        point_count_method =
+            "scheme_length_equals_extracted@v1"
         if dimension == 0
             vdim = try
                 Int(Singular.vdim(G))
@@ -521,15 +579,45 @@ function enumerate_full_ideal_child_atlas(
                         "vdim" => vdim))
             extracted_assignments =
                 _dedup_assignments(raw, system.total_nvars)
-            length(extracted_assignments) == vdim ||
-                return FullIdealAtlasUnresolved(
-                    "a child-chart vdim is not the distinct exact point count",
-                    Dict{String,Any}(
-                        "stage" => "radical_count",
-                        "leaf_id" => leaf["leaf_id"],
-                        "vdim" => vdim,
-                        "distinct" =>
-                            length(extracted_assignments)))
+            distinct_points =
+                length(extracted_assignments)
+            if distinct_points != vdim
+                trace_rank = try
+                    Witness.trace_form_rank_singular(
+                        G; ordering = :lex)
+                catch err
+                    return FullIdealAtlasUnresolved(
+                        "child-chart trace-form point count failed",
+                        Dict{String,Any}(
+                            "stage" => "trace_form_count",
+                            "leaf_id" => leaf["leaf_id"],
+                            "vdim" => vdim,
+                            "extracted" => distinct_points,
+                            "error_type" =>
+                                String(nameof(typeof(err)))))
+                end
+                trace_rank === nothing &&
+                    return FullIdealAtlasUnresolved(
+                        "child-chart trace-form point count was unavailable",
+                        Dict{String,Any}(
+                            "stage" => "trace_form_count",
+                            "leaf_id" => leaf["leaf_id"],
+                            "vdim" => vdim,
+                            "extracted" =>
+                                distinct_points))
+                trace_rank == distinct_points ||
+                    return FullIdealAtlasUnresolved(
+                        "child-chart extraction does not exhaust the exact distinct points",
+                        Dict{String,Any}(
+                            "stage" => "distinct_point_count",
+                            "leaf_id" => leaf["leaf_id"],
+                            "vdim" => vdim,
+                            "trace_form_rank" => trace_rank,
+                            "extracted" =>
+                                distinct_points))
+                point_count_method =
+                    "trace_form_rank_char0"
+            end
             all(
                 assignment ->
                     _validate_full_ideal_chart_assignment(
@@ -566,11 +654,19 @@ function enumerate_full_ideal_child_atlas(
             replace(String(leaf["leaf_id"]), "-" => "_") *
                 "_vdim.json")
         witness_ref = try
+            claim = Dict{String,Any}("vdim" => vdim)
+            if point_count_method ==
+               "trace_form_rank_char0"
+                claim["distinct_points"] =
+                    distinct_points
+                claim["point_count_method"] =
+                    point_count_method
+            end
             Witness.emit_gb(
                 witness_path,
                 system.ring,
                 system.generators,
-                Dict{String,Any}("vdim" => vdim);
+                claim;
                 ordering = :lex,
                 system = "pentagon_full_ideal_chart",
                 gauge_fixed =
@@ -606,6 +702,18 @@ function enumerate_full_ideal_child_atlas(
                 Dict{String,Any}(
                     "stage" => "witness_count",
                     "leaf_id" => leaf["leaf_id"]))
+        if point_count_method ==
+           "trace_form_rank_char0"
+            get(replay["checks"], "trace_form_rank", -1) ==
+                distinct_points ||
+                return FullIdealAtlasUnresolved(
+                    "child-chart distinct-point witness mismatch",
+                    Dict{String,Any}(
+                        "stage" =>
+                            "witness_distinct_count",
+                        "leaf_id" =>
+                            leaf["leaf_id"]))
+        end
 
         row = Dict{String,Any}(
             "leaf_id" => String(leaf["leaf_id"]),
@@ -616,7 +724,11 @@ function enumerate_full_ideal_child_atlas(
                 Int.(leaf["zero_indices"]),
             "decision_path" => leaf["decision_path"],
             "dimension" => dimension,
-            "extracted" => vdim,
+            "vdim" => vdim,
+            "distinct_points" => distinct_points,
+            "point_count_method" =>
+                point_count_method,
+            "extracted" => distinct_points,
             "witness" =>
                 _atlas_public_ref(
                     proofdir, witness_ref),
@@ -633,7 +745,7 @@ function enumerate_full_ideal_child_atlas(
             position = position,
             total = length(tree.leaves),
             leaf_id = leaf["leaf_id"],
-            extracted = vdim))
+            extracted = distinct_points))
     end
 
     # Support-tree leaves are disjoint.  An exact duplicate across two leaves
@@ -654,6 +766,8 @@ function enumerate_full_ideal_child_atlas(
         "tree_version" => FULL_IDEAL_CHART_TREE_VERSION,
         "nondegeneracy_model" =>
             FULL_IDEAL_NONDEGENERACY_MODEL,
+        "point_count_model" =>
+            FULL_IDEAL_POINT_COUNT_MODEL,
         "algebra_certified" => true,
         "preferred_complement_indices" =>
             tree.preferred_complement,

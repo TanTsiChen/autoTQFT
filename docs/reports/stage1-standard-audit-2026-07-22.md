@@ -1,5 +1,12 @@
 # Stage-1 standard audit (2026-07-22) — completed vs remaining, against the FINAL pass standard
 
+> **Milestone-scope correction (2026-07-27):** this report's “FINAL pass
+> standard” is a historical census/genesis standard. It is not the admission
+> standard for the current first-discovery milestone. The latter is
+> candidate-scoped and does not require exhaustive enumeration of all
+> categories in a finite window. See ROADMAP §5.1–5.2 and the
+> [Stage-1 capability-boundary audit](stage1-theory-capability-boundary-audit-2026-07-27.md).
+
 > **Assurance correction (2026-07-25):** this is a historical audit snapshot, not the current
 > completeness authority. Its “union” is a rank-plus-modular-signature ledger rather than
 > object-level entity resolution; its `ROUNDTRIP_CONFIRMED` rows compare T fingerprints in the

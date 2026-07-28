@@ -14,7 +14,10 @@ general real fields (e.g. Q(sqrt(GoldenRatio))) hold the F-symbols. This is the
 foundation the checkers migrate onto, and is Lean-compatible (minimal-polynomial
 representation).
 """
+import functools
+
 import sympy
+from sympy.polys.numberfields import to_number_field
 
 _T = sympy.Symbol("_nf_t")
 
@@ -187,42 +190,170 @@ def galois_conjugates(x):
     return minpoly(x).all_roots()
 
 
-def as_root_of_unity(v):
-    """If the algebraic number v is a root of unity, return it canonically as
-    exp(2*I*pi*k/n) in lowest terms; otherwise None.
+@functools.lru_cache(maxsize=None)
+def inverse_totient_orders(degree):
+    """All positive integers ``n`` with ``phi(n) == degree``.
 
-    Exact, not a numerical guess. v's minimal polynomial over Q is compared against
-    the cyclotomic polynomials Phi_m: a match PROVES v is a primitive m-th root of
-    unity -- one of the phi(m) roots of Phi_m (only finitely many m have
-    phi(m) = deg, all below a small bound). Those roots are separated on the unit
-    circle by >= 2*pi/m, so evaluating v to 30 digits selects which one
-    unambiguously (nearest candidate agrees to < 1e-18, next is > 1e-6 away); if the
-    selection is ever ambiguous we return None rather than guess.
+    This is a complete finite enumeration, not a conductor search window.  If
+    ``p`` divides ``n``, then ``p - 1`` divides ``phi(n)``.  Hence every prime
+    divisor of a preimage is one more than a divisor of ``degree``.  For each
+    such prime we enumerate exactly the powers ``p**a`` whose contribution
 
-    R/F-symbols of a modular category lie in a cyclotomic field, so this
-    canonicalises a bloated solver expression (nested radicals in GoldenRatio, a
-    solved braiding eigenvalue, ...) into the clean form the exact checkers evaluate
-    quickly -- turning a minutes-long is_zero on the hexagon residues into seconds,
-    with no loss of rigor. Returns None for anything not a root of unity (a real
-    quantum dimension, a general algebraic R), so callers keep the exact value."""
+        phi(p**a) = p**(a - 1) * (p - 1)
+
+    divides ``degree``, and exhaust the finite products of distinct prime-power
+    choices.  The final exact totient equality is retained as a defensive
+    check.  In particular, there is no empirical maximum order.
+    """
+    if (not isinstance(degree, int) or isinstance(degree, bool) or
+            degree < 1):
+        raise ValueError("inverse-totient degree must be a positive integer")
+
+    primes = sorted({
+        int(divisor + 1)
+        for divisor in sympy.divisors(degree)
+        if sympy.isprime(divisor + 1)
+    })
+    choices = []
+    for prime in primes:
+        prime_choices = []
+        totient_factor = prime - 1
+        prime_power = prime
+        while degree % totient_factor == 0:
+            prime_choices.append((totient_factor, prime_power))
+            totient_factor *= prime
+            prime_power *= prime
+        choices.append(prime_choices)
+
+    answers = set()
+
+    def visit(position, remaining, order):
+        if position == len(choices):
+            if remaining == 1 and sympy.totient(order) == degree:
+                answers.add(order)
+            return
+        visit(position + 1, remaining, order)
+        for contribution, prime_power in choices[position]:
+            if remaining % contribution == 0:
+                visit(
+                    position + 1,
+                    remaining // contribution,
+                    order * prime_power)
+
+    visit(0, degree, 1)
+    return tuple(sorted(answers))
+
+
+@functools.lru_cache(maxsize=None)
+def root_of_unity_orders_in_field_degree(field_degree):
+    """All possible orders of roots of unity in a number field of this degree.
+
+    If ``z`` has order ``n`` and lies in ``K``, then
+    ``Q(z) = Q(zeta_n)`` and the tower law gives
+    ``phi(n) = [Q(z):Q]`` dividing ``[K:Q]``.  Conversely this routine only
+    proposes the finite set allowed by that necessary theorem; callers still
+    check the candidate element by exact field arithmetic.
+    """
+    if (not isinstance(field_degree, int) or isinstance(field_degree, bool) or
+            field_degree < 1):
+        raise ValueError("number-field degree must be a positive integer")
+    orders = set()
+    for subdegree in sympy.divisors(field_degree):
+        orders.update(inverse_totient_orders(int(subdegree)))
+    return tuple(sorted(orders))
+
+
+def _explicit_rational_exponential_phase(v):
+    """Recognise an exact ``exp(2*pi*I*h)`` syntax with rational ``h``."""
+    if v.func != sympy.exp or len(v.args) != 1:
+        return None
+    phase = sympy.simplify(v.args[0] / (2 * sympy.pi * sympy.I))
+    if not isinstance(phase, sympy.Rational):
+        return None
+    return phase % 1
+
+
+@functools.lru_cache(maxsize=None)
+def root_of_unity_data(v):
+    """Return an exact canonical root-of-unity record, or ``None``.
+
+    The result is ``(canonical_value, phase, order)`` with
+    ``canonical_value = exp(2*pi*I*phase)``, ``phase`` in ``[0,1)``, and the
+    proved multiplicative ``order``.  The minimal polynomial is compared only
+    against the complete inverse-totient list.  Its particular conjugate is
+    then identified by equality of exact coordinates in ``Q(v)``.
+
+    Numerical approximations may order the conjugate trials for speed.  No
+    tolerance, nearest-root decision, or library root-array position can admit
+    a result.
+    """
     v = sympy.sympify(v)
     if v == 0 or getattr(v, "free_symbols", set()):
         return None
+
+    explicit_phase = _explicit_rational_exponential_phase(v)
+    if explicit_phase is not None:
+        order = int(explicit_phase.q)
+        return (
+            sympy.exp(2 * sympy.I * sympy.pi * explicit_phase),
+            explicit_phase,
+            order)
+
     try:
-        p = sympy.Poly(sympy.minimal_polynomial(v, _T), _T)
-    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
+        polynomial = sympy.Poly(
+            sympy.minimal_polynomial(v, _T), _T)
+    except (
+            sympy.PolynomialError, NotImplementedError,
+            ValueError, TypeError):
         return None
-    d = p.degree()
-    m = next((k for k in range(1, 4 * d * d + 6)
-              if sympy.totient(k) == d
-              and sympy.Poly(sympy.cyclotomic_poly(k, _T), _T) == p), None)
-    if m is None:                                          # minimal polynomial not cyclotomic
+    degree = polynomial.degree()
+    order = next((
+        candidate_order
+        for candidate_order in inverse_totient_orders(degree)
+        if sympy.Poly(
+            sympy.cyclotomic_poly(candidate_order, _T), _T) ==
+        polynomial), None)
+    if order is None:
         return None
-    diffs = sorted((abs(sympy.N(sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(k, m)) - v, 30)), k)
-                   for k in range(m) if sympy.igcd(k, m) == 1)
-    if diffs[0][0] > sympy.Rational(1, 10 ** 18) or (len(diffs) > 1 and diffs[1][0] < sympy.Rational(1, 10 ** 6)):
-        return None                                        # no clean match / ambiguous -> do not guess
-    return sympy.exp(2 * sympy.I * sympy.pi * sympy.Rational(diffs[0][1], m))
+
+    candidates = [
+        (
+            exponent,
+            sympy.exp(
+                2 * sympy.I * sympy.pi *
+                sympy.Rational(exponent, order)))
+        for exponent in range(order)
+        if sympy.igcd(exponent, order) == 1
+    ]
+    # Proposal ordering only. Exact number-field coordinates decide identity.
+    try:
+        candidates.sort(
+            key=lambda row: abs(complex(sympy.N(row[1] - v, 40))))
+    except (TypeError, ValueError):
+        pass
+    try:
+        target = to_number_field(v, v)
+    except Exception:                                      # noqa: BLE001
+        return None
+    for exponent, candidate in candidates:
+        try:
+            if to_number_field(candidate, v) == target:
+                phase = sympy.Rational(exponent, order)
+                return candidate, phase, order
+        except Exception:                                  # noqa: BLE001
+            continue
+    return None
+
+
+def as_root_of_unity(v):
+    """Return the exact canonical root-of-unity value, or ``None``.
+
+    This compatibility surface delegates to :func:`root_of_unity_data`; see
+    that function for the complete inverse-totient and exact-embedding
+    contract.
+    """
+    data = root_of_unity_data(v)
+    return None if data is None else data[0]
 
 
 def field_of(generators):

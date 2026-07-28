@@ -14,6 +14,29 @@ using Test
 mkNd(ts) = Dict{Tuple{String,String,String},Int}((a, b, c) => 1 for (a, b, c) in ts)
 mkNc(Nd) = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
 
+# Independent Calcium replay of the exact root-of-unity controls also consumed
+# by the Python/SymPy substrate.  Each stack reconstructs its own exact value;
+# the fixture contains only mathematical phase/order expectations.
+root_controls = JSON.parsefile(joinpath(
+    @__DIR__, "..", "fixtures",
+    "root_of_unity_exact_controls.json"))
+@assert root_controls["schema"] ==
+    "root-of-unity-exact-controls@v1"
+for case in root_controls["cases"]
+    input_order = Int(case["input_order"])
+    input_exponent = Int(case["input_exponent"])
+    value = input_order == 1 ?
+        Solve.QQBAR(1) :
+        Nemo.root_of_unity(
+            Solve.QQBAR, input_order)^input_exponent
+    canonical_order, canonical_exponent =
+        Nemo.root_of_unity_as_args(value)
+    @assert canonical_order ==
+        Int(case["canonical_order"])
+    @assert canonical_exponent ==
+        Int(case["canonical_exponent"])
+end
+
 # Ising: p^2=1, ps=sp=s, s^2=1+p  (valid)
 ising = mkNd([("1","1","1"),("1","p","p"),("1","s","s"),("p","1","p"),("s","1","s"),
               ("p","p","1"),("p","s","s"),("s","p","s"),("s","s","1"),("s","s","p")])
@@ -179,6 +202,9 @@ function write_json_fixture(doc, name)
 end
 
 base_doc = JSON.parsefile(semion_path)
+@assert Solve.Verify.rebuild_algnum(
+    first(values(base_doc["F"]))) ==
+    Solve.Verify.rebuild_exact(first(values(base_doc["F"])))
 bad_label = deepcopy(base_doc)
 bad_label["labels"][2] = 2
 @assert Solve.Verify.verify_fusion_category(
@@ -203,7 +229,7 @@ incomplete["unrecognised"] = ["F[s|s|s|s|1|1]"]
 wrong_lane = deepcopy(base_doc)
 wrong_lane["multiplicity_free"] = false
 @assert Solve.Verify.verify_fusion_category(
-    write_json_fixture(wrong_lane, "wrong_lane.json"))[1] == :UNSUPPORTED
+    write_json_fixture(wrong_lane, "wrong_lane.json"))[1] == :INPUT_INVALID
 
 bad_v2_index = deepcopy(base_doc)
 bad_v2_index["schema"] = "spec@v2"
@@ -258,13 +284,140 @@ for value in (sqrt2, cbrt2, sqrt2 + cbrt2)
         preimage) == value
 end
 
-# Cross-stack algebraic reconstruction must refuse an approximate selector
-# that cannot distinguish two nearby exact roots. It may never guess a root.
+# Legacy specs remain fail-closed: their approximate selector must refuse two
+# nearby roots rather than guess. New production specs identify the same
+# mathematical root without approximation, by a canonical exact root index.
 @assert Solve.Verify.Exact.qqbar_from([1, 0, 1], 0.0, 1.0) ==
         Nemo.root_of_unity(Solve.QQBAR, 4)
-@test_throws ArgumentError Solve.Verify.Exact.qqbar_from(
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from(
     [0, -1, 10_000_000_000_000], 0.0, 0.0)
-@test_throws ArgumentError Solve.Verify.Exact.qqbar_from([1, 0, 1], 3.0, 0.0)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from(
+    [1, 0, 1], 3.0, 0.0)
+root_order = Solve.Verify.Exact.EXACT_ROOT_ORDER
+@assert Solve.Verify.Exact.qqbar_from_root_index(
+    [1, 0, 1], root_order, 2) ==
+    Nemo.root_of_unity(Solve.QQBAR, 4)
+@assert Solve.Verify.Exact.qqbar_from_root_index(
+    [1, 0, 1], root_order, 1) ==
+    -Nemo.root_of_unity(Solve.QQBAR, 4)
+close_coeffs = BigInt[-1, -1, big(10)^30]
+close_left =
+    Solve.Verify.Exact.qqbar_from_root_index(
+        close_coeffs, root_order, 1)
+close_right =
+    Solve.Verify.Exact.qqbar_from_root_index(
+        close_coeffs, root_order, 2)
+@assert close_left != close_right
+@assert Solve.Verify.Exact.exact_root_index(
+    close_coeffs, close_left) == 1
+@assert Solve.Verify.Exact.exact_root_index(
+    close_coeffs, close_right) == 2
+for value in (
+        Solve.QQBAR(2) / Solve.QQBAR(3),
+        Nemo.root_of_unity(Solve.QQBAR, 4),
+        close_left,
+        close_right)
+    serialized =
+        Solve.Verify.Exact.serialize_qqbar(value)
+    @assert Solve.Verify.rebuild_exact(serialized) == value
+    if haskey(serialized, "coeffs")
+        @assert Set(keys(serialized)) ==
+                Set([
+                    "coeffs",
+                    "root_order",
+                    "root_index"])
+    else
+        @assert serialized == Dict("rat" => [2, 3])
+    end
+end
+# The contract is over mathematical integers, not machine-sized coefficients.
+# Exercise the actual canonical JSON parser path with a coefficient beyond
+# Int64 before rebuilding the same exact root.
+large_identity = Dict(
+    "coeffs" => close_coeffs,
+    "root_order" => root_order,
+    "root_index" => 1)
+parsed_large_identity =
+    JSON.parse(Solve._cjson(large_identity))
+@assert parsed_large_identity["coeffs"][3] isa BigInt
+@assert Solve.Verify.rebuild_exact(
+            parsed_large_identity) == close_left
+
+# The v3 mathematical contract does not cap fusion multiplicities at native
+# Int.  A valid based ring whose matrix blocks are too large for this process
+# is a capability residual, never an invalid scientific input.
+huge_multiplicity = BigInt(typemax(Int)) + 1
+huge_multiplicity_spec = Dict{String,Any}(
+    "schema" => "spec@v3",
+    "indexing" => "multiplicity@v2",
+    "ring" => "native-int-capability-control",
+    "cat" => "unresolved",
+    "labels" => ["1", "x"],
+    "unit" => "1",
+    "N" => Any[
+        Any["1", "1", "1", 1],
+        Any["1", "x", "x", 1],
+        Any["x", "1", "x", 1],
+        Any["x", "x", "1", 1],
+        Any["x", "x", "x", huge_multiplicity],
+    ],
+    "F" => Dict{String,Any}(),
+    "R" => Dict{String,Any}(),
+    "unrecognised" => String[],
+    "multiplicity_free" => false,
+)
+huge_multiplicity_path =
+    joinpath(mktempdir(), "native_int_capability.json")
+write(
+    huge_multiplicity_path,
+    Solve._cjson(huge_multiplicity_spec))
+huge_multiplicity_verdict =
+    Solve.Verify.verify_fusion_category_v2(
+        huge_multiplicity_path)
+@assert huge_multiplicity_verdict[1] == :UNRESOLVED
+@assert occursin(
+    "capability boundary",
+    huge_multiplicity_verdict[2])
+
+# Only typed, explicit contract violations become INPUT_INVALID. A malformed
+# byte stream remains invalid, while a missing file or unexpected exact
+# backend failure is conservatively nonterminal.
+malformed_spec_path =
+    joinpath(mktempdir(), "malformed_spec.json")
+write(malformed_spec_path, "{")
+@assert Solve.Verify.verify_fusion_category_v2(
+            malformed_spec_path)[1] == :INPUT_INVALID
+missing_spec_path =
+    joinpath(mktempdir(), "missing_spec.json")
+@assert Solve.Verify.verify_fusion_category_v2(
+            missing_spec_path)[1] == :UNRESOLVED
+_, unexpected_load_status = Solve.Verify._safe_load(
+    _ -> error("synthetic exact-backend failure"),
+    huge_multiplicity_path)
+@assert unexpected_load_status[1] == :UNRESOLVED
+@assert occursin(
+    "implementation failure",
+    unexpected_load_status[2])
+@test_throws InterruptException Solve.Verify._safe_load(
+    _ -> throw(InterruptException()),
+    huge_multiplicity_path)
+
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [-1, 0, 1], root_order, 1)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [1, 0, 1], root_order, 3)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [2, 0, 2], root_order, 1)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [-1, 0, -1], root_order, 1)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [1, 0, 1], "library_iteration_order", 1)
+@test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from_root_index(
+    [1, 0, 1], root_order, true)
+@test_throws Solve.Verify.SpecificationInputError Solve.Verify.rebuild_exact(
+    Dict("rat" => Any[2, 4]))
+@test_throws Solve.Verify.SpecificationInputError Solve.Verify.rebuild_exact(
+    Dict("rat" => Any[-1, -2]))
 
 # A single exact positive witness disproves NOCAT even when the downstream
 # completeness/counting phase is unresolved.  This fixture was recovered from
@@ -283,14 +436,63 @@ si = Solve.solve_pentagon(["1","p","s"], "1", mkNc(ising))
 sols = si.solutions
 tmp = mktempdir()
 ncert = 0
+saw_indexed_root = false
 for (k, ft) in enumerate(sols)
     p = joinpath(tmp, "gate_ising_$k.json")
     Solve.emit_spec(["1","p","s"], "1", ising, ft, p)
+    p_repeat = joinpath(tmp, "gate_ising_$(k)_repeat.json")
+    Solve.emit_spec(["1","p","s"], "1", ising, ft, p_repeat)
+    @assert read(p) == read(p_repeat)
+    emitted = JSON.parsefile(p)
+    @assert emitted["schema"] == "spec@v3"
+    @assert emitted["indexing"] == "scalar@v1"
+    for table in ("F", "R"), value in values(emitted[table])
+        @assert !haskey(value, "re") && !haskey(value, "im")
+        if haskey(value, "coeffs")
+            global saw_indexed_root = true
+            @assert Set(keys(value)) ==
+                Set(["coeffs", "root_order", "root_index"])
+            @assert value["root_order"] == root_order
+        end
+    end
     v = Solve.Verify.verify_fusion_category(p)
     global ncert += (v[1] == :PROVED ? 1 : 0)
 end
 println("ising regression: solved=", length(sols), " certified=", ncert)
 @assert ncert == length(sols) && ncert > 0
+@assert saw_indexed_root
+
+# Exactness begins at the byte parser. JSON.jl's default last-member-wins
+# behavior must never choose a scientific spec before the verifier sees it.
+emitted_text = read(
+    joinpath(tmp, "gate_ising_$(length(sols)).json"),
+    String)
+@assert startswith(emitted_text, "{")
+duplicate_top_path = joinpath(tmp, "duplicate_top_level.json")
+write(
+    duplicate_top_path,
+    "{\"schema\":\"spec@v3\"," * emitted_text[2:end])
+duplicate_top =
+    Solve.Verify.verify_fusion_category(duplicate_top_path)
+@assert duplicate_top[1] == :INPUT_INVALID
+@assert occursin("duplicate JSON key", duplicate_top[2])
+
+rational_member =
+    match(r"\"rat\":\[[^\]]+\]", emitted_text)
+@assert rational_member !== nothing
+duplicate_nested_path =
+    joinpath(tmp, "duplicate_nested_value.json")
+write(
+    duplicate_nested_path,
+    replace(
+        emitted_text,
+        rational_member.match =>
+            rational_member.match * "," * rational_member.match;
+        count = 1))
+duplicate_nested =
+    Solve.Verify.verify_fusion_category(duplicate_nested_path)
+@assert duplicate_nested[1] == :INPUT_INVALID
+@assert occursin("duplicate JSON key", duplicate_nested[2])
 
 # Non-modular vs DISPROVED (ADR 0011, 2026-07-20): a self-consistent braided category (hexagons
 # hold) that fails the MODULARITY identities is CLASSIFIED (honest type), never DISPROVED. Guarded

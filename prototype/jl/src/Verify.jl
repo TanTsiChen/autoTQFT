@@ -6,15 +6,117 @@ module Verify
 include(joinpath(@__DIR__, "Exact.jl"))
 using .Exact, Nemo
 import JSON
-export verify_based_ring, verify_fusion_category, verify_braided, verify_modular
+export verify_based_ring, verify_fusion_category, verify_braided,
+       verify_braided_v2,
+       verify_modular, verify_pivotal_refinement,
+       verify_pivotal_refinement_v2, pivotal_character_system,
+       pivotal_character_system_v2, verify_balanced_refinement,
+       verify_balanced_refinement_v2, balancing_character_system,
+       balancing_character_system_v2,
+       verify_balanced_pivotal_lineage,
+       verify_balanced_pivotal_lineage_v2,
+       verify_balanced_pivotal_action_equivariance,
+       verify_balanced_pivotal_action_equivariance_v2,
+       verify_compatible_unitary_witness,
+       verify_compatible_unitary_witness_v2,
+       verify_unitary_ribbon_child,
+       verify_unitary_ribbon_child_v2,
+       verify_refinement_character_solution_list, rebuild_algnum,
+       load_spec_document
 
 const QQBAR = QQBarField()
+const DRINFELD_LINEAGE_CONVENTION =
+    "egno-8.30__bartlett-pairing-fair__source-row-r@v1"
+const UNITARY_RIBBON_IDENTIFICATION_PROFILE =
+    "galindo-3.2-3.4-3.5__positive-dimension-child-identification@v1"
 const SPEC_FIELDS = Set([
     "schema", "ring", "cat", "labels", "unit", "N", "F", "R",
     "unrecognised", "multiplicity_free"])
+const SPEC_V3_FIELDS = union(SPEC_FIELDS, Set(["indexing"]))
 
 _is_json_integer(x) = x isa Integer && !(x isa Bool)
 _is_json_number(x) = x isa Real && !(x isa Bool) && isfinite(x)
+
+"""A proved violation of the specification byte or value contract.
+
+Unexpected parser, backend, resource, or implementation failures must not use
+this type: the public verifier conservatively reports those as ``UNRESOLVED``.
+"""
+struct SpecificationInputError <: Exception
+    message::String
+end
+Base.showerror(io::IO, error::SpecificationInputError) =
+    print(io, error.message)
+
+struct VerifierCapabilityError <: Exception
+    message::String
+end
+Base.showerror(io::IO, error::VerifierCapabilityError) =
+    print(io, error.message)
+
+"""Dictionary used only while materializing a scientific JSON specification.
+
+`JSON.jl` normally overwrites an earlier member with the same key.  That makes
+the mathematical input depend on parser policy before the exact checker sees
+it.  This type rejects the second occurrence during materialization, including
+inside nested F/R algebraic-value objects.  It deliberately accepts the full
+ordinary JSON number grammar because frozen spec@v1/v2 compatibility inputs
+still contain finite-decimal selectors; their existing field validators remain
+responsible for the legacy numeric contract.
+"""
+mutable struct _UniqueJSONDict <: AbstractDict{String,Any}
+    data::Dict{String,Any}
+end
+_UniqueJSONDict() =
+    _UniqueJSONDict(Dict{String,Any}())
+Base.length(document::_UniqueJSONDict) =
+    length(document.data)
+Base.iterate(document::_UniqueJSONDict, state...) =
+    iterate(document.data, state...)
+Base.getindex(document::_UniqueJSONDict, key) =
+    document.data[String(key)]
+Base.haskey(document::_UniqueJSONDict, key) =
+    haskey(document.data, String(key))
+function Base.setindex!(
+        document::_UniqueJSONDict, value, key)
+    canonical_key = String(key)
+    haskey(document.data, canonical_key) &&
+        throw(SpecificationInputError(
+            "duplicate JSON key '$canonical_key' in exact specification"))
+    document.data[canonical_key] = value
+    document
+end
+
+_plain_json(value::_UniqueJSONDict) =
+    Dict{String,Any}(
+        key => _plain_json(item)
+        for (key, item) in value)
+_plain_json(value::AbstractVector) =
+    Any[_plain_json(item) for item in value]
+_plain_json(value) = value
+
+"""Parse one spec document without silently overwriting duplicate JSON keys.
+
+Reading the file is deliberately outside the syntax-error adapter: a missing
+or unreadable file is an operational failure, not proof that its intended
+scientific contents are invalid. Known JSON syntax exceptions are converted
+to the typed input-contract error; unexpected failures propagate.
+"""
+function load_spec_document(path)
+    bytes = read(path, String)
+    parsed = try
+        JSON.parse(bytes; dicttype = _UniqueJSONDict)
+    catch error
+        error isa SpecificationInputError &&
+            rethrow()
+        (error isa ArgumentError || error isa BoundsError) ||
+            rethrow()
+        throw(SpecificationInputError(
+            "invalid JSON specification: " *
+            sprint(showerror, error)))
+    end
+    _plain_json(parsed)
+end
 
 """Canonical JSON rational syntax used for exact phase invariants."""
 function _rational_string(q)
@@ -29,117 +131,201 @@ function _root_of_unity_phase(z)
 end
 
 function _exact_fields(x, expected, what)
-    x isa AbstractDict || throw(ArgumentError("$what must be an object"))
+    x isa AbstractDict || throw(SpecificationInputError("$what must be an object"))
     actual = Set(keys(x))
     actual == Set(expected) ||
-        throw(ArgumentError("$what has fields $(sort!(collect(actual))); expected $(sort!(collect(expected)))"))
+        throw(SpecificationInputError("$what has fields $(sort!(collect(actual))); expected $(sort!(collect(expected)))"))
 end
 
 function _machine_integer(x, what)
-    _is_json_integer(x) || throw(ArgumentError("$what must be an integer (booleans are not integers)"))
+    _is_json_integer(x) || throw(SpecificationInputError("$what must be an integer (booleans are not integers)"))
     typemin(Int) <= x <= typemax(Int) ||
-        throw(ArgumentError("$what is outside the verifier's addressable integer range"))
+        throw(VerifierCapabilityError(
+            "$what is mathematically valid but outside this verifier's " *
+            "addressable integer range"))
     Int(x)
 end
 
 function rebuild(x)
-    x isa AbstractDict || throw(ArgumentError("algebraic number must be an object"))
+    x isa AbstractDict || throw(SpecificationInputError("algebraic number must be an object"))
     fields = Set(keys(x))
     if fields == Set(["rat"])
         rat = x["rat"]
         rat isa AbstractVector && length(rat) == 2 ||
-            throw(ArgumentError("rational value must be {rat:[numerator,denominator]}"))
+            throw(SpecificationInputError("rational value must be {rat:[numerator,denominator]}"))
         all(_is_json_integer, rat) ||
-            throw(ArgumentError("rational numerator and denominator must be integers (not booleans)"))
-        rat[2] != 0 || throw(ArgumentError("rational denominator must be nonzero"))
+            throw(SpecificationInputError("rational numerator and denominator must be integers (not booleans)"))
+        rat[2] != 0 || throw(SpecificationInputError("rational denominator must be nonzero"))
         return QQb(Nemo.QQ(rat[1], rat[2]))
     elseif fields == Set(["coeffs", "re", "im"])
         raw = x["coeffs"]
         raw isa AbstractVector && length(raw) >= 2 ||
-            throw(ArgumentError("algebraic polynomial must contain at least two coefficients"))
+            throw(SpecificationInputError("algebraic polynomial must contain at least two coefficients"))
         all(_is_json_integer, raw) ||
-            throw(ArgumentError("algebraic polynomial coefficients must be integers (not booleans)"))
-        raw[end] != 0 || throw(ArgumentError("algebraic polynomial has zero leading coefficient"))
+            throw(SpecificationInputError("algebraic polynomial coefficients must be integers (not booleans)"))
+        raw[end] != 0 || throw(SpecificationInputError("algebraic polynomial has zero leading coefficient"))
         _is_json_number(x["re"]) && _is_json_number(x["im"]) ||
-            throw(ArgumentError("algebraic root selector must contain finite real numbers"))
+            throw(SpecificationInputError("algebraic root selector must contain finite real numbers"))
         return qqbar_from(BigInt.(raw), x["re"], x["im"])
     end
-    throw(ArgumentError(
+    throw(SpecificationInputError(
         "algebraic number must use exactly one of {rat} or {coeffs,re,im}"))
 end
 
-function _load_common(path, expected_schema)
-    j = JSON.parsefile(path)
-    _exact_fields(j, SPEC_FIELDS, "$expected_schema document")
+"""Rebuild an algebraic value under the exact-root `spec@v3` contract."""
+function rebuild_exact(x)
+    x isa AbstractDict ||
+        throw(SpecificationInputError("algebraic number must be an object"))
+    fields = Set(keys(x))
+    if fields == Set(["rat"])
+        rat = x["rat"]
+        rat isa AbstractVector && length(rat) == 2 ||
+            throw(SpecificationInputError(
+                "rational value must be {rat:[numerator,denominator]}"))
+        all(_is_json_integer, rat) ||
+            throw(SpecificationInputError(
+                "rational numerator and denominator must be integers (not booleans)"))
+        rat[2] > 0 ||
+            throw(SpecificationInputError(
+                "exact rational denominator must be positive"))
+        gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1 ||
+            throw(SpecificationInputError(
+                "exact rational value must be reduced"))
+        return QQb(Nemo.QQ(rat[1], rat[2]))
+    elseif fields ==
+           Set(["coeffs", "root_order", "root_index"])
+        raw = x["coeffs"]
+        raw isa AbstractVector && length(raw) >= 3 ||
+            throw(SpecificationInputError(
+                "indexed algebraic polynomial must contain at least three coefficients"))
+        all(_is_json_integer, raw) ||
+            throw(SpecificationInputError(
+                "indexed algebraic polynomial coefficients must be integers (not booleans)"))
+        _is_json_integer(x["root_index"]) ||
+            throw(SpecificationInputError(
+                "algebraic root index must be an integer (not a boolean)"))
+        x["root_order"] isa String ||
+            throw(SpecificationInputError(
+                "algebraic root order must be a string"))
+        return qqbar_from_root_index(
+            BigInt.(raw), x["root_order"],
+            BigInt(x["root_index"]))
+    end
+    throw(SpecificationInputError(
+        "exact algebraic number must use exactly one of {rat} or " *
+        "{coeffs,root_order,root_index}"))
+end
+
+"""Rebuild an algebraic value carried outside a versioned spec envelope.
+
+Knowledge-base payloads and spine inputs preserve the value object but do not
+repeat the enclosing spec version. Dispatch is therefore by the two disjoint
+field sets. Legacy finite-decimal selectors remain readable; new exact-root
+values never pass through the legacy selector.
+"""
+function rebuild_algnum(x)
+    x isa AbstractDict ||
+        throw(SpecificationInputError("algebraic number must be an object"))
+    fields = Set(keys(x))
+    if fields == Set(["rat"])
+        # The exact reader is stricter (reduced pair, positive denominator) and
+        # every new serializer emits that form. A noncanonical historical
+        # rational remains a legacy compatibility input.
+        rat = x["rat"]
+        if (rat isa AbstractVector && length(rat) == 2 &&
+                all(_is_json_integer, rat) && rat[2] > 0 &&
+                gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1)
+            return rebuild_exact(x)
+        end
+        return rebuild(x)
+    elseif fields == Set(["coeffs", "root_order", "root_index"])
+        return rebuild_exact(x)
+    elseif fields == Set(["coeffs", "re", "im"])
+        return rebuild(x)
+    end
+    throw(SpecificationInputError(
+        "unsupported algebraic-number field set outside a spec envelope"))
+end
+
+function _load_common(path, expected_schema;
+                      expected_fields = SPEC_FIELDS,
+                      document = nothing)
+    j = document === nothing ?
+        load_spec_document(path) :
+        document
+    _exact_fields(
+        j, expected_fields, "$expected_schema document")
     j["schema"] == expected_schema ||
-        throw(ArgumentError("expected a $expected_schema document"))
-    j["ring"] isa String || throw(ArgumentError("ring must be a string"))
-    j["cat"] isa String || throw(ArgumentError("cat must be a string"))
+        throw(SpecificationInputError("expected a $expected_schema document"))
+    j["ring"] isa String || throw(SpecificationInputError("ring must be a string"))
+    j["cat"] isa String || throw(SpecificationInputError("cat must be a string"))
 
     raw_labels = j["labels"]
     raw_labels isa AbstractVector && !isempty(raw_labels) ||
-        throw(ArgumentError("labels must be a non-empty array"))
+        throw(SpecificationInputError("labels must be a non-empty array"))
     all(x -> x isa String && !isempty(x) && !occursin("|", x), raw_labels) ||
-        throw(ArgumentError("every label must be a non-empty string without '|'"))
+        throw(SpecificationInputError("every label must be a non-empty string without '|'"))
     labels = Vector{String}(raw_labels)
     length(Set(labels)) == length(labels) ||
-        throw(ArgumentError("basis labels must be unique"))
-    j["unit"] isa String || throw(ArgumentError("unit must be a string"))
+        throw(SpecificationInputError("basis labels must be unique"))
+    j["unit"] isa String || throw(SpecificationInputError("unit must be a string"))
     unit = j["unit"]
-    unit in labels || throw(ArgumentError("unit must be one of the basis labels"))
+    unit in labels || throw(SpecificationInputError("unit must be one of the basis labels"))
 
     raw_N = j["N"]
-    raw_N isa AbstractVector || throw(ArgumentError("N must be an array"))
+    raw_N isa AbstractVector || throw(SpecificationInputError("N must be an array"))
     Nd = Dict{Tuple{String,String,String},Int}()
     for t in raw_N
         t isa AbstractVector && length(t) == 4 ||
-            throw(ArgumentError("fusion coefficient row is not a 4-tuple"))
+            throw(SpecificationInputError("fusion coefficient row is not a 4-tuple"))
         all(x -> x isa String, t[1:3]) ||
-            throw(ArgumentError("fusion coefficient labels must be strings"))
+            throw(SpecificationInputError("fusion coefficient labels must be strings"))
         key = (t[1], t[2], t[3])
         all(x -> x in labels, key) ||
-            throw(ArgumentError("fusion coefficient $(join(key, '|')) uses a label outside the basis"))
-        haskey(Nd, key) && throw(ArgumentError("duplicate fusion coefficient $(join(key, '|'))"))
+            throw(SpecificationInputError("fusion coefficient $(join(key, '|')) uses a label outside the basis"))
+        haskey(Nd, key) && throw(SpecificationInputError("duplicate fusion coefficient $(join(key, '|'))"))
         n = _machine_integer(t[4], "fusion multiplicity N[$(join(key, ','))]")
-        n >= 0 || throw(ArgumentError("fusion multiplicity N[$(join(key, ','))] must be nonnegative"))
+        n >= 0 || throw(SpecificationInputError("fusion multiplicity N[$(join(key, ','))] must be nonnegative"))
         Nd[key] = n
     end
 
-    j["F"] isa AbstractDict || throw(ArgumentError("F must be an object"))
-    j["R"] isa AbstractDict || throw(ArgumentError("R must be an object"))
+    j["F"] isa AbstractDict || throw(SpecificationInputError("F must be an object"))
+    j["R"] isa AbstractDict || throw(SpecificationInputError("R must be an object"))
     raw_unrecognised = j["unrecognised"]
     raw_unrecognised isa AbstractVector && all(x -> x isa String, raw_unrecognised) ||
-        throw(ArgumentError("unrecognised must be an array of strings"))
+        throw(SpecificationInputError("unrecognised must be an array of strings"))
     j["multiplicity_free"] isa Bool ||
-        throw(ArgumentError("multiplicity_free must be a boolean"))
+        throw(SpecificationInputError("multiplicity_free must be a boolean"))
     multiplicity_free = j["multiplicity_free"]
     multiplicity_free && any(n > 1 for n in values(Nd)) &&
-        throw(ArgumentError(
+        throw(SpecificationInputError(
             "multiplicity_free=true contradicts a fusion coefficient greater than one"))
     return j, labels, unit, Nd, Vector{String}(raw_unrecognised), multiplicity_free
 end
 
-function _load_spec_envelope(path)
+function _load_spec_envelope(path; document = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
-        _load_common(path, "spec@v1")
+        _load_common(
+            path, "spec@v1";
+            document = document)
     F = Dict{NTuple{6,String},QQBarFieldElem}()
     for (k, x) in j["F"]
         p = split(k, "|")
-        length(p) == 6 || throw(ArgumentError("F-symbol key $k does not have 6 segments"))
+        length(p) == 6 || throw(SpecificationInputError("F-symbol key $k does not have 6 segments"))
         all(a -> a in labels, p) ||
-            throw(ArgumentError("F-symbol key $k contains a label outside the basis"))
+            throw(SpecificationInputError("F-symbol key $k contains a label outside the basis"))
         key = NTuple{6,String}(p)
-        haskey(F, key) && throw(ArgumentError("duplicate logical F-symbol key $k"))
+        haskey(F, key) && throw(SpecificationInputError("duplicate logical F-symbol key $k"))
         F[key] = rebuild(x)
     end
     R = Dict{NTuple{3,String},QQBarFieldElem}()
     for (k, x) in j["R"]
         p = split(k, "|")
-        length(p) == 3 || throw(ArgumentError("R-symbol key $k does not have 3 segments"))
+        length(p) == 3 || throw(SpecificationInputError("R-symbol key $k does not have 3 segments"))
         all(a -> a in labels, p) ||
-            throw(ArgumentError("R-symbol key $k contains a label outside the basis"))
+            throw(SpecificationInputError("R-symbol key $k contains a label outside the basis"))
         key = NTuple{3,String}(p)
-        haskey(R, key) && throw(ArgumentError("duplicate logical R-symbol key $k"))
+        haskey(R, key) && throw(SpecificationInputError("duplicate logical R-symbol key $k"))
         R[key] = rebuild(x)
     end
     return (data = (labels, unit, Nd, F, R),
@@ -147,16 +333,104 @@ function _load_spec_envelope(path)
             multiplicity_free = multiplicity_free)
 end
 
-load_spec(path) = _load_spec_envelope(path).data
+function _load_spec_v3_scalar_envelope(path; document = nothing)
+    j, labels, unit, Nd, unrecognised, multiplicity_free =
+        _load_common(
+            path, "spec@v3";
+            expected_fields = SPEC_V3_FIELDS,
+            document = document)
+    j["indexing"] == "scalar@v1" ||
+        throw(SpecificationInputError(
+            "scalar checker requires spec@v3 indexing=scalar@v1"))
+    multiplicity_free ||
+        throw(SpecificationInputError(
+            "spec@v3 scalar indexing requires multiplicity_free=true"))
+    any(n > 1 for n in values(Nd)) &&
+        throw(SpecificationInputError(
+            "spec@v3 scalar indexing cannot carry fusion multiplicity N>1"))
+    F = Dict{NTuple{6,String},QQBarFieldElem}()
+    for (k, x) in j["F"]
+        p = split(k, "|")
+        length(p) == 6 ||
+            throw(SpecificationInputError(
+                "F-symbol key $k does not have 6 segments"))
+        all(a -> a in labels, p) ||
+            throw(SpecificationInputError(
+                "F-symbol key $k contains a label outside the basis"))
+        key = NTuple{6,String}(p)
+        haskey(F, key) &&
+            throw(SpecificationInputError(
+                "duplicate logical F-symbol key $k"))
+        F[key] = rebuild_exact(x)
+    end
+    R = Dict{NTuple{3,String},QQBarFieldElem}()
+    for (k, x) in j["R"]
+        p = split(k, "|")
+        length(p) == 3 ||
+            throw(SpecificationInputError(
+                "R-symbol key $k does not have 3 segments"))
+        all(a -> a in labels, p) ||
+            throw(SpecificationInputError(
+                "R-symbol key $k contains a label outside the basis"))
+        key = NTuple{3,String}(p)
+        haskey(R, key) &&
+            throw(SpecificationInputError(
+                "duplicate logical R-symbol key $k"))
+        R[key] = rebuild_exact(x)
+    end
+    (
+        data = (labels, unit, Nd, F, R),
+        unrecognised = unrecognised,
+        multiplicity_free = multiplicity_free)
+end
+
+function _spec_schema(doc)
+    schema = get(doc, "schema", nothing)
+    schema isa String ||
+        throw(SpecificationInputError(
+            "exact specification has no string schema"))
+    schema
+end
+
+function _load_scalar_spec_envelope(path)
+    document = load_spec_document(path)
+    schema = _spec_schema(document)
+    schema == "spec@v1" &&
+        return _load_spec_envelope(
+            path; document = document)
+    schema == "spec@v3" &&
+        return _load_spec_v3_scalar_envelope(
+            path; document = document)
+    throw(SpecificationInputError(
+        "scalar checker supports spec@v1 and scalar spec@v3"))
+end
+
+load_spec(path) = _load_scalar_spec_envelope(path).data
 
 function _safe_load(loader, path)
     try
         return loader(path), nothing
     catch e
+        # User cancellation and process-level memory exhaustion belong to the
+        # operational supervisor. Do not convert either into a verifier row.
+        (e isa InterruptException || e isa OutOfMemoryError) &&
+            rethrow()
         # Verdict detail is persisted by the batch drivers. Keep the useful
         # validation message, but never leak a machine-local absolute path.
         msg = replace(sprint(showerror, e), path => basename(path))
-        return nothing, (:INPUT_INVALID, "invalid exact specification: " * msg)
+        e isa VerifierCapabilityError &&
+            return nothing, (
+                :UNRESOLVED,
+                "exact-verifier capability boundary: " * msg)
+        (e isa SpecificationInputError ||
+         e isa Exact.ExactInputError) &&
+            return nothing, (
+                :INPUT_INVALID,
+                "invalid exact specification: " * msg)
+        return nothing, (
+            :UNRESOLVED,
+            "exact-verifier implementation failure (" *
+            String(nameof(typeof(e))) * "): " * msg)
     end
 end
 
@@ -248,53 +522,57 @@ end
 # checker (the embedding regression in jl/v2_checker_test.jl locks this).
 
 function load_spec_v2(path)
-    _load_spec_v2_envelope(path).data
+    _load_matrix_spec_envelope(path).data
 end
 
 function _canonical_index(s, key)
     occursin(r"^[1-9][0-9]*$", s) ||
-        throw(ArgumentError(
+        throw(SpecificationInputError(
             "multiplicity index '$s' in key $key is not a canonical positive decimal integer"))
     v = tryparse(Int, s)
     v === nothing &&
-        throw(ArgumentError("multiplicity index '$s' in key $key is outside the addressable range"))
+        throw(SpecificationInputError("multiplicity index '$s' in key $key is outside the addressable range"))
     v
 end
 
-function _load_spec_v2_envelope(path)
+function _load_spec_v2_envelope(path; document = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
-        _load_common(path, "spec@v2")
+        _load_common(
+            path, "spec@v2";
+            document = document)
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{NTuple{6,String},Dict{NTuple{4,Int},QQBarFieldElem}}()
     for (k, x) in j["F"]
         p = split(k, "|")
-        length(p) == 10 || throw(ArgumentError("F-symbol key $k does not have 10 segments"))
+        length(p) == 10 || throw(SpecificationInputError("F-symbol key $k does not have 10 segments"))
         all(a -> a in labels, p[1:6]) ||
-            throw(ArgumentError("F-symbol key $k contains a label outside the basis"))
+            throw(SpecificationInputError("F-symbol key $k contains a label outside the basis"))
         a, b, c, d, e, f = p[1:6]
         idx = NTuple{4,Int}(_canonical_index(s, k) for s in p[7:10])
         al, be, ga, de = idx
         (al <= Nv(a, b, e) && be <= Nv(e, c, d) &&
          ga <= Nv(b, c, f) && de <= Nv(a, f, d)) ||
-            throw(ArgumentError("F-symbol key $k has an out-of-range multiplicity index"))
+            throw(SpecificationInputError("F-symbol key $k has an out-of-range multiplicity index"))
         block = get!(FM, NTuple{6,String}(p[1:6]),
                      Dict{NTuple{4,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(ArgumentError("duplicate logical F-symbol key $k"))
+        haskey(block, idx) && throw(SpecificationInputError("duplicate logical F-symbol key $k"))
         block[idx] = rebuild(x)
     end
     RM = Dict{NTuple{3,String},Dict{NTuple{2,Int},QQBarFieldElem}}()
     for (k, x) in j["R"]
         p = split(k, "|")
-        length(p) == 5 || throw(ArgumentError("R-symbol key $k does not have 5 segments"))
+        length(p) == 5 || throw(SpecificationInputError("R-symbol key $k does not have 5 segments"))
         all(a -> a in labels, p[1:3]) ||
-            throw(ArgumentError("R-symbol key $k contains a label outside the basis"))
+            throw(SpecificationInputError("R-symbol key $k contains a label outside the basis"))
         a, b, c = p[1:3]
         idx = NTuple{2,Int}(_canonical_index(s, k) for s in p[4:5])
-        all(v -> v <= Nv(a, b, c), idx) ||
-            throw(ArgumentError("R-symbol key $k has an out-of-range multiplicity index"))
+        row, col = idx
+        (row <= Nv(a, b, c) && col <= Nv(b, a, c)) ||
+            throw(SpecificationInputError(
+                "R-symbol key $k has an out-of-range source-row or target-column index"))
         block = get!(RM, NTuple{3,String}(p[1:3]),
                      Dict{NTuple{2,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(ArgumentError("duplicate logical R-symbol key $k"))
+        haskey(block, idx) && throw(SpecificationInputError("duplicate logical R-symbol key $k"))
         block[idx] = rebuild(x)
     end
     return (data = (labels, unit, Nd, FM, RM),
@@ -302,10 +580,96 @@ function _load_spec_v2_envelope(path)
             multiplicity_free = multiplicity_free)
 end
 
-function _v1_metadata_gate(envelope)
+function _load_spec_v3_matrix_envelope(path; document = nothing)
+    j, labels, unit, Nd, unrecognised, multiplicity_free =
+        _load_common(
+            path, "spec@v3";
+            expected_fields = SPEC_V3_FIELDS,
+            document = document)
+    j["indexing"] == "multiplicity@v2" ||
+        throw(SpecificationInputError(
+            "matrix checker requires spec@v3 indexing=multiplicity@v2"))
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    FM = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (k, x) in j["F"]
+        p = split(k, "|")
+        length(p) == 10 ||
+            throw(SpecificationInputError(
+                "F-symbol key $k does not have 10 segments"))
+        all(a -> a in labels, p[1:6]) ||
+            throw(SpecificationInputError(
+                "F-symbol key $k contains a label outside the basis"))
+        a, b, c, d, e, f = p[1:6]
+        idx = NTuple{4,Int}(
+            _canonical_index(s, k)
+            for s in p[7:10])
+        al, be, ga, de = idx
+        (al <= Nv(a, b, e) &&
+         be <= Nv(e, c, d) &&
+         ga <= Nv(b, c, f) &&
+         de <= Nv(a, f, d)) ||
+            throw(SpecificationInputError(
+                "F-symbol key $k has an out-of-range multiplicity index"))
+        block = get!(
+            FM, NTuple{6,String}(p[1:6]),
+            Dict{NTuple{4,Int},QQBarFieldElem}())
+        haskey(block, idx) &&
+            throw(SpecificationInputError(
+                "duplicate logical F-symbol key $k"))
+        block[idx] = rebuild_exact(x)
+    end
+    RM = Dict{
+        NTuple{3,String},
+        Dict{NTuple{2,Int},QQBarFieldElem}}()
+    for (k, x) in j["R"]
+        p = split(k, "|")
+        length(p) == 5 ||
+            throw(SpecificationInputError(
+                "R-symbol key $k does not have 5 segments"))
+        all(a -> a in labels, p[1:3]) ||
+            throw(SpecificationInputError(
+                "R-symbol key $k contains a label outside the basis"))
+        a, b, c = p[1:3]
+        idx = NTuple{2,Int}(
+            _canonical_index(s, k)
+            for s in p[4:5])
+        row, col = idx
+        (row <= Nv(a, b, c) && col <= Nv(b, a, c)) ||
+            throw(SpecificationInputError(
+                "R-symbol key $k has an out-of-range source-row or target-column index"))
+        block = get!(
+            RM, NTuple{3,String}(p[1:3]),
+            Dict{NTuple{2,Int},QQBarFieldElem}())
+        haskey(block, idx) &&
+            throw(SpecificationInputError(
+                "duplicate logical R-symbol key $k"))
+        block[idx] = rebuild_exact(x)
+    end
+    (
+        data = (labels, unit, Nd, FM, RM),
+        unrecognised = unrecognised,
+        multiplicity_free = multiplicity_free)
+end
+
+function _load_matrix_spec_envelope(path)
+    document = load_spec_document(path)
+    schema = _spec_schema(document)
+    schema == "spec@v2" &&
+        return _load_spec_v2_envelope(
+            path; document = document)
+    schema == "spec@v3" &&
+        return _load_spec_v3_matrix_envelope(
+            path; document = document)
+    throw(SpecificationInputError(
+        "matrix checker supports spec@v2 and multiplicity spec@v3"))
+end
+
+function _scalar_metadata_gate(envelope)
     envelope.multiplicity_free ||
         return (:UNSUPPORTED,
-                "spec@v1 declares matrix-valued/non-scalar data; use the spec@v2 profile")
+                "scalar specification declares matrix-valued/non-scalar data")
     isempty(envelope.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(envelope.unrecognised)) unrecognised symbols")
@@ -313,7 +677,8 @@ function _v1_metadata_gate(envelope)
 end
 
 function verify_fusion_category_v2(path)
-    loaded, input_error = _safe_load(_load_spec_v2_envelope, path)
+    loaded, input_error =
+        _safe_load(_load_matrix_spec_envelope, path)
     input_error === nothing || return input_error
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
@@ -431,15 +796,16 @@ function verify_fusion_category_v2(path)
 end
 
 function verify_fusion_category(path)
-    loaded, input_error = _safe_load(_load_spec_envelope, path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
     input_error === nothing || return input_error
-    metadata_error = _v1_metadata_gate(loaded)
+    metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, _ = loaded.data
     br = verify_based_ring(labels, unit, Nd)           # the ladder: rung 0 before the pentagon rung
     br[1] == :PROVED || return br
     any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED, "scalar spec@v1 checker does not support fusion multiplicity N>1")
+        return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
     # The compact table omits convention-fixed unit-leg and forbidden entries.
@@ -551,6 +917,2110 @@ function verify_braided(path)
     return (:PROVED, "both hexagon equations hold")
 end
 
+"""Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
+
+The F convention is
+
+    L_(e,alpha,beta) =
+        sum_(f,gamma,delta) F[(e,alpha,beta),(f,gamma,delta)]
+                               Rtree_(f,gamma,delta),
+
+and the source-row/target-column braiding convention is
+
+    T^{ab}_alpha =
+        sum_beta R^{ab}_c[alpha,beta] T^{ba}_beta compose flip_(a,b).
+
+Consequently a vertex-basis change gives
+`F' = U_left F U_right^-1` and `R' = U_ab R U_ba^-1`.
+The two block equations below reduce entry-for-entry to `verify_braided` when
+every fusion multiplicity is one.
+"""
+function verify_braided_v2(path)
+    pentagon = verify_fusion_category_v2(path)
+    pentagon[1] == :PROVED || return pentagon
+
+    loaded, input_error =
+        _safe_load(_load_matrix_spec_envelope, path)
+    input_error === nothing || return input_error
+    labels, unit, Nd, FM, RM = loaded.data
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    Z = QQb(0)
+    O = QQb(1)
+
+    for a in labels, b in labels, c in labels
+        Nv(a, b, c) == Nv(b, a, c) ||
+            return (
+                :DISPROVED,
+                "braided commutativity: N[$a,$b,$c]=" *
+                "$(Nv(a,b,c)) != N[$b,$a,$c]=$(Nv(b,a,c))")
+    end
+
+    # Convention-fixed unit blocks may be omitted. If supplied, every entry
+    # must equal the exact canonical identity rather than being ignored.
+    for ((a, b, c), block) in RM
+        for ((row, col), value) in block
+            expected =
+                (a == unit || b == unit) ?
+                (row == col ? O : Z) : nothing
+            expected === nothing && continue
+            value == expected ||
+                return (
+                    :INPUT_INVALID,
+                    "redundant R-symbol $a|$b|$c|$row|$col " *
+                    "contradicts its canonical value")
+        end
+    end
+
+    Rblocks = Dict{NTuple{3,String},Any}()
+    Rinvblocks = Dict{NTuple{3,String},Any}()
+    for a in labels, b in labels, c in labels
+        n = Nv(a, b, c)
+        n == 0 && continue
+        block = if a == unit || b == unit
+            identity_matrix(QQBAR, n)
+        else
+            raw = get(RM, (a, b, c), nothing)
+            raw === nothing &&
+                return (
+                    :INPUT_INCOMPLETE,
+                    "missing R block ($a|$b|$c)")
+            for row in 1:n, col in 1:n
+                haskey(raw, (row, col)) ||
+                    return (
+                        :INPUT_INCOMPLETE,
+                        "missing R entry ($a|$b|$c|$row|$col)")
+            end
+            matrix(
+                QQBAR,
+                [raw[(row, col)]
+                 for row in 1:n, col in 1:n])
+        end
+        iszero(det(block)) &&
+            return (
+                :DISPROVED,
+                "degenerate R block ($a|$b|$c)")
+        Rblocks[(a, b, c)] = block
+        Rinvblocks[(a, b, c)] = inv(block)
+    end
+    Rblock(a, b, c) = Rblocks[(a, b, c)]
+    Rinvblock(a, b, c) = Rinvblocks[(a, b, c)]
+
+    allowed(a, b, c, d, e, f) =
+        Nv(a, b, e) > 0 &&
+        Nv(e, c, d) > 0 &&
+        Nv(b, c, f) > 0 &&
+        Nv(a, f, d) > 0
+    function Fentry(a, b, c, d, e, f, al, be, ga, de)
+        allowed(a, b, c, d, e, f) || return Z
+        a == unit &&
+            return (e == b && f == d && be == ga) ? O : Z
+        b == unit &&
+            return (e == a && f == c && be == de) ? O : Z
+        c == unit &&
+            return (e == d && f == b && al == de) ? O : Z
+        get(
+            get(
+                FM, (a, b, c, d, e, f),
+                Dict{NTuple{4,Int},QQBarFieldElem}()),
+            (al, be, ga, de), Z)
+    end
+    left_paths(a, b, c, d) = [
+        (e, al, be)
+        for e in labels
+        for al in 1:Nv(a, b, e)
+        for be in 1:Nv(e, c, d)]
+    right_paths(a, b, c, d) = [
+        (f, ga, de)
+        for f in labels
+        for ga in 1:Nv(b, c, f)
+        for de in 1:Nv(a, f, d)]
+    function Fblock(a, b, c, d, rows, cols)
+        matrix(
+            QQBAR,
+            [Fentry(
+                 a, b, c, d,
+                 row[1], col[1],
+                 row[2], row[3],
+                 col[2], col[3])
+             for row in rows, col in cols])
+    end
+
+    # A channel operator acting on the first multiplicity coordinate of each
+    # path, with the second (outer) coordinate held fixed.
+    function inner_channel_map(from, to, operator)
+        matrix(
+            QQBAR,
+            [fr[1] == dest[1] && fr[3] == dest[3] ?
+                 operator(fr[1])[fr[2], dest[2]] : Z
+             for fr in from, dest in to])
+    end
+    # The middle leg of the hexagon holds the first coordinate fixed and acts
+    # on the second multiplicity coordinate.
+    function outer_channel_map(from, to, operator)
+        matrix(
+            QQBAR,
+            [fr[1] == dest[1] && fr[2] == dest[2] ?
+                 operator(fr[1])[fr[3], dest[3]] : Z
+             for fr in from, dest in to])
+    end
+    function first_difference(lhs, rhs)
+        for row in 1:nrows(lhs), col in 1:ncols(lhs)
+            iszero(lhs[row, col] - rhs[row, col]) ||
+                return (row, col)
+        end
+        nothing
+    end
+
+    checked = 0
+    for a in labels, b in labels, c in labels, d in labels
+        # Both equations are matrices from the ((c a) b) path basis to the
+        # (a (b c)) path basis.
+        initial = left_paths(c, a, b, d)
+        isempty(initial) && continue
+        ac_rows = left_paths(a, c, b, d)
+        ac_cols = right_paths(a, c, b, d)
+        final = right_paths(a, b, c, d)
+        cab_cols = right_paths(c, a, b, d)
+        abc_rows = left_paths(a, b, c, d)
+        (
+            length(initial) == length(ac_rows) &&
+            length(ac_cols) == length(final) &&
+            length(cab_cols) == length(abc_rows)
+        ) || return (
+            :DISPROVED,
+            "matrix hexagon path-space dimensions disagree for " *
+            "($a,$b,$c,$d)")
+
+        F_acb = Fblock(a, c, b, d, ac_rows, ac_cols)
+        F_cab = Fblock(c, a, b, d, initial, cab_cols)
+        F_abc = Fblock(a, b, c, d, abc_rows, final)
+
+        lhs = inner_channel_map(
+                  initial, ac_rows,
+                  e -> Rblock(c, a, e)) *
+              F_acb *
+              inner_channel_map(
+                  ac_cols, final,
+                  g -> Rblock(c, b, g))
+        rhs = F_cab *
+              outer_channel_map(
+                  cab_cols, abc_rows,
+                  f -> Rblock(c, f, d)) *
+              F_abc
+        mismatch = first_difference(lhs, rhs)
+        mismatch === nothing ||
+            return (
+                :DISPROVED,
+                "matrix hexR ($a,$b,$c,$d) entry " *
+                "($(mismatch[1]),$(mismatch[2]))")
+
+        lhs_inv = inner_channel_map(
+                      initial, ac_rows,
+                      e -> Rinvblock(a, c, e)) *
+                  F_acb *
+                  inner_channel_map(
+                      ac_cols, final,
+                      g -> Rinvblock(b, c, g))
+        rhs_inv = F_cab *
+                  outer_channel_map(
+                      cab_cols, abc_rows,
+                      f -> Rinvblock(f, c, d)) *
+                  F_abc
+        mismatch = first_difference(lhs_inv, rhs_inv)
+        mismatch === nothing ||
+            return (
+                :DISPROVED,
+                "matrix hexRinv ($a,$b,$c,$d) entry " *
+                "($(mismatch[1]),$(mismatch[2]))")
+        checked += 1
+    end
+    (
+        :PROVED,
+        "both matrix hexagon equations hold on $checked path-space blocks")
+end
+
+# ---- Exact pivotal/spherical refinement predicates (proposal implementation).
+#
+# Bartlett's pairing-convention formula expresses T^i_{jk}, up to the
+# irrelevant yanking conjugation, as the product of pivotal indicators and
+# the three-apex-associator monodromy in a fair duality basis.  Scalarity and
+# the scalar value are invariant under that conjugation, which is exactly what
+# the pivotal-structure equation needs.  As with the balancing checker below,
+# this predicate is relative to supplied exact F data and must be bound to a
+# separately PROVED fusion-parent artifact before product admission.
+
+function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
+    br = verify_based_ring(labels, unit, Nd)
+    br[1] == :PROVED || return br
+
+    if gamma !== nothing
+        gamma isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "pivotal/shape: gamma must be a label-indexed dictionary")
+        Set(keys(gamma)) == Set(labels) ||
+            return (:INPUT_INVALID,
+                    "pivotal/shape: gamma must contain exactly one value for every simple label")
+        all(v -> v isa QQBarFieldElem, values(gamma)) ||
+            return (:INPUT_INVALID,
+                    "pivotal/exactness: every gamma value must be an exact QQBar element")
+        any(iszero(gamma[a]) for a in labels) &&
+            return (:DISPROVED,
+                    "pivotal/automorphism: every simple pivotal scalar must be nonzero")
+        isone(gamma[unit]) ||
+            return (:DISPROVED,
+                    "pivotal/unit: the tensor-unit pivotal scalar is not one")
+    end
+
+    FM isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "pivotal/shape: matrix F data must be a block dictionary")
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    allowed(a, b, c, d, e, f) =
+        Nv(a, b, e) > 0 && Nv(e, c, d) > 0 &&
+        Nv(b, c, f) > 0 && Nv(a, f, d) > 0
+
+    for (key, block) in FM
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_shape: every F-block key must be a six-tuple of string labels")
+        a, b, c, d, e, f = key
+        all(x -> x in labels, key) ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_index_closure: F[$(join(key, ','))] uses a label outside the basis")
+        allowed(a, b, c, d, e, f) ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_support: F[$(join(key, ','))] is supplied on a forbidden block")
+        block isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_shape: F[$(join(key, ','))] must be an entry dictionary")
+        for (idx, value) in block
+            (idx isa Tuple && length(idx) == 4 &&
+             all(i -> i isa Integer && !(i isa Bool), idx)) ||
+                return (:INPUT_INVALID,
+                        "pivotal/F_shape: every F entry index must be an integer four-tuple")
+            al, be, ga, de = idx
+            (1 <= al <= Nv(a, b, e) &&
+             1 <= be <= Nv(e, c, d) &&
+             1 <= ga <= Nv(b, c, f) &&
+             1 <= de <= Nv(a, f, d)) ||
+                return (:INPUT_INVALID,
+                        "pivotal/F_bounds: F[$(join(key, ','))][$al,$be,$ga,$de] is out of range")
+            value isa QQBarFieldElem ||
+                return (:INPUT_INVALID,
+                        "pivotal/exactness: every F entry must be an exact QQBar element")
+            expected =
+                a == unit ?
+                    ((e == b && f == d && be == ga) ? QQb(1) : QQb(0)) :
+                b == unit ?
+                    ((e == a && f == c && be == de) ? QQb(1) : QQb(0)) :
+                c == unit ?
+                    ((e == d && f == b && al == de) ? QQb(1) : QQb(0)) :
+                nothing
+            expected === nothing && continue
+            value == expected ||
+                return (:INPUT_INVALID,
+                        "pivotal/F_unit: redundant unit-leg F entry contradicts the canonical identity")
+        end
+    end
+
+    function fentry(a, b, c, d, e, f, al, be, ga, de)
+        allowed(a, b, c, d, e, f) || return QQb(0)
+        a == unit &&
+            return (e == b && f == d && be == ga) ? QQb(1) : QQb(0)
+        b == unit &&
+            return (e == a && f == c && be == de) ? QQb(1) : QQb(0)
+        c == unit &&
+            return (e == d && f == b && al == de) ? QQb(1) : QQb(0)
+        block = get(FM, (a, b, c, d, e, f), nothing)
+        block === nothing && return nothing
+        get(block, (al, be, ga, de), nothing)
+    end
+
+    dual = Dict(
+        a => only([b for b in labels if Nv(a, b, unit) == 1])
+        for a in labels)
+
+    # In the current skeletal convention the associator bubble
+    # F^{a,a*,a}_a[1,1;1,1] is Bartlett's a_a.  Its product with the dual
+    # bubble is the inverse paired dimension.  This reconstructs the canonical
+    # positive root choice without assuming pseudo-unitarity.
+    bubble = Dict{String,QQBarFieldElem}()
+    for a in labels
+        value = fentry(
+            a, dual[a], a, a, unit, unit, 1, 1, 1, 1)
+        value === nothing &&
+            return (:INPUT_INCOMPLETE,
+                    "pivotal/F_complete: missing duality bubble for $a")
+        iszero(value) &&
+            return (:DISPROVED,
+                    "pivotal/rigidity: zero duality bubble for $a")
+        bubble[a] = value
+    end
+    paired_dimension = Dict(
+        a => QQb(1) / (bubble[a] * bubble[dual[a]])
+        for a in labels)
+    all(isreal(paired_dimension[a]) && paired_dimension[a] > 0
+        for a in labels) ||
+        return (:UNRESOLVED,
+                "pivotal/pairing_convention: reconstructed paired dimensions are not positive real")
+    fusion_dimension = Dict(
+        a => sqrt(paired_dimension[a]) for a in labels)
+
+    # Re-gauge only the one-dimensional duality vertices
+    # eta_a : 1 -> a* tensor a.  For each non-self-dual pair, choose the
+    # exact ratio that makes both fair-basis associator coefficients +1/d_a.
+    # Self-dual coefficients cannot be changed this way; their signs are the
+    # pivotal indicators.
+    eta_scale = Dict(a => QQb(1) for a in labels)
+    seen = Set{String}()
+    for a in labels
+        a in seen && continue
+        b = dual[a]
+        push!(seen, a); push!(seen, b)
+        a == b && continue
+        eta_scale[b] = QQb(1) / (fusion_dimension[a] * bubble[a])
+    end
+    vertex_scale(a, b, c) =
+        c == unit && a == dual[b] ? eta_scale[b] : QQb(1)
+    fair_value(a, b, c, d, e, f, al, be, ga, de) = begin
+        value = fentry(a, b, c, d, e, f, al, be, ga, de)
+        value === nothing && return nothing
+        value *
+        vertex_scale(a, b, e) * vertex_scale(e, c, d) /
+        (vertex_scale(b, c, f) * vertex_scale(a, f, d))
+    end
+    fair_bubble = Dict(
+        a => fair_value(
+            a, dual[a], a, a, unit, unit, 1, 1, 1, 1)
+        for a in labels)
+    all(v -> v !== nothing, values(fair_bubble)) ||
+        return (:INPUT_INCOMPLETE,
+                "pivotal/F_complete: fair-basis duality bubble is missing")
+    for a in labels
+        fair_bubble[a] == fair_bubble[dual[a]] ||
+            return (:UNRESOLVED,
+                    "pivotal/fair_basis: dual associator coefficients did not agree")
+        if a != dual[a]
+            (isreal(fair_bubble[a]) && fair_bubble[a] > 0 &&
+             fair_bubble[a] * fusion_dimension[a] == 1) ||
+                return (:UNRESOLVED,
+                        "pivotal/fair_basis: non-self-dual coefficient is not the positive reciprocal fusion dimension")
+        end
+    end
+
+    pivotal_indicator = Dict{String,Int}()
+    for a in labels
+        if a != dual[a]
+            pivotal_indicator[a] = 1
+            continue
+        end
+        sign_value = fair_bubble[a] * fusion_dimension[a]
+        if sign_value == 1
+            pivotal_indicator[a] = 1
+        elseif sign_value == -1
+            pivotal_indicator[a] = -1
+        else
+            return (:UNRESOLVED,
+                    "pivotal/indicator: self-dual fair-basis coefficient is not an exact sign")
+        end
+    end
+
+    missing_apex = Ref("")
+    function apex(i, j, k)
+        nsource = Nv(j, k, dual[i])
+        ntarget = Nv(i, j, dual[k])
+        nsource == ntarget ||
+            return nothing
+        values = QQBarFieldElem[]
+        sizehint!(values, ntarget * nsource)
+        for beta in 1:ntarget, alpha in 1:nsource
+            value = fair_value(
+                i, j, k, unit, dual[k], dual[i],
+                beta, 1, alpha, 1)
+            if value === nothing
+                missing_apex[] =
+                    "($i|$j|$k|$(dual[k])|$(dual[i])|$beta|$alpha)"
+                return nothing
+            end
+            push!(values, value)
+        end
+        matrix(QQBAR, ntarget, nsource, values)
+    end
+
+    operator_scalar = Dict{
+        Tuple{String,String,String},QQBarFieldElem}()
+    for j in labels, k in labels, i in labels
+        n = Nv(j, k, i)
+        n == 0 && continue
+        # A_{i*,j,k} = S_{j,k,i*} S_{k,i*,j} S_{i*,j,k}.
+        S1 = apex(dual[i], j, k)
+        S2 = apex(k, dual[i], j)
+        S3 = apex(j, k, dual[i])
+        if S1 === nothing || S2 === nothing || S3 === nothing
+            if isempty(missing_apex[])
+                return (:UNRESOLVED,
+                        "pivotal/apex: incompatible apex-associator dimensions")
+            else
+                return (:INPUT_INCOMPLETE,
+                        "pivotal/F_complete: missing apex associator " *
+                        missing_apex[])
+            end
+        end
+        A = S3 * S2 * S1
+        sign = pivotal_indicator[i] *
+               pivotal_indicator[j] *
+               pivotal_indicator[k]
+        Tconjugate = sign * A
+        Iblock = identity_matrix(QQBAR, n)
+        Tconjugate * Tconjugate == Iblock ||
+            return (:UNRESOLVED,
+                    "pivotal/operator_reconstruction: reconstructed block is not an involution on channel ($j|$k|$i)")
+        scalar = Tconjugate[1, 1]
+        Tconjugate == scalar * Iblock ||
+            return (:DISPROVED,
+                    "pivotal/coherence: canonical pivotal operator is nonscalar on channel ($j|$k|$i)")
+        if gamma !== nothing
+            gamma[j] * gamma[k] == gamma[i] * scalar ||
+                return (:DISPROVED,
+                        "pivotal/coherence: pivotal scalar equation fails on channel ($j|$k|$i)")
+        end
+        operator_scalar[(j, k, i)] = scalar
+    end
+
+    gamma === nothing &&
+        return (
+            :PROVED,
+            "all canonical pivotal-operator blocks were reconstructed exactly",
+            Dict{String,Any}(
+                "fusion_dimensions" => fusion_dimension,
+                "fair_duality_bubbles" => fair_bubble,
+                "duality_vertex_fair_gauge" => eta_scale,
+                "pivotal_indicators" => pivotal_indicator,
+                "pivotal_operator_scalars" => operator_scalar))
+
+    quantum_dimension = Dict(
+        a => gamma[a] * fusion_dimension[a] for a in labels)
+    spherical = all(
+        quantum_dimension[a] == quantum_dimension[dual[a]]
+        for a in labels)
+    spherical_sign_test = all(
+        gamma[a] == 1 || gamma[a] == -1 for a in labels)
+    spherical == spherical_sign_test ||
+        return (:UNRESOLVED,
+                "pivotal/spherical_crosscheck: trace and exact-sign criteria disagree")
+    return (
+        :PROVED,
+        spherical ?
+            "all pivotal equations and spherical trace equalities hold" :
+            "all pivotal equations hold; left/right simple traces are not equal",
+        Dict{String,Any}(
+            "pivotal" => true,
+            "spherical" => spherical,
+            "fusion_dimensions" => fusion_dimension,
+            "fair_duality_bubbles" => fair_bubble,
+            "duality_vertex_fair_gauge" => eta_scale,
+            "quantum_dimensions" => quantum_dimension,
+            "pivotal_indicators" => pivotal_indicator,
+            "pivotal_operator_scalars" => operator_scalar))
+end
+
+"""Verify pivotal/spherical coordinates against matrix-valued exact F data.
+
+This checker reconstructs complete pivotal-operator blocks but does not replace
+the independent parent pentagon, invertibility, or rigidity proof.
+"""
+function verify_pivotal_refinement_v2(labels, unit, Nd, FM, gamma)
+    _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
+end
+
+function _character_rows(
+        labels, unit, channel_scalars;
+        kind::Symbol)
+    equations = NamedTuple[]
+    for (channel, constant) in sort!(
+            collect(channel_scalars); by = first)
+        a, b, c = channel
+        row = Dict(label => 0 for label in labels)
+        if kind == :pivotal
+            row[a] += 1
+            row[b] += 1
+            row[c] -= 1
+        elseif kind == :balancing
+            row[c] += 1
+            row[a] -= 1
+            row[b] -= 1
+        else
+            error("unsupported refinement character kind")
+        end
+        filter!(pair -> last(pair) != 0, row)
+        push!(
+            equations,
+            (row = row, constant = constant, channel = channel))
+    end
+    push!(
+        equations,
+        (
+            row = Dict(unit => 1),
+            constant = QQb(1),
+            channel = (unit, unit, unit)))
+    equations
+end
+
+function _refinement_character_matrix(labels, equations)
+    labels isa AbstractVector &&
+        !isempty(labels) &&
+        all(a -> a isa String, labels) &&
+        length(Set(labels)) == length(labels) ||
+        return (
+            nothing, nothing,
+            (:INPUT_INVALID,
+             "refinement_character/shape: labels must be unique strings"))
+    equations isa AbstractVector ||
+        return (
+            nothing, nothing,
+            (:INPUT_INVALID,
+             "refinement_character/shape: equations must be an array"))
+    isempty(equations) &&
+        return (
+            nothing, nothing,
+            (:INPUT_INCOMPLETE,
+             "refinement_character/complete: equation list is empty"))
+    label_index = Dict(a => i for (i, a) in enumerate(labels))
+    A = Nemo.zero_matrix(
+        Nemo.ZZ, length(equations), length(labels))
+    constants = QQBarFieldElem[]
+    for (i, equation) in enumerate(equations)
+        hasproperty(equation, :row) &&
+            hasproperty(equation, :constant) ||
+            return (
+                nothing, nothing,
+                (:INPUT_INVALID,
+                 "refinement_character/shape: every equation needs row and constant fields"))
+        row = equation.row
+        row isa AbstractDict ||
+            return (
+                nothing, nothing,
+                (:INPUT_INVALID,
+                 "refinement_character/shape: every character row must be a dictionary"))
+        for (label, exponent) in row
+            label isa String && haskey(label_index, label) ||
+                return (
+                    nothing, nothing,
+                    (:INPUT_INVALID,
+                     "refinement_character/index_closure: row uses an unknown label"))
+            exponent isa Integer && !(exponent isa Bool) ||
+                return (
+                    nothing, nothing,
+                    (:INPUT_INVALID,
+                     "refinement_character/integrality: exponents must be integers"))
+            A[i, label_index[label]] += BigInt(exponent)
+        end
+        equation.constant isa QQBarFieldElem ||
+            return (
+                nothing, nothing,
+                (:INPUT_INVALID,
+                 "refinement_character/exactness: constants must be exact QQBar elements"))
+        iszero(equation.constant) &&
+            return (
+                nothing, nothing,
+                (:INPUT_INVALID,
+                 "refinement_character/torus: character constants must be nonzero"))
+        push!(constants, equation.constant)
+    end
+    A, constants, nothing
+end
+
+function _character_relation_constant(constants, relation)
+    value = QQb(1)
+    for j in eachindex(constants)
+        exponent = BigInt(relation[j])
+        exponent == 0 ||
+            (value *= constants[j]^exponent)
+    end
+    value
+end
+
+"""Independently certify a complete finite list of refinement-character solutions.
+
+The checker never trusts an extractor's Smith transformations. It reconstructs
+the full integer row lattice, verifies a complete left-kernel relation basis,
+computes the Smith lattice index independently, checks every exact nonzero
+assignment against every equation, and compares the distinct assignment count
+with that index. A positive-dimensional system remains `UNRESOLVED`.
+"""
+function verify_refinement_character_solution_list(
+        labels, equations, solutions)
+    A, constants, input_error =
+        _refinement_character_matrix(labels, equations)
+    input_error === nothing || return input_error
+    solutions isa AbstractVector ||
+        return (
+            :INPUT_INVALID,
+            "refinement_character/shape: solutions must be an array")
+
+    rank = Int(Nemo.rank(A))
+    relations = Nemo.kernel(A; side = :left)
+    relations * A ==
+        Nemo.zero_matrix(
+            Nemo.ZZ, Nemo.nrows(relations), Nemo.ncols(A)) ||
+        return (
+            :UNRESOLVED,
+            "refinement_character/replay: integer relation basis failed its kernel identity")
+    Nemo.nrows(relations) == Nemo.nrows(A) - rank ||
+        return (
+            :UNRESOLVED,
+            "refinement_character/replay: integer relation basis is incomplete")
+    consistent = true
+    for i in 1:Nemo.nrows(relations)
+        relation = [
+            BigInt(relations[i, j])
+            for j in 1:length(constants)]
+        if _character_relation_constant(constants, relation) != 1
+            consistent = false
+            break
+        end
+    end
+
+    if !consistent
+        isempty(solutions) ||
+            return (
+                :DISPROVED,
+                "refinement_character/count: inconsistent character relations have supplied solutions")
+        return (
+            :PROVED,
+            "complete exact character relation proves the refinement set empty",
+            Dict{String,Any}(
+                "dimension" => -1,
+                "distinct_points" => BigInt(0),
+                "relation_consistency" => "violated"))
+    end
+
+    nvariables = length(labels)
+    rank == nvariables ||
+        return (
+            :UNRESOLVED,
+            "refinement_character/dimension: exact character system has positive dimension $(nvariables - rank)")
+    smith = Nemo.snf(A)
+    invariants = [
+        abs(BigInt(smith[i, i]))
+        for i in 1:nvariables]
+    all(>(0), invariants) ||
+        return (
+            :UNRESOLVED,
+            "refinement_character/smith: nonpositive invariant in a full-rank lattice")
+    point_count = prod(invariants; init = BigInt(1))
+
+    exact_tuples = Tuple[]
+    for (solution_index, solution) in enumerate(solutions)
+        solution isa AbstractDict ||
+            return (
+                :INPUT_INVALID,
+                "refinement_character/shape: solution $solution_index is not a dictionary")
+        Set(keys(solution)) == Set(labels) ||
+            return (
+                :INPUT_INVALID,
+                "refinement_character/shape: solution $solution_index does not contain exactly the declared labels")
+        all(v -> v isa QQBarFieldElem, values(solution)) ||
+            return (
+                :INPUT_INVALID,
+                "refinement_character/exactness: solution $solution_index contains a non-QQBar value")
+        any(iszero(solution[a]) for a in labels) &&
+            return (
+                :DISPROVED,
+                "refinement_character/torus: solution $solution_index contains zero")
+        for equation in equations
+            lhs = QQb(1)
+            for (label, exponent) in equation.row
+                lhs *= solution[label]^BigInt(exponent)
+            end
+            lhs == equation.constant ||
+                return (
+                    :DISPROVED,
+                    "refinement_character/equation: solution $solution_index fails an exact character row")
+        end
+        push!(exact_tuples, Tuple(solution[a] for a in labels))
+    end
+    length(Set(exact_tuples)) == length(exact_tuples) ||
+        return (
+            :DISPROVED,
+            "refinement_character/distinctness: duplicate exact assignments were supplied")
+    BigInt(length(solutions)) == point_count ||
+        return (
+            :DISPROVED,
+            "refinement_character/count: supplied $(length(solutions)) distinct assignments but exact Smith index is $point_count")
+    (
+        :PROVED,
+        "every exact refinement assignment verified and the Smith lattice index proves completeness",
+        Dict{String,Any}(
+            "dimension" => 0,
+            "distinct_points" => point_count,
+            "smith_invariants" => invariants,
+            "relation_consistency" => "all_trivial"))
+end
+
+"""Reconstruct the complete pivotal Laurent-character system from matrix F data."""
+function pivotal_character_system_v2(labels, unit, Nd, FM)
+    reconstructed =
+        _verify_pivotal_refinement_blocks(
+            labels, unit, Nd, FM, nothing)
+    reconstructed[1] == :PROVED || return reconstructed
+    equations = _character_rows(
+        labels, unit,
+        reconstructed[3]["pivotal_operator_scalars"];
+        kind = :pivotal)
+    (
+        :PROVED,
+        "complete pivotal Laurent-character system reconstructed",
+        Dict{String,Any}(
+            "labels" => copy(labels),
+            "equations" => equations,
+            "pivotal_indicators" =>
+                reconstructed[3]["pivotal_indicators"],
+            "fusion_dimensions" =>
+                reconstructed[3]["fusion_dimensions"]))
+end
+
+"""Scalar multiplicity-free wrapper for `verify_pivotal_refinement_v2`."""
+function verify_pivotal_refinement(labels, unit, Nd, Ftab, gamma)
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED,
+                "scalar pivotal checker does not support fusion multiplicity N>1")
+    Ftab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "pivotal/shape: scalar F data must be a dictionary")
+    FM = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (key, value) in Ftab
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_shape: every scalar F key must be a six-tuple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "pivotal/exactness: every scalar F value must be an exact QQBar element")
+        FM[key] = Dict((1, 1, 1, 1) => value)
+    end
+    _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
+end
+
+"""Scalar multiplicity-free pivotal Laurent-character reconstruction."""
+function pivotal_character_system(labels, unit, Nd, Ftab)
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED,
+                "scalar pivotal system does not support fusion multiplicity N>1")
+    Ftab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "pivotal/shape: scalar F data must be a dictionary")
+    FM = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (key, value) in Ftab
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "pivotal/F_shape: every scalar F key must be a six-tuple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "pivotal/exactness: every scalar F value must be an exact QQBar element")
+        FM[key] = Dict((1, 1, 1, 1) => value)
+    end
+    pivotal_character_system_v2(labels, unit, Nd, FM)
+end
+
+# ---- Exact balancing/ribbon refinement predicates (proposal implementation).
+#
+# These functions verify refinement coordinates RELATIVE TO supplied exact
+# based-ring and R data.  They do not verify F or the hexagons and therefore
+# cannot by themselves promote an unverified proposal to a braided parent.
+# A product caller must bind their result to a separately PROVED braided-parent
+# artifact.  Keeping that boundary explicit prevents a cheap refinement check
+# from silently replacing the full parent checker.
+
+function _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+    br = verify_based_ring(labels, unit, Nd)
+    br[1] == :PROVED || return br
+
+    if theta !== nothing
+        theta isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "balancing/shape: theta must be a label-indexed dictionary")
+        Set(keys(theta)) == Set(labels) ||
+            return (:INPUT_INVALID,
+                    "balancing/shape: theta must contain exactly one value for every simple label")
+        all(v -> v isa QQBarFieldElem, values(theta)) ||
+            return (:INPUT_INVALID,
+                    "balancing/exactness: every theta value must be an exact QQBar element")
+        any(iszero(theta[a]) for a in labels) &&
+            return (:DISPROVED,
+                    "balancing/automorphism: every simple twist scalar must be nonzero")
+        isone(theta[unit]) ||
+            return (:DISPROVED,
+                    "balancing/unit: the tensor-unit twist is not one")
+    end
+
+    RM isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "balancing/shape: matrix R data must be a block dictionary")
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    for a in labels, b in labels, c in labels
+        Nv(a, b, c) == Nv(b, a, c) ||
+            return (:DISPROVED,
+                    "balancing/braided_commutativity: N[$a,$b,$c] != N[$b,$a,$c]")
+    end
+
+    # The accepted joint-gauge convention writes the braiding as the basis
+    # expansion
+    #
+    #   c_ab(B_ab) = R^{ab}_c B_ba,
+    #
+    # so the first stored index is the source-basis row and the second is the
+    # target-basis column.  This is the unique matrix lift of
+    # R' = u_ab R u_ba^-1 from equivalence@v1.  On an admitted braided parent
+    # the two dimensions agree, but validating the rectangular orientation
+    # first keeps the contract meaningful even for a rejected proposal.
+    for (key, block) in RM
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "balancing/R_shape: every R-block key must be a triple of string labels")
+        a, b, c = key
+        (a in labels && b in labels && c in labels) ||
+            return (:INPUT_INVALID,
+                    "balancing/R_index_closure: R[$a,$b,$c] uses a label outside the basis")
+        nsource = Nv(a, b, c)
+        ntarget = Nv(b, a, c)
+        nsource > 0 ||
+            return (:INPUT_INVALID,
+                    "balancing/R_support: R[$a,$b,$c] is supplied on a forbidden channel")
+        block isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "balancing/R_shape: R[$a,$b,$c] must be an entry dictionary")
+        for (idx, value) in block
+            (idx isa Tuple && length(idx) == 2 &&
+             all(i -> i isa Integer && !(i isa Bool), idx)) ||
+                return (:INPUT_INVALID,
+                        "balancing/R_shape: every R entry index must be an integer pair")
+            row, col = idx
+            (1 <= row <= nsource && 1 <= col <= ntarget) ||
+                return (:INPUT_INVALID,
+                        "balancing/R_bounds: R[$a,$b,$c][$row,$col] is outside its source-row/target-column block")
+            value isa QQBarFieldElem ||
+                return (:INPUT_INVALID,
+                        "balancing/exactness: every R entry must be an exact QQBar element")
+            if a == unit || b == unit
+                expected = row == col ? QQb(1) : QQb(0)
+                value == expected ||
+                    return (:INPUT_INVALID,
+                            "balancing/R_unit: redundant unit-leg R[$a,$b,$c][$row,$col] contradicts the canonical identity")
+            end
+        end
+    end
+
+    function rblock(a, b, c)
+        nsource = Nv(a, b, c)
+        ntarget = Nv(b, a, c)
+        if a == unit || b == unit
+            return identity_matrix(QQBAR, nsource)
+        end
+        block = get(RM, (a, b, c), nothing)
+        block === nothing && return nothing
+        for row in 1:nsource, col in 1:ntarget
+            haskey(block, (row, col)) || return nothing
+        end
+        matrix(QQBAR, [
+            block[(row, col)]
+            for row in 1:nsource, col in 1:ntarget])
+    end
+
+    monodromy_scalar = Dict{
+        Tuple{String,String,String},QQBarFieldElem}()
+    for a in labels, b in labels, c in labels
+        n = Nv(a, b, c)
+        n == 0 && continue
+        Rab = rblock(a, b, c)
+        Rab === nothing &&
+            return (:INPUT_INCOMPLETE,
+                    "balancing/R_complete: missing R block or entry for ($a|$b|$c)")
+        Rba = rblock(b, a, c)
+        Rba === nothing &&
+            return (:INPUT_INCOMPLETE,
+                    "balancing/R_complete: missing reverse R block or entry for ($b|$a|$c)")
+        iszero(det(Rab)) &&
+            return (:DISPROVED,
+                    "balancing/R_invertibility: R[$a,$b,$c] is singular")
+
+        # On the source basis Hom(c,a tensor b), naturality and the balancing identity are the
+        # complete matrix equation
+        #   theta[c] I = theta[a] theta[b] R^{ab}_c R^{ba}_c.
+        # No trace, determinant, or selected entry is a substitute.
+        B = Rab * Rba
+        Iblock = identity_matrix(QQBAR, n)
+        scalar = B[1, 1]
+        B == scalar * Iblock ||
+            return (:DISPROVED,
+                    "balancing/coherence: double braiding is nonscalar on channel ($a|$b|$c)")
+        if theta !== nothing
+            lhs = theta[c] * Iblock
+            rhs = (theta[a] * theta[b]) * B
+            lhs == rhs ||
+                return (:DISPROVED,
+                        "balancing/coherence: twist equation fails on channel ($a|$b|$c)")
+        end
+        monodromy_scalar[(a, b, c)] = scalar
+    end
+
+    theta === nothing &&
+        return (
+            :PROVED,
+            "all exact double-braiding blocks are scalar",
+            Dict{String,Any}(
+                "monodromy_scalars" => monodromy_scalar))
+
+    dual = Dict(
+        a => only([b for b in labels if Nv(a, b, unit) == 1])
+        for a in labels)
+    ribbon_failures = [
+        a for a in labels if theta[dual[a]] != theta[a]]
+    ribbon = isempty(ribbon_failures)
+    return (
+        :PROVED,
+        ribbon ?
+            "all balancing equations and ribbon duality hold" :
+            "all balancing equations hold; ribbon duality fails",
+        Dict{String,Any}(
+            "balanced" => true,
+            "ribbon" => ribbon,
+            "ribbon_failure_labels" => ribbon_failures))
+end
+
+"""Verify exact matrix-valued balancing data relative to a supplied R table.
+
+`RM[(a,b,c)][(source_row,target_col)]` is the basis-expansion matrix
+of `R^{ab}_c`, fixed by the accepted joint gauge law
+`R' = U_ab R U_ba^-1`.  This checker owns the complete double-braiding
+equation and ribbon duality predicate, but not the parent pentagon or
+hexagons.
+"""
+function verify_balanced_refinement_v2(labels, unit, Nd, RM, theta)
+    _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+end
+
+"""Reconstruct the complete balancing Laurent-character system from matrix R data."""
+function balancing_character_system_v2(labels, unit, Nd, RM)
+    reconstructed =
+        _verify_balanced_refinement_blocks(
+            labels, unit, Nd, RM, nothing)
+    reconstructed[1] == :PROVED || return reconstructed
+    equations = _character_rows(
+        labels, unit,
+        reconstructed[3]["monodromy_scalars"];
+        kind = :balancing)
+    (
+        :PROVED,
+        "complete balancing Laurent-character system reconstructed",
+        Dict{String,Any}(
+            "labels" => copy(labels),
+            "equations" => equations))
+end
+
+"""Scalar multiplicity-free wrapper for `verify_balanced_refinement_v2`."""
+function verify_balanced_refinement(labels, unit, Nd, Rtab, theta)
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED,
+                "scalar balancing checker does not support fusion multiplicity N>1")
+    Rtab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "balancing/shape: scalar R data must be a dictionary")
+    RM = Dict{
+        Tuple{String,String,String},
+        Dict{Tuple{Int,Int},QQBarFieldElem}}()
+    for (key, value) in Rtab
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "balancing/R_shape: every scalar R key must be a triple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "balancing/exactness: every scalar R value must be an exact QQBar element")
+        RM[key] = Dict((1, 1) => value)
+    end
+    _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+end
+
+"""Scalar multiplicity-free balancing Laurent-character reconstruction."""
+function balancing_character_system(labels, unit, Nd, Rtab)
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED,
+                "scalar balancing system does not support fusion multiplicity N>1")
+    Rtab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "balancing/shape: scalar R data must be a dictionary")
+    RM = Dict{
+        Tuple{String,String,String},
+        Dict{Tuple{Int,Int},QQBarFieldElem}}()
+    for (key, value) in Rtab
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "balancing/R_shape: every scalar R key must be a triple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "balancing/exactness: every scalar R value must be an exact QQBar element")
+        RM[key] = Dict((1, 1) => value)
+    end
+    balancing_character_system_v2(labels, unit, Nd, RM)
+end
+
+# ---- Exact balanced-to-Drinfeld-induced-pivotal lineage.
+#
+# EGNO (8.30) fixes
+#
+#   u_X = (ev_X tensor id) (c_{X,X*} tensor id)
+#         (id_X tensor coev_{X*})
+#
+# with associators inserted coherently.  In the repository's F convention,
+# Bartlett pairing convention, and fair duality basis, its simple component is
+#
+#   u_a = d_a F^{a,a*,a}_{a;1,1} R^{a,a*}_1
+#       = p_a R^{a,a*}_1.
+#
+# The displayed F and R factors are first moved to the same reconstructed fair
+# duality basis.  Omitting p_a is wrong on self-dual objects (the exact semion
+# control has p_s = -1).  A twist then induces gamma_a = u_a theta_a.  This
+# checker derives gamma rather than accepting it from a producer, replays all
+# pivotal blocks, and fails closed if ribbon duality and induced sphericality
+# disagree.
+
+function verify_balanced_pivotal_lineage_v2(
+        labels, unit, Nd, FM, RM, theta)
+    theta === nothing &&
+        return (
+            :INPUT_INCOMPLETE,
+            "drinfeld/theta_complete: a balanced child must supply every twist coordinate")
+    pivotal_base =
+        _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, nothing)
+    pivotal_base[1] == :PROVED || return pivotal_base
+
+    balanced =
+        _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+    balanced[1] == :PROVED || return balanced
+
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    dual = Dict(
+        a => only([b for b in labels if Nv(a, b, unit) == 1])
+        for a in labels)
+    fusion_dimension = pivotal_base[3]["fusion_dimensions"]
+    fair_bubble = pivotal_base[3]["fair_duality_bubbles"]
+    fair_gauge = pivotal_base[3]["duality_vertex_fair_gauge"]
+    pivotal_indicator = pivotal_base[3]["pivotal_indicators"]
+
+    vertex_scale(a, b, c) =
+        c == unit && a == dual[b] ? fair_gauge[b] : QQb(1)
+    function presented_unit_braiding(a)
+        b = dual[a]
+        (a == unit || b == unit) && return QQb(1)
+        block = get(RM, (a, b, unit), nothing)
+        block === nothing && return nothing
+        get(block, (1, 1), nothing)
+    end
+
+    fair_unit_braiding = Dict{String,QQBarFieldElem}()
+    drinfeld_duality_factor = Dict{String,QQBarFieldElem}()
+    drinfeld_scalar = Dict{String,QQBarFieldElem}()
+    for a in labels
+        b = dual[a]
+        raw_braiding = presented_unit_braiding(a)
+        raw_braiding === nothing &&
+            return (
+                :INPUT_INCOMPLETE,
+                "drinfeld/R_complete: missing unit-channel braiding for ($a|$b|$unit)")
+        fair_braiding =
+            vertex_scale(a, b, unit) * raw_braiding /
+            vertex_scale(b, a, unit)
+        fair_unit_braiding[a] = fair_braiding
+
+        # Keep the full diagrammatic factor in evidence and independently
+        # compare it with the pivotal indicator.  This makes a future change
+        # to either the F or duality convention fail closed instead of
+        # silently changing the induced child.
+        duality_factor = fusion_dimension[a] * fair_bubble[a]
+        drinfeld_duality_factor[a] = duality_factor
+        duality_factor == QQb(pivotal_indicator[a]) ||
+            return (
+                :UNRESOLVED,
+                "drinfeld/convention: fair duality factor and pivotal indicator disagree for $a")
+        drinfeld_scalar[a] = duality_factor * fair_braiding
+    end
+
+    induced_gamma = Dict(
+        a => drinfeld_scalar[a] * theta[a] for a in labels)
+    induced_pivotal =
+        _verify_pivotal_refinement_blocks(
+            labels, unit, Nd, FM, induced_gamma)
+    induced_pivotal[1] == :PROVED ||
+        return (
+            :UNRESOLVED,
+            "drinfeld/induced_pivotal: reconstructed coordinates did not replay through the pivotal blocks",
+            Dict{String,Any}(
+                "drinfeld_lineage_convention" =>
+                    DRINFELD_LINEAGE_CONVENTION,
+                "lower_pivotal_status" => string(induced_pivotal[1]),
+                "lower_pivotal_message" => induced_pivotal[2]))
+
+    ribbon = balanced[3]["ribbon"]
+    spherical = induced_pivotal[3]["spherical"]
+    ribbon == spherical ||
+        return (
+            :UNRESOLVED,
+            "drinfeld/ribbon_spherical_crosscheck: dual-twist and induced-pivotal predicates disagree",
+            Dict{String,Any}(
+                "drinfeld_lineage_convention" =>
+                    DRINFELD_LINEAGE_CONVENTION,
+                "ribbon" => ribbon,
+                "induced_pivotal_spherical" => spherical))
+
+    (
+        :PROVED,
+        ribbon ?
+            "balanced child and its Drinfeld-induced spherical pivotal child replay exactly" :
+            "balanced non-ribbon child and its Drinfeld-induced nonspherical pivotal child replay exactly",
+        Dict{String,Any}(
+            "drinfeld_lineage_convention" =>
+                DRINFELD_LINEAGE_CONVENTION,
+            "authority_scope" =>
+                "proposal_only_relative_to_supplied_parent_data",
+            "product_authority" => false,
+            "balanced" => true,
+            "ribbon" => ribbon,
+            "induced_pivotal_spherical" => spherical,
+            "ribbon_spherical_agreement" => true,
+            "fair_unit_channel_braidings" => fair_unit_braiding,
+            "drinfeld_duality_factors" => drinfeld_duality_factor,
+            "drinfeld_scalars" => drinfeld_scalar,
+            "induced_pivotal_coordinates" => induced_gamma,
+            "induced_pivotal_quantum_dimensions" =>
+                induced_pivotal[3]["quantum_dimensions"],
+            "ribbon_failure_labels" =>
+                balanced[3]["ribbon_failure_labels"]))
+end
+
+"""Multiplicity-free wrapper for exact balanced-to-pivotal lineage replay."""
+function verify_balanced_pivotal_lineage(
+        labels, unit, Nd, Ftab, Rtab, theta)
+    any(n > 1 for n in values(Nd)) &&
+        return (
+            :UNSUPPORTED,
+            "scalar balanced-to-pivotal lineage does not support fusion multiplicity N>1")
+    Ftab isa AbstractDict ||
+        return (
+            :INPUT_INVALID,
+            "drinfeld/F_shape: scalar F data must be a dictionary")
+    Rtab isa AbstractDict ||
+        return (
+            :INPUT_INVALID,
+            "drinfeld/R_shape: scalar R data must be a dictionary")
+
+    FM = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (key, value) in Ftab
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (
+                :INPUT_INVALID,
+                "drinfeld/F_shape: every scalar F key must be a six-tuple of string labels")
+        value isa QQBarFieldElem ||
+            return (
+                :INPUT_INVALID,
+                "drinfeld/exactness: every scalar F value must be an exact QQBar element")
+        FM[key] = Dict((1, 1, 1, 1) => value)
+    end
+    RM = Dict{
+        Tuple{String,String,String},
+        Dict{Tuple{Int,Int},QQBarFieldElem}}()
+    for (key, value) in Rtab
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (
+                :INPUT_INVALID,
+                "drinfeld/R_shape: every scalar R key must be a triple of string labels")
+        value isa QQBarFieldElem ||
+            return (
+                :INPUT_INVALID,
+                "drinfeld/exactness: every scalar R value must be an exact QQBar element")
+        RM[key] = Dict((1, 1) => value)
+    end
+    verify_balanced_pivotal_lineage_v2(
+        labels, unit, Nd, FM, RM, theta)
+end
+
+function _normalize_refinement_label_action_group(
+        labels, unit, Nd, declared_actions)
+    declared_actions isa AbstractVector ||
+        return (
+            nothing,
+            (:INPUT_INVALID,
+             "refinement_action/shape: label actions must be an array"))
+    isempty(declared_actions) &&
+        return (
+            nothing,
+            (:INPUT_INVALID,
+             "refinement_action/group: the declared action group is empty"))
+    signatures = Tuple[]
+    for (index, action) in enumerate(declared_actions)
+        values = if action isa AbstractDict
+            Set(keys(action)) == Set(labels) ||
+                return (
+                    nothing,
+                    (:INPUT_INVALID,
+                     "refinement_action/shape: action $index does not contain exactly the declared labels"))
+            [action[a] for a in labels]
+        elseif action isa AbstractVector
+            length(action) == length(labels) ||
+                return (
+                    nothing,
+                    (:INPUT_INVALID,
+                     "refinement_action/shape: action $index has the wrong length"))
+            collect(action)
+        else
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/shape: every action must be a label dictionary or ordered image array"))
+        end
+        all(value -> value isa String, values) ||
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/shape: every action image must be a string label"))
+        Set(values) == Set(labels) ||
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/permutation: action $index is not a label permutation"))
+        values[findfirst(==(unit), labels)] == unit ||
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/unit: action $index does not fix the tensor unit"))
+        sigma = Dict(labels[i] => values[i] for i in eachindex(labels))
+        all(
+            get(Nd, (a, b, c), 0) ==
+            get(Nd, (sigma[a], sigma[b], sigma[c]), 0)
+            for a in labels for b in labels for c in labels) ||
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/fusion: action $index does not preserve the complete fusion tensor"))
+        push!(signatures, Tuple(values))
+    end
+    length(Set(signatures)) == length(signatures) ||
+        return (
+            nothing,
+            (:INPUT_INVALID,
+             "refinement_action/distinctness: duplicate label actions were supplied"))
+
+    sort!(signatures)
+    signature_set = Set(signatures)
+    identity = Tuple(labels)
+    identity in signature_set ||
+        return (
+            nothing,
+            (:INPUT_INVALID,
+             "refinement_action/group: the identity action is absent"))
+    label_index = Dict(a => i for (i, a) in enumerate(labels))
+    for sigma in signatures
+        inverse_found = false
+        for tau in signatures
+            product = Tuple(
+                sigma[label_index[tau[i]]]
+                for i in eachindex(labels))
+            product in signature_set ||
+                return (
+                    nothing,
+                    (:INPUT_INVALID,
+                     "refinement_action/group: the declared actions are not closed under composition"))
+            if product == identity
+                reverse_product = Tuple(
+                    tau[label_index[sigma[i]]]
+                    for i in eachindex(labels))
+                reverse_product == identity &&
+                    (inverse_found = true)
+            end
+        end
+        inverse_found ||
+            return (
+                nothing,
+                (:INPUT_INVALID,
+                 "refinement_action/group: an action has no declared two-sided inverse"))
+    end
+    (
+        [
+            Dict(labels[i] => signature[i]
+                 for i in eachindex(labels))
+            for signature in signatures
+        ],
+        nothing)
+end
+
+"""Verify exact Drinfeld-lineage equivariance for a declared label-action group.
+
+The function reconstructs both complete raw refinement sets from their exact
+character systems: the supplied balanced list must attain its Smith count,
+and the independently induced pivotal list must attain the pivotal Smith
+count.  Every induced coordinate is derived by the convention-locked
+Drinfeld checker.  It then checks the complete action graph and the commuting
+square on both `u` and `gamma`.
+
+This function deliberately does not decide whether the declared actions are
+the parent stabilizer.  Compose it with
+`GaugeClasses.classify_refinement_stabilizer_forgetful_map`; absent that
+binding, its evidence is only relative to a declared based-ring action.
+"""
+function verify_balanced_pivotal_action_equivariance_v2(
+        labels, unit, Nd, FM, RM,
+        balanced_children, declared_actions)
+    actions, action_error =
+        _normalize_refinement_label_action_group(
+            labels, unit, Nd, declared_actions)
+    action_error === nothing || return action_error
+
+    balancing_system =
+        balancing_character_system_v2(
+            labels, unit, Nd, RM)
+    balancing_system[1] == :PROVED ||
+        return balancing_system
+    balanced_completeness =
+        verify_refinement_character_solution_list(
+            labels,
+            balancing_system[3]["equations"],
+            balanced_children)
+    balanced_completeness[1] == :PROVED ||
+        return balanced_completeness
+
+    lineages = Any[]
+    induced_pivotal_children = Any[]
+    for (index, theta) in enumerate(balanced_children)
+        lineage =
+            verify_balanced_pivotal_lineage_v2(
+                labels, unit, Nd, FM, RM, theta)
+        lineage[1] == :PROVED ||
+            return (
+                :UNRESOLVED,
+                "refinement_action/lineage: balanced child $index did not produce a replayed Drinfeld lineage",
+                Dict{String,Any}(
+                    "lower_status" => string(lineage[1]),
+                    "lower_message" => lineage[2]))
+        push!(lineages, lineage[3])
+        push!(
+            induced_pivotal_children,
+            lineage[3]["induced_pivotal_coordinates"])
+    end
+
+    pivotal_system =
+        pivotal_character_system_v2(
+            labels, unit, Nd, FM)
+    pivotal_system[1] == :PROVED ||
+        return pivotal_system
+    pivotal_completeness =
+        verify_refinement_character_solution_list(
+            labels,
+            pivotal_system[3]["equations"],
+            induced_pivotal_children)
+    pivotal_completeness[1] == :PROVED ||
+        return (
+            :UNRESOLVED,
+            "refinement_action/lineage_completeness: induced pivotal children do not replay as the complete pivotal set",
+            Dict{String,Any}(
+                "lower_status" =>
+                    string(pivotal_completeness[1]),
+                "lower_message" =>
+                    pivotal_completeness[2]))
+
+    balanced_signatures = Dict(
+        Tuple(theta[a] for a in labels) => index
+        for (index, theta) in enumerate(balanced_children))
+    pivotal_signatures = Dict(
+        Tuple(gamma[a] for a in labels) => index
+        for (index, gamma) in
+            enumerate(induced_pivotal_children))
+    length(balanced_signatures) == length(balanced_children) ||
+        return (
+            :UNRESOLVED,
+            "refinement_action/internal: balanced signatures lost exact distinctness")
+    length(pivotal_signatures) ==
+        length(induced_pivotal_children) ||
+        return (
+            :UNRESOLVED,
+            "refinement_action/internal: induced pivotal signatures lost exact distinctness")
+
+    action_edges = Dict{String,Any}[]
+    for (action_index, sigma) in enumerate(actions)
+        action_values = [sigma[a] for a in labels]
+        for (source, theta) in enumerate(balanced_children)
+            theta_image =
+                Dict(a => theta[sigma[a]] for a in labels)
+            target = get(
+                balanced_signatures,
+                Tuple(theta_image[a] for a in labels), 0)
+            target != 0 ||
+                return (
+                    :DISPROVED,
+                    "refinement_action/closure: the complete balanced set is not preserved by declared action $action_index",
+                    Dict{String,Any}(
+                        "action" => action_values,
+                        "source_balanced_child" => source))
+
+            source_u =
+                lineages[source]["drinfeld_scalars"]
+            target_u =
+                lineages[target]["drinfeld_scalars"]
+            u_equivariant = all(
+                target_u[a] == source_u[sigma[a]]
+                for a in labels)
+            u_equivariant ||
+                return (
+                    :UNRESOLVED,
+                    "refinement_action/drinfeld_equivariance: reconstructed Drinfeld scalars do not commute with a declared parent action",
+                    Dict{String,Any}(
+                        "action" => action_values,
+                        "source_balanced_child" => source,
+                        "target_balanced_child" => target))
+
+            source_gamma =
+                induced_pivotal_children[source]
+            target_gamma =
+                induced_pivotal_children[target]
+            expected_gamma =
+                Dict(a => source_gamma[sigma[a]]
+                     for a in labels)
+            gamma_equivariant = all(
+                target_gamma[a] == expected_gamma[a]
+                for a in labels)
+            gamma_equivariant ||
+                return (
+                    :UNRESOLVED,
+                    "refinement_action/pivotal_equivariance: induced pivotal coordinates do not commute with a declared parent action",
+                    Dict{String,Any}(
+                        "action" => action_values,
+                        "source_balanced_child" => source,
+                        "target_balanced_child" => target))
+            pivotal_target = get(
+                pivotal_signatures,
+                Tuple(expected_gamma[a] for a in labels),
+                0)
+            pivotal_target == target ||
+                return (
+                    :UNRESOLVED,
+                    "refinement_action/commuting_square: exact pivotal target lookup disagrees with the balanced target")
+            push!(
+                action_edges,
+                Dict{String,Any}(
+                    "action" => action_values,
+                    "source_balanced_child" => source,
+                    "target_balanced_child" => target,
+                    "source_induced_pivotal_child" =>
+                        source,
+                    "target_induced_pivotal_child" =>
+                        pivotal_target))
+        end
+    end
+
+    (
+        :PROVED,
+        "complete balanced-to-induced-pivotal set and every declared action square replay exactly",
+        Dict{String,Any}(
+            "drinfeld_lineage_convention" =>
+                DRINFELD_LINEAGE_CONVENTION,
+            "authority_scope" =>
+                "proposal_only_relative_to_supplied_parent_data_and_declared_based_ring_actions",
+            "parent_stabilizer_verified_here" => false,
+            "product_authority" => false,
+            "complete_balanced_child_count" =>
+                length(balanced_children),
+            "complete_induced_pivotal_child_count" =>
+                length(induced_pivotal_children),
+            "balanced_completeness" =>
+                balanced_completeness[3],
+            "induced_pivotal_completeness" =>
+                pivotal_completeness[3],
+            "declared_label_actions" => [
+                [sigma[a] for a in labels]
+                for sigma in actions],
+            "induced_pivotal_coordinates" =>
+                induced_pivotal_children,
+            "raw_balanced_to_induced_pivotal_witnesses" => [
+                Dict{String,Any}(
+                    "balanced_child" => index,
+                    "induced_pivotal_child" => index)
+                for index in eachindex(balanced_children)],
+            "complete_action_lineage_witnesses" =>
+                action_edges))
+end
+
+"""Multiplicity-free wrapper for complete Drinfeld action-equivariance replay."""
+function verify_balanced_pivotal_action_equivariance(
+        labels, unit, Nd, Ftab, Rtab,
+        balanced_children, declared_actions)
+    any(n > 1 for n in values(Nd)) &&
+        return (
+            :UNSUPPORTED,
+            "scalar Drinfeld action-equivariance does not support fusion multiplicity N>1")
+    Ftab isa AbstractDict ||
+        return (
+            :INPUT_INVALID,
+            "refinement_action/F_shape: scalar F data must be a dictionary")
+    Rtab isa AbstractDict ||
+        return (
+            :INPUT_INVALID,
+            "refinement_action/R_shape: scalar R data must be a dictionary")
+
+    FM = Dict{
+        NTuple{6,String},
+        Dict{NTuple{4,Int},QQBarFieldElem}}()
+    for (key, value) in Ftab
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key) &&
+         value isa QQBarFieldElem) ||
+            return (
+                :INPUT_INVALID,
+                "refinement_action/F_shape: every scalar F entry must be an exact value on a six-label key")
+        FM[key] = Dict((1, 1, 1, 1) => value)
+    end
+    RM = Dict{
+        Tuple{String,String,String},
+        Dict{Tuple{Int,Int},QQBarFieldElem}}()
+    for (key, value) in Rtab
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key) &&
+         value isa QQBarFieldElem) ||
+            return (
+                :INPUT_INVALID,
+                "refinement_action/R_shape: every scalar R entry must be an exact value on a three-label key")
+        RM[key] = Dict((1, 1) => value)
+    end
+    verify_balanced_pivotal_action_equivariance_v2(
+        labels, unit, Nd, FM, RM,
+        balanced_children, declared_actions)
+end
+
+# ---- Exact compatible-unitary metric witness (proposal implementation).
+#
+# Galindo's F-matrix criterion says that a fusion category is unitarizable
+# exactly when bases can be chosen in which every associator matrix is
+# unitary.  A positive Gram matrix on every fusion space is the
+# basis-independent coordinate form of that criterion.  This checker verifies
+# a SUPPLIED witness; failure rejects only that witness and is never a proof
+# that no compatible unitary structure exists.
+#
+# The spec@v2 convention writes F rows in the left-associated tree basis and
+# columns in the right-associated tree basis, so F maps right coordinates to
+# left coordinates.  With
+#
+#   H_L = direct_sum_e G_ab^e tensor G_ec^d
+#   H_R = direct_sum_f G_bc^f tensor G_af^d,
+#
+# exact isometry is F^dagger H_L F = H_R.  The accepted R gauge convention
+# stores source-basis rows and target-basis columns, hence
+# R^dagger G_ab^c R = G_ba^c.
+
+_metric_dagger(M) = transpose(map_entries(conj, M))
+
+function _metric_positive_definite(M)
+    M == _metric_dagger(M) || return false
+    for k in 1:nrows(M)
+        minor = det(M[1:k, 1:k])
+        isreal(minor) && minor > 0 || return false
+    end
+    true
+end
+
+function _verify_compatible_unitary_witness_blocks(
+        labels, unit, Nd, FM, GM; RM = nothing)
+    br = verify_based_ring(labels, unit, Nd)
+    br[1] == :PROVED || return br
+    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+
+    GM isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "unitarity/metric_shape: fusion-space Gram data must be a block dictionary")
+    expected_channels = Set(
+        (a, b, c) for a in labels for b in labels for c in labels
+        if Nv(a, b, c) > 0)
+    actual_channels = Set{Tuple{String,String,String}}()
+    for (key, block) in GM
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_shape: every Gram key must be a triple of string labels")
+        a, b, c = key
+        (a in labels && b in labels && c in labels) ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_index_closure: G[$a,$b,$c] uses a label outside the basis")
+        Nv(a, b, c) > 0 ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_support: G[$a,$b,$c] is supplied on a forbidden channel")
+        push!(actual_channels, (a, b, c))
+        block isa MatElem ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_shape: G[$a,$b,$c] must be an exact matrix")
+        n = Nv(a, b, c)
+        (nrows(block) == n && ncols(block) == n) ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_bounds: G[$a,$b,$c] must be a $n-by-$n matrix")
+        all(block[row, col] isa QQBarFieldElem
+            for row in 1:n for col in 1:n) ||
+            return (:INPUT_INVALID,
+                    "unitarity/exactness: every Gram entry must be an exact QQBar element")
+        block == _metric_dagger(block) ||
+            return (:DISPROVED,
+                    "unitarity/metric_hermitian: proposed G[$a,$b,$c] is not Hermitian")
+        _metric_positive_definite(block) ||
+            return (:DISPROVED,
+                    "unitarity/metric_positivity: proposed G[$a,$b,$c] is not positive definite")
+    end
+    missing_channels = setdiff(expected_channels, actual_channels)
+    isempty(missing_channels) ||
+        return (:INPUT_INCOMPLETE,
+                "unitarity/metric_complete: missing Gram block " *
+                join(first(sort!(collect(missing_channels))), "|"))
+
+    # The unit-slot bases are fixed by the spec contract, so their metric is
+    # fixed as well.  This is a harmless normalization of a positive witness,
+    # not a restriction on unitarizability.
+    for a in labels
+        for key in ((unit, a, a), (a, unit, a))
+            GM[key] == identity_matrix(QQBAR, 1) ||
+                return (:DISPROVED,
+                        "unitarity/unit_normalization: G[$(join(key, ','))] is not the canonical identity")
+        end
+    end
+
+    FM isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "unitarity/F_shape: matrix F data must be a block dictionary")
+    allowed(a, b, c, d, e, f) =
+        Nv(a, b, e) > 0 && Nv(e, c, d) > 0 &&
+        Nv(b, c, f) > 0 && Nv(a, f, d) > 0
+    for (key, block) in FM
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "unitarity/F_shape: every F-block key must be a six-tuple of string labels")
+        a, b, c, d, e, f = key
+        all(x -> x in labels, key) ||
+            return (:INPUT_INVALID,
+                    "unitarity/F_index_closure: F[$(join(key, ','))] uses a label outside the basis")
+        allowed(a, b, c, d, e, f) ||
+            return (:INPUT_INVALID,
+                    "unitarity/F_support: F[$(join(key, ','))] is supplied on a forbidden block")
+        block isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "unitarity/F_shape: F[$(join(key, ','))] must be an entry dictionary")
+        for (idx, value) in block
+            (idx isa Tuple && length(idx) == 4 &&
+             all(i -> i isa Integer && !(i isa Bool), idx)) ||
+                return (:INPUT_INVALID,
+                        "unitarity/F_shape: every F entry index must be an integer four-tuple")
+            al, be, ga, de = idx
+            (1 <= al <= Nv(a, b, e) &&
+             1 <= be <= Nv(e, c, d) &&
+             1 <= ga <= Nv(b, c, f) &&
+             1 <= de <= Nv(a, f, d)) ||
+                return (:INPUT_INVALID,
+                        "unitarity/F_bounds: F[$(join(key, ','))][$al,$be,$ga,$de] is out of range")
+            value isa QQBarFieldElem ||
+                return (:INPUT_INVALID,
+                        "unitarity/exactness: every F entry must be an exact QQBar element")
+            expected =
+                a == unit ?
+                    ((e == b && f == d && be == ga) ? QQb(1) : QQb(0)) :
+                b == unit ?
+                    ((e == a && f == c && be == de) ? QQb(1) : QQb(0)) :
+                c == unit ?
+                    ((e == d && f == b && al == de) ? QQb(1) : QQb(0)) :
+                nothing
+            expected === nothing && continue
+            value == expected ||
+                return (:INPUT_INVALID,
+                        "unitarity/F_unit: redundant unit-leg F entry contradicts the canonical identity")
+        end
+    end
+
+    function fentry(a, b, c, d, e, f, al, be, ga, de)
+        allowed(a, b, c, d, e, f) || return QQb(0)
+        a == unit &&
+            return (e == b && f == d && be == ga) ? QQb(1) : QQb(0)
+        b == unit &&
+            return (e == a && f == c && be == de) ? QQb(1) : QQb(0)
+        c == unit &&
+            return (e == d && f == b && al == de) ? QQb(1) : QQb(0)
+        block = get(FM, (a, b, c, d, e, f), nothing)
+        block === nothing && return nothing
+        get(block, (al, be, ga, de), nothing)
+    end
+
+    associator_blocks = 0
+    for a in labels, b in labels, c in labels, d in labels
+        left = [
+            (e, al, be)
+            for e in labels
+            for al in 1:Nv(a, b, e)
+            for be in 1:Nv(e, c, d)]
+        right = [
+            (f, ga, de)
+            for f in labels
+            for ga in 1:Nv(b, c, f)
+            for de in 1:Nv(a, f, d)]
+        isempty(left) && continue
+        length(left) == length(right) ||
+            return (:DISPROVED,
+                    "unitarity/F_dimension: associator block ($a|$b|$c|$d) is not square")
+
+        values = QQBarFieldElem[]
+        sizehint!(values, length(left) * length(right))
+        for (e, al, be) in left, (f, ga, de) in right
+            value = fentry(
+                a, b, c, d, e, f, al, be, ga, de)
+            value === nothing &&
+                return (:INPUT_INCOMPLETE,
+                        "unitarity/F_complete: missing F entry " *
+                        "($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
+            push!(values, value)
+        end
+        Fblock = matrix(
+            QQBAR, length(left), length(right), values)
+        Hleft = zero_matrix(QQBAR, length(left), length(left))
+        for i in eachindex(left), j in eachindex(left)
+            ei, ali, bei = left[i]
+            ej, alj, bej = left[j]
+            ei == ej || continue
+            Hleft[i, j] =
+                GM[(a, b, ei)][ali, alj] *
+                GM[(ei, c, d)][bei, bej]
+        end
+        Hright = zero_matrix(QQBAR, length(right), length(right))
+        for i in eachindex(right), j in eachindex(right)
+            fi, gai, dei = right[i]
+            fj, gaj, dej = right[j]
+            fi == fj || continue
+            Hright[i, j] =
+                GM[(b, c, fi)][gai, gaj] *
+                GM[(a, fi, d)][dei, dej]
+        end
+        _metric_dagger(Fblock) * Hleft * Fblock == Hright ||
+            return (:DISPROVED,
+                    "unitarity/F_isometry: proposed metric is not compatible with associator ($a|$b|$c|$d)")
+        associator_blocks += 1
+    end
+
+    braiding_blocks = 0
+    if RM !== nothing
+        RM isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "unitarity/R_shape: matrix R data must be a block dictionary")
+        for a in labels, b in labels, c in labels
+            Nv(a, b, c) == Nv(b, a, c) ||
+                return (:DISPROVED,
+                        "unitarity/braided_commutativity: N[$a,$b,$c] != N[$b,$a,$c]")
+        end
+        for (key, block) in RM
+            (key isa Tuple && length(key) == 3 &&
+             all(x -> x isa String, key)) ||
+                return (:INPUT_INVALID,
+                        "unitarity/R_shape: every R-block key must be a triple of string labels")
+            a, b, c = key
+            (a in labels && b in labels && c in labels) ||
+                return (:INPUT_INVALID,
+                        "unitarity/R_index_closure: R[$a,$b,$c] uses a label outside the basis")
+            nsource = Nv(a, b, c)
+            ntarget = Nv(b, a, c)
+            nsource > 0 ||
+                return (:INPUT_INVALID,
+                        "unitarity/R_support: R[$a,$b,$c] is supplied on a forbidden channel")
+            block isa AbstractDict ||
+                return (:INPUT_INVALID,
+                        "unitarity/R_shape: R[$a,$b,$c] must be an entry dictionary")
+            for (idx, value) in block
+                (idx isa Tuple && length(idx) == 2 &&
+                 all(i -> i isa Integer && !(i isa Bool), idx)) ||
+                    return (:INPUT_INVALID,
+                            "unitarity/R_shape: every R entry index must be an integer pair")
+                row, col = idx
+                (1 <= row <= nsource && 1 <= col <= ntarget) ||
+                    return (:INPUT_INVALID,
+                            "unitarity/R_bounds: R[$a,$b,$c][$row,$col] is outside its source-row/target-column block")
+                value isa QQBarFieldElem ||
+                    return (:INPUT_INVALID,
+                            "unitarity/exactness: every R entry must be an exact QQBar element")
+                if a == unit || b == unit
+                    expected = row == col ? QQb(1) : QQb(0)
+                    value == expected ||
+                        return (:INPUT_INVALID,
+                                "unitarity/R_unit: redundant unit-leg R entry contradicts the canonical identity")
+                end
+            end
+        end
+
+        function rblock(a, b, c)
+            nsource = Nv(a, b, c)
+            ntarget = Nv(b, a, c)
+            if a == unit || b == unit
+                return identity_matrix(QQBAR, nsource)
+            end
+            block = get(RM, (a, b, c), nothing)
+            block === nothing && return nothing
+            for row in 1:nsource, col in 1:ntarget
+                haskey(block, (row, col)) || return nothing
+            end
+            matrix(QQBAR, [
+                block[(row, col)]
+                for row in 1:nsource, col in 1:ntarget])
+        end
+
+        for a in labels, b in labels, c in labels
+            Nv(a, b, c) == 0 && continue
+            Rblock = rblock(a, b, c)
+            Rblock === nothing &&
+                return (:INPUT_INCOMPLETE,
+                        "unitarity/R_complete: missing R block or entry for ($a|$b|$c)")
+            _metric_dagger(Rblock) * GM[(a, b, c)] * Rblock ==
+                GM[(b, a, c)] ||
+                return (:DISPROVED,
+                        "unitarity/R_isometry: proposed metric is not compatible with braiding ($a|$b|$c)")
+            braiding_blocks += 1
+        end
+    end
+
+    (
+        :PROVED,
+        RM === nothing ?
+            "complete positive fusion-space metric makes every associator an exact isometry" :
+            "complete positive fusion-space metric makes every associator and braiding block an exact isometry",
+        Dict{String,Any}(
+            "compatible_unitarity" => true,
+            "metric_model" => "fusion_space_gram@v1",
+            "conjugation" =>
+                "qqbar_standard_complex_conjugation@v1",
+            "associator_blocks_checked" => associator_blocks,
+            "braiding_blocks_checked" => braiding_blocks,
+            "braiding_isometry_checked" => RM !== nothing,
+            "negative_scope" =>
+                "candidate_witness_only"))
+end
+
+"""Verify a complete exact positive metric witness for matrix-valued F/R data.
+
+This is a proposal-only parent witness relative to supplied exact data.  A
+PROVED result establishes parent unitarizability only after binding to a
+separately verified fusion or braided parent.  Any failure rejects the supplied
+metric; it does not prove that no other compatible metric exists and says
+nothing by itself about a refinement child.
+"""
+function verify_compatible_unitary_witness_v2(
+        labels, unit, Nd, FM, GM; RM = nothing)
+    _verify_compatible_unitary_witness_blocks(
+        labels, unit, Nd, FM, GM; RM = RM)
+end
+
+"""Multiplicity-free wrapper for `verify_compatible_unitary_witness_v2`."""
+function verify_compatible_unitary_witness(
+        labels, unit, Nd, Ftab, Gtab; Rtab = nothing)
+    any(n > 1 for n in values(Nd)) &&
+        return (:UNSUPPORTED,
+                "scalar compatible-unitary checker does not support fusion multiplicity N>1")
+    Ftab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "unitarity/F_shape: scalar F data must be a dictionary")
+    Gtab isa AbstractDict ||
+        return (:INPUT_INVALID,
+                "unitarity/metric_shape: scalar Gram data must be a dictionary")
+    FM = Dict{
+        Tuple{String,String,String,String,String,String},
+        Dict{Tuple{Int,Int,Int,Int},QQBarFieldElem}}()
+    for (key, value) in Ftab
+        (key isa Tuple && length(key) == 6 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "unitarity/F_shape: every scalar F key must be a six-tuple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "unitarity/exactness: every scalar F value must be an exact QQBar element")
+        FM[key] = Dict((1, 1, 1, 1) => value)
+    end
+    GM = Dict{
+        Tuple{String,String,String},
+        MatElem}()
+    for (key, value) in Gtab
+        (key isa Tuple && length(key) == 3 &&
+         all(x -> x isa String, key)) ||
+            return (:INPUT_INVALID,
+                    "unitarity/metric_shape: every scalar Gram key must be a triple of string labels")
+        value isa QQBarFieldElem ||
+            return (:INPUT_INVALID,
+                    "unitarity/exactness: every scalar Gram value must be an exact QQBar element")
+        GM[key] = matrix(QQBAR, 1, 1, [value])
+    end
+    RM = if Rtab === nothing
+        nothing
+    else
+        Rtab isa AbstractDict ||
+            return (:INPUT_INVALID,
+                    "unitarity/R_shape: scalar R data must be a dictionary")
+        blocks = Dict{
+            Tuple{String,String,String},
+            Dict{Tuple{Int,Int},QQBarFieldElem}}()
+        for (key, value) in Rtab
+            (key isa Tuple && length(key) == 3 &&
+             all(x -> x isa String, key)) ||
+                return (:INPUT_INVALID,
+                        "unitarity/R_shape: every scalar R key must be a triple of string labels")
+            value isa QQBarFieldElem ||
+                return (:INPUT_INVALID,
+                        "unitarity/exactness: every scalar R value must be an exact QQBar element")
+            blocks[key] = Dict((1, 1) => value)
+        end
+        blocks
+    end
+    _verify_compatible_unitary_witness_blocks(
+        labels, unit, Nd, FM, GM; RM = RM)
+end
+
+function _classify_unitary_ribbon_child(
+        lineage, parent_metric_check::Function)
+    lineage[1] == :PROVED || return lineage
+    data = lineage[3]
+    data["ribbon"] ||
+        return (
+            :DISPROVED,
+            "unitary-ribbon/child_kind: the exact balanced child is not ribbon",
+            Dict{String,Any}(
+                "child_compatible_unitarity" => "DISPROVED",
+                "authority_scope" =>
+                    "proposal_only_relative_to_supplied_parent_data",
+                "product_authority" => false,
+                "obstruction" => "not_a_ribbon_child",
+                "drinfeld_lineage_convention" =>
+                    data["drinfeld_lineage_convention"]))
+
+    dimensions = data["induced_pivotal_quantum_dimensions"]
+    nonreal = sort!([
+        label for (label, value) in dimensions if !isreal(value)])
+    isempty(nonreal) ||
+        return (
+            :UNRESOLVED,
+            "unitary-ribbon/dimension_convention: a ribbon quantum dimension was not certified real",
+            Dict{String,Any}(
+                "child_compatible_unitarity" => "UNRESOLVED",
+                "authority_scope" =>
+                    "proposal_only_relative_to_supplied_parent_data",
+                "product_authority" => false,
+                "nonreal_dimension_labels" => nonreal))
+    nonpositive = sort!([
+        label for (label, value) in dimensions if !(value > 0)])
+    isempty(nonpositive) ||
+        return (
+            :DISPROVED,
+            "unitary-ribbon/positive_dimension_obstruction: a unitary ribbon structure cannot have a nonpositive simple quantum dimension",
+            Dict{String,Any}(
+                "child_compatible_unitarity" => "DISPROVED",
+                "authority_scope" =>
+                    "proposal_only_relative_to_supplied_parent_data",
+                "product_authority" => false,
+                "obstruction" =>
+                    "exact_nonpositive_ribbon_quantum_dimension",
+                "nonpositive_dimension_labels" => nonpositive,
+                "quantum_dimensions" => dimensions,
+                "identification_profile" =>
+                    UNITARY_RIBBON_IDENTIFICATION_PROFILE))
+
+    parent_metric = parent_metric_check()
+    if parent_metric[1] in (
+            :INPUT_INVALID, :INPUT_INCOMPLETE, :UNSUPPORTED)
+        return parent_metric
+    elseif parent_metric[1] != :PROVED
+        # A rejected candidate metric is not a negative existential result.
+        return (
+            :UNRESOLVED,
+            "unitary-ribbon/parent_metric_witness: the supplied parent metric was rejected, so child compatibility remains unresolved",
+            Dict{String,Any}(
+                "child_compatible_unitarity" => "UNRESOLVED",
+                "authority_scope" =>
+                    "proposal_only_relative_to_supplied_parent_data",
+                "product_authority" => false,
+                "candidate_parent_metric_status" =>
+                    string(parent_metric[1]),
+                "candidate_parent_metric_message" =>
+                    parent_metric[2],
+                "negative_scope" =>
+                    "rejected_candidate_metric_only"))
+    end
+
+    # Galindo Theorem 3.2 makes the verified braiding unitary for the proved
+    # unitary parent.  Proposition 3.4 says ribbon structures form a torsor
+    # under simple-object signs, and Theorem 3.5 supplies the unique unitary
+    # ribbon child.  Exact positivity of every dimension fixes every sign to
+    # +1 and therefore identifies this exact enumerated child, rather than
+    # merely asserting that some compatible child exists.
+    (
+        :PROVED,
+        "the exact positive-dimensional ribbon child is identified as the unique unitary ribbon child of the supplied unitary parent",
+        Dict{String,Any}(
+            "parent_unitarizability" => "PROVED",
+            "child_compatible_unitarity" => "PROVED",
+            "unitary_ribbon_compatibility" => true,
+            "authority_scope" =>
+                "proposal_only_relative_to_supplied_parent_data",
+            "product_authority" => false,
+            "identification_profile" =>
+                UNITARY_RIBBON_IDENTIFICATION_PROFILE,
+            "drinfeld_lineage_convention" =>
+                data["drinfeld_lineage_convention"],
+            "induced_pivotal_coordinates" =>
+                data["induced_pivotal_coordinates"],
+            "quantum_dimensions" => dimensions,
+            "parent_metric_model" =>
+                parent_metric[3]["metric_model"],
+            "parent_associator_blocks_checked" =>
+                parent_metric[3]["associator_blocks_checked"],
+            "parent_braiding_blocks_checked" =>
+                parent_metric[3]["braiding_blocks_checked"]))
+end
+
+"""Classify one exact ribbon child's compatibility with a supplied parent metric.
+
+The positive path is a theorem-application witness: complete exact parent
+metric/F/R isometries plus exact Drinfeld lineage and positive ribbon quantum
+dimensions identify the unique unitary ribbon child.  A nonpositive exact
+dimension is a child-level obstruction.  Rejection of the supplied metric
+leaves the existential compatibility proposition UNRESOLVED.
+
+This remains relative to supplied parent data and has no product identity,
+parent-artifact binding, persistent certificate, or release authority.
+"""
+function verify_unitary_ribbon_child_v2(
+        labels, unit, Nd, FM, RM, GM, theta)
+    lineage = verify_balanced_pivotal_lineage_v2(
+        labels, unit, Nd, FM, RM, theta)
+    _classify_unitary_ribbon_child(
+        lineage,
+        () -> verify_compatible_unitary_witness_v2(
+            labels, unit, Nd, FM, GM; RM = RM))
+end
+
+"""Multiplicity-free wrapper for `verify_unitary_ribbon_child_v2`."""
+function verify_unitary_ribbon_child(
+        labels, unit, Nd, Ftab, Rtab, Gtab, theta)
+    lineage = verify_balanced_pivotal_lineage(
+        labels, unit, Nd, Ftab, Rtab, theta)
+    _classify_unitary_ribbon_child(
+        lineage,
+        () -> verify_compatible_unitary_witness(
+            labels, unit, Nd, Ftab, Gtab; Rtab = Rtab))
+end
+
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."
 function perron_dims(labels, unit, Nd)
     Zx, _ = polynomial_ring(Nemo.ZZ, "x")
@@ -577,9 +3047,10 @@ end
 # proof of existence of a compatible positive dagger structure, so this verifier never promotes
 # it to a UnitaryModularTensorCategoryProfile claim.
 function verify_modular(path)
-    loaded, input_error = _safe_load(_load_spec_envelope, path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
     input_error === nothing || return input_error
-    metadata_error = _v1_metadata_gate(loaded)
+    metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, Rtab = loaded.data
     n = length(labels)

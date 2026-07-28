@@ -9,7 +9,9 @@ gate-failure intake -> quarantine; re-run fully idempotent). Batch parallelism l
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role
 inside it, **including data transfer**. Stage boundaries are versioned structured artifacts
-(`spec@v1`, `verdicts@v1`, `kb-entry@v1`), never prose or logs.
+(compatibility-only legacy `spec@v1/v2`, accepted exact-root `spec@v3`,
+`verdicts@v1`, and the KB contracts),
+never prose or logs.
 
 ## The interface
 
@@ -28,8 +30,11 @@ One typed intake, four producers:
   source-local membership records;
 - **human** — hand-authored candidates.
 
-A producer's only obligation is to emit a valid, possibly **partial-layer** `spec@v1` (any of
-`N` / `N+F` / `N+F+R` / object-level `S,T`) with a source stamp. Schema validation is the first
+A producer's only obligation is to emit a valid, possibly **partial-layer** specification (any of
+`N` / `N+F` / `N+F+R` / object-level `S,T`) with a source stamp. Legacy external recognition and
+the compatibility N-only exporter still emits `spec@v1`. The exact Julia solver and the prepared
+strict own-canon braided campaign emit accepted `spec@v3`; legacy v1/v2 output remains confined
+to compatibility and untrusted external-recognition lanes. Schema validation is the first
 door: malformed input bounces as `INPUT_INVALID` and never enters the chain. Source-local rows
 remain distinct at intake. A rank-plus-signature or T-fingerprint collision is not an object
 identity proof. Processing may cache byte-identical inputs, but scientific R3 dedup happens only
@@ -49,6 +54,33 @@ family cover is not an L0/global completeness certificate, and exact `N/S/T`
 without replayed complete `F/R` remains a partial candidate. Category-coordinate
 L0 and symmetry-coordinate construction are both required production lanes;
 neither is an optimization or fallback for the other.
+
+### Blind-product launch authority
+
+`production-campaign@v2` is the only autonomous own-canon launch contract.
+It binds the exact ruleset registry, categorical-rank and fusion-multiplicity
+windows, every deterministic spec byte, a strict solver/thread environment,
+and a phase disposition derived from the complete
+`theory-boundary-registry@v1` bytes. Every non-retired boundary appears exactly
+once. An open diagnostic scope may be deferred to the post-product validation
+phase, but it has no product authority; every other open boundary blocks blind
+generation. At genesis, every open non-retired boundary blocks.
+
+`ops launch production` accepts no free-form item list. It requires a committed
+manifest and its exact generated spec directory, verifies both against a clean
+HEAD snapshot, then copies only the manifest-bound bytes into the frozen
+snapshot. Before each initial or resumed worker wave it reruns the boundary
+registry closure check, removes every registered `AUTOTQFT_*` solver control,
+all external-source variables, and all thread overrides from the ambient
+shell, and installs the manifest values. Consequently neither an external
+answer key nor an unrecorded local threshold can change the blind computation.
+The wave always runs no-ingest with an isolated staging `KB_DIR`; current debug
+entries are neither inputs nor write targets. Per-ring success cannot write
+the product. A complete-set validator and dedicated one-shot writer must first
+prove the exact target/result partition, independent replay, zero operational
+residual, coverage, and manifest identity.
+The present registry still contains blockers, so only
+`development_candidate` emission is valid today.
 
 ## The chain (verify-first, propose/verify at every layer)
 
@@ -235,10 +267,14 @@ otherwise the whole atlas is `UNRESOLVED`.
 Every leaf uses the complete original-coordinate Pentagon generator ideal, its chart equations,
 and separate Rabinowitsch equations for every unfixed M1 coordinate and every distinct nontrivial
 F-block determinant. A full-rank leaf is admissible only when it is empty or zero-dimensional,
-every exact QQBar point is extracted, `vdim` equals the distinct point count, every point satisfies
+every exact QQBar point is extracted, scheme length and distinct-point count are recorded
+separately, every point satisfies
 the complete chart system exactly, and the emitted Gröbner/cofactor witness independently replays
-through `SparsePolys`. Positive-dimensional leaves, nonradical counts, failed extraction, failed
-replay, or a nonempty rank-deficient residual remain explicit unresolved cases.
+through `SparsePolys`. When scheme length exceeds the number of extracted distinct points, the
+exact rank of the characteristic-zero quotient trace form must equal the extracted count and must
+replay independently under the point-count model accepted in ADR 0021. Positive-dimensional
+leaves, failed trace counting, failed extraction, failed replay, or a nonempty rank-deficient
+residual remain explicit unresolved cases.
 
 The tree metadata and every leaf witness are replayed as one exhaustive cover. All chart outputs
 then pass through the ordinary exact fusion checker and one shared `Aut(N) semidirect Gauge`
@@ -249,8 +285,12 @@ on different chart leaves.
 There is no mathematical chart, branch, degree, time, memory, or solution cap in this route.
 Eight GiB remains only an optional theory-side pressure profile. An outer resource stop is
 resumable operational evidence and cannot change chart coverage, exactness, or admission.
-`AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces this route for audit runs; the default `auto`
-retains the cheaper replayed-empty-strata proof when it closes and otherwise invokes the atlas.
+`AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces this route for audit runs.
+The sole theorem-level specialization is the rank-one tensor-unit category:
+its Pentagon coordinate set is empty, so the exact `trivial` route already
+proves the complete full ideal and no artificial chart artifact is created.
+The default `auto` retains the cheaper replayed-empty-strata proof when it
+closes and otherwise invokes the atlas.
 
 ### R4 under the presolve knife: localized completeness (implemented 2026-07-24)
 
@@ -697,7 +737,7 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 
 | station | code |
 | --- | --- |
-| intake schema gate | `prototype/db_schema.py` (spec@v1 / verdicts@v1) |
+| intake schema gate | `prototype/db_schema.py` (compatibility-only legacy spec@v1/v2, accepted exact-root spec@v3, verdicts@v1) |
 | rung-0 based-ring gate | `prototype/jl/src/Verify.jl` `verify_based_ring` (+ fail-closed in both solvers) |
 | pentagon solver | `prototype/jl/src/Solve.jl` `solve_pentagon` |
 | F certification | `Verify.verify_fusion_category` (rung 0 + pentagon + M1) |

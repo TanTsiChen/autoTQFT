@@ -69,7 +69,9 @@ def emit(ring, out_dir):
     for cdir in sorted(g.glob(os.path.join(ncdir, "cat_*"))):
         cat = os.path.basename(cdir)
         base = export_spec.export(ring, os.path.join(out_dir, "%s__base.json" % cat), cat)
-        spec = json.load(open(os.path.join(out_dir, "%s__base.json" % cat)))
+        spec = DBS.load_spec_document(
+            os.path.join(out_dir, "%s__base.json" % cat))
+        DBS.validate_spec(spec)
         for name, kt, vt in _variants():
             F = {}
             ok = True

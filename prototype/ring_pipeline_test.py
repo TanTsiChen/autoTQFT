@@ -12,6 +12,8 @@ from db_schema_test import (
     _ring_result_braided_complete,
     _ring_result_counterexample,
     _ring_result_solved,
+    _spec_v3_matrix,
+    _spec_v3_scalar,
 )
 
 
@@ -87,6 +89,42 @@ def main():
             spec_path, os.path.join(td, "run"), 1, "unused-julia", "unused-project")
         assert skipped["status"] == "SKIP(COUNTEREXAMPLE)"
         assert skipped["ingest"] is None
+
+        # The production scalar door accepts exact-root v3 and retains v1
+        # compatibility, but never projects a matrix v3 document onto the
+        # scalar runner.
+        v3_path = os.path.join(td, "v3-scalar.json")
+        with open(v3_path, "w") as handle:
+            json.dump(_spec_v3_scalar(), handle)
+        v3_run = os.path.join(td, "v3-run")
+        v3_result = RP.run_one(
+            v3_path, v3_run, 0,
+            "/usr/bin/false", "unused-project")
+        assert v3_result["status"] == "RUNNER_ERROR"
+
+        matrix_path = os.path.join(td, "v3-matrix.json")
+        with open(matrix_path, "w") as handle:
+            json.dump(_spec_v3_matrix(), handle)
+        matrix_result = RP.run_one(
+            matrix_path, os.path.join(td, "matrix-run"), 0,
+            "/usr/bin/false", "unused-project")
+        assert matrix_result["status"] == "INPUT_INVALID"
+
+        # The production byte boundary must reject an ambiguous document before
+        # either duplicate member can be selected by the host JSON parser.  It
+        # must also do so before creating per-ring run debris.
+        duplicate_path = os.path.join(td, "duplicate-schema.json")
+        duplicate_text = json.dumps(
+            _spec_v3_scalar(), sort_keys=True, separators=(",", ":"))
+        with open(duplicate_path, "w") as handle:
+            handle.write('{"schema":"spec@v1",' + duplicate_text[1:])
+        duplicate_run = os.path.join(td, "duplicate-run")
+        duplicate_result = RP.run_one(
+            duplicate_path, duplicate_run, 0,
+            "/usr/bin/false", "unused-project")
+        assert duplicate_result["status"] == "INPUT_INVALID"
+        assert "duplicate JSON key" in duplicate_result["quarantine"][1]
+        assert not os.path.exists(duplicate_run)
 
     parent, child_pid = _spawn_tree()
     try:

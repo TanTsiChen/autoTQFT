@@ -1,10 +1,13 @@
 # The L0 ring enumerator — owning the catalogue's first quantifier
 
-Status: design + first build landed; assurance correction 2026-07-25. `Enumerate.jl` has a
-deterministic static subtree partition and has completed ranks 1--7, but it does not yet have
-durable subtree artifacts, budget/resume, or an independent exhaustion replayer. Those outputs
-are exact candidate lists and complete-run records, not yet admitted exhaustion certificates.
-ADR 0016 fixes what an entry is; this design fixes where the ring list must ultimately come from.
+Status: design + first build landed; assurance correction 2026-07-25; durable-contract proposal
+implemented 2026-07-27. `Enumerate.jl` has a deterministic static subtree partition and historical
+complete runs through rank 7. `L0Exhaustion.jl` now adds canonical immutable subtree artifacts,
+lossless resume, accepted-leaf digests, and a fresh full-cover replayer, but that contract has not
+yet been released or used to replay ranks 1--7 from a clean frozen snapshot. Historical outputs
+therefore remain exact candidate lists and complete-run records, not admitted exhaustion
+certificates. ADR 0016 fixes what an entry is; this design fixes where the ring list must
+ultimately come from.
 
 ## Object
 
@@ -36,17 +39,22 @@ output must pass the rung-0 checker verbatim). Commutativity is NOT assumed (Vec
 
 ## Exhaustion assurance (honest grading)
 
-- **Current grade — deterministic complete-run record:** the search is a pure function of
+- **Released historical grade — deterministic complete-run record:** the search is a pure function of
   `(n, cell order, pruning rules)`. A successful invocation visits every in-memory subtree,
   records its prefix and counters, rung-0 checks every accepted leaf, and hashes the emitted
   list under a declared encoding. Counters are telemetry; they do not independently prove that
   no subtree or accepted leaf was omitted.
-- **Required release grade — replayable exhaustion:** persist each deterministic subtree as an
-  independently addressable artifact with input/ruleset binding, accepted-leaf digest, terminal
-  counters, and a completed/pending state; implement budgeted execution and lossless resume; then
-  independently rebuild the prefix partition, replay pruning/leaf checks, verify the disjoint
-  cover, and recompute the final list digest. A full-rank claim is admitted only when every
-  subtree is closed and the union is checker-clean.
+- **Locally implemented proposal grade — replayable exhaustion contract:** one canonical plan
+  binds rank, multiplicity window, ruleset, code snapshot, implementation-source hashes, every
+  canonical duality layout, and every consistent prefix. Each completed subtree is written once
+  with exact counters, rung-0-clean accepted leaves, and an accepted-leaf digest. A partial or
+  merely complete index always carries `scientific_exhaustion_claim=false`. Only a fresh replayer
+  that rebuilds the exact cover, reruns every subtree, rechecks every ring, and compares every
+  artifact can emit `REPLAYED_EXHAUSTION`.
+- **Required released grade:** review the proposal contract, freeze a clean code snapshot, run
+  and freshly replay every rank 1--7 subtree, retain the exact artifact set and replay identity,
+  and admit a full-rank claim only when the union is checker-clean and no planned subtree is
+  missing or unexpected.
 - **Upgrade path (same program as A1's witnesses):** an independent second implementation
   (different language or different cell order — the tree differs, the LIST must not) turns
   common-mode exhaustion into a cross-checked one; the Lean lane's eventual target is the
@@ -102,7 +110,7 @@ mechanical postconditions, not agent narration, advance state. Every choice and
 resolved input is recorded. A deterministic policy remains as a safe fallback
 and as a comparison arm, not as the only permitted intelligence.
 
-## Parallel instantiation; durable partial exhaustion still pending
+## Parallel instantiation and durable partial exhaustion
 
 The serial-first build violated our own instantiation discipline; corrected as follows.
 
@@ -114,17 +122,21 @@ The serial-first build violated our own instantiation discipline; corrected as f
   Julia — no Singular, no global state — so Julia THREADS are the legal grain here, unlike the
   Singular-backed lanes (process isolation). Same rules, different engine evidence, different
   grain: this is what "the rules are general" buys.
-- The implementation currently launches every subtree and returns only after all finish.
-  Per-subtree prefixes and counters make the partition visible, but there is no budget input,
-  durable completion artifact, resume reader, or independent replay. Therefore an interrupted
-  run currently certifies nothing and loses its unfinished work. These mechanisms are a hard
-  prerequisite to the rank-8/9 production campaign, not something to add after it starts.
+- The proposed campaign writes only after a whole subtree completes; it does not perform
+  high-frequency persistence inside algebraic enumeration. A positive
+  `operational_max_new_subtrees` stops one invocation after a deterministic prefix of missing
+  jobs and emits `PARTIAL_NONTERMINAL`; zero disables the stop. Resume validates and preserves
+  existing immutable artifacts, reconstructs the remaining obligations, and cannot promote a
+  partial set. Thread count and the operational stop do not enter the mathematical plan.
+- These mechanisms remain a hard prerequisite to the rank-8/9 production campaign because the
+  proposal still needs clean-snapshot release evidence through rank 7.
 
 ## Staging + integration
 
 Ranks 1–7 have complete deterministic-run outputs and exact corpus reconciliation. They remain
-pre-release evidence until the exhaustion artifact/replayer above is implemented and those ranks
-are replayed under it. Ranks 8–9 follow only after that gate.
+pre-release evidence until the locally implemented artifact/replayer contract is reviewed and
+those ranks are rerun and freshly replayed under a clean frozen snapshot. Ranks 8–9 follow only
+after that gate.
 Julia, exact integers, in the exact-core env; parallelism (if needed at ranks 8–9) = the GENERAL
 rules instantiated over disjoint duality-type subtrees (rule 1: subtree independence; rule 4:
 partition of the involution classes; rule 7: output canonical, order-independent).

@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kb-evidence-validity-event@v3 proposal (ADR 0023; exact subject and evidence replay required programmatically)",
+  "definitions": {
+    "canonical_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"type": "string", "minLength": 1},
+        "namespace": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*$"
+        },
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {"type": "object"}
+      }
+    },
+    "identity_reference": {
+      "type": "object",
+      "required": ["schema", "id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "$ref": "#/definitions/canonical_identity"
+        }
+      }
+    },
+    "evidence_reference": {
+      "type": "object",
+      "required": ["path", "sha256", "profile", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile": {"type": "string", "minLength": 1},
+        "outcome": {"type": "string", "minLength": 1}
+      }
+    },
+    "event_body": {
+      "type": "object",
+      "required": [
+        "schema",
+        "subject",
+        "evidence_validity",
+        "reason_code",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "kb-evidence-validity-event-body@v3"},
+        "subject": {
+          "$ref": "#/definitions/identity_reference"
+        },
+        "evidence_validity": {
+          "enum": ["UNDER_REVIEW", "INVALIDATED", "VALID"]
+        },
+        "reason_code": {"type": "string", "minLength": 1},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/evidence_reference"
+          }
+        }
+      }
+    },
+    "event_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {
+          "const": "autotqft.kb.evidence-validity-event@v3-exact-subject-envelope"
+        },
+        "namespace": {"const": "EV"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^EV2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {
+          "$ref": "#/definitions/event_body"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": ["schema", "event_id", "seq", "canonical_identity"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "kb-evidence-validity-event@v3"},
+    "event_id": {
+      "type": "string",
+      "pattern": "^EV2-sha256-[0-9a-f]{64}$"
+    },
+    "seq": {"type": "integer", "minimum": 1},
+    "canonical_identity": {
+      "$ref": "#/definitions/event_identity"
+    }
+  }
+}

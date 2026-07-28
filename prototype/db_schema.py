@@ -1,9 +1,10 @@
 """The Python<->Julia data contracts (ADR 0012 D3), validated against ONE canonical schema file.
 
-Two versioned structures cross the single narrow boundary between the Python glue/recognition layer and
-the Julia/Oscar exact core:
+Versioned structures cross the single narrow boundary between the Python
+glue/recognition layer and the Julia/Oscar exact core:
 
-  spec@v1      Python recognition -> Julia exact verify   (schemas/spec.schema.json)
+  spec@v1/v2   legacy finite-decimal root-selector inputs
+  spec@v3      exact-root scalar or multiplicity inputs
   verdicts@v1  Julia verify/classify -> Python            (schemas/verdicts.schema.json)
 
 Per ADR 0012, each contract is AUTHORITATIVELY validated on the Python side (which has `jsonschema`):
@@ -28,6 +29,7 @@ import jsonschema
 _HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC_V1 = "spec@v1"
 SPEC_V2 = "spec@v2"
+SPEC_V3 = "spec@v3"
 VERDICTS_V1 = "verdicts@v1"
 RING_RESULT_V1 = "ring_result@v1"
 RING_RESULT_V2 = "ring_result@v2"
@@ -92,18 +94,22 @@ def validate_fusion_realization(doc):
     return doc
 
 
-def _v2_index_bounds(doc):
+def _multiplicity_index_bounds(doc, schema_name):
     """The AUTHORITATIVE half of the spec@v2 contract the JSON schema cannot express:
     multiplicity-index bounds against N, under THE index convention (D3.1,
     docs/design/multiplicity.md): F key a|b|c|d|e|f|alpha|beta|gamma|delta addresses
     [F^{abc}_d]_{(e,alpha,beta),(f,gamma,delta)} with alpha<=N^{ab}_e, beta<=N^{ec}_d,
-    gamma<=N^{bc}_f, delta<=N^{af}_d; R key a|b|c|alpha|beta has both indices <=N^{ab}_c."""
+    gamma<=N^{bc}_f, delta<=N^{af}_d.  The accepted R basis-expansion
+    convention is c_ab(B_ab)=R^{ab}_c B_ba, so R key
+    a|b|c|alpha|beta has source-row alpha<=N^{ab}_c and target-column
+    beta<=N^{ba}_c."""
     labels = set(doc["labels"])
     N = {}
     for a, b, c, n in doc["N"]:
         N[(a, b, c)] = n
     def die(key, msg):
-        raise jsonschema.ValidationError("spec@v2 %r: %s" % (key, msg))
+        raise jsonschema.ValidationError(
+            "%s %r: %s" % (schema_name, key, msg))
     def idx(key, s):
         if re.fullmatch(r"[1-9][0-9]*", s) is None:
             die(key, "multiplicity index %r is not a canonical positive decimal integer" % s)
@@ -126,12 +132,20 @@ def _v2_index_bounds(doc):
         a, b, c = p[:3]
         for x in (a, b, c):
             x in labels or die(key, "unknown label %r" % x)
-        for s, what in zip(p[3:], ("alpha", "beta")):
-            bound(key, idx(key, s), (a, b, c), what)
+        alpha, beta = (idx(key, s) for s in p[3:])
+        bound(key, alpha, (a, b, c), "source-row alpha")
+        bound(key, beta, (b, a, c), "target-column beta")
     return doc
 
 
-def _validate_spec_common(doc, f_segments, r_segments):
+@functools.lru_cache(maxsize=None)
+def _is_irreducible_integer_polynomial(coeffs):
+    from sympy import Poly, symbols
+    x = symbols("x")
+    return bool(Poly(list(reversed(coeffs)), x, domain="ZZ").is_irreducible)
+
+
+def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     """Validate cross-field clauses that JSON Schema cannot express."""
     labels = doc["labels"]
     label_set = set(labels)
@@ -168,14 +182,36 @@ def _validate_spec_common(doc, f_segments, r_segments):
                 raise jsonschema.ValidationError(
                     "%s key %r uses an unknown label" % (name, key))
             if "rat" in value:
-                if value["rat"][1] == 0:
+                numerator, denominator = value["rat"]
+                if denominator == 0:
                     raise jsonschema.ValidationError(
                         "%s key %r has a zero rational denominator" % (name, key))
+                if exact_roots and (
+                        denominator < 0 or
+                        math.gcd(abs(numerator), denominator) != 1):
+                    raise jsonschema.ValidationError(
+                        "%s key %r has a noncanonical exact rational"
+                        % (name, key))
             else:
                 if value["coeffs"][-1] == 0:
                     raise jsonschema.ValidationError(
                         "%s key %r has a zero polynomial leading coefficient" % (name, key))
-                if not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
+                if exact_roots:
+                    coeffs = tuple(value["coeffs"])
+                    if coeffs[-1] < 0 or functools.reduce(
+                            math.gcd, (abs(c) for c in coeffs), 0) != 1:
+                        raise jsonschema.ValidationError(
+                            "%s key %r has a noncanonical indexed polynomial"
+                            % (name, key))
+                    if not _is_irreducible_integer_polynomial(coeffs):
+                        raise jsonschema.ValidationError(
+                            "%s key %r has a reducible indexed polynomial"
+                            % (name, key))
+                    if value["root_index"] > len(coeffs) - 1:
+                        raise jsonschema.ValidationError(
+                            "%s key %r has an out-of-range exact root index"
+                            % (name, key))
+                elif not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
                     raise jsonschema.ValidationError(
                         "%s key %r has a non-finite root selector" % (name, key))
     check_table(doc["F"], f_segments, "F")
@@ -188,7 +224,106 @@ def validate_spec_v2(doc):
     index bounds); raise jsonschema.ValidationError on violation.  Returns the doc."""
     jsonschema.validate(doc, schema("spec_v2.schema.json"))
     _validate_spec_common(doc, f_segments=10, r_segments=5)
-    return _v2_index_bounds(doc)
+    return _multiplicity_index_bounds(doc, SPEC_V2)
+
+
+def validate_spec_v3(doc):
+    """Validate the exact-root successor contract.
+
+    `scalar@v1` retains the six-/three-segment multiplicity-free indexing;
+    `multiplicity@v2` retains the ten-/five-segment matrix indexing.  Both use
+    exact polynomial root indices and reject legacy finite-decimal selectors.
+    """
+    jsonschema.validate(doc, schema("spec_v3.schema.json"))
+    if doc["indexing"] == "scalar@v1":
+        return _validate_spec_common(
+            doc, f_segments=6, r_segments=3,
+            exact_roots=True)
+    _validate_spec_common(
+        doc, f_segments=10, r_segments=5,
+        exact_roots=True)
+    return _multiplicity_index_bounds(doc, SPEC_V3)
+
+
+def validate_spec_document(doc):
+    """Validate any supported specification without changing its semantics."""
+    version = doc.get("schema") if isinstance(doc, dict) else None
+    if version == SPEC_V1:
+        return validate_spec(doc)
+    if version == SPEC_V2:
+        return validate_spec_v2(doc)
+    if version == SPEC_V3:
+        return validate_spec_v3(doc)
+    raise jsonschema.ValidationError(
+        "unsupported exact specification schema %r" % version)
+
+
+def validate_scalar_spec(doc):
+    """Validate an input accepted by the scalar Julia checker.
+
+    Legacy ``spec@v1`` remains readable. New production data must use
+    ``spec@v3`` with the explicit ``scalar@v1`` indexing declaration.
+    Matrix-valued v2/v3 data belongs to the multiplicity checker and is not
+    silently projected onto this lane.
+    """
+    version = doc.get("schema") if isinstance(doc, dict) else None
+    if version == SPEC_V1:
+        return validate_spec(doc)
+    if version == SPEC_V3:
+        validate_spec_v3(doc)
+        if doc["indexing"] != "scalar@v1":
+            raise jsonschema.ValidationError(
+                "scalar checker requires spec@v3 indexing=scalar@v1")
+        return doc
+    raise jsonschema.ValidationError(
+        "scalar checker supports legacy spec@v1 and scalar spec@v3")
+
+
+def _unique_json_object(pairs):
+    """Reject repeated members before Python materializes a spec object."""
+    document = {}
+    for key, value in pairs:
+        if key in document:
+            raise jsonschema.ValidationError(
+                "duplicate JSON key %r in exact specification" % key)
+        document[key] = value
+    return document
+
+
+def _reject_json_constant(value):
+    raise jsonschema.ValidationError(
+        "non-standard JSON numeric constant %r in exact specification" %
+        value)
+
+
+def loads_spec_document(text):
+    """Parse and validate one supported spec without duplicate-key collapse."""
+    try:
+        document = json.loads(
+            text,
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_json_constant)
+    except jsonschema.ValidationError:
+        raise
+    except (TypeError, ValueError, json.JSONDecodeError) as error:
+        raise jsonschema.ValidationError(
+            "invalid exact specification JSON: %s" % error)
+    return validate_spec_document(document)
+
+
+def load_spec_document(path):
+    """Read UTF-8 spec bytes through the duplicate-rejecting parser."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return loads_spec_document(handle.read())
+    except UnicodeError as error:
+        raise jsonschema.ValidationError(
+            "exact specification is not valid UTF-8: %s" % error)
+
+
+def load_scalar_spec(path):
+    """Read one scalar-checker input through the strict byte boundary."""
+    return validate_scalar_spec(load_spec_document(path))
 
 
 def spec_to_v2(doc):
@@ -477,8 +612,20 @@ def _validate_full_ideal_child_atlas(atlas, nsol, f_classes):
                     "child-atlas decision path is inconsistent with its chart premises")
         if not set(pivots) <= set(atlas["candidate_order"]):
             raise jsonschema.ValidationError("child-atlas decision uses an undeclared candidate")
-        if row["replay"]["checks"]["standard_monomials"] != row["extracted"]:
-            raise jsonschema.ValidationError("child-atlas leaf replay count is inconsistent")
+        replay_checks = row["replay"]["checks"]
+        if replay_checks["standard_monomials"] != row["vdim"]:
+            raise jsonschema.ValidationError(
+                "child-atlas leaf scheme-length replay is inconsistent")
+        if row["distinct_points"] != row["extracted"]:
+            raise jsonschema.ValidationError(
+                "child-atlas distinct-point and extraction counts disagree")
+        if row["point_count_method"] == "scheme_length_equals_extracted@v1":
+            if row["vdim"] != row["distinct_points"]:
+                raise jsonschema.ValidationError(
+                    "child-atlas scheme-length point count is inconsistent")
+        elif replay_checks.get("trace_form_rank") != row["distinct_points"]:
+            raise jsonschema.ValidationError(
+                "child-atlas trace-form point count is inconsistent")
         if row["dimension"] == -1 and row["extracted"] != 0:
             raise jsonschema.ValidationError("empty child-atlas leaf has extracted points")
         if row["dimension"] == 0 and row["extracted"] < 1:
@@ -563,11 +710,21 @@ def _validate_ring_automorphisms(rows, labels, unit, nrows):
         raise jsonschema.ValidationError("F quotient automorphism manifest is not exhaustive")
 
 
+def _is_rank_one_tensor_unit_object(object_data):
+    unit = object_data["unit"]
+    return (
+        object_data["rank"] == 1 and
+        object_data["labels"] == [unit] and
+        object_data["N"] == [[unit, unit, unit, 1]]
+    )
+
+
 def validate_ring_result(doc):
     """Validate the current ring_result@v2 contract (ring_runner -> ring_pipeline)."""
     jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
     status = doc["pipeline_status"]
     pent = doc.get("pentagon", {})
+    fcomp = doc.get("f_completeness")
     if status in ("OK", "EMPTY", "COUNTEREXAMPLE") and doc["gate"]["outcome"] != "PROVED":
         raise jsonschema.ValidationError("%s requires a PROVED based-ring gate" % status)
     if status == "EMPTY":
@@ -700,7 +857,8 @@ def validate_ring_result(doc):
             if accounting["unresolved"] != 0:
                 raise jsonschema.ValidationError("global F coverage has nonterminal verifier rows")
             if coverage["route"] == "trivial":
-                if r4["trust"] != "theorem" or nsol != 1:
+                if (r4["trust"] != "theorem" or nsol != 1 or
+                        not _is_rank_one_tensor_unit_object(doc["object"])):
                     raise jsonschema.ValidationError("trivial global F coverage has nontrivial R4 evidence")
             elif coverage["route"] == "main_slice_plus_empty_pivot_strata":
                 if r4["trust"] != "witnessed" or not r4["certified"]:
@@ -752,6 +910,59 @@ def validate_ring_result(doc):
             elif (quotient["route"] != "exact_aut_gauge_orbits" or
                   quotient["trust"] != "exact_checker"):
                 raise jsonschema.ValidationError("unsupported F quotient certificate route")
+            memberships = quotient.get("membership_witnesses")
+            replay = quotient.get("membership_replay")
+            expected_memberships = (
+                len(quotient["gauge_classes"]) *
+                len(quotient["automorphisms"]))
+            if (not isinstance(memberships, list) or
+                    len(memberships) != expected_memberships):
+                raise jsonschema.ValidationError(
+                    "F quotient lacks an exhaustive Aut(N) membership witness set")
+            seen_memberships = set()
+            for edge in memberships:
+                if not isinstance(edge, dict) or set(edge) != {
+                        "source_class", "source", "automorphism",
+                        "target_class", "target"}:
+                    raise jsonschema.ValidationError(
+                        "F quotient membership witness is malformed")
+                values = list(edge.values())
+                if any(not isinstance(value, int) or isinstance(value, bool)
+                       for value in values):
+                    raise jsonschema.ValidationError(
+                        "F quotient membership indices must be integers")
+                source_class = edge["source_class"]
+                target_class = edge["target_class"]
+                automorphism = edge["automorphism"]
+                if not (1 <= source_class <= len(quotient["gauge_classes"]) and
+                        1 <= target_class <= len(quotient["gauge_classes"]) and
+                        1 <= automorphism <= len(quotient["automorphisms"])):
+                    raise jsonschema.ValidationError(
+                        "F quotient membership witness index is out of range")
+                key = (source_class, automorphism)
+                if key in seen_memberships:
+                    raise jsonschema.ValidationError(
+                        "F quotient membership repeats a class/automorphism edge")
+                seen_memberships.add(key)
+                if edge["source"] != quotient["gauge_classes"][source_class - 1][0]:
+                    raise jsonschema.ValidationError(
+                        "F quotient membership source is not its class representative")
+                if edge["target"] != quotient["gauge_classes"][target_class - 1][0]:
+                    raise jsonschema.ValidationError(
+                        "F quotient membership target is not its class representative")
+                if not any(
+                        {edge["source"], edge["target"]} <= set(orbit)
+                        for orbit in quotient["orbits"]):
+                    raise jsonschema.ValidationError(
+                        "F quotient membership edge crosses declared equivalence orbits")
+            if (not isinstance(replay, dict) or
+                    replay.get("replayed") is not True or
+                    not isinstance(replay.get("checks"), dict) or
+                    not replay["checks"] or
+                    any(value is not True
+                        for value in replay["checks"].values())):
+                raise jsonschema.ValidationError(
+                    "F quotient memberships lack an independent exact replay")
             if atlas_route:
                 if atlas_origins is None:
                     raise jsonschema.ValidationError(
@@ -770,42 +981,6 @@ def validate_ring_result(doc):
                 if quotient.get("cross_chart_orbits") != expected_cross:
                     raise jsonschema.ValidationError(
                         "child-atlas cross-chart orbit witnesses are incomplete")
-                memberships = quotient.get("membership_witnesses")
-                if not isinstance(memberships, list):
-                    raise jsonschema.ValidationError(
-                        "child-atlas quotient lacks explicit membership witnesses")
-                expected_memberships = (
-                    len(quotient["gauge_classes"]) *
-                    len(quotient["automorphisms"]))
-                if len(memberships) != expected_memberships:
-                    raise jsonschema.ValidationError(
-                        "child-atlas quotient membership witness count is not exhaustive")
-                seen_memberships = set()
-                for edge in memberships:
-                    source_class = edge["source_class"]
-                    target_class = edge["target_class"]
-                    automorphism = edge["automorphism"]
-                    if not (1 <= source_class <= len(quotient["gauge_classes"]) and
-                            1 <= target_class <= len(quotient["gauge_classes"]) and
-                            1 <= automorphism <= len(quotient["automorphisms"])):
-                        raise jsonschema.ValidationError(
-                            "child-atlas membership witness index is out of range")
-                    key = (source_class, automorphism)
-                    if key in seen_memberships:
-                        raise jsonschema.ValidationError(
-                            "child-atlas membership repeats a class/automorphism edge")
-                    seen_memberships.add(key)
-                    if edge["source"] != quotient["gauge_classes"][source_class - 1][0]:
-                        raise jsonschema.ValidationError(
-                            "child-atlas membership source is not its class representative")
-                    if edge["target"] != quotient["gauge_classes"][target_class - 1][0]:
-                        raise jsonschema.ValidationError(
-                            "child-atlas membership target is not its class representative")
-                    if not any(
-                            {edge["source"], edge["target"]} <= set(orbit)
-                            for orbit in quotient["orbits"]):
-                        raise jsonschema.ValidationError(
-                            "child-atlas membership edge crosses declared equivalence orbits")
                 expected_cross_memberships = [
                     edge for edge in memberships
                     if atlas_origins[edge["source"]] != atlas_origins[edge["target"]]
@@ -813,9 +988,6 @@ def validate_ring_result(doc):
                 if quotient.get("cross_chart_memberships") != expected_cross_memberships:
                     raise jsonschema.ValidationError(
                         "child-atlas explicit cross-chart memberships are incomplete")
-                if "membership_replay" not in quotient:
-                    raise jsonschema.ValidationError(
-                        "child-atlas membership witnesses lack exact replay")
         expected_complete = coverage["certified"] and quotient["certified"]
         if fcomp["certified"] is not expected_complete:
             raise jsonschema.ValidationError(
@@ -1162,8 +1334,38 @@ def validate_ring_result(doc):
         if braided["certified"] is not expected_braided:
             raise jsonschema.ValidationError(
                 "global braided completeness is not the conjunction of its proof obligations")
+    request_environment = doc.get("env") or {}
+    requested_f_coverage = bool(
+        request_environment.get("global_f_coverage_requested"))
+    requested_f_completeness = bool(
+        request_environment.get("global_f_completeness_requested"))
+    requested_full_atlas = (
+        request_environment.get("f_coverage_route") ==
+        "full_ideal_atlas")
+    rank_one_trivial_coverage = bool(
+        fcomp is not None and
+        fcomp.get("coverage", {}).get("route") == "trivial" and
+        _is_rank_one_tensor_unit_object(doc["object"]))
+    if status == "OK" and requested_f_coverage and (
+            fcomp is None or
+            fcomp.get("coverage", {}).get("certified") is not True):
+        raise jsonschema.ValidationError(
+            "OK under the global F-coverage mode requires certified global coverage")
+    if status == "OK" and requested_f_completeness and (
+            fcomp is None or fcomp.get("certified") is not True):
+        raise jsonschema.ValidationError(
+            "OK under the global F-completeness mode requires a certified quotient")
+    if (status == "OK" and requested_full_atlas and
+            (requested_f_coverage or requested_f_completeness) and
+            (fcomp is None or
+             (fcomp.get("coverage", {}).get("route") !=
+              "full_ideal_child_chart_atlas" and
+              not rank_one_trivial_coverage))):
+        raise jsonschema.ValidationError(
+            "OK under the full-ideal-atlas request requires that exact route "
+            "or the rank-one trivial theorem")
     requested_braided = bool(
-        (doc.get("env") or {}).get("global_braided_completeness_requested"))
+        request_environment.get("global_braided_completeness_requested"))
     if requested_braided and status == "OK" and (
             braided is None or braided.get("certified") is not True):
         raise jsonschema.ValidationError(

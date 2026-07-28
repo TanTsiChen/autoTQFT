@@ -34,7 +34,9 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    waste, never an optimization target or admission threshold. A calculation
    with feasible complexity remains an active obligation regardless of one
    machine, watchdog, or attempt history; whole-set closure requires zero
-   operational residual. Owner:
+   operational residual. Every decision remains auditable after acceptance;
+   acceptance never waives a theorem hypothesis, completeness obligation,
+   exact replay, or product-activation gate. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
 2. **Mechanized canonical data path** — `kb/`, `rings/`, `prototype/fixtures/`,
    `tasks/ledger.jsonl` are written only by their committed writers; no human
@@ -128,6 +130,22 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     decided only by a controlled comparison. No placement changes verifier
     authority or completeness semantics. Owner:
     [docs/design/agentic-theory-control-and-proposal-experiments.md](docs/design/agentic-theory-control-and-proposal-experiments.md).
+16. **Discovery and census are separate claim gates** — the current discovery
+    milestone requires one complete exact category, independently verified at
+    its claimed profile, with exact candidate-specific equivalence and a
+    versioned novelty audit. It does not require an exhaustive high-rank table.
+    This does not waive finite-window, family-coverage, global quotient,
+    external-union, or clean-genesis obligations: those still block the claims
+    they support. Any open capability touched by a candidate becomes a hard
+    blocker for that candidate. Capabilities already stronger than the current
+    milestone are preserved and audited for their exact proposition,
+    generality, future consumer, regressions, and adverse coupling into the
+    discovery path; reclassification never authorizes deletion, narrowing, or
+    bypass of a candidate-required check. Owner:
+    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md) ("Scope
+    completeness to the claim without weakening it") +
+    [docs/ROADMAP.md](docs/ROADMAP.md) section 5.
+
 ## Environment
 
 The repo commits CONTRACTS, never machines: no interpreter path, venv/conda name, or host
@@ -158,7 +176,7 @@ templates.
   annex; migration copies the bytes and changes env paths, never expected
   hashes. The portable package/check contract is
   [sources/README.md](sources/README.md). Production runs leave every
-  external-source variable unset (six variables, mechanically checked by the
+  external-source variable unset (seven variables, mechanically checked by the
   `production` environment profile; this is the source-variable enforcement of
   the five conceptual firewalls in ROADMAP section 2).
 - Lean lane: `prototype/lean` (lake, toolchain-pinned).
@@ -169,7 +187,18 @@ templates.
 
 - Ops verbs (orchestration face, docs/design/agent-harness.md): `python3 prototype/ops.py
   status | launch | campaign | ship | audit | query | conformance | agent` (harvest stays
-  with the kb-ingest playbook; an ops verb for it is planned, not yet implemented)
+  with the kb-ingest playbook; an ops verb for it is planned, not yet implemented).
+  `launch production` is intentionally narrower than the generic development
+  launch surface: it requires exactly one committed `production-campaign@v2`
+  manifest plus its external spec directory, a clean worktree matching HEAD,
+  an all-entry theory-boundary disposition with no blind-product blocker, and
+  exact frozen-snapshot revalidation. It snapshots the complete tracked
+  repository, copies only manifest-bound spec bytes, removes every registered
+  solver control and external-source variable from the ambient environment,
+  installs the manifest solver/thread profile, and defaults the operational
+  wall-time limit to disabled. Production computation is always `--no-ingest`
+  against an isolated staging KB path; only a later complete-set validator and
+  dedicated single writer may mint the product DB.
 - Agent system (constrained main-agent control over the deterministic
   execution kernel; owner docs/design/agent-system.md):
   `agent state | next | step | enqueue | loop [--poll N] | gate | reclaim` —

@@ -604,7 +604,8 @@ def resolve_specs(manifest_path, spec_dir, source_root=None, repo=None):
         path = os.path.join(spec_dir, ring + ".json")
         if not os.path.isfile(path):
             raise ValueError("missing positive-strata spec: %s.json" % ring)
-        supplied = db_schema.validate_spec(json.load(open(path)))
+        supplied = db_schema.validate_spec(
+            db_schema.load_spec_document(path))
         expected = _spec(records[ring])
         if supplied != expected:
             raise ValueError("positive-strata spec differs from pinned source N: %s" % ring)
@@ -614,7 +615,8 @@ def resolve_specs(manifest_path, spec_dir, source_root=None, repo=None):
             "ring": ring,
             "file": os.path.basename(path),
             "spec_sha256": _sha_file(path),
-            "n_payload_sha256": _n_payload_sha(json.load(open(path))),
+            "n_payload_sha256":
+                _n_payload_sha(db_schema.load_spec_document(path)),
         }
         for ring, path in zip(manifest["targets"], paths)
     ]
@@ -799,12 +801,15 @@ def validate_campaign(
     manifest = load_manifest(manifest_path, repo=repo)
     spec_paths = resolve_specs(
         manifest_path, spec_dir, source_root=source_root, repo=repo)
+    spec_documents = [
+        db_schema.load_spec_document(path) for path in spec_paths
+    ]
     specs = {
-        json.load(open(path))["ring"]: {
+        document["ring"]: {
             "spec_sha256": _sha_file(path),
-            "n_payload_sha256": _n_payload_sha(json.load(open(path))),
+            "n_payload_sha256": _n_payload_sha(document),
         }
-        for path in spec_paths
+        for path, document in zip(spec_paths, spec_documents)
     }
     result_rows = _read_rows(results_path)
     if not result_rows:

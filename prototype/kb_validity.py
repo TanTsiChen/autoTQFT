@@ -22,6 +22,7 @@ import fusion_realization
 SCHEMA = "kb-evidence-validity-event@v1"
 STATUS = {"UNDER_REVIEW", "INVALIDATED", "VALID"}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+EVENT_ID = re.compile(r"^EV-[0-9a-f]{24}$")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
@@ -31,6 +32,32 @@ EVENTS_NAME = "validity_events.jsonl"
 
 def _canonical_bytes(doc):
     return json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _loads_json_no_duplicates(text):
+    def object_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(
+                    "duplicate JSON key in evidence-validity registry")
+            result[key] = value
+        return result
+
+    return json.loads(text, object_pairs_hook=object_pairs)
+
+
+def _event_digest(body):
+    """Full digest used before the released v1 display-prefix truncation.
+
+    Tests replace this private primitive to make the collision path
+    deterministic.  The v1 format remains historical pending ADR 0023.
+    """
+    return hashlib.sha256(_canonical_bytes(body)).hexdigest()
+
+
+def _event_id(body):
+    return "EV-" + _event_digest(body)[:24]
 
 
 def _sha256_file(path):
@@ -71,7 +98,7 @@ def _validate_event(event, expected_seq=None, repo=REPO):
             (expected_seq is not None and seq != expected_seq)):
         raise ValueError("evidence-validity event sequence is not contiguous")
     if (not isinstance(event["event_id"], str) or
-            not event["event_id"].startswith("EV-") or
+            not EVENT_ID.fullmatch(event["event_id"]) or
             not isinstance(event["subject_id"], str) or
             not event["subject_id"] or
             not SHA256.fullmatch(str(event["subject_payload_sha256"])) or
@@ -96,7 +123,7 @@ def _validate_event(event, expected_seq=None, repo=REPO):
             raise ValueError("validity evidence is missing or has changed")
     body = dict(event)
     event_id = body.pop("event_id")
-    expected_id = "EV-" + hashlib.sha256(_canonical_bytes(body)).hexdigest()[:24]
+    expected_id = _event_id(body)
     if event_id != expected_id:
         raise ValueError("evidence-validity event ID does not bind its content")
     return event
@@ -107,11 +134,22 @@ def load_events(kb=KB, repo=REPO):
     if not os.path.exists(path):
         return []
     rows = []
+    bodies_by_id = {}
     for line_number, line in enumerate(open(path), start=1):
         if not line.strip():
             raise ValueError("blank line in append-only evidence-validity registry")
-        rows.append(_validate_event(
-            json.loads(line), expected_seq=line_number, repo=repo))
+        event = _validate_event(
+            _loads_json_no_duplicates(line),
+            expected_seq=line_number,
+            repo=repo)
+        body = dict(event)
+        event_id = body.pop("event_id")
+        canonical_body = _canonical_bytes(body)
+        previous = bodies_by_id.setdefault(event_id, canonical_body)
+        if previous != canonical_body:
+            raise ValueError(
+                "one evidence-validity event ID has multiple canonical bodies")
+        rows.append(event)
     return rows
 
 
@@ -169,8 +207,8 @@ def _load_positive_counterexample(path):
     """Load and shape-check one supported positive evidence type."""
     doc = json.load(open(path))
     evidence_schema = doc.get("schema")
-    if evidence_schema == db_schema.SPEC_V1:
-        db_schema.validate_spec(doc)
+    if evidence_schema in (db_schema.SPEC_V1, db_schema.SPEC_V3):
+        db_schema.validate_scalar_spec(doc)
         return doc
     if evidence_schema == db_schema.FUSION_CATEGORY_REALIZATION_V1:
         db_schema.validate_fusion_realization(doc)
@@ -210,7 +248,7 @@ def invalidate_nocat(
         raise ValueError("counterexample fusion tensor differs from the NOCAT target")
     if _payload_sha(historical) != entry.get("payload_sha256"):
         raise ValueError("historical NOCAT payload hash is inconsistent")
-    if counterexample["schema"] == db_schema.SPEC_V1:
+    if counterexample["schema"] in (db_schema.SPEC_V1, db_schema.SPEC_V3):
         verify_counterexample(os.path.realpath(evidence_path))
         profile, outcome = "fusion_category@v1", "PROVED"
     else:
@@ -227,7 +265,18 @@ def invalidate_nocat(
         "profile": profile,
         "outcome": outcome,
     }]
-    prior = current_validity(kb=kb, repo=repo)
+    existing_events = load_events(kb=kb, repo=repo)
+    prior = {}
+    payloads = {}
+    for previous in existing_events:
+        previous_subject = previous["subject_id"]
+        previous_payload = previous["subject_payload_sha256"]
+        known_payload = payloads.setdefault(
+            previous_subject, previous_payload)
+        if known_payload != previous_payload:
+            raise ValueError(
+                "one validity subject has multiple payload identities")
+        prior[previous_subject] = previous
     if subject_id in prior:
         previous = prior[subject_id]
         if (previous["subject_payload_sha256"] == entry["payload_sha256"] and
@@ -237,7 +286,7 @@ def invalidate_nocat(
             print("kb-validity: identical invalidation already present")
             return previous
         raise ValueError("subject already has a different current validity event")
-    seq = len(load_events(kb=kb, repo=repo)) + 1
+    seq = len(existing_events) + 1
     event = {
         "schema": SCHEMA,
         "seq": seq,
@@ -247,9 +296,18 @@ def invalidate_nocat(
         "reason_code": reason_code,
         "evidence": evidence,
     }
-    event["event_id"] = "EV-" + hashlib.sha256(
-        _canonical_bytes(event)).hexdigest()[:24]
+    event["event_id"] = _event_id(event)
     _validate_event(event, expected_seq=seq, repo=repo)
+    incoming_body = dict(event)
+    incoming_id = incoming_body.pop("event_id")
+    for previous in existing_events:
+        if previous["event_id"] != incoming_id:
+            continue
+        previous_body = dict(previous)
+        previous_body.pop("event_id")
+        if _canonical_bytes(previous_body) != _canonical_bytes(incoming_body):
+            raise ValueError(
+                "evidence-validity event short-ID collision; append refused")
     os.makedirs(kb, exist_ok=True)
     with open(os.path.join(kb, EVENTS_NAME), "a") as fh:
         fh.write(json.dumps(event, sort_keys=True) + "\n")

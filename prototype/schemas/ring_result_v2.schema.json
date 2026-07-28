@@ -398,6 +398,9 @@
     "zero_indices",
     "decision_path",
     "dimension",
+    "vdim",
+    "distinct_points",
+    "point_count_method",
     "extracted",
     "witness",
     "replay"
@@ -421,6 +424,14 @@
      "items": {"$ref": "#/$defs/child_chart_decision"}
     },
     "dimension": {"enum": [-1, 0]},
+    "vdim": {"type": "integer", "minimum": 0},
+    "distinct_points": {"type": "integer", "minimum": 0},
+    "point_count_method": {
+     "enum": [
+      "scheme_length_equals_extracted@v1",
+      "trace_form_rank_char0"
+     ]
+    },
     "extracted": {"type": "integer", "minimum": 0},
     "witness": {"$ref": "#/$defs/vdim_witness_ref"},
     "replay": {"$ref": "#/$defs/vdim_replay"}
@@ -437,6 +448,7 @@
      "required": [
       "binding_tree_version",
       "binding_nondegeneracy_model",
+      "binding_point_count_model",
       "binding_tree_ranks",
       "binding_leaf_cardinality",
       "binding_leaf_metadata",
@@ -447,6 +459,7 @@
      "properties": {
       "binding_tree_version": {"const": true},
       "binding_nondegeneracy_model": {"const": true},
+      "binding_point_count_model": {"const": true},
       "binding_tree_ranks": {"const": true},
       "binding_leaf_cardinality": {"const": true},
       "binding_leaf_metadata": {"const": true},
@@ -500,6 +513,8 @@
      ],
      "additionalProperties": false,
      "properties": {
+      "complete_f_key_universe": {"const": true},
+      "complete_joint_key_universe": {"const": true},
       "binding_gauge_classes": {"const": true},
       "binding_edge_cardinality": {"const": true},
       "edge_partition_exhaustive": {"const": true},
@@ -514,6 +529,7 @@
    "required": [
     "tree_version",
     "nondegeneracy_model",
+    "point_count_model",
     "algebra_certified",
     "preferred_complement_indices",
     "candidate_order",
@@ -533,6 +549,9 @@
     "tree_version": {"const": "support_rank_atlas@v1"},
     "nondegeneracy_model": {
      "const": "all_associator_block_determinants_rabinowitsch@v1"
+    },
+    "point_count_model": {
+     "const": "scheme_length_plus_trace_form_distinct_points_char0@v1"
     },
     "algebra_certified": {"const": true},
     "preferred_complement_indices": {
@@ -670,7 +689,17 @@
      "minItems": 1
     },
     "membership_replay": {
-     "$ref": "#/$defs/orbit_membership_replay"
+     "allOf": [
+      {"$ref": "#/$defs/orbit_membership_replay"},
+      {
+       "properties": {
+        "checks": {
+         "required": ["complete_f_key_universe"],
+         "not": {"required": ["complete_joint_key_universe"]}
+        }
+       }
+      }
+     ]
     },
     "cross_chart_memberships": {
      "type": "array",
@@ -690,7 +719,9 @@
        "n_orbits",
        "gauge_classes",
        "orbits",
-       "automorphisms"
+       "automorphisms",
+       "membership_witnesses",
+       "membership_replay"
       ]
      }
     }
@@ -820,7 +851,17 @@
      "items": {"$ref": "#/$defs/orbit_membership_witness"}
     },
     "membership_replay": {
-     "$ref": "#/$defs/orbit_membership_replay"
+     "allOf": [
+      {"$ref": "#/$defs/orbit_membership_replay"},
+      {
+       "properties": {
+        "checks": {
+         "required": ["complete_joint_key_universe"],
+         "not": {"required": ["complete_f_key_universe"]}
+        }
+       }
+      }
+     ]
     },
     "pairs": {
      "type": "array",
@@ -887,13 +928,26 @@
  "properties": {
   "schema": {"const": "ring_result@v2"},
   "ring": {"type": "string"},
+  "output_authority": {
+   "const": "fusion_and_braided_parents_only_no_refinement_children",
+   "description": "The current ring pipeline emits fusion and braided parents plus parent-relative classifier diagnostics; it has no authority to mint categorical-refinement children."
+  },
   "source": {
    "type": "object",
    "description": "intake source stamp, passed through opaquely"
   },
   "env": {
    "type": "object",
-   "description": "advisory timing-context stamp; never part of the trust chain"
+   "description": "mixed execution stamp: machine telemetry is advisory, while the explicitly typed scientific-request fields bind any OK completeness claim",
+   "properties": {
+    "global_f_coverage_requested": {"type": "boolean"},
+    "global_f_completeness_requested": {"type": "boolean"},
+    "f_coverage_route": {
+     "enum": ["auto", "full_ideal_atlas"]
+    },
+    "global_braided_completeness_requested": {"type": "boolean"},
+    "nocat_audit_requested": {"type": "boolean"}
+   }
   },
   "object": {
    "type": "object",

@@ -72,6 +72,24 @@ When a local mechanism grows, ask:
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
 
+## Keep accepted decisions falsifiable
+
+An accepted ADR records a reviewed rule choice; it does not certify that every
+later implementation, theorem application, or product claim is correct.
+Re-audit decisions whenever new adversarial controls, stronger mathematical
+checks, changed implementation evidence, or interactions with another rule
+make an assumption visible.
+
+Review the mathematical definition and hypotheses separately from product
+activation. Also separate soundness, existence, enumeration completeness,
+equivalence completeness, and database coverage. A capability or resource
+failure remains unresolved even when labeling it invalid would simplify the
+pipeline. If a re-audit finds a defect, reduce authority immediately, preserve
+the historical record, and attach the correction to explicit tests and a
+successor or amendment where the normative rule changes. The owning rule is
+the decision-audit paragraph in
+[the project constitution](docs/PROJECT_CONSTITUTION.md).
+
 ## Preserve both discovery coordinates
 
 The theory search has two required first quantifiers. Category-coordinate L0
@@ -89,6 +107,39 @@ production paths, both fail closed, and they merge only through exact category
 equivalence. External Kac records validate the frozen result and never seed the
 symmetry-coordinate producer. The full contract is
 [symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md).
+
+## Separate discovery closure from census and genesis closure
+
+The immediate theory discovery milestone is candidate-scoped: one complete
+exact category at its declared profile, independently replayed, with exact
+equivalence against the versioned known-reference universe and a documented
+literature/novelty audit. A complete candidate is not a complete search window,
+and an external-database absence is not a novelty proof.
+
+Do not require global rank, multiplicity, family, braided-child, or database
+exhaustion before testing such a candidate unless its own data or equivalence
+case actually invokes that capability. Once invoked, the capability is a hard
+candidate blocker and may not be replaced by a weaker profile or heuristic.
+Conversely, accepting one new category does not discharge any global census,
+full external-union, remint, or clean-genesis obligation. The live
+task-by-task split is owned by [ROADMAP section 5](docs/ROADMAP.md).
+
+Capabilities that already exceed the immediate milestone are not dead code by
+default. Preserve them, identify the stronger proposition and future consumer
+they support, and audit their theorem assumptions, implementation assurance,
+generality boundaries, route-specific behavior, and regression coverage. If a
+discovery candidate uses one, finish the relevant audit before admission. If
+it is not used, the audit may remain off the discovery critical path while the
+capability stays available for census or genesis. Never delete it merely to
+make the shorter milestone appear cleaner.
+
+Also test whether the stronger layer harms discovery by over-strengthening
+admission, forcing global enumeration during local verification, coupling
+candidate identity to unfinished genesis state, leaking external information
+into proposal generation, or imposing avoidable hot-path cost. The preferred
+repair is typed separation and demand-driven invocation, with exact interface
+and differential tests. Do not disable a scientifically required check in the
+name of decoupling.
 
 ## Separate proposals from authority
 
@@ -139,6 +190,49 @@ rather than hiding them behind one automatic label.
 Always distinguish category consistency, a typed TQFT construction,
 Hamiltonian specification, implementation conformance, numerical realization
 evidence and human interpretation.
+
+## Give exact identities exact encodings
+
+An exact verifier does not make an approximate identifier exact. If a
+serialized algebraic value is selected by a floating-point neighbourhood,
+numerical root-array position or tolerance, the subsequent arithmetic may be
+exact while the artifact identity is still resolution- or implementation-
+dependent.
+
+Use a versioned exact discriminator: for example, a canonical primitive
+irreducible polynomial plus an index under an exact public root order, or a
+proved rational isolator. Retain finite-decimal selectors only as explicitly
+legacy proposal inputs, and fail closed when they are ambiguous. Never make a
+tolerance smaller and describe the representation boundary as removed.
+
+Changing the canonical exact encoding can change content-derived identifiers.
+Remint those identifiers through a versioned migration and rerun their
+equivalence evidence; do not silently assign new semantics to old hashes.
+External finite decimals remain observations even after an exact candidate is
+selected. The accepted exact-root successor, its compatibility boundary, and
+its still-mandatory migration/remint obligations are documented in
+[ADR 0020](docs/decisions/0020-exact-algebraic-root-identity.md).
+
+A content digest is an address, not an equality oracle. Authoritative
+scientific identity must retain the exact canonical payload and full
+domain-separated digest. Before treating an equal address as idempotent,
+compare the complete canonical bytes; different bytes must quarantine the
+write rather than merge, overwrite or select a record. Short digest prefixes
+are display-only. A product spine also needs a typed exact discovery origin:
+category-coordinate objects bind authorized L0 replay leaves, while
+symmetry-coordinate objects bind released exact construction manifests and
+replays. The product writer supplies the frozen L0 window; neither assertion
+fields nor an origin-selected smaller window can grant authority. The pending
+protocol and migration boundary are documented in
+[ADR 0023](docs/decisions/0023-collision-safe-canonical-scientific-identity.md).
+Its accepted design is still product-gated. The local all-root mechanism uses
+logical roots, complete portable tree snapshots, exactly-once file
+classification, registered format-aware complete semantic scans, and replayed
+full item/scan envelopes. Never deduplicate distinct authoritative roots merely
+because their bytes match: they may encode different provenance. Physical
+paths stay machine-local, and the mechanism does not become a product manifest
+until the real roots, surface registry, validators, dispositions and
+independent remint are released and replayed.
 
 ## Optimize only after preserving the proposition
 
@@ -397,6 +491,21 @@ higher window is expensive. Resource limits delay an expansion or leave it
 unresolved; they do not justify excluding larger multiplicities from the
 long-term scientific program.
 
+The maintained whole-repository inventory is
+[`prototype/theory_boundary_registry.json`](prototype/theory_boundary_registry.json);
+its rationale, current gaps, and class-specific expansion test matrix are in
+[`docs/reports/theory-boundary-and-truncation-audit-2026-07-27.md`](docs/reports/theory-boundary-and-truncation-audit-2026-07-27.md).
+Do not “remove limits” by sending every route threshold to infinity. Expand
+scientific windows and rerun them; implement capability gaps; force proposer
+misses through a complete exact path; test both sides of lossless route
+switches; prove theorem-derived bounds; and relax operational stops for final
+validation. In particular, finite external decimals do not become exact source
+claims merely by increasing a recognition degree or denominator search.
+A positive-dimensional raw solution set likewise cannot be made complete by
+sampling finitely many points, and a zero-dimensional count does not replace
+construction and exact verification of every distinct table. Those are
+quotient and exact-point-extraction capability obligations, not tunable caps.
+
 ## Bind coupled conventions and exhaustion claims
 
 When two data layers share one gauge action, sign/order conventions must come
@@ -417,6 +526,23 @@ arbitrary basis and a few trace words are not automatically complete
 invariants. Require an exact orbit witness or a theorem-backed separating
 invariant/canonical-form construction, including stabilizer and orbit-closure
 conditions.
+
+A supplied exact matrix witness has asymmetric force: successful replay proves
+that the named parents lie in the same orbit, while a missing or failed witness
+does not prove that they lie in different orbits. Catalogue deduplication and
+exactly-once completeness therefore require a complete orbit-decision or
+quotient theorem in addition to the positive witness replayer.
+
+The fixed-fusion-tensor matrix scheme must be constructed before optimizing
+its solution route. For every accepted host-addressable input, the strict-unit
+presentation retains every F coordinate and pentagon equation, localizes every
+complete associator determinant and every rigidity bubble, and applies no
+configured degree, term, equation, time or memory cutoff. Unaddressable input
+fails before construction and is never clipped. Explicit inverse matrices are
+an exact localization presentation, not a sparse approximation. A solver,
+chart, component or invariant calculation may transform this scheme only by a
+proved lossless equivalence or a certificate-replayed cover; an operational
+miss remains unresolved.
 
 ## Preserve asymmetric evidence and replay admission
 

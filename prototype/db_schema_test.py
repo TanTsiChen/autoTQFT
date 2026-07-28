@@ -1,7 +1,8 @@
-"""Regression test for the Python<->Julia data contracts (ADR 0012 D3): spec@v1 / verdicts@v1.
+"""Regression test for the Python<->Julia data contracts.
 
-Locks that the canonical schemas load, valid documents pass, and every off-contract mutation is
-REJECTED (never silently accepted) -- so a boundary corruption is a clean error, not a mis-read.
+Locks legacy spec@v1/v2 compatibility, exact-root spec@v3, verdicts, and
+ring-result contracts.  Valid documents pass and every off-contract mutation
+is REJECTED (never silently accepted) -- so a boundary corruption is a clean error, not a mis-read.
 The producer-side Python validator and the exact Julia checker both enforce the contract; neither
 may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
 """
@@ -28,6 +29,40 @@ def _spec_v2():
             "F": {"2|2|2|2|1|2|1|1|2|2": {"rat": [1, 2]}},
             "R": {"2|2|2|1|2": {"coeffs": [1, 0, 1], "re": 0.0, "im": 1.0}},
             "unrecognised": [], "multiplicity_free": False}
+
+
+def _spec_v3_scalar():
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": "FR_exact",
+        "cat": "cat_1",
+        "labels": ["1", "x"],
+        "unit": "1",
+        "N": [["1", "1", "1", 1]],
+        "F": {
+            "x|x|x|x|x|x": {
+                "coeffs": [1, 0, 1],
+                "root_order": "real_imag_lex_exact@v1",
+                "root_index": 2,
+            },
+        },
+        "R": {"1|1|1": {"rat": [1, 2]}},
+        "unrecognised": [],
+        "multiplicity_free": True,
+    }
+
+
+def _spec_v3_matrix():
+    out = _spec_v2()
+    out["schema"] = "spec@v3"
+    out["indexing"] = "multiplicity@v2"
+    out["R"]["2|2|2|1|2"] = {
+        "coeffs": [1, 0, 1],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2,
+    }
+    return out
 
 
 def _verdicts():
@@ -354,7 +389,65 @@ def _ring_result_solved(coverage_complete=False, quotient_complete=False):
             "trust": "exact_checker", "n_gauge_classes": 1, "n_orbits": 1,
             "gauge_classes": [[1]], "orbits": [[1]],
             "automorphisms": [["1", "x"]],
+            "membership_witnesses": [{
+                "source_class": 1,
+                "source": 1,
+                "automorphism": 1,
+                "target_class": 1,
+                "target": 1,
+            }],
+            "membership_replay": {
+                "replayed": True,
+                "checks": {
+                    "complete_f_key_universe": True,
+                    "binding_gauge_classes": True,
+                    "binding_edge_cardinality": True,
+                    "edge_partition_exhaustive": True,
+                    "all_memberships_exact": True,
+                    "binding_orbits": True,
+                },
+            },
         }
+    return out
+
+
+def _ring_result_trivial_complete():
+    """Rank-one theorem route: the complete Pentagon coordinate set is empty."""
+    out = _ring_result_solved(quotient_complete=True)
+    out["ring"] = "R1_trivial"
+    out["object"] = {
+        "rank": 1,
+        "labels": ["1"],
+        "unit": "1",
+        "N": [["1", "1", "1", 1]],
+    }
+    out["r4"] = {
+        "scope": "main_gauge_slice",
+        "dim": 0,
+        "vdim": 1,
+        "extracted": 1,
+        "certified": True,
+        "method": "the unique empty-coordinate table",
+        "trust": "theorem",
+        "seconds": 0.0,
+    }
+    out["f_completeness"]["coverage"] = {
+        "scope": "all_nondegenerate_gauge_orbits",
+        "certified": True,
+        "route": "trivial",
+        "reason": "the unique trivial associator covers the unique gauge orbit",
+    }
+    out["f_completeness"]["quotient"].update({
+        "route": "trivial",
+        "reason": "the unique table is the unique equivalence orbit",
+        "trust": "theorem",
+        "automorphisms": [["1"]],
+    })
+    out["env"] = {
+        "global_f_coverage_requested": True,
+        "global_f_completeness_requested": True,
+        "f_coverage_route": "full_ideal_atlas",
+    }
     return out
 
 
@@ -371,6 +464,9 @@ def _ring_result_child_atlas():
                 for pivot, nonzero in decisions
             ],
             "dimension": dim,
+            "vdim": extracted,
+            "distinct_points": extracted,
+            "point_count_method": "scheme_length_equals_extracted@v1",
             "extracted": extracted,
             "witness": {
                 "file": "f_completeness/%s_vdim.json" % leaf_id,
@@ -395,6 +491,8 @@ def _ring_result_child_atlas():
         "tree_version": "support_rank_atlas@v1",
         "nondegeneracy_model":
             "all_associator_block_determinants_rabinowitsch@v1",
+        "point_count_model":
+            "scheme_length_plus_trace_form_distinct_points_char0@v1",
         "algebra_certified": True,
         "preferred_complement_indices": [1],
         "candidate_order": [1, 2],
@@ -411,6 +509,7 @@ def _ring_result_child_atlas():
             "checks": {
                 "binding_tree_version": True,
                 "binding_nondegeneracy_model": True,
+                "binding_point_count_model": True,
                 "binding_tree_ranks": True,
                 "binding_leaf_cardinality": True,
                 "binding_leaf_metadata": True,
@@ -433,6 +532,7 @@ def _ring_result_child_atlas():
     membership_replay = {
         "replayed": True,
         "checks": {
+            "complete_f_key_universe": True,
             "binding_gauge_classes": True,
             "binding_edge_cardinality": True,
             "edge_partition_exhaustive": True,
@@ -589,6 +689,7 @@ def _ring_result_braided_complete():
             "membership_replay": {
                 "replayed": True,
                 "checks": {
+                    "complete_joint_key_universe": True,
                     "binding_gauge_classes": True,
                     "binding_edge_cardinality": True,
                     "edge_partition_exhaustive": True,
@@ -690,6 +791,16 @@ def main():
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
     DBS.validate_ring_result(_ring_result_child_atlas())
+    nonradical_atlas = _ring_result_child_atlas()
+    nonradical_leaf = nonradical_atlas[
+        "f_completeness"]["coverage"]["atlas"]["leaves"][0]
+    nonradical_leaf.update({
+        "vdim": 2,
+        "distinct_points": 1,
+        "point_count_method": "trace_form_rank_char0",
+        "replay": _trace_vdim_replay(2, 1),
+    })
+    DBS.validate_ring_result(nonradical_atlas)
     DBS.validate_ring_result(_ring_result_braided_complete())
     hex_witnessed = _ring_result_solved()
     hex_witnessed["hex_completeness"] = [_hex_completeness_row()]
@@ -773,6 +884,20 @@ def main():
     assert set(v2["F"]) == {"1|1|1|1|1|1|1|1|1|1"} and set(v2["R"]) == {"1|1|1|1|1"}, v2
     assert v2["schema"] == "spec@v2"
     DBS.validate_spec_v2(DBS.spec_to_v2(_spec_v2()))               # v2 passes through
+    # R rows are source-basis indices and columns are target-basis indices.
+    # This asymmetric shape control is not a based ring; it exists only to
+    # make the cross-field schema convention observable before the based-ring
+    # gate rejects the scientific proposal.
+    oriented_r = _spec_v2()
+    next(row for row in oriented_r["N"]
+         if row[:3] == ["2", "1", "2"])[3] = 2
+    oriented_r["R"]["1|2|2|1|2"] = {"rat": [1, 1]}
+    DBS.validate_spec_v2(oriented_r)
+    bad_oriented_r = json.loads(json.dumps(oriented_r))
+    bad_oriented_r["R"]["1|2|2|2|1"] = {"rat": [1, 1]}
+    _rejects(
+        bad_oriented_r, DBS.validate_spec_v2,
+        "R source-row index is incorrectly bounded by the target space")
 
     spec_v2_negatives = [
         (lambda d: d.__setitem__("schema", "spec@v1"), "v2 wrong version const"),
@@ -793,6 +918,82 @@ def main():
     ]
     for mut, why in spec_v2_negatives:
         s = _spec_v2(); mut(s); _rejects(s, DBS.validate_spec_v2, why)
+
+    DBS.validate_spec_v3(_spec_v3_scalar())
+    DBS.validate_spec_v3(_spec_v3_matrix())
+    DBS.validate_spec_document(_spec())
+    DBS.validate_spec_document(_spec_v2())
+    DBS.validate_spec_document(_spec_v3_scalar())
+    DBS.validate_scalar_spec(_spec())
+    DBS.validate_scalar_spec(_spec_v3_scalar())
+    _rejects(
+        _spec_v2(), DBS.validate_scalar_spec,
+        "matrix-indexed legacy v2 is admitted to the scalar checker")
+    _rejects(
+        _spec_v3_matrix(), DBS.validate_scalar_spec,
+        "matrix-indexed v3 is admitted to the scalar checker")
+    _rejects(
+        {"schema": "spec@v99"}, DBS.validate_spec_document,
+        "unknown specification version is admitted")
+    duplicate_spec_documents = [
+        (
+            '{"schema":"spec@v3","schema":"spec@v3"}',
+            "top-level duplicate spec member is silently collapsed"),
+        (
+            '{"schema":"spec@v3","indexing":"scalar@v1",'
+            '"ring":"x","cat":"","labels":["1"],"unit":"1",'
+            '"N":[["1","1","1",1]],'
+            '"F":{"1|1|1|1|1|1":{"rat":[1,1],"rat":[1,1]}},'
+            '"R":{},"unrecognised":[],"multiplicity_free":true}',
+            "nested duplicate exact-value member is silently collapsed"),
+    ]
+    for raw, why in duplicate_spec_documents:
+        try:
+            DBS.loads_spec_document(raw)
+        except jsonschema.ValidationError:
+            pass
+        else:
+            raise AssertionError(why)
+    spec_v3_scalar_negatives = [
+        (lambda d: d.__setitem__("schema", "spec@v1"),
+         "v3 exact-root document is mislabeled as a legacy contract"),
+        (lambda d: d["F"].__setitem__(
+            "x|x|x|x|x|x",
+            {"coeffs": [1, 0, 1], "re": 0.0, "im": 1.0}),
+         "v3 accepts a finite-decimal root selector"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "root_order", "library_iteration_order"),
+         "v3 root order is not the exact public order"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "root_index", 3),
+         "v3 root index exceeds the polynomial degree"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "coeffs", [2, 0, 2]),
+         "v3 indexed polynomial is not primitive"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "coeffs", [-1, 0, -1]),
+         "v3 indexed polynomial has negative leading coefficient"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "coeffs", [-1, 0, 1]),
+         "v3 indexed polynomial is reducible"),
+        (lambda d: d["R"].__setitem__("1|1|1", {"rat": [2, 4]}),
+         "v3 rational is not reduced"),
+        (lambda d: d["R"].__setitem__("1|1|1", {"rat": [-1, -2]}),
+         "v3 rational denominator is not positive"),
+        (lambda d: d.__setitem__("indexing", "multiplicity@v2"),
+         "v3 indexing declaration disagrees with scalar keys"),
+        (lambda d: d["N"].append(["x", "x", "x", 2]),
+         "v3 scalar indexing carries multiplicity greater than one"),
+    ]
+    for mut, why in spec_v3_scalar_negatives:
+        s = _spec_v3_scalar()
+        mut(s)
+        _rejects(s, DBS.validate_spec_v3, why)
+    matrix_bad = _spec_v3_matrix()
+    matrix_bad["F"]["2|2|2|2|1|2|1|1|3|2"] = {"rat": [1, 2]}
+    _rejects(
+        matrix_bad, DBS.validate_spec_v3,
+        "v3 multiplicity index exceeds its fusion coefficient")
 
     verdict_negatives = [
         (lambda d: d.__setitem__("schema", "verdicts@v2"), "verdicts wrong version"),
@@ -921,6 +1122,9 @@ def main():
         _rejects(r, DBS.validate_ring_result, why)
 
     solved_negatives = [
+        (lambda d: d.__setitem__(
+            "output_authority", "refinement_children"),
+         "ring result claims refinement-child authority under the parent-only schema"),
         (lambda d: d["r4"].__setitem__("scope", "all_categorifications"),
          "main-slice R4 relabelled as a global certificate"),
         (lambda d: d["r4"].__setitem__("extracted", 2),
@@ -1053,6 +1257,18 @@ def main():
         (lambda d: d["f_completeness"]["quotient"].__setitem__(
             "automorphisms", [["x", "1"]]),
          "equivalence quotient carries a non-unit-fixing permutation"),
+        (lambda d: d["f_completeness"]["quotient"].pop(
+            "membership_witnesses"),
+         "equivalence quotient omits its exhaustive Aut(N) membership witnesses"),
+        (lambda d: d["f_completeness"]["quotient"]["membership_witnesses"][0].__setitem__(
+            "target_class", 2),
+         "equivalence quotient membership names an absent target class"),
+        (lambda d: d["f_completeness"]["quotient"]["membership_replay"][
+            "checks"].pop("complete_f_key_universe"),
+         "equivalence quotient replay omits complete F-coordinate coverage"),
+        (lambda d: d["f_completeness"]["quotient"][
+            "membership_replay"].__setitem__("replayed", False),
+         "equivalence quotient membership replay fails"),
         (lambda d: d["f_completeness"].__setitem__("certified", False),
          "coverage and quotient are certified but overall completeness is false"),
     ]
@@ -1083,7 +1299,16 @@ def main():
          "child atlas membership edge names the wrong target representative"),
         (lambda d: d["f_completeness"]["coverage"]["atlas"]["leaves"][0][
             "replay"]["checks"].__setitem__("standard_monomials", 2),
-         "child atlas leaf replay count disagrees with extraction"),
+         "child atlas leaf replay scheme length disagrees with vdim"),
+        (lambda d: d["f_completeness"]["coverage"]["atlas"]["leaves"][0].update({
+            "vdim": 2,
+            "point_count_method": "trace_form_rank_char0",
+            "replay": _trace_vdim_replay(2, 2),
+        }),
+         "child atlas trace-form count disagrees with extracted distinct points"),
+        (lambda d: d["f_completeness"]["coverage"]["atlas"].__setitem__(
+            "point_count_model", "scheme_length_is_point_count"),
+         "child atlas point-count theorem binding is changed"),
     ]
     for mut, why in child_atlas_negatives:
         r = _ring_result_child_atlas()
@@ -1135,6 +1360,10 @@ def main():
             "membership_witnesses", []),
          "joint quotient omits an Aut(N) membership edge"),
         (lambda d: d["braided_completeness"]["quotient"][
+            "membership_replay"]["checks"].pop(
+                "complete_joint_key_universe"),
+         "joint quotient replay omits complete F/R-coordinate coverage"),
+        (lambda d: d["braided_completeness"]["quotient"][
             "membership_replay"].__setitem__("replayed", False),
          "joint quotient membership replay fails"),
         (lambda d: d["braided_completeness"].__setitem__(
@@ -1155,6 +1384,56 @@ def main():
     _rejects(
         requested_without_braided, DBS.validate_ring_result,
         "global braided-completeness mode returns OK without a joint certificate")
+
+    requested_without_f_coverage = _ring_result_solved()
+    requested_without_f_coverage["env"] = {
+        "global_f_coverage_requested": True,
+    }
+    _rejects(
+        requested_without_f_coverage, DBS.validate_ring_result,
+        "global F-coverage mode returns OK without a global certificate")
+    malformed_request_type = _ring_result_solved()
+    malformed_request_type["env"] = {
+        "global_f_coverage_requested": "1",
+    }
+    _rejects(
+        malformed_request_type, DBS.validate_ring_result,
+        "scientific request is serialized as an advisory string")
+
+    requested_without_f_quotient = _ring_result_solved(
+        coverage_complete=True)
+    requested_without_f_quotient["env"] = {
+        "global_f_completeness_requested": True,
+    }
+    _rejects(
+        requested_without_f_quotient, DBS.validate_ring_result,
+        "global F-completeness mode returns OK without a certified quotient")
+
+    requested_wrong_coverage_route = _ring_result_solved(
+        quotient_complete=True)
+    requested_wrong_coverage_route["env"] = {
+        "global_f_coverage_requested": True,
+        "global_f_completeness_requested": True,
+        "f_coverage_route": "full_ideal_atlas",
+    }
+    _rejects(
+        requested_wrong_coverage_route, DBS.validate_ring_result,
+        "full-ideal-atlas request returns OK with a different coverage route")
+
+    requested_complete = _ring_result_child_atlas()
+    requested_complete["env"] = {
+        "global_f_coverage_requested": True,
+        "global_f_completeness_requested": True,
+        "f_coverage_route": "full_ideal_atlas",
+    }
+    DBS.validate_ring_result(requested_complete)
+    DBS.validate_ring_result(_ring_result_trivial_complete())
+    malformed_trivial_request = _ring_result_trivial_complete()
+    malformed_trivial_request.pop("env")
+    malformed_trivial_request["object"]["N"] = []
+    _rejects(
+        malformed_trivial_request, DBS.validate_ring_result,
+        "certified trivial coverage lacks the tensor-unit fusion tensor")
 
     grade_negatives = [
         (lambda d: d.__setitem__("m1", []), "KB NOCAT grade loses its M1 manifest"),
@@ -1181,14 +1460,18 @@ def main():
     full["braidings"] = [{"f_k": 1, "verdict": "INPUT_INCOMPLETE"}]
     _rejects(full, DBS.validate_ring_result, "FULL_DATA INPUT_INCOMPLETE collapsed to OK")
 
-    n = (len(spec_negatives) + len(spec_v2_negatives) + len(verdict_negatives) +
+    n = (len(spec_negatives) + len(spec_v2_negatives) + 1 +
+         len(duplicate_spec_documents) +
+         len(spec_v3_scalar_negatives) + 1 +
+         len(verdict_negatives) +
          len(ring_result_negatives) + len(toric_result_negatives) +
          len(counterexample_negatives) +
          len(grade_negatives) + len(solved_negatives) +
          len(hex_negatives) + len(trace_hex_negatives) +
          len(braided_negatives) +
-         len(child_atlas_negatives) + 2)
-    print("db_schema_test: all contract assertions pass (v1+v2+embedding positives valid, "
+         len(child_atlas_negatives) + 7)
+    print("db_schema_test: all contract assertions pass "
+          "(legacy v1/v2 plus exact-root v3 positives valid, "
           "%d off-contract rejected)" % n)
 
 

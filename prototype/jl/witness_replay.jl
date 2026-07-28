@@ -34,7 +34,7 @@ function _emit(row)
 end
 
 function _ringN(specpath)
-    j = JSON.parsefile(specpath)
+    j = Solve.Verify.load_spec_document(specpath)
     labels = String.(j["labels"]); unit = String(j["unit"])
     Nd = Dict{Tuple{String,String,String},Int}()
     for t in j["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end

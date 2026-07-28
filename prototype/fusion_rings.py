@@ -97,7 +97,8 @@ def _spec(labels, dual, N):
                                     for (a, b, c), n in N.items()]}
 
 
-def _candidates_for_dual(labels, non, dual, mult_bound):
+def _candidates_for_dual(
+        labels, non, dual, fusion_multiplicity_upper_bound):
     """Backtrack over the Frobenius-orbit values for a fixed dual involution,
     forward-checking associativity, yielding every full table that satisfies it."""
     orbs = _frobenius_orbits(non, dual)
@@ -155,7 +156,7 @@ def _candidates_for_dual(labels, non, dual, mult_bound):
                         N[(a, b, c)] = av[oi]
             out.append(_spec(labels, dual, N))
             return
-        for v in range(mult_bound + 1):
+        for v in range(fusion_multiplicity_upper_bound + 1):
             av[k] = v
             if all(holds(eq) for eq in by_maxdep.get(k, [])):
                 bt(k + 1)
@@ -165,15 +166,25 @@ def _candidates_for_dual(labels, non, dual, mult_bound):
     return out
 
 
-def enumerate_fusion_rings(rank, mult_bound=1):
-    """Every fusion ring of the given rank with N <= mult_bound, up to fusion-ring
-    isomorphism. Returns the deduped list of based-ring specs and a completeness grade."""
+def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1):
+    """Every fusion ring of the given rank with
+    ``N[a,b,c] <= fusion_multiplicity_upper_bound``, up to fusion-ring
+    isomorphism. Returns the deduped list of based-ring specs and a
+    completeness grade."""
+    if (not isinstance(rank, int) or isinstance(rank, bool) or rank < 1):
+        raise ValueError("rank must be a positive categorical rank")
+    if (not isinstance(fusion_multiplicity_upper_bound, int) or
+            isinstance(fusion_multiplicity_upper_bound, bool) or
+            fusion_multiplicity_upper_bound < 1):
+        raise ValueError(
+            "fusion_multiplicity_upper_bound must be a positive integer")
     labels = [str(i) for i in range(rank)]
     non = labels[1:]
     seen, keys = [], set()
     for inv in _involutions(non):
         dual = {"0": "0", **inv}
-        for spec in _candidates_for_dual(labels, non, dual, mult_bound) or ():
+        for spec in _candidates_for_dual(
+                labels, non, dual, fusion_multiplicity_upper_bound) or ():
             if VBR.check(spec)["outcome"] != VBR.PROVED:      # trusted final certification
                 continue
             key = ID.canonical_form(spec)[1]                  # dedup by fusion-ring canonical form
@@ -182,11 +193,15 @@ def enumerate_fusion_rings(rank, mult_bound=1):
             keys.add(key)
             seen.append(spec)
 
-    return {"outcome": COMPLETE, "profile": PROFILE, "rank": rank, "mult_bound": mult_bound,
+    return {"outcome": COMPLETE, "profile": PROFILE, "rank": rank,
+            "fusion_multiplicity_upper_bound":
+                fusion_multiplicity_upper_bound,
             "n_fusion_rings": len(seen), "rings": seen,
             "detail": "exhaustive over N<=%d (unit/duality fixed, Frobenius orbits reduced, "
                       "associativity-pruned backtracking), checker-verified, deduped up to "
-                      "isomorphism -- complete for (rank=%d, mult<=%d)" % (mult_bound, rank, mult_bound),
+                      "isomorphism -- complete for (rank=%d, fusion multiplicity<=%d)"
+                      % (fusion_multiplicity_upper_bound, rank,
+                         fusion_multiplicity_upper_bound),
             "trust_basis": "exhaustive integer enumeration + verify_based_ring + R3a canonical form"}
 
 
@@ -197,7 +212,8 @@ if __name__ == "__main__":
     ranks = (1, 2, 3, 4, 5, 6) if "--full" in sys.argv else (1, 2, 3, 4, 5)
     print("L0 fusion-ring enumeration (m=1); AnyonWiki counts in [ ]:")
     for r in ranks:
-        res = enumerate_fusion_rings(r, mult_bound=1)
+        res = enumerate_fusion_rings(
+            r, fusion_multiplicity_upper_bound=1)
         k = res["n_fusion_rings"]
         ok = "OK" if k == expected[r] else "MISMATCH"
         print("  rank %d -> %d fusion rings  [%s exp %d]" % (r, k, ok, expected[r]))

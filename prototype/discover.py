@@ -102,7 +102,7 @@ def _resolve_ring_child(ring, q):
     q.put(_resolve_ring(ring))
 
 
-def discover(rank, mult_bound=1, time_budget=0):
+def discover(rank, fusion_multiplicity_upper_bound=1, time_budget=0):
     """Build a verified candidate cover at `rank`. Each ring gets up to `time_budget` seconds of a
     child process; a ring that exceeds it (a genuine Groebner frontier) is reported
     UNRESOLVED and counted separately -- never silently dropped, never a hang. Set
@@ -110,7 +110,8 @@ def discover(rank, mult_bound=1, time_budget=0):
     isolation; `None` runs in-process for focused debugging."""
     if time_budget is not None and time_budget < 0:
         raise ValueError("time_budget must be nonnegative or None")
-    rings = L0.enumerate_fusion_rings(rank, mult_bound)["rings"]
+    rings = L0.enumerate_fusion_rings(
+        rank, fusion_multiplicity_upper_bound)["rings"]
     entries = []
     modular_presentations = []             # (fusion_key, Gauss phase, spec) per pseudo-unitary MTC
     n_unresolved = 0
@@ -195,7 +196,10 @@ def discover(rank, mult_bound=1, time_budget=0):
 
     presentation_complete = n_unresolved == 0 and n_uncertified == 0
     classification_complete = presentation_complete and quotient_certified
-    return {"rank": rank, "mult_bound": mult_bound, "catalog": catalog,
+    return {"rank": rank,
+            "fusion_multiplicity_upper_bound":
+                fusion_multiplicity_upper_bound,
+            "catalog": catalog,
             "operational_time_limit_seconds": time_budget,
             "n_fusion_rings": len(rings), "n_rings_unresolved": n_unresolved,
             "n_rings_count_uncertified": n_uncertified,

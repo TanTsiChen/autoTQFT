@@ -37,7 +37,8 @@ function main(lo, hi)
         for f in fs
             push!(firsts, split(split(f, "__cat_")[2], "_")[1])
         end
-        spec = JSON.parsefile(joinpath(dir, fs[1]))
+        spec = Solve.Verify.load_spec_document(
+            joinpath(dir, fs[1]))
         labels = String.(spec["labels"]); unit = String(spec["unit"])
         Nd = Dict{Tuple{String,String,String},Int}()
         for t in spec["N"]; Nd[(String(t[1]), String(t[2]), String(t[3]))] = Int(t[4]); end

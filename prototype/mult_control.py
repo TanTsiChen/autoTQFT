@@ -1,14 +1,16 @@
 """mult_control: the D3.2 genuine-N=2 positive control -- Rep(A4) as an exact spec@v2.
 
-Rep(A4) is the minimal-effort genuinely-matrix-valued fusion category: rank 4 (irreps
-1, 1', 1'', 3 of the alternating group A4), with 3 (x) 3 = 1 + 1' + 1'' + 2*3 -- a true
-N^{33}_3 = 2 channel -- and, being Rep of a finite group, its pentagon HOLDS by theorem.
-This writer constructs the associator numerically from EXPLICIT representation matrices
-(deterministic seeded intertwiner bases; 60-digit mpmath), recognises every entry to an
-exact algebraic number (recognize_minpoly_hp), and emits a spec@v2 whose verification by
-the matrix pentagon checker (Verify.verify_fusion_category_v2) is the positive control:
-a wrong index-contraction wiring on genuinely matrix-valued data would break the
-pentagon, so PROVED validates checker and construction against each other.
+Rep(A4) is the minimal-effort genuinely-matrix-valued braided fusion category: rank 4
+(irreps 1, 1', 1'', 3 of the alternating group A4), with
+3 (x) 3 = 1 + 1' + 1'' + 2*3 -- a true N^{33}_3 = 2 channel.  Being Rep of a finite
+group, its pentagon holds by theorem and its braiding is the symmetric tensor-factor
+flip.  This writer constructs the associator and flip-braiding coordinates numerically
+from EXPLICIT representation matrices (deterministic seeded intertwiner bases; 60-digit
+mpmath), recognises every entry to an exact algebraic number
+(recognize_minpoly_hp), and emits a spec@v2 whose independent matrix pentagon and
+hexagon verification is the positive control.  A wrong index contraction on genuinely
+matrix-valued data breaks those equations, so PROVED validates checker and construction
+against independent representation-theoretic input.
 
 Conventions match the spec@v2 contract exactly: [F^{abc}_d]_{(e,al,be),(f,ga,de)} with
 the LEFT tree expanded in the RIGHT tree basis, L_{(e,al,be)} = sum F * R_{(f,ga,de)};
@@ -20,6 +22,7 @@ CLI: python3 mult_control.py <out.spec.json>
 import json
 import sys
 
+import mpmath
 from mpmath import mp, mpc, matrix, sqrt, exp, pi, mpf
 
 import db_numeric_categories as DNC
@@ -98,6 +101,15 @@ def _dag(M):
     for i in range(M.rows):
         for j in range(M.cols):
             out[j, i] = mp.conj(M[i, j])
+    return out
+
+
+def _flip(da, db):
+    """The canonical V_a tensor V_b -> V_b tensor V_a permutation matrix."""
+    out = matrix(db * da, da * db)
+    for i in range(da):
+        for j in range(db):
+            out[j * da + i, i * db + j] = 1
     return out
 
 
@@ -191,7 +203,6 @@ def build():
                         continue
                     assert len(lefts) == len(rights), (a, b, c, d)
                     # F: L = sum_R F * R  with orthonormal-ish rights -> solve via Gram
-                    import mpmath
                     nR = len(rights)
                     G = matrix(nR, nR)
                     for i, (_, Ri) in enumerate(rights):
@@ -217,10 +228,68 @@ def build():
                                 unrec.append("F[%s]" % key)
                             else:
                                 F[key] = rec
+
+    # Coordinate the independently known symmetric braiding.  With projection
+    # intertwiners T^{ab}_{alpha}: V_a tensor V_b -> V_c, the public R
+    # convention is
+    #
+    #   T^{ab}_{alpha}
+    #     = sum_beta R^{ab}_c[alpha,beta]
+    #         T^{ba}_{beta} compose flip_{a,b}.
+    #
+    # Hence a basis change T' = U T gives R' = U_ab R U_ba^-1, exactly the
+    # spec@v2/source-row--target-column convention.
+    R = {}
+    Rnum = {}
+    for (a, b, c), n in sorted(N.items()):
+        if a == "1" or b == "1":
+            continue
+        assert N[(b, a, c)] == n
+        flipped = [
+            Tba * _flip(DIM[a], DIM[b])
+            for Tba in T[(b, a, c)]]
+        G = matrix(n, n)
+        for i, Si in enumerate(flipped):
+            for j, Sj in enumerate(flipped):
+                G[i, j] = _hs(Sj, Si)
+        block = matrix(n, n)
+        for alpha, Tab in enumerate(T[(a, b, c)]):
+            rhs = matrix(n, 1)
+            for beta, Sbeta in enumerate(flipped):
+                rhs[beta] = _hs(Tab, Sbeta)
+            sol = mpmath.lu_solve(G, rhs)
+            for beta in range(n):
+                val = sol[beta]
+                block[alpha, beta] = val
+                key = "|".join(
+                    [a, b, c, str(alpha + 1), str(beta + 1)])
+                if abs(val) < mpf("1e-40"):
+                    R[key] = {"rat": [0, 1]}
+                    continue
+                rec = DNC.recognize_minpoly_hp(
+                    mp.nstr(val.real, 55),
+                    mp.nstr(val.imag, 55))
+                if rec is None:
+                    unrec.append("R[%s]" % key)
+                else:
+                    R[key] = rec
+        Rnum[(a, b, c)] = block
+
+    # The construction is symmetric, so double flip is exactly the identity.
+    # Check this at the high-precision proposal layer before exact recognition;
+    # the Julia hexagon checker remains the authority.
+    for (a, b, c), block in Rnum.items():
+        double = block * Rnum[(b, a, c)]
+        error = max(
+            abs(double[i, j] - (1 if i == j else 0))
+            for i in range(double.rows)
+            for j in range(double.cols))
+        assert error < mpf("1e-40"), (a, b, c, error)
+
     doc = {"schema": DBS.SPEC_V2, "ring": "A4_REP", "cat": "control",
            "labels": LABELS, "unit": "1",
            "N": [[a, b, c, n] for (a, b, c), n in sorted(N.items())],
-           "F": F, "R": {}, "unrecognised": unrec, "multiplicity_free": False}
+           "F": F, "R": R, "unrecognised": unrec, "multiplicity_free": False}
     return doc
 
 
@@ -234,6 +303,7 @@ def main():
     DBS.validate_spec_v2(doc)                              # producer-authoritative
     json.dump(doc, open(out, "w"), sort_keys=True)
     print(json.dumps({"ring": doc["ring"], "nF": len(doc["F"]),
+                      "nR": len(doc["R"]),
                       "unrecognised": len(doc["unrecognised"]),
                       "mult_channels": [r for r in doc["N"] if r[3] > 1]}))
 

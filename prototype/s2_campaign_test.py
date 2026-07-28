@@ -104,6 +104,15 @@ with tempfile.TemporaryDirectory() as td:
     assert returned[3] == {"CLEAN": "1"}
     assert returned[4]["FR_1_1_0_1"]["n_payload_sha256"] == "4" * 64
 
+    duplicate = os.path.join(specs, "duplicate.json")
+    with open(duplicate, "w") as handle:
+        handle.write(
+            '{"ring":"FR_1_1_0_1","ring":"FR_9_1_0_1",'
+            '"labels":["1"],"unit":"1","N":[]}')
+    reject(
+        lambda: s2._load_item_document(duplicate),
+        "duplicate JSON key")
+
 # Only the exact witness bytes from a certified attempt enter the replay partition.
 with tempfile.TemporaryDirectory() as td:
     base = os.path.join(td, "witnesses")

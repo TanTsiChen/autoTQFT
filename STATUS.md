@@ -6,6 +6,16 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
+> **Current discovery-milestone correction (2026-07-27):** the active Stage I
+> theory milestone is candidate-scoped, not a universal classification claim.
+> It closes on at least one previously uncatalogued complete exact category at
+> its claimed profile, independent replay, exact candidate-specific
+> equivalence, and a scoped novelty dossier. Historical global
+> completeness/classifier language below belongs to the retained census and
+> genesis program and is not an admission prerequisite for that first
+> discovery. Current gates and order live in ROADMAP §5.1–5.2 and the
+> [Stage-1 capability-boundary audit](docs/reports/stage1-theory-capability-boundary-audit-2026-07-27.md).
+
 > **Completeness-semantics correction (2026-07-25):** historical statements below that call
 > the legacy Python `completeness.py`, `braid_completeness.py`, or `discover.py` paths
 > `COMPLETE` are milestone history, not current database authority. Zero-dimensionality does

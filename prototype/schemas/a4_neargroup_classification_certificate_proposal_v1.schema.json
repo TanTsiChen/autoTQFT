@@ -1,0 +1,456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a4-neargroup-classification-certificate@proposal-v1",
+  "title": "Proposal certificate for the two Rep(A4)-ring fusion categories",
+  "description": "A ring-specific theorem certificate proposed for the D3.4 mini-trial. It is not a released equivalence@v2 rule and does not close the general product-GL quotient.",
+  "type": "object",
+  "required": [
+    "schema",
+    "release_status",
+    "certificate_id",
+    "claim",
+    "theorems",
+    "fusion_ring",
+    "classes",
+    "exactly_once",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "a4-neargroup-classification-certificate@proposal-v1"
+    },
+    "release_status": {
+      "const": "PROPOSAL_ONLY_RULE_GATE_REQUIRED"
+    },
+    "certificate_id": {
+      "const": "A4_NEARGROUP__complex_monoidal_classes"
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "base_field",
+        "equivalence_relation",
+        "fusion_ring",
+        "monoidal_class_count",
+        "proof_strategy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base_field": {
+          "const": "complex_numbers_characteristic_zero"
+        },
+        "equivalence_relation": {
+          "const": "complex_linear_monoidal_equivalence_including_based_ring_relabelling"
+        },
+        "fusion_ring": {
+          "const": "Z3_plus_2_near_group__Rep_A4"
+        },
+        "monoidal_class_count": {
+          "const": 2
+        },
+        "proof_strategy": {
+          "const": "classification_theorem_upper_bound_plus_two_exact_indicator_separated_lifts"
+        }
+      }
+    },
+    "theorems": {
+      "type": "object",
+      "required": [
+        "classification",
+        "canonical_spherical_structure",
+        "pivotal_indicator_formula",
+        "indicator_invariance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/theorem"
+        },
+        "canonical_spherical_structure": {
+          "$ref": "#/$defs/theorem"
+        },
+        "pivotal_indicator_formula": {
+          "$ref": "#/$defs/theorem"
+        },
+        "indicator_invariance": {
+          "$ref": "#/$defs/theorem"
+        }
+      }
+    },
+    "fusion_ring": {
+      "type": "object",
+      "required": [
+        "labels",
+        "unit",
+        "N",
+        "fusion_tensor_sha256",
+        "theorem_hypotheses",
+        "based_ring_automorphisms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "const": ["1", "1p", "1pp", "3"]
+        },
+        "unit": {
+          "const": "1"
+        },
+        "N": {
+          "type": "array",
+          "minItems": 19,
+          "maxItems": 19,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {"type": "string"},
+              {"type": "string"},
+              {"type": "string"},
+              {"type": "integer", "minimum": 1}
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "fusion_tensor_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "theorem_hypotheses": {
+          "type": "object",
+          "required": [
+            "invertible_labels",
+            "invertible_group",
+            "unique_noninvertible_label",
+            "unique_noninvertible_fp_dimension",
+            "near_group_multiplicity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "invertible_labels": {
+              "const": ["1", "1p", "1pp"]
+            },
+            "invertible_group": {
+              "const": "cyclic_order_3"
+            },
+            "unique_noninvertible_label": {
+              "const": "3"
+            },
+            "unique_noninvertible_fp_dimension": {
+              "const": {"rat": [3, 1]}
+            },
+            "near_group_multiplicity": {
+              "const": 2
+            }
+          }
+        },
+        "based_ring_automorphisms": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {"const": "1"},
+              {"enum": ["1p", "1pp"]},
+              {"enum": ["1p", "1pp"]},
+              {"const": "3"}
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/class"
+      }
+    },
+    "exactly_once": {
+      "type": "object",
+      "required": [
+        "theorem_upper_bound",
+        "verified_distinct_lower_bound",
+        "class_ids",
+        "representative_sha256",
+        "separating_indicator_values",
+        "based_ring_automorphism_count",
+        "combined_quotient_support_complete"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "theorem_upper_bound": {
+          "const": 2
+        },
+        "verified_distinct_lower_bound": {
+          "const": 2
+        },
+        "class_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "representative_sha256": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "separating_indicator_values": {
+          "const": [-1, 1]
+        },
+        "based_ring_automorphism_count": {
+          "const": 2
+        },
+        "combined_quotient_support_complete": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "object",
+      "required": [
+        "ring_specific",
+        "general_product_gl_quotient_closed",
+        "general_matrix_solver_closed",
+        "product_rule_released",
+        "statement"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ring_specific": {
+          "const": true
+        },
+        "general_product_gl_quotient_closed": {
+          "const": false
+        },
+        "general_matrix_solver_closed": {
+          "const": false
+        },
+        "product_rule_released": {
+          "const": false
+        },
+        "statement": {
+          "const": "This certificate closes only the combined gauge-and-relabelling support of the named Rep(A4) near-group ring under the cited classification theorem. It does not provide a general nonabelian gauge quotient or matrix F/R solver."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "theorem": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "authors",
+        "source",
+        "source_version",
+        "locator",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://arxiv\\.org/abs/"
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cohomology": {
+      "type": "object",
+      "required": [
+        "group",
+        "coefficient_group",
+        "z3_action",
+        "standard_h3_parameters",
+        "invariant_representative_coboundary_negative_pairs",
+        "restriction_generator",
+        "restriction_value",
+        "class_kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "const": "V4_additive"
+        },
+        "coefficient_group": {
+          "const": "U1"
+        },
+        "z3_action": {
+          "const": "(x1,x2)->(x2,x1+x2)"
+        },
+        "standard_h3_parameters": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "enum": [0, 1]
+          }
+        },
+        "invariant_representative_coboundary_negative_pairs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/v4_pair"
+          }
+        },
+        "restriction_generator": {
+          "const": [1, 0]
+        },
+        "restriction_value": {
+          "enum": [-1, 1]
+        },
+        "class_kind": {
+          "enum": ["trivial", "nontrivial"]
+        }
+      }
+    },
+    "class": {
+      "type": "object",
+      "required": [
+        "class_id",
+        "construction_id",
+        "cohomology",
+        "representative_spec",
+        "representative_sha256",
+        "canonical_spherical_structure",
+        "separating_invariant"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "class_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "construction_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cohomology": {
+          "$ref": "#/$defs/cohomology"
+        },
+        "representative_spec": {
+          "type": "object"
+        },
+        "representative_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "canonical_spherical_structure": {
+          "type": "object",
+          "required": [
+            "pivotal_scalars",
+            "quantum_dimensions",
+            "spherical",
+            "pseudo_unitary"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pivotal_scalars": {
+              "type": "object"
+            },
+            "quantum_dimensions": {
+              "type": "object"
+            },
+            "spherical": {
+              "const": true
+            },
+            "pseudo_unitary": {
+              "const": true
+            }
+          }
+        },
+        "separating_invariant": {
+          "type": "object",
+          "required": [
+            "kind",
+            "object_label",
+            "value",
+            "derivation"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "canonical_self_dual_pivotal_indicator"
+            },
+            "object_label": {
+              "const": "3"
+            },
+            "value": {
+              "enum": [-1, 1]
+            },
+            "derivation": {
+              "const": "exact_fair_duality_bubble_and_pivotal_operator_reconstruction@proposal-v1"
+            }
+          }
+        }
+      }
+    },
+    "v4_bit_pair": {
+      "type": "array",
+      "prefixItems": [
+        {"enum": [0, 1]},
+        {"enum": [0, 1]}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "v4_pair": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/v4_bit_pair"},
+        {"$ref": "#/$defs/v4_bit_pair"}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

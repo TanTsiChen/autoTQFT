@@ -87,43 +87,28 @@ def _factorization(labels, unit, Nc, dual, S):
     return {"prime": True, "factor_labels": None}
 
 
-def _order(x, bound=840):
-    """The proved multiplicative order of a root of unity, or a typed blocker."""
-    p = sympy.Integer(1)
-    earlier_unknown = False
-    for m in range(1, bound + 1):
-        p = p * x
-        status = NF.zero_status(p - 1)
-        if status == "zero":
-            if earlier_unknown:
-                return None, "an earlier power was undecidable, so minimality is not proved"
-            return m, None
-        if status == "unknown":
-            earlier_unknown = True
-    return None, ("exact order not established within the declared proposer bound %d"
-                  % bound)
+def _exact_root_of_unity_order(x):
+    """The proved multiplicative order, with no empirical search bound."""
+    data = NF.root_of_unity_data(sympy.sympify(x))
+    if data is None:
+        return None, (
+            "the complete inverse-totient/minimal-polynomial lane did not "
+            "establish an exact root-of-unity identity")
+    return data[2], None
 
 
 def _root_of_unity_phase_exact(x):
-    """Return h in [0,1) with x = exp(2πih), with an exact equality check.
+    """Return h in [0,1) with x = exp(2πih), by exact field identity.
 
-    `as_root_of_unity` is only a candidate selector among conjugate roots of a
-    cyclotomic polynomial.  The selected embedding becomes authoritative only
-    after `zero_status(x-candidate)` proves exact equality.
+    ``root_of_unity_data`` exhausts the inverse-totient candidates and matches
+    the conjugate using exact coordinates in ``Q(x)``. Numerical distance may
+    order trials but has no admission role.
     """
-    candidate = NF.as_root_of_unity(sympy.sympify(x))
-    if candidate is None:
+    data = NF.root_of_unity_data(sympy.sympify(x))
+    if data is None:
         return None, None, (
-            "no root-of-unity candidate was found by the exact-minimal-polynomial lane")
-    equality = NF.zero_status(sympy.sympify(x) - candidate)
-    if equality != "zero":
-        return None, str(candidate), (
-            "the selected root-of-unity embedding was not proved equal to the Gauss phase "
-            "(equality status: %s)" % equality)
-    phase = sympy.simplify(sympy.arg(candidate) / (2 * sympy.pi)) % 1
-    if not isinstance(phase, sympy.Rational):
-        return None, str(candidate), (
-            "the exactly matched root of unity did not normalize to a rational phase")
+            "no root-of-unity identity was proved by the complete exact lane")
+    candidate, phase, _order = data
     return phase, str(candidate), None
 
 
@@ -136,13 +121,13 @@ def _twist_galois_signature(labels, th):
     twist-vector level can hide distinct F/R conjugates, and the complete
     coefficient field may be larger than the twist field.
     """
-    decisions = [_order(th[a]) for a in labels]
+    decisions = [_exact_root_of_unity_order(th[a]) for a in labels]
     orders = [decision[0] for decision in decisions]
     if None in orders:
         return {"scope": "twist_vector_only", "conductor": None,
                 "blockers": [decision[1] for decision in decisions if decision[0] is None],
-                "note": "twist conductor remains unresolved; the search bound is not a "
-                        "non-cyclotomicity result"}
+                "note": "twist conductor remains unresolved; an exact-identity "
+                        "miss is not a non-cyclotomicity verdict"}
     N = sympy.ilcm(*[sympy.Integer(o) for o in orders]) if orders else sympy.Integer(1)
     orbit = set()
     for k in range(1, int(N) + 1):

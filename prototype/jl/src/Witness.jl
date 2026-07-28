@@ -3210,6 +3210,29 @@ function _trace_form_rank(G::Vector{SPoly{T}}, ord::Symbol) where {T}
     _exact_matrix_rank(gram)
 end
 
+"""Propose the characteristic-zero trace-form rank from a Singular basis.
+
+This adapter is emitter-side convenience only.  It converts a completely
+reduced Singular basis into the independent `SparsePolys` representation and
+uses the same exact trace-form arithmetic that the witness replayer will run
+again from the serialized basis.  A caller may use the result to populate a
+`distinct_points` claim, but only the subsequently replayed witness carries
+release-facing authority.
+"""
+function trace_form_rank_singular(
+        basis; ordering::Symbol, K = nothing)
+    ring = Singular.base_ring(basis)
+    nv = Singular.nvars(ring)
+    reduced = Singular.std(
+        basis; complete_reduction = true)
+    conv, T = _convT(K)
+    sparse = [
+        sing2sp(reduced[i], nv, conv, T)
+        for i in 1:Singular.ngens(reduced)]
+    isempty(sparse) && return nothing
+    _trace_form_rank(sparse, ordering)
+end
+
 function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) where {T}
     nv = Int(doc["nvars"])
     ord = Symbol(doc["ordering"])
@@ -4775,6 +4798,9 @@ function _replay_full_ideal_chart(doc, labels, unit, Nc)
     checks["binding_nondegeneracy_model"] =
         get(ctx, "nondegeneracy_model", "") ==
         Solve.FULL_IDEAL_NONDEGENERACY_MODEL
+    checks["binding_point_count_model"] =
+        get(ctx, "point_count_model", "") ==
+        Solve.FULL_IDEAL_POINT_COUNT_MODEL
     all(values(checks)) || return out(false)
 
     keys = Solve.pentagon_keys(labels, unit, Nc)

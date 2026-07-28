@@ -1,0 +1,47 @@
+{
+  "schema": "root-of-unity-exact-controls@v1",
+  "cases": [
+    {
+      "input_order": 1,
+      "input_exponent": 0,
+      "canonical_order": 1,
+      "canonical_exponent": 0
+    },
+    {
+      "input_order": 2,
+      "input_exponent": 1,
+      "canonical_order": 2,
+      "canonical_exponent": 1
+    },
+    {
+      "input_order": 5,
+      "input_exponent": 2,
+      "canonical_order": 5,
+      "canonical_exponent": 2
+    },
+    {
+      "input_order": 12,
+      "input_exponent": 8,
+      "canonical_order": 3,
+      "canonical_exponent": 2
+    },
+    {
+      "input_order": 16,
+      "input_exponent": 7,
+      "canonical_order": 16,
+      "canonical_exponent": 7
+    },
+    {
+      "input_order": 841,
+      "input_exponent": 1,
+      "canonical_order": 841,
+      "canonical_exponent": 1
+    },
+    {
+      "input_order": 900,
+      "input_exponent": 173,
+      "canonical_order": 900,
+      "canonical_exponent": 173
+    }
+  ]
+}

@@ -1,5 +1,12 @@
 # Repository documentation audit — 2026-07-26
 
+> **Superseded for current coordination (2026-07-27):** this remains a
+> historical checkpoint. Its source, resource, and scientific-priority
+> corrections remain valid, but its task counts and “authoritative remaining
+> order” predate the candidate-scoped discovery boundary. Use the
+> [2026-07-27 documentation audit](repository-documentation-audit-2026-07-27.md),
+> ROADMAP §5.1–5.2, and the task ledger for current state.
+
 **Audience:** scientific maintainers, contributors, and future main-agent
 implementers
 

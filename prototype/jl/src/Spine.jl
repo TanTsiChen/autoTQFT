@@ -6,9 +6,59 @@ module Spine
 
 include(joinpath(@__DIR__, "Solve.jl"))
 include(joinpath(@__DIR__, "GaugeClasses.jl"))
+include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
+include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
+include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 using .Solve, .GaugeClasses
+using .CanonicalIdentity
+using .IdentityDomainRegistry
+using .CanonicalGaugeLattice
 import Nemo, JSON, SHA
 const QQBAR = Nemo.QQBarField()
+const BASED_RING_KEY_SCHEMA = "based-ring-canonical-key@v1"
+const BASED_RING_CANONICALIZATION =
+    "unit-duality-layout-lexmin@v1"
+const SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
+
+# The digest binds exact registry content, not a machine-specific path.  The
+# repo-relative path remains portable, and the proposal-only activation has
+# no authority to change current product identities.
+const IDENTITY_DOMAIN_REGISTRY_SHA256 =
+    "59630fd7729056299c6cf48e0031178b" *
+    "5c5a1212344720b841e708db63d67439"
+const IDENTITY_DOMAIN_REGISTRY =
+    IdentityDomainRegistry.load_registry(
+        normpath(joinpath(
+            @__DIR__,
+            "..",
+            "..",
+            "identity_domain_registry_proposal.json"));
+        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256,
+        require_released = false)
+const BASED_RING_PROFILE = (
+    object_kind = "based_ring",
+    identity_profile = BASED_RING_KEY_SCHEMA,
+    equivalence_ruleset = BASED_RING_CANONICALIZATION,
+    canonicalizer = CanonicalIdentity.CANONICALIZER,
+)
+const NOCAT_SPINE_PROFILE = (
+    object_kind = "categorical_spine",
+    identity_profile = SPINE_KEY_SCHEMA,
+    equivalence_ruleset = "autotqft-rules@0.2",
+    canonicalizer = CanonicalIdentity.CANONICALIZER,
+)
+const F_SPINE_PROFILE = (
+    object_kind = "categorical_spine",
+    identity_profile = SPINE_KEY_SCHEMA,
+    equivalence_ruleset = "equivalence@v1",
+    canonicalizer = CanonicalIdentity.CANONICALIZER,
+)
+const R_SPINE_PROFILE = (
+    object_kind = "categorical_spine",
+    identity_profile = SPINE_KEY_SCHEMA,
+    equivalence_ruleset = "equivalence@v1-joint-fr-gauge@2",
+    canonicalizer = CanonicalIdentity.CANONICALIZER,
+)
 
 function _emit(row)
     out = get(ENV, "RESULTS_JSONL", "")
@@ -24,7 +74,8 @@ _obj(e) = get(e, "schema", "") == "kb-entry@v2" ? e["payload"]["object"] : e["ob
 function _table(d, ::Val{n}) where {n}
     T = Dict{NTuple{n,String},Nemo.QQBarFieldElem}()
     for (k, x) in d
-        T[NTuple{n,String}(String.(split(k, "|")))] = Solve.Verify.rebuild(x)
+        T[NTuple{n,String}(String.(split(k, "|")))] =
+            Solve.Verify.rebuild_algnum(x)
     end
     T
 end
@@ -52,10 +103,539 @@ function _signature(vals::Vector{Nemo.QQBarFieldElem}, M, kcache)
     (Tuple(i in support for i in 1:length(vals)), invs)
 end
 
+const SCALAR_GAUGE_SIGNATURE_SCHEMA =
+    "scalar-gauge-orbit-signature@v2"
+
+"""Complete scalar gauge signature using the canonical saturated lattice.
+
+This is the accepted ADR 0023 successor primitive.  The legacy ``_signature``
+above remains untouched until the coordinated identity migration so current
+production-v1 addresses cannot change merely because the implementation
+landed.
+"""
+function _canonical_lattice_signature(
+        vals::Vector{Nemo.QQBarFieldElem},
+        exponent_matrix::Nemo.ZZMatrix,
+        kernel_cache)
+    length(vals) == Nemo.nrows(exponent_matrix) ||
+        error("gauge values/exponent-matrix row count mismatch")
+    support = Int[
+        index for (index, value) in enumerate(vals)
+        if !iszero(value)
+    ]
+    basis = get!(kernel_cache, support) do
+        CanonicalGaugeLattice.canonical_saturated_left_kernel(
+            exponent_matrix[support, :])
+    end
+    invariants = [
+        begin
+            value = QQBAR(1)
+            for (support_index, coordinate) in enumerate(support)
+                exponent = BigInt(basis[row, support_index])
+                iszero(exponent) && continue
+                value *= vals[coordinate]^exponent
+            end
+            value
+        end
+        for row in 1:Nemo.nrows(basis)
+    ]
+    (
+        support_pattern =
+            Tuple(index in support for index in eachindex(vals)),
+        saturated_kernel_basis = basis,
+        invariant_vector = invariants,
+    )
+end
+
+function _canonical_lattice_signature_document(signature)
+    basis = signature.saturated_kernel_basis
+    Dict{String,Any}(
+        "schema" => SCALAR_GAUGE_SIGNATURE_SCHEMA,
+        "lattice_canonicalization" =>
+            CanonicalGaugeLattice.CANONICALIZATION,
+        "support_pattern" => Int[
+            present ? 1 : 0
+            for present in signature.support_pattern
+        ],
+        "saturated_kernel_basis" => [
+            BigInt[
+                BigInt(basis[row, column])
+                for column in 1:Nemo.ncols(basis)
+            ]
+            for row in 1:Nemo.nrows(basis)
+        ],
+        "invariant_vector" => [
+            _ser_q(value)
+            for value in signature.invariant_vector
+        ],
+    )
+end
+
+_serialize_canonical_lattice_signature(signature) =
+    Solve._cjson(
+        _canonical_lattice_signature_document(signature))
+
+function _canonical_lattice_orbit_signature(
+        own_signature, relabeled_signatures)
+    minimum(
+        _serialize_canonical_lattice_signature(signature)
+        for signature in vcat(
+            [own_signature],
+            [signature for (_, signature) in
+             relabeled_signatures]))
+end
+
 _ser_q(v) = Solve._serialize_qqbar(v)
 _ser_tab(vals) = Solve._cjson([_ser_q(v) for v in vals])
 _inv_sorted(sig) = sort([_ser_q(v) for v in sig[2]]; by = Solve._cjson)
 _sid(parts) = "SP-" * SHA.bytes2hex(SHA.sha256(Solve._cjson(parts)))[1:16]
+
+function _exact_permutations(values::Vector{T}) where {T}
+    isempty(values) && return [T[]]
+    out = Vector{Vector{T}}()
+    for index in eachindex(values)
+        rest = T[
+            values[other]
+            for other in eachindex(values)
+            if other != index
+        ]
+        for tail in _exact_permutations(rest)
+            push!(out, vcat(T[values[index]], tail))
+        end
+    end
+    out
+end
+
+"""Ring-isomorphism canonical content for the full-identity protocol.
+
+The unit is sent to ``"1"`` and the non-unit tensor is minimized over every
+bijection compatible with the exact dual involution.  Sparse-row order,
+simple-object names, and incoming label order are therefore presentation only.
+The remaining based-ring axioms stay independent L0/verifier obligations.
+"""
+function _canonical_based_ring_layout(labels, unit, Nrows)
+    labels isa AbstractVector &&
+        all(label isa AbstractString for label in labels) &&
+        unit isa AbstractString ||
+        error("based-ring labels and unit must be strings")
+    labels = String.(labels)
+    unit = String(unit)
+    !isempty(labels) && length(Set(labels)) == length(labels) &&
+        unit in labels ||
+        error("invalid based-ring identity labels/unit")
+    coefficients =
+        Dict{Tuple{String,String,String},BigInt}()
+    for row in Nrows
+        row isa AbstractVector && length(row) == 4 ||
+            error("malformed sparse fusion row")
+        all(row[index] isa AbstractString for index in 1:3) ||
+            error("fusion-row labels must be strings")
+        a, b, c = String(row[1]), String(row[2]), String(row[3])
+        a in labels && b in labels && c in labels ||
+            error("fusion row uses an unknown label")
+        row[4] isa Integer && !(row[4] isa Bool) ||
+            error("fusion coefficient is not an exact integer")
+        value = BigInt(row[4])
+        value > 0 ||
+            error("sparse fusion coefficient must be positive")
+        key = (a, b, c)
+        haskey(coefficients, key) &&
+            error("duplicate sparse fusion coefficient")
+        coefficients[key] = value
+    end
+    coefficient(a, b, c) =
+        get(coefficients, (a, b, c), BigInt(0))
+    for a in labels, b in labels
+        coefficient(unit, a, b) == (a == b ? 1 : 0) ||
+            error("left-unit fusion rows are invalid")
+        coefficient(a, unit, b) == (a == b ? 1 : 0) ||
+            error("right-unit fusion rows are invalid")
+    end
+    dual = Dict{String,String}()
+    for a in labels
+        partners = String[
+            b for b in labels
+            if coefficient(a, b, unit) == 1
+        ]
+        length(partners) == 1 &&
+            all(coefficient(a, b, unit) in (0, 1) for b in labels) ||
+            error("fusion-unit pairing does not define a simple dual")
+        dual[a] = only(partners)
+    end
+    dual[unit] == unit &&
+        all(dual[dual[a]] == a for a in labels) ||
+        error("fusion-unit pairing is not an involution")
+
+    nonunit = String[a for a in labels if a != unit]
+    source_position =
+        Dict(label => index for (index, label) in enumerate(labels))
+    self_dual = String[
+        label for label in nonunit if dual[label] == label
+    ]
+    dual_pairs = Tuple{String,String}[
+        (label, dual[label])
+        for label in nonunit
+        if source_position[label] < source_position[dual[label]]
+    ]
+    length(self_dual) + 2length(dual_pairs) == length(nonunit) ||
+        error("dual-orbit partition is incomplete")
+
+    rank = length(labels)
+    target_self_dual = collect(2:(1 + length(self_dual)))
+    first_pair = 2 + length(self_dual)
+    target_pairs = Tuple{Int,Int}[
+        (first_pair + 2index, first_pair + 2index + 1)
+        for index in 0:(length(dual_pairs) - 1)
+    ]
+    best_vector = nothing
+    best_inverse = nothing
+    automorphism_order = 0
+    for self_targets in _exact_permutations(target_self_dual)
+        for pair_order in
+                _exact_permutations(collect(1:length(target_pairs)))
+            for orientation in 0:(2^length(dual_pairs) - 1)
+                source_to_target = Dict{String,Int}(unit => 1)
+                for (source, target) in zip(
+                        self_dual, self_targets)
+                    source_to_target[source] = target
+                end
+                for (index, (left, right)) in
+                        enumerate(dual_pairs)
+                    target_left, target_right =
+                        target_pairs[pair_order[index]]
+                    if ((orientation >> (index - 1)) & 1) == 1
+                        target_left, target_right =
+                            target_right, target_left
+                    end
+                    source_to_target[left] = target_left
+                    source_to_target[right] = target_right
+                end
+                length(source_to_target) == rank ||
+                    error("canonical relabeling is incomplete")
+                inverse = fill("", rank)
+                for (source, target) in source_to_target
+                    inverse[target] = source
+                end
+                vector = BigInt[
+                    coefficient(
+                        inverse[a], inverse[b], inverse[c])
+                    for a in 2:rank
+                    for b in 2:rank
+                    for c in 2:rank
+                ]
+                if best_vector === nothing ||
+                        Tuple(vector) < Tuple(best_vector)
+                    best_vector = vector
+                    best_inverse = inverse
+                    automorphism_order = 1
+                elseif vector == best_vector
+                    automorphism_order += 1
+                end
+            end
+        end
+    end
+    best_vector === nothing &&
+        error("based-ring canonicalization found no relabeling")
+    inverse = best_inverse::Vector{String}
+    source_to_canonical = Dict(
+        source => target
+        for (target, source) in enumerate(inverse))
+    canonical_rows = Any[]
+    for a in 1:rank, b in 1:rank, c in 1:rank
+        value = coefficient(inverse[a], inverse[b], inverse[c])
+        iszero(value) ||
+            push!(canonical_rows, Any[
+                string(a), string(b), string(c), value])
+    end
+    payload = Dict{String,Any}(
+        "schema" => BASED_RING_KEY_SCHEMA,
+        "canonicalization" => BASED_RING_CANONICALIZATION,
+        "rank" => rank,
+        "labels" => string.(1:rank),
+        "unit" => "1",
+        "dual_pair_count" => length(dual_pairs),
+        "dual" => String[
+            string(source_to_canonical[dual[inverse[target]]])
+            for target in 1:rank
+        ],
+        "canonical_cell_vector" => best_vector,
+        "automorphism_order" => automorphism_order,
+        "N" => canonical_rows,
+    )
+    (
+        payload = payload,
+        canonical_to_source = copy(inverse),
+        source_to_canonical = copy(source_to_canonical),
+    )
+end
+
+_canonical_based_ring(labels, unit, Nrows) =
+    _canonical_based_ring_layout(labels, unit, Nrows).payload
+
+function _full_based_ring_identity(labels, unit, Nrows)
+    IdentityDomainRegistry.mint_registered_identity(
+        IDENTITY_DOMAIN_REGISTRY,
+        BASED_RING_PROFILE,
+        _canonical_based_ring(labels, unit, Nrows);
+        expected_registry_sha256 =
+            IDENTITY_DOMAIN_REGISTRY_SHA256)
+end
+
+"""Build the one canonical based-ring coordinate system used by spine identity.
+
+The exact gauge signature is complete only in a fixed coordinate system:
+permuting the F-symbol rows also changes the integer-kernel basis returned by
+the exact linear-algebra backend.  We therefore pull every `(F,R)` table to the
+lexicographically canonical based-ring presentation *before* serializing its
+`Aut(N) ⋉ Gauge` orbit signature.
+
+There may be several source-to-canonical maps when the based ring has
+automorphisms.  Choosing any one is harmless because the subsequent exhaustive
+canonical-ring automorphism sweep minimizes over precisely the ambiguity
+between those maps.
+"""
+function _canonical_orbit_context(labels, unit, Nrows)
+    layout = _canonical_based_ring_layout(labels, unit, Nrows)
+    payload = layout.payload
+    canonical_labels = String.(payload["labels"])
+    canonical_unit = String(payload["unit"])
+    canonical_Nd = Dict{Tuple{String,String,String},BigInt}()
+    for row in payload["N"]
+        value = BigInt(row[4])
+        canonical_Nd[(
+            String(row[1]), String(row[2]), String(row[3]))] =
+                value
+    end
+    canonical_Nc(a, b, c) =
+        get(canonical_Nd, (a, b, c), 0) > 0
+    fkeys = Solve.pentagon_keys(
+        canonical_labels, canonical_unit, canonical_Nc)
+    rkeys = NTuple{3,String}[
+        (a, b, c)
+        for a in canonical_labels if a != canonical_unit
+        for b in canonical_labels if b != canonical_unit
+        for c in canonical_labels
+        if canonical_Nc(a, b, c)
+    ]
+    commutative = all(
+        get(canonical_Nd, (a, b, c), 0) ==
+            get(canonical_Nd, (b, a, c), 0)
+        for a in canonical_labels,
+            b in canonical_labels,
+            c in canonical_labels)
+    (
+        layout = layout,
+        labels = canonical_labels,
+        unit = canonical_unit,
+        Nd = canonical_Nd,
+        fkeys = fkeys,
+        rkeys = rkeys,
+        fmatrix = GaugeClasses.gauge_matrix(
+            fkeys, canonical_labels, canonical_unit, canonical_Nc),
+        joint_matrix =
+            commutative ?
+                GaugeClasses.joint_gauge_matrix(
+                    fkeys, rkeys, canonical_labels,
+                    canonical_unit, canonical_Nc) :
+                nothing,
+        automorphisms = ring_automorphisms(
+            canonical_labels, canonical_unit, canonical_Nd),
+        canonical_to_source = Dict(
+            string(target) => source
+            for (target, source) in
+                enumerate(layout.canonical_to_source)),
+    )
+end
+
+function _pull_f_to_canonical(F, context)
+    Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
+        key => get(
+            F,
+            ntuple(
+                index ->
+                    context.canonical_to_source[key[index]],
+                6),
+            QQBAR(0))
+        for key in context.fkeys)
+end
+
+function _pull_r_to_canonical(R, context)
+    Dict{NTuple{3,String},Nemo.QQBarFieldElem}(
+        key => get(
+            R,
+            ntuple(
+                index ->
+                    context.canonical_to_source[key[index]],
+                3),
+            QQBAR(0))
+        for key in context.rkeys)
+end
+
+"""Canonical F-orbit signature in canonical based-ring coordinates."""
+function _canonical_f_orbit_signature(F, context)
+    canonical_F = _pull_f_to_canonical(F, context)
+    values(table) = Nemo.QQBarFieldElem[
+        get(table, key, QQBAR(0))
+        for key in context.fkeys
+    ]
+    kernel_cache = Dict{Vector{Int},Any}()
+    own = _signature(
+        values(canonical_F), context.fmatrix, kernel_cache)
+    relabeled = [
+        (
+            sigma,
+            _signature(
+                values(GaugeClasses.relabel_table(
+                    canonical_F, context.fkeys, sigma)),
+                context.fmatrix,
+                kernel_cache))
+        for sigma in context.automorphisms
+    ]
+    _canon_sig(own, relabeled)
+end
+
+"""Canonical joint `(F,R)` orbit signature in canonical ring coordinates."""
+function _canonical_joint_fr_orbit_signature(F, R, context)
+    context.joint_matrix === nothing &&
+        error(
+            "joint F/R identity requires a commutative based ring")
+    canonical_F = _pull_f_to_canonical(F, context)
+    canonical_R = _pull_r_to_canonical(R, context)
+    values(Ftable, Rtable) = vcat(
+        Nemo.QQBarFieldElem[
+            get(Ftable, key, QQBAR(0))
+            for key in context.fkeys
+        ],
+        Nemo.QQBarFieldElem[
+            get(Rtable, key, QQBAR(0))
+            for key in context.rkeys
+        ])
+    kernel_cache = Dict{Vector{Int},Any}()
+    own = _signature(
+        values(canonical_F, canonical_R),
+        context.joint_matrix,
+        kernel_cache)
+    relabeled = [
+        (
+            sigma,
+            _signature(
+                values(
+                    GaugeClasses.relabel_table(
+                        canonical_F, context.fkeys, sigma),
+                    GaugeClasses.relabel_r_table(
+                        canonical_R, context.rkeys, sigma)),
+                context.joint_matrix,
+                kernel_cache))
+        for sigma in context.automorphisms
+    ]
+    _canon_sig(own, relabeled)
+end
+
+"""Accepted ADR 0023 F signature with a canonical saturated character basis."""
+function _canonical_f_orbit_signature_v2(F, context)
+    canonical_F = _pull_f_to_canonical(F, context)
+    values(table) = Nemo.QQBarFieldElem[
+        get(table, key, QQBAR(0))
+        for key in context.fkeys
+    ]
+    kernel_cache = Dict{Vector{Int},Any}()
+    own = _canonical_lattice_signature(
+        values(canonical_F), context.fmatrix, kernel_cache)
+    relabeled = [
+        (
+            sigma,
+            _canonical_lattice_signature(
+                values(GaugeClasses.relabel_table(
+                    canonical_F, context.fkeys, sigma)),
+                context.fmatrix,
+                kernel_cache))
+        for sigma in context.automorphisms
+    ]
+    _canonical_lattice_orbit_signature(own, relabeled)
+end
+
+"""Accepted ADR 0023 joint F/R signature with canonical saturated lattice."""
+function _canonical_joint_fr_orbit_signature_v2(F, R, context)
+    context.joint_matrix === nothing &&
+        error(
+            "joint F/R identity requires a commutative based ring")
+    canonical_F = _pull_f_to_canonical(F, context)
+    canonical_R = _pull_r_to_canonical(R, context)
+    values(Ftable, Rtable) = vcat(
+        Nemo.QQBarFieldElem[
+            get(Ftable, key, QQBAR(0))
+            for key in context.fkeys
+        ],
+        Nemo.QQBarFieldElem[
+            get(Rtable, key, QQBAR(0))
+            for key in context.rkeys
+        ])
+    kernel_cache = Dict{Vector{Int},Any}()
+    own = _canonical_lattice_signature(
+        values(canonical_F, canonical_R),
+        context.joint_matrix,
+        kernel_cache)
+    relabeled = [
+        (
+            sigma,
+            _canonical_lattice_signature(
+                values(
+                    GaugeClasses.relabel_table(
+                        canonical_F, context.fkeys, sigma),
+                    GaugeClasses.relabel_r_table(
+                        canonical_R, context.rkeys, sigma)),
+                context.joint_matrix,
+                kernel_cache))
+        for sigma in context.automorphisms
+    ]
+    _canonical_lattice_orbit_signature(own, relabeled)
+end
+
+function _full_spine_identity(
+        level, labels, unit, Nrows;
+        f_orbit_signature = nothing,
+        joint_fr_orbit_signature = nothing)
+    level = String(level)
+    payload = Dict{String,Any}(
+        "schema" => SPINE_KEY_SCHEMA,
+        "level" => level,
+        "based_ring_identity" =>
+            _full_based_ring_identity(labels, unit, Nrows),
+    )
+    profile = if level == "NOCAT"
+        f_orbit_signature === nothing ||
+            error("NOCAT identity cannot carry an F-orbit signature")
+        joint_fr_orbit_signature === nothing ||
+            error("NOCAT identity cannot carry a joint F/R signature")
+        NOCAT_SPINE_PROFILE
+    elseif level == "F"
+        f_orbit_signature === nothing &&
+            error("F identity requires its canonical orbit signature")
+        joint_fr_orbit_signature === nothing ||
+            error("F identity cannot carry a joint F/R signature")
+        payload["canonical_f_orbit_signature"] =
+            String(f_orbit_signature)
+        F_SPINE_PROFILE
+    elseif level == "R"
+        f_orbit_signature === nothing &&
+            error("R identity requires its canonical F-orbit signature")
+        joint_fr_orbit_signature === nothing &&
+            error("R identity requires its canonical joint F/R signature")
+        payload["canonical_f_orbit_signature"] =
+            String(f_orbit_signature)
+        payload["canonical_joint_fr_orbit_signature"] =
+            String(joint_fr_orbit_signature)
+        R_SPINE_PROFILE
+    else
+        error("unsupported spine identity level $level")
+    end
+    IdentityDomainRegistry.mint_registered_identity(
+        IDENTITY_DOMAIN_REGISTRY,
+        profile,
+        payload;
+        expected_registry_sha256 =
+            IDENTITY_DOMAIN_REGISTRY_SHA256)
+end
 
 """Validate and fold the append-only evidence-validity registry.
 
@@ -213,10 +793,17 @@ function mint_ring(ring, recs)
                    length(unique(refpaths)) == length(refpaths)
         admitted || error("NOCAT:$ring is not proof-admitted: spine mint requires a globally " *
                           "scoped replayed no-completion certificate")
-        sid = _sid([_obj(nocat[1])["N"], "NOCAT"])
+        nocat_obj = _obj(nocat[1])
+        sid = _sid([nocat_obj["N"], "NOCAT"])
+        full_identity = _full_spine_identity(
+            "NOCAT",
+            String.(nocat_obj["labels"]),
+            String(nocat_obj["unit"]),
+            nocat_obj["N"])
         _emit(Dict("kind" => "spine", "level" => "NOCAT", "spine_id" => sid, "ring" => ring,
                    "representative" => nocat[1]["id"], "members" => [nocat[1]["id"]],
-                   "orbit_size" => 1))
+                   "orbit_size" => 1,
+                   "canonical_identity" => full_identity))
         n_minted += 1
     end
     # ---- collect certified slices, lane-blind: deduped F tables + (F,R) records ----
@@ -274,18 +861,25 @@ function mint_ring(ring, recs)
     MJ = commutative && !isempty(rkeys) ?
          GaugeClasses.joint_gauge_matrix(keys6, rkeys, labels, unit, Nc) :
          nothing
+    canonical_context =
+        _canonical_orbit_context(labels, unit, obj0["N"])
     rval(R) = Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys]
     for orbit in orbits
         dkey(i) = (Solve._cjson(_inv_sorted(sigs[i])), _ser_tab(fval(Ftabs[i])))
         repi = argmin(Dict(i => dkey(i) for i in orbit))
-        canon = _canon_sig(sigs[orbit[1]], rel[orbit[1]])
+        canon = _canonical_f_orbit_signature(
+            Ftabs[orbit[1]], canonical_context)
         inv = _inv_sorted(sigs[repi])
         sid = _sid([obj0["N"], canon])
+        full_identity = _full_spine_identity(
+            "F", labels, unit, obj0["N"];
+            f_orbit_signature = canon)
         mem = sort(unique(vcat((fmembers[i] for i in orbit)...)))
         _emit(Dict("kind" => "spine", "level" => "F", "spine_id" => sid, "ring" => ring,
                    "representative" => fmembers[repi][1], "members" => mem,
                    "orbit_size" => length(orbit), "aut_order" => length(auts),
-                   "invariant_vector" => inv))
+                   "invariant_vector" => inv,
+                   "canonical_identity" => full_identity))
         n_minted += 1
         MJ === nothing && continue
         kids = [(fi, R, id) for (fi, R, id) in crecs if fi in orbit]
@@ -302,12 +896,20 @@ function mint_ring(ring, recs)
         for jo in _orbits(length(kids), jsigs, jrel)
             jd(i) = (Solve._cjson(_inv_sorted(jsigs[i])), _ser_tab(jval(kids[i][1], kids[i][2])))
             jrep = argmin(Dict(i => jd(i) for i in jo))
-            jcanon = _canon_sig(jsigs[jo[1]], jrel[jo[1]])
+            jfi, jR, _ = kids[jo[1]]
+            jcanon = _canonical_joint_fr_orbit_signature(
+                Ftabs[jfi], jR, canonical_context)
             jinv = _inv_sorted(jsigs[jrep])
+            joint_identity = _full_spine_identity(
+                "R", labels, unit, obj0["N"];
+                f_orbit_signature = canon,
+                joint_fr_orbit_signature = jcanon)
             _emit(Dict("kind" => "spine", "level" => "R", "spine_id" => _sid([obj0["N"], canon, jcanon]),
                        "ring" => ring, "parent_spine" => sid, "representative" => kids[jrep][3],
+                       "parent_spine_identity_id" => full_identity["id"],
                        "members" => sort([kids[i][3] for i in jo]),
                        "orbit_size" => length(jo), "invariant_vector" => jinv,
+                       "canonical_identity" => joint_identity,
                        "equivalence_ruleset" =>
                            GaugeClasses.JOINT_GAUGE_RULESET))
             n_minted += 1

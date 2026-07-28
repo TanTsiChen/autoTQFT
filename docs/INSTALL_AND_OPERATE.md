@@ -132,7 +132,7 @@ pre-push gate also sources it automatically. A global shell profile is not
 recommended because it makes repository selection and the external-source
 firewall less explicit.
 
-The core file actively unsets all six external-source variables. Re-sourcing
+The core file actively unsets all seven external-source variables. Re-sourcing
 it therefore returns a shell to blind-production mode even after an external
 validation session.
 
@@ -181,13 +181,27 @@ The pre-push suite is hermetic with respect to all three external databases.
 It checks the committed engineering and scientific regression surfaces but
 does not claim the open classification window is complete.
 
+Before releasing `spec@v3` on a designated release host, or admitting another
+platform for exact-root production, run the cross-stack conformance regression
+from a freshly instantiated Manifest-pinned environment:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/spec_v3_e2e_test.py
+```
+
+It solves and verifies a non-rational control in independent Julia processes,
+compares canonical output bytes, passes the exact objects through Python KB
+ingestion, and reconstructs them through the Julia spine reader. A pass is
+evidence for that exact environment and platform only; it does not establish
+support for an untested platform or release the proposed rule by itself.
+
 ## Environment profiles
 
 | Profile | Mechanically checked | What it does not claim |
 |---|---|---|
 | `core` | CPython 3.12, exact Python dependency pins, Git root, external persistent data/work layout | Julia availability or scientific correctness |
 | `theory` | `core` plus pinned Julia version/project/depot, sysimage compatibility, exact-core gate; optional `msolve` health is advisory | classification completeness or formal verification |
-| `production` | `theory` plus absence of all six external-source variables | that a particular campaign used a released manifest or completed |
+| `production` | `theory` plus absence of all seven external-source variables | that a particular campaign used a released manifest or completed |
 | `external` | `theory` plus all three external source packages, the committed source pin, and deterministic Kac derived replay | online authenticity, lossless union inventory, entity resolution, or correctness of an external claim |
 | `formal` | `core` plus the pinned Lean toolchain and kernel build | that every theory claim has an E4 certificate |
 
@@ -248,6 +262,173 @@ receive external database locations. Campaign-specific commands, input
 partitions, budgets, resume rules, and harvest barriers belong to the campaign
 manifest and its driver rather than this generic runbook.
 
+The own-canon producer has two explicit authorities. A development candidate
+may be generated in an empty external work directory for contract inspection:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/production_specs.py emit \
+  "$AUTOTQFT_WORK/product-spec-candidate" \
+  --authority development_candidate \
+  --categorical-rank-window-max 7
+```
+
+It cannot be launched as an autonomous product campaign. The command records
+the current boundary blockers instead of hiding them. Once every
+blind-product blocker is actually closed and the resulting manifest is frozen
+as a committed repository artifact, the autonomous form uses
+`--authority autonomous_blind_product`; `prototype/ops.py launch production`
+then requires exactly that committed manifest and the matching external spec
+directory. It refuses a dirty worktree, a stale registry or ruleset digest, a
+missing/reordered spec, an unresolved non-diagnostic boundary, or a
+development-only authority. The frozen launcher removes all external-source
+variables and every registered solver/thread override before installing the
+manifest profile. The current repository is expected to refuse autonomous
+emission because the listed theory capabilities are not yet closed.
+
+The production wave is deliberately `--no-ingest`. Its `KB_DIR` points to a
+fresh staging directory under the run, never the current debug KB. A green
+collection of per-ring artifacts is still not a database write: the complete
+target partition, every replay and quotient, zero resource residual, coverage
+accounting, and the frozen manifest must pass one whole-set barrier before a
+dedicated single writer may mint or supersede the product DB. That writer is a
+remaining genesis capability; the generic pipeline cannot bypass it.
+
+Accepted ADR 0023 has pre-activation full-identity spine/event staging writers
+and a current-repository migration inventory. A staging spine
+currently requires one typed exact category or symmetry origin, the
+writer-supplied frozen L0 window, and fixed replay/construction validators. The
+category validator reruns the committed Julia L0 campaign from a
+manifest-declared evidence root with no wall-time cap and requires
+byte-identical canonical `replay.json` output. These tools deliberately target
+caller-selected staging paths and do not mutate `kb/`.
+
+The staging identity path does not yet implement the whole amendment. An isolated
+Python/SymPy-plus-Julia/Nemo primitive now supplies and independently validates
+the canonical saturated gauge-lattice basis, but it is not bound into any
+legacy identifier before a released successor profile and migration. The
+local successor path now also closes an R spine against its exact expected
+F-parent envelope and makes event v3 resolve, byte-compare, hash, and replay
+its exact subject and evidence references. A portable proposal-only registry
+now content-binds nineteen successor identity surfaces: BR, NOCAT/F/R SP,
+event v3, five immutable edge kinds, the assembled SR revision, four
+migration-universe identities (root scan, surface registry, item, and
+manifest), scalar pivotal and balanced children, balanced-to-pivotal lineage,
+and scalar-refinement completeness. It is checked
+independently by Python and Julia; scientific staging calls recheck its digest,
+and `require_released` rejects it. Moving the repo does not change that
+content digest because the file is found relative to the implementation, not
+named by an absolute machine path.
+
+The scalar-refinement bundle is proposal-only and never writes `kb/`. From the
+repository root, write and freshly regenerate one exact `spec@v3` parent
+artifact with:
+
+```bash
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/refinement_artifact_writer.jl \
+  prototype/fixtures/scalar_refinement_z3_parent.spec.json \
+  <staging-output>/scalar-refinement.artifact.json
+
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/refinement_artifact_replay.jl \
+  <staging-output>/scalar-refinement.artifact.json
+```
+
+The committed fixture and both persistence validators are exercised by:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/scalar_refinement_artifact_test.py
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/refinement_artifact_test.jl
+```
+
+The Julia replay regenerates the complete mathematical bundle from its
+embedded parent. The Python validator is deliberately independent at the
+schema, exact-root, registry, full-reference, partition, count, and
+classification boundary; it does not claim to be a second implementation of
+the Drinfeld or Smith derivation.
+
+The multiplicity D3.4 common-source bundle is likewise proposal-only and
+never writes `kb/`. To regenerate it from a proved based-ring specification
+and replay the canonical bytes:
+
+```bash
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/matrix_fusion_scheme_artifact_writer.jl \
+  prototype/fixtures/mult_control_a4.spec.json \
+  <staging-output>/matrix-fusion-scheme.artifact.json
+
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/matrix_fusion_scheme_artifact_replay.jl \
+  <staging-output>/matrix-fusion-scheme.artifact.json
+```
+
+Run both reconstruction controls with:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/matrix_fusion_scheme_artifact_test.py
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" --startup-file=no \
+  ${JULIA_SYSIMAGE:+--sysimage="$JULIA_SYSIMAGE"} \
+  prototype/jl/matrix_fusion_scheme_artifact_test.jl
+```
+
+The Python path independently rebuilds every coordinate, polynomial,
+product-`GL` factor, and associator path descriptor. Agreement proves the
+persistent common source, not a geometric quotient: theorem hypotheses, the
+strict-unit-to-full-`G` bridge, negative orbit decisions, solver completeness,
+and product authority remain open.
+
+The proposal-only normalized-record layer now gives origin, provenance,
+membership, relation, and realization correspondence separate immutable
+full-envelope edge identities. An SR revision contains canonical exact
+references to those edges, event v3, and prior SR revisions. Validation
+resolves every endpoint, loads and replays each cited edge artifact as the
+exact assertion, retains exact category and symmetry origins together, rejects
+an in-window symmetry record without its separate category-origin edge, and
+raises a typed conflict for incompatible valid exclusive claims. Source-local
+presentation fields remain in edge context rather than global object fields.
+Adding evidence mints a new acyclic SR revision instead of mutating the spine
+identity or old record.
+
+The proposal all-root mechanism is also implemented locally in
+`prototype/migration_universe.py`. Its content-bound surface registry currently
+requires eleven genesis surface classes. Each declared logical root is scanned
+as a complete directory tree: every regular file is classified exactly once,
+each data format must return its complete exact semantic-item set, all item
+envelopes and scan envelopes are embedded in the manifest, and validation
+recomputes the snapshot and scanner result. Both scanner and format-validator
+profiles are fixed by the content-bound registry; supplying a callable does
+not authorize an unregistered format. Root paths are supplied only by a
+machine-local logical-root resolver and never persist in the manifest. Two
+different logical roots with byte-identical content remain separate provenance
+occurrences; two logical IDs resolving to the same physical directory are
+rejected as aliases. A released validation additionally requires full
+root/scanner replay. This mechanism has only synthetic controls: it is not a
+released surface registry, not an inventory of the real authoritative roots,
+and not a migration disposition.
+
+The staging/product path still lacks a human-reviewed released registry and
+profile-validator set, a released manifest-bound migration target resolver,
+the product record persistence/snapshot writer, and a released
+all-authoritative-root manifest populated from the real roots. Passing the
+local structural checks is necessary but does not
+activate the identity rule, supply item-specific remint evidence, or replace
+the still-required whole-product writer.
+
+The migration mechanism is slightly narrower than that remaining sentence:
+genesis-ready validation already requires every embedded target envelope to
+resolve byte-for-byte in a closed target set and forbids compatibility-only
+event-v2 targets. What remains open is binding that resolver to the released
+all-root manifest, assigning real item dispositions, and closing entry
+membership and realization-correspondence migration across the authoritative
+roots. The local edge and migration-universe schemas close their mechanisms
+only.
+
 A positive `--budget` is a per-item operational wall-clock limit.
 `--budget 0` disables it; this does not change the mathematical proposition,
 certificate replay, or admission rule. A timeout is always resumable unresolved
@@ -256,6 +437,11 @@ settled by a different exact proof. Whole-set closure requires that resource
 residual to be empty. The S2 driver retains only a bounded diagnostic output
 tail in memory and persists terminal result rows rather than turning algebraic
 inner loops into file-I/O workloads.
+
+Autonomous production launch defaults `--budget` and the memory envelope to
+zero (disabled). Explicit positive values remain operational safeguards only;
+every resulting resource exit must be resumed under the same scientific
+manifest until the residual set is empty.
 
 The theory-side 8 GiB reference is a soft diagnostic, not an optimization
 target. It should expose avoidable algorithmic time/space complexity, repeated

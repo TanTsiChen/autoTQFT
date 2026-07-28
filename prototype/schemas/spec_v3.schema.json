@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec@v3",
+  "title": "autoTQFT exact-root categorification spec",
+  "description": "The production exact-value contract accepted by ADR 0020 on 2026-07-27. It makes scalar versus multiplicity indexing explicit and replaces finite-decimal algebraic-root selectors by a canonical irreducible polynomial plus a one-based index in exact real/imaginary lexicographic root order. Multiplicity R entries retain the accepted basis-expansion convention c_ab(B_ab)=R^{ab}_c B_ba: the first index is the source-basis row and the second is the target-basis column. Legacy v1/v2 documents remain readable compatibility inputs but are not emitted by the production solver.",
+  "type": "object",
+  "required": [
+    "schema",
+    "indexing",
+    "ring",
+    "cat",
+    "labels",
+    "unit",
+    "N",
+    "F",
+    "R",
+    "unrecognised",
+    "multiplicity_free"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "spec@v3"},
+    "indexing": {
+      "enum": ["scalar@v1", "multiplicity@v2"]
+    },
+    "ring": {"type": "string"},
+    "cat": {"type": "string"},
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^|]+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "unit": {"type": "string"},
+    "N": {
+      "description": "fusion coefficients as [a,b,c,multiplicity]",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {"type": "string"},
+          {"type": "string"},
+          {"type": "string"},
+          {"type": "integer", "minimum": 0}
+        ],
+        "items": false,
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "F": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/algnum"}
+    },
+    "R": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/algnum"}
+    },
+    "unrecognised": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "multiplicity_free": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "indexing": {"const": "scalar@v1"}
+        },
+        "required": ["indexing"]
+      },
+      "then": {
+        "properties": {
+          "multiplicity_free": {"const": true},
+          "F": {
+            "type": "object",
+            "patternProperties": {
+              "^([^|]+\\|){5}[^|]+$": {"$ref": "#/$defs/algnum"}
+            },
+            "additionalProperties": false
+          },
+          "R": {
+            "type": "object",
+            "patternProperties": {
+              "^([^|]+\\|){2}[^|]+$": {"$ref": "#/$defs/algnum"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "F": {
+            "type": "object",
+            "patternProperties": {
+              "^([^|]+\\|){9}[^|]+$": {"$ref": "#/$defs/algnum"}
+            },
+            "additionalProperties": false
+          },
+          "R": {
+            "type": "object",
+            "patternProperties": {
+              "^([^|]+\\|){4}[^|]+$": {"$ref": "#/$defs/algnum"}
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "algnum": {
+      "description": "An exact algebraic value. Non-rational values use a primitive positive-leading irreducible integer polynomial and a one-based index in exact (real part, imaginary part) lexicographic order.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["rat"],
+          "additionalProperties": false,
+          "properties": {
+            "rat": {
+              "type": "array",
+              "items": {"type": "integer"},
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["coeffs", "root_order", "root_index"],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {
+              "type": "array",
+              "items": {"type": "integer"},
+              "minItems": 3
+            },
+            "root_order": {"const": "real_imag_lex_exact@v1"},
+            "root_index": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    }
+  }
+}

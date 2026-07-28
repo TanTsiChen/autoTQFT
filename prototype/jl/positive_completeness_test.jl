@@ -36,6 +36,17 @@ work = mktempdir()
 Rnil, nilvars = Singular.polynomial_ring(
     Singular.QQ, ["x", "y"]; ordering = :degrevlex)
 nilgens = [nilvars[1]^2, nilvars[2]^2]
+nilbasis = Singular.std(Singular.Ideal(Rnil, nilgens))
+@assert Int(Singular.vdim(nilbasis)) == 4
+nilpoints = Solve.solutions_from_gb(nilbasis, 2)
+nilpoints === nothing &&
+    (nilpoints = Solve.solutions_via_triang(
+        nilbasis, 2))
+@assert nilpoints !== nothing
+@assert length(Solve._dedup_assignments(
+    nilpoints, 2)) == 1
+@assert Solve.Witness.trace_form_rank_singular(
+    nilbasis; ordering = :degrevlex) == 1
 nilpath = joinpath(work, "trace_form_nonreduced.json")
 Solve.Witness.emit_gb(
     nilpath, Rnil, nilgens,
@@ -55,6 +66,17 @@ nilreplay = Solve.Witness._replay(
 @assert nilreplay["checks"]["standard_monomials"] == 4
 @assert nilreplay["checks"]["trace_form_rank"] == 1
 @assert nilreplay["checks"]["claim_distinct_points"] === true
+nil_atlas_count = Solve._replayed_child_leaf_count(
+    Dict{String,Any}(
+        "vdim" => 4,
+        "distinct_points" => 1,
+        "point_count_method" =>
+            "trace_form_rank_char0",
+        "extracted" => 1),
+    nilreplay)
+@assert nil_atlas_count == 1
+@assert nil_atlas_count !=
+        nilreplay["checks"]["standard_monomials"]
 
 tampered_nildoc = deepcopy(nildoc)
 tampered_nildoc["claim"]["distinct_points"] = 2
@@ -63,6 +85,42 @@ tampered_nilreplay = Solve.Witness._replay(
 @assert tampered_nilreplay["replayed"] === false
 @assert tampered_nilreplay["checks"]["trace_form_rank"] == 1
 @assert tampered_nilreplay["checks"]["claim_distinct_points"] === false
+
+# Every field named by ADR 0021's point-count contract is evidence, not
+# commentary.  Mutating the scheme length, method binding, generator identity,
+# or serialized reduced basis must independently break replay.
+tampered_nil_vdim = deepcopy(nildoc)
+tampered_nil_vdim["claim"]["vdim"] = 3
+tampered_nil_vdim_replay = Solve.Witness._replay(
+    tampered_nil_vdim, nil_sparse_gens, nothing)
+@assert tampered_nil_vdim_replay["replayed"] === false
+@assert tampered_nil_vdim_replay["checks"]["claim_vdim"] === false
+
+tampered_nil_method = deepcopy(nildoc)
+tampered_nil_method["claim"]["point_count_method"] =
+    "scheme_length_equals_extracted@v1"
+tampered_nil_method_replay = Solve.Witness._replay(
+    tampered_nil_method, nil_sparse_gens, nothing)
+@assert tampered_nil_method_replay["replayed"] === false
+@assert tampered_nil_method_replay["checks"][
+            "binding_point_count_method"] === false
+
+tampered_nil_hash = deepcopy(nildoc)
+tampered_nil_hash["gens_sha256"] = repeat("0", 64)
+tampered_nil_hash_replay = Solve.Witness._replay(
+    tampered_nil_hash, nil_sparse_gens, nothing)
+@assert tampered_nil_hash_replay["replayed"] === false
+@assert tampered_nil_hash_replay["checks"][
+            "binding_gens_sha256"] === false
+
+tampered_nil_basis = deepcopy(nildoc)
+tampered_nil_basis["G"][1][1][1] = "2/1"
+tampered_nil_basis_replay = Solve.Witness._replay(
+    tampered_nil_basis, nil_sparse_gens, nothing)
+@assert tampered_nil_basis_replay["replayed"] === false
+@assert get(
+    tampered_nil_basis_replay["checks"],
+    "cofactor_identities", false) === false
 
 # The rank is the geometric-point count, not merely the number of rational
 # roots.  QQ[x]/(x^2+1) has two geometric points over QQbar, while
@@ -74,6 +132,18 @@ oneq = spconst(1, one(Tq))
     [xq^2 + oneq], :degrevlex) == 2
 @assert Solve.Witness._trace_form_rank(
     [xq^2 * (xq - oneq)], :degrevlex) == 2
+twoq = spconst(1, Tq(2))
+@assert Solve.Witness._trace_form_rank(
+    [(xq^2 - twoq)^2], :degrevlex) == 2
+@assert Solve.Witness._trace_form_rank(
+    [xq * (xq - oneq) * (xq + oneq)],
+    :degrevlex) == 3
+@assert Solve.Witness._trace_form_rank(
+    [
+        nil_sparse_vars[1]^2,
+        nil_sparse_vars[2]^3 - nil_sparse_vars[2],
+    ],
+    :degrevlex) == 3
 
 # Exercise the same exact arithmetic over a cyclotomic coefficient field,
 # which is the production hexagon coefficient lane.
@@ -478,6 +548,10 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 @assert all(
     row["replay"]["replayed"] === true
     for row in atlas.certificate["leaves"])
+@assert all(
+    row["point_count_method"] ==
+        "scheme_length_equals_extracted@v1"
+    for row in atlas.certificate["leaves"])
 @assert only(
     row for row in atlas.certificate["leaves"]
     if row["leaf_id"] == "leaf-000002")["extracted"] == 0
@@ -491,6 +565,39 @@ atlas_quotient = GaugeClasses.classify_orbits(
         length(atlas_quotient["classes"]) *
         length(atlas_quotient["automorphisms"])
 
+# The tensor-unit category has no nontrivial F or R coordinates. Its one
+# fusion parent and one braided parent must nevertheless form one exact orbit;
+# an empty coordinate set is a complete mathematical object, not an invalid
+# matrix slice.
+rank_one_labels = ["1"]
+rank_one_Nd = Dict(
+    ("1", "1", "1") => 1)
+rank_one_fkeys = NTuple{6,String}[]
+rank_one_rkeys = NTuple{3,String}[]
+rank_one_F =
+    Dict{NTuple{6,String},typeof(Solve.QQBAR(1))}()
+rank_one_R =
+    Dict{NTuple{3,String},typeof(Solve.QQBAR(1))}()
+rank_one_f_quotient =
+    GaugeClasses.classify_orbits(
+        [rank_one_F], rank_one_fkeys,
+        rank_one_labels, "1", rank_one_Nd)
+@assert rank_one_f_quotient["certified"] === true
+@assert rank_one_f_quotient["classes"] == [[1]]
+@assert rank_one_f_quotient["orbits"] == [[1]]
+@assert rank_one_f_quotient[
+            "membership_replay"]["replayed"] === true
+rank_one_braided_quotient =
+    GaugeClasses.classify_braided_orbits(
+        [(rank_one_F, rank_one_R)],
+        rank_one_fkeys, rank_one_rkeys,
+        rank_one_labels, "1", rank_one_Nd)
+@assert rank_one_braided_quotient["certified"] === true
+@assert rank_one_braided_quotient["classes"] == [[1]]
+@assert rank_one_braided_quotient["orbits"] == [[1]]
+@assert rank_one_braided_quotient[
+            "membership_replay"]["replayed"] === true
+
 # Cover and localization metadata are theorem scope, not advisory labels.
 tampered_atlas = deepcopy(atlas.certificate)
 tampered_atlas["leaves"][2]["zero_indices"] = Int[]
@@ -500,6 +607,16 @@ tampered_atlas_replay =
 @assert tampered_atlas_replay["replayed"] === false
 @assert tampered_atlas_replay["checks"][
             "binding_leaf_metadata"] === false
+tampered_point_count_model = deepcopy(atlas.certificate)
+tampered_point_count_model["point_count_model"] =
+    "scheme_length_is_point_count"
+tampered_point_count_model_replay =
+    Solve.replay_full_ideal_child_atlas(
+        tampered_point_count_model,
+        labels, unit, Nc, atlas_dir)
+@assert tampered_point_count_model_replay["replayed"] === false
+@assert tampered_point_count_model_replay["checks"][
+            "binding_point_count_model"] === false
 first_leaf_path = joinpath(
     atlas_dir,
     basename(String(
@@ -634,14 +751,16 @@ toy_tables = [
 toy_quotient = GaugeClasses.classify_orbits(
     toy_tables, toy_keys, toy_labels, "1",
     Dict{Tuple{String,String,String},Int}())
-@assert toy_quotient["certified"] === true
-@assert toy_quotient["classes"] == [[1], [2]]
-@assert toy_quotient["orbits"] == [[1, 2]]
-@assert toy_quotient["membership_replay"]["replayed"] === true
-@assert length(toy_quotient["membership_witnesses"]) == 4
-@assert count(
-    edge -> edge["source"] != edge["target"],
-    toy_quotient["membership_witnesses"]) == 2
+# These two coordinates form a useful abstract torus-action control, but the
+# empty tensor above is not a based ring and `toy_keys` are not a complete
+# F-coordinate universe derived from N.  The scientific parent-quotient API
+# must therefore refuse to certify it.  The generic exact-signature behavior
+# is tested immediately above; real complete quotient/replay paths are tested
+# by the atlas and rank-one controls.
+@assert toy_quotient["certified"] === false
+@assert occursin(
+    "complete scalar coordinate universe",
+    toy_quotient["reason"])
 
 # The cost-aware C4 chart must preserve the positive branch too: select its
 # complement from exact zero-stratum candidates, enumerate the same F-symbol

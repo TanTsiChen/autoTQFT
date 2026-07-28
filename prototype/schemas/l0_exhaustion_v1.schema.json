@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l0-exhaustion@v1",
+  "title": "autoTQFT durable L0 exhaustion contracts",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/plan"
+    },
+    {
+      "$ref": "#/$defs/subtree"
+    },
+    {
+      "$ref": "#/$defs/index"
+    },
+    {
+      "$ref": "#/$defs/replay"
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^L0P-sha256-[0-9a-f]{64}$"
+    },
+    "subtree_id": {
+      "type": "string",
+      "pattern": "^L0S-sha256-[0-9a-f]{64}$"
+    },
+    "code_snapshot": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "binary_prefix": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      }
+    },
+    "positive_int_array": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "implementation_source": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "additionalProperties": false
+    },
+    "subtree_spec": {
+      "type": "object",
+      "required": [
+        "subtree_index",
+        "subtree_id",
+        "prefix",
+        "artifact"
+      ],
+      "properties": {
+        "subtree_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subtree_id": {
+          "$ref": "#/$defs/subtree_id"
+        },
+        "prefix": {
+          "$ref": "#/$defs/binary_prefix"
+        },
+        "artifact": {
+          "type": "string",
+          "pattern": "^subtrees/layout-[0-9]{4}/subtree-[0-9]{8}\\.json$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "layout": {
+      "type": "object",
+      "required": [
+        "layout_index",
+        "dual",
+        "n_orbit_cells",
+        "stabilizer_order",
+        "effective_prefix_depth",
+        "prefix_set_sha256",
+        "subtree_count",
+        "subtrees"
+      ],
+      "properties": {
+        "layout_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dual": {
+          "$ref": "#/$defs/positive_int_array"
+        },
+        "n_orbit_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stabilizer_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective_prefix_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prefix_set_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "subtree_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subtrees": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/subtree_spec"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "schema",
+        "rank",
+        "fusion_multiplicity_window_max",
+        "search_profile",
+        "enumerator_ruleset",
+        "code_snapshot",
+        "implementation_sources",
+        "requested_prefix_depth",
+        "layouts",
+        "plan_sha256",
+        "plan_id"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l0-exhaustion-plan@v1"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fusion_multiplicity_window_max": {
+          "const": 1
+        },
+        "search_profile": {
+          "const": "multiplicity-free-based-rings@v1"
+        },
+        "enumerator_ruleset": {
+          "const": "enum-multfree@v1-duality-frobenius-associativity-stabilizer"
+        },
+        "code_snapshot": {
+          "$ref": "#/$defs/code_snapshot"
+        },
+        "implementation_sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/implementation_source"
+          }
+        },
+        "requested_prefix_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/layout"
+          }
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/plan_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fusion_row": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "const": 1
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "ring": {
+      "type": "object",
+      "required": [
+        "schema",
+        "rank",
+        "dual",
+        "aut_order",
+        "pair_count",
+        "canonical_cellvec",
+        "N"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l0-accepted-ring@v1"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dual": {
+          "$ref": "#/$defs/positive_int_array"
+        },
+        "aut_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pair_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "canonical_cellvec": {
+          "$ref": "#/$defs/binary_prefix"
+        },
+        "N": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fusion_row"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "counters": {
+      "type": "object",
+      "required": [
+        "nodes",
+        "prunes",
+        "leaves",
+        "accepts"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prunes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leaves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "subtree": {
+      "type": "object",
+      "required": [
+        "schema",
+        "plan_id",
+        "plan_sha256",
+        "code_snapshot",
+        "enumerator_ruleset",
+        "rank",
+        "fusion_multiplicity_window_max",
+        "layout_index",
+        "dual",
+        "subtree_index",
+        "subtree_id",
+        "prefix",
+        "n_orbit_cells",
+        "effective_prefix_depth",
+        "completed",
+        "counters",
+        "rung0_rejects",
+        "accepted_leaf_encoding",
+        "accepted_leaf_count",
+        "accepted_leaf_sha256",
+        "accepted_leaves"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l0-subtree-exhaustion@v1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/plan_id"
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "code_snapshot": {
+          "$ref": "#/$defs/code_snapshot"
+        },
+        "enumerator_ruleset": {
+          "const": "enum-multfree@v1-duality-frobenius-associativity-stabilizer"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fusion_multiplicity_window_max": {
+          "const": 1
+        },
+        "layout_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dual": {
+          "$ref": "#/$defs/positive_int_array"
+        },
+        "subtree_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subtree_id": {
+          "$ref": "#/$defs/subtree_id"
+        },
+        "prefix": {
+          "$ref": "#/$defs/binary_prefix"
+        },
+        "n_orbit_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_prefix_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "const": true
+        },
+        "counters": {
+          "$ref": "#/$defs/counters"
+        },
+        "rung0_rejects": {
+          "const": 0
+        },
+        "accepted_leaf_encoding": {
+          "const": "canonical-exact-json-lines@v1"
+        },
+        "accepted_leaf_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted_leaf_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "accepted_leaves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ring"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "index_item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "subtree_id",
+            "artifact",
+            "state",
+            "artifact_sha256"
+          ],
+          "properties": {
+            "subtree_id": {
+              "$ref": "#/$defs/subtree_id"
+            },
+            "artifact": {
+              "type": "string",
+              "pattern": "^subtrees/layout-[0-9]{4}/subtree-[0-9]{8}\\.json$"
+            },
+            "state": {
+              "const": "COMPLETED_UNREPLAYED"
+            },
+            "artifact_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "subtree_id",
+            "artifact",
+            "state",
+            "artifact_sha256"
+          ],
+          "properties": {
+            "subtree_id": {
+              "$ref": "#/$defs/subtree_id"
+            },
+            "artifact": {
+              "type": "string",
+              "pattern": "^subtrees/layout-[0-9]{4}/subtree-[0-9]{8}\\.json$"
+            },
+            "state": {
+              "const": "PENDING"
+            },
+            "artifact_sha256": {
+              "type": "null"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "index": {
+      "type": "object",
+      "required": [
+        "schema",
+        "plan_id",
+        "plan_sha256",
+        "rank",
+        "fusion_multiplicity_window_max",
+        "completed_subtrees",
+        "pending_subtrees",
+        "total_subtrees",
+        "campaign_state",
+        "scientific_exhaustion_claim",
+        "items"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l0-exhaustion-index@v1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/plan_id"
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fusion_multiplicity_window_max": {
+          "const": 1
+        },
+        "completed_subtrees": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending_subtrees": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_subtrees": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "campaign_state": {
+          "type": "string",
+          "enum": [
+            "PARTIAL_NONTERMINAL",
+            "COMPLETE_UNREPLAYED"
+          ]
+        },
+        "scientific_exhaustion_claim": {
+          "const": false
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/index_item"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "replay_checks": {
+      "type": "object",
+      "required": [
+        "deterministic_plan_rebuilt",
+        "prefix_cover_exact",
+        "all_subtrees_completed",
+        "all_subtrees_freshly_replayed",
+        "all_counters_reproduced",
+        "all_accepted_leaf_digests_reproduced",
+        "all_accepted_rings_rung0_proved",
+        "accepted_ring_union_disjoint"
+      ],
+      "properties": {
+        "deterministic_plan_rebuilt": {
+          "const": true
+        },
+        "prefix_cover_exact": {
+          "const": true
+        },
+        "all_subtrees_completed": {
+          "const": true
+        },
+        "all_subtrees_freshly_replayed": {
+          "const": true
+        },
+        "all_counters_reproduced": {
+          "const": true
+        },
+        "all_accepted_leaf_digests_reproduced": {
+          "const": true
+        },
+        "all_accepted_rings_rung0_proved": {
+          "const": true
+        },
+        "accepted_ring_union_disjoint": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "replay": {
+      "type": "object",
+      "required": [
+        "schema",
+        "plan_id",
+        "plan_sha256",
+        "code_snapshot",
+        "enumerator_ruleset",
+        "rank",
+        "fusion_multiplicity_window_max",
+        "replayed_subtrees",
+        "accepted_ring_count",
+        "accepted_ring_encoding",
+        "accepted_ring_list_sha256",
+        "checks",
+        "scientific_exhaustion_claim",
+        "claim_grade",
+        "rings"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l0-exhaustion-replay@v1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/plan_id"
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "code_snapshot": {
+          "$ref": "#/$defs/code_snapshot"
+        },
+        "enumerator_ruleset": {
+          "const": "enum-multfree@v1-duality-frobenius-associativity-stabilizer"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fusion_multiplicity_window_max": {
+          "const": 1
+        },
+        "replayed_subtrees": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "accepted_ring_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "accepted_ring_encoding": {
+          "const": "canonical-exact-json-lines@v1"
+        },
+        "accepted_ring_list_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "checks": {
+          "$ref": "#/$defs/replay_checks"
+        },
+        "scientific_exhaustion_claim": {
+          "const": true
+        },
+        "claim_grade": {
+          "const": "REPLAYED_EXHAUSTION"
+        },
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ring"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

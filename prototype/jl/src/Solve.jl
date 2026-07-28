@@ -3389,6 +3389,184 @@ function _hexagon_system(
         embedded_root, home.descriptor)
 end
 
+"""Extract every point of a complete exact refinement-character system.
+
+This is an untrusted producer. It uses a Smith transformation to diagonalize
+the full integer character matrix, enumerates every exact QQBar root of the
+diagonal equations, and maps the points back through the unimodular variable
+transformation. `Verify.verify_refinement_character_solution_list` then
+independently recomputes the relation lattice, Smith index, every equation,
+distinctness, and the final count before this function reports `SOLVED` or
+`EMPTY`.
+
+No character row is sampled or truncated. A positive-dimensional system or an
+addressability/library failure remains `UNRESOLVED`.
+"""
+function solve_refinement_character_system(labels, equations)
+    A, constants, input_error =
+        Verify._refinement_character_matrix(labels, equations)
+    input_error === nothing ||
+        return (
+            status = :INPUT_INVALID,
+            solutions = Dict{String,Nemo.QQBarFieldElem}[],
+            evidence = Dict{String,Any}(
+                "detail" => input_error[2]))
+    nrows = Nemo.nrows(A)
+    nvariables = Nemo.ncols(A)
+    transformed = try
+        Nemo.snf_with_transform(A)
+    catch err
+        return (
+            status = :UNRESOLVED,
+            solutions = Dict{String,Nemo.QQBarFieldElem}[],
+            evidence = Dict{String,Any}(
+                "detail" =>
+                    "Smith transformation unavailable ($(nameof(typeof(err))))"))
+    end
+    D, U, V = transformed
+    U * A * V == D ||
+        return (
+            status = :UNRESOLVED,
+            solutions = Dict{String,Nemo.QQBarFieldElem}[],
+            evidence = Dict{String,Any}(
+                "detail" => "Smith transformation failed its exact identity"))
+    rank = Int(Nemo.rank(A))
+    transformed_constants = Nemo.QQBarFieldElem[]
+    for i in 1:nrows
+        value = QQBAR(1)
+        for j in 1:nrows
+            exponent = BigInt(U[i, j])
+            exponent == 0 ||
+                (value *= constants[j]^exponent)
+        end
+        push!(transformed_constants, value)
+    end
+    if any(transformed_constants[i] != 1
+           for i in (rank + 1):nrows)
+        solutions = Dict{String,Nemo.QQBarFieldElem}[]
+        replay =
+            Verify.verify_refinement_character_solution_list(
+                labels, equations, solutions)
+        replay[1] == :PROVED ||
+            return (
+                status = :UNRESOLVED,
+                solutions = solutions,
+                evidence = Dict{String,Any}(
+                    "detail" =>
+                        "empty character proposal failed independent replay"))
+        return (
+            status = :EMPTY,
+            solutions = solutions,
+            evidence = Dict{String,Any}(
+                "rank" => rank,
+                "dimension" => -1,
+                "point_count" => BigInt(0),
+                "replay" => replay))
+    end
+    rank == nvariables ||
+        return (
+            status = :UNRESOLVED,
+            solutions = Dict{String,Nemo.QQBarFieldElem}[],
+            evidence = Dict{String,Any}(
+                "rank" => rank,
+                "dimension" => nvariables - rank,
+                "detail" =>
+                    "refinement character system is positive-dimensional"))
+
+    invariants = BigInt[]
+    root_lists = Vector{Vector{Nemo.QQBarFieldElem}}()
+    Qx, z = Nemo.polynomial_ring(QQBAR, "z")
+    for i in 1:nvariables
+        diagonal = BigInt(D[i, i])
+        diagonal == 0 &&
+            return (
+                status = :UNRESOLVED,
+                solutions = Dict{String,Nemo.QQBarFieldElem}[],
+                evidence = Dict{String,Any}(
+                    "detail" =>
+                        "full-rank Smith form contains a zero diagonal"))
+        constant = transformed_constants[i]
+        if diagonal < 0
+            diagonal = -diagonal
+            constant = inv(constant)
+        end
+        diagonal <= typemax(Int) ||
+            return (
+                status = :UNRESOLVED,
+                solutions = Dict{String,Nemo.QQBarFieldElem}[],
+                evidence = Dict{String,Any}(
+                    "detail" =>
+                        "Smith invariant exceeds polynomial-exponent addressability"))
+        degree = Int(diagonal)
+        roots_exact = try
+            unique(Nemo.roots(QQBAR, z^degree - constant))
+        catch err
+            return (
+                status = :UNRESOLVED,
+                solutions = Dict{String,Nemo.QQBarFieldElem}[],
+                evidence = Dict{String,Any}(
+                    "detail" =>
+                        "exact diagonal root extraction failed ($(nameof(typeof(err))))"))
+        end
+        length(roots_exact) == degree ||
+            return (
+                status = :UNRESOLVED,
+                solutions = Dict{String,Nemo.QQBarFieldElem}[],
+                evidence = Dict{String,Any}(
+                    "detail" =>
+                        "exact diagonal root enumeration is incomplete"))
+        sort!(roots_exact; lt = Nemo.is_less_root_order)
+        push!(invariants, diagonal)
+        push!(root_lists, roots_exact)
+    end
+    point_count = prod(invariants; init = BigInt(1))
+    point_count <= typemax(Int) ||
+        return (
+            status = :UNRESOLVED,
+            solutions = Dict{String,Nemo.QQBarFieldElem}[],
+            evidence = Dict{String,Any}(
+                "point_count" => point_count,
+                "detail" =>
+                    "finite refinement set exceeds in-memory collection addressability"))
+
+    solutions = Dict{String,Nemo.QQBarFieldElem}[]
+    sizehint!(solutions, Int(point_count))
+    for roots_tuple in Iterators.product(root_lists...)
+        solution = Dict{String,Nemo.QQBarFieldElem}()
+        for j in 1:nvariables
+            value = QQBAR(1)
+            for k in 1:nvariables
+                exponent = BigInt(V[j, k])
+                exponent == 0 ||
+                    (value *= roots_tuple[k]^exponent)
+            end
+            solution[labels[j]] = value
+        end
+        push!(solutions, solution)
+    end
+    replay =
+        Verify.verify_refinement_character_solution_list(
+            labels, equations, solutions)
+    replay[1] == :PROVED ||
+        return (
+            status = :UNRESOLVED,
+            solutions = solutions,
+            evidence = Dict{String,Any}(
+                "point_count" => point_count,
+                "detail" =>
+                    "extracted character points failed independent replay",
+                "replay" => replay))
+    (
+        status = isempty(solutions) ? :EMPTY : :SOLVED,
+        solutions = solutions,
+        evidence = Dict{String,Any}(
+            "rank" => rank,
+            "dimension" => 0,
+            "smith_invariants" => invariants,
+            "point_count" => point_count,
+            "replay" => replay))
+end
+
 function solve_hexagon(
         labels, unit, Nd, Ftab;
         cyclotomic_route_max_conductor = 60)
@@ -4174,20 +4352,17 @@ function certify_positive_coverage(
         "strata" => strata)
 end
 
-# ---- emit the proposed (N, F) as a spec@v1 for the exact checker (propose -> verify handoff) ----
+# ---- emit the proposed (N, F) as an exact-root spec@v3 for the checker ----
 
-"An exact QQBar value as a spec@v1 algnum: {rat:[p,q]} when rational, else {coeffs (ascending int
-minpoly), re, im} for the checker to rebuild the exact root."
+"""An exact QQBar value as a spec@v3 algnum.
+
+Rationals use one reduced pair.  Every non-rational uses its primitive
+positive-leading irreducible integer minimal polynomial plus a one-based index
+in exact real/imaginary lexicographic root order.  No floating-point selector
+enters a production artifact.
+"""
 function _serialize_qqbar(z)
-    Zx, _ = Nemo.polynomial_ring(Nemo.ZZ, "t")
-    mp = Nemo.minpoly(Zx, z)
-    d = Nemo.degree(mp)
-    if d == 1                                              # rational: minpoly c1*t + c0, z = -c0/c1
-        return Dict("rat" => [-Int(Nemo.coeff(mp, 0)), Int(Nemo.coeff(mp, 1))])
-    end
-    w = Verify.Exact.cnum(z)
-    return Dict("coeffs" => [Int(Nemo.coeff(mp, i)) for i in 0:d],
-                "re" => real(w), "im" => imag(w))
+    Verify.Exact.serialize_qqbar(z)
 end
 
 """CANONICAL JSON (sorted object keys, deterministic element order) -- artifact bytes must be a
@@ -4201,7 +4376,7 @@ _cjson(x::AbstractVector) = "[" * join((_cjson(v) for v in x), ",") * "]"
 _cjson(d::AbstractDict) = "{" * join(("$(JSON.json(String(k))):$(_cjson(v))"
                                       for (k, v) in sort!(collect(d); by = p -> String(first(p)))), ",") * "}"
 
-"""Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a `spec@v1`
+"""Write a proposed categorification (labels, unit, N, F-table, optional R-table) as a scalar `spec@v3`
 JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_category` /
 `Verify.verify_modular` on this file certify.  CANONICAL serialization: byte-identical output
 for identical content (N rows sorted, object keys sorted)."""
@@ -4211,10 +4386,64 @@ function emit_spec(labels, unit, Nd, ftab, path;
     N = [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]
     F = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in ftab)
     Rr = Dict(join(k, "|") => _serialize_qqbar(v) for (k, v) in rtab)
-    o = Dict("schema" => "spec@v1", "ring" => ring, "cat" => cat, "labels" => labels,
+    o = Dict("schema" => "spec@v3", "indexing" => "scalar@v1",
+             "ring" => ring, "cat" => cat, "labels" => labels,
              "unit" => unit, "N" => N, "F" => F, "R" => Rr,
              "unrecognised" => String[], "multiplicity_free" => true)
     open(path, "w") do fh; write(fh, _cjson(o)); end
+    path
+end
+
+"""Write a complete matrix-valued `(N,F,R)` proposal as canonical `spec@v3`.
+
+The caller supplies exact QQBar block dictionaries under the accepted
+source-row/target-column convention. Every coordinate is serialized through
+the exact root-index identity; this writer performs no numerical recognition,
+gauge quotient, or completeness inference. The independent matrix checker
+must still admit the emitted file.
+"""
+function emit_matrix_spec(
+        labels, unit, Nd, fblocks, path;
+        rblocks = Dict(),
+        ring = "matrix-solved",
+        cat = "matrix-solved")
+    fusion_rows = [
+        Any[a, b, c, multiplicity]
+        for ((a, b, c), multiplicity) in
+            sort(collect(Nd); by = pair -> pair[1])]
+    ftable = Dict(
+        join(
+            vcat(
+                collect(base),
+                string.(collect(indices))),
+            "|") => _serialize_qqbar(value)
+        for (base, block) in fblocks
+        for (indices, value) in block)
+    rtable = Dict(
+        join(
+            vcat(
+                collect(base),
+                string.(collect(indices))),
+            "|") => _serialize_qqbar(value)
+        for (base, block) in rblocks
+        for (indices, value) in block)
+    document = Dict{String,Any}(
+        "schema" => "spec@v3",
+        "indexing" => "multiplicity@v2",
+        "ring" => ring,
+        "cat" => cat,
+        "labels" => labels,
+        "unit" => unit,
+        "N" => fusion_rows,
+        "F" => ftable,
+        "R" => rtable,
+        "unrecognised" => String[],
+        "multiplicity_free" =>
+            all(multiplicity <= 1
+                for multiplicity in values(Nd)))
+    open(path, "w") do io
+        write(io, _cjson(document))
+    end
     path
 end
 

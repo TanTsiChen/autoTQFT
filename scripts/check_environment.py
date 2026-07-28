@@ -21,6 +21,7 @@ JULIA_PROJECT = os.path.join(REPO, "prototype", "jl")
 LEAN_PROJECT = os.path.join(REPO, "prototype", "lean")
 PYTHON_SERIES = (3, 12)
 EXTERNAL_SOURCE_VARS = (
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
     "GANNONHOEHN_DIR",
     "KAC_ARCHIVE",
@@ -28,7 +29,9 @@ EXTERNAL_SOURCE_VARS = (
     "KAC_SOURCE_CAPTURE",
     "KAC_VALIDATION_DERIVED",
 )
-EXTERNAL_DIR_VARS = {"ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
+EXTERNAL_REQUIRED_VARS = EXTERNAL_SOURCE_VARS[1:]
+EXTERNAL_DIR_VARS = {
+    "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
 DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "sympy"}
 
 
@@ -445,13 +448,16 @@ def check_production_firewall(report, env):
     else:
         report.passed(
             "production source firewall",
-            "all six external-source variables are absent",
+            "all seven external-source variables are absent",
         )
 
 
 def check_external_sources(report, env):
     usable = True
-    for variable in EXTERNAL_SOURCE_VARS:
+    # AUTOTQFT_EXTERNAL_DB_ROOT is a convenience root, not a source input.
+    # It is still forbidden in blind production, but external validation may
+    # configure the six source inputs directly without defining the helper.
+    for variable in EXTERNAL_REQUIRED_VARS:
         value = env.get(variable, "").strip()
         expected_directory = variable in EXTERNAL_DIR_VARS
         exists = os.path.isdir(value) if expected_directory else os.path.isfile(value)

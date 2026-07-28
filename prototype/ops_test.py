@@ -2,12 +2,15 @@
 import json
 import os
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 
 import ops
+import production_specs as PROD
+import theory_boundary_gate as BOUNDARY
 
 
 def main():
@@ -39,6 +42,15 @@ def main():
     unbounded, _, _, memory = ops._resume_pipeline_command(
         base_campaign, mem_envelope_override=0)
     assert memory == 0.0 and "--mem-envelope-gb" not in unbounded
+    production_campaign = dict(base_campaign, kind="production")
+    production_resume, _, _, _ = ops._resume_pipeline_command(
+        production_campaign)
+    assert "--no-ingest" in production_resume
+    initial_production = ops._pipeline_command(
+        "production", "/snapshot", "/run", ["/spec.json"], 0, 2, 0)
+    assert "--no-ingest" in initial_production
+    assert initial_production[
+        initial_production.index("--budget") + 1] == "0"
     for kwargs in (
             {"budget_override": -1},
             {"jobs_override": 0},
@@ -69,6 +81,80 @@ def main():
         assert ops._campaign_progress(campaign) == 18
         os.remove(os.path.join(run_dir, "run_summary.json"))
         assert ops._campaign_progress(campaign) == 18
+
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-ops-production-") as root:
+        os.makedirs(os.path.join(root, "prototype"))
+        os.makedirs(os.path.join(root, "rings"))
+        os.makedirs(os.path.join(root, "kb", "registry"))
+        for relative in (
+                "prototype/production_specs.py",
+                "prototype/theory_boundary_gate.py",
+                "prototype/db_schema.py",
+                "rings/rings_rank1.json",
+                "kb/registry/profiles.json"):
+            source = os.path.join(PROD.REPO, relative)
+            target = os.path.join(root, relative)
+            shutil.copyfile(source, target)
+        shutil.copytree(
+            os.path.join(PROD.REPO, "prototype", "schemas"),
+            os.path.join(root, "prototype", "schemas"))
+
+        registry, _raw = BOUNDARY.load_registry()
+        for entry in registry["entries"]:
+            if entry["status"] == "open_gap":
+                entry["status"] = "active"
+        registry_path = os.path.join(
+            root, "prototype", "theory_boundary_registry.json")
+        with open(registry_path, "w", encoding="utf-8") as handle:
+            json.dump(registry, handle, indent=1, sort_keys=True)
+
+        spec_dir = os.path.join(root, "source-specs")
+        manifest = PROD.emit(
+            spec_dir, 1, "autonomous_blind_product", repo=root)
+        manifest_relative = "production-campaign.json"
+        shutil.copyfile(
+            os.path.join(spec_dir, "campaign_manifest.json"),
+            os.path.join(root, manifest_relative))
+        rebound_manifest, items = ops._snapshot_production_inputs(
+            root, manifest_relative, spec_dir)
+        assert rebound_manifest == manifest and len(items) == 1
+        assert os.path.dirname(items[0]) == os.path.join(
+            root, "_manifest_bound_production_specs")
+
+        boundary_registry, _raw = BOUNDARY.load_registry(registry_path)
+        controls = {
+            control
+            for entry in boundary_registry["entries"]
+            for control in entry["controls"]
+        }
+        ambient = {
+            **{control: "ambient-poison" for control in controls},
+            **{
+                key: "configured-external-source"
+                for key in ops.PRODUCTION_EXTERNAL_SOURCE_ENVIRONMENT
+            },
+            **{
+                key: "99"
+                for key in manifest["thread_environment"]
+            },
+            "AUTOTQFT_TEST_UNRELATED": "retained",
+        }
+        clean = ops._snapshot_production_environment(
+            root, manifest_relative, os.path.dirname(items[0]), ambient,
+            verify_registry_closure=False)
+        assert not (
+            set(clean) & ops.PRODUCTION_EXTERNAL_SOURCE_ENVIRONMENT)
+        assert all(
+            clean[key] == value
+            for key, value in manifest["solver_environment"].items())
+        assert all(
+            clean[key] == value
+            for key, value in manifest["thread_environment"].items())
+        assert not (
+            (set(clean) & controls) -
+            set(manifest["solver_environment"]))
+        assert clean["AUTOTQFT_TEST_UNRELATED"] == "retained"
 
     with tempfile.TemporaryDirectory(prefix="autotqft-ops-group-") as root:
         run_dir = os.path.join(root, "run")
@@ -127,7 +213,8 @@ def main():
             if proc.poll() is None:
                 proc.wait(timeout=10)
     print(
-        "ops_test: resume resources, retry progress, "
+        "ops_test: resume resources, retry progress, frozen autonomous "
+        "manifest/spec binding, no-ingest staging, source/control firewall, "
         "and exact process-group kill pass")
 
 

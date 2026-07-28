@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scalar-refinement-bundle@proposal-v1",
+  "title": "Proposal-only exact scalar categorical-refinement bundle",
+  "type": "object",
+  "required": [
+    "schema",
+    "activation",
+    "authority_scope",
+    "product_authority",
+    "identity_domain_registry_sha256",
+    "parent_spec",
+    "parent_identities",
+    "raw_children",
+    "quotient_children",
+    "lineage_edges",
+    "completeness_identity",
+    "replay_diagnostics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "scalar-refinement-bundle@proposal-v1"
+    },
+    "activation": {
+      "const": "proposal-only"
+    },
+    "authority_scope": {
+      "const": "proposal_only_exact_scalar_parent_bound"
+    },
+    "product_authority": {
+      "const": false
+    },
+    "identity_domain_registry_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "parent_spec": {
+      "$ref": "#/$defs/scalar_spec_v3"
+    },
+    "parent_identities": {
+      "type": "object",
+      "required": ["fusion", "braided"],
+      "additionalProperties": false,
+      "properties": {
+        "fusion": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "braided": {
+          "$ref": "#/$defs/identity_reference"
+        }
+      }
+    },
+    "raw_children": {
+      "type": "object",
+      "required": ["pivotal", "balanced"],
+      "additionalProperties": false,
+      "properties": {
+        "pivotal": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/raw_pivotal"
+          }
+        },
+        "balanced": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/raw_balanced"
+          }
+        }
+      }
+    },
+    "quotient_children": {
+      "type": "object",
+      "required": ["pivotal", "balanced"],
+      "additionalProperties": false,
+      "properties": {
+        "pivotal": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pivotal_group"
+          }
+        },
+        "balanced": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/balanced_group"
+          }
+        }
+      }
+    },
+    "lineage_edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/canonical_identity"
+      }
+    },
+    "completeness_identity": {
+      "$ref": "#/$defs/canonical_identity"
+    },
+    "replay_diagnostics": {
+      "$ref": "#/$defs/replay_diagnostics"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "canonical-identity@v1"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*$"
+        },
+        "canonicalizer": {
+          "const": "autotqft-exact-json@v1"
+        },
+        "digest_algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "identity_reference": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "canonical_identity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "canonical-identity-reference@v1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "$ref": "#/$defs/canonical_identity"
+        }
+      }
+    },
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["rat"],
+          "additionalProperties": false,
+          "properties": {
+            "rat": {
+              "type": "array",
+              "prefixItems": [
+                {"type": "integer"},
+                {"type": "integer", "minimum": 1}
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "coeffs",
+            "root_order",
+            "root_index"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {
+              "type": "array",
+              "items": {"type": "integer"},
+              "minItems": 3
+            },
+            "root_order": {
+              "const": "real_imag_lex_exact@v1"
+            },
+            "root_index": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "coordinate_vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/algnum"
+      },
+      "minItems": 1
+    },
+    "fusion_row": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "string"},
+        {"type": "string"},
+        {"type": "string"},
+        {"type": "integer", "minimum": 0}
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "scalar_spec_v3": {
+      "type": "object",
+      "required": [
+        "schema",
+        "indexing",
+        "ring",
+        "cat",
+        "labels",
+        "unit",
+        "N",
+        "F",
+        "R",
+        "unrecognised",
+        "multiplicity_free"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "spec@v3"},
+        "indexing": {"const": "scalar@v1"},
+        "ring": {"type": "string"},
+        "cat": {"type": "string"},
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^|]+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "unit": {"type": "string"},
+        "N": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/fusion_row"}
+        },
+        "F": {
+          "type": "object",
+          "patternProperties": {
+            "^([^|]+\\|){5}[^|]+$": {
+              "$ref": "#/$defs/algnum"
+            }
+          },
+          "additionalProperties": false
+        },
+        "R": {
+          "type": "object",
+          "patternProperties": {
+            "^([^|]+\\|){2}[^|]+$": {
+              "$ref": "#/$defs/algnum"
+            }
+          },
+          "additionalProperties": false
+        },
+        "unrecognised": {
+          "type": "array",
+          "items": {"type": "string"},
+          "maxItems": 0
+        },
+        "multiplicity_free": {"const": true}
+      }
+    },
+    "raw_pivotal": {
+      "type": "object",
+      "required": [
+        "raw_index",
+        "coordinates",
+        "child",
+        "spherical"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raw_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinate_vector"
+        },
+        "child": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "spherical": {"type": "boolean"}
+      }
+    },
+    "raw_balanced": {
+      "type": "object",
+      "required": [
+        "raw_index",
+        "coordinates",
+        "child",
+        "ribbon",
+        "induced_pivotal_coordinates",
+        "induced_pivotal_child",
+        "induced_pivotal_spherical"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "raw_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinate_vector"
+        },
+        "child": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "ribbon": {"type": "boolean"},
+        "induced_pivotal_coordinates": {
+          "$ref": "#/$defs/coordinate_vector"
+        },
+        "induced_pivotal_child": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "induced_pivotal_spherical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pivotal_group": {
+      "type": "object",
+      "required": [
+        "identity",
+        "classification",
+        "raw_members"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        "classification": {
+          "type": "object",
+          "required": ["spherical"],
+          "additionalProperties": false,
+          "properties": {
+            "spherical": {"type": "boolean"}
+          }
+        },
+        "raw_members": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "balanced_group": {
+      "type": "object",
+      "required": [
+        "identity",
+        "classification",
+        "raw_members"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        "classification": {
+          "type": "object",
+          "required": ["ribbon"],
+          "additionalProperties": false,
+          "properties": {
+            "ribbon": {"type": "boolean"}
+          }
+        },
+        "raw_members": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "label_action": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "forgetful_edge": {
+      "type": "object",
+      "required": [
+        "braided_label_action",
+        "fusion_label_action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "braided_label_action": {
+          "$ref": "#/$defs/label_action"
+        },
+        "fusion_label_action": {
+          "$ref": "#/$defs/label_action"
+        }
+      }
+    },
+    "action_lineage_edge": {
+      "type": "object",
+      "required": [
+        "action",
+        "source_balanced_child",
+        "target_balanced_child",
+        "source_induced_pivotal_child",
+        "target_induced_pivotal_child"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/label_action"
+        },
+        "source_balanced_child": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_balanced_child": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_induced_pivotal_child": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_induced_pivotal_child": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "raw_lineage_member": {
+      "type": "object",
+      "required": [
+        "balanced_child",
+        "induced_pivotal_child"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "balanced_child": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "induced_pivotal_child": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "orbit_lineage_edge": {
+      "type": "object",
+      "required": [
+        "balanced_child_orbit",
+        "induced_pivotal_child_orbit",
+        "raw_lineage_members"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "balanced_child_orbit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "induced_pivotal_child_orbit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_lineage_members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/raw_lineage_member"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "orbit": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "replay_diagnostics": {
+      "type": "object",
+      "required": [
+        "fusion_parent_stabilizer_label_actions",
+        "braided_parent_stabilizer_label_actions",
+        "forgetful_membership_witnesses",
+        "pivotal_child_orbits",
+        "balanced_child_orbits",
+        "complete_action_lineage_witnesses",
+        "orbit_lineage_witnesses"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fusion_parent_stabilizer_label_actions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/label_action"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "braided_parent_stabilizer_label_actions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/label_action"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "forgetful_membership_witnesses": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/forgetful_edge"},
+          "minItems": 1
+        },
+        "pivotal_child_orbits": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/orbit"}
+        },
+        "balanced_child_orbits": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/orbit"}
+        },
+        "complete_action_lineage_witnesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action_lineage_edge"
+          }
+        },
+        "orbit_lineage_witnesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orbit_lineage_edge"
+          }
+        }
+      }
+    }
+  }
+}

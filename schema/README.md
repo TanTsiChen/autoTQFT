@@ -61,11 +61,16 @@ Reality-test outcome so far: the based-ring payload encodes Fibonacci cleanly; t
 conditional-required rules — evidence that CORE §2 needs a per-claim-class
 required-field table when it is released.
 
-Live contracts of record: the versioned schemas under `prototype/schemas/` — spec@v2
-(`db_schema.py` SPEC_V2/validate_spec_v2; spec@v1 remains for compatibility where stated,
-exact algebraic-number payloads realized), verdicts@v1, ring_result@v2
+Live contracts of record: the versioned schemas under `prototype/schemas/` — compatibility-only
+legacy spec@v1/v2 and the accepted production exact-root spec@v3
+(`db_schema.py` validates all three; ADR 0020 was accepted on 2026-07-27), the ring-specific
+and rule-gate-pending
+`a4-neargroup-classification-certificate@proposal-v1`, the proposal-only D3.4
+common source
+`matrix-fusion-scheme-and-gauge-action@proposal-v1`, verdicts@v1, ring_result@v2
 (v1 remains historical-readable), kb-entry@v2
 (`kb_entry_v2.schema.json`, including the rules@0.2 C4 NOCAT proof-grade condition;
 kb-entry@v1 remains for compatibility where stated) —
 enforced producer-side and defensively consumer-side (ADR 0012 D3). This directory
-remains exploratory stubs.
+remains exploratory stubs. A proposed schema does not become released
+authority merely because its validator and tests exist.

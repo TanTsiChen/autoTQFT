@@ -33,6 +33,26 @@ const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 ])
+const EXACT_ROOT_ORDER =
+    "real_imag_lex_exact@v1"
+const F_POINT_COUNT_MODEL =
+    "scheme_length_plus_trace_form_distinct_points_char0@v1"
+const OUTPUT_AUTHORITY =
+    "fusion_and_braided_parents_only_no_refinement_children"
+const F_PARENT_ROW_REQUIRED_FIELDS =
+    Set(["k", "spec", "verdict", "detail"])
+const F_PARENT_ROW_ALLOWED_FIELDS =
+    union(
+        F_PARENT_ROW_REQUIRED_FIELDS,
+        Set(["chart_leaf", "gauge_class"]))
+const BRAIDED_PARENT_ROW_REQUIRED_FIELDS = Set([
+    "f_k", "k", "spec", "verdict", "detail", "seconds",
+    "braided_gauge_class", "braided_equivalence_orbit",
+])
+const BRAIDED_PARENT_ROW_ALLOWED_FIELDS =
+    union(
+        BRAIDED_PARENT_ROW_REQUIRED_FIELDS,
+        Set(PROFILE_DATA_FIELDS))
 
 _sha256(path) =
     SHA.bytes2hex(SHA.sha256(read(path)))
@@ -61,7 +81,52 @@ function _artifact_path(root::String, relative)
     resolved_path
 end
 
+function _is_exact_v3_value(value)
+    value isa AbstractDict || return false
+    keyset = Set(String.(collect(keys(value))))
+    if keyset == Set(["rat"])
+        rat = value["rat"]
+        return (
+            rat isa AbstractVector &&
+            length(rat) == 2 &&
+            all(
+                item ->
+                    item isa Integer &&
+                    !(item isa Bool),
+                rat))
+    end
+    keyset == Set([
+        "coeffs", "root_order", "root_index"]) ||
+        return false
+    coeffs = value["coeffs"]
+    coeffs isa AbstractVector &&
+        length(coeffs) >= 2 &&
+        all(
+            item ->
+                item isa Integer &&
+                !(item isa Bool),
+            coeffs) &&
+        value["root_order"] == EXACT_ROOT_ORDER &&
+        value["root_index"] isa Integer &&
+        !(value["root_index"] isa Bool) &&
+        value["root_index"] >= 1
+end
+
 function _load_spec_bound(path, labels, unit, Nd)
+    raw = Solve.Verify.load_spec_document(path)
+    get(raw, "schema", "") == "spec@v3" &&
+        get(raw, "indexing", "") == "scalar@v1" &&
+        get(raw, "unrecognised", Any[]) == Any[] &&
+        get(raw, "F", nothing) isa AbstractDict &&
+        get(raw, "R", nothing) isa AbstractDict &&
+        all(
+            _is_exact_v3_value,
+            values(raw["F"])) &&
+        all(
+            _is_exact_v3_value,
+            values(raw["R"])) ||
+        error(
+            "strict campaign artifact violates the exact spec@v3 contract")
     labels2, unit2, Nd2, Ftab, Rtab =
         Solve.Verify.load_spec(path)
     labels2 == labels ||
@@ -88,6 +153,13 @@ function _profile_matches(row, data)
         haskey(row, field) == haskey(data, field) &&
         (!haskey(data, field) || row[field] == data[field])
         for field in PROFILE_DATA_FIELDS)
+end
+
+function _parent_row_shape(row, required, allowed)
+    row isa AbstractDict || return false
+    fields = Set(String.(keys(row)))
+    issubset(required, fields) &&
+        issubset(fields, allowed)
 end
 
 function _main(result_path::String)
@@ -122,6 +194,27 @@ function _main(result_path::String)
         "ring_result_sha256" => _sha256(result_path),
         "replayed" => ok,
         "checks" => checks)
+    checks["parent_only_authority_bound"] =
+        get(doc, "output_authority", "") ==
+            OUTPUT_AUTHORITY
+    checks["f_parent_row_shapes_bound"] =
+        all(
+            row -> _parent_row_shape(
+                row,
+                F_PARENT_ROW_REQUIRED_FIELDS,
+                F_PARENT_ROW_ALLOWED_FIELDS),
+            doc["f_classes"])
+    checks["braided_parent_row_shapes_bound"] =
+        all(
+            row -> _parent_row_shape(
+                row,
+                BRAIDED_PARENT_ROW_REQUIRED_FIELDS,
+                BRAIDED_PARENT_ROW_ALLOWED_FIELDS),
+            doc["braidings"])
+    (checks["parent_only_authority_bound"] &&
+     checks["f_parent_row_shapes_bound"] &&
+     checks["braided_parent_row_shapes_bound"]) ||
+        return out(false)
     checks["multiplicity_free_input_bound"] =
         Int(object["rank"]) == length(labels) &&
         unit in labels &&
@@ -195,11 +288,19 @@ function _main(result_path::String)
     fkeys = Solve.pentagon_keys(
         labels, unit, Nc)
     if isempty(fkeys)
+        checks["f_point_count_model_current"] =
+            !haskey(coverage, "atlas")
         checks["f_coverage_replayed"] =
             length(ftabs) == 1 &&
             isempty(first(ftabs)) &&
             get(coverage, "certified", false)
     else
+        checks["f_point_count_model_current"] =
+            haskey(coverage, "atlas") &&
+            get(
+                coverage["atlas"],
+                "point_count_model", "") ==
+            F_POINT_COUNT_MODEL
         checks["f_coverage_replayed"] =
             get(coverage, "route", "") ==
                 "full_ideal_child_chart_atlas" &&
@@ -213,6 +314,8 @@ function _main(result_path::String)
                         "f_completeness")),
                 "replayed", false)
     end
+    checks["f_point_count_model_current"] ||
+        return out(false)
     checks["f_coverage_replayed"] ||
         return out(false)
 

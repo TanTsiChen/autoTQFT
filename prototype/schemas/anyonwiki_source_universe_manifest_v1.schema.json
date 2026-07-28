@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anyonwiki-source-universe-manifest@v1",
+  "type": "object",
+  "required": [
+    "schema", "id", "source_id", "repository", "snapshot_membership",
+    "record_channels", "scientific_policy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "anyonwiki-source-universe-manifest@v1"},
+    "id": {"const": "anyonwiki-public-record-universe-v1"},
+    "source_id": {"const": "anyonwiki"},
+    "repository": {
+      "type": "object",
+      "required": ["url", "branch"],
+      "additionalProperties": false,
+      "properties": {
+        "url": {"const": "https://github.com/AnyonWiki/anyonwiki.github.io"},
+        "branch": {"const": "main"}
+      }
+    },
+    "snapshot_membership": {
+      "type": "object",
+      "required": ["complete_tree", "membership_files", "snapshot_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "complete_tree": {"const": "data"},
+        "membership_files": {
+          "const": [
+            "pages/Lists/losmffc.md",
+            "pages/Lists/losmffr.md"
+          ]
+        },
+        "snapshot_identity": {
+          "const": "anyonwiki-public-membership-snapshot@v1"
+        }
+      }
+    },
+    "record_channels": {
+      "type": "object",
+      "required": [
+        "based_rings", "modular_data_rows", "listed_categorifications",
+        "aggregate_archive_categorifications"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "based_rings": {"$ref": "#/$defs/basedRings"},
+        "modular_data_rows": {"$ref": "#/$defs/modularRows"},
+        "listed_categorifications": {"$ref": "#/$defs/listedCategories"},
+        "aggregate_archive_categorifications": {"$ref": "#/$defs/archiveCategories"}
+      }
+    },
+    "scientific_policy": {
+      "type": "object",
+      "required": [
+        "preserve_source_membership_before_entity_resolution",
+        "deduplicate_occurrence_namespaces",
+        "finite_decimal_topological_data_is_source_exact",
+        "exact_comparison_basis",
+        "source_payload_disagreement_is_silently_repaired",
+        "rank_or_multiplicity_bound"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "preserve_source_membership_before_entity_resolution": {"const": true},
+        "deduplicate_occurrence_namespaces": {"const": false},
+        "finite_decimal_topological_data_is_source_exact": {"const": false},
+        "exact_comparison_basis": {
+          "const": "integer fusion tensors and ranks only"
+        },
+        "source_payload_disagreement_is_silently_repaired": {"const": false},
+        "rank_or_multiplicity_bound": {"type": "null"}
+      }
+    }
+  },
+  "$defs": {
+    "basedRings": {
+      "const": {
+        "membership_file": "pages/Lists/losmffr.md",
+        "payload_root": "data/FusionRings",
+        "record_kind": "based_ring_record"
+      }
+    },
+    "modularRows": {
+      "const": {
+        "membership_parent": "based_rings",
+        "payload_root": "data/FusionRings",
+        "record_kind": "modular_data_record",
+        "row_semantics": "one source-local record per twistfactors block row paired with its same-index smat block"
+      }
+    },
+    "listedCategories": {
+      "const": {
+        "membership_file": "pages/Lists/losmffc.md",
+        "payload_root": "data/NumericCategories",
+        "record_kind": "categorification_record",
+        "occurrence_namespace": "listed-expanded-and-individual-zip"
+      }
+    },
+    "archiveCategories": {
+      "const": {
+        "membership_file": "pages/Lists/losmffc.md",
+        "archive": "data/NumericCategories.zip",
+        "archive_root": "FusionCategories",
+        "record_kind": "categorification_record",
+        "occurrence_namespace": "aggregate-archive"
+      }
+    }
+  }
+}

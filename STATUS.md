@@ -6,6 +6,17 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
+> **Integrated Stage-I theory activation correction (2026-07-28):** the
+> candidate-scoped discovery gate described below is necessary but does not by
+> itself activate the theory product. Activation is conjunctive: it also
+> requires a repeated empty-state source-blind product build and complete
+> post-freeze validation against the authenticated record-level union of
+> AnyonWiki, Gannon--Hoehn--Yamauchi, and finite versioned Kac. Scope expands
+> only for that frozen union, a released finite-window/family manifest, or the
+> selected discovery claim; this is not an absolute-census mandate. The current
+> source-local and dual-lane implementation state lives in ROADMAP, not in the
+> historical phase narrative below.
+
 > **Current discovery-milestone correction (2026-07-27):** the active Stage I
 > theory milestone is candidate-scoped, not a universal classification claim.
 > It closes on at least one previously uncatalogued complete exact category at

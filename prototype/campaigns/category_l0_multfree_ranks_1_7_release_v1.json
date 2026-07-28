@@ -1,0 +1,35 @@
+{
+  "schema": "category-coordinate-window-manifest@v1",
+  "id": "category-l0-multiplicity-free-ranks-1-through-7-v1",
+  "status": "released_finite_manifest",
+  "coordinate_system": {
+    "categorical_rank_points": [1, 2, 3, 4, 5, 6, 7],
+    "fusion_multiplicity_window_max": 1,
+    "fusion_coefficient_domain": "integers_0_through_window_max",
+    "object_level": "based_ring"
+  },
+  "search_profile": "multiplicity-free-based-rings@v1",
+  "enumerator_ruleset": "enum-multfree@v1-duality-frobenius-associativity-stabilizer",
+  "required_member_claim_grade": "REPLAYED_EXHAUSTION",
+  "release_claim_grade": "REPLAYED_FINITE_WINDOW_EXHAUSTION",
+  "completeness_claim": "For every listed categorical rank, enumerate every based ring whose fusion coefficients are integers between zero and one, modulo every unit- and duality-preserving based-ring relabeling, with a complete deterministic subtree cover and fresh exact replay. This is a based-ring first-quantifier claim only: it does not claim that every ring categorifies or that every categorification, braiding, refinement, category outside the listed ranks, or coefficient above one has been enumerated.",
+  "scope_role": "released_finite_based_ring_window_not_permanent_category_boundary",
+  "claim_boundaries": {
+    "all_based_rings_at_listed_coordinates_claimed": true,
+    "all_categorifications_claimed": false,
+    "unlisted_ranks_claimed": false,
+    "fusion_multiplicity_above_window_claimed": false,
+    "largest_listed_rank_is_capability_boundary": false,
+    "fusion_multiplicity_window_is_permanent_boundary": false,
+    "absolute_category_census_claimed": false
+  },
+  "replay_contract": {
+    "immutable_subtree_artifacts_required": true,
+    "exact_prefix_cover_required": true,
+    "every_subtree_freshly_replayed": true,
+    "every_accepted_ring_exactly_rechecked": true,
+    "complete_stabilizer_quotient_required": true,
+    "clean_git_snapshot_required": true,
+    "external_source_input_used": false
+  }
+}

@@ -1,5 +1,13 @@
 # Repository documentation audit — 2026-07-27
 
+> **Superseded for current coordination (2026-07-28):** this remains the
+> closure record for its checkpoint. The integrated Stage-I theory product now
+> requires both the certified-discovery gate and the repeated empty-state
+> clean-genesis/full-union gate. Subsequent source-universe, A1 S1, and category
+> L0 release-contract work is recorded in the 2026-07-28 audit, ROADMAP, and
+> the task ledger. The candidate-scoped verifier separation below remains
+> valid, but it is not the whole product-activation condition.
+
 **Audience:** scientific maintainers, contributors, and future main-agent
 implementers
 **Status:** closure audit for the current development checkpoint; not a

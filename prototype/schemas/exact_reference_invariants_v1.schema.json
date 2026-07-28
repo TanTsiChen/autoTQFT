@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exact-reference-invariants@v1",
+  "title": "Exact necessary invariants derived for one source-local record",
+  "type": "object",
+  "required": ["schema", "profile_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "exact-reference-invariants@v1"},
+    "profile_id": {
+      "type": "string",
+      "pattern": "^exact-reference-invariants-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "source_id", "source_record_id", "mapping_id",
+        "invariants", "comparison_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "validation_derived_exact_necessary_invariants_no_equivalence_no_source_rewrite"
+        },
+        "source_id": {
+          "enum": ["own_canon", "anyonwiki", "gannon_hoehn", "kac"]
+        },
+        "source_record_id": {"type": "string", "minLength": 1},
+        "mapping_id": {"type": "string", "minLength": 1},
+        "invariants": {"$ref": "#/$defs/invariants"},
+        "comparison_authority": {
+          "const": "necessary_invariants_may_prove_distinctness_but_never_equivalence"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fraction": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)/[1-9][0-9]*$"
+    },
+    "fusionTensor": {
+      "type": "object",
+      "required": ["labels", "unit", "coefficients", "zero_coefficients_implicit"],
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "unit": {"type": "string", "minLength": 1},
+        "coefficients": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {"type": "string", "minLength": 1},
+              {"type": "string", "minLength": 1},
+              {"type": "string", "minLength": 1},
+              {"type": "integer", "minimum": 1}
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "zero_coefficients_implicit": {"const": true}
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "required": [
+        "rank", "exact_comparison_fields", "field_provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "fusion_tensor": {"$ref": "#/$defs/fusionTensor"},
+        "twist_exponents_mod_1_multiset": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/fraction"}
+        },
+        "central_charge_mod_8": {"$ref": "#/$defs/fraction"},
+        "exact_comparison_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "rank", "fusion_tensor", "twist_exponents_mod_1_multiset",
+              "central_charge_mod_8"
+            ]
+          }
+        },
+        "field_provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field", "basis"],
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "enum": [
+                  "rank", "fusion_tensor",
+                  "twist_exponents_mod_1_multiset",
+                  "central_charge_mod_8"
+                ]
+              },
+              "basis": {
+                "enum": [
+                  "SOURCE_EXACT_FIELD",
+                  "EXACT_TRANSFORM_OF_SOURCE_EXACT_FIELD",
+                  "EXACT_THEOREM_DERIVATION_FROM_SOURCE_COORDINATES",
+                  "OWN_CANON_EXACT_PRESENTATION"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

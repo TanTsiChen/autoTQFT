@@ -1,0 +1,477 @@
+"""Lossless source-local universe and exact necessary-invariant contracts.
+
+This module separates three propositions that older novelty inventory drafts
+conflated:
+
+* every raw item in one pinned source snapshot was accounted for exactly once;
+* source-local records and their kinds were preserved before entity resolution;
+* a particular raw-record-to-exact-comparison mapping was authenticated.
+
+The document validated here is still an untrusted proposal.  A source-specific
+registered replayer must rescan the pinned source and authenticate mappings
+before a novelty or genesis consumer may claim completeness.  In particular,
+validation of this envelope does not prove any external record correct, does
+not deduplicate records, and grants no product-writer authority.
+"""
+
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+import os
+import posixpath
+import unicodedata
+
+import jsonschema
+
+import db_schema as DBS
+import theory_candidate as CANDIDATE
+
+
+UNIVERSE_SCHEMA = "source-local-universe@v1"
+INVARIANT_SCHEMA = "exact-reference-invariants@v1"
+UNIVERSE_AUTHORITY = (
+    "untrusted_lossless_source_local_universe_proposal_no_completeness_"
+    "no_mapping_no_writer_authority")
+INVARIANT_AUTHORITY = (
+    "validation_derived_exact_necessary_invariants_no_equivalence_"
+    "no_source_rewrite")
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(_HERE)
+UNIVERSE_SCHEMA_PATH = os.path.join(
+    _HERE, "schemas", "source_local_universe_v1.schema.json")
+INVARIANT_SCHEMA_PATH = os.path.join(
+    _HERE, "schemas", "exact_reference_invariants_v1.schema.json")
+SOURCE_REGISTRY_PATH = os.path.join(REPO, "sources", "manifest.json")
+
+_SOURCE_IDS = ("own_canon", "anyonwiki", "gannon_hoehn", "kac")
+_EXTERNAL_IDS = set(_SOURCE_IDS) - {"own_canon"}
+_INVARIANT_ORDER = (
+    "rank",
+    "fusion_tensor",
+    "twist_exponents_mod_1_multiset",
+    "central_charge_mod_8",
+)
+
+
+def _canonical_bytes(value):
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False).encode("utf-8")
+
+
+def _hash_id(prefix, body):
+    digest = hashlib.sha256(
+        b"autoTQFT\0" + prefix.encode("ascii") + b"\0" +
+        _canonical_bytes(body)).hexdigest()
+    return prefix.replace("@v1", "") + "-sha256:" + digest
+
+
+def _schema(path):
+    return json.load(open(path, encoding="utf-8"))
+
+
+def _load_json(path, label):
+    raw = open(path, "rb").read()
+    return CANDIDATE._load_json_bytes(
+        raw, label, allow_float=False), raw
+
+
+def _seal(schema_name, body):
+    return {
+        "schema": schema_name,
+        {
+            UNIVERSE_SCHEMA: "universe_id",
+            INVARIANT_SCHEMA: "profile_id",
+        }[schema_name]: _hash_id(schema_name, body),
+        "body": body,
+    }
+
+
+def _canonical_fraction(value, *, modulus, label):
+    try:
+        q = Fraction(value)
+    except (ValueError, ZeroDivisionError) as exc:
+        raise ValueError("%s is not a rational" % label) from exc
+    canonical = "%d/%d" % (q.numerator, q.denominator)
+    if value != canonical:
+        raise ValueError("%s is not in canonical reduced form" % label)
+    if q < 0 or q >= modulus:
+        raise ValueError("%s is outside [0,%s)" % (label, modulus))
+    return q
+
+
+def validate_exact_reference_invariants(document):
+    """Validate a content-bound exact necessary-invariant profile.
+
+    The profile can prove a candidate distinct when one of its exact necessary
+    invariants differs.  It cannot prove equivalence, source correctness, or
+    that a validation-derived value was asserted by the source.
+    """
+    CANDIDATE._reject_floats(document)
+    jsonschema.Draft202012Validator(
+        _schema(INVARIANT_SCHEMA_PATH)).validate(document)
+    body = document["body"]
+    if body["authority"] != INVARIANT_AUTHORITY:
+        raise ValueError("exact-reference invariant authority is stale")
+    if document["profile_id"] != _hash_id(INVARIANT_SCHEMA, body):
+        raise ValueError("exact-reference invariant identity is stale")
+
+    invariants = body["invariants"]
+    present = [name for name in _INVARIANT_ORDER if name in invariants]
+    if invariants["exact_comparison_fields"] != present:
+        raise ValueError(
+            "exact_comparison_fields must exactly list present invariants in "
+            "canonical order")
+    provenance = invariants["field_provenance"]
+    if [entry["field"] for entry in provenance] != present:
+        raise ValueError(
+            "field_provenance must cover present invariants in canonical "
+            "order")
+    rank = invariants["rank"]
+
+    fusion = invariants.get("fusion_tensor")
+    if fusion is not None:
+        labels = fusion["labels"]
+        if len(labels) != rank or fusion["unit"] not in labels:
+            raise ValueError("fusion tensor labels/unit do not match rank")
+        index = {label: i for i, label in enumerate(labels)}
+        keys = []
+        for a, b, c, _n in fusion["coefficients"]:
+            if any(label not in index for label in (a, b, c)):
+                raise ValueError("fusion coefficient uses an unknown label")
+            keys.append((index[a], index[b], index[c]))
+        if len(keys) != len(set(keys)):
+            raise ValueError("fusion tensor contains duplicate coordinates")
+        if keys != sorted(keys):
+            raise ValueError("fusion coefficients are not canonically ordered")
+
+    twists = invariants.get("twist_exponents_mod_1_multiset")
+    if twists is not None:
+        if len(twists) != rank:
+            raise ValueError("twist multiset cardinality does not equal rank")
+        values = [
+            _canonical_fraction(
+                value, modulus=1,
+                label="twist_exponents_mod_1_multiset[%d]" % i)
+            for i, value in enumerate(twists)
+        ]
+        if values != sorted(values):
+            raise ValueError("twist exponent multiset is not sorted")
+
+    if "central_charge_mod_8" in invariants:
+        _canonical_fraction(
+            invariants["central_charge_mod_8"], modulus=8,
+            label="central_charge_mod_8")
+    return document
+
+
+def seal_exact_reference_invariants(body):
+    document = _seal(INVARIANT_SCHEMA, body)
+    validate_exact_reference_invariants(document)
+    return document
+
+
+def _portable_relative(path, label):
+    if (
+            not isinstance(path, str) or not path or
+            os.path.isabs(path) or "\\" in path or
+            path != unicodedata.normalize("NFC", path) or
+            posixpath.normpath(path) != path or
+            any(part in ("", ".", "..") for part in path.split("/"))):
+        raise ValueError("%s is not a normalized portable relative path" % label)
+    return path
+
+
+def _artifact(root, binding, label):
+    relative = _portable_relative(binding["file"], label + " file")
+    root_real = os.path.realpath(root)
+    direct = os.path.abspath(os.path.join(root_real, relative))
+    resolved = os.path.realpath(direct)
+    if (
+            os.path.commonpath([root_real, resolved]) != root_real or
+            direct != resolved or not os.path.isfile(resolved)):
+        raise ValueError("%s is absent or escapes its artifact root" % label)
+    raw = open(resolved, "rb").read()
+    expected = {
+        "file": relative,
+        "byte_length": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "schema": binding["schema"],
+        "artifact_layer": binding["artifact_layer"],
+        "source_assertion": False,
+    }
+    if binding != expected:
+        raise ValueError("%s binding is stale" % label)
+    document = CANDIDATE._load_json_bytes(
+        raw, label, allow_float=False)
+    if document.get("schema") != binding["schema"]:
+        raise ValueError("%s schema binding is stale" % label)
+    return document
+
+
+def source_snapshot_from_registry(source_id, source_registry):
+    if source_id not in _EXTERNAL_IDS:
+        raise ValueError("own-canon snapshot is release-manifest specific")
+    if source_registry.get("schema") != "sources-manifest@v3":
+        raise ValueError("source registry schema is stale")
+    source = source_registry["sources"][source_id]
+    if source_id == "anyonwiki":
+        snapshot = source["public_membership_snapshot"]
+        return {
+            "identity_kind": "external_tree_sha256",
+            "identity": snapshot["identity"],
+            "sha256": snapshot["sha256"],
+        }
+    if source_id == "gannon_hoehn":
+        return {
+            "identity_kind": "external_tree_sha256",
+            "identity": source["tree_root_contract"]["id"],
+            "sha256": source["tree_sha256"],
+        }
+    capture = source["source_capture_snapshot"]
+    return {
+        "identity_kind": "external_capture_sha256",
+        "identity": capture["schema"],
+        "sha256": capture["sha256"],
+    }
+
+
+def _assert_acyclic(records):
+    parents = {
+        record["record_id"]: record["parent_record_ids"]
+        for record in records
+    }
+    visiting = set()
+    visited = set()
+
+    def visit(record_id):
+        if record_id in visiting:
+            raise ValueError("source-record parent graph contains a cycle")
+        if record_id in visited:
+            return
+        visiting.add(record_id)
+        for parent in parents[record_id]:
+            visit(parent)
+        visiting.remove(record_id)
+        visited.add(record_id)
+
+    for record_id in parents:
+        visit(record_id)
+
+
+def validate_source_universe(
+        document, *, artifact_root, source_registry=None):
+    """Validate the lossless envelope, not its completeness assertion.
+
+    Raw external bytes are deliberately *not* resolved below ``artifact_root``.
+    They are bound by snapshot-relative paths and hashes and must be replayed by
+    the registered source adapter against the pinned local snapshot.  Only our
+    validation-derived comparison artifacts resolve below ``artifact_root``.
+    """
+    CANDIDATE._reject_floats(document)
+    jsonschema.Draft202012Validator(
+        _schema(UNIVERSE_SCHEMA_PATH)).validate(document)
+    body = document["body"]
+    if body["authority"] != UNIVERSE_AUTHORITY:
+        raise ValueError("source-local universe authority is stale")
+    if document["universe_id"] != _hash_id(UNIVERSE_SCHEMA, body):
+        raise ValueError("source-local universe identity is stale")
+
+    source_id = body["source_id"]
+    expected_role = (
+        "own_canon" if source_id == "own_canon" else "external_source")
+    if body["universe_role"] != expected_role:
+        raise ValueError("source-local universe role is inconsistent")
+    if source_registry is not None and source_id in _EXTERNAL_IDS:
+        expected = source_snapshot_from_registry(source_id, source_registry)
+        if body["snapshot"] != expected:
+            raise ValueError("source-local universe snapshot is not pinned")
+
+    items = body["source_items"]
+    records = body["records"]
+    enumeration = body["enumeration"]
+    if enumeration["source_item_count"] != len(items):
+        raise ValueError("source item count is stale")
+    if enumeration["source_record_count"] != len(records):
+        raise ValueError("source record count is stale")
+
+    item_ids = [item["item_id"] for item in items]
+    record_ids = [record["record_id"] for record in records]
+    if len(item_ids) != len(set(item_ids)):
+        raise ValueError("source-local universe contains duplicate item IDs")
+    if len(record_ids) != len(set(record_ids)):
+        raise ValueError("source-local universe contains duplicate record IDs")
+    if record_ids != sorted(record_ids):
+        raise ValueError("source-local records are not canonically ordered")
+    item_by_id = {item["item_id"]: item for item in items}
+    record_by_id = {record["record_id"]: record for record in records}
+
+    paths = []
+    for item in items:
+        paths.append(_portable_relative(
+            item["relative_path"], "source item relative_path"))
+        if item["record_ids"] != sorted(item["record_ids"]):
+            raise ValueError("source item record IDs are not canonically ordered")
+        if not set(item["record_ids"]).issubset(record_by_id):
+            raise ValueError("source item references an unknown record")
+        if item["classification"] in {
+                "source_auxiliary", "unresolved_source_item"} and item["record_ids"]:
+            raise ValueError("non-record source item cannot reference records")
+        if item["classification"] == "record_payload" and not item["record_ids"]:
+            raise ValueError("record payload is not attached to a source record")
+    if paths != sorted(paths) or len(paths) != len(set(paths)):
+        raise ValueError(
+            "source items must have unique canonically ordered relative paths")
+    unresolved = sum(
+        item["classification"] == "unresolved_source_item" for item in items)
+    if enumeration["unresolved_source_item_count"] != unresolved:
+        raise ValueError("unresolved source-item count is stale")
+    unresolved_records = sum(
+        record["parse_state"] in {
+            "SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED"}
+        for record in records)
+    if enumeration["unresolved_source_record_count"] != unresolved_records:
+        raise ValueError("unresolved source-record count is stale")
+
+    mapping_ids = []
+    reverse = {item_id: [] for item_id in item_by_id}
+    for record in records:
+        record_id = record["record_id"]
+        if record["raw_item_ids"] != sorted(record["raw_item_ids"]):
+            raise ValueError("raw item IDs are not canonically ordered")
+        if record["parent_record_ids"] != sorted(record["parent_record_ids"]):
+            raise ValueError("parent record IDs are not canonically ordered")
+        if not set(record["raw_item_ids"]).issubset(item_by_id):
+            raise ValueError("source record references an unknown raw item")
+        identity_assertions = record["source_identity_assertions"]
+        assertion_keys = [
+            (assertion["raw_item_id"], assertion["field"], assertion["value"])
+            for assertion in identity_assertions
+        ]
+        if assertion_keys != sorted(assertion_keys):
+            raise ValueError(
+                "source identity assertions are not canonically ordered")
+        if len(assertion_keys) != len(set(assertion_keys)):
+            raise ValueError("source identity assertions are duplicated")
+        if not all(
+                assertion["raw_item_id"] in record["raw_item_ids"]
+                for assertion in identity_assertions):
+            raise ValueError(
+                "source identity assertion is not bound to its raw item")
+        diagnostics = record["source_diagnostics"]
+        diagnostic_keys = [
+            (diagnostic["code"], tuple(diagnostic["raw_item_ids"]))
+            for diagnostic in diagnostics
+        ]
+        if diagnostic_keys != sorted(diagnostic_keys):
+            raise ValueError("source diagnostics are not canonically ordered")
+        if len(diagnostic_keys) != len(set(diagnostic_keys)):
+            raise ValueError("source diagnostics are duplicated")
+        if not all(
+                diagnostic["raw_item_ids"] == sorted(
+                    diagnostic["raw_item_ids"]) and
+                set(diagnostic["raw_item_ids"]).issubset(
+                    record["raw_item_ids"])
+                for diagnostic in diagnostics):
+            raise ValueError("source diagnostic is not bound to its raw items")
+        if record["parse_state"] in {
+                "SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED"} and not diagnostics:
+            raise ValueError("unresolved source record lacks a diagnostic")
+        if not set(record["parent_record_ids"]).issubset(record_by_id):
+            raise ValueError("source record references an unknown parent")
+        if record_id in record["parent_record_ids"]:
+            raise ValueError("source record cannot parent itself")
+        if source_id == "own_canon":
+            if record["parse_state"] != "OWN_CANON_PRESENT":
+                raise ValueError("own-canon record has an external parse state")
+        elif record["parse_state"] == "OWN_CANON_PRESENT":
+            raise ValueError("external record has an own-canon parse state")
+        for item_id in record["raw_item_ids"]:
+            reverse[item_id].append(record_id)
+
+        mappings = record["comparison_mappings"]
+        ids = [mapping["mapping_id"] for mapping in mappings]
+        if ids != sorted(ids) or len(ids) != len(set(ids)):
+            raise ValueError("record mapping IDs are not unique and ordered")
+        mapping_ids.extend(ids)
+        for mapping in mappings:
+            if mapping["state"] != "AVAILABLE":
+                continue
+            if record["parse_state"] not in {
+                    "SOURCE_PRESENT_PARSED", "OWN_CANON_PRESENT"}:
+                raise ValueError(
+                    "unresolved source parse exposes an exact comparison mapping")
+            artifact = mapping["artifact"]
+            expected_layer = (
+                "own_canon" if source_id == "own_canon" else
+                "validation_derived")
+            if artifact["artifact_layer"] != expected_layer:
+                raise ValueError("comparison mapping changed provenance layer")
+            comparison = _artifact(
+                artifact_root, artifact, "source comparison mapping")
+            if mapping["mapping_kind"] == "exact_presentation":
+                if artifact["schema"] != "spec@v3":
+                    raise ValueError("exact presentation mapping is not spec@v3")
+                DBS.validate_spec_v3(comparison)
+            else:
+                if artifact["schema"] != INVARIANT_SCHEMA:
+                    raise ValueError(
+                        "necessary-invariant mapping has the wrong schema")
+                validate_exact_reference_invariants(comparison)
+                invariant_body = comparison["body"]
+                if (
+                        invariant_body["source_id"] != source_id or
+                        invariant_body["source_record_id"] != record_id or
+                        invariant_body["mapping_id"] != mapping["mapping_id"]):
+                    raise ValueError(
+                        "necessary-invariant mapping is bound to another record")
+
+    if len(mapping_ids) != len(set(mapping_ids)):
+        raise ValueError("mapping IDs are not source-universe unique")
+    for item_id, attached in reverse.items():
+        if sorted(attached) != item_by_id[item_id]["record_ids"]:
+            raise ValueError(
+                "source item and source record membership disagree")
+    _assert_acyclic(records)
+    return document
+
+
+def seal_source_universe(body, *, artifact_root, source_registry=None):
+    document = _seal(UNIVERSE_SCHEMA, body)
+    validate_source_universe(
+        document, artifact_root=artifact_root,
+        source_registry=source_registry)
+    return document
+
+
+def load_source_universe(path, *, artifact_root=None, source_registry=None):
+    document, _raw = _load_json(path, "source-local universe")
+    validate_source_universe(
+        document,
+        artifact_root=artifact_root or os.path.dirname(os.path.abspath(path)),
+        source_registry=source_registry)
+    return document
+
+
+def _main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("universe")
+    parser.add_argument("--artifact-root")
+    parser.add_argument("--source-registry", default=SOURCE_REGISTRY_PATH)
+    args = parser.parse_args()
+    registry, _raw = _load_json(
+        args.source_registry, "source registry")
+    document = load_source_universe(
+        args.universe,
+        artifact_root=args.artifact_root,
+        source_registry=registry)
+    print("source_universe=PASS source=%s records=%d items=%d" % (
+        document["body"]["source_id"],
+        len(document["body"]["records"]),
+        len(document["body"]["source_items"])))
+
+
+if __name__ == "__main__":
+    _main()

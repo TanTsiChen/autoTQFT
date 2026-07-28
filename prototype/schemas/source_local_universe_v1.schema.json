@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-local-universe@v1",
+  "title": "Lossless typed inventory proposal for one pinned source-local universe",
+  "type": "object",
+  "required": ["schema", "universe_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "source-local-universe@v1"},
+    "universe_id": {
+      "type": "string",
+      "pattern": "^source-local-universe-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "source_id", "universe_role", "snapshot",
+        "universe_definition_id", "enumeration", "source_items", "records"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "untrusted_lossless_source_local_universe_proposal_no_completeness_no_mapping_no_writer_authority"
+        },
+        "source_id": {
+          "enum": ["own_canon", "anyonwiki", "gannon_hoehn", "kac"]
+        },
+        "universe_role": {"enum": ["own_canon", "external_source"]},
+        "snapshot": {"$ref": "#/$defs/snapshot"},
+        "universe_definition_id": {"type": "string", "minLength": 1},
+        "enumeration": {"$ref": "#/$defs/enumeration"},
+        "source_items": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sourceItem"}
+        },
+        "records": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/record"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "snapshot": {
+      "type": "object",
+      "required": ["identity_kind", "identity", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "identity_kind": {
+          "enum": ["repository_tree_sha256", "external_tree_sha256", "external_capture_sha256"]
+        },
+        "identity": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "enumeration": {
+      "type": "object",
+      "required": [
+        "entire_pinned_snapshot", "source_item_accounting_complete",
+        "source_local_record_identity_preserved", "deduplicated_before_accounting",
+        "source_item_count", "source_record_count", "unresolved_source_item_count",
+        "unresolved_source_record_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entire_pinned_snapshot": {"const": true},
+        "source_item_accounting_complete": {"const": true},
+        "source_local_record_identity_preserved": {"const": true},
+        "deduplicated_before_accounting": {"const": false},
+        "source_item_count": {"type": "integer", "minimum": 0},
+        "source_record_count": {"type": "integer", "minimum": 0},
+        "unresolved_source_item_count": {"type": "integer", "minimum": 0},
+        "unresolved_source_record_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "sourceItem": {
+      "type": "object",
+      "required": [
+        "item_id", "relative_path", "byte_length", "sha256",
+        "classification", "record_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "classification": {
+          "enum": [
+            "record_payload", "shared_record_support", "packaged_copy",
+            "record_availability_evidence", "source_auxiliary",
+            "unresolved_source_item"
+          ]
+        },
+        "record_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "sourceIdentityAssertion": {
+      "type": "object",
+      "required": ["raw_item_id", "field", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "raw_item_id": {"type": "string", "minLength": 1},
+        "field": {"type": "string", "minLength": 1},
+        "value": {"type": "string", "minLength": 1}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "file", "byte_length", "sha256", "schema", "artifact_layer",
+        "source_assertion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "schema": {"enum": ["spec@v3", "exact-reference-invariants@v1"]},
+        "artifact_layer": {"enum": ["own_canon", "validation_derived"]},
+        "source_assertion": {"const": false}
+      }
+    },
+    "availableMapping": {
+      "type": "object",
+      "required": ["mapping_id", "mapping_kind", "state", "artifact"],
+      "additionalProperties": false,
+      "properties": {
+        "mapping_id": {"type": "string", "minLength": 1},
+        "mapping_kind": {"enum": ["exact_presentation", "exact_necessary_invariants"]},
+        "state": {"const": "AVAILABLE"},
+        "artifact": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "unavailableMapping": {
+      "type": "object",
+      "required": ["mapping_id", "mapping_kind", "state", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "mapping_id": {"type": "string", "minLength": 1},
+        "mapping_kind": {"enum": ["exact_presentation", "exact_necessary_invariants"]},
+        "state": {"const": "UNAVAILABLE"},
+        "reason": {
+          "enum": [
+            "SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED",
+            "EXACT_RECONSTRUCTION_UNAVAILABLE", "SOURCE_RECORD_UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "record_id", "record_kind", "source_locator", "raw_item_ids",
+        "source_identity_assertions", "source_diagnostics",
+        "parent_record_ids", "parse_state", "comparison_mappings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "record_id": {"type": "string", "minLength": 1},
+        "record_kind": {
+          "enum": [
+            "based_ring_record", "categorification_record",
+            "modular_data_record", "wzw_query_record", "source_metadata_record"
+          ]
+        },
+        "source_locator": {"type": "string", "minLength": 1},
+        "raw_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "source_identity_assertions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sourceIdentityAssertion"}
+        },
+        "source_diagnostics": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sourceDiagnostic"}
+        },
+        "parent_record_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "parse_state": {
+          "enum": [
+            "SOURCE_PRESENT_PARSED", "SOURCE_FIELD_ABSENT",
+            "SOURCE_PARSE_UNRESOLVED", "OWN_CANON_PRESENT"
+          ]
+        },
+        "comparison_mappings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {"$ref": "#/$defs/availableMapping"},
+              {"$ref": "#/$defs/unavailableMapping"}
+            ]
+          }
+        }
+      }
+    },
+    "sourceDiagnostic": {
+      "type": "object",
+      "required": ["code", "raw_item_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "raw_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

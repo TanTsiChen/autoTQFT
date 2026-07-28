@@ -9,6 +9,20 @@ only the narrative and the working-style distillation.
 not merely to continue its tasks. Code status is deliberately thin here — git
 history and the ledger are the accurate record.
 
+**Subsequent boundary/status note (2026-07-28):** the current theory product
+gate is conjunctive: one certified source-blind discovery plus a repeated
+empty-state blind build whose frozen output clears the authenticated union of
+the three external databases. This is bounded by released manifests and the
+frozen union, not an absolute census. Since this point-in-time narrative was
+written, independently replayed source-local universes have landed for the
+pre-genesis own canon, AnyonWiki, GHY, and finite Kac v2; GHY retains 22
+mapping/adjudication residuals and literature/reference-action integration is
+open. The first finite A1 S1 manifest now supplies exact `N/F/R` at levels
+1--4, and the explicit category L0 manifest selects multiplicity-free based
+rings at ranks 1--7 but still needs a clean-snapshot release run. ROADMAP and
+the ledger remain authoritative for exact counts and next work; the older
+168-point Kac and S0-only bullets below are historical state.
+
 Reading order for a new contributor: AGENTS.md (boot order + invariants) →
 this file → docs/ROADMAP.md → docs/PROJECT_CONSTITUTION.md → ADRs 0011, 0012,
 0013, 0016 → the design docs of the track you touch → the task ledger
@@ -434,7 +448,7 @@ search while `T-DISC-REFS` independently closes the own-canon, AnyonWiki,
 Gannon--Hoehn--Yamauchi, Kac, and literature reference universes.
 
 Inside `T-DISC-CONTRACT`, ADR 0024, the planning-only
-`discovery-claim-registry@v1`, generic `theory-candidate@v1`, 49-entry
+`discovery-claim-registry@v1`, generic `theory-candidate@v1`, 51-entry
 claim-specific boundary disposition, and no-ingest
 `discovery-campaign@v1` are implemented with adversarial non-escalation tests.
 They do not issue a verdict. The dependent implementations now emit only

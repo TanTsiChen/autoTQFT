@@ -143,6 +143,19 @@ without proving matrix-solver exhaustion or a global quotient. A close novelty
 match may still require a candidate-specific matrix-equivalence decision and
 remain unresolved if that decision is unavailable.
 
+The current Stage-I theory production target is conjunctive even though these
+claims use separate lanes: it requires both one certified previously
+uncatalogued category and a repeated empty-state blind product build whose
+frozen output clears the authenticated record-level union of the three
+external databases. Closing one lane never waives the other, and a repository
+commit or push is not product activation. This conjunction does not authorize
+unbounded scope growth. During this target, breadth expands only to discharge
+a frozen-union record, a released finite-window or family-manifest quantifier,
+or a proof obligation of the selected discovery claim. Work outside those
+declared domains is preserved as a proposal or successor task rather than
+silently added to the release gate. Exactness and completeness inside the
+declared domains remain absolute.
+
 Use one verifier semantics and authority through multiple typed execution
 lanes. The categorical profile is a branch DAG: fusion, braided, pivotal,
 balanced/ribbon, modular, and compatible-unitary checks run only for the

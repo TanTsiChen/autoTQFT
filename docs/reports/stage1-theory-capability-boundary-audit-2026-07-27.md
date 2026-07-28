@@ -6,6 +6,42 @@ tracked in the task ledger
 **Scope:** the shared solver--verifier--agent path used to discover and admit a
 previously uncatalogued category
 
+**Production-boundary clarification (2026-07-28):** this report intentionally
+audits the candidate-scoped path. Keeping census and genesis checks out of an
+unrelated candidate invocation does not remove them from the integrated
+Stage-I theory production gate. Production activation separately requires the
+empty-state blind product, complete post-freeze three-source union validation,
+and repeat run described by the current ROADMAP. Discovery and genesis may run
+alongside one another; both must close. Their combined scope remains bounded
+by released manifests and the frozen union, not an absolute category census.
+
+**Subsequent symmetry increment (2026-07-28):** the A1 row below records the
+state audited on 2026-07-27. The first finite simply connected positive-chiral
+A1 S1 manifest at levels 1--4 has since been implemented with complete exact
+compact-gauge `N/F/R`, independent formula reconstruction, and fresh general
+pentagon/both-hexagon replay. This makes those declared members eligible for
+the exact origin path; it does not close clean product integration, scalable
+high-level identity, other levels/root data, compatible unitarity, microscopic
+realization, or any global category census.
+
+**Subsequent category-coordinate increment (2026-07-28):** an explicit first
+manifest now selects the multiplicity-free based-ring coordinates at ranks
+1--7, and a cross-rank release validator binds every durable plan/index/replay,
+fresh subtree replay, and independent Python based-ring/identity check. Its
+tests found and corrected a persisted empty-prefix defect that broke fresh
+rank-one replay. The clean-snapshot seven-rank run and release artifact remain
+open; the manifest proves no categorification, larger-multiplicity, unlisted-
+rank, or absolute-census claim by itself.
+
+**Subsequent reference-universe increment (2026-07-28):** the source-local
+rows below record the 2026-07-27 state. Primary and separately implemented
+replayers now close universe enumeration for the pre-genesis own canon,
+AnyonWiki, GHY, and finite Kac v2. Exact necessary-invariant mapping is
+terminal for own canon, AnyonWiki, and Kac; GHY retains 21 field-absent records
+and one parse conflict. Source correctness, the literature universe, successor
+novelty-action integration, cross-source entity resolution, and blind-product
+comparison remain open and are not implied by those inventory results.
+
 **Claim-lane amendment:** ADR 0024 corrects an over-broad use of
 "candidate-triggered" in the initial audit. A capability is blocking only when
 it is a necessary proof obligation of the selected versioned claim. Incidental
@@ -132,15 +168,19 @@ results, admission, and novelty evidence remain separate dependent artifacts.
 
 ### B. Candidate production — both coordinates remain required
 
-1. **Category coordinate:** run exploratory durable L0 subtrees beyond the
-   calibrated window and/or other explicitly declared proposal regions. Feed
-   accepted based rings to the positive-witness solver. Partial exploration
-   carries no rank-window completeness grade. The full clean ranks-1--7 replay
-   and rank-8/9 cover remain `T-46` census work.
-2. **Symmetry coordinate:** finish the exact independently replayed A1 q-6j
-   `F/R` constructor, then expand versioned root-data and construction-operation
-   manifests toward structured high-rank candidates. The known A1 pilot is a
-   lane-validation control, not itself a novelty claim.
+1. **Category coordinate:** execute the declared multiplicity-free ranks-1--7
+   based-ring manifest from one clean snapshot, freshly replay all members,
+   and bind the cross-rank release artifact before product use. Feed accepted
+   based rings to the positive-witness solver. Partial exploration outside the
+   manifest carries no rank-window completeness grade. Rank-8/9 subtrees may
+   propose candidates but remain successor census work unless a later reviewed
+   manifest selects them.
+2. **Symmetry coordinate:** the first finite exact independently replayed A1
+   q-6j `F/R` manifest is now implemented for levels 1--4. Freeze it in a clean
+   checkpoint and integrate its real L0/equivalence and family-cover paths.
+   Expand root data, levels, or construction operations only under a selected
+   versioned manifest, frozen-union residual, or discovery claim. The known A1
+   members validate the lane; they are not themselves a novelty claim.
 3. **AI/agent proposals:** after the generic envelope exists, optionally run
    the controlled `T-AI-PROPOSE` comparison. Use the same verifier, source
    firewall, and total-compute accounting as deterministic baselines. No AI arm

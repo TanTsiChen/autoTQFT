@@ -12,6 +12,7 @@ import db_verify_julia as DVJ
 import gen_kac_reference as GKR
 import gen_sources_manifest as GSM
 import gen_verifier_report as GVR
+import ghy_online_capture as GHY_CAPTURE
 import kac_peterson as KP
 import kb_ingest as KI
 import st_intake as STI
@@ -394,9 +395,10 @@ def main():
         raise AssertionError(
             "validation-derived exact value was admitted as a source field")
     assert GKR.QUERY_MANIFEST["capability_boundary"] is False
-    assert sum(
-        len(ranks) * len(GKR.LEVELS)
-        for ranks in GKR.TYPES_RANKS.values()) == 168
+    assert GKR.QUERY_MANIFEST["schema"] == "kac-query-manifest@v2"
+    assert len(GKR.QUERY_POINTS) == 426
+    assert len(GKR.QUERY_POINTS) == len(set(GKR.QUERY_POINTS))
+    assert list(GKR.QUERY_POINTS) == sorted(GKR.QUERY_POINTS)
 
     def incomplete_kac_row(_kind, _rank, _level, _include_full_data):
         return GKR.KAC.parse_source_output(
@@ -466,24 +468,45 @@ def main():
     assert assessed["compatible_source_ids"] == ["KAC:second"]
 
     # The validation-source manifest pins all three local snapshots without
-    # claiming that local presence closes online authenticity, source-row
-    # inventory, or object-level entity resolution. Every regular source file
-    # is represented, including packaged AnyonWiki bytes and GHY miss logs.
+    # claiming that local presence closes source correctness or object-level
+    # entity resolution. Every regular source file is represented; GHY uses a
+    # listing-complete online response capture rather than a partial crawl log.
     with tempfile.TemporaryDirectory() as td:
         aw = os.path.join(td, "aw")
         aw_ring = os.path.join(
             aw, "data", "FusionRings", "FR_1_1_0_1")
         gh = os.path.join(td, "gh")
         os.makedirs(aw_ring)
-        os.makedirs(gh)
         with open(os.path.join(aw_ring, "qdims.csv"), "w") as fh:
             fh.write("1,1\n")
         with open(os.path.join(aw_ring, "source-copy.zip"), "wb") as fh:
             fh.write(b"packaged-source")
-        with open(os.path.join(gh, "source.std"), "w") as fh:
-            fh.write("source\n")
-        with open(os.path.join(gh, "_misses.log"), "w") as fh:
-            fh.write("missing-source-row\n")
+        aw_lists = os.path.join(aw, "pages", "Lists")
+        os.makedirs(aw_lists)
+        with open(os.path.join(aw_lists, "losmffr.md"), "w") as fh:
+            fh.write(
+                "{% link pages/FRPages/FR_1_1_0_1.md %}\n")
+        with open(os.path.join(aw_lists, "losmffc.md"), "w") as fh:
+            fh.write("{% link data/NumericCategories.zip%}\n")
+        ghy_base = "https://www.math.ksu.edu/~gerald/voas/mtc/"
+        ghy_table = {}
+        for listing in (
+                "index.html", "mtc-bycc.html", "mtc-bydisc.html",
+                "mtc-bylevel.html", "mtc-byrank.html"):
+            url = ghy_base + listing
+            ghy_table[url] = (
+                200, url,
+                b'<html><a href="control.html">control</a></html>\n')
+        ghy_table[ghy_base + "glossary.txt"] = (
+            200, ghy_base + "glossary.txt", b"glossary\n")
+        for suffix in (".html", ".m", ".std"):
+            url = ghy_base + "control" + suffix
+            ghy_table[url] = (200, url, ("control%s\n" % suffix).encode())
+        ghy_times = iter((
+            "2026-07-28T00:00:00Z", "2026-07-28T00:00:01Z"))
+        GHY_CAPTURE.capture(
+            gh, fetcher=lambda url, **_kwargs: ghy_table[url],
+            clock=lambda: next(ghy_times), transport_parallelism=1)
         aw_clone = os.path.join(td, "aw-at-another-absolute-path")
         aw_clone_ring = os.path.join(
             aw_clone, "data", "FusionRings", "FR_1_1_0_1")
@@ -492,6 +515,13 @@ def main():
             fh.write("1,1\n")
         with open(os.path.join(aw_clone_ring, "source-copy.zip"), "wb") as fh:
             fh.write(b"packaged-source")
+        aw_clone_lists = os.path.join(aw_clone, "pages", "Lists")
+        os.makedirs(aw_clone_lists)
+        with open(os.path.join(aw_clone_lists, "losmffr.md"), "w") as fh:
+            fh.write(
+                "{% link pages/FRPages/FR_1_1_0_1.md %}\n")
+        with open(os.path.join(aw_clone_lists, "losmffc.md"), "w") as fh:
+            fh.write("{% link data/NumericCategories.zip%}\n")
         aw_tree_identity = GSM._tree_sha(os.path.join(aw, "data"))
         assert aw_tree_identity[0] == (
             "a547606aeff4cecc4642386cdb4ef65b35b3032858e90b84c3cacfbc20b333a0")
@@ -528,16 +558,96 @@ def main():
         kac_derived_path = os.path.join(
             td, "kac_validation_derived.json")
         kac_legacy_path = os.path.join(td, "kac_reference.json")
+        query_manifest_path = os.path.join(td, "kac_query_manifest_v2.json")
+        aw_authentication_path = os.path.join(
+            td, "anyonwiki_online_authentication_v1.json")
+        synthetic_head = "a" * 40
+        authentication_lines = [
+            "ref: refs/heads/main\tHEAD",
+            "%s\tHEAD" % synthetic_head,
+            "%s\trefs/heads/main" % synthetic_head,
+        ]
+        authentication_raw = ("\n".join(authentication_lines) + "\n").encode()
+        with open(aw_authentication_path, "w") as fh:
+            json.dump({
+                "schema": "anyonwiki-online-authentication@v1",
+                "artifact_layer": "external_source_authentication",
+                "source": {
+                    "url": (
+                        "https://github.com/AnyonWiki/"
+                        "anyonwiki.github.io.git"),
+                    "branch": "main",
+                },
+                "observation": {
+                    "observed_at_utc": "2026-07-28T00:00:00Z",
+                    "method": "git-ls-remote-symref-over-https",
+                    "command_profile": (
+                        "git ls-remote --symref <official-url> HEAD "
+                        "refs/heads/main"),
+                    "raw_response_lines": authentication_lines,
+                    "raw_response_byte_length_with_terminal_lf": len(
+                        authentication_raw),
+                    "raw_response_sha256_with_terminal_lf": (
+                        GSM.hashlib.sha256(authentication_raw).hexdigest()),
+                },
+                "result": {
+                    "remote_head_symref": "refs/heads/main",
+                    "remote_head_oid": synthetic_head,
+                    "remote_main_oid": synthetic_head,
+                    "local_snapshot_head_oid": synthetic_head,
+                    "exact_oid_match": True,
+                    "authentication_terminal_for_frozen_snapshot": True,
+                },
+                "claim_scope": (
+                    "The frozen local commit exactly matched the official "
+                    "online main and HEAD refs at the recorded observation "
+                    "time; this is not a timeless claim about later remote "
+                    "state."),
+            }, fh)
+        query_manifest = {
+            "schema": "kac-query-manifest@v2",
+            "id": "synthetic-kac-query-v2",
+            "query_points": [
+                {"algebra_type": "A", "lie_rank": 1, "level": 1},
+                {"algebra_type": "A", "lie_rank": 1, "level": 2},
+            ],
+        }
+        with open(query_manifest_path, "w") as fh:
+            json.dump(query_manifest, fh)
+        manifest_kac_source = json.loads(json.dumps(kac_source))
+        manifest_kac_source["query_contract"] = {
+            "id": query_manifest["id"],
+            "schema": query_manifest["schema"],
+            "manifest_sha256": GSM._sha(query_manifest_path),
+            "path": "sources/kac_query_manifest_v2.json",
+            "capability_boundary": False,
+            "source_membership_boundary": False,
+        }
+        manifest_kac_source["capture_summary"].update({
+            "query_coordinate_mode": "EXPLICIT_VERSIONED_POINTS",
+            "query_points": query_manifest["query_points"],
+        })
+        manifest_kac_source["capture_summary"].pop("types_ranks", None)
+        manifest_kac_source["capture_summary"].pop("levels", None)
+        for record in manifest_kac_source["records"]:
+            query = record["query"]
+            record["source_record_id"] = GKR._source_id(
+                query["algebra_type"], query["lie_rank"], query["level"],
+                manifest_id=query_manifest["id"])
+        manifest_kac_derived = GKR._build_validation_derived(
+            manifest_kac_source)
         with open(kac_source_path, "w") as fh:
-            json.dump(kac_source, fh)
+            json.dump(manifest_kac_source, fh)
         with open(kac_derived_path, "w") as fh:
-            json.dump(kac_derived, fh)
+            json.dump(manifest_kac_derived, fh)
         with open(kac_legacy_path, "w") as fh:
             json.dump(historical_kac, fh)
 
         source_manifest = GSM._build_manifest(
             aw, gh, kac_bin, kac_archive,
             git_head_reader=lambda _root: "a" * 40,
+            query_manifest_path=query_manifest_path,
+            anyonwiki_online_authentication_path=aw_authentication_path,
             kac_source_capture_path=kac_source_path,
             kac_validation_derived_path=kac_derived_path,
             kac_legacy_reference_path=kac_legacy_path)
@@ -570,16 +680,37 @@ def main():
             "n_hashed_files"] == 2
         assert source_manifest["sources"]["anyonwiki"][
             "file_suffix_counts"] == {".csv": 1, ".zip": 1}
+        assert source_manifest["sources"]["anyonwiki"][
+            "public_membership_snapshot"]["identity"] == (
+                "anyonwiki-public-membership-snapshot@v1")
+        assert source_manifest["sources"]["anyonwiki"][
+            "public_membership_snapshot"]["components"][
+                "data_tree"]["tree_sha256"] == aw_tree_identity[0]
+        assert source_manifest["sources"]["anyonwiki"][
+            "source_universe_contract"]["id"] == (
+                "anyonwiki-public-record-universe-v1")
+        assert source_manifest["sources"]["anyonwiki"][
+            "online_authentication"]["remote_main_oid"] == synthetic_head
+        assert source_manifest["sources"]["anyonwiki"][
+            "online_authentication"]["exact_oid_match"] is True
+        assert set(source_manifest["sources"]["anyonwiki"][
+            "capture_implementation"]) == {
+                "source_universe_replayer",
+                "independent_source_universe_replayer", "role"}
         assert source_manifest["sources"]["gannon_hoehn"][
-            "file_suffix_counts"] == {".log": 1, ".std": 1}
+            "file_suffix_counts"] == {".body": 9, ".json": 1}
         assert source_manifest["sources"]["gannon_hoehn"][
             "tree_root_contract"]["id"] == (
-                "gannon-hoehn-snapshot-root@v1")
+                "gannon-hoehn-online-capture-root@v1")
+        assert source_manifest["sources"]["gannon_hoehn"][
+            "online_capture_snapshot"]["n_source_records"] == 1
         assert source_manifest["sources"]["kac"][
             "archive_member_sha256"] == source_manifest["sources"]["kac"][
                 "pristine_binary_sha256"]
         assert set(source_manifest["sources"]["kac"][
-            "capture_implementation"]) == {"generator", "backend", "role"}
+            "capture_implementation"]) == {
+                "generator", "backend", "source_universe_replayer",
+                "independent_source_universe_replayer", "role"}
         assert source_manifest["sources"]["kac"][
             "capture_implementation"]["generator"]["path"] == (
                 "prototype/gen_kac_reference.py")
@@ -604,6 +735,8 @@ def main():
             GSM._build_manifest(
                 aw, os.path.join(td, "missing"), kac_bin, kac_archive,
                 git_head_reader=lambda _root: "a" * 40,
+                query_manifest_path=query_manifest_path,
+                anyonwiki_online_authentication_path=aw_authentication_path,
                 kac_source_capture_path=kac_source_path,
                 kac_validation_derived_path=kac_derived_path,
                 kac_legacy_reference_path=kac_legacy_path)
@@ -617,6 +750,8 @@ def main():
             GSM._build_manifest(
                 aw, gh, kac_bin, kac_archive,
                 git_head_reader=lambda _root: "a" * 40,
+                query_manifest_path=query_manifest_path,
+                anyonwiki_online_authentication_path=aw_authentication_path,
                 kac_source_capture_path=kac_source_path,
                 kac_validation_derived_path=kac_derived_path,
                 kac_legacy_reference_path=kac_legacy_path)

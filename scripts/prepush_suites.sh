@@ -7,8 +7,9 @@
 #
 # The repo commits CONTRACTS, never machines: any machine-local interpreter/env setup belongs
 # in gitignored .autotqft/env.local (sourced when present, may export AUTOTQFT_PYTHON); the
-# default is python3 from PATH.  Suites needing Julia/Singular or external corpora are
-# deliberately NOT here (env-dependent; their campaign drivers own them).
+# default is python3 from PATH.  Focused tests may invoke the configured pinned Julia
+# environment.  External corpora and long scientific campaigns are deliberately not run here;
+# their source replayers and campaign drivers own those evidence-producing executions.
 set -e
 cd "$(dirname "$0")/.."
 [ -f .autotqft/env.local ] && . .autotqft/env.local
@@ -43,9 +44,21 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          discovery_claims_test.py \
          theory_candidate_test.py \
          discovery_campaign_test.py \
+         first_positive_test.py \
+         novelty_dossier_test.py \
+         gen_kac_query_manifest_v2_test.py \
+         source_universe_test.py \
+         source_universe_own_canon_test.py \
+         source_universe_kac_test.py \
+         source_universe_anyonwiki_test.py \
+         source_universe_ghy_test.py \
+         ghy_online_capture_test.py \
+         source_universe_ghy_online_test.py \
          theory_boundary_registry_test.py \
          theory_boundary_gate_test.py \
+         category_l0_release_test.py \
          symmetry_a1_s0_test.py \
+         symmetry_a1_s1_test.py \
          production_specs_test.py \
          ops_test.py ring_pipeline_test.py run_manifest.py \
          negative_test.py numberfield_test.py metamorphic_test.py \

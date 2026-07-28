@@ -1,0 +1,29 @@
+{
+  "schema": "anyonwiki-online-authentication@v1",
+  "artifact_layer": "external_source_authentication",
+  "source": {
+    "url": "https://github.com/AnyonWiki/anyonwiki.github.io.git",
+    "branch": "main"
+  },
+  "observation": {
+    "observed_at_utc": "2026-07-28T06:44:57Z",
+    "method": "git-ls-remote-symref-over-https",
+    "command_profile": "git ls-remote --symref <official-url> HEAD refs/heads/main",
+    "raw_response_lines": [
+      "ref: refs/heads/main\tHEAD",
+      "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc\tHEAD",
+      "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc\trefs/heads/main"
+    ],
+    "raw_response_byte_length_with_terminal_lf": 129,
+    "raw_response_sha256_with_terminal_lf": "4e9389afeb2c9124a961fab260d23e9e7dbc81ed6417603ef0e093b921fa9648"
+  },
+  "result": {
+    "remote_head_symref": "refs/heads/main",
+    "remote_head_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "remote_main_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "local_snapshot_head_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "exact_oid_match": true,
+    "authentication_terminal_for_frozen_snapshot": true
+  },
+  "claim_scope": "The frozen local commit exactly matched the official online main and HEAD refs at the recorded observation time; this is not a timeless claim about later remote state."
+}

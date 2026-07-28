@@ -1,5 +1,17 @@
 # Theory boundary and truncation audit — 2026-07-27
 
+> **Subsequent implementation note (2026-07-28):** this dated audit preserves
+> the state it inspected. The first finite A1 S1 manifest now provides complete
+> exact `N/F/R` for levels 1--4 with independent formula and general identity
+> replay, and the category-coordinate lane now has an explicit
+> multiplicity-free ranks-1--7 based-ring manifest plus a cross-rank release
+> validator. The machine registry now contains 58 grouped mechanisms and 21
+> Python command-line controls. Neither finite endpoint is permanent;
+> clean-snapshot category release evidence, product integration, broader
+> selected manifests, and the remaining registry gaps stay open. Current
+> status and scope-stop rules are authoritative only in ROADMAP and the task
+> ledger.
+
 ## Ruling
 
 Yes. Besides the finite fusion-multiplicity window, the repository contains other finite
@@ -9,9 +21,9 @@ equivalent and must not all be “relaxed to infinity” in the same way.
 
 The authoritative machine-readable inventory is
 [`prototype/theory_boundary_registry.json`](../../prototype/theory_boundary_registry.json).
-It currently classifies 56 grouped mechanisms, every one of the 73 `AUTOTQFT_*` controls read
+At the audit snapshot it classified 56 grouped mechanisms, every one of the 73 `AUTOTQFT_*` controls read
 by the audited Julia production, strata, profiling, and replay surfaces, and all 18
-boundary-like Python command-line controls discovered by syntax. The focused test
+boundary-like Python command-line controls then discovered by syntax. The focused test
 [`prototype/theory_boundary_registry_test.py`](../../prototype/theory_boundary_registry_test.py)
 fails when a new control appears without a semantic classification. The registry also carries a
 complete per-class `pre_autonomous_db_policy`, so every class has a mechanically required

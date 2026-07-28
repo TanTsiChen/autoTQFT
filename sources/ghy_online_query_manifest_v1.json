@@ -1,0 +1,28 @@
+{
+ "authority": "versioned_online_source_query_definition_no_product_or_verdict_authority",
+ "base_url": "https://www.math.ksu.edu/~gerald/voas/mtc/",
+ "auxiliary_relative_paths": [
+  "glossary.txt"
+ ],
+ "endpoint_suffixes": [
+  ".html",
+  ".m",
+  ".std"
+ ],
+ "id": "gannon-hoehn-online-listing-universe-v1",
+ "listing_relative_paths": [
+  "index.html",
+  "mtc-bycc.html",
+  "mtc-bydisc.html",
+  "mtc-bylevel.html",
+  "mtc-byrank.html"
+ ],
+ "record_link_contract": "relative_single_segment_html_link_excluding_listing_pages",
+ "schema": "ghy-online-query-manifest@v1",
+ "source_id": "gannon_hoehn",
+ "terminal_http_statuses": [
+  200,
+  404
+ ],
+ "universe_semantics": "Every distinct record link asserted by any listed official index page is one source-local membership record. The official source glossary and every configured record endpoint are fetched without dropping 404 responses. The manifest has no rank, family, level, count, runtime, or memory truncation."
+}

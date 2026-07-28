@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-online-capture@v1",
+  "title": "Pinned exact HTTPS response capture of the GHY listing universe",
+  "type": "object",
+  "required": ["schema", "capture_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-online-capture@v1"},
+    "capture_id": {
+      "type": "string",
+      "pattern": "^ghy-online-capture-sha256:[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "artifact_layer", "source_id", "base_url",
+        "query_manifest", "capture_interval", "transport",
+        "universe_definition_id", "enumeration", "listings", "records",
+        "responses"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "exact_response_capture_no_source_correctness_no_product_no_verdict_authority"
+        },
+        "artifact_layer": {"const": "external_source_capture"},
+        "source_id": {"const": "gannon_hoehn"},
+        "base_url": {
+          "const": "https://www.math.ksu.edu/~gerald/voas/mtc/"
+        },
+        "query_manifest": {"$ref": "#/$defs/queryBinding"},
+        "capture_interval": {"$ref": "#/$defs/captureInterval"},
+        "transport": {"$ref": "#/$defs/transport"},
+        "universe_definition_id": {
+          "const": "gannon-hoehn-online-listing-universe-v1"
+        },
+        "enumeration": {"$ref": "#/$defs/enumeration"},
+        "listings": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/listing"}
+        },
+        "records": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/record"}
+        },
+        "responses": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/response"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "queryBinding": {
+      "type": "object",
+      "required": ["schema", "id", "file", "byte_length", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "ghy-online-query-manifest@v1"},
+        "id": {"const": "gannon-hoehn-online-listing-universe-v1"},
+        "file": {"const": "sources/ghy_online_query_manifest_v1.json"},
+        "byte_length": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "captureInterval": {
+      "type": "object",
+      "required": ["started_utc", "completed_utc"],
+      "additionalProperties": false,
+      "properties": {
+        "started_utc": {"type": "string", "format": "date-time"},
+        "completed_utc": {"type": "string", "format": "date-time"}
+      }
+    },
+    "transport": {
+      "type": "object",
+      "required": [
+        "method", "tls", "redirect_policy", "user_agent",
+        "terminal_http_statuses", "transport_parallelism",
+        "request_timeout_seconds", "max_attempts_per_request",
+        "attempt_exhaustion_state", "operational_failures_are_nonterminal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {"const": "GET"},
+        "tls": {"const": true},
+        "redirect_policy": {"const": "effective_url_must_equal_requested_url"},
+        "user_agent": {"type": "string", "minLength": 1},
+        "terminal_http_statuses": {"const": [200, 404]},
+        "transport_parallelism": {"type": "integer", "minimum": 1},
+        "request_timeout_seconds": {"type": "integer", "minimum": 1},
+        "max_attempts_per_request": {"type": "integer", "minimum": 1},
+        "attempt_exhaustion_state": {"const": "CAPTURE_ABORTED_NO_ARTIFACT"},
+        "operational_failures_are_nonterminal": {"const": true}
+      }
+    },
+    "enumeration": {
+      "type": "object",
+      "required": [
+        "listing_count", "source_record_count", "response_count",
+        "auxiliary_response_count", "endpoint_response_count",
+        "http_status_counts",
+        "every_listing_captured", "every_listed_record_retained",
+        "every_configured_endpoint_captured", "deduplicated_before_accounting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "listing_count": {"type": "integer", "minimum": 1},
+        "source_record_count": {"type": "integer", "minimum": 0},
+        "response_count": {"type": "integer", "minimum": 1},
+        "auxiliary_response_count": {"type": "integer", "minimum": 0},
+        "endpoint_response_count": {"type": "integer", "minimum": 0},
+        "http_status_counts": {
+          "type": "object",
+          "required": ["200", "404"],
+          "additionalProperties": false,
+          "properties": {
+            "200": {"type": "integer", "minimum": 0},
+            "404": {"type": "integer", "minimum": 0}
+          }
+        },
+        "every_listing_captured": {"const": true},
+        "every_listed_record_retained": {"const": true},
+        "every_configured_endpoint_captured": {"const": true},
+        "deduplicated_before_accounting": {"const": false}
+      }
+    },
+    "bodyBinding": {
+      "type": "object",
+      "required": ["file", "byte_length", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "byte_length": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "request_id", "request_role", "relative_url", "requested_url",
+        "effective_url", "http_status", "listing_relative_path",
+        "auxiliary_relative_path", "source_locator", "endpoint_suffix", "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^ghy-request-sha256:[0-9a-f]{64}$"
+        },
+        "request_role": {
+          "enum": ["listing", "source_auxiliary", "record_endpoint"]
+        },
+        "relative_url": {"type": "string", "minLength": 1},
+        "requested_url": {"type": "string", "format": "uri"},
+        "effective_url": {"type": "string", "format": "uri"},
+        "http_status": {"enum": [200, 404]},
+        "listing_relative_path": {
+          "type": ["string", "null"]
+        },
+        "auxiliary_relative_path": {
+          "type": ["string", "null"]
+        },
+        "source_locator": {"type": ["string", "null"]},
+        "endpoint_suffix": {
+          "type": ["string", "null"],
+          "enum": [".html", ".m", ".std", null]
+        },
+        "body": {"$ref": "#/$defs/bodyBinding"}
+      }
+    },
+    "listing": {
+      "type": "object",
+      "required": ["relative_path", "request_id", "listed_record_locators"],
+      "additionalProperties": false,
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "request_id": {"type": "string", "minLength": 1},
+        "listed_record_locators": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["source_locator", "listing_relative_paths", "endpoint_request_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "source_locator": {"type": "string", "minLength": 1},
+        "listing_relative_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "endpoint_request_ids": {
+          "type": "object",
+          "required": [".html", ".m", ".std"],
+          "additionalProperties": false,
+          "properties": {
+            ".html": {"type": "string", "minLength": 1},
+            ".m": {"type": "string", "minLength": 1},
+            ".std": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

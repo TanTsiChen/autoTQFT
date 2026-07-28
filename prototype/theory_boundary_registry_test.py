@@ -72,6 +72,8 @@ CRITICAL_ENTRIES = {
     "fusion_multiplicity_release_window": "scientific_window",
     "symmetry_family_parameter_windows": "scientific_window",
     "kac_external_capture_window": "scientific_window",
+    "ghy_online_listing_universe_query": "scientific_window",
+    "ghy_online_capture_transport_controls": "operational_stop",
     "named_family_and_novelty_catalogue_scope": "diagnostic_scope",
     "multiplicity_free_production_boundary": "capability_boundary",
     "matrix_multiplicity_stack_boundary": "capability_boundary",

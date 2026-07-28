@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "category-l0-release@v1",
+  "title": "Category-coordinate finite based-ring window manifest and release evidence",
+  "oneOf": [
+    {"$ref": "#/$defs/manifest"},
+    {"$ref": "#/$defs/release"}
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "portable_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\)(?!.*\/$)[^\\u0000]+$"
+    },
+    "binding": {
+      "type": "object",
+      "required": ["file", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"$ref": "#/$defs/portable_path"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "coordinate_system": {
+      "type": "object",
+      "required": [
+        "categorical_rank_points",
+        "fusion_multiplicity_window_max",
+        "fusion_coefficient_domain",
+        "object_level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "categorical_rank_points": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "fusion_multiplicity_window_max": {"const": 1},
+        "fusion_coefficient_domain": {"const": "integers_0_through_window_max"},
+        "object_level": {"const": "based_ring"}
+      }
+    },
+    "claim_boundaries": {
+      "type": "object",
+      "required": [
+        "all_based_rings_at_listed_coordinates_claimed",
+        "all_categorifications_claimed",
+        "unlisted_ranks_claimed",
+        "fusion_multiplicity_above_window_claimed",
+        "largest_listed_rank_is_capability_boundary",
+        "fusion_multiplicity_window_is_permanent_boundary",
+        "absolute_category_census_claimed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "all_based_rings_at_listed_coordinates_claimed": {"const": true},
+        "all_categorifications_claimed": {"const": false},
+        "unlisted_ranks_claimed": {"const": false},
+        "fusion_multiplicity_above_window_claimed": {"const": false},
+        "largest_listed_rank_is_capability_boundary": {"const": false},
+        "fusion_multiplicity_window_is_permanent_boundary": {"const": false},
+        "absolute_category_census_claimed": {"const": false}
+      }
+    },
+    "replay_contract": {
+      "type": "object",
+      "required": [
+        "immutable_subtree_artifacts_required",
+        "exact_prefix_cover_required",
+        "every_subtree_freshly_replayed",
+        "every_accepted_ring_exactly_rechecked",
+        "complete_stabilizer_quotient_required",
+        "clean_git_snapshot_required",
+        "external_source_input_used"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "immutable_subtree_artifacts_required": {"const": true},
+        "exact_prefix_cover_required": {"const": true},
+        "every_subtree_freshly_replayed": {"const": true},
+        "every_accepted_ring_exactly_rechecked": {"const": true},
+        "complete_stabilizer_quotient_required": {"const": true},
+        "clean_git_snapshot_required": {"const": true},
+        "external_source_input_used": {"const": false}
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "status",
+        "coordinate_system",
+        "search_profile",
+        "enumerator_ruleset",
+        "required_member_claim_grade",
+        "release_claim_grade",
+        "completeness_claim",
+        "scope_role",
+        "claim_boundaries",
+        "replay_contract"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "category-coordinate-window-manifest@v1"},
+        "id": {"type": "string", "minLength": 1},
+        "status": {"const": "released_finite_manifest"},
+        "coordinate_system": {"$ref": "#/$defs/coordinate_system"},
+        "search_profile": {"const": "multiplicity-free-based-rings@v1"},
+        "enumerator_ruleset": {"const": "enum-multfree@v1-duality-frobenius-associativity-stabilizer"},
+        "required_member_claim_grade": {"const": "REPLAYED_EXHAUSTION"},
+        "release_claim_grade": {"const": "REPLAYED_FINITE_WINDOW_EXHAUSTION"},
+        "completeness_claim": {"type": "string", "minLength": 1},
+        "scope_role": {"const": "released_finite_based_ring_window_not_permanent_category_boundary"},
+        "claim_boundaries": {"$ref": "#/$defs/claim_boundaries"},
+        "replay_contract": {"$ref": "#/$defs/replay_contract"}
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": [
+        "categorical_rank",
+        "campaign_directory",
+        "plan",
+        "index",
+        "replay",
+        "plan_id",
+        "plan_sha256",
+        "replayed_subtrees",
+        "accepted_ring_count",
+        "accepted_ring_list_sha256",
+        "based_ring_identity_list_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "categorical_rank": {"type": "integer", "minimum": 1},
+        "campaign_directory": {"$ref": "#/$defs/portable_path"},
+        "plan": {"$ref": "#/$defs/binding"},
+        "index": {"$ref": "#/$defs/binding"},
+        "replay": {"$ref": "#/$defs/binding"},
+        "plan_id": {"type": "string", "pattern": "^L0P-sha256-[0-9a-f]{64}$"},
+        "plan_sha256": {"$ref": "#/$defs/sha256"},
+        "replayed_subtrees": {"type": "integer", "minimum": 1},
+        "accepted_ring_count": {"type": "integer", "minimum": 1},
+        "accepted_ring_list_sha256": {"$ref": "#/$defs/sha256"},
+        "based_ring_identity_list_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "release_checks": {
+      "type": "object",
+      "required": [
+        "manifest_scope_exact",
+        "all_rank_points_present_once",
+        "one_clean_code_snapshot",
+        "all_member_plans_and_indices_bound",
+        "all_subtree_covers_freshly_replayed",
+        "all_member_replay_bytes_reproduced",
+        "all_accepted_rings_independently_rechecked",
+        "all_based_ring_identities_collision_safe",
+        "external_source_firewall_closed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "manifest_scope_exact": {"const": true},
+        "all_rank_points_present_once": {"const": true},
+        "one_clean_code_snapshot": {"const": true},
+        "all_member_plans_and_indices_bound": {"const": true},
+        "all_subtree_covers_freshly_replayed": {"const": true},
+        "all_member_replay_bytes_reproduced": {"const": true},
+        "all_accepted_rings_independently_rechecked": {"const": true},
+        "all_based_ring_identities_collision_safe": {"const": true},
+        "external_source_firewall_closed": {"const": true}
+      }
+    },
+    "producer_runtime": {
+      "type": "object",
+      "required": ["julia_version", "julia_project_manifest_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "julia_version": {"type": "string", "minLength": 1},
+        "julia_project_manifest_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "release": {
+      "type": "object",
+      "required": [
+        "schema",
+        "manifest",
+        "manifest_sha256",
+        "code_snapshot",
+        "implementation_sources_sha256",
+        "producer_runtime",
+        "members",
+        "total_accepted_based_ring_count",
+        "window_ring_set_sha256",
+        "checks",
+        "scientific_exhaustion_claim",
+        "claim_grade"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "category-coordinate-window-release@v1"},
+        "manifest": {"$ref": "#/$defs/manifest"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "code_snapshot": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "implementation_sources_sha256": {"$ref": "#/$defs/sha256"},
+        "producer_runtime": {"$ref": "#/$defs/producer_runtime"},
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/member"}
+        },
+        "total_accepted_based_ring_count": {"type": "integer", "minimum": 1},
+        "window_ring_set_sha256": {"$ref": "#/$defs/sha256"},
+        "checks": {"$ref": "#/$defs/release_checks"},
+        "scientific_exhaustion_claim": {"const": true},
+        "claim_grade": {"const": "REPLAYED_FINITE_WINDOW_EXHAUSTION"}
+      }
+    }
+  }
+}

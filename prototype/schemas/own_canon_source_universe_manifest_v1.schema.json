@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "own-canon-source-universe-manifest@v1",
+  "type": "object",
+  "required": [
+    "schema", "id", "source_id", "snapshot_membership",
+    "record_channels", "scientific_policy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "own-canon-source-universe-manifest@v1"},
+    "id": {"const": "autotqft-pre-genesis-own-reference-universe-v1"},
+    "source_id": {"const": "own_canon"},
+    "snapshot_membership": {
+      "const": {
+        "object_tree": "kb/objects",
+        "support_files": [
+          "kb/events.jsonl",
+          "kb/registry/profiles.json",
+          "kb/validity_events.jsonl"
+        ],
+        "validity_evidence_files": "all evidence paths named by every validated append-only validity event",
+        "snapshot_identity": "autotqft-own-reference-snapshot@v1"
+      }
+    },
+    "record_channels": {
+      "const": {
+        "category_assertions": {
+          "membership": "every KB object whose classification type is neither no_categorification, INPUT_INCOMPLETE, nor UNSUPPORTED",
+          "record_kind": "categorification_record"
+        },
+        "nonterminal_assertions": {
+          "membership": "every KB object whose classification type is INPUT_INCOMPLETE or UNSUPPORTED",
+          "record_kind": "source_metadata_record"
+        },
+        "positive_validity_witnesses": {
+          "membership": "every PROVED evidence row of an INVALIDATED no_categorification validity event",
+          "record_kind": "categorification_record"
+        },
+        "negative_assertions": {
+          "membership": "every KB object whose classification type is no_categorification",
+          "record_semantics": "source item only; a negative assertion is not a known-category comparison record"
+        }
+      }
+    },
+    "scientific_policy": {
+      "const": {
+        "release_scope": "pre_genesis_novelty_reference_only_not_product_canon",
+        "preserve_source_membership_before_entity_resolution": true,
+        "deduplicate_before_accounting": false,
+        "debug_phase_assertion_is_product_admission": false,
+        "exact_comparison_basis": "integer fusion tensors and ranks only",
+        "legacy_finite_root_selector_is_promoted_to_spec_v3": false,
+        "source_correctness_or_category_validity_granted_by_inventory": false,
+        "successor_clean_product_snapshot_required_at_genesis": true,
+        "rank_or_multiplicity_bound": null
+      }
+    }
+  }
+}

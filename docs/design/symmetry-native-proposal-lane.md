@@ -1,9 +1,11 @@
 # Symmetry-native structured proposals and realization seeds
 
-**Status:** architecture draft with a proposal-only exact `A1` S0 vertical
-slice. The two-coordinate/non-replacement boundary is fixed by the project
-lead; the first released family manifest, complete `A1` `F/R`, and the generic
-quantum-group constructor remain open rule-evolution decisions.
+**Status:** architecture plus a proposal-only exact `A1` S0 slice and the first
+finite exact `A1` S1 family manifest. The listed S1 levels have complete
+materialized `N/F/R` and independent formula plus pentagon/hexagon replay. The
+two-coordinate/non-replacement boundary is fixed by the project lead; clean
+product integration, scalable identity at higher levels, broader root data,
+closure operations, and the generic quantum-group constructor remain open.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
 typed realization seeds that they may supply to Track R. This document does not
@@ -210,8 +212,8 @@ not a generic high-rank Groebner solve:
 - recoupling/quantum `6j` data in a declared gauge;
 - the ribbon or universal-`R` structure in the same conventions;
 - exact basis-change laws for multiplicity;
-- complete pentagon, hexagon, rigidity, refinement, and compatible-unitarity
-  replay; and
+- complete pentagon, both hexagons, rigidity, and every refinement selected by
+  the declared profile; compatible unitarity remains a separate claim; and
 - exact merging under the ordinary joint equivalence convention.
 
 `A1` is the correct pilot because exact `q`-`6j` and `R` formulae exercise the
@@ -219,6 +221,58 @@ entire route while remaining multiplicity-free. Higher Lie types are not a
 mechanical parameter substitution: multiplicity spaces, basis conventions,
 root-of-unity semisimplification, and coefficient fields are first-class
 design problems.
+
+The first released finite S1 manifest covers exactly levels `{1,2,3,4}` of the
+simply connected, positive-chiral `A1` family. Labels are doubled spins
+`0,...,k`; the selected exact root is
+`zeta = exp(2 pi i/(8(k+2)))`, with `q = zeta^4`. The primary constructor uses
+the positive-triangle-square-root quantum Racah gauge
+
+```text
+[F^{abc}_d]_{e,f} = (-1)^((a+b+c+d)/2)
+                     sqrt([e+1][f+1]) {a b e; c d f}_q
+R^{ab}_c = (-1)^((a+b-c)/2)
+           zeta^(c(c+2)-a(a+2)-b(b+2)).
+```
+
+It enumerates channels from the exact fusion rule rather than scanning an
+ambient six-index box, retains every allowed compact nonunit `F/R` key, and
+materializes every exact coefficient in `spec@v3`. The derived
+`qfactorial_index_max = 2k+1` is the complete support required by the Racah
+formula at fixed `k`, not a search truncation: numerator factors may contain
+the exact root-of-unity zero `[k+2]`, while every denominator is mechanically
+proved nonzero before division.
+
+The primary materializer does not import the verifier. A separate Julia/Nemo
+implementation does not import the primary constructor, reconstructs
+q-integers through the quotient formula, rebuilds every `q`-`6j`, compares
+every exact `N/F/R` value and key universe, checks the twist/monodromy
+relations, and then invokes the general fusion, braided, and modular
+classifiers. All four listed members pass the exact pentagon, both exact
+hexagons, rigidity/invertibility checks, and the `MTC_pseudounitary`
+classification cross-check. Their `(N,F,R)` nonzero-row/key counts are
+respectively `(4,1,1)`, `(10,14,5)`, `(20,71,13)`, and `(35,238,26)`. This does
+not claim a separately reconstructed compatible-unitary structure or a
+microscopic realization.
+
+The manifest declares no unlisted level, other global form, other root datum,
+or category-rank census. A level-5 primary-construction regression exercises
+more `F` keys than the released window and proves that level 4 is not a coded
+cap; it does not add level 5 to the manifest or grant it release authority.
+The implementation is in `prototype/jl/src/A1WZW.jl`,
+`prototype/jl/symmetry_a1_s1_generate.jl`,
+`prototype/jl/symmetry_a1_s1_replay.jl`, and
+`prototype/symmetry_a1_s1.py`; its manifest and schema are
+`prototype/campaigns/symmetry_a1_s1_release_v1.json` and
+`prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json`.
+
+This closes the category-producing S1 vertical slice only inside that released
+finite manifest. A clean checkpoint, merge against the real released L0
+window, and family-cover integration remain. Before high-level A1 expansion,
+the factorial generic based-ring relabeling minimum must be replaced by a
+lossless scalable identity procedure. Broader root data and construction
+operations are separate versioned family claims, not consequences of this
+manifest and not automatic Stage-I blockers.
 
 ### S2 — closure operations
 
@@ -342,25 +396,27 @@ constraints while retaining exact lineage.
 
 ## 8. Release sequence and falsifiers
 
-1. Review and freeze schemas for the family manifest, structured candidate,
-   construction certificate, typed origin, and realization seed. The
-   proposal-only S0 schema and external-source firewall now supply local
-   evidence; no product rule has been released.
-2. Complete the `A1` pilot over a versioned finite level manifest. Exact S0
-   `N/S/theta` and anomaly data exist for levels 1--4. Next produce exact
-   `q`-`6j` `F/R`, replay every pentagon and hexagon independently, register
-   only that complete S1 validator, and merge through the normal spine.
-   Generate only correctly scoped LW/WW and coupled-wire seed records.
-3. Generalize exact `N/S/T` to all simple root data and replay a frozen internal
-   manifest. Only after production artifacts are frozen, compare one by one
-   with the pinned Kac source/derived artifacts. Include high-multiplicity
-   controls such as `(E8)_5`; a disagreement first indicts our implementation.
-4. Extend full `F/R` construction to higher-rank Lie types, first through
-   multiplicity-free controls and then through the released multiplicity
-   contract and `equivalence@v2`.
-5. Add closure operations one at a time, each with positive controls,
-   deliberately invalid controls, exact construction/replay certificates, and
-   cross-path equivalence tests.
+1. Preserve the proposal-only S0 schema and freeze the S1 family-manifest,
+   structured-candidate, exact-origin, and construction-replay contracts in a
+   clean checkpoint. The levels-1--4 S1 implementation and external-source
+   firewall now supply local evidence; product-spine integration remains open.
+2. Merge each released A1 S1 member through the normal spine and require the
+   matching category-coordinate edge when the member lies inside the released
+   L0 window. Generate realization seeds only under their separately reviewed,
+   correctly scoped contracts.
+3. Expand exact `N/S/T` or full `F/R` to additional root data only through an
+   explicit versioned family manifest selected by the frozen external union or
+   a chosen discovery claim. Freeze production artifacts before any one-by-one
+   comparison with Kac. A disagreement first indicts our implementation.
+   Exhausting all simple root data is successor family-census work, not an
+   implicit Stage-I requirement.
+4. When a selected manifest reaches higher-rank Lie types, start with exact
+   multiplicity-free controls and then use the released multiplicity contract
+   and `equivalence@v2`; unsupported cases remain unresolved.
+5. Add a closure operation only when its versioned claim is selected, with
+   positive controls, deliberately invalid controls, exact construction/replay
+   certificates, and cross-path equivalence tests. Retain unselected operations
+   as successor work rather than expanding Stage-I without a claim consumer.
 6. At the clean-room restart, run L0 and every released symmetry manifest
    independently, merge only by exact equivalence, then perform external
    validation. Structured scheduling must remain independent of external rows.
@@ -380,20 +436,18 @@ Release is blocked if any of the following occurs:
   phase; or
 - a missing constructor result becomes a negative scientific claim.
 
-## 9. Open rule-evolution questions
+## 9. Remaining rule-evolution questions
 
 The following must close before implementation is called production-ready:
 
-1. scientific review and release disposition for the proposal `A1` S0
-   manifest and `Q(zeta_(8(k+2)))` coefficient convention, followed by a
-   versioned expansion policy that never treats levels 1--4 as permanent;
-2. whether a future total algorithmic `F/R` presentation may be a canonical
+1. whether a future total algorithmic `F/R` presentation may be a canonical
    product representation, or whether every release must also materialize the
-   full table (the current default is full replay/materialization);
-3. the generic quantum-group intertwiner and multiplicity-basis convention;
-4. the first closure operation after simple factors;
-5. which symmetry-to-lattice templates are admitted as typed seed generators;
-6. the independent replay and eventual Lean certificate boundary for each
-   construction theorem beyond the current Python/Julia S0 controls; and
-7. a lossless scalable based-ring canonical-labeling implementation that
+   full table (the current S1 manifest uses full replay/materialization);
+2. the generic quantum-group intertwiner and multiplicity-basis convention;
+3. the first closure operation after simple factors, if selected by a released
+   Stage-I claim rather than merely because it is scientifically interesting;
+4. which symmetry-to-lattice templates are admitted as typed seed generators;
+5. the independent replay and eventual Lean certificate boundary for each
+   construction theorem beyond the current Python/Julia A1 S0/S1 controls; and
+6. a lossless scalable based-ring canonical-labeling implementation that
    reproduces the exact proposal identity without factorial enumeration.

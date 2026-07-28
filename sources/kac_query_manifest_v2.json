@@ -1,0 +1,3617 @@
+{
+ "admission_window": {
+  "kac_capability_boundary": false,
+  "max_primaries": 15,
+  "purpose": "full_S_and_Fusion_source_capture_depth_for_this_validation_release",
+  "rationale": "Source membership includes every explicit point. The primary count only selects full-data versus metadata capture and is not a Kac, family, rank, level, or product boundary.",
+  "source_membership_boundary": false
+ },
+ "artifact_layer_contract": {
+  "external_source_capture": "Only fields and raw tokens actually returned by the pinned Kac program; absent fields remain absent.",
+  "product_database": "Union-blind autoTQFT output; no Kac bytes, source tags, or answer-key scheduling.",
+  "validation_derived": "autoTQFT exactification, reconstructed missing topological data, and theorem checks linked to immutable Kac source-record IDs."
+ },
+ "capability_boundary": false,
+ "deferred_capabilities": [
+  "GHY km locators that are not single-factor affine WZW coordinates",
+  "cosets",
+  "higher Lie-rank and level windows selected from exact external-family mappings",
+  "minimal models",
+  "semisimple tensor products",
+  "simple-current invariants and extensions"
+ ],
+ "id": "kac-single-factor-wzw-baseline-plus-ghy-v2",
+ "query_family": "single_factor_affine_wzw",
+ "query_points": [
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 1,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 9,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 10,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 11,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 12,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 13,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 14,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 15,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 16,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 17,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 18,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 19,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 20,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 21,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 22,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 23,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 24,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 25,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 26,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 27,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 28,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 29,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 30,
+   "lie_rank": 1,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 9,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 10,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 9,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 10,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 9,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 10,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 6,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 7,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 8,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 4,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 5,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 3,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 1,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "A",
+   "level": 2,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 6,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 7,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 8,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 9,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 10,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 6,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 7,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 8,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 9,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 10,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 6,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 7,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 8,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 9,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 10,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 4,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 5,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 3,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 1,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "B",
+   "level": 2,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 6,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 7,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 8,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 6,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 7,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 8,
+   "lie_rank": 3,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 9,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 10,
+   "lie_rank": 3,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 6,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 7,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 8,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 10,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 5,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 4,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 5,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 3,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 1,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "C",
+   "level": 2,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 6,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 7,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 8,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 9,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 10,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 6,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 7,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 8,
+   "lie_rank": 5,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 6,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 7,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 8,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 4,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 5,
+   "lie_rank": 9,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 10,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 11,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 12,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 13,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 3,
+   "lie_rank": 14,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 15,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 16,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 17,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 18,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 19,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 20,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 21,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 22,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 23,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 1,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "D",
+   "level": 2,
+   "lie_rank": 24,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 1,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 2,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 3,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 4,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 5,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 6,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 7,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 8,
+   "lie_rank": 6,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 1,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 2,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 3,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 4,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 5,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 6,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 7,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 8,
+   "lie_rank": 7,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 1,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 2,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 3,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 4,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 5,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 6,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 7,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "E",
+   "level": 8,
+   "lie_rank": 8,
+   "selection_sources": [
+    "baseline_v1"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 1,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 2,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 3,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 4,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 5,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 6,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 7,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 8,
+   "lie_rank": 4,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 9,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "F",
+   "level": 10,
+   "lie_rank": 4,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 1,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 2,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 3,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 4,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 5,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 6,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 7,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 8,
+   "lie_rank": 2,
+   "selection_sources": [
+    "baseline_v1",
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 9,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  },
+  {
+   "algebra_type": "G",
+   "level": 10,
+   "lie_rank": 2,
+   "selection_sources": [
+    "ghy_listing_universe"
+   ]
+  }
+ ],
+ "retain_every_query_point": true,
+ "schema": "kac-query-manifest@v2",
+ "scope_statement": "This finite validation query is the exact union of the v1 baseline and every mechanically parsed single-factor WZW coordinate in the frozen GHY listing universe. It is neither a permanent boundary nor an absolute WZW catalogue.",
+ "selection_provenance": {
+  "baseline": {
+   "file": "sources/kac_query_manifest_v1.json",
+   "id": "kac-single-factor-wzw-baseline-v1",
+   "schema": "kac-query-manifest@v1",
+   "sha256": "31269303f7d81005475bc43778c97037e7b6ea37681c722e5d421e36ac725c1d"
+  },
+  "ghy_listing_universe": {
+   "capture_id": "ghy-online-capture-sha256:e5b8bd553dc2c3db59a9754c81e6b8ab4a940dceaa52b25b2948ea8b39fb8069",
+   "locator_projection": "^km([ABCDEFG])(\\d+)_(\\d+)$",
+   "source_tree_sha256": "788c8744b1b71ae13e50dc1af393797e9fe3e416493b5c4de01aafd2e4e3faca",
+   "source_universe_definition_id": "gannon-hoehn-online-listing-universe-v1",
+   "source_universe_id": "source-local-universe-sha256:2a653f34777ca27a43bc2b4807e481acea4511095bcdddb0213a63204730e5c3"
+  },
+  "ghy_unmapped_km_source_locators": [
+   "kmA2_3.3fieldsx"
+  ],
+  "union_summary": {
+   "baseline_query_point_count": 168,
+   "ghy_single_factor_query_point_count": 394,
+   "overlap_query_point_count": 136,
+   "union_query_point_count": 426
+  }
+ },
+ "source_capture_policy": {
+  "full_data_fields": [
+   "header",
+   "display",
+   "central_charge",
+   "s_matrix",
+   "fusion"
+  ],
+  "metadata_fields": [
+   "header",
+   "display",
+   "central_charge"
+  ],
+  "missing_field_state": "SOURCE_FIELD_ABSENT",
+  "no_backfill": true,
+  "unrequested_field_state": "SOURCE_NOT_REQUESTED"
+ },
+ "source_database": "Kac",
+ "source_kind": "local_external_database_generated_from_official_program"
+}

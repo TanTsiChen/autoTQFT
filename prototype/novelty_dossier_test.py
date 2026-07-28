@@ -459,6 +459,37 @@ def main():
             for source_id in NOVELTY._SOURCE_IDS
         }
         literature_file = _literature(root, distinct_file)
+
+        # Source-local completeness is not the same proposition as the later
+        # cross-source union/entity-resolution closure.  The committed source
+        # registry intentionally reports the latter incomplete; a registered
+        # source-specific replay must still be allowed to close its own
+        # universe after the pinned snapshot binding has been checked.
+        anyonwiki_inventory = json.load(open(os.path.join(
+            root, inventory_files["anyonwiki"])))
+        source_registry = json.load(open(os.path.join(
+            REPO, "sources", "manifest.json")))
+        assert source_registry["external_union_inventory_status"].startswith(
+            "INCOMPLETE:")
+        registered = NOVELTY._INVENTORY_VALIDATOR_REGISTRY["anyonwiki"]
+        old_universe_replayer = registered["universe_replayer"]
+        try:
+            registered["universe_replayer"] = (
+                lambda inventory, registry, *, root, repo: True)
+            validation = NOVELTY._inventory_validation(
+                "anyonwiki",
+                {
+                    "source_id": "anyonwiki",
+                    "state": "BOUND",
+                },
+                anyonwiki_inventory,
+                source_registry,
+                root=root,
+                repo=REPO)
+        finally:
+            registered["universe_replayer"] = old_universe_replayer
+        assert validation["universe_status"] == "REPLAYED_COMPLETE"
+
         all_item_keys = {
             (source_id, source_id + ":record:1")
             for source_id in NOVELTY._SOURCE_IDS

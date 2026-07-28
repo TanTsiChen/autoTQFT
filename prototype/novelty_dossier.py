@@ -60,10 +60,14 @@ _CLAIM_LIMITS = {
 # Universe completeness and record-to-presentation authenticity are separate
 # source-specific propositions.  A manifest's declarations and arbitrary
 # replay bytes prove neither.  v1 intentionally registers no replayer because
-# the external inventories remain incomplete and no own-canon or literature
-# counterpart has been released.  A future mapping replayer may authenticate
-# one row without claiming complete enumeration; that is enough for a
-# monotone known-match result but never for an all-distinct novelty closure.
+# its inventory schema requires local full ``spec@v3`` presentations and
+# cannot faithfully consume the released typed source-local universes.  The
+# own-canon, AnyonWiki, finite-Kac, and GHY universe implementations therefore
+# remain outside this registry until a successor adapter preserves their exact
+# invariant-only and nonterminal states; the literature counterpart is also
+# still open.  A future mapping replayer may authenticate one row without
+# claiming complete enumeration; that is enough for a monotone known-match
+# result but never for an all-distinct novelty closure.
 _INVENTORY_VALIDATOR_REGISTRY = {
     source_id: {
         "universe_validator_id": (
@@ -539,15 +543,13 @@ def _inventory_validation(
 
     universe_status = "UNAVAILABLE"
     universe_reason = None
-    if (
-            source_id in _EXTERNAL_IDS and
-            not str(source_registry.get(
-                "external_union_inventory_status", "")).startswith(
-                "COMPLETE:")):
-        universe_reason = (
-            "the repository source registry declares external inventories "
-            "incomplete")
-    elif registered["universe_replayer"] is None:
+    # Source-local universe completeness and cross-source union/entity
+    # resolution are different propositions.  The source registry deliberately
+    # keeps the latter incomplete until Track-T genesis; it must therefore not
+    # veto a released source-specific inventory replay.  Snapshot identity is
+    # checked separately by _validate_source_snapshot, and the registered
+    # replayer alone owns the source-local completeness decision.
+    if registered["universe_replayer"] is None:
         universe_reason = (
             "no complete external source-universe replayer is released"
             if source_id in _EXTERNAL_IDS else

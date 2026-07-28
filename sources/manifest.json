@@ -10,7 +10,7 @@
   "tree_identity": "SHA-256 over records sorted by (NFC-normalized POSIX-relative path, type). A directory record is ASCII D, NUL, UTF-8(path), LF. A file record is ASCII F, NUL, UTF-8(path), NUL, lowercase ASCII file-SHA-256, LF. Final LF is included, so empty directories are identified. Absolute paths, mtimes, permissions and host metadata are excluded; symbolic links and special files are rejected. Each tree source names its own stable tree_root_contract; paths are never relative to the autoTQFT repository",
   "tree_identity_algorithm": "autotqft-tree-sha256-nul@v1"
  },
- "external_union_inventory_status": "INCOMPLETE: source-local inventories, online authenticity records, and exact entity resolution must close separately",
+ "external_union_inventory_status": "INCOMPLETE: source-local universe enumeration is replayed, but GHY mapping/adjudication residuals, source correctness, exact cross-source entity resolution, and blind-product comparison remain open",
  "local_snapshot_presence_complete": true,
  "role": "Hash-pinned snapshots for external validation only. The product database carries no external data; local paths are intentionally not persisted.",
  "schema": "sources-manifest@v3",
@@ -31,6 +31,17 @@
  },
  "sources": {
   "anyonwiki": {
+   "capture_implementation": {
+    "independent_source_universe_replayer": {
+     "path": "prototype/source_universe_anyonwiki_independent.py",
+     "sha256": "4f9073e36358b5802b635842b313b0fddbaf0c805a39ce492e631ef582f3a058"
+    },
+    "role": "Independent implementations replay the public list, data-tree, per-record archive, and aggregate-archive occurrence channels without pre-resolution deduplication.",
+    "source_universe_replayer": {
+     "path": "prototype/source_universe_anyonwiki.py",
+     "sha256": "3ccdff6cfcf767db2c7ca6d5614c9376557e6a4136495d4a2d28ee323b37c769"
+    }
+   },
    "env": "ANYONWIKI_DIR",
    "file_suffix_counts": {
     ".csv": 1253,
@@ -41,7 +52,85 @@
    "kind": "online external database; local git snapshot",
    "n_fusion_ring_directories": 353,
    "n_hashed_files": 5038,
-   "note": "The content hash covers every regular file below data, including packaged copies. This local pin does not by itself certify online identity.",
+   "note": "The public-membership snapshot binds every regular file below data plus both public record-list pages. The data-tree hash remains separately exposed for compatibility. Expanded/individual and aggregate category occurrences remain distinct until exact entity resolution.",
+   "online_authentication": {
+    "authentication_terminal_for_frozen_snapshot": true,
+    "claim_scope": "The frozen local commit exactly matched the official online main and HEAD refs at the recorded observation time; this is not a timeless claim about later remote state.",
+    "exact_oid_match": true,
+    "local_snapshot_head_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "method": "git-ls-remote-symref-over-https",
+    "observed_at_utc": "2026-07-28T06:44:57Z",
+    "path": "sources/anyonwiki_online_authentication_v1.json",
+    "remote_head_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "remote_head_symref": "refs/heads/main",
+    "remote_main_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+    "schema": "anyonwiki-online-authentication@v1",
+    "sha256": "eaad1d0aa730b8825efba6eb595169e7ea9ebf1df9a08295e250a44a9af1a029"
+   },
+   "public_membership_snapshot": {
+    "components": {
+     "data_tree": {
+      "file_suffix_counts": {
+       ".csv": 1253,
+       ".txt": 2795,
+       ".zip": 990
+      },
+      "n_files": 5038,
+      "root": "data",
+      "tree_sha256": "ef0313c722ea5db0d7224f3aaf8ca5d9a2d128731105947ed856b1aca0c32ded"
+     },
+     "git_head": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+     "identity_algorithm": "anyonwiki-public-membership-snapshot@v1",
+     "membership_files": [
+      {
+       "byte_length": 485508,
+       "path": "pages/Lists/losmffc.md",
+       "sha256": "a140e137b2ac9b2cd6c4efd80bef36a6d7afc83015b58cc03a2bea76210bca4a"
+      },
+      {
+       "byte_length": 83163,
+       "path": "pages/Lists/losmffr.md",
+       "sha256": "d3dfb3c94b8f910a3181c60a5ec76576896407fab85c61e88838377f5355bcb7"
+      }
+     ]
+    },
+    "identity": "anyonwiki-public-membership-snapshot@v1",
+    "sha256": "090a177f21a6ac6381523ded197e8fdf45dac6ef15c1028b64a848eae9b73fdf"
+   },
+   "source_universe_contract": {
+    "id": "anyonwiki-public-record-universe-v1",
+    "path": "sources/anyonwiki_universe_manifest_v1.json",
+    "schema": "anyonwiki-source-universe-manifest@v1",
+    "sha256": "e7bcb202a3a74057316c7e50a6808590f59c49bd588bf716e529401279b0413e"
+   },
+   "source_universe_replay": {
+    "aggregate_categorification_record_count": 993,
+    "aggregate_only_categorification_locator_count": 270,
+    "authority": "replayed_public_membership_and_exact_N_mapping_no_equivalence_no_external_error_no_product_authority",
+    "based_ring_record_count": 353,
+    "categorification_occurrence_namespaces_deduplicated": false,
+    "finite_decimal_topological_data_promoted_to_source_exact": false,
+    "independent_replay_complete": true,
+    "listed_categorification_record_count": 989,
+    "listed_only_categorification_locator_count": 266,
+    "mapping_closure_terminal": true,
+    "mapping_profile": "exact_rank_and_integer_fusion_tensor_only",
+    "modular_data_record_count": 410,
+    "schema": "source-local-universe@v1",
+    "shared_categorification_locator_count": 723,
+    "source_correctness_adjudication_complete": false,
+    "source_item_count": 5040,
+    "source_record_count": 2745,
+    "universe_definition_id": "anyonwiki-public-record-universe-v1",
+    "universe_enumeration_complete": true,
+    "universe_id": "source-local-universe-sha256:836914ee65282e988deb9fc7c90ea3febcfecdf2a623f3b0a074ac17d9adc8aa",
+    "unresolved_source_record_count": 0,
+    "validation_derived_file_suffix_counts": {
+     ".json": 2746
+    },
+    "validation_derived_n_files": 2746,
+    "validation_derived_tree_sha256": "089996c77bc71f6277bdbf65a3097f12807715bb29dc4e5ba1aadea6d29197cd"
+   },
    "tree_root_contract": {
     "id": "anyonwiki-data-root@v1",
     "resolution": "Resolve ANYONWIKI_DIR as either the checkout root or a parent containing anyonwiki.github.io, then hash exactly the resolved external AnyonWiki checkout's own data directory; no autoTQFT-repo data directory is involved."
@@ -50,22 +139,80 @@
    "url": "https://github.com/anyonwiki/anyonwiki.github.io"
   },
   "gannon_hoehn": {
+   "capture_implementation": {
+    "capture": {
+     "path": "prototype/ghy_online_capture.py",
+     "sha256": "94954c873a2ab1548f679918eb2987889295a6cfabc1e9dad849ea4ab6e78720"
+    },
+    "independent_source_universe_replayer": {
+     "path": "prototype/source_universe_ghy_independent.py",
+     "sha256": "5c21d59528656570617509d6fa55f9b64a8c70776b4e0544388e8ac7ac8bfc3e"
+    },
+    "role": "Repository implementations that capture every listing-defined endpoint and independently replay its typed source-local universe and exact mappings.",
+    "source_universe_replayer": {
+     "path": "prototype/source_universe_ghy_online.py",
+     "sha256": "b19b400c26684e08a48b426ec9d36d144d66d726ad912a5b4cc59738c86c25dc"
+    }
+   },
    "env": "GANNONHOEHN_DIR",
    "file_suffix_counts": {
-    ".html": 482,
-    ".log": 1,
-    ".m": 477,
-    ".std": 476,
-    ".txt": 1
+    ".body": 2037,
+    ".json": 1
    },
-   "kind": "online external database; local file snapshot",
-   "n_files": 1437,
-   "note": "Every regular local mirror file is hashed, including miss logs. Online link and byte reconciliation remains a separate incomplete obligation; km* rows share a generation mode with Kac.",
+   "kind": "online external database; versioned exact HTTPS response capture of its official listing-defined universe",
+   "n_files": 2038,
+   "note": "Every official listing assertion and every configured record endpoint response, including HTTP 404 bodies, is retained and hashed. Missing or inconsistent source fields remain source states and are never repaired. km* rows share a generation mode with Kac, which changes corroboration independence but not union membership.",
+   "online_capture_snapshot": {
+    "artifact_layer": "external_source_capture",
+    "capture_document_sha256": "d795f1a8c2cdbec3ab427221ab335c54d01f5756626ccad89ffb23ab0056ed18",
+    "capture_id": "ghy-online-capture-sha256:e5b8bd553dc2c3db59a9754c81e6b8ab4a940dceaa52b25b2948ea8b39fb8069",
+    "capture_interval": {
+     "completed_utc": "2026-07-28T05:58:12Z",
+     "started_utc": "2026-07-28T05:57:01Z"
+    },
+    "capture_terminal": true,
+    "http_status_counts": {
+     "200": 1974,
+     "404": 63
+    },
+    "n_listing_pages": 5,
+    "n_responses": 2037,
+    "n_source_records": 677,
+    "query_manifest": {
+     "byte_length": 970,
+     "file": "sources/ghy_online_query_manifest_v1.json",
+     "id": "gannon-hoehn-online-listing-universe-v1",
+     "schema": "ghy-online-query-manifest@v1",
+     "sha256": "917f75052f7494989b7869af60b9b4221fc673bcaa65211b96977fd004bbebb1"
+    },
+    "schema": "ghy-online-capture@v1"
+   },
+   "source_universe_replay": {
+    "authority": "replayed_inventory_and_mapping_state_no_equivalence_no_external_error_no_product_authority",
+    "field_absent_record_count": 21,
+    "independent_replay_complete": true,
+    "mapping_closure_terminal": false,
+    "parse_unresolved_record_count": 1,
+    "parsed_record_count": 655,
+    "schema": "source-local-universe@v1",
+    "source_correctness_adjudication_complete": false,
+    "source_item_count": 2038,
+    "source_record_count": 677,
+    "universe_definition_id": "gannon-hoehn-online-listing-universe-v1",
+    "universe_enumeration_complete": true,
+    "universe_id": "source-local-universe-sha256:9a61e03dd2eeb21de8658dee1cdb8b2940b2225931c12483f8a541012688cdad",
+    "unresolved_source_record_count": 22,
+    "validation_derived_file_suffix_counts": {
+     ".json": 656
+    },
+    "validation_derived_n_files": 656,
+    "validation_derived_tree_sha256": "0d68a61c0ca1a0e3ddde2826dac0054bb3d9c324da3c11f85d31bea9b343425f"
+   },
    "tree_root_contract": {
-    "id": "gannon-hoehn-snapshot-root@v1",
-    "resolution": "Hash exactly the directory named by GANNONHOEHN_DIR; the configured parent path itself does not enter identity."
+    "id": "gannon-hoehn-online-capture-root@v1",
+    "resolution": "Hash exactly the directory named by GANNONHOEHN_DIR after ghy-online-capture@v1 replay; the configured parent path itself does not enter identity."
    },
-   "tree_sha256": "94e8b7c17d98b387c5c962007122e403f2c9fd841a13719116912d07314e1066",
+   "tree_sha256": "788c8744b1b71ae13e50dc1af393797e9fe3e416493b5c4de01aafd2e4e3faca",
    "url": "https://www.math.ksu.edu/~gerald/voas/mtc/"
   },
   "kac": {
@@ -75,13 +222,21 @@
    "capture_implementation": {
     "backend": {
      "path": "prototype/kac_backend.py",
-     "sha256": "33f7c151d46f7ca8d5b7e995557c3b197db6229502c7b145e1d2cf15b13b819a"
+     "sha256": "f5405e399f289f14a57ea5af3569de17419877f086be190a0779b78c9596fb74"
     },
     "generator": {
      "path": "prototype/gen_kac_reference.py",
-     "sha256": "6bce3e1508e1ac98557adbc0fed8d1e90b8ef5684bd7e092891d030f6b81efca"
+     "sha256": "505c883807aced30d42d1348e35bc162b39d2a65f26f18ca96a1e7173df56907"
     },
-    "role": "Repository implementation used to execute, parse, normalize and retain the pinned Kac query capture."
+    "independent_source_universe_replayer": {
+     "path": "prototype/source_universe_kac_independent.py",
+     "sha256": "db789af8a5135de49c6acbf567cc4d6935b4d97776f39741781516e533662d94"
+    },
+    "role": "Repository implementation used to execute, parse, normalize and retain the pinned Kac query capture.",
+    "source_universe_replayer": {
+     "path": "prototype/source_universe_kac.py",
+     "sha256": "5cda928427d268fa8998bf0ac39573054fd9a4c05e4f4cde426d4adaa1605919"
+    }
    },
    "env": {
     "archive": "KAC_ARCHIVE",
@@ -98,30 +253,52 @@
    "note": "KAC_BIN must equal the pristine archive member. Runtime signing or quarantine changes occur only on an ephemeral copy. Generative replay requires a host or virtual environment capable of executing that exact member; a different-platform Kac binary is a distinct replay/source identity, never a replacement obtained by rebasing this hash. The finite query manifest is not Kac's capability boundary. Source capture, validation derivation and the blind product DB are non-interchangeable layers.",
    "pristine_binary_sha256": "e4478f22d066117d3a63ddbffc9f058b6990e41742b377cddd55c0b0dfe7924a",
    "query_manifest": {
-    "id": "kac-single-factor-wzw-baseline-v1",
-    "schema": "kac-query-manifest@v1",
-    "sha256": "31269303f7d81005475bc43778c97037e7b6ea37681c722e5d421e36ac725c1d"
+    "id": "kac-single-factor-wzw-baseline-plus-ghy-v2",
+    "schema": "kac-query-manifest@v2",
+    "sha256": "bcf41dad738b07cbda1fb475e6379c06bba26c48277964bfb4f5524d256f9bef"
    },
    "source_capture_snapshot": {
     "artifact_layer": "external_source_capture",
     "capture_terminal": true,
-    "document_sha256": "31855cdbd37b7a62b8c41958536ed6b8d3626eaf4486f5114d44c0dd49546f7c",
-    "n_query_points": 168,
-    "n_records": 168,
+    "document_sha256": "81413d41664006b0fc4b7e4509cb40a6b797fafd02508914b36925beec031401",
+    "n_query_points": 426,
+    "n_records": 426,
     "query_projection_complete": true,
     "schema": "KacSourceCapture@v1",
-    "sha256": "bfbc80a5b447e1155ac52ca753e7df2ecbc29b68d9f38a88c900c6c2c4c2ff3c"
+    "sha256": "d34b58489b31db98798ec56f20cc1182e7fefa786fff781a3b9d37d8f5499e14"
+   },
+   "source_universe_replay": {
+    "authority": "replayed_query_inventory_and_mapping_state_no_equivalence_no_external_error_no_product_authority",
+    "full_data_depth_is_kac_capability_boundary": false,
+    "full_fusion_record_count": 130,
+    "independent_replay_complete": true,
+    "mapping_closure_terminal": true,
+    "metadata_only_record_count": 296,
+    "parsed_record_count": 426,
+    "schema": "source-local-universe@v1",
+    "source_correctness_adjudication_complete": false,
+    "source_item_count": 1,
+    "source_record_count": 426,
+    "universe_definition_id": "kac-versioned-query-universe:kac-single-factor-wzw-baseline-plus-ghy-v2",
+    "universe_enumeration_complete": true,
+    "universe_id": "source-local-universe-sha256:416c847d7e4e374381aaea07bf541800ecbca0ef4b50ad8246711f38ae12a3a2",
+    "unresolved_source_record_count": 0,
+    "validation_derived_file_suffix_counts": {
+     ".json": 427
+    },
+    "validation_derived_n_files": 427,
+    "validation_derived_tree_sha256": "af286a60eb074c61e152702507ac55e7ab8be0fed3fd3c31bc9b63484344989c"
    },
    "url": "https://www.nikhef.nl/~t58/Kac8.zip",
    "validation_derived_snapshot": {
     "artifact_layer": "validation_derived",
     "exact_s_reconstruction_complete": false,
-    "n_derived_entries": 168,
+    "n_derived_entries": 426,
     "n_unresolved_source_records": 0,
     "product_database_input": false,
     "schema": "KacValidationDerived@v1",
-    "sha256": "c9a66b10cbcdeb9dca34d96d836766503c978a72a698f3cfba5b004f64b24934",
-    "source_document_sha256": "31855cdbd37b7a62b8c41958536ed6b8d3626eaf4486f5114d44c0dd49546f7c"
+    "sha256": "e5b877731fd4e6ed3a26ff9d5a9c3a51ce78c12067514af48b8df75bee7ab532",
+    "source_document_sha256": "81413d41664006b0fc4b7e4509cb40a6b797fafd02508914b36925beec031401"
    }
   }
  }

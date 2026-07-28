@@ -31,11 +31,13 @@ assumption) the thread grain is legal here, unlike the Singular-backed lanes.  E
 carries its own counters and prefix manifest, and output is sorted canonically (order independent
 of scheduling).
 
-CURRENT ASSURANCE BOUNDARY: ``enumerate_rings`` launches every subtree and returns only after all
-finish.  It has no budget input, durable per-subtree artifact, resume reader, or independent
-exhaustion replayer.  Its counters are therefore a deterministic complete-run record, not yet a
-partial-exhaustion certificate.  Those missing mechanisms are required before the rank-8/9
-campaign may claim durable partial or full exhaustion.
+CURRENT ASSURANCE BOUNDARY: ``enumerate_rings`` itself launches every subtree and returns only
+after all finish. Its counters remain only a deterministic in-memory complete-run record. The
+separate ``L0Exhaustion`` layer supplies immutable per-subtree artifacts, resumability, exact
+prefix-cover reconstruction, and fresh same-enumerator replay for explicitly released finite
+windows. That replay proves persistence and deterministic reproduction, not an independent
+second derivation of search-tree completeness; accepted rings are separately checked by the
+general based-ring verifier.
 """
 module Enumerate
 

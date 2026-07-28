@@ -1,0 +1,553 @@
+"""Release a finite category-coordinate L0 based-ring window.
+
+The static manifest declares the mathematical coordinates.  A release artifact
+binds one complete durable L0 campaign per listed rank.  Authority requires a
+fresh clean-snapshot Julia replay of every subtree and an independent Python
+based-ring plus collision-safe-identity replay of every accepted leaf.
+
+This is the category lane's first quantifier only.  It proves a complete list
+of based rings inside the declared rank-by-multiplicity window; it does not
+claim that every ring categorifies or enumerate any ring's F/R solutions.
+"""
+
+import argparse
+import functools
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+import jsonschema
+
+import canonical_identity as CI
+import kb_identity_v2 as K2
+import spine_origin as ORIGIN
+
+
+MANIFEST_SCHEMA = "category-coordinate-window-manifest@v1"
+RELEASE_SCHEMA = "category-coordinate-window-release@v1"
+SEARCH_PROFILE = "multiplicity-free-based-rings@v1"
+ENUMERATOR_RULESET = (
+    "enum-multfree@v1-duality-frobenius-associativity-stabilizer")
+MEMBER_GRADE = "REPLAYED_EXHAUSTION"
+RELEASE_GRADE = "REPLAYED_FINITE_WINDOW_EXHAUSTION"
+L0_PLAN_SCHEMA = "l0-exhaustion-plan@v1"
+L0_INDEX_SCHEMA = "l0-exhaustion-index@v1"
+L0_REPLAY_SCHEMA = "l0-exhaustion-replay@v1"
+
+# Inputs forbidden to a source-blind producer. The seven external-source
+# variables and the internal prior-product KB_DIR have distinct provenance,
+# but neither may affect proposal or construction.
+FORBIDDEN_BLIND_INPUT_ENVIRONMENT = {
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
+    "ANYONWIKI_DIR",
+    "GANNONHOEHN_DIR",
+    "KAC_ARCHIVE",
+    "KAC_BIN",
+    "KAC_SOURCE_CAPTURE",
+    "KAC_VALIDATION_DERIVED",
+    "KB_DIR",
+}
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_SCHEMA_PATH = os.path.join(
+    _HERE, "schemas", "category_l0_release_v1.schema.json")
+_L0_SCHEMA_PATH = os.path.join(
+    _HERE, "schemas", "l0_exhaustion_v1.schema.json")
+_DEFAULT_PROJECT = os.path.join(_HERE, "jl")
+_CAMPAIGN_SCRIPT = os.path.join(
+    _HERE, "jl", "l0_exhaustion_campaign.jl")
+_SAFE_PATH = re.compile(
+    r"^(?!/)(?!.*//)(?!.*(?:^|/)\.{1,2}(?:/|$))"
+    r"(?!.*\\)(?!.*\/$)[^\x00]+$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SNAPSHOT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+
+
+@functools.lru_cache(maxsize=1)
+def _validator():
+    with open(_SCHEMA_PATH, encoding="utf-8") as handle:
+        return jsonschema.Draft202012Validator(json.load(handle))
+
+
+@functools.lru_cache(maxsize=1)
+def _l0_validator():
+    with open(_L0_SCHEMA_PATH, encoding="utf-8") as handle:
+        return jsonschema.Draft202012Validator(json.load(handle))
+
+
+def _sha256(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _source_blind_environment(base=None):
+    environment = dict(os.environ if base is None else base)
+    for name in FORBIDDEN_BLIND_INPUT_ENVIRONMENT:
+        environment.pop(name, None)
+    return environment
+
+
+def _canonical_file(path, label):
+    try:
+        with open(path, "rb") as handle:
+            raw = handle.read()
+    except OSError as exc:
+        raise ValueError("%s is unavailable" % label) from exc
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError("%s is not strict exact JSON" % label) from exc
+    if CI.canonical_bytes(document) != raw:
+        raise ValueError("%s is not canonical exact JSON" % label)
+    return document, raw
+
+
+def _portable_path(root, relative):
+    if not isinstance(relative, str) or not _SAFE_PATH.fullmatch(relative):
+        raise ValueError("category L0 artifact path is not portable")
+    root = os.path.realpath(os.path.abspath(root))
+    path = os.path.realpath(os.path.join(root, *relative.split("/")))
+    if os.path.commonpath([root, path]) != root:
+        raise ValueError("category L0 artifact escapes its evidence root")
+    return path
+
+
+def _binding(relative, raw):
+    if not _SAFE_PATH.fullmatch(relative):
+        raise ValueError("category L0 artifact binding is not portable")
+    return {"file": relative, "sha256": _sha256(raw)}
+
+
+def validate_manifest(manifest):
+    try:
+        _validator().validate(manifest)
+    except jsonschema.ValidationError as exc:
+        raise ValueError("invalid category L0 window manifest") from exc
+    if manifest.get("schema") != MANIFEST_SCHEMA:
+        raise ValueError("document is not a category L0 window manifest")
+    ranks = manifest["coordinate_system"]["categorical_rank_points"]
+    if (
+            not ranks or
+            any(
+                not isinstance(rank, int) or isinstance(rank, bool)
+                for rank in ranks) or
+            ranks != list(range(1, max(ranks) + 1))):
+        raise ValueError(
+            "category L0 rank points must be the explicit contiguous window from one")
+    if (
+            manifest["search_profile"] != SEARCH_PROFILE or
+            manifest["enumerator_ruleset"] != ENUMERATOR_RULESET or
+            manifest["required_member_claim_grade"] != MEMBER_GRADE or
+            manifest["release_claim_grade"] != RELEASE_GRADE):
+        raise ValueError("category L0 manifest ruleset or grade changed")
+    CI.canonical_bytes(manifest)
+    return manifest
+
+
+def load_manifest(path):
+    try:
+        with open(path, "rb") as handle:
+            raw = handle.read()
+        manifest = CI.loads_exact_json(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            "category L0 window manifest is not strict exact JSON") from exc
+    return validate_manifest(manifest)
+
+
+def _rank_directory(rank):
+    return "ranks/rank-%04d" % rank
+
+
+def _artifact_paths(rank):
+    directory = _rank_directory(rank)
+    return {
+        "directory": directory,
+        "plan": directory + "/plan.json",
+        "index": directory + "/index.json",
+        "replay": directory + "/replay.json",
+    }
+
+
+def _validate_l0_document(document, expected_schema, label):
+    try:
+        _l0_validator().validate(document)
+    except jsonschema.ValidationError as exc:
+        raise ValueError("%s fails the L0 artifact schema" % label) from exc
+    if document.get("schema") != expected_schema:
+        raise ValueError("%s has the wrong L0 schema" % label)
+    return document
+
+
+def _identity_list_digest(identities):
+    return _sha256(b"\n".join(
+        CI.canonical_bytes(identity) for identity in identities))
+
+
+def _implementation_digest(sources):
+    return _sha256(CI.canonical_bytes(sources))
+
+
+def _manifest_project_digest(sources):
+    matches = [
+        source["sha256"]
+        for source in sources
+        if source.get("path") == "prototype/jl/Manifest.toml"
+    ]
+    if len(matches) != 1 or not _SHA256.fullmatch(matches[0]):
+        raise ValueError("L0 plan does not bind one Julia project manifest")
+    return matches[0]
+
+
+def _replay_checks_exact(replay):
+    expected = {
+        "deterministic_plan_rebuilt": True,
+        "prefix_cover_exact": True,
+        "all_subtrees_completed": True,
+        "all_subtrees_freshly_replayed": True,
+        "all_counters_reproduced": True,
+        "all_accepted_leaf_digests_reproduced": True,
+        "all_accepted_rings_rung0_proved": True,
+        "accepted_ring_union_disjoint": True,
+    }
+    if replay.get("checks") != expected:
+        raise ValueError("L0 replay does not carry the complete exact check set")
+
+
+def _load_member(evidence_root, rank):
+    paths = _artifact_paths(rank)
+    documents = {}
+    raw = {}
+    for name, schema in (
+            ("plan", L0_PLAN_SCHEMA),
+            ("index", L0_INDEX_SCHEMA),
+            ("replay", L0_REPLAY_SCHEMA)):
+        document, blob = _canonical_file(
+            _portable_path(evidence_root, paths[name]),
+            "rank-%d L0 %s" % (rank, name))
+        documents[name] = _validate_l0_document(
+            document, schema, "rank-%d L0 %s" % (rank, name))
+        raw[name] = blob
+
+    plan = documents["plan"]
+    index = documents["index"]
+    replay = documents["replay"]
+    if (
+            plan["rank"] != rank or
+            plan["fusion_multiplicity_window_max"] != 1 or
+            plan["search_profile"] != SEARCH_PROFILE or
+            plan["enumerator_ruleset"] != ENUMERATOR_RULESET or
+            not _SNAPSHOT.fullmatch(plan["code_snapshot"]) or
+            index["rank"] != rank or
+            index["fusion_multiplicity_window_max"] != 1 or
+            index["plan_id"] != plan["plan_id"] or
+            index["plan_sha256"] != plan["plan_sha256"] or
+            index["campaign_state"] != "COMPLETE_UNREPLAYED" or
+            index["completed_subtrees"] != index["total_subtrees"] or
+            index["pending_subtrees"] != 0 or
+            index["scientific_exhaustion_claim"] is not False or
+            replay["rank"] != rank or
+            replay["fusion_multiplicity_window_max"] != 1 or
+            replay["enumerator_ruleset"] != ENUMERATOR_RULESET or
+            replay["code_snapshot"] != plan["code_snapshot"] or
+            replay["plan_id"] != plan["plan_id"] or
+            replay["plan_sha256"] != plan["plan_sha256"] or
+            replay["replayed_subtrees"] != index["total_subtrees"] or
+            replay["scientific_exhaustion_claim"] is not True or
+            replay["claim_grade"] != MEMBER_GRADE):
+        raise ValueError("rank-%d L0 plan/index/replay binding differs" % rank)
+    _replay_checks_exact(replay)
+
+    identities = ORIGIN.validate_l0_replay(
+        replay,
+        K2.mint_based_ring_identity,
+        K2.validate_based_ring_identity)
+    if len(identities) != replay["accepted_ring_count"]:
+        raise ValueError("rank-%d independent ring replay count differs" % rank)
+
+    sources = plan["implementation_sources"]
+    return {
+        "member": {
+            "categorical_rank": rank,
+            "campaign_directory": paths["directory"],
+            "plan": _binding(paths["plan"], raw["plan"]),
+            "index": _binding(paths["index"], raw["index"]),
+            "replay": _binding(paths["replay"], raw["replay"]),
+            "plan_id": plan["plan_id"],
+            "plan_sha256": plan["plan_sha256"],
+            "replayed_subtrees": replay["replayed_subtrees"],
+            "accepted_ring_count": replay["accepted_ring_count"],
+            "accepted_ring_list_sha256":
+                replay["accepted_ring_list_sha256"],
+            "based_ring_identity_list_sha256":
+                _identity_list_digest(identities),
+        },
+        "code_snapshot": plan["code_snapshot"],
+        "implementation_sources_sha256":
+            _implementation_digest(sources),
+        "project_manifest_sha256": _manifest_project_digest(sources),
+        "replay_document": replay,
+        "replay_bytes": raw["replay"],
+        "campaign_directory_absolute":
+            _portable_path(evidence_root, paths["directory"]),
+    }
+
+
+def _julia_runtime():
+    executable = os.environ.get("JULIA_BIN", "").strip()
+    if not executable:
+        executable = shutil.which("julia") or ""
+    if not executable:
+        raise ValueError("JULIA_BIN is required for category L0 replay")
+    project = os.environ.get(
+        "JULIA_VERIFY_PROJECT", _DEFAULT_PROJECT).strip()
+    if not os.path.isfile(executable) and shutil.which(executable) is None:
+        raise ValueError("configured Julia executable is unavailable")
+    if not os.path.isdir(project):
+        raise ValueError("configured Julia project is unavailable")
+    return os.path.realpath(executable), os.path.realpath(project)
+
+
+def _run(command, *, environment=None):
+    return subprocess.run(
+        command,
+        cwd=_ROOT,
+        env=_source_blind_environment(environment),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False)
+
+
+def _governed_replayer_and_runtime():
+    julia, project = _julia_runtime()
+    version = _run([julia, "--version"])
+    if version.returncode != 0:
+        raise ValueError("Julia version query failed")
+    try:
+        julia_version = version.stdout.decode("utf-8").strip()
+    except UnicodeDecodeError as exc:
+        raise ValueError("Julia version output is not UTF-8") from exc
+    if not julia_version:
+        raise ValueError("Julia version output is empty")
+
+    def replay(campaign_directory, persisted_bytes):
+        with tempfile.TemporaryDirectory(
+                prefix="autotqft-category-l0-replay-") as temporary:
+            output = os.path.join(temporary, "replay.json")
+            completed = _run([
+                julia,
+                "--project=" + project,
+                "--startup-file=no",
+                _CAMPAIGN_SCRIPT,
+                "replay",
+                campaign_directory,
+                output,
+            ])
+            if completed.returncode != 0:
+                detail = completed.stderr.decode(
+                    "utf-8", errors="replace").strip()
+                raise ValueError(
+                    "clean-snapshot L0 fresh replay failed" +
+                    (": " + detail if detail else ""))
+            try:
+                with open(output, "rb") as handle:
+                    reproduced = handle.read()
+            except OSError as exc:
+                raise ValueError("L0 fresh replay emitted no artifact") from exc
+            if reproduced != persisted_bytes:
+                raise ValueError("L0 fresh replay bytes differ")
+
+    return replay, {"julia_version": julia_version}
+
+
+def _window_digest(members):
+    payload = [
+        "autotqft.category-coordinate.l0-window-ring-set@v1",
+        [
+            {
+                "categorical_rank": member["categorical_rank"],
+                "accepted_ring_count": member["accepted_ring_count"],
+                "accepted_ring_list_sha256":
+                    member["accepted_ring_list_sha256"],
+                "based_ring_identity_list_sha256":
+                    member["based_ring_identity_list_sha256"],
+            }
+            for member in members
+        ],
+    ]
+    return _sha256(CI.canonical_bytes(payload))
+
+
+def _derive_release(manifest, evidence_root, *, producer_runtime):
+    validate_manifest(manifest)
+    ranks = manifest["coordinate_system"]["categorical_rank_points"]
+    states = [_load_member(evidence_root, rank) for rank in ranks]
+    snapshots = {state["code_snapshot"] for state in states}
+    source_digests = {
+        state["implementation_sources_sha256"] for state in states}
+    project_digests = {
+        state["project_manifest_sha256"] for state in states}
+    if len(snapshots) != 1:
+        raise ValueError("category L0 rank campaigns use different code snapshots")
+    if len(source_digests) != 1 or len(project_digests) != 1:
+        raise ValueError("category L0 rank campaigns use different implementations")
+    if (
+            not isinstance(producer_runtime, dict) or
+            set(producer_runtime) != {"julia_version"} or
+            not isinstance(producer_runtime["julia_version"], str) or
+            not producer_runtime["julia_version"]):
+        raise ValueError("category L0 producer runtime is invalid")
+
+    members = [state["member"] for state in states]
+    release = {
+        "schema": RELEASE_SCHEMA,
+        "manifest": manifest,
+        "manifest_sha256": _sha256(CI.canonical_bytes(manifest)),
+        "code_snapshot": next(iter(snapshots)),
+        "implementation_sources_sha256": next(iter(source_digests)),
+        "producer_runtime": {
+            "julia_version": producer_runtime["julia_version"],
+            "julia_project_manifest_sha256": next(iter(project_digests)),
+        },
+        "members": members,
+        "total_accepted_based_ring_count": sum(
+            member["accepted_ring_count"] for member in members),
+        "window_ring_set_sha256": _window_digest(members),
+        "checks": {
+            "manifest_scope_exact": True,
+            "all_rank_points_present_once": True,
+            "one_clean_code_snapshot": True,
+            "all_member_plans_and_indices_bound": True,
+            "all_subtree_covers_freshly_replayed": True,
+            "all_member_replay_bytes_reproduced": True,
+            "all_accepted_rings_independently_rechecked": True,
+            "all_based_ring_identities_collision_safe": True,
+            "external_source_firewall_closed": True,
+        },
+        "scientific_exhaustion_claim": True,
+        "claim_grade": RELEASE_GRADE,
+    }
+    try:
+        _validator().validate(release)
+    except jsonschema.ValidationError as exc:
+        raise ValueError("category L0 release artifact is invalid") from exc
+    CI.canonical_bytes(release)
+    return release, states
+
+
+def _assemble_release(
+        manifest, evidence_root, *, fresh_replayer, producer_runtime):
+    if not callable(fresh_replayer):
+        raise ValueError("category L0 release requires a fresh replayer")
+    release, states = _derive_release(
+        manifest, evidence_root, producer_runtime=producer_runtime)
+    for state in states:
+        fresh_replayer(
+            state["campaign_directory_absolute"],
+            state["replay_bytes"])
+    return release
+
+
+def build_release(manifest, evidence_root):
+    """Build release evidence through the fixed clean-snapshot replay path."""
+    fresh_replayer, runtime = _governed_replayer_and_runtime()
+    return _assemble_release(
+        manifest,
+        evidence_root,
+        fresh_replayer=fresh_replayer,
+        producer_runtime=runtime)
+
+
+def _validate_release_with_replayer(
+        release, evidence_root, *, fresh_replayer):
+    try:
+        _validator().validate(release)
+    except jsonschema.ValidationError as exc:
+        raise ValueError("invalid category L0 release artifact") from exc
+    if release.get("schema") != RELEASE_SCHEMA:
+        raise ValueError("document is not a category L0 release artifact")
+    runtime = release["producer_runtime"]
+    rebuilt, states = _derive_release(
+        release["manifest"],
+        evidence_root,
+        producer_runtime={"julia_version": runtime["julia_version"]})
+    if CI.canonical_bytes(rebuilt) != CI.canonical_bytes(release):
+        raise ValueError("category L0 release does not match its exact evidence")
+    for state in states:
+        fresh_replayer(
+            state["campaign_directory_absolute"],
+            state["replay_bytes"])
+    return release
+
+
+def validate_release(release, evidence_root):
+    """Freshly validate a release; no caller-supplied command runner exists."""
+    fresh_replayer, _runtime = _governed_replayer_and_runtime()
+    return _validate_release_with_replayer(
+        release, evidence_root, fresh_replayer=fresh_replayer)
+
+
+def load_release(path, evidence_root):
+    release, _raw = _canonical_file(path, "category L0 release artifact")
+    return validate_release(release, evidence_root)
+
+
+def write_release(path, release):
+    raw = CI.canonical_bytes(release)
+    try:
+        with open(path, "xb") as handle:
+            handle.write(raw)
+    except FileExistsError as exc:
+        raise ValueError("refusing to replace category L0 release artifact") from exc
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(
+        description="build or validate a finite category L0 release")
+    subparsers = parser.add_subparsers(dest="action", required=True)
+    build = subparsers.add_parser("build")
+    build.add_argument("manifest")
+    build.add_argument("evidence_root")
+    build.add_argument("output")
+    validate = subparsers.add_parser("validate")
+    validate.add_argument("release")
+    validate.add_argument("evidence_root")
+    args = parser.parse_args(arguments)
+    if args.action == "build":
+        release = build_release(
+            load_manifest(args.manifest), args.evidence_root)
+        write_release(args.output, release)
+        print(json.dumps({
+            "schema": release["schema"],
+            "claim_grade": release["claim_grade"],
+            "code_snapshot": release["code_snapshot"],
+            "rank_points": [
+                member["categorical_rank"]
+                for member in release["members"]
+            ],
+            "total_accepted_based_ring_count":
+                release["total_accepted_based_ring_count"],
+            "output": os.path.basename(args.output),
+        }, sort_keys=True))
+    else:
+        release = load_release(args.release, args.evidence_root)
+        print(json.dumps({
+            "schema": release["schema"],
+            "claim_grade": release["claim_grade"],
+            "code_snapshot": release["code_snapshot"],
+            "rank_points": [
+                member["categorical_rank"]
+                for member in release["members"]
+            ],
+            "total_accepted_based_ring_count":
+                release["total_accepted_based_ring_count"],
+        }, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

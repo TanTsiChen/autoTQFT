@@ -64,13 +64,16 @@
       "id": "categorical_rank_release_window",
       "semantic_class": "scientific_window",
       "status": "active",
-      "summary": "The product candidate generator can emit own-canon N-only specifications through an explicit categorical-rank window whose CLI default is 7; autonomous authority remains separately boundary-gated, and release prose distinguishes a rank-at-most-6 closure target from graded ranks 7-9.",
-      "current_scope": "production_specs.emit(..., categorical_rank_window_max, authority); development_candidate is non-authoritative and no all-rank claim is made",
+      "summary": "The first explicit category-coordinate based-ring manifest selects every categorical rank 1--7 at fusion_multiplicity_window_max=1. It claims all based rings only inside those coordinates after every rank campaign passes durable cover and fresh replay; it claims neither all categorifications nor any unlisted rank or larger multiplicity. The endpoint values are not capability or permanent scientific boundaries.",
+      "current_scope": "category-l0-multiplicity-free-ranks-1-through-7-v1 declares the finite based-ring first quantifier; production_specs.emit(..., categorical_rank_window_max, authority) remains non-authoritative until the clean release evidence is bound and product intake stops relying on historical rings@v1 complete-run records",
       "locations": [
         "prototype/production_specs.py",
         "prototype/jl/enum_rings.jl",
         "prototype/jl/src/L0Exhaustion.jl",
         "prototype/jl/l0_exhaustion_campaign.jl",
+        "prototype/category_l0_release.py",
+        "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
+        "prototype/schemas/category_l0_release_v1.schema.json",
         "prototype/enum_reconcile.py",
         "docs/ROADMAP.md",
         "PROJECT_CONTINUITY.md"
@@ -99,12 +102,20 @@
         {
           "path": "prototype/jl/l0_exhaustion_campaign.jl",
           "token": "rank = tryparse(Int, args[2])"
+        },
+        {
+          "path": "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
+          "token": "\"scope_role\": \"released_finite_based_ring_window_not_permanent_category_boundary\""
+        },
+        {
+          "path": "prototype/category_l0_release.py",
+          "token": "RELEASE_GRADE = \"REPLAYED_FINITE_WINDOW_EXHAUSTION\""
         }
       ],
       "controls": [],
       "miss_semantics": "Objects above the named rank window are out-of-window sequencing obligations, not absent or disproved.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Freeze a versioned categorical_rank_window, replay L0 exhaustion and the entire N-to-refinement pipeline inside it, then expand through new versioned windows. Never replace this with one permanent maximum.",
+      "autonomous_db_action": "From one clean committed snapshot, generate and freshly replay every rank 1--7 member of the released manifest, build its cross-rank release artifact, and replace historical rings@v1 intake only through a reviewed writer bound to that exact evidence. Separately replay the complete N-to-refinement pipeline required by product profiles. Expand rank or multiplicity only through a new versioned window or an in-scope frozen-union/discovery obligation; never treat 7 or 1 as permanent.",
       "required_tests": [
         "replayed disjoint L0 subtree cover and accepted-leaf digest at every admitted rank",
         "from-zero full-pipeline replay for every admitted ring",
@@ -158,14 +169,21 @@
       "id": "symmetry_family_parameter_windows",
       "semantic_class": "scientific_window",
       "status": "open_gap",
-      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. An exact proposal-only A1 WZW S0 pilot now covers the explicit level set 1--4, but it has no F/R construction, full-category authority, or released family-exhaustion manifest.",
-      "current_scope": "proposal-only exact A1 simply-connected positive-chiral N/S/theta pilot at levels 1--4, with collision-safe lineage, an external-source firewall, and independent Julia/Nemo replay; the shared exact based-ring relabeling minimum is factorial on this all-self-dual family, so high-level expansion still needs lossless scalable canonicalization; named finite-group controls and Kac-backed validation remain non-product inputs",
+      "summary": "The symmetry-coordinate lane requires separate versioned coverage in root datum, level, global form, and closure operations. The proposal-only A1 WZW S0 pilot is preserved, and the first released finite S1 manifest now gives complete exact N/F/R plus independent formula and general pentagon/both-hexagon replay for simply connected positive-chiral levels 1--4. This is complete only for those listed parameter points; clean product integration, scalable identity, and any broader family manifest remain open.",
+      "current_scope": "proposal-only exact A1 S0 N/S/theta plus a released finite A1 S1 COMPLETE_EXACT_N_F_R manifest at levels 1--4; the S1 primary and independent Julia/Nemo implementations use separate q-integer/q-6j reconstructions, compare every compact exact N/F/R key and value, and invoke the general exact fusion, braided, and modular verifiers under an external-source firewall; compatible unitarity, microscopic realization, real released-L0 merging, family-cover integration, unlisted levels, other global forms/root data, and closure operations are not claimed; the shared exact based-ring relabeling minimum remains factorial on this all-self-dual family, so high-level expansion still needs lossless scalable canonicalization; named finite-group controls and Kac-backed validation remain non-product inputs",
       "locations": [
         "prototype/fusion_realization.py",
         "prototype/symmetry_a1_s0.py",
         "prototype/campaigns/symmetry_a1_s0_pilot_v1.json",
         "prototype/schemas/symmetry_a1_s0_artifact_proposal_v1.schema.json",
         "prototype/jl/symmetry_a1_s0_replay.jl",
+        "prototype/symmetry_a1_s1.py",
+        "prototype/campaigns/symmetry_a1_s1_release_v1.json",
+        "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
+        "prototype/jl/src/A1WZW.jl",
+        "prototype/jl/symmetry_a1_s1_generate.jl",
+        "prototype/jl/symmetry_a1_s1_replay.jl",
+        "prototype/symmetry_a1_s1_test.py",
         "docs/design/symmetry-native-proposal-lane.md",
         "docs/ROADMAP.md"
       ],
@@ -191,6 +209,26 @@
           "token": "const GRADE = \"EXACT_N_ST_PRESENT\""
         },
         {
+          "path": "prototype/symmetry_a1_s1.py",
+          "token": "RULESET = \"a1-wzw-q6j-fr@v1\""
+        },
+        {
+          "path": "prototype/campaigns/symmetry_a1_s1_release_v1.json",
+          "token": "\"scope_role\": \"released_finite_parameter_manifest_not_permanent_family_boundary\""
+        },
+        {
+          "path": "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
+          "token": "\"const\": \"FULL_CATEGORY_REPLAYED\""
+        },
+        {
+          "path": "prototype/jl/src/A1WZW.jl",
+          "token": "This module constructs exact algebraic values only."
+        },
+        {
+          "path": "prototype/jl/symmetry_a1_s1_replay.jl",
+          "token": "const RULESET = \"a1-wzw-q6j-fr@v1\""
+        },
+        {
           "path": "docs/design/symmetry-native-proposal-lane.md",
           "token": "root datum"
         },
@@ -202,13 +240,17 @@
       "controls": [],
       "miss_semantics": "A family outside a frozen family manifest is unenumerated, not nonexistent; family coverage never substitutes for category-coordinate L0 coverage.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Review and freeze the S0 contracts, replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization, build the exact A1 q-6j F/R S1 constructor and independent full-category replay, then release and expand versioned family-parameter manifests. The level-1--4 pilot is not a permanent boundary, and Kac remains validation-only.",
+      "autonomous_db_action": "Freeze the implemented finite A1 S1 manifest in a clean checkpoint, replay every listed member, and integrate its exact origin through the real released category-coordinate window and ordinary exact equivalence path. Replace the factorial generic based-ring relabeling minimum with a lossless scalable canonicalization before high-level A1 expansion. Expand levels, root data, global forms, or operations only under a new versioned manifest selected by the frozen union or a discovery claim. Level 4 is not a capability boundary, and Kac remains validation-only.",
       "required_tests": [
         "exact reconstruction and verifier admission of every generated family member",
         "byte-identical intrinsic member data when the finite level manifest is expanded",
         "byte-identical construction with every external-source environment variable absent or poisoned",
         "independent Julia/Nemo replay of N, S, theta, dimensions, Gauss sums, the positive total quantum dimension, and the WZW central-charge phase",
         "typed product-origin rejection of every S0 artifact that lacks complete F/R",
+        "independent q-integer quotient and q-6j reconstruction of every S1 N/F/R key and value",
+        "general exact pentagon, both-hexagon, rigidity/invertibility, and modular replay for every listed S1 member",
+        "a primary construction beyond the listed maximum proves that the released endpoint is not a coded capability cap without extending the release claim",
+        "mutated S1 data are rejected and FULL_CATEGORY_REPLAYED requires a fresh independent replay",
         "exact identity equivalence between generic relabeling minimization and its scalable replacement across adversarial based-ring presentations",
         "family-manifest exhaustion and resume replay",
         "exact equivalence merge with category-coordinate output without using Kac as product input"
@@ -259,20 +301,21 @@
       "id": "kac_external_capture_window",
       "semantic_class": "scientific_window",
       "status": "active",
-      "summary": "The local external Kac snapshot is generated over an explicit finite type/rank/level query manifest. Full S and fusion are requested only when the number of primaries is at most 15; larger queried objects retain source metadata.",
-      "current_scope": "single-factor affine WZW; listed Lie types/ranks; levels 1-8; full_data_max_primaries=15",
+      "summary": "The local external Kac snapshot is generated over the 426 explicit points in query manifest v2: the v1 baseline union every mechanically parsed single-factor WZW coordinate in the frozen GHY listing. Full S and fusion are requested only when the number of primaries is at most 15; larger queried objects retain source metadata.",
+      "current_scope": "single-factor affine WZW; 426 explicit versioned points; 130 full-fusion records and 296 metadata-only records; full_data_max_primaries=15",
       "locations": [
-        "sources/kac_query_manifest_v1.json",
+        "sources/kac_query_manifest_v2.json",
+        "prototype/gen_kac_query_manifest_v2.py",
         "prototype/gen_kac_reference.py"
       ],
       "source_tokens": [
         {
-          "path": "sources/kac_query_manifest_v1.json",
+          "path": "sources/kac_query_manifest_v2.json",
           "token": "\"max_primaries\": 15"
         },
         {
-          "path": "sources/kac_query_manifest_v1.json",
-          "token": "\"levels\": ["
+          "path": "sources/kac_query_manifest_v2.json",
+          "token": "\"query_points\": ["
         },
         {
           "path": "prototype/gen_kac_reference.py",
@@ -287,6 +330,86 @@
         "every query point retained with exact source-local identity",
         "full-data versus metadata-only partition equals the manifest",
         "portable content-pin replay on the official Kac program and archive"
+      ]
+    },
+    {
+      "id": "ghy_online_listing_universe_query",
+      "semantic_class": "scientific_window",
+      "status": "active",
+      "summary": "The frozen Gannon--Hoehn--Yamauchi source universe is defined by every distinct record link on all five named official listing pages, plus the source glossary and all three configured record endpoints. It has no rank, family, level, record-count, runtime, or memory cap.",
+      "current_scope": "ghy-online-query-manifest@v1: five official listing pages, glossary.txt, and .html/.m/.std GET responses for every listed record; both HTTP 200 and 404 responses are retained",
+      "locations": [
+        "sources/ghy_online_query_manifest_v1.json",
+        "prototype/ghy_online_capture.py",
+        "prototype/source_universe_ghy_online.py",
+        "prototype/source_universe_ghy_independent.py",
+        "sources/README.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "sources/ghy_online_query_manifest_v1.json",
+          "token": "relative_single_segment_html_link_excluding_listing_pages"
+        },
+        {
+          "path": "sources/ghy_online_query_manifest_v1.json",
+          "token": "The manifest has no rank, family, level, count, runtime, or memory truncation."
+        },
+        {
+          "path": "prototype/ghy_online_capture.py",
+          "token": "The old local mirror is not the universe definition"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A listed record remains in the source universe even when all configured endpoints return 404 or a source representation is inconsistent. Such a record has absent or unresolved mapping state; it is never deleted, refuted, or silently completed.",
+      "terminal_verdict_allowed": true,
+      "autonomous_db_action": "Freeze the exact query and response capture, replay every listing and endpoint, and make a terminal completeness claim only for that versioned source universe. A changed live site requires a new capture identity; it never retroactively changes the frozen union or defines an absolute catalogue of all categories.",
+      "required_tests": [
+        "independent listing parsers produce the identical complete locator set",
+        "every listed locator has exactly one retained response for every configured endpoint",
+        "HTTP 404 responses remain typed record-availability evidence",
+        "adding a listing record changes the capture and source-universe identities without prefix loss",
+        "primary machine-record and independent HTML mapping replays agree exactly"
+      ]
+    },
+    {
+      "id": "ghy_online_capture_transport_controls",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "GHY HTTPS capture parallelism, per-attempt timeout, and attempt count affect transport scheduling only. Exhaustion aborts the whole capture and leaves no terminal artifact; none can change listing membership or endpoint coverage.",
+      "current_scope": "CLI defaults: transport_parallelism=4, request_timeout_seconds=60, max_attempts_per_request=3; the pinned capture records the actual operational values used",
+      "locations": [
+        "prototype/ghy_online_capture.py",
+        "prototype/schemas/ghy_online_capture_v1.schema.json",
+        "prototype/ghy_online_capture_test.py",
+        "sources/README.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/ghy_online_capture.py",
+          "token": "--transport-parallelism"
+        },
+        {
+          "path": "prototype/ghy_online_capture.py",
+          "token": "--request-timeout-seconds"
+        },
+        {
+          "path": "prototype/ghy_online_capture.py",
+          "token": "--max-attempts-per-request"
+        },
+        {
+          "path": "prototype/schemas/ghy_online_capture_v1.schema.json",
+          "token": "CAPTURE_ABORTED_NO_ARTIFACT"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A TLS, network, redirect, unexpected-status, timeout, or exhausted-attempt outcome is an operationally unresolved capture. It supplies no evidence that a source record is absent, incorrect, or outside the database.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retry or relax transport controls without changing the scientific query. Publish a source capture only after every request has a retained terminal response and exact replay passes; final external validation may use larger operational resources as needed.",
+      "required_tests": [
+        "a transient transport failure is retried without dropping its request",
+        "attempt exhaustion leaves no completed capture directory",
+        "a redirect or unexpected status aborts rather than rebasing URL identity",
+        "changing transport controls leaves the requested URL set invariant"
       ]
     },
     {
@@ -598,14 +721,19 @@
       "id": "l0_exhaustion_artifact_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "A proposal implementation now emits canonical immutable per-subtree artifacts, resumes losslessly, binds accepted-leaf digests, and grants a scientific exhaustion claim only after a fresh full-cover replay. It has not yet been released or used to replay the historical rank 1-7 window from a clean frozen snapshot.",
-      "current_scope": "durable plan/subtree/index/replay contracts and interruption/tamper/prefix-invariance controls implemented locally; governed clean-snapshot rank 1-7 replay pending",
+      "summary": "Canonical immutable per-subtree artifacts, lossless resume, accepted-leaf digests, a fresh full-cover replay, and a cross-rank release contract now exist. The persisted empty-prefix defect that broke fresh rank-one replay was corrected with an explicit typed decoder and a disk-roundtrip regression. The released ranks-1--7 manifest still lacks its governed clean-snapshot campaign evidence and therefore has no released exhaustion authority yet.",
+      "current_scope": "durable plan/subtree/index/replay plus category-coordinate-window-release contracts; exact interruption, tamper, prefix-invariance, persisted rank-one empty-prefix, source-firewall, cross-rank accounting, independent Python based-ring/identity, and mutation controls pass locally; governed clean-snapshot ranks-1--7 generation and replay remain pending",
       "locations": [
         "prototype/jl/src/Enumerate.jl",
         "prototype/jl/src/L0Exhaustion.jl",
         "prototype/jl/l0_exhaustion_campaign.jl",
         "prototype/jl/l0_exhaustion_test.jl",
+        "prototype/category_l0_release.py",
+        "prototype/category_l0_release_test.py",
+        "prototype/jl/category_l0_release_fixture.jl",
         "prototype/schemas/l0_exhaustion_v1.schema.json",
+        "prototype/schemas/category_l0_release_v1.schema.json",
+        "prototype/campaigns/category_l0_multfree_ranks_1_7_release_v1.json",
         "docs/design/ring-enumerator.md",
         "docs/ROADMAP.md"
       ],
@@ -631,19 +759,33 @@
           "token": "\"REPLAYED_EXHAUSTION\""
         },
         {
+          "path": "prototype/category_l0_release.py",
+          "token": "all_subtree_covers_freshly_replayed"
+        },
+        {
+          "path": "prototype/category_l0_release_test.py",
+          "token": "fresh exact subtree replay"
+        },
+        {
+          "path": "prototype/jl/src/L0Exhaustion.jl",
+          "token": "JSON decoders type an empty array"
+        },
+        {
           "path": "docs/ROADMAP.md",
-          "token": "canonical immutable subtree artifacts, lossless resume, accepted-leaf digests"
+          "token": "The L0 path provides canonical immutable subtree artifacts"
         }
       ],
       "controls": [],
       "miss_semantics": "A partial index, an unreplayed complete index, or an interrupted subtree set remains nonterminal. Only a fresh reconstruction of the exact planned cover and every accepted leaf may support the named finite-rank exhaustion claim.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Review and release the artifact contract, run it from a clean frozen snapshot, independently replay every subtree at ranks 1-7, and retain the complete plan, subtree, index, accepted-leaf, and replay identities before extending the rank window.",
+      "autonomous_db_action": "Commit the reviewed contract, run it with external-source variables absent from that clean snapshot, freshly replay every subtree at ranks 1--7, independently reconstruct every accepted based ring and collision-safe identity, and retain the complete plan, subtree, index, accepted-leaf, replay, and cross-rank release identities before product integration or window expansion.",
       "required_tests": [
         "interruption/resume equals uninterrupted byte-for-byte leaf set",
         "independent disjoint-cover replay",
         "jobs and prefix scheduling invariance",
         "counter, plan, duplicate-key, missing-subtree, and unexpected-subtree mutations fail closed",
+        "persisted rank-one and prefix-depth-zero plans replay typed empty prefixes in a fresh process",
+        "cross-rank release binds each declared coordinate exactly once and rejects scope, member, digest, source-firewall, and subtree mutations",
         "clean-snapshot governed replay of every historical rank 1-7 leaf"
       ]
     },
@@ -2740,7 +2882,7 @@
       "semantic_class": "retired_semantic_truncation",
       "status": "retired",
       "summary": "The historical Kac v0 generator could omit a failed finite query point. The v1 source-capture writer now emits one source-local record for every manifest point, including explicit nonterminal call and parse states.",
-      "current_scope": "168 manifest query points retained in the current capture; nonterminal records block source closure without disappearing",
+      "current_scope": "all 426 Kac-v2 manifest query points are retained in the current capture; nonterminal records would block source closure without disappearing",
       "locations": [
         "prototype/gen_kac_reference.py",
         "prototype/recognition_semantics_test.py",

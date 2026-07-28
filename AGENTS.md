@@ -145,7 +145,12 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     stronger than the current milestone are preserved and audited for their
     exact proposition, generality, future consumer, regressions, and adverse
     coupling into the discovery path; reclassification never authorizes
-    deletion, narrowing, or bypass of a claim-required check. Owner:
+    deletion, narrowing, or bypass of a claim-required check. These lanes are
+    nevertheless conjunctive at Stage-I theory product activation: one
+    certified discovery and the repeated empty-state clean-genesis/full-union
+    gate must both close. Scope grows only for the frozen union, released
+    finite-window/family manifests, or the selected discovery claim; this is
+    not an absolute-census mandate. Owner:
     [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md) ("Scope
     completeness to the claim without weakening it") +
     [ADR 0024](docs/decisions/0024-claim-calibrated-verification-lanes.md) +
@@ -197,6 +202,9 @@ templates.
   external-source variable unset (seven variables, mechanically checked by the
   `production` environment profile; this is the source-variable enforcement of
   the five conceptual firewalls in ROADMAP section 2).
+  Source-blind category and symmetry producers additionally remove `KB_DIR` so
+  a prior product catalogue cannot become proposal input; `KB_DIR` is not one
+  of the seven external-source variables.
 - Lean lane: `prototype/lean` (lake, toolchain-pinned).
 - There is deliberately no TODO.md; coordination = docs/ROADMAP.md + the tasks/
   ledger (STATUS.md = finer phase history).

@@ -90,12 +90,21 @@ profile predicates, the topological data and the record model — are what matte
 
 ## Current drivers (the mechanical chain)
 
-- `jl/src/L0Exhaustion.jl` + `jl/l0_exhaustion_campaign.jl` — proposal-only
-  durable multiplicity-free L0 campaign. A canonical plan enumerates every duality/prefix
-  subtree; completed subtrees are immutable and resumable; a positive operational subtree stop
-  remains nonterminal; and a scientific exhaustion claim exists only after a fresh full-cover
-  and accepted-leaf replay. The contract and its schema/test have not yet been released or used
-  for the clean-snapshot rank 1--7 replacement campaign.
+- `jl/src/L0Exhaustion.jl` + `jl/l0_exhaustion_campaign.jl` +
+  `category_l0_release.py` — durable multiplicity-free L0 campaign and finite
+  cross-rank release path. A canonical plan enumerates every duality/prefix
+  subtree; completed subtrees are immutable and resumable; a positive
+  operational subtree stop remains nonterminal; and a per-rank scientific
+  exhaustion claim exists only after a fresh full-cover and accepted-leaf
+  replay. The explicit
+  `campaigns/category_l0_multfree_ranks_1_7_release_v1.json` manifest declares
+  exactly ranks 1--7 with fusion multiplicity at most one. Its release artifact
+  additionally binds every plan/index/replay and independently checks every
+  based ring and collision-safe identity in Python. It claims based-ring
+  coverage only, not all categorifications. The governed clean-snapshot run is
+  still pending, so neither the manifest alone nor the historical `rings@v1`
+  files have released exhaustion authority. The governed CLI rejects every
+  external-source environment variable before generation or fresh replay.
 - `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
   launch gate and own-canon spec writer. The candidate manifest binds all
   non-retired boundary dispositions, registry/ruleset bytes, scientific
@@ -257,6 +266,22 @@ profile predicates, the topological data and the record model — are what matte
   gate. The level set is not permanent. The generic exact based-ring
   relabeling minimum is factorial for all-self-dual `A1` and must be replaced
   by a lossless scalable canonicalization before high-level expansion.
+- `symmetry_a1_s1.py` + `campaigns/symmetry_a1_s1_release_v1.json` +
+  `schemas/symmetry_a1_s1_artifact_v1.schema.json` +
+  `jl/src/A1WZW.jl` + `jl/symmetry_a1_s1_generate.jl` +
+  `jl/symmetry_a1_s1_replay.jl` — first released finite, production-blind
+  category-producing A1 slice. For exactly levels 1--4 it materializes every
+  compact-gauge exact `N/F/R` coefficient using the positive-root q-Racah
+  formula. The primary constructor imports no verifier; the independent
+  implementation reconstructs every formula and exact key universe, then runs
+  the general pentagon, both-hexagon, rigidity/invertibility, and modular
+  checks. A fresh replay is required before the origin adapter may return
+  `FULL_CATEGORY_REPLAYED`. The modular cross-check is
+  `MTC_pseudounitary`; compatible unitarity and microscopic realization are
+  not claimed. Level 5 is exercised only as a no-coded-cap control and is not
+  part of the released manifest. Higher-level expansion still requires the
+  lossless scalable based-ring identity work; the real L0 merge, clean release
+  checkpoint, broader root data, and closure operations remain open.
 - `export_spec.py` / `db_verify_julia.py` / `db_roundtrip_julia.py` — answer-key lane (external corpora → spec@v1 → classifier → closed-loop roundtrip).
 - `kb_ingest.py` / `kb_assemble.py` — the dynamic KB (intent-event-first, plan-then-commit,
   idempotent; the registry rule-set release is also a mechanized writer action).
@@ -360,12 +385,59 @@ are separate propositions.
   complete scalar presentations use exact character-lattice gauge orbits;
   same-ring matrix-valued close matches remain unsupported rather than being
   separated by a failed witness search.
+- `source_universe.py` defines the lossless source-local substrate required by
+  both novelty and genesis. Raw external bytes stay in their pinned snapshot
+  and are addressed by portable source-relative paths plus exact hashes;
+  based-ring, categorification, modular-data, and Kac-query records remain
+  typed and source-local before entity resolution. A comparison may be a full
+  exact `spec@v3` presentation or an `exact-reference-invariants@v1` profile.
+  The latter can prove distinctness but never equivalence. Envelope validation
+  grants no completeness or mapping authority by itself: each source-specific
+  primary and independent replayer must rescan every source item and
+  authenticate each mapping.
+- `source_universe_anyonwiki.py` and its independent implementation release
+  the frozen public-membership universe at 5,040 items and 2,745 records. Every
+  record has a terminal exact rank and integer-fusion-tensor comparison
+  profile. The separately pinned online authentication proves only that the
+  local commit matched the official refs at the recorded observation time.
+- `ghy_online_capture.py`, `source_universe_ghy_online.py`, and
+  `source_universe_ghy_independent.py` implement the current frozen
+  Gannon--Hoehn--Yamauchi path. The official listings, rather than
+  an older partial mirror or a rank window, define membership. Every listed
+  `.html`/`.m`/`.std` response is retained, including 404 bodies; records use
+  the listing locator as their stable source-local identity while every
+  parseable source-declared ID remains a separately bound assertion. Exact
+  necessary invariants are exposed only when all present machine records parse
+  and agree. A separate implementation reconstructs listing membership and the
+  same exact profiles from the HTML serialization, including expanded
+  simple-orbit multiplicities. Missing fields and cross-representation
+  conflicts remain explicit nonterminal source states. The independently
+  replayed universe contains 2,038 items and 677 records: 655 exact mappings,
+  21 field-absent records, and one parse conflict. The legacy
+  `source_universe_ghy.py` adapter covers
+  only its pinned local mirror and cannot establish the online listing
+  universe.
+- `source_universe_kac.py` and its independent implementation replay every
+  point in the explicit finite Kac v2 query: 426 records, including 130 at
+  full-fusion depth and 296 metadata-only records. The finite query is not a
+  Kac capability boundary, and mapping replay does not upgrade metadata-only
+  source rows to full category data.
+- `source_universe_own_canon.py`, its independent implementation, and
+  `source_universe_own_canon_release.py` bind the pre-genesis novelty reference
+  at 5,569 source items and 5,542 records. This is the historical/debug own
+  canon, not the clean product canon that genesis must create.
 - `novelty_dossier.py` accounts for the own canon, all three external
   source-local inventories, and a versioned literature result set. Universe
   completeness and each raw-record-to-presentation mapping require separate
-  registered replay. No such replayers are released in v1, so the dossier
-  currently records unresolved reference closure and cannot claim novelty,
-  ingest data, write the product, or accuse an external source of error.
+  registered replay. Its original `novelty-reference-inventory@v1` cannot be
+  used for real-source release because it assumes every usable record is a
+  full local `spec@v3`; a successor adapter must consume the typed source-local
+  substrate above. Although four source-specific replay implementations now
+  exist, they are not yet wired into that successor dossier action; GHY also
+  retains 22 explicit mapping/adjudication residuals and the literature
+  universe is still open. The dossier therefore remains fail-closed and cannot
+  claim novelty, ingest data, write the product, or accuse an external source
+  of error.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;

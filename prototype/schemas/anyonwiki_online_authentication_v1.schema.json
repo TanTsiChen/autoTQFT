@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anyonwiki-online-authentication@v1",
+  "type": "object",
+  "required": [
+    "schema", "artifact_layer", "source", "observation", "result",
+    "claim_scope"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "anyonwiki-online-authentication@v1"},
+    "artifact_layer": {"const": "external_source_authentication"},
+    "source": {
+      "type": "object",
+      "required": ["url", "branch"],
+      "additionalProperties": false,
+      "properties": {
+        "url": {"const": "https://github.com/AnyonWiki/anyonwiki.github.io.git"},
+        "branch": {"const": "main"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "observed_at_utc", "method", "command_profile",
+        "raw_response_lines", "raw_response_byte_length_with_terminal_lf",
+        "raw_response_sha256_with_terminal_lf"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "observed_at_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "method": {"const": "git-ls-remote-symref-over-https"},
+        "command_profile": {
+          "const": "git ls-remote --symref <official-url> HEAD refs/heads/main"
+        },
+        "raw_response_lines": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "raw_response_byte_length_with_terminal_lf": {
+          "type": "integer", "minimum": 1
+        },
+        "raw_response_sha256_with_terminal_lf": {
+          "type": "string", "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "remote_head_symref", "remote_head_oid", "remote_main_oid",
+        "local_snapshot_head_oid", "exact_oid_match",
+        "authentication_terminal_for_frozen_snapshot"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "remote_head_symref": {"const": "refs/heads/main"},
+        "remote_head_oid": {"$ref": "#/$defs/oid"},
+        "remote_main_oid": {"$ref": "#/$defs/oid"},
+        "local_snapshot_head_oid": {"$ref": "#/$defs/oid"},
+        "exact_oid_match": {"const": true},
+        "authentication_terminal_for_frozen_snapshot": {"const": true}
+      }
+    },
+    "claim_scope": {
+      "const": "The frozen local commit exactly matched the official online main and HEAD refs at the recorded observation time; this is not a timeless claim about later remote state."
+    }
+  },
+  "$defs": {
+    "oid": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+  }
+}

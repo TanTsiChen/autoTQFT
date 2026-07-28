@@ -149,6 +149,14 @@ sub safe_endpoint {
   return 1 if safe_value($v);
   return 1 if $v =~ m{^https?://(?:[^/]+\.)?example\.(?:invalid|test|com|net|org)(?::\d+)?(?:/.*)?$}i;
   return 1 if $v =~ m{^(?:https?://)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}(?::\d+)?(?:/.*)?$}i;
+  # This exact public scientific endpoint is a versioned external-source
+  # identity, not an internal service address. Keep the allowlist narrow:
+  # other real endpoints still require review.
+  return 1 if $v =~ m{^https://www\.math\.ksu\.edu/~gerald/voas/mtc/$}i;
+  return 1 if $v eq '{';  # JSON-Schema property declaration, not a value.
+  # A field reference contains no endpoint literal. The scanner remains a
+  # plaintext lint and judges the referenced literal where it is declared.
+  return 1 if $v =~ /^(?:[A-Za-z_][A-Za-z0-9_]*)(?:(?:\.[A-Za-z_][A-Za-z0-9_]*)|(?:\[['"][A-Za-z_][A-Za-z0-9_]*['"]\]))+$/;
   return 0;
 }
 

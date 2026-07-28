@@ -150,6 +150,15 @@ repair is typed separation and demand-driven invocation, with exact interface
 and differential tests. Do not disable a scientifically required check in the
 name of decoupling.
 
+Separation is an execution and evidence rule, not permission to ship a partial
+theory product. The current Stage-I theory production target closes only when
+both the candidate-scoped discovery and the clean-genesis/full-union gate have
+closed. They may proceed concurrently and may produce separately useful
+artifacts, but neither substitutes for the other. Scope growth is bounded by
+the frozen external union, released finite-window/family manifests, and the
+selected discovery claim. A finite manifest is legitimate when it is explicit,
+versioned, replayed, and honestly named; it need not become an unbounded census.
+
 ## Separate proposals from authority
 
 Humans, LLMs, search algorithms, symbolic packages and numerical solvers are

@@ -103,6 +103,16 @@ rank_one_replay = replay_exhaustion(
     rank_one_plan, rank_one_root)
 @test rank_one_replay["accepted_ring_count"] == 1
 
+# A fresh process loads rank one's empty prefix as an untyped JSON array.  The
+# persisted-plan path must reconstruct a typed empty integer prefix rather than
+# work only while the original in-memory plan remains available.
+persisted_rank_one_plan = load_canonical_document(
+    joinpath(rank_one_root, "plan.json"))
+persisted_rank_one_replay = replay_exhaustion(
+    persisted_rank_one_plan, rank_one_root)
+@test canonical_json(persisted_rank_one_replay) ==
+    canonical_json(rank_one_replay)
+
 # One counter mutation is rejected both during resume and during replay.
 tamper_root = joinpath(work, "tamper")
 tamper_plan = build_plan(

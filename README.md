@@ -70,7 +70,13 @@ status and todo. The immediate theory milestone is candidate-scoped: discover,
 exactly verify, independently replay, and establish the novelty of at least one
 previously uncatalogued complete category at its claimed profile. Exhausting
 every category in a finite window remains a stronger retained census goal, not
-an admission prerequisite for that first discovery. The [project
+an admission prerequisite for that first discovery. Theory-side production
+nevertheless requires a second, separate gate: repeatable source-blind
+generation from an empty product DB followed, after freezing, by complete
+record-level validation against the authenticated union of all three external
+databases. Both gates are required for activation; neither requires an
+unbounded census outside the released windows, family manifests, and frozen
+union. The [project
 status](STATUS.md) retains finer phase history.
 
 ## Start here

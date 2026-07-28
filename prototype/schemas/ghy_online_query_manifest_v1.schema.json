@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-online-query-manifest@v1",
+  "title": "Versioned definition of the GHY online listing universe",
+  "type": "object",
+  "required": [
+    "schema", "id", "authority", "source_id", "base_url",
+    "auxiliary_relative_paths", "listing_relative_paths",
+    "record_link_contract", "endpoint_suffixes", "terminal_http_statuses",
+    "universe_semantics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-online-query-manifest@v1"},
+    "id": {"const": "gannon-hoehn-online-listing-universe-v1"},
+    "authority": {
+      "const": "versioned_online_source_query_definition_no_product_or_verdict_authority"
+    },
+    "source_id": {"const": "gannon_hoehn"},
+    "base_url": {
+      "const": "https://www.math.ksu.edu/~gerald/voas/mtc/"
+    },
+    "auxiliary_relative_paths": {"const": ["glossary.txt"]},
+    "listing_relative_paths": {
+      "const": [
+        "index.html", "mtc-bycc.html", "mtc-bydisc.html",
+        "mtc-bylevel.html", "mtc-byrank.html"
+      ]
+    },
+    "record_link_contract": {
+      "const": "relative_single_segment_html_link_excluding_listing_pages"
+    },
+    "endpoint_suffixes": {"const": [".html", ".m", ".std"]},
+    "terminal_http_statuses": {"const": [200, 404]},
+    "universe_semantics": {"type": "string", "minLength": 1}
+  }
+}

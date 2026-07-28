@@ -96,6 +96,20 @@ function _strict_shape(document, required, label)
         throw(ExhaustionIntegrityError("$label has an invalid field set"))
 end
 
+function _integer_vector(values, label)
+    values isa AbstractVector ||
+        throw(ExhaustionIntegrityError("$label must be an array"))
+    result = Int[]
+    for value in values
+        value isa Integer && !(value isa Bool) &&
+            typemin(Int) <= value <= typemax(Int) ||
+            throw(ExhaustionIntegrityError(
+                "$label contains a non-addressable integer"))
+        push!(result, Int(value))
+    end
+    result
+end
+
 function _subtree_id(rank, dual, prefix)
     digest = _sha256_document(Any[
         "autotqft-l0-subtree@v1",
@@ -334,7 +348,10 @@ end
 function _build_subtree_artifact(plan, layout, subtree)
     rank = Int(plan["rank"])
     dual = Int.(layout["dual"])
-    prefix = Int.(subtree["prefix"])
+    # JSON decoders type an empty array as `Vector{Any}`.  Construct the
+    # integer vector explicitly so rank one and a requested prefix depth of
+    # zero replay from persisted bytes, not only from an in-memory plan.
+    prefix = _integer_vector(subtree["prefix"], "L0 subtree prefix")
     state = Enumerate.enumerate_subtree(
         rank,
         dual,

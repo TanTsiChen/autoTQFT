@@ -12,18 +12,30 @@ source snapshot is moved or versioned without rebasing its identity
 The repository tracks:
 
 - `manifest.json`, the current three-source content pin;
-- `kac_query_manifest_v1.json`, the finite Kac query contract;
+- `kac_query_manifest_v1.json`, the historical finite Kac baseline, and
+  `kac_query_manifest_v2.json`, the current explicit 426-point finite query
+  contract;
+- `ghy_online_query_manifest_v1.json`, the uncapped official-listing query
+  contract for the Gannon--Hoehn--Yamauchi source;
+- the AnyonWiki online-authentication and source-universe contracts;
+- the pre-genesis own-canon source-universe contract and portable release pin;
 - source-capture/validation schemas, writers, and hermetic tests; and
 - reports that reference source-record and artifact hashes.
 
 The separate external-data workspace holds:
 
-- the AnyonWiki and Gannon--Hoehn--Yamauchi snapshots;
+- the AnyonWiki snapshot and the exact Gannon--Hoehn--Yamauchi online response
+  capture;
 - the official Kac archive and its pristine extracted member; and
 - the full Kac source capture and linked validation-derived annex.
 
 Full external content is not committed pending source-specific redistribution
 review. The blind product DB never contains any of it.
+
+The own-canon release pin resolves its derived-tree relative path below the
+permanent core-environment variable `AUTOTQFT_DATA`. Validators receive that
+resolved artifact root at runtime; the host expansion never enters a release
+identity or committed record.
 
 ## Configure
 
@@ -44,6 +56,33 @@ KAC_VALIDATION_DERIVED
 Runtime codesigning or quarantine repair is applied only to an ephemeral
 execution copy.
 
+`GANNONHOEHN_DIR` must name a completed `ghy-online-capture@v1` root, not the
+older partial mirror. The capture definition reads all five official listing
+pages and the source glossary, retains every distinct listed record, and GETs
+each listed record's `.html`, `.m`, and `.std` endpoint. It retains HTTP 404
+responses instead of dropping those records. To create a new, separately
+versioned observation in an empty external-data path:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/ghy_online_capture.py --capture \
+  --output-root <external-ghy-capture-root>
+"$AUTOTQFT_PYTHON" prototype/ghy_online_capture.py --replay \
+  --output-root <external-ghy-capture-root>
+```
+
+Transport parallelism, request timeout, and retry attempts are operational
+controls only. Exhausting any attempt aborts the whole capture and leaves no
+terminal artifact; none can remove a record or endpoint from the query. A
+fresh comparison with the mutable live site is explicit:
+
+```bash
+"$AUTOTQFT_PYTHON" prototype/ghy_online_capture.py --reauthenticate-online \
+  --output-root <external-ghy-capture-root>
+```
+
+A changed live response means only that the live site and frozen capture
+differ; it is not an external-error verdict.
+
 ## Migrate without changing identity
 
 1. Copy the same external snapshot bytes to the new data workspace.
@@ -51,8 +90,8 @@ execution copy.
 3. From the repository revision that owns the manifest, run:
 
    ```bash
-   python3 prototype/gen_sources_manifest.py --check
-   python3 prototype/gen_kac_reference.py --check-derived-v1
+   "$AUTOTQFT_PYTHON" prototype/gen_sources_manifest.py --check
+   "$AUTOTQFT_PYTHON" prototype/gen_kac_reference.py --check-derived-v1
    ```
 
 Do not run `--write` to make migration pass. The
@@ -76,8 +115,9 @@ relative to the autoTQFT repository or the external-data workspace:
 - `anyonwiki-data-root@v1` resolves `ANYONWIKI_DIR` to the checkout root (or
   its named child when the configured path is the package parent), then hashes
   exactly the AnyonWiki checkout's own `data/`; and
-- `gannon-hoehn-snapshot-root@v1` hashes exactly the directory named by
-  `GANNONHOEHN_DIR`.
+- `gannon-hoehn-online-capture-root@v1` first replays the capture manifest,
+  listing projection, every response binding, and complete file accounting,
+  then hashes exactly the directory named by `GANNONHOEHN_DIR`.
 
 There is no autoTQFT-repo-level `data/` implied by this contract. The repo's
 `sources/` directory contains only pins and query contracts.
@@ -107,11 +147,28 @@ path, not as a replacement for the pinned member.
 
 ## What a matching pin proves
 
-A match proves byte identity with the configured local snapshot and the named
-capture artifacts. It does not by itself prove:
+A match proves byte identity with the configured snapshots and named capture
+artifacts. The current independently implemented source replayers additionally
+establish the declared source-local universes for all three external databases:
 
-- current online authenticity;
-- a complete source-local record inventory;
+- AnyonWiki: 5,040 source items and 2,745 source-local records, with terminal
+  exact rank and integer-fusion-tensor mappings;
+- Gannon--Hoehn--Yamauchi: 2,038 source items and 677 listing records, of which
+  655 have exact necessary-invariant mappings while 21 field-absent records and
+  one parse conflict remain explicit nonterminal obligations; and
+- Kac v2: all 426 explicit query points, with 130 full-fusion and 296
+  metadata-only records retained and mapped at their declared exact-invariant
+  depth.
+
+The AnyonWiki pin also binds the recorded-time official-ref authentication;
+the GHY pin proves that the frozen listing query and all configured responses
+replay exactly. These are source-local claims. They do not by themselves
+prove:
+
+- equality with a mutable online source after the recorded observation;
+- resolution of the 22 GHY mapping/adjudication residuals or completion of the
+  still-open literature universe;
+- source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
 - exact entity resolution across the three databases;
 - correctness of an external claim; or

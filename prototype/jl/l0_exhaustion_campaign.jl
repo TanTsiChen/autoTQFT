@@ -24,6 +24,18 @@ using .L0Exhaustion
 import JSON
 
 const REPO = normpath(joinpath(@__DIR__, "..", ".."))
+# Seven external-source variables plus the internal prior-product KB_DIR are
+# all forbidden blind inputs, although KB_DIR is not itself an external source.
+const FORBIDDEN_BLIND_INPUT_ENVIRONMENT = [
+    "AUTOTQFT_EXTERNAL_DB_ROOT",
+    "ANYONWIKI_DIR",
+    "GANNONHOEHN_DIR",
+    "KAC_ARCHIVE",
+    "KAC_BIN",
+    "KAC_SOURCE_CAPTURE",
+    "KAC_VALIDATION_DERIVED",
+    "KB_DIR",
+]
 
 function option(args, name; default = nothing)
     indices = findall(==(name), args)
@@ -49,6 +61,17 @@ function require_clean_snapshot(snapshot)
         error(
             "governed L0 campaigns require a clean tracked and untracked "
             * "working tree; use an external artifact root")
+end
+
+function require_source_blind_environment()
+    present = sort!([
+        name for name in FORBIDDEN_BLIND_INPUT_ENVIRONMENT
+        if haskey(ENV, name)
+    ])
+    isempty(present) ||
+        error(
+            "governed L0 generation/replay requires every forbidden blind "
+            * "input environment variable to be absent: " * join(present, ", "))
 end
 
 function refuse_canonical_target(path)
@@ -100,6 +123,7 @@ function main(args)
                 "--operational-max-new-subtrees";
                 default = "0"),
             "operational subtree stop")
+        require_source_blind_environment()
         require_clean_snapshot(snapshot)
         refuse_canonical_target(root)
         plan = build_plan(
@@ -117,6 +141,7 @@ function main(args)
             error("replay requires artifact root and optional output")
         root = abspath(args[2])
         plan = load_canonical_document(joinpath(root, "plan.json"))
+        require_source_blind_environment()
         require_clean_snapshot(String(plan["code_snapshot"]))
         result = replay_exhaustion(plan, root)
         output =

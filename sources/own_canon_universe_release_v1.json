@@ -1,0 +1,52 @@
+{
+  "schema": "own-canon-source-universe-release@v1",
+  "id": "autotqft-pre-genesis-own-reference-universe-release-v1",
+  "release_scope": "pre_genesis_novelty_reference_only_not_product_canon",
+  "definition": {
+    "path": "sources/own_canon_universe_manifest_v1.json",
+    "schema": "own-canon-source-universe-manifest@v1",
+    "id": "autotqft-pre-genesis-own-reference-universe-v1",
+    "sha256": "bb1ba9533c80af9602dd93834e2ab94ab80158b76162257eb8dfc0a9873d987f"
+  },
+  "snapshot": {
+    "identity_kind": "repository_tree_sha256",
+    "identity": "autotqft-own-reference-snapshot@v1",
+    "sha256": "afb1d755ffdfe0204bd43374c9cd914d911b5b495234446e1a95eb4577fb220f"
+  },
+  "universe": {
+    "schema": "source-local-universe@v1",
+    "universe_id": "source-local-universe-sha256:3551bc9274c3fab9fb9685dd53e1fee0928f4c2e86965a81b599d52be6d02c48",
+    "source_item_count": 5569,
+    "source_record_count": 5542,
+    "unresolved_source_item_count": 0,
+    "unresolved_source_record_count": 0,
+    "category_assertion_record_count": 5524,
+    "nonterminal_assertion_record_count": 12,
+    "positive_validity_witness_record_count": 6,
+    "negative_assertion_item_count": 24
+  },
+  "replay_implementations": {
+    "primary": {
+      "path": "prototype/source_universe_own_canon.py",
+      "sha256": "99bd1ca787201583f1c61b6a28d19606d92945f659282dd690faa3916e0b4ecc"
+    },
+    "independent": {
+      "path": "prototype/source_universe_own_canon_independent.py",
+      "sha256": "df5b9c7b754294835c53f54538a1dc1328d2896eddf1582559519264998e7e5e"
+    }
+  },
+  "derived_artifact": {
+    "root_contract": "AUTOTQFT_DATA",
+    "relative_path": "external/autoTQFT-external-corpora/derived/autotqft-pre-genesis-own-reference-universe-v1",
+    "tree_sha256": "c899b1f18ca8a4940e84b797d25f9d6406a7b13c345ac99291daf16c22596ce9",
+    "file_count": 5543,
+    "byte_length": 41486914
+  },
+  "authority_limits": {
+    "inventory_or_mapping_replay_proves_category_validity": false,
+    "inventory_or_mapping_replay_proves_equivalence": false,
+    "debug_kb_is_product_canon": false,
+    "negative_assertions_are_known_categories": false,
+    "clean_product_successor_required_at_genesis": true
+  }
+}

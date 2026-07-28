@@ -1,0 +1,775 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "symmetry-a1-s1-artifact@v1",
+  "title": "Released exact A1 WZW q-6j N/F/R construction artifact",
+  "type": "object",
+  "required": [
+    "schema",
+    "family_manifest_identity",
+    "family_member_identity",
+    "construction_replay_identity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "symmetry-a1-s1-artifact@v1"
+    },
+    "family_manifest_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.family-manifest@v1"
+            },
+            "namespace": {
+              "const": "FM"
+            },
+            "payload": {
+              "$ref": "#/$defs/manifest"
+            }
+          }
+        }
+      ]
+    },
+    "family_member_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.family-member@v1"
+            },
+            "namespace": {
+              "const": "FPM"
+            },
+            "payload": {
+              "$ref": "#/$defs/member"
+            }
+          }
+        }
+      ]
+    },
+    "construction_replay_identity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.symmetry.construction-replay@v1"
+            },
+            "namespace": {
+              "const": "CR"
+            },
+            "payload": {
+              "$ref": "#/$defs/replay"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "canonical-identity@v1"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "canonicalizer": {
+          "const": "autotqft-exact-json@v1"
+        },
+        "digest_algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "coordinates": {
+      "type": "object",
+      "required": [
+        "root_datum",
+        "global_form",
+        "chiral_orientation",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "root_datum": {
+          "const": "A1"
+        },
+        "global_form": {
+          "const": "simply_connected_SU2"
+        },
+        "chiral_orientation": {
+          "const": "positive_standard_zeta"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "formula_contract": {
+      "type": "object",
+      "required": [
+        "label_convention",
+        "root_convention",
+        "q_integer_convention",
+        "F_index_convention",
+        "F_gauge",
+        "R_index_convention",
+        "R_orientation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label_convention": {
+          "const": "doubled_spins_0_through_level"
+        },
+        "root_convention": {
+          "const": "zeta=exp(2*pi*i/(8*(level+2)));q=zeta^4"
+        },
+        "q_integer_convention": {
+          "const": "[n]=(q^n-q^(-n))/(q-q^(-1))"
+        },
+        "F_index_convention": {
+          "const": "F[a|b|c|d|e|f]=[F^{abc}_d]_{e,f}"
+        },
+        "F_gauge": {
+          "const": "(-1)^((a+b+c+d)/2)*sqrt([e+1][f+1])*q6j(a,b,e;c,d,f);positive_triangle_square_roots"
+        },
+        "R_index_convention": {
+          "const": "R[a|b|c]=R^{ab}_c"
+        },
+        "R_orientation": {
+          "const": "(-1)^((a+b-c)/2)*zeta^(c(c+2)-a(a+2)-b(b+2))"
+        }
+      }
+    },
+    "manifest_claim_boundaries": {
+      "type": "object",
+      "required": [
+        "listed_levels_complete",
+        "unlisted_levels_claimed",
+        "largest_listed_level_is_capability_boundary",
+        "largest_listed_level_is_permanent_scientific_boundary",
+        "other_global_forms_claimed",
+        "other_root_data_claimed",
+        "category_rank_census_claimed",
+        "compatible_unitarity_claimed",
+        "microscopic_realization_claimed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "listed_levels_complete": {
+          "const": true
+        },
+        "unlisted_levels_claimed": {
+          "const": false
+        },
+        "largest_listed_level_is_capability_boundary": {
+          "const": false
+        },
+        "largest_listed_level_is_permanent_scientific_boundary": {
+          "const": false
+        },
+        "other_global_forms_claimed": {
+          "const": false
+        },
+        "other_root_data_claimed": {
+          "const": false
+        },
+        "category_rank_census_claimed": {
+          "const": false
+        },
+        "compatible_unitarity_claimed": {
+          "const": false
+        },
+        "microscopic_realization_claimed": {
+          "const": false
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "status",
+        "coordinate_system",
+        "construction_ruleset",
+        "data_profile",
+        "admission_grade",
+        "parameter_points",
+        "completeness_claim",
+        "scope_role",
+        "formula_contract",
+        "exact_value_contract",
+        "external_source_input_used",
+        "product_origin_eligible",
+        "claim_boundaries",
+        "mathematical_sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-family-manifest@v1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "released_finite_manifest"
+        },
+        "coordinate_system": {
+          "type": "object",
+          "required": [
+            "root_datum",
+            "global_form",
+            "chiral_orientation",
+            "parameter"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "root_datum": {
+              "const": "A1"
+            },
+            "global_form": {
+              "const": "simply_connected_SU2"
+            },
+            "chiral_orientation": {
+              "const": "positive_standard_zeta"
+            },
+            "parameter": {
+              "const": "positive_integer_level"
+            }
+          }
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-q6j-fr@v1"
+        },
+        "data_profile": {
+          "const": "COMPLETE_EXACT_N_F_R"
+        },
+        "admission_grade": {
+          "const": "FULL_CATEGORY_REPLAYED"
+        },
+        "parameter_points": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "level"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "completeness_claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_role": {
+          "const": "released_finite_parameter_manifest_not_permanent_family_boundary"
+        },
+        "formula_contract": {
+          "$ref": "#/$defs/formula_contract"
+        },
+        "exact_value_contract": {
+          "const": "spec@v3-real_imag_lex_exact@v1"
+        },
+        "external_source_input_used": {
+          "const": false
+        },
+        "product_origin_eligible": {
+          "const": true
+        },
+        "claim_boundaries": {
+          "$ref": "#/$defs/manifest_claim_boundaries"
+        },
+        "mathematical_sources": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "citation",
+              "locator",
+              "locator_kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "locator_kind": {
+                "enum": [
+                  "primary_literature",
+                  "independent_implementation"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": [
+        "schema",
+        "family_manifest_id",
+        "construction_ruleset",
+        "admission_grade",
+        "coverage_ordinal",
+        "coordinates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-family-member@v1"
+        },
+        "family_manifest_id": {
+          "type": "string",
+          "pattern": "^FM2-sha256-[0-9a-f]{64}$"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-q6j-fr@v1"
+        },
+        "admission_grade": {
+          "const": "FULL_CATEGORY_REPLAYED"
+        },
+        "coverage_ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        }
+      }
+    },
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "rat"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rat": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "coeffs",
+            "root_order",
+            "root_index"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "integer"
+              }
+            },
+            "root_order": {
+              "const": "real_imag_lex_exact@v1"
+            },
+            "root_index": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "fusion_row": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        {
+          "const": 1
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "exact_spec": {
+      "type": "object",
+      "required": [
+        "schema",
+        "indexing",
+        "ring",
+        "cat",
+        "labels",
+        "unit",
+        "N",
+        "F",
+        "R",
+        "unrecognised",
+        "multiplicity_free"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "spec@v3"
+        },
+        "indexing": {
+          "const": "scalar@v1"
+        },
+        "ring": {
+          "type": "string",
+          "pattern": "^A1-level-[1-9][0-9]*-fusion-ring$"
+        },
+        "cat": {
+          "type": "string",
+          "pattern": "^A1-level-[1-9][0-9]*-positive-q6j-gauge$"
+        },
+        "labels": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          }
+        },
+        "unit": {
+          "const": "0"
+        },
+        "N": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fusion_row"
+          }
+        },
+        "F": {
+          "type": "object",
+          "patternProperties": {
+            "^([^|]+\\|){5}[^|]+$": {
+              "$ref": "#/$defs/algnum"
+            }
+          },
+          "additionalProperties": false
+        },
+        "R": {
+          "type": "object",
+          "patternProperties": {
+            "^([^|]+\\|){2}[^|]+$": {
+              "$ref": "#/$defs/algnum"
+            }
+          },
+          "additionalProperties": false
+        },
+        "unrecognised": {
+          "const": []
+        },
+        "multiplicity_free": {
+          "const": true
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "fusion_nonzero_row_count",
+        "required_all_nonunit_F_key_count",
+        "emitted_all_nonunit_F_key_count",
+        "required_all_nonunit_R_key_count",
+        "emitted_all_nonunit_R_key_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fusion_nonzero_row_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_all_nonunit_F_key_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "emitted_all_nonunit_F_key_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_all_nonunit_R_key_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "emitted_all_nonunit_R_key_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "producer_checks": {
+      "type": "object",
+      "required": [
+        "exact_level_fusion_rule",
+        "complete_allowed_nonunit_F_key_universe",
+        "complete_allowed_nonunit_R_key_universe",
+        "positive_qfactorials_fix_square_root_gauge",
+        "pentagon_or_hexagon_authority_claimed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exact_level_fusion_rule": {
+          "const": true
+        },
+        "complete_allowed_nonunit_F_key_universe": {
+          "const": true
+        },
+        "complete_allowed_nonunit_R_key_universe": {
+          "const": true
+        },
+        "positive_qfactorials_fix_square_root_gauge": {
+          "const": true
+        },
+        "pentagon_or_hexagon_authority_claimed": {
+          "const": false
+        }
+      }
+    },
+    "candidate_claim_boundaries": {
+      "type": "object",
+      "required": [
+        "braided_fusion_category_presentation",
+        "pentagon_and_hexagon_authority_requires_independent_replay",
+        "compatible_unitarity_claimed",
+        "microscopic_realization_claimed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "braided_fusion_category_presentation": {
+          "const": true
+        },
+        "pentagon_and_hexagon_authority_requires_independent_replay": {
+          "const": true
+        },
+        "compatible_unitarity_claimed": {
+          "const": false
+        },
+        "microscopic_realization_claimed": {
+          "const": false
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "schema",
+        "construction_ruleset",
+        "family_member_id",
+        "data_profile",
+        "product_spine_eligible",
+        "coordinates",
+        "formula_contract",
+        "standard_zeta",
+        "qfactorial_index_max",
+        "spec",
+        "based_ring_identity",
+        "coverage",
+        "producer_checks",
+        "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-a1-s1-candidate@v1"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-q6j-fr@v1"
+        },
+        "family_member_id": {
+          "type": "string",
+          "pattern": "^FPM2-sha256-[0-9a-f]{64}$"
+        },
+        "data_profile": {
+          "const": "COMPLETE_EXACT_N_F_R"
+        },
+        "product_spine_eligible": {
+          "const": true
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        },
+        "formula_contract": {
+          "$ref": "#/$defs/formula_contract"
+        },
+        "standard_zeta": {
+          "$ref": "#/$defs/algnum"
+        },
+        "qfactorial_index_max": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "spec": {
+          "$ref": "#/$defs/exact_spec"
+        },
+        "based_ring_identity": {
+          "$ref": "#/$defs/canonical_identity"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "producer_checks": {
+          "$ref": "#/$defs/producer_checks"
+        },
+        "claim_boundaries": {
+          "$ref": "#/$defs/candidate_claim_boundaries"
+        }
+      }
+    },
+    "verification_contract": {
+      "type": "object",
+      "required": [
+        "formula_reconstruction",
+        "fusion_verifier",
+        "braiding_verifier",
+        "classification_crosscheck",
+        "fresh_reexecution_required_for_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "formula_reconstruction": {
+          "const": "independent_q_integer_quotient_q6j@v1"
+        },
+        "fusion_verifier": {
+          "const": "Verify.verify_fusion_category"
+        },
+        "braiding_verifier": {
+          "const": "Verify.verify_braided"
+        },
+        "classification_crosscheck": {
+          "const": "Verify.verify_modular"
+        },
+        "fresh_reexecution_required_for_authority": {
+          "const": true
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "required": [
+        "schema",
+        "construction_ruleset",
+        "admission_grade",
+        "family_manifest_id",
+        "family_member_id",
+        "verification_contract",
+        "candidate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-construction-replay@v1"
+        },
+        "construction_ruleset": {
+          "const": "a1-wzw-q6j-fr@v1"
+        },
+        "admission_grade": {
+          "const": "FULL_CATEGORY_REPLAYED"
+        },
+        "family_manifest_id": {
+          "type": "string",
+          "pattern": "^FM2-sha256-[0-9a-f]{64}$"
+        },
+        "family_member_id": {
+          "type": "string",
+          "pattern": "^FPM2-sha256-[0-9a-f]{64}$"
+        },
+        "verification_contract": {
+          "$ref": "#/$defs/verification_contract"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        }
+      }
+    }
+  }
+}

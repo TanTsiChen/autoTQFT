@@ -42,7 +42,7 @@ import kac_backend as KAC          # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
 QUERY_MANIFEST_PATH = os.path.join(
-    _REPO, "sources", "kac_query_manifest_v1.json")
+    _REPO, "sources", "kac_query_manifest_v2.json")
 SOURCE_CAPTURE_PATH = os.environ.get(
     "KAC_SOURCE_CAPTURE",
     os.path.join(_HERE, "fixtures", "kac_source_capture.json"))
@@ -84,7 +84,8 @@ def _load_query_manifest(path=QUERY_MANIFEST_PATH):
     policy = document.get("source_capture_policy")
     layers = document.get("artifact_layer_contract")
     if (
-        document.get("schema") != "kac-query-manifest@v1" or
+        document.get("schema") not in {
+            "kac-query-manifest@v1", "kac-query-manifest@v2"} or
         not isinstance(document.get("id"), str) or
         document.get("query_family") != "single_factor_affine_wzw" or
         document.get("source_database") != "Kac" or
@@ -111,14 +112,37 @@ def _load_query_manifest(path=QUERY_MANIFEST_PATH):
     if policy.get("full_data_fields") != [
             "header", "display", "central_charge", "s_matrix", "fusion"]:
         raise ValueError("Kac full-data field request is not canonical")
-    types_ranks = document.get("types_ranks")
-    if (
-        not isinstance(types_ranks, dict) or not types_ranks or
-        any(not isinstance(kind, str) or not _positive_sorted_unique(ranks)
-            for kind, ranks in types_ranks.items()) or
-        not _positive_sorted_unique(document.get("levels"))
-    ):
-        raise ValueError("Kac query manifest has an invalid finite query grid")
+    if document["schema"] == "kac-query-manifest@v1":
+        types_ranks = document.get("types_ranks")
+        if (
+            not isinstance(types_ranks, dict) or not types_ranks or
+            any(not isinstance(kind, str) or not _positive_sorted_unique(ranks)
+                for kind, ranks in types_ranks.items()) or
+            not _positive_sorted_unique(document.get("levels"))
+        ):
+            raise ValueError(
+                "Kac query manifest has an invalid finite query grid")
+    else:
+        points = document.get("query_points")
+        keys = []
+        if not isinstance(points, list) or not points:
+            raise ValueError("Kac query manifest has no explicit query points")
+        for point in points:
+            if set(point) != {
+                    "algebra_type", "lie_rank", "level",
+                    "selection_sources"}:
+                raise ValueError("Kac explicit query point is malformed")
+            key = (
+                point["algebra_type"], point["lie_rank"], point["level"])
+            if not (
+                    key[0] in "ABCDEFG" and len(key[0]) == 1 and
+                    all(isinstance(value, int) and not isinstance(value, bool)
+                        and value > 0 for value in key[1:])):
+                raise ValueError("Kac explicit query coordinate is invalid")
+            keys.append(key)
+        if keys != sorted(set(keys)):
+            raise ValueError(
+                "Kac explicit query points are duplicated or unordered")
     max_primaries = admission.get("max_primaries")
     if (
         not isinstance(max_primaries, int) or isinstance(max_primaries, bool) or
@@ -129,11 +153,15 @@ def _load_query_manifest(path=QUERY_MANIFEST_PATH):
 
 
 QUERY_MANIFEST = _load_query_manifest()
-TYPES_RANKS = {
-    kind: tuple(ranks)
-    for kind, ranks in QUERY_MANIFEST["types_ranks"].items()
-}
-LEVELS = tuple(QUERY_MANIFEST["levels"])
+if QUERY_MANIFEST["schema"] == "kac-query-manifest@v1":
+    QUERY_POINTS = tuple(
+        (kind, rank, level)
+        for kind, ranks in QUERY_MANIFEST["types_ranks"].items()
+        for rank in ranks for level in QUERY_MANIFEST["levels"])
+else:
+    QUERY_POINTS = tuple(
+        (point["algebra_type"], point["lie_rank"], point["level"])
+        for point in QUERY_MANIFEST["query_points"])
 MAX_PRIMARIES = QUERY_MANIFEST["admission_window"]["max_primaries"]
 
 _NAMES = {
@@ -264,33 +292,72 @@ def _capture_record(capture, kind, rank, level, max_primaries):
 
 
 def _build_source_capture(
-        capture=KAC.capture_source_record, types_ranks=TYPES_RANKS,
-        levels=LEVELS, max_primaries=MAX_PRIMARIES, progress=None):
+        capture=KAC.capture_source_record, types_ranks=None,
+        levels=None, max_primaries=MAX_PRIMARIES, progress=None,
+        query_points=None):
     """Build every query record without exactifying or dropping any point."""
-    types_ranks = {
-        kind: tuple(ranks) for kind, ranks in types_ranks.items()}
-    levels = tuple(levels)
-    default_query = (
-        types_ranks == TYPES_RANKS and levels == LEVELS and
-        max_primaries == MAX_PRIMARIES)
+    if query_points is not None and (
+            types_ranks is not None or levels is not None):
+        raise ValueError("choose an explicit query or a Cartesian test grid")
+    if query_points is None and types_ranks is None and levels is None:
+        points = QUERY_POINTS
+        default_query = max_primaries == MAX_PRIMARIES
+        coordinate_summary = {
+            "query_coordinate_mode": "EXPLICIT_VERSIONED_POINTS",
+            "query_points": [
+                {"algebra_type": kind, "lie_rank": rank, "level": level}
+                for kind, rank, level in points],
+        }
+    elif query_points is not None:
+        points = tuple(tuple(point) for point in query_points)
+        default_query = (
+            points == QUERY_POINTS and max_primaries == MAX_PRIMARIES)
+        coordinate_summary = {
+            "query_coordinate_mode": "EXPLICIT_PARAMETERIZED_POINTS",
+            "query_points": [
+                {"algebra_type": kind, "lie_rank": rank, "level": level}
+                for kind, rank, level in points],
+        }
+    else:
+        if types_ranks is None or levels is None:
+            raise ValueError("Cartesian Kac query requires ranks and levels")
+        types_ranks = {
+            kind: tuple(ranks) for kind, ranks in types_ranks.items()}
+        levels = tuple(levels)
+        points = tuple(
+            (kind, rank, level)
+            for kind, ranks in types_ranks.items()
+            for rank in ranks for level in levels)
+        default_query = False
+        coordinate_summary = {
+            "query_coordinate_mode": "CARTESIAN_PARAMETERIZED_TEST_GRID",
+            "types_ranks": {
+                kind: list(ranks) for kind, ranks in types_ranks.items()},
+            "levels": list(levels),
+        }
+    if (
+            not points or list(points) != sorted(set(points)) or
+            any(
+                kind not in "ABCDEFG" or len(kind) != 1 or
+                not isinstance(rank, int) or isinstance(rank, bool) or rank <= 0 or
+                not isinstance(level, int) or isinstance(level, bool) or level <= 0
+                for kind, rank, level in points)):
+        raise ValueError("Kac query point projection is invalid")
     manifest_id = (
         QUERY_MANIFEST["id"]
         if default_query else "parameterized-nonproduction-query")
     records = []
-    for kind, ranks in types_ranks.items():
-        for rank in ranks:
-            for level in levels:
-                record = _capture_record(
-                    capture, kind, rank, level, max_primaries)
-                if not default_query:
-                    record["source_record_id"] = _source_id(
-                        kind, rank, level, manifest_id=manifest_id)
-                records.append(record)
-                if progress is not None:
-                    progress(record)
+    for kind, rank, level in points:
+        record = _capture_record(
+            capture, kind, rank, level, max_primaries)
+        if not default_query:
+            record["source_record_id"] = _source_id(
+                kind, rank, level, manifest_id=manifest_id)
+        records.append(record)
+        if progress is not None:
+            progress(record)
 
-    expected_points = sum(
-        len(ranks) * len(levels) for ranks in types_ranks.values())
+    expected_points = len(points)
     ids = [record["source_record_id"] for record in records]
     if len(records) != expected_points or len(ids) != len(set(ids)):
         raise RuntimeError("Kac query projection is incomplete or has duplicate IDs")
@@ -304,11 +371,13 @@ def _build_source_capture(
         for record in records)
     query_contract = {
         "id": manifest_id,
-        "schema": "kac-query-manifest@v1",
+        "schema": (
+            QUERY_MANIFEST["schema"] if default_query else
+            "kac-query-manifest@v1"),
         "manifest_sha256": (
             _sha_file(QUERY_MANIFEST_PATH) if default_query else None),
         "path": (
-            "sources/kac_query_manifest_v1.json" if default_query else None),
+            "sources/kac_query_manifest_v2.json" if default_query else None),
         "capability_boundary": False,
         "source_membership_boundary": False,
     }
@@ -325,9 +394,7 @@ def _build_source_capture(
             "exactification or missing-data reconstruction is forbidden."),
         "query_contract": query_contract,
         "capture_summary": {
-            "types_ranks": {
-                kind: list(ranks) for kind, ranks in types_ranks.items()},
-            "levels": list(levels),
+            **coordinate_summary,
             "full_data_max_primaries": max_primaries,
             "n_query_points": expected_points,
             "n_records": len(records),

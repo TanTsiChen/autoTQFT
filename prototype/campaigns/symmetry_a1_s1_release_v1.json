@@ -1,0 +1,73 @@
+{
+  "schema": "symmetry-family-manifest@v1",
+  "id": "a1-simply-connected-positive-q6j-fr-release-v1",
+  "status": "released_finite_manifest",
+  "coordinate_system": {
+    "root_datum": "A1",
+    "global_form": "simply_connected_SU2",
+    "chiral_orientation": "positive_standard_zeta",
+    "parameter": "positive_integer_level"
+  },
+  "construction_ruleset": "a1-wzw-q6j-fr@v1",
+  "data_profile": "COMPLETE_EXACT_N_F_R",
+  "admission_grade": "FULL_CATEGORY_REPLAYED",
+  "parameter_points": [
+    {
+      "level": 1
+    },
+    {
+      "level": 2
+    },
+    {
+      "level": 3
+    },
+    {
+      "level": 4
+    }
+  ],
+  "completeness_claim": "Every listed A1 level is constructed exactly once with every required compact-gauge N, F, and R entry, independently formula-reconstructed, and exactly replayed through the general pentagon and both-hexagon verifier. No unlisted level, other global form, other root datum, category-rank census, compatible-unitarity profile, or microscopic realization is claimed.",
+  "scope_role": "released_finite_parameter_manifest_not_permanent_family_boundary",
+  "formula_contract": {
+    "label_convention": "doubled_spins_0_through_level",
+    "root_convention": "zeta=exp(2*pi*i/(8*(level+2)));q=zeta^4",
+    "q_integer_convention": "[n]=(q^n-q^(-n))/(q-q^(-1))",
+    "F_index_convention": "F[a|b|c|d|e|f]=[F^{abc}_d]_{e,f}",
+    "F_gauge": "(-1)^((a+b+c+d)/2)*sqrt([e+1][f+1])*q6j(a,b,e;c,d,f);positive_triangle_square_roots",
+    "R_index_convention": "R[a|b|c]=R^{ab}_c",
+    "R_orientation": "(-1)^((a+b-c)/2)*zeta^(c(c+2)-a(a+2)-b(b+2))"
+  },
+  "exact_value_contract": "spec@v3-real_imag_lex_exact@v1",
+  "external_source_input_used": false,
+  "product_origin_eligible": true,
+  "claim_boundaries": {
+    "listed_levels_complete": true,
+    "unlisted_levels_claimed": false,
+    "largest_listed_level_is_capability_boundary": false,
+    "largest_listed_level_is_permanent_scientific_boundary": false,
+    "other_global_forms_claimed": false,
+    "other_root_data_claimed": false,
+    "category_rank_census_claimed": false,
+    "compatible_unitarity_claimed": false,
+    "microscopic_realization_claimed": false
+  },
+  "mathematical_sources": [
+    {
+      "role": "primary q-6j and quantum-group formula lineage",
+      "citation": "A. N. Kirillov and N. Yu. Reshetikhin, Representations of the algebra U_q(sl(2)), q-orthogonal polynomials and invariants of links, 1988",
+      "locator": "https://cds.cern.ch/record/191317",
+      "locator_kind": "primary_literature"
+    },
+    {
+      "role": "independent affine tensor-category implementation comparison",
+      "citation": "E. Ardonne, affine-lie-algebra-tensor-category software release",
+      "locator": "https://doi.org/10.5281/zenodo.5646436",
+      "locator_kind": "independent_implementation"
+    },
+    {
+      "role": "deferred-cyclotomic q-hypergeometric method reference",
+      "citation": "S. K. Asante, Deferred Cyclotomic Representation for Stable and Exact Evaluation of q-Hypergeometric Series, arXiv:2604.13196v3, 2026",
+      "locator": "https://arxiv.org/abs/2604.13196",
+      "locator_kind": "primary_literature"
+    }
+  ]
+}

@@ -206,14 +206,15 @@ candidate, runtime, solver, replay, equivalence, or dossier path:
 "$AUTOTQFT_PYTHON" harness/system/agent_system_test.py
 ```
 
-The first three invoke the pinned Julia environment and are intentionally not
-treated as a substitute for the hermetic pre-push suite. They exercise exact
-runtime binding, claimed-presentation versus partial-constraint identity,
-fresh verifier replay, pairwise equivalence, forged-evidence rejection, and
-fail-closed reference accounting. A pass validates the mechanisms and test
-fixtures only; it does not produce a discovery or establish novelty. Actual
-discovery actions require a new campaign made from the clean committed
-snapshot containing the adapters.
+These controls invoke the pinned Julia environment. `first_positive_test.py`,
+`novelty_dossier_test.py`, and the agent-system control also run inside the
+current pre-push gate; the explicit commands remain useful for focused
+diagnosis. They exercise exact runtime binding, claimed-presentation versus
+partial-constraint identity, fresh verifier replay, pairwise equivalence,
+forged-evidence rejection, and fail-closed reference accounting. A pass
+validates the mechanisms and test fixtures only; it does not produce a
+discovery or establish novelty. Actual discovery actions require a new
+campaign made from the clean committed snapshot containing the adapters.
 
 ## Environment profiles
 
@@ -222,7 +223,7 @@ snapshot containing the adapters.
 | `core` | CPython 3.12, exact Python dependency pins, Git root, external persistent data/work layout | Julia availability or scientific correctness |
 | `theory` | `core` plus pinned Julia version/project/depot, sysimage compatibility, exact-core gate; optional `msolve` health is advisory | classification completeness or formal verification |
 | `production` | `theory` plus absence of all seven external-source variables | that a particular campaign used a released manifest or completed |
-| `external` | `theory` plus all three external source packages, the committed source pin, and deterministic Kac derived replay | online authenticity, lossless union inventory, entity resolution, or correctness of an external claim |
+| `external` | `theory` plus all three external source packages, the committed source pin, and deterministic Kac derived replay | source correctness, cross-source entity resolution, product reproduction, or correctness of an external claim |
 | `formal` | `core` plus the pinned Lean toolchain and kernel build | that every theory claim has an E4 certificate |
 
 Run one profile deliberately; do not treat the mere presence of files or
@@ -492,10 +493,18 @@ fi
 The external profile covers the two online databases, AnyonWiki and
 Gannon--Höhn--Yamauchi, and the locally generated Kac external database. It
 checks their exact configured snapshot identity and the Kac
-source-capture-to-validation derivation. It does not prove that the downloaded
-online bytes are authentic or current, that every source record has been
-inventoried, or that cross-source duplicates have been resolved. Those are
-separate external-union obligations.
+source-capture-to-validation derivation. `GANNONHOEHN_DIR` names a completed
+`ghy-online-capture@v1` root: all five official listings, the source glossary,
+every distinct listed record, and all configured `.html`/`.m`/`.std` responses
+(including 404s) are
+replayed before its portable tree pin is accepted. This proves the frozen GHY
+observation, not equality with the mutable live site at a later time. The
+current repository also binds a recorded-time AnyonWiki online authentication
+and independently replayed source-local universes for AnyonWiki, GHY, and
+finite Kac v2. Those replayers leave 22 GHY mapping/adjudication records
+explicitly nonterminal and grant no source-correctness, equivalence, or
+cross-source entity-resolution claim. The portable capture and migration
+procedure and exact current counts are specified in `sources/README.md`.
 
 Kac source capture is protocol-framed: the driver waits for Kac's actual
 interactive response boundary rather than treating a quiet interval as

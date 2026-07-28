@@ -1,0 +1,51 @@
+{
+  "schema": "anyonwiki-source-universe-manifest@v1",
+  "id": "anyonwiki-public-record-universe-v1",
+  "source_id": "anyonwiki",
+  "repository": {
+    "url": "https://github.com/AnyonWiki/anyonwiki.github.io",
+    "branch": "main"
+  },
+  "snapshot_membership": {
+    "complete_tree": "data",
+    "membership_files": [
+      "pages/Lists/losmffc.md",
+      "pages/Lists/losmffr.md"
+    ],
+    "snapshot_identity": "anyonwiki-public-membership-snapshot@v1"
+  },
+  "record_channels": {
+    "based_rings": {
+      "membership_file": "pages/Lists/losmffr.md",
+      "payload_root": "data/FusionRings",
+      "record_kind": "based_ring_record"
+    },
+    "modular_data_rows": {
+      "membership_parent": "based_rings",
+      "payload_root": "data/FusionRings",
+      "record_kind": "modular_data_record",
+      "row_semantics": "one source-local record per twistfactors block row paired with its same-index smat block"
+    },
+    "listed_categorifications": {
+      "membership_file": "pages/Lists/losmffc.md",
+      "payload_root": "data/NumericCategories",
+      "record_kind": "categorification_record",
+      "occurrence_namespace": "listed-expanded-and-individual-zip"
+    },
+    "aggregate_archive_categorifications": {
+      "membership_file": "pages/Lists/losmffc.md",
+      "archive": "data/NumericCategories.zip",
+      "archive_root": "FusionCategories",
+      "record_kind": "categorification_record",
+      "occurrence_namespace": "aggregate-archive"
+    }
+  },
+  "scientific_policy": {
+    "preserve_source_membership_before_entity_resolution": true,
+    "deduplicate_occurrence_namespaces": false,
+    "finite_decimal_topological_data_is_source_exact": false,
+    "exact_comparison_basis": "integer fusion tensors and ranks only",
+    "source_payload_disagreement_is_silently_repaired": false,
+    "rank_or_multiplicity_bound": null
+  }
+}

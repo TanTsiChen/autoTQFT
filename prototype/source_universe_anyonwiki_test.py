@@ -1,0 +1,191 @@
+"""Hermetic mutation controls for the AnyonWiki source universe."""
+
+import copy
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import zipfile
+
+import source_universe_anyonwiki as ANYONWIKI
+import source_universe_anyonwiki_independent as INDEPENDENT
+
+
+def _write(path, raw):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    mode = "wb" if isinstance(raw, bytes) else "w"
+    kwargs = {} if mode == "wb" else {"encoding": "utf-8"}
+    with open(path, mode, **kwargs) as handle:
+        handle.write(raw)
+
+
+def _zip(path, members):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, raw in members.items():
+            archive.writestr(name, raw)
+
+
+def _fixture(root):
+    ring = "FR_1_1_0_1"
+    fusion_root = os.path.join(root, "data", "FusionRings", ring)
+    _write(os.path.join(fusion_root, "qdims.csv"), "1,1\n")
+    _write(os.path.join(fusion_root, "multtab.csv"), "1,1,1,1\n")
+    _write(os.path.join(fusion_root, "chars.csv"), "1\n")
+    _write(os.path.join(fusion_root, "smat_1.csv"), "1\n")
+    _write(os.path.join(fusion_root, "twistfactors_1.csv"), "0\n")
+
+    numeric_root = os.path.join(root, "data", "NumericCategories", ring)
+    struct = b"1 1 1\n"
+    _write(os.path.join(numeric_root, ring + "_structconst.txt"), struct)
+    category = "1_1_1"
+    cat_root = os.path.join(numeric_root, "cat_" + category)
+    payload = {
+        category + "_pentsol.txt": b"1 1 1 1 1 1 1.0 0.0\n",
+        category + "_pivsol.txt": b"1 1.0 0.0\n",
+        category + "_hexsol.txt": b"1 1 1 1.0 0.0\n",
+    }
+    for name, raw in payload.items():
+        _write(os.path.join(cat_root, name), raw)
+    _zip(os.path.join(numeric_root, "data_" + category + ".zip"), {
+        ring + "_structconst.txt": struct,
+        **payload,
+    })
+
+    aggregate = {
+        "FusionCategories/%s/%s_structconst.txt" % (ring, ring): struct,
+    }
+    for archive_category, with_hex in (("1_1_1", True), ("2_0_1", False)):
+        prefix = "FusionCategories/%s/cat_%s/" % (ring, archive_category)
+        aggregate[prefix + archive_category + "_pentsol.txt"] = (
+            b"1 1 1 1 1 1 1.0 0.0\n")
+        aggregate[prefix + archive_category + "_pivsol.txt"] = b"1 1.0 0.0\n"
+        if with_hex:
+            aggregate[prefix + archive_category + "_hexsol.txt"] = (
+                b"1 1 1 1.0 0.0\n")
+        aggregate[
+            "FusionCategories/%s/data_%s.zip" % (ring, archive_category)] = (
+                b"nested-zip-fixture")
+    _zip(os.path.join(root, "data", "NumericCategories.zip"), aggregate)
+
+    _write(os.path.join(root, "pages", "Lists", "losmffr.md"), (
+        "| [ring]({%% link pages/FRPages/%s.md %%}) |\n" % ring))
+    _write(os.path.join(root, "pages", "Lists", "losmffc.md"), (
+        "* [Numeric solutions]({%% link data/NumericCategories.zip%%})\n"
+        "| [data]({%% link data/NumericCategories/%s/data_%s.zip %%}) |\n"
+        % (ring, category)))
+    subprocess.run(["git", "init", "-q", "-b", "main", root], check=True)
+    subprocess.run(["git", "-C", root, "add", "."], check=True)
+    environment = dict(os.environ)
+    environment.update({
+        "GIT_AUTHOR_NAME": "Fixture",
+        "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+        "GIT_COMMITTER_NAME": "Fixture",
+        "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+    })
+    subprocess.run(
+        ["git", "-C", root, "commit", "-q", "-m", "fixture"],
+        check=True, env=environment)
+
+
+def _registry(root):
+    contract, raw = ANYONWIKI._load_contract()
+    components, digest = ANYONWIKI._snapshot_components(root, contract)
+    return {
+        "schema": "sources-manifest@v3",
+        "sources": {
+            "anyonwiki": {
+                "public_membership_snapshot": {
+                    "identity": "anyonwiki-public-membership-snapshot@v1",
+                    "sha256": digest,
+                    "components": components,
+                },
+                "source_universe_contract": {
+                    "path": "sources/anyonwiki_universe_manifest_v1.json",
+                    "schema": contract["schema"],
+                    "id": contract["id"],
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                },
+            },
+        },
+    }
+
+
+def _save(path, document):
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(document, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+
+
+def _must_fail(action):
+    try:
+        action()
+    except (KeyError, OSError, ValueError):
+        return
+    raise AssertionError("invalid AnyonWiki replay was accepted")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as root:
+        _fixture(root)
+        registry = _registry(root)
+        artifact_root = os.path.join(root, "artifacts-outside-snapshot")
+        os.makedirs(artifact_root)
+        universe = ANYONWIKI.generate(root, artifact_root, registry)
+        universe_path = os.path.join(artifact_root, "source_universe.json")
+        _save(universe_path, universe)
+        assert ANYONWIKI.replay(
+            universe, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        summary = INDEPENDENT.replay(
+            universe_path, root=root, artifact_root=artifact_root,
+            source_registry=registry)
+        assert summary == {
+            "source_item_count": 13,
+            "source_record_count": 5,
+            "based_ring_record_count": 1,
+            "modular_data_record_count": 1,
+            "listed_categorification_record_count": 1,
+            "aggregate_categorification_record_count": 2,
+            "shared_categorification_locator_count": 1,
+            "listed_only_categorification_locator_count": 0,
+            "aggregate_only_categorification_locator_count": 1,
+        }
+        records = {record["record_id"]: record
+                   for record in universe["body"]["records"]}
+        assert "anyonwiki:listed-categorification:FR_1_1_0_1:1_1_1" in records
+        archive_only = records[
+            "anyonwiki:aggregate-categorification:FR_1_1_0_1:2_0_1"]
+        assert any(
+            diagnostic["code"] ==
+            "AGGREGATE_OCCURRENCE_NOT_IN_INDIVIDUAL_CATEGORY_TABLE"
+            for diagnostic in archive_only["source_diagnostics"])
+        assert any(
+            diagnostic["code"] == "SOURCE_HEXAGON_PAYLOAD_ABSENT"
+            for diagnostic in archive_only["source_diagnostics"])
+
+        mapping_path = next(
+            mapping["artifact"]["file"]
+            for mapping in archive_only["comparison_mappings"]
+            if mapping["state"] == "AVAILABLE")
+        with open(os.path.join(artifact_root, mapping_path), "ab") as handle:
+            handle.write(b" ")
+        _must_fail(lambda: INDEPENDENT.replay(
+            universe_path, root=root, artifact_root=artifact_root,
+            source_registry=registry))
+
+        changed_registry = copy.deepcopy(registry)
+        changed_registry["sources"]["anyonwiki"][
+            "public_membership_snapshot"]["sha256"] = "f" * 64
+        _must_fail(lambda: ANYONWIKI.generate(
+            root, tempfile.mkdtemp(), changed_registry))
+
+    print(
+        "source_universe_anyonwiki_test=PASS public-list and aggregate "
+        "occurrence preservation, exact-N mappings, complete item accounting, "
+        "independent replay, and mutation fail-closure")
+
+
+if __name__ == "__main__":
+    main()

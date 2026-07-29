@@ -252,6 +252,21 @@ profile predicates, the topological data and the record model — are what matte
   implementations. Real-root dispositions, released content-bound classifiers,
   domain-membership/claim-state/support validators, citable views, genesis
   authority, and all product writes remain open.
+  `atlas_validator_component_registry.py`,
+  `atlas_validator_component_registry_candidate.json`, and
+  `schemas/atlas_validator_component_registry_v1_candidate.schema.json`
+  begin the concrete proposal-to-release boundary without activating it. The
+  registry accounts for all fourteen claim-validation-suite component roles
+  and content-binds four existing deterministic registry validators to fixed
+  entrypoints, complete recursive repository-local import closures, registered
+  data/schema dependencies, and the pinned Python requirements. Ten roles
+  remain explicitly open. Component identities contain only portable
+  repository-relative paths; alternate load locations, changed bytes,
+  unregistered entrypoints, omitted dependencies, incomplete role accounting,
+  and released use fail closed. Fresh-process execution, live runtime
+  attestation, independent replay, the remaining components, and human rule
+  review remain release blockers. This candidate issues no scientific verdict
+  and has no admission or writer authority.
   `atlas_profile_registry.py`,
   `atlas_profile_registry_proposal.json`, and
   `schemas/atlas_profile_registry_v1_proposal.schema.json` provide the first

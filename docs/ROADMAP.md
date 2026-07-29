@@ -251,6 +251,21 @@ inventing classifier, disposition, view-routing, public-record/scope, or count
 semantics. Its callbacks remain proposal implementations: released exact
 domain-membership, claim-state, and supporting-record correspondence are still
 required before any count is scientific evidence.
+The first release-readiness increment now adds a release-candidate validator-
+component registry for the fourteen roles in the MC-4 claim-validation suite.
+It fixes the role-to-entrypoint mapping, recursively accounts for every local
+Python import, binds the registered data/schema dependencies and exact pinned
+requirements, and persists only repository-relative paths. Four existing
+deterministic registry validators are bound; ten artifact, evidence,
+proposition, record, assurance, and admission roles remain explicitly open.
+Fresh-process execution, live runtime attestation, independent replay,
+completion of those roles, and human rule-evolution review remain blockers;
+the candidate refuses released use and has no product authority. The
+[release-readiness audit](reports/atlas-release-readiness-dependency-audit-2026-07-29.md)
+finds that the next rule decision is the exact primary-artifact envelope:
+[proposed ADR 0034](decisions/0034-exact-primary-artifact-envelopes-and-validator-boundaries.md)
+keeps complete logical `N/F/R` and refinement data distinct from solver ideals
+and search-completeness evidence while retaining both without truncation.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and

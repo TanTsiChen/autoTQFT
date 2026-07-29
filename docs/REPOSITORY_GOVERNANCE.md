@@ -40,6 +40,12 @@ Pushes may be automatic under either trigger:
 - an explicitly declared milestone is complete; or
 - the branch has accumulated at least 15 local commits since its upstream.
 
+A coherent local commit is not by itself a push milestone. Batch dependent
+increments locally and use focused tests between them; do not push merely to
+checkpoint progress. Before a milestone push, name the closed scientific or
+engineering boundary in the roadmap or task ledger and review the accumulated
+commits as one outbound unit.
+
 The branch must never accumulate more than 20 unpushed commits. From 15 onward,
 preparing the next push takes priority over unrelated feature work. Reaching 20
 with a failing check blocks further commits until the failure is resolved.

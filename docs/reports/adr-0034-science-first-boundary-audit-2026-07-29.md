@@ -1,0 +1,206 @@
+# ADR-0034 science-first boundary audit
+
+**Date:** 2026-07-29
+**Scope:** the proposed exact primary-artifact and validator boundary before
+human rule-evolution review
+**Disposition:** first draft returned for revision; the revised proposal closes
+the identified textual design gaps but remains unaccepted and unimplemented
+**Authority:** audit and rule-candidate evidence only; no schema, validator,
+identity, claim, migration, writer, or product authority
+
+## 1. Scientific question
+
+The audit asked whether proposed
+[ADR 0034](../decisions/0034-exact-primary-artifact-envelopes-and-validator-boundaries.md)
+can govern the transition from MC-1 through MC-6 proposal mechanisms to
+released Atlas artifacts without weakening:
+
+- exact category data at the selected profile;
+- local categorical validity;
+- candidate and global equivalence obligations;
+- solver, quotient, and census completeness evidence;
+- refinement-child and compatible-unitarity semantics;
+- source-blind product causality and external-source immutability; or
+- fail-closed uncertainty and human release authority.
+
+The audit applied the project decision order: scientific correctness, evidence
+and replay, data integrity, and coverage all precede performance or
+convenience. Runtime, RAM, compression, and materialization were not acceptance
+criteria.
+
+## 2. Executive disposition
+
+The first draft had the correct scientific direction:
+
+- `N/F/R` and applicable refinement coordinates remained complete exact
+  primary data;
+- sparse storage was allowed only as a lossless representation of a complete
+  logical function;
+- modular data, fingerprints, and external labels could not replace category
+  coordinates;
+- solver/search evidence remained available without becoming a universal
+  category row format; and
+- distinct exact presentations and proof histories were retained.
+
+It was nevertheless not acceptable as a released rule. Six gaps could have
+changed scientific meaning during implementation:
+
+1. no explicit Stage-I semisimple scope boundary;
+2. a circular transition from parseable artifact bytes to category subject
+   identity;
+3. an under-specified complete matrix `F/R` presentation and algebraic-field
+   bridge;
+4. a compatible-unitarity shorthand weaker than accepted ADR 0022;
+5. an ambiguous use of “full ideal”; and
+6. incomplete external-source, legacy-migration, and conflict boundaries.
+
+The revised proposal records corrections for all six. That makes it suitable
+for another human scientific review, not automatically accepted. No existing
+proposal registry or validator inherits the corrected semantics.
+
+## 3. Decision-by-decision audit
+
+| First-draft area | Scientific disposition | Required correction now recorded in the revised proposal |
+|---|---|---|
+| Complete exact primary data | Direction passes | Restrict the rule to the Stage-I finite semisimple complex-linear category Atlas and distinguish it from TQFT and realization claims |
+| Artifact/subject binding | Release-blocking | Separate physical blob, decoded logical presentation, profile-validity proposition, and semantic equivalence-class subject; validity must precede semantic subject minting |
+| Sparse or compact encoding | Direction passes | Compare canonical decoded logical functions; keep blob provenance separately; represent a derived empty universe without treating missing data as empty |
+| `N` presentation | Conditional | Keep the complete integer tensor and declared duality as presentation data while leaving based-ring axioms and canonical based-ring identity to the proposition layer |
+| `F/R` presentation | Release-blocking | Bind all block shapes, multiplicity indices, fusion-space bases, matrix directions, unit/duality conventions, gauge semantics, exact scalar embeddings, and complete key universes |
+| Pivotal/balanced/unitary refinement | Release-blocking | Preserve ADR 0022's complete Drinfeld lineage and atomic same-ribbon-child metric/dagger/duality/positivity obligations |
+| Solver/full-ideal evidence | Conditional | Separate the complete polynomial problem presentation from claim-specific proof artifacts; distinguish the ideal, finite generators, and any computed Groebner basis |
+| Validator layering | Conditional | Run direct local axioms separately from claim-specific theorem, equivalence, novelty, census, and genesis obligations; forbid callback-selected verdicts |
+| Multiple presentations/conflicts | Direction passes | Treat alternate encodings of one logical presentation separately from alternate mathematical presentations; declare conflict only on the same exact normalized claim key |
+| External and legacy material | Release-blocking | Keep raw sources immutable, permit validation-derived/product envelopes only in their own layers, and require adapter-or-disposition accounting rather than universal relabelling |
+| Human rule gate | Passes | Keep the revised text proposed until exact schemas, validators, controls, independent replay, and migration dispositions receive explicit review |
+
+## 4. Identity ordering is the central correction
+
+The first draft allowed the primary-artifact validator to establish an “exact
+subject” while deferring the categorical proposition. This is unsafe for an
+invalid `N`, `F`, `R`, or refinement proposal: a complete coordinate table is
+a mathematical presentation, but it is not yet a based ring, fusion category,
+braided category, or refinement child.
+
+The corrected order is:
+
+```text
+blob bytes
+  -> canonical decoded coordinate presentation
+  -> exact category-profile proposition
+  -> claim-required exact equivalence
+  -> semantic category/refinement subject
+  -> admission
+```
+
+This ordering also resolves the sparse/dense identity question. Two lossless
+encodings of the same canonical logical presentation retain separate byte and
+provenance records but do not manufacture two mathematical presentations.
+Gauge- or basis-distinct presentations remain separate logical artifacts and
+may meet only through released exact equivalence.
+
+The currently proposed subject/artifact registry does not express these layers
+strongly enough. It requires a successor version; changing the prose while
+keeping the old identity profile would not close the defect.
+
+## 5. Exact coordinate closure
+
+For `N`, complete closure means the finite simple-object index set, unit,
+declared duality, and every ordered-triple integer coefficient. A complete but
+invalid tensor may support a refutation but cannot mint a based-ring subject.
+
+For `F` and `R`, “every key” is not meaningful until the block universe and
+bases are fixed. The release rule must reconstruct the universe from the exact
+parents and bind multiplicity indices, source/target block orders, associator
+and braiding directions, strict-unit or unitor reconstruction, duality data,
+and the exact scalar semantics. A missing key can be a reconstructed zero only
+under that released decoder.
+
+The accepted `spec@v3` algebraic-root syntax is an exact value language, not by
+itself a proof that the scientific scope is complete. ENO Theorem 2.30 supplies
+the algebraic-number-field model for the fusion-category scope, with its
+semisimple characteristic-zero hypotheses. The selected braiding and
+refinement bridges still require explicit theorem or local algebraic closure;
+the implementation cannot turn its current `QQBar` reach into an unstated
+field boundary.
+<!-- scientific-ref: ENO_algebraic_number_field_model@arxiv_math_0203060v11 -->
+
+## 6. Refinement and compatible unitarity
+
+The first draft's “positive Gram-block/isometry witness” was not a safe summary
+of ADR 0022. A parent metric establishes at most parent unitarizability. A
+positive child-compatible claim also binds standard duality, exact braiding or
+the checked automatic-unitarity theorem, induced pivotal data, twist, ribbon
+predicate, positivity, and the same exact ribbon child.
+
+The revised text explicitly preserves the Drinfeld-induced pivotal lineage and
+the Yamagami/Galindo theorem hypotheses. Rejection of one metric or bounded
+ansatz remains unresolved rather than a non-unitarizability proof.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+<!-- scientific-ref: Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955 -->
+<!-- scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+## 7. Full-ideal semantics
+
+The audit preserves, rather than weakens, the project's full-ideal principle.
+For any solver-backed enumeration, nonexistence, quotient, or census claim, the
+complete defining problem and every claim-bearing certificate remain immutable
+and replayable. A solution table cannot replace them.
+
+The correction is terminological and logical. An ideal is not the finite list
+of all of its elements, and a Groebner basis is one derived representation or
+proof tool. The complete problem therefore binds the coefficient domain,
+variables, complete generator system or exact reconstruction, equations,
+inequations, localizations, saturation, gauge, and chart cover. The complete
+problem and each proof artifact have separate content identities: every
+certificate binds the exact problem or chart it proves, while the selected
+claim binds all evidence on which its result depends. A subideal contradiction
+can prove global emptiness only through an exact membership argument bound to
+that full problem. Positive enumeration still requires every chart problem,
+exact emptiness evidence for empty charts, and the solutions, exact checks,
+point counts, and quotient evidence for nonempty charts.
+
+This distinction is not a memory optimization. It prevents both loss of
+completeness evidence and an incorrect requirement that every exact
+construction manufacture one solver-specific data structure.
+
+## 8. Stage-I and external-union alignment
+
+The corrected boundary preserves ADR 0024's claim-calibrated lanes. One-object
+existence does not acquire solution-family or global-quotient exhaustion, but
+novelty, finite census, and product genesis retain their respective exact
+identity and completeness obligations.
+
+It also preserves ADR 0031's provenance separation. Raw AnyonWiki,
+Gannon--Hoehn--Yamauchi, and Kac rows remain immutable source records even when
+they expose incomplete category data. A complete blind-product subject or a
+separately labelled validation-derived reconstruction supplies the exact
+coordinates used for reproduction. Neither layer completes an external source
+in place.
+
+## 9. Required evidence after a human design decision
+
+Even if the revised design is accepted, release still requires:
+
+1. successor blob, logical-presentation, validity, and semantic-subject schemas;
+2. fixed content-bound decoders and profile-specific coordinate-universe
+   reconstructors;
+3. vertical `N`, `F`, `R`, refinement, and compatible-unitarity controls,
+   including scalar, genuine-multiplicity, empty-universe, gauge, malformed,
+   incomplete, and wrong-child mutations;
+4. direct ordinary exact proposition replay;
+5. claim-calibrated equivalence and completeness evidence;
+6. independent component/dependency/runtime replay;
+7. adapter-or-disposition accounting for every in-scope current and legacy
+   artifact type; and
+8. explicit human release review before any remint, migration, admission, or
+   writer activation.
+
+Implementation should proceed as vertical scientific slices after the common
+identity/envelope primitives: `N`, then `F`, then `R`, then refinement and
+compatible unitarity, and only then assembled admission. This exposes each
+artifact/proposition boundary before dependent layers harden around it.
+
+No full pre-push or product campaign is evidence for this proposed rule by
+itself, and no performance result can waive an item above.

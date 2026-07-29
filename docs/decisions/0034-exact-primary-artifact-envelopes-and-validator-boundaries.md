@@ -1,15 +1,22 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
-**Status:** proposed scientific-design decision; not accepted, not released,
-and not implemented as a product rule
+**Status:** revised proposed scientific-design decision after science-first
+boundary audit, 2026-07-29; not accepted, not released, and not implemented as
+a product rule
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
 [ADR 0022](0022-exact-categorical-refinement-child-contract.md),
 [ADR 0023](0023-collision-safe-canonical-scientific-identity.md),
+[ADR 0024](0024-claim-calibrated-verification-lanes.md),
 [ADR 0027](0027-stage-i-core-characterization-vocabulary.md),
-[ADR 0028](0028-normalized-immutable-claim-ledger-and-assembled-view.md), and
+[ADR 0028](0028-normalized-immutable-claim-ledger-and-assembled-view.md),
+[ADR 0031](0031-native-profile-external-record-reproduction-and-union-closure.md),
+and
 [ADR 0032](0032-artifact-role-cardinality-and-coalescence.md)
+
+**Pre-acceptance audit:**
+[ADR-0034 science-first boundary audit](../reports/adr-0034-science-first-boundary-audit-2026-07-29.md)
 
 ## Context
 
@@ -22,144 +29,399 @@ identity profile and retains multiple validated presentations.
 The current implementation does not yet define the released bytes behind those
 profiles. Proposal tests use a synthetic artifact body and a caller-supplied
 callback. Existing exact artifacts have different purposes: spine identities,
-solver ideals, orbit certificates, scalar-refinement bundles, matrix equation
-schemes, family manifests, and campaign receipts do not assert the same
-proposition. Choosing one of them by convenience would either omit primary
-data or incorrectly make a solver-specific artifact mandatory for every
-category.
+solver problem presentations, orbit certificates, scalar-refinement bundles,
+matrix equation schemes, family manifests, and campaign receipts do not assert
+the same proposition. Choosing one of them by convenience would either omit
+primary data or incorrectly make a solver-specific artifact mandatory for
+every category.
 
-This decision proposes the released logical boundary. It does not select a
-storage optimization, activate a schema, or accept an implementation.
+The first draft correctly separated complete logical coordinates from search
+evidence and rejected lossy sparse semantics. Its science-first audit found
+that this was not yet a closed release boundary. It did not separate physical
+blob identity, decoded coordinate-presentation identity, categorical validity,
+and semantic category identity sharply enough; it abbreviated the complete
+matrix and compatible-unitarity obligations; and it used “full ideal” without
+distinguishing an ideal from its finite defining presentation or a computed
+Groebner basis.
+
+This revision proposes the corrected logical boundary. It does not select a
+storage optimization, activate a schema, accept an implementation, or release
+a validator.
 
 ## Decision proposal
 
-### D1 — A primary artifact is complete exact data, not a verdict or search proof
+### D0 — Scope is the Stage-I semisimple category Atlas
 
-Each primary artifact represents one exact coordinate presentation bound to
-one exact subject and its registered direct parents. It contains the complete
-logical coordinate function required by its profile, together with the exact
-field, basis, unit, ordering, and convention data needed to interpret every
-coordinate.
+This decision governs finite, semisimple, complex-linear bosonic fusion,
+braided, pivotal, balanced, ribbon, modular, and compatible-unitary category
+profiles in the current Stage-I Atlas. It governs skeletal exact coordinate
+presentations and their evidence.
 
-The artifact validator establishes byte/format closure, coordinate-universe
-completeness, exact subject/parent binding, and lossless reconstruction. It does
-not by itself establish the categorical proposition. Pentagon, hexagon,
-rigidity, modularity, compatible unitarity, and other profile claims are issued
-only by their content-bound proposition validators and evidence replay.
+It is not a definition of an arbitrary TQFT, a topological phase, a lattice
+realization, a fermionic or non-semisimple category, a higher category, or any
+future demand-pulled profile. A proved category receives only its exact
+category-level claim. TQFT anomaly or central-charge lifts and physical
+realizations retain their separate typed contracts.
 
-### D2 — Physical sparsity is allowed only as a released lossless encoding
+### D1 — Blob, logical presentation, validity, and semantic subject are separate layers
 
-The scientific object is the full function on an independently reconstructed
-finite coordinate universe. A physical encoding may omit entries such as
-canonical zeros or strict-unit coordinates only when a released decoder
-reconstructs every logical key and value exactly and the consumer compares the
-reconstructed full universe.
+The release model has four ordered layers:
 
-An omitted key without such a rule, a caller-selected sparse convention, a
+1. A **physical blob** is an exact byte object under one encoding. Its content
+   identity preserves those bytes and their encoding profile; provenance is
+   retained in separate immutable records rather than folded into identity.
+2. A **logical coordinate presentation** is the canonical, fully decoded
+   coordinate function together with its exact parent references, scalar
+   language, fusion-space bases, unit, duality, ordering, gauge, and convention
+   envelope. Its identity is independent of a lossless physical encoding.
+3. A **profile-validity claim** proves or refutes the applicable category
+   axioms for that presentation. A well-formed presentation is not thereby a
+   category.
+4. A **semantic subject identity** is minted only after the required validity
+   and released exact equivalence rules establish the applicable category or
+   refinement-child equivalence class.
+
+The mandatory order is therefore:
+
+```text
+physical bytes
+  -> decoded complete coordinate presentation
+  -> exact profile proposition
+  -> claim-required exact equivalence and semantic subject
+  -> guarded admission
+```
+
+An artifact validator may recompute a presentation identity and validate
+references to already proved parents. It may not create a valid fusion,
+braided, refinement, modular, or unitary subject merely from parseable bytes.
+An inconsistent extension remains a content-bound candidate/attempt artifact
+and may support a refutation; it never enters the product as a category
+subject.
+
+The current proposal registry phrase
+`artifact-body-binds-exact-subject-envelope@v1` must therefore receive a
+successor meaning that distinguishes presentation-subject binding from
+admitted semantic-subject identity. It may not be silently reinterpreted.
+
+### D2 — A primary logical artifact is complete exact coordinate data, not a verdict or search proof
+
+An `N`, `F`, `R`, pivotal, or balanced primary artifact represents one exact
+coordinate presentation bound to its registered direct parent presentations.
+It contains or losslessly reconstructs the complete logical coordinate
+function required by its profile and every datum needed to interpret that
+function.
+
+The primary-artifact validator establishes unambiguous bytes, canonical
+decoding, coordinate-universe closure, exact scalar and convention closure,
+direct-parent references, and lossless reconstruction. It issues no category
+verdict and proves no search, quotient, novelty, census, or database-coverage
+claim.
+
+A compatible-unitary metric is a profile witness rather than a coordinate
+root. Its separate obligations are fixed in D7. Search ideals, chart atlases,
+equivalence certificates, and campaign receipts are assurance or campaign
+artifacts. They never substitute for a missing primary coordinate role.
+
+### D3 — Physical sparsity or a compact constructor is allowed only as a released lossless encoding
+
+The scientific coordinate object is the full function on an independently
+reconstructed finite coordinate universe. A physical encoding may be dense,
+sparse, compressed, or a compact exact constructor. It may omit canonical
+zeros, strict-unit coordinates, or other reconstructible entries only when all
+of the following hold:
+
+1. a released profile independently reconstructs the complete logical key
+   universe from the declared parents and conventions;
+2. a content-bound decoder deterministically assigns every logical key exactly
+   one exact value;
+3. the canonical logical serialization of the reconstructed full function is
+   compared, rather than the incidental sparse/dense blob spelling; and
+4. the decoder, encoding version, dependencies, and exact constructor inputs
+   are bound by the release manifest.
+
+An omitted key without that rule, a caller-selected sparse convention, a
 top-k list, a support guess, or failure to enumerate the coordinate domain is
 incomplete input. It cannot be interpreted as zero or as a scientific
-negative. Dense and losslessly decoded sparse encodings have the same logical
-semantics; runtime or RAM does not choose between truth conditions.
+negative. A logically empty coordinate universe is valid when independently
+derived, as for the applicable rank-one strict-unit presentation; it is not the
+same as a missing artifact.
 
-### D3 — The `N` artifact fixes the complete based-ring presentation
+Two blobs that decode to the same canonical logical presentation have the same
+logical artifact identity while retaining distinct blob/provenance records.
+Two different bases, gauges, label presentations, or exact coordinate
+functions remain different logical presentations even when a later exact
+equivalence claim binds them to one semantic category.
 
-An `n_coordinates` artifact contains or losslessly reconstructs:
+No materialization, streaming, compression, RAM, or wall-time strategy is a
+truth condition.
 
-- the complete finite simple-object set and tensor unit;
-- exact duality;
-- every fusion coefficient on the complete ordered triple domain;
-- the exact coefficient/integer value language and presentation convention;
-- the complete canonical based-ring identity envelope; and
-- any released lossless reconstruction profile used by the physical bytes.
+### D4 — The `N` artifact fixes the complete fusion-tensor presentation
 
-Rank, names, fingerprints, modular data, or an external row cannot replace the
-complete tensor. Based-ring axioms are proposition evidence, not inferred from
-the artifact's existence.
+An `n_coordinates` logical artifact contains or losslessly reconstructs:
 
-### D4 — `F` and `R` artifacts bind complete presentation coordinates and parents
+- the complete finite simple-object index set and tensor unit;
+- the declared exact duality permutation and its presentation convention;
+- every integer fusion coefficient on the complete ordered triple domain;
+- the canonical logical ordering and value language; and
+- the exact decoder and parent-free presentation envelope.
 
-An `f_coordinates` artifact binds one exact fusion-parent presentation, its
-exact `N` parent artifact and subject, every admissible `F` block/key under the
-released basis convention, all exact values, and the exact field/root
-descriptors required by ADR 0020. An `r_coordinates` artifact analogously
-binds one exact braided-parent presentation, its exact `F` parent, the complete
-admissible `R` universe, and all exact values and conventions.
+Display names, ranks, fingerprints, modular data, or an external row cannot
+replace the complete tensor. Nonnegativity, unit and duality consistency,
+associativity, Frobenius reciprocity, and the remaining based-ring axioms are
+independently checked proposition obligations. Only after those obligations
+pass may the canonical based-ring identity be minted. A syntactically complete
+but invalid integer tensor remains a candidate presentation, not a based ring.
 
-The consumer independently regenerates both coordinate universes from the
-parents, expands any released lossless encoding, and byte-compares the complete
-functions. Subject identities are then recomputed under the released
-equivalence rules. A presentation digest, orbit count, `S/T`, or matching
-fingerprint cannot substitute for this process.
+### D5 — `F` and `R` artifacts bind complete matrix presentations and exact scalar semantics
 
-### D5 — Refinement artifacts preserve exact child and common-parent lineage
+An `f_coordinates` logical artifact binds one exact `N` parent presentation
+and contains or reconstructs every admissible associator block and matrix
+entry. Its profile fixes at least:
 
-Pivotal and balanced artifacts contain the complete applicable child
-coordinates and bind their exact parent presentations. A balanced artifact
-also binds the convention-locked Drinfeld-induced pivotal child and the common
-fusion-parent joins required by ADR 0022. A compatible-unitary metric artifact
-contains the complete positive Gram-block/isometry witness for one exact ribbon
-child and binds its balanced parent.
+- all external and intermediate simple labels;
+- every multiplicity index and the ordered basis of each
+  `Hom(c, a tensor b)` fusion space;
+- the source and target direct-sum block order and associator direction;
+- unitors or the exact released strict-unit reconstruction;
+- evaluation, coevaluation, duality, and rigidity conventions needed to
+  interpret the presentation;
+- the presentation gauge action and simple-label ordering; and
+- every exact scalar in the released value language.
 
+The artifact may be parsed and retained before its parent claim closes, but a
+fusion-profile proposition or admission requires the bound `N` parent to have
+independently passed its based-ring proposition.
+
+An `r_coordinates` logical artifact analogously binds one exact `F` parent and
+contains or reconstructs every admissible braiding block. Its profile fixes the
+source and target fusion-space bases and the accepted source-row/target-column
+matrix convention. A braided-profile proposition or admission requires the
+bound `F` parent to have independently passed its fusion-category proposition.
+Missing, repeated, extra, out-of-domain, or table-absent coordinates fail
+closed.
+
+The scalar contract distinguishes the canonical algebraic-value language from
+an optional common number-field presentation. Individual `spec@v3` roots may
+be compared in the fixed algebraic closure without requiring a primitive
+element. If an artifact declares a common field, every generator, basis,
+embedding, coercion, and conjugation map needed by its claims is exact and
+content-bound.
+
+For the complex semisimple fusion-category scope, ENO Theorem 2.30 establishes
+the existence of an algebraic-number-field model. The release review must bind
+that theorem and separately close the exact algebraic-presentation bridge for
+every selected braiding and refinement profile; implementation support for
+`QQBar` alone is not a completeness proof and no arbitrary incoming gauge is
+required to be algebraic.
+<!-- scientific-ref: ENO_algebraic_number_field_model@arxiv_math_0203060v11 -->
+
+The consumer independently reconstructs the complete coordinate universes,
+expands the released encoding, and compares the canonical logical functions.
+A presentation digest, orbit count, `S/T`, or matching fingerprint cannot
+substitute for this process.
+
+### D6 — Validity and equivalence are proposition- and claim-calibrated
+
+After logical artifact validation, the ordinary exact proposition validators
+replay the complete applicable local axioms. These include the based-ring
+axioms for `N`; associator block invertibility, pentagons, and rigidity for
+`F`; braiding block invertibility and both hexagons for `R`; and the complete
+refinement obligations for each selected child profile. A theorem-derived or
+symmetry-derived constructor does not waive these direct checks when the
+complete coordinates are available.
+
+Only a profile-valid presentation may enter semantic identity resolution.
+Released exact equivalence may then relate several presentations to one
+category or refinement child. Artifact validation does not itself run or
+claim a solution-family exhaustion, global quotient, family census, or product
+genesis.
+
+The selected scientific claim determines the remaining identity obligation:
+
+- one-object existence needs the complete valid presentation, not a global
+  enumeration;
+- reference-scoped novelty additionally needs every required candidate-centred
+  exact comparison;
+- a finite census needs solution-family and global-equivalence-quotient
+  exhaustion; and
+- product genesis needs exactly-once identity over every released finite
+  window and family manifest.
+
+Unsupported equivalence remains `UNRESOLVED`. It never causes presentation
+selection, a novelty conclusion, or an implicit merge.
+
+### D7 — Refinement and compatible-unitarity artifacts preserve the full child contract
+
+Pivotal and balanced logical artifacts contain the complete applicable child
+coordinates and bind their exact parent presentations. Their validators use
+the complete profile-specific universes and conventions accepted by ADR 0022;
+they do not replace matrix equality by traces, determinants, samples, or
+producer annotations.
+
+A balanced artifact binds its exact braided parent, the convention-locked
+Drinfeld isomorphism, the derived pivotal coordinates, the exact induced
+pivotal child, and the common fusion-parent joins. Under the accepted EGNO
+convention the pivotal lineage is `j = u compose theta`; it is derived and
+replayed rather than trusted from the producer.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+A positive compatible-unitarity witness for one exact ribbon child binds and
+checks at least:
+
+- the exact conjugation embedding;
+- every positive-definite Hermitian fusion-space Gram block;
+- tensor/dagger compatibility and every associator isometry;
+- compatible standard duality solutions;
+- braiding isometry directly or through a checked application of the released
+  automatic-unitarity theorem;
+- the induced pivotal structure, exact twist, ribbon predicate, and the same
+  exact ribbon-child identity; and
+- every positivity and theorem hypothesis used to identify that child.
+
+This preserves ADR 0022's distinction between parent unitarizability and
+child-compatible unitarity. A parent metric alone does not promote every
+ribbon child. Yamagami's basis criterion and Galindo's automatic-braiding and
+unique-unitary-ribbon results apply only after their complete hypotheses and
+coordinate translations are checked.
 <!-- scientific-ref: Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955 -->
+<!-- scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
 
 A positive metric is an existence witness. Its absence, one rejected metric,
-timeout, or unsupported representation cannot prove nonexistence.
+timeout, bounded ansatz, or unsupported representation cannot prove
+nonexistence. A negative compatible-unitarity claim requires a complete exact
+decision of the relevant existence proposition or an applicable checked
+theorem obstruction.
 
-### D6 — Full ideals and exhaustive search artifacts are retained without becoming universal row fields
+### D8 — Complete solver problem evidence is retained without becoming a universal category field
 
-The complete polynomial ideal, localization/chart cover, quotient-membership
-atlas, trace-form witness, and exhaustive solver output remain mandatory
-evidence whenever they support a solver-completeness, quotient-completeness,
-nonexistence, or finite-census claim. They are retained in immutable assurance
-or campaign artifacts and referenced by the applicable claims.
+An ideal is a mathematical object, not a request to enumerate and store all of
+its infinitely many elements. The release contract therefore uses
+**complete polynomial problem presentation** for the finite exact data that
+defines a solver proposition. That problem presentation binds as applicable:
 
-They are not mandatory primary-coordinate fields for a category established
-by a different exact construction or theorem. Conversely, a coordinate table
-cannot replace the full ideal or cover evidence when an exhaustive search claim
-requires it. This separation preserves full ideals without making a
-solver-specific representation the definition of every category.
+- coefficient ring or field and algebraic-closure or chosen-embedding scope;
+- the complete variable universe and exact domains;
+- the complete defining generator system or a content-bound independently
+  replayable reconstruction of it;
+- equations, inequations, invertibility constraints, localization, and
+  saturation;
+- gauge action, gauge-fixing hypotheses, excluded strata, and an exhaustive
+  chart or branch cover;
+- exact generator provenance and canonical ordering.
 
-### D7 — Artifact validation and proposition validation are independent layers
+Solver evidence is a separate content-bound layer. Each Groebner, cofactor,
+trace-form, point-extraction, orbit-membership, quotient, coverage, or other
+certificate binds the exact complete-problem or chart identity it proves and
+the exact proof semantics used. The selected claim's assurance bundle binds
+every certificate on which its result depends. A different exact proof of the
+same problem does not silently change the problem identity.
 
-Admission requires both:
+For positive solution-family enumeration, every chart retains its complete
+defining problem. Every nonempty chart additionally retains all exact
+solutions, ordinary exact verification, and the required quotient/point-count
+evidence; every empty chart retains its exact emptiness certificate. A
+coordinate table cannot replace that evidence.
 
-1. a content-bound primary-artifact validator that proves exact parsing,
-   complete logical coordinates, field/convention closure, subject identity,
-   direct-parent extraction, and endpoint joins; and
-2. a content-bound proposition validator and assurance bundle that replay all
-   mathematical axioms, theorem hypotheses, and claim-specific completeness
-   obligations.
+For a global emptiness claim, an exact contradiction found in a generator
+subideal may suffice when the certificate binds that subideal to the complete
+generator universe and independently proves the required ideal membership.
+A full Groebner basis is retained when it is part of the certificate, but it
+is neither the definition of the ideal nor a mandatory representation for a
+different exact proof route.
 
-Neither layer may accept a verdict returned by an unregistered runtime
-callback. The released validation-suite manifest binds the exact component,
-dependency closure, runtime attestation, registry versions, and replay path for
-both layers.
+An exact construction or theorem that establishes one category does not have
+to manufacture a solver ideal. Conversely, every solver problem, chart,
+quotient, or exhaustive search artifact on which an emitted completeness,
+nonexistence, or census claim depends remains immutable, content-addressed,
+available, and replayable. Finding a solution table never authorizes deleting
+that evidence. A bounded miss has no negative semantics.
 
-### D8 — Multiple exact presentations remain first-class
+### D9 — Artifact, local proposition, and claim-specific assurance are separate content-bound layers
 
-Distinct valid artifacts for one semantic role are all retained. Released
-exact equivalence may bind several presentations to one canonical subject, but
-it does not merge their artifact identities or proof histories. Equal bytes do
-not prove subject equality, and equal subjects do not require equal bytes.
+Guarded admission requires all applicable layers:
 
-An exclusive unequal scientific value produces a typed conflict. Source
-priority, arrival order, artifact size, runtime, or storage convenience cannot
-select a winner.
+1. a content-bound byte loader, decoder, and primary-artifact or profile-
+   witness validator that establishes the complete logical presentation and
+   direct-parent closure without issuing a category verdict;
+2. a content-bound proposition validator that directly replays every local
+   mathematical axiom required by the selected category/refinement profile;
+3. content-bound equivalence, theorem, completeness, novelty, census, or
+   genesis validators for every additional obligation actually selected by
+   the claim; and
+4. an assurance bundle that accounts exactly for every input, component,
+   dependency, result, and replay path.
 
-### D9 — Release is a human rule-evolution gate
+Theorem hypotheses are mandatory when that theorem path is used; unrelated
+theorems and global searches are not appended to a local existence claim.
+Neither a shared mutable derived object nor an unregistered runtime callback
+may provide a verdict. The released validation-suite manifest binds the exact
+components, schemas, decoder, dependency closure, runtime attestation,
+registry versions, and fresh replay path.
+
+### D10 — Multiple exact presentations and proof paths remain first-class
+
+Distinct valid logical coordinate presentations for one semantic role are all
+retained. Released exact equivalence may bind them to one canonical semantic
+subject, but it does not merge their logical artifact identities, blob
+provenance, or proof histories. Equal subjects do not require equal
+presentation bytes; equal physical bytes do not establish categorical
+validity.
+
+Two lossless physical encodings of the same canonical logical presentation
+are one logical artifact with multiple retained blob/provenance records, not a
+false theorem of multiple mathematical presentations. Independent proof paths
+remain independent immutable claim records under the same claim key.
+
+An unequal value becomes a typed scientific conflict only after released
+validation establishes the same exact claim key, semantic subject, profile,
+coordinate or predicate meaning, normalization, and convention. Unequal
+coordinates in different gauges, bases, refinement children, source scopes,
+or physical encodings are not conflicts merely because a display aligns their
+field names. Source priority, arrival order, artifact size, runtime, or storage
+convenience cannot select a winner.
+
+### D11 — External source records, validation-derived completions, and product artifacts remain separate
+
+Raw AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac records retain their exact
+source-local tokens, absences, precision, and native claim profiles. They are
+not mutated, relabelled, or “completed” into primary coordinate artifacts.
+
+A complete exact source-blind product subject, or a separately identified
+validation-derived reconstruction, may carry the new logical envelopes. A
+compact Kac/symmetry constructor may serve as a physical lossless encoding
+only when its released decoder reconstructs the complete profile-required
+coordinates and those coordinates pass the ordinary exact verifier. It never
+acquires product authority from the external record.
+
+Every legacy or current artifact type intended for admission or migration
+under this release requires an explicit lossless adapter and independent
+replay. Every other type in the frozen migration universe receives an
+item-accounted retention, annex, compatibility-only, supersession, or
+non-migration disposition. The human gate does not require manufacturing a
+universal adapter for material outside that declared universe, but no in-scope
+artifact may acquire the new profile by relabelling.
+
+### D12 — Release is a human rule-evolution gate
 
 Implementation tests may establish that a candidate follows this decision;
 they cannot release it. The human rule-evolution review must inspect the exact
-schemas, validator components, dependency/runtime bindings, independent replay,
-negative controls, and lossless mappings from every admitted legacy/current
-artifact type.
+schemas, identity-layer separation, validator components, dependency/runtime
+bindings, independent replay, negative controls, lossless mappings, and every
+in-scope migration disposition.
 
-Only the accepted immutable release may govern real-root remint and product
-admission. Genesis remains a later, separate human gate.
+Only the accepted immutable release may govern semantic-subject remint,
+real-root migration, claim admission, or product writing. Genesis remains a
+later, separate human gate.
 
 ## Rejected alternatives
 
+- **Apply this contract to arbitrary future TQFT profiles:** `N/F/R` are the
+  Stage-I semisimple category coordinates, not a universal ontology.
+- **Let parseable coordinates establish a category subject:** this creates a
+  circular identity before the categorical proposition is proved.
+- **Hash physical sparse/dense bytes as the scientific presentation:** this
+  confuses a blob encoding with the decoded coordinate object.
 - **Store only `S/T`, fingerprints, or derived invariants:** these do not
   determine complete category data or exact identity.
 - **Treat missing sparse entries as zero:** this silently truncates the logical
@@ -167,24 +429,38 @@ admission. Genesis remains a later, separate human gate.
 - **Put every solver ideal directly in every product row:** this confuses
   search evidence with primary data and excludes exact non-solver
   constructions.
-- **Discard full ideals after a solution table is found:** this destroys the
-  evidence needed for exhaustion, nonexistence, or quotient-completeness
-  claims.
+- **Discard solver problem or quotient evidence after a solution table is
+  found:** this destroys evidence needed for exhaustion, nonexistence, or
+  quotient-completeness claims.
+- **Require a full Groebner basis as the definition of every ideal:** this
+  confuses one proof representation with the complete polynomial problem.
+- **Use a parent metric as a generic child-compatible-unitarity witness:** this
+  can promote the wrong ribbon child.
 - **Let one callback validate all artifact kinds:** profile-specific
   completeness and endpoint semantics would become caller-selected.
 - **Select one valid presentation:** this loses exact evidence and makes the
   result order-dependent.
+- **Complete external databases in place:** this destroys source semantics and
+  contaminates source-blind product causality.
 
 ## Consequences if accepted
 
 - Exact logical `N/F/R` completeness is representation-independent and cannot
   be weakened by a sparse storage choice.
-- Full ideals remain available for every claim that needs them, without being
-  misidentified as the category's primary coordinate object.
-- The next implementation order is `N`, then `F`, then `R`, then pivotal,
-  balanced, and compatible-unitary metric adapters/validators, followed by
-  proposition and admission components.
+- Physical blob identity, logical presentation identity, profile validity, and
+  semantic category identity receive distinct schemas and validators.
+- The current subject/artifact proposal receives a successor version; no
+  existing artifact or subject envelope silently acquires the new semantics.
+- Complete solver problem presentations and all claim-bearing proof artifacts
+  remain available without being misidentified as universal category fields.
+- Implementation proceeds in vertical scientific slices after common envelope
+  primitives: `N` artifact plus based-ring proposition and identity, then `F`,
+  then `R`, then pivotal/balanced/ribbon and compatible-unitary child slices,
+  and finally claim-specific equivalence/completeness and guarded admission.
 - Existing artifacts are migrated only through explicit lossless adapters;
-  no legacy file acquires the new profile by relabelling.
-- `T-KB-CHAR`, real-root migration, and product writers remain blocked until
-  the rule candidate is accepted and every released validator passes.
+  raw external records remain immutable comparison inputs.
+- No time, memory, compression, materialization, or streaming target changes a
+  proposition or release obligation.
+- `T-KB-CHAR`, semantic-subject remint, real-root migration, and product
+  writers remain blocked until this rule candidate is accepted and every
+  released vertical slice and independent replay passes.

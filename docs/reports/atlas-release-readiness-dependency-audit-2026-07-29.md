@@ -69,21 +69,30 @@ artifact, and an enumeration receipt are not interchangeable.
 
 Therefore the next rule-design decision is the proposed
 [ADR 0034](../decisions/0034-exact-primary-artifact-envelopes-and-validator-boundaries.md).
-It separates complete primary coordinate data from proof/search evidence,
-requires a logically complete coordinate function even when a released
-lossless physical encoding is sparse, and retains full ideals and exhaustive
-solver artifacts wherever they support search or completeness claims.
+Its first draft passed in direction but failed the required science-first
+boundary audit: physical blobs, logical presentations, categorical validity,
+and semantic subject identity were not sufficiently separated; matrix and
+compatible-unitarity closure was abbreviated; and “full ideal” was ambiguous.
+The [persisted audit](adr-0034-science-first-boundary-audit-2026-07-29.md)
+returned that draft for revision. The revised proposal now records the exact
+layering, Stage-I scope, complete matrix/refinement obligations, complete
+polynomial-problem evidence, and external-source boundary. It remains proposed
+until explicit human review.
 
 ## Dependency order
 
-1. **Primary-data rule candidate.** Review ADR 0034 and fix the exact
-   `N/F/R` and refinement envelope, parent, field, basis, and completeness
-   semantics. This is a human rule-evolution decision, not an implementation
-   convenience.
-2. **Core artifact and proposition components.** Implement content-bound
-   subject/parent, primary/additional-artifact, locator/parser/replayer, and
-   proposition validators against the accepted envelopes and the ordinary
-   exact verifier.
+1. **Primary-data rule candidate.** Review the revised ADR 0034 and its
+   science-first audit. Acceptance must settle the four-layer identity order,
+   exact `N/F/R` and refinement universes, algebraic-value bridge, complete
+   solver-problem evidence, and external/legacy separation. This is a human
+   rule-evolution decision, not an implementation convenience.
+2. **Vertical core slices.** After acceptance, implement common blob/logical-
+   presentation/subject primitives and then complete content-bound slices in
+   order: `N` artifact plus based-ring proposition and identity, `F` plus
+   fusion proposition and identity, `R` plus braided proposition and identity,
+   followed by refinement and compatible-unitarity child slices. Locator,
+   parser, replay, subject/parent, and additional-artifact components close
+   within those slices rather than preceding their mathematical propositions.
 3. **Admission components.** Bind claim-record, assurance-bundle, admission,
    state, availability, policy, expected-run, conflict, assembly, and release-
    scope validators. Complete the lossless operational-outcome mapping.

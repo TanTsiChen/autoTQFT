@@ -65,6 +65,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixed fusion rules admit only finitely many equivalence classes.
 - **Applicability:** rigidity establishes finite orbit support under its hypotheses; it neither constructs the quotient nor proves that a repository enumeration is exhaustive.
 
+### `ENO_algebraic_number_field_model@arxiv_math_0203060v11`
+
+- **Source:** Pavel Etingof, Dmitri Nikshych, and Viktor Ostrik, [*On fusion categories*](https://arxiv.org/abs/math/0203060) (2005).
+- **Pin:** arXiv:math/0203060v11.
+- **Locator:** Theorem 2.30 and the sentence immediately following it.
+- **Repository role:** establishes that every complex multi-fusion category, hence every Stage-I complex fusion category, admits a model over an algebraic number field.
+- **Applicability:** the result supports existence of at least one algebraic presentation of the fusion category under its characteristic-zero semisimple hypotheses. It does not make every incoming gauge algebraic, choose a canonical number field or basis, construct `F/R` coordinates, or by itself close the algebraic-presentation bridge for a selected braiding or refinement child.
+
 ### `EGO_corollary_7_4_n3@arxiv_math_0304194v2`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, and Viktor Ostrik, [*Classification of fusion categories of dimension pq*](https://arxiv.org/abs/math/0304194) (2003).

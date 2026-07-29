@@ -3,8 +3,9 @@
 **Date:** 2026-07-29
 **Scope:** the proposed exact primary-artifact and validator boundary before
 human rule-evolution review
-**Disposition:** first draft returned for revision; the revised proposal closes
-the identified textual design gaps but remains unaccepted and unimplemented
+**Disposition:** first draft returned for revision; the revised design closed
+the identified textual gaps and was accepted prospectively by human decision
+on 2026-07-29, while implementation and immutable rule release remain deferred
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -54,9 +55,9 @@ changed scientific meaning during implementation:
 5. an ambiguous use of “full ideal”; and
 6. incomplete external-source, legacy-migration, and conflict boundaries.
 
-The revised proposal records corrections for all six. That makes it suitable
-for another human scientific review, not automatically accepted. No existing
-proposal registry or validator inherits the corrected semantics.
+The revised design records corrections for all six. Human review accepted that
+design prospectively on 2026-07-29; this is not an immutable rule release. No
+existing proposal registry or validator inherits the corrected semantics.
 
 ## 3. Decision-by-decision audit
 
@@ -72,7 +73,7 @@ proposal registry or validator inherits the corrected semantics.
 | Validator layering | Conditional | Run direct local axioms separately from claim-specific theorem, equivalence, novelty, census, and genesis obligations; forbid callback-selected verdicts |
 | Multiple presentations/conflicts | Direction passes | Treat alternate encodings of one logical presentation separately from alternate mathematical presentations; declare conflict only on the same exact normalized claim key |
 | External and legacy material | Release-blocking | Keep raw sources immutable, permit validation-derived/product envelopes only in their own layers, and require adapter-or-disposition accounting rather than universal relabelling |
-| Human rule gate | Passes | Keep the revised text proposed until exact schemas, validators, controls, independent replay, and migration dispositions receive explicit review |
+| Human rule gate | Passes | Record prospective design acceptance separately from immutable rule release; schemas, validators, controls, independent replay, and migration dispositions still require explicit release review |
 
 ## 4. Identity ordering is the central correction
 
@@ -179,9 +180,10 @@ separately labelled validation-derived reconstruction supplies the exact
 coordinates used for reproduction. Neither layer completes an external source
 in place.
 
-## 9. Required evidence after a human design decision
+## 9. Required evidence after the human design decision
 
-Even if the revised design is accepted, release still requires:
+The prospective design acceptance does not release a rule. Immutable release
+still requires:
 
 1. successor blob, logical-presentation, validity, and semantic-subject schemas;
 2. fixed content-bound decoders and profile-specific coordinate-universe

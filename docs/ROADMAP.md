@@ -264,16 +264,17 @@ the candidate refuses released use and has no product authority. The
 [release-readiness audit](reports/atlas-release-readiness-dependency-audit-2026-07-29.md)
 finds that the next rule decision is the exact primary-artifact envelope. The
 first draft of
-[proposed ADR 0034](decisions/0034-exact-primary-artifact-envelopes-and-validator-boundaries.md)
+[ADR 0034](decisions/0034-exact-primary-artifact-envelopes-and-validator-boundaries.md)
 was returned by its
 [science-first boundary audit](reports/adr-0034-science-first-boundary-audit-2026-07-29.md).
-The revised, still-unaccepted proposal now separates blob, decoded logical
-presentation, profile validity, and semantic category identity; closes the
-complete matrix/refinement and external-source semantics; and replaces
-ambiguous “full ideal” wording by complete polynomial-problem plus
-claim-bearing certificate retention. After human review, implementation is
-ordered as vertical `N`, `F`, `R`, and refinement artifact/proposition slices,
-not as unvalidated artifact formats followed later by mathematics.
+Human review accepted the revised prospective design on 2026-07-29 without
+releasing runtime authority. It separates blob, decoded logical presentation,
+profile validity, and semantic category identity; closes the complete matrix/
+refinement and external-source semantics; and replaces ambiguous “full ideal”
+wording by complete polynomial-problem plus claim-bearing certificate
+retention. Implementation is ordered as vertical `N`, `F`, `R`, and refinement
+artifact/proposition slices, not as unvalidated artifact formats followed
+later by mathematics.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and

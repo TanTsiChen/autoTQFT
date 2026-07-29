@@ -1,8 +1,8 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
-**Status:** revised proposed scientific-design decision after science-first
-boundary audit, 2026-07-29; not accepted, not released, and not implemented as
-a product rule
+**Status:** accepted prospective scientific-design decision, 2026-07-29,
+after science-first boundary audit; implementation, immutable rule release,
+and product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -44,11 +44,11 @@ matrix and compatible-unitarity obligations; and it used “full ideal” withou
 distinguishing an ideal from its finite defining presentation or a computed
 Groebner basis.
 
-This revision proposes the corrected logical boundary. It does not select a
-storage optimization, activate a schema, accept an implementation, or release
-a validator.
+This accepted prospective design records the corrected logical boundary. It
+does not select a storage optimization, activate a schema, accept an
+implementation, or release a validator.
 
-## Decision proposal
+## Decision
 
 ### D0 — Scope is the Stage-I semisimple category Atlas
 
@@ -404,15 +404,21 @@ artifact may acquire the new profile by relabelling.
 
 ### D12 — Release is a human rule-evolution gate
 
-Implementation tests may establish that a candidate follows this decision;
-they cannot release it. The human rule-evolution review must inspect the exact
-schemas, identity-layer separation, validator components, dependency/runtime
-bindings, independent replay, negative controls, lossless mappings, and every
-in-scope migration disposition.
+The human decision on 2026-07-29 accepts this scientific design prospectively
+and authorizes proposal-only implementation against it. That decision grants
+no registry, profile, validator, identity, remint, migration, admission,
+writer, or product authority.
 
-Only the accepted immutable release may govern semantic-subject remint,
-real-root migration, claim admission, or product writing. Genesis remains a
-later, separate human gate.
+Implementation tests may establish that a candidate follows this decision;
+they cannot release it. Before any immutable rule release, a human rule-
+evolution review must inspect the exact schemas, identity-layer separation,
+validator components, dependency/runtime bindings, independent replay,
+negative controls, lossless mappings, and every in-scope migration
+disposition.
+
+Only a separately accepted immutable release may govern semantic-subject
+remint, real-root migration, claim admission, or product writing. Genesis
+remains a later, separate human gate.
 
 ## Rejected alternatives
 
@@ -443,7 +449,7 @@ later, separate human gate.
 - **Complete external databases in place:** this destroys source semantics and
   contaminates source-blind product causality.
 
-## Consequences if accepted
+## Consequences of the accepted design
 
 - Exact logical `N/F/R` completeness is representation-independent and cannot
   be weakened by a sparse storage choice.
@@ -462,5 +468,6 @@ later, separate human gate.
 - No time, memory, compression, materialization, or streaming target changes a
   proposition or release obligation.
 - `T-KB-CHAR`, semantic-subject remint, real-root migration, and product
-  writers remain blocked until this rule candidate is accepted and every
-  released vertical slice and independent replay passes.
+  writers remain blocked until the implemented contract receives immutable
+  rule release and every released vertical slice and independent replay
+  passes.

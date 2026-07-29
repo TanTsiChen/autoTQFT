@@ -74,19 +74,20 @@ boundary audit: physical blobs, logical presentations, categorical validity,
 and semantic subject identity were not sufficiently separated; matrix and
 compatible-unitarity closure was abbreviated; and “full ideal” was ambiguous.
 The [persisted audit](adr-0034-science-first-boundary-audit-2026-07-29.md)
-returned that draft for revision. The revised proposal now records the exact
+returned that draft for revision. The revised design now records the exact
 layering, Stage-I scope, complete matrix/refinement obligations, complete
-polynomial-problem evidence, and external-source boundary. It remains proposed
-until explicit human review.
+polynomial-problem evidence, and external-source boundary. Human review
+accepted it prospectively on 2026-07-29 without releasing any implementation
+or runtime authority.
 
 ## Dependency order
 
-1. **Primary-data rule candidate.** Review the revised ADR 0034 and its
-   science-first audit. Acceptance must settle the four-layer identity order,
-   exact `N/F/R` and refinement universes, algebraic-value bridge, complete
-   solver-problem evidence, and external/legacy separation. This is a human
-   rule-evolution decision, not an implementation convenience.
-2. **Vertical core slices.** After acceptance, implement common blob/logical-
+1. **Accepted primary-data design.** Implement the prospectively accepted ADR
+   0034 without weakening its four-layer identity order, exact `N/F/R` and
+   refinement universes, algebraic-value bridge, complete solver-problem
+   evidence, or external/legacy separation. Design acceptance grants no
+   runtime authority.
+2. **Vertical core slices.** Implement common blob/logical-
    presentation/subject primitives and then complete content-bound slices in
    order: `N` artifact plus based-ring proposition and identity, `F` plus
    fusion proposition and identity, `R` plus braided proposition and identity,

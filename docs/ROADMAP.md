@@ -311,10 +311,17 @@ F-parent-bound logical braiding function, and ordinary plus separately written
 exact replays check every R block and both hexagons. Exact-root semion,
 asymmetric scalar gauge, rank-one, invalid complete tables, noncommutative
 `Vec(S3)`, and non-diagonal GL(2)-gauged `Rep(A4)` controls pass. This mints no
-braided semantic identity and computes no modularity, ribbon child, global
-braiding enumeration, or quotient. The ordered continuation is joint F/R
-identity where claim-required,
-the remaining refinement/compatible-unitarity vertical slices, and the
+braided semantic identity by itself and computes no modularity, ribbon child,
+global braiding enumeration, or quotient. A scope-limited successor now
+closes the orbit identity of one proved-valid multiplicity-free scalar `(F,R)`
+presentation under the existing exact `Aut(N)`-by-joint-gauge profile. It
+uses the complete concatenated character matrix, independently reconstructs
+its canonical saturated lattice in Python, and passes semion/anti-semion,
+asymmetric gauge, relabel/order, rank-one, matrix-fail-closure, and
+global-claim mutation controls. This is not solution-family exhaustion or an
+exhaustive joint quotient. The ordered continuation is the remaining
+refinement/compatible-unitarity vertical slices, global braiding enumeration
+and exhaustive joint-quotient evidence where the claim requires them, and the
 independent release/runtime/admission boundary; general matrix equivalence
 continues on its own required lane.
 Released content-bound
@@ -818,7 +825,7 @@ universal prerequisite or to make the later component disappear.
 | `T-SYM` | Discovery + Census | The first finite simply connected positive-chiral `A1 q`-`6j F/R` manifest (levels 1--4) is released with full exact materialization, independent formula reconstruction, and general pentagon/both-hexagon replay. Clean snapshot `613ebcf` completed exact manifest exhaustion/resume, unique matches to the real released L0 canon, ordinary scalar F/joint-FR spine identities, and a second fresh replay before writer-only promotion; ring equality was not promoted to category equality. Clean snapshot `56b25b5` subsequently closed the first concrete complete-category cross-path: an N-only `R2_001` category solve, frozen before any symmetry-release read, replayed complete 2-orbit F and 4-orbit joint-F/R quotients; exactly pair 4 matched the positive-chiral A1 level-1 joint identity. A second solve reproduced projection `7c56d4b…` before `FULL_CATEGORY_CROSSPATH_REPLAYED` promotion. Lossless scalable identity remains required before high-level expansion. Broader root-data/level/operation coverage is selected-manifest or later family-census work, not an implicit Stage-I demand. |
 | `T-CAT-RELEASE` | Census + integrated activation (done for its declared proposition) | The explicit first manifest selects every multiplicity-free based ring at ranks 1--7 and states that neither all categorifications, larger multiplicity, unlisted ranks, nor an absolute census is claimed. Clean snapshot `703d0b8` generated and freshly replayed all seven members (1/2/4/10/16/39/43); the canonical 115-ring artifact carries `REPLAYED_FINITE_WINDOW_EXHAUSTION`, and three full replay paths produced identical release bytes. The release-only single writer promoted all seven `rings@v2` files and published `category-l0-canon@v1` last. Product intake and the strict braided campaign require the complete release-bound canon with no historical fallback; the reconciler and dashboard do likewise. `T-46` rank-8/9 work remains proposal/census work unless a later manifest selects it. |
 | `T-46` | Discovery + Census | Rank-8/9 subtrees may propose candidates immediately with explicit incomplete coverage. Clean ranks-1--7 replay and a complete rank-8/9 cover are required only for the corresponding census claim. |
-| `T-BRAID-COMP` | Claim-required + Census + Genesis | A braided claim needs the exact local hexagons and structural classification; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
+| `T-BRAID-COMP` | Claim-required + Census + Genesis | Exact R local validity and the proposal-only semantic orbit identity of one proved-valid multiplicity-free scalar `(F,R)` presentation are implemented as distinct slices. The latter does not enumerate all braidings or partition an exhaustive solution family. A braided existence claim needs those local hexagons and its applicable structural identity; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
 | `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
 | `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. Exhaustive refinement-child enumeration and released product profiles remain later global obligations. |
 | `T-EXT-OBJECT` | Genesis | Historical task name retained. It now owns two noninterchangeable annex surfaces under ADR 0031: native-profile reproduction for every source record and exact category mappings/cross-source joins only wherever the stronger identity proposition is proved. It must not infer a universal object-union cardinality or weaken the exactly-once product spine. `T-DISC-REFS` owns the narrower source-local inventories and mapping/exclusion proofs needed for one candidate; its artifacts should be reused here without making global exact mapping a discovery prerequisite beyond the candidate's novelty claim. |

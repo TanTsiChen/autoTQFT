@@ -53,17 +53,17 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Orit Davidovich, Tobias Hagge, and Zhenghan Wang, [*On Arithmetic Modular Categories*](https://arxiv.org/abs/1305.2229) (2013).
 - **Pin:** arXiv:1305.2229v1.
-- **Locator:** Section 4.1, fusion-system stabilizer paragraph.
-- **Repository role:** identifies the full-gauge stabilizer on the valid fusion-system locus as the point-independent scalar coboundary subgroup.
-- **Applicability:** the multiplicity artifact records but does not itself verify all theorem hypotheses or the strict-unit-to-full-group bridge; no quotient authority follows until those obligations close.
+- **Locator:** Section 4.1, the displayed gauge and based-ring relabelling actions on fusion and modular systems, the orbit/equivalence correspondence, and the fusion-system stabilizer paragraph.
+- **Repository role:** supplies the simultaneous `F/R` gauge action and the `Aut(R) semidirect G` orbit description of modular-system equivalence, and identifies the full-gauge stabilizer on the valid fusion-system locus as the point-independent scalar coboundary subgroup.
+- **Applicability:** the paper's displayed `R` indices are translated to the repository's source-row/target-column convention, where `R_target = U_ab R_source U_ba^-1`; the relative scalar character row is fixed by that translation and by asymmetric exact gauge controls. The source does not certify the repository's canonical saturated-lattice implementation, enumerate all solutions, or prove a global quotient computation. The multiplicity artifact also records but does not itself verify every theorem hypothesis or the strict-unit-to-full-group bridge; no matrix or census authority follows until those obligations close.
 
 ### `Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`
 
 - **Source:** Tobias Hagge and Matthew Titsworth, [*Geometric Invariants for Fusion Categories*](https://arxiv.org/abs/1509.03275) (2015).
 - **Pin:** arXiv:1509.03275v1.
 - **Locator:** Theorems 1.2--1.3, Corollary 1.4, Definitions 3.1 and 3.8, and Theorem 1.5.
-- **Repository role:** supplies the multiplicity-free monomial classifier: zero support together with a complete character-lattice invariant set separates gauge orbits, and the based-ring automorphism action upgrades this to monoidal-equivalence testing; Theorem 1.5 supplies the broader geometric-quotient interpretation.
-- **Applicability:** the scalar-F subject component first checks a complete valid multiplicity-free skeletal fusion system over the complex numbers, works in the lossless strict-unit slice (the unit-associator equations and an F-trivial scalar coboundary normalize every unit-adjacent gauge parameter), uses the saturated full integer character kernel on each support, and exhausts `Aut(N)`. The cited results do not cover genuine-multiplicity matrix gauge, prove local pentagon validity, enumerate all solutions, or by themselves release a repository identity profile; those obligations remain separate.
+- **Repository role:** supplies the multiplicity-free `F`-system monomial classifier: zero support together with a complete character-lattice invariant set separates gauge orbits, and the based-ring automorphism action upgrades this to monoidal-equivalence testing; Theorem 1.5 supplies the broader geometric-quotient interpretation.
+- **Applicability:** the scalar-F subject component first checks a complete valid multiplicity-free skeletal fusion system over the complex numbers, works in the lossless strict-unit slice (the unit-associator equations and an F-trivial scalar coboundary normalize every unit-adjacent gauge parameter), uses the saturated full integer character kernel on each support, and exhausts `Aut(N)`. The paper remarks that braided and pivotal structures can be carried through this framework, but does not supply the detailed joint-`F/R` character-lattice proof used here. The scalar joint component therefore binds the simultaneous action to Davidovich--Hagge--Wang and separately records the diagonal-torus/saturated-kernel argument for the concatenated nonzero `F/R` coordinates. Neither source proves local validity, global solution enumeration, or the repository implementation. Genuine-multiplicity matrix gauge and immutable identity-profile release remain separate obligations.
 
 ### `ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11`
 

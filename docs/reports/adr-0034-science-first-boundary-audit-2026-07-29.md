@@ -6,10 +6,11 @@ human rule-evolution review
 **Disposition:** first draft returned for revision; the revised design closed
 the identified textual gaps and was accepted prospectively by human decision
 on 2026-07-29; proposal-only `N`, local-validity `F`, multiplicity-free
-scalar-`F` subject, and local-validity `R` slices now supply implementation
-evidence; joint F/R and general matrix equivalence, refinement and compatible-
-unitarity slices, independent release replay, and immutable rule release
-remain open
+scalar-`F` subject, local-validity `R`, and multiplicity-free scalar joint-
+`F/R` single-presentation subject slices now supply implementation evidence;
+global braiding enumeration/joint quotient, general matrix equivalence,
+refinement and compatible-unitarity slices, independent release replay, and
+immutable rule release remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -211,7 +212,7 @@ artifact/proposition boundary before dependent layers harden around it.
 No full pre-push or product campaign is evidence for this proposed rule by
 itself, and no performance result can waive an item above.
 
-### Evidence status after the `N`, local-validity `F`, scalar-subject, and R candidates
+### Evidence status after the `N/F/R` and scalar subject candidates
 
 Items 1--4 have proposal evidence for `N`. The candidate
 separates physical, logical, validity, and semantic identities; reconstructs
@@ -262,9 +263,29 @@ GL(2)-gauged `Rep(A4)` controls pass. The candidate computes no semantic
 identity, modularity, ribbon child, global braiding enumeration, or quotient.
 <!-- scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1 -->
 
-This still closes no item globally. Joint F/R and general matrix equivalence
-remain open, and the Python envelope replay is not an independent mathematical
-derivation of the scalar orbit signature. Parser, primary-artifact,
+The scope-limited scalar joint successor now consumes that unchanged positive
+R proposition and identifies the exact `Aut(N)`-by-joint-gauge orbit of its
+single complete multiplicity-free presentation. It uses the simultaneous
+`F/R` action from Davidovich--Hagge--Wang and the complete concatenated
+character matrix. On each fixed support, equality of every saturated integer-
+left-kernel monomial is necessary and sufficient because Smith reduction over
+the complex torus makes every nonzero power equation solvable. The exhaustive
+based-ring automorphism minimum then closes the registered scalar semantic
+identity. The strict-unit reduction loses no scalar gauge orbit: the F-trivial
+scalar coboundary used to normalize unit-adjacent gauges also has trivial
+relative action on R. Python independently reconstructs both character
+matrices and canonical saturated kernels and remints the full exact R subject
+and F parent. Semion/anti-semion separation, asymmetric simultaneous gauge,
+relabel/order, rank-one empty-universe, genuine-multiplicity fail-closure, and
+receipt/registry/global-claim mutations pass.
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+
+This still closes no item globally. The new component proves neither global
+braiding enumeration nor solution-family exhaustion or exhaustive joint
+quotienting, and general matrix equivalence remains open. The Python envelope
+and lattice replay is stronger than an address check but is not a fully
+independent mathematical implementation of the orbit theorem. Parser, primary-artifact,
 proposition, and scalar subject callables remain partial candidates rather
 than released claim-runtime adapters. Fresh independent identity replay,
 cross-language registry release replay, refinement, global

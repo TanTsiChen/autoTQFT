@@ -2,9 +2,11 @@
 
 **Status:** accepted prospective scientific-design decision, 2026-07-29,
 after science-first boundary audit; proposal-only `N`, local-validity `F`,
-multiplicity-free scalar-`F` semantic-subject, and local-validity `R` vertical
-slices implemented; joint F/R and general matrix equivalence, remaining
-profiles, immutable rule release, and product activation deferred
+multiplicity-free scalar-`F` semantic-subject, local-validity `R`, and
+multiplicity-free scalar joint-`F/R` single-presentation semantic-subject
+vertical slices implemented; global braiding enumeration/joint quotient,
+general matrix equivalence, remaining profiles, immutable rule release, and
+product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -613,9 +615,87 @@ nonsymmetric `R^{3,3}_3` exercise the boundary.
 This proposition is deliberately local. It does not mint a braided-category
 subject, solve joint F/R equivalence, enumerate braidings, establish
 modularity or a ribbon/compatible-unitary child, or grant release, admission,
-migration, writer, census, novelty, or product authority. Multiplicity-free
-joint identity still needs a content-bound joint F/R component; genuine
-multiplicity still needs general matrix `equivalence@v2`.
+migration, writer, census, novelty, or product authority. The scope-limited
+successor below consumes this unchanged proposition to identify one valid
+multiplicity-free presentation; genuine multiplicity still needs general
+matrix `equivalence@v2`.
+
+### Proposal-only multiplicity-free scalar joint-`F/R` subject evidence, 2026-07-29
+
+The next successor closes semantic identity for one complete proved-valid
+multiplicity-free braided presentation without claiming a global braiding
+classification. It reuses the registered
+`categorical_spine / spine-canonical-key@v3 /
+equivalence@v1-joint-fr-gauge@2` domain rather than inventing a second braided
+identity. The subject/artifact successor has semantic SHA-256
+`25c210263a5b0e8ce10b0fed99b0ca963153046a369792309d41681fc5495a0b`;
+the content-bound component overlay has semantic SHA-256
+`b654ce69a6b5a1772ec3652201df162d4d157d8c58c41f0494aae06e92871ae1`.
+
+For a fixed complete scalar coordinate universe and fixed zero support, place
+the nonzero `F` and `R` coordinates in a vector `x` and write the normalized
+vertex-gauge action as the integer character matrix `M`, with one row per
+retained coordinate and one column per non-unit gauge vertex. Two vectors
+`x,y` with the same support are in one gauge-torus orbit exactly when the
+coordinatewise ratio `y/x` lies in the image of that torus homomorphism. The
+necessary monomial equalities are indexed by the integer left kernel of `M`.
+They are also sufficient over the complex numbers: Smith reduction turns the
+map into integer power maps, every nonzero complex number has every required
+root, and the saturated integer left kernel is precisely the full character
+annihilator of the image. Thus zero support plus all saturated-kernel
+monomials classifies the orbit on that fixed support. The implementation uses
+the complete concatenated `F/R` matrix, not an invariant sample, and minimizes
+the resulting exact signature over every based-ring automorphism.
+
+Davidovich--Hagge--Wang Section 4.1 supplies the simultaneous `F/R` gauge and
+based-ring relabelling action and its orbit/equivalence interpretation.
+Hagge--Titsworth supplies the multiplicity-free `F` character-lattice
+classifier, but does not provide the detailed joint-`F/R` proof above; the
+joint extension is therefore an explicit repository argument, not an
+uncited attribution. In the repository's source-row/target-column convention
+the scalar braiding row is `R_target = (u_ab/u_ba) R_source`. An asymmetric
+normalized `Z3` gauge control fixes this relative sign; reversing only the R
+rows would change braided orbits and identities.
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+
+The strict-unit reduction is lossless for this joint action. The scalar-F
+argument already normalizes every unit-adjacent gauge coordinate by a scalar
+coboundary
+`h^(a,b)_c = zeta(a) zeta(b) / zeta(c)`. The same coboundary acts trivially on
+R because `h^(a,b)_c / h^(b,a)_c = 1`. Therefore the non-unit vertex columns
+used by the joint matrix represent the full scalar gauge orbits on the
+strict-unit valid locus. This does not extend the argument to product-`GL`
+matrix gauge.
+
+The resolver freshly replays the R proposition, including its exact F parent
+and ordinary plus independent local checkers. One Julia kernel again checks
+braided validity, reconstructs both complete coordinate universes, computes
+the exact F parent and joint subject, and reports no global claims. Python
+then validates the existing scalar-F envelope, independently reconstructs the
+canonical F and joint character matrices and their saturated integer left
+kernels, remints the full R identity and exact F parent, and compares complete
+canonical bytes. Reusing the joint kernel's already rechecked F projection
+avoids a second identical Julia run; it removes duplicate work, not a proof
+obligation.
+
+Controls distinguish semion from anti-semion while retaining the same F
+parent; identify an asymmetric simultaneous Z3 gauge and a simultaneous
+label/order change; accept the genuinely empty rank-one F/R universe; reject
+local invalidity and genuine multiplicity; and fail on coordinate-count,
+automorphism-count, parent, address, lattice, registry, scope, release, and
+global-claim mutations. The component resolves only
+`r_coordinates_scalar` and `braided_fusion_category_scalar`.
+
+This candidate identifies the orbit of one already valid presentation. It
+does not enumerate all braidings of a fusion parent, prove that a supplied
+solution family is exhaustive, partition a complete solution set, or close a
+finite census, novelty dossier, corrected historical R-spine remint, genesis,
+admission, writer, or product claim. Those global obligations remain on the
+separate braiding-enumeration and exhaustive joint-quotient lane. General
+multiplicity remains fail-closed to `equivalence@v2`, and immutable release
+still requires independent mathematical replay, runtime attestation, real
+legacy dispositions, claim-runtime wiring, and human review.
 
 ## Rejected alternatives
 

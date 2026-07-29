@@ -693,9 +693,14 @@ than deleting the stronger capability or bypassing a claim-required check.
   `R'=U_ab R U_ba^-1`; a non-diagonal gauged `Rep(A4)` control detects hidden
   transposes. `PROVED_VALID` still is not a braided-category identity and says
   nothing about modularity, ribbon structure, global braiding completeness,
-  novelty, admission, or product state. Joint F/R equivalence remains a
-  separate claim-required lane, and genuine multiplicity remains on matrix
-  `equivalence@v2`.
+  novelty, admission, or product state. A separate proposal-only scalar joint
+  component now identifies the exact `Aut(N) ⋉ Gauge` orbit of one such valid
+  multiplicity-free `(F,R)` presentation. It reconstructs the complete joint
+  character lattice, retains the exact F parent, and is convention-controlled
+  by semion/anti-semion and asymmetric Z3 gauge tests. Do not promote that
+  single-presentation identity into all-braiding enumeration, solution-family
+  exhaustion, or an exhaustive joint quotient; those remain separate global
+  work. Genuine multiplicity remains on matrix `equivalence@v2`.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.

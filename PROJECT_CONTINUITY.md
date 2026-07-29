@@ -168,6 +168,15 @@ Conversely, accepting one new category does not discharge any global census,
 full external-union, remint, or clean-genesis obligation. The live
 task-by-task split is owned by [ROADMAP section 5](docs/ROADMAP.md).
 
+Keep three equivalence propositions distinct in code and evidence: identifying
+the orbit of one complete valid presentation, partitioning a supplied finite
+solution set into orbits, and proving that the supplied set exhausts the full
+solution family. A complete exact invariant can close the first without doing
+the latter two. An exact partition can close the second without closing the
+third. Receipts, component scopes, and admission rules must state these
+dimensions separately; never infer a global braiding or category census from
+a canonical identity for one point.
+
 Capabilities that already exceed the immediate milestone are not dead code by
 default. Preserve them, identify the stronger proposition and future consumer
 they support, and audit their theorem assumptions, implementation assurance,

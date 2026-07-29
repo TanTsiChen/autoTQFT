@@ -427,8 +427,9 @@ automatically transferred across a category-only equivalence.
 “Novel” has three independent questions:
 
 1. Is there no equivalent object already in our product DB under exact R3?
-2. Is there no equivalent object in the pinned external validation union after
-   exact entity resolution?
+2. Is there no equivalent object compatible with any pinned external record
+   after the candidate-specific exact mapping, exclusion, or exhaustive-fiber
+   evidence required by the novelty profile?
 3. Is there no known equivalent construction in the literature after a
    versioned novelty audit?
 

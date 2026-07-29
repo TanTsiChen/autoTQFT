@@ -8,7 +8,11 @@ and ADR 0017. The current artifact is an external modular-signature index:
 finite-decimal twist rows propose T candidates, rank-plus-signature joins do
 not establish source-object identity, and the old lane did not compare S.
 D2 remains the target contract and is not closed until a pinned, lossless
-source inventory maps each source-local row to a reconstructed exact spine.
+source inventory assigns every source-local row a native claim profile and
+reproduces every authenticated assertion from a complete exact blind-product
+subject. ADR 0031 clarifies that this reproduction edge is not automatically
+an exact category mapping; exact mappings and object-union counts remain
+separate stronger claims.
 Historical `UMTC` wording is also read under ADR 0017: compatible
 unitarizability needs its own witness.
 **Date:** 2026-07-18

@@ -3,10 +3,17 @@
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against three external answer keys:
 online AnyonWiki, online Gannon--Hoehn--Yamauchi, and the versioned local Kac
-database. None is scientific authority. Every entry here is re-graded at the
-**ledger genesis** (genesis = the human gate at ROADMAP I.h: after the
-enumerator, constructive completeness certificates, multiplicity, and the E2E
-clean-room replay; rules frozen, evidence replayed into the ledger).
+database. None is scientific authority. At **ledger genesis**, every identity
+and semantic occurrence here is dispositioned as history; no entry is
+automatically re-graded or promoted into the product. Genesis is the human gate
+at ROADMAP I.h:
+after the enumerator, constructive completeness certificates, multiplicity,
+pre-genesis three-source route qualification, and the end-to-end clean-room
+replay, rules are frozen, history is dispositioned without erasure, and the
+product is independently generated from an empty state under ADR 0030.
+ADR 0031 additionally requires every product category exactly once under its
+released equivalence and keeps source-record native-profile reproduction
+separate from exact external category mapping.
 
 ## What this is
 
@@ -14,7 +21,9 @@ One historical or current candidate record per materialized
 presentation (`objects/<ring>__<cat>.json`, schema
 [`kb-entry@v2`](../prototype/schemas/kb_entry_v2.schema.json) — live entries stamp v2;
 [`kb-entry@v1`](../prototype/schemas/kb_entry.schema.json) is historical) (current entries are pre-dedup slice
-candidates; genesis maps them into `Aut(N) ⋉ Gauge` orbit entries per ADR 0016 D7) + an
+candidates; genesis item-accounts their historical identities while the blind
+product independently mints `Aut(N) ⋉ Gauge` orbit entries per ADR 0016 D7 and
+ADR 0030) + an
 [`index.json`](index.json):
 
 - the **full exact data payload** — fusion ring `N`, F/R symbols as exact algebraic numbers
@@ -52,8 +61,10 @@ The KB is DYNAMIC, not a snapshot: run artifacts flow in as incremental upgrades
 (committed; run-pinned by artifact sha256) and the touched entries accumulate `history` items —
 **supersession, never erasure**. Ingestions are idempotent and deterministic given the same
 artifact sequence. `kb_assemble.py` remains the from-scratch snapshot builder; the union ledger and
-baselines are derived views. At the ledger genesis the event log replays into the ADR 0003 store
-and every entry re-grades under the frozen rule set.
+baselines are derived views. At genesis this event log is replayed for exact
+historical accounting and successor links. It is not replayed as an answer
+stream into the empty product; every current product claim must be generated
+and admitted independently under the frozen successor rules.
 
 Later evidence can also invalidate the evidence path of an immutable historical assertion.
 [`validity_events.jsonl`](validity_events.jsonl) is the append-only registry for that orthogonal
@@ -82,12 +93,39 @@ relational skeleton only). Audits and the autonomous loop query the index; every
 the canonical records. Binary-as-canon is rejected (kills diff/audit/merge; native types cannot
 hold minpoly+root payloads).
 
+The current `index.json`, SQLite `class_type`/`class_type_asserted` columns,
+and arbitrary read-only SQL are historical/debug interfaces, not a public
+science API. ADR 0030 requires separate snapshot-bound
+`current_admitted`, `historical_asserted`, `nonterminal_assessments`, and
+`validation_annex` views; no flat effective class string has successor claim
+authority.
+
+The successor validation-annex view also separates native claim profiles,
+field-level exact or precision-certified comparisons, reproduction edges,
+exact category mappings, compatibility-fiber status, scientific-error
+dossiers, and source-integrity dispositions under ADR 0031. None can merge or
+duplicate product category spines.
+
 ## Regeneration (deterministic)
 
 This command rebuilds the **historical debug/validation KB** and may attach
 external-answer-key provenance. It is not the final product-DB generator. The
 genesis clean-room product run leaves all external variables unset and emits no
 external bytes, source tags, or answer-key scheduling influence.
+
+Before that blind run, a separate no-ingest qualification campaign must route
+every record in all three authenticated source inventories through every
+legitimately supported solver/verifier path. It may expose and help repair
+chain defects, but it has no product writer and supplies no product row or
+coverage claim. After the blind product is frozen, the validation annex makes
+the record-level union comparison; any product defect forces a new empty-state
+run rather than a patch.
+
+That final comparison is native-profile relative: every authenticated source
+assertion must be rederived from a complete exact blind-product subject and
+matched under its declared exact or numerical semantics. Exact category
+mapping remains a stronger separate claim, and every unresolved record still
+blocks the gate.
 
 ```
 python3 prototype/kb_assemble.py <specs_dir> kb

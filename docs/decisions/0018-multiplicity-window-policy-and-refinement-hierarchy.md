@@ -6,6 +6,13 @@
 inside the theory completion bar); ADR 0017 (profile separation and restart
 semantics)
 
+**Successor clarification:** ADR 0031 replaces presumed universal source-
+object identity with native-profile record reproduction. The `m_external`
+census still ranges over the complete pinned rank-at-most-6 record union. If a
+record does not uniquely determine its exact fusion tensor, the census must
+exhaust its compatible exact N-level fiber or remain unresolved; it may not
+guess one category or shrink the multiplicity bound.
+
 ## Context
 
 The multiplicity capability previously lacked its first quantifier: supporting

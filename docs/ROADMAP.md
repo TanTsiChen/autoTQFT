@@ -66,17 +66,42 @@ must contain complete `(N,F)` data and is not yet a topological-phase claim; a
 braided/ribbon/modular or compatible-unitary claim triggers the corresponding
 complete `(R, refinement, modularity, unitarity)` obligations.
 
-The product-activation gate is an independently generated autoTQFT database
-from an empty state, under the external-source firewall, followed only after
-the blind result is frozen by record-level validation against the complete
-authenticated union of AnyonWiki, Gannon--Hoehn--Yamauchi, and the versioned
-finite Kac reference. Every frozen source record must be reproduced at an
-equal-or-stronger exact profile or receive a theorem-level, independently
-replayed error dossier. The complete empty-state build and union validation
+Before product genesis, the complete authenticated source-local inventories of
+AnyonWiki, Gannon--Hoehn--Yamauchi, and the versioned finite Kac reference must
+drive a no-ingest qualification campaign over every solver/verifier route their
+actual fields legitimately support. That campaign finds chain defects early
+but cannot supply product rows or blind coverage. The product-activation gate
+then generates an independent autoTQFT database from an empty state under the
+external-source firewall. Only after that blind result is frozen does
+record-level validation compare it with the complete three-source union. Every
+frozen source record receives one immutable native claim profile. Every
+authenticated scientific assertion must be rederived from a complete exact
+source-blind product subject and matched exactly or by a certificate against
+the source's declared finite precision, or receive the applicable strict,
+independently replayed scientific-error disposition. Records with no
+authenticatable scientific assertion require a separate reviewed
+metadata/source-integrity disposition; zero unresolved records is mandatory.
+Native-profile reproduction never implies exact category mapping. The product
+itself still contains every category exactly once under the declared exact
+equivalence, while external exact mappings and compatibility-fiber coverage
+are reported separately. The complete empty-state build and union validation
 must then be repeated. A discovery artifact may close before genesis, and
-genesis work may proceed alongside discovery, but neither one alone activates
-the Stage-I theory product. A commit or push is a development checkpoint, not
-product activation.
+genesis work may proceed alongside
+discovery, but neither one alone activates the Stage-I theory product. A commit
+or push is a development checkpoint, not product activation. The ordered
+boundary is fixed by
+[ADR 0030](decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md)
+and the final-union proposition by
+[ADR 0031](decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
+
+The [MC-1 through MC-6 pre-implementation science-first
+audit](reports/mc1-mc6-science-first-goal-alignment-audit-2026-07-28.md)
+identified that a binary “exact category mapping or external error” rule was
+invalid for a genuinely underdetermining but correct record. ADR 0031 resolves
+that design blocker through native-profile record reproduction while retaining
+complete exact product witnesses, strict dossier rules, separate exact mapping,
+and zero unresolved records. Its schemas, adapters, campaigns, and evidence
+remain product-activation blockers until implemented and audited.
 
 To avoid overloading the historical stage numbering, this repository calls
 the nearer target the **current discovery milestone**; the broader **Stage I**
@@ -88,8 +113,9 @@ manifests whose boundaries have actually been proved.
 An exhaustive high-rank or high-multiplicity table is **not** a prerequisite
 for this first-discovery milestone. Track-T DONE and database genesis still
 require the stronger global finite-window/family covers, exhaustive
-equivalence quotients, three-source object mapping, and clean-room replay
-stated above. Nothing was waived: open work is classified below by the first
+equivalence quotients, complete native-profile three-source record-union
+disposition, every separately claimed exact external category mapping, and
+clean-room replay stated above. Nothing was waived: open work is classified below by the first
 claim it can block, and candidate-specific capability gaps become hard blockers
 as soon as a candidate touches them.
 
@@ -125,13 +151,13 @@ fermionic, non-semisimple, higher dimensions.
 | Phase | Content | Design anchors | Status |
 |---|---|---|---|
 | I.a | verifier build & hardening (checker ladder → classifier) | ADR 0009, 0011, 0012; `prototype/jl/src/Verify.jl` | ✅ |
-| I.b | verifier validation vs external answer keys (source-local enumeration, object mapping, one-by-one report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json` | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 external mismatch candidates + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution, and none of the historical external-error labels is grandfathered under `external-error-dossier@v2`. The current v3 source manifest binds independently replayed source-local universes for AnyonWiki (5,040 items, 2,745 records, terminal exact-rank/fusion-tensor mapping), Gannon--Hoehn--Yamauchi (2,038 items, 677 records, 655 exact mappings plus 21 field-absent and one parse-conflict residual), and Kac query v2 (426 explicit points: 130 full-fusion and 296 metadata profiles, all retained and mapped at their available exact-invariant depth). AnyonWiki's frozen commit was authenticated against the official online ref at the recorded observation, and GHY is a complete listing-defined HTTPS capture rather than the old 477-record partial mirror. This does not close source correctness, the 22 GHY mapping/adjudication residuals, exact Kac `S` reconstruction, legacy-consumer migration, source-to-source entity resolution, product comparison, or v2 re-adjudication of historical mismatches. `KacReference@v0` and the old 168-point capture remain historical. I.b closes only with the post-blind one-by-one union report at #45. |
+| I.b | verifier validation vs external answer keys (source-local enumeration, native-profile reproduction, exact mapping where proved, pre-genesis route qualification, one-by-one post-freeze report) | `docs/reports/verifier-validation-report.md` + `validation-campaign-record.md`; signature ledger; `sources/manifest.json`; ADR 0030/0031 | 🔄 the 2026-07-20 snapshot remains valuable historical calibration (closed loop C 120/120; 3 external mismatch candidates + 1 verifier false-negative), but its 110/564 “union” count was a rank-plus-T-fingerprint join, not object-level entity resolution, and none of the historical external-error labels is grandfathered under `external-error-dossier@v2`. The current v3 source manifest binds independently replayed source-local universes for AnyonWiki (5,040 items, 2,745 records, terminal exact-rank/fusion-tensor source adaptation), Gannon--Hoehn--Yamauchi (2,038 items, 677 records, 655 exact necessary-invariant adaptations plus 21 field-absent and one parse-conflict residual), and Kac query v2 (426 explicit points: 130 full-fusion and 296 metadata profiles, all retained and adapted at their available exact-invariant depth). AnyonWiki's frozen commit was authenticated against the official online ref at the recorded observation, and GHY is a complete listing-defined HTTPS capture rather than the old 477-record partial mirror. This does not close source correctness, the 22 GHY mapping/adjudication residuals, exact Kac `S` reconstruction, legacy-consumer migration, native-profile product reproduction, any stronger exact category mappings or cross-source joins, product comparison, pre-genesis exactly-once solver/verifier route qualification, or v2 re-adjudication of historical mismatches. `KacReference@v0` and the old 168-point capture remain historical. Pre-genesis qualification is mandatory but I.b closes only with the post-blind one-by-one union report at #45. |
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, exact general-field hexagon, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window. Hexagon coefficients use a small-cyclotomic performance route with an exact embedded primitive-field fallback, so the conductor ceiling is not a capability boundary. Remaining walls include deep-real recognition ×36 cats and stdfglm-timeout rings. Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | ✅ #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, a snapshot-isolated driver with disable-able operational watchdogs, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. `T-ASYS4` increment 4 closed current-summary wave state, bounded diagnostic routing, wall-bound advisory algorithm proposals, the exact knife twin gate, and local-only machine-attested harvest commits. `T-MAIN-AGENT` then landed `main-agent-action@v1`: a tool-free main agent selects one content-bound eligible action; the kernel rechecks ledger/ruleset/coverage state, exact registered capabilities, campaign snapshot, source firewall, item/manifest accounting and current-summary identity before the original per-kind executor/adjudicator runs. Invalid, stale, unavailable or timed-out control falls back to fresh FIFO without consuming a scientific-task attempt. Session delegation is exactly one level to the pre-registered profile; the action cannot create commands, capabilities, verdicts, writers or rule changes. The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
 | I.e | own both production first quantifiers: category-coordinate L0 global finite-window enumeration plus symmetry-coordinate family-parameter construction; evaluate heuristic AI proposal without assigning it completeness | `docs/design/ring-enumerator.md`; `docs/design/symmetry-native-proposal-lane.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md`; ADR 0007/0008/0019 | 🔄 The first category-coordinate quantifier is released for every multiplicity-free based ring at ranks 1--7. Clean snapshot `703d0b8` generated and freshly replayed 1/2/4/10/16/39/43 rings; three replay paths reproduced the same 115-ring `REPLAYED_FINITE_WINDOW_EXHAUSTION` artifact. The release-only writer has promoted all seven `rings@v2` files, published the exact set manifest last, and migrated every product consumer off historical `rings@v1`; file-universe, digest, release-binding, source-firewall, identity, and consumer-bypass mutations pass. This claims neither categorification nor larger multiplicity, unlisted ranks, or an absolute census; the multiplicity-above-one first quantifier remains separate and no endpoint is permanent. The symmetry lane preserves its proposal-only exact `A1` S0 slice and has a first finite S1 manifest at levels 1--4. Its production-blind constructor materializes complete compact-gauge exact `N/F/R`; an implementation independent of the primary formula code reconstructs every key/value and then passes the general exact pentagon, both-hexagon, rigidity/invertibility, and modular checks for all four members. A governed no-ingest campaign requires the complete manifest exactly once, byte-identical durable resume, one unique real released-L0 leaf for every member (level/rank/position `1/2/1`, `2/3/1`, `3/4/2`, `4/5/3`), and cross-language entry through the ordinary scalar F and joint-F/R spine identity. Clean snapshot `613ebcf` completed the run and an additional fresh validation before the dedicated writer promoted 18 canonical files with `FAMILY_PARAMETER_COVER_REPLAYED`; its artifact-set SHA-256 is `6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`. The L0 match is only a based-ring origin; complete category equivalence is not inferred from it. A level-5 primary control proves level 4 is not a coded cap. The separate clean snapshot `56b25b5` then solved `R2_001` from N-only category input with no symmetry-release read, independently replayed complete coverage and exact quotienting of 2 F and 4 joint-F/R orbits, and only after freezing those bytes compared all four freshly verified presentations to A1 level 1. Pair 4 was the unique exact joint-F/R identity match. A second solve reproduced scientific projection SHA-256 `7c56d4b6c849ff532cd0635ead11a33debd84a1bb6d81fac442f13e6a9a2ddb7` before writer-only promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This closes one complete-category cross-path, not compatible unitarity, microscopic realization, unlisted levels, other root data, or a category-rank census. The factorial generic based-ring relabeling minimum must still be replaced losslessly before high-level A1 expansion. Broader families and closure operations expand only for a released manifest, frozen-union residual, or selected discovery claim; they are not automatic Stage-I blockers. Both lanes remain mandatory and Kac remains validation-only. The later `T-AI-PROPOSE` experiment assigns no completeness to an AI proposer. |
 | I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; accepted ADR 0020/0021/0022/0023; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. Zero-dimensional multiplicity is now removed by an exact characteristic-zero trace-form replay rather than an admitted radical-engine count, and the strict joint `(F,R)` quotient emits/replays every class×automorphism membership edge. The exact Laurent-character hexagon route has closed all 18 historical raw-count timeouts in a commit-bound whole-set audit: seven Smith-index systems contain 3,153 raw braidings in total and eleven character-relation systems are empty; every parent and witness rechecked independently. The first positive-strata replacement attempt exposed an emitter regression after exact bounded membership had already been proved: a redundant target lift discarded available provenance. Complete tracked-basis extraction repaired that wall, but the next pressure run caught an overbroad tracked route on `FR_3_1_0_3` at more than 24 GB and worse wall time. The corrected router retains complete tracked and quotient-support exact paths and admits finite-field-proposed support only after fresh `QQ` membership, exact full-width identity reconstruction and independent replay. A same-machine A/B rejected using that compaction on wider inputs because its small memory reduction cost substantial time. The frozen `ddaf40d` no-watchdog campaign then certified all 23 active targets under one proposition; a fresh process replayed all 21 referenced complete-list-bound witnesses, and the whole-set validator confirmed exact target, witness, replay, source and snapshot partitions before the single writer replaced the fixture. Five W1 main-slice targets remain explicitly unresolved, and the fixture expressly records that the three-database external union was not evaluated. Exact pivotal/spherical and balancing/ribbon proposal checkers now reconstruct complete operator blocks, enumerate every raw scalar child through exact Smith data, independently replay the solution count, and pass a multiplicity-free parent-stabilizer quotient mini-trial; the `V4` control proves that quotienting by all ring automorphisms would over-identify children. An exact compatible-unitary metric checker now verifies every positive Gram block and all induced F/R isometries, including a genuine `N^{3,3}_3=2` Rep(A4) witness and non-unit-modulus gauge covariance. The gauge test exposed and corrected the only matrix R convention consistent with accepted `equivalence@v1`: source-basis rows, target-basis columns, and `R'=U_ab R U_ba^-1`. The independent finite-group writer now also constructs the complete braided `Rep(A4)` F/R control from intertwiners and the symmetric flip; both exact matrix hexagons pass under v2, v3, and a non-diagonal joint gauge. The proposal-only scalar parent, child, lineage, quotient, and completeness artifact is now locally closed, including exact parent binding; complete compatible-metric existence, independent mathematical replay, profile release, product wiring, and the nonabelian multiplicity `equivalence@v2` quotient remain product-activation gaps under accepted ADR 0022. ADR 0020, ADR 0021, and the amended ADR 0022 and ADR 0023 designs were accepted prospectively on 2026-07-27; product activation for the latter two remains deferred. The remaining braided-parent work is the governed N-only whole-set campaign with complete terminal-pair accounting, exact-field witness replay, exhaustive joint quotient replay, and corrected R-spine minting. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected. The identity audit additionally found both short `SP-`/`EV-` digests and presentation-order-dependent sparse-N hashing. Existing ADR 0023 staging has cross-language canonical N/full-ID controls and a current-repository 1,953-item migration gate. Isolated successor primitives close the canonical saturated gauge lattice, exact R-to-F parent envelope, and event-v3 subject/evidence replay locally. A nineteen-entry content-bound proposal registry, including scalar child, lineage and refinement-completeness identities, plus a normalized immutable OR/PV/MB/RL/RC/SR layer, and proposal-only all-root mechanism now close exact edge endpoints, lossless category/symmetry origin coexistence, typed exclusive-claim conflicts, and append-only record supersession locally. Registry/profile release, product persistence, a released manifest over the real authoritative roots, real dispositions, independent remint, and production wiring remain open. The v1 KB is unchanged, item-specific remint evidence is absent, and the boundary remains open |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6); `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` | ⏳ (#49), genesis-blocking. `spec@v2`, exact matrix pentagon/hexagon checking, and an independently constructed braided `Rep(A4)` F/R control with `N^{3,3}_3=2` have landed; scalar embedding, v2/v3 identity, non-diagonal joint F/R gauge covariance, completeness, and equation mutations are tested. A strict-unit matrix fusion-scheme constructor with no configured truncation now rebuilds every F coordinate, pentagon equation, associator-inverse equation and rigidity-bubble localization for fixed proved, host-addressable `N`; all 1,461 retained Rep(A4) generators vanish exactly at the independent parent. A proposal-only common-source artifact embeds all 249 coordinates, all equations, all 19 product-`GL` factors and all 48 path blocks; fresh Julia regeneration and an independent pure-Python reconstruction agree exactly. It explicitly verifies no quotient-theorem hypothesis, lacks the strict-unit-to-full-`G` theorem bridge, and neither solves the scheme nor computes its quotient. An unaddressable input produces a nonterminal capability residual before construction rather than being clipped or mathematically rejected. A proposal-only exact parent-witness replayer proves supplied positive `Aut(N)`-then-`prod GL(N)` orbit memberships; Rep(A4) tests combine its nontrivial ring automorphism with a non-diagonal `GL(2)` change. It does not decide nonmembership. D3.4's theorem semantics are fixed to the exact geometric quotient. The ring-specific Rep(A4) support mini-trial now has a deterministic machine-readable proposal certificate: it pins the classification and invariant theorems, reconstructs all ring hypotheses and both based-ring automorphisms, embeds both selector-free exact-root `spec@v3` parents, replays their canonical indicators, and rejects eleven one-fault mutations. This gives proposal-level exactly-once support for this named ring only; the artifact remains rule-gated and explicitly does not release general `equivalence@v2`, a general product-`GL` quotient, or a matrix solver. Both currently explicit external multiplicity residuals have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. General matrix F/R solving, rule-gated `equivalence@v2`, child-quotient extension, and multiplicity L0 remain open |
-| I.h | genesis: debug KB → the product DB (its own open project) | ADR 0003, 0014, 0015, 0016 D7; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g + #45. Before the one-shot supersession wave, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. The layered license decision executes at its triggers |
+| I.h | genesis: historical debug archive plus an independently generated product DB | ADR 0003, 0014, 0015, 0016 D7, 0030, 0031; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g, `T-EXT-QUAL`, and #45. Before genesis, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. Every legacy identity and semantic occurrence must be dispositioned without erasure, but product rows are generated from an empty state rather than migrated answers. Native-profile external reproduction and exact category mapping remain separate annex claims; product categories remain exactly once under the released equivalence. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
 **I.f ADR 0022 acceptance boundary (2026-07-27):** the amended scientific
@@ -210,9 +236,23 @@ database generated from a pinned official distribution and a versioned finite
 query manifest. Its program-derived origin changes the provenance and
 independence grade, not membership. In particular, common-mode provenance
 between Gannon--Hoehn--Yamauchi `km*` rows and Kac is recorded without deleting
-either source record. The union cardinality is determined only after
-object-level entity resolution; neither adding source-local counts nor
-deduplicating by T fingerprints is admissible.
+either source record. The source-record-union cardinality is the exactly-once
+count of the three disjoint source-local inventories. A distinct category-
+object-union cardinality may be reported only for the subset whose exact
+category mappings and cross-source equivalences have been proved; neither
+adding source-local counts nor deduplicating by T fingerprints is admissible
+for that stronger count.
+
+**Native-profile union correction (2026-07-28):** ADR 0031 separates complete
+record-union validation from unique category identity. Each frozen record has
+one source-derived native claim profile. Every authenticated scientific
+assertion is rederived from a complete exact blind-product subject and matched
+exactly or by a certified statement about the source's declared precision, or
+receives the applicable strict dossier disposition. Exact category mapping and
+compatibility-fiber exhaustion remain separate stronger claims. A source that
+does not determine one category cannot weaken product identity: the product
+still contains every category exactly once under the released equivalence, and
+an unresolved product identity pair blocks the corresponding census/release.
 
 **Source/completion boundary (2026-07-26):** an external database is never
 “completed” in place. Its source-capture layer records exactly the fields,
@@ -242,11 +282,13 @@ fit the new machine. Different bytes require a new versioned source snapshot.
 - **B (window expansions):** each capability release (rank 8–9, D3 multiplicity,
   explicit refinement profiles)
   re-closes its ENLARGED union∩window at the same 100% bar.
-- **C (genesis):** the FULL union cleared — every element definitive (reproduced / refuted /
-  object-level admissibility-verdicted at ANY rank; the object-level check lane is a NECESSARY
-  chain-validation component, not annex garnish); honest lanes empty; the DB ships, including
-  multiplicity (standing ruling). Out-of-window is SEQUENCING, never permanent exclusion:
-  nothing leaks past genesis.
+- **C (genesis):** the FULL source-record union cleared — every native claim
+  item definitive through exact/precision-certified reproduction from a
+  complete blind-product subject or the applicable strict scientific-error,
+  metadata, or source-integrity disposition; exact category mappings reported
+  only where proved; honest unresolved lanes empty; the exactly-once product
+  DB ships, including multiplicity (standing ruling). Out-of-window is
+  SEQUENCING, never permanent exclusion: nothing leaks past genesis.
 
 Current truth: rings 353/353 passed the historical based-ring check. The old
 ranks-1--7 campaign recorded 24 exact mismatch candidates (20
@@ -349,8 +391,10 @@ partial checkpoint remains non-closure.
 self-enumerated with replayed exhaustion evidence; F, braiding, and ribbon-refinement
 completeness are constructive; compatible unitarity is classified without conflating it with
 pseudo-unitarity; the final equivalence-version spine is reminted; the E2E clean-room replay is
-green; genesis ships; and object-level external validation is archived as the FINAL annex
-report. At this gate: the post-completion stack review (#40), the license
+green; genesis ships; and native-profile validation of the complete external record union plus
+every separately proved exact category mapping is archived as the FINAL annex report. Every
+product category remains exactly once under its released equivalence. At this gate: the
+post-completion stack review (#40), the license
 execution, and Track R opens.
 
 #### Track R — realization side (enters at the Track-T DONE gate)
@@ -510,7 +554,7 @@ wall. The governed `ddaf40d` snapshot certified 23/23 active targets with no res
 21/21 referenced witnesses replayed in a fresh process, and the whole-set validator admitted the
 single-writer `positive-strata-campaign@v1` fixture. Five W1 main-slice targets remain
 named-deferred. This closure is AnyonWiki-local and does not evaluate either other external source
-or the three-source object union.
+or the three-source record union under ADR 0031.
 
 **Trust residuals** (closure paths fixed): T1 Singular inside the completeness-claim trust base
 → witness@v1 IMPLEMENTED (emit + engine-free replay, roundtrip-proven with negative controls;
@@ -579,13 +623,13 @@ universal prerequisite or to make the later component disappear.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
-| `T-STAGE1-RELEASE` | Integrated activation | Umbrella only: both `T-DISCOVERY` and the repeated `T-50`/`T-45` clean-genesis gate must close, together with the two released proposal-coordinate manifests. Its dependency list is not inherited by individual candidate checks. `T-STAGE1-PROD` was immediately superseded because it accidentally made all of `T-46` an unconditional release gate. |
+| `T-STAGE1-RELEASE` | Integrated activation | Umbrella only: both `T-DISCOVERY` and the repeated `T-50`/`T-45` clean-genesis gate must close, together with the two released proposal-coordinate manifests. The product is exactly once under its released equivalence; the external gate closes the complete native-profile record union and separately reports every proved exact category mapping. Its dependency list is not inherited by individual candidate checks. `T-STAGE1-PROD` was immediately superseded because it accidentally made all of `T-46` an unconditional release gate. |
 | `T-DISCOVERY` | Discovery | Umbrella certified discovery campaign. The generic launch path is implemented and may begin from a new clean committed campaign; final admission still requires one actual positive, independent replay, exact candidate-specific equivalence, complete own-canon and three-external-database comparison, and a candidate-bound documented literature audit. No exhaustive-window or exhaustive-literature claim is implied. |
 | `T-DISC-CONTRACT` | Discovery launch (done) | ADR 0024, the claim/profile DAG, generic `theory-candidate@v1`, 52-entry claim-specific boundary disposition, and no-ingest `discovery-campaign@v1` are implemented and adversarially tested without changing `production-campaign@v2`. |
 | `T-DISC-POSITIVE` | Discovery launch (done) | The candidate-scoped exact route accepts a complete claimed presentation only byte-for-byte after direct verification and may complete only a payload declared as partial constraints. Every miss or operational stop is unresolved; no negative, exhaustion, quotient, novelty, ingest, or writer claim is emitted. The stronger all-completions route remains unchanged. |
 | `T-DISC-AGENT` | Discovery launch (done) | Registered proposal, replay, and local admission-check actions carry the exact claim gate and frozen repository state through the deterministic kernel. The main agent nominates only; it cannot create a verifier, equivalence rule, verdict, or writer action. |
 | `T-DISC-NOVELTY` | Discovery admission infrastructure (done) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require fresh exact replay. Source-local replay implementations now exist outside the dossier, but the dossier's original full-`spec@v3` inventory contract has not yet been replaced and its validator registry intentionally remains fail-closed. It therefore cannot assert novelty until released typed source adapters authenticate every finite database record mapping. Candidate-bound literature review is a separate open-world audit over a frozen positive: it uses general search tools, citation chains, domain knowledge, and human review, records identified close hits and exact comparisons, and gives no search engine or absolute-literature-completeness authority to the repository. |
-| `T-DISC-REFS` | Discovery admission | The independently replayed source-local substrate is now terminal for the pre-genesis own canon (5,569 items/5,542 records), AnyonWiki (5,040/2,745), and finite Kac v2 (426 explicit points); GHY universe enumeration is terminal at 2,038 items/677 records. A separately sealed proposal accounts for all 22 nonterminal GHY records: 20 source-listing-authenticated WZW coordinates bind candidate Kac necessary-invariant profiles, one `finiteGr-` locator remains broken, and one record has an exact declared-rank/weight-cardinality conflict. For that conflict, primary `.m`/`.std` and independent HTML/glossary implementations now bind distinct checker hashes, disposition every one of the 677 records, agree on the exact `6 != 8` target, retain the 21 endpoint-absent controls plus the separately cardinality-noncomparable `qu2^5` control, and compose a strong `external-error-dossier@v2` candidate. Its review remains `PENDING`, the staged evidence is not a released annex, and release-admissible/external-error authority remains false. The source fields remain absent or unresolved, no comparison mapping is released, and no equivalence, source-correctness, product, or external-error authority is granted. Human-review the WZW validation-derived mapping rule, retain the broken locator without guessing, review and release or reject the conflict dossier only through the strict human event path, adapt the novelty dossier to the four typed finite database universes, and register the final external-database comparison action against a clean committed snapshot. Candidate-bound literature audit begins only for a frozen positive and does not build a provider-specific searcher. One authenticated exact match may establish a scoped known match; a novelty claim requires every finite database record mapped and exactly compared, every identified plausible literature match dispositioned, and the audit scope stated without claiming exhaustive coverage of all literature. |
+| `T-DISC-REFS` | Discovery admission | The independently replayed source-local substrate is now terminal for the pre-genesis own canon (5,569 items/5,542 records), AnyonWiki (5,040/2,745), and finite Kac v2 (426 explicit points); GHY universe enumeration is terminal at 2,038 items/677 records. A separately sealed proposal accounts for all 22 nonterminal GHY records: 20 source-listing-authenticated WZW coordinates bind candidate Kac necessary-invariant profiles, one `finiteGr-` locator remains broken, and one record has an exact declared-rank/weight-cardinality conflict. For that conflict, primary `.m`/`.std` and independent HTML/glossary implementations now bind distinct checker hashes, disposition every one of the 677 records, agree on the exact `6 != 8` target, retain the 21 endpoint-absent controls plus the separately cardinality-noncomparable `qu2^5` control, and compose a strong `external-error-dossier@v2` candidate. Its review remains `PENDING`, the staged evidence is not a released annex, and release-admissible/external-error authority remains false. The source fields remain absent or unresolved, no comparison mapping is released, and no equivalence, source-correctness, product, or external-error authority is granted. Human-review the WZW validation-derived adaptation rule, retain the broken locator without guessing, review and release or reject the conflict dossier only through the strict human event path, adapt the novelty dossier to the four typed finite database universes, and register the final external-database comparison action against a clean committed snapshot. Candidate-bound literature audit begins only for a frozen positive and does not build a provider-specific searcher. One authenticated exact match may establish a scoped known match. A novelty claim instead requires every finite record to be authenticated at its native comparison profile and every plausible candidate match to be exactly established or excluded; an underdetermining close record needs exhaustive compatible-fiber disposition under the novelty domain or remains a blocker. Every identified plausible literature match must also be dispositioned, and the audit scope must be stated without claiming exhaustive coverage of all literature. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
 | `T-SCI-REF` | Cross-cutting scientific assurance | The active scientific-reference policy now requires an inspected source, stable version, precise locator, repository role, hypotheses, and convention translation for every external result that supports a claim. The first high-risk pass corrected the d-number attribution and bound the A1, Kac--Peterson/Verlinde, multiplicity, `Rep(A4)`, and refinement mainlines. Terminal exact-algebra, torsion/field, L0-exhaustion, constructor/interpretation, and legacy-prose backfill remain open in the linked audit. This is not a literature searcher and a green structural binding check is not semantic citation completeness; release-relevant claim paths must close before Stage-I activation. |
 | `T-SYM` | Discovery + Census | The first finite simply connected positive-chiral `A1 q`-`6j F/R` manifest (levels 1--4) is released with full exact materialization, independent formula reconstruction, and general pentagon/both-hexagon replay. Clean snapshot `613ebcf` completed exact manifest exhaustion/resume, unique matches to the real released L0 canon, ordinary scalar F/joint-FR spine identities, and a second fresh replay before writer-only promotion; ring equality was not promoted to category equality. Clean snapshot `56b25b5` subsequently closed the first concrete complete-category cross-path: an N-only `R2_001` category solve, frozen before any symmetry-release read, replayed complete 2-orbit F and 4-orbit joint-F/R quotients; exactly pair 4 matched the positive-chiral A1 level-1 joint identity. A second solve reproduced projection `7c56d4b…` before `FULL_CATEGORY_CROSSPATH_REPLAYED` promotion. Lossless scalable identity remains required before high-level expansion. Broader root-data/level/operation coverage is selected-manifest or later family-census work, not an implicit Stage-I demand. |
@@ -594,15 +638,16 @@ universal prerequisite or to make the later component disappear.
 | `T-BRAID-COMP` | Claim-required + Census + Genesis | A braided claim needs the exact local hexagons and structural classification; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
 | `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
 | `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. Exhaustive refinement-child enumeration and released product profiles remain later global obligations. |
-| `T-EXT-OBJECT` | Genesis | Complete source-to-source entity resolution, cross-source joins, and full external product validation remain genesis obligations. `T-DISC-REFS` owns the narrower source-local inventories and mapping proofs needed for one candidate; its artifacts should be reused here without making global entity resolution a discovery prerequisite. |
+| `T-EXT-OBJECT` | Genesis | Historical task name retained. It now owns two noninterchangeable annex surfaces under ADR 0031: native-profile reproduction for every source record and exact category mappings/cross-source joins only wherever the stronger identity proposition is proved. It must not infer a universal object-union cardinality or weaken the exactly-once product spine. `T-DISC-REFS` owns the narrower source-local inventories and mapping/exclusion proofs needed for one candidate; its artifacts should be reused here without making global exact mapping a discovery prerequisite beyond the candidate's novelty claim. |
 | `T-51` | Claim-required + Census | Required only for a selected non-spherical pivotal claim or evidence path; closing all six historical terminal rows belongs to catalogue census. |
 | `AUD-13` | Claim-required + Genesis | If a novelty comparison must disposition the conflicted source record, use the exact repaired/source-local path and v2 dossier rules. Full corpus disposition remains external-validation work. |
 | `AUD-2` | Discovery + Maintenance | Every released discovery artifact needs exact tool/provenance binding. Retrofitting the same fields across historical artifacts is maintenance/census hardening. |
-| `T-EXT-CENSUS` | Census | Determine `m_external` for the pinned rank-at-most-6 three-source slice. It does not define a permanent multiplicity boundary and does not block a candidate whose exact profile is already supported. |
+| `T-EXT-CENSUS` | Census | Determine `m_external` for the pinned rank-at-most-6 three-source record slice. If a native record does not uniquely determine `N`, exhaust its compatible exact N-level fiber or leave the census unresolved; do not guess an external category mapping. The result does not define a permanent multiplicity boundary and does not block a candidate whose exact profile is already supported. |
 | `T-SPINE` | Genesis | Restore exact entry-to-spine coverage under the released successor identity/equivalence rules. |
+| `T-EXT-QUAL` | Genesis preparation | Before `T-50`, run the complete authenticated three-source inventories through exactly-once, no-ingest route selection under ADR 0030. A separate route-coverage manifest executes and independently replays every legitimately supported solver/completion/recognition/equivalence/verifier path on an admissible source-shaped input or a non-union synthetic isolation control, retains source insufficiency as a precise nonterminal mapping residual, and leaves no unexplained release-blocking chain defect. This campaign may use union-informed scheduling but grants no product coverage and has no product writer. Its evidence must bind the exact qualification-sensitive source, ruleset, profile, route, solver, verifier, equivalence, replay, and backend dependency closure used by genesis; a changed dependency invalidates and reopens every affected route before `T-50`. |
 | `T-50` | Genesis | Blindly regenerate the product catalogue only after all product semantics and global completeness gates close. |
-| `T-45` | Genesis | Final union-blind clean-room replay and three-source validation report. |
-| `T-KB-CHAR` | Genesis | Migrate typed intrinsic facts, refinement facts, derived quantities, construction lineage, and external annex provenance before product minting. |
+| `T-45` | Genesis | Final union-blind clean-room replay and three-source native-profile validation report, with exact category mappings, compatibility-fiber status, scientific-error dossiers, and source-integrity dispositions reported separately and zero unresolved records. |
+| `T-KB-CHAR` | Genesis | The [classification-semantics audit](reports/modular-category-classification-semantics-authority-audit-2026-07-28.md) confirms that the exact verifier foundation is sound but the flat KB vocabulary is not genesis-ready: `classification.type` is overloaded, all 5,029 current `derived` rows are numeric `twist_h` only, and all 189 family-tag occurrences on 69 entries are external GHY fingerprint matches. ADRs [0025](decisions/0025-open-world-faceted-modular-category-atlas.md) through [0031](decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) fix the design direction; the [MC-1 through MC-6 science-first audit](reports/mc1-mc6-science-first-goal-alignment-audit-2026-07-28.md) clears all six designs for implementation only under their release-blocking obligations. Implement the successor registry/schemas/writer, including native-profile external reproduction separate from exact mapping; inventory and disposition every legacy identity and semantic occurrence; migrate source material only to the annex; independently regenerate exactly-once product claims and construction lineage; and rebuild separated citable, scope-disclosing views without information loss. No current compatibility field or index acquires successor authority. |
 | `AUD-9` | Genesis | Materialize entry-to-spine joins after `T-SPINE`; it cannot establish novelty for a candidate. |
 | `T-AI-PROPOSE` | Research method | Controlled candidate-yield experiment only. No arm owns negative, equivalence, census, or completeness authority, and the experiment does not block deterministic discovery. |
 | `T-WITT` | Downstream characterization/realization | Valuable for physical prioritization and lattice-realization seeds after a modular candidate exists; not a category-consistency or novelty gate. |
@@ -637,9 +682,15 @@ universal prerequisite or to make the later component disappear.
 3. Also in parallel, close only the product-semantics and solver/verifier gaps
    selected by the intended release profiles and the frozen external union:
    global F/R accounting, refinement children, multiplicity/equivalence,
-   collision-safe identity/remint, typed lineage, and source-object resolution
-   remain blocking exactly where the compiled product claim requires them.
+   collision-safe identity/remint, typed lineage, source-record reproduction,
+   and exact external mapping or fiber exhaustion where a selected claim needs
+   them remain blocking exactly where the compiled product claim requires them.
    Do not promote every retained stronger capability into a universal blocker.
+   Implement ADR 0031's accepted native-claim, reproduction, exact-mapping,
+   compatibility-fiber, scientific-error, and source-integrity separation
+   without weakening the exactly-once product equivalence contract. In
+   parallel, implement the exact dependency binding that makes `T-EXT-QUAL`
+   qualification valid for the later genesis chain.
 4. Run source-blind candidate campaigns from clean committed snapshots. For
    each positive, invoke every capability its declared profile requires and no
    unrelated census lane; freeze exact bytes, independently replay every axiom,
@@ -654,16 +705,29 @@ universal prerequisite or to make the later component disappear.
    this point, broaden them only to resolve an item already inside those
    declared claims; record other scientifically valuable extensions as
    successor work.
-6. From an empty product DB, execute `T-50` under the external-source firewall
-   with no copying or backfill. Freeze the blind result before `T-EXT-OBJECT`
-   performs exact entity resolution and `T-45` compares every source-local
-   record in the authenticated three-database union. Operational stops and
-   unresolved mappings remain open work.
-7. Close every in-scope residual without lowering its evidence bar, then repeat
-   the complete empty-state build and post-freeze union validation. Activate
-   the Stage-I theory product only when this repeated genesis gate and
-   `T-DISCOVERY` have both closed; commit/push checkpoints alone do not satisfy
-   either gate.
+6. Execute `T-EXT-QUAL`: route every record in the complete authenticated
+   three-source inventories exactly once through the strongest legitimately
+   supported validation path, run and independently replay every executable
+   selected solver/verifier route, and resolve every unexplained
+   release-blocking chain defect. Preserve genuine source insufficiency as an
+   explicit nonterminal mapping residual. This campaign is no-ingest and may
+   neither write product data nor supply blind coverage; it cannot pre-mint a
+   post-freeze native-profile reproduction edge.
+7. From an empty product DB, execute `T-50` under the external-source firewall
+   with no copying or backfill. Prove that every product category occurs
+   exactly once under the released equivalence and freeze the blind result
+   before `T-EXT-OBJECT` derives native-profile reproduction edges and every
+   supportable stronger exact mapping. `T-45` compares every source-local
+   record in the authenticated three-database union. Operational stops,
+   unresolved native assertions, and every mapping required by a selected
+   stronger claim remain open work.
+8. Close every in-scope residual without lowering its evidence bar, then repeat
+   the complete empty-state build and post-freeze native-profile union
+   validation. Report record disposition, comparison grade, exact mapping,
+   compatibility-fiber, scientific-error, and metadata/integrity counts
+   separately. Activate the Stage-I theory product only when this repeated
+   genesis gate and `T-DISCOVERY` have both closed; commit/push checkpoints
+   alone do not satisfy either gate.
 
 ### 5.3 Completed foundation and retained census/genesis dependency record
 
@@ -858,12 +922,19 @@ the first-discovery milestone; their gate is the table above.
 14. close `T-KB-CHAR`: migrate external-source family/fingerprint tags to the
    annex, regenerate internal construction edges independently, type every
    intrinsic/refinement/derived claim to its actual subject, and eliminate
-   opaque catch-all fields from the released schema;
-15. remint the final spine, freeze the full snapshot, and execute #45 as a layered clean-room
-   regeneration. At this frozen final-validation stage, relax or disable the
-   development-time 8 GiB pressure envelope by default; retain telemetry and
-   host-safety controls while prioritizing prompt completion of the unchanged
-   exact validation contract.
+   opaque catch-all fields from the released schema; release the all-root
+   identity/semantic disposition and separated public views under ADR 0030;
+15. execute `T-EXT-QUAL` over every source-local record and every legitimately
+   supported solver/verifier route with no product ingest, close every known
+   release-blocking chain defect, and retain true source insufficiency under
+   its exact nonterminal mapping status;
+16. remint the final spine, execute `T-50` from an empty source-blind product
+   state, freeze the full snapshot, and execute #45 as the post-freeze
+   three-source comparison. At this frozen final-validation stage, relax or
+   disable the development-time 8 GiB pressure envelope by default; retain
+   telemetry and host-safety controls while prioritizing prompt completion of
+   the unchanged exact validation contract. Close the residuals and repeat the
+   complete empty-state build and comparison before activation.
 
 Lean (I.i) proceeds in parallel as grades allow; it cannot substitute for any missing quantified
 coverage above.

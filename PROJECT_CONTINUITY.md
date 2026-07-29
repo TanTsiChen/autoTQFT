@@ -459,6 +459,26 @@ Three data layers must remain mechanically distinguishable:
    tags, scheduling influence or answer-key provenance. External comparisons
    live only in the validation annex.
 
+At final validation, distinguish what the source asserts from which category
+it identifies. Every source record has one immutable native claim profile.
+Reproducing that profile requires a complete exact blind-product subject and
+an exact or precision-certified comparison for every authenticated scientific
+assertion. It does not by itself prove an exact category mapping: partial data,
+including complete modular data, may fit several inequivalent categories.
+Retain every proved reproduction edge and report exact mapping and
+compatibility-fiber exhaustion as separate stronger claims. A metadata-only or
+unavailable source occurrence needs its own explicit disposition; it is not a
+vacuous reproduction or an external error. Any unresolved record blocks the
+final union gate.
+
+This source-side non-identifiability never weakens the autonomous catalogue's
+identity contract. Within every released window or family manifest, each
+category appears exactly once under the declared exact equivalence. Multiple
+gauges, labelings, solver paths and construction origins resolve to one spine;
+an unresolved identity pair blocks the corresponding census or product
+release. Richer refinement or TQFT presentations may remain distinct without
+duplicating their category spine.
+
 A source transcript may contain nondeterministic operational formatting such
 as PTY line endings, blank-only pagination, or timing footers. A versioned
 normalizer may remove only formatting proved to carry no source token or field

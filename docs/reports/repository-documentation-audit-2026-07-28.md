@@ -18,6 +18,14 @@ clean-snapshot campaigns
 > do not close the blind product, three-source union, novelty, scalable
 > high-level identity, or Stage-I activation.
 
+> **Subsequent semantic note (2026-07-28):**
+> [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md)
+> now separates complete source-record-union native-profile reproduction from
+> exact category mapping. References below to open “exact entity resolution”
+> remain accurate for the stronger mapping claim but are no longer the only
+> terminal external-record disposition. Product categories remain exactly once
+> under the released exact equivalence.
+
 ## Conclusion
 
 The current checkpoint moves Stage-I theory work toward its bounded production

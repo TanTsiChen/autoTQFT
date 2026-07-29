@@ -41,6 +41,15 @@ d-number attribution and bound the current A1, multiplicity, `Rep(A4)`, and
 refinement mainlines; terminal exact-algebra and other legacy backfill remains
 an explicit cross-cutting task rather than a claimed closure.
 
+**Subsequent external-union semantics note (2026-07-28):** ADR 0031 defines
+that clearance over the complete disjoint source-record union. Every
+authenticated native assertion must be rederived from a complete exact blind-
+product subject; exact category mapping and compatibility-fiber exhaustion are
+separate stronger claims. Metadata/source-integrity and scientific-error
+dispositions remain distinct, and zero unresolved records is required. This
+does not relax product identity: every released product category occurs
+exactly once under the declared exact equivalence.
+
 Reading order for a new contributor: AGENTS.md (boot order + invariants) →
 this file → docs/ROADMAP.md → docs/PROJECT_CONSTITUTION.md → ADRs 0011, 0012,
 0013, 0016 → the design docs of the track you touch → the task ledger
@@ -590,11 +599,13 @@ than deleting the stronger capability or bypassing a claim-required check.
   remain to be adjudicated by complete certificates on Rep(A4). Arbitrary R
   traces and singular values do not solve the general GL-gauge/unitarity
   problem.
-- Finish the pinned external source audit and object-level mapping; final
+- Finish the pinned external source audit, native-profile reproduction, and
+  every exact category mapping required by a selected claim; final
   R-spine remint follows the released equivalence version. The v3 all-source
   manifest and terminal 168-point lossless Kac source/derived split now exist.
   Legacy consumers, exact Kac S reconstruction, online every-S-block reruns,
-  complete source inventories, entity resolution, and v2 mismatch dossiers
+  complete source inventories, native-profile adapters, exact mappings where
+  proved, and v2 mismatch dossiers
   remain; the old mixed Kac reference and Verlinde fixture are historical.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the

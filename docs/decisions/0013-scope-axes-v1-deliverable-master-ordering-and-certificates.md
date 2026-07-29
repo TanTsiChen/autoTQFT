@@ -7,7 +7,11 @@ modular-data fingerprint as a model-to-theory identifier are superseded in
 strength by ADR 0017, ADR 0018, and the 2026-07-25 theory audit. They are calibration or
 candidate-correspondence results until compatible unitary witnesses, replayed
 L0 exhaustion, global F/R coverage and quotient certificates, and exact
-source/object mapping are present. Under ADR 0018, every completeness claim is
+native-profile source-record reproduction plus every separately claimed exact
+category mapping are present. ADR 0031 clarifies that an underdetermining
+external record does not imply a guessed object identity, while the product
+itself still contains every category exactly once under its released exact
+equivalence. Under ADR 0018, every completeness claim is
 relative to an explicit rank-by-multiplicity window; no finite multiplicity cap
 is a permanent boundary. ADR 0019 expands the historical L0-only autonomous
 search wording in D3.3 and the consequence path: Track T must build both

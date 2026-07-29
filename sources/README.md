@@ -152,12 +152,12 @@ artifacts. The current independently implemented source replayers additionally
 establish the declared source-local universes for all three external databases:
 
 - AnyonWiki: 5,040 source items and 2,745 source-local records, with terminal
-  exact rank and integer-fusion-tensor mappings;
+  exact rank and integer-fusion-tensor source adaptations;
 - Gannon--Hoehn--Yamauchi: 2,038 source items and 677 listing records, of which
-  655 have exact necessary-invariant mappings while 21 field-absent records and
+  655 have exact necessary-invariant adaptations while 21 field-absent records and
   one parse conflict remain explicit nonterminal obligations; and
 - Kac v2: all 426 explicit query points, with 130 full-fusion and 296
-  metadata-only records retained and mapped at their declared exact-invariant
+  metadata-only records retained and adapted at their declared exact-invariant
   depth.
 
 The AnyonWiki pin also binds the recorded-time official-ref authentication;
@@ -170,9 +170,15 @@ prove:
   candidate-bound open-literature review required for a frozen positive;
 - source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
-- exact entity resolution across the three databases;
+- native-profile reproduction from the blind product, or any stronger exact
+  category mapping and cross-source join;
 - correctness of an external claim; or
 - permission to redistribute the source content.
 
 Those are separate I.b obligations in
-[the ROADMAP](../docs/ROADMAP.md).
+[the ROADMAP](../docs/ROADMAP.md). Their final semantics are fixed by
+[ADR 0031](../docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md):
+source-record reproduction, exact category mapping, compatibility-fiber
+coverage, scientific error, and source integrity remain distinct claims, while
+the product itself contains each category exactly once under its released
+equivalence.

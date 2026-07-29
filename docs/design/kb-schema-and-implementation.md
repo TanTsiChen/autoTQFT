@@ -1,7 +1,8 @@
 # KB schema & implementation design
 
 **Audience:** engineering contributors
-**Status:** adopted design (executes ADR 0003/0005/0014/0015)
+**Status:** adopted historical design with successor claim/edge and
+migration/query/external-union boundaries from ADRs 0028–0031
 **Purpose:** the concrete entity model, file/table structures, identity design, and write mechanics
 of the knowledge base — the level below the ADRs' principles.
 
@@ -14,31 +15,42 @@ Theory domain:
 | `FusionRing` | the N tensor (labels, duals, rank) | ring id (corpus-relative) + iso-class relation |
 | `Categorification` (F-object) | (ring, F-table) | entry id (labeled, pre-dedup) → spine membership |
 | `BraidedObject` (R-object) | (F-object, R-table); child of an F-object | entry id + `parent` → spine membership |
-| `SpineObject` | the canonical object: an `Aut(N) ⋉ Gauge` ORBIT — the catalogue entry per ADR 0016 (equivalence@v1; = monoidal/braided equivalence in the mult-free skeletal scope); reverse/conjugate/Witt partners are EDGES | **spine id = content hash** per ADR 0016 D5 (canonical N + the orbit's invariant vector [+ R-orbit invariants for children]); representative chosen deterministically |
+| `SpineObject` | the canonical object: an `Aut(N) ⋉ Gauge` orbit — the catalogue entry per ADR 0016; exact-equivalent presentations merge, while nonidentity operations use released typed edges | **spine id = content hash** per ADR 0016 D5 (canonical N + the orbit's invariant vector [+ R-orbit invariants for children]); representative chosen deterministically |
 | `ModularStructure` | fingerprint-level object (rank, twist multiset, c, optional S) — what external DBs list without F/R | exact rational fingerprint |
-| `Family` | named construction (WZW g_k, Drinfeld double, TY, …) | name; membership edges carry evidence level |
+| `ConstructionPresentation` | an internally specified parameterized construction or richer TQFT presentation linked to its exact category output | released construction profile + complete canonical parameters and conventions |
+| `FamilyManifest` | one finite or theorem-scoped set of construction presentations with separate coverage semantics | content-bound manifest identity; never inferred from the existence of one construction edge |
 | `Profile` | an axiom set of the open registry (ADR 0011) | registry key + version |
 
 Evidence domain: `Run` (engine pins + code commit + artifact sha), `Verdict` (one check outcome:
 type, outcome, run, seq), `Event` (append-only change), `Artifact` (content-addressed file).
-Source domain: `Source` (AW/GH/Kac + version pins), `SourceEntry` (one external-DB row + raw hash).
+Source domain: `Source` (AW/GH/Kac + version pins), `SourceEntry` (one external-DB row + raw hash),
+`NativeClaimProfile` (complete source-derived assertion/integrity inventory),
+`ExternalReproduction` (record to exact blind-product subject at the native profile), and
+`ExternalCategoryMapping` (the separate stronger exact-identity claim).
 Realization domain (R phase): `Model`, `RealizationEdge` (model × spine × numerical evidence × grade).
 
 **Three hard design points forced by the domain:**
 
-1. **Identity is LAYERED and must not collapse:** labeled gauge class ⊂ automorphism orbit ⊂
-   fingerprint. Corpus comparisons consume orbits; realization edges consume spines; matching
-   consumes fingerprints. Therefore identity = spine records + explicit RELATION edges
-   (`reverse_of`, `orbit_with`, `conjugate_of`) — never merged ids.
-   (Implemented status: spine records carry only `reverse_of`; `orbit_with`,
-   `conjugate_of` and the Witt kinds named here and in the entity table above are
-   design-level vocabulary, not yet emitted.)
+1. **Identity is layered but exact equivalence must collapse presentations:** labeled tables and
+   gauge representatives resolve into one `Aut(N) ⋉ Gauge` spine under the selected released
+   profile. `orbit_with` is identity evidence, not a relation between released objects. Adjacent
+   operations such as reverse remain registered typed edges; Galois, opposite, Witt, and Morita
+   relations gain no authority until their own profiles release. Fingerprints remain only a
+   matching layer.
 2. **A fingerprint match is EVIDENCE, never equality** (Mignard–Schauenburg): every match row
    carries `level ∈ {fingerprint, S-matrix, ring-iso}`; nothing in the schema permits silently
    treating fp-equality as object-equality.
-3. **Self-contained entries vs check-granular evidence:** entries keep a MATERIALIZED summary
-   (classification + grades — the audit-facing current state) while the event log carries the full
-   check-level history with run pins. Entry = state + summary; events = the fine-grained truth.
+   <!-- scientific-ref: Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2 -->
+3. **Assembled object views vs check-granular evidence:** historical entries keep a materialized
+   summary, but the successor product follows ADR 0028: immutable typed claims and evidence-bearing
+   assessments are canonical, an immutable assembled revision closes their references, and the
+   object-centric sheet is a deterministic view. A view or event fold cannot become a second
+   scientific authority.
+4. **External reproduction is not product identity:** every product category occurs exactly once
+   under its released exact equivalence. One underdetermining source record may have several
+   native-profile reproduction edges to distinct spines without merging them or acquiring an exact
+   category mapping. Record disposition, mapping, compatibility-fiber coverage, scientific error,
+   and source integrity remain separate annex records and public counts.
 
 ## 2. Canonical layer (git text; ADR 0014)
 
@@ -46,10 +58,10 @@ Realization domain (R phase): `Model`, `RealizationEdge` (model × spine × nume
 kb/
 ├── registry/profiles.json        the open profile registry, materialized (axiom sets, versions)
 ├── rings/<ring-id>.json          FusionRing records (N payload; ring-level verdict summary)
-├── objects/<entry-id>.json       F- and R-objects: ENVELOPE + TYPED PAYLOAD (ADR 0015 D1)
-│     envelope: id, phase, spine, parent, classification, grades, provenance, history,
-│               typed claim/edge references after T-KB-CHAR; the current opaque optional
-│               characterization/derived fields are migration-only
+├── objects/<entry-id>.json       historical/debug F- and R-object ENVELOPE + TYPED PAYLOAD
+│     envelope: id, phase, spine, parent, classification, grades, provenance, history;
+│               successor product revisions reference normalized claims/artifacts per ADR 0028,
+│               while the current opaque characterization/derived fields are migration-only
 │     payload:  "object_schema": "umtc-v1" (F/R algnum tables) — new profiles arrive as NEW
 │               payload types ("umtc-mult-v1", "super-v1", …), never breaking old entries
 │     NORMALIZATION (a deliberate deviation from naive per-record self-containment): a CHILD
@@ -57,9 +69,9 @@ kb/
 │     sha256 — never a copy of the parent's F-table (512 braidings × a 343-entry exact table
 │     copied 512× is noise, not auditability). "Self-contained" is defined at the OBJECT-CHAIN
 │     level: child + its parent chain, integrity pinned by the payload hashes.
-├── spine/<spine-id>.json         members[], relations[{other, kind}], minted_by (run pin);
-│     intrinsic category claims may target the spine, but construction lineage,
-│     refinement facts, and external-source family matches do NOT collapse here
+├── spine/<spine-id>.json         historical members[], generic relations[], minted_by surface;
+│     successor revisions reference normalized claims plus role-typed construction/relation
+│     edges under ADRs 0028/0029; external-source mappings never enter the product spine
 ├── sources/manifest.json         source pins (SHIPPED at repo root as sources/manifest.json,
 │     not under kb/ — the drawn placement here is the original sketch)
 ├── events.jsonl                  append-only state transitions, run-pinned (exists)
@@ -75,6 +87,18 @@ diffs. Sharding: `objects/` splits by ring prefix when counts demand; oversized 
 
 The characterization/derived semantic split and genesis migration are owned by
 [`characterization-and-construction-lineage.md`](characterization-and-construction-lineage.md).
+The successor normalized claim ledger and assembled-view boundary are fixed by
+[ADR 0028](../decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md).
+The role-typed construction/relation and validation-annex edge ontology is
+fixed by
+[ADR 0029](../decisions/0029-stage-i-construction-and-relation-ontology-v1.md).
+Legacy semantic disposition, separated public views, and the pre-genesis /
+blind-genesis / post-freeze validation order are fixed by
+[ADR 0030](../decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md).
+Native-profile record reproduction, exact category mapping, compatibility-
+fiber coverage, source-integrity disposition, and final-union closure are fixed
+separately by
+[ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
 
 ## 3. Derived index (SQLite, uncommitted; rebuilt from canon)
 
@@ -91,12 +115,26 @@ edges(model_id, spine_id, evidence_sha, grade);      -- R phase
 Zero trust weight: every table regenerates from the canonical records; audits cite canon, query via
 index.
 
+This DDL describes the historical/debug index, not the successor public API.
+Under ADR 0030, released queries select explicit `current_admitted`,
+`historical_asserted`, `nonterminal_assessments`, or `validation_annex` views
+from a citable snapshot. `class_type`, `class_type_asserted`, the committed
+`index.json`, and arbitrary read-only SQL remain compatibility/debug surfaces
+and cannot define a public scientific count or claim.
+
+ADR 0031 requires the validation-annex view to keep source-record disposition,
+field-comparison grade, native-profile reproduction, exact category mapping,
+compatibility-fiber status, scientific-error dossier, and source-integrity
+dossier in separate typed projections. A single green union flag or category
+count cannot replace those projections.
+
 ## 4. Write mechanics
 
-- **Committed narrow writers:** ordinary state changes use `kb_ingest` — per change: append event
-  → rewrite the entry (validated) → update the index (droppable). Evidence-validity corrections
-  use `kb_validity`; they append a payload- and evidence-byte-bound assessment without rewriting
-  the historical object. The canon never depends on the index.
+- **Committed narrow writers:** the current debug-era path uses `kb_ingest` — per change: append
+  event → rewrite the entry (validated) → update the index (droppable). Evidence-validity
+  corrections use `kb_validity`; they append a payload- and evidence-byte-bound assessment without
+  rewriting the historical object. The successor writer must instead append the immutable records
+  and assembled revision required by ADR 0028. Neither canon depends on the index.
 - **Ids:** entry ids stay namespaced/readable (`AW:<ring>/<cat>`, `SOLVED:<ring>/<k>`,
   `…/R<j>` children); **spine ids are content hashes** minted by dedup runs (deterministic,
   label-independent — the anchor for realization edges, ADR 0015 D3).
@@ -106,6 +144,12 @@ index.
 - **Evolution:** payload-version migration = a NEW record + `supersedes` pointer + an event; old
   records never mutate (errata, not erasure). A later counterexample likewise appends a validity
   event; current views fold it and retain the original assertion as audit history.
+- **Legacy disposition:** identity remint and semantic migration are separate
+  all-root items. Every legacy classification, characterization, derived,
+  family, relation, profile, and index occurrence receives exactly one ADR
+  0030 disposition. Zero migration-unresolved items is required at genesis,
+  but it neither turns unknown mathematics into a false/true claim nor supplies
+  product coverage.
 - **Validation:** envelope schema + one schema per payload type + spine schema; jsonschema on every
   write.
 - **Concurrency:** single-writer discipline now (events serialize); SQLite transactions arrive with
@@ -136,10 +180,10 @@ index.
 - **Envelope stability is aspirational, not frozen:** the envelope evolves slowly and additively
   (grades gained keys twice this week); the payload evolves structurally. The distinction is
   evolution RATE and breakage, not immutability.
-- **The union bar's operational reading** (independent position, overridable): completion = every
-  union entry graded one-by-one + 100% of IN-REACH entries reproduced-or-mechanically-explained +
-  the reach window itself versioned and expanding per the roadmap. Unbounded-rank reproduction (GH
-  reaches rank 100+) is the ongoing program, not the genesis gate.
+- **The historical union-bar reading is superseded by ADR 0031:** every source record still receives
+  exactly-once disposition, but final closure is now expressed through its immutable native claim
+  profile. Reproduction from a complete exact blind-product subject, exact category mapping,
+  compatibility-fiber exhaustion, scientific error, and source integrity are not collapsed.
 
 ## 7. Product/annex separation (ruling 2026-07-20): the GENERATED DB carries NO external data and NO external source tags
 
@@ -149,7 +193,8 @@ verification chains: `provenance` references only our runs/engine pins; `f_r_ori
 for matching). All external references — corpus SHAs, GH/Kac matches, source-entry links — live in
 the **validation annex** (the union ledger, the one-by-one grade fixtures, closed-loop reports),
 never in product records. The current debug-phase `kb/` legitimately carries validation metadata;
-at genesis it is STRIPPED into the annex.
+at genesis those occurrences are archived and dispositioned to the annex. A
+debug record does not become a product record by stripping fields.
 
 Consequences:
 - The re-derivation needed to make every entry solver-origin is largely DONE: the ranks-1..5
@@ -161,3 +206,19 @@ Consequences:
   their evidence must cite our own derivations (Kac self-recompute, own constructions) — GH-cited
   tags are annex-bound.
 - Testing against external DBs (the union bar) is unaffected: testing FROM them ≠ building WITH them.
+
+ADR 0030 makes that data flow an ordered campaign contract. Before clean
+genesis, a no-ingest three-source-union campaign exercises every legitimate
+source-shaped solver/verifier route and records exactly-once route status. The
+product is then generated from an empty state without external or legacy answer
+inputs or row-directed scheduling inside that run. Only after that output is
+frozen does the annex perform record-level comparison; a detected product
+defect forces a governed correction and a new empty-state run, never an
+in-place patch.
+
+ADR 0031 fixes that comparison's proposition. The annex rederives every
+authenticated native scientific assertion from complete exact product
+subjects, records exact or precision-certified field agreement, and separately
+stores exact category mappings and strict dossier dispositions. External
+non-identifiability never permits duplicate product categories: each released
+product domain remains exactly once under its declared exact equivalence.

@@ -114,7 +114,8 @@ INPUT_INCOMPLETE);
 recomputed from Kac–Peterson S and Verlinde N at 60 decimal digits with a 1e-30
 admission margin. Their F/R-level data remain a later self-generation target. The
 `GH:5fieldsx` identity is still rechecked against the pinned source during the lossless
-external-source sweep; the local fixture does not replace that source-object mapping;
+external-source sweep; the local fixture does not replace native-profile source-record
+validation or any stronger exact category mapping required by the selected claim;
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
 genuine N^{33}_3 = 2 channel (`prototype/mult_control.py`, its committed writer;
 `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact

@@ -1,8 +1,9 @@
 # Characterization, derived facts, and construction lineage
 
 **Audience:** verifier, knowledge-base, symmetry-lane, and validation builders
-**Status:** design review; semantic split fixed by existing authority
-boundaries, physical schemas still open
+**Status:** design review; semantic split, normalized claim storage, edge
+ontology, legacy disposition, and public-view policy fixed by ADRs 0025,
+0028–0031; implementation and product activation remain open
 **Owner:** `T-KB-CHAR`
 **Purpose:** remove the ambiguous catch-all `characterization`/`derived`
 placement before the genesis migration
@@ -60,10 +61,15 @@ equivalence orbit.
 6. Category-spine equivalence does not merge richer TQFT presentations or
    transfer realization seeds without the relevant profile-level equivalence
    proof.
+7. External native-profile reproduction is a validation-annex claim, not
+   product characterization or category identity. A source record may be
+   reproduced by several exact product categories while those categories
+   remain distinct spines; the product itself still has one spine per exact
+   equivalence class.
 
 ## Migration obligations
 
-Before the one-shot genesis supersession wave:
+Before archival disposition and the independent empty-state genesis:
 
 1. inventory every current `characterization` and `derived` shape and bind each
    row to one semantic kind above;
@@ -81,15 +87,41 @@ Before the one-shot genesis supersession wave:
    confusion, fingerprint-as-identity, and lineage transfer across a
    category-only collision.
 
-## Open physical-schema decisions
+## Physical-schema status
 
-- whether typed claims live inline, in a canonical claim ledger, or in
-  content-addressed artifacts referenced by entries;
-- whether cheap deterministic quantities are materialized in entries or only
-  in the derived index;
-- the construction-edge subject hierarchy for category versus richer TQFT
-  presentations; and
-- the exact migration map for every historical `derived` key.
+[ADR 0028](../decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md)
+fixes the canonical storage boundary: typed scientific claims live in an
+immutable normalized claim ledger, primary coordinates and larger witnesses
+remain immutable content-addressed artifacts, and object-centric summaries are
+deterministic assembled views. Cheap deterministic quantities may be exposed
+in those views, but the view is not their scientific authority.
 
-These storage choices remain replaceable. The semantic split and
-product/annex boundary do not.
+[ADR 0029](../decisions/0029-stage-i-construction-and-relation-ontology-v1.md)
+fixes the edge boundary: construction and category relations are registered,
+role-typed immutable propositions on exact endpoints; exact equivalence resolves
+identity; and external mappings remain validation-annex records.
+
+[ADR 0030](../decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md)
+fixes the remaining migration and public-view boundary. The ADR 0023 all-root
+inventory must enumerate every historical `classification`,
+`characterization`, `derived`, family, relation, profile, and index occurrence
+as a semantic item separate from any identity remint. Each receives one
+explicit current, derived-view, annex, historical, invalidated, diagnostic, or
+unresolved disposition; genesis requires zero migration-unresolved item, while
+mathematical unknowns may remain honestly historical-only. Product-scope and
+external-union obligations still require independent current evidence.
+
+[ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md)
+fixes the external validation semantics used by those views. Every source
+record has an immutable native claim profile; reproduction from a complete
+exact blind-product subject, exact category mapping, compatibility-fiber
+coverage, scientific error, and source integrity remain distinct annex claims.
+This non-identifiability never relaxes exactly-once product category identity.
+
+The successor default query is `current_admitted`; historical assertions,
+nonterminal assessments, and the validation annex are separate opt-in views.
+The old flat classification and opaque catch-all fields retain only
+compatibility or historical authority. The remaining choices are physical
+schemas, validators, writers, real dispositions, and activation evidence; they
+may not alter the semantic split, claim/assessment boundary, product/annex
+boundary, or clean-genesis validation order.

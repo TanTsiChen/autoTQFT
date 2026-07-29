@@ -105,6 +105,30 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** fixes the Drinfeld-isomorphism convention used to derive a pivotal child from a balanced braided parent.
 - **Applicability:** associator, evaluation/coevaluation, braiding orientation, and fair-duality basis must all be translated into the repository's stored `F/R` convention before applying the equation.
 
+### `EGNO_reverse_braiding_deligne_product@tensor_categories_2015`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF used for locator replay.
+- **Locator:** Definition 1.11.1; Proposition 4.6.1 and Corollary 4.6.2; Definition 8.1.4 and equation (8.3); Definition 8.10.1 and equation (8.32).
+- **Repository role:** fixes the Deligne-product, reverse-braiding, and ribbon-structure conventions used to name the first construction/relation edge profiles.
+- **Applicability:** these definitions do not establish any product edge, reverse edge, or ribbon child in autoTQFT; the implementation must translate the conventions to complete exact `N/F/R` and refinement coordinates and recheck every applicable axiom and equivalence.
+
+### `Muger_modular_centralizer_factorization@arxiv_math_0201017v1`
+
+- **Source:** Michael Mueger, [*On the Structure of Modular Categories*](https://arxiv.org/abs/math/0201017), *Proceedings of the London Mathematical Society* 87 (2003), 291--308.
+- **Pin:** arXiv:math/0201017v1; published bibliographic identity recorded on the pinned arXiv page.
+- **Locator:** Theorem 4.2; Definition 4.4; Theorem 4.5; Remark 4.6(1).
+- **Repository role:** supplies the modular-subcategory/centralizer ribbon-factorization theorem, the corresponding definition of a prime modular category, finite prime-factor existence, and the warning that such factorizations need not be unique.
+- **Applicability:** a repository factorization claim must still identify and verify the exact full modular subcategory, its centralizer or another complete product-equivalence witness, and the claimed ribbon equivalence; the theorem does not turn absence of a stored factor edge into a primeness proof.
+
+### `Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2`
+
+- **Source:** Michaël Mignard and Peter Schauenburg, [*Modular categories are not determined by their modular data*](https://arxiv.org/abs/1708.02796) (2017; revised 2021).
+- **Pin:** arXiv:1708.02796v2.
+- **Locator:** Lemma 3.1 and Corollary 4.2, especially the pairwise braided-inequivalent centers sharing the same modular data.
+- **Repository role:** forbids promoting equality of `S/T` modular data, twists, or a derived modular fingerprint to braided-category identity or an exact external-record mapping.
+- **Applicability:** the counterexamples show that modular data are not a complete invariant; they do not make modular data scientifically irrelevant, and exact `S/T` agreement remains admissible non-identifying validation evidence.
+
 ### `Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955`
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.

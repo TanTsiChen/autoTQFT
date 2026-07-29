@@ -111,11 +111,16 @@ tail: classifier verdicts -> R4 -> R3 (exact joint F/R quotient -> versioned spi
 
 The historical external “union” grouped source rows by rank and twist/signature fingerprints.
 That is useful calibration, but it is not the tail's R3 operation. The current external-source
-gate therefore requires lossless row enumeration, pinned provenance, and explicit source-row to
-reconstructed-spine mappings before it can make an object-level union claim.
-That object-level union contains all three external databases. The two-online
-subset remains a useful view, and Kac/common-mode provenance changes
-corroboration independence rather than membership.
+gate therefore requires lossless row enumeration, pinned provenance, and one
+immutable native claim profile per record. After blind genesis, complete exact
+product subjects must rederive every authenticated source assertion before a
+native-profile reproduction edge can close. Exact source-record-to-category
+mapping is a separate stronger claim and cannot be inferred from that edge.
+The record union contains all three external databases; the two-online subset
+remains a useful view, and Kac/common-mode provenance changes corroboration
+independence rather than membership. None of this relaxes the tail's own R3
+contract: every released product category appears exactly once under the
+declared exact equivalence.
 
 ## Verdict semantics (two very different "negatives")
 

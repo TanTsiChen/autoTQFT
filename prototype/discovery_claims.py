@@ -39,6 +39,7 @@ _DISCOVERY_ALLOWED_CLAIMS = {
 _GLOBAL_LANES = {
     "symmetry_family_coverage",
     "finite_window_census",
+    "external_route_qualification",
     "blind_product_genesis",
     "external_union_validation",
 }
@@ -58,6 +59,25 @@ _FORBIDDEN_INFERENCES = [
     "failure of an optional enrichment cannot reject a proved lower profile",
     "absence of a database or literature match cannot by itself prove novelty",
 ]
+_PRODUCT_GENESIS_PARENTS = (
+    "finite_window_census",
+    "symmetry_family_coverage",
+)
+_PRODUCT_GENESIS_OBLIGATIONS = (
+    "three_source_route_qualification_item_accounting",
+    "qualification_genesis_dependency_closure",
+    "qualification_no_ingest_no_product_writer",
+    "clean_blind_product_restart",
+    "guarded_product_item_accounting",
+    "product_exactly_once_category_identity",
+    "three_source_native_profile_record_union_disposition",
+    "external_validation_claim_separation",
+    "canonical_spine_and_migration_replay",
+)
+_PRODUCT_GENESIS_DIMENSIONS = (
+    "product_item_accounting",
+    "external_native_profile_record_union_disposition",
+)
 
 
 def _no_duplicate_object(pairs):
@@ -240,10 +260,22 @@ def validate_registry(registry):
     if lanes["candidate_novelty"]["source_access"] != (
             "pinned_read_only_after_candidate_freeze"):
         raise ValueError("candidate novelty may run only after candidate freeze")
+    if lanes["external_route_qualification"]["source_access"] != (
+            "pinned_read_only_for_no_ingest_qualification"):
+        raise ValueError(
+            "external route qualification must be pinned and no-ingest")
     if lanes["external_union_validation"]["source_access"] != (
             "pinned_read_only_after_product_freeze"):
         raise ValueError(
             "external-union validation may run only after product freeze")
+    if lanes["external_union_validation"]["authority"] != (
+            "guarded_validation_annex_no_product_writer"):
+        raise ValueError(
+            "external-union validation has annex-only no-patch authority")
+    if lanes["blind_product_genesis"]["authority"] != (
+            "guarded_product_authority"):
+        raise ValueError(
+            "only blind product genesis may hold guarded product authority")
 
     object_claim = claims["object_existence"]
     if object_claim["required_completeness_dimensions"] != [
@@ -262,6 +294,24 @@ def validate_registry(registry):
             "object_coordinate_closure",
             "candidate_reference_universe_disposition"}:
         raise ValueError("novelty claim has the wrong completeness dimensions")
+
+    product_claim = claims["product_genesis"]
+    if tuple(product_claim["parents"]) != _PRODUCT_GENESIS_PARENTS:
+        raise ValueError(
+            "product genesis must retain both released proposal coordinates")
+    if tuple(product_claim["obligations"]) != (
+            _PRODUCT_GENESIS_OBLIGATIONS):
+        raise ValueError(
+            "product genesis differs from the qualification/blind-build/"
+            "native-profile-validation contract")
+    if tuple(product_claim["required_completeness_dimensions"]) != (
+            _PRODUCT_GENESIS_DIMENSIONS):
+        raise ValueError(
+            "product closure must separate blind item accounting from the "
+            "native-profile external record union")
+    if "external_source_entity_resolution" in obligations:
+        raise ValueError(
+            "product genesis cannot require universal external identity")
 
     for claim_id in registry["discovery_campaign_allowed_claims"]:
         closure = _closure(claims, [claim_id], "claim scope")

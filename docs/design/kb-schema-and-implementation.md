@@ -100,6 +100,66 @@ fiber coverage, source-integrity disposition, and final-union closure are fixed
 separately by
 [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
 
+Implementation checkpoint (2026-07-28):
+`prototype/atlas_profile_registry.py` and its proposal JSON/schema implement
+the first executable MC-1 through MC-3 registry slice. It freezes the exact
+subject/profile DAG, dual-parent ribbon path, same-child UMTC join,
+open-world semantics, six core
+predicates, and seventeen core data definitions without issuing a claim,
+verdict, or KB write. It is intentionally incapable of self-release and does
+not modify the append-only historical profile registry.
+The immutable proposal-4 identity registry remains byte-for-byte unchanged;
+the content-bound successor proposal resolves the currently enumerated Atlas
+domains from a portable base hash. The subject/artifact contract declares
+exact subject parents, required N/F/R/pivotal/balanced artifact types, their
+exact endpoint/join profiles, and the compatible-unitary metric same-child
+binding. Those relations are not enforced by released artifact validators yet.
+The human-reviewed proposal-v2 ribbon identity binds only the exact balanced
+and induced spherical children; convention-locked Drinfeld lineage remains a
+mandatory exact relation/admission premise, not an identity coordinate. A real
+scalar refinement fixture control remints spherical/ribbon view identities,
+structurally checks both ribbon parents and lineage, and proves that a
+superseded v1 proposal key remints only after every stored endpoint and lineage
+reference agrees with the validated artifact. It does not independently
+reconstruct F/R coherence, v1 is no longer a current registry profile, and no
+wrapper has product authority. General primary-artifact value validators and
+matrix support remain open.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+`prototype/atlas_claim_contract_registry.py`,
+`prototype/atlas_claim_record.py`, and their proposal schemas implement the
+next MC-4 mechanism slice: immutable CK/CL/AS/AT/ER records, exact Atlas-entry
+binding, proposal-callback subject/dependency resolution, declared logical
+artifact locator plus parser/replayer role separation, same-child profile joins, and
+exclusive exact-value conflict
+detection. Each record has exactly one reference intended for a future
+assurance bundle; `AB` identity and internal support/accounting validation are
+not implemented. Independent proof paths are intended to become independent
+compatible CL records. Replay results bind
+complete claim semantics while referring to premise proof records through
+exact semantic projections. This removes ER-local duplication. The proposal
+`atlas_claim_bundle.py` now stores the supplied complete-envelope graph as a
+canonical collision-safe, fully tagged exact-JSON DAG pack. It separately
+indexes declared roots and every reachable CL/AS/AT, checks a layout-neutral
+contained-item digest, and rejects noncanonical/unreachable physical nodes;
+hashes never decide equality and bundle-local ordinals never enter scientific
+IDs. This internal accounting cannot prove that the producer supplied every
+record expected from a run; the guarded writer must compare it with an
+independently replayed expected-item manifest/receipt.
+The slice remains explicitly non-authoritative pending released content-bound
+subject/artifact/assurance/proposition/evidence validators, exact validity,
+dependency, lifecycle, availability, and policy-coverage folds, expected-run
+accounting, a complete lossless mapping from all existing campaign operational
+statuses into AT/AS records, assembled-revision integration, and the
+guarded product writer. No-event is not a VALID baseline, and lifecycle,
+availability, policy coverage, and scientific validity remain orthogonal.
+
+The discovery claim
+registry now also encodes no-ingest external route qualification, both
+proposal-coordinate parents of blind genesis, exactly-once product identity,
+and the separation of native-profile reproduction from exact external
+mapping. Released edge profiles, guarded writers, assembled views, real
+migration dispositions, and product activation remain open.
+
 ## 3. Derived index (SQLite, uncommitted; rebuilt from canon)
 
 ```sql

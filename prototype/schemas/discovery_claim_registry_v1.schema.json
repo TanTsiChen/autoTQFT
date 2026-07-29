@@ -23,7 +23,7 @@
     },
     "completeness_dimensions": {
       "type": "array",
-      "minItems": 6,
+      "minItems": 7,
       "items": {
         "$ref": "#/$defs/namedDescription"
       }
@@ -51,13 +51,15 @@
               "exact_replay",
               "exact_equivalence_and_scoped_review",
               "exact_completeness_certificate",
-              "guarded_product_authority"
+              "guarded_product_authority",
+              "guarded_validation_annex_no_product_writer"
             ]
           },
           "source_access": {
             "enum": [
               "forbidden",
               "pinned_read_only_after_candidate_freeze",
+              "pinned_read_only_for_no_ingest_qualification",
               "pinned_read_only_after_product_freeze"
             ]
           },

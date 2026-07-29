@@ -590,6 +590,7 @@ def discovery_claim_gate_test(tmp):
             "nonblocking_enrichment_lanes"]}
     assert not ({
         "symmetry_family_coverage", "finite_window_census",
+        "external_route_qualification",
         "blind_product_genesis", "external_union_validation",
     } & {row["id"] for row in gate["obligation_plan"]["blocking_lanes"]})
     assert actions["D2"]["claim_gate"]["item_accounting"][

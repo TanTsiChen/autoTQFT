@@ -160,6 +160,50 @@ fermionic, non-semisimple, higher dimensions.
 | I.h | genesis: historical debug archive plus an independently generated product DB | ADR 0003, 0014, 0015, 0016 D7, 0030, 0031; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g, `T-EXT-QUAL`, and #45. Before genesis, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. Every legacy identity and semantic occurrence must be dispositioned without erasure, but product rows are generated from an empty state rather than migrated answers. Native-profile external reproduction and exact category mapping remain separate annex claims; product categories remain exactly once under the released equivalence. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
+**I.f successor-Atlas checkpoint (2026-07-28):** proposal-only executable
+MC-1--MC-3 subject/profile/core-data semantics and the MC-4 CK/CL/AS/AT/ER
+record mechanism now checks shaped proposal-callback ancestry verdicts, the
+dual-parent ribbon path, the same-ribbon-child UMTC identity join, and
+open-world outcome separation. Over a supplied proposal record set it retains
+equal-value records and reports unequal exclusive-value conflict candidates;
+only guarded admission plus current-validity receipts can make these product
+scientific conflicts.
+Evidence replay binds the complete CK/value and exact premise semantics without
+recursively copying premise evidence histories; each supplied complete premise
+record and its evidence are still resolved and replayed through proposal
+callbacks. Each record currently has one reference intended for a future
+assurance bundle; `AB` identity and internal support/accounting validation are
+still absent. A successor identity overlay preserves the immutable proposal-4
+base. Subject/artifact contracts now declare N/F/R/refinement types plus exact
+endpoint/common-parent/metric same-child relations, but released validators do
+not yet enforce them. A real scalar fixture structurally remints exact
+spherical/ribbon wrappers and both ribbon parents without independently
+recomputing F/R coherence. Canonical DAG packing uses an unambiguous tagged
+wire format, separately accounts roots and every reachable CL/AS/AT, and
+rejects noncanonical or unreachable nodes without changing logical IDs. It
+cannot prove that a caller supplied the complete expected run output. All of
+this carries no product authority. Released content-bound primary-artifact,
+assurance, locator/parser/replayer and proposition validators, exact
+validity/dependency/lifecycle/availability/policy-coverage folds, an
+independently replayed expected-item manifest, assembled revisions, guarded writers,
+the complete lossless operational-outcome mapping, MC-5 edges, and MC-6 real
+dispositions/views remain open before genesis.
+The human-reviewed ribbon identity decision is now closed: the proposal-v2
+subject key contains the exact balanced child and exact induced spherical
+child, while convention-locked Drinfeld lineage is a separate mandatory exact
+relation/admission premise for every mint and replay. The superseded,
+unreleased v1 key can only be reminted after its balanced, spherical, and
+lineage references all match the validated artifact; it is not a current
+registry profile. Neither v1 nor v2 has product authority.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+An additive nonrecursive exact-JSON byte iterator now matches the existing
+canonicalizer on fixed vectors and handles depth beyond Python's recursion
+limit; 500 deterministic randomized differential controls also agree, but the
+iterator remains a proposal oracle companion pending independent cross-language
+vectors. Routine bundle validation has
+not switched to the future rope/streaming path and no resource budget enters
+scientific admissibility.
+
 **I.f ADR 0022 acceptance boundary (2026-07-27):** the amended scientific
 design is accepted, while the proposal checkers remain parent/refinement
 evidence only. Product release additionally requires every
@@ -654,6 +698,30 @@ universal prerequisite or to make the later component disappear.
 | `AUD-4` | Maintenance | Correct a prototype README self-test overclaim. |
 | `AUD-5` | Maintenance/release assurance | Add CI scientific suites. Before any public result, the equivalent focused scientific suites must have run even if this CI packaging ticket is still open. |
 | `AUD-6` | Performance maintenance | Improve privacy-scan throughput without changing scientific scope or evidence. |
+
+`T-KB-CHAR` implementation checkpoint (2026-07-28): the proposal-only atlas
+profile registry now executes the accepted MC-1 through MC-3 subject/profile
+and core-vocabulary semantics, including the same-child UMTC join and exact
+N/F/R obligations. It cannot self-release, issue a verdict, or write product
+data. The MC-4 proposal now adds separate CK/CL/AS/AT/ER records, exact
+profile-premise and same-child proposal-callback replay, open-world outcome separation, and
+exclusive exact-value conflict detection without product authority. It now
+also binds a pinned successor proposal identity overlay, declared exact
+subject/artifact endpoint policies, structural scalar spherical/ribbon wrapper
+replay, and a canonical fully tagged claim-envelope DAG pack with exact
+physical round trip for its supplied roots. The
+product planning registry has also been corrected to retain both
+proposal coordinates and to separate no-ingest route qualification, blind
+exactly-once product generation, native-profile reproduction, and any stronger
+exact external mapping. These are proposal slices, not closure of
+`T-KB-CHAR`; artifact-policy enforcement, assurance-bundle validation,
+validity/dependency invalidation, availability and policy-coverage folds,
+expected-run accounting, complete lossless operational-outcome mapping,
+authoritative bundle admission,
+released validators and identity/profile registries, assembled-revision
+wiring, edges, writers, views, migration dispositions, and release evidence
+remain. Bundle packing is a completed proposal mechanism; authoritative bundle
+admission and persistence are not.
 
 ### 5.2 Immediate execution order
 

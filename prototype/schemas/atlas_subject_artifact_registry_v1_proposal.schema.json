@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-subject-artifact-registry@v1-proposal",
+  "title": "Proposal-only Atlas subject and primary-artifact contract",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry_version",
+    "activation",
+    "authority",
+    "product_authority",
+    "atlas_profile_registry",
+    "identity_domain_registry",
+    "subject_bindings",
+    "artifact_bindings",
+    "profile_artifact_policies",
+    "subject_default_artifacts",
+    "policy_semantics",
+    "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-subject-artifact-registry@v1"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-atlas-subject-artifacts@proposal-[0-9]+$"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "subject_artifact_contract_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "atlas_profile_registry": {"$ref": "#/$defs/registryBinding"},
+    "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
+    "subject_bindings": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/subjectBinding"}
+    },
+    "artifact_bindings": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactBinding"}
+    },
+    "profile_artifact_policies": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactPolicy"}
+    },
+    "subject_default_artifacts": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactPolicy"}
+    },
+    "policy_semantics": {"type": "object"},
+    "open_requirements": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "profile": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registryBinding": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identityBinding": {
+      "type": "object",
+      "required": ["object_kind", "identity_profile", "equivalence_ruleset"],
+      "additionalProperties": false,
+      "properties": {
+        "object_kind": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/profile"},
+        "equivalence_ruleset": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "parentExtractor": {
+      "type": "object",
+      "required": ["parent_kind", "extractor_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "parent_kind": {"$ref": "#/$defs/id"},
+        "extractor_profile": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "subjectBinding": {
+      "type": "object",
+      "required": ["id", "identity_profile", "parent_extractors"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/identityBinding"},
+        "parent_extractors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/parentExtractor"}
+        }
+      }
+    },
+    "artifactParent": {
+      "type": "object",
+      "required": ["role", "artifact_profile", "subject_relation_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/id"},
+        "artifact_profile": {"$ref": "#/$defs/id"},
+        "subject_relation_profile": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "artifactBinding": {
+      "type": "object",
+      "required": [
+        "id", "artifact_class", "subject_kind", "identity_profile",
+        "data_layers", "parent_artifact_roles", "endpoint_join_profiles",
+        "artifact_subject_binding_profile", "completeness_profile",
+        "subject_remint_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "artifact_class": {"enum": ["coordinate", "profile_witness"]},
+        "subject_kind": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/identityBinding"},
+        "data_layers": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "parent_artifact_roles": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactParent"}
+        },
+        "endpoint_join_profiles": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/profile"}
+        },
+        "artifact_subject_binding_profile": {"$ref": "#/$defs/profile"},
+        "completeness_profile": {"$ref": "#/$defs/profile"},
+        "subject_remint_required": {"type": "boolean"}
+      }
+    },
+    "artifactPolicy": {
+      "type": "object",
+      "required": ["id", "required_artifact_profiles"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "required_artifact_profiles": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    }
+  }
+}

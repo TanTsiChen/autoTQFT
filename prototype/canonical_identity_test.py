@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import random
 import tempfile
 
 import jsonschema
@@ -99,6 +100,57 @@ def main():
     ) == (
         '{"controls":"\\b\\f\\n\\r\\t\\u0000\\u001f/'
         '\u2028\u2029"}')
+
+    iterative_vectors = [
+        None,
+        False,
+        123456789012345678901234567890,
+        "a/é/😀/\n",
+        [],
+        {},
+        [1, True, None, {"z": ["last"], "a": "first"}],
+        {"😀": 0, "é": 1, "a": [2, 3]},
+        tuple([1, {"nested": (2, 3)}]),
+    ] + [vector["payload"] for vector in controls["vectors"]]
+    for value in iterative_vectors:
+        expected = CI.canonical_bytes(value)
+        assert CI.iterative_canonical_bytes(value) == expected
+        assert CI.iterative_canonical_sha256(value) == hashlib.sha256(
+            expected).hexdigest()
+
+    generator = random.Random(20260728)
+    atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]
+
+    def exact_value(depth):
+        if depth == 0 or generator.randrange(4) == 0:
+            return copy.deepcopy(generator.choice(atoms))
+        if generator.randrange(2):
+            return [
+                exact_value(depth - 1)
+                for _ in range(generator.randrange(5))
+            ]
+        keys = generator.sample(
+            ["a", "b", "z", "é", "😀"], generator.randrange(6))
+        return {key: exact_value(depth - 1) for key in keys}
+
+    for _case in range(500):
+        value = exact_value(5)
+        assert CI.iterative_canonical_bytes(value) == CI.canonical_bytes(value)
+
+    deep = 0
+    for _depth in range(2500):
+        deep = [deep]
+    assert CI.iterative_canonical_bytes(deep) == (
+        b"[" * 2500 + b"0" + b"]" * 2500)
+    shared = [1, 2]
+    assert CI.iterative_canonical_bytes(
+        {"left": shared, "right": shared}) == (
+            b'{"left":[1,2],"right":[1,2]}')
+    cyclic = []
+    cyclic.append(cyclic)
+    rejects(
+        lambda: CI.iterative_canonical_bytes(cyclic),
+        "cyclic iterative canonical value")
     rejects(
         lambda: CI.loads_exact_json('{"x":1,"x":2}'),
         "duplicate JSON key")
@@ -265,7 +317,8 @@ def main():
 
     print(
         "canonical_identity_test: full domain-separated identities, "
-        "strict exact JSON, and collision-safe writer boundary pass")
+        "strict exact JSON, iterative fixed/random/deep byte-for-byte oracle "
+        "parity, and collision-safe writer boundary pass")
 
 
 if __name__ == "__main__":

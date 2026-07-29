@@ -3,7 +3,10 @@
 **Audience:** verifier, knowledge-base, symmetry-lane, and validation builders
 **Status:** design review; semantic split, normalized claim storage, edge
 ontology, legacy disposition, and public-view policy fixed by ADRs 0025,
-0028–0031; implementation and product activation remain open
+0028–0031; the proposal-only profile/core-vocabulary registry and typed
+claim/assessment/attempt record mechanism are implemented, while released
+validators, writers, edges, migration, views, and product activation remain
+open
 **Owner:** `T-KB-CHAR`
 **Purpose:** remove the ambiguous catch-all `characterization`/`derived`
 placement before the genesis migration
@@ -121,7 +124,107 @@ This non-identifiability never relaxes exactly-once product category identity.
 The successor default query is `current_admitted`; historical assertions,
 nonterminal assessments, and the validation annex are separate opt-in views.
 The old flat classification and opaque catch-all fields retain only
-compatibility or historical authority. The remaining choices are physical
-schemas, validators, writers, real dispositions, and activation evidence; they
-may not alter the semantic split, claim/assessment boundary, product/annex
-boundary, or clean-genesis validation order.
+compatibility or historical authority.
+
+The current implementation slices are proposal-only. The
+`prototype/atlas_profile_registry.py` registry and its JSON/schema make the
+accepted subject/profile DAG, same-child UMTC conjunction, open-world
+semantics, six predicates, and seventeen subject-typed data definitions
+executable. Ribbon now has both the balanced and induced spherical exact-parent
+premises; the discovery obligation graph consequently includes the pivotal /
+spherical branch for a ribbon claim. The immutable ADR 0023 proposal-4 identity
+registry was not edited: `prototype/identity_domain_registry_successor.py`
+binds its portable content hash and supplies one successor resolution surface
+for the new Atlas identities. Old artifacts therefore retain their old registry
+binding and are not silently rekeyed.
+
+`prototype/atlas_subject_artifact_registry.py` declares proposal identity,
+parent-extractor, required-artifact, endpoint/common-parent, and metric
+same-child policy tokens for the N -> F -> R, F -> pivotal, and
+R + induced-pivotal + Drinfeld-lineage -> balanced paths.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+This is a profile-specific checklist, not a global "some nonempty artifact" heuristic
+and not yet an unambiguous released validator specification: exact extractor
+paths, role coalescence/cardinality, connected additional-artifact semantics,
+and content-bound validator/verdict bindings remain open. The real scalar Z3
+fixture control remints spherical and ribbon wrapper identities with no copied
+coordinates and structurally checks its stated parents/lineage; it is not an
+independent F/R or Drinfeld derivation.
+
+The human-reviewed ribbon identity rule is now frozen at proposal v2. Its
+mathematical subject key is exactly the balanced child plus the induced
+spherical child. Drinfeld lineage is not an identity coordinate: it is a
+separate mandatory exact relation/admission premise, so alternative valid
+proof histories cannot split one ribbon category. Minting and validation still
+replay the complete convention-locked lineage and its exact balanced,
+induced-pivotal, and spherical endpoints. The compatibility-only v1 remint
+first matches every old key reference, including lineage, against that
+validated artifact and only then produces the unique v2 identity. The
+superseded v1 profile is not current, and neither proposal version has product
+authority.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+
+The separately bound `prototype/atlas_claim_contract_registry.py` and
+`prototype/atlas_claim_record.py` add collision-safe logical claim keys
+(`CK`), proved-value claims (`CL`), nonterminal epistemic assessments (`AS`),
+operational attempts (`AT`), and exact evidence-replay results (`ER`). A false
+value is a proved exact value, never an absence, timeout, failed attempt, or
+unresolved assessment. Within a caller-supplied proposal record set, same-key
+equal values are retained and unequal values produce a structural exclusive-
+value conflict candidate even when one record nominally supersedes another.
+It becomes a scientific conflict only after both CLs have guarded admission
+and current-validity receipts. Required profile references and the
+same-ribbon-child UMTC identity join are mechanically checked relative to the
+supplied proposal callbacks; those callbacks have no admission authority.
+
+Evidence replay binds the complete claim key and exact value, method, primary
+artifacts, and exact semantic projection of every premise. It does not copy a
+premise's entire evidence history into each descendant replay result: the
+enclosing claim retains the complete premise identity and reruns the supplied
+proposal callbacks over its referenced evidence. A declared logical locator token, rather
+than an absolute machine path, is resolved by a caller-supplied proposal
+callback; it is not yet a released, content-bound locator registry. Each
+record currently requires exactly one reference intended to name an assurance
+bundle. The proposal mechanism does not yet prove that the referenced object
+is an `AB` identity or validate its internal support/accounting closure;
+independent proof paths are intended to produce independent compatible CL
+records after that validator exists.
+The semantic projection removes ER-local copying of premise evidence, but the
+logical CL graph still contains complete parent envelopes.
+`prototype/atlas_claim_bundle.py` supplies a proposal-only physical codec. A
+fully tagged exact-JSON wire language avoids in-band sentinel ambiguity; each
+reachable complete envelope is physically stored once; bundle-local ordinals
+have no scientific semantics; and hashes are integrity/lookup aids only. A
+`root_index` records caller-selected roots, while `logical_item_index` and a
+layout-neutral digest account for every reachable CL/AS/AT envelope. Public
+unpack performs a fresh canonical-pack closure audit. This proves only the
+internal physical closure of the supplied bundle: an independently replayed
+expected-item manifest/run receipt must still prove that the producer did not
+omit an entire run output, and typed CL/AS/AT validators must still establish
+scientific validity before admission.
+
+The validity audit also fixes the next contract boundary. A claim is not VALID
+merely because no event exists: an exact guarded-writer admission/release
+receipt establishes the baseline. Validity, lifecycle, byte availability, and
+current-policy coverage remain separate axes. The present one-reference rule
+is only the intended slot for a future complete assurance bundle; it is not
+that validator. Independent proof paths will be independent compatible CLs. A future
+validity event must bind one exact target envelope, predecessor/head,
+transition, cause and complete impact proof; sibling heads, no-op transitions,
+timeouts, retractions, and nominal supersession cannot silently invalidate a
+scientific claim.
+
+None of these slices can self-release, issue a product verdict, or write the
+KB. MC-4 still requires released subject/primary-artifact and assurance-bundle
+validators, a release-manifest-bound logical locator/parser/replayer chain,
+content-bound proposition validators, exact validity/dependency/lifecycle,
+availability, and policy-coverage events and folds, expected-run manifest
+comparison, a complete lossless mapping of every existing operational outcome
+(including resource and runner states), assembled-revision integration, and a
+guarded writer. MC-5
+then supplies released role-typed,
+higher-arity construction/relation edges; MC-6 applies the resulting record and
+edge contracts to the complete real legacy-root census, dispositions, remint,
+and separated public views. These steps may proceed in bounded parallel where
+their inputs are frozen, but no persistent edge, disposition, or product view
+may bypass the unfinished MC-4 authority chain.

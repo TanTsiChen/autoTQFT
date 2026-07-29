@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "identity-domain-successor-registry@v1-proposal",
+  "title": "Proposal-only Stage-I Atlas identity-domain successor registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry_version",
+    "activation",
+    "authority",
+    "product_authority",
+    "profile_set",
+    "base_registry",
+    "additional_entries",
+    "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "identity-domain-successor-registry@v1"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-identity-domains@atlas-proposal-[0-9]+$"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "identity_resolution_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "profile_set": {"const": "autotqft-stage-i-atlas-identity-surfaces@v1"},
+    "base_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "file_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "identity-domain-registry@v1"},
+        "registry_version": {"const": "autotqft-identity-domains@proposal-4"},
+        "file_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "additional_entries": {
+      "type": "array",
+      "minItems": 17,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/entry"}
+    },
+    "open_requirements": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry": {
+      "type": "object",
+      "required": [
+        "canonicalizer",
+        "digest_algorithm",
+        "domain",
+        "equivalence_ruleset",
+        "identity_profile",
+        "namespace",
+        "object_kind",
+        "value_language"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "domain": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"},
+        "equivalence_ruleset": {"type": "string", "minLength": 1},
+        "identity_profile": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "object_kind": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "value_language": {"const": "autotqft-exact-json-values@v1"}
+      }
+    }
+  }
+}

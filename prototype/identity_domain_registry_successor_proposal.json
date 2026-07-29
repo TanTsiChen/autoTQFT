@@ -1,0 +1,191 @@
+{
+  "schema": "identity-domain-successor-registry@v1",
+  "registry_version": "autotqft-identity-domains@atlas-proposal-2",
+  "activation": "proposal-only",
+  "authority": "identity_resolution_only_no_verdict_no_writer",
+  "product_authority": false,
+  "profile_set": "autotqft-stage-i-atlas-identity-surfaces@v1",
+  "base_registry": {
+    "schema": "identity-domain-registry@v1",
+    "registry_version": "autotqft-identity-domains@proposal-4",
+    "file_sha256": "59630fd7729056299c6cf48e0031178b5c5a1212344720b841e708db63d67439"
+  },
+  "additional_entries": [
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.assurance-bundle@exact-accounted-proof-v1",
+      "equivalence_ruleset": "exact-complete-accounted-proof-bundle-equality@v1",
+      "identity_profile": "scientific-assurance-proof-bundle-body@v1",
+      "namespace": "AB",
+      "object_kind": "atlas_assurance_bundle",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.claim-bundle@canonical-envelope-dag-pack-v1",
+      "equivalence_ruleset": "exact-canonical-envelope-dag-pack-equality@v1",
+      "identity_profile": "canonical-envelope-dag-pack-body@v1",
+      "namespace": "CB",
+      "object_kind": "atlas_claim_bundle",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.primary-artifact.balanced@exact-presentation-v1",
+      "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+      "identity_profile": "complete-balanced-primary-artifact-body@v1",
+      "namespace": "PA",
+      "object_kind": "atlas_primary_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.primary-artifact.f@exact-presentation-v1",
+      "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+      "identity_profile": "complete-f-primary-artifact-body@v1",
+      "namespace": "PA",
+      "object_kind": "atlas_primary_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.primary-artifact.n@exact-presentation-v1",
+      "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+      "identity_profile": "complete-n-primary-artifact-body@v1",
+      "namespace": "PA",
+      "object_kind": "atlas_primary_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.primary-artifact.pivotal@exact-presentation-v1",
+      "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+      "identity_profile": "complete-pivotal-primary-artifact-body@v1",
+      "namespace": "PA",
+      "object_kind": "atlas_primary_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.primary-artifact.r@exact-presentation-v1",
+      "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+      "identity_profile": "complete-r-primary-artifact-body@v1",
+      "namespace": "PA",
+      "object_kind": "atlas_primary_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.profile-witness.compatible-unitary-metric@exact-v1",
+      "equivalence_ruleset": "exact-positive-dagger-metric-witness-equality@v1",
+      "identity_profile": "complete-positive-dagger-metric-witness-body@v1",
+      "namespace": "WA",
+      "object_kind": "atlas_profile_witness_artifact",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.construction-presentation@exact-parameters-v1",
+      "equivalence_ruleset": "exact-construction-parameters-and-conventions@v1",
+      "identity_profile": "construction-presentation-key@v1",
+      "namespace": "CP",
+      "object_kind": "construction_presentation",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.subject.ribbon-child@balanced-induced-spherical-equivalence-v2",
+      "equivalence_ruleset": "restricted-balanced-and-induced-spherical-child-equivalence@v2",
+      "identity_profile": "ribbon-refinement-child-key@v2",
+      "namespace": "CH",
+      "object_kind": "ribbon_refinement_child",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.scientific-assessment@v1",
+      "equivalence_ruleset": "exact-assessment-record-body-equality@v1",
+      "identity_profile": "scientific-assessment-record-body@v1",
+      "namespace": "AS",
+      "object_kind": "scientific_assessment_record",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.scientific-attempt@v1",
+      "equivalence_ruleset": "exact-attempt-record-body-equality@v1",
+      "identity_profile": "scientific-attempt-record-body@v1",
+      "namespace": "AT",
+      "object_kind": "scientific_attempt_record",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.scientific-claim-key@v1",
+      "equivalence_ruleset": "exact-claim-key-body-equality@v1",
+      "identity_profile": "scientific-claim-key-body@v1",
+      "namespace": "CK",
+      "object_kind": "scientific_claim_key",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.scientific-claim@v1",
+      "equivalence_ruleset": "exact-claim-record-body-equality@v1",
+      "identity_profile": "scientific-claim-record-body@v1",
+      "namespace": "CL",
+      "object_kind": "scientific_claim_record",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.scientific-evidence-replay@v1",
+      "equivalence_ruleset": "exact-evidence-replay-result-body-equality@v1",
+      "identity_profile": "scientific-evidence-replay-result-body@v1",
+      "namespace": "ER",
+      "object_kind": "scientific_evidence_replay_result",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.subject.spherical-child@pivotal-equivalence-v1",
+      "equivalence_ruleset": "restricted-pivotal-child-equivalence@v1",
+      "identity_profile": "spherical-refinement-child-key@v1",
+      "namespace": "CH",
+      "object_kind": "spherical_refinement_child",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.theorem-domain@exact-scope-v1",
+      "equivalence_ruleset": "exact-theorem-or-census-scope-equality@v1",
+      "identity_profile": "theorem-domain-key@v1",
+      "namespace": "TD",
+      "object_kind": "theorem_domain",
+      "value_language": "autotqft-exact-json-values@v1"
+    }
+  ],
+  "open_requirements": [
+    "complete_mc4_identity_profile_inventory",
+    "independent_cross_language_registry_replay",
+    "released_content_bound_registry_manifest",
+    "released_subject_and_artifact_binding_registry"
+  ]
+}

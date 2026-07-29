@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-claim-contract-registry@v1-proposal",
+  "title": "Proposal-only MC-4 claim contract registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry_version",
+    "activation",
+    "authority",
+    "product_authority",
+    "atlas_profile_registry",
+    "identity_domain_registry",
+    "subject_artifact_registry",
+    "identity_profile_bindings",
+    "proposition_sections",
+    "value_relation_profiles",
+    "assessment_outcomes",
+    "attempt_outcomes",
+    "evidence_reference_profile",
+    "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-claim-contract-registry@v1"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-atlas-claim-contracts@[a-z0-9.-]+$"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "record_semantics_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "atlas_profile_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-profile-registry@v1"},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identity_domain_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "identity-domain-successor-registry@v1"},
+        "registry_version": {
+          "type": "string",
+          "pattern": "^autotqft-identity-domains@atlas-proposal-[0-9]+$"
+        },
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "subject_artifact_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-subject-artifact-registry@v1"},
+        "registry_version": {
+          "type": "string",
+          "pattern": "^autotqft-atlas-subject-artifacts@proposal-[0-9]+$"
+        },
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identity_profile_bindings": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identityProfileBinding"}
+    },
+    "proposition_sections": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["id", "value_profile_resolution", "value_relation_profile"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"enum": ["categorical_profiles", "core_data", "core_predicates"]},
+          "value_profile_resolution": {"enum": ["fixed_proved_boolean", "atlas_entry"]},
+          "value_relation_profile": {"const": "exclusive_exact_value@v1"}
+        }
+      }
+    },
+    "value_relation_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["id", "equal_values", "unequal_values"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"const": "exclusive_exact_value@v1"},
+          "equal_values": {
+            "const": "proposal_compatible_retain_all_records_until_admission"
+          },
+          "unequal_values": {
+            "const": "proposal_conflict_candidate_requires_admitted_current_records"
+          }
+        }
+      }
+    },
+    "assessment_outcomes": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {"enum": ["NOT_APPLICABLE", "NOT_EVALUATED", "UNRESOLVED"]}
+    },
+    "attempt_outcomes": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "IMPLEMENTATION_FAILURE",
+          "INCOMPLETE_INPUT",
+          "REJECTED_CANDIDATE_WITNESS",
+          "TIMEOUT",
+          "UNSUPPORTED_INPUT"
+        ]
+      }
+    },
+    "evidence_reference_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "requires_byte_length_and_sha256",
+        "requires_declared_logical_locator_profile",
+        "released_locator_registry_validation",
+        "separates_locator_parser_and_replay_validator",
+        "separates_artifact_parser_and_replay_validator",
+        "replay_asserts_full_claim_key_and_value",
+        "replay_binds_complete_semantic_premise_projection",
+        "replay_does_not_duplicate_premise_evidence_histories",
+        "one_intended_assurance_bundle_reference_per_record",
+        "released_assurance_bundle_validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-evidence-reference@v2"},
+        "requires_byte_length_and_sha256": {"const": true},
+        "requires_declared_logical_locator_profile": {"const": true},
+        "released_locator_registry_validation": {"const": false},
+        "separates_locator_parser_and_replay_validator": {"const": true},
+        "separates_artifact_parser_and_replay_validator": {"const": true},
+        "replay_asserts_full_claim_key_and_value": {"const": true},
+        "replay_binds_complete_semantic_premise_projection": {"const": true},
+        "replay_does_not_duplicate_premise_evidence_histories": {"const": true},
+        "one_intended_assurance_bundle_reference_per_record": {"const": true},
+        "released_assurance_bundle_validation": {"const": false}
+      }
+    },
+    "open_requirements": {
+      "type": "array",
+      "minItems": 15,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "profile": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"},
+    "identityProfileBinding": {
+      "type": "object",
+      "required": ["id", "object_kind", "identity_profile", "equivalence_ruleset"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "object_kind": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/profile"},
+        "equivalence_ruleset": {"$ref": "#/$defs/profile"}
+      }
+    }
+  }
+}

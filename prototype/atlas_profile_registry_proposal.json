@@ -1,0 +1,505 @@
+{
+  "schema": "atlas-profile-registry@v1",
+  "registry_version": "autotqft-atlas-profiles@proposal-2",
+  "activation": "proposal-only",
+  "authority": "profile_semantics_only_no_verdict_no_writer",
+  "profile_set": "stage-i-modular-category-atlas@v1",
+  "facets": [
+    "categorical_profile",
+    "intrinsic_predicate",
+    "construction_lineage",
+    "categorical_relation",
+    "theorem_or_census_domain",
+    "epistemic_and_provenance_state"
+  ],
+  "open_world_semantics": {
+    "absence": "unknown_not_false",
+    "closed_world": "released_theorem_or_census_domain_only",
+    "negative_claim": "affirmative_exact_evidence_required",
+    "novelty": "separate_scoped_evidence_claim",
+    "overlap": "facets_and_named_families_may_overlap"
+  },
+  "subject_kinds": [
+    {
+      "id": "balanced_child",
+      "parent_kinds": [
+        "braided_parent"
+      ]
+    },
+    {
+      "id": "based_ring",
+      "parent_kinds": []
+    },
+    {
+      "id": "braided_parent",
+      "parent_kinds": [
+        "fusion_parent"
+      ]
+    },
+    {
+      "id": "construction_presentation",
+      "parent_kinds": []
+    },
+    {
+      "id": "fusion_parent",
+      "parent_kinds": [
+        "based_ring"
+      ]
+    },
+    {
+      "id": "pivotal_child",
+      "parent_kinds": [
+        "fusion_parent"
+      ]
+    },
+    {
+      "id": "ribbon_child",
+      "parent_kinds": [
+        "balanced_child",
+        "spherical_child"
+      ]
+    },
+    {
+      "id": "spherical_child",
+      "parent_kinds": [
+        "pivotal_child"
+      ]
+    },
+    {
+      "id": "theorem_domain",
+      "parent_kinds": []
+    }
+  ],
+  "categorical_profiles": [
+    {
+      "id": "balanced_braided_fusion_category",
+      "subject_kind": "balanced_child",
+      "parent_requirements": [
+        {
+          "profile": "braided_fusion_category",
+          "subject_binding": "exact_parent"
+        }
+      ],
+      "composition": "refinement_profile",
+      "display_aliases": [],
+      "primary_data_layers": [
+        "twist_theta"
+      ],
+      "local_obligations": [
+        "complete_exact_balanced_child",
+        "exact_balancing_coherence",
+        "exact_drinfeld_induced_pivotal_lineage"
+      ]
+    },
+    {
+      "id": "braided_fusion_category",
+      "subject_kind": "braided_parent",
+      "parent_requirements": [
+        {
+          "profile": "fusion_category",
+          "subject_binding": "exact_parent"
+        }
+      ],
+      "composition": "refinement_profile",
+      "display_aliases": [],
+      "primary_data_layers": [
+        "braiding_r"
+      ],
+      "local_obligations": [
+        "complete_exact_r_presentation",
+        "exact_hexagons",
+        "exact_muger_center"
+      ]
+    },
+    {
+      "id": "compatible_unitary_ribbon_category",
+      "subject_kind": "ribbon_child",
+      "parent_requirements": [
+        {
+          "profile": "ribbon_fusion_category",
+          "subject_binding": "same_exact_subject"
+        }
+      ],
+      "composition": "same_subject_extension",
+      "display_aliases": [],
+      "primary_data_layers": [
+        "positive_dagger_metric"
+      ],
+      "local_obligations": [
+        "complete_positive_parent_metric_witness",
+        "exact_child_compatible_unitarity"
+      ]
+    },
+    {
+      "id": "fusion_category",
+      "subject_kind": "fusion_parent",
+      "parent_requirements": [],
+      "composition": "base_profile",
+      "display_aliases": [],
+      "primary_data_layers": [
+        "fusion_tensor_n",
+        "associator_f"
+      ],
+      "local_obligations": [
+        "complete_exact_n_f_presentation",
+        "exact_based_ring_axioms",
+        "exact_associator_block_invertibility",
+        "exact_pentagon",
+        "exact_rigidity"
+      ]
+    },
+    {
+      "id": "modular_category",
+      "subject_kind": "ribbon_child",
+      "parent_requirements": [
+        {
+          "profile": "ribbon_fusion_category",
+          "subject_binding": "same_exact_subject"
+        }
+      ],
+      "composition": "same_subject_extension",
+      "display_aliases": [],
+      "primary_data_layers": [],
+      "local_obligations": [
+        "exact_braiding_nondegeneracy",
+        "exact_modular_identities"
+      ]
+    },
+    {
+      "id": "pivotal_fusion_category",
+      "subject_kind": "pivotal_child",
+      "parent_requirements": [
+        {
+          "profile": "fusion_category",
+          "subject_binding": "exact_parent"
+        }
+      ],
+      "composition": "refinement_profile",
+      "display_aliases": [],
+      "primary_data_layers": [
+        "pivotal_j"
+      ],
+      "local_obligations": [
+        "complete_exact_pivotal_child",
+        "exact_pivotal_coherence"
+      ]
+    },
+    {
+      "id": "ribbon_fusion_category",
+      "subject_kind": "ribbon_child",
+      "parent_requirements": [
+        {
+          "profile": "balanced_braided_fusion_category",
+          "subject_binding": "exact_parent"
+        },
+        {
+          "profile": "spherical_fusion_category",
+          "subject_binding": "exact_parent"
+        }
+      ],
+      "composition": "refinement_profile",
+      "display_aliases": [],
+      "primary_data_layers": [],
+      "local_obligations": [
+        "exact_ribbon_dual_compatibility",
+        "exact_ribbon_spherical_agreement"
+      ]
+    },
+    {
+      "id": "spherical_fusion_category",
+      "subject_kind": "spherical_child",
+      "parent_requirements": [
+        {
+          "profile": "pivotal_fusion_category",
+          "subject_binding": "exact_parent"
+        }
+      ],
+      "composition": "refinement_profile",
+      "display_aliases": [],
+      "primary_data_layers": [],
+      "local_obligations": [
+        "exact_spherical_trace_equality"
+      ]
+    },
+    {
+      "id": "unitary_modular_tensor_category",
+      "subject_kind": "ribbon_child",
+      "parent_requirements": [
+        {
+          "profile": "compatible_unitary_ribbon_category",
+          "subject_binding": "same_exact_subject"
+        },
+        {
+          "profile": "modular_category",
+          "subject_binding": "same_exact_subject"
+        }
+      ],
+      "composition": "same_subject_conjunction",
+      "display_aliases": [
+        "UMTC"
+      ],
+      "primary_data_layers": [],
+      "local_obligations": [
+        "exact_same_child_profile_join"
+      ]
+    }
+  ],
+  "core_predicates": [
+    {
+      "id": "all_simples_self_dual",
+      "subject_kind": "based_ring",
+      "requires_profiles": [],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    },
+    {
+      "id": "commutative_grothendieck_ring",
+      "subject_kind": "based_ring",
+      "requires_profiles": [],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    },
+    {
+      "id": "integral",
+      "subject_kind": "fusion_parent",
+      "requires_profiles": [
+        "fusion_category"
+      ],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    },
+    {
+      "id": "pointed",
+      "subject_kind": "fusion_parent",
+      "requires_profiles": [
+        "fusion_category"
+      ],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    },
+    {
+      "id": "pseudo_unitary",
+      "subject_kind": "fusion_parent",
+      "requires_profiles": [
+        "fusion_category"
+      ],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    },
+    {
+      "id": "weakly_integral",
+      "subject_kind": "fusion_parent",
+      "requires_profiles": [
+        "fusion_category"
+      ],
+      "value_profile": "proved-boolean@v1",
+      "false_semantics": "affirmative_exact_negation"
+    }
+  ],
+  "core_data": [
+    {
+      "id": "based_ring_identity",
+      "applicabilities": [
+        {
+          "subject_kind": "based_ring",
+          "requires_profiles": []
+        }
+      ],
+      "value_profile": "canonical-based-ring-reference@v1"
+    },
+    {
+      "id": "duality_map",
+      "applicabilities": [
+        {
+          "subject_kind": "based_ring",
+          "requires_profiles": []
+        }
+      ],
+      "value_profile": "complete-simple-permutation@v1"
+    },
+    {
+      "id": "exact_gauss_sums",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "modular_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-gauss-sum-pair@v1"
+    },
+    {
+      "id": "fp_global_dimension",
+      "applicabilities": [
+        {
+          "subject_kind": "fusion_parent",
+          "requires_profiles": [
+            "fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-positive-real-algebraic-number@v1"
+    },
+    {
+      "id": "global_dimension",
+      "applicabilities": [
+        {
+          "subject_kind": "fusion_parent",
+          "requires_profiles": [
+            "fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-global-dimension-with-squared-norm-replay@v1"
+    },
+    {
+      "id": "invertible_simple_inventory",
+      "applicabilities": [
+        {
+          "subject_kind": "fusion_parent",
+          "requires_profiles": [
+            "fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-invertible-simple-inventory@v1"
+    },
+    {
+      "id": "modular_data",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "modular_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-convention-bound-modular-data@v1"
+    },
+    {
+      "id": "muger_center_kind",
+      "applicabilities": [
+        {
+          "subject_kind": "braided_parent",
+          "requires_profiles": [
+            "braided_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "muger-center-kind@v1"
+    },
+    {
+      "id": "muger_center_simple_objects",
+      "applicabilities": [
+        {
+          "subject_kind": "braided_parent",
+          "requires_profiles": [
+            "braided_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-simple-object-set@v1"
+    },
+    {
+      "id": "multiplicative_central_charge",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "modular_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-root-of-unity@v1"
+    },
+    {
+      "id": "order_two_twist_minus_one_invertible_simple_objects",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "ribbon_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-simple-object-set@v1"
+    },
+    {
+      "id": "order_two_twist_plus_one_invertible_simple_objects",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "ribbon_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-simple-object-set@v1"
+    },
+    {
+      "id": "rank",
+      "applicabilities": [
+        {
+          "subject_kind": "based_ring",
+          "requires_profiles": []
+        }
+      ],
+      "value_profile": "positive-integer@v1"
+    },
+    {
+      "id": "ribbon_twist_by_simple",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "ribbon_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-exact-root-of-unity-simple-map@v1"
+    },
+    {
+      "id": "simple_categorical_dimensions",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "ribbon_fusion_category"
+          ]
+        },
+        {
+          "subject_kind": "spherical_child",
+          "requires_profiles": [
+            "spherical_fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-exact-simple-map@v1"
+    },
+    {
+      "id": "simple_fp_dimensions",
+      "applicabilities": [
+        {
+          "subject_kind": "fusion_parent",
+          "requires_profiles": [
+            "fusion_category"
+          ]
+        }
+      ],
+      "value_profile": "complete-exact-positive-real-simple-map@v1"
+    },
+    {
+      "id": "topological_central_charge_mod_8",
+      "applicabilities": [
+        {
+          "subject_kind": "ribbon_child",
+          "requires_profiles": [
+            "modular_category"
+          ]
+        }
+      ],
+      "value_profile": "exact-rational-mod-8-after-phase-identification@v1"
+    }
+  ]
+}

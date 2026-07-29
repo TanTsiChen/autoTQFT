@@ -1,0 +1,79 @@
+{
+  "schema": "atlas-subject-artifact-registry@v1",
+  "registry_version": "autotqft-atlas-subject-artifacts@proposal-2",
+  "activation": "proposal-only",
+  "authority": "subject_artifact_contract_only_no_verdict_no_writer",
+  "product_authority": false,
+  "atlas_profile_registry": {
+    "schema": "atlas-profile-registry@v1",
+    "registry_version": "autotqft-atlas-profiles@proposal-2",
+    "semantic_sha256": "918286334e6db2abe68d8b33bd2ff40fc52ea7be241079925c83cd8886567879"
+  },
+  "identity_domain_registry": {
+    "schema": "identity-domain-successor-registry@v1",
+    "registry_version": "autotqft-identity-domains@atlas-proposal-2",
+    "semantic_sha256": "4c6fe01eb1d875afbd168a8e93fa0b6461017f07148d7622ecaddbdea242a9b3"
+  },
+  "subject_bindings": [
+    {"id": "balanced_child", "identity_profile": {"object_kind": "categorical_refinement_child", "identity_profile": "balanced-refinement-child-key@v1", "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2-parent-stabilizer@v1"}, "parent_extractors": [{"parent_kind": "braided_parent", "extractor_profile": "refinement-child-parent@v1"}]},
+    {"id": "based_ring", "identity_profile": {"object_kind": "based_ring", "identity_profile": "based-ring-canonical-key@v1", "equivalence_ruleset": "unit-duality-layout-lexmin@v1"}, "parent_extractors": []},
+    {"id": "braided_parent", "identity_profile": {"object_kind": "categorical_spine", "identity_profile": "spine-canonical-key@v3", "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2"}, "parent_extractors": [{"parent_kind": "fusion_parent", "extractor_profile": "r-spine-f-parent@v1"}]},
+    {"id": "construction_presentation", "identity_profile": {"object_kind": "construction_presentation", "identity_profile": "construction-presentation-key@v1", "equivalence_ruleset": "exact-construction-parameters-and-conventions@v1"}, "parent_extractors": []},
+    {"id": "fusion_parent", "identity_profile": {"object_kind": "categorical_spine", "identity_profile": "spine-canonical-key@v3", "equivalence_ruleset": "equivalence@v1"}, "parent_extractors": [{"parent_kind": "based_ring", "extractor_profile": "f-spine-based-ring-parent@v1"}]},
+    {"id": "pivotal_child", "identity_profile": {"object_kind": "categorical_refinement_child", "identity_profile": "pivotal-refinement-child-key@v1", "equivalence_ruleset": "equivalence@v1-parent-stabilizer@v1"}, "parent_extractors": [{"parent_kind": "fusion_parent", "extractor_profile": "refinement-child-parent@v1"}]},
+    {"id": "ribbon_child", "identity_profile": {"object_kind": "ribbon_refinement_child", "identity_profile": "ribbon-refinement-child-key@v2", "equivalence_ruleset": "restricted-balanced-and-induced-spherical-child-equivalence@v2"}, "parent_extractors": [{"parent_kind": "balanced_child", "extractor_profile": "ribbon-wrapper-balanced-child@v1"}, {"parent_kind": "spherical_child", "extractor_profile": "ribbon-wrapper-spherical-child@v1"}]},
+    {"id": "spherical_child", "identity_profile": {"object_kind": "spherical_refinement_child", "identity_profile": "spherical-refinement-child-key@v1", "equivalence_ruleset": "restricted-pivotal-child-equivalence@v1"}, "parent_extractors": [{"parent_kind": "pivotal_child", "extractor_profile": "spherical-wrapper-pivotal-child@v1"}]},
+    {"id": "theorem_domain", "identity_profile": {"object_kind": "theorem_domain", "identity_profile": "theorem-domain-key@v1", "equivalence_ruleset": "exact-theorem-or-census-scope-equality@v1"}, "parent_extractors": []}
+  ],
+  "artifact_bindings": [
+    {"id": "balanced_coordinates", "artifact_class": "coordinate", "subject_kind": "balanced_child", "identity_profile": {"object_kind": "atlas_primary_artifact", "identity_profile": "complete-balanced-primary-artifact-body@v1", "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"}, "data_layers": ["twist_theta"], "parent_artifact_roles": [{"role": "induced_pivotal", "artifact_profile": "pivotal_coordinates", "subject_relation_profile": "drinfeld-induced-pivotal-of-exact-balanced-subject@v1"}, {"role": "r_parent", "artifact_profile": "r_coordinates", "subject_relation_profile": "artifact-subject-is-exact-parent-of-bound-subject@v1"}], "endpoint_join_profiles": ["r-and-induced-pivotal-share-exact-fusion-parent@v1"], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-balanced-universe-and-drinfeld-lineage@v1", "subject_remint_required": true},
+    {"id": "compatible_unitary_metric", "artifact_class": "profile_witness", "subject_kind": "ribbon_child", "identity_profile": {"object_kind": "atlas_profile_witness_artifact", "identity_profile": "complete-positive-dagger-metric-witness-body@v1", "equivalence_ruleset": "exact-positive-dagger-metric-witness-equality@v1"}, "data_layers": ["positive_dagger_metric"], "parent_artifact_roles": [{"role": "balanced_parent", "artifact_profile": "balanced_coordinates", "subject_relation_profile": "artifact-subject-is-exact-parent-of-bound-subject@v1"}], "endpoint_join_profiles": ["metric-and-balanced-parent-bind-same-exact-ribbon-child@v1"], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-positive-gram-block-and-induced-isometry-universe@v1", "subject_remint_required": false},
+    {"id": "f_coordinates", "artifact_class": "coordinate", "subject_kind": "fusion_parent", "identity_profile": {"object_kind": "atlas_primary_artifact", "identity_profile": "complete-f-primary-artifact-body@v1", "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"}, "data_layers": ["associator_f"], "parent_artifact_roles": [{"role": "n_parent", "artifact_profile": "n_coordinates", "subject_relation_profile": "artifact-subject-is-exact-parent-of-bound-subject@v1"}], "endpoint_join_profiles": [], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-f-block-universe-with-strict-unit-reconstruction@v1", "subject_remint_required": true},
+    {"id": "n_coordinates", "artifact_class": "coordinate", "subject_kind": "based_ring", "identity_profile": {"object_kind": "atlas_primary_artifact", "identity_profile": "complete-n-primary-artifact-body@v1", "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"}, "data_layers": ["fusion_tensor_n"], "parent_artifact_roles": [], "endpoint_join_profiles": [], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-fusion-coefficient-universe@v1", "subject_remint_required": true},
+    {"id": "pivotal_coordinates", "artifact_class": "coordinate", "subject_kind": "pivotal_child", "identity_profile": {"object_kind": "atlas_primary_artifact", "identity_profile": "complete-pivotal-primary-artifact-body@v1", "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"}, "data_layers": ["pivotal_j"], "parent_artifact_roles": [{"role": "f_parent", "artifact_profile": "f_coordinates", "subject_relation_profile": "artifact-subject-is-exact-parent-of-bound-subject@v1"}], "endpoint_join_profiles": [], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-pivotal-simple-coordinate-universe@v1", "subject_remint_required": true},
+    {"id": "r_coordinates", "artifact_class": "coordinate", "subject_kind": "braided_parent", "identity_profile": {"object_kind": "atlas_primary_artifact", "identity_profile": "complete-r-primary-artifact-body@v1", "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"}, "data_layers": ["braiding_r"], "parent_artifact_roles": [{"role": "f_parent", "artifact_profile": "f_coordinates", "subject_relation_profile": "artifact-subject-is-exact-parent-of-bound-subject@v1"}], "endpoint_join_profiles": [], "artifact_subject_binding_profile": "artifact-body-binds-exact-subject-envelope@v1", "completeness_profile": "complete-r-block-universe-with-strict-unit-reconstruction@v1", "subject_remint_required": true}
+  ],
+  "profile_artifact_policies": [
+    {"id": "balanced_braided_fusion_category", "required_artifact_profiles": ["balanced_coordinates"]},
+    {"id": "braided_fusion_category", "required_artifact_profiles": ["r_coordinates"]},
+    {"id": "compatible_unitary_ribbon_category", "required_artifact_profiles": ["balanced_coordinates", "compatible_unitary_metric"]},
+    {"id": "fusion_category", "required_artifact_profiles": ["f_coordinates"]},
+    {"id": "modular_category", "required_artifact_profiles": ["balanced_coordinates"]},
+    {"id": "pivotal_fusion_category", "required_artifact_profiles": ["pivotal_coordinates"]},
+    {"id": "ribbon_fusion_category", "required_artifact_profiles": ["balanced_coordinates"]},
+    {"id": "spherical_fusion_category", "required_artifact_profiles": ["pivotal_coordinates"]},
+    {"id": "unitary_modular_tensor_category", "required_artifact_profiles": ["balanced_coordinates"]}
+  ],
+  "subject_default_artifacts": [
+    {"id": "balanced_child", "required_artifact_profiles": ["balanced_coordinates"]},
+    {"id": "based_ring", "required_artifact_profiles": ["n_coordinates"]},
+    {"id": "braided_parent", "required_artifact_profiles": ["r_coordinates"]},
+    {"id": "construction_presentation", "required_artifact_profiles": []},
+    {"id": "fusion_parent", "required_artifact_profiles": ["f_coordinates"]},
+    {"id": "pivotal_child", "required_artifact_profiles": ["pivotal_coordinates"]},
+    {"id": "ribbon_child", "required_artifact_profiles": ["balanced_coordinates"]},
+    {"id": "spherical_child", "required_artifact_profiles": ["pivotal_coordinates"]},
+    {"id": "theorem_domain", "required_artifact_profiles": []}
+  ],
+  "policy_semantics": {
+    "additional_artifacts": "retained_but_never_substitute_for_required_roles",
+    "categorical_profiles": "exact_profile_policy",
+    "core_data": "exact_applicability_subject_default",
+    "core_predicates": "exact_subject_default",
+    "global_nonempty_primary_artifact_rule": false,
+    "proof_bundle": "one_intended_assurance_bundle_reference_pending_validator",
+    "subject_remint_required_false": "no_remint_but_exact_subject_binding_still_required"
+  },
+  "open_requirements": [
+    "artifact_endpoint_and_join_policy_enforcement",
+    "artifact_role_cardinality_coalescence_and_additional_artifact_policy",
+    "claim_record_registry_policy_enforcement",
+    "complete_scalar_and_matrix_primary_artifact_validators",
+    "compatible_unitary_required_root_coalescence",
+    "content_bound_artifact_relation_validator_registry",
+    "content_bound_subject_and_parent_extractors",
+    "human_reviewed_release_manifest",
+    "released_independent_scalar_and_matrix_mathematical_replay",
+    "released_positive_metric_validator"
+  ]
+}

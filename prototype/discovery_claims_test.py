@@ -43,11 +43,34 @@ def _write(path, document):
 def main():
     registry, raw = CLAIMS.load_registry()
     assert registry["schema"] == "discovery-claim-registry@v1"
-    assert len(registry["lanes"]) == 15
+    assert len(registry["lanes"]) == 16
     assert len(registry["categorical_profiles"]) == 8
     assert len(registry["claim_scopes"]) == 5
     assert set(registry["discovery_campaign_allowed_claims"]) == {
         "object_existence", "reference_scoped_novelty"}
+    lanes = {row["id"]: row for row in registry["lanes"]}
+    claims = {row["id"]: row for row in registry["claim_scopes"]}
+    obligations = {row["id"]: row for row in registry["obligations"]}
+    assert lanes["external_route_qualification"]["source_access"] == (
+        "pinned_read_only_for_no_ingest_qualification")
+    assert lanes["external_union_validation"]["authority"] == (
+        "guarded_validation_annex_no_product_writer")
+    assert claims["product_genesis"]["parents"] == [
+        "finite_window_census", "symmetry_family_coverage"]
+    assert "three_source_route_qualification_item_accounting" in (
+        claims["product_genesis"]["obligations"])
+    assert "product_exactly_once_category_identity" in (
+        claims["product_genesis"]["obligations"])
+    assert "three_source_native_profile_record_union_disposition" in (
+        claims["product_genesis"]["obligations"])
+    assert "external_validation_claim_separation" in (
+        claims["product_genesis"]["obligations"])
+    assert "external_source_entity_resolution" not in obligations
+    assert claims["product_genesis"][
+        "required_completeness_dimensions"] == [
+            "product_item_accounting",
+            "external_native_profile_record_union_disposition",
+        ]
 
     fusion = CLAIMS.compile_plan(
         "scalar@v1", "fusion_category", ["object_existence"])
@@ -115,19 +138,20 @@ def main():
             "retained_outside_selected_claim")
 
     # The profile graph is branched rather than a linear "run everything"
-    # ladder.  Ribbon does not imply compatible unitarity or a standalone
-    # pivotal-child enumeration lane.
+    # ladder.  Ribbon does not imply compatible unitarity, but its exact
+    # dual-parent subject now requires the induced spherical/pivotal path.
     ribbon = CLAIMS.compile_plan(
         "scalar@v1", "ribbon_fusion_category", ["object_existence"])
     assert _lane_ids(ribbon) == [
         "candidate_intake",
         "fusion_validity",
         "braided_enrichment",
+        "pivotal_enrichment",
         "balanced_enrichment",
         "ribbon_enrichment",
         "independent_replay",
     ]
-    assert "pivotal_enrichment" not in _lane_ids(ribbon)
+    assert "pivotal_enrichment" in _lane_ids(ribbon)
     assert "modular_enrichment" not in _lane_ids(ribbon)
     assert "compatible_unitarity_enrichment" not in _lane_ids(ribbon)
 
@@ -199,6 +223,39 @@ def main():
                 source_access="pinned_read_only_after_candidate_freeze"))
         _must_fail(lambda: CLAIMS.load_registry(source_leak))
 
+        qualification_leak = mutated_registry(
+            "qualification-leak.json",
+            lambda document: next(
+                row for row in document["lanes"]
+                if row["id"] == "external_route_qualification").update(
+                    source_access="pinned_read_only_after_product_freeze"))
+        _must_fail(lambda: CLAIMS.load_registry(qualification_leak))
+
+        annex_writer_leak = mutated_registry(
+            "annex-writer-leak.json",
+            lambda document: next(
+                row for row in document["lanes"]
+                if row["id"] == "external_union_validation").update(
+                    authority="guarded_product_authority"))
+        _must_fail(lambda: CLAIMS.load_registry(annex_writer_leak))
+
+        novelty_dimension_leak = mutated_registry(
+            "novelty-dimension-leak.json",
+            lambda document: next(
+                row for row in document["claim_scopes"]
+                if row["id"] == "product_genesis")[
+                    "required_completeness_dimensions"].__setitem__(
+                        1, "candidate_reference_universe_disposition"))
+        _must_fail(lambda: CLAIMS.load_registry(novelty_dimension_leak))
+
+        forced_external_identity = mutated_registry(
+            "forced-external-identity.json",
+            lambda document: next(
+                row for row in document["claim_scopes"]
+                if row["id"] == "product_genesis")["obligations"].__setitem__(
+                    7, "external_candidate_centered_equivalence"))
+        _must_fail(lambda: CLAIMS.load_registry(forced_external_identity))
+
         profile_global_work = mutated_registry(
             "profile-global.json",
             lambda document: document["categorical_profiles"][0][
@@ -218,8 +275,8 @@ def main():
 
     print(
         "discovery_claims_test: claim/profile DAG, non-escalation, required "
-        "profile escalation, branch independence, source phases, and "
-        "completeness-term separation pass")
+        "profile escalation, branch independence, qualification/blind/"
+        "post-freeze source phases, and completeness-term separation pass")
 
 
 if __name__ == "__main__":

@@ -227,10 +227,88 @@ profile predicates, the topological data and the record model — are what matte
   surfaces or formats, omitted required surfaces, changed replay, and
   incomplete item accounting fail closed. Physical machine paths never enter
   the manifest.
+  `atlas_profile_registry.py`,
+  `atlas_profile_registry_proposal.json`, and
+  `schemas/atlas_profile_registry_v1_proposal.schema.json` provide the first
+  executable, proposal-only MC-1 through MC-3 atlas boundary. They fix the
+  six open-world facets, the exact subject DAG, nine categorical profiles
+  including the same-ribbon-child UMTC conjunction, six core predicates, and
+  seventeen subject-typed core data items. Complete exact N/F and N/F/R remain
+  primary profile coordinates; modular data cannot replace exact category
+  identity.
+  <!-- scientific-ref: Mignard_Schauenburg_modular_data_incomplete@arxiv_1708_02796v2 -->
+  External labels, pseudo-unitarity claims, and field absences cannot replace
+  the required primary coordinates. The validator
+  rejects self-release, has no verdict or writer authority, and deliberately
+  leaves historical rulesets unchanged.
+  `atlas_claim_contract_registry.py`,
+  `atlas_claim_contract_registry_proposal.json`,
+  `atlas_claim_record.py`,
+  `schemas/atlas_claim_contract_registry_v1_proposal.schema.json`, and
+  `schemas/atlas_claim_records_v1_proposal.schema.json` provide the
+  proposal-only MC-4 record mechanism. They separate logical claim keys,
+  proved-value claims, epistemic assessments, operational attempts, and exact
+  evidence replay with a declared logical artifact-locator token resolved by
+  proposal callbacks; check shaped ancestry verdicts and the
+  same-ribbon-child UMTC identity join; retain equal-value records in the
+  supplied proposal set; and report unequal exclusive-value conflict
+  candidates. Scientific conflict and current validity require guarded
+  admission receipts. Each record currently has one reference intended for a future
+  assurance bundle; the `AB` identity and its internal support/accounting
+  validator are not implemented. Independent proof paths are intended to
+  remain independent compatible claims. Evidence binds complete claim
+  semantics and premise projections while complete premise records are
+  separately retained and replayed. This removes ER-local evidence-history
+  duplication only. `identity_domain_registry_successor.py` preserves the
+  immutable proposal-4 registry while giving new Atlas identities one
+  pinned proposal resolution surface. `atlas_subject_artifact_registry.py` declares the
+  dual-parent ribbon subject, N/F/R/pivotal/balanced artifact requirements,
+  exact endpoint/common-parent relations, and the metric same-child relation;
+  released validators do not yet enforce those policies.
+  `atlas_refinement_subject_identity.py` structurally replays a real scalar
+  fixture's spherical/ribbon wrappers without copying coordinates or
+  independently recomputing F/R coherence. `atlas_claim_bundle.py` physically
+  interns full envelopes in a canonical fully tagged DAG, separately indexes
+  declared roots and all reachable CL/AS/AT, and rejects unreachable physical
+  nodes. Its ordinals are bundle-local and hashes never decide equality. It
+  does not prove that the caller supplied every record expected from a run;
+  that requires an independently replayed manifest/receipt. These mechanisms have no
+  admitted-state, guarded-writer, assembled-view, or product authority, and
+  their registries list those release blockers. Routine bundle
+  validation still expands complete logical envelopes; eliminating its
+  avoidable recursion/materialization cost without weakening complete-byte
+  semantics remains a large-bundle operational-readiness blocker, not a
+  scientific admissibility rule or fixed resource boundary.
+  The current AT outcome list is only the minimal ADR 0028 proposal vocabulary:
+  product release also requires an explicit lossless mapping for every existing
+  campaign status, including resource-exhaustion and runner-error states, so
+  none is silently collapsed into `TIMEOUT` or `IMPLEMENTATION_FAILURE`.
+  `canonical_identity.py` now exposes a nonrecursive canonical-byte iterator
+  and streaming SHA-256 proposal primitive with byte-for-byte oracle tests,
+  including depth beyond Python's recursion limit. The legacy canonicalizer
+  remains authoritative despite 500 deterministic randomized differential
+  controls; independent cross-language vectors and the bundle integration have
+  not closed, so the bundle validator has not switched yet.
+  The human-reviewed ribbon identity decision is implemented in proposal v2:
+  the subject key binds the exact balanced and induced spherical children,
+  while convention-locked Drinfeld lineage remains a separate mandatory exact
+  relation/admission premise for minting and validation. The compatibility-only
+  v1 remint validates its old balanced, spherical, and lineage references
+  against the complete artifact before producing the unique v2 identity; v1 is
+  no longer a current registry profile. None of these wrappers has product
+  authority.
+  <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+  `discovery_claim_registry.json` now
+  also represents the accepted three-stage genesis order: no-ingest external
+  route qualification, a blind product covering both released proposal
+  coordinates with exactly-once category identity, and only then
+  native-profile external-record validation. Exact external mapping remains a
+  distinct stronger annex claim and is never invented for an underdetermining
+  source record.
   These tools do not yet bind the successor gauge-lattice profile into product
-  identity, release the profile validators or registry, persist the product
-  snapshot, publish a real all-root manifest, assign dispositions, or supply
-  the independent remint evidence.
+  identity, release the profile/proposition/evidence validators or registries,
+  persist the claim bundle or product snapshot, publish a real all-root
+  manifest, assign dispositions, or supply the independent remint evidence.
   `canonical_gauge_lattice.py` and
   `jl/src/CanonicalGaugeLattice.jl` now provide the isolated accepted
   successor primitive: independent Smith/kernel paths reproduce the unique

@@ -103,6 +103,83 @@ def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
 
 
+def iter_canonical_bytes(value):
+    """Yield exact canonical bytes without a Python-recursive traversal.
+
+    This is a proposal primitive for large DAG-aware validators.  The existing
+    ``canonical_json`` remains the authority/oracle until differential and
+    independent cross-language controls close.  Container cycles are rejected;
+    shared acyclic containers retain ordinary exact-JSON value semantics.
+    """
+    stack = [("value", value)]
+    active = set()
+    while stack:
+        operation, item = stack.pop()
+        if operation == "raw":
+            yield item
+            continue
+        if operation == "exit":
+            active.remove(item)
+            continue
+
+        if item is None:
+            yield b"null"
+        elif isinstance(item, bool):
+            yield b"true" if item else b"false"
+        elif isinstance(item, int):
+            yield str(item).encode("ascii")
+        elif isinstance(item, str):
+            yield _canonical_string(item).encode("utf-8")
+        elif isinstance(item, (list, tuple)):
+            address = id(item)
+            if address in active:
+                raise ValueError("canonical identity value contains a cycle")
+            active.add(address)
+            stack.append(("exit", address))
+            stack.append(("raw", b"]"))
+            for index in range(len(item) - 1, -1, -1):
+                stack.append(("value", item[index]))
+                if index:
+                    stack.append(("raw", b","))
+            stack.append(("raw", b"["))
+        elif isinstance(item, dict):
+            if not all(isinstance(key, str) for key in item):
+                raise ValueError(
+                    "canonical identity object keys must be strings")
+            address = id(item)
+            if address in active:
+                raise ValueError("canonical identity value contains a cycle")
+            active.add(address)
+            keys = sorted(item)
+            stack.append(("exit", address))
+            stack.append(("raw", b"}"))
+            for index in range(len(keys) - 1, -1, -1):
+                key = keys[index]
+                stack.append(("value", item[key]))
+                stack.append(("raw", b":"))
+                stack.append(("raw", _canonical_string(key).encode("utf-8")))
+                if index:
+                    stack.append(("raw", b","))
+            stack.append(("raw", b"{"))
+        else:
+            raise ValueError(
+                "canonical identity payload contains unsupported type %s" %
+                type(item).__name__)
+
+
+def iterative_canonical_bytes(value):
+    """Materialize the proposal iterator for oracle/differential controls."""
+    return b"".join(iter_canonical_bytes(value))
+
+
+def iterative_canonical_sha256(value):
+    """Hash the exact iterative stream without materializing its full bytes."""
+    digest = hashlib.sha256()
+    for chunk in iter_canonical_bytes(value):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _validate_domain_namespace(domain, namespace):
     if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
         raise ValueError("canonical identity domain is invalid")

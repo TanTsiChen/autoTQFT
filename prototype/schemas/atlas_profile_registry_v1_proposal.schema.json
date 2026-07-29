@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-profile-registry@v1-proposal",
+  "title": "Proposal-only Stage-I Modular Category Atlas profile registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry_version",
+    "activation",
+    "authority",
+    "profile_set",
+    "facets",
+    "open_world_semantics",
+    "subject_kinds",
+    "categorical_profiles",
+    "core_predicates",
+    "core_data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "atlas-profile-registry@v1"
+    },
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-atlas-profiles@[a-z0-9.-]+$"
+    },
+    "activation": {
+      "const": "proposal-only"
+    },
+    "authority": {
+      "const": "profile_semantics_only_no_verdict_no_writer"
+    },
+    "profile_set": {
+      "const": "stage-i-modular-category-atlas@v1"
+    },
+    "facets": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "open_world_semantics": {
+      "type": "object",
+      "required": [
+        "absence",
+        "closed_world",
+        "negative_claim",
+        "novelty",
+        "overlap"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "absence": {
+          "const": "unknown_not_false"
+        },
+        "closed_world": {
+          "const": "released_theorem_or_census_domain_only"
+        },
+        "negative_claim": {
+          "const": "affirmative_exact_evidence_required"
+        },
+        "novelty": {
+          "const": "separate_scoped_evidence_claim"
+        },
+        "overlap": {
+          "const": "facets_and_named_families_may_overlap"
+        }
+      }
+    },
+    "subject_kinds": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "parent_kinds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parent_kinds": {
+            "$ref": "#/$defs/idArray"
+          }
+        }
+      }
+    },
+    "categorical_profiles": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "subject_kind",
+          "parent_requirements",
+          "composition",
+          "display_aliases",
+          "primary_data_layers",
+          "local_obligations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "subject_kind": {
+            "$ref": "#/$defs/id"
+          },
+          "parent_requirements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": [
+                "profile",
+                "subject_binding"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "$ref": "#/$defs/id"
+                },
+                "subject_binding": {
+                  "enum": [
+                    "exact_parent",
+                    "same_exact_subject"
+                  ]
+                }
+              }
+            }
+          },
+          "composition": {
+            "enum": [
+              "base_profile",
+              "refinement_profile",
+              "same_subject_extension",
+              "same_subject_conjunction"
+            ]
+          },
+          "display_aliases": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "primary_data_layers": {
+            "$ref": "#/$defs/idArray"
+          },
+          "local_obligations": {
+            "$ref": "#/$defs/idArray"
+          }
+        }
+      }
+    },
+    "core_predicates": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "subject_kind",
+          "requires_profiles",
+          "value_profile",
+          "false_semantics"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "subject_kind": {
+            "$ref": "#/$defs/id"
+          },
+          "requires_profiles": {
+            "$ref": "#/$defs/idArray"
+          },
+          "value_profile": {
+            "$ref": "#/$defs/profile"
+          },
+          "false_semantics": {
+            "const": "affirmative_exact_negation"
+          }
+        }
+      }
+    },
+    "core_data": {
+      "type": "array",
+      "minItems": 17,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "applicabilities",
+          "value_profile"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "applicabilities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": [
+                "subject_kind",
+                "requires_profiles"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "subject_kind": {
+                  "$ref": "#/$defs/id"
+                },
+                "requires_profiles": {
+                  "$ref": "#/$defs/idArray"
+                }
+              }
+            }
+          },
+          "value_profile": {
+            "$ref": "#/$defs/profile"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "idArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    }
+  }
+}

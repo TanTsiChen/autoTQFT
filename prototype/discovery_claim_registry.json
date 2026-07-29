@@ -24,7 +24,11 @@
     },
     {
       "id": "product_item_accounting",
-      "meaning": "Every input, output, residual, identity edge, and external-validation record belonging to a frozen product release is accounted for exactly once."
+      "meaning": "Every blind-product input, output, residual, and identity edge belonging to a frozen product release is accounted for exactly once; post-freeze validation-annex records are accounted under their separate dimension."
+    },
+    {
+      "id": "external_native_profile_record_union_disposition",
+      "meaning": "Every authenticated record in the complete three-source union has exactly one zero-unresolved terminal native-profile disposition, while reproduction, exact mapping, compatibility fibers, scientific error, metadata, and source integrity remain separately counted claims."
     }
   ],
   "lanes": [
@@ -107,6 +111,12 @@
       "claim_effect": "Certifies finite generator coverage, all exact completions, and the global exactly-once quotient."
     },
     {
+      "id": "external_route_qualification",
+      "authority": "exact_replay",
+      "source_access": "pinned_read_only_for_no_ingest_qualification",
+      "claim_effect": "Before genesis, routes every authenticated three-source record exactly once and independently exercises every legitimately supported chain path without product-writer or coverage authority."
+    },
+    {
       "id": "blind_product_genesis",
       "authority": "guarded_product_authority",
       "source_access": "forbidden",
@@ -114,9 +124,9 @@
     },
     {
       "id": "external_union_validation",
-      "authority": "guarded_product_authority",
+      "authority": "guarded_validation_annex_no_product_writer",
       "source_access": "pinned_read_only_after_product_freeze",
-      "claim_effect": "Validates the frozen product against every record in all three pinned external inventories without feeding those records into generation."
+      "claim_effect": "Validates the frozen product against every record in all three pinned external inventories without feeding those records into generation, patching product data, or calling a product writer."
     }
   ],
   "obligations": [
@@ -321,6 +331,21 @@
       "proposition": "All completed objects are partitioned exactly once under the released equivalence relation."
     },
     {
+      "id": "three_source_route_qualification_item_accounting",
+      "lane": "external_route_qualification",
+      "proposition": "Every authenticated record in all three pinned source inventories receives exactly one primary no-ingest qualification route and complete route status."
+    },
+    {
+      "id": "qualification_genesis_dependency_closure",
+      "lane": "external_route_qualification",
+      "proposition": "Every qualification result binds and replays the exact source, ruleset, profile, route, solver, verifier, equivalence, backend, and environment dependency closure later named by genesis."
+    },
+    {
+      "id": "qualification_no_ingest_no_product_writer",
+      "lane": "external_route_qualification",
+      "proposition": "Qualification may use pinned source records as validation inputs but cannot write product data, supply blind coverage, or pre-mint post-freeze reproduction edges."
+    },
+    {
       "id": "clean_blind_product_restart",
       "lane": "blind_product_genesis",
       "proposition": "The own-canon database is regenerated from a clean frozen snapshot without external-source proposal input."
@@ -331,14 +356,19 @@
       "proposition": "The guarded writer accounts for every product input, output, residual, and identity edge exactly once."
     },
     {
-      "id": "three_source_lossless_product_validation",
-      "lane": "external_union_validation",
-      "proposition": "The frozen product is compared with every source-local record in all three pinned external inventories."
+      "id": "product_exactly_once_category_identity",
+      "lane": "blind_product_genesis",
+      "proposition": "Every category in each released product domain is represented exactly once under its declared exact equivalence, with no unresolved identity pair."
     },
     {
-      "id": "external_source_entity_resolution",
+      "id": "three_source_native_profile_record_union_disposition",
       "lane": "external_union_validation",
-      "proposition": "Cross-source and source-to-product identities are resolved without dropping source-local records."
+      "proposition": "Every source-local record receives a zero-unresolved terminal disposition at its immutable native claim profile after product freeze: product-witness reproduction is used where applicable, while reviewed source-integrity and theorem-level scientific-error routes remain distinct and cannot patch product data."
+    },
+    {
+      "id": "external_validation_claim_separation",
+      "lane": "external_union_validation",
+      "proposition": "Native-profile reproduction, exact category mapping, compatibility-fiber coverage, scientific error, metadata, and source integrity remain distinct claims and counts; no unique mapping is invented for an underdetermining record."
     },
     {
       "id": "canonical_spine_and_migration_replay",
@@ -430,7 +460,8 @@
     {
       "id": "ribbon_fusion_category",
       "parents": [
-        "balanced_braided_fusion_category"
+        "balanced_braided_fusion_category",
+        "spherical_fusion_category"
       ],
       "data_layers": [],
       "obligations": [
@@ -530,18 +561,23 @@
     {
       "id": "product_genesis",
       "parents": [
-        "finite_window_census"
+        "finite_window_census",
+        "symmetry_family_coverage"
       ],
       "obligations": [
+        "three_source_route_qualification_item_accounting",
+        "qualification_genesis_dependency_closure",
+        "qualification_no_ingest_no_product_writer",
         "clean_blind_product_restart",
         "guarded_product_item_accounting",
-        "three_source_lossless_product_validation",
-        "external_source_entity_resolution",
+        "product_exactly_once_category_identity",
+        "three_source_native_profile_record_union_disposition",
+        "external_validation_claim_separation",
         "canonical_spine_and_migration_replay"
       ],
       "required_completeness_dimensions": [
-        "candidate_reference_universe_disposition",
-        "product_item_accounting"
+        "product_item_accounting",
+        "external_native_profile_record_union_disposition"
       ]
     }
   ],

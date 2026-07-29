@@ -39,12 +39,19 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          nocat_recert_test.py braided_campaign_test.py \
          canonical_identity_test.py \
          identity_domain_registry_test.py \
+         identity_domain_registry_successor_test.py \
          scalar_refinement_artifact_test.py \
          spine_origin_test.py \
          spine_record_test.py \
          kb_identity_v2_test.py \
          canonical_identity_migration_test.py \
          migration_universe_test.py \
+         atlas_profile_registry_test.py \
+         atlas_claim_contract_registry_test.py \
+         atlas_claim_record_test.py \
+         atlas_claim_bundle_test.py \
+         atlas_subject_artifact_registry_test.py \
+         atlas_refinement_subject_identity_test.py \
          discovery_claims_test.py \
          theory_candidate_test.py \
          discovery_campaign_test.py \

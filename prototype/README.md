@@ -284,6 +284,19 @@ profile predicates, the topological data and the record model — are what matte
   exist. Cross-language replay, item-accounted legacy disposition, `F/R` and
   refinement slices, runtime attestation, human release, migration, admission,
   and product writing remain open.
+  `identity_domain_registry_artifact_v3.py` through
+  `identity_domain_registry_artifact_v4.py`,
+  `atlas_subject_artifact_registry_v3.py` through
+  `atlas_subject_artifact_registry_v5.py`, `atlas_f_primary_artifact.py`,
+  `atlas_f_scalar_subject.py`, `atlas_r_primary_artifact.py`, and the matching
+  component overlays continue ADR 0034 vertically. F physical bytes, complete
+  parent-bound associator matrices, local fusion validity, and scalar semantic
+  identity remain separate; genuine multiplicity still needs matrix
+  equivalence. R physical bytes decode to one complete exact F-parent-bound
+  braiding function, and local validity requires ordinary and independent
+  exact agreement on every invertible R block and both hexagons. Neither R
+  logical identity nor local validity is a braided-category identity,
+  modularity result, ribbon child, global enumeration, or product authority.
   `atlas_profile_registry.py`,
   `atlas_profile_registry_proposal.json`, and
   `schemas/atlas_profile_registry_v1_proposal.schema.json` provide the first

@@ -5,10 +5,10 @@
 human rule-evolution review
 **Disposition:** first draft returned for revision; the revised design closed
 the identified textual gaps and was accepted prospectively by human decision
-on 2026-07-29; proposal-only `N` and local-validity `F` slices now supply
-implementation evidence, and a successor now supplies content-bound
-multiplicity-free scalar-`F` subject evidence; general matrix equivalence, the
-remaining slices, independent release replay, and immutable rule release
+on 2026-07-29; proposal-only `N`, local-validity `F`, multiplicity-free
+scalar-`F` subject, and local-validity `R` slices now supply implementation
+evidence; joint F/R and general matrix equivalence, refinement and compatible-
+unitarity slices, independent release replay, and immutable rule release
 remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
@@ -211,7 +211,7 @@ artifact/proposition boundary before dependent layers harden around it.
 No full pre-push or product campaign is evidence for this proposed rule by
 itself, and no performance result can waive an item above.
 
-### Evidence status after the `N`, local-validity `F`, and scalar-subject candidates
+### Evidence status after the `N`, local-validity `F`, scalar-subject, and R candidates
 
 Items 1--4 have proposal evidence for `N`. The candidate
 separates physical, logical, validity, and semantic identities; reconstructs
@@ -249,12 +249,25 @@ remaining non-unit-input vertices are exactly the complete character-matrix
 columns. This closes the scalar `equivalence@v1` normalization only; it does
 not discharge the separate general matrix `equivalence@v2` bridge.
 
-This still closes no item globally. General matrix `equivalence@v2` remains
-open, and the Python envelope replay is not an independent mathematical
+The R successor adds proposal evidence for the physical, logical, and local-
+validity portions of items 1--4. It reconstructs the complete ordered
+braiding-matrix function from one exact F parent, binds source-row and target-
+column Hom-space conventions, and permits omission only of mechanically fixed
+strict-unit identity blocks. Its adapter rederives the complete F logical
+parent before accepting R. The ordinary matrix verifier and an independent
+entrywise multiplicity-contraction replay must agree on block invertibility
+and both hexagons. Exact-root semion, rank-one, invalid complete R tables,
+asymmetric scalar gauge, noncommutative `Vec(S3)`, and non-diagonal
+GL(2)-gauged `Rep(A4)` controls pass. The candidate computes no semantic
+identity, modularity, ribbon child, global braiding enumeration, or quotient.
+<!-- scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1 -->
+
+This still closes no item globally. Joint F/R and general matrix equivalence
+remain open, and the Python envelope replay is not an independent mathematical
 derivation of the scalar orbit signature. Parser, primary-artifact,
 proposition, and scalar subject callables remain partial candidates rather
 than released claim-runtime adapters. Fresh independent identity replay,
-cross-language registry release replay, `R`, refinement, global
+cross-language registry release replay, refinement, global
 equivalence/completeness, runtime attestation, real legacy disposition, human
 release, admission, and product evidence remain open. All affected suite roles
 therefore remain globally open.

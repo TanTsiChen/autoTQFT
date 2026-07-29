@@ -41,6 +41,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** explicit convention source for the positive-chiral `A1` WZW `N/F/R` constructor and its independent reconstruction.
 - **Applicability:** Bonderson uses half-integer spins and `q_B=exp(2*pi*i/(k+2))`; autoTQFT uses doubled spins and `q=q_B^(1/2)=exp(pi*i/(k+2))`, with `zeta=exp(2*pi*i/(8(k+2)))`. The code records this translation and independently checks every exact pentagon and both hexagons, so the thesis is a formula/convention source rather than verifier authority.
 
+### `EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://math.mit.edu/~etingof/egnobookfinal.pdf), Mathematical Surveys and Monographs 205, AMS (2015).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final AMS-version PDF used for locator replay.
+- **Locator:** Definition 8.1.1 and equations (8.1)--(8.2); Exercise 8.1.6 for the unit-braiding identities.
+- **Repository role:** supplies the categorical braiding definition, its two hexagon identities, and the strict-unit braiding identities used by the exact R local-validity slice.
+- **Applicability:** the repository's ordered `Hom(c,a tensor b)` source rows, `Hom(c,b tensor a)` target columns, matrix multiplication direction, strict-unit reconstruction, and vertex-gauge formula are an explicit local coordinate translation and are checked independently. The source does not validate that translation, prove completeness of an incoming table, compute joint F/R equivalence, or imply ribbon, modular, unitary, novelty, census, admission, or product claims.
+
 ### `Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1`
 
 - **Source:** Orit Davidovich, Tobias Hagge, and Zhenghan Wang, [*On Arithmetic Modular Categories*](https://arxiv.org/abs/1305.2229) (2013).

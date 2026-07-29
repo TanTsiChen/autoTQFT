@@ -1,10 +1,10 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
 **Status:** accepted prospective scientific-design decision, 2026-07-29,
-after science-first boundary audit; proposal-only `N`, local-validity `F`, and
-multiplicity-free scalar-`F` semantic-subject vertical slices implemented;
-general matrix `F` equivalence, remaining profiles, immutable rule release,
-and product activation deferred
+after science-first boundary audit; proposal-only `N`, local-validity `F`,
+multiplicity-free scalar-`F` semantic-subject, and local-validity `R` vertical
+slices implemented; joint F/R and general matrix equivalence, remaining
+profiles, immutable rule release, and product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -578,6 +578,44 @@ runtime and claim adapters, real legacy dispositions, human rule review, and
 product wiring remain open. The candidate proves neither all scalar solutions
 for a based ring nor any global census, novelty, `R`, refinement, or genesis
 claim.
+
+### Evidence status after the complete exact R local-validity candidate
+
+The R successor adds three identities without changing any earlier one:
+canonical physical R bytes, one complete exact F-parent-bound ordered
+braiding presentation, and its local braided-fusion validity proposition. The
+identity, subject/artifact, and content-bound component registry semantic
+SHA-256 values are respectively
+`4ff1922fbbe6864f485379133f5dbf398f4419facae2a03a162cdb077f84a760`,
+`7d5daea22d5d353f5dfbf5ed9fc7c00de8c171c65459da8c627f298158663880`,
+and
+`fee0e264684ad4d7cc1d84198d77528bc0d1b10bbcba6e3f77faf6ac32aad1d1`.
+
+The logical presentation binds the exact F identity, every ordered fusion-
+space basis, every source and target block dimension, and every admissible R
+matrix coordinate. Compact storage omits only strict-unit blocks, which are
+reconstructed as exact identities; dense storage must state those entries and
+agree. Before adapting an existing `spec@v3` table, the adapter freshly
+rederives and byte-compares its complete F logical parent. Missing,
+repeated, out-of-range, contradictory-unit, noncanonical, or parent-mismatched
+data fail closed.
+
+The local proposition requires a replayed `PROVED_VALID` F proposition. The
+ordinary matrix checker and a separately implemented checker then prove every
+R block invertible and evaluate both hexagons exactly. The second checker does
+not import the ordinary verifier and computes each hexagon entry as an
+explicit multiplicity contraction. Rank one, exact-root semion, singular and
+invertible-but-wrong R tables, asymmetric scalar gauge, noncommutative
+`Vec(S3)`, and a non-diagonal GL(2)-gauged `Rep(A4)` presentation with
+nonsymmetric `R^{3,3}_3` exercise the boundary.
+<!-- scientific-ref: EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1 -->
+
+This proposition is deliberately local. It does not mint a braided-category
+subject, solve joint F/R equivalence, enumerate braidings, establish
+modularity or a ribbon/compatible-unitary child, or grant release, admission,
+migration, writer, census, novelty, or product authority. Multiplicity-free
+joint identity still needs a content-bound joint F/R component; genuine
+multiplicity still needs general matrix `equivalence@v2`.
 
 ## Rejected alternatives
 

@@ -305,8 +305,17 @@ inequivalent-`Z3`-cocycle, empty-coordinate, and real rank-six zero-support
 controls pass. This candidate is not released and its Python replay is not a
 second mathematical derivation of the orbit signature. General matrix
 `equivalence@v2`, independent scalar identity release replay, and all global
-solution/census claims remain open. The ordered continuation may now proceed
-to the independent `R` artifact/proposition slice while matrix equivalence
+solution/census claims remain open. The complete exact `R` local-validity
+slice is now also implemented: dense and strict-unit encodings reconstruct one
+F-parent-bound logical braiding function, and ordinary plus separately written
+exact replays check every R block and both hexagons. Exact-root semion,
+asymmetric scalar gauge, rank-one, invalid complete tables, noncommutative
+`Vec(S3)`, and non-diagonal GL(2)-gauged `Rep(A4)` controls pass. This mints no
+braided semantic identity and computes no modularity, ribbon child, global
+braiding enumeration, or quotient. The ordered continuation is joint F/R
+identity where claim-required,
+the remaining refinement/compatible-unitarity vertical slices, and the
+independent release/runtime/admission boundary; general matrix equivalence
 continues on its own required lane.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,

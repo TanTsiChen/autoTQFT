@@ -686,6 +686,16 @@ than deleting the stronger capability or bypassing a claim-required check.
   an independent second mathematical orbit derivation, and has no admission or
   product authority. Genuine-multiplicity subjects still require the
   applicable `equivalence@v2`; matrix and R scopes fail closed.
+- The ADR 0034 R local-validity successor now preserves every exact braiding
+  matrix coordinate, binds one exact positive F proposition, and requires the
+  ordinary matrix checker to agree with an independent entrywise replay on R
+  invertibility and both hexagons. Its source-row/target-column convention is
+  `R'=U_ab R U_ba^-1`; a non-diagonal gauged `Rep(A4)` control detects hidden
+  transposes. `PROVED_VALID` still is not a braided-category identity and says
+  nothing about modularity, ribbon structure, global braiding completeness,
+  novelty, admission, or product state. Joint F/R equivalence remains a
+  separate claim-required lane, and genuine multiplicity remains on matrix
+  `equivalence@v2`.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.

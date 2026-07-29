@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-f-coordinate-blob-v1-candidate@v1",
+  "title": "Proposal-only complete exact associator coordinate blob",
+  "type": "object",
+  "required": [
+    "schema",
+    "encoding_profile",
+    "n_logical_presentation",
+    "indexing_profile",
+    "fusion_space_basis_profile",
+    "source_path_order",
+    "target_path_order",
+    "associator_direction",
+    "unit_reconstruction",
+    "duality_rigidity_convention",
+    "gauge_action",
+    "value_language",
+    "coordinate_order",
+    "omitted_coordinate_semantics",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-f-coordinate-blob@v1-candidate"},
+    "encoding_profile": {
+      "enum": [
+        "dense-all-admissible-associator-entries@v1",
+        "complete-nonunit-plus-strict-unit-reconstruction@v1"
+      ]
+    },
+    "n_logical_presentation": {"type": "object"},
+    "indexing_profile": {"const": "multiplicity@v2"},
+    "fusion_space_basis_profile": {
+      "const": "positive-integer-indices-1-through-N_ab_c@v1"
+    },
+    "source_path_order": {
+      "const": "e-label-then-alpha-then-beta@v1"
+    },
+    "target_path_order": {
+      "const": "f-label-then-gamma-then-delta@v1"
+    },
+    "associator_direction": {
+      "const": "alpha_abc_d:left-associated-to-right-associated@v1"
+    },
+    "unit_reconstruction": {
+      "const": "strict-skeletal-leftmost-unit-precedence-a-b-c@v1"
+    },
+    "duality_rigidity_convention": {
+      "const": "simple-unit-pairing-and-nonzero-F-bubble@v1"
+    },
+    "gauge_action": {
+      "const": "F_target=U_left*F_source*inverse(U_right)@v1"
+    },
+    "value_language": {
+      "const": "spec@v3-indexed-exact-algebraic-number@v1"
+    },
+    "coordinate_order": {
+      "const": "a-b-c-d-row-e-alpha-beta-column-f-gamma-delta@v1"
+    },
+    "omitted_coordinate_semantics": {
+      "enum": [
+        "none-all-admissible-coordinates-explicit@v1",
+        "only-strict-unit-coordinates-use-released-reconstruction@v1"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "encoding_profile": {
+            "const": "dense-all-admissible-associator-entries@v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "omitted_coordinate_semantics": {
+            "const": "none-all-admissible-coordinates-explicit@v1"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding_profile": {
+            "const": "complete-nonunit-plus-strict-unit-reconstruction@v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "omitted_coordinate_semantics": {
+            "const": "only-strict-unit-coordinates-use-released-reconstruction@v1"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "label": {"type": "string", "minLength": 1},
+    "positiveIndex": {"type": "integer", "minimum": 1},
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["rat"],
+          "additionalProperties": false,
+          "properties": {
+            "rat": {
+              "type": "array",
+              "prefixItems": [
+                {"type": "integer"},
+                {"type": "integer", "minimum": 1}
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["coeffs", "root_order", "root_index"],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {
+              "type": "array",
+              "minItems": 3,
+              "items": {"type": "integer"}
+            },
+            "root_order": {"const": "real_imag_lex_exact@v1"},
+            "root_index": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "a", "b", "c", "d", "e", "f",
+        "alpha", "beta", "gamma", "delta", "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {"$ref": "#/$defs/label"},
+        "b": {"$ref": "#/$defs/label"},
+        "c": {"$ref": "#/$defs/label"},
+        "d": {"$ref": "#/$defs/label"},
+        "e": {"$ref": "#/$defs/label"},
+        "f": {"$ref": "#/$defs/label"},
+        "alpha": {"$ref": "#/$defs/positiveIndex"},
+        "beta": {"$ref": "#/$defs/positiveIndex"},
+        "gamma": {"$ref": "#/$defs/positiveIndex"},
+        "delta": {"$ref": "#/$defs/positiveIndex"},
+        "value": {"$ref": "#/$defs/algnum"}
+      }
+    }
+  }
+}

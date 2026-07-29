@@ -285,8 +285,21 @@ exhaustive differential controls. Four content-bound N-scoped callables are
 registered as partial candidates, but their global suite roles remain open
 because successor claim-runtime adapters, cross-language replay, other
 profiles, real dispositions, and immutable release are absent. This is not a
-claim, migration, writer, product, or genesis release. The next vertical slice
-is `F` only after this N candidate's focused evidence and local commit close.
+claim, migration, writer, product, or genesis release.
+The proposal-only `F` local-validity slice now likewise separates physical
+bytes, complete parent-bound associator matrices, and the fusion-category
+proposition. Its logical universe covers scalar and genuine-multiplicity data,
+binds ordered Hom-space bases and full matrix conventions, and permits compact
+storage to omit only mechanically reconstructed strict-unit entries. The
+ordinary matrix verifier and a separately implemented exact replay must agree;
+rank-one, indexed-root `Z3`, gauge-coboundary, malformed, singular/pentagon,
+and `Rep(A4)` `N^{3,3}_3=2` controls exercise the boundary. Three F-scoped
+callables are content-bound as partial candidates. No F subject is minted:
+scalar equivalence still needs its content-bound successor component and
+general matrix `equivalence@v2` remains open. The ordered continuation is to
+close the claim-required F identity layer (without making a global census a
+local-existence condition), while the independent `R` artifact/proposition
+slice may proceed without pretending that either gap is already resolved.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and

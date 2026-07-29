@@ -5,8 +5,9 @@
 human rule-evolution review
 **Disposition:** first draft returned for revision; the revised design closed
 the identified textual gaps and was accepted prospectively by human decision
-on 2026-07-29; one proposal-only `N` slice now supplies implementation
-evidence, while the remaining slices and immutable rule release remain open
+on 2026-07-29; proposal-only `N` and local-validity `F` slices now supply
+implementation evidence, while F-equivalence, the remaining slices, and
+immutable rule release remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -208,9 +209,9 @@ artifact/proposition boundary before dependent layers harden around it.
 No full pre-push or product campaign is evidence for this proposed rule by
 itself, and no performance result can waive an item above.
 
-### Evidence status after the first `N` candidate
+### Evidence status after the `N` and local-validity `F` candidates
 
-Items 1--4 now have proposal evidence for the `N` profile only. The candidate
+Items 1--4 have proposal evidence for `N`. The candidate
 separates physical, logical, validity, and semantic identities; reconstructs
 the complete rank-cubed tensor from explicit dense or sparse semantics; and
 requires agreement between the ordinary exact checker and an independently
@@ -219,9 +220,23 @@ controls include invalid complete tensors, noncommutative data, arbitrary-size
 coefficients, identity tampering, encoding mutations, and an exhaustive small
 rank-two differential fixture.
 
-This does not close any item globally. The independent replay is not yet
-cross-language; the four content-bound callables are N-scoped partial
-components rather than released claim-runtime adapters; `F`, `R`, refinement,
-equivalence/completeness, runtime, legacy disposition, and human release
-evidence remain open. All four affected suite roles therefore remain globally
-open.
+The F candidate adds proposal evidence for the physical, logical, and local-
+validity portions of items 1--4. It reconstructs the complete associator
+matrix function from its exact logical `N` parent, preserving every fusion-
+space basis index, path order, convention, and exact scalar. Dense and strict-
+unit-compact encodings agree only after full logical reconstruction. The F
+proposition requires the exact positive `N` proposition and agreement between
+the ordinary matrix verifier and a separately written exact matrix replay.
+Controls exercise scalar, indexed non-rational, gauge-related, rank-one, and
+genuine-multiplicity `Rep(A4)` presentations as well as incomplete, malformed,
+singular, and pentagon-breaking mutations.
+
+This still does not close any item globally. The F candidate explicitly does
+not mint a semantic category subject: scalar equivalence lacks its content-
+bound successor component and general matrix `equivalence@v2` remains open.
+The registered F parser, primary-artifact, and proposition callables are
+partial candidate components rather than released claim-runtime adapters; no
+F-scoped subject/parent component exists. Cross-language registry replay,
+`R`, refinement, equivalence/completeness, runtime, legacy disposition, and
+human release evidence remain open. All affected suite roles therefore remain
+globally open.

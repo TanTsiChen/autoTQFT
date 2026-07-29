@@ -1,9 +1,9 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
 **Status:** accepted prospective scientific-design decision, 2026-07-29,
-after science-first boundary audit; first proposal-only `N` vertical slice
-implemented; remaining implementation, immutable rule release, and product
-activation deferred
+after science-first boundary audit; proposal-only `N` and local-validity `F`
+vertical slices implemented; semantic `F` equivalence, remaining profiles,
+immutable rule release, and product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -467,6 +467,54 @@ release replay. Legacy item dispositions, `F`, `R`, refinements, admission,
 runtime attestation, migration, writers, and human immutable release all
 remain open. This increment grants no verdict, admission, migration, writer,
 product, or genesis authority.
+
+### Proposal-only `F` local-validity implementation evidence, 2026-07-29
+
+The second vertical candidate implements the complete parent-bound `F`
+presentation and local fusion-category proposition without claiming that local
+validity is semantic category identity. It adds three successor identities:
+
+- canonical physical `F` blob;
+- complete ordered logical associator-matrix presentation; and
+- exact parent-bound fusion-category validity proposition.
+
+The F identity overlay has semantic SHA-256
+`6fde6635d4136e57d1dbe8997c89589c359fb3e6537b09cd679d115049985ec5`.
+The F subject/artifact overlay has semantic SHA-256
+`d805dcb7f107fd634a297ceb697e1c9a7a0732291189d61a0c1c0df1ed42febd`.
+The F-scoped component overlay has semantic SHA-256
+`52b30a1f0090b3ea8e80669311269bd60b4a8b716ac67a3e6e5447e2acab4063`.
+
+The logical universe is reconstructed from the exact logical `N` parent. It
+binds every nonzero fusion space with the ordered basis `1..N_ab^c`, every
+source and target path, the associator direction, strict-unit rule, duality and
+rigidity convention, full product-`GL` gauge action, label order, and every
+exact `spec@v3` scalar. The dense encoding states every admissible entry. The
+compact encoding may omit only strict-unit entries, and must state every
+non-unit entry including exact zeros; therefore neither encoding converts a
+missing scientific coordinate into zero. Both decode to the same complete
+logical function.
+
+A fusion proposition first replays and binds the exact positive `N` validity
+proposition. It then sends a delimiter-free canonical transport through the
+ordinary matrix checker and a separately implemented exact matrix checker.
+The latter independently rebuilds strict-unit closure, every full associator
+block, rigidity bubble, and multiplicity-contracted pentagon. A disagreement
+is an implementation failure, not a selectable verdict. Controls cover dense
+and compact encodings, physical reordering, a rank-one empty independent
+coordinate universe, an indexed non-rational `Z3` cocycle, a nontrivial
+vertex-basis coboundary, complete invalid data, malformed roots and coordinates,
+and the independently constructed `Rep(A4)` parent with
+`N^{3,3}_3=2`.
+
+This slice intentionally stops before semantic subject minting. The scalar
+lane still needs a content-bound successor equivalence component; the genuine-
+multiplicity lane still needs general `equivalence@v2`. Consequently the
+component overlay binds parser, primary-decoding, and local-proposition roles
+only and refuses to resolve an F-scoped subject/parent component. `R`,
+refinements, legacy dispositions, runtime attestation, claim-runtime wiring,
+admission, migration, writers, and human immutable release remain open. No
+outcome here has product or genesis authority.
 
 ## Rejected alternatives
 

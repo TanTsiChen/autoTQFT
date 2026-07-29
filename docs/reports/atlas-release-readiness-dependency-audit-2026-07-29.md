@@ -93,6 +93,26 @@ refinements. Cross-language replay, real locators/evidence paths, legacy item
 dispositions, runtime attestation, and human release remain blockers. No
 admission, migration, writer, or product authority was added.
 
+The next proposal-only increment now covers the complete local-validity `F`
+boundary for both scalar and genuine-multiplicity presentations. Dense blobs
+state every admissible matrix entry; compact blobs omit only mechanically
+reconstructed strict-unit entries and still state every non-unit entry,
+including exact zeros. Both decode against the exact logical `N` parent to one
+complete matrix function with explicit fusion-space bases, path orders,
+associator direction, rigidity and gauge conventions, and indexed algebraic
+values. An exact positive `N` proposition is mandatory before the ordinary
+matrix checker and a separately implemented exact matrix replay may issue the
+local F proposition. Rank-one, exact non-rational `Z3`, gauge-coboundary, and
+genuine-multiplicity `Rep(A4)` controls pass.
+
+This increment also records a scientifically necessary stop: local F validity
+does not mint a semantic fusion-category identity. Scalar identity waits for a
+content-bound exact-equivalence component, and genuine multiplicity waits for
+general `equivalence@v2`. The F component overlay therefore binds parser,
+primary-artifact, and proposition callables but deliberately leaves the
+subject/parent role unresolved. `R`, refinements, claim-runtime adapters,
+release evidence, and product authority remain open.
+
 ## Dependency order
 
 1. **Accepted primary-data design.** Implement the prospectively accepted ADR
@@ -103,7 +123,8 @@ admission, migration, writer, or product authority was added.
 2. **Vertical core slices.** Implement common blob/logical-
    presentation/subject primitives and then complete content-bound slices in
    order: `N` artifact plus based-ring proposition and identity, `F` plus
-   fusion proposition and identity, `R` plus braided proposition and identity,
+   fusion proposition and claim-required identity, `R` plus braided
+   proposition and identity,
    followed by refinement and compatible-unitarity child slices. Locator,
    parser, replay, subject/parent, and additional-artifact components close
    within those slices rather than preceding their mathematical propositions.

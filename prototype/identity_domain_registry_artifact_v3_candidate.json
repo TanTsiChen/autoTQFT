@@ -1,0 +1,72 @@
+{
+  "schema": "identity-domain-artifact-successor-registry@v2",
+  "registry_version": "autotqft-identity-domains@atlas-artifact-candidate-2-f",
+  "activation": "proposal-only",
+  "authority": "identity_resolution_only_no_verdict_no_writer",
+  "product_authority": false,
+  "profile_set": "autotqft-stage-i-atlas-artifact-layer-identities@v3-candidate",
+  "base_registry": {
+    "schema": "identity-domain-artifact-successor-registry@v1",
+    "registry_version": "autotqft-identity-domains@atlas-artifact-candidate-1",
+    "semantic_sha256": "7e104d072ffd48c981378c52d25bd133c504b22ad19b6dd4b78288930af7a496"
+  },
+  "additional_entries": [
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.logical-presentation.f@complete-associator-matrices-v1",
+      "equivalence_ruleset": "exact-parent-bound-ordered-associator-presentation-equality@v1",
+      "identity_profile": "complete-f-logical-coordinate-presentation@v1",
+      "namespace": "LP",
+      "object_kind": "atlas_logical_coordinate_presentation",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.artifact-blob.f@canonical-encoding-bytes-v1",
+      "equivalence_ruleset": "exact-canonical-blob-bytes-and-encoding-equality@v1",
+      "identity_profile": "f-coordinate-physical-blob-body@v1",
+      "namespace": "PB",
+      "object_kind": "atlas_physical_artifact_blob",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.validity-proposition.f@fusion-category-v1",
+      "equivalence_ruleset": "exact-parent-bound-f-presentation-validity-proof-body-equality@v1",
+      "identity_profile": "f-fusion-category-validity-proposition-body@v1",
+      "namespace": "VP",
+      "object_kind": "atlas_profile_validity_proposition",
+      "value_language": "autotqft-exact-json-values@v1"
+    }
+  ],
+  "compatibility_dispositions": [
+    {
+      "legacy_profile": {
+        "object_kind": "atlas_primary_artifact",
+        "identity_profile": "complete-f-primary-artifact-body@v1",
+        "equivalence_ruleset": "exact-presentation-and-closure-equality@v1",
+        "canonicalizer": "autotqft-exact-json@v1"
+      },
+      "successor_profile": {
+        "object_kind": "atlas_logical_coordinate_presentation",
+        "identity_profile": "complete-f-logical-coordinate-presentation@v1",
+        "equivalence_ruleset": "exact-parent-bound-ordered-associator-presentation-equality@v1",
+        "canonicalizer": "autotqft-exact-json@v1"
+      },
+      "status": "compatibility_only_pending_item_accounted_migration",
+      "semantics": "legacy_artifact_subject_binding_must_not_be_reinterpreted_as_validated_semantic_subject"
+    }
+  ],
+  "open_requirements": [
+    "content_bound_f_equivalence_component",
+    "general_matrix_equivalence_v2",
+    "independent_cross_language_registry_replay",
+    "item_accounted_legacy_f_artifact_disposition",
+    "item_accounted_legacy_n_artifact_disposition",
+    "released_content_bound_registry_manifest",
+    "successor_r_and_refinement_identity_profiles"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "atlas-subject-artifact-successor-registry@v3-candidate",
+  "registry_version": "autotqft-atlas-subject-artifacts@proposal-12-candidate-2-f",
+  "activation": "proposal-only",
+  "authority": "subject_artifact_contract_only_no_verdict_no_writer",
+  "product_authority": false,
+  "base_registry": {
+    "schema": "atlas-subject-artifact-successor-registry@v2-candidate",
+    "registry_version": "autotqft-atlas-subject-artifacts@proposal-11-candidate-1",
+    "semantic_sha256": "6bd4085e823003397076e7c5192df40666227472125829601851176c77389346"
+  },
+  "identity_domain_registry": {
+    "schema": "identity-domain-artifact-successor-registry@v2",
+    "registry_version": "autotqft-identity-domains@atlas-artifact-candidate-2-f",
+    "semantic_sha256": "6fde6635d4136e57d1dbe8997c89589c359fb3e6537b09cd679d115049985ec5"
+  },
+  "additional_replacement_bindings": [
+    {
+      "id": "f_coordinates",
+      "artifact_class": "coordinate",
+      "subject_kind": "fusion_parent",
+      "data_layers": ["associator_f"],
+      "parent_artifact_roles": [
+        {
+          "role": "n_parent",
+          "artifact_profile": "n_coordinates",
+          "subject_relation_profile": "exact-logical-parent-and-proved-based-ring-parent@v1"
+        }
+      ],
+      "physical_blob_identity_profile": {
+        "object_kind": "atlas_physical_artifact_blob",
+        "identity_profile": "f-coordinate-physical-blob-body@v1",
+        "equivalence_ruleset": "exact-canonical-blob-bytes-and-encoding-equality@v1"
+      },
+      "logical_presentation_identity_profile": {
+        "object_kind": "atlas_logical_coordinate_presentation",
+        "identity_profile": "complete-f-logical-coordinate-presentation@v1",
+        "equivalence_ruleset": "exact-parent-bound-ordered-associator-presentation-equality@v1"
+      },
+      "validity_proposition_identity_profile": {
+        "object_kind": "atlas_profile_validity_proposition",
+        "identity_profile": "f-fusion-category-validity-proposition-body@v1",
+        "equivalence_ruleset": "exact-parent-bound-f-presentation-validity-proof-body-equality@v1"
+      },
+      "semantic_subject_resolution": [
+        {
+          "applicability": "multiplicity-free-scalar-presentation",
+          "status": "pending_content_bound_equivalence_component",
+          "identity_profile": {
+            "object_kind": "categorical_spine",
+            "identity_profile": "spine-canonical-key@v3",
+            "equivalence_ruleset": "equivalence@v1"
+          }
+        },
+        {
+          "applicability": "genuine-multiplicity-matrix-presentation",
+          "status": "unresolved_general_equivalence_v2",
+          "identity_profile": null
+        }
+      ],
+      "encoding_profiles": [
+        "complete-nonunit-plus-strict-unit-reconstruction@v1",
+        "dense-all-admissible-associator-entries@v1"
+      ],
+      "logical_universe_profile": "complete-parent-derived-associator-matrix-entry-function@v1",
+      "indexing_profile": "multiplicity@v2",
+      "fusion_space_basis_profile": "positive-integer-indices-1-through-N_ab_c@v1",
+      "source_path_order": "e-label-then-alpha-then-beta@v1",
+      "target_path_order": "f-label-then-gamma-then-delta@v1",
+      "associator_direction": "alpha_abc_d:left-associated-to-right-associated@v1",
+      "unit_reconstruction": "strict-skeletal-leftmost-unit-precedence-a-b-c@v1",
+      "duality_rigidity_convention": "simple-unit-pairing-and-nonzero-F-bubble@v1",
+      "gauge_action": "F_target=U_left*F_source*inverse(U_right)@v1",
+      "value_language": "spec@v3-indexed-exact-algebraic-number@v1",
+      "coordinate_order": "a-b-c-d-row-e-alpha-beta-column-f-gamma-delta@v1",
+      "artifact_subject_binding_profile": "local-validity-precedes-claim-required-equivalence@v1",
+      "validity_profile": "ordinary-plus-separately-implemented-exact-matrix-fusion-profile@v1",
+      "legacy_profile": {
+        "object_kind": "atlas_primary_artifact",
+        "identity_profile": "complete-f-primary-artifact-body@v1",
+        "equivalence_ruleset": "exact-presentation-and-closure-equality@v1"
+      },
+      "legacy_status": "compatibility_only_pending_item_accounted_migration"
+    }
+  ],
+  "open_requirements": [
+    "content_bound_component_registry",
+    "content_bound_scalar_f_equivalence_component",
+    "general_matrix_equivalence_v2",
+    "item_accounted_legacy_f_artifact_disposition",
+    "item_accounted_legacy_n_artifact_disposition",
+    "released_manifest_and_runtime_attestation",
+    "successor_r_and_refinement_bindings"
+  ]
+}

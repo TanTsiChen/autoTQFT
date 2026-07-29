@@ -1,7 +1,8 @@
 # 0026 — Same-child UMTC profile join
 
-**Status:** accepted scientific-design decision, 2026-07-28; profile-registry,
-schema, checker-artifact, migration, and product release remain deferred
+**Status:** accepted scientific-design decision, 2026-07-28; proposal profile
+registry and claim-record same-child/polarity enforcement implemented;
+released checker artifacts, migration, and product release remain deferred
 
 **Builds on:**
 [ADR 0017](0017-categorical-profile-separation-and-restart-semantics.md),
@@ -146,8 +147,16 @@ Before release, tests must include:
 - Current historical `UMTC` rows remain
   `LEGACY_UMTC_CLAIM_REQUIRES_REVERIFICATION` until both exact parent claims and
   the same-child join are regenerated.
-- The planning registry is not modified by acceptance alone. MC-3 must first
-  freeze the Stage-I core predicate vocabulary; the successor registry and
-  ruleset can then add this join without changing historical rulesets.
+- Acceptance alone did not modify the historical planning registry. After the
+  MC-3 vocabulary freeze, the separately versioned successor proposal registry
+  added this join without changing historical rulesets.
+- The successor proposal registry and claim-record mechanism now implement the
+  join. A positive assertion requires the complete registered parent set and
+  proves every parent true. A negative assertion requires a nonempty subset of
+  registered parents, proves every supplied parent false, and checks every one
+  against the same exact child. This permits either exact refuted conjunct (or
+  both) to prove the conjunction false without treating a true, missing, or
+  unresolved branch as a refutation. These caller-supplied proposal callbacks
+  have no admission or product authority.
 - No current object acquires a UMTC claim through this ADR, and no product or
   migration authority is activated.

@@ -1,0 +1,379 @@
+{
+  "schema": "atlas-edge-profile-registry@v1",
+  "registry_version": "autotqft-atlas-edge-profiles@proposal-3",
+  "activation": "proposal-only",
+  "authority": "edge_semantics_only_no_verdict_no_writer",
+  "product_authority": false,
+  "atlas_profile_registry": {
+    "schema": "atlas-profile-registry@v1",
+    "registry_version": "autotqft-atlas-profiles@proposal-3",
+    "semantic_sha256": "0601662b4053d61a2ab2da71275ad9761e4f149119445f6200ac9be2f358fb9d"
+  },
+  "identity_domain_registry": {
+    "schema": "identity-domain-successor-registry@v1",
+    "registry_version": "autotqft-identity-domains@atlas-proposal-9",
+    "semantic_sha256": "1b1667102d0f97eb568269c370baae6414c302529cb7278d070da576ef6847d7"
+  },
+  "endpoint_profiles": [
+    {
+      "id": "balanced_child",
+      "subject_kind": "balanced_child",
+      "identity_profile": {
+        "object_kind": "categorical_refinement_child",
+        "identity_profile": "balanced-refinement-child-key@v1",
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2-parent-stabilizer@v1"
+      }
+    },
+    {
+      "id": "braided_parent",
+      "subject_kind": "braided_parent",
+      "identity_profile": {
+        "object_kind": "categorical_spine",
+        "identity_profile": "spine-canonical-key@v3",
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2"
+      }
+    },
+    {
+      "id": "construction_presentation",
+      "subject_kind": "construction_presentation",
+      "identity_profile": {
+        "object_kind": "construction_presentation",
+        "identity_profile": "construction-presentation-key@v1",
+        "equivalence_ruleset": "exact-construction-parameters-and-conventions@v1"
+      }
+    },
+    {
+      "id": "external_source_record",
+      "subject_kind": "external_source_record",
+      "identity_profile": {
+        "object_kind": "external_source_record",
+        "identity_profile": "external-source-record-key@v1",
+        "equivalence_ruleset": "exact-source-and-captured-record-envelope-equality@v1"
+      }
+    },
+    {
+      "id": "fusion_parent",
+      "subject_kind": "fusion_parent",
+      "identity_profile": {
+        "object_kind": "categorical_spine",
+        "identity_profile": "spine-canonical-key@v3",
+        "equivalence_ruleset": "equivalence@v1"
+      }
+    },
+    {
+      "id": "pivotal_child",
+      "subject_kind": "pivotal_child",
+      "identity_profile": {
+        "object_kind": "categorical_refinement_child",
+        "identity_profile": "pivotal-refinement-child-key@v1",
+        "equivalence_ruleset": "equivalence@v1-parent-stabilizer@v1"
+      }
+    },
+    {
+      "id": "ribbon_child",
+      "subject_kind": "ribbon_child",
+      "identity_profile": {
+        "object_kind": "ribbon_refinement_child",
+        "identity_profile": "ribbon-refinement-child-key@v2",
+        "equivalence_ruleset": "restricted-balanced-and-induced-spherical-child-equivalence@v2"
+      }
+    },
+    {
+      "id": "spherical_child",
+      "subject_kind": "spherical_child",
+      "identity_profile": {
+        "object_kind": "spherical_refinement_child",
+        "identity_profile": "spherical-refinement-child-key@v1",
+        "equivalence_ruleset": "restricted-pivotal-child-equivalence@v1"
+      }
+    }
+  ],
+  "edge_profiles": [
+    {
+      "id": "braided_deligne_product_equivalence@v1",
+      "facet": "categorical_relation",
+      "key_roles": [
+        {
+          "role": "factor",
+          "minimum": 2,
+          "maximum": null,
+          "endpoint_profiles": ["braided_parent"],
+          "canonicalization": "canonical_multiset",
+          "distinct_endpoints": false
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "product",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["braided_parent"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": [
+        "factor_permutation_same_logical_key",
+        "repeated_factor_multiplicity_preserved"
+      ],
+      "query_projections": ["factor_of@derived-from-edge-v1"],
+      "authority_scope": "product_categorical_relation",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_braided_product_coordinates_embeddings_and_equivalence@v1"
+    },
+    {
+      "id": "braided_reverse_operation@v1",
+      "facet": "categorical_relation",
+      "key_roles": [
+        {
+          "role": "input",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["braided_parent"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "output",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["braided_parent"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": ["second_application_exact_involution_replay_required"],
+      "query_projections": ["reverse_of@derived-symmetric-query-v1"],
+      "authority_scope": "product_categorical_relation",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_f_r_reverse_transformation_general_verification_and_identity_resolution@v1"
+    },
+    {
+      "id": "external_record_exact_category_mapping@v1",
+      "facet": "validation_annex",
+      "key_roles": [
+        {
+          "role": "external_record",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["external_source_record"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "category_output",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["balanced_child", "braided_parent", "fusion_parent", "pivotal_child", "ribbon_child", "spherical_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": [],
+      "query_projections": [],
+      "authority_scope": "validation_annex_only",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "authenticated_source_complete_reconstruction_general_verification_and_exact_equivalence@v1"
+    },
+    {
+      "id": "external_record_invariant_agreement@v1",
+      "facet": "validation_annex",
+      "key_roles": [
+        {
+          "role": "category_candidate",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["balanced_child", "braided_parent", "fusion_parent", "pivotal_child", "ribbon_child", "spherical_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        },
+        {
+          "role": "external_record",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["external_source_record"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "result_roles": [],
+      "equivalence_scope_policy": "comparison_conventions_only_no_category_equivalence",
+      "result_payload_profile": "complete_exact_or_numerical_invariant_agreement@v1",
+      "direction": "directed",
+      "operation_laws": [],
+      "query_projections": [],
+      "authority_scope": "validation_annex_only",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "named_invariant_complete_values_conventions_and_comparison_replay@v1"
+    },
+    {
+      "id": "internal_category_construction@v1",
+      "facet": "construction_lineage",
+      "key_roles": [
+        {
+          "role": "construction_presentation",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["construction_presentation"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "category_output",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["balanced_child", "braided_parent", "fusion_parent", "pivotal_child", "ribbon_child", "spherical_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": [],
+      "query_projections": [],
+      "authority_scope": "product_construction_lineage",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_target_coordinates_general_verification_and_identity_resolution@v1"
+    },
+    {
+      "id": "monoidal_deligne_product_equivalence@v1",
+      "facet": "categorical_relation",
+      "key_roles": [
+        {
+          "role": "factor",
+          "minimum": 2,
+          "maximum": null,
+          "endpoint_profiles": ["fusion_parent"],
+          "canonicalization": "canonical_multiset",
+          "distinct_endpoints": false
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "product",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["fusion_parent"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": [
+        "factor_permutation_same_logical_key",
+        "repeated_factor_multiplicity_preserved"
+      ],
+      "query_projections": ["factor_of@derived-from-edge-v1"],
+      "authority_scope": "product_categorical_relation",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_monoidal_product_coordinates_embeddings_and_equivalence@v1"
+    },
+    {
+      "id": "ribbon_deligne_product_equivalence@v1",
+      "facet": "categorical_relation",
+      "key_roles": [
+        {
+          "role": "factor",
+          "minimum": 2,
+          "maximum": null,
+          "endpoint_profiles": ["ribbon_child"],
+          "canonicalization": "canonical_multiset",
+          "distinct_endpoints": false
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "product",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["ribbon_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": [
+        "factor_permutation_same_logical_key",
+        "repeated_factor_multiplicity_preserved"
+      ],
+      "query_projections": ["factor_of@derived-from-edge-v1"],
+      "authority_scope": "product_categorical_relation",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_ribbon_product_coordinates_embeddings_refinements_and_equivalence@v1"
+    },
+    {
+      "id": "ribbon_reverse_operation@v1",
+      "facet": "categorical_relation",
+      "key_roles": [
+        {
+          "role": "input",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["ribbon_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "result_roles": [
+        {
+          "role": "output",
+          "minimum": 1,
+          "maximum": 1,
+          "endpoint_profiles": ["ribbon_child"],
+          "canonicalization": "single_exact_endpoint",
+          "distinct_endpoints": true
+        }
+      ],
+      "equivalence_scope_policy": "must_equal_single_result_endpoint_equivalence_ruleset",
+      "result_payload_profile": "empty_exact_object@v1",
+      "direction": "directed",
+      "operation_laws": ["second_application_exact_involution_replay_required"],
+      "query_projections": ["reverse_of@derived-symmetric-query-v1"],
+      "authority_scope": "product_categorical_relation",
+      "conflict_profile": "same_key_unequal_exact_result_conflict@v1",
+      "evidence_policy": "complete_exact_f_r_twist_refinement_reverse_transformation_general_verification_and_identity_resolution@v1"
+    }
+  ],
+  "global_semantics": {
+    "admitted_edges_are_positive_only": true,
+    "absence_is_unknown": true,
+    "exact_equivalence_resolves_identity_not_relation": true,
+    "failed_rejected_timeout_or_unresolved_is_assessment_or_attempt": true,
+    "historical_generic_edges_gain_authority": false,
+    "unregistered_inference_allowed": false,
+    "external_mapping_can_mint_product_origin_or_missing_source_fields": false,
+    "capability_implies_relation_completeness": false,
+    "claim_record_is_edge_record_identity": true,
+    "multiple_equal_proofs_are_retained": true
+  },
+  "open_requirements": [
+    "content_bound_profile_specific_edge_witness_validators",
+    "released_global_edge_catalog_conflict_assembly_and_writer",
+    "independent_a1_complete_n_f_r_construction_edge_replay",
+    "independent_deligne_product_coordinate_and_equivalence_replay",
+    "independent_reverse_transformation_and_involution_replay",
+    "lossless_historical_edge_occurrence_migration",
+    "released_edge_profile_registry_and_claim_adapters",
+    "zero_source_to_product_leakage_validation"
+  ]
+}

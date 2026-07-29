@@ -14,9 +14,14 @@
     "subject_artifact_registry",
     "identity_profile_bindings",
     "proposition_sections",
+    "profile_requirement_policy_profile",
     "value_relation_profiles",
     "assessment_outcomes",
     "attempt_outcomes",
+    "primary_artifact_policy_profile",
+    "claim_state_policy_profile",
+    "post_admission_gate_policy_profile",
+    "assembly_policy_profile",
     "evidence_reference_profile",
     "open_requirements"
   ],
@@ -68,23 +73,45 @@
     },
     "identity_profile_bindings": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 28,
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/identityProfileBinding"}
     },
     "proposition_sections": {
       "type": "array",
-      "minItems": 3,
+      "minItems": 4,
       "uniqueItems": true,
       "items": {
         "type": "object",
         "required": ["id", "value_profile_resolution", "value_relation_profile"],
         "additionalProperties": false,
         "properties": {
-          "id": {"enum": ["categorical_profiles", "core_data", "core_predicates"]},
+          "id": {"enum": ["categorical_profiles", "core_data", "core_predicates", "edge_propositions"]},
           "value_profile_resolution": {"enum": ["fixed_proved_boolean", "atlas_entry"]},
           "value_relation_profile": {"const": "exclusive_exact_value@v1"}
         }
+      }
+    },
+    "profile_requirement_policy_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "non_conjunction_requires_all_registered_parents_proved_true",
+        "proved_true_conjunction_requires_all_registered_conjuncts_proved_true",
+        "proved_false_conjunction_requires_nonempty_registered_subset_all_proved_false",
+        "missing_unresolved_or_operational_branch_refutes_conjunction",
+        "proposal_callback_validation",
+        "released_content_bound_validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-claim-profile-requirement-policy@v1"},
+        "non_conjunction_requires_all_registered_parents_proved_true": {"const": true},
+        "proved_true_conjunction_requires_all_registered_conjuncts_proved_true": {"const": true},
+        "proved_false_conjunction_requires_nonempty_registered_subset_all_proved_false": {"const": true},
+        "missing_unresolved_or_operational_branch_refutes_conjunction": {"const": false},
+        "proposal_callback_validation": {"const": true},
+        "released_content_bound_validation": {"const": false}
       }
     },
     "value_relation_profiles": {
@@ -126,6 +153,188 @@
         ]
       }
     },
+    "primary_artifact_policy_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "value_scoped_effective_role_coverage",
+        "minimum_one_validated_instance_per_applicable_role",
+        "unbounded_distinct_instances_retained_and_validated",
+        "exact_duplicate_reference_rejection",
+        "same_subject_or_direct_parent_binding",
+        "connected_additional_artifact_validation",
+        "absence_of_positive_witness_is_nonterminal",
+        "proposal_callback_validation",
+        "released_content_bound_validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-claim-primary-artifact-policy@v1"},
+        "value_scoped_effective_role_coverage": {"const": true},
+        "minimum_one_validated_instance_per_applicable_role": {"const": true},
+        "unbounded_distinct_instances_retained_and_validated": {"const": true},
+        "exact_duplicate_reference_rejection": {"const": true},
+        "same_subject_or_direct_parent_binding": {"const": true},
+        "connected_additional_artifact_validation": {"const": true},
+        "absence_of_positive_witness_is_nonterminal": {"const": true},
+        "proposal_callback_validation": {"const": true},
+        "released_content_bound_validation": {"const": false}
+      }
+    },
+    "claim_state_policy_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "admission_receipt_required_for_validity_baseline",
+        "admission_manifest_closed_under_claim_dependencies",
+        "admission_manifest_lineage_is_monotone",
+        "dependency_impact_recomputed_against_exact_admission_manifest",
+        "direct_validity_states",
+        "lifecycle_states",
+        "lifecycle_retraction_changes_scientific_validity",
+        "no_event_without_admission_establishes_validity",
+        "nominal_supersession_changes_scientific_validity",
+        "operational_outcome_alone_invalidates_claim",
+        "proposal_callback_validation",
+        "released_content_bound_validation",
+        "sibling_heads_and_noop_transitions_rejected"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-claim-state-policy@v1"},
+        "admission_receipt_required_for_validity_baseline": {"const": true},
+        "admission_manifest_closed_under_claim_dependencies": {"const": true},
+        "admission_manifest_lineage_is_monotone": {"const": true},
+        "dependency_impact_recomputed_against_exact_admission_manifest": {"const": true},
+        "direct_validity_states": {
+          "const": ["INVALIDATED", "UNDER_REVIEW", "VALID"]
+        },
+        "lifecycle_states": {"const": ["ACTIVE", "RETRACTED"]},
+        "lifecycle_retraction_changes_scientific_validity": {"const": false},
+        "no_event_without_admission_establishes_validity": {"const": false},
+        "nominal_supersession_changes_scientific_validity": {"const": false},
+        "operational_outcome_alone_invalidates_claim": {"const": false},
+        "proposal_callback_validation": {"const": true},
+        "released_content_bound_validation": {"const": false},
+        "sibling_heads_and_noop_transitions_rejected": {"const": true}
+      }
+    },
+    "post_admission_gate_policy_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "expected_run_compares_root_and_logical_closure",
+        "expected_run_requires_independent_manifest_replay",
+        "missing_availability_event_state",
+        "availability_states",
+        "availability_changes_scientific_validity",
+        "availability_positive_event_requires_complete_resource_closure",
+        "availability_fold_covers_all_admitted_claim_history",
+        "missing_policy_coverage_event_state",
+        "policy_coverage_states",
+        "policy_coverage_changes_scientific_validity",
+        "current_policy_manifest_partitions_complete_in_scope_claim_keys",
+        "all_active_effective_valid_records_require_policy_coverage_and_retention",
+        "missing_or_failed_gate_never_refutes_scientific_claim",
+        "only_exact_positive_current_events_pass_release",
+        "sibling_heads_and_noop_transitions_rejected",
+        "proposal_callback_validation",
+        "released_content_bound_validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-post-admission-gate-policy@v1"},
+        "expected_run_compares_root_and_logical_closure": {"const": true},
+        "expected_run_requires_independent_manifest_replay": {"const": true},
+        "missing_availability_event_state": {"const": "NOT_ESTABLISHED"},
+        "availability_states": {
+          "const": ["AVAILABLE", "UNDER_REVIEW", "UNAVAILABLE"]
+        },
+        "availability_changes_scientific_validity": {"const": false},
+        "availability_positive_event_requires_complete_resource_closure": {
+          "const": true
+        },
+        "availability_fold_covers_all_admitted_claim_history": {"const": true},
+        "missing_policy_coverage_event_state": {"const": "NOT_ESTABLISHED"},
+        "policy_coverage_states": {
+          "const": ["COVERED", "NOT_COVERED", "UNDER_REVIEW"]
+        },
+        "policy_coverage_changes_scientific_validity": {"const": false},
+        "current_policy_manifest_partitions_complete_in_scope_claim_keys": {
+          "const": true
+        },
+        "all_active_effective_valid_records_require_policy_coverage_and_retention": {
+          "const": true
+        },
+        "missing_or_failed_gate_never_refutes_scientific_claim": {"const": true},
+        "only_exact_positive_current_events_pass_release": {"const": true},
+        "sibling_heads_and_noop_transitions_rejected": {"const": true},
+        "proposal_callback_validation": {"const": true},
+        "released_content_bound_validation": {"const": false}
+      }
+    },
+    "assembly_policy_profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "current_records_require_active_effective_validity",
+        "current_records_are_exact_policy_fold_rows",
+        "equal_current_values_retain_all_records",
+        "unequal_current_values_form_typed_conflict_groups",
+        "source_priority_or_last_writer_resolution",
+        "conflicted_spines_are_not_assembled",
+        "assembled_revision_binds_exact_spine",
+        "assembled_revision_binds_normalized_edge_history_head",
+        "assembled_revision_binds_state_availability_and_policy_folds",
+        "assembled_revision_retains_complete_current_claim_records",
+        "assembled_revision_retains_complete_primary_artifact_union",
+        "assembled_revision_retains_complete_in_scope_assessments_and_attempts",
+        "assembled_revision_retains_exact_supersedes_revisions",
+        "expected_receipts_cover_all_in_scope_historical_claims",
+        "all_admitted_and_operational_claim_keys_require_policy_scope_membership",
+        "policy_current_claims_equal_complete_active_effective_valid_state_set",
+        "release_scope_is_independently_replayed",
+        "guarded_writer_requires_exact_scope_bijection",
+        "guarded_writer_requires_one_active_revision_per_spine",
+        "edge_claim_conflicts_fold_across_the_complete_selected_run",
+        "edge_catalog_scope_closes_only_the_selected_run_not_the_relation_universe",
+        "edge_catalog_writer_requires_one_global_active_revision",
+        "external_annex_edges_never_enter_the_product_projection",
+        "proposal_writer_mutates_product",
+        "proposal_callback_validation",
+        "released_content_bound_validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-assembly-policy@v1"},
+        "current_records_require_active_effective_validity": {"const": true},
+        "current_records_are_exact_policy_fold_rows": {"const": true},
+        "equal_current_values_retain_all_records": {"const": true},
+        "unequal_current_values_form_typed_conflict_groups": {"const": true},
+        "source_priority_or_last_writer_resolution": {"const": false},
+        "conflicted_spines_are_not_assembled": {"const": true},
+        "assembled_revision_binds_exact_spine": {"const": true},
+        "assembled_revision_binds_normalized_edge_history_head": {"const": true},
+        "assembled_revision_binds_state_availability_and_policy_folds": {"const": true},
+        "assembled_revision_retains_complete_current_claim_records": {"const": true},
+        "assembled_revision_retains_complete_primary_artifact_union": {"const": true},
+        "assembled_revision_retains_complete_in_scope_assessments_and_attempts": {"const": true},
+        "assembled_revision_retains_exact_supersedes_revisions": {"const": true},
+        "expected_receipts_cover_all_in_scope_historical_claims": {"const": true},
+        "all_admitted_and_operational_claim_keys_require_policy_scope_membership": {"const": true},
+        "policy_current_claims_equal_complete_active_effective_valid_state_set": {"const": true},
+        "release_scope_is_independently_replayed": {"const": true},
+        "guarded_writer_requires_exact_scope_bijection": {"const": true},
+        "guarded_writer_requires_one_active_revision_per_spine": {"const": true},
+        "edge_claim_conflicts_fold_across_the_complete_selected_run": {"const": true},
+        "edge_catalog_scope_closes_only_the_selected_run_not_the_relation_universe": {"const": true},
+        "edge_catalog_writer_requires_one_global_active_revision": {"const": true},
+        "external_annex_edges_never_enter_the_product_projection": {"const": true},
+        "proposal_writer_mutates_product": {"const": false},
+        "proposal_callback_validation": {"const": true},
+        "released_content_bound_validation": {"const": false}
+      }
+    },
     "evidence_reference_profile": {
       "type": "object",
       "required": [
@@ -138,7 +347,12 @@
         "replay_asserts_full_claim_key_and_value",
         "replay_binds_complete_semantic_premise_projection",
         "replay_does_not_duplicate_premise_evidence_histories",
-        "one_intended_assurance_bundle_reference_per_record",
+        "one_exact_assurance_bundle_reference_per_record",
+        "assurance_bundle_binds_exact_record_assertion_target",
+        "one_complete_proof_artifact_reference_per_assurance_bundle",
+        "assurance_bundle_complete_evidence_replay_bijection",
+        "assurance_bundle_complete_support_item_accounting",
+        "independent_proof_paths_remain_independent_records",
         "released_assurance_bundle_validation"
       ],
       "additionalProperties": false,
@@ -152,13 +366,18 @@
         "replay_asserts_full_claim_key_and_value": {"const": true},
         "replay_binds_complete_semantic_premise_projection": {"const": true},
         "replay_does_not_duplicate_premise_evidence_histories": {"const": true},
-        "one_intended_assurance_bundle_reference_per_record": {"const": true},
+        "one_exact_assurance_bundle_reference_per_record": {"const": true},
+        "assurance_bundle_binds_exact_record_assertion_target": {"const": true},
+        "one_complete_proof_artifact_reference_per_assurance_bundle": {"const": true},
+        "assurance_bundle_complete_evidence_replay_bijection": {"const": true},
+        "assurance_bundle_complete_support_item_accounting": {"const": true},
+        "independent_proof_paths_remain_independent_records": {"const": true},
         "released_assurance_bundle_validation": {"const": false}
       }
     },
     "open_requirements": {
       "type": "array",
-      "minItems": 15,
+      "minItems": 17,
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/id"}
     }

@@ -1,14 +1,41 @@
 # 0030 — Legacy migration, public query, and the genesis validation sandwich
 
-**Status:** accepted scientific-design decision, 2026-07-28; schemas,
-campaigns, migration dispositions, public views, and product activation remain
-deferred
+**Status:** accepted scientific-design decision, 2026-07-28; proposal-only
+occurrence-disposition, four-view, and explicit-domain count mechanisms
+implemented 2026-07-29; real-root migration, released content-bound
+validators, campaigns, citable views, and product activation remain deferred
 
 **Successor clarification:**
 [ADR 0031](0031-native-profile-external-record-reproduction-and-union-closure.md)
 fixes the final-union terminal proposition by separating native-profile record
 reproduction from exact category mapping; the three-campaign order below is
 unchanged.
+
+**Implementation annotation (2026-07-29):**
+`prototype/atlas_migration_views.py`, its proposal schema/test, and the
+content-bound proposal policy registry reuse the ADR 0023 MUM/MUI inventory
+rather than creating a second legacy census. The registry freezes the admitted
+occurrence classifiers, separate disposition vocabularies, view routing,
+record/scope profiles, and explicit-domain count semantics, so a caller cannot
+substitute a private meaning under an arbitrary runtime profile name. Each MUI is
+independently classified as one identity or semantic occurrence, receives one
+immutable evidence-bound disposition, and enters one zero-omission manifest;
+the two disposition vocabularies cannot authorize one another. Current,
+regenerated, reminted, and annex dispositions require an exact successor
+reference, but that link expressly grants no current-claim or product
+authority. A separate independently replayed query scope classifies current
+records, assessments, and annex records, while semantic migration occurrences
+are projected mechanically into history, nonterminal, or annex views. The
+current view is populated only from the independent current-record scope.
+Snapshot-bound counts require a complete explicit finite subject domain and
+keep proved true, proved false, unknown, and conflict disjoint; proved false
+requires admitted exact support and an item without current support can only be
+unknown. Adversarial synthetic controls pass. The policy registry binds
+semantics, not the proposal callback implementations: released content-bound
+classification, disposition, public-scope, domain-membership, claim-state, and
+support validators remain required. This is a proposal mechanism, not the
+required real-root disposition campaign, released query implementation, or
+genesis evidence.
 
 **Builds on:**
 [ADR 0010](0010-db-answer-key-closed-loop-and-tower-frontier.md),

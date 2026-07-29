@@ -32,13 +32,13 @@
     "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
     "subject_bindings": {
       "type": "array",
-      "minItems": 9,
+      "minItems": 10,
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/subjectBinding"}
     },
     "artifact_bindings": {
       "type": "array",
-      "minItems": 6,
+      "minItems": 7,
       "uniqueItems": true,
       "items": {"$ref": "#/$defs/artifactBinding"}
     },
@@ -50,11 +50,58 @@
     },
     "subject_default_artifacts": {
       "type": "array",
-      "minItems": 9,
+      "minItems": 10,
       "uniqueItems": true,
-      "items": {"$ref": "#/$defs/artifactPolicy"}
+      "items": {"$ref": "#/$defs/artifactDefaultPolicy"}
     },
-    "policy_semantics": {"type": "object"},
+    "policy_semantics": {
+      "type": "object",
+      "required": [
+        "additional_artifacts",
+        "canonical_duplicate_artifact_reference",
+        "categorical_profiles",
+        "coalescence",
+        "core_data",
+        "core_predicates",
+        "edge_propositions",
+        "distinct_artifact_instances",
+        "global_nonempty_primary_artifact_rule",
+        "positive_witness_absence",
+        "proof_bundle",
+        "required_role_instance_cardinality",
+        "required_role_instance_key",
+        "required_role_value_applicability",
+        "subject_remint_required_false",
+        "witness_parent_does_not_substitute_subject_coordinates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "additional_artifacts": {"type": "string", "minLength": 1},
+        "canonical_duplicate_artifact_reference": {
+          "type": "string", "minLength": 1
+        },
+        "categorical_profiles": {"type": "string", "minLength": 1},
+        "coalescence": {"type": "string", "minLength": 1},
+        "core_data": {"type": "string", "minLength": 1},
+        "core_predicates": {"type": "string", "minLength": 1},
+        "edge_propositions": {"type": "string", "minLength": 1},
+        "distinct_artifact_instances": {"type": "string", "minLength": 1},
+        "global_nonempty_primary_artifact_rule": {"const": false},
+        "positive_witness_absence": {"type": "string", "minLength": 1},
+        "proof_bundle": {"type": "string", "minLength": 1},
+        "required_role_instance_cardinality": {
+          "$ref": "#/$defs/requiredRoleCardinality"
+        },
+        "required_role_instance_key": {"type": "string", "minLength": 1},
+        "required_role_value_applicability": {
+          "type": "string", "minLength": 1
+        },
+        "subject_remint_required_false": {"type": "string", "minLength": 1},
+        "witness_parent_does_not_substitute_subject_coordinates": {
+          "const": true
+        }
+      }
+    },
     "open_requirements": {
       "type": "array",
       "minItems": 10,
@@ -150,7 +197,32 @@
         "subject_remint_required": {"type": "boolean"}
       }
     },
-    "artifactPolicy": {
+    "artifactRole": {
+      "type": "object",
+      "required": ["role", "artifact_profile", "value_applicability"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/id"},
+        "artifact_profile": {"$ref": "#/$defs/id"},
+        "value_applicability": {
+          "enum": [
+            "all_exact_values",
+            "proved_false_only",
+            "proved_true_only"
+          ]
+        }
+      }
+    },
+    "requiredRoleCardinality": {
+      "type": "object",
+      "required": ["minimum_validated_instances", "maximum_validated_instances"],
+      "additionalProperties": false,
+      "properties": {
+        "minimum_validated_instances": {"const": 1},
+        "maximum_validated_instances": {"type": "null"}
+      }
+    },
+    "artifactDefaultPolicy": {
       "type": "object",
       "required": ["id", "required_artifact_profiles"],
       "additionalProperties": false,
@@ -159,6 +231,25 @@
         "required_artifact_profiles": {
           "type": "array", "uniqueItems": true,
           "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "artifactPolicy": {
+      "type": "object",
+      "required": [
+        "id", "local_required_artifact_roles",
+        "effective_required_artifact_roles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "local_required_artifact_roles": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactRole"}
+        },
+        "effective_required_artifact_roles": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactRole"}
         }
       }
     }

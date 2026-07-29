@@ -1,6 +1,6 @@
 {
   "schema": "atlas-profile-registry@v1",
-  "registry_version": "autotqft-atlas-profiles@proposal-2",
+  "registry_version": "autotqft-atlas-profiles@proposal-3",
   "activation": "proposal-only",
   "authority": "profile_semantics_only_no_verdict_no_writer",
   "profile_set": "stage-i-modular-category-atlas@v1",
@@ -58,6 +58,10 @@
         "balanced_child",
         "spherical_child"
       ]
+    },
+    {
+      "id": "scientific_edge_key",
+      "parent_kinds": []
     },
     {
       "id": "spherical_child",
@@ -500,6 +504,14 @@
         }
       ],
       "value_profile": "exact-rational-mod-8-after-phase-identification@v1"
+    }
+  ],
+  "edge_propositions": [
+    {
+      "id": "registered_positive_scientific_edge",
+      "subject_kind": "scientific_edge_key",
+      "value_profile": "role-typed-positive-edge-result@v1",
+      "nonpositive_semantics": "failed_rejected_unresolved_or_absent_edges_are_not_negative_claims"
     }
   ]
 }

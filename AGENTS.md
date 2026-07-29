@@ -209,7 +209,11 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     equivalence and identity rules. Pseudo-unitarity, parent unitarizability,
     a shared lower parent, fingerprints, and historical or external labels do
     not establish the join. Failed witness search is nonterminal, and every
-    proved lower profile survives an unresolved or refuted conjunct. Owner:
+    proved lower profile survives an unresolved or refuted conjunct. A proved
+    positive conjunction requires every registered conjunct to be proved true;
+    a proved negative conjunction requires at least one same-subject conjunct
+    to be proved false. Missing, unresolved, or proved-true conjuncts cannot
+    serve as a negative premise. Owner:
     [ADR 0026](docs/decisions/0026-same-child-umtc-profile-join.md).
 21. **Exact N/F/R precede characterization** — complete exact `N/F` are the
     primary data of a fusion-category object, and a braided, modular, or UMTC
@@ -230,8 +234,33 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     records. New evidence creates a revision rather than an overwrite;
     incompatible admitted values under one claim key block release. Physical
     bundles may group logical claims only with complete item identities and
-    accounting. Inline object sheets and SQL are derived views with no claim
-    authority. Owner:
+    accounting. One assurance bundle supports one record assertion; it does
+    not make independent proof paths identical, prove that every expected run
+    output was supplied, establish current validity, or grant admission.
+    No event implies no validity baseline: a released exact admission receipt
+    is required. Admission manifests evolve monotonically and remain closed
+    under proof dependencies; an inherited receipt cannot disappear. Validity
+    and lifecycle are separate predecessor chains, with no-op/sibling rejection
+    and complete dependency impact recomputed against the current manifest.
+    Retraction, timeout, and nominal supersession never silently invalidate a
+    scientific claim. Expected-run completeness compares independently
+    replayed exact roots and the complete logical record closure. Availability
+    and current-policy coverage are separate scope-specific event chains:
+    missing evidence is `NOT_ESTABLISHED`, neither gate changes validity, and
+    every admitted historical record remains resolvable. Current policy must
+    completely partition in-scope claim keys, retain every active effectively
+    valid record (including mutually conflicting values), and cover each
+    rather than selecting a preferred source. A separate exact-value fold
+    retains all equal-value proofs, emits typed conflict groups for unequal
+    exclusive values, and blocks assembly without changing validity. A full
+    Atlas revision must mechanically cross-check the policy scope against all
+    admitted CL and in-scope AS/AT records, bind the complete normalized-edge
+    history and all gate folds, and retain the complete artifact/current/
+    historical accounting. Release scope is independently replayed; the
+    proposal guarded writer requires an exact one-active-head-per-expected-
+    spine bijection and performs no product mutation.
+    Inline object sheets and SQL are derived views with no claim authority.
+    Owner:
     [ADR 0028](docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md).
 23. **Construction and relation edges are exact typed propositions** — every
     authoritative edge has a released profile, role-typed exact endpoints,
@@ -254,11 +283,40 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     validation. A discovered
     autoTQFT defect requires rule review and a new empty-state run; comparison
     never patches the product. Legacy identity and semantic occurrences are
-    item-accounted without promoting history, and public current claims,
-    historical assertions, nonterminal assessments, and the validation annex
-    remain separate views. Owner:
+    independently typed and item-accounted without promoting history; a
+    migration disposition or successor link never admits a current claim. The
+    default current view is populated only from an independently scoped frozen
+    product snapshot, and public current claims, historical assertions,
+    nonterminal assessments, and the validation annex remain separate views.
+    Counts require an exact finite denominator and keep proved true, proved
+    false, unknown, and conflict distinct; absence never enters the false
+    count. Owner:
     [ADR 0030](docs/decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md) +
     [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
+25. **Artifact-role completeness is not artifact uniqueness** — every required
+    semantic role has at least one fully validated artifact instance and no
+    arbitrary instance cap. Every distinct supplied instance is retained and
+    checked; coalescence merges only repeated obligations with the same exact
+    role, subject, and validated endpoints, never distinct scientific
+    artifacts. Witness parents and connected extras cannot substitute for an
+    independent coordinate anchor, and absence of a positive witness never
+    proves a negative. Artifact roles bind their exact-value applicability: a
+    positive UMTC explicitly requires balanced coordinates and a compatible-
+    unitary metric, while a proved negative requires affirmative negative
+    evidence rather than that positive witness. Owner:
+    [ADR 0032](docs/decisions/0032-artifact-role-cardinality-and-coalescence.md).
+26. **Typed-edge conflicts are global within the exact selected run** — keep
+    the MC-4 CL as the edge-record identity and make every value for one exact
+    edge key meet in one global conflict fold. Never let an alleged output
+    spine choose the conflict domain. Independently replay and item-account the
+    finite required/optional edge-key scope, non-edge proof-support keys, and
+    complete CL/AS/AT disposition; this closes the selected run, not the
+    universe of possible relations. Retain every equal proof, block every
+    unequal value, keep internal construction/relation edges disjoint from
+    external validation-annex mappings, and require one global active catalog
+    revision. Historical revisions replay under their own bound run contexts.
+    Owner:
+    [ADR 0033](docs/decisions/0033-global-selected-run-edge-catalog-assembly.md).
 
 ## Environment
 

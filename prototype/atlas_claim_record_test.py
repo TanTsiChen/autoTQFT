@@ -60,22 +60,34 @@ def main():
     method = _identity(
         "autotqft.test.atlas-method@v1", "TM",
         method="independent-exact-test-replay")
-    primary_artifact = _identity(
-        "autotqft.test.atlas-primary-artifact@v1", "TP",
-        artifact="complete-exact-coordinate-table")
     dependencies[method["id"]] = method
-    dependencies[primary_artifact["id"]] = primary_artifact
 
     def dependency_validator(identity, *, role):
-        expected_domain = {
-            "method": method["domain"],
-            "primary_artifact": primary_artifact["domain"],
-        }[role]
-        if identity["domain"] != expected_domain:
+        if role != "method" or identity["domain"] != method["domain"]:
             raise ValueError("synthetic dependency has the wrong role")
         return {
             "schema": RECORDS.DEPENDENCY_VERDICT_SCHEMA,
             "role": role,
+            "outcome": "VALID",
+            "validated_identity": identity,
+        }
+
+    def primary_artifact_validator(
+            identity, *, artifact_profile, artifact_binding):
+        payload = identity["payload"]
+        if (
+                set(payload) != {
+                    "schema", "artifact_profile", "artifact_subject",
+                    "presentation"} or
+                payload["schema"] != "synthetic-atlas-primary-artifact@v1" or
+                payload["artifact_profile"] != artifact_profile or
+                artifact_binding["id"] != artifact_profile):
+            raise ValueError("synthetic primary artifact is malformed")
+        return {
+            "schema": RECORDS.PRIMARY_ARTIFACT_VERDICT_SCHEMA,
+            "artifact_profile": artifact_profile,
+            "artifact_subject_kind": artifact_binding["subject_kind"],
+            "artifact_subject": payload["artifact_subject"],
             "outcome": "VALID",
             "validated_identity": identity,
         }
@@ -95,6 +107,27 @@ def main():
             "child_identity": child_identity,
             "parent_kind": parent_kind,
             "parent_identity": parent_identity,
+            "outcome": "VALID",
+        }
+
+    def artifact_subject_parent_validator(
+            child_identity, *, child_kind, parent_identity, parent_kind,
+            extractor_profile):
+        relation = (
+            child_identity["id"], child_kind,
+            parent_identity["id"], parent_kind, "exact_parent")
+        if relation not in parent_relations:
+            raise ValueError("synthetic artifact parent relation is absent")
+        if not extractor_profile.endswith("@v1"):
+            raise ValueError("synthetic artifact extractor is malformed")
+        return {
+            "schema":
+                RECORDS.PRIMARY_ARTIFACT_SUBJECT_BINDING_VERDICT_SCHEMA,
+            "child_kind": child_kind,
+            "child_identity": child_identity,
+            "parent_kind": parent_kind,
+            "parent_identity": parent_identity,
+            "extractor_profile": extractor_profile,
             "outcome": "VALID",
         }
 
@@ -161,7 +194,6 @@ def main():
         dependency_resolver=dependencies,
         dependency_validators={
             method["domain"]: dependency_validator,
-            primary_artifact["domain"]: dependency_validator,
         },
         artifact_loaders={
             "claim-bundle-relative-artifact@v1":
@@ -171,6 +203,15 @@ def main():
         evidence_replayers={"exact-assertion-replay@v1": replay_exact},
         proposition_validators=proposition_validators,
         assessment_validators=assessment_validators,
+        primary_artifact_validators={
+            profile_id: primary_artifact_validator
+            for profile_id in (
+                "balanced_coordinates", "compatible_unitary_metric",
+                "f_coordinates", "n_coordinates", "pivotal_coordinates",
+                "r_coordinates")
+        },
+        artifact_subject_parent_validator=
+            artifact_subject_parent_validator,
         parent_validator=parent_validator,
         claim_resolver=claims,
         attempt_resolver=attempts,
@@ -178,6 +219,24 @@ def main():
     )
 
     evidence_index = 0
+    primary_artifact_index = 0
+    claim_artifacts = {}
+
+    def primary_artifact(artifact_profile, artifact_subject, presentation):
+        nonlocal primary_artifact_index
+        primary_artifact_index += 1
+        profile = RECORDS.artifact_identity_profile(artifact_profile)
+        identity = CI.mint_identity(
+            profile["domain"], profile["namespace"], {
+                "schema": "synthetic-atlas-primary-artifact@v1",
+                "artifact_profile": artifact_profile,
+                "artifact_subject":
+                    RECORDS.K2.canonical_identity_reference(artifact_subject),
+                "presentation": "%s-%03d" % (
+                    presentation, primary_artifact_index),
+            })
+        dependencies[identity["id"]] = identity
+        return identity
 
     def evidence(
             assertion, outcome, *,
@@ -205,26 +264,45 @@ def main():
             replay_validator_profile=replayer,
             asserted_outcome=outcome)
 
+    def assurance(assertion, outcome):
+        return RECORDS.mint_assurance_bundle(
+            assertion, [evidence(assertion, outcome)], context=context)
+
     def claim(
             exact_subject, subject_kind, profile_id, required, *,
             exact_value=True, section="categorical_profiles",
-            augments=(), supersedes=(), conventions=()):
+            augments=(), supersedes=(), conventions=(),
+            primary_artifacts_override=None):
         key = RECORDS.mint_claim_key(
             exact_subject, subject_kind, section, profile_id,
             equivalence_profile="synthetic-exact-equivalence@v1",
             conventions=conventions, context=context)
+        if primary_artifacts_override is None:
+            selected_artifacts = []
+            selected_profiles = set()
+            for _role, artifact_profile in (
+                    RECORDS.required_categorical_artifact_roles(
+                        profile_id, exact_value)):
+                if artifact_profile in selected_profiles:
+                    continue
+                selected_profiles.add(artifact_profile)
+                selected_artifacts.extend(claim_artifacts[
+                    (exact_subject["id"], artifact_profile)])
+        else:
+            selected_artifacts = list(primary_artifacts_override)
         assertion = RECORDS.prepare_claim_assertion(
             key, exact_value, method_identity=method,
             required_profile_claims=required,
-            primary_artifacts=[primary_artifact], context=context)
+            primary_artifacts=selected_artifacts, context=context)
         document = RECORDS.mint_claim_record(
-            assertion, [evidence(assertion, "PROVED_EXACT_VALUE")],
+            assertion, assurance(assertion, "PROVED_EXACT_VALUE"),
             augments=augments, supersedes=supersedes, context=context)
         identity = document["canonical_identity"]
         claims[identity["id"]] = identity
         return key, assertion, document
 
     # Exact profile ancestry and same-child conjunction.
+    based_ring = subject("based_ring", "ring-A")
     fusion_subject = subject("fusion_parent", "fusion-A")
     braided_subject = subject("braided_parent", "braided-A")
     pivotal_a = subject("pivotal_child", "pivotal-A")
@@ -236,6 +314,8 @@ def main():
     ribbon_a = subject("ribbon_child", "ribbon-A")
     ribbon_b = subject("ribbon_child", "ribbon-B")
     parent_relations.update({
+        (fusion_subject["id"], "fusion_parent", based_ring["id"],
+         "based_ring", "exact_parent"),
         (braided_subject["id"], "braided_parent", fusion_subject["id"],
          "fusion_parent", "exact_parent"),
         (pivotal_a["id"], "pivotal_child", fusion_subject["id"],
@@ -260,8 +340,68 @@ def main():
          "spherical_child", "exact_parent"),
     })
 
+    n_artifact = primary_artifact(
+        "n_coordinates", based_ring, "n-ring-a")
+    f_artifact_a = primary_artifact(
+        "f_coordinates", fusion_subject, "f-fusion-a")
+    f_artifact_b = primary_artifact(
+        "f_coordinates", fusion_subject, "f-fusion-a-alternate")
+    r_artifact = primary_artifact(
+        "r_coordinates", braided_subject, "r-braided-a")
+    pivotal_artifact_a = primary_artifact(
+        "pivotal_coordinates", pivotal_a, "pivotal-a")
+    pivotal_artifact_b = primary_artifact(
+        "pivotal_coordinates", pivotal_b, "pivotal-b")
+    balanced_artifact_a = primary_artifact(
+        "balanced_coordinates", balanced_a, "balanced-a")
+    balanced_artifact_b = primary_artifact(
+        "balanced_coordinates", balanced_b, "balanced-b")
+    metric_artifact_a = primary_artifact(
+        "compatible_unitary_metric", ribbon_a, "metric-a")
+    metric_artifact_b = primary_artifact(
+        "compatible_unitary_metric", ribbon_b, "metric-b")
+    claim_artifacts.update({
+        (based_ring["id"], "n_coordinates"): [n_artifact],
+        (fusion_subject["id"], "f_coordinates"):
+            [f_artifact_a, f_artifact_b],
+        (braided_subject["id"], "r_coordinates"): [r_artifact],
+        (pivotal_a["id"], "pivotal_coordinates"): [pivotal_artifact_a],
+        (pivotal_b["id"], "pivotal_coordinates"): [pivotal_artifact_b],
+        (spherical_a["id"], "pivotal_coordinates"): [pivotal_artifact_a],
+        (spherical_b["id"], "pivotal_coordinates"): [pivotal_artifact_b],
+        (balanced_a["id"], "balanced_coordinates"): [balanced_artifact_a],
+        (balanced_b["id"], "balanced_coordinates"): [balanced_artifact_b],
+        (ribbon_a["id"], "balanced_coordinates"): [balanced_artifact_a],
+        (ribbon_b["id"], "balanced_coordinates"): [balanced_artifact_b],
+        (ribbon_a["id"], "compatible_unitary_metric"): [metric_artifact_a],
+        (ribbon_b["id"], "compatible_unitary_metric"): [metric_artifact_b],
+    })
+
     _fusion_key, _fusion_assertion, fusion = claim(
         fusion_subject, "fusion_parent", "fusion_category", {})
+    assert len(_fusion_assertion["primary_artifacts"]) == 2
+    assert {
+        row["id"] for row in _fusion_assertion["primary_artifacts"]} == {
+            f_artifact_a["id"], f_artifact_b["id"]}
+    fusion_with_connected_additional = RECORDS.prepare_claim_assertion(
+        _fusion_key, True, method_identity=method,
+        required_profile_claims={},
+        primary_artifacts=[f_artifact_a, f_artifact_b, n_artifact],
+        context=context)
+    assert len(fusion_with_connected_additional["primary_artifacts"]) == 3
+    rejects(
+        lambda: RECORDS.prepare_claim_assertion(
+            _fusion_key, True, method_identity=method,
+            required_profile_claims={},
+            primary_artifacts=[f_artifact_a, f_artifact_a],
+            context=context),
+        "identical primary artifact reference was repeated")
+    rejects(
+        lambda: RECORDS.prepare_claim_assertion(
+            _fusion_key, True, method_identity=method,
+            required_profile_claims={}, primary_artifacts=[n_artifact],
+            context=context),
+        "connected additional artifact substituted for required F coordinates")
     _braided_key, _braided_assertion, braided = claim(
         braided_subject, "braided_parent", "braided_fusion_category",
         {"fusion_category": fusion})
@@ -307,6 +447,46 @@ def main():
     _unitary_b_key, _unitary_b_assertion, unitary_b = claim(
         ribbon_b, "ribbon_child", "compatible_unitary_ribbon_category",
         {"ribbon_fusion_category": ribbon_claim_b})
+    rejects(
+        lambda: claim(
+            ribbon_a, "ribbon_child",
+            "compatible_unitary_ribbon_category",
+            {"ribbon_fusion_category": ribbon_claim_a},
+            primary_artifacts_override=[balanced_artifact_a]),
+        "positive compatible unitarity omitted its metric witness")
+    _unitary_false_key, unitary_false_assertion, unitary_false = claim(
+        ribbon_a, "ribbon_child", "compatible_unitary_ribbon_category",
+        {"ribbon_fusion_category": ribbon_claim_a}, exact_value=False)
+    assert {
+        row["id"] for row in unitary_false_assertion["primary_artifacts"]} == {
+            balanced_artifact_a["id"]}
+    assert unitary_false["canonical_identity"]["payload"]["assertion"][
+        "value"]["exact_value"] is False
+    _umtc_false_key, umtc_false_assertion, umtc_false = claim(
+        ribbon_a, "ribbon_child", "unitary_modular_tensor_category", {
+            "compatible_unitary_ribbon_category": unitary_false,
+        }, exact_value=False)
+    assert [
+        row["profile_id"]
+        for row in umtc_false_assertion["required_profile_claims"]
+    ] == ["compatible_unitary_ribbon_category"]
+    assert {
+        row["id"] for row in umtc_false_assertion["primary_artifacts"]
+    } == {balanced_artifact_a["id"]}
+    assert umtc_false["canonical_identity"]["payload"]["assertion"][
+        "value"]["exact_value"] is False
+    rejects(
+        lambda: claim(
+            ribbon_a, "ribbon_child",
+            "unitary_modular_tensor_category", {}, exact_value=False),
+        "false UMTC had no exact refuted conjunct")
+    rejects(
+        lambda: claim(
+            ribbon_a, "ribbon_child",
+            "unitary_modular_tensor_category", {
+                "modular_category": modular_a,
+            }, exact_value=False),
+        "false UMTC used a proved-true conjunct as its refutation")
     _umtc_key, _umtc_assertion, umtc = claim(
         ribbon_a, "ribbon_child", "unitary_modular_tensor_category", {
             "compatible_unitary_ribbon_category": unitary_a,
@@ -327,10 +507,22 @@ def main():
                 "modular_category": modular_a,
             }),
         "UMTC joined profile claims from different ribbon children")
+    rejects(
+        lambda: claim(
+            ribbon_a, "ribbon_child", "modular_category",
+            {"ribbon_fusion_category": ribbon_claim_a},
+            primary_artifacts_override=[balanced_artifact_b]),
+        "required artifact bound a different exact child")
+    rejects(
+        lambda: RECORDS.prepare_claim_assertion(
+            _fusion_key, True, method_identity=method,
+            required_profile_claims={},
+            primary_artifacts=[f_artifact_a, balanced_artifact_a],
+            context=context),
+        "disconnected additional artifact entered the claim closure")
     assert modular_b != modular_a
 
     # CK excludes evidence, provenance paths, method choice, and runtime state.
-    based_ring = subject("based_ring", "ring-A")
     predicate_key = RECORDS.mint_claim_key(
         based_ring, "based_ring", "core_predicates",
         "commutative_grothendieck_ring",
@@ -356,9 +548,9 @@ def main():
         assertion = RECORDS.prepare_claim_assertion(
             predicate_key, value, method_identity=method,
             required_profile_claims={},
-            primary_artifacts=[primary_artifact], context=context)
+            primary_artifacts=[n_artifact], context=context)
         record = RECORDS.mint_claim_record(
-            assertion, [evidence(assertion, "PROVED_EXACT_VALUE")],
+            assertion, assurance(assertion, "PROVED_EXACT_VALUE"),
             augments=augments, supersedes=supersedes, context=context)
         claims[record["claim_id"]] = record["canonical_identity"]
         return assertion, record
@@ -374,11 +566,11 @@ def main():
 
     changed_assertion = RECORDS.prepare_claim_assertion(
         changed_convention, True, method_identity=method,
-        required_profile_claims={}, primary_artifacts=[primary_artifact],
+        required_profile_claims={}, primary_artifacts=[n_artifact],
         context=context)
     changed_record = RECORDS.mint_claim_record(
-        changed_assertion,
-        [evidence(changed_assertion, "PROVED_EXACT_VALUE")],
+        changed_assertion, assurance(
+            changed_assertion, "PROVED_EXACT_VALUE"),
         context=context)
     mixed_keys = RECORDS.validate_claim_set(
         [true_one, changed_record], context)
@@ -394,40 +586,40 @@ def main():
         "nominal supersession hid incompatible exact values")
     rejects(
         lambda: RECORDS.mint_claim_record(
-            true_assertion,
-            [evidence(true_assertion, "PROVED_EXACT_VALUE")],
+            true_assertion, assurance(
+                true_assertion, "PROVED_EXACT_VALUE"),
             augments=[true_one], supersedes=[true_one], context=context),
         "one prior claim was both augmented and superseded")
 
     duplicate_evidence = evidence(true_assertion, "PROVED_EXACT_VALUE")
     rejects(
-        lambda: RECORDS.mint_claim_record(
+        lambda: RECORDS.mint_assurance_bundle(
             true_assertion, [duplicate_evidence, duplicate_evidence],
             context=context),
         "duplicate evidence")
     independent_evidence = evidence(true_assertion, "PROVED_EXACT_VALUE")
     rejects(
-        lambda: RECORDS.mint_claim_record(
+        lambda: RECORDS.mint_assurance_bundle(
             true_assertion, [duplicate_evidence, independent_evidence],
             context=context),
         "multiple proof paths were ambiguously combined in one claim")
     wrong_label = evidence(true_assertion, "DISPROVED")
     rejects(
-        lambda: RECORDS.mint_claim_record(
+        lambda: RECORDS.mint_assurance_bundle(
             true_assertion, [wrong_label], context=context),
         "evidence label contradicted exact claim-record semantics")
     unknown_replayer = evidence(
         true_assertion, "PROVED_EXACT_VALUE",
         replayer="unregistered-replayer@v1")
     rejects(
-        lambda: RECORDS.mint_claim_record(
+        lambda: RECORDS.mint_assurance_bundle(
             true_assertion, [unknown_replayer], context=context),
         "unregistered evidence replayer")
     unknown_locator = evidence(
         true_assertion, "PROVED_EXACT_VALUE",
         locator="unregistered-locator@v1")
     rejects(
-        lambda: RECORDS.mint_claim_record(
+        lambda: RECORDS.mint_assurance_bundle(
             true_assertion, [unknown_locator], context=context),
         "unregistered evidence locator")
     rejects(
@@ -449,7 +641,36 @@ def main():
             asserted_outcome="PROVED_EXACT_VALUE"),
         "Windows absolute evidence path")
 
-    first_evidence = true_one["canonical_identity"]["payload"]["evidence"][0]
+    embedded_assurance = true_one["canonical_identity"]["payload"][
+        "assurance_bundle"]["canonical_identity"]
+    assert embedded_assurance["namespace"] == "AB"
+    assert len(embedded_assurance["payload"]["support_item_index"]) == 1
+    assert len(embedded_assurance["payload"][
+        "support_item_accounting_sha256"]) == 64
+    embedded_assurance_document = {
+        "schema": RECORDS.ASSURANCE_BUNDLE_SCHEMA,
+        "assurance_bundle_id": embedded_assurance["id"],
+        "canonical_identity": embedded_assurance,
+    }
+    assert RECORDS.validate_assurance_bundle(
+        embedded_assurance_document, true_assertion, context) == (
+            embedded_assurance_document)
+    incomplete_support_body = copy.deepcopy(embedded_assurance["payload"])
+    incomplete_support_body["support_item_index"] = []
+    incomplete_support_body["support_item_accounting_sha256"] = (
+        RECORDS._support_item_accounting_sha256([]))
+    incomplete_support_identity = RECORDS._mint(
+        "scientific_assurance_bundle", incomplete_support_body)
+    incomplete_support_document = {
+        "schema": RECORDS.ASSURANCE_BUNDLE_SCHEMA,
+        "assurance_bundle_id": incomplete_support_identity["id"],
+        "canonical_identity": incomplete_support_identity,
+    }
+    rejects(
+        lambda: RECORDS.validate_assurance_bundle(
+            incomplete_support_document, true_assertion, context),
+        "assurance bundle omitted an evidence-to-replay support item")
+    first_evidence = embedded_assurance["payload"]["evidence"][0]
     saved_bytes = artifacts[first_evidence["path"]]
     artifacts[first_evidence["path"]] = b"{}"
     rejects(
@@ -470,7 +691,7 @@ def main():
         lambda: RECORDS.prepare_claim_assertion(
             rank_key, 1.5, method_identity=method,
             required_profile_claims={},
-            primary_artifacts=[primary_artifact], context=context),
+            primary_artifacts=[n_artifact], context=context),
         "floating-point scientific value")
 
     # Operational failures and epistemic states are not Boolean claims.
@@ -480,7 +701,7 @@ def main():
         operational_controls={"wall_time_seconds": 1},
         details={"stage": "exact-quotient"}, context=context)
     attempt = RECORDS.mint_attempt_record(
-        attempt_assertion, [evidence(attempt_assertion, "TIMEOUT")],
+        attempt_assertion, assurance(attempt_assertion, "TIMEOUT"),
         context=context)
     attempts[attempt["attempt_id"]] = attempt["canonical_identity"]
     assert "value" not in attempt_assertion
@@ -496,8 +717,8 @@ def main():
         attempts=[attempt], details={"reason": "resource stop"},
         context=context)
     unresolved = RECORDS.mint_assessment_record(
-        unresolved_assertion,
-        [evidence(unresolved_assertion, "UNRESOLVED")], context=context)
+        unresolved_assertion, assurance(
+            unresolved_assertion, "UNRESOLVED"), context=context)
     assessments[unresolved["assessment_id"]] = unresolved[
         "canonical_identity"]
     assert "value" not in unresolved_assertion
@@ -518,8 +739,8 @@ def main():
         attempts=[], details={"atlas_subject_kind": "based_ring"},
         context=context)
     inapplicable = RECORDS.mint_assessment_record(
-        inapplicable_assertion,
-        [evidence(inapplicable_assertion, "NOT_APPLICABLE")],
+        inapplicable_assertion, assurance(
+            inapplicable_assertion, "NOT_APPLICABLE"),
         context=context)
     assert inapplicable["canonical_identity"]["payload"]["assertion"][
         "outcome"] == "NOT_APPLICABLE"
@@ -527,7 +748,7 @@ def main():
         lambda: RECORDS.prepare_claim_assertion(
             inapplicable_key, False, method_identity=method,
             required_profile_claims={},
-            primary_artifacts=[primary_artifact], context=context),
+            primary_artifacts=[n_artifact], context=context),
         "NOT_APPLICABLE collapsed into false")
 
     schema_path = os.path.join(
@@ -538,10 +759,11 @@ def main():
     jsonschema.Draft202012Validator.check_schema(record_schema)
     shape_validator = jsonschema.Draft202012Validator(record_schema)
     for document in (
-            predicate_key, true_one, attempt, unresolved, inapplicable):
+            predicate_key, embedded_assurance_document, true_one, attempt,
+            unresolved, inapplicable):
         shape_validator.validate(document)
     malformed = copy.deepcopy(true_one)
-    del malformed["canonical_identity"]["payload"]["evidence"]
+    del malformed["canonical_identity"]["payload"]["assurance_bundle"]
     rejects(
         lambda: shape_validator.validate(malformed),
         "structurally incomplete claim document")
@@ -566,9 +788,11 @@ def main():
         validators[document["schema"]](document, context)
 
     print(
-        "atlas_claim_record_test: exact CK/CL/AS/AT/ER identities, profile "
-        "ancestry, same-child UMTC, evidence replay, proposal-conflict retention, "
-        "open-world outcomes, and typed-record/DAG-codec integration pass")
+        "atlas_claim_record_test: exact CK/CL/AS/AT/ER/AB identities, profile "
+        "ancestry, same-child UMTC, value-scoped artifact-role coverage, "
+        "retained alternatives, accounted assurance replay, proposal-conflict "
+        "retention, open-world outcomes, and typed-record/DAG-codec "
+        "integration pass")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@ _SUBJECT_PARENTS = {
     "balanced_child": ("braided_parent",),
     "ribbon_child": ("balanced_child", "spherical_child"),
     "construction_presentation": (),
+    "scientific_edge_key": (),
     "theorem_domain": (),
 }
 
@@ -223,6 +224,14 @@ _CORE_DATA = {
         "exact-rational-mod-8-after-phase-identification@v1"),
 }
 
+_EDGE_PROPOSITIONS = {
+    "registered_positive_scientific_edge": (
+        "scientific_edge_key",
+        "role-typed-positive-edge-result@v1",
+        "failed_rejected_unresolved_or_absent_edges_are_not_negative_claims",
+    ),
+}
+
 
 def _load_schema():
     with open(SCHEMA_PATH, encoding="utf-8") as handle:
@@ -383,6 +392,21 @@ def validate_registry(document, *, require_released=False):
             if unknown:
                 raise ValueError(
                     "core data names unknown profiles %s" % sorted(unknown))
+
+    edge_propositions = _unique_index(
+        document["edge_propositions"], "edge proposition")
+    actual_edges = {
+        key: (
+            row["subject_kind"], row["value_profile"],
+            row["nonpositive_semantics"])
+        for key, row in edge_propositions.items()
+    }
+    if actual_edges != _EDGE_PROPOSITIONS:
+        raise ValueError(
+            "Stage-I typed-edge proposition vocabulary is incomplete")
+    if any(row["subject_kind"] not in subjects
+           for row in edge_propositions.values()):
+        raise ValueError("edge proposition names an unknown subject kind")
 
     CI.canonical_bytes(document)
     return document

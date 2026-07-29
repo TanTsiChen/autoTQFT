@@ -5,11 +5,12 @@ envelopes.  This module changes only physical serialization: every reachable
 envelope is stored once, bundle-local ordinals replace repeated embedded
 copies, and unpacking reconstructs and revalidates the original bytes.  Hashes
 are lookup aids only; complete canonical bytes decide interning and equality.
-The bundle is only a physical codec for registered CL/AS/AT envelopes.  It
-does not run their typed scientific validators, prove that a producer supplied
-every expected run output, replay a proposition, admit a claim, or write the
-product.  Those obligations belong to the future manifest-bound guarded
-writer.
+The bundle is only a physical codec for registered CL/AS/AT envelopes.  A v2
+record's AB is retained as a reachable identity node, but AB is not a separate
+logical CL/AS/AT root.  This codec does not run typed scientific validators,
+prove that a producer supplied every expected run output, replay a
+proposition, admit a claim, or write the product.  Those obligations belong to
+the future manifest-bound guarded writer.
 """
 
 import copy
@@ -47,17 +48,35 @@ _ITEM_PROFILES = {
             "identity_profile": "scientific-assessment-record-body@v1",
             "equivalence_ruleset": "exact-assessment-record-body-equality@v1",
         }),
+    "scientific-assessment-record@v2": (
+        "assessment_id", {
+            "object_kind": "scientific_assessment_record",
+            "identity_profile": "scientific-assessment-record-body@v2",
+            "equivalence_ruleset": "exact-assessment-record-body-equality@v2",
+        }),
     "scientific-attempt-record@v1": (
         "attempt_id", {
             "object_kind": "scientific_attempt_record",
             "identity_profile": "scientific-attempt-record-body@v1",
             "equivalence_ruleset": "exact-attempt-record-body-equality@v1",
         }),
+    "scientific-attempt-record@v2": (
+        "attempt_id", {
+            "object_kind": "scientific_attempt_record",
+            "identity_profile": "scientific-attempt-record-body@v2",
+            "equivalence_ruleset": "exact-attempt-record-body-equality@v2",
+        }),
     "scientific-claim-record@v1": (
         "claim_id", {
             "object_kind": "scientific_claim_record",
             "identity_profile": "scientific-claim-record-body@v1",
             "equivalence_ruleset": "exact-claim-record-body-equality@v1",
+        }),
+    "scientific-claim-record@v2": (
+        "claim_id", {
+            "object_kind": "scientific_claim_record",
+            "identity_profile": "scientific-claim-record-body@v2",
+            "equivalence_ruleset": "exact-claim-record-body-equality@v2",
         }),
 }
 

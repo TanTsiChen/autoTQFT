@@ -14,7 +14,8 @@
     "subject_kinds",
     "categorical_profiles",
     "core_predicates",
-    "core_data"
+    "core_data",
+    "edge_propositions"
   ],
   "additionalProperties": false,
   "properties": {
@@ -234,6 +235,35 @@
           },
           "value_profile": {
             "$ref": "#/$defs/profile"
+          }
+        }
+      }
+    },
+    "edge_propositions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "subject_kind",
+          "value_profile",
+          "nonpositive_semantics"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "subject_kind": {
+            "$ref": "#/$defs/id"
+          },
+          "value_profile": {
+            "$ref": "#/$defs/profile"
+          },
+          "nonpositive_semantics": {
+            "const": "failed_rejected_unresolved_or_absent_edges_are_not_negative_claims"
           }
         }
       }

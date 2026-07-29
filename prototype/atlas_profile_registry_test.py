@@ -31,9 +31,18 @@ def _index(rows):
 def main():
     registry, raw = ATLAS.load_registry()
     assert registry["activation"] == "proposal-only"
+    assert registry["registry_version"] == "autotqft-atlas-profiles@proposal-3"
+    assert len(registry["subject_kinds"]) == 10
     assert len(registry["categorical_profiles"]) == 9
     assert len(registry["core_predicates"]) == 6
     assert len(registry["core_data"]) == 17
+    assert registry["edge_propositions"] == [{
+        "id": "registered_positive_scientific_edge",
+        "subject_kind": "scientific_edge_key",
+        "value_profile": "role-typed-positive-edge-result@v1",
+        "nonpositive_semantics":
+            "failed_rejected_unresolved_or_absent_edges_are_not_negative_claims",
+    }]
     assert len(ATLAS.registry_sha256()) == 64
     rejects(
         lambda: ATLAS.load_registry(require_released=True),
@@ -204,6 +213,14 @@ def main():
         rejects(
             lambda: ATLAS.load_registry(false_by_absence),
             "open-world absence became false")
+
+        failed_edge_is_negative = mutated(
+            "failed-edge-is-negative.json",
+            lambda document: document["edge_propositions"][0].update(
+                nonpositive_semantics="failed_edge_is_false"))
+        rejects(
+            lambda: ATLAS.load_registry(failed_edge_is_negative),
+            "failed edge attempt became a negative scientific relation")
 
         external_family = mutated(
             "external-family.json",

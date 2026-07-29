@@ -2,7 +2,9 @@
 
 **Audience:** engineering contributors
 **Status:** adopted historical design with successor claim/edge and
-migration/query/external-union boundaries from ADRs 0028–0031
+migration/query/external-union boundaries from ADRs 0028–0033; proposal
+claim/edge/disposition/view mechanisms implemented, released product authority
+deferred
 **Purpose:** the concrete entity model, file/table structures, identity design, and write mechanics
 of the knowledge base — the level below the ADRs' principles.
 
@@ -19,6 +21,13 @@ Theory domain:
 | `ModularStructure` | fingerprint-level object (rank, twist multiset, c, optional S) — what external DBs list without F/R | exact rational fingerprint |
 | `ConstructionPresentation` | an internally specified parameterized construction or richer TQFT presentation linked to its exact category output | released construction profile + complete canonical parameters and conventions |
 | `FamilyManifest` | one finite or theorem-scoped set of construction presentations with separate coverage semantics | content-bound manifest identity; never inferred from the existence of one construction edge |
+| `EdgeCatalogScope` | the exact required/optional edge keys and proof-support keys selected by one finite run; not a universal relation census | independently replayed content-derived scope identity |
+| `EdgeCatalogRevision` | one global conflict-free current view of all selected edge CLs plus AS/AT disposition, support claims, gates, and product/annex projections | immutable content-derived revision with closed supersession history |
+| `MigrationOccurrenceDisposition` | one reviewed identity- or semantic-occurrence treatment over an exact ADR 0023 MUI; never current-claim authority | exact occurrence, kind, disposition, successor links, review evidence, and validator component |
+| `MigrationDispositionManifest` | the exactly-once disposition of every MUI in one bound all-root universe | immutable zero-omission set; zero unresolved is a separate genesis-ready condition |
+| `PublicQueryScope` | the independently replayed complete record selection for one frozen product/migration snapshot | exact current, assessment, and annex selections plus content-bound validator components |
+| `PublicViewSnapshot` | deterministic mutually scoped current/history/nonterminal/annex projections | exact query scope plus migration manifest; never a second claim authority |
+| `PublicCountReport` | true/false/unknown/conflict count for one exact claim over one declared finite subject domain | exact view snapshot, theorem/domain manifest, complete subject partition, and admitted support |
 | `Profile` | an axiom set of the open registry (ADR 0011) | registry key + version |
 
 Evidence domain: `Run` (engine pins + code commit + artifact sha), `Verdict` (one check outcome:
@@ -51,6 +60,16 @@ Realization domain (R phase): `Model`, `RealizationEdge` (model × spine × nume
    native-profile reproduction edges to distinct spines without merging them or acquiring an exact
    category mapping. Record disposition, mapping, compatibility-fiber coverage, scientific error,
    and source integrity remain separate annex records and public counts.
+5. **Edge conflicts are global by logical key, not local by endpoint spine:** the edge CL is the
+   edge-record identity. A selected finite run places all values for one exact edge key into one
+   global fold, retains equal proofs, blocks unequal outputs, and only afterward separates product
+   construction/relation edges from external validation-annex mappings. The scope closes that run's
+   item accounting and does not claim all possible relations have been enumerated.
+6. **Migration accounting, current authority, and public projection are different operations:** an
+   identity remint or semantic disposition preserves and explains a legacy occurrence but cannot
+   admit a current claim. The current view is populated only from an independently validated
+   product snapshot; migration occurrences project to history, nonterminal, or annex. A count is
+   scientific only relative to an explicit finite subject domain and exact epistemic-state fold.
 
 ## 2. Canonical layer (git text; ADR 0014)
 
@@ -92,6 +111,8 @@ The successor normalized claim ledger and assembled-view boundary are fixed by
 The role-typed construction/relation and validation-annex edge ontology is
 fixed by
 [ADR 0029](../decisions/0029-stage-i-construction-and-relation-ontology-v1.md).
+Its global selected-run conflict and assembly boundary is fixed by
+[ADR 0033](../decisions/0033-global-selected-run-edge-catalog-assembly.md).
 Legacy semantic disposition, separated public views, and the pre-genesis /
 blind-genesis / post-freeze validation order are fixed by
 [ADR 0030](../decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md).
@@ -100,7 +121,7 @@ fiber coverage, source-integrity disposition, and final-union closure are fixed
 separately by
 [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
 
-Implementation checkpoint (2026-07-28):
+Implementation checkpoint (through 2026-07-29):
 `prototype/atlas_profile_registry.py` and its proposal JSON/schema implement
 the first executable MC-1 through MC-3 registry slice. It freezes the exact
 subject/profile DAG, dual-parent ribbon path, same-child UMTC join,
@@ -127,14 +148,17 @@ matrix support remain open.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 `prototype/atlas_claim_contract_registry.py`,
 `prototype/atlas_claim_record.py`, and their proposal schemas implement the
-next MC-4 mechanism slice: immutable CK/CL/AS/AT/ER records, exact Atlas-entry
+next MC-4 mechanism slice: immutable CK/CL/AS/AT/ER/AB records, exact Atlas-entry
 binding, proposal-callback subject/dependency resolution, declared logical
 artifact locator plus parser/replayer role separation, same-child profile joins, and
-exclusive exact-value conflict
-detection. Each record has exactly one reference intended for a future
-assurance bundle; `AB` identity and internal support/accounting validation are
-not implemented. Independent proof paths are intended to become independent
-compatible CL records. Replay results bind
+exclusive exact-value conflict detection. Each v2 CL/AS/AT record binds one
+validated proposal-only AB v1. Its single evidence reference names one
+self-contained complete proof-artifact package; the AB binds the exact
+assertion and outcome, freshly replays the package bytes, verifies the
+evidence/replay bijection, and checks layout-neutral support accounting.
+Independent proof paths remain independent compatible records. This does not
+establish expected-run output completeness, released validation, or admission.
+Replay results bind
 complete claim semantics while referring to premise proof records through
 exact semantic projections. This removes ER-local duplication. The proposal
 `atlas_claim_bundle.py` now stores the supplied complete-envelope graph as a
@@ -145,19 +169,82 @@ hashes never decide equality and bundle-local ordinals never enter scientific
 IDs. This internal accounting cannot prove that the producer supplied every
 record expected from a run; the guarded writer must compare it with an
 independently replayed expected-item manifest/receipt.
+`atlas_claim_state.py` adds proposal-only exact validation-suite and
+admission-receipt identities, a dependency-closed admission manifest with
+monotone parent lineage, explicit predecessor-chained validity and lifecycle
+events, complete current-manifest dependency-impact proofs, and a deterministic
+state fold. It rejects no-op and sibling transitions, refuses removal of an
+inherited receipt, requires impact recomputation when new dependents enter the
+manifest, keeps lifecycle retraction from changing scientific validity, and
+does not let an operational record alone establish terminal validity.
+Transaction-local reuse compares complete canonical bytes and never persists a
+verdict cache.
+`atlas_release_gate.py` closes the next proposal mechanism boundary. An
+independently replayed expected-run manifest names both the exact producer
+roots and the complete logical CL/AS/AT closure; its receipt freshly unpacks a
+physical bundle and requires exact equality of both sets. Availability and
+current-policy coverage use separate exact, scope-specific predecessor chains.
+No event means `NOT_ESTABLISHED`; no-op and sibling heads reject; neither axis
+changes scientific validity. Availability covers all admitted historical
+claims and each claim's complete AB/primary-artifact/dependency resource
+closure. The current-policy manifest independently fixes a complete
+object-scoped required/optional claim-key partition. Every active effectively
+valid record is retained and must pass coverage, including records with
+unequal exclusive values; a policy fold cannot select one preferred proof path
+or resolve a scientific conflict. `atlas_assembly.py` performs that separate
+exact-value fold, retaining all equal-value proofs and emitting typed conflict
+groups for unequal values. Its assembled revision cross-checks every admitted
+CL and in-scope AS/AT key against policy scope, proves that policy current
+claims equal the complete ACTIVE/effectively-VALID state set, and binds the
+complete normalized-edge history, state/availability/policy folds, expected
+receipts, artifacts, and assembled supersession closure. A separately replayed
+exact spine-scope manifest prevents producer-selected subset release. The
+guarded-writer proposal requires exactly one active assembled head per expected
+spine and returns `NO_WRITE_PROPOSAL_ONLY`; it never writes the KB.
+`atlas_edge_profile_registry.py` and `atlas_edge_record.py` implement the MC-5
+proposal semantics and MC-4 adapters. Exact endpoint roles, equivalence scope,
+Deligne multiplicity, reverse-operation distinctions, construction witnesses,
+and external mapping isolation are registry-bound; failed candidates remain
+AT records. `atlas_edge_catalog.py` then binds one independently replayed
+selected-run key partition, requires an exact CL/AS/AT disposition for every
+selected edge key, reuses the complete MC-4 gates and global conflict report,
+and emits disjoint current product-edge, external-annex, and non-edge-support
+projections. Its immutable history requires one global active revision and
+replays each predecessor with that predecessor run's exact proposal context.
+The edge writer also returns `NO_WRITE_PROPOSAL_ONLY`; finite selected-run
+closure does not assert universal relation completeness.
+
+`atlas_migration_policy_registry.py` and `atlas_migration_views.py` implement
+the proposal-only MC-6 boundary over the same ADR 0023 universe. The
+content-bound proposal registry freezes the admitted profile and routing/count
+semantics; callbacks under those profiles independently classify each MUI as
+an identity or semantic occurrence. Immutable disposition records
+carry exact review evidence and required successor references without granting
+current authority; and one manifest proves exactly-once coverage. A separate
+independently replayed record scope and deterministic fold build the four
+public views. Current records cannot be supplied by migration projection,
+annex/history leakage fails closed, and explicit-domain count reports require
+current admitted support for both proved truth and proved falsity. The tests
+use synthetic roots. Real-root census/disposition, released content-bound
+classifiers and validators, exact count-domain membership and claim/support
+correspondence, remint, citable snapshots, and product writers remain open.
+The proposal registry does not itself content-bind or release a callback.
+
 The slice remains explicitly non-authoritative pending released content-bound
-subject/artifact/assurance/proposition/evidence validators, exact validity,
-dependency, lifecycle, availability, and policy-coverage folds, expected-run
-accounting, a complete lossless mapping from all existing campaign operational
-statuses into AT/AS records, assembled-revision integration, and the
-guarded product writer. No-event is not a VALID baseline, and lifecycle,
+subject/artifact/assurance/proposition/evidence/admission/state validators,
+released availability/policy/expected-run validators, a complete lossless
+mapping from all existing campaign operational
+statuses into AT/AS records and the released guarded product writer. The
+assembly/conflict/scope/writer-candidate code is proposal validation only;
+released content-bound implementations remain open. No-event is not a VALID baseline, and lifecycle,
 availability, policy coverage, and scientific validity remain orthogonal.
 
 The discovery claim
 registry now also encodes no-ingest external route qualification, both
 proposal-coordinate parents of blind genesis, exactly-once product identity,
 and the separation of native-profile reproduction from exact external
-mapping. Released edge profiles, guarded writers, assembled views, real
+mapping. Released edge profiles and witnesses, guarded writers, assembled
+views, real
 migration dispositions, and product activation remain open.
 
 ## 3. Derived index (SQLite, uncommitted; rebuilt from canon)

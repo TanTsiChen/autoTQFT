@@ -2,11 +2,25 @@
 
 This module implements a mechanism boundary, not scientific admission.  It
 separates logical claim keys (CK), proved-value claim records (CL), epistemic
-assessments (AS), operational attempts (AT), and exact replay results (ER).
+assessments (AS), operational attempts (AT), exact replay results (ER), and
+exactly accounted assurance bundles (AB).  Each v2 CL/AS/AT record binds one
+AB; AB v1 binds one self-contained complete proof-artifact package to the
+exact record assertion, freshly replays it, and accounts for the complete
+evidence-to-replay support index.  Independent proof paths remain independent
+compatible records rather than being collapsed into one AB.
 Every dependency uses a complete canonical identity envelope.  Callers supply
 proposal-context subject, proposition, dependency, parser, and replay
 callbacks; they are not a released/content-bound validator registry.  The
 proposal registry itself has no verdict, writer, KB, or product authority.
+The AB mechanism cannot establish that a producer supplied every expected
+record from a run; that is a separate expected-run manifest/receipt obligation.
+
+Categorical claim construction enforces value-scoped artifact-role coverage
+and exact registered artifact identities through those callbacks.  Ordinary
+profiles require every declared parent profile proved true; a proved-true
+same-subject conjunction requires every conjunct true, while a proved-false
+conjunction requires one or more supplied conjuncts and every supplied
+refuting conjunct proved false on the exact same subject.
 
 Nominal ``supersedes`` references do not invalidate prior claims.  The set
 validator therefore detects conflicts across every supplied proposal record,
@@ -24,20 +38,25 @@ from collections.abc import Mapping
 
 import atlas_claim_contract_registry as CONTRACTS
 import atlas_profile_registry as ATLAS
+import atlas_subject_artifact_registry as SUBJECT_ARTIFACTS
 import canonical_identity as CI
+import identity_domain_registry_successor as IDENTITY
 import kb_identity_v2 as K2
 
 
 CLAIM_KEY_BODY_SCHEMA = "scientific-claim-key-body@v1"
-CLAIM_SCHEMA = "scientific-claim-record@v1"
-CLAIM_BODY_SCHEMA = "scientific-claim-record-body@v1"
+CLAIM_SCHEMA = "scientific-claim-record@v2"
+CLAIM_BODY_SCHEMA = "scientific-claim-record-body@v2"
 CLAIM_ASSERTION_SCHEMA = "scientific-claim-assertion@v1"
-ASSESSMENT_SCHEMA = "scientific-assessment-record@v1"
-ASSESSMENT_BODY_SCHEMA = "scientific-assessment-record-body@v1"
+ASSESSMENT_SCHEMA = "scientific-assessment-record@v2"
+ASSESSMENT_BODY_SCHEMA = "scientific-assessment-record-body@v2"
 ASSESSMENT_ASSERTION_SCHEMA = "scientific-assessment-assertion@v1"
-ATTEMPT_SCHEMA = "scientific-attempt-record@v1"
-ATTEMPT_BODY_SCHEMA = "scientific-attempt-record-body@v1"
+ATTEMPT_SCHEMA = "scientific-attempt-record@v2"
+ATTEMPT_BODY_SCHEMA = "scientific-attempt-record-body@v2"
 ATTEMPT_ASSERTION_SCHEMA = "scientific-attempt-assertion@v1"
+ASSURANCE_BUNDLE_SCHEMA = "scientific-assurance-proof-bundle@v1"
+ASSURANCE_BUNDLE_BODY_SCHEMA = "scientific-assurance-proof-bundle-body@v1"
+ASSURANCE_SUPPORT_ITEM_SCHEMA = "scientific-assurance-support-item@v1"
 EVIDENCE_REFERENCE_SCHEMA = "atlas-evidence-reference@v2"
 EVIDENCE_REPLAY_VERDICT_SCHEMA = "atlas-evidence-replay-verdict@v1"
 EVIDENCE_REPLAY_BODY_SCHEMA = "scientific-evidence-replay-result-body@v1"
@@ -53,6 +72,12 @@ PARENT_VERDICT_SCHEMA = "scientific-claim-parent-verdict@v1"
 DEPENDENCY_VERDICT_SCHEMA = "scientific-claim-dependency-verdict@v1"
 PROPOSITION_VERDICT_SCHEMA = "scientific-proposition-verdict@v1"
 ASSESSMENT_VERDICT_SCHEMA = "scientific-assessment-verdict@v1"
+PRIMARY_ARTIFACT_VERDICT_SCHEMA = (
+    "scientific-claim-primary-artifact-verdict@v1")
+PRIMARY_ARTIFACT_SUBJECT_BINDING_VERDICT_SCHEMA = (
+    "scientific-claim-primary-artifact-subject-binding-verdict@v1")
+ADDITIONAL_ARTIFACT_CONNECTION_VERDICT_SCHEMA = (
+    "scientific-claim-additional-artifact-connection-verdict@v1")
 
 _SAFE_PATH = re.compile(
     r"^(?!/)(?!.*//)(?!.*(?:^|/)\.{1,2}(?:/|$))(?!.*\\)(?!.*\/$)[^\x00]+$")
@@ -63,6 +88,12 @@ _PROFILE = re.compile(r"^[a-z0-9][a-z0-9._@/-]*$")
 _CONTRACT_REGISTRY, _CONTRACT_RAW = CONTRACTS.load_registry(
     expected_semantic_sha256=CONTRACTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
 _ATLAS_REGISTRY, _ATLAS_RAW = ATLAS.load_registry()
+_SUBJECT_ARTIFACT_REGISTRY, _SUBJECT_ARTIFACT_RAW = (
+    SUBJECT_ARTIFACTS.load_registry(
+        expected_semantic_sha256=
+            SUBJECT_ARTIFACTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256))
+_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITY.load_registry(
+    expected_semantic_sha256=IDENTITY.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
 CONTRACT_REGISTRY_SEMANTIC_SHA256 = (
     CONTRACTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
 ATLAS_REGISTRY_SEMANTIC_SHA256 = CONTRACTS.atlas_semantic_sha256(
@@ -81,6 +112,55 @@ _ASSESSMENT_OUTCOMES = frozenset(
     _CONTRACT_REGISTRY["assessment_outcomes"])
 _ATTEMPT_OUTCOMES = frozenset(
     _CONTRACT_REGISTRY["attempt_outcomes"])
+_ARTIFACT_BINDINGS = MappingProxyType({
+    row["id"]: row
+    for row in _SUBJECT_ARTIFACT_REGISTRY["artifact_bindings"]
+})
+_SUBJECT_BINDINGS = MappingProxyType({
+    row["id"]: row
+    for row in _SUBJECT_ARTIFACT_REGISTRY["subject_bindings"]
+})
+_SUBJECT_DEFAULT_ARTIFACTS = MappingProxyType({
+    row["id"]: tuple(row["required_artifact_profiles"])
+    for row in _SUBJECT_ARTIFACT_REGISTRY["subject_default_artifacts"]
+})
+
+
+def _artifact_role_applies(value_applicability, exact_value):
+    return (
+        value_applicability == "all_exact_values" or
+        (value_applicability == "proved_true_only" and exact_value is True) or
+        (value_applicability == "proved_false_only" and exact_value is False))
+
+
+# The exact registry was digest-checked and fully validated once above.  This
+# immutable projection avoids recursively revalidating static registry/schema
+# bytes during every claim and prerequisite replay; artifact, subject, parent,
+# and evidence instances are still freshly validated on every use.
+_EFFECTIVE_ARTIFACT_ROLES_BY_PROFILE_AND_VALUE = MappingProxyType({
+    (row["id"], exact_value): tuple(
+        (role["role"], role["artifact_profile"])
+        for role in row["effective_required_artifact_roles"]
+        if _artifact_role_applies(role["value_applicability"], exact_value))
+    for row in _SUBJECT_ARTIFACT_REGISTRY["profile_artifact_policies"]
+    for exact_value in (False, True)
+})
+_ARTIFACT_IDENTITY_PROFILES = MappingProxyType({
+    artifact_profile: IDENTITY.resolve_profile(
+        _IDENTITY_REGISTRY,
+        object_kind=row["identity_profile"]["object_kind"],
+        identity_profile=row["identity_profile"]["identity_profile"],
+        equivalence_ruleset=row["identity_profile"]["equivalence_ruleset"],
+        expected_registry_semantic_sha256=
+            IDENTITY.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    for artifact_profile, row in _ARTIFACT_BINDINGS.items()
+})
+_ARTIFACT_PROFILE_BY_DOMAIN = MappingProxyType({
+    profile["domain"]: artifact_profile
+    for artifact_profile, profile in _ARTIFACT_IDENTITY_PROFILES.items()
+})
+if len(_ARTIFACT_PROFILE_BY_DOMAIN) != len(_ARTIFACT_IDENTITY_PROFILES):
+    raise ValueError("artifact identity domains are not profile-unique")
 
 
 class ProposalRecordConflict(ValueError):
@@ -98,6 +178,9 @@ class ValidationContext:
     evidence_replayers: object
     proposition_validators: object
     assessment_validators: object
+    primary_artifact_validators: object = None
+    artifact_subject_parent_validator: object = None
+    additional_artifact_relation_validator: object = None
     parent_validator: object = None
     claim_resolver: object = None
     attempt_resolver: object = None
@@ -247,7 +330,8 @@ def _atlas_binding():
 
 def proposition_reference(section, proposition_id):
     if section not in {
-            "categorical_profiles", "core_predicates", "core_data"}:
+            "categorical_profiles", "core_predicates", "core_data",
+            "edge_propositions"}:
         raise ValueError("unsupported Atlas proposition section")
     matches = [
         row for row in _ATLAS_REGISTRY[section]
@@ -289,13 +373,15 @@ def _proposition_spec(reference, subject_kind, *, allow_not_applicable=False):
             (row["profile"], row["subject_binding"])
             for row in entry["parent_requirements"])
         value_profile = "proved-boolean@v1"
+        composition = entry["composition"]
     elif section == "core_predicates":
         applicable = entry["subject_kind"] == subject_kind
         requirements = tuple(
             (profile_id, "same_exact_subject")
             for profile_id in entry["requires_profiles"])
         value_profile = entry["value_profile"]
-    else:
+        composition = None
+    elif section == "core_data":
         matches = [
             row for row in entry["applicabilities"]
             if row["subject_kind"] == subject_kind
@@ -307,10 +393,17 @@ def _proposition_spec(reference, subject_kind, *, allow_not_applicable=False):
                 for profile_id in matches[0]["requires_profiles"])
             if applicable else ())
         value_profile = entry["value_profile"]
+        composition = None
+    else:
+        applicable = entry["subject_kind"] == subject_kind
+        requirements = ()
+        value_profile = entry["value_profile"]
+        composition = None
     if not applicable and not allow_not_applicable:
         raise ValueError("proposition is not applicable to the exact subject kind")
     return {
         "applicable": applicable,
+        "composition": composition,
         "requirements": requirements,
         "value_profile": value_profile,
         "value_relation_profile": "exclusive_exact_value@v1",
@@ -486,6 +579,213 @@ def _validate_dependency(reference, context, role):
     return identity
 
 
+def artifact_identity_profile(artifact_profile):
+    """Return one exact proposal identity profile for test/adapter wiring."""
+    if artifact_profile not in _ARTIFACT_IDENTITY_PROFILES:
+        raise ValueError("unknown primary-artifact profile")
+    return _copy_exact(_ARTIFACT_IDENTITY_PROFILES[artifact_profile])
+
+
+def required_categorical_artifact_roles(profile_id, exact_value):
+    """Resolve value-scoped effective roles from the bound proposal registry."""
+    if not isinstance(exact_value, bool):
+        raise ValueError("categorical-profile artifact roles require Boolean value")
+    key = (profile_id, exact_value)
+    if key not in _EFFECTIVE_ARTIFACT_ROLES_BY_PROFILE_AND_VALUE:
+        raise ValueError("unknown categorical-profile artifact policy")
+    return _EFFECTIVE_ARTIFACT_ROLES_BY_PROFILE_AND_VALUE[key]
+
+
+def _artifact_profile(identity):
+    CI.validate_identity(identity)
+    profile_id = _ARTIFACT_PROFILE_BY_DOMAIN.get(identity["domain"])
+    if profile_id is None:
+        raise ValueError("primary artifact has no registered artifact profile")
+    profile = _ARTIFACT_IDENTITY_PROFILES[profile_id]
+    CI.validate_identity(
+        identity, expected_domain=profile["domain"],
+        expected_namespace=profile["namespace"])
+    if (
+            identity["canonicalizer"] != profile["canonicalizer"] or
+            identity["digest_algorithm"] != profile["digest_algorithm"]):
+        raise ValueError("primary artifact differs from its registered profile")
+    return profile_id
+
+
+def _validate_primary_artifact(reference, context):
+    identity = _resolve_reference(
+        reference, context.dependency_resolver, "primary artifact")
+    profile_id = _artifact_profile(identity)
+    binding = _ARTIFACT_BINDINGS[profile_id]
+    validator = (
+        context.primary_artifact_validators.get(profile_id)
+        if isinstance(context.primary_artifact_validators, Mapping)
+        else None)
+    if not callable(validator):
+        raise ValueError(
+            "primary artifact profile has no supplied proposal validator")
+    verdict = validator(
+        _copy_exact(identity), artifact_profile=profile_id,
+        artifact_binding=_copy_exact(binding))
+    if (
+            not isinstance(verdict, dict) or
+            set(verdict) != {
+                "schema", "artifact_profile", "artifact_subject_kind",
+                "artifact_subject", "outcome", "validated_identity"} or
+            verdict.get("schema") != PRIMARY_ARTIFACT_VERDICT_SCHEMA or
+            verdict.get("artifact_profile") != profile_id or
+            verdict.get("artifact_subject_kind") != binding["subject_kind"] or
+            verdict.get("outcome") != "VALID"):
+        raise ValueError(
+            "primary-artifact validator did not establish its exact profile")
+    _same_identity(
+        verdict["validated_identity"], identity,
+        "validated primary artifact")
+    artifact_subject = _validate_subject(
+        verdict["artifact_subject"], binding["subject_kind"], context)
+    return profile_id, identity, artifact_subject
+
+
+def _direct_artifact_subject_binding(
+        artifact_subject, artifact_subject_kind,
+        claim_subject, claim_subject_kind, context):
+    if artifact_subject_kind == claim_subject_kind:
+        _same_identity(
+            artifact_subject, claim_subject,
+            "primary-artifact exact subject")
+        return {
+            "binding": "same_exact_subject",
+            "extractor_profile": None,
+        }
+    parent_rows = [
+        row for row in _SUBJECT_BINDINGS[claim_subject_kind]["parent_extractors"]
+        if row["parent_kind"] == artifact_subject_kind]
+    if len(parent_rows) != 1:
+        return None
+    validator = context.artifact_subject_parent_validator
+    if not callable(validator):
+        raise ValueError(
+            "artifact subject parent has no supplied proposal validator")
+    extractor_profile = parent_rows[0]["extractor_profile"]
+    verdict = validator(
+        _copy_exact(claim_subject), child_kind=claim_subject_kind,
+        parent_identity=_copy_exact(artifact_subject),
+        parent_kind=artifact_subject_kind,
+        extractor_profile=extractor_profile)
+    expected = {
+        "schema": PRIMARY_ARTIFACT_SUBJECT_BINDING_VERDICT_SCHEMA,
+        "child_kind": claim_subject_kind,
+        "child_identity": claim_subject,
+        "parent_kind": artifact_subject_kind,
+        "parent_identity": artifact_subject,
+        "extractor_profile": extractor_profile,
+        "outcome": "VALID",
+    }
+    if verdict != expected:
+        raise ValueError(
+            "artifact subject validator did not establish exact lineage")
+    return {
+        "binding": "exact_direct_parent",
+        "extractor_profile": extractor_profile,
+    }
+
+
+def _validate_additional_artifact_connection(
+        profile_id, identity, artifact_subject, claim_subject,
+        claim_subject_kind, context):
+    artifact_subject_kind = _ARTIFACT_BINDINGS[profile_id]["subject_kind"]
+    direct = _direct_artifact_subject_binding(
+        artifact_subject, artifact_subject_kind,
+        claim_subject, claim_subject_kind, context)
+    if direct is not None:
+        return direct
+    validator = context.additional_artifact_relation_validator
+    if not callable(validator):
+        raise ValueError(
+            "additional artifact has no validated connection to the claim")
+    verdict = validator(
+        _copy_exact(identity), artifact_profile=profile_id,
+        artifact_subject_kind=artifact_subject_kind,
+        artifact_subject_identity=_copy_exact(artifact_subject),
+        claim_subject_kind=claim_subject_kind,
+        claim_subject_identity=_copy_exact(claim_subject))
+    if (
+            not isinstance(verdict, dict) or
+            set(verdict) != {
+                "schema", "artifact_profile", "artifact_identity",
+                "artifact_subject_kind", "artifact_subject_identity",
+                "claim_subject_kind", "claim_subject_identity",
+                "connection_profile", "validated_connection_endpoints",
+                "outcome"} or
+            verdict.get("schema") !=
+                ADDITIONAL_ARTIFACT_CONNECTION_VERDICT_SCHEMA or
+            verdict.get("artifact_profile") != profile_id or
+            verdict.get("artifact_subject_kind") != artifact_subject_kind or
+            verdict.get("claim_subject_kind") != claim_subject_kind or
+            verdict.get("outcome") != "CONNECTED" or
+            not isinstance(verdict.get("connection_profile"), str) or
+            not _PROFILE.fullmatch(verdict["connection_profile"]) or
+            not isinstance(verdict.get("validated_connection_endpoints"), dict) or
+            not verdict["validated_connection_endpoints"]):
+        raise ValueError(
+            "additional-artifact validator did not establish a connection")
+    _same_identity(
+        verdict["artifact_identity"], identity,
+        "connected additional artifact")
+    _same_identity(
+        verdict["artifact_subject_identity"], artifact_subject,
+        "additional artifact subject")
+    _same_identity(
+        verdict["claim_subject_identity"], claim_subject,
+        "additional artifact claim subject")
+    CI.canonical_bytes(verdict["validated_connection_endpoints"])
+    return verdict
+
+
+def _required_primary_artifact_roles(key_body, exact_value):
+    section = key_body["proposition"]["section"]
+    proposition_id = key_body["proposition"]["entry"]["id"]
+    if section == "categorical_profiles":
+        return required_categorical_artifact_roles(
+            proposition_id, exact_value)
+    return tuple(
+        ("subject_coordinates", artifact_profile)
+        for artifact_profile in _SUBJECT_DEFAULT_ARTIFACTS[
+            key_body["subject_kind"]])
+
+
+def _validate_claim_primary_artifacts(
+        references, key_body, exact_value, context):
+    _validate_canonical_reference_set(references, "primary artifacts")
+    claim_subject = key_body["subject"]["canonical_identity"]
+    claim_subject_kind = key_body["subject_kind"]
+    required_roles = _required_primary_artifact_roles(key_body, exact_value)
+    required_profiles = {profile for _role, profile in required_roles}
+    covered_profiles = set()
+    for reference in references:
+        profile_id, identity, artifact_subject = _validate_primary_artifact(
+            reference, context)
+        artifact_subject_kind = _ARTIFACT_BINDINGS[profile_id]["subject_kind"]
+        if profile_id in required_profiles:
+            if _direct_artifact_subject_binding(
+                    artifact_subject, artifact_subject_kind,
+                    claim_subject, claim_subject_kind, context) is None:
+                raise ValueError(
+                    "required artifact subject is not the exact claim endpoint")
+            covered_profiles.add(profile_id)
+        else:
+            _validate_additional_artifact_connection(
+                profile_id, identity, artifact_subject,
+                claim_subject, claim_subject_kind, context)
+    missing = [
+        (role, profile)
+        for role, profile in required_roles
+        if profile not in covered_profiles]
+    if missing:
+        raise ValueError("claim omits a value-applicable primary-artifact role")
+    return references
+
+
 def canonical_evidence_reference(
         path, raw, *, locator_profile, artifact_profile, parser_profile,
         replay_validator_profile, asserted_outcome):
@@ -538,7 +838,7 @@ def _validate_evidence_reference(reference):
 def _canonical_evidence_set(values):
     if not isinstance(values, (list, tuple)) or len(values) != 1:
         raise ValueError(
-            "record requires exactly one intended assurance-bundle reference")
+            "assurance bundle v1 requires one complete proof-artifact reference")
     result = []
     for value in values:
         _validate_evidence_reference(value)
@@ -681,20 +981,157 @@ def _replay_evidence_set(evidence, assertion, context):
         results, "evidence replay results")
 
 
-def _validate_replay_result(identity, assertion, context):
-    _validate_profile_identity("scientific_evidence_replay_result", identity)
+def _record_assertion_outcome(assertion):
+    if not isinstance(assertion, dict):
+        raise ValueError("assurance bundle requires an exact record assertion")
+    if assertion.get("schema") == CLAIM_ASSERTION_SCHEMA:
+        return "PROVED_EXACT_VALUE"
+    if assertion.get("schema") in {
+            ATTEMPT_ASSERTION_SCHEMA, ASSESSMENT_ASSERTION_SCHEMA}:
+        outcome = assertion.get("outcome")
+        if not isinstance(outcome, str) or not outcome:
+            raise ValueError("record assertion has no exact outcome")
+        return outcome
+    raise ValueError("unsupported assurance-bundle assertion type")
+
+
+def _validate_record_assertion(assertion, context):
+    if assertion.get("schema") == CLAIM_ASSERTION_SCHEMA:
+        return _validate_claim_assertion(assertion, context)
+    if assertion.get("schema") == ATTEMPT_ASSERTION_SCHEMA:
+        return _validate_attempt_assertion(assertion, context)
+    if assertion.get("schema") == ASSESSMENT_ASSERTION_SCHEMA:
+        return _validate_assessment_assertion(assertion, context)
+    raise ValueError("unsupported assurance-bundle assertion type")
+
+
+def _assurance_support_item_index(evidence, replay_results):
+    _validate_canonical_evidence_set(evidence)
+    _validate_canonical_reference_set(
+        replay_results, "assurance replay results")
+    replay_by_evidence = {}
+    for reference in replay_results:
+        identity = reference["canonical_identity"]
+        _validate_profile_identity(
+            "scientific_evidence_replay_result", identity)
+        body = identity["payload"]
+        if (
+                not isinstance(body, dict) or
+                body.get("schema") != EVIDENCE_REPLAY_BODY_SCHEMA or
+                not isinstance(body.get("evidence_reference"), dict)):
+            raise ValueError("assurance replay result has an invalid body")
+        key = CI.canonical_json(body["evidence_reference"])
+        if key in replay_by_evidence:
+            raise ValueError("assurance evidence has multiple replay results")
+        replay_by_evidence[key] = reference
+    result = []
+    for evidence_reference in evidence:
+        key = CI.canonical_json(evidence_reference)
+        replay_reference = replay_by_evidence.pop(key, None)
+        if replay_reference is None:
+            raise ValueError("assurance evidence has no replay result")
+        result.append({
+            "schema": ASSURANCE_SUPPORT_ITEM_SCHEMA,
+            "evidence_reference": _copy_exact(evidence_reference),
+            "replay_result": _copy_exact(replay_reference),
+        })
+    if replay_by_evidence:
+        raise ValueError("assurance replay result has no evidence item")
+    result.sort(key=CI.canonical_json)
+    return result
+
+
+def _support_item_accounting_sha256(support_item_index):
+    return hashlib.sha256(CI.canonical_bytes(support_item_index)).hexdigest()
+
+
+def mint_assurance_bundle(assertion, evidence, *, context):
+    """Mint one proposal-only, exactly accounted proof-support bundle."""
+    _validate_record_assertion(assertion, context)
+    asserted_outcome = _record_assertion_outcome(assertion)
+    evidence_set = _canonical_evidence_set(evidence)
+    _validate_evidence_outcome(evidence_set, asserted_outcome)
+    replay_results = _replay_evidence_set(
+        evidence_set, assertion, context)
+    support_item_index = _assurance_support_item_index(
+        evidence_set, replay_results)
+    body = {
+        "schema": ASSURANCE_BUNDLE_BODY_SCHEMA,
+        "activation": "proposal-only",
+        "asserted_outcome": asserted_outcome,
+        "record_assertion_target": evidence_replay_target(assertion),
+        "evidence": evidence_set,
+        "replay_results": replay_results,
+        "support_item_index": support_item_index,
+        "support_item_accounting_sha256":
+            _support_item_accounting_sha256(support_item_index),
+    }
+    identity = _mint("scientific_assurance_bundle", body)
+    document = _document(
+        ASSURANCE_BUNDLE_SCHEMA, "assurance_bundle_id", identity)
+    checked_identity = _validate_document(
+        document, ASSURANCE_BUNDLE_SCHEMA, "assurance_bundle_id",
+        "scientific_assurance_bundle")
+    _validate_assurance_bundle_identity(
+        checked_identity, assertion, context, assertion_validated=True)
+    return document
+
+
+def _validate_assurance_bundle_identity(
+        identity, assertion, context, *, assertion_validated=False):
+    _validate_profile_identity("scientific_assurance_bundle", identity)
+    if not assertion_validated:
+        _validate_record_assertion(assertion, context)
+    asserted_outcome = _record_assertion_outcome(assertion)
     body = identity["payload"]
     if (
             not isinstance(body, dict) or
-            set(body) != {"schema", "evidence_reference", "verdict"} or
-            body.get("schema") != EVIDENCE_REPLAY_BODY_SCHEMA):
-        raise ValueError("invalid evidence replay-result body")
-    _validate_evidence_reference(body["evidence_reference"])
-    expected = _replay_evidence(
-        body["evidence_reference"], assertion, context)
-    if not CI.compare_identity_for_write(identity, expected):
-        raise ValueError("stored evidence replay result differs from fresh replay")
+            set(body) != {
+                "schema", "activation", "asserted_outcome",
+                "record_assertion_target", "evidence", "replay_results",
+                "support_item_index", "support_item_accounting_sha256"} or
+            body.get("schema") != ASSURANCE_BUNDLE_BODY_SCHEMA or
+            body.get("activation") != "proposal-only" or
+            body.get("asserted_outcome") != asserted_outcome or
+            body.get("record_assertion_target") !=
+                evidence_replay_target(assertion) or
+            not isinstance(body.get("support_item_accounting_sha256"), str) or
+            not _SHA256.fullmatch(body["support_item_accounting_sha256"])):
+        raise ValueError("invalid scientific assurance-bundle body")
+    _validate_canonical_evidence_set(body["evidence"])
+    _validate_evidence_outcome(body["evidence"], asserted_outcome)
+    expected_replays = _replay_evidence_set(
+        body["evidence"], assertion, context)
+    if body["replay_results"] != expected_replays:
+        raise ValueError(
+            "assurance replay-result set differs from fresh replay")
+    # ``expected_replays`` was freshly reconstructed from the exact evidence
+    # bytes above.  Exact equality here already checks each complete ER
+    # identity and body; replaying the same callback a second time in this
+    # transaction would add no independent scientific evidence.
+    expected_index = _assurance_support_item_index(
+        body["evidence"], body["replay_results"])
+    if body["support_item_index"] != expected_index:
+        raise ValueError("assurance support-item index is incomplete")
+    if body["support_item_accounting_sha256"] != (
+            _support_item_accounting_sha256(expected_index)):
+        raise ValueError("assurance support-item accounting changed")
+    CI.canonical_bytes(body)
     return identity
+
+
+def validate_assurance_bundle(document, assertion, context):
+    identity = _validate_document(
+        document, ASSURANCE_BUNDLE_SCHEMA, "assurance_bundle_id",
+        "scientific_assurance_bundle")
+    _validate_assurance_bundle_identity(identity, assertion, context)
+    return document
+
+
+def _assurance_bundle_identity(value):
+    return _identity_from_value(
+        value, ASSURANCE_BUNDLE_SCHEMA, "assurance_bundle_id",
+        "scientific_assurance_bundle")
 
 
 def _claim_identity(value):
@@ -714,38 +1151,58 @@ def _assessment_identity(value):
 
 
 def _same_identity(left, right, label):
-    if not CI.compare_identity_for_write(left, right):
+    CI.validate_identity(left)
+    CI.validate_identity(right)
+    if (
+            left["id"] != right["id"] or
+            not CI.compare_identity_for_write(left, right)):
         raise ValueError("%s references a different exact identity" % label)
 
 
 def _required_profile_claims(
         spec, supplied, subject_identity, subject_kind, context,
-        *, seen=None):
+        *, exact_value, seen=None, validated=None):
     if not isinstance(supplied, Mapping):
         raise ValueError("required profile claims must be a mapping")
     expected_ids = [profile_id for profile_id, _binding in spec["requirements"]]
-    if set(supplied) != set(expected_ids):
+    supplied_ids = set(supplied)
+    expected_id_set = set(expected_ids)
+    false_conjunction = (
+        spec["composition"] == "same_subject_conjunction" and
+        exact_value is False)
+    if false_conjunction:
+        if not supplied_ids or not supplied_ids.issubset(expected_id_set):
+            raise ValueError(
+                "false conjunction requires one or more registered conjuncts")
+    elif supplied_ids != expected_id_set:
         raise ValueError("required profile claim set is incomplete")
     result = []
     profiles = {
         row["id"]: row for row in _ATLAS_REGISTRY["categorical_profiles"]}
     for profile_id, binding in spec["requirements"]:
+        if false_conjunction and profile_id not in supplied:
+            continue
         claim_identity = _claim_identity(supplied[profile_id])
         claim = _validate_claim_identity(
-            claim_identity, context, seen=set(seen or ()))
+            claim_identity, context, seen=set(seen or ()),
+            validated=validated)
         claim_assertion = claim["payload"]["assertion"]
         parent_key = claim_assertion["claim_key"]["canonical_identity"]
         parent_body = parent_key["payload"]
         parent_proposition = parent_body["proposition"]
         if (
                 parent_proposition["section"] != "categorical_profiles" or
-                parent_proposition["entry"]["id"] != profile_id or
-                claim_assertion["value"] != {
-                    "schema": VALUE_SCHEMA,
-                    "value_profile": "proved-boolean@v1",
-                    "exact_value": True,
-                }):
-            raise ValueError("required profile premise is not a proved profile")
+                parent_proposition["entry"]["id"] != profile_id):
+            raise ValueError(
+                "required profile premise proves a different profile")
+        required_parent_value = False if false_conjunction else True
+        if claim_assertion["value"] != {
+                "schema": VALUE_SCHEMA,
+                "value_profile": "proved-boolean@v1",
+                "exact_value": required_parent_value,
+        }:
+            raise ValueError(
+                "required profile premise has the wrong proved polarity")
         parent_subject = parent_body["subject"]["canonical_identity"]
         if binding == "same_exact_subject":
             _same_identity(
@@ -782,7 +1239,8 @@ def _required_profile_claims(
     return result
 
 
-def _validate_claim_reference_set(values, context, label, *, seen=None):
+def _validate_claim_reference_set(
+        values, context, label, *, seen=None, validated=None):
     _validate_canonical_reference_set(values, label)
     result = []
     for reference in values:
@@ -790,7 +1248,7 @@ def _validate_claim_reference_set(values, context, label, *, seen=None):
             reference, context.claim_resolver, label,
             profile_id="scientific_claim_record")
         result.append(_validate_claim_identity(
-            identity, context, seen=set(seen or ())))
+            identity, context, seen=set(seen or ()), validated=validated))
     return result
 
 
@@ -802,10 +1260,12 @@ def prepare_claim_assertion(
     key_body = claim_key_identity["payload"]
     spec = _proposition_spec(
         key_body["proposition"], key_body["subject_kind"])
+    value = _exact_value(spec, exact_value)
     subject_identity = key_body["subject"]["canonical_identity"]
     requirements = _required_profile_claims(
         spec, required_profile_claims, subject_identity,
-        key_body["subject_kind"], context)
+        key_body["subject_kind"], context,
+        exact_value=value["exact_value"])
     premise_refs = _canonical_reference_set(
         [_claim_identity(value) for value in premise_claims],
         "premise claims")
@@ -813,14 +1273,14 @@ def prepare_claim_assertion(
         premise_refs, context, "premise claims")
     artifact_refs = _canonical_reference_set(
         primary_artifacts, "primary artifacts")
-    for reference in artifact_refs:
-        _validate_dependency(reference, context, "primary_artifact")
+    _validate_claim_primary_artifacts(
+        artifact_refs, key_body, value["exact_value"], context)
     method_ref = _reference(method_identity)
     _validate_dependency(method_ref, context, "method")
     assertion = {
         "schema": CLAIM_ASSERTION_SCHEMA,
         "claim_key": _reference(claim_key_identity),
-        "value": _exact_value(spec, exact_value),
+        "value": value,
         "method": method_ref,
         "required_profile_claims": requirements,
         "premise_claims": premise_refs,
@@ -830,7 +1290,8 @@ def prepare_claim_assertion(
     return assertion
 
 
-def _validate_claim_assertion(assertion, context, *, seen=None):
+def _validate_claim_assertion(
+        assertion, context, *, seen=None, validated=None):
     if (
             not isinstance(assertion, dict) or
             set(assertion) != {
@@ -868,15 +1329,17 @@ def _validate_claim_assertion(assertion, context, *, seen=None):
         supplied[row["profile_id"]] = identity
     expected_rows = _required_profile_claims(
         spec, supplied, key_body["subject"]["canonical_identity"],
-        key_body["subject_kind"], context, seen=seen)
+        key_body["subject_kind"], context,
+        exact_value=assertion["value"]["exact_value"], seen=seen,
+        validated=validated)
     if assertion["required_profile_claims"] != expected_rows:
         raise ValueError("required profile claims are not canonical")
     _validate_claim_reference_set(
-        assertion["premise_claims"], context, "premise claims", seen=seen)
-    _validate_canonical_reference_set(
-        assertion["primary_artifacts"], "primary artifacts")
-    for reference in assertion["primary_artifacts"]:
-        _validate_dependency(reference, context, "primary_artifact")
+        assertion["premise_claims"], context, "premise claims", seen=seen,
+        validated=validated)
+    _validate_claim_primary_artifacts(
+        assertion["primary_artifacts"], key_body,
+        assertion["value"]["exact_value"], context)
     validator_key = (
         key_body["proposition"]["section"],
         key_body["proposition"]["entry"]["id"],
@@ -902,16 +1365,15 @@ def _validate_claim_assertion(assertion, context, *, seen=None):
 
 
 def mint_claim_record(
-        assertion, evidence, *, augments=(), supersedes=(), context):
+        assertion, assurance_bundle, *, augments=(), supersedes=(), context):
     _validate_claim_assertion(assertion, context)
-    evidence_set = _canonical_evidence_set(evidence)
-    _validate_evidence_outcome(evidence_set, "PROVED_EXACT_VALUE")
+    assurance_identity = _assurance_bundle_identity(assurance_bundle)
+    _validate_assurance_bundle_identity(
+        assurance_identity, assertion, context, assertion_validated=True)
     body = {
         "schema": CLAIM_BODY_SCHEMA,
         "assertion": _copy_exact(assertion),
-        "evidence": evidence_set,
-        "replay_results": _replay_evidence_set(
-            evidence_set, assertion, context),
+        "assurance_bundle": _reference(assurance_identity),
         "augments": _canonical_reference_set(
             [_claim_identity(value) for value in augments],
             "augmented claims"),
@@ -924,37 +1386,41 @@ def mint_claim_record(
     return validate_claim_record(document, context)
 
 
-def _validate_claim_identity(identity, context, *, seen=None):
+def _validate_claim_identity(
+        identity, context, *, seen=None, validated=None):
     _validate_profile_identity("scientific_claim_record", identity)
     if seen is None:
         seen = set()
+    if validated is None:
+        validated = {}
     if identity["id"] in seen:
         raise ProposalRecordConflict("claim dependency graph contains a cycle")
+    exact_identity_bytes = CI.canonical_bytes(identity)
+    prior_bytes = validated.get(identity["id"])
+    if prior_bytes is not None:
+        if prior_bytes != exact_identity_bytes:
+            raise CI.IdentityCollisionError(
+                "one claim address names unequal complete identities")
+        return identity
     seen.add(identity["id"])
     body = identity["payload"]
     if (
             not isinstance(body, dict) or
             set(body) != {
-                "schema", "assertion", "evidence", "replay_results",
-                "augments", "supersedes"} or
+                "schema", "assertion", "assurance_bundle", "augments",
+                "supersedes"} or
             body.get("schema") != CLAIM_BODY_SCHEMA):
         raise ValueError("invalid scientific claim-record body")
-    _validate_claim_assertion(body["assertion"], context, seen=seen)
-    _validate_canonical_evidence_set(body["evidence"])
-    _validate_evidence_outcome(body["evidence"], "PROVED_EXACT_VALUE")
-    _validate_canonical_reference_set(
-        body["replay_results"], "evidence replay results")
-    expected_replays = _replay_evidence_set(
-        body["evidence"], body["assertion"], context)
-    if body["replay_results"] != expected_replays:
-        raise ValueError("claim replay-result set differs from fresh replay")
-    for reference in body["replay_results"]:
-        replay = _resolve_reference(
-            reference,
-            {reference["id"]: reference["canonical_identity"]},
-            "evidence replay result",
-            profile_id="scientific_evidence_replay_result")
-        _validate_replay_result(replay, body["assertion"], context)
+    _validate_claim_assertion(
+        body["assertion"], context, seen=seen, validated=validated)
+    assurance_identity = _resolve_reference(
+        body["assurance_bundle"], {
+            body["assurance_bundle"]["id"]:
+                body["assurance_bundle"]["canonical_identity"]},
+        "claim assurance bundle", profile_id="scientific_assurance_bundle")
+    _validate_assurance_bundle_identity(
+        assurance_identity, body["assertion"], context,
+        assertion_validated=True)
     augmented = {CI.canonical_json(row) for row in body["augments"]}
     superseded = {CI.canonical_json(row) for row in body["supersedes"]}
     if augmented & superseded:
@@ -963,7 +1429,7 @@ def _validate_claim_identity(identity, context, *, seen=None):
     current_value = body["assertion"]["value"]
     for field, require_same_value in (("augments", True), ("supersedes", False)):
         prior_claims = _validate_claim_reference_set(
-            body[field], context, field, seen=seen)
+            body[field], context, field, seen=seen, validated=validated)
         for prior in prior_claims:
             prior_assertion = prior["payload"]["assertion"]
             _same_identity(
@@ -974,6 +1440,7 @@ def _validate_claim_identity(identity, context, *, seen=None):
                 raise ValueError("augmentation changed the exact claim value")
     CI.canonical_bytes(body)
     seen.remove(identity["id"])
+    validated[identity["id"]] = exact_identity_bytes
     return identity
 
 
@@ -1033,16 +1500,15 @@ def _validate_attempt_assertion(assertion, context):
     return assertion
 
 
-def mint_attempt_record(assertion, evidence, *, context):
+def mint_attempt_record(assertion, assurance_bundle, *, context):
     _validate_attempt_assertion(assertion, context)
-    evidence_set = _canonical_evidence_set(evidence)
-    _validate_evidence_outcome(evidence_set, assertion["outcome"])
+    assurance_identity = _assurance_bundle_identity(assurance_bundle)
+    _validate_assurance_bundle_identity(
+        assurance_identity, assertion, context, assertion_validated=True)
     body = {
         "schema": ATTEMPT_BODY_SCHEMA,
         "assertion": _copy_exact(assertion),
-        "evidence": evidence_set,
-        "replay_results": _replay_evidence_set(
-            evidence_set, assertion, context),
+        "assurance_bundle": _reference(assurance_identity),
     }
     identity = _mint("scientific_attempt_record", body)
     document = _document(ATTEMPT_SCHEMA, "attempt_id", identity)
@@ -1054,16 +1520,18 @@ def _validate_attempt_identity(identity, context):
     body = identity["payload"]
     if (
             not isinstance(body, dict) or
-            set(body) != {"schema", "assertion", "evidence", "replay_results"} or
+            set(body) != {"schema", "assertion", "assurance_bundle"} or
             body.get("schema") != ATTEMPT_BODY_SCHEMA):
         raise ValueError("invalid scientific attempt-record body")
     _validate_attempt_assertion(body["assertion"], context)
-    _validate_canonical_evidence_set(body["evidence"])
-    _validate_evidence_outcome(
-        body["evidence"], body["assertion"]["outcome"])
-    if body["replay_results"] != _replay_evidence_set(
-            body["evidence"], body["assertion"], context):
-        raise ValueError("attempt replay-result set differs from fresh replay")
+    assurance_identity = _resolve_reference(
+        body["assurance_bundle"], {
+            body["assurance_bundle"]["id"]:
+                body["assurance_bundle"]["canonical_identity"]},
+        "attempt assurance bundle", profile_id="scientific_assurance_bundle")
+    _validate_assurance_bundle_identity(
+        assurance_identity, body["assertion"], context,
+        assertion_validated=True)
     CI.canonical_bytes(body)
     return identity
 
@@ -1163,16 +1631,15 @@ def _validate_assessment_assertion(assertion, context):
 
 
 def mint_assessment_record(
-        assertion, evidence, *, supersedes=(), context):
+        assertion, assurance_bundle, *, supersedes=(), context):
     _validate_assessment_assertion(assertion, context)
-    evidence_set = _canonical_evidence_set(evidence)
-    _validate_evidence_outcome(evidence_set, assertion["outcome"])
+    assurance_identity = _assurance_bundle_identity(assurance_bundle)
+    _validate_assurance_bundle_identity(
+        assurance_identity, assertion, context, assertion_validated=True)
     body = {
         "schema": ASSESSMENT_BODY_SCHEMA,
         "assertion": _copy_exact(assertion),
-        "evidence": evidence_set,
-        "replay_results": _replay_evidence_set(
-            evidence_set, assertion, context),
+        "assurance_bundle": _reference(assurance_identity),
         "supersedes": _canonical_reference_set(
             [_assessment_identity(value) for value in supersedes],
             "superseded assessments"),
@@ -1193,17 +1660,19 @@ def _validate_assessment_identity(identity, context, *, seen=None):
     if (
             not isinstance(body, dict) or
             set(body) != {
-                "schema", "assertion", "evidence", "replay_results",
-                "supersedes"} or
+                "schema", "assertion", "assurance_bundle", "supersedes"} or
             body.get("schema") != ASSESSMENT_BODY_SCHEMA):
         raise ValueError("invalid scientific assessment-record body")
     _validate_assessment_assertion(body["assertion"], context)
-    _validate_canonical_evidence_set(body["evidence"])
-    _validate_evidence_outcome(
-        body["evidence"], body["assertion"]["outcome"])
-    if body["replay_results"] != _replay_evidence_set(
-            body["evidence"], body["assertion"], context):
-        raise ValueError("assessment replay-result set differs from fresh replay")
+    assurance_identity = _resolve_reference(
+        body["assurance_bundle"], {
+            body["assurance_bundle"]["id"]:
+                body["assurance_bundle"]["canonical_identity"]},
+        "assessment assurance bundle",
+        profile_id="scientific_assurance_bundle")
+    _validate_assurance_bundle_identity(
+        assurance_identity, body["assertion"], context,
+        assertion_validated=True)
     _validate_canonical_reference_set(body["supersedes"], "superseded assessments")
     current_key = body["assertion"]["claim_key"]["canonical_identity"]
     for reference in body["supersedes"]:

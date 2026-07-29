@@ -1,0 +1,540 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-migration-views@v1-proposal",
+  "title": "MC-6 legacy disposition and four-view public-query proposal",
+  "description": "Structural schema for proposal-only occurrence dispositions, complete disposition manifests, independently selected public-query scope, four separated public views, and explicit-domain epistemic counts. Programmatic validation additionally replays the ADR 0023 universe, registered classifiers and validators, exact references, zero-omission accounting, source separation, and count partitions.",
+  "oneOf": [
+    {"$ref": "#/$defs/disposition_document"},
+    {"$ref": "#/$defs/disposition_manifest_document"},
+    {"$ref": "#/$defs/query_scope_document"},
+    {"$ref": "#/$defs/view_snapshot_document"},
+    {"$ref": "#/$defs/count_report_document"}
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._@/-]*$"
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._@/_-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity": {
+      "type": "object",
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*$"
+        },
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {
+          "oneOf": [
+            {"$ref": "#/$defs/disposition_body"},
+            {"$ref": "#/$defs/disposition_manifest_body"},
+            {"$ref": "#/$defs/query_scope_body"},
+            {"$ref": "#/$defs/view_snapshot_body"},
+            {"$ref": "#/$defs/count_report_body"}
+          ]
+        }
+      }
+    },
+    "identity_reference": {
+      "type": "object",
+      "required": ["schema", "id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "type": "object",
+          "required": [
+            "schema", "domain", "namespace", "canonicalizer",
+            "digest_algorithm", "digest", "id", "payload"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "schema": {"const": "canonical-identity@v1"},
+            "domain": {"type": "string"},
+            "namespace": {"type": "string"},
+            "canonicalizer": {"const": "autotqft-exact-json@v1"},
+            "digest_algorithm": {"const": "sha256"},
+            "digest": {"$ref": "#/$defs/sha256"},
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+            },
+            "payload": {}
+          }
+        }
+      }
+    },
+    "reference_array": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identity_reference"}
+    },
+    "occurrence_kind_verdict": {
+      "type": "object",
+      "required": [
+        "schema", "classifier_profile", "classifier_component",
+        "occurrence", "occurrence_kind", "outcome", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-occurrence-kind-verdict@v1"},
+        "classifier_profile": {"$ref": "#/$defs/name"},
+        "classifier_component": {"$ref": "#/$defs/identity_reference"},
+        "occurrence": {"$ref": "#/$defs/identity_reference"},
+        "occurrence_kind": {
+          "enum": [
+            "legacy_identity_occurrence",
+            "legacy_semantic_occurrence"
+          ]
+        },
+        "outcome": {"const": "EXACT_REGISTERED_OCCURRENCE_KIND"},
+        "product_authority": {"const": false}
+      }
+    },
+    "disposition_verdict": {
+      "type": "object",
+      "required": [
+        "schema", "disposition_profile", "disposition_component",
+        "occurrence", "occurrence_kind", "disposition",
+        "successor_records", "decision_evidence", "outcome",
+        "successor_references_grant_current_authority", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-occurrence-disposition-verdict@v1"},
+        "disposition_profile": {"$ref": "#/$defs/name"},
+        "disposition_component": {"$ref": "#/$defs/identity_reference"},
+        "occurrence": {"$ref": "#/$defs/identity_reference"},
+        "occurrence_kind": {
+          "enum": [
+            "legacy_identity_occurrence",
+            "legacy_semantic_occurrence"
+          ]
+        },
+        "disposition": {"$ref": "#/$defs/token"},
+        "successor_records": {"$ref": "#/$defs/reference_array"},
+        "decision_evidence": {
+          "allOf": [
+            {"$ref": "#/$defs/reference_array"},
+            {"minItems": 1}
+          ]
+        },
+        "outcome": {"const": "EXACT_DISPOSITION_REVIEWED"},
+        "successor_references_grant_current_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "disposition_body": {
+      "type": "object",
+      "required": [
+        "schema", "activation", "migration_universe", "occurrence",
+        "occurrence_kind", "occurrence_kind_verdict", "disposition",
+        "disposition_profile", "disposition_component",
+        "successor_records", "decision_evidence", "terminal",
+        "legacy_or_external_data_may_seed_product",
+        "successor_references_grant_current_authority",
+        "product_authority", "disposition_verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-occurrence-disposition-body@v1"},
+        "activation": {"const": "proposal-only"},
+        "migration_universe": {"$ref": "#/$defs/identity_reference"},
+        "occurrence": {"$ref": "#/$defs/identity_reference"},
+        "occurrence_kind": {
+          "enum": [
+            "legacy_identity_occurrence",
+            "legacy_semantic_occurrence"
+          ]
+        },
+        "occurrence_kind_verdict": {
+          "$ref": "#/$defs/occurrence_kind_verdict"
+        },
+        "disposition": {"$ref": "#/$defs/token"},
+        "disposition_profile": {"$ref": "#/$defs/name"},
+        "disposition_component": {"$ref": "#/$defs/identity_reference"},
+        "successor_records": {"$ref": "#/$defs/reference_array"},
+        "decision_evidence": {
+          "allOf": [
+            {"$ref": "#/$defs/reference_array"},
+            {"minItems": 1}
+          ]
+        },
+        "terminal": {"type": "boolean"},
+        "legacy_or_external_data_may_seed_product": {"const": false},
+        "successor_references_grant_current_authority": {"const": false},
+        "product_authority": {"const": false},
+        "disposition_verdict": {"$ref": "#/$defs/disposition_verdict"}
+      }
+    },
+    "disposition_manifest_body": {
+      "type": "object",
+      "required": [
+        "schema", "activation", "migration_universe",
+        "identity_dispositions", "semantic_dispositions", "n_occurrences",
+        "disposition_set_sha256", "unresolved_occurrence_ids",
+        "zero_unresolved", "legacy_disposition_supplies_product_coverage",
+        "genesis_authority", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-disposition-manifest-body@v1"},
+        "activation": {"const": "proposal-only"},
+        "migration_universe": {"$ref": "#/$defs/identity_reference"},
+        "identity_dispositions": {"$ref": "#/$defs/reference_array"},
+        "semantic_dispositions": {"$ref": "#/$defs/reference_array"},
+        "n_occurrences": {"type": "integer", "minimum": 0},
+        "disposition_set_sha256": {"$ref": "#/$defs/sha256"},
+        "unresolved_occurrence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "zero_unresolved": {"type": "boolean"},
+        "legacy_disposition_supplies_product_coverage": {"const": false},
+        "genesis_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "record_selection": {
+      "type": "object",
+      "required": ["schema", "record", "record_profile", "record_component"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-record-selection@v1"},
+        "record": {"$ref": "#/$defs/identity_reference"},
+        "record_profile": {"$ref": "#/$defs/name"},
+        "record_component": {"$ref": "#/$defs/identity_reference"}
+      }
+    },
+    "selection_array": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/record_selection"}
+    },
+    "query_scope_verdict": {
+      "type": "object",
+      "required": [
+        "schema", "scope_profile", "scope_component", "product_snapshot",
+        "migration_disposition_manifest", "current_admitted",
+        "nonterminal_assessments", "validation_annex", "outcome",
+        "legacy_or_external_data_may_seed_product", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-query-scope-verdict@v1"},
+        "scope_profile": {"$ref": "#/$defs/name"},
+        "scope_component": {"$ref": "#/$defs/identity_reference"},
+        "product_snapshot": {"$ref": "#/$defs/identity_reference"},
+        "migration_disposition_manifest": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "current_admitted": {"$ref": "#/$defs/selection_array"},
+        "nonterminal_assessments": {"$ref": "#/$defs/selection_array"},
+        "validation_annex": {"$ref": "#/$defs/selection_array"},
+        "outcome": {"const": "COMPLETE_EXACT_PUBLIC_RECORD_SCOPE"},
+        "legacy_or_external_data_may_seed_product": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "query_scope_body": {
+      "type": "object",
+      "required": [
+        "schema", "activation", "product_snapshot",
+        "migration_disposition_manifest", "scope_profile", "scope_component",
+        "scope_verdict", "current_admitted", "nonterminal_assessments",
+        "validation_annex", "record_set_sha256", "scope_semantics",
+        "default_view", "legacy_or_external_data_may_seed_product",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-query-scope-body@v1"},
+        "activation": {"const": "proposal-only"},
+        "product_snapshot": {"$ref": "#/$defs/identity_reference"},
+        "migration_disposition_manifest": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "scope_profile": {"$ref": "#/$defs/name"},
+        "scope_component": {"$ref": "#/$defs/identity_reference"},
+        "scope_verdict": {"$ref": "#/$defs/query_scope_verdict"},
+        "current_admitted": {"$ref": "#/$defs/selection_array"},
+        "nonterminal_assessments": {"$ref": "#/$defs/selection_array"},
+        "validation_annex": {"$ref": "#/$defs/selection_array"},
+        "record_set_sha256": {"$ref": "#/$defs/sha256"},
+        "scope_semantics": {
+          "const": "complete_selected_snapshot_records_not_global_atlas_census"
+        },
+        "default_view": {"const": "current_admitted"},
+        "legacy_or_external_data_may_seed_product": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "view_basis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "record_profile", "record_component"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "independent_query_scope_selection"},
+            "record_profile": {"$ref": "#/$defs/name"},
+            "record_component": {"$ref": "#/$defs/identity_reference"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "disposition"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "legacy_semantic_disposition"},
+            "disposition": {"$ref": "#/$defs/identity_reference"}
+          }
+        }
+      ]
+    },
+    "view_entry": {
+      "type": "object",
+      "required": ["schema", "record", "authorized_view", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-view-entry@v1"},
+        "record": {"$ref": "#/$defs/identity_reference"},
+        "authorized_view": {
+          "enum": [
+            "current_admitted", "historical_asserted",
+            "nonterminal_assessments", "validation_annex"
+          ]
+        },
+        "basis": {"$ref": "#/$defs/view_basis"}
+      }
+    },
+    "view_entry_array": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/view_entry"}
+    },
+    "views": {
+      "type": "object",
+      "required": [
+        "current_admitted", "historical_asserted",
+        "nonterminal_assessments", "validation_annex"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_admitted": {"$ref": "#/$defs/view_entry_array"},
+        "historical_asserted": {"$ref": "#/$defs/view_entry_array"},
+        "nonterminal_assessments": {"$ref": "#/$defs/view_entry_array"},
+        "validation_annex": {"$ref": "#/$defs/view_entry_array"}
+      }
+    },
+    "view_counts": {
+      "type": "object",
+      "required": [
+        "current_admitted", "historical_asserted",
+        "nonterminal_assessments", "validation_annex"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_admitted": {"type": "integer", "minimum": 0},
+        "historical_asserted": {"type": "integer", "minimum": 0},
+        "nonterminal_assessments": {"type": "integer", "minimum": 0},
+        "validation_annex": {"type": "integer", "minimum": 0}
+      }
+    },
+    "view_snapshot_body": {
+      "type": "object",
+      "required": [
+        "schema", "activation", "query_scope", "product_snapshot",
+        "migration_disposition_manifest", "default_view", "views",
+        "view_counts", "all_view_records_sha256",
+        "views_are_mutually_scoped", "absence_is_proved_false",
+        "legacy_or_external_data_may_seed_product", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-view-snapshot-body@v1"},
+        "activation": {"const": "proposal-only"},
+        "query_scope": {"$ref": "#/$defs/identity_reference"},
+        "product_snapshot": {"$ref": "#/$defs/identity_reference"},
+        "migration_disposition_manifest": {
+          "$ref": "#/$defs/identity_reference"
+        },
+        "default_view": {"const": "current_admitted"},
+        "views": {"$ref": "#/$defs/views"},
+        "view_counts": {"$ref": "#/$defs/view_counts"},
+        "all_view_records_sha256": {"$ref": "#/$defs/sha256"},
+        "views_are_mutually_scoped": {"const": true},
+        "absence_is_proved_false": {"const": false},
+        "legacy_or_external_data_may_seed_product": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "subject_state": {
+      "type": "object",
+      "required": ["schema", "subject", "state", "support_records"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-subject-state@v1"},
+        "subject": {"$ref": "#/$defs/identity_reference"},
+        "state": {
+          "enum": ["CONFLICT", "PROVED_FALSE", "PROVED_TRUE", "UNKNOWN"]
+        },
+        "support_records": {"$ref": "#/$defs/reference_array"}
+      }
+    },
+    "count_verdict": {
+      "type": "object",
+      "required": [
+        "schema", "count_profile", "count_component", "view_snapshot",
+        "view", "domain_manifest", "claim_profile", "subjects",
+        "current_admitted_records", "subject_states", "outcome",
+        "absence_is_proved_false", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-count-verdict@v1"},
+        "count_profile": {"$ref": "#/$defs/name"},
+        "count_component": {"$ref": "#/$defs/identity_reference"},
+        "view_snapshot": {"$ref": "#/$defs/identity_reference"},
+        "view": {"const": "current_admitted"},
+        "domain_manifest": {"$ref": "#/$defs/identity_reference"},
+        "claim_profile": {"$ref": "#/$defs/name"},
+        "subjects": {"$ref": "#/$defs/reference_array"},
+        "current_admitted_records": {"$ref": "#/$defs/reference_array"},
+        "subject_states": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/subject_state"}
+        },
+        "outcome": {
+          "const": "COMPLETE_EXACT_DECLARED_DOMAIN_STATE_PARTITION"
+        },
+        "absence_is_proved_false": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "state_counts": {
+      "type": "object",
+      "required": ["CONFLICT", "PROVED_FALSE", "PROVED_TRUE", "UNKNOWN"],
+      "additionalProperties": false,
+      "properties": {
+        "CONFLICT": {"type": "integer", "minimum": 0},
+        "PROVED_FALSE": {"type": "integer", "minimum": 0},
+        "PROVED_TRUE": {"type": "integer", "minimum": 0},
+        "UNKNOWN": {"type": "integer", "minimum": 0}
+      }
+    },
+    "count_report_body": {
+      "type": "object",
+      "required": [
+        "schema", "activation", "view_snapshot", "view",
+        "domain_manifest", "claim_profile", "count_profile",
+        "count_component", "count_verdict", "subject_states",
+        "state_counts", "declared_domain_size", "open_world_global_count",
+        "absence_is_proved_false", "citable_released_result",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-count-report-body@v1"},
+        "activation": {"const": "proposal-only"},
+        "view_snapshot": {"$ref": "#/$defs/identity_reference"},
+        "view": {"const": "current_admitted"},
+        "domain_manifest": {"$ref": "#/$defs/identity_reference"},
+        "claim_profile": {"$ref": "#/$defs/name"},
+        "count_profile": {"$ref": "#/$defs/name"},
+        "count_component": {"$ref": "#/$defs/identity_reference"},
+        "count_verdict": {"$ref": "#/$defs/count_verdict"},
+        "subject_states": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/subject_state"}
+        },
+        "state_counts": {"$ref": "#/$defs/state_counts"},
+        "declared_domain_size": {"type": "integer", "minimum": 0},
+        "open_world_global_count": {"const": false},
+        "absence_is_proved_false": {"const": false},
+        "citable_released_result": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "disposition_document": {
+      "type": "object",
+      "required": ["schema", "disposition_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-occurrence-disposition@v1"},
+        "disposition_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonical_identity"}
+      }
+    },
+    "disposition_manifest_document": {
+      "type": "object",
+      "required": ["schema", "disposition_manifest_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-disposition-manifest@v1"},
+        "disposition_manifest_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonical_identity"}
+      }
+    },
+    "query_scope_document": {
+      "type": "object",
+      "required": ["schema", "query_scope_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-query-scope@v1"},
+        "query_scope_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonical_identity"}
+      }
+    },
+    "view_snapshot_document": {
+      "type": "object",
+      "required": ["schema", "view_snapshot_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-view-snapshot@v1"},
+        "view_snapshot_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonical_identity"}
+      }
+    },
+    "count_report_document": {
+      "type": "object",
+      "required": ["schema", "count_report_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-public-count-report@v1"},
+        "count_report_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonical_identity"}
+      }
+    }
+  }
+}

@@ -8,6 +8,9 @@
       "$ref": "#/$defs/claimKeyIdentity"
     },
     {
+      "$ref": "#/$defs/assuranceBundleDocument"
+    },
+    {
       "$ref": "#/$defs/claimDocument"
     },
     {
@@ -330,7 +333,6 @@
         },
         "primary_artifacts": {
           "type": "array",
-          "minItems": 1,
           "items": {
             "$ref": "#/$defs/identityReference"
           },
@@ -403,29 +405,132 @@
       },
       "uniqueItems": true
     },
+    "assuranceSupportItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "evidence_reference",
+        "replay_result"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-assurance-support-item@v1"
+        },
+        "evidence_reference": {
+          "$ref": "#/$defs/evidenceReference"
+        },
+        "replay_result": {
+          "$ref": "#/$defs/identityReference"
+        }
+      }
+    },
+    "assuranceBundleBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "activation",
+        "asserted_outcome",
+        "record_assertion_target",
+        "evidence",
+        "replay_results",
+        "support_item_index",
+        "support_item_accounting_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-assurance-proof-bundle-body@v1"
+        },
+        "activation": {
+          "const": "proposal-only"
+        },
+        "asserted_outcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_assertion_target": {},
+        "evidence": {
+          "$ref": "#/$defs/evidenceSet"
+        },
+        "replay_results": {
+          "$ref": "#/$defs/identityReferenceSet"
+        },
+        "support_item_index": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/assuranceSupportItem"
+          }
+        },
+        "support_item_accounting_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "assuranceBundleIdentity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/canonicalIdentity"
+        },
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.atlas.assurance-bundle@exact-accounted-proof-v1"
+            },
+            "namespace": {
+              "const": "AB"
+            },
+            "payload": {
+              "$ref": "#/$defs/assuranceBundleBody"
+            }
+          }
+        }
+      ]
+    },
+    "assuranceBundleDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "assurance_bundle_id",
+        "canonical_identity"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-assurance-proof-bundle@v1"
+        },
+        "assurance_bundle_id": {
+          "type": "string",
+          "pattern": "^AB2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "$ref": "#/$defs/assuranceBundleIdentity"
+        }
+      }
+    },
     "claimBody": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "schema",
         "assertion",
-        "evidence",
-        "replay_results",
+        "assurance_bundle",
         "augments",
         "supersedes"
       ],
       "properties": {
         "schema": {
-          "const": "scientific-claim-record-body@v1"
+          "const": "scientific-claim-record-body@v2"
         },
         "assertion": {
           "$ref": "#/$defs/claimAssertion"
         },
-        "evidence": {
-          "$ref": "#/$defs/evidenceSet"
-        },
-        "replay_results": {
-          "$ref": "#/$defs/identityReferenceSet"
+        "assurance_bundle": {
+          "$ref": "#/$defs/identityReference"
         },
         "augments": {
           "$ref": "#/$defs/identityReferenceSet"
@@ -443,7 +548,7 @@
         {
           "properties": {
             "domain": {
-              "const": "autotqft.atlas.scientific-claim@v1"
+              "const": "autotqft.atlas.scientific-claim@v2"
             },
             "namespace": {
               "const": "CL"
@@ -465,7 +570,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "scientific-claim-record@v1"
+          "const": "scientific-claim-record@v2"
         },
         "claim_id": {
           "type": "string",
@@ -520,21 +625,17 @@
       "required": [
         "schema",
         "assertion",
-        "evidence",
-        "replay_results"
+        "assurance_bundle"
       ],
       "properties": {
         "schema": {
-          "const": "scientific-attempt-record-body@v1"
+          "const": "scientific-attempt-record-body@v2"
         },
         "assertion": {
           "$ref": "#/$defs/attemptAssertion"
         },
-        "evidence": {
-          "$ref": "#/$defs/evidenceSet"
-        },
-        "replay_results": {
-          "$ref": "#/$defs/identityReferenceSet"
+        "assurance_bundle": {
+          "$ref": "#/$defs/identityReference"
         }
       }
     },
@@ -546,7 +647,7 @@
         {
           "properties": {
             "domain": {
-              "const": "autotqft.atlas.scientific-attempt@v1"
+              "const": "autotqft.atlas.scientific-attempt@v2"
             },
             "namespace": {
               "const": "AT"
@@ -568,7 +669,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "scientific-attempt-record@v1"
+          "const": "scientific-attempt-record@v2"
         },
         "attempt_id": {
           "type": "string",
@@ -619,22 +720,18 @@
       "required": [
         "schema",
         "assertion",
-        "evidence",
-        "replay_results",
+        "assurance_bundle",
         "supersedes"
       ],
       "properties": {
         "schema": {
-          "const": "scientific-assessment-record-body@v1"
+          "const": "scientific-assessment-record-body@v2"
         },
         "assertion": {
           "$ref": "#/$defs/assessmentAssertion"
         },
-        "evidence": {
-          "$ref": "#/$defs/evidenceSet"
-        },
-        "replay_results": {
-          "$ref": "#/$defs/identityReferenceSet"
+        "assurance_bundle": {
+          "$ref": "#/$defs/identityReference"
         },
         "supersedes": {
           "$ref": "#/$defs/identityReferenceSet"
@@ -649,7 +746,7 @@
         {
           "properties": {
             "domain": {
-              "const": "autotqft.atlas.scientific-assessment@v1"
+              "const": "autotqft.atlas.scientific-assessment@v2"
             },
             "namespace": {
               "const": "AS"
@@ -671,7 +768,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "scientific-assessment-record@v1"
+          "const": "scientific-assessment-record@v2"
         },
         "assessment_id": {
           "type": "string",

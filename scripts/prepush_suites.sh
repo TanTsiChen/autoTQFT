@@ -46,11 +46,19 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          kb_identity_v2_test.py \
          canonical_identity_migration_test.py \
          migration_universe_test.py \
+         atlas_migration_policy_registry_test.py \
+         atlas_migration_views_test.py \
          atlas_profile_registry_test.py \
          atlas_claim_contract_registry_test.py \
          atlas_claim_record_test.py \
+         atlas_claim_state_test.py \
+         atlas_release_gate_test.py \
+         atlas_assembly_test.py \
          atlas_claim_bundle_test.py \
          atlas_subject_artifact_registry_test.py \
+         atlas_edge_profile_registry_test.py \
+         atlas_edge_record_test.py \
+         atlas_edge_catalog_test.py \
          atlas_refinement_subject_identity_test.py \
          discovery_claims_test.py \
          theory_candidate_test.py \

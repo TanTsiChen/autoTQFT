@@ -1,6 +1,8 @@
 # 0029 — Stage-I construction and relation ontology v1
 
-**Status:** accepted scientific-design decision, 2026-07-28; edge schemas,
+**Status:** accepted scientific-design decision, 2026-07-28; proposal edge
+registry/schema, MC-4 claim adapters, global selected-run catalog controls, and
+a real A1 construction binding are implemented; released content-bound
 profile validators, migration, and product activation remain deferred
 
 **Builds on:**
@@ -324,3 +326,32 @@ at least:
 - MC-6 can now decide how every historical string and edge occurrence remains
   publicly visible beside successor effective claims during the one-shot
   genesis migration.
+
+## Implementation annotation — 2026-07-29
+
+The proposal runtime now registers all eight v1 profiles and their exact
+endpoint roles, canonicalizes Deligne factor multisets without deleting
+multiplicity, distinguishes braided from ribbon reverse, and rejects
+unregistered equivalence levels, family-label shortcuts, negative-by-absence
+semantics, and external-source product provenance. An edge key is the exact
+subject of an MC-4 claim and its positive role-typed result is the exact claim
+value; the CL itself is the immutable edge-record identity. Independent equal
+proofs remain separate CLs, while unequal results under one key enter the MC-4
+typed conflict path.
+
+The positive-chiral A1 level-1 integration binds the already fresh complete
+`N/F/R` construction, independent formula replay, general pentagon/hexagon
+verification, and ordinary exact identity resolution to an
+`internal_category_construction@v1` proposal witness. It does not infer the
+edge from a family label or modular data and does not grant product authority.
+
+Per-spine assembly alone was found insufficient for construction or other
+edges whose disputed result could choose a different output spine. ADR 0033
+therefore adds one independently replayed selected-run edge scope, a global
+conflict-free catalog revision, strict product/validation-annex projections,
+closed supersession history, and a nonmutating one-global-head writer guard.
+The scope closes exact CL/AS/AT disposition for the selected run only; it does
+not assert enumeration of every possible relation. All of these mechanisms
+remain proposal callbacks. Released content-bound validators, lossless
+historical migration, real reverse and Deligne mathematical replay, and the
+actual guarded product/annex writers remain open.

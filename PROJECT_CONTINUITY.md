@@ -370,6 +370,105 @@ migration are hard to retrofit and deserve early attention. Replaceable
 storage or orchestration mechanisms should still be learned from real
 scientific slices.
 
+## Separate artifact-role coverage from artifact uniqueness
+
+A required primary-artifact role is an exact scientific obligation, not a
+claim that only one coordinate presentation or witness exists. Require at
+least one fully validated instance, retain and check every distinct supplied
+instance, and impose no arbitrary upper bound. Reject an identical repeated
+canonical reference, but do not select among distinct exact presentations by
+arrival order, size, source or convenience.
+
+Coalesce only repeated obligations that resolve to the same registered role,
+artifact profile, exact subject and validated endpoints. A witness's parent
+reference and an additional connected artifact never substitute for an
+independent coordinate anchor. Failure to find a positive witness remains
+nonterminal. The complete rule, including value-scoped roles and the explicit
+balanced-coordinate and metric obligations for a positive UMTC, is owned by
+[ADR 0032](docs/decisions/0032-artifact-role-cardinality-and-coalescence.md).
+
+Conjunction polarity is independent of artifact polarity. A positive UMTC
+claim depends on proved-true modular and compatible-unitary claims for the same
+ribbon child. A negative UMTC claim depends on at least one proved-false
+conjunct for that child; an omitted, unresolved, failed, or proved-true branch
+cannot refute the conjunction. Ordinary refinement profiles still require
+their parent profile to be proved true even when the local refinement claim is
+false.
+
+An assurance bundle closes the supplied support for one exact immutable record
+assertion; it is not a claim-uniqueness or run-completeness certificate.
+Independent proof paths remain independent compatible claim records. The
+current proposal AB v1 reloads and freshly replays one self-contained complete
+proof-artifact package and accounts for its evidence/replay pair, but a
+separate expected-run manifest/receipt must establish that no entire output
+was omitted. Released validator authority, admission, current validity,
+availability, and policy coverage remain separate gates.
+
+Event absence is not a scientific-validity baseline. Require an exact
+admission receipt, and evolve its closed manifest through explicit monotone
+parents that retain every inherited receipt. Validity and lifecycle use
+separate exact predecessor chains. Reject no-op transitions and sibling heads;
+recompute complete transitive dependency impact against the current admission
+manifest whenever the universe grows. Lifecycle retraction, an operational
+timeout or failure, and nominal record supersession do not themselves
+invalidate a scientific claim. Any transaction-local validation reuse compares
+complete canonical bytes and is discarded at the end of the top-level call.
+
+Post-admission publication gates remain orthogonal. An independently replayed
+expected-run manifest must match both the exact producer roots and complete
+logical CL/AS/AT closure. Availability and current-policy coverage use
+scope-specific predecessor chains; absence of an event means
+`NOT_ESTABLISHED`, and neither failure changes scientific validity.
+Availability includes every admitted
+historical record and its complete resource closure. Current policy must
+partition the complete object-scoped claim-key universe into required and
+optional keys, retain every active effectively valid record—including records
+with unequal exact values—and cover each one. Policy coverage never selects a
+preferred source or proof path and does not own conflict resolution. The
+separate current-conflict fold retains every equal-value proof and emits typed
+unequal-value groups. The proposal Atlas assembler cross-checks the complete
+admitted CL and in-scope AS/AT key universe against policy scope, requires the
+policy current set to equal the complete ACTIVE/effectively-VALID state set,
+binds the full normalized-edge history and all gate folds, and refuses
+conflicted views. An independently replayed exact spine-scope manifest
+prevents subset selection; the proposal guarded-writer check requires exactly
+one active assembled head per expected spine and records
+`NO_WRITE_PROPOSAL_ONLY` without mutating a DB. Released content-bound
+validators and the actual product writer remain open.
+
+Typed scientific edges reuse that ledger rather than creating a second truth
+system: the exact edge key is the CL subject, the positive role-typed result is
+the CL value, and the CL identity is the edge-record identity. Do not assemble
+such claims only under an alleged output spine. Two unequal outputs for one
+construction key could then enter different local folds. Instead, every
+selected edge run has one independently replayed global catalog scope. It
+item-accounts required and optional edge keys, non-edge proof-support keys, and
+the complete CL/AS/AT disposition; all current values meet in one exact
+conflict fold. Equal proofs remain separate, while any unequal result blocks
+the catalog. Internal construction/relation edges and external mappings are
+then projected into mechanically disjoint product and validation-annex views.
+One closed immutable history must have exactly one global active revision, and
+each historical revision replays under its own bound run context. This closes
+only the selected finite run, never the universe of possible relations. The
+owner is
+[ADR 0033](docs/decisions/0033-global-selected-run-edge-catalog-assembly.md);
+released content-bound edge validators, migration, and actual writers remain
+open.
+
+Legacy accounting and current scientific authority must remain mechanically
+separate. Reuse one all-root, format-aware occurrence universe for both legacy
+identity and semantic items, but classify and disposition those two kinds
+independently. A remint, reverified label, regenerated view, or successor link
+preserves migration evidence; none admits a current product claim. Build the
+default current view only from an independently scoped admitted product
+snapshot. Route immutable historical assertions, unresolved work, and external
+validation material into explicit opt-in views, and reject a record selected
+into more than one view. A public count is meaningful only when it binds a
+finite declared subject domain, claim profile, snapshot, and disjoint proved
+true/proved false/unknown/conflict partition; absence never supplies the false
+partition. The owner is
+[ADR 0030](docs/decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md).
+
 ## Avoid both over-design and false simplicity
 
 More detail is not automatically more rigorous. Large prose specifications,

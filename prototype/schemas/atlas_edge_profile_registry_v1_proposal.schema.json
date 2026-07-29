@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-edge-profile-registry@v1-proposal",
+  "title": "Proposal-only Stage-I construction and relation edge profiles",
+  "type": "object",
+  "required": [
+    "schema",
+    "registry_version",
+    "activation",
+    "authority",
+    "product_authority",
+    "atlas_profile_registry",
+    "identity_domain_registry",
+    "endpoint_profiles",
+    "edge_profiles",
+    "global_semantics",
+    "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-edge-profile-registry@v1"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-atlas-edge-profiles@proposal-[0-9]+$"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "edge_semantics_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "atlas_profile_registry": {"$ref": "#/$defs/registryBinding"},
+    "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
+    "endpoint_profiles": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/endpointProfile"}
+    },
+    "edge_profiles": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/edgeProfile"}
+    },
+    "global_semantics": {
+      "type": "object",
+      "required": [
+        "admitted_edges_are_positive_only",
+        "absence_is_unknown",
+        "exact_equivalence_resolves_identity_not_relation",
+        "failed_rejected_timeout_or_unresolved_is_assessment_or_attempt",
+        "historical_generic_edges_gain_authority",
+        "unregistered_inference_allowed",
+        "external_mapping_can_mint_product_origin_or_missing_source_fields",
+        "capability_implies_relation_completeness",
+        "claim_record_is_edge_record_identity",
+        "multiple_equal_proofs_are_retained"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "admitted_edges_are_positive_only": {"const": true},
+        "absence_is_unknown": {"const": true},
+        "exact_equivalence_resolves_identity_not_relation": {"const": true},
+        "failed_rejected_timeout_or_unresolved_is_assessment_or_attempt": {"const": true},
+        "historical_generic_edges_gain_authority": {"const": false},
+        "unregistered_inference_allowed": {"const": false},
+        "external_mapping_can_mint_product_origin_or_missing_source_fields": {"const": false},
+        "capability_implies_relation_completeness": {"const": false},
+        "claim_record_is_edge_record_identity": {"const": true},
+        "multiple_equal_proofs_are_retained": {"const": true}
+      }
+    },
+    "open_requirements": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registryBinding": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identityBinding": {
+      "type": "object",
+      "required": ["object_kind", "identity_profile", "equivalence_ruleset"],
+      "additionalProperties": false,
+      "properties": {
+        "object_kind": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/profile"},
+        "equivalence_ruleset": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "endpointProfile": {
+      "type": "object",
+      "required": ["id", "subject_kind", "identity_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "subject_kind": {"$ref": "#/$defs/id"},
+        "identity_profile": {"$ref": "#/$defs/identityBinding"}
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": [
+        "role",
+        "minimum",
+        "maximum",
+        "endpoint_profiles",
+        "canonicalization",
+        "distinct_endpoints"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/id"},
+        "minimum": {"type": "integer", "minimum": 0},
+        "maximum": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "null"}
+          ]
+        },
+        "endpoint_profiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "canonicalization": {
+          "enum": ["canonical_multiset", "single_exact_endpoint"]
+        },
+        "distinct_endpoints": {"type": "boolean"}
+      }
+    },
+    "edgeProfile": {
+      "type": "object",
+      "required": [
+        "id",
+        "facet",
+        "key_roles",
+        "result_roles",
+        "equivalence_scope_policy",
+        "result_payload_profile",
+        "direction",
+        "operation_laws",
+        "query_projections",
+        "authority_scope",
+        "conflict_profile",
+        "evidence_policy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/profile"},
+        "facet": {
+          "enum": ["construction_lineage", "categorical_relation", "validation_annex"]
+        },
+        "key_roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/role"}
+        },
+        "result_roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/role"}
+        },
+        "equivalence_scope_policy": {"$ref": "#/$defs/profile"},
+        "result_payload_profile": {"$ref": "#/$defs/profile"},
+        "direction": {"const": "directed"},
+        "operation_laws": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "query_projections": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/profile"}
+        },
+        "authority_scope": {
+          "enum": [
+            "product_construction_lineage",
+            "product_categorical_relation",
+            "validation_annex_only"
+          ]
+        },
+        "conflict_profile": {"const": "same_key_unequal_exact_result_conflict@v1"},
+        "evidence_policy": {"$ref": "#/$defs/profile"}
+      }
+    }
+  }
+}

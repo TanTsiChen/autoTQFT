@@ -105,8 +105,11 @@
         "document_schema": {
           "enum": [
             "scientific-assessment-record@v1",
+            "scientific-assessment-record@v2",
             "scientific-attempt-record@v1",
-            "scientific-claim-record@v1"
+            "scientific-attempt-record@v2",
+            "scientific-claim-record@v1",
+            "scientific-claim-record@v2"
           ]
         },
         "address_field": {

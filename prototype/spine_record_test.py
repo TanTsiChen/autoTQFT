@@ -834,6 +834,12 @@ def main():
         "spine_record_test: normalized immutable edges, exact endpoint "
         "and evidence closure, lossless revisions, and typed scientific "
         "conflicts pass")
+    return {
+        "spine": z2_spine,
+        "context": context,
+        "record_history": [record_a, record_b],
+        "active_record": record_b,
+    }
 
 
 if __name__ == "__main__":

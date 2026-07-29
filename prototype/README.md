@@ -227,6 +227,31 @@ profile predicates, the topological data and the record model — are what matte
   surfaces or formats, omitted required surfaces, changed replay, and
   incomplete item accounting fail closed. Physical machine paths never enter
   the manifest.
+  `atlas_migration_policy_registry.py`,
+  `atlas_migration_policy_registry_proposal.json`,
+  `schemas/atlas_migration_policy_registry_v1_proposal.schema.json`,
+  `atlas_migration_views.py`, and
+  `schemas/atlas_migration_views_v1_proposal.schema.json` add the proposal-only
+  MC-6 layer without replacing that inventory. Every MUI is independently
+  classified as one legacy identity or semantic occurrence, receives exactly
+  one evidence-bound immutable disposition, and is covered by one complete
+  disposition manifest. Identity and semantic dispositions cannot authorize
+  one another; any current, regenerated, reminted, or annex disposition must
+  name an exact successor, but that reference never supplies product coverage
+  or current authority. An independently replayed query scope then supplies
+  current admitted, nonterminal, and validation-annex record sets. The public
+  snapshot mechanically projects migrated semantic occurrences and exposes
+  exactly four mutually scoped views; migration successor links never populate
+  `current_admitted`. Its count report accepts only an explicitly enumerated
+  finite subject domain and separates proved true, proved false, unknown, and
+  conflict, with admitted exact support required for false. These controls use
+  synthetic roots and proposal callbacks. A content-bound proposal registry
+  freezes the allowed classifier/disposition profiles, view routing, public
+  record/scope profiles, and count-state support minima; caller-selected
+  profile meanings fail closed. It does not content-bind or release the callback
+  implementations. Real-root dispositions, released content-bound classifiers,
+  domain-membership/claim-state/support validators, citable views, genesis
+  authority, and all product writes remain open.
   `atlas_profile_registry.py`,
   `atlas_profile_registry_proposal.json`, and
   `schemas/atlas_profile_registry_v1_proposal.schema.json` provide the first
@@ -244,27 +269,100 @@ profile predicates, the topological data and the record model — are what matte
   `atlas_claim_contract_registry.py`,
   `atlas_claim_contract_registry_proposal.json`,
   `atlas_claim_record.py`,
+  `atlas_claim_state.py`,
+  `atlas_release_gate.py`,
+  `atlas_assembly.py`,
+  `atlas_edge_profile_registry.py`,
+  `atlas_edge_record.py`,
+  `atlas_edge_catalog.py`,
   `schemas/atlas_claim_contract_registry_v1_proposal.schema.json`, and
-  `schemas/atlas_claim_records_v1_proposal.schema.json` provide the
+  `schemas/atlas_claim_records_v1_proposal.schema.json` plus
+  `schemas/atlas_claim_state_v1_proposal.schema.json` and
+  `schemas/atlas_release_gate_v1_proposal.schema.json` plus
+  `schemas/atlas_assembly_v1_proposal.schema.json` plus
+  `schemas/atlas_edge_records_v1_proposal.schema.json` and
+  `schemas/atlas_edge_catalog_v1_proposal.schema.json` provide the
   proposal-only MC-4 record mechanism. They separate logical claim keys,
-  proved-value claims, epistemic assessments, operational attempts, and exact
-  evidence replay with a declared logical artifact-locator token resolved by
-  proposal callbacks; check shaped ancestry verdicts and the
+  proved-value claims, epistemic assessments, operational attempts, exact
+  evidence replay, and exactly accounted assurance bundles with a declared
+  logical artifact-locator token resolved by proposal callbacks; check shaped ancestry verdicts and the
   same-ribbon-child UMTC identity join; retain equal-value records in the
   supplied proposal set; and report unequal exclusive-value conflict
   candidates. Scientific conflict and current validity require guarded
-  admission receipts. Each record currently has one reference intended for a future
-  assurance bundle; the `AB` identity and its internal support/accounting
-  validator are not implemented. Independent proof paths are intended to
-  remain independent compatible claims. Evidence binds complete claim
+  admission receipts. Each v2 CL/AS/AT record binds one validated `AB` identity.
+  AB v1 binds the exact record assertion and asserted outcome to one
+  self-contained complete proof-artifact package, reloads and freshly replays
+  its exact bytes, requires an evidence-to-replay bijection, and checks a
+  layout-neutral support-accounting digest. Independent proof paths remain
+  independent compatible claims. This proposal mechanism does not establish
+  that the producer supplied every expected record from a run, and its
+  caller-supplied locator/parser/replayer callbacks have no release or
+  admission authority. Evidence binds complete claim
   semantics and premise projections while complete premise records are
   separately retained and replayed. This removes ER-local evidence-history
-  duplication only. `identity_domain_registry_successor.py` preserves the
+  duplication only. The state proposal then binds exact validation-suite and
+  admission receipts, closes a monotone admission-manifest lineage under all
+  required-profile and premise dependencies, and keeps validity and lifecycle
+  on separate explicit predecessor chains. No-op and sibling transitions
+  reject; dependency-impact proofs are recomputed against the current exact
+  manifest, so a newly admitted dependent cannot escape an earlier
+  invalidation. Lifecycle retraction, operational outcomes, and nominal
+  supersession cannot implicitly invalidate a claim. The folded receipt still
+  states that released admission/current validity is not established.
+  The post-admission proposal independently replays the exact expected roots
+  and complete logical CL/AS/AT closure of a run, then compares both with a
+  freshly unpacked claim bundle. Availability and current-policy coverage use
+  separate scope-specific predecessor chains. Missing events remain
+  `NOT_ESTABLISHED`; no-op and sibling heads reject; neither axis changes
+  scientific validity. Availability covers every admitted historical claim
+  and its complete resource closure. Policy coverage uses a complete
+  object-scoped required/optional claim-key partition, retains every active
+  effectively valid record—including unequal values—and requires each record
+  to pass the current policy rather than selecting a preferred proof path.
+  Conflict resolution is deliberately separate: `atlas_assembly.py` retains
+  all equal-value proofs, types unequal exclusive-value groups, and blocks a
+  conflicted assembly without changing scientific validity. Its assembled
+  revision mechanically cross-checks every admitted CL and in-scope AS/AT key
+  against policy scope, requires policy current claims to equal the complete
+  ACTIVE/effectively-VALID state set, and binds the complete normalized-edge
+  history, gate folds, expected receipts, artifacts, and revision lineage. An
+  independently replayed exact spine-scope manifest prevents subset selection;
+  the guarded-writer proposal checks one active revision per expected spine and
+  returns `NO_WRITE_PROPOSAL_ONLY` without touching product storage.
+  MC-5 typed edges reuse the same mechanism: an exact edge key is the CK
+  subject, its positive role-typed result is the exact CL value, and the CL is
+  the edge-record identity. The proposal registry fixes construction, reverse,
+  Deligne-product, and external-mapping endpoint/equivalence semantics;
+  structural controls retain repeated Deligne factors, replay reverse
+  involution, reject shortcut/wrong-profile claims, retain equal proofs, and
+  keep failures in AS/AT. Because an alleged result cannot safely choose its
+  own conflict domain, `atlas_edge_catalog.py` assembles all keys selected by
+  one finite run under one global policy/conflict fold. Every selected key has
+  an exact CL/AS/AT disposition; internal product edges and external validation
+  mappings are disjoint projections; one closed history has one global active
+  revision; and each predecessor replays with its own run context. The
+  nonmutating edge writer returns `NO_WRITE_PROPOSAL_ONLY`. Selected-run
+  accounting is not universal relation completeness, and all mathematical
+  witness callbacks remain proposal-only under ADRs 0029 and 0033.
+  `identity_domain_registry_successor.py` preserves the
   immutable proposal-4 registry while giving new Atlas identities one
   pinned proposal resolution surface. `atlas_subject_artifact_registry.py` declares the
   dual-parent ribbon subject, N/F/R/pivotal/balanced artifact requirements,
-  exact endpoint/common-parent relations, and the metric same-child relation;
-  released validators do not yet enforce those policies.
+  exact endpoint/common-parent relations, and the metric same-child relation.
+  Subject/artifact proposal v10 implements accepted ADR 0032 at the registry boundary: local
+  roles compile mechanically to explicit effective roles; every required role
+  needs one or more validated instances with no arbitrary upper bound; every
+  distinct supplied artifact is retained; witness parents and connected extras
+  cannot substitute for coordinate anchors; and value applicability makes a
+  positive UMTC explicitly require both balanced coordinates and the
+  compatible-unitary metric without imposing that positive witness on a
+  proved negative. `atlas_claim_record.py` enforces those policies within the
+  proposal mechanism: it validates every registered artifact through typed
+  callbacks, checks exact/direct-parent subject binding, retains all distinct
+  alternatives, rejects substitutions and disconnected extras, and requires
+  all proved-true conjuncts for a positive UMTC versus one or more proved-false
+  same-child conjuncts for a negative UMTC. The callbacks are not released
+  content-bound validators and carry no admission authority.
   `atlas_refinement_subject_identity.py` structurally replays a real scalar
   fixture's spherical/ribbon wrappers without copying coordinates or
   independently recomputing F/R coherence. `atlas_claim_bundle.py` physically
@@ -272,13 +370,15 @@ profile predicates, the topological data and the record model — are what matte
   declared roots and all reachable CL/AS/AT, and rejects unreachable physical
   nodes. Its ordinals are bundle-local and hashes never decide equality. It
   does not prove that the caller supplied every record expected from a run;
-  that requires an independently replayed manifest/receipt. These mechanisms have no
-  admitted-state, guarded-writer, assembled-view, or product authority, and
+  that requires an independently replayed manifest/receipt. These mechanisms
+  have no released admission, actual guarded-writer, assembled-view product,
+  or product authority, and
   their registries list those release blockers. Routine bundle
-  validation still expands complete logical envelopes; eliminating its
-  avoidable recursion/materialization cost without weakening complete-byte
-  semantics remains a large-bundle operational-readiness blocker, not a
-  scientific admissibility rule or fixed resource boundary.
+  validation still expands complete logical envelopes. Release requires a
+  demonstrated feasible full-scale run with complete exact-byte semantics; it
+  does not prescribe streaming, materialization, or any fixed resource budget.
+  Avoidable recursion/materialization remains an optimization opportunity only
+  when changing it preserves that proposition.
   The current AT outcome list is only the minimal ADR 0028 proposal vocabulary:
   product release also requires an explicit lossless mapping for every existing
   campaign status, including resource-exhaustion and runner-error states, so

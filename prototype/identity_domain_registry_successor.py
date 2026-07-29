@@ -25,7 +25,7 @@ BASE_REGISTRY_SHA256 = (
     "59630fd7729056299c6cf48e0031178b"
     "5c5a1212344720b841e708db63d67439")
 PROPOSAL_REGISTRY_SEMANTIC_SHA256 = (
-    "4c6fe01eb1d875afbd168a8e93fa0b6461017f07148d7622ecaddbdea242a9b3")
+    "1b1667102d0f97eb568269c370baae6414c302529cb7278d070da576ef6847d7")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REGISTRY = os.path.join(
@@ -35,7 +35,6 @@ SCHEMA_PATH = os.path.join(
     "identity_domain_registry_successor_v1_proposal.schema.json")
 
 _OPEN_REQUIREMENTS = (
-    "complete_mc4_identity_profile_inventory",
     "independent_cross_language_registry_replay",
     "released_content_bound_registry_manifest",
     "released_subject_and_artifact_binding_registry",

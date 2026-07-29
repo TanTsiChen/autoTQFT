@@ -1,7 +1,12 @@
 # 0028 — Normalized immutable claim ledger and assembled object view
 
-**Status:** accepted scientific-design decision, 2026-07-28; claim schemas,
-writers, validators, migration, and product activation remain deferred
+**Status:** accepted scientific-design decision, 2026-07-28; proposal-only
+CK/CL/AS/AT/ER/AB schemas, physical DAG codec, and proposal-only admission,
+validity, dependency, lifecycle, expected-run, availability, and policy-coverage
+mechanisms implemented, together with proposal-only typed conflicts, complete
+assembled revisions, independently replayed spine scope, and a nonmutating
+writer guard; released validators, guarded admission/product writer,
+migration, and product activation remain deferred
 
 **Builds on:**
 [ADR 0014](0014-kb-storage-canonical-text-ledger-plus-derived-query-index.md),
@@ -211,6 +216,52 @@ bytes, record conflicts, and incomplete item accounting fail closed.
   small-file explosion is not.
 
 ## Consequences
+
+- The proposal mechanism implements CK v1; CL/AS/AT v2; ER v1; and AB v1.
+  Every v2 record binds one AB whose one evidence reference denotes a
+  self-contained complete proof-artifact package. The AB binds the exact
+  assertion and outcome, freshly replays the package, and accounts for the
+  evidence/replay support pair. This is not expected-run completeness,
+  released validation, admission, current validity, or product authority.
+- A canonical tagged DAG codec physically interns repeated complete identity
+  envelopes while preserving logical identities. It accounts all reachable
+  CL/AS/AT records but cannot show that an omitted expected record ever
+  existed; an independently replayed expected-item manifest/receipt remains
+  mandatory.
+- Proposal validation-suite manifests, admission receipts, monotone
+  dependency-closed admission manifests, dependency-impact proofs, explicit
+  validity/lifecycle event chains, and deterministic state folds are now
+  executable. An exact receipt supplies the baseline; no event does not.
+  Manifest descendants cannot remove inherited receipts; current folds require
+  impact recomputation when new dependents enter; no-op and sibling transitions
+  reject; and lifecycle retraction, operational outcomes, and nominal
+  supersession have no implicit scientific-invalidity authority. These outputs
+  explicitly deny released admission, current product validity, and product
+  authority.
+- Proposal expected-run manifests require an independently replayed exact root
+  set and complete logical CL/AS/AT closure; a completion receipt freshly
+  unpacks and compares both. Scope-specific availability and current-policy
+  events are independent predecessor chains: no event means
+  `NOT_ESTABLISHED`, no-op and sibling heads reject, and neither axis changes
+  scientific validity. Availability covers the complete admitted history and
+  full resource closure, not only currently displayed records. A current-policy
+  manifest partitions the complete object-scoped claim-key universe into
+  required and optional keys; every active effectively valid record is
+  retained and must be covered, including records with unequal values. Policy
+  coverage does not resolve those values. These outputs also explicitly deny
+  product authority.
+- A separate proposal conflict fold partitions every policy-current record by
+  exact key and exact value. Equal-value records all remain visible; unequal
+  exclusive values form typed conflict groups and block assembly without
+  changing scientific validity. The proposal assembled revision cross-checks
+  all admitted CL and in-scope AS/AT keys against the complete policy scope,
+  requires the policy-current set to equal the complete ACTIVE/effectively-
+  VALID state set, binds the full normalized-edge history, all gate folds,
+  expected receipts, artifacts, and revision lineage, and fails closed on any
+  mismatch. An independently replayed release-scope manifest fixes the exact
+  expected spine set. The guarded-writer proposal validates one active
+  assembled head per expected spine and records `NO_WRITE_PROPOSAL_ONLY`; it
+  performs no product mutation and has no product authority.
 
 - MC-4 extends the already accepted ADR-0023 normalized-edge model to profile,
   invariant, and predicate claims; it does not introduce a parallel database.

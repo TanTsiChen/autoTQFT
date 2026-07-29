@@ -22,7 +22,7 @@ import identity_domain_registry_successor as IDENTITY
 SCHEMA = "atlas-subject-artifact-registry@v1"
 AUTHORITY = "subject_artifact_contract_only_no_verdict_no_writer"
 PROPOSAL_REGISTRY_SEMANTIC_SHA256 = (
-    "b2a5432a0fad7c50c77dcd068bb93a9c4e1e785a0d73a74d4c7328a32d299da7")
+    "6435f4ff38002851a9342bc276791d0dcdbe8ec71488c603292061852e9db9c9")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REGISTRY = os.path.join(
@@ -32,11 +32,13 @@ SCHEMA_PATH = os.path.join(
 
 _OPEN_REQUIREMENTS = (
     "artifact_endpoint_and_join_policy_enforcement",
-    "artifact_role_cardinality_coalescence_and_additional_artifact_policy",
+    "claim_record_artifact_instance_coverage_and_coalescence_enforcement",
+    "claim_record_connected_additional_artifact_enforcement",
     "claim_record_registry_policy_enforcement",
     "complete_scalar_and_matrix_primary_artifact_validators",
-    "compatible_unitary_required_root_coalescence",
+    "compatible_unitary_effective_root_runtime_enforcement",
     "content_bound_artifact_relation_validator_registry",
+    "content_bound_edge_key_and_witness_validators",
     "content_bound_subject_and_parent_extractors",
     "human_reviewed_release_manifest",
     "released_independent_scalar_and_matrix_mathematical_replay",
@@ -72,6 +74,9 @@ _SUBJECT_BINDINGS = {
             ("balanced_child", "ribbon-wrapper-balanced-child@v1"),
             ("spherical_child", "ribbon-wrapper-spherical-child@v1"),
         )),
+    "scientific_edge_key": (
+        ("scientific_edge_key", "scientific-edge-key-body@v1",
+         "exact-edge-profile-key-endpoints-and-context-equality@v1"), ()),
     "spherical_child": (
         ("spherical_refinement_child", "spherical-refinement-child-key@v1",
          "restricted-pivotal-child-equivalence@v1"),
@@ -144,19 +149,42 @@ _ARTIFACT_BINDINGS = {
           "artifact-subject-is-exact-parent-of-bound-subject@v1"),),
         (), "artifact-body-binds-exact-subject-envelope@v1",
         "complete-r-block-universe-with-strict-unit-reconstruction@v1", True),
+    "scientific_edge_witness": (
+        "profile_witness", "scientific_edge_key",
+        ("atlas_edge_witness_artifact", "scientific-edge-witness-body@v1",
+         "exact-edge-witness-body-equality@v1"),
+        ("construction_relation_lineage",), (), (),
+        "artifact-body-binds-exact-subject-envelope@v1",
+        "complete-profile-specific-edge-replay-closure@v1", False),
 }
 
-_PROFILE_ARTIFACT_POLICIES = {
-    "balanced_braided_fusion_category": ("balanced_coordinates",),
-    "braided_fusion_category": ("r_coordinates",),
+_LOCAL_PROFILE_ARTIFACT_ROLES = {
+    "balanced_braided_fusion_category": (
+        ("subject_coordinates", "balanced_coordinates",
+         "all_exact_values"),),
+    "braided_fusion_category": (
+        ("subject_coordinates", "r_coordinates", "all_exact_values"),),
     "compatible_unitary_ribbon_category": (
-        "balanced_coordinates", "compatible_unitary_metric"),
-    "fusion_category": ("f_coordinates",),
-    "modular_category": ("balanced_coordinates",),
-    "pivotal_fusion_category": ("pivotal_coordinates",),
-    "ribbon_fusion_category": ("balanced_coordinates",),
-    "spherical_fusion_category": ("pivotal_coordinates",),
-    "unitary_modular_tensor_category": ("balanced_coordinates",),
+        ("subject_coordinates", "balanced_coordinates", "all_exact_values"),
+        ("compatible_unitary_witness", "compatible_unitary_metric",
+         "proved_true_only")),
+    "fusion_category": (
+        ("subject_coordinates", "f_coordinates", "all_exact_values"),),
+    "modular_category": (
+        ("subject_coordinates", "balanced_coordinates",
+         "all_exact_values"),),
+    "pivotal_fusion_category": (
+        ("subject_coordinates", "pivotal_coordinates",
+         "all_exact_values"),),
+    "ribbon_fusion_category": (
+        ("subject_coordinates", "balanced_coordinates",
+         "all_exact_values"),),
+    "spherical_fusion_category": (
+        ("subject_coordinates", "pivotal_coordinates",
+         "all_exact_values"),),
+    "unitary_modular_tensor_category": (
+        ("subject_coordinates", "balanced_coordinates",
+         "all_exact_values"),),
 }
 
 _SUBJECT_DEFAULT_ARTIFACTS = {
@@ -167,8 +195,41 @@ _SUBJECT_DEFAULT_ARTIFACTS = {
     "fusion_parent": ("f_coordinates",),
     "pivotal_child": ("pivotal_coordinates",),
     "ribbon_child": ("balanced_coordinates",),
+    "scientific_edge_key": ("scientific_edge_witness",),
     "spherical_child": ("pivotal_coordinates",),
     "theorem_domain": (),
+}
+
+_POLICY_SEMANTICS = {
+    "additional_artifacts":
+        "zero_or_more_registered_content_bound_connected_never_substitute_for_required_roles",
+    "canonical_duplicate_artifact_reference": "reject",
+    "categorical_profiles":
+        "value_scoped_local_roles_plus_mechanically_compiled_effective_roles",
+    "coalescence":
+        "obligations_only_same_role_profile_exact_subject_and_validated_relation_endpoints",
+    "core_data": "exact_applicability_subject_default",
+    "core_predicates": "exact_subject_default",
+    "edge_propositions":
+        "exact_edge_key_subject_requires_registered_edge_witness",
+    "distinct_artifact_instances":
+        "retain_all_and_validate_all_no_arbitrary_selection",
+    "global_nonempty_primary_artifact_rule": False,
+    "positive_witness_absence":
+        "nonterminal_never_proves_negative",
+    "proof_bundle":
+        "one_exact_accounted_assurance_bundle_reference_per_record_proposal_validated_release_deferred",
+    "required_role_instance_cardinality": {
+        "minimum_validated_instances": 1,
+        "maximum_validated_instances": None,
+    },
+    "required_role_instance_key":
+        "role_profile_exact_subject_and_validated_relation_endpoints",
+    "required_role_value_applicability":
+        "all_exact_values_or_explicit_true_only_or_false_only",
+    "subject_remint_required_false":
+        "no_remint_but_exact_subject_binding_still_required",
+    "witness_parent_does_not_substitute_subject_coordinates": True,
 }
 
 
@@ -224,6 +285,114 @@ def _artifact_layer_closure(artifacts, roots):
     for root in roots:
         visit(root)
     return layers
+
+
+def _artifact_profile_closure(artifacts, root):
+    """Return every artifact profile structurally required below one root."""
+    result = set()
+
+    def visit(item_id):
+        if item_id not in artifacts:
+            raise ValueError("unknown artifact dependency " + item_id)
+        if item_id in result:
+            return
+        result.add(item_id)
+        for parent in artifacts[item_id]["parent_artifact_roles"]:
+            visit(parent["artifact_profile"])
+
+    visit(root)
+    return result
+
+
+def _role_specs(row, field):
+    return tuple(
+        (
+            role["role"], role["artifact_profile"],
+            role["value_applicability"])
+        for role in row[field])
+
+
+def _applicable_values(value_applicability):
+    if value_applicability == "all_exact_values":
+        return frozenset((False, True))
+    if value_applicability == "proved_false_only":
+        return frozenset((False,))
+    if value_applicability == "proved_true_only":
+        return frozenset((True,))
+    raise ValueError("unknown artifact-role value applicability")
+
+
+def _value_applicability(values):
+    if values == frozenset((False, True)):
+        return "all_exact_values"
+    if values == frozenset((False,)):
+        return "proved_false_only"
+    if values == frozenset((True,)):
+        return "proved_true_only"
+    raise ValueError("artifact role has empty value applicability")
+
+
+def _compiled_effective_artifact_roles(
+        profile_id, policies, atlas_profiles, artifacts):
+    """Compile inherited obligations, then remove covered coordinate roots.
+
+    Coalescence here is only over registry-level obligation types.  Runtime
+    coalescence additionally requires exact subject and relation endpoints.
+    A profile witness never replaces the independent coordinate anchor merely
+    because its artifact closure references those coordinates.
+    """
+    visiting = set()
+    visited = set()
+    obligations = {}
+
+    def visit(item_id):
+        if item_id in visiting:
+            raise ValueError("categorical-profile artifact-policy cycle")
+        if item_id in visited:
+            return
+        if item_id not in policies or item_id not in atlas_profiles:
+            raise ValueError("unknown categorical-profile artifact policy")
+        visiting.add(item_id)
+        for role, artifact_profile, applicability in _role_specs(
+                policies[item_id], "local_required_artifact_roles"):
+            key = (role, artifact_profile)
+            obligations[key] = obligations.get(key, frozenset()).union(
+                _applicable_values(applicability))
+        for parent in atlas_profiles[item_id]["parent_requirements"]:
+            visit(parent["profile"])
+        visiting.remove(item_id)
+        visited.add(item_id)
+
+    visit(profile_id)
+    retained = []
+    for (role, artifact_profile), applicable_values in obligations.items():
+        artifact = artifacts.get(artifact_profile)
+        if artifact is None:
+            raise ValueError("artifact role names an unknown profile")
+        if role != "subject_coordinates":
+            if artifact["artifact_class"] != "profile_witness":
+                raise ValueError("non-coordinate role is not a profile witness")
+            retained.append((
+                role, artifact_profile,
+                _value_applicability(applicable_values)))
+            continue
+        if artifact["artifact_class"] != "coordinate":
+            raise ValueError("subject coordinate role is not coordinate data")
+        covered = any(
+            other_role == "subject_coordinates" and
+            other_profile != artifact_profile and
+            other_values.issuperset(applicable_values) and
+            artifacts[other_profile]["artifact_class"] == "coordinate" and
+            artifact_profile in _artifact_profile_closure(
+                artifacts, other_profile)
+            for (other_role, other_profile), other_values
+            in obligations.items())
+        if not covered:
+            retained.append((
+                role, artifact_profile,
+                _value_applicability(applicable_values)))
+    return tuple(sorted(
+        retained, key=lambda item: (item[1], item[0], item[2])))
 
 
 def validate_registry(document, *, require_released=False):
@@ -312,17 +481,54 @@ def validate_registry(document, *, require_released=False):
 
     policies = _unique_index(
         document["profile_artifact_policies"], "profile artifact policy")
-    actual_policies = {
-        item_id: tuple(row["required_artifact_profiles"])
+    actual_local_roles = {
+        item_id: _role_specs(row, "local_required_artifact_roles")
         for item_id, row in policies.items()
     }
-    if actual_policies != _PROFILE_ARTIFACT_POLICIES:
-        raise ValueError("categorical-profile artifact policies changed")
+    if actual_local_roles != _LOCAL_PROFILE_ARTIFACT_ROLES:
+        raise ValueError("categorical-profile local artifact roles changed")
     atlas_profiles = {
         row["id"]: row for row in atlas["categorical_profiles"]}
     if set(policies) != set(atlas_profiles):
         raise ValueError("categorical-profile artifact coverage is incomplete")
-    for profile_id, roots in actual_policies.items():
+    for profile_id, row in policies.items():
+        local_roles = _role_specs(row, "local_required_artifact_roles")
+        local_coordinate_profiles = tuple(
+            artifact_profile
+            for role, artifact_profile, applicability in local_roles
+            if role == "subject_coordinates")
+        if any(
+                role == "subject_coordinates" and
+                applicability != "all_exact_values"
+                for role, _artifact_profile, applicability in local_roles):
+            raise ValueError(
+                "subject coordinate anchor is not required for every value")
+        expected_coordinate_profiles = _SUBJECT_DEFAULT_ARTIFACTS[
+            atlas_profiles[profile_id]["subject_kind"]]
+        if local_coordinate_profiles != expected_coordinate_profiles:
+            raise ValueError(
+                "categorical profile lost its exact subject-coordinate anchor")
+        expected_effective = _compiled_effective_artifact_roles(
+            profile_id, policies, atlas_profiles, artifacts)
+        actual_effective = _role_specs(
+            row, "effective_required_artifact_roles")
+        if actual_effective != expected_effective:
+            raise ValueError(
+                "effective artifact roles differ from compiled profile closure")
+        profile_subject_kind = atlas_profiles[profile_id]["subject_kind"]
+        direct_parent_kinds = {
+            parent["parent_kind"]
+            for parent in subjects[profile_subject_kind]["parent_extractors"]}
+        for _role, artifact_profile, _applicability in actual_effective:
+            artifact_subject_kind = artifacts[artifact_profile]["subject_kind"]
+            if (
+                    artifact_subject_kind != profile_subject_kind and
+                    artifact_subject_kind not in direct_parent_kinds):
+                raise ValueError(
+                    "effective artifact subject is not exact subject or direct parent")
+        roots = tuple(
+            artifact_profile
+            for _role, artifact_profile, _applicability in actual_effective)
         layers = _artifact_layer_closure(artifacts, roots)
         if not set(atlas_profiles[profile_id]["primary_data_layers"]).issubset(
                 layers):
@@ -337,18 +543,7 @@ def validate_registry(document, *, require_released=False):
     }
     if actual_defaults != _SUBJECT_DEFAULT_ARTIFACTS:
         raise ValueError("non-categorical artifact resolution changed")
-    if document["policy_semantics"] != {
-            "additional_artifacts":
-                "retained_but_never_substitute_for_required_roles",
-            "categorical_profiles": "exact_profile_policy",
-            "core_data": "exact_applicability_subject_default",
-            "core_predicates": "exact_subject_default",
-            "global_nonempty_primary_artifact_rule": False,
-            "proof_bundle":
-                "one_intended_assurance_bundle_reference_pending_validator",
-            "subject_remint_required_false":
-                "no_remint_but_exact_subject_binding_still_required",
-            }:
+    if document["policy_semantics"] != _POLICY_SEMANTICS:
         raise ValueError("subject/artifact policy semantics changed")
     if tuple(document["open_requirements"]) != _OPEN_REQUIREMENTS:
         raise ValueError("subject/artifact release blockers changed")
@@ -372,6 +567,23 @@ def load_registry(
         raise ValueError(
             "subject/artifact registry semantics differ from the bound digest")
     return document, raw
+
+
+def effective_profile_artifact_roles_for_value(
+        document, profile_id, exact_value):
+    """Return the effective required roles applicable to one proved value."""
+    if not isinstance(exact_value, bool):
+        raise ValueError("categorical-profile artifact roles require Boolean value")
+    validate_registry(document)
+    policies = _unique_index(
+        document["profile_artifact_policies"], "profile artifact policy")
+    if profile_id not in policies:
+        raise ValueError("unknown categorical-profile artifact policy")
+    return tuple(
+        (role, artifact_profile)
+        for role, artifact_profile, applicability in _role_specs(
+            policies[profile_id], "effective_required_artifact_roles")
+        if exact_value in _applicable_values(applicability))
 
 
 def registry_semantic_sha256(path=DEFAULT_REGISTRY):

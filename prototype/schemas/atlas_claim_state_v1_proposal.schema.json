@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-claim-state@v1-proposal",
+  "title": "Proposal-only MC-4 claim admission and state documents",
+  "$defs": {
+    "canonicalIdentity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {"type": "object"}
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["schema", "validation_suite_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-validation-suite@v1"},
+        "validation_suite_id": {
+          "type": "string",
+          "pattern": "^VS2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-validation-suite@proposal-components-v1"
+                },
+                "namespace": {"const": "VS"},
+                "id": {
+                  "pattern": "^VS2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "receipt_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-admission-receipt@v1"},
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^AR2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-admission-receipt@proposal-validation-v1"
+                },
+                "namespace": {"const": "AR"},
+                "id": {
+                  "pattern": "^AR2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "manifest_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-admission-manifest@v1"},
+        "manifest_id": {
+          "type": "string",
+          "pattern": "^AM2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-admission-manifest@exact-closed-set-v1"
+                },
+                "namespace": {"const": "AM"},
+                "id": {
+                  "pattern": "^AM2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "impact_proof_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-dependency-impact-proof@v1"},
+        "impact_proof_id": {
+          "type": "string",
+          "pattern": "^DI2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-dependency-impact@exact-closed-universe-v1"
+                },
+                "namespace": {"const": "DI"},
+                "id": {
+                  "pattern": "^DI2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "event_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-validity-event@v1"},
+        "event_id": {
+          "type": "string",
+          "pattern": "^VE2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-validity-event@explicit-chain-v1"
+                },
+                "namespace": {"const": "VE"},
+                "id": {
+                  "pattern": "^VE2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "event_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-lifecycle-event@v1"},
+        "event_id": {
+          "type": "string",
+          "pattern": "^LE2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-lifecycle-event@explicit-chain-v1"
+                },
+                "namespace": {"const": "LE"},
+                "id": {
+                  "pattern": "^LE2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "state_fold_id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-claim-state-fold@v1"},
+        "state_fold_id": {
+          "type": "string",
+          "pattern": "^CS2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "allOf": [
+            {"$ref": "#/$defs/canonicalIdentity"},
+            {
+              "properties": {
+                "domain": {
+                  "const": "autotqft.atlas.claim-state-fold@closed-snapshot-v1"
+                },
+                "namespace": {"const": "CS"},
+                "id": {
+                  "pattern": "^CS2-sha256-[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

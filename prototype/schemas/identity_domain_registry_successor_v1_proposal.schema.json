@@ -43,7 +43,7 @@
     },
     "open_requirements": {
       "type": "array",
-      "minItems": 4,
+      "minItems": 3,
       "uniqueItems": true,
       "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
     }

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-migration-query-policy-registry@v1-proposal",
+  "title": "MC-6 migration and public-query policy registry proposal",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "migration_surface_registry",
+    "identity_domain_registry", "occurrence_classifier_profiles",
+    "disposition_validator_profiles", "identity_dispositions",
+    "semantic_dispositions", "public_views",
+    "public_record_validator_profiles", "query_scope_profiles",
+    "count_profiles", "global_policy", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-migration-query-policy-registry@v1"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^autotqft-atlas-migration-query-policy@proposal-[0-9]+$"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "migration_query_semantics_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "migration_surface_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "file_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "migration-surface-registry-body@v1"},
+        "registry_version": {"type": "string"},
+        "file_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identity_domain_registry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "identity-domain-successor-registry@v1"},
+        "registry_version": {"type": "string"},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "occurrence_classifier_profiles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/occurrence_classifier"}
+    },
+    "disposition_validator_profiles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/disposition_validator"}
+    },
+    "identity_dispositions": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identity_disposition"}
+    },
+    "semantic_dispositions": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/semantic_disposition"}
+    },
+    "public_views": {
+      "type": "array", "minItems": 4, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/public_view"}
+    },
+    "public_record_validator_profiles": {
+      "type": "array", "minItems": 3, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/public_record_validator"}
+    },
+    "query_scope_profiles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/query_scope"}
+    },
+    "count_profiles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/count_profile"}
+    },
+    "global_policy": {
+      "type": "object",
+      "required": [
+        "one_all_root_occurrence_universe",
+        "identity_and_semantic_dispositions_are_separate",
+        "every_occurrence_disposition_requires_decision_evidence",
+        "disposition_or_successor_reference_grants_current_authority",
+        "four_public_views_are_mutually_scoped",
+        "current_view_requires_independent_product_scope",
+        "legacy_or_external_data_may_seed_product",
+        "counts_require_explicit_finite_subject_domain",
+        "absence_without_current_support_requires_unknown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "one_all_root_occurrence_universe": {"const": true},
+        "identity_and_semantic_dispositions_are_separate": {"const": true},
+        "every_occurrence_disposition_requires_decision_evidence": {"const": true},
+        "disposition_or_successor_reference_grants_current_authority": {"const": false},
+        "four_public_views_are_mutually_scoped": {"const": true},
+        "current_view_requires_independent_product_scope": {"const": true},
+        "legacy_or_external_data_may_seed_product": {"const": false},
+        "counts_require_explicit_finite_subject_domain": {"const": true},
+        "absence_without_current_support_requires_unknown": {"const": true}
+      }
+    },
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/token"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9._@/-]*$"},
+    "token": {"type": "string", "pattern": "^[a-z][a-z0-9._@/_-]*$"},
+    "occurrence_classifier": {
+      "type": "object",
+      "required": ["id", "outcome", "occurrence_kinds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "outcome": {"const": "EXACT_REGISTERED_OCCURRENCE_KIND"},
+        "occurrence_kinds": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {
+            "enum": [
+              "legacy_identity_occurrence", "legacy_semantic_occurrence"
+            ]
+          }
+        }
+      }
+    },
+    "disposition_validator": {
+      "type": "object",
+      "required": ["id", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "outcome": {"const": "EXACT_DISPOSITION_REVIEWED"}
+      }
+    },
+    "identity_disposition": {
+      "type": "object",
+      "required": ["id", "terminal", "successor_required"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/token"},
+        "terminal": {"type": "boolean"},
+        "successor_required": {"type": "boolean"}
+      }
+    },
+    "semantic_disposition": {
+      "type": "object",
+      "required": ["id", "terminal", "successor_required", "public_view"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/token"},
+        "terminal": {"type": "boolean"},
+        "successor_required": {"type": "boolean"},
+        "public_view": {"$ref": "#/$defs/token"}
+      }
+    },
+    "public_view": {
+      "type": "object",
+      "required": ["id", "default", "migration_projection_allowed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/token"},
+        "default": {"type": "boolean"},
+        "migration_projection_allowed": {"type": "boolean"}
+      }
+    },
+    "public_record_validator": {
+      "type": "object",
+      "required": [
+        "id", "authorized_view", "outcome",
+        "legacy_or_external_answer_causality_allowed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "authorized_view": {"$ref": "#/$defs/token"},
+        "outcome": {"const": "EXACT_PUBLIC_RECORD_CLASSIFICATION"},
+        "legacy_or_external_answer_causality_allowed": {"type": "boolean"}
+      }
+    },
+    "query_scope": {
+      "type": "object",
+      "required": ["id", "outcome", "scope_semantics"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "outcome": {"const": "COMPLETE_EXACT_PUBLIC_RECORD_SCOPE"},
+        "scope_semantics": {"$ref": "#/$defs/token"}
+      }
+    },
+    "count_profile": {
+      "type": "object",
+      "required": [
+        "id", "view", "outcome", "states",
+        "proved_true_minimum_current_support",
+        "proved_false_minimum_current_support",
+        "conflict_minimum_current_support", "absence_establishes_false"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "view": {"const": "current_admitted"},
+        "outcome": {
+          "const": "COMPLETE_EXACT_DECLARED_DOMAIN_STATE_PARTITION"
+        },
+        "states": {
+          "type": "array", "minItems": 4, "uniqueItems": true,
+          "items": {
+            "enum": ["CONFLICT", "PROVED_FALSE", "PROVED_TRUE", "UNKNOWN"]
+          }
+        },
+        "proved_true_minimum_current_support": {"type": "integer", "minimum": 1},
+        "proved_false_minimum_current_support": {"type": "integer", "minimum": 1},
+        "conflict_minimum_current_support": {"type": "integer", "minimum": 2},
+        "absence_establishes_false": {"const": false}
+      }
+    }
+  }
+}

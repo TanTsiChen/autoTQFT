@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-edge-records@v1-proposal",
+  "title": "Proposal-only role-typed scientific edge identities and projection",
+  "oneOf": [
+    {"$ref": "#/$defs/edgeKeyIdentity"},
+    {"$ref": "#/$defs/edgeWitnessIdentity"},
+    {"$ref": "#/$defs/edgeProjection"}
+  ],
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "id": {"type": "string", "minLength": 1},
+        "payload": {}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "required": ["schema", "id", "canonical_identity"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string", "minLength": 1},
+        "canonical_identity": {"$ref": "#/$defs/identity"}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "schema", "role", "endpoint_profile", "subject_kind", "identity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-edge-endpoint@v1"},
+        "role": {"$ref": "#/$defs/profile"},
+        "endpoint_profile": {"$ref": "#/$defs/profile"},
+        "subject_kind": {"$ref": "#/$defs/profile"},
+        "identity": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "edgeResult": {
+      "type": "object",
+      "required": [
+        "schema", "positive", "result_payload_profile",
+        "result_endpoints", "assertion_payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "role-typed-positive-edge-result@v1"},
+        "positive": {"const": true},
+        "result_payload_profile": {"$ref": "#/$defs/profile"},
+        "result_endpoints": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/endpoint"}
+        },
+        "assertion_payload": {"type": "object"}
+      }
+    },
+    "edgeKeyBody": {
+      "type": "object",
+      "required": [
+        "schema", "edge_profile_registry", "edge_profile", "key_endpoints",
+        "semantic_context"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-edge-key-body@v1"},
+        "edge_profile_registry": {"type": "object"},
+        "edge_profile": {"type": "object"},
+        "key_endpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/endpoint"}
+        },
+        "semantic_context": {
+          "type": "object",
+          "required": [
+            "schema", "equivalence_profile", "parameters", "conventions"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "schema": {"const": "scientific-edge-semantic-context@v1"},
+            "equivalence_profile": {"$ref": "#/$defs/profile"},
+            "parameters": {"type": "array", "items": {"type": "object"}},
+            "conventions": {"type": "array", "items": {"type": "object"}}
+          }
+        }
+      }
+    },
+    "edgeKeyIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/identity"},
+        {
+          "properties": {
+            "namespace": {"const": "EK"},
+            "payload": {"$ref": "#/$defs/edgeKeyBody"}
+          }
+        }
+      ]
+    },
+    "edgeWitnessBody": {
+      "type": "object",
+      "required": [
+        "schema", "edge_key", "edge_result", "method",
+        "supporting_artifacts", "validation_controls"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-edge-witness-body@v1"},
+        "edge_key": {"$ref": "#/$defs/identityReference"},
+        "edge_result": {"$ref": "#/$defs/edgeResult"},
+        "method": {"$ref": "#/$defs/identityReference"},
+        "supporting_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "validation_controls": {"type": "object", "minProperties": 1}
+      }
+    },
+    "edgeWitnessIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/identity"},
+        {
+          "properties": {
+            "namespace": {"const": "EW"},
+            "payload": {"$ref": "#/$defs/edgeWitnessBody"}
+          }
+        }
+      ]
+    },
+    "edgeProjection": {
+      "type": "object",
+      "required": [
+        "schema", "edge_record_id", "edge_record_identity", "edge_profile",
+        "key_endpoints", "result", "semantic_context", "assurance_bundle",
+        "augments", "supersedes", "projection_authority", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-edge-record-projection@v1"},
+        "edge_record_id": {"type": "string", "minLength": 1},
+        "edge_record_identity": {"$ref": "#/$defs/identity"},
+        "edge_profile": {"type": "object"},
+        "key_endpoints": {
+          "type": "array", "items": {"$ref": "#/$defs/endpoint"}
+        },
+        "result": {"$ref": "#/$defs/edgeResult"},
+        "semantic_context": {"type": "object"},
+        "assurance_bundle": {"$ref": "#/$defs/identityReference"},
+        "augments": {"type": "array"},
+        "supersedes": {"type": "array"},
+        "projection_authority": {
+          "const": "validated_view_of_exact_claim_record_no_new_identity"
+        },
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -17,6 +17,126 @@
 > source-local and dual-lane implementation state lives in ROADMAP, not in the
 > historical phase narrative below.
 
+> **Atlas artifact-policy and assurance checkpoint (2026-07-29):** accepted
+> ADR 0032 and subject/artifact proposal registry v10 separate semantic role
+> coverage from artifact-instance
+> count. Every required role needs at least one validated instance with no
+> arbitrary upper bound; every distinct supplied instance is retained and
+> checked; coalescence merges only exact repeated obligations; witness parents
+> and connected extras cannot replace coordinate anchors; and absence of a
+> positive witness is nonterminal. Role applicability is value-scoped: a
+> positive UMTC's mechanically compiled effective roles explicitly contain
+> balanced coordinates and the compatible-unitary metric, while a proved
+> negative requires affirmative negative evidence rather than that witness.
+> The proposal CL runtime now rejects missing roles, duplicate exact
+> references, wrong-subject artifacts, witness/extra substitution, and
+> disconnected extras while retaining all distinct validated alternatives.
+> It also enforces conjunction polarity: positive UMTC requires both exact
+> same-child parents true, whereas negative UMTC requires at least one exact
+> same-child parent false. V2 CL/AS/AT records now each bind one proposal-only
+> assurance bundle. AB v1 binds the exact assertion and outcome to one
+> self-contained complete proof-artifact package, freshly replays its bytes,
+> proves the evidence/replay bijection, and checks layout-neutral support
+> accounting. These remain caller-supplied proposal callbacks; the AB does not
+> prove expected-run output completeness. Released content-bound
+> coordinate/metric/relation and assurance validators, expected-run receipts,
+> guarded admission, writer, migration, and product authority remain open.
+
+> **Atlas admission/state checkpoint (2026-07-29):** the proposal-only MC-4
+> mechanism now has content-derived validation-suite, admission-receipt,
+> monotone closed admission-manifest, dependency-impact, validity-event,
+> lifecycle-event, and state-fold identities. Event absence is never a validity
+> baseline: an exact receipt is required. Required-profile and premise
+> dependencies close mechanically; every validity transition has one explicit
+> predecessor, rejects no-ops and sibling heads, and carries complete impact
+> accounting for an exact manifest. A later manifest may add receipts but
+> cannot remove inherited ones, and a current fold requires impact to be
+> recomputed for newly admitted dependents. Lifecycle retraction, timeout, and
+> nominal supersession have no implicit scientific-invalidity authority.
+> Transaction-local memoization compares complete canonical bytes and is
+> discarded after each public validation. All receipts and folds still say
+> proposal-validated/not-released; released content-bound validators, actual
+> guarded admission, released assembly authority, and the product writer remain
+> open.
+
+> **Atlas post-admission gate checkpoint (2026-07-29):** proposal-only
+> expected-run manifests now bind an independently replayed exact root set and
+> complete logical CL/AS/AT closure; the completion receipt freshly unpacks a
+> physical bundle and compares both sets exactly. Availability and
+> current-policy coverage have separate scope-specific predecessor events and
+> deterministic folds. Missing events are `NOT_ESTABLISHED`, no-op/sibling
+> histories reject, and neither axis changes scientific validity. Availability
+> requires every admitted historical claim and its complete resource closure;
+> policy coverage retains every active effectively valid record—including
+> records later found to carry unequal exclusive values—and checks a
+> complete required/optional claim-key partition. Tests cover omitted logical
+> items, root/closure mismatch, partial observations, retracted-but-valid
+> claims, blocked gates, and sibling histories. All outputs still deny product
+> authority; released components and product authority remain open.
+
+> **Atlas assembly checkpoint (2026-07-29):** proposal-only MC-4 now has a
+> typed current-conflict fold, complete assembled-spine revision, independently
+> replayed release-scope manifest, and nonmutating guarded-writer proposal.
+> Policy coverage retains and covers all ACTIVE/effectively-VALID records;
+> equal values retain every independent proof, while unequal exclusive values
+> form typed conflict groups and block assembly without changing scientific
+> validity. Assembly mechanically proves that every admitted CL and in-scope
+> AS/AT key belongs to the policy scope, that policy current claims are exactly
+> the full active/effectively-valid state set, and that expected receipts,
+> availability, normalized-edge history, artifacts, and supersession closure
+> are complete. The blind scope callback fixes the exact expected spine set;
+> the writer check requires exactly one active assembled revision per expected
+> spine and returns `NO_WRITE_PROPOSAL_ONLY`. Full adversarial replay passes;
+> released content-bound validators and an actual product writer remain open.
+
+> **Typed-edge and global catalog checkpoint (2026-07-29):** MC-5 now has a
+> proposal registry for eight exact role-typed construction, reverse, Deligne-
+> product, and external-validation profiles. The edge key is the MC-4 claim
+> subject, its positive role-typed result is the exact claim value, and the CL
+> remains the edge-record identity. Structural controls retain Deligne factor
+> multiplicity, replay reverse involution rather than inferring it from a name,
+> reject wrong endpoint/equivalence levels and shortcut evidence, keep failed
+> candidates as AT records, retain independent equal proofs, and type unequal
+> outputs as conflicts. The A1 level-1 integration binds a fresh complete
+> `N/F/R` construction and ordinary exact verifier/identity path to a real
+> construction-edge proposal. Per-spine conflict folds were found insufficient
+> when a disputed output could select a different spine, so ADR 0033 adds an
+> independently replayed finite selected-run scope and one global edge-catalog
+> fold. Every selected edge key requires exact CL/AS/AT disposition; all current
+> values for that key meet in the same conflict report; product construction/
+> relation edges and external validation-annex mappings are disjoint; and a
+> nonmutating writer requires one global active revision. This closes proposal
+> mechanism semantics, not universal relation enumeration or product authority.
+> Released content-bound profile witnesses, real reverse/Deligne validators,
+> lossless historical migration, and actual product/annex writers remain open.
+
+> **Legacy-disposition and public-view checkpoint (2026-07-29):** MC-6 now
+> has a proposal-only mechanism over ADR 0023's single all-root universe. Every
+> MUI is independently typed as an identity or semantic occurrence, receives
+> one immutable evidence-bound disposition, and enters an exactly-once
+> manifest. The identity and semantic vocabularies cannot authorize one
+> another; current/regenerated/reminted/annex dispositions require an exact
+> successor reference, but no migration link supplies product coverage or
+> current authority. A separately replayed query scope classifies product,
+> assessment, and annex records, and a deterministic fold exposes mutually
+> scoped `current_admitted`, `historical_asserted`,
+> `nonterminal_assessments`, and `validation_annex` views. Migrated successor
+> links never populate the current view. Snapshot counts require an explicit
+> finite subject domain and separate proved true, proved false, unknown, and
+> conflict; false needs current admitted support and absence stays unknown.
+> A content-bound proposal policy registry fixes the admissible classifier,
+> disposition, record, scope, routing, and count semantics; unregistered
+> caller-selected profile meanings fail closed. The registry does not release
+> the callback implementations or prove domain membership and claim/support
+> correspondence.
+> Omission, duplicate, cross-kind authorization, missing-successor,
+> annex-to-current leakage, cross-view duplication, and undeclared-denominator
+> controls pass. This closes proposal mechanics only. The complete real-root
+> census and dispositions, released content-bound components including the
+> count domain-membership/claim-state/support validator, citable views,
+> three-campaign validation sandwich, clean genesis, and product/annex writers
+> remain open.
+
 > **Category-coordinate release checkpoint (2026-07-28):** clean snapshot
 > `703d0b8` generated and freshly replayed the complete declared
 > multiplicity-free ranks-1--7 based-ring window. Counts are

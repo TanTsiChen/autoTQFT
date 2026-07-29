@@ -275,6 +275,18 @@ wording by complete polynomial-problem plus claim-bearing certificate
 retention. Implementation is ordered as vertical `N`, `F`, `R`, and refinement
 artifact/proposition slices, not as unvalidated artifact formats followed
 later by mathematics.
+The first proposal-only `N` slice now separates canonical physical bytes,
+complete ordered logical coordinates, exact based-ring validity, and the
+post-validity canonical based-ring subject. Dense/sparse decoding is lossless;
+the sparse zero rule, coordinate order, convention, and arbitrary-precision
+integer language are explicit. Ordinary and independently written dense exact
+replays must agree, with noncommutative, huge-coefficient, mutation, and small
+exhaustive differential controls. Four content-bound N-scoped callables are
+registered as partial candidates, but their global suite roles remain open
+because successor claim-runtime adapters, cross-language replay, other
+profiles, real dispositions, and immutable release are absent. This is not a
+claim, migration, writer, product, or genesis release. The next vertical slice
+is `F` only after this N candidate's focused evidence and local commit close.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and

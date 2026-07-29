@@ -267,6 +267,23 @@ profile predicates, the topological data and the record model — are what matte
   attestation, independent replay, the remaining components, and human rule
   review remain release blockers. This candidate issues no scientific verdict
   and has no admission or writer authority.
+  `identity_domain_registry_artifact_v2.py`,
+  `atlas_subject_artifact_registry_v2.py`,
+  `atlas_n_primary_artifact.py`,
+  `atlas_n_based_ring_independent.py`, and
+  `atlas_validator_component_registry_v2.py` implement the first
+  proposal-only ADR 0034 vertical slice. Canonical dense and explicitly
+  omitted-zero sparse blobs decode to one complete ordered rank-cubed `N`
+  tensor identity; physical bytes, logical presentation, exact validity
+  proposition, and canonical based-ring subject remain distinct. A complete
+  invalid tensor mints no subject. The ordinary exact checker and a separately
+  written dense left-regular replay must agree. The fixed parser, decoding,
+  proposition, and post-validity subject callables are N-scoped partial
+  candidates with explicit call signatures; all four parent suite roles remain
+  globally open until successor claim-runtime adapters and all released scopes
+  exist. Cross-language replay, item-accounted legacy disposition, `F/R` and
+  refinement slices, runtime attestation, human release, migration, admission,
+  and product writing remain open.
   `atlas_profile_registry.py`,
   `atlas_profile_registry_proposal.json`, and
   `schemas/atlas_profile_registry_v1_proposal.schema.json` provide the first

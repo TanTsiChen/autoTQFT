@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-n-coordinate-blob@v1-candidate",
+  "title": "Canonical physical encodings of a complete logical N tensor",
+  "oneOf": [
+    {"$ref": "#/$defs/dense"},
+    {"$ref": "#/$defs/sparse"}
+  ],
+  "$defs": {
+    "label": {"type": "string", "minLength": 1},
+    "base": {
+      "type": "object",
+      "required": [
+        "schema", "encoding_profile", "basis_labels", "unit_label",
+        "dual_labels", "coordinate_order", "fusion_convention",
+        "value_language"
+      ],
+      "properties": {
+        "schema": {"const": "atlas-n-coordinate-blob@v1-candidate"},
+        "encoding_profile": {
+          "enum": [
+            "dense-ordered-n-tensor@v1",
+            "sparse-positive-n-tensor@v1"
+          ]
+        },
+        "basis_labels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/label"}
+        },
+        "unit_label": {"$ref": "#/$defs/label"},
+        "dual_labels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/label"}
+        },
+        "coordinate_order": {
+          "const": "basis-label-order-a-major-b-middle-c-minor@v1"
+        },
+        "fusion_convention": {
+          "const": "N_ab^c=dim_Hom(c,a_tensor_b)@v1"
+        },
+        "value_language": {
+          "const": "nonnegative-arbitrary-precision-integers@v1"
+        }
+      }
+    },
+    "dense": {
+      "allOf": [
+        {"$ref": "#/$defs/base"},
+        {
+          "type": "object",
+          "required": ["coefficients"],
+          "additionalProperties": false,
+          "properties": {
+            "schema": true,
+            "encoding_profile": {"const": "dense-ordered-n-tensor@v1"},
+            "basis_labels": true,
+            "unit_label": true,
+            "dual_labels": true,
+            "coordinate_order": true,
+            "fusion_convention": true,
+            "value_language": true,
+            "coefficients": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      ]
+    },
+    "sparseRow": {
+      "type": "object",
+      "required": ["a", "b", "c", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "a": {"$ref": "#/$defs/label"},
+        "b": {"$ref": "#/$defs/label"},
+        "c": {"$ref": "#/$defs/label"},
+        "n": {"type": "integer", "minimum": 1}
+      }
+    },
+    "sparse": {
+      "allOf": [
+        {"$ref": "#/$defs/base"},
+        {
+          "type": "object",
+          "required": [
+            "fusion_coefficients", "omitted_coordinate_semantics"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "schema": true,
+            "encoding_profile": {"const": "sparse-positive-n-tensor@v1"},
+            "basis_labels": true,
+            "unit_label": true,
+            "dual_labels": true,
+            "coordinate_order": true,
+            "fusion_convention": true,
+            "value_language": true,
+            "omitted_coordinate_semantics": {
+              "const": "all-unlisted-ordered-triples-have-coefficient-zero@v1"
+            },
+            "fusion_coefficients": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/sparseRow"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

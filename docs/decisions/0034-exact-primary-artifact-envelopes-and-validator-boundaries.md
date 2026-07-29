@@ -1,8 +1,9 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
 **Status:** accepted prospective scientific-design decision, 2026-07-29,
-after science-first boundary audit; implementation, immutable rule release,
-and product activation deferred
+after science-first boundary audit; first proposal-only `N` vertical slice
+implemented; remaining implementation, immutable rule release, and product
+activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -419,6 +420,53 @@ disposition.
 Only a separately accepted immutable release may govern semantic-subject
 remint, real-root migration, claim admission, or product writing. Genesis
 remains a later, separate human gate.
+
+### Proposal-only `N` implementation evidence, 2026-07-29
+
+The first vertical candidate implements only the `N` boundary. It adds three
+successor identities without changing proposal 9 or proposal 10 in place:
+
+- canonical physical `N` blob;
+- complete ordered logical `N` presentation; and
+- exact based-ring validity proposition.
+
+The identity-registry overlay has semantic SHA-256
+`7e104d072ffd48c981378c52d25bd133c504b22ad19b6dd4b78288930af7a496`.
+The subject/artifact overlay has semantic SHA-256
+`6bd4085e823003397076e7c5192df40666227472125829601851176c77389346`.
+The N-scoped component overlay has semantic SHA-256
+`130ee73a2cb332b956c723e99f1f5f2e7ce8e84e001a733d2119ca5154414719`.
+
+Dense and sparse physical encodings reconstruct the same rank-cubed logical
+function. The sparse blob must explicitly declare that every unlisted ordered
+triple has coefficient zero; omission is therefore a registered decoding rule,
+not a silent inference. Coordinate order, fusion convention, and arbitrary-
+precision nonnegative-integer language are explicit. Complete but invalid
+coordinates produce an exact negative validity proposition and no semantic
+based-ring subject. Only agreement between the ordinary based-ring checker and
+a separately implemented dense left-regular replay permits the existing
+canonical `BR2` subject to be minted.
+
+Adversarial controls cover dense/sparse and reordered-sparse physical
+differences, relabelled presentations, incomplete tensors, duplicate and
+out-of-domain sparse keys, implicit omission semantics, noncanonical and
+duplicate-key JSON, identity remint tampering, checker disagreement,
+arbitrary-size coefficients, a noncommutative `S3` group ring, and all 6,561
+coefficient tensors for one declared self-dual rank-two unit/dual fixture over
+the test alphabet `{0,1,2}`. The last finite set varies the eight coefficients
+only; it is a differential test domain, not a classification of every
+rank-two duality presentation, an admitted coefficient window, or a scientific
+bound.
+
+Four fixed callables are content-bound for N-scoped parser, primary-decoding,
+validity-replay, and post-validity subject extraction. They are deliberately
+marked as partial scope candidates; their global validation-suite roles remain
+open pending successor claim-runtime adapters and the other artifact profiles.
+The second replay is still Python and is not the required cross-language
+release replay. Legacy item dispositions, `F`, `R`, refinements, admission,
+runtime attestation, migration, writers, and human immutable release all
+remain open. This increment grants no verdict, admission, migration, writer,
+product, or genesis authority.
 
 ## Rejected alternatives
 

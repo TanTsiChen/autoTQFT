@@ -1,0 +1,341 @@
+{
+  "schema": "atlas-validator-component-successor-registry@v2-candidate",
+  "registry_version": "autotqft-atlas-validator-components@candidate-2-n-slice",
+  "activation": "release-candidate",
+  "authority": "component_resolution_only_no_verdict_no_writer",
+  "suite": "scientific-claim-validation-suite@v1",
+  "product_authority": false,
+  "scope_completion": "n-scoped-candidate-only-no-global-role-closed",
+  "base_registry": {
+    "schema": "atlas-validator-component-registry@v1",
+    "registry_version": "autotqft-atlas-validator-components@candidate-1",
+    "semantic_sha256": "21e27e6550d8582bce59f6368691ed64c7bb5adf08b5080ab50a7472e1ad6e02"
+  },
+  "required_roles": [
+    "additional_artifact_relation_validator",
+    "artifact_locator",
+    "artifact_parser",
+    "atlas_profile_registry_validator",
+    "assurance_bundle_validator",
+    "claim_admission_validator",
+    "claim_contract_registry_validator",
+    "claim_record_validator",
+    "evidence_replayer",
+    "identity_domain_registry_validator",
+    "primary_artifact_validator",
+    "proposition_validator",
+    "subject_artifact_registry_validator",
+    "subject_and_parent_validator"
+  ],
+  "partially_implemented_roles": [
+    "artifact_parser",
+    "primary_artifact_validator",
+    "proposition_validator",
+    "subject_and_parent_validator"
+  ],
+  "supplemental_components": [
+    {
+      "role": "artifact_parser",
+      "component_profile": "exact-n-blob-decoder@candidate-1",
+      "entrypoint": {
+        "module": "atlas_n_primary_artifact",
+        "callable": "decode_n_blob"
+      },
+      "semantic_contract": "canonical-dense-or-sparse-bytes-to-complete-logical-n@v1",
+      "call_signature": "raw-bytes-to-n-decoding-receipt@v1",
+      "supported_scopes": [
+        "n_coordinates"
+      ],
+      "unsupported_scope_semantics": "fail_closed",
+      "dependency_paths": [
+        "prototype/atlas_n_based_ring_independent.py",
+        "prototype/atlas_n_primary_artifact.py",
+        "prototype/atlas_profile_registry.py",
+        "prototype/atlas_profile_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry.py",
+        "prototype/atlas_subject_artifact_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry_v2.py",
+        "prototype/atlas_subject_artifact_registry_v2_candidate.json",
+        "prototype/canonical_identity.py",
+        "prototype/identity_domain_registry.py",
+        "prototype/identity_domain_registry_artifact_v2.py",
+        "prototype/identity_domain_registry_artifact_v2_candidate.json",
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/identity_domain_registry_successor.py",
+        "prototype/identity_domain_registry_successor_proposal.json",
+        "prototype/kb_identity_v2.py",
+        "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_profile_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_artifact_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_successor_v1_proposal.schema.json",
+        "prototype/spine_origin.py",
+        "prototype/verify_based_ring.py",
+        "requirements.txt"
+      ],
+      "dependency_sha256": "fdfa38836ea8e5451027f78b4d407ceef872fc5908021d4944c69abfc5740a98",
+      "implementation_status": "n_slice_candidate_not_released"
+    },
+    {
+      "role": "primary_artifact_validator",
+      "component_profile": "exact-n-blob-logical-closure-validator@candidate-1",
+      "entrypoint": {
+        "module": "atlas_n_primary_artifact",
+        "callable": "validate_decoding"
+      },
+      "semantic_contract": "exact-blob-identity-and-complete-logical-n-reconstruction@v1",
+      "call_signature": "raw-bytes-and-decoding-receipt-to-validated-decoding@v1",
+      "supported_scopes": [
+        "n_coordinates"
+      ],
+      "unsupported_scope_semantics": "fail_closed",
+      "dependency_paths": [
+        "prototype/atlas_n_based_ring_independent.py",
+        "prototype/atlas_n_primary_artifact.py",
+        "prototype/atlas_profile_registry.py",
+        "prototype/atlas_profile_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry.py",
+        "prototype/atlas_subject_artifact_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry_v2.py",
+        "prototype/atlas_subject_artifact_registry_v2_candidate.json",
+        "prototype/canonical_identity.py",
+        "prototype/identity_domain_registry.py",
+        "prototype/identity_domain_registry_artifact_v2.py",
+        "prototype/identity_domain_registry_artifact_v2_candidate.json",
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/identity_domain_registry_successor.py",
+        "prototype/identity_domain_registry_successor_proposal.json",
+        "prototype/kb_identity_v2.py",
+        "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_profile_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_artifact_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_successor_v1_proposal.schema.json",
+        "prototype/spine_origin.py",
+        "prototype/verify_based_ring.py",
+        "requirements.txt"
+      ],
+      "dependency_sha256": "fdfa38836ea8e5451027f78b4d407ceef872fc5908021d4944c69abfc5740a98",
+      "implementation_status": "n_slice_candidate_not_released"
+    },
+    {
+      "role": "proposition_validator",
+      "component_profile": "exact-n-based-ring-proposition-validator@candidate-1",
+      "entrypoint": {
+        "module": "atlas_n_primary_artifact",
+        "callable": "validate_validity_proposition"
+      },
+      "semantic_contract": "ordinary-and-independent-exact-based-ring-replay@v1",
+      "call_signature": "n-validity-identity-to-replayed-validity-identity@v1",
+      "supported_scopes": [
+        "based-ring-validity",
+        "n_coordinates"
+      ],
+      "unsupported_scope_semantics": "fail_closed",
+      "dependency_paths": [
+        "prototype/atlas_n_based_ring_independent.py",
+        "prototype/atlas_n_primary_artifact.py",
+        "prototype/atlas_profile_registry.py",
+        "prototype/atlas_profile_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry.py",
+        "prototype/atlas_subject_artifact_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry_v2.py",
+        "prototype/atlas_subject_artifact_registry_v2_candidate.json",
+        "prototype/canonical_identity.py",
+        "prototype/identity_domain_registry.py",
+        "prototype/identity_domain_registry_artifact_v2.py",
+        "prototype/identity_domain_registry_artifact_v2_candidate.json",
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/identity_domain_registry_successor.py",
+        "prototype/identity_domain_registry_successor_proposal.json",
+        "prototype/kb_identity_v2.py",
+        "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_profile_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_artifact_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_successor_v1_proposal.schema.json",
+        "prototype/spine_origin.py",
+        "prototype/verify_based_ring.py",
+        "requirements.txt"
+      ],
+      "dependency_sha256": "fdfa38836ea8e5451027f78b4d407ceef872fc5908021d4944c69abfc5740a98",
+      "implementation_status": "n_slice_candidate_not_released"
+    },
+    {
+      "role": "subject_and_parent_validator",
+      "component_profile": "exact-n-post-validity-subject-validator@candidate-1",
+      "entrypoint": {
+        "module": "atlas_n_primary_artifact",
+        "callable": "semantic_subject_from_proposition"
+      },
+      "semantic_contract": "based-ring-subject-only-after-proved-valid-n-proposition@v1",
+      "call_signature": "proved-n-validity-identity-to-based-ring-subject@v1",
+      "supported_scopes": [
+        "based_ring",
+        "n_coordinates"
+      ],
+      "unsupported_scope_semantics": "fail_closed",
+      "dependency_paths": [
+        "prototype/atlas_n_based_ring_independent.py",
+        "prototype/atlas_n_primary_artifact.py",
+        "prototype/atlas_profile_registry.py",
+        "prototype/atlas_profile_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry.py",
+        "prototype/atlas_subject_artifact_registry_proposal.json",
+        "prototype/atlas_subject_artifact_registry_v2.py",
+        "prototype/atlas_subject_artifact_registry_v2_candidate.json",
+        "prototype/canonical_identity.py",
+        "prototype/identity_domain_registry.py",
+        "prototype/identity_domain_registry_artifact_v2.py",
+        "prototype/identity_domain_registry_artifact_v2_candidate.json",
+        "prototype/identity_domain_registry_proposal.json",
+        "prototype/identity_domain_registry_successor.py",
+        "prototype/identity_domain_registry_successor_proposal.json",
+        "prototype/kb_identity_v2.py",
+        "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+        "prototype/schemas/atlas_profile_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v1_proposal.schema.json",
+        "prototype/schemas/atlas_subject_artifact_registry_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_artifact_v2_candidate.schema.json",
+        "prototype/schemas/identity_domain_registry_successor_v1_proposal.schema.json",
+        "prototype/spine_origin.py",
+        "prototype/verify_based_ring.py",
+        "requirements.txt"
+      ],
+      "dependency_sha256": "fdfa38836ea8e5451027f78b4d407ceef872fc5908021d4944c69abfc5740a98",
+      "implementation_status": "n_slice_candidate_not_released"
+    }
+  ],
+  "open_roles": [
+    "additional_artifact_relation_validator",
+    "artifact_locator",
+    "artifact_parser",
+    "assurance_bundle_validator",
+    "claim_admission_validator",
+    "claim_record_validator",
+    "evidence_replayer",
+    "primary_artifact_validator",
+    "proposition_validator",
+    "subject_and_parent_validator"
+  ],
+  "dependency_blobs": [
+    {
+      "path": "prototype/atlas_n_based_ring_independent.py",
+      "sha256": "d5b4d76a621ed2aaa2bc62a1492855a57ff0155e7c0493ff809ec77d7768bd95"
+    },
+    {
+      "path": "prototype/atlas_n_primary_artifact.py",
+      "sha256": "ad8d6c3adbdc198f36bb09164e85464a79ce53f911fce9f3e1f3ca5d85a598a3"
+    },
+    {
+      "path": "prototype/atlas_profile_registry.py",
+      "sha256": "1583e6912d8c26a36b8a144d212c3c8b191b61b644987a3a9cb591e1a1115654"
+    },
+    {
+      "path": "prototype/atlas_profile_registry_proposal.json",
+      "sha256": "b29f999e127283daaa4de2cf832817b27834f1da4fa0bec0db24190c1c745a2a"
+    },
+    {
+      "path": "prototype/atlas_subject_artifact_registry.py",
+      "sha256": "8af0be0d57dc7f26800223d262a8aae005076a31bf4fad4c495301d73ce6ff9a"
+    },
+    {
+      "path": "prototype/atlas_subject_artifact_registry_proposal.json",
+      "sha256": "e88fca3da662337b13d604a405366f4d13aa26037b7998df3c38beadc6959ad1"
+    },
+    {
+      "path": "prototype/atlas_subject_artifact_registry_v2.py",
+      "sha256": "fe672b61e2c2960cd0a2b2aa3f0dbabd61554d67eeb01921ce284a4b9fefc4cf"
+    },
+    {
+      "path": "prototype/atlas_subject_artifact_registry_v2_candidate.json",
+      "sha256": "e597e6bacdc1ea0a257743726a5f0c1363bdd964552b9bae5d9bcdbe5aa2d210"
+    },
+    {
+      "path": "prototype/canonical_identity.py",
+      "sha256": "643d20545c96903b1fcf196bf9382e89654f17b71c3a5c55b6f50f81a7fb4100"
+    },
+    {
+      "path": "prototype/identity_domain_registry.py",
+      "sha256": "669da6e67460617c6187880397f924640ffe2bdc610e59d32bd1745d14407e6f"
+    },
+    {
+      "path": "prototype/identity_domain_registry_artifact_v2.py",
+      "sha256": "ccda881cae0d89ff87d2de69435af347c2af193aff6debca46c8988259e88f9f"
+    },
+    {
+      "path": "prototype/identity_domain_registry_artifact_v2_candidate.json",
+      "sha256": "7b9660b9f66ba9902e2a60d3e92598bb12b8c065c99d80b9299e9b5d6ba08e74"
+    },
+    {
+      "path": "prototype/identity_domain_registry_proposal.json",
+      "sha256": "59630fd7729056299c6cf48e0031178b5c5a1212344720b841e708db63d67439"
+    },
+    {
+      "path": "prototype/identity_domain_registry_successor.py",
+      "sha256": "2978e97f4b02d1541b998f077007b2677bab7f8697b9180300ea6b1dbcc9f2fc"
+    },
+    {
+      "path": "prototype/identity_domain_registry_successor_proposal.json",
+      "sha256": "302dfd15281952ef1787df65cb48a653f455022ad098e6d19ca45fc296b851b4"
+    },
+    {
+      "path": "prototype/kb_identity_v2.py",
+      "sha256": "b875d9dd04858582db01aafbfc56b99ba0e45ff16c061967701eb43d6cf2b566"
+    },
+    {
+      "path": "prototype/schemas/atlas_n_coordinate_blob_v1_candidate.schema.json",
+      "sha256": "a5a9c659674148e82a4803721e9f21b4887363252ee018d41d2e3cd6dc0adf9f"
+    },
+    {
+      "path": "prototype/schemas/atlas_profile_registry_v1_proposal.schema.json",
+      "sha256": "b8a7049ed623562f4dccec49c7af6d2b4840d91a303fa9523a25763c8b87de41"
+    },
+    {
+      "path": "prototype/schemas/atlas_subject_artifact_registry_v1_proposal.schema.json",
+      "sha256": "de01075a1ac57e54c4eeaf16c0e635660386b3fe696b5b95d614563b53a5350c"
+    },
+    {
+      "path": "prototype/schemas/atlas_subject_artifact_registry_v2_candidate.schema.json",
+      "sha256": "c94a165071246a5dca7992a50788e1cc1c45d9a314700b12347482ce5c673044"
+    },
+    {
+      "path": "prototype/schemas/identity_domain_registry_artifact_v2_candidate.schema.json",
+      "sha256": "10a3ac71a2a097fcd4f631fa245b24dfcf6a97430ec911f4819ce477e076014d"
+    },
+    {
+      "path": "prototype/schemas/identity_domain_registry_successor_v1_proposal.schema.json",
+      "sha256": "0f0e51875f1358531bd46504ca8021f7128a966d830f63c69bd4c43d9709bf73"
+    },
+    {
+      "path": "prototype/spine_origin.py",
+      "sha256": "1b7b526f9ea4aca43d990aa02f1d645a1a4fbe9c5e7e3e9066d18d5ee5365cad"
+    },
+    {
+      "path": "prototype/verify_based_ring.py",
+      "sha256": "fd6af3a5535a1df6251906c3c5ac6359b56b123211025c9c04f81b9698d3d268"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "c47a1180ef31dc4b98dfd1b859c224278ac4a987b0a0221ad8d4e75b9071e494"
+    }
+  ],
+  "registry_schema": {
+    "path": "prototype/schemas/atlas_validator_component_registry_v2_candidate.schema.json",
+    "sha256": "ca20b6baeb43dc31e1e6a16eb624f31e84db0803fceb1e03f781b2128191b616"
+  },
+  "release_blockers": [
+    "artifact_locator_and_evidence_path_components",
+    "f_r_and_refinement_component_scope",
+    "fresh_process_component_execution",
+    "human_immutable_rule_release_review",
+    "independent_cross_language_n_replay",
+    "item_accounted_legacy_n_artifact_disposition",
+    "remaining_validation_suite_components",
+    "released_runtime_environment_attestation",
+    "successor_claim_runtime_adapter_contract"
+  ]
+}

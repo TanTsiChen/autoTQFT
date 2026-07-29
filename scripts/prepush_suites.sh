@@ -49,6 +49,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          atlas_migration_policy_registry_test.py \
          atlas_migration_views_test.py \
          atlas_validator_component_registry_test.py \
+         atlas_n_primary_artifact_test.py \
          atlas_profile_registry_test.py \
          atlas_claim_contract_registry_test.py \
          atlas_claim_record_test.py \

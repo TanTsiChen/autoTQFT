@@ -80,6 +80,19 @@ polynomial-problem evidence, and external-source boundary. Human review
 accepted it prospectively on 2026-07-29 without releasing any implementation
 or runtime authority.
 
+The first proposal-only vertical implementation now covers `N`. Separate
+identity overlays bind physical blob, complete logical presentation, validity
+proposition, and post-validity based-ring subject semantics. Dense and sparse
+blobs reconstruct the same complete logical tensor, with sparse omitted-zero
+semantics explicitly carried by the blob contract. Ordinary and separately
+implemented exact Python replays must agree. The component overlay binds four
+N-scoped callables and their complete local dependency closures, but explicitly
+leaves all four parent suite roles globally open: these call signatures are not
+yet successor claim-runtime adapters and they do not cover `F`, `R`, or
+refinements. Cross-language replay, real locators/evidence paths, legacy item
+dispositions, runtime attestation, and human release remain blockers. No
+admission, migration, writer, or product authority was added.
+
 ## Dependency order
 
 1. **Accepted primary-data design.** Implement the prospectively accepted ADR

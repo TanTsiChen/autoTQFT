@@ -6,8 +6,10 @@ human rule-evolution review
 **Disposition:** first draft returned for revision; the revised design closed
 the identified textual gaps and was accepted prospectively by human decision
 on 2026-07-29; proposal-only `N` and local-validity `F` slices now supply
-implementation evidence, while F-equivalence, the remaining slices, and
-immutable rule release remain open
+implementation evidence, and a successor now supplies content-bound
+multiplicity-free scalar-`F` subject evidence; general matrix equivalence, the
+remaining slices, independent release replay, and immutable rule release
+remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -209,7 +211,7 @@ artifact/proposition boundary before dependent layers harden around it.
 No full pre-push or product campaign is evidence for this proposed rule by
 itself, and no performance result can waive an item above.
 
-### Evidence status after the `N` and local-validity `F` candidates
+### Evidence status after the `N`, local-validity `F`, and scalar-subject candidates
 
 Items 1--4 have proposal evidence for `N`. The candidate
 separates physical, logical, validity, and semantic identities; reconstructs
@@ -231,12 +233,28 @@ Controls exercise scalar, indexed non-rational, gauge-related, rank-one, and
 genuine-multiplicity `Rep(A4)` presentations as well as incomplete, malformed,
 singular, and pentagon-breaking mutations.
 
-This still does not close any item globally. The F candidate explicitly does
-not mint a semantic category subject: scalar equivalence lacks its content-
-bound successor component and general matrix `equivalence@v2` remains open.
-The registered F parser, primary-artifact, and proposition callables are
-partial candidate components rather than released claim-runtime adapters; no
-F-scoped subject/parent component exists. Cross-language registry replay,
-`R`, refinement, equivalence/completeness, runtime, legacy disposition, and
-human release evidence remain open. All affected suite roles therefore remain
-globally open.
+The scalar successor now supplies proposal evidence for the claim-required
+multiplicity-free part of item 4. It consumes only a replayed positive F
+proposition, reconstructs the complete scalar coordinate function, rechecks
+the `N`-derived universe and fusion axioms in Julia, computes the canonical
+`Aut(N)`-by-saturated-character-lattice orbit signature, and mints the existing
+full `SP2` identity. Python separately remints that exact identity envelope
+and its based-ring parent. Gauge, relabel/order, inequivalent-cocycle, empty-
+coordinate, real zero-support rank-six, and adversarial receipt/registry
+controls pass. The component is scope-limited and rejects matrix and R use.
+The apparently omitted unit-adjacent scalar gauges are not a completeness
+loss: strict-unit associator preservation makes them one common scalar, and a
+scalar coboundary in the F-action kernel normalizes that scalar to one. The
+remaining non-unit-input vertices are exactly the complete character-matrix
+columns. This closes the scalar `equivalence@v1` normalization only; it does
+not discharge the separate general matrix `equivalence@v2` bridge.
+
+This still closes no item globally. General matrix `equivalence@v2` remains
+open, and the Python envelope replay is not an independent mathematical
+derivation of the scalar orbit signature. Parser, primary-artifact,
+proposition, and scalar subject callables remain partial candidates rather
+than released claim-runtime adapters. Fresh independent identity replay,
+cross-language registry release replay, `R`, refinement, global
+equivalence/completeness, runtime attestation, real legacy disposition, human
+release, admission, and product evidence remain open. All affected suite roles
+therefore remain globally open.

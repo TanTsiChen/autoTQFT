@@ -53,9 +53,9 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Tobias Hagge and Matthew Titsworth, [*Geometric Invariants for Fusion Categories*](https://arxiv.org/abs/1509.03275) (2015).
 - **Pin:** arXiv:1509.03275v1.
-- **Locator:** Theorem 1.5.
-- **Repository role:** supplies the geometric-quotient interpretation whose set-theoretic fibers are gauge orbits.
-- **Applicability:** invoking the theorem requires the complete valid fusion-system locus and the stated reductive group action; it does not select a practical invariant presentation or enumerate quotient points.
+- **Locator:** Theorems 1.2--1.3, Corollary 1.4, Definitions 3.1 and 3.8, and Theorem 1.5.
+- **Repository role:** supplies the multiplicity-free monomial classifier: zero support together with a complete character-lattice invariant set separates gauge orbits, and the based-ring automorphism action upgrades this to monoidal-equivalence testing; Theorem 1.5 supplies the broader geometric-quotient interpretation.
+- **Applicability:** the scalar-F subject component first checks a complete valid multiplicity-free skeletal fusion system over the complex numbers, works in the lossless strict-unit slice (the unit-associator equations and an F-trivial scalar coboundary normalize every unit-adjacent gauge parameter), uses the saturated full integer character kernel on each support, and exhausts `Aut(N)`. The cited results do not cover genuine-multiplicity matrix gauge, prove local pentagon validity, enumerate all solutions, or by themselves release a repository identity profile; those obligations remain separate.
 
 ### `ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11`
 

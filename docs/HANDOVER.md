@@ -676,13 +676,16 @@ than deleting the stronger capability or bypassing a claim-required check.
 - In the multiplicity lane, standard singular values and arbitrary block
   traces are presentation-dependent under the full GL gauge. Require a
   compatible metric witness or a proved separating invariant construction.
-- The ADR 0034 F candidate now proves only local fusion-category validity of a
-  complete exact parent-bound associator presentation. Do not turn its
-  `PROVED_VALID` row or logical-presentation ID into a semantic category ID.
-  Scalar subjects still require the content-bound successor equivalence
-  component; genuine-multiplicity subjects still require the applicable
-  `equivalence@v2` decision. The F-scoped component registry intentionally has
-  no subject/parent resolver.
+- The immutable ADR 0034 F local-validity candidate still proves only local
+  fusion-category validity of a complete exact parent-bound associator
+  presentation; never turn its `PROVED_VALID` row or logical-presentation ID
+  directly into a category ID. A separate content-bound successor now resolves
+  only proved-valid multiplicity-free scalar propositions under exact
+  `Aut(N) ⋉ Gauge`, returning the existing full `SP2` subject after Julia
+  computation and Python envelope/parent remint. It is proposal-only, is not
+  an independent second mathematical orbit derivation, and has no admission or
+  product authority. Genuine-multiplicity subjects still require the
+  applicable `equivalence@v2`; matrix and R scopes fail closed.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.

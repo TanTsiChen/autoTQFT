@@ -294,12 +294,20 @@ storage to omit only mechanically reconstructed strict-unit entries. The
 ordinary matrix verifier and a separately implemented exact replay must agree;
 rank-one, indexed-root `Z3`, gauge-coboundary, malformed, singular/pentagon,
 and `Rep(A4)` `N^{3,3}_3=2` controls exercise the boundary. Three F-scoped
-callables are content-bound as partial candidates. No F subject is minted:
-scalar equivalence still needs its content-bound successor component and
-general matrix `equivalence@v2` remains open. The ordered continuation is to
-close the claim-required F identity layer (without making a global census a
-local-existence condition), while the independent `R` artifact/proposition
-slice may proceed without pretending that either gap is already resolved.
+local-validity callables are content-bound as partial candidates. A successor
+now also binds the claim-required multiplicity-free scalar subject resolver:
+it accepts only a replayed positive complete F proposition, rechecks the
+N-derived scalar universe and fusion axioms, computes the canonical
+`Aut(N)`-by-saturated-character-lattice signature, reuses the existing full
+`SP2` profile, and independently remints the exact identity envelope and
+based-ring parent in Python. Dense/compact, gauge, relabel/order,
+inequivalent-`Z3`-cocycle, empty-coordinate, and real rank-six zero-support
+controls pass. This candidate is not released and its Python replay is not a
+second mathematical derivation of the orbit signature. General matrix
+`equivalence@v2`, independent scalar identity release replay, and all global
+solution/census claims remain open. The ordered continuation may now proceed
+to the independent `R` artifact/proposition slice while matrix equivalence
+continues on its own required lane.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and

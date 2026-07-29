@@ -1,9 +1,10 @@
 # 0034 — Exact primary-artifact envelopes and validator boundaries
 
 **Status:** accepted prospective scientific-design decision, 2026-07-29,
-after science-first boundary audit; proposal-only `N` and local-validity `F`
-vertical slices implemented; semantic `F` equivalence, remaining profiles,
-immutable rule release, and product activation deferred
+after science-first boundary audit; proposal-only `N`, local-validity `F`, and
+multiplicity-free scalar-`F` semantic-subject vertical slices implemented;
+general matrix `F` equivalence, remaining profiles, immutable rule release,
+and product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -507,14 +508,76 @@ vertex-basis coboundary, complete invalid data, malformed roots and coordinates,
 and the independently constructed `Rep(A4)` parent with
 `N^{3,3}_3=2`.
 
-This slice intentionally stops before semantic subject minting. The scalar
-lane still needs a content-bound successor equivalence component; the genuine-
-multiplicity lane still needs general `equivalence@v2`. Consequently the
-component overlay binds parser, primary-decoding, and local-proposition roles
-only and refuses to resolve an F-scoped subject/parent component. `R`,
-refinements, legacy dispositions, runtime attestation, claim-runtime wiring,
-admission, migration, writers, and human immutable release remain open. No
-outcome here has product or genesis authority.
+This local-validity slice itself intentionally stops before semantic subject
+minting. Its immutable v3 component overlay binds parser, primary-decoding,
+and local-proposition roles only. The successor scalar-equivalence candidate
+below consumes that proposition without retroactively changing its identity or
+authority. The genuine-multiplicity lane still needs general
+`equivalence@v2`. `R`, refinements, legacy dispositions, runtime attestation,
+claim-runtime wiring, admission, migration, writers, and human immutable
+release remain open. No outcome here has product or genesis authority.
+
+### Proposal-only multiplicity-free scalar-`F` subject evidence, 2026-07-29
+
+The next narrow successor closes the claim-required scalar subject mechanism
+locally without changing the general matrix boundary. It reuses the existing
+registered `categorical_spine / spine-canonical-key@v3 / equivalence@v1`
+identity profile; it does not create a second category-identity domain. The
+subject/artifact successor has semantic SHA-256
+`951cd53ccfad2b908bbdb82a107cc3989d7e6066c83abc4824bacd5131690284`.
+The scalar-subject component overlay has semantic SHA-256
+`60f944b588af3e49c57eae4643018330a0167fd6acb2b9467647e0eb58b1ad49`.
+
+The resolver accepts only a complete multiplicity-free logical `F`
+presentation whose exact parent-bound proposition replays to `PROVED_VALID`.
+It reconstructs the complete non-unit scalar universe, including explicit
+zeros, and the Julia kernel independently reloads the transported object,
+rechecks fusion-category validity, and proves exact equality with the
+`N`-derived scalar key universe. It then computes the canonical saturated
+character lattice on each support and minimizes its signature over the
+complete based-ring automorphism group. This is the multiplicity-free
+support-plus-monomial classifier and automorphism action of
+[Hagge--Titsworth](https://arxiv.org/abs/1509.03275), Theorems 1.2--1.3 and
+Corollary 1.4. Python validates the signature envelope, independently remints
+the full collision-safe `SP2` identity, and byte-compares its exact based-ring
+parent. It does not pretend that envelope reminting is an independent second
+derivation of the orbit signature.
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+
+The non-unit gauge-coordinate set is a lossless strict-unit normalization,
+not a truncated gauge group. If a full scalar gauge `u` carries one
+strict-unit fusion system to another, the three unit-associator equations
+force
+`u^(1,a)_a = u^(a,1)_a = u^(1,1)_1 = s` for every simple `a` and one common
+nonzero scalar `s`. Multiplication by the scalar coboundary
+`h^(a,b)_c = zeta(a) zeta(b) / zeta(c)`, with `zeta(1)=s^-1` and all other
+`zeta(a)=1`, fixes every unit-adjacent gauge coordinate to one while acting
+trivially on every F-symbol. The remaining gauge coordinates are exactly
+`u^(a,b)_c` with `a,b != 1`, which are all and only the columns used by the
+character matrix. Thus the computed scalar torus has the same orbits on the
+strict-unit valid locus as the full scalar gauge group. This argument closes
+only the multiplicity-free scalar normalization used by `equivalence@v1`; it
+does not close the general product-`GL` quotient or the still-open matrix
+`equivalence@v2` theorem bridge.
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+
+Exact controls show that dense and strict-unit encodings have one subject;
+nontrivial scalar gauge coboundaries and simultaneous relabel/order changes
+preserve it; a nontrivial `Z3` cocycle remains distinct from the trivial
+class; rank one has a complete empty coordinate universe; and the exact
+rank-six `R6_026` fusion-category witness exercises 277 scalar coordinates
+with eight zero entries and a support-restricted lattice. Address, parent,
+coordinate-count, automorphism-count, support-type, lattice-shape, registry,
+scope, and release-authority mutations fail closed. Genuine multiplicity is
+rejected before the scalar kernel and remains assigned to unresolved
+`equivalence@v2`.
+
+This is content-bound candidate evidence, not an immutable rule release. A
+fresh independent mathematical replay of scalar orbit identity, released
+runtime and claim adapters, real legacy dispositions, human rule review, and
+product wiring remain open. The candidate proves neither all scalar solutions
+for a based ring nor any global census, novelty, `R`, refinement, or genesis
+claim.
 
 ## Rejected alternatives
 

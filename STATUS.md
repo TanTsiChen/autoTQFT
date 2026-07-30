@@ -17,6 +17,20 @@
 > source-local and dual-lane implementation state lives in ROADMAP, not in the
 > historical phase narrative below.
 
+> **Exact balanced local-validity checkpoint (2026-07-29):** the proposal-only
+> content-bound lane now binds one complete dense twist presentation to one
+> replayed exact R parent, checks every double-braiding block, retains balanced
+> non-ribbon children, and derives the complete pivotal presentation through
+> the fixed Drinfeld convention. It then replays the pivotal proposition and
+> requires ribbon duality to agree with sphericality of that same derived
+> presentation. Semion, pointed `Z3`, and genuine-multiplicity `Rep(A4)`
+> controls pass. No balanced, ribbon, or induced-pivotal semantic subject is
+> minted; scalar child identity, compatible unitarity, global enumeration and
+> quotient, general matrix equivalence, release, admission, and product
+> authority remain open. Static immutable registry predecessors are now bound
+> once by complete canonical document bytes plus fixed schema/version/digest;
+> this does not cache or bypass any mathematical proposition replay.
+
 > **Atlas artifact-policy and assurance checkpoint (2026-07-29):** accepted
 > ADR 0032 and subject/artifact proposal registry v10 separate semantic role
 > coverage from artifact-instance

@@ -439,6 +439,21 @@ independent-replay obligation. The exact call audit and controls are recorded
 in the
 [transaction-local reuse report](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md).
 
+The content-bound primary-artifact lane also now accepts one dense complete
+exact balanced presentation under one proved-valid R parent. It checks every
+double-braiding block, retains balanced non-ribbon children, derives rather
+than accepts the pivotal coordinates through the fixed Drinfeld convention,
+replays the complete derived pivotal presentation, and requires ribbon
+duality to agree with sphericality. Semion fixes the pivotal-indicator sign;
+pointed `Z3` retains a balanced non-ribbon child; and symmetric `Rep(A4)`
+exercises a genuine multiplicity-two block. This is deliberately a local
+validity slice: balanced, ribbon, and induced-pivotal semantic identities,
+all-child enumeration and quotient, general matrix equivalence, compatible
+unitarity, and release remain open. See the
+[balanced local-validity audit](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
 ## Accepted rule-evolution decision
 
 The accepted release scope is the full hierarchy above over whatever finite parent

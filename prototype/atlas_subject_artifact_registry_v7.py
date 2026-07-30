@@ -137,9 +137,27 @@ def _load_schema():
         return json.load(handle)
 
 
-def _base_binding():
-    document, _raw = BASE.load_registry(
-        expected_semantic_sha256=BASE_SEMANTIC_SHA256)
+def _base_document(validated_document=None):
+    if validated_document is not None:
+        document = validated_document
+    else:
+        raw = open(BASE.DEFAULT_REGISTRY, "rb").read()
+        try:
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except UnicodeDecodeError as exc:
+            raise ValueError("scalar joint-F/R base registry is not UTF-8") from exc
+    if (
+            hashlib.sha256(CI.canonical_bytes(document)).hexdigest() !=
+                BASE_SEMANTIC_SHA256 or
+            document.get("schema") != BASE.SCHEMA or
+            document.get("registry_version") != BASE.REGISTRY_VERSION):
+        raise ValueError(
+            "scalar joint-F/R base differs from its immutable binding")
+    return document
+
+
+def _base_binding(validated_document=None):
+    document = _base_document(validated_document)
     return {
         "schema": document["schema"],
         "registry_version": document["registry_version"],
@@ -168,14 +186,14 @@ def _identity_binding(validated_document=None):
     }
 
 
-def expected_document(*, identity_document=None):
+def expected_document(*, base_document=None, identity_document=None):
     return {
         "schema": SCHEMA,
         "registry_version": REGISTRY_VERSION,
         "activation": "proposal-only",
         "authority": AUTHORITY,
         "product_authority": False,
-        "base_registry": _base_binding(),
+        "base_registry": _base_binding(base_document),
         "identity_domain_registry": _identity_binding(identity_document),
         "additional_replacement_bindings": [_copy_exact(_BINDING)],
         "open_requirements": list(_OPEN_REQUIREMENTS),
@@ -189,22 +207,25 @@ def _profile_key(profile):
 
 
 def validate_registry(
-        document, *, require_released=False, identity_document=None):
+        document, *, require_released=False, base_document=None,
+        identity_document=None):
     schema = _load_schema()
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(document, schema)
     if require_released:
         raise ValueError(
             "pivotal subject/artifact successor has no released authority")
-    if document != expected_document(identity_document=identity_document):
+    base = _base_document(base_document)
+    identities = _identity_document(identity_document)
+    if document != expected_document(
+            base_document=base, identity_document=identities):
         raise ValueError(
             "pivotal subject/artifact successor differs from fixed semantics")
 
-    identities = _identity_document(identity_document)
     effective = {
         (row["object_kind"], row["identity_profile"],
          row["equivalence_ruleset"])
-        for row in IDENTITIES.effective_entries(identities)
+        for row in IDENTITIES._effective_entries_without_validation(identities)
     }
     binding = document["additional_replacement_bindings"][0]
     for field in (
@@ -244,7 +265,7 @@ def validate_registry(
 
 def load_registry(
         path=DEFAULT_REGISTRY, *, expected_semantic_sha256=None,
-        require_released=False, identity_document=None):
+        require_released=False, base_document=None, identity_document=None):
     raw = open(path, "rb").read()
     try:
         document = CI.loads_exact_json(raw.decode("utf-8"))
@@ -253,6 +274,7 @@ def load_registry(
             "pivotal subject/artifact successor is not UTF-8") from exc
     validate_registry(
         document, require_released=require_released,
+        base_document=base_document,
         identity_document=identity_document)
     digest = hashlib.sha256(CI.canonical_bytes(document)).hexdigest()
     if expected_semantic_sha256 is not None and digest != expected_semantic_sha256:

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-balanced-coordinate-blob-v1-candidate@v1",
+  "title": "Proposal-only complete exact balanced coordinate blob",
+  "type": "object",
+  "required": [
+    "schema", "encoding_profile", "r_logical_presentation",
+    "coordinate_convention", "gauge_action", "value_language",
+    "coordinate_order", "drinfeld_lineage_convention",
+    "omitted_coordinate_semantics", "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-balanced-coordinate-blob@v1-candidate"},
+    "encoding_profile": {"const": "dense-all-simple-twist-scalars@v1"},
+    "r_logical_presentation": {"type": "object"},
+    "coordinate_convention": {
+      "const": "theta_X:natural-automorphism-of-identity-on-braided-parent@v1"
+    },
+    "gauge_action": {
+      "const": "vertex-basis-gauge-invariant-simple-scalars-label-relabelled@v1"
+    },
+    "value_language": {
+      "const": "spec@v3-indexed-exact-algebraic-number@v1"
+    },
+    "coordinate_order": {"const": "r-parent-basis-label-order@v1"},
+    "drinfeld_lineage_convention": {
+      "const": "egno-8.30__bartlett-pairing-fair__source-row-r@v1"
+    },
+    "omitted_coordinate_semantics": {
+      "const": "none-every-simple-object-coordinate-explicit@v1"
+    },
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["rat"],
+          "additionalProperties": false,
+          "properties": {"rat": {
+            "type": "array",
+            "prefixItems": [
+              {"type": "integer"}, {"type": "integer", "minimum": 1}
+            ],
+            "minItems": 2, "maxItems": 2
+          }}
+        },
+        {
+          "type": "object",
+          "required": ["coeffs", "root_order", "root_index"],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {"type": "array", "minItems": 3,
+                       "items": {"type": "integer"}},
+            "root_order": {"const": "real_imag_lex_exact@v1"},
+            "root_index": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": ["label", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "value": {"$ref": "#/$defs/algnum"}
+      }
+    }
+  }
+}

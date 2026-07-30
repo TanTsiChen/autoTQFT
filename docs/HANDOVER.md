@@ -701,6 +701,20 @@ than deleting the stronger capability or bypassing a claim-required check.
   single-presentation identity into all-braiding enumeration, solution-family
   exhaustion, or an exhaustive joint quotient; those remain separate global
   work. Genuine multiplicity remains on matrix `equivalence@v2`.
+- The ADR 0034 balanced local-validity successor accepts exactly one complete
+  dense twist function bound to one exact positive R proposition. It checks
+  every double-braiding matrix block, retains balanced non-ribbon children,
+  reconstructs `j=u compose theta` under the accepted EGNO/Bartlett
+  convention, and binds the verifier-derived complete pivotal artifact plus
+  its existing local pivotal proposition. Producer-supplied induced pivotal
+  data is outside the schema. Semion fixes the pivotal-indicator sign,
+  pointed Z3 fixes non-ribbon retention, and Rep(A4) exercises
+  `N^{3,3}_3=2`. This still mints no balanced, ribbon, or induced-pivotal
+  semantic subject and computes no all-child completeness. Next build the
+  scalar braided-parent-stabilizer/fusion-parent-stabilizer subject and
+  lineage join; compatible unitarity and global Smith completeness remain
+  separate lanes. See
+  `docs/reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md`.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.
@@ -723,6 +737,14 @@ than deleting the stronger capability or bypassing a claim-required check.
   pivotal two-child control reduces F/pivotal/identity executions from
   `5/4/2` to `1/2/2`; see
   `docs/reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md`.
+  Do not confuse this scientific-proposition rule with a static successor
+  registry reference: after an immutable predecessor contract has its own
+  fixed semantics, a successor may bind its complete canonical bytes,
+  accepted semantic digest, schema, and version without recursively executing
+  the predecessor's entire validation tree on every import. Any changed byte
+  still rejects, and this never substitutes for a mathematical proposition
+  replay. The balanced loading audit records the resulting boundary and
+  measured startup correction.
   Timing and memory observations remain diagnostics, not verdict thresholds.
 - Treat every degree, exponent, generator, chart, branch, time, memory or
   candidate bound as a typed proof boundary. A proposer hit may yield a replayed

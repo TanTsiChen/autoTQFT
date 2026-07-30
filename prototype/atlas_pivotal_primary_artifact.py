@@ -92,13 +92,17 @@ if (
         _PIVOTAL_BINDING["coordinate_order"] != COORDINATE_ORDER):
     raise RuntimeError(
         "pivotal implementation differs from its bound artifact contract")
+# The freshly validated identity document adds exactly these three profiles.
+# Select their complete rows once instead of recursively validating the same
+# immutable registry once per profile.
 _PROFILE_ENTRIES = {
-    profile["identity_profile"]: IDENTITIES.resolve_profile(
-        _IDENTITY_REGISTRY, **profile,
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
+    row["identity_profile"]: CI.loads_exact_json(CI.canonical_json(row))
+    for row in _IDENTITY_REGISTRY["additional_entries"]
 }
+if set(_PROFILE_ENTRIES) != {
+        profile["identity_profile"]
+        for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)}:
+    raise RuntimeError("pivotal artifact identity entry set changed")
 
 
 _VALIDATION_CONTEXT_ISSUER = object()

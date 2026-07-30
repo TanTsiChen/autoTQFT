@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-subject-artifact-registry-v9-candidate@v1",
+  "title": "Proposal-only exact-balanced subject/artifact successor",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "base_registry", "identity_domain_registry",
+    "additional_replacement_bindings", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-subject-artifact-successor-registry@v9-candidate"},
+    "registry_version": {
+      "const": "autotqft-atlas-subject-artifacts@proposal-18-candidate-8-balanced"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {"const": "subject_artifact_contract_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "base_registry": {"type": "object"},
+    "identity_domain_registry": {"type": "object"},
+    "additional_replacement_bindings": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"type": "object"}
+    },
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

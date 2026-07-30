@@ -427,6 +427,17 @@ execution state rather than evidence or authority. A registered entrypoint
 without that freshly issued context must perform the complete
 ordinary replay; no global or persisted verdict cache may substitute for it.
 
+Keep static contract succession distinct from scientific-proposition replay.
+Once an immutable predecessor registry has fixed semantics, a successor can
+name it by the complete canonical document's accepted digest together with its
+schema and version. It need not recursively execute the predecessor's entire
+validation tree every time the successor module imports. The successor still
+rejects any changed canonical byte and validates its own complete document;
+this is content-bound contract reference, not cached mathematical evidence.
+Never use this rule to bypass an `N/F/R`, refinement, equivalence, theorem, or
+completeness checker. The balanced vertical-slice loading audit is the current
+worked control for this distinction.
+
 Post-admission publication gates remain orthogonal. An independently replayed
 expected-run manifest must match both the exact producer roots and complete
 logical CL/AS/AT closure. Availability and current-policy coverage use

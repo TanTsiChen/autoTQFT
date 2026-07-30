@@ -593,7 +593,7 @@ SHA-256 values are respectively
 `4ff1922fbbe6864f485379133f5dbf398f4419facae2a03a162cdb077f84a760`,
 `7d5daea22d5d353f5dfbf5ed9fc7c00de8c171c65459da8c627f298158663880`,
 and
-`fee0e264684ad4d7cc1d84198d77528bc0d1b10bbcba6e3f77faf6ac32aad1d1`.
+`6dbf470ecf80d94b71381bca19d79a1c8f533a40feaa1f2b35509273feb56d23`.
 
 The logical presentation binds the exact F identity, every ordered fusion-
 space basis, every source and target block dimension, and every admissible R
@@ -632,7 +632,7 @@ equivalence@v1-joint-fr-gauge@2` domain rather than inventing a second braided
 identity. The subject/artifact successor has semantic SHA-256
 `25c210263a5b0e8ce10b0fed99b0ca963153046a369792309d41681fc5495a0b`;
 the content-bound component overlay has semantic SHA-256
-`b654ce69a6b5a1772ec3652201df162d4d157d8c58c41f0494aae06e92871ae1`.
+`fe8597bcefb936138b22fe20bd8ff11beb63cd9ab444cfc94937f677847d6e9b`.
 
 For a fixed complete scalar coordinate universe and fixed zero support, place
 the nonzero `F` and `R` coordinates in a vector `x` and write the normalized
@@ -710,7 +710,7 @@ are, respectively, `5dac05d938fa879cd57294576251874e20ddb6ae2946068a50dc5a9decec
 for the identity overlay,
 `76263886513edd4edf4761466813c13a30fb73a57a86cff4f1bdb365750d2e57`
 for the subject/artifact overlay, and
-`97ac4786821c4a04dcb2cc2e72e7db582a87467a697123d1d55474522e390816`
+`9b5d8f0b474ed09c93be0d0e97c6cdeb928f911da562e4397a298d5287a28070`
 for the content-bound validator-component overlay.
 
 The only accepted physical encoding is currently a dense exact value for
@@ -751,7 +751,7 @@ same exact scalar-gauge orbit. Its canonicalization is the already registered
 second nearly synonymous identity rule. The subject/artifact successor digest
 is `53083d470bb4753b4c9f8520066c03335f6f7c15bd608bdc2aafaf937c0cff46`,
 and the content-bound component digest is
-`1c6fbf23c3167d6020796282173276d2b501d7c6d48fc75cdd351e83aa1098f3`.
+`9020450b7ec73df6b2dbb3eea6c7fd2a27bbfe60590bf24c719c681138de0b43`.
 
 The scientific controls traverse the real `N -> F -> pivotal validity ->
 child identity` chain. Rank one proves that an empty independent F-coordinate
@@ -772,10 +772,10 @@ This closes the semantic identity of one nominated scalar pivotal child, not
 the set of all children. The Julia identity primitive computes the parent
 stabilizer; Python independently rebinds the exact parent, profile, coordinate
 universe, and receipt envelope, but does not independently derive the
-stabilizer mathematics. Independent mathematical replay, global Smith
-enumeration and quotient completeness, genuine-multiplicity equivalence,
-balanced/ribbon/compatible-unitarity successors, release, admission, writer,
-and product authority therefore remain open.
+stabilizer mathematics. At that increment, independent mathematical replay,
+global Smith enumeration and quotient completeness, genuine-multiplicity
+equivalence, balanced/ribbon/compatible-unitarity successors, release,
+admission, writer, and product authority remained open.
 
 A subsequent execution audit found that the one-parent/many-child integration
 test repeated the same complete `F` proposition and the same complete pivotal
@@ -790,6 +790,53 @@ kind, and attempted serialization fail. This context is neither evidence nor
 authority, is never persisted or shared across processes, and is discarded
 with the top-level transaction. The exact audit is
 [recorded separately](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md).
+
+### Proposal-only exact balanced local-validity evidence, 2026-07-29
+
+The next refinement slice separates canonical dense twist bytes, one complete
+exact `R`-presentation-bound logical twist function, and the local balanced /
+ribbon / Drinfeld-lineage proposition. The identity, subject/artifact, and
+content-bound component registry semantic SHA-256 values are respectively
+`fbef1f5814e59c703eb3c93f791092eb179c80b72f34e1c704a62be049e15fa6`,
+`80c347d0cd9a8165ec2faeeb894a19a4ae1f0985bcce931c4c1bea476be91df9`,
+and
+`4ea693ffa8839c858c8bf0d88a413cef891597546097dd0f19e051967e144ecb`.
+
+The proposition requires the exact bound `R` proposition to replay positive,
+checks the complete double-braiding equation on every matrix block, and
+retains balanced non-ribbon presentations. It reconstructs the accepted
+Drinfeld isomorphism from the exact parent, derives rather than accepts the
+pivotal coordinates, creates a complete pivotal artifact through the existing
+artifact contract, and binds its exact local pivotal proposition. Ribbon
+duality must agree with induced-pivotal sphericality. The physical schema has
+no field through which a producer can supply an alleged induced pivotal
+coordinate.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+Controls include the pivotal-indicator-sensitive semion, a retained balanced
+non-ribbon pointed `Z3` child, complete invalid twist data, and the genuine-
+multiplicity `Rep(A4)` path with `N^{3,3}_3=2`. Physical reordering and all
+incomplete, duplicate, outside-parent, reducible-root, producer-derived,
+wrong-parent, remint, registry, scope, and authority mutations have explicit
+dispositions. The complete focused suite passed; detailed evidence and the
+separate static-registry loading audit are
+[recorded here](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
+
+This local slice mints no balanced, ribbon, or induced-pivotal semantic child
+and makes no all-child, quotient-completeness, compatible-unitarity, release,
+admission, writer, or product claim. The next scalar successor must join the
+exact braided-parent and fusion-parent stabilizers, mint both child identities,
+and bind the lineage edge before the existing ribbon-v2 wrapper can be used.
+General matrix equivalence and global Smith completeness remain separate open
+lanes.
+
+The v5--v8 component digests above were reminted because exact implementation
+source bytes changed when repeated static predecessor-registry validation was
+removed. Each successor still binds the complete canonical predecessor bytes,
+accepted semantic digest, schema, and version; every scientific proposition
+still performs its full registered replay. The remint changes no scientific
+profile, identity, verdict, or authority.
 
 ## Rejected alternatives
 

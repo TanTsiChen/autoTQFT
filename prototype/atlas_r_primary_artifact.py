@@ -81,8 +81,13 @@ _IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
     expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
 _ARTIFACT_REGISTRY, _ARTIFACT_REGISTRY_RAW = ARTIFACT_CONTRACT.load_registry(
     expected_semantic_sha256=
-        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_R_BINDING = ARTIFACT_CONTRACT.r_binding(_ARTIFACT_REGISTRY)
+        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256,
+    identity_document=_IDENTITY_REGISTRY)
+# ``load_registry`` has just validated the complete immutable v5 document and
+# predecessor chain.  Re-entering ``r_binding(document)`` would repeat that
+# same proof before any R mathematics runs.
+_R_BINDING = CI.loads_exact_json(CI.canonical_json(
+    _ARTIFACT_REGISTRY["additional_replacement_bindings"][0]))
 if (
         _R_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
         _R_BINDING["logical_presentation_identity_profile"] !=
@@ -101,13 +106,17 @@ if (
         _R_BINDING["value_language"] != VALUE_LANGUAGE or
         _R_BINDING["coordinate_order"] != COORDINATE_ORDER):
     raise RuntimeError("R implementation differs from its bound artifact contract")
+# The freshly validated identity document adds exactly these three profiles.
+# Select their complete rows once instead of recursively validating the same
+# immutable registry once per profile.
 _PROFILE_ENTRIES = {
-    profile["identity_profile"]: IDENTITIES.resolve_profile(
-        _IDENTITY_REGISTRY, **profile,
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
+    row["identity_profile"]: CI.loads_exact_json(CI.canonical_json(row))
+    for row in _IDENTITY_REGISTRY["additional_entries"]
 }
+if set(_PROFILE_ENTRIES) != {
+        profile["identity_profile"]
+        for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)}:
+    raise RuntimeError("R artifact identity entry set changed")
 
 
 def _copy_exact(value):

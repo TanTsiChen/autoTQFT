@@ -6,11 +6,12 @@ human rule-evolution review
 **Disposition:** first draft returned for revision; the revised design closed
 the identified textual gaps and was accepted prospectively by human decision
 on 2026-07-29; proposal-only `N`, local-validity `F`, multiplicity-free
-scalar-`F` subject, local-validity `R`, and multiplicity-free scalar joint-
-`F/R` single-presentation subject slices now supply implementation evidence;
-global braiding enumeration/joint quotient, general matrix equivalence,
-refinement and compatible-unitarity slices, independent release replay, and
-immutable rule release remain open
+scalar-`F` subject, local-validity `R`, multiplicity-free scalar joint-`F/R`
+subject, local-validity pivotal, multiplicity-free scalar pivotal-subject, and
+local-validity balanced/Drinfeld-lineage slices now supply implementation
+evidence; balanced semantic identity, compatible unitarity, global
+refinement enumeration and quotient, general matrix equivalence, independent
+release replay, and immutable rule release remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -336,3 +337,25 @@ No independent replay, enumeration, equivalence, completeness, admission, or
 release obligation was removed. The dedicated
 [science-first execution audit](pivotal-transaction-validation-reuse-audit-2026-07-29.md)
 owns the detailed boundary and diagnostic measurements.
+
+### Evidence status after the balanced local-validity successor
+
+The balanced primary slice now accepts one dense complete exact twist
+presentation under one replayed positive R proposition. It checks every full
+double-braiding block, retains a valid balanced non-ribbon child, derives the
+pivotal presentation from the fixed Drinfeld convention rather than accepting
+producer-supplied coordinates, replays every pivotal block, and requires
+ribbon duality to agree with sphericality of that exact derived presentation.
+Semion, non-ribbon pointed `Z3`, and genuine-multiplicity `Rep(A4)` controls
+exercise the sign-sensitive, retained-negative-classification, and matrix
+paths respectively. Invalid, incomplete, wrong-parent, reminted, and
+authority mutations fail closed.
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+This is local proposition evidence only. It mints no balanced, ribbon, or
+induced-pivotal semantic subject and proves no all-child enumeration,
+quotient completeness, general matrix equivalence, compatible unitarity,
+release, admission, or product claim. The exact scope and controls are
+recorded in the
+[balanced local-validity audit](balanced-local-validity-and-registry-loading-audit-2026-07-29.md).

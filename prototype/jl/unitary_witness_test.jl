@@ -155,6 +155,23 @@ end
     @test negative[3]["obstruction"] ==
           "exact_nonpositive_ribbon_quantum_dimension"
     @test negative[3]["nonpositive_dimension_labels"] == ["s"]
+
+    # Quantifier-semantics control: Galindo's necessary positivity statement
+    # excludes an exact nonreal dimension just as decisively as a nonpositive
+    # real one.  The parent thunk must not be needed for this child-level
+    # obstruction.
+    nonreal = Verify._classify_unitary_ribbon_child(
+        (
+            :PROVED, "synthetic exact-dimension branch control",
+            Dict{String,Any}(
+                "ribbon" => true,
+                "induced_pivotal_quantum_dimensions" => Dict(
+                    "1" => Q(1), "s" => root_of_unity(Q, 3)))),
+        () -> error("nonreal child obstruction evaluated parent metric"))
+    @test nonreal[1] == :DISPROVED
+    @test nonreal[3]["obstruction"] ==
+          "exact_nonreal_ribbon_quantum_dimension"
+    @test nonreal[3]["nonreal_dimension_labels"] == ["s"]
 end
 
 @testset "genuine multiplicity Rep(A4) metric" begin

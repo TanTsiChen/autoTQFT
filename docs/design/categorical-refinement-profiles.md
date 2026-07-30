@@ -274,16 +274,21 @@ It combines exact Drinfeld lineage with a complete supplied positive
 parent-metric/F/R witness. Galindo Theorem 3.2, Proposition 3.4, and Theorem
 3.5 imply that the ribbon children differ from the canonical unitary child by
 simple-object signs; exact positivity of every simple ribbon quantum dimension
-therefore identifies the unique compatible child. An exact nonpositive
-dimension is a child-level obstruction, while rejection of the supplied
+therefore identifies the unique compatible child. An exact nonpositive real
+or nonreal dimension is a child-level obstruction, while rejection of the supplied
 metric leaves the positive existential proposition `UNRESOLVED`. The
 `Rep(Z2)` positive and negative children exercise the two outcomes.
 
-This closes only the theorem-application primitive. The general scalar bundle
-can persist the parent and refinement-child identities, but it does not bind a
-complete atomic unitary-child witness. Complete parent-metric existence, the
-direct atomic dagger/standard-duality witness, a released theorem
-certificate, and its dedicated replay remain required.
+The proposal-only content-bound scalar successor now persists canonical dense
+Gram bytes, a complete logical metric witness, the proved balanced
+proposition, every induced child/lineage endpoint, and a three-state validity
+proposition whose semantic subject is the existing exact ribbon child. It
+reuses one exact parent-metric result inside the same Julia call instead of
+deterministically recomputing it; the Drinfeld lineage and every registered
+entrypoint still replay. This closes the supplied-witness theorem-application
+slice, not complete parent-metric existence, the direct atomic
+dagger/standard-duality witness, matrix child identity, a released theorem
+certificate, or independent replay.
 
 A rejected witness is never a negative existential result. A parent or child
 `DISPROVED` claim requires an independently replayable exact decision of the corresponding
@@ -459,8 +464,13 @@ pointed `Z3` retains a balanced non-ribbon child; and symmetric `Rep(A4)`
 exercises a genuine multiplicity-two block. This is deliberately a local
 validity slice: balanced, ribbon, and induced-pivotal semantic identities,
 all-child enumeration and quotient, general matrix equivalence, compatible
-unitarity, and release remain open. See the
+unitarity, and release remain open at that balanced-local checkpoint. The
+subsequent scalar compatible-unitarity successor closes only the supplied-
+witness same-ribbon-child proposition described above; all global and matrix
+obligations remain open. See the
 [balanced local-validity audit](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
+See also the
+[compatible-unitarity boundary audit](../reports/compatible-unitarity-content-boundary-audit-2026-07-29.md).
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 <!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
 

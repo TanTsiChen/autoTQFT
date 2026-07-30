@@ -48,6 +48,24 @@
 > authority remain open. See the
 > [focused audit](docs/reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
 
+> **Scalar compatible-unitarity checkpoint (2026-07-29):** a proposal-only
+> successor now binds canonical dense exact Gram bytes to one proved scalar
+> balanced presentation and the exact existing ribbon-v2 child. Its
+> proposition freshly replays the balanced/Drinfeld subject path, every parent
+> `F/R` metric isometry, and the same-child Galindo theorem application.
+> Positive `Rep(Z2)` is `PROVED_VALID`; its negative-dimension ribbon sibling
+> is `PROVED_INVALID`; rejection of one complete positive candidate metric is
+> only `UNRESOLVED`. Exact nonreal as well as nonpositive real ribbon
+> dimensions are theorem-level child obstructions. A non-unit-modulus `Z3`
+> gauge passes with the transformed metric, while non-ribbon and genuine-
+> multiplicity inputs fail closed at this scalar profile boundary. Candidate
+> components cover parser, primary artifact, proposition, and subject roles;
+> the differently shaped claim-runtime relation role remains open. No metric
+> existence search, metric quotient, global child census, independent replay,
+> matrix child identity, release, admission, writer, or product authority is
+> claimed. See the
+> [focused audit](docs/reports/compatible-unitarity-content-boundary-audit-2026-07-29.md).
+
 > **Atlas artifact-policy and assurance checkpoint (2026-07-29):** accepted
 > ADR 0032 and subject/artifact proposal registry v10 separate semantic role
 > coverage from artifact-instance

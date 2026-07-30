@@ -2916,14 +2916,19 @@ function _classify_unitary_ribbon_child(
         label for (label, value) in dimensions if !isreal(value)])
     isempty(nonreal) ||
         return (
-            :UNRESOLVED,
-            "unitary-ribbon/dimension_convention: a ribbon quantum dimension was not certified real",
+            :DISPROVED,
+            "unitary-ribbon/nonreal_dimension_obstruction: a unitary ribbon structure cannot have a nonreal simple quantum dimension",
             Dict{String,Any}(
-                "child_compatible_unitarity" => "UNRESOLVED",
+                "child_compatible_unitarity" => "DISPROVED",
                 "authority_scope" =>
                     "proposal_only_relative_to_supplied_parent_data",
                 "product_authority" => false,
-                "nonreal_dimension_labels" => nonreal))
+                "obstruction" =>
+                    "exact_nonreal_ribbon_quantum_dimension",
+                "nonreal_dimension_labels" => nonreal,
+                "quantum_dimensions" => dimensions,
+                "identification_profile" =>
+                    UNITARY_RIBBON_IDENTIFICATION_PROFILE))
     nonpositive = sort!([
         label for (label, value) in dimensions if !(value > 0)])
     isempty(nonpositive) ||

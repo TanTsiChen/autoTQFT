@@ -726,6 +726,21 @@ than deleting the stronger capability or bypassing a claim-required check.
   and
   `docs/reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md`
   reports.
+- The scalar compatible-unitarity successor now persists one complete exact
+  Gram witness against one proved balanced presentation and the exact existing
+  ribbon-v2 child. It replays the balanced subject/Drinfeld lineage, every
+  parent F/R isometry, and the Galindo same-child theorem path. Positive
+  `Rep(Z2)` proves compatible unitarity; its negative-dimension ribbon sibling
+  is a theorem-level negative; one rejected candidate metric remains
+  `UNRESOLVED`. Exact nonreal dimensions are likewise theorem-level
+  obstructions because a unitary ribbon category has positive quantum
+  dimensions. A non-unitary `Z3` presentation gauge passes with its transformed
+  metric. Non-ribbon and genuine-multiplicity inputs fail closed in this scalar
+  slice. Four candidate component roles are bound, but the claim-runtime
+  relation role, metric-existence decision, matrix child identity, global
+  census, independent replay, release, admission, writer, and product
+  authority remain open. See
+  `docs/reports/compatible-unitarity-content-boundary-audit-2026-07-29.md`.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.

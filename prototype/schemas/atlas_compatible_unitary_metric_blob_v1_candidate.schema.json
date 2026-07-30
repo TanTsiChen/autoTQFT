@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-compatible-unitary-metric-blob-v1-candidate@v1",
+  "title": "Proposal-only complete scalar compatible-unitarity metric blob",
+  "type": "object",
+  "required": [
+    "schema", "encoding_profile", "balanced_logical_presentation",
+    "ribbon_subject", "metric_model", "metric_convention", "gauge_action",
+    "conjugation_embedding", "value_language", "coordinate_order",
+    "omitted_coordinate_semantics", "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-compatible-unitary-metric-blob@v1-candidate"},
+    "encoding_profile": {
+      "const": "dense-all-scalar-fusion-space-gram-values@v1"
+    },
+    "balanced_logical_presentation": {"type": "object"},
+    "ribbon_subject": {"type": "object"},
+    "metric_model": {"const": "fusion_space_gram@v1"},
+    "metric_convention": {
+      "const": "hermitian-gram-on-hom-c-to-a-tensor-b-source-basis@v1"
+    },
+    "gauge_action": {"const": "G-prime=U-inverse-dagger-G-U-inverse@v1"},
+    "conjugation_embedding": {
+      "const": "qqbar_standard_complex_conjugation@v1"
+    },
+    "value_language": {
+      "const": "spec@v3-indexed-exact-algebraic-number@v1"
+    },
+    "coordinate_order": {
+      "const": "r-parent-n-support-basis-label-lexicographic@v1"
+    },
+    "omitted_coordinate_semantics": {
+      "const": "none-every-nonzero-scalar-fusion-channel-explicit@v1"
+    },
+    "entries": {
+      "type": "array", "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "algnum": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["rat"],
+          "additionalProperties": false,
+          "properties": {"rat": {
+            "type": "array",
+            "prefixItems": [
+              {"type": "integer"}, {"type": "integer", "minimum": 1}
+            ],
+            "minItems": 2, "maxItems": 2
+          }}
+        },
+        {
+          "type": "object",
+          "required": ["coeffs", "root_order", "root_index"],
+          "additionalProperties": false,
+          "properties": {
+            "coeffs": {"type": "array", "minItems": 3,
+                       "items": {"type": "integer"}},
+            "root_order": {"const": "real_imag_lex_exact@v1"},
+            "root_index": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": ["a", "b", "c", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "a": {"type": "string", "minLength": 1},
+        "b": {"type": "string", "minLength": 1},
+        "c": {"type": "string", "minLength": 1},
+        "value": {"$ref": "#/$defs/algnum"}
+      }
+    }
+  }
+}

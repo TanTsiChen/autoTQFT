@@ -297,7 +297,10 @@ A positive metric is an existence witness. Its absence, one rejected metric,
 timeout, bounded ansatz, or unsupported representation cannot prove
 nonexistence. A negative compatible-unitarity claim requires a complete exact
 decision of the relevant existence proposition or an applicable checked
-theorem obstruction.
+theorem obstruction. For a proved exact ribbon child, Galindo's positivity
+necessity makes both a nonpositive real and a nonreal simple ribbon quantum
+dimension complete same-child obstructions; neither conclusion depends on
+failure of a sampled metric.
 
 ### D8 — Complete solver problem evidence is retained without becoming a universal category field
 
@@ -872,6 +875,46 @@ mathematical replay, or grant relation-validator, compatible-unitarity,
 release, admission, writer, or product authority. The stronger global Smith
 lane is retained for census and genesis obligations. Detailed evidence is in
 the [balanced scalar subject and lineage audit](../reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
+
+### Proposal-only scalar compatible-unitarity evidence, 2026-07-29
+
+The next successor binds one canonical dense exact scalar Gram family to one
+proved balanced proposition and its exact existing ribbon-v2 subject. The
+physical blob covers every nonzero fusion channel exactly once. Its logical
+witness records the conjugation, metric convention, gauge law, complete
+coordinate universe, and exact balanced/ribbon endpoints. The proposition
+freshly replays the content-bound balanced subject and Drinfeld lineage, the
+complete parent associator and braiding isometries, and the Galindo
+same-ribbon-child identification.
+
+The identity-domain, subject/artifact, and component registry semantic
+SHA-256 values are respectively
+`e80a1cf91690db5133a8d217785c3a26425db0e8d3844c7951bed0107430b93d`,
+`ebe5c4a776baaf8e03a4a5bbf8ec714e0ba9721deedbcf40f0fe6c3ad281ecd3`,
+and
+`1254c7a02c9a4986d612a01fdb964a159e7f672c5b7e3ba9837af83cb6f104f5`.
+The component overlay registers only scalar parser, primary-artifact,
+proposition, and subject roles. It deliberately does not register the claim
+runtime's differently shaped additional-artifact relation validator.
+
+Positive `Rep(Z2)` proves the same exact child compatible-unitary; its other
+ribbon child has an exact negative quantum dimension and is proved
+incompatible. An exact nonreal dimension is the same kind of theorem-level
+obstruction. Rejection of one complete candidate metric leaves existence
+`UNRESOLVED`. A non-unit-modulus `Z3` gauge with its exactly transformed Gram
+witness remains positive. Non-ribbon inputs are outside this profile and
+genuine multiplicity fails closed without weakening the retained matrix
+checker.
+
+Within one driver invocation the child classifier reuses the exact
+parent-metric result computed immediately above rather than repeating the
+same deterministic equations; it still reconstructs the Drinfeld lineage.
+That reuse is explicitly named in the receipt and is not independent replay,
+evidence, or authority. Complete metric existence/nonexistence, metric-orbit
+or global-child census, matrix child identity, independent replay, release,
+admission, writer, and product authority remain open.
+<!-- scientific-ref: Yamagami_unitary_F_basis_criterion@doi_10.2969_jmsj_1191593955 -->
+<!-- scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
 
 The v5--v8 component digests above were reminted because exact implementation
 source bytes changed when repeated static predecessor-registry validation was

@@ -374,7 +374,7 @@ resumable, never semantic limits.
 7. Replay historical profile rows, retaining every unresolved existence or completeness
    obligation explicitly.
 
-Current proposal status (2026-07-27): exact pivotal/spherical,
+Current proposal status (updated 2026-07-29): exact pivotal/spherical,
 balancing/ribbon, and parent-unitarity predicates, each with a
 multiplicity-free wrapper, implement the complete pivotal-operator,
 double-braiding, and positive-metric equations. Pivotal controls cover
@@ -412,6 +412,15 @@ descent. The proposal scalar bundle now persists and freshly replays that
 completeness and lineage. Profile release, compatible-metric existence
 enumeration, the direct atomic unitary-child witness, and the multiplicity
 `equivalence@v2` stabilizer/orbit proof remain open.
+
+The content-bound primary-artifact lane now also accepts one dense complete
+exact pivotal presentation, binds it to one complete exact `F` proposition,
+reconstructs every scalar or matrix pivotal-operator block, and reports local
+pivotal validity separately from sphericality. It retains non-spherical
+children and does not use the stronger enumeration bundle merely to validate
+one nominated child. This slice has only the ordinary mathematical checker:
+independent mathematical replay, scalar parent-stabilizer identity, general
+matrix equivalence, all-child completeness, and release authority remain open.
 
 ## Accepted rule-evolution decision
 

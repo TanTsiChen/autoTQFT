@@ -4,9 +4,10 @@
 after science-first boundary audit; proposal-only `N`, local-validity `F`,
 multiplicity-free scalar-`F` semantic-subject, local-validity `R`, and
 multiplicity-free scalar joint-`F/R` single-presentation semantic-subject
-vertical slices implemented; global braiding enumeration/joint quotient,
-general matrix equivalence, remaining profiles, immutable rule release, and
-product activation deferred
+vertical slices, plus the local-validity pivotal slice, implemented; pivotal
+parent-stabilizer equivalence, global child/braiding enumeration and quotient,
+general matrix equivalence, remaining profiles, independent mathematical
+release replay, immutable rule release, and product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -696,6 +697,47 @@ separate braiding-enumeration and exhaustive joint-quotient lane. General
 multiplicity remains fail-closed to `equivalence@v2`, and immutable release
 still requires independent mathematical replay, runtime attestation, real
 legacy dispositions, claim-runtime wiring, and human review.
+
+### Proposal-only exact pivotal local-validity evidence, 2026-07-29
+
+The first refinement vertical slice now keeps three identities distinct:
+canonical physical pivotal-coordinate bytes, the complete exact pivotal
+presentation bound to one exact `F` parent, and the proposition that this one
+presentation is a valid pivotal structure together with its separately
+reported spherical classification. Their proposal registry semantic digests
+are, respectively, `5dac05d938fa879cd57294576251874e20ddb6ae2946068a50dc5a9dececfddb`
+for the identity overlay,
+`76263886513edd4edf4761466813c13a30fb73a57a86cff4f1bdb365750d2e57`
+for the subject/artifact overlay, and
+`54f8131389d448f9751bc9c0e8e337bd86a9cf8462eae3c26e23c8b293e2604b`
+for the content-bound validator-component overlay.
+
+The only accepted physical encoding is currently a dense exact value for
+every simple label; omission has no zero, unit, or reconstruction semantics.
+The validator freshly replays the complete exact `F` proposition, reconstructs
+the canonical pivotal-operator block on every admissible fusion channel, and
+requires the reconstructed channel set to equal the complete `N`-derived
+channel universe before accepting local pivotal validity. Sphericality is an
+additional exact classification of an already valid pivotal presentation,
+not a prerequisite for retaining the child. Consequently both `Z2` characters
+are retained as distinct valid spherical presentations, and a non-real `Z3`
+character is retained as a valid non-spherical presentation. A genuine
+`Rep(A4)` control with `N^{3,3}_3=2` exercises the complete matrix operator
+path. Incomplete, duplicate, wrong-parent, reducible-root, invalid-coordinate,
+noncanonical-byte, registry, proposition, and identity mutations fail closed.
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+This is one ordinary mathematical implementation of the local theorem and
+does not yet have a mathematically independent replay. That independent
+derivation is an explicit release blocker. The slice deliberately mints no
+semantic pivotal-child identity: scalar child equivalence still requires the
+exact `F`-parent stabilizer, while genuine-multiplicity equivalence remains an
+open general-matrix problem. It also makes no all-child enumeration,
+child-set completeness, quotient completeness, balanced, ribbon, compatible
+unitarity, census, admission, writer, release, or product claim. The existing
+stronger Smith-enumeration and refinement-bundle mechanisms are retained for
+the separate global completeness lane; local validation of a nominated child
+does not invoke them.
 
 ## Rejected alternatives
 

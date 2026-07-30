@@ -4,8 +4,21 @@ set -u
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 scanner=$script_dir/privacy_scan.sh
+
+# Git hooks export repository-local variables (notably GIT_DIR).  This test
+# creates independent synthetic repositories, so none of the caller's local
+# Git context may leak into those repositories.
+local_git_vars=$(git rev-parse --local-env-vars 2>/dev/null || true)
+for local_git_var in $local_git_vars; do
+  unset "$local_git_var"
+done
+
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy-test.XXXXXX") || exit 2
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 repo=$tmp/repo
 git init -q "$repo" || exit 2
@@ -149,6 +162,29 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=conversation_bleed' |
   exit 1
 fi
 rm "$repo2/bleed.txt" || exit 2
+
+# A binary payload may contain newline-delimited byte runs that happen to decode as CJK.
+# The conversation tripwire is an English-plaintext convention and must not reinterpret
+# opaque numerical data as prose. Other byte rules continue to scan binary payloads.
+{
+  printf '\000HDF'
+  printf '%s\n' "$cjk_value"
+} >"$repo2/binary.dat"
+output=$(cd "$repo2" && "$scanner" file binary.dat 2>&1)
+if [ $? -ne 0 ] || printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=binary_cjk_noise' >&2
+  exit 1
+fi
+printf '\000workspace=%s\n' "$path_value" >"$repo2/binary-path.dat"
+output=$(cd "$repo2" && "$scanner" file binary-path.dat 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=local_absolute_path' ||
+  printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=binary_byte_rules' >&2
+  exit 1
+fi
+rm "$repo2/binary.dat" || exit 2
+rm "$repo2/binary-path.dat" || exit 2
+
 printf 'clean\n' >"$repo2/note.txt"
 git -C "$repo2" add note.txt || exit 2
 git -C "$repo2" commit -qm "note: $cjk_value marker" || exit 2
@@ -193,4 +229,40 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=11'
+# --- branch operation versus repository audit.  A push/PR gate proves current HEAD and
+# must not inherit a finding from an unrelated fetched branch.  Explicit `all` still audits
+# every ref, and the affected branch's own incremental gate must fail.
+repo3=$tmp/repo3
+git init -q "$repo3" || exit 2
+git -C "$repo3" config user.name 'Automation' || exit 2
+git -C "$repo3" config user.email 'automation@example.invalid' || exit 2
+printf 'clean\n' >"$repo3/main.txt"
+git -C "$repo3" add main.txt || exit 2
+git -C "$repo3" commit -qm 'clean main' || exit 2
+base_branch=$(git -C "$repo3" symbolic-ref --short HEAD) || exit 2
+git -C "$repo3" checkout -qb side || exit 2
+printf 'note=%s\n' "$cjk_value" >"$repo3/side.txt"
+git -C "$repo3" add side.txt || exit 2
+git -C "$repo3" commit -qm 'side fixture' || exit 2
+git -C "$repo3" checkout -q "$base_branch" || exit 2
+
+output=$(cd "$repo3" && "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=current_head_scope' >&2
+  exit 1
+fi
+output=$(cd "$repo3" && "$scanner" all 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
+  ! printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=all_ref_audit' >&2
+  exit 1
+fi
+git -C "$repo3" checkout -q side || exit 2
+output=$(cd "$repo3" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
+  ! printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=affected_branch' >&2
+  exit 1
+fi
+
+printf '%s\n' 'privacy_scan_selftest=PASS cases=16'

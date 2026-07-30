@@ -39,12 +39,16 @@ are versioned together.
 The script enumerates non-ignored working-tree files, index blobs, reachable
 Git-history blobs and COMMIT MESSAGES (commit objects were a scan blind spot
 until 2026-07-23). Rules include a conversation-bleed tripwire: committed
-content and messages are English by convention, and CJK text on a valid-UTF-8
-line is a finding (a verbatim design-conversation quote is an operator-identity
-signal). The routine pre-push mode is INCREMENTAL against a verified frontier
-(a clean verdict for an immutable blob under a pinned ruleset is permanent;
-ruleset change / missing frontier / missing recorded tip forces the cold full
-rescan); `all` remains the full audit, re-run weekly in CI. Named,
+content and messages are English by convention, and CJK text in a complete
+NUL-free valid-UTF-8 blob is a finding (a verbatim design-conversation quote is
+an operator-identity signal). Opaque binary numerical data is not reclassified
+as prose merely because a byte run decodes; byte-oriented credential, path and
+endpoint rules still inspect it. The routine pre-push/pull-request mode is
+INCREMENTAL against a verified frontier and binds only the current `HEAD`
+lineage (a clean verdict for an immutable blob under a pinned ruleset is
+permanent; ruleset change / missing frontier / missing recorded tip forces a
+cold current-lineage rescan). The explicit `all` mode remains the all-ref full
+audit, re-run weekly and on manual dispatch in CI. Named,
 content-addressed historical debt (exempt commits/blobs accepted by the lead's
 ruling) lives inside the scanner source, visible in review — see the governance
 policy for the rewrite-vs-named-debt rule. The scanner does not parse

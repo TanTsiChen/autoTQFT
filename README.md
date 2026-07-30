@@ -126,6 +126,8 @@ frontier, and the focused `prototype/` suites):
 ./scripts/prepush_suites.sh
 ```
 
-`./scripts/privacy_scan.sh all` is the full audit (worktree + index + all
-history blobs + all commit messages); CI runs the incremental scan on every
-push/PR and the full audit weekly and on manual dispatch.
+`./scripts/privacy_scan.sh all` is the full audit (worktree + index + history
+blobs and commit messages reachable from every ref). CI runs the incremental
+current-`HEAD` scan on every push/PR, so an unrelated fetched branch cannot
+misattribute its finding to the branch under test. The explicit all-ref audit
+still runs weekly and on manual dispatch.

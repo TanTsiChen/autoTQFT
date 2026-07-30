@@ -12,6 +12,16 @@
 # their source replayers and campaign drivers own those evidence-producing executions.
 set -e
 cd "$(dirname "$0")/.."
+
+# Native Git hooks export repository-local variables such as GIT_DIR.  Once we
+# have entered this worktree, clear that caller context so Git rediscovers this
+# repository normally and tests that create independent fixture repositories
+# cannot accidentally operate on the caller's worktree.
+git_local_env_vars=$(git rev-parse --local-env-vars 2>/dev/null || true)
+for git_local_env_var in $git_local_env_vars; do
+    unset "$git_local_env_var"
+done
+
 [ -f .autotqft/env.local ] && . .autotqft/env.local
 PY="${AUTOTQFT_PYTHON:-python3}"
 echo "suite: privacy self-test"

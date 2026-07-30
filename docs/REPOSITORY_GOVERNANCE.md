@@ -81,10 +81,15 @@ The pre-push gate is ONE script and every push entrance runs it:
                               #    (the script owns the exact list)
 ```
 
-The content scan is INCREMENTAL against a verified frontier (only new blobs and
-commit messages are re-judged; a ruleset change, missing frontier or missing
-recorded tip forces the cold full rescan automatically).  `privacy_scan.sh all`
-remains the full audit: CI re-runs it weekly and on manual dispatch.
+The per-operation content scan is INCREMENTAL against a verified frontier and
+binds the current `HEAD` lineage (only bytes not proved at the prior frontier
+are re-judged; a ruleset change, missing frontier or missing recorded tip
+forces the cold current-lineage rescan automatically). A frontier produced on
+another branch remains safe because the set difference scans every current
+`HEAD` object not reachable from that proved tip. `privacy_scan.sh all`
+deliberately remains the all-ref full audit: CI re-runs it weekly and on manual
+dispatch. This separation prevents a push status from being attributed to an
+unrelated fetched branch without hiding repository-wide debt.
 Review the final diff and documentation links as part of the milestone review.
 There is no generic repository-validator framework.
 
@@ -110,10 +115,11 @@ Silent suppression is forbidden; a debt entry is a documented decision.
 
 ## CI
 
-CI checks out full reachable history, checks shell syntax, runs the privacy-rule
-test, and scans the repository. It does not install or exercise the scientific
-Python/Julia stack. The workflow is intentionally short and should remain easy
-to inspect.
+CI checks out full branch/tag history, checks shell syntax, and runs the
+privacy-rule test. Push and pull-request jobs scan the triggering `HEAD` and
+its reachable history; weekly/manual jobs explicitly scan every fetched ref.
+It does not install or exercise the scientific Python/Julia stack. The
+workflow is intentionally short and should remain easy to inspect.
 
 ## Project continuity and current state
 

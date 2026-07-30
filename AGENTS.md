@@ -406,9 +406,10 @@ templates.
 - Focused suites (= the pre-push gate, one script, also run by ship):
   `./scripts/prepush_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
-- Privacy: `./scripts/privacy_scan.sh incremental` — the pre-push content scan (verified
-  frontier: only new blobs re-scanned; ruleset change / missing frontier / missing tip ⇒
-  cold full rescan; weekly CI re-runs `all`). Scope includes COMMIT MESSAGES and the
+- Privacy: `./scripts/privacy_scan.sh incremental` — the pre-push current-`HEAD` content
+  scan (verified frontier: only unproved reachable blobs re-scanned; ruleset change /
+  missing frontier / missing tip ⇒ cold current-lineage rescan; weekly/manual CI re-runs
+  the explicit all-ref `all` audit). Scope includes COMMIT MESSAGES and the
   conversation-bleed tripwire (committed content and messages are English-only; CJK is a
   finding; five pre-tripwire commits + six historical blob versions are named debt in the
   scanner). Per-file `file <path>` via the post-edit hook; self-test

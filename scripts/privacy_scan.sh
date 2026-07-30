@@ -32,18 +32,24 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || {
 cd "$root" || exit 2
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy.XXXXXX") || exit 2
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-# VERIFIED FRONTIER (incremental mode).  Invariant preserved: every blob reachable from any
-# ref is either (a) judged clean under the CURRENT ruleset at a recorded frontier, or (b) in
-# the delta scanned now -- exactly-once coverage, never truncation.  Blobs are content-
-# addressed and immutable, so a clean verdict for (ruleset, blob) is permanent; re-scanning
-# verified blobs every push is recomputing a pure function.  Full rescan triggers (fail
-# CLOSED to completeness): ruleset hash mismatch; frontier missing/corrupt; a recorded tip
-# object no longer present.  History REWRITES need no trigger: the delta is set-subtraction
-# (all-reachable MINUS reachable-from-old-tips), so rewritten commits fall in the delta by
-# construction.  Only a PASS advances the frontier; `all` also advances it (a full scan
-# subsumes the incremental claim).  Weekly CI re-runs `all` as an independent re-audit.
+# VERIFIED FRONTIER (incremental mode).  The operation being judged is the current HEAD,
+# not every other branch fetched into the same clone.  Invariant preserved: every blob
+# reachable from current HEAD is either (a) judged clean under the CURRENT ruleset at a
+# recorded frontier, or (b) in the delta scanned now -- exactly-once coverage, never
+# truncation.  Blobs are content-addressed and immutable, so a clean verdict for (ruleset,
+# blob) is permanent; re-scanning verified blobs every push is recomputing a pure function.
+# A frontier from another branch is still safe: current-HEAD MINUS reachable-from-old-tips
+# scans every byte not proved at that frontier.  Full rescan triggers (fail CLOSED to
+# completeness): ruleset hash mismatch; frontier missing/corrupt; a recorded tip object no
+# longer present.  History REWRITES need no trigger because replacement commits are new
+# objects.  Only a PASS advances the frontier.  `all` deliberately snapshots every ref and
+# advances a repository-wide frontier; weekly/manual CI re-runs it as an independent audit.
 frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$root/.autotqft/privacy_frontier}
 frontier_state=cold
 ruleset=$(git hash-object "$script_self") || exit 2
@@ -51,12 +57,17 @@ old_tips=
 
 # Tip snapshot at scan START: a PASS records THESE tips as the new frontier, never the
 # end-of-scan refs -- a commit landing mid-scan must fall in the NEXT delta, not be claimed
-# verified unscanned.  Incremental enumerates FROM the snapshot (claims = inputs, by
-# construction).  For `all`, --all enumeration at T>snapshot covers the snapshot's reachable
-# set provided no ref is deleted mid-scan; local pushes are serialized (ship lock) and CI
+# verified unscanned.  Per-push/PR incremental scans bind current HEAD only.  Explicit `all`
+# scans bind every ref.  For `all`, --all enumeration at T>snapshot covers the snapshot's
+# reachable set provided no ref is deleted mid-scan; local pushes are serialized and CI
 # scans immutable checkouts.
-snapshot_tips=$({ git for-each-ref --format='%(objectname)'
-                  git rev-parse --verify -q HEAD; } | sort -u)
+head_snapshot_tip=$(git rev-parse --verify -q HEAD)
+all_snapshot_tips=$({ git for-each-ref --format='%(objectname)'
+                       git rev-parse --verify -q HEAD; } | sort -u)
+case "$mode" in
+  all) snapshot_tips=$all_snapshot_tips ;;
+  *) snapshot_tips=$head_snapshot_tip ;;
+esac
 
 read_frontier() {
   [ -f "$frontier_file" ] || return 1
@@ -115,6 +126,8 @@ my ($scope, $ordinal) = @ARGV;
 open my $blob, '<&=3' or die "cannot read scan input\n";
 my %seen;
 my $found = 0;
+my $is_plaintext = 1;
+my @conversation_bleed_lines;
 
 sub finding {
   my ($line, $rule) = @_;
@@ -192,13 +205,17 @@ while (my $line = <$blob>) {
   finding($line_number, 'private_network_endpoint')
     if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
 
-  # conversation-bleed tripwire: committed content and commit messages are English by
-  # convention; CJK text in either is a verbatim-quote leak from the design conversation
-  # (an operator-identity signal).  Valid-UTF-8 lines only: binary noise never matches.
+  # Conversation-bleed is a whole-blob plaintext convention, not a binary parser. A UTF-8
+  # sequence cannot cross an ASCII newline, so per-line decoding plus a NUL check decides
+  # the complete blob in one streaming pass. Hold only candidate line numbers until EOF:
+  # any later binary evidence invalidates every candidate without retaining content.
+  $is_plaintext = 0 if index($line, "\0") >= 0;
   my $decoded = $line;
-  finding($line_number, 'conversation_bleed')
-    if utf8::decode($decoded)
-      && $decoded =~ /[\x{3000}-\x{303F}\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/;
+  if (!utf8::decode($decoded)) {
+    $is_plaintext = 0;
+  } elsif ($decoded =~ /[\x{3000}-\x{303F}\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/) {
+    push @conversation_bleed_lines, $line_number;
+  }
 
   while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
     my $mail = $1;
@@ -206,6 +223,10 @@ while (my $line = <$blob>) {
       unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i
         || $mail =~ /^noreply\@anthropic\.com$|\@users\.noreply\.github\.com$/i;
   }
+}
+
+if ($is_plaintext) {
+  finding($_, 'conversation_bleed') for @conversation_bleed_lines;
 }
 
 exit($found ? 1 : 0);

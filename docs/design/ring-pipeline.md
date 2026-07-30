@@ -319,6 +319,25 @@ scientific `ring_result` projection were byte-identical; fresh-process replay
 closed every F, R, atlas, hexagon, terminal-pair, F-quotient, and joint-F/R-
 quotient check.  End-to-end wall time changed from 10,855.62 seconds to 905.74
 seconds.  These timings motivate the route but carry no scientific authority.
+
+The producer performs one algebra replay of each emitted leaf, inside the
+complete atlas replay.  That replay checks every leaf count and witness and
+also binds the deterministic cover, leaf metadata, and total count.  An older
+immediate per-leaf replay performed the same SparsePolys calculation before
+the atlas replay and supplied neither an independent implementation nor a new
+process boundary, so it has been removed.  The release-facing
+`braided_result_replay.jl` still reloads and replays the complete atlas in a
+fresh process; this independent boundary is mandatory.
+
+Witness-reference hashes are computed as byte streams rather than by loading
+a second full copy of an artifact.  Reference binding still precedes the
+mathematical replay, and the replay now rejects every witness claim kind other
+than the exact `empty` and `vdim` contracts.  A second real `R3_002`
+differential found all 30 non-operational artifacts byte-identical and the
+normalized scientific result identical; current-schema validation and all 21
+fresh-process braided-result checks passed.  Two repeated runs completed in
+525.17 and 536.51 seconds.  The spread is reported as ordinary runtime
+variation, not scientific evidence or a promised performance bound.
 The sole theorem-level specialization is the rank-one tensor-unit category:
 its Pentagon coordinate set is empty, so the exact `trivial` route already
 proves the complete full ideal and no artificial chart artifact is created.

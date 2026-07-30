@@ -712,6 +712,17 @@ first_leaf_path = joinpath(
     atlas_dir,
     basename(String(
         atlas.certificate["leaves"][1]["witness"]["file"])))
+@assert Solve.Witness.file_sha256(first_leaf_path) ==
+        atlas.certificate["leaves"][1]["witness"]["sha256"]
+tampered_leaf_reference = deepcopy(atlas.certificate)
+tampered_leaf_reference["leaves"][1]["witness"]["sha256"] =
+    repeat("0", 64)
+tampered_leaf_reference_replay =
+    Solve.replay_full_ideal_child_atlas(
+        tampered_leaf_reference,
+        labels, unit, Nc, atlas_dir)
+@assert tampered_leaf_reference_replay["replayed"] === false
+
 tampered_leaf_doc = JSON.parsefile(first_leaf_path)
 tampered_leaf_doc["context"]["determinant_count"] =
     Int(tampered_leaf_doc["context"]["determinant_count"]) + 1
@@ -725,6 +736,25 @@ tampered_leaf_replay = Solve.Witness.replay_pentagon(
 @assert tampered_leaf_replay["replayed"] === false
 @assert tampered_leaf_replay["checks"][
             "binding_determinants"] === false
+
+# Hash equality and the reference's declared kind do not authorize an unknown
+# claim kind inside the witness.  The mathematical replay must reject it even
+# when the tampered bytes are rehashed exactly.
+unknown_kind_doc = JSON.parsefile(first_leaf_path)
+unknown_kind_doc["claim"]["kind"] = "future_or_tampered_claim"
+unknown_kind_path =
+    joinpath(atlas_dir, "unknown_kind_leaf_vdim.json")
+open(unknown_kind_path, "w") do fh
+    write(fh, Solve._cjson(unknown_kind_doc))
+end
+unknown_kind_atlas = deepcopy(atlas.certificate)
+unknown_kind_atlas["leaves"][1]["witness"]["file"] =
+    joinpath(basename(atlas_dir), basename(unknown_kind_path))
+unknown_kind_atlas["leaves"][1]["witness"]["sha256"] =
+    Solve.Witness.file_sha256(unknown_kind_path)
+unknown_kind_replay = Solve.replay_full_ideal_child_atlas(
+    unknown_kind_atlas, labels, unit, Nc, atlas_dir)
+@assert unknown_kind_replay["replayed"] === false
 
 # No current corpus object supplies a genuinely surviving lower chart, so use
 # an exact constructed regression.  The rank-one torus has two coordinates

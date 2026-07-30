@@ -678,6 +678,51 @@ case.  Its in-memory replay peaked near 29 GB during observation.  That is a
 separate representation/lifetime audit lead, not permission to remove,
 truncate, sample, or weaken any certificate check.
 
+### 2026-07-30 child-atlas replay multiplicity and reference audit
+
+The follow-up audit separated five obligations that had previously been
+blurred together:
+
+1. bind the exact witness bytes by hash;
+2. admit only the declared witness claim kind;
+3. independently rebuild the complete leaf ideal and replay both ideal
+   inclusions, Buchberger's criterion, and the point-count claim;
+4. bind all replayed leaves into the deterministic exhaustive cover; and
+5. repeat the complete result replay in a fresh process.
+
+All five remain.  What did not remain was a producer-side replay immediately
+after each leaf emission, followed by the same leaf replay inside the atlas
+cover.  The latter strictly subsumes the former and writes the same leaf
+receipt into the final certificate.  Removing the first calculation changes
+no trust boundary: the atlas replay is still engine-independent, and the
+fresh-process result replay is still independent of producer memory.
+
+Reference checking also no longer parses the complete witness merely to
+recover its kind and then parses it again for the mathematical replay.  The
+reference hash is streamed with bounded auxiliary allocation, the reference
+must declare `vdim`, and the mathematical replay itself rejects an unknown or
+future claim kind even when the altered bytes are rehashed.  The general
+witness replayer now admits only the exact `empty` and `vdim` contracts.  This
+is a fail-closed strengthening, not a format relaxation.
+
+On the real source-blind `R3_002` control, the first full-rank leaf moved from
+497.7 seconds to 158.4--162.6 seconds after the duplicate replay was removed.
+The complete run repeated at 525.17 and 536.51 seconds, compared with 905.74
+seconds before this audit and 10,855.62 seconds for the saved direct-lex
+baseline.  Both follow-up runs retained the 1,354,625,510-byte witness with
+the same SHA-256.  All 30 non-operational artifacts and the normalized
+scientific result were byte-identical, current schema validation passed, and
+fresh-process replay again passed all 21 result checks.  The hash/single-parse
+change showed no separately claimable timing improvement; its deterministic
+benefits are removal of duplicate object materialization and strict unknown-
+kind rejection.
+
+The canonical JSON emitter still materializes a large document, and the exact
+SparsePolys replay itself remains the dominant calculation.  These are valid
+future representation/lifetime audit leads, but neither the 8 GiB diagnostic
+profile nor a sampled RSS value authorizes certificate compression, omitted
+checks, a weaker proof, or a scientific stop.
+
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
 | L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation; a local proposal now supplies canonical durable subtree/resume/replay contracts | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the historical records remain neither durable nor independently replayed, and the new contract has no clean-snapshot release evidence yet | Review the artifact contract and replay ranks 1--7 under it; then add incremental constraints and sound partial symmetry pruning before rank 8--9, preserving the exact accepted set |

@@ -451,16 +451,14 @@ function replay_full_ideal_child_atlas(
         ref = get(row, "witness", nothing)
         ref isa Dict || return out(false)
         path = joinpath(proofdir, basename(String(ref["file"])))
-        current_ref = try
-            Witness.existing_ref(path)
+        reference_bound = try
+            String(ref["kind"]) == "vdim" &&
+                Witness.file_sha256(path) ==
+                    String(ref["sha256"])
         catch
-            nothing
+            false
         end
-        expected_ref = Dict{String,Any}(
-            "file" => basename(String(ref["file"])),
-            "kind" => String(ref["kind"]),
-            "sha256" => String(ref["sha256"]))
-        current_ref == expected_ref || return out(false)
+        reference_bound || return out(false)
         replay = try
             Witness.replay_pentagon(path, labels, unit, Nc)
         catch
@@ -731,38 +729,6 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
-        replay = try
-            Witness.replay_pentagon(
-                witness_path, labels, unit, Nc)
-        catch
-            Dict{String,Any}("replayed" => false)
-        end
-        get(replay, "replayed", false) ||
-            return FullIdealAtlasUnresolved(
-                "child-chart witness did not independently replay",
-                Dict{String,Any}(
-                    "stage" => "witness_replay",
-                    "leaf_id" => leaf["leaf_id"]))
-        get(replay["checks"], "standard_monomials", -1) ==
-            vdim ||
-            return FullIdealAtlasUnresolved(
-                "child-chart replay count mismatch",
-                Dict{String,Any}(
-                    "stage" => "witness_count",
-                    "leaf_id" => leaf["leaf_id"]))
-        if point_count_method ==
-           "trace_form_rank_char0"
-            get(replay["checks"], "trace_form_rank", -1) ==
-                distinct_points ||
-                return FullIdealAtlasUnresolved(
-                    "child-chart distinct-point witness mismatch",
-                    Dict{String,Any}(
-                        "stage" =>
-                            "witness_distinct_count",
-                        "leaf_id" =>
-                            leaf["leaf_id"]))
-        end
-
         row = Dict{String,Any}(
             "leaf_id" => String(leaf["leaf_id"]),
             "kind" => String(leaf["kind"]),
@@ -779,8 +745,7 @@ function enumerate_full_ideal_child_atlas(
             "extracted" => distinct_points,
             "witness" =>
                 _atlas_public_ref(
-                    proofdir, witness_ref),
-            "replay" => replay)
+                    proofdir, witness_ref))
         push!(rows, row)
         if leaf["kind"] == "full_rank"
             append!(all_tables, chart_tables)
@@ -833,6 +798,14 @@ function enumerate_full_ideal_child_atlas(
         "raw_extracted" => length(all_tables),
         "distinct_extracted" => length(all_tables),
         "leaves" => rows)
+    # This is the sole producer-side algebra replay.  It replays every
+    # hash-bound leaf witness, validates the same per-leaf count semantics,
+    # writes each replay receipt into `rows`, and additionally rechecks the
+    # deterministic cover and total count.  Replaying each witness immediately
+    # after emission would duplicate this exact work without adding an
+    # independent implementation or process boundary.  The release-facing
+    # braided-result replayer still repeats the complete atlas in a fresh
+    # process.
     atlas_replay = replay_full_ideal_child_atlas(
         certificate, labels, unit, Nc, proofdir)
     get(atlas_replay, "replayed", false) ||

@@ -8,9 +8,9 @@ canonical objects to a numerical representation without changing the physics.
 Generic solver controls and execution details remain in method and resource
 layers.
 
-| Model ID | Specification | Method-binding index | Geometry | Local degrees of freedom | Couplings | Compatible methods |
-|---|---|---|---|---|---|---|
-| `toric_code` | `lattice_numerics/models/toric_code/model.md` | `lattice_numerics/models/toric_code/methods/INDEX.md` | Periodic square lattice | Edge qubits | `J_e`, `J_m` | ED, DMRG |
+| Model ID | Specification | Method-binding index | Benchmark index | Geometry | Local degrees of freedom | Couplings | Compatible methods |
+|---|---|---|---|---|---|---|---|
+| `toric_code` | `lattice_numerics/models/toric_code/model.md` | `lattice_numerics/models/toric_code/methods/INDEX.md` | `lattice_numerics/models/toric_code/benchmarks/INDEX.md` | Periodic square lattice | Edge qubits | `J_e`, `J_m` | ED, DMRG |
 
 ## Model document contract
 
@@ -34,6 +34,20 @@ The generic `lattice_numerics/library/<method>/` tree must not own or index
 authoritative bindings for concrete models. A reviewed pedagogical example may
 instantiate a small model to demonstrate a solver API, but it remains
 non-authoritative and belongs under the method's `examples/` index.
+
+## Benchmark boundary
+
+Optional benchmark oracles belong under
+`lattice_numerics/models/<model>/benchmarks/` and must be indexed there. A
+benchmark is not an input to model construction or numerical optimization. It
+may be loaded only after the raw canonical result has been transactionally
+written, read back, and content-hashed.
+
+A benchmark must declare its comparison equivalences and numerical tolerances.
+It may evaluate a sealed result, but it must not alter that result, select a
+ground-state subspace, initialize an optimizer, reorder output silently, or
+supply an expected value to generated solver code. The validation report must
+record every permutation or phase transformation used for comparison.
 
 Generated programs, inputs, checkpoints, logs, and results never belong in the
 model library. They are created under `lattice_numerics/work/` for a selected

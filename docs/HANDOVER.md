@@ -715,10 +715,15 @@ than deleting the stronger capability or bypassing a claim-required check.
   end-to-end proposer/solver/verifier/identity chain. Report contract loading,
   local mathematics, equivalence, and adversarial-gate timings separately so
   startup repetition is not misdiagnosed as solver complexity. Reuse within a
-  process is admissible only after a complete validation and only for exactly
-  identical content digests; it may skip duplicate execution, never a proof
-  obligation. Timing and memory observations remain diagnostics, not verdict
-  thresholds.
+  top-level transaction is admissible only after a complete validation and
+  only for exactly identical complete canonical bytes; a digest alone is not
+  sufficient. The context is private, nonserializable, nonpersistent, and
+  nonauthoritative, while an ordinary registered entrypoint still replays in
+  full. It may skip duplicate execution, never a proof obligation. The current
+  pivotal two-child control reduces F/pivotal/identity executions from
+  `5/4/2` to `1/2/2`; see
+  `docs/reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md`.
+  Timing and memory observations remain diagnostics, not verdict thresholds.
 - Treat every degree, exponent, generator, chart, branch, time, memory or
   candidate bound as a typed proof boundary. A proposer hit may yield a replayed
   certificate; a miss or resource stop never supports `EMPTY`, `NONE`,

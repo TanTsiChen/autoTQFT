@@ -7,6 +7,7 @@ threshold.
 """
 
 import copy
+import pickle
 import time
 
 import jsonschema
@@ -41,28 +42,35 @@ def _pointed_f(order, value=None):
     document = F_TEST._compact_blob(
         n_parent, F_TEST._pointed_entries(order, value))
     decoding = F.decode_f_blob(CI.canonical_bytes(document))
-    proposition = F.build_validity_proposition(
-        decoding["logical_presentation"], n_proposition)
+    proposition, validation_context = (
+        P._build_f_parent_validity_proposition_with_context(
+            decoding["logical_presentation"], n_proposition))
     assert proposition["payload"]["outcome"] == "PROVED_VALID"
-    return decoding["logical_presentation"], proposition
+    return (
+        decoding["logical_presentation"], proposition, validation_context)
 
 
 def _f_from_spec(spec):
     n_parent, n_proposition = F_TEST._n_from_spec(spec)
     document = F.blob_document_from_spec_v3(spec, n_parent)
     decoding = F.decode_f_blob(CI.canonical_bytes(document))
-    proposition = F.build_validity_proposition(
-        decoding["logical_presentation"], n_proposition)
+    proposition, validation_context = (
+        P._build_f_parent_validity_proposition_with_context(
+            decoding["logical_presentation"], n_proposition))
     assert proposition["payload"]["outcome"] == "PROVED_VALID"
-    return decoding["logical_presentation"], proposition
+    return (
+        decoding["logical_presentation"], proposition, validation_context)
 
 
-def _pivotal_proposition(f_parent, f_proposition, coordinates):
+def _pivotal_proposition(
+        f_parent, f_proposition, f_validation_context, coordinates):
     document = P.blob_document_from_coordinates(f_parent, coordinates)
     decoding = P.decode_pivotal_blob(CI.canonical_bytes(document))
-    proposition = P.build_validity_proposition(
-        decoding["logical_presentation"], f_proposition)
-    return decoding, proposition
+    proposition, validation_context = (
+        P._build_validity_proposition_with_context(
+            decoding["logical_presentation"], f_proposition,
+            f_validation_context=f_validation_context))
+    return decoding, proposition, validation_context
 
 
 def _v4_cocycle_spec():
@@ -198,29 +206,85 @@ def main():
 
     # Rank one has no independent nonunit F coordinate but still has one
     # complete pivotal coordinate.  Empty F space is not missing input.
-    rank_one_f, rank_one_f_proposition = _pointed_f(1)
-    _rank_one_decoding, rank_one_proposition = _pivotal_proposition(
-        rank_one_f, rank_one_f_proposition, {"g0": F_TEST._rat(1)})
+    rank_one_f, rank_one_f_proposition, rank_one_f_context = _pointed_f(1)
+    (
+        _rank_one_decoding, rank_one_proposition, rank_one_context,
+    ) = _pivotal_proposition(
+        rank_one_f, rank_one_f_proposition, rank_one_f_context,
+        {"g0": F_TEST._rat(1)})
     assert rank_one_proposition["payload"]["outcome"] == "PROVED_VALID"
-    rank_one = SUBJECT.resolve_scalar_subject(rank_one_proposition)
+    rank_one = SUBJECT._resolve_scalar_subject_from_validated_proposition(
+        rank_one_proposition, rank_one_context)
     assert rank_one["kernel_receipt"]["scalar_f_coordinate_count"] == 0
     assert rank_one["kernel_receipt"]["simple_coordinate_count"] == 1
 
     # The two spherical pivotal structures on trivial-F Vec(Z2) are distinct
     # children of the same exact fusion-category parent.
-    z2_f, z2_f_proposition = _pointed_f(2)
-    _positive_decoding, positive_proposition = _pivotal_proposition(
-        z2_f, z2_f_proposition,
-        {"g0": F_TEST._rat(1), "g1": F_TEST._rat(1)})
-    _negative_decoding, negative_proposition = _pivotal_proposition(
-        z2_f, z2_f_proposition,
-        {"g0": F_TEST._rat(1), "g1": F_TEST._rat(-1)})
+    z2_f, z2_f_proposition, z2_f_context = _pointed_f(2)
+    original_f_replay = F._run_replays
+
+    def reject_duplicate_f_replay(*_args, **_kwargs):
+        raise AssertionError(
+            "validated exact F parent was executed more than once")
+
+    F._run_replays = reject_duplicate_f_replay
+    try:
+        (
+            _positive_decoding, positive_proposition, positive_context,
+        ) = _pivotal_proposition(
+            z2_f, z2_f_proposition, z2_f_context,
+            {"g0": F_TEST._rat(1), "g1": F_TEST._rat(1)})
+        (
+            _negative_decoding, negative_proposition, negative_context,
+        ) = _pivotal_proposition(
+            z2_f, z2_f_proposition, z2_f_context,
+            {"g0": F_TEST._rat(1), "g1": F_TEST._rat(-1)})
+    finally:
+        F._run_replays = original_f_replay
     assert positive_proposition["payload"]["classification"] == {
         "pivotal": True, "spherical": True}
     assert negative_proposition["payload"]["classification"] == {
         "pivotal": True, "spherical": True}
-    positive = SUBJECT.resolve_scalar_subject(positive_proposition)
-    negative = SUBJECT.resolve_scalar_subject(negative_proposition)
+    original_pivotal_replay = P._run_replay
+
+    def reject_duplicate_pivotal_replay(*_args, **_kwargs):
+        raise AssertionError(
+            "validated exact pivotal child was executed more than once")
+
+    P._run_replay = reject_duplicate_pivotal_replay
+    try:
+        positive = SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            positive_proposition, positive_context)
+        negative = SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            negative_proposition, negative_context)
+    finally:
+        P._run_replay = original_pivotal_replay
+    # The registered one-argument component keeps its full independent replay
+    # path.  Its output must be byte-for-byte identical to the execution-local
+    # reuse path; the context changes execution only, never scientific data.
+    assert CI.canonical_bytes(
+        SUBJECT.resolve_scalar_subject(positive_proposition)) == (
+            CI.canonical_bytes(positive))
+    changed_proposition_payload = copy.deepcopy(positive_proposition["payload"])
+    changed_proposition_payload["released_authority"] = True
+    changed_proposition = CI.mint_identity(
+        positive_proposition["domain"], positive_proposition["namespace"],
+        changed_proposition_payload)
+    rejects(
+        lambda: SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            changed_proposition, positive_context),
+        "pivotal context was reused for changed canonical bytes")
+    rejects(
+        lambda: SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            positive_proposition, z2_f_context),
+        "F-parent context was confused with a pivotal-child context")
+    try:
+        pickle.dumps(positive_context)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError(
+            "process-local validation context became serializable")
     assert positive["semantic_subject"]["id"] == (
         "CH2-sha256-"
         "97bf19659c4dfe5f0bc9f5df05648a6d9b074ea80c7db61496de6e02de9f7192")
@@ -238,7 +302,7 @@ def main():
     # Inversion is in the exact trivial-F Z3 parent stabilizer.  It identifies
     # the two non-real, nonspherical characters, while the trivial spherical
     # child remains distinct.
-    z3_f, z3_f_proposition = _pointed_f(3)
+    z3_f, z3_f_proposition, z3_f_context = _pointed_f(3)
     z3_coordinates = (
         {
             "g0": F_TEST._rat(1),
@@ -256,10 +320,13 @@ def main():
             "g2": F_TEST._zeta3(1),
         },
     )
-    z3_propositions = [
-        _pivotal_proposition(z3_f, z3_f_proposition, coordinates)[1]
+    z3_rows = [
+        _pivotal_proposition(
+            z3_f, z3_f_proposition, z3_f_context, coordinates)
         for coordinates in z3_coordinates
     ]
+    z3_propositions = [row[1] for row in z3_rows]
+    z3_contexts = [row[2] for row in z3_rows]
     assert z3_propositions[0]["payload"]["classification"] == {
         "pivotal": True, "spherical": True}
     assert all(
@@ -267,8 +334,9 @@ def main():
             "pivotal": True, "spherical": False}
         for proposition in z3_propositions[1:])
     z3_subjects = [
-        SUBJECT.semantic_subject_from_proposition(proposition)
-        for proposition in z3_propositions
+        SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            proposition, context)["semantic_subject"]
+        for proposition, context in zip(z3_propositions, z3_contexts)
     ]
     assert z3_subjects[0]["id"] != z3_subjects[1]["id"]
     assert CI.compare_identity_for_write(z3_subjects[1], z3_subjects[2])
@@ -280,19 +348,22 @@ def main():
     # its four characters must partition as [1,1,2], not the erroneous [1,3]
     # obtained by quotienting by all of Aut(N).
     v4_spec, v4_bits = _v4_cocycle_spec()
-    v4_f, v4_f_proposition = _f_from_spec(v4_spec)
-    v4_propositions = [
+    v4_f, v4_f_proposition, v4_f_context = _f_from_spec(v4_spec)
+    v4_rows = [
         _pivotal_proposition(
-            v4_f, v4_f_proposition,
-            _v4_character(v4_bits, functional))[1]
+            v4_f, v4_f_proposition, v4_f_context,
+            _v4_character(v4_bits, functional))
         for functional in ((0, 0), (1, 0), (0, 1), (1, 1))
     ]
+    v4_propositions = [row[1] for row in v4_rows]
+    v4_contexts = [row[2] for row in v4_rows]
     assert all(
         proposition["payload"]["outcome"] == "PROVED_VALID"
         for proposition in v4_propositions)
     v4_resolutions = [
-        SUBJECT.resolve_scalar_subject(proposition)
-        for proposition in v4_propositions
+        SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            proposition, context)
+        for proposition, context in zip(v4_propositions, v4_contexts)
     ]
     groups = {}
     for resolution in v4_resolutions:
@@ -310,8 +381,10 @@ def main():
         v4_parent, resolution["fusion_parent_subject"])
         for resolution in v4_resolutions)
 
-    _invalid_decoding, invalid_proposition = _pivotal_proposition(
-        z2_f, z2_f_proposition,
+    (
+        _invalid_decoding, invalid_proposition, _invalid_context,
+    ) = _pivotal_proposition(
+        z2_f, z2_f_proposition, z2_f_context,
         {"g0": F_TEST._rat(1), "g1": F_TEST._rat(2)})
     assert invalid_proposition["payload"]["outcome"] == "PROVED_INVALID"
     rejects(
@@ -321,10 +394,11 @@ def main():
     # The independently constructed Rep(A4) parent passes complete matrix
     # pivotal validity, then fails closed specifically at unresolved matrix
     # equivalence rather than entering the scalar stabilizer kernel.
-    a4_f, a4_f_proposition = _f_from_spec(F_TEST._a4_exact_spec())
+    a4_f, a4_f_proposition, a4_f_context = _f_from_spec(
+        F_TEST._a4_exact_spec())
     a4_labels = a4_f["payload"]["basis_labels"]
-    _a4_decoding, a4_proposition = _pivotal_proposition(
-        a4_f, a4_f_proposition,
+    _a4_decoding, a4_proposition, a4_context = _pivotal_proposition(
+        a4_f, a4_f_proposition, a4_f_context,
         {label: F_TEST._rat(1) for label in a4_labels})
     assert a4_proposition["payload"]["outcome"] == "PROVED_VALID"
     assert a4_proposition["payload"]["semantic_identity_resolution"] == {
@@ -334,7 +408,8 @@ def main():
         "status": "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2",
     }
     rejects(
-        lambda: SUBJECT.resolve_scalar_subject(a4_proposition),
+        lambda: SUBJECT._resolve_scalar_subject_from_validated_proposition(
+            a4_proposition, a4_context),
         "genuine multiplicity entered scalar pivotal equivalence")
 
     # Every claimed receipt field is either replayed structurally in Python or

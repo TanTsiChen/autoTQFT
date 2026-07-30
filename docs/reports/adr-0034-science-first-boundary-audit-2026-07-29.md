@@ -323,3 +323,16 @@ scientific development continuously exercises the whole vertical chain:
 contract loading, repeated parent replay, local verification, and equivalence
 must be timed separately. Resource measurements are diagnostic only and
 cannot waive or truncate any proposition.
+
+The follow-up call audit classified those executions by proposition rather
+than by cost. In the two-child `Z2` chain, five `F` replays represented one
+unchanged exact parent, four pivotal replays represented two exact children,
+and both scalar identity kernels represented two distinct child obligations.
+The accepted private transaction-local path therefore executes `1 / 2 / 2`,
+binds complete canonical identity bytes rather than a digest alone, and leaves
+the registered full-replay component unchanged. Wrong-kind, changed-byte, and
+serialization controls fail; full-path and reuse-path resolution bytes agree.
+No independent replay, enumeration, equivalence, completeness, admission, or
+release obligation was removed. The dedicated
+[science-first execution audit](pivotal-transaction-validation-reuse-audit-2026-07-29.md)
+owns the detailed boundary and diagnostic measurements.

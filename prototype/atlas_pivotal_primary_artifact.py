@@ -101,6 +101,79 @@ _PROFILE_ENTRIES = {
 }
 
 
+_VALIDATION_CONTEXT_ISSUER = object()
+_F_PARENT_VALIDITY_CONTEXT = "f-parent-validity-proposition@v1"
+_PIVOTAL_VALIDITY_CONTEXT = "pivotal-validity-proposition@v1"
+
+
+class _ExactValidationContext:
+    """Nonpersistent proof-execution context for one exact identity.
+
+    This object is intentionally not a scientific artifact.  It can only be
+    produced below after the current process has freshly built or fully
+    validated the bound proposition, and it binds the complete canonical
+    identity bytes rather than a digest alone.  It is neither serializable nor
+    accepted by any content-bound component entrypoint.
+    """
+
+    __slots__ = ("_kind", "_canonical_identity_bytes")
+
+    def __init__(self, kind, identity, *, issuer):
+        if issuer is not _VALIDATION_CONTEXT_ISSUER:
+            raise TypeError("validation contexts are issued internally")
+        object.__setattr__(self, "_kind", kind)
+        object.__setattr__(
+            self, "_canonical_identity_bytes", CI.canonical_bytes(identity))
+
+    def __setattr__(self, _name, _value):
+        raise AttributeError("validation contexts are immutable")
+
+    def __reduce__(self):
+        raise TypeError("validation contexts are process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("validation contexts are process-local")
+
+
+def _seal_validation_context(kind, identity):
+    return _ExactValidationContext(
+        kind, identity, issuer=_VALIDATION_CONTEXT_ISSUER)
+
+
+def _require_validation_context(kind, identity, context):
+    if (
+            type(context) is not _ExactValidationContext or
+            context._kind != kind or
+            context._canonical_identity_bytes != CI.canonical_bytes(identity)):
+        raise ValueError(
+            "validation context does not bind the complete exact identity")
+    return identity
+
+
+def _build_f_parent_validity_proposition_with_context(
+        logical_identity, n_validity_proposition):
+    """Freshly build one F proposition and an execution-local exact context.
+
+    The proposition is exactly the ordinary F-artifact output.  The companion
+    context only records that this same process just executed that complete
+    builder; it carries no persistent, released, or cross-process authority.
+    """
+    identity = F_ARTIFACT.build_validity_proposition(
+        logical_identity, n_validity_proposition)
+    return identity, _seal_validation_context(
+        _F_PARENT_VALIDITY_CONTEXT, identity)
+
+
+def _require_f_parent_validity_context(identity, context):
+    return _require_validation_context(
+        _F_PARENT_VALIDITY_CONTEXT, identity, context)
+
+
+def _require_pivotal_validity_context(identity, context):
+    return _require_validation_context(
+        _PIVOTAL_VALIDITY_CONTEXT, identity, context)
+
+
 def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
@@ -372,9 +445,15 @@ def _run_replay(logical_identity):
     return replay
 
 
-def _proposition_payload(logical_identity, f_validity_proposition):
+def _proposition_payload(
+        logical_identity, f_validity_proposition,
+        *, f_validation_context=None):
     validate_logical_presentation_identity(logical_identity)
-    F_ARTIFACT.validate_validity_proposition(f_validity_proposition)
+    if f_validation_context is None:
+        F_ARTIFACT.validate_validity_proposition(f_validity_proposition)
+    else:
+        _require_f_parent_validity_context(
+            f_validity_proposition, f_validation_context)
     f_payload = f_validity_proposition["payload"]
     parent = logical_identity["payload"]["f_logical_presentation"]
     if not _same_identity(f_payload["logical_presentation"], parent):
@@ -431,12 +510,43 @@ def _proposition_payload(logical_identity, f_validity_proposition):
 
 def build_validity_proposition(logical_identity, f_validity_proposition):
     """Replay one local pivotal child without solving child-set equivalence."""
+    return _build_validity_proposition_identity(
+        logical_identity, f_validity_proposition)
+
+
+def _build_validity_proposition_identity(
+        logical_identity, f_validity_proposition,
+        *, f_validation_context=None):
     return _mint(
         _PROPOSITION_PROFILE,
-        _proposition_payload(logical_identity, f_validity_proposition))
+        _proposition_payload(
+            logical_identity, f_validity_proposition,
+            f_validation_context=f_validation_context))
+
+
+def _build_validity_proposition_with_context(
+        logical_identity, f_validity_proposition,
+        *, f_validation_context=None):
+    """Build one pivotal proposition and seal its exact in-process result.
+
+    A supplied F context may skip only a duplicate execution of the same exact
+    F proposition.  Local pivotal mathematics is always executed for this
+    child before its context is issued.  This private composition path is not
+    a registered component entrypoint.
+    """
+    identity = _build_validity_proposition_identity(
+        logical_identity, f_validity_proposition,
+        f_validation_context=f_validation_context)
+    return identity, _seal_validation_context(
+        _PIVOTAL_VALIDITY_CONTEXT, identity)
 
 
 def validate_validity_proposition(identity):
+    return _validate_validity_proposition_identity(identity)
+
+
+def _validate_validity_proposition_identity(
+        identity, *, f_validation_context=None):
     _validate_identity(_PROPOSITION_PROFILE, identity)
     payload = identity["payload"]
     if (
@@ -445,13 +555,29 @@ def validate_validity_proposition(identity):
             "logical_presentation" not in payload or
             "f_validity_proposition" not in payload):
         raise ValueError("invalid pivotal validity proposition body")
-    expected = build_validity_proposition(
+    expected = _build_validity_proposition_identity(
         payload["logical_presentation"],
-        payload["f_validity_proposition"])
+        payload["f_validity_proposition"],
+        f_validation_context=f_validation_context)
     if not _same_identity(identity, expected):
         raise ValueError(
             "pivotal validity proposition does not replay exactly")
     return identity
+
+
+def _validate_validity_proposition_with_context(
+        identity, *, f_validation_context=None):
+    """Fully replay one pivotal proposition and seal the exact result.
+
+    The optional parent context can remove only repeated F-parent execution;
+    the complete child-local pivotal replay and exact identity comparison are
+    unchanged.  This private composition path is not a registered component
+    entrypoint.
+    """
+    identity = _validate_validity_proposition_identity(
+        identity, f_validation_context=f_validation_context)
+    return identity, _seal_validation_context(
+        _PIVOTAL_VALIDITY_CONTEXT, identity)
 
 
 def semantic_subject_from_proposition(_proposition_identity):

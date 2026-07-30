@@ -421,7 +421,11 @@ recompute complete transitive dependency impact against the current admission
 manifest whenever the universe grows. Lifecycle retraction, an operational
 timeout or failure, and nominal record supersession do not themselves
 invalidate a scientific claim. Any transaction-local validation reuse compares
-complete canonical bytes and is discarded at the end of the top-level call.
+complete canonical bytes, not only an identifier or digest, and is discarded
+at the end of the top-level call. Such a context is private, nonserializable
+execution state rather than evidence or authority. A registered entrypoint
+without that freshly issued context must perform the complete
+ordinary replay; no global or persisted verdict cache may substitute for it.
 
 Post-admission publication gates remain orthogonal. An independently replayed
 expected-run manifest must match both the exact producer roots and complete

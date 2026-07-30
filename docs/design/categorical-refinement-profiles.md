@@ -428,6 +428,17 @@ not solve or enumerate the complete character system. Independent
 mathematical replay, general matrix equivalence, all-child completeness and
 quotient evidence, and release authority remain open.
 
+The one-parent/many-child implementation additionally has a private execution
+composition path. A freshly completed `F` or pivotal proposition may be reused
+only inside the same top-level transaction and only after complete canonical
+identity-byte equality and proposition-kind equality. The context is
+nonserializable, nonpersistent, and nonauthoritative; the registered component
+still performs a full replay without it. This removes duplicate execution of
+an identical proposition, not any parent, child, equivalence, enumeration, or
+independent-replay obligation. The exact call audit and controls are recorded
+in the
+[transaction-local reuse report](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md).
+
 ## Accepted rule-evolution decision
 
 The accepted release scope is the full hierarchy above over whatever finite parent

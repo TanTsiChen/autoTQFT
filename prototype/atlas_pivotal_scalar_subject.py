@@ -358,9 +358,17 @@ def _validate_kernel(kernel, proposition_identity):
     return parent, subject
 
 
-def resolve_scalar_subject(proposition_identity):
-    """Replay one scalar pivotal child and its exact parent-stabilizer key."""
-    PIVOTAL.validate_validity_proposition(proposition_identity)
+def _resolve_scalar_subject_from_validated_proposition(
+        proposition_identity, validation_context):
+    """Resolve a freshly validated exact proposition without replaying it.
+
+    The context is a nonserializable, same-process capability issued by the
+    pivotal validator only after complete local mathematics.  Exact canonical
+    bytes must still match; this route grants no persistent or release
+    authority and does not skip the scalar identity kernel.
+    """
+    PIVOTAL._require_pivotal_validity_context(
+        proposition_identity, validation_context)
     payload = proposition_identity["payload"]
     resolution = payload["semantic_identity_resolution"]
     if (
@@ -395,6 +403,15 @@ def resolve_scalar_subject(proposition_identity):
         "released_authority": False,
         "product_authority": False,
     }
+
+
+def resolve_scalar_subject(proposition_identity):
+    """Replay one scalar pivotal child and its exact parent-stabilizer key."""
+    _identity, context = (
+        PIVOTAL._validate_validity_proposition_with_context(
+            proposition_identity))
+    return _resolve_scalar_subject_from_validated_proposition(
+        proposition_identity, context)
 
 
 def semantic_subject_from_proposition(proposition_identity):

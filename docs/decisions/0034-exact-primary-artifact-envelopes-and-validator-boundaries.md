@@ -710,7 +710,7 @@ are, respectively, `5dac05d938fa879cd57294576251874e20ddb6ae2946068a50dc5a9decec
 for the identity overlay,
 `76263886513edd4edf4761466813c13a30fb73a57a86cff4f1bdb365750d2e57`
 for the subject/artifact overlay, and
-`0e173a4d53537981d685228edada28df816672600925f0ad0671445e0e12f051`
+`97ac4786821c4a04dcb2cc2e72e7db582a87467a697123d1d55474522e390816`
 for the content-bound validator-component overlay.
 
 The only accepted physical encoding is currently a dense exact value for
@@ -742,16 +742,16 @@ nominated child does not invoke them.
 
 ### Proposal-only scalar pivotal-child identity evidence, 2026-07-29
 
-The scope-limited scalar successor consumes only a proved-valid complete
-multiplicity-free pivotal proposition. It reconstructs the complete scalar F
-parent, reruns exact local pivotal validity, and identifies the child under
-every based-ring relabelling that returns that complete F table to the same
-exact scalar-gauge orbit. Its canonicalization is the already registered
+The registered scope-limited scalar successor consumes only a proved-valid
+complete multiplicity-free pivotal proposition. It reconstructs the complete
+scalar F parent, reruns exact local pivotal validity, and identifies the child
+under every based-ring relabelling that returns that complete F table to the
+same exact scalar-gauge orbit. Its canonicalization is the already registered
 `canonical-parent-signature-minimizer-orbit@v1`; it does not introduce a
 second nearly synonymous identity rule. The subject/artifact successor digest
 is `53083d470bb4753b4c9f8520066c03335f6f7c15bd608bdc2aafaf937c0cff46`,
 and the content-bound component digest is
-`f608a336225bb91c0d58628887211b00214152ac91554d0a340e448313026e2e`.
+`1c6fbf23c3167d6020796282173276d2b501d7c6d48fc75cdd351e83aa1098f3`.
 
 The scientific controls traverse the real `N -> F -> pivotal validity ->
 child identity` chain. Rank one proves that an empty independent F-coordinate
@@ -776,6 +776,20 @@ stabilizer mathematics. Independent mathematical replay, global Smith
 enumeration and quotient completeness, genuine-multiplicity equivalence,
 balanced/ribbon/compatible-unitarity successors, release, admission, writer,
 and product authority therefore remain open.
+
+A subsequent execution audit found that the one-parent/many-child integration
+test repeated the same complete `F` proposition and the same complete pivotal
+proposition after each had already run in the current top-level transaction.
+The private composition path now retains a nonserializable transaction-local
+context bound to the complete canonical identity bytes and the proposition
+kind. It reduces the controlled two-child `Z2` path from `5 / 4 / 2` to
+`1 / 2 / 2` executions of `F` local replay, pivotal local replay, and scalar
+identity kernel respectively. The registered one-argument component remains
+the full-replay boundary; changed bytes, a context of the wrong proposition
+kind, and attempted serialization fail. This context is neither evidence nor
+authority, is never persisted or shared across processes, and is discarded
+with the top-level transaction. The exact audit is
+[recorded separately](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md).
 
 ## Rejected alternatives
 

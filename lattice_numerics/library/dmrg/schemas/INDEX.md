@@ -29,11 +29,16 @@ absolute paths are forbidden.
 ## Extension schemas
 
 Explicitly requested post-processing may extend the base result. The Modular-S
-extension contract and validator are:
+extension contracts and schemas are:
 
 - `lattice_numerics/library/dmrg/workflows/modular_s.md`
+- `lattice_numerics/library/dmrg/workflows/modular_s_validation.md`
 - `lattice_numerics/library/dmrg/schemas/dmrg-modular-s-result-v1.schema.json`
+- `lattice_numerics/library/dmrg/schemas/dmrg-modular-s-quality-v1.schema.json`
 
 The extension schema validates the complete sidecar against the base
 `dmrg-result-v1` contract and additionally requires a fully specified
-`modular_s_analysis` object.
+`modular_s_analysis` object. The separate quality schema validates
+`outputs/modular_s_quality.json`, which records deterministic multistart
+evidence, generic matrix invariants, and any explicitly requested model
+benchmark comparison without changing the canonical HDF5/JSON pair.

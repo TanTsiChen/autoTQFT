@@ -648,6 +648,36 @@ For every C4 `EMPTY`, the independent replayer:
 
 ## Remaining stage-by-stage findings
 
+### 2026-07-30 exact child-chart lex-route differential
+
+The general full-ideal child atlas previously constructed every leaf directly
+in a lexicographic ring and called `Singular.std`.  The solver already used
+Singular's exact standard-basis/FGLM-to-lex route elsewhere, so the child atlas
+now uses the same `stdfglm` route with direct lex as a complete fallback.  No
+generator, determinant localization, chart, point, quotient, coefficient
+field, or replay obligation changed.
+
+The acceptance evidence has three independent layers:
+
+1. every Fibonacci leaf passed exact mutual ideal membership between routed
+   and direct bases, with identical dimension, scheme length, and extracted
+   exact `QQBar` point set; a positive-dimensional control fell through to
+   direct lex and retained dimension one;
+2. the real N-only `R3_002` differential produced byte-identical F/R specs and
+   every F/hexagon witness, plus a byte-identical scientific `ring_result`
+   projection after removing operational source/environment/timing fields;
+3. a fresh process replayed the complete result and passed all F-spec,
+   F-atlas, hexagon-count, terminal-pair, F-quotient, and joint-F/R-quotient
+   checks.
+
+The direct baseline took 10,855.62 seconds and the routed run 905.74 seconds;
+the first full-rank atlas leaf closed at 497.7 seconds rather than about
+10,528 seconds.  The large 1.354 GB canonical leaf witness was byte-identical,
+so proof emission/replay rather than the new solving route now dominates this
+case.  Its in-memory replay peaked near 29 GB during observation.  That is a
+separate representation/lifetime audit lead, not permission to remove,
+truncate, sample, or weaken any certificate check.
+
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
 | L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation; a local proposal now supplies canonical durable subtree/resume/replay contracts | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the historical records remain neither durable nor independently replayed, and the new contract has no clean-snapshot release evidence yet | Review the artifact contract and replay ranks 1--7 under it; then add incremental constraints and sound partial symmetry pruning before rank 8--9, preserving the exact accepted set |

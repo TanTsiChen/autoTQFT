@@ -19,6 +19,9 @@ const FULL_IDEAL_NONDEGENERACY_MODEL =
 const FULL_IDEAL_POINT_COUNT_MODEL =
     "scheme_length_plus_trace_form_distinct_points_char0@v1"
 
+const FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD =
+    :exact_stdfglm_then_direct_lex
+
 abstract type FullIdealAtlasOutcome end
 
 """A replayed algebraic atlas.  The tables still require the terminal exact
@@ -230,6 +233,46 @@ function _full_ideal_chart_system(
         conditions = condition_data.conditions,
         m1_count = condition_data.m1_count,
         determinant_count = condition_data.determinant_count)
+end
+
+"""Compute a lexicographic Groebner basis of one complete child-chart ideal.
+
+`stdfglm` is an exact standard-basis/FGLM algorithm for a zero-dimensional
+ideal in the same lexicographic polynomial ring.  It changes neither the
+generators nor the ideal.  Positive-dimensional inputs and backend failures
+fall through to the exact direct-lex standard basis, so this routing choice
+cannot turn an operational miss into a mathematical result.  `:direct_lex`
+is retained solely for exact differential controls and backend fallback; it
+is not a scientific truncation or a user-facing search bound.
+
+The returned basis remains untrusted until the ordinary full-ideal witness
+has reduced and lifted it against every original generator and the independent
+replayer has checked both ideal inclusions and Buchberger's criterion.
+"""
+function _full_ideal_lex_groebner(
+        I; method::Symbol =
+            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD)
+    method in (
+        :exact_stdfglm_then_direct_lex,
+        :direct_lex) ||
+        error("unsupported full-ideal lex Groebner method: $method")
+    method == :direct_lex && return (
+        basis = Singular.std(I),
+        route = :direct_lex)
+    try
+        basis = Singular.LibStandard.stdfglm(I)
+        # Singular library procedures return a plain ideal even though
+        # stdfglm has computed a lexicographic Groebner basis.  Marking that
+        # exact fact avoids an unnecessary recomputation by downstream
+        # Singular operations; witness emission independently reduces and
+        # certifies the basis before it can support a result.
+        basis.isGB = true
+        return (basis = basis, route = :stdfglm)
+    catch
+        return (
+            basis = Singular.std(I),
+            route = :direct_lex_fallback)
+    end
 end
 
 function _eval_presolve_at_assignment(p::Presolve.SP, values)
@@ -452,6 +495,8 @@ result unresolved.  No partial atlas is returned as global coverage.
 function enumerate_full_ideal_child_atlas(
         labels, unit, Nc, proofdir::String;
         preferred_complement = Int[],
+        lex_groebner_method::Symbol =
+            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD,
         progress = (_event, _details) -> nothing)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return FullIdealAtlasSolved(
@@ -512,9 +557,11 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
-        G = try
-            Singular.std(Singular.Ideal(
-                system.ring, system.generators))
+        groebner_result = try
+            _full_ideal_lex_groebner(
+                Singular.Ideal(
+                    system.ring, system.generators);
+                method = lex_groebner_method)
         catch err
             return FullIdealAtlasUnresolved(
                 "full-ideal chart Groebner solve failed",
@@ -523,6 +570,7 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
+        G = groebner_result.basis
         dimension = try
             Int(Singular.dimension(G))
         catch err
@@ -745,6 +793,7 @@ function enumerate_full_ideal_child_atlas(
             position = position,
             total = length(tree.leaves),
             leaf_id = leaf["leaf_id"],
+            groebner_route = String(groebner_result.route),
             extracted = distinct_points))
     end
 

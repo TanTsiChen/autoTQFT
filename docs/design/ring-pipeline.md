@@ -250,6 +250,15 @@ An unknown or future string is unresolved until a versioned contract change;
 it can never be counted as a positive classification merely because it is
 nonempty text.
 
+Witnessed hexagon completeness has three mutually exclusive exact replay
+routes: a standard-basis/trace-form point count, a Laurent-character analysis,
+or an ordinary cofactor proof that the complete hexagon ideal is the unit
+ideal.  The cofactor-empty route is admissible only with its generator
+encoding, complete generator hash and count, variable count, exact coefficient
+field, independently rebuilt bubble, and replayed cofactor identity all bound;
+its declared dimension is `-1` and both `vdim` and `extracted` are zero.  It is
+not a failed solver or a zero-dimensional positive count.
+
 The relative R sign was reversed in the historical spine implementation. F-only spines remain
 valid, but all pre-correction R-spines and their relation edges are quarantined and must be
 reminted before braided identity or entry-level coverage can be claimed.
@@ -291,6 +300,25 @@ There is no mathematical chart, branch, degree, time, memory, or solution cap in
 Eight GiB remains only an optional theory-side pressure profile. An outer resource stop is
 resumable operational evidence and cannot change chart coverage, exactness, or admission.
 `AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces this route for audit runs.
+
+Within each complete leaf, the current default computes the lexicographic
+Groebner basis with Singular's exact `stdfglm` route and falls back to an
+exact direct-lex standard basis when FGLM is inapplicable or fails.  This is an
+internal lossless computation route, not a search cap, theorem
+specialization, or user-facing scientific option.  The returned engine basis
+has no authority by itself: witness emission reduces it, lifts it against the
+complete original generator ideal, and the independent sparse replayer checks
+both ideal inclusions, Buchberger's criterion, dimension/count semantics, and
+the complete chart context.  The direct route remains available only for
+exact differential controls and fallback.
+
+The 2026-07-30 differential compared both routes leaf by leaf on the full
+Fibonacci atlas and compared a real `R3_002` N-only strict run against the
+saved direct-lex baseline.  All non-operational artifacts and the normalized
+scientific `ring_result` projection were byte-identical; fresh-process replay
+closed every F, R, atlas, hexagon, terminal-pair, F-quotient, and joint-F/R-
+quotient check.  End-to-end wall time changed from 10,855.62 seconds to 905.74
+seconds.  These timings motivate the route but carry no scientific authority.
 The sole theorem-level specialization is the rank-one tensor-unit category:
 its Pentagon coordinate set is empty, so the exact `trivial` route already
 proves the complete full ideal and no artificial chart artifact is created.

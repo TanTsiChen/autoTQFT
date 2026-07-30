@@ -63,6 +63,27 @@
     }
    }
   },
+  "hexagon_cofactor_empty_replay": {
+   "allOf": [
+    {"$ref": "#/$defs/cofactor_empty_replay"},
+    {
+     "properties": {
+      "checks": {
+       "required": [
+        "binding_gens_hash_encoding",
+        "binding_nvars",
+        "binding_coefficient_field"
+       ],
+       "properties": {
+        "binding_gens_hash_encoding": {"const": true},
+        "binding_nvars": {"const": true},
+        "binding_coefficient_field": {"const": true}
+       }
+      }
+     }
+    }
+   ]
+  },
   "toric_empty_replay": {
    "type": "object",
    "required": ["replayed", "checks"],
@@ -257,7 +278,8 @@
   "hexagon_replay": {
    "oneOf": [
     {"$ref": "#/$defs/vdim_replay"},
-    {"$ref": "#/$defs/hexagon_toric_replay"}
+    {"$ref": "#/$defs/hexagon_toric_replay"},
+    {"$ref": "#/$defs/hexagon_cofactor_empty_replay"}
    ]
   },
   "stratum": {

@@ -555,6 +555,97 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 @assert only(
     row for row in atlas.certificate["leaves"]
     if row["leaf_id"] == "leaf-000002")["extracted"] == 0
+
+# The default child-chart route is an exact algorithm change, not a new
+# scientific proposition.  Rebuild every Fibonacci chart and compare its
+# stdfglm result against a direct lexicographic standard basis of the same
+# complete generator ideal.  Ideal membership, dimension, scheme length, and
+# every extracted exact point must agree.  The ordinary atlas replay above
+# separately certifies the default route against the independently rebuilt
+# full ideal.
+atlas_keys = Solve.pentagon_keys(labels, unit, Nc)
+atlas_tree = Solve._full_ideal_chart_tree(
+    atlas_keys, labels, unit, Nc)
+atlas_determinants = Solve._toric_associator_determinants(
+    atlas_keys, labels, unit, Nc)
+fglm_routes = Symbol[]
+for leaf in atlas_tree.leaves
+    system = Solve._full_ideal_chart_system(
+        labels, unit, Nc, leaf;
+        ordering = :lex,
+        determinant_data = atlas_determinants)
+    ideal = Singular.Ideal(system.ring, system.generators)
+    routed = Solve._full_ideal_lex_groebner(ideal)
+    direct = Solve._full_ideal_lex_groebner(
+        ideal; method = :direct_lex)
+    push!(fglm_routes, routed.route)
+    @assert all(
+        iszero(Singular.reduce(routed.basis[i], direct.basis))
+        for i in 1:Singular.ngens(routed.basis))
+    @assert all(
+        iszero(Singular.reduce(direct.basis[i], routed.basis))
+        for i in 1:Singular.ngens(direct.basis))
+    routed_dimension = Int(Singular.dimension(routed.basis))
+    direct_dimension = Int(Singular.dimension(direct.basis))
+    @assert routed_dimension == direct_dimension
+    if routed_dimension == 0
+        @assert Int(Singular.vdim(routed.basis)) ==
+                Int(Singular.vdim(direct.basis))
+        routed_points = Solve.solutions_from_gb(
+            routed.basis, system.total_nvars)
+        routed_points === nothing &&
+            (routed_points = Solve.solutions_via_triang(
+                routed.basis, system.total_nvars))
+        direct_points = Solve.solutions_from_gb(
+            direct.basis, system.total_nvars)
+        direct_points === nothing &&
+            (direct_points = Solve.solutions_via_triang(
+                direct.basis, system.total_nvars))
+        @assert routed_points !== nothing
+        @assert direct_points !== nothing
+        routed_points = Solve._dedup_assignments(
+            routed_points, system.total_nvars)
+        direct_points = Solve._dedup_assignments(
+            direct_points, system.total_nvars)
+        @assert length(routed_points) == length(direct_points)
+        @assert all(
+            any(
+                all(
+                    get(routed_point, i, Solve.QQBAR(0)) ==
+                    get(direct_point, i, Solve.QQBAR(0))
+                    for i in 1:system.total_nvars)
+                for direct_point in direct_points)
+            for routed_point in routed_points)
+    end
+end
+@assert :stdfglm in fglm_routes
+invalid_method_system = Solve._full_ideal_chart_system(
+    labels, unit, Nc, first(atlas_tree.leaves);
+    ordering = :lex,
+    determinant_data = atlas_determinants)
+invalid_method_rejected = try
+    Solve._full_ideal_lex_groebner(
+        Singular.Ideal(
+            invalid_method_system.ring,
+            invalid_method_system.generators);
+        method = :bounded_or_truncated)
+    false
+catch err
+    err isa ErrorException
+end
+@assert invalid_method_rejected === true
+
+# stdfglm is a zero-dimensional route.  A positive-dimensional complete
+# ideal must fall through to direct lex and retain its true dimension rather
+# than becoming empty, truncated, or operationally rejected.
+positive_dim_ring, positive_dim_vars =
+    Singular.polynomial_ring(
+        Singular.QQ, ["x", "y"]; ordering = :lex)
+positive_dim_result = Solve._full_ideal_lex_groebner(
+    Singular.Ideal(positive_dim_ring, [positive_dim_vars[1]]))
+@assert positive_dim_result.route == :direct_lex_fallback
+@assert Int(Singular.dimension(positive_dim_result.basis)) == 1
+
 atlas_quotient = GaugeClasses.classify_orbits(
     atlas.solutions,
     Solve.pentagon_keys(labels, unit, Nc),

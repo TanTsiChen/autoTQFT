@@ -1022,7 +1022,25 @@ def validate_ring_result(doc):
             if checks.get("binding_coefficient_field") is not True:
                 raise jsonschema.ValidationError(
                     "hexagon witness is not bound to its exact coefficient field")
-            if "toric_point_count" in checks:
+            if "binding_bub" in checks:
+                required_empty_checks = (
+                    "binding_gens_hash_encoding",
+                    "binding_gens_sha256",
+                    "binding_n_gens",
+                    "binding_nvars",
+                    "binding_coefficient_field",
+                    "binding_bub",
+                    "cofactor_identity_bub_s",
+                )
+                witness = hc.get("witness", {})
+                if (any(checks.get(key) is not True
+                        for key in required_empty_checks) or
+                        hc.get("dim") != -1 or hc.get("vdim") != 0 or
+                        hc.get("extracted") != 0 or
+                        witness.get("kind") != "empty"):
+                    raise jsonschema.ValidationError(
+                        "hexagon cofactor replay is not an exact empty-variety certificate")
+            elif "toric_point_count" in checks:
                 toric_count = checks.get("toric_point_count")
                 if (checks.get("exact_laurent_character_claim") is not True or
                         checks.get("binding_point_count_method") is not True or

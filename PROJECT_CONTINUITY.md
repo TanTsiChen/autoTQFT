@@ -72,6 +72,24 @@ When a local mechanism grows, ask:
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
 
+## Match a component to the whole registered role
+
+An internal result with a similar scientific name is not automatically an
+implementation of a validation-suite role. Before declaring a role partially
+implemented, compare the complete callable signature, endpoint types, verdict
+schema, authority boundary, and downstream consumer. For example, a resolver
+that derives a Drinfeld-lineage bundle from one validity proposition is not
+the claim runtime's additional-artifact relation validator, which receives an
+artifact identity plus exact artifact/claim subject endpoints and must return
+a connection verdict. Registering the former as the latter would falsely
+close a release boundary even if every internal equation were correct.
+
+Keep the useful internal capability and its tests, but leave the registered
+role fail-closed until its actual contract is implemented. This is a general
+scientific-integrity rule: role names do not substitute for proposition and
+interface equality. The concrete correction is recorded in the
+[balanced scalar subject audit](docs/reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
+
 ## Keep accepted decisions falsifiable
 
 An accepted ADR records a reviewed rule choice; it does not certify that every

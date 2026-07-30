@@ -823,13 +823,55 @@ dispositions. The complete focused suite passed; detailed evidence and the
 separate static-registry loading audit are
 [recorded here](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
 
-This local slice mints no balanced, ribbon, or induced-pivotal semantic child
-and makes no all-child, quotient-completeness, compatible-unitarity, release,
-admission, writer, or product claim. The next scalar successor must join the
-exact braided-parent and fusion-parent stabilizers, mint both child identities,
-and bind the lineage edge before the existing ribbon-v2 wrapper can be used.
-General matrix equivalence and global Smith completeness remain separate open
-lanes.
+This local slice itself mints no balanced, ribbon, or induced-pivotal semantic
+child and makes no all-child, quotient-completeness, compatible-unitarity,
+release, admission, writer, or product claim. The following separate scalar
+successor now joins the exact braided-parent and fusion-parent stabilizers,
+mints both child identities, and binds the lineage edge before using the
+existing ribbon-v2 wrapper. General matrix equivalence and global Smith
+completeness remain separate open lanes.
+
+### Proposal-only scalar balanced-child and Drinfeld-lineage identity evidence, 2026-07-29
+
+The next scope-limited successor consumes only one proved-valid complete
+multiplicity-free balanced proposition. It computes the exact stabilizers of
+the complete fusion and braided parents, identifies the nominated balanced
+coordinate function under the braided-parent stabilizer, identifies the
+verifier-derived pivotal coordinate function under the fusion-parent
+stabilizer, and mints both registered child identities plus their exact
+Drinfeld lineage. Every braided-parent action is replayed on `theta`, the
+Drinfeld scalar `u`, and `gamma = u theta`; pure scalar vertex gauge acts
+trivially on these simple-object coordinates.
+
+The subject/artifact successor semantic SHA-256 is
+`30ba59c8e2ad44a1d0c94fecc07c9303a72a440cadfea81dd8eb7b2bc4ffb349`.
+The content-bound component successor semantic SHA-256 is
+`f8d32101c509b6522b5c6408a2e47088052da6bc6235ead7585bba5c67268d4b`.
+The latter registers only the scope-limited balanced
+`subject_and_parent_validator`. It deliberately leaves the claim runtime's
+different-signature `additional_artifact_relation_validator` open; an internal
+proposition-to-lineage result is not that endpoint-connection verdict.
+
+The persisted all-child pointed-`Z3` bundle supplies the differential control:
+local ribbon and non-ribbon inputs reproduce byte-identical balanced child,
+induced pivotal child, and lineage identities, and reproduce exactly the
+applicable wrapper identities. A separate `V4` bicharacter control has six
+fusion-parent stabilizers but only two braided-parent stabilizers; its selected
+balanced orbit has size two while the induced pivotal orbit has size three.
+Thus neither all of `Aut(N)` nor the fusion stabilizer can be substituted for
+the braided stabilizer.
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+<!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+This closes the semantic identity and exact lineage of one nominated scalar
+child only. It does not enumerate the child set, prove a global quotient,
+claim a complete braiding family, implement matrix equivalence or independent
+mathematical replay, or grant relation-validator, compatible-unitarity,
+release, admission, writer, or product authority. The stronger global Smith
+lane is retained for census and genesis obligations. Detailed evidence is in
+the [balanced scalar subject and lineage audit](../reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
 
 The v5--v8 component digests above were reminted because exact implementation
 source bytes changed when repeated static predecessor-registry validation was

@@ -709,12 +709,23 @@ than deleting the stronger capability or bypassing a claim-required check.
   its existing local pivotal proposition. Producer-supplied induced pivotal
   data is outside the schema. Semion fixes the pivotal-indicator sign,
   pointed Z3 fixes non-ribbon retention, and Rep(A4) exercises
-  `N^{3,3}_3=2`. This still mints no balanced, ribbon, or induced-pivotal
-  semantic subject and computes no all-child completeness. Next build the
-  scalar braided-parent-stabilizer/fusion-parent-stabilizer subject and
-  lineage join; compatible unitarity and global Smith completeness remain
-  separate lanes. See
-  `docs/reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md`.
+  `N^{3,3}_3=2`. That local slice itself mints no semantic subject. A separate
+  scalar successor now computes the complete braided- and fusion-parent
+  stabilizers for one nominated child, mints the balanced and induced-pivotal
+  child identities and their exact Drinfeld lineage, and emits spherical and
+  ribbon-v2 wrappers only for the same proved ribbon/spherical child. Local
+  ribbon and non-ribbon Z3 rows reproduce the byte-identical identities in the
+  persisted global bundle. The strict V4 control gives fusion/braided
+  stabilizer orders `6/2` and balanced/pivotal orbit sizes `2/3`, so all of
+  `Aut(N)` cannot silently replace the braided stabilizer. This computes no
+  all-child completeness. Only the scalar subject role is registered; the
+  claim runtime's different-signature additional-artifact relation validator
+  remains fail-closed. Compatible unitarity and global Smith completeness are
+  separate lanes. See the
+  `docs/reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md`
+  and
+  `docs/reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md`
+  reports.
 - Sub-8GB-class machines: read the machine envelope before calibrating
   watchdogs; OS memory-pressure kills are silent (no jetsam report on some
   paths) and take whole process groups.

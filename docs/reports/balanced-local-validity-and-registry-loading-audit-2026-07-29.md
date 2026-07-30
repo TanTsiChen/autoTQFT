@@ -165,19 +165,23 @@ non-spherical retention, the exact `V4` parent-stabilizer partitions, and every
 no-global-claim boundary. The measurements are observations only; none is a
 timeout, acceptance threshold, or scientific scope limit.
 
-## Remaining ordered work
+## Subsequent status and remaining ordered work
 
-The next refinement increment is the multiplicity-free scalar semantic
-successor. It must identify one proved-valid balanced child under the exact
-braided-parent stabilizer, resolve the verifier-derived pivotal presentation
-through the exact fusion-parent stabilizer, bind the common parent joins and
-lineage edge, and mint a ribbon wrapper only when the same balanced child and
-induced spherical child satisfy the accepted v2 ribbon key.
+Later on 2026-07-29, the separate multiplicity-free scalar semantic successor
+identified one proved-valid balanced child under the exact braided-parent
+stabilizer, resolved its verifier-derived pivotal presentation through the
+fusion-parent stabilizer, bound both parents and the lineage edge, and minted
+the accepted v2 ribbon wrapper only for the same balanced and induced
+spherical endpoints. That later result does not retroactively give this local
+validity proposition semantic or completeness authority; its boundary and
+controls are recorded in the
+[balanced scalar subject audit](balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
 
-After that, compatible unitarity remains a separate child-specific vertical
-slice. The global Smith enumeration and exhaustive child quotient remain the
-separate completeness lane, and general matrix equivalence remains open. None
-of those later obligations may be inferred from this local result.
+Compatible unitarity remains a separate child-specific vertical slice. The
+claim-runtime additional-artifact connection validator, global Smith
+enumeration and exhaustive child quotient remain separate lanes, and general
+matrix equivalence remains open. None of those obligations may be inferred
+from either single-child result.
 
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 <!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->

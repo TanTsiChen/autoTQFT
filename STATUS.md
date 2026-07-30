@@ -31,6 +31,23 @@
 > once by complete canonical document bytes plus fixed schema/version/digest;
 > this does not cache or bypass any mathematical proposition replay.
 
+> **Scalar balanced-child/lineage checkpoint (2026-07-29):** a separate
+> proposal-only successor now identifies one proved-valid complete
+> multiplicity-free balanced presentation under the exact stabilizer of its
+> braided parent, identifies its verifier-derived pivotal child under the
+> exact fusion-parent stabilizer, and binds the exact Drinfeld lineage.
+> Spherical and ribbon-v2 wrappers are minted only for the same child when
+> ribbon duality and induced sphericality agree. Local ribbon and non-ribbon
+> `Z3` inputs reproduce the byte-identical identities in the persisted global
+> refinement bundle; a `V4` control distinguishes six fusion stabilizers from
+> two braided stabilizers and balanced/pivotal orbit sizes two/three. The
+> registered component closes only the scalar balanced subject role. The
+> differently shaped claim-runtime additional-artifact relation validator,
+> global child enumeration and quotient, independent mathematical replay,
+> matrix equivalence, compatible unitarity, release, admission, and product
+> authority remain open. See the
+> [focused audit](docs/reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
+
 > **Atlas artifact-policy and assurance checkpoint (2026-07-29):** accepted
 > ADR 0032 and subject/artifact proposal registry v10 separate semantic role
 > coverage from artifact-instance

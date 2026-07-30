@@ -204,8 +204,18 @@ control has six fusion actions, two braided actions, three balanced orbits,
 and two induced pivotal orbits. A proposal-only scalar bundle now supplies
 canonical parent-bound child identities, typed lineage and completeness
 identities, and fresh exact replay from an embedded scalar `spec@v3` parent.
-It is not a released profile or product authority, and the multiplicity-v2
-extension remains open.
+The separate single-child successor applies the same exact parent-stabilizer
+semantics to one proved balanced presentation without invoking the global
+Smith enumeration. It mints the balanced and induced-pivotal child identities,
+replays Drinfeld equivariance for every braided-parent stabilizer action, and
+reproduces the same lineage and wrapper identities as the full pointed-`Z3`
+bundle. The `V4` control fixes the distinction between the six-element fusion
+stabilizer, two-element braided stabilizer, size-two balanced orbit, and size-
+three induced-pivotal orbit. This is a local identity path, not a complete
+child-set proof. It is not a released profile or product authority, the claim-
+runtime additional-artifact connection validator is still open, and the
+multiplicity-v2 extension remains open. Detailed scope is recorded in the
+[balanced scalar subject audit](../reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
 
 These equations are again a complete Laurent-character system. The same
 relation/Smith/extraction/replay obligations apply. Balanced non-ribbon solutions remain

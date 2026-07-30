@@ -9,9 +9,10 @@ on 2026-07-29; proposal-only `N`, local-validity `F`, multiplicity-free
 scalar-`F` subject, local-validity `R`, multiplicity-free scalar joint-`F/R`
 subject, local-validity pivotal, multiplicity-free scalar pivotal-subject, and
 local-validity balanced/Drinfeld-lineage slices now supply implementation
-evidence; balanced semantic identity, compatible unitarity, global
-refinement enumeration and quotient, general matrix equivalence, independent
-release replay, and immutable rule release remain open
+evidence; the nominated multiplicity-free scalar balanced-child identity and
+lineage successor also supplies proposal evidence. Compatible unitarity,
+global refinement enumeration and quotient, general matrix equivalence,
+independent release replay, and immutable rule release remain open
 **Authority:** audit and rule-candidate evidence only; no schema, validator,
 identity, claim, migration, writer, or product authority
 
@@ -359,3 +360,32 @@ quotient completeness, general matrix equivalence, compatible unitarity,
 release, admission, or product claim. The exact scope and controls are
 recorded in the
 [balanced local-validity audit](balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
+
+### Evidence status after the scalar balanced-child successor
+
+The scalar successor now closes the exact semantic identity of one nominated
+proved-valid multiplicity-free balanced child. It exhausts the complete
+fusion- and braided-parent stabilizers, identifies the balanced child under
+the latter and the verifier-derived pivotal child under the former, and
+replays the Drinfeld action square for every braided-parent action. Applicable
+spherical and ribbon-v2 wrappers are bound only to those exact endpoints.
+
+This was differentially checked against the persisted all-child pointed-`Z3`
+bundle: ribbon and non-ribbon local inputs reproduce byte-identical child and
+lineage identities, with wrappers present exactly in the ribbon case. The
+strict `V4` control separates six fusion stabilizers from two braided
+stabilizers and a size-two balanced orbit from a size-three pivotal orbit.
+These controls protect equivalence accuracy without converting the local path
+into an all-child completeness claim.
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+<!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
+
+The component overlay registers only the scope-limited balanced subject role.
+An internal proposition-to-lineage bundle is not the claim runtime's
+additional-artifact endpoint-connection verdict; that differently shaped role
+remains fail-closed. Independent mathematical replay, global refinement
+enumeration and quotient, general matrix equivalence, compatible unitarity,
+release, admission, writer, and product authority also remain open. The exact
+boundary is recorded in the
+[balanced scalar subject and lineage audit](balanced-scalar-subject-and-lineage-audit-2026-07-29.md).

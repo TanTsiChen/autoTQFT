@@ -26,7 +26,7 @@ AUTHORITY = "component_resolution_only_no_verdict_no_writer"
 SUITE = BASE.SUITE
 BASE_SEMANTIC_SHA256 = BASE.REGISTRY_SEMANTIC_SHA256
 REGISTRY_SEMANTIC_SHA256 = (
-    "52b30a1f0090b3ea8e80669311269bd60b4a8b716ac67a3e6e5447e2acab4063")
+    "6851fe30bbd37d8ffc81c2785fc7b8fbdce6fc90a304a68ba631e9faa1769eb1")
 COMPONENT_DOMAIN = "autotqft.validator-component@atlas-f-slice-candidate-v3"
 COMPONENT_NAMESPACE = "VC"
 

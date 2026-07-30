@@ -68,7 +68,7 @@ component-registry semantic SHA-256 values are respectively
 `e80a1cf91690db5133a8d217785c3a26425db0e8d3844c7951bed0107430b93d`,
 `ebe5c4a776baaf8e03a4a5bbf8ec714e0ba9721deedbcf40f0fe6c3ad281ecd3`,
 and
-`1254c7a02c9a4986d612a01fdb964a159e7f672c5b7e3ba9837af83cb6f104f5`.
+`58654006578d01948af03e8bdadb5cda94ade14150b37ed0d7bb56ec961c3477`.
 The last item remains open. The existing matrix primitive and its `Rep(A4)`
 controls are retained, but matrix child identity remains blocked by general
 matrix equivalence. The scalar candidate refuses rather than projects a
@@ -189,6 +189,13 @@ The timing decomposition matters scientifically: most proposition latency in
 this control is the exact balanced subject/equivalence chain, not the Gram
 isometry equations. No time or memory observation changed a verdict or reduced
 the tested coordinate universe.
+
+The 2026-07-30 milestone pre-push audit detected that the nonreal-dimension
+correction in `Verify.jl` also changed the recursive source closure bound by
+component candidates v3--v10. The complete v3--v11 successor chain was
+regenerated in predecessor order and every candidate now equals its committed
+`expected_document()` under the fixed semantic digest. No component scope,
+proposition, verdict, or authority changed.
 
 ## Remaining work after this slice
 

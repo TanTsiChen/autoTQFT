@@ -491,7 +491,7 @@ The F identity overlay has semantic SHA-256
 The F subject/artifact overlay has semantic SHA-256
 `d805dcb7f107fd634a297ceb697e1c9a7a0732291189d61a0c1c0df1ed42febd`.
 The F-scoped component overlay has semantic SHA-256
-`52b30a1f0090b3ea8e80669311269bd60b4a8b716ac67a3e6e5447e2acab4063`.
+`6851fe30bbd37d8ffc81c2785fc7b8fbdce6fc90a304a68ba631e9faa1769eb1`.
 
 The logical universe is reconstructed from the exact logical `N` parent. It
 binds every nonzero fusion space with the ordered basis `1..N_ab^c`, every
@@ -533,7 +533,7 @@ identity profile; it does not create a second category-identity domain. The
 subject/artifact successor has semantic SHA-256
 `951cd53ccfad2b908bbdb82a107cc3989d7e6066c83abc4824bacd5131690284`.
 The scalar-subject component overlay has semantic SHA-256
-`60f944b588af3e49c57eae4643018330a0167fd6acb2b9467647e0eb58b1ad49`.
+`ac2134b5010aa7c458d48ec3dd055e358e48283c953328f1dc238a4e28390d42`.
 
 The resolver accepts only a complete multiplicity-free logical `F`
 presentation whose exact parent-bound proposition replays to `PROVED_VALID`.
@@ -596,7 +596,7 @@ SHA-256 values are respectively
 `4ff1922fbbe6864f485379133f5dbf398f4419facae2a03a162cdb077f84a760`,
 `7d5daea22d5d353f5dfbf5ed9fc7c00de8c171c65459da8c627f298158663880`,
 and
-`6dbf470ecf80d94b71381bca19d79a1c8f533a40feaa1f2b35509273feb56d23`.
+`62ad20be022847258ad3187e8015a5c2d8fb618fc6724912815b74880257ba87`.
 
 The logical presentation binds the exact F identity, every ordered fusion-
 space basis, every source and target block dimension, and every admissible R
@@ -635,7 +635,7 @@ equivalence@v1-joint-fr-gauge@2` domain rather than inventing a second braided
 identity. The subject/artifact successor has semantic SHA-256
 `25c210263a5b0e8ce10b0fed99b0ca963153046a369792309d41681fc5495a0b`;
 the content-bound component overlay has semantic SHA-256
-`fe8597bcefb936138b22fe20bd8ff11beb63cd9ab444cfc94937f677847d6e9b`.
+`70f0d6b6774575c3123cdb4cbff9be933b06ffbd42fef854f725a8f1474e2879`.
 
 For a fixed complete scalar coordinate universe and fixed zero support, place
 the nonzero `F` and `R` coordinates in a vector `x` and write the normalized
@@ -713,7 +713,7 @@ are, respectively, `5dac05d938fa879cd57294576251874e20ddb6ae2946068a50dc5a9decec
 for the identity overlay,
 `76263886513edd4edf4761466813c13a30fb73a57a86cff4f1bdb365750d2e57`
 for the subject/artifact overlay, and
-`9b5d8f0b474ed09c93be0d0e97c6cdeb928f911da562e4397a298d5287a28070`
+`de17c3204bd0c050535a1c1cd15de167be8cca5313f53f05f915c6a1c53a9fb7`
 for the content-bound validator-component overlay.
 
 The only accepted physical encoding is currently a dense exact value for
@@ -754,7 +754,7 @@ same exact scalar-gauge orbit. Its canonicalization is the already registered
 second nearly synonymous identity rule. The subject/artifact successor digest
 is `53083d470bb4753b4c9f8520066c03335f6f7c15bd608bdc2aafaf937c0cff46`,
 and the content-bound component digest is
-`9020450b7ec73df6b2dbb3eea6c7fd2a27bbfe60590bf24c719c681138de0b43`.
+`4489f61dcedc64786027d4fe290fb1db35b6a6df35f62c35df89c0c672f694de`.
 
 The scientific controls traverse the real `N -> F -> pivotal validity ->
 child identity` chain. Rank one proves that an empty independent F-coordinate
@@ -803,7 +803,7 @@ content-bound component registry semantic SHA-256 values are respectively
 `fbef1f5814e59c703eb3c93f791092eb179c80b72f34e1c704a62be049e15fa6`,
 `80c347d0cd9a8165ec2faeeb894a19a4ae1f0985bcce931c4c1bea476be91df9`,
 and
-`4ea693ffa8839c858c8bf0d88a413cef891597546097dd0f19e051967e144ecb`.
+`deaa276822ca1119e8fbe3a98463ed0846e9705a557125fb0f9c50fa8b1b3822`.
 
 The proposition requires the exact bound `R` proposition to replay positive,
 checks the complete double-braiding equation on every matrix block, and
@@ -849,7 +849,7 @@ trivially on these simple-object coordinates.
 The subject/artifact successor semantic SHA-256 is
 `30ba59c8e2ad44a1d0c94fecc07c9303a72a440cadfea81dd8eb7b2bc4ffb349`.
 The content-bound component successor semantic SHA-256 is
-`f8d32101c509b6522b5c6408a2e47088052da6bc6235ead7585bba5c67268d4b`.
+`01a7697b68265540b1ab564d34c91cc3108226f15c685d8c7d3fb262d4659237`.
 The latter registers only the scope-limited balanced
 `subject_and_parent_validator`. It deliberately leaves the claim runtime's
 different-signature `additional_artifact_relation_validator` open; an internal
@@ -892,7 +892,7 @@ SHA-256 values are respectively
 `e80a1cf91690db5133a8d217785c3a26425db0e8d3844c7951bed0107430b93d`,
 `ebe5c4a776baaf8e03a4a5bbf8ec714e0ba9721deedbcf40f0fe6c3ad281ecd3`,
 and
-`1254c7a02c9a4986d612a01fdb964a159e7f672c5b7e3ba9837af83cb6f104f5`.
+`58654006578d01948af03e8bdadb5cda94ade14150b37ed0d7bb56ec961c3477`.
 The component overlay registers only scalar parser, primary-artifact,
 proposition, and subject roles. It deliberately does not register the claim
 runtime's differently shaped additional-artifact relation validator.
@@ -922,6 +922,14 @@ removed. Each successor still binds the complete canonical predecessor bytes,
 accepted semantic digest, schema, and version; every scientific proposition
 still performs its full registered replay. The remint changes no scientific
 profile, identity, verdict, or authority.
+
+The v3--v11 component chain was reminted again on 2026-07-30 after the
+pre-push closure check correctly detected that the later exact-nonreal ribbon
+dimension correction in `Verify.jl` changed a dependency shared by the earlier
+F-through-balanced components. Every version was regenerated in predecessor
+order from its committed `expected_document()` and reloaded against its new
+fixed digest. This changes dependency certificates only; component scopes,
+scientific propositions, verdict semantics, and authority remain unchanged.
 
 ## Rejected alternatives
 

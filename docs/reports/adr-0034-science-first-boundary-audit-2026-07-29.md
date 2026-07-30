@@ -292,3 +292,34 @@ cross-language registry release replay, refinement, global
 equivalence/completeness, runtime attestation, real legacy disposition, human
 release, admission, and product evidence remain open. All affected suite roles
 therefore remain globally open.
+
+### Evidence status after the pivotal single-child successor
+
+The pivotal primary slice now has a distinct scope-limited semantic successor.
+It accepts only a complete proved-valid multiplicity-free pivotal proposition,
+reconstructs and rechecks the exact F parent and local pivotal child, and mints
+the existing child profile from the complete coordinate orbit under the exact
+F-parent-signature minimizers. It neither invokes nor weakens the stronger
+Smith-enumerated global refinement bundle.
+
+Rank-one, `Z2`, non-real `Z3`, and matrix `Rep(A4)` controls close the empty-
+universe, distinct-child, nonspherical-retention, parent-stabilizer action, and
+matrix fail-closure boundaries. The decisive nontrivial `V4` cocycle control
+has based-ring automorphism order six but yields four input characters in
+three semantic classes with sizes `[1,1,2]`; the `[1,3]` partition from using
+all of `Aut(N)` is therefore mechanically excluded. Registry, parent,
+coordinate-universe, child-orbit, global-claim, scope, and release mutations
+also fail closed.
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+
+This evidence closes only the identity of a nominated scalar child. The
+Python side independently rebinds the exact envelope but does not supply a
+second mathematical derivation of the stabilizer computation. Independent
+mathematical replay, complete child enumeration and quotient, general matrix
+equivalence, later refinement profiles, immutable release, admission, writer,
+and product authority remain open. The integration run also confirms that
+scientific development continuously exercises the whole vertical chain:
+contract loading, repeated parent replay, local verification, and equivalence
+must be timed separately. Resource measurements are diagnostic only and
+cannot waive or truncate any proposition.

@@ -228,16 +228,26 @@ def resolve_profile(
         registry, *, object_kind, identity_profile, equivalence_ruleset,
         canonicalizer=CI.CANONICALIZER,
         expected_registry_semantic_sha256=None):
-    validate_registry(registry)
     digest = hashlib.sha256(CI.canonical_bytes(registry)).hexdigest()
-    if (
-            expected_registry_semantic_sha256 is not None and
-            digest != expected_registry_semantic_sha256):
+    if expected_registry_semantic_sha256 is None:
+        validate_registry(registry)
+    elif expected_registry_semantic_sha256 != PROPOSAL_REGISTRY_SEMANTIC_SHA256:
+        raise ValueError(
+            "pivotal profile resolution requires the fixed registry digest")
+    elif digest != expected_registry_semantic_sha256:
         raise ValueError(
             "in-memory pivotal artifact identity registry digest changed")
+    # Equality with the fixed semantic SHA identifies the exact document that
+    # load_registry already validated.  Replaying its predecessor chain once
+    # per requested profile would prove the same proposition repeatedly.
     key = ROOT.profile_key(
         object_kind, identity_profile, equivalence_ruleset, canonicalizer)
-    matches = [row for row in effective_entries(registry)
+    rows = (
+        _effective_entries_without_validation(registry)
+        if expected_registry_semantic_sha256 ==
+            PROPOSAL_REGISTRY_SEMANTIC_SHA256
+        else effective_entries(registry))
+    matches = [row for row in rows
                if _profile_sort_key(row) == key]
     if len(matches) != 1:
         raise ValueError(

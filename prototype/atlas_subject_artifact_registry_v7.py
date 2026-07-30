@@ -147,9 +147,20 @@ def _base_binding():
     }
 
 
-def _identity_binding():
-    document, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=IDENTITY_SEMANTIC_SHA256)
+def _identity_document(validated_document=None):
+    if validated_document is None:
+        document, _raw = IDENTITIES.load_registry(
+            expected_semantic_sha256=IDENTITY_SEMANTIC_SHA256)
+        return document
+    digest = hashlib.sha256(
+        CI.canonical_bytes(validated_document)).hexdigest()
+    if digest != IDENTITY_SEMANTIC_SHA256:
+        raise ValueError("validated pivotal identity registry digest changed")
+    return validated_document
+
+
+def _identity_binding(validated_document=None):
+    document = _identity_document(validated_document)
     return {
         "schema": document["schema"],
         "registry_version": document["registry_version"],
@@ -157,7 +168,7 @@ def _identity_binding():
     }
 
 
-def expected_document():
+def expected_document(*, identity_document=None):
     return {
         "schema": SCHEMA,
         "registry_version": REGISTRY_VERSION,
@@ -165,7 +176,7 @@ def expected_document():
         "authority": AUTHORITY,
         "product_authority": False,
         "base_registry": _base_binding(),
-        "identity_domain_registry": _identity_binding(),
+        "identity_domain_registry": _identity_binding(identity_document),
         "additional_replacement_bindings": [_copy_exact(_BINDING)],
         "open_requirements": list(_OPEN_REQUIREMENTS),
     }
@@ -177,19 +188,19 @@ def _profile_key(profile):
         profile["equivalence_ruleset"])
 
 
-def validate_registry(document, *, require_released=False):
+def validate_registry(
+        document, *, require_released=False, identity_document=None):
     schema = _load_schema()
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(document, schema)
     if require_released:
         raise ValueError(
             "pivotal subject/artifact successor has no released authority")
-    if document != expected_document():
+    if document != expected_document(identity_document=identity_document):
         raise ValueError(
             "pivotal subject/artifact successor differs from fixed semantics")
 
-    identities, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=IDENTITY_SEMANTIC_SHA256)
+    identities = _identity_document(identity_document)
     effective = {
         (row["object_kind"], row["identity_profile"],
          row["equivalence_ruleset"])
@@ -233,14 +244,16 @@ def validate_registry(document, *, require_released=False):
 
 def load_registry(
         path=DEFAULT_REGISTRY, *, expected_semantic_sha256=None,
-        require_released=False):
+        require_released=False, identity_document=None):
     raw = open(path, "rb").read()
     try:
         document = CI.loads_exact_json(raw.decode("utf-8"))
     except UnicodeDecodeError as exc:
         raise ValueError(
             "pivotal subject/artifact successor is not UTF-8") from exc
-    validate_registry(document, require_released=require_released)
+    validate_registry(
+        document, require_released=require_released,
+        identity_document=identity_document)
     digest = hashlib.sha256(CI.canonical_bytes(document)).hexdigest()
     if expected_semantic_sha256 is not None and digest != expected_semantic_sha256:
         raise ValueError(

@@ -328,11 +328,16 @@ separates dense exact pivotal bytes, the complete `F`-parent-bound pivotal
 presentation, and one child's local pivotal-validity proposition with a
 separate spherical classification. It replays every matrix pivotal-operator
 block and retains a valid non-spherical `Z3` child; `Z2` and genuine
-multiplicity `Rep(A4)` controls also pass. It intentionally supplies neither a
-semantic child identity nor all-child enumeration: parent-stabilizer
-equivalence, an independent mathematical replay, global refinement
-completeness, balanced/ribbon/compatible-unitarity slices, and release remain
-open.
+multiplicity `Rep(A4)` controls also pass. The local slice itself supplies no
+semantic child identity or enumeration. A separate scope-limited successor
+now identifies one proved-valid multiplicity-free scalar pivotal child under
+the exact stabilizer of its complete F parent. Rank-one, `Z2`, non-real `Z3`,
+and matrix-fail-closure controls pass; the nontrivial `V4` cocycle gives the
+required `[1,1,2]` child partition with six ring automorphisms and thereby
+rejects an `Aut(N)` over-quotient. This is not all-child enumeration or
+quotient completeness. Independent mathematical replay, global refinement
+completeness, general matrix equivalence,
+balanced/ribbon/compatible-unitarity slices, and release remain open.
 Released content-bound
 primary-artifact, assurance, locator/parser/replayer, proposition, admission,
 state, availability, policy-coverage, expected-run, conflict, assembly, and
@@ -836,7 +841,7 @@ universal prerequisite or to make the later component disappear.
 | `T-46` | Discovery + Census | Rank-8/9 subtrees may propose candidates immediately with explicit incomplete coverage. Clean ranks-1--7 replay and a complete rank-8/9 cover are required only for the corresponding census claim. |
 | `T-BRAID-COMP` | Claim-required + Census + Genesis | Exact R local validity and the proposal-only semantic orbit identity of one proved-valid multiplicity-free scalar `(F,R)` presentation are implemented as distinct slices. The latter does not enumerate all braidings or partition an exhaustive solution family. A braided existence claim needs those local hexagons and its applicable structural identity; novelty additionally needs exact inequivalence against every close match. Global terminal-pair accounting, exhaustive joint quotient replay, and corrected R-spine remint remain census/genesis work. |
 | `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
-| `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. The proposal-only dense pivotal physical/logical artifact and one-child local pivotal/spherical proposition are implemented for complete scalar and matrix inputs. They mint no semantic child identity and make no enumeration claim. Exact parent-stabilizer equivalence, a genuinely independent mathematical replay, balanced/ribbon/compatible-unitarity vertical slices, exhaustive refinement-child enumeration, and released product profiles remain open at their applicable gates. |
+| `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. The proposal-only dense pivotal physical/logical artifact and one-child local pivotal/spherical proposition are implemented for complete scalar and matrix inputs. A separate candidate identifies one proved-valid multiplicity-free scalar pivotal child under its exact F-parent stabilizer; it makes no all-child enumeration or quotient-completeness claim and fails closed on genuine multiplicity. A genuinely independent mathematical replay, general matrix equivalence, balanced/ribbon/compatible-unitarity vertical slices, exhaustive refinement-child enumeration and quotient, and released product profiles remain open at their applicable gates. |
 | `T-EXT-OBJECT` | Genesis | Historical task name retained. It now owns two noninterchangeable annex surfaces under ADR 0031: native-profile reproduction for every source record and exact category mappings/cross-source joins only wherever the stronger identity proposition is proved. It must not infer a universal object-union cardinality or weaken the exactly-once product spine. `T-DISC-REFS` owns the narrower source-local inventories and mapping/exclusion proofs needed for one candidate; its artifacts should be reused here without making global exact mapping a discovery prerequisite beyond the candidate's novelty claim. |
 | `T-51` | Claim-required + Census | Required only for a selected non-spherical pivotal claim or evidence path; closing all six historical terminal rows belongs to catalogue census. |
 | `AUD-13` | Claim-required + Genesis | If a novelty comparison must disposition the conflicted source record, use the exact repaired/source-local path and v2 dossier rules. Full corpus disposition remains external-validation work. |

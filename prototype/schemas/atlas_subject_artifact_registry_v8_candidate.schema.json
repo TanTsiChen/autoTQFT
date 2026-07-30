@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-subject-artifact-registry-v8-candidate@v1",
+  "title": "Proposal-only scalar-pivotal semantic-subject successor",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "base_registry", "identity_domain_registry",
+    "replacement_bindings", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "atlas-subject-artifact-successor-registry@v8-candidate"
+    },
+    "registry_version": {
+      "const": "autotqft-atlas-subject-artifacts@proposal-17-candidate-7-pivotal-scalar-subject"
+    },
+    "activation": {"const": "proposal-only"},
+    "authority": {
+      "const": "subject_artifact_contract_only_no_verdict_no_writer"
+    },
+    "product_authority": {"const": false},
+    "base_registry": {"type": "object"},
+    "identity_domain_registry": {"type": "object"},
+    "replacement_bindings": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"type": "object"}
+    },
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

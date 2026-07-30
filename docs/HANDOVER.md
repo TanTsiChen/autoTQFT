@@ -711,6 +711,14 @@ than deleting the stronger capability or bypassing a claim-required check.
   justified exceptions. This numeric reference does not apply to numerical
   realization work such as exact diagonalization or tensor networks; those
   stations declare dimension- and backend-specific resource profiles.
+- Scientific feature development is itself a continuing test of the affected
+  end-to-end proposer/solver/verifier/identity chain. Report contract loading,
+  local mathematics, equivalence, and adversarial-gate timings separately so
+  startup repetition is not misdiagnosed as solver complexity. Reuse within a
+  process is admissible only after a complete validation and only for exactly
+  identical content digests; it may skip duplicate execution, never a proof
+  obligation. Timing and memory observations remain diagnostics, not verdict
+  thresholds.
 - Treat every degree, exponent, generator, chart, branch, time, memory or
   candidate bound as a typed proof boundary. A proposer hit may yield a replayed
   certificate; a miss or resource stop never supports `EMPTY`, `NONE`,

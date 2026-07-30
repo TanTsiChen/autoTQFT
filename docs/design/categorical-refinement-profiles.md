@@ -418,9 +418,15 @@ exact pivotal presentation, binds it to one complete exact `F` proposition,
 reconstructs every scalar or matrix pivotal-operator block, and reports local
 pivotal validity separately from sphericality. It retains non-spherical
 children and does not use the stronger enumeration bundle merely to validate
-one nominated child. This slice has only the ordinary mathematical checker:
-independent mathematical replay, scalar parent-stabilizer identity, general
-matrix equivalence, all-child completeness, and release authority remain open.
+one nominated child. A successor component now gives one such proved-valid
+multiplicity-free scalar child its existing
+`pivotal-refinement-child-key@v1` identity under the exact F-parent
+stabilizer. The nontrivial `V4` cocycle control has six ring automorphisms but
+produces child classes of sizes `[1,1,2]`, mechanically preventing replacement
+of the parent stabilizer by all of `Aut(N)`. This single-child component does
+not solve or enumerate the complete character system. Independent
+mathematical replay, general matrix equivalence, all-child completeness and
+quotient evidence, and release authority remain open.
 
 ## Accepted rule-evolution decision
 

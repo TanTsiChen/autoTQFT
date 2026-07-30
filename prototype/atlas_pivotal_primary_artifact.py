@@ -72,8 +72,13 @@ _IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
     expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
 _ARTIFACT_REGISTRY, _ARTIFACT_RAW = ARTIFACT_CONTRACT.load_registry(
     expected_semantic_sha256=
-        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_PIVOTAL_BINDING = ARTIFACT_CONTRACT.pivotal_binding(_ARTIFACT_REGISTRY)
+        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256,
+    identity_document=_IDENTITY_REGISTRY)
+# load_registry has already checked the complete immutable v7 document and
+# predecessor chain.  Re-entering pivotal_binding(document) would perform the
+# identical validation a second time before every verifier process import.
+_PIVOTAL_BINDING = CI.loads_exact_json(CI.canonical_json(
+    _ARTIFACT_REGISTRY["additional_replacement_bindings"][0]))
 if (
         _PIVOTAL_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
         _PIVOTAL_BINDING["logical_presentation_identity_profile"] !=

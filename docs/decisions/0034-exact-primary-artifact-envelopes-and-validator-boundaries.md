@@ -4,10 +4,11 @@
 after science-first boundary audit; proposal-only `N`, local-validity `F`,
 multiplicity-free scalar-`F` semantic-subject, local-validity `R`, and
 multiplicity-free scalar joint-`F/R` single-presentation semantic-subject
-vertical slices, plus the local-validity pivotal slice, implemented; pivotal
-parent-stabilizer equivalence, global child/braiding enumeration and quotient,
-general matrix equivalence, remaining profiles, independent mathematical
-release replay, immutable rule release, and product activation deferred
+vertical slices, plus the local-validity pivotal and multiplicity-free scalar
+pivotal single-child semantic-subject slices, implemented; global
+child/braiding enumeration and quotient, general matrix equivalence, remaining
+profiles, independent mathematical release replay, immutable rule release, and
+product activation deferred
 
 **Builds on:**
 [ADR 0020](0020-exact-algebraic-root-identity.md),
@@ -709,7 +710,7 @@ are, respectively, `5dac05d938fa879cd57294576251874e20ddb6ae2946068a50dc5a9decec
 for the identity overlay,
 `76263886513edd4edf4761466813c13a30fb73a57a86cff4f1bdb365750d2e57`
 for the subject/artifact overlay, and
-`54f8131389d448f9751bc9c0e8e337bd86a9cf8462eae3c26e23c8b293e2604b`
+`0e173a4d53537981d685228edada28df816672600925f0ad0671445e0e12f051`
 for the content-bound validator-component overlay.
 
 The only accepted physical encoding is currently a dense exact value for
@@ -729,15 +730,52 @@ noncanonical-byte, registry, proposition, and identity mutations fail closed.
 
 This is one ordinary mathematical implementation of the local theorem and
 does not yet have a mathematically independent replay. That independent
-derivation is an explicit release blocker. The slice deliberately mints no
-semantic pivotal-child identity: scalar child equivalence still requires the
-exact `F`-parent stabilizer, while genuine-multiplicity equivalence remains an
-open general-matrix problem. It also makes no all-child enumeration,
+derivation is an explicit release blocker. The local-validity slice itself
+deliberately mints no semantic pivotal-child identity; its scalar successor is
+described next. Genuine-multiplicity equivalence remains an open
+general-matrix problem. Neither slice makes an all-child enumeration,
 child-set completeness, quotient completeness, balanced, ribbon, compatible
 unitarity, census, admission, writer, release, or product claim. The existing
 stronger Smith-enumeration and refinement-bundle mechanisms are retained for
-the separate global completeness lane; local validation of a nominated child
-does not invoke them.
+the separate global completeness lane; local validation or identity of a
+nominated child does not invoke them.
+
+### Proposal-only scalar pivotal-child identity evidence, 2026-07-29
+
+The scope-limited scalar successor consumes only a proved-valid complete
+multiplicity-free pivotal proposition. It reconstructs the complete scalar F
+parent, reruns exact local pivotal validity, and identifies the child under
+every based-ring relabelling that returns that complete F table to the same
+exact scalar-gauge orbit. Its canonicalization is the already registered
+`canonical-parent-signature-minimizer-orbit@v1`; it does not introduce a
+second nearly synonymous identity rule. The subject/artifact successor digest
+is `53083d470bb4753b4c9f8520066c03335f6f7c15bd608bdc2aafaf937c0cff46`,
+and the content-bound component digest is
+`f608a336225bb91c0d58628887211b00214152ac91554d0a340e448313026e2e`.
+
+The scientific controls traverse the real `N -> F -> pivotal validity ->
+child identity` chain. Rank one proves that an empty independent F-coordinate
+space is complete rather than missing. The two `Z2` pivotal structures remain
+distinct children of one parent. The two non-real `Z3` characters remain
+valid nonspherical children and are identified by inversion in the exact
+trivial-F parent stabilizer. Most importantly, a pulled-back nontrivial `V4`
+cocycle has based-ring automorphism order six but partitions its four pivotal
+characters as `[1,1,2]`; quotienting by all of `Aut(N)` would instead produce
+the incorrect `[1,3]`. A complete matrix-valid `Rep(A4)` proposition fails
+closed at unresolved matrix equivalence. Reminted parent, child, coordinate-
+universe, orbit-size, global-claim, registry, scope, and release mutations are
+rejected.
+<!-- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 -->
+<!-- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 -->
+
+This closes the semantic identity of one nominated scalar pivotal child, not
+the set of all children. The Julia identity primitive computes the parent
+stabilizer; Python independently rebinds the exact parent, profile, coordinate
+universe, and receipt envelope, but does not independently derive the
+stabilizer mathematics. Independent mathematical replay, global Smith
+enumeration and quotient completeness, genuine-multiplicity equivalence,
+balanced/ribbon/compatible-unitarity successors, release, admission, writer,
+and product authority therefore remain open.
 
 ## Rejected alternatives
 

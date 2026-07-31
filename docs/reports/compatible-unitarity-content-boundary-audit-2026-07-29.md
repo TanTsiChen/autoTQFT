@@ -68,7 +68,7 @@ component-registry semantic SHA-256 values are respectively
 `e80a1cf91690db5133a8d217785c3a26425db0e8d3844c7951bed0107430b93d`,
 `ebe5c4a776baaf8e03a4a5bbf8ec714e0ba9721deedbcf40f0fe6c3ad281ecd3`,
 and
-`58654006578d01948af03e8bdadb5cda94ade14150b37ed0d7bb56ec961c3477`.
+`5903b3041afc8add5d11a4dc3bb35b8b651ea2af008e9a10ab1809a3c24969a4`.
 The last item remains open. The existing matrix primitive and its `Rep(A4)`
 controls are retained, but matrix child identity remains blocked by general
 matrix equivalence. The scalar candidate refuses rather than projects a
@@ -196,6 +196,15 @@ component candidates v3--v10. The complete v3--v11 successor chain was
 regenerated in predecessor order and every candidate now equals its committed
 `expected_document()` under the fixed semantic digest. No component scope,
 proposition, verdict, or authority changed.
+
+The later strict-braided milestone changed the content-bound `db_schema.py`
+and `Verify.jl` bytes while preserving the registered component roles and
+contracts. The native pre-push gate detected the resulting closure drift. The
+complete v3--v11 chain was again regenerated in predecessor order, and a fresh
+process proved exact equality between every committed candidate and its
+`expected_document()` under the new semantic digest. This remint changes only
+the dependency-bound component identities; it edits no registered scope,
+scientific proposition, verdict rule, or authority.
 
 ## Remaining work after this slice
 

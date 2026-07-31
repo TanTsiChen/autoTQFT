@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/dmrg/schemas/dmrg-modular-s-result-v1.schema.json",
+  "title": "DMRG Modular-S Result Sidecar v1",
+  "description": "Extension of dmrg-result-v1 for a validated Modular-S post-processing result.",
+  "allOf": [
+    {
+      "$ref": "dmrg-result-v1.schema.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "modular_s_analysis"
+      ]
+    }
+  ],
+  "$defs": {
+    "modularSAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_schema_version",
+        "source_run_id",
+        "input",
+        "generated_source_path",
+        "cuts",
+        "optimizer",
+        "overlap_phase_vectors",
+        "linear_algebra_diagnostics",
+        "s_real",
+        "s_imag",
+        "hdf5_datasets",
+        "timing",
+        "terminal_state",
+        "validation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "dmrg-modular-s-result-v1"
+        },
+        "source_schema_version": {
+          "const": "dmrg-result-v1"
+        },
+        "source_run_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ground_state_hdf5_positions",
+            "physical_energies"
+          ],
+          "properties": {
+            "ground_state_hdf5_positions": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "physical_energies": {
+              "$ref": "#/$defs/numberVector"
+            }
+          }
+        },
+        "generated_source_path": {
+          "type": "string",
+          "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9_-]*/dmrg/[A-Za-z0-9][A-Za-z0-9._-]*/generated/[A-Za-z0-9][A-Za-z0-9._-]*\\.jl$"
+        },
+        "cuts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/cut"
+          }
+        },
+        "optimizer": {
+          "$ref": "#/$defs/optimizer"
+        },
+        "overlap_phase_vectors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "R21",
+            "R23",
+            "R31"
+          ],
+          "properties": {
+            "R21": {
+              "$ref": "#/$defs/phaseConvention"
+            },
+            "R23": {
+              "$ref": "#/$defs/phaseConvention"
+            },
+            "R31": {
+              "$ref": "#/$defs/phaseConvention"
+            }
+          }
+        },
+        "linear_algebra_diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gram_matrix_dimension",
+            "gram_condition_number",
+            "cholesky_succeeded",
+            "orthonormality_error",
+            "modular_s_solve_method",
+            "r21_condition_number",
+            "linear_solve_residual",
+            "finite_values_passed"
+          ],
+          "properties": {
+            "gram_matrix_dimension": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "gram_condition_number": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "cholesky_succeeded": {
+              "const": true
+            },
+            "orthonormality_error": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "modular_s_solve_method": {
+              "const": "linear_solve"
+            },
+            "r21_condition_number": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "linear_solve_residual": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "finite_values_passed": {
+              "const": true
+            }
+          }
+        },
+        "s_real": {
+          "$ref": "#/$defs/numberMatrix"
+        },
+        "s_imag": {
+          "$ref": "#/$defs/numberMatrix"
+        },
+        "hdf5_datasets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "real",
+            "imaginary"
+          ],
+          "properties": {
+            "real": {
+              "const": "modular_s/S_real"
+            },
+            "imaginary": {
+              "const": "modular_s/S_imag"
+            }
+          }
+        },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "smoke_seconds",
+            "production_seconds",
+            "validation_seconds",
+            "total_seconds"
+          ],
+          "properties": {
+            "smoke_seconds": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "production_seconds": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "validation_seconds": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "total_seconds": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            }
+          }
+        },
+        "terminal_state": {
+          "const": "COMPLETED"
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base_schema_passed",
+            "extension_schema_passed",
+            "selected_positions_passed",
+            "input_mapping_passed",
+            "cut_geometry_passed",
+            "workflow_stage_order_passed",
+            "cholesky_passed",
+            "linear_solve_passed",
+            "optimizer_convergence_passed",
+            "matrix_shape_passed",
+            "finite_values_passed",
+            "hdf5_json_equality_passed",
+            "transaction_passed"
+          ],
+          "properties": {
+            "base_schema_passed": {
+              "const": true
+            },
+            "extension_schema_passed": {
+              "const": true
+            },
+            "selected_positions_passed": {
+              "const": true
+            },
+            "input_mapping_passed": {
+              "const": true
+            },
+            "cut_geometry_passed": {
+              "const": true
+            },
+            "workflow_stage_order_passed": {
+              "const": true
+            },
+            "cholesky_passed": {
+              "const": true
+            },
+            "linear_solve_passed": {
+              "const": true
+            },
+            "optimizer_convergence_passed": {
+              "const": true
+            },
+            "matrix_shape_passed": {
+              "const": true
+            },
+            "finite_values_passed": {
+              "const": true
+            },
+            "hdf5_json_equality_passed": {
+              "const": true
+            },
+            "transaction_passed": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "numberVector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "number"
+      }
+    },
+    "integerVector": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "numberMatrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/numberVector"
+      }
+    },
+    "winding": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "cut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cut_id",
+        "generation_order",
+        "physical_winding",
+        "paper_winding",
+        "formula_role",
+        "A_sites",
+        "B_sites",
+        "width_fraction",
+        "offset"
+      ],
+      "properties": {
+        "cut_id": {
+          "enum": [
+            "winding_1_0",
+            "winding_0_1",
+            "winding_1_1"
+          ]
+        },
+        "generation_order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "physical_winding": {
+          "$ref": "#/$defs/winding"
+        },
+        "paper_winding": {
+          "$ref": "#/$defs/winding"
+        },
+        "formula_role": {
+          "enum": [
+            "U_1",
+            "U_2",
+            "U_3"
+          ]
+        },
+        "A_sites": {
+          "$ref": "#/$defs/integerVector"
+        },
+        "B_sites": {
+          "$ref": "#/$defs/integerVector"
+        },
+        "width_fraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "offset": {
+          "type": "number"
+        }
+      }
+    },
+    "optimizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "settings",
+        "columns"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "deterministic_projected_gradient"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxiter",
+            "grad_tol",
+            "objective_tol",
+            "step0",
+            "armijo",
+            "backtrack",
+            "min_step"
+          ],
+          "properties": {
+            "maxiter": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "grad_tol": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "objective_tol": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "step0": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "armijo": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "backtrack": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "min_step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/optimizerColumn"
+          }
+        }
+      }
+    },
+    "optimizerColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cut_id",
+        "column_index",
+        "purity",
+        "entropy",
+        "phase_fixing_index",
+        "sorting_key",
+        "iterations",
+        "convergence_diagnostics",
+        "converged"
+      ],
+      "properties": {
+        "cut_id": {
+          "enum": [
+            "winding_1_0",
+            "winding_0_1",
+            "winding_1_1"
+          ]
+        },
+        "column_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "entropy": {
+          "type": "number"
+        },
+        "phase_fixing_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sorting_key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "s2",
+            "phase_fixed_coefficient_real_imag_sequence"
+          ],
+          "properties": {
+            "s2": {
+              "type": "number"
+            },
+            "phase_fixed_coefficient_real_imag_sequence": {
+              "$ref": "#/$defs/numberVector"
+            }
+          }
+        },
+        "iterations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "convergence_diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gradient_norm",
+            "objective_change",
+            "termination_reason"
+          ],
+          "properties": {
+            "gradient_norm": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "objective_change": {
+              "$ref": "#/$defs/nonnegativeNumber"
+            },
+            "termination_reason": {
+              "enum": [
+                "gradient_tolerance",
+                "objective_tolerance",
+                "both_tolerances"
+              ]
+            },
+            "accepted_steps": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "converged": {
+          "const": true
+        }
+      }
+    },
+    "phaseConvention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "right_phase_angles",
+        "left_phase_angles"
+      ],
+      "properties": {
+        "right_phase_angles": {
+          "$ref": "#/$defs/numberVector"
+        },
+        "left_phase_angles": {
+          "$ref": "#/$defs/numberVector"
+        }
+      }
+    },
+    "nonnegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

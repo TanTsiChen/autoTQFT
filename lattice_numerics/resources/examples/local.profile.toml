@@ -1,0 +1,40 @@
+schema_version = "1.1"
+id = "local-example"
+backend = "local"
+enabled = true
+default = true
+
+[commands]
+julia = "julia"
+cuda_probe = "nvidia-smi"
+slurm_submit = "sbatch"
+slurm_queue = "squeue"
+slurm_accounting = "sacct"
+slurm_cancel = "scancel"
+
+[environments]
+dmrg_project = "lattice_numerics/resources/local/local-example/environments/dmrg/Project.toml"
+
+[hardware]
+source = "declared"
+os = "example-os"
+architecture = "example-architecture"
+cpu_threads = 8
+memory_bytes = 17179869184
+
+[capabilities]
+julia = "available"
+julia_version = "example-version"
+itensors = "unknown"
+itensor_mps = "unknown"
+hdf5 = "unknown"
+json3 = "unknown"
+cuda_cli = "unknown"
+slurm_cli = "unknown"
+
+[policy]
+auto_install_packages = false
+auto_connect_remote = false
+
+[provenance]
+source = "lattice_numerics/resources/examples/local.profile.toml"

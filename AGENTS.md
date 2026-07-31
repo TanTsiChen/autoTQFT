@@ -1,3 +1,9 @@
+# Mandatory AutoTQFT Project Instructions
+
+Before performing any analysis, file access, modification, execution, testing, synchronization, commit, or push in this repository, every code assistant or automated agent must read `lattice_numerics/agents_numerics.md` in full and obey all applicable rules for the entire task. If the referenced file cannot be read, understood, or followed, stop immediately and report the blocker to the user; do not ignore, bypass, selectively apply, or weaken those rules.
+
+This file and all text below must remain in English. The referenced `lattice_numerics/agents_numerics.md` is the only Chinese-language file permitted in this repository.
+
 # AGENTS.md — agent session router (vendor-neutral)
 
 This file routes; it owns no rules. Every rule below links its owner — read the owner before

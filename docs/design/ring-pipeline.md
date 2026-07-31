@@ -297,6 +297,30 @@ field, independently rebuilt bubble, and replayed cofactor identity all bound;
 its declared dimension is `-1` and both `vdim` and `extracted` are zero.  It is
 not a failed solver or a zero-dimensional positive count.
 
+### Parent-bound exact verifier reuse (implemented 2026-07-30)
+
+The scalar multiplicity-free verifier is a monotone loaded-object ladder.
+Standalone `verify_braided` and `verify_modular` parse their specification
+once, then run all required lower rungs on that exact in-memory object. The
+strict N-only runner also retains a process-local fusion-parent proof state
+after the complete based-ring, rigidity, invertibility, M1, and pentagon
+checks succeed. All emitted R children of that parent are parsed once and
+must match its labels, unit, complete `N`, and complete `F` table by exact
+algebraic equality before any parent result is reused. Each child still
+independently checks the R contract, both hexagons, and the complete modular
+classification ladder.
+
+The proof state is neither an artifact nor an ingestible claim. It has no
+serializer, no stable identity, and no authority across processes. The
+strict braided-result replayer starts in a fresh process, reparses and exactly
+reverifies every F parent once, reconstructs a new process-local proof state,
+then reparses and rechecks every R child against that state. A parent that is
+not `PROVED`, a child whose N/F data differ, a malformed exact value, or any R,
+hexagon, or classifier failure remains fail-closed. Thus the reuse removes
+duplicate work inside one exact proof DAG; it does not omit a scientific
+predicate, persist a trust token, introduce a truncation, or change the fresh
+replay boundary.
+
 The relative R sign was reversed in the historical spine implementation. F-only spines remain
 valid, but all pre-correction R-spines and their relation edges are quarantined and must be
 reminted before braided identity or entry-level coverage can be claimed.
@@ -832,7 +856,7 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 | pentagon solver | `prototype/jl/src/Solve.jl` `solve_pentagon` |
 | F certification | `Verify.verify_fusion_category` (rung 0 + pentagon + M1) |
 | hexagon solver | `Solve.solve_hexagon` (exact Laurent-character contradiction prepass; small-cyclotomic routing tier plus general exact embedded primitive-field fallback over the same complete ideal) |
-| R certification + classifier | `Verify.verify_modular` (type lattice, ADR 0011) |
+| R certification + classifier | `Verify.verify_modular` and parent-bound `Verify.verify_modular_children` (same exact type lattice, ADR 0011; process-local fusion-proof reuse only) |
 | strict braided independent replay | `prototype/jl/braided_result_replay.jl` (current multiplicity-free N-only lane; all F/R specs, F atlas, field/count witnesses, terminal rows, F and joint quotients, after Python contract validation) |
 | R4 completeness | `Solve.pentagon_completeness` (in-process vdim / radical) |
 | R3 gauge/orbit identity | `prototype/jl/src/GaugeClasses.jl` (kernel invariants, orbits) |

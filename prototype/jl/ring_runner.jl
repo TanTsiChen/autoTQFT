@@ -174,15 +174,22 @@ function main(specpath, outdir)
 
     # ---- F layer: certify the given F, or solve the pentagon from N alone ----
     ftabs = nothing
+    # Process-local exact proof states.  These are created only by the fusion
+    # verifier and are never written to an artifact; a fresh replay rebuilds
+    # them from every parent specification.
+    verified_fusion_parents = Dict{Int,Any}()
     if haveF
-        tv = @elapsed pv = Solve.Verify.verify_fusion_category(specpath)
+        tv = @elapsed prepared =
+            Solve.Verify._prepare_scalar_fusion_parent(specpath)
+        pv = prepared.verdict
         res["pentagon"] = Dict("status" => "F_PRESENT", "n_solutions" => 1,
                                "n_certified" => pv[1] == :PROVED ? 1 : 0,
                                "seconds" => round(tv, digits = 2))
         push!(res["f_classes"], Dict("k" => 1, "spec" => basename(specpath),
                                      "verdict" => String(pv[1]), "detail" => pv[2]))
         pv[1] == :PROVED || return emit(pv[1] == :DISPROVED ? "GATE_FAILED" : "UNRESOLVED")
-        ftabs = [Solve.Verify.load_spec(specpath)[4]]
+        verified_fusion_parents[1] = prepared.parent
+        ftabs = [prepared.parent.loaded.data[4]]
     else
         println("stage: pentagon solve start"); flush(stdout)
         hb("pentagon_solve", "start";
@@ -323,9 +330,14 @@ function main(specpath, outdir)
         for (k, ft) in enumerate(sols)
             p = joinpath(outdir, "solved_$(ring)_$k.json")
             Solve.emit_spec(labels, unit, Nd, ft, p; ring = ring, cat = "$k")
-            v = Solve.Verify.verify_fusion_category(p)
+            prepared =
+                Solve.Verify._prepare_scalar_fusion_parent(p)
+            v = prepared.verdict
             nchecked += 1
             ncert += (v[1] == :PROVED ? 1 : 0)
+            v[1] == :PROVED &&
+                (verified_fusion_parents[k] =
+                    prepared.parent)
             row = Dict{String,Any}(
                 "k" => k, "spec" => basename(p),
                 "verdict" => String(v[1]),
@@ -519,6 +531,7 @@ function main(specpath, outdir)
                     sols = atlas.solutions
                     atlas_origins = atlas.origins
                     res["f_classes"] = Any[]
+                    empty!(verified_fusion_parents)
                     ncert = 0
                     nchecked = 0
                     for (k, ft) in enumerate(sols)
@@ -529,11 +542,15 @@ function main(specpath, outdir)
                             labels, unit, Nd, ft, p;
                             ring = ring,
                             cat = "atlas_$k")
-                        verdict =
-                            Solve.Verify.verify_fusion_category(p)
+                        prepared =
+                            Solve.Verify._prepare_scalar_fusion_parent(p)
+                        verdict = prepared.verdict
                         nchecked += 1
                         ncert +=
                             verdict[1] == :PROVED ? 1 : 0
+                        verdict[1] == :PROVED &&
+                            (verified_fusion_parents[k] =
+                                prepared.parent)
                         push!(
                             res["f_classes"],
                             Dict(
@@ -776,13 +793,27 @@ function main(specpath, outdir)
             push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED",
                                          "detail" => "hexagon ideal not 0-dim / not triangular", "seconds" => secs))
         else
+            parent = get(
+                verified_fusion_parents, k, nothing)
+            parent === nothing && error(
+                "certified F-class $k has no process-local exact proof state")
+            child_paths = String[]
             for (m, rt) in enumerate(hs)
                 p = joinpath(outdir, "solved_$(ring)_$(k)_R$m.json")
                 Solve.emit_spec(labels, unit, Nd, ft, p; rtab = rt, ring = ring, cat = "$(k)_R$m")
-                v = Solve.Verify.verify_modular(p)
+                push!(child_paths, p)
+            end
+            child_results =
+                Solve.Verify._verify_modular_children(
+                    parent, child_paths)
+            length(child_results) == length(hs) || error(
+                "modular child verifier returned the wrong batch length")
+            for (m, rt) in enumerate(hs)
+                v = child_results[m].verdict
                 data = length(v) >= 3 ? v[3] : Dict{String,Any}()
                 row = Dict{String,Any}(
-                    "f_k" => k, "k" => m, "spec" => basename(p),
+                    "f_k" => k, "k" => m,
+                    "spec" => basename(child_paths[m]),
                     "verdict" => String(v[1]), "detail" => v[2],
                     "seconds" => secs)
                 merge!(row, profile_data(data))

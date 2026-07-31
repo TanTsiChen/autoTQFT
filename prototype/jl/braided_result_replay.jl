@@ -33,8 +33,6 @@ const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 ])
-const EXACT_ROOT_ORDER =
-    "real_imag_lex_exact@v1"
 const F_POINT_COUNT_MODEL =
     "scheme_length_plus_trace_form_distinct_points_char0@v1"
 const OUTPUT_AUTHORITY =
@@ -81,60 +79,12 @@ function _artifact_path(root::String, relative)
     resolved_path
 end
 
-function _is_exact_v3_value(value)
-    value isa AbstractDict || return false
-    keyset = Set(String.(collect(keys(value))))
-    if keyset == Set(["rat"])
-        rat = value["rat"]
-        return (
-            rat isa AbstractVector &&
-            length(rat) == 2 &&
-            all(
-                item ->
-                    item isa Integer &&
-                    !(item isa Bool),
-                rat))
-    end
-    keyset == Set([
-        "coeffs", "root_order", "root_index"]) ||
-        return false
-    coeffs = value["coeffs"]
-    coeffs isa AbstractVector &&
-        length(coeffs) >= 2 &&
-        all(
-            item ->
-                item isa Integer &&
-                !(item isa Bool),
-            coeffs) &&
-        value["root_order"] == EXACT_ROOT_ORDER &&
-        value["root_index"] isa Integer &&
-        !(value["root_index"] isa Bool) &&
-        value["root_index"] >= 1
-end
-
-function _load_spec_bound(path, labels, unit, Nd)
-    raw = Solve.Verify.load_spec_document(path)
-    get(raw, "schema", "") == "spec@v3" &&
-        get(raw, "indexing", "") == "scalar@v1" &&
-        get(raw, "unrecognised", Any[]) == Any[] &&
-        get(raw, "F", nothing) isa AbstractDict &&
-        get(raw, "R", nothing) isa AbstractDict &&
-        all(
-            _is_exact_v3_value,
-            values(raw["F"])) &&
-        all(
-            _is_exact_v3_value,
-            values(raw["R"])) ||
-        error(
-            "strict campaign artifact violates the exact spec@v3 contract")
-    labels2, unit2, Nd2, Ftab, Rtab =
-        Solve.Verify.load_spec(path)
-    labels2 == labels ||
-        error("spec labels disagree with ring_result")
-    unit2 == unit ||
-        error("spec unit disagrees with ring_result")
-    Nd2 == Nd ||
-        error("spec fusion tensor disagrees with ring_result")
+function _strict_scalar_v3_data(loaded, labels, unit, Nd)
+    loaded.schema == "spec@v3" || return nothing
+    labels2, unit2, Nd2, Ftab, Rtab = loaded.data
+    labels2 == labels || return nothing
+    unit2 == unit || return nothing
+    Nd2 == Nd || return nothing
     Ftab, Rtab
 end
 
@@ -342,18 +292,26 @@ function _main(result_path::String)
         return out(false)
 
     ftabs = Any[]
+    fusion_parents = Dict{Int,Any}()
     for row in f_rows
         path = _artifact_path(
             ringdir, row["spec"])
-        Ftab, Rtab = _load_spec_bound(
-            path, labels, unit, Nd)
+        prepared =
+            Solve.Verify._prepare_scalar_fusion_parent(path)
+        prepared.parent === nothing &&
+            return out(false)
+        bound = _strict_scalar_v3_data(
+            prepared.parent.loaded, labels, unit, Nd)
+        bound === nothing && return out(false)
+        Ftab, Rtab = bound
         isempty(Rtab) ||
             return out(false)
-        verdict =
-            Solve.Verify.verify_fusion_category(path)
+        verdict = prepared.verdict
         String(verdict[1]) == String(row["verdict"]) &&
             verdict[2] == row["detail"] ||
             return out(false)
+        fusion_parents[Int(row["k"])] =
+            prepared.parent
         push!(ftabs, Ftab)
     end
     checks["all_f_specs_exactly_reverified"] = true
@@ -464,6 +422,10 @@ function _main(result_path::String)
         length(raw_rows) == length(doc["braidings"])
     checks["all_braiding_rows_are_terminal_pairs"] ||
         return out(false)
+    all(
+        Int(row["f_k"]) in f_indices
+        for row in raw_rows) ||
+        return out(false)
     pairs = Any[]
     pair_counts = Dict(
         k => 0 for k in f_indices)
@@ -476,13 +438,24 @@ function _main(result_path::String)
         end
         path = _artifact_path(
             ringdir, row["spec"])
-        Ftab, Rtab = _load_spec_bound(
-            path, labels, unit, Nd)
+        result = Solve.Verify._verify_modular_child(
+            fusion_parents[f_k], path)
+        result.loaded === nothing && begin
+            terminal_ok = false
+            break
+        end
+        bound = _strict_scalar_v3_data(
+            result.loaded, labels, unit, Nd)
+        bound === nothing && begin
+            terminal_ok = false
+            break
+        end
+        Ftab, Rtab = bound
         Ftab == ftabs[f_k] || begin
             terminal_ok = false
             break
         end
-        verdict = Solve.Verify.verify_modular(path)
+        verdict = result.verdict
         data =
             length(verdict) >= 3 ?
             verdict[3] : Dict{String,Any}()

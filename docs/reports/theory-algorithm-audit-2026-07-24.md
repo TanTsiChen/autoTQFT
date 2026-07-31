@@ -781,6 +781,40 @@ operational fields matched the frozen `6debaf1` result.  That historical
 full-atlas result itself also passed the new schema and fresh replayer, and the
 rank-one trivial route remained unchanged.
 
+### 2026-07-30 scalar parent-bound verifier audit
+
+The verifier call graph had a second exact-work duplication independent of
+the atlas replay issue. A runner first certified every scalar F parent, but
+each emitted R child then entered `verify_modular` through the file API and
+reparsed and reverified the same N/F parent. The fresh-process result replayer
+likewise verified each F parent and then repeated that lower ladder for every
+child. Standalone `verify_modular` itself could parse one file up to three
+times through nested public entry points.
+
+The accepted boundary is proof-DAG reuse, not cached authority. Scalar
+standalone checks now parse once and execute the same monotone lower ladder on
+the loaded exact object. The runner and fresh replayer create an
+unserializable, process-local parent state only after the complete exact
+fusion verdict is `PROVED`. Every child is parsed once, exact-bound to the
+same labels, unit, N, and F values, and still runs its own R validation, both
+hexagons, and modular classification. A fresh process always reconstructs the
+parent state from its specification; no artifact bit, digest-only cache, or
+caller assertion can replace that verification. This first milestone is
+restricted to the scalar multiplicity-free lane. Matrix-valued multiplicity
+lanes retain their separate verifier and require their own typed reuse audit.
+
+Acceptance was semantic rather than timing-based. Pointed-Z3 controls gave
+identical full verdict tuples for standalone and parent-bound batches; exact
+N and F mutations were rejected at the parent binding, while a zero R entry
+and malformed JSON produced the same standalone and batch failures. The gate
+and positive-completeness suites passed. A strict N-only `R2_001` run again
+produced two certified F parents and four terminal F/R parents, and a fresh
+process replayed every atlas, hexagon, terminal, F-quotient, and joint
+F/R-quotient check. Its normalized scientific projection was identical to a
+clean snapshot of the immediately preceding `28fce87` implementation. The
+rank-one strict producer/replayer regression and the current DB schema suite
+also passed. No runtime measurement is assigned scientific authority.
+
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
 | L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation; a local proposal now supplies canonical durable subtree/resume/replay contracts | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the historical records remain neither durable nor independently replayed, and the new contract has no clean-snapshot release evidence yet | Review the artifact contract and replay ranks 1--7 under it; then add incremental constraints and sound partial symmetry pruning before rank 8--9, preserving the exact accepted set |
@@ -792,10 +826,10 @@ rank-one trivial route remained unchanged.
 | Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance uses complete tracked transformations, exact quotient-support lifting, or finite-field-proposed support followed by mandatory exact `QQ` readmission | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; the frozen 23-target campaign and all 21 witness replays passed the whole-set barrier, with five W1 main-slice targets still explicitly unresolved | Preserve the governed fixture, forced-atlas and provenance-routing regressions; close the named W1 main-slice obligations only through their own complete campaigns |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, trace-form distinct counts, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | No current corpus table naturally occupies a child chart, so the surviving-child control remains constructed | Pressure-test larger systems without making pressure success an admission rule; retain nonreduced and child-chart negative controls |
-| Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
+| Fusion verifier | Exact M1 and pentagon checks; scalar loaded-object entry and process-local verified-parent state implemented | Each prepared parent state is checked once and is not rechecked per R child; an explicitly replaced parent set is checked anew, and matrix-valued multiplicity parents remain separate | Preserve scalar differential/fresh-replay controls; design the matrix-lane analogue only with an equally exact binding |
 | Hexagon completeness | Per-F raw counts, replayed empty-ideal cores, exact trace-form distinct counts, a complete Laurent-character/Smith route, a general embedded primitive coefficient-field fallback, and a strict global joint `(F,R)` quotient with exhaustive replayed Aut(N) memberships are implemented | The historical 18 raw-count walls are closed, and cross-route tests cover cyclotomic, non-cyclotomic degree-three, and degree-six compositum arithmetic. Governed production artifacts still predate the corrected joint quotient, general-field descriptor, strict terminal allowlist, and trace-form route | Run the fresh governed strict global braided campaign, replay every field/count/classifier/quotient obligation, then validate the corrected R-spine mint |
 | Gauge/spine identity | Corrected shared joint F/R action is implemented and regression-tested | The historical 199 R-spines use the inverse relative R character and are not current identity evidence | Remint every R-spine under `equivalence@v1-joint-fr-gauge@2`, recompute relation edges, and reconcile entry coverage; retain old IDs only as audit history |
-| Modular classifier | Exact QQBar ladder | Rechecks fusion/braiding prerequisites on several paths | Refactor to one monotone verification ladder |
+| Modular classifier | Exact QQBar monotone loaded-object ladder with standalone parse-once and parent-bound scalar batches | Scalar duplicate lower-rung work is removed without changing predicates; no equivalent matrix batch exists yet | Preserve standalone/batch verdict identity and fresh-process replay; audit matrix reuse separately rather than projecting scalar assumptions |
 | Unitary and refinement profiles | Pseudo-unitary canonical-ribbon branch is separated from unitarizability; non-pseudo bare `(N,F,R)` stops at braided tags; ADR 0018 accepts the full child scope. Accepted ADR 0022 now has exact pivotal/spherical, balancing/ribbon, convention-locked induced-pivotal, positive-dimension child-unitarity theorem-application, raw-character, scalar parent-stabilizer, supplied parent-metric checkers, and an independently constructed matrix-hexagon-verified braided `Rep(A4)` parent | Product child/lineage schemas, persistent parent/completeness and stabilizer-equivariance binding, independent artifact replay, direct atomic unitary-child witnesses, complete compatible-metric existence, and multiplicity `equivalence@v2` remain absent | Release and complete the accepted hierarchy before claiming complete TQFT-profile coverage |
 | External validation sources | The v3 manifest pins all three local snapshots plus the Kac query/generator/backend chain; the immutable Kac source capture retains all 168 query points and is terminal, and exactification now lives in a separately bound validation-derived artifact. Source-local decimal rows and unadmitted candidates remain distinct; T matching is explicitly non-identifying | The mixed-layer `KacReference@v0` and first-S-only Verlinde calibration remain historical. Exact Kac S reconstruction, legacy consumer migration, pinned every-S-block online-corpus reruns, complete source inventories/authenticity records, N/S/source-ID entity resolution, and v2 re-adjudication of historical mismatch candidates are absent | Complete those remaining source/object mappings and reruns from the same pins. Lossless capture writers preserve nonterminal call/parse states; closure and release gates, not evidence preservation, fail closed. Keep the T-signature ledger as annex corroboration only |
 | Batch scheduling | Coarse file-size proxy | File bytes do not predict exact-algebra cost | Schedule from variables/generators/terms/strata and measured RSS; keep single-writer barriers |

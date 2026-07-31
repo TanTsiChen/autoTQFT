@@ -815,6 +815,63 @@ clean snapshot of the immediately preceding `28fce87` implementation. The
 rank-one strict producer/replayer regression and the current DB schema suite
 also passed. No runtime measurement is assigned scientific authority.
 
+### 2026-07-30 pre-campaign solver--verifier boundary freeze
+
+The current 16-target strict braided campaign call graph was re-audited after
+the scalar parent-bound change. Its governed path is the multiplicity-free
+scalar `ring_runner` followed by the fresh `braided_result_replay`; it does not
+invoke the matrix verifier, refinement-artifact bundle, symmetry constructor,
+external-source adapters, or a spine writer. Repeated parsing still visible in
+those future lanes is real technical debt, but changing it is not a reason to
+expand the present campaign. Each lane must receive its own exact loaded-object
+and differential audit before activation.
+
+The remaining expensive repetitions on the current path are scientific
+obligations unless a separately proved dependency is introduced. A proposed
+F or R solution must pass the exact checker; a witness must be replayed before
+the producer can claim its proposition; the release gate must replay it again
+in a fresh process; F-only and joint F/R quotients certify different
+partitions; and the fresh replayer must reconstruct their complete membership
+edges. None of these may be removed merely because the producer computed
+related intermediate data. Reusing `Aut(N)` enumerations or eliminating an
+in-process quotient replay is deferred: on the measured `R3_002` control the
+F and joint quotients together took about two seconds, while the full F-atlas
+station took 517.5 seconds of a 536.5-second run. The small potential gain does
+not justify changing a proof contract immediately before the campaign.
+
+The optimizations admitted on this scalar path now have explicit generality
+boundaries:
+
+1. exact `stdfglm` replaces direct lex only for a zero-dimensional leaf and
+   retains direct lex as an exact fallback; the emitted witness is reduced and
+   lifted against the complete original ideal and independently replayed;
+2. producer-side atlas replay is performed once rather than twice, while the
+   mandatory fresh-process replay remains;
+3. forced full-atlas R4 reuse is only the preferred determinant-open leaf of
+   an already certified complete atlas, with schema-bound replay and the
+   independent R4 route as fail-closed fallback; and
+4. scalar fusion-parent reuse is process-local, exact-bound on labels/unit/N/F,
+   repeated afresh in the independent replayer, and does not apply to matrix
+   data.
+
+These routes passed exact differentials; none is a time, memory, degree,
+branch, rank, multiplicity, or solution truncation. Bounded presolve and
+certificate probes remain proposers only and must reach an exact fallback or
+return unresolved.
+
+The next governed run is therefore frozen to the committed 16-ring manifest,
+one ring worker, one Julia thread per worker, zero wall-time stop, zero memory
+stop, no ingest, and the complete exact fallback. The worker/thread choice is
+operational scheduling, not a scientific bound. A prior `R3_002` run measured
+21.514 GiB peak child RSS on a 48 GiB validation host, so two simultaneous
+algebra workers would leave little headroom for the operating system and
+interactive applications. This scheduling choice follows the measured
+headroom, not an unproved attribution of a prior host interruption to
+out-of-memory failure. Final external-union validation may use substantially
+more memory; the eight-GiB theory pressure profile remains diagnostic only.
+The host should remain awake during a long run, and any interruption is
+resumable operational evidence rather than a mathematical verdict.
+
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
 | L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation; a local proposal now supplies canonical durable subtree/resume/replay contracts | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the historical records remain neither durable nor independently replayed, and the new contract has no clean-snapshot release evidence yet | Review the artifact contract and replay ranks 1--7 under it; then add incremental constraints and sound partial symmetry pruning before rank 8--9, preserving the exact accepted set |

@@ -117,7 +117,10 @@ end
 Artifacts emitted before this route existed remain replayable when both new
 fields are absent.  Once either field is present, the entire local count,
 witness reference, and fresh replay receipt must be exactly the preferred
-determinant-open chart of the complete atlas.
+determinant-open chart of the complete atlas.  The predicate is enforced for
+every artifact, but its named check is emitted only when the route is present:
+the absence-only legacy case is not a new proposition in a historical v1
+replay document.
 """
 function _atlas_preferred_r4_projection_bound(r4, atlas)
     route_present = haskey(r4, "route")
@@ -328,6 +331,10 @@ function _main(result_path::String)
         return out(false)
     fkeys = Solve.pentagon_keys(
         labels, unit, Nc)
+    r4_projection_fields_present =
+        haskey(doc["r4"], "route") ||
+        haskey(doc["r4"], "atlas_leaf_id")
+    atlas_preferred_r4_projection_bound = true
     if isempty(fkeys)
         checks["f_point_count_model_current"] =
             !haskey(coverage, "atlas")
@@ -335,7 +342,7 @@ function _main(result_path::String)
             length(ftabs) == 1 &&
             isempty(first(ftabs)) &&
             get(coverage, "certified", false)
-        checks["atlas_preferred_r4_projection_bound"] =
+        atlas_preferred_r4_projection_bound =
             !haskey(doc["r4"], "route") &&
             !haskey(doc["r4"], "atlas_leaf_id")
     else
@@ -363,15 +370,19 @@ function _main(result_path::String)
                 "full_ideal_child_chart_atlas" &&
             haskey(coverage, "atlas") &&
             get(atlas_replay, "replayed", false)
-        checks["atlas_preferred_r4_projection_bound"] =
+        atlas_preferred_r4_projection_bound =
             _atlas_preferred_r4_projection_bound(
                 doc["r4"], replayed_atlas)
+    end
+    if r4_projection_fields_present
+        checks["atlas_preferred_r4_projection_bound"] =
+            atlas_preferred_r4_projection_bound
     end
     checks["f_point_count_model_current"] ||
         return out(false)
     checks["f_coverage_replayed"] ||
         return out(false)
-    checks["atlas_preferred_r4_projection_bound"] ||
+    atlas_preferred_r4_projection_bound ||
         return out(false)
 
     fquotient = fcomp["quotient"]

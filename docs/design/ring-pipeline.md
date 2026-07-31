@@ -209,7 +209,11 @@ ordinary independent R4 computation.  Thus the reuse removes
 one subsumed Gröbner/replay calculation only after the stronger global route
 has closed; it neither drops an unresolved obligation nor permits an atlas
 failure to inherit local trust.  Historical full-atlas artifacts with their
-separately computed R4 remain valid under the compatibility contract.
+separately computed R4 remain valid under the compatibility contract.  The
+fresh replayer enforces simultaneous absence of both route fields for those
+artifacts but does not serialize a new non-applicable check into their
+historical `braided-result-replay@v1`; route-bearing artifacts must serialize
+and pass the exact atlas-leaf binding check.
 
 The current coverage fast path uses `main_slice_plus_empty_pivot_strata`. Pivots in the M1 set
 are nonzero on every category. For each remaining pivot, a replayed emptiness identity for the

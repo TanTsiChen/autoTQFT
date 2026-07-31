@@ -770,6 +770,17 @@ valid.  This is proof-DAG reuse under a stronger completed obligation, not a
 theorem-scope relaxation, a resource cutoff, or a claim that raw and
 determinant-localized ideals are equal.
 
+The milestone pre-push gate also exercised this compatibility claim against
+the promoted A1 level-one category/symmetry cross-path.  Its historical
+`braided-result-replay@v1` predates the route fields.  The current replayer
+still rejects a one-field partial route and still enforces exact atlas-leaf
+binding whenever the route is present, but it emits the named
+`atlas_preferred_r4_projection_bound` check only for such route-bearing
+artifacts.  A legacy artifact with both fields absent therefore reproduces its
+original canonical replay bytes instead of acquiring a vacuously true new
+field.  The frozen and current replays agree on every scientific field and
+the scientific projection remains unchanged.
+
 Focused acceptance exercised both contracts.  The complete positive-F suite
 passed its Fibonacci atlas, nonreduced trace-form, constructed surviving-child,
 cover-replay, and quotient controls.  A strict N-only `R2_001` run emitted the

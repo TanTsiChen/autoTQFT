@@ -134,6 +134,7 @@ def main():
         assert _all_true(replay["checks"])
         assert replay["checks"]["f_quotient_replayed"] is True
         assert replay["checks"]["joint_quotient_replayed"] is True
+        assert "atlas_preferred_r4_projection_bound" not in replay["checks"]
 
         hidden_child = copy.deepcopy(result)
         hidden_child["braidings"][0]["refinement_children"] = []
@@ -156,6 +157,27 @@ def main():
         assert (
             hidden_child_result["checks"][
                 "braided_parent_row_shapes_bound"] is False)
+
+        partial_r4 = copy.deepcopy(result)
+        partial_r4["r4"]["route"] = "full_ideal_atlas_preferred_chart"
+        partial_r4_path = os.path.join(
+            temporary, "rank_one", "ring_result_partial_r4.json")
+        with open(partial_r4_path, "w", encoding="utf-8") as handle:
+            json.dump(partial_r4, handle, sort_keys=True)
+            handle.write("\n")
+        partial_r4_replay = subprocess.run(
+            [*_julia_base(), REPLAYER, partial_r4_path],
+            cwd=ROOT,
+            env=environment,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert partial_r4_replay.returncode != 0
+        partial_r4_result = json.loads(partial_r4_replay.stdout)
+        assert partial_r4_result["replayed"] is False
+        assert partial_r4_result["checks"][
+            "atlas_preferred_r4_projection_bound"] is False
 
         semion = {
             "schema": "spec@v3",

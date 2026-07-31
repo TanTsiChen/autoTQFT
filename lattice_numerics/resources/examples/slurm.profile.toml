@@ -1,0 +1,53 @@
+schema_version = "1.1"
+id = "slurm-example"
+backend = "slurm"
+enabled = false
+default = false
+
+[commands]
+julia = "julia"
+ssh = "ssh"
+cuda_probe = "nvidia-smi"
+slurm_submit = "sbatch"
+slurm_queue = "squeue"
+slurm_accounting = "sacct"
+slurm_cancel = "scancel"
+
+[environments]
+dmrg_project = "lattice_numerics/resources/local/slurm-example/environments/dmrg/Project.toml"
+
+[hardware]
+source = "unknown"
+os = "unknown"
+architecture = "unknown"
+cpu_threads = 8
+memory_bytes = 34359738368
+
+[capabilities]
+julia = "unknown"
+julia_version = "unknown"
+itensors = "unknown"
+itensor_mps = "unknown"
+hdf5 = "unknown"
+json3 = "unknown"
+cuda_cli = "unknown"
+slurm_cli = "unknown"
+
+[policy]
+auto_install_packages = false
+auto_connect_remote = false
+
+[connection]
+transport = "ssh"
+alias = "cluster-alias"
+
+[scheduler]
+kind = "slurm"
+partition = "cpu"
+cpus_per_task = 8
+memory_bytes = 34359738368
+time_limit = "04:00:00"
+modules = ["julia"]
+
+[provenance]
+source = "lattice_numerics/resources/examples/slurm.profile.toml"

@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/dmrg/schemas/dmrg-run-config-v1.schema.json",
+  "title": "DMRG Run Configuration v1",
+  "description": "Structural contract for a parsed DMRG run.toml file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run",
+    "model",
+    "solver",
+    "random",
+    "resource",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dmrg-run-config-v1"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "model_id",
+        "method",
+        "stage",
+        "run_directory"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "model_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "method": {
+          "const": "dmrg"
+        },
+        "stage": {
+          "enum": [
+            "smoke",
+            "production"
+          ]
+        },
+        "run_directory": {
+          "$ref": "#/$defs/dmrgRunDirectory"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "specification_path",
+        "parameters"
+      ],
+      "properties": {
+        "specification_path": {
+          "$ref": "#/$defs/modelSpecificationPath"
+        },
+        "parameters": {
+          "$ref": "#/$defs/modelParameters"
+        }
+      }
+    },
+    "solver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_candidate_count",
+        "maximum_bond_dimension",
+        "sweep_schedule",
+        "svd_cutoff",
+        "observer",
+        "eigensolver",
+        "orthogonality_penalty",
+        "energy_clustering_tolerance"
+      ],
+      "properties": {
+        "requested_candidate_count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The requested E_cut candidate count, not an energy threshold."
+        },
+        "maximum_bond_dimension": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The finite Dmax variational bond-dimension bound."
+        },
+        "sweep_schedule": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/sweepStage"
+          }
+        },
+        "svd_cutoff": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "observer": {
+          "$ref": "#/$defs/observerSettings"
+        },
+        "eigensolver": {
+          "$ref": "#/$defs/eigensolverSettings"
+        },
+        "orthogonality_penalty": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Penalty applied against every previously discovered state."
+        },
+        "energy_clustering_tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Tolerance for a finite-parameter numerical energy grouping."
+        }
+      }
+    },
+    "random": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "seed"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "fixed",
+            "generated-and-recorded"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "resource": {
+      "$ref": "#/$defs/resourceReference"
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result_schema_version",
+        "hdf5_path",
+        "sidecar_path",
+        "event_log_path"
+      ],
+      "properties": {
+        "result_schema_version": {
+          "const": "dmrg-result-v1"
+        },
+        "hdf5_path": {
+          "$ref": "#/$defs/dmrgHdf5Path"
+        },
+        "sidecar_path": {
+          "$ref": "#/$defs/dmrgSidecarPath"
+        },
+        "event_log_path": {
+          "$ref": "#/$defs/dmrgEventLogPath"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "parameterName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "not": {
+        "pattern": "^(?:[Uu][Ss][Ee][Rr](?:[Nn][Aa][Mm][Ee])?|[Ee][Mm][Aa][Ii][Ll]|[Hh][Oo][Ss][Tt](?:[Nn][Aa][Mm][Ee])?|[Mm][Aa][Cc][Hh][Ii][Nn][Ee]|[Hh][Oo][Mm][Ee]_[Dd][Ii][Rr][Ee][Cc][Tt][Oo][Rr][Yy]|[Aa][Bb][Ss][Oo][Ll][Uu][Tt][Ee]_[Pp][Aa][Tt][Hh]|[Cc][Aa][Pp][Aa][Cc][Ii][Tt][Yy]|[Cc][Pp][Uu]|[Gg][Pp][Uu]|[Mm][Ee][Mm][Oo][Rr][Yy])$"
+      }
+    },
+    "safeParameterString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "allOf": [
+        {
+          "not": {
+            "pattern": "^/"
+          }
+        },
+        {
+          "not": {
+            "pattern": "^[A-Za-z]:[\\\\/]"
+          }
+        },
+        {
+          "not": {
+            "pattern": "(?:^|/)\\.\\.(?:/|$)"
+          }
+        },
+        {
+          "not": {
+            "pattern": "@"
+          }
+        }
+      ]
+    },
+    "parameterScalar": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/safeParameterString"
+        }
+      ]
+    },
+    "parameterArray": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/parameterScalar"
+      }
+    },
+    "parameterRecord": {
+      "type": "object",
+      "maxProperties": 256,
+      "propertyNames": {
+        "$ref": "#/$defs/parameterName"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/parameterScalar"
+          },
+          {
+            "$ref": "#/$defs/parameterArray"
+          }
+        ]
+      }
+    },
+    "modelParameterValue": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/parameterScalar"
+        },
+        {
+          "$ref": "#/$defs/parameterArray"
+        },
+        {
+          "$ref": "#/$defs/parameterRecord"
+        }
+      ]
+    },
+    "modelParameters": {
+      "type": "object",
+      "maxProperties": 512,
+      "propertyNames": {
+        "$ref": "#/$defs/parameterName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/modelParameterValue"
+      }
+    },
+    "sweepStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sweep_count",
+        "maximum_bond_dimension"
+      ],
+      "properties": {
+        "sweep_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maximum_bond_dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "svd_cutoff": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "noise_amplitude": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "observerSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "energy_change_tolerance",
+        "minimum_completed_sweeps"
+      ],
+      "properties": {
+        "enabled": {
+          "const": true,
+          "description": "Completed results require an active sweep-energy convergence observer."
+        },
+        "energy_change_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minimum_completed_sweeps": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "eigensolverSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "residual_tolerance",
+        "krylov_dimension",
+        "maximum_iterations"
+      ],
+      "properties": {
+        "residual_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "krylov_dimension": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "maximum_iterations": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Operational iteration stop, not a spectral bound."
+        }
+      }
+    },
+    "resourceReference": {
+      "type": "object",
+      "description": "A run records only the selected profile identifier and execution backend.",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "backend"
+      ],
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "backend": {
+          "enum": [
+            "local",
+            "slurm"
+          ]
+        }
+      }
+    },
+    "modelSpecificationPath": {
+      "type": "string",
+      "pattern": "^lattice_numerics/models/(?:[a-z0-9][a-z0-9_-]*/)+[A-Za-z0-9][A-Za-z0-9._-]*\\.md$"
+    },
+    "dmrgRunDirectory": {
+      "type": "string",
+      "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9_-]*/dmrg/[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "dmrgHdf5Path": {
+      "type": "string",
+      "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9_-]*/dmrg/[A-Za-z0-9][A-Za-z0-9._-]*/outputs/[A-Za-z0-9][A-Za-z0-9._-]*\\.h(?:5|df5)$"
+    },
+    "dmrgSidecarPath": {
+      "type": "string",
+      "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9_-]*/dmrg/[A-Za-z0-9][A-Za-z0-9._-]*/outputs/[A-Za-z0-9][A-Za-z0-9._-]*\\.json$"
+    },
+    "dmrgEventLogPath": {
+      "type": "string",
+      "pattern": "^lattice_numerics/work/[a-z0-9][a-z0-9_-]*/dmrg/[A-Za-z0-9][A-Za-z0-9._-]*/logs/[A-Za-z0-9][A-Za-z0-9._-]*\\.jsonl$"
+    }
+  }
+}

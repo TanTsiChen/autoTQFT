@@ -79,7 +79,7 @@ existing spherical/ribbon wrapper profiles while explicitly stating that the
 single-child resolver computes no global child set.
 
 The proposal-only component successor has semantic SHA-256
-`01a7697b68265540b1ab564d34c91cc3108226f15c685d8c7d3fb262d4659237`.
+`2a09d7583595ffaa6797534b04212f39fbef89dc3c6eb53a6cc1fb4eeecffbfb`.
 It registers only the scope-limited `subject_and_parent_validator` entrypoint.
 During the audit, an internal proposition-to-lineage result was initially
 considered for the `additional_artifact_relation_validator` role. That would

@@ -203,10 +203,17 @@ function _lift_rows(I, SM)
     [Array(Tm[j]) for j in 1:Singular.ngens(SM)]
 end
 
+"""Hash an artifact as a byte stream without materializing a second copy."""
+function file_sha256(path)
+    open(path, "r") do io
+        SHA.bytes2hex(SHA.sha256(io))
+    end
+end
+
 function _write(path, doc)
     open(path, "w") do fh; write(fh, Solve._cjson(doc)); end
     Dict{String,Any}("file" => basename(path), "kind" => doc["claim"]["kind"],
-                     "sha256" => SHA.bytes2hex(SHA.sha256(read(path))))
+                     "sha256" => file_sha256(path))
 end
 
 """Reconstruct the public byte-bound reference for an already emitted witness.  Resume callers
@@ -215,7 +222,7 @@ re-running a successful exact-algebra emission after an outer process interrupti
 function existing_ref(path)
     doc = JSON.parsefile(path)
     Dict{String,Any}("file" => basename(path), "kind" => doc["claim"]["kind"],
-                     "sha256" => SHA.bytes2hex(SHA.sha256(read(path))))
+                     "sha256" => file_sha256(path))
 end
 
 """Emit a Groebner-basis witness for a 0-dimensional claim (`claim` e.g. Dict("vdim" => k)) over
@@ -3246,7 +3253,10 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
         (gens_sha(gens_sp; encoding = hash_encoding) == doc["gens_sha256"])
     checks["binding_n_gens"] = (length(gens_sp) == Int(doc["n_gens"]))
     (checks["binding_gens_sha256"] && checks["binding_n_gens"]) || return out(false)
-    if doc["claim"]["kind"] == "empty"
+    claim = get(doc, "claim", nothing)
+    claim isa AbstractDict || return out(false)
+    claim_kind = get(claim, "kind", "")
+    if claim_kind == "empty"
         s = Int(doc["s"])
         bub = parse_poly(doc["bub"], nv, K)
         one_sp = spconst(nv, K === nothing ? one(Rational{BigInt}) : one(K))
@@ -3262,6 +3272,11 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
         checks["cofactor_identity_bub_s"] = (acc == (s == 0 ? one_sp : bub^s))
         return out(checks["cofactor_identity_bub_s"])
     end
+    # The only other witness@v1 claim admitted by this replay contract is an
+    # exact finite-dimensional quotient count.  Do not let an unknown future
+    # or tampered claim kind inherit vdim semantics merely because it carries
+    # fields with a compatible shape.
+    claim_kind == "vdim" || return out(false)
     G = [parse_poly(v, nv, K) for v in doc["G"]]
     ok = true
     for (j, row) in enumerate(doc["cofactors"])            # 1. G subset I
@@ -3282,9 +3297,9 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K; expected_bub = nothing) wher
     checks["buchberger"] || return out(false)
     smc = standard_monomial_count(G, ord)                  # 4. the claim, combinatorially
     checks["standard_monomials"] = smc
-    checks["claim_vdim"] = (smc !== nothing && smc == Int(doc["claim"]["vdim"]))
+    checks["claim_vdim"] =
+        smc !== nothing && smc == Int(claim["vdim"])
     checks["claim_vdim"] || return out(false)
-    claim = doc["claim"]
     if haskey(claim, "distinct_points")
         checks["binding_point_count_method"] =
             get(claim, "point_count_method", nothing) ==

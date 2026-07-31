@@ -33,8 +33,6 @@ const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 ])
-const EXACT_ROOT_ORDER =
-    "real_imag_lex_exact@v1"
 const F_POINT_COUNT_MODEL =
     "scheme_length_plus_trace_form_distinct_points_char0@v1"
 const OUTPUT_AUTHORITY =
@@ -81,60 +79,12 @@ function _artifact_path(root::String, relative)
     resolved_path
 end
 
-function _is_exact_v3_value(value)
-    value isa AbstractDict || return false
-    keyset = Set(String.(collect(keys(value))))
-    if keyset == Set(["rat"])
-        rat = value["rat"]
-        return (
-            rat isa AbstractVector &&
-            length(rat) == 2 &&
-            all(
-                item ->
-                    item isa Integer &&
-                    !(item isa Bool),
-                rat))
-    end
-    keyset == Set([
-        "coeffs", "root_order", "root_index"]) ||
-        return false
-    coeffs = value["coeffs"]
-    coeffs isa AbstractVector &&
-        length(coeffs) >= 2 &&
-        all(
-            item ->
-                item isa Integer &&
-                !(item isa Bool),
-            coeffs) &&
-        value["root_order"] == EXACT_ROOT_ORDER &&
-        value["root_index"] isa Integer &&
-        !(value["root_index"] isa Bool) &&
-        value["root_index"] >= 1
-end
-
-function _load_spec_bound(path, labels, unit, Nd)
-    raw = Solve.Verify.load_spec_document(path)
-    get(raw, "schema", "") == "spec@v3" &&
-        get(raw, "indexing", "") == "scalar@v1" &&
-        get(raw, "unrecognised", Any[]) == Any[] &&
-        get(raw, "F", nothing) isa AbstractDict &&
-        get(raw, "R", nothing) isa AbstractDict &&
-        all(
-            _is_exact_v3_value,
-            values(raw["F"])) &&
-        all(
-            _is_exact_v3_value,
-            values(raw["R"])) ||
-        error(
-            "strict campaign artifact violates the exact spec@v3 contract")
-    labels2, unit2, Nd2, Ftab, Rtab =
-        Solve.Verify.load_spec(path)
-    labels2 == labels ||
-        error("spec labels disagree with ring_result")
-    unit2 == unit ||
-        error("spec unit disagrees with ring_result")
-    Nd2 == Nd ||
-        error("spec fusion tensor disagrees with ring_result")
+function _strict_scalar_v3_data(loaded, labels, unit, Nd)
+    loaded.schema == "spec@v3" || return nothing
+    labels2, unit2, Nd2, Ftab, Rtab = loaded.data
+    labels2 == labels || return nothing
+    unit2 == unit || return nothing
+    Nd2 == Nd || return nothing
     Ftab, Rtab
 end
 
@@ -160,6 +110,92 @@ function _parent_row_shape(row, required, allowed)
     fields = Set(String.(keys(row)))
     issubset(required, fields) &&
         issubset(fields, allowed)
+end
+
+"""Bind an optional atlas-derived R4 projection to the freshly replayed leaf.
+
+Artifacts emitted before this route existed remain replayable when both new
+fields are absent.  Once either field is present, the entire local count,
+witness reference, and fresh replay receipt must be exactly the preferred
+determinant-open chart of the complete atlas.  The predicate is enforced for
+every artifact, but its named check is emitted only when the route is present:
+the absence-only legacy case is not a new proposition in a historical v1
+replay document.
+"""
+function _atlas_preferred_r4_projection_bound(r4, atlas)
+    route_present = haskey(r4, "route")
+    leaf_present = haskey(r4, "atlas_leaf_id")
+    route_present == leaf_present || return false
+    route_present || return true
+    get(r4, "route", "") ==
+        Solve.FULL_IDEAL_ATLAS_R4_ROUTE || return false
+
+    rows = get(atlas, "leaves", Any[])
+    preferred = [
+        row for row in rows
+        if get(row, "kind", "") == "full_rank" &&
+           isempty(get(row, "zero_indices", Any[])) &&
+           all(
+               decision ->
+                   get(decision, "nonzero", false) === true,
+               get(row, "decision_path", Any[]))]
+    length(preferred) == 1 || return false
+    leaf = only(preferred)
+    decisions = get(leaf, "decision_path", Any[])
+    pivots = try
+        Int[decision["pivot_index"] for decision in decisions]
+    catch
+        return false
+    end
+    preferred_complement = try
+        Int.(atlas["preferred_complement_indices"])
+    catch
+        return false
+    end
+    full_rank = try
+        Int(atlas["full_gauge_rank"])
+    catch
+        return false
+    end
+    m1_rank = try
+        Int(atlas["m1_gauge_rank"])
+    catch
+        return false
+    end
+    get(leaf, "leaf_id", "") == "leaf-000001" ||
+        return false
+    pivots == preferred_complement || return false
+    length(get(leaf, "fixed_indices", Any[])) ==
+        full_rank || return false
+    length(pivots) == full_rank - m1_rank || return false
+    get(r4, "atlas_leaf_id", "") ==
+        get(leaf, "leaf_id", nothing) || return false
+    get(r4, "certified", false) === true || return false
+    get(r4, "trust", "") == "witnessed" || return false
+    get(r4, "method", "") ==
+        Solve.FULL_IDEAL_ATLAS_R4_METHOD || return false
+    isempty(intersect(
+        Set(String.(keys(r4))),
+        Set([
+            "localization", "gauge_complement_indices",
+            "witness_error"]))) || return false
+    bindings = (
+        ("dim", "dimension"),
+        ("vdim", "vdim"),
+        ("extracted", "extracted"),
+        ("witness", "witness"),
+        ("replay", "replay"))
+    all(
+        get(r4, target, nothing) ==
+            get(leaf, source, nothing)
+        for (target, source) in bindings) || return false
+    if get(leaf, "point_count_method", "") ==
+       "trace_form_rank_char0"
+        get(r4, "vdim_radical", nothing) ==
+            get(leaf, "distinct_points", nothing)
+    else
+        !haskey(r4, "vdim_radical")
+    end
 end
 
 function _main(result_path::String)
@@ -259,18 +295,26 @@ function _main(result_path::String)
         return out(false)
 
     ftabs = Any[]
+    fusion_parents = Dict{Int,Any}()
     for row in f_rows
         path = _artifact_path(
             ringdir, row["spec"])
-        Ftab, Rtab = _load_spec_bound(
-            path, labels, unit, Nd)
+        prepared =
+            Solve.Verify._prepare_scalar_fusion_parent(path)
+        prepared.parent === nothing &&
+            return out(false)
+        bound = _strict_scalar_v3_data(
+            prepared.parent.loaded, labels, unit, Nd)
+        bound === nothing && return out(false)
+        Ftab, Rtab = bound
         isempty(Rtab) ||
             return out(false)
-        verdict =
-            Solve.Verify.verify_fusion_category(path)
+        verdict = prepared.verdict
         String(verdict[1]) == String(row["verdict"]) &&
             verdict[2] == row["detail"] ||
             return out(false)
+        fusion_parents[Int(row["k"])] =
+            prepared.parent
         push!(ftabs, Ftab)
     end
     checks["all_f_specs_exactly_reverified"] = true
@@ -287,6 +331,10 @@ function _main(result_path::String)
         return out(false)
     fkeys = Solve.pentagon_keys(
         labels, unit, Nc)
+    r4_projection_fields_present =
+        haskey(doc["r4"], "route") ||
+        haskey(doc["r4"], "atlas_leaf_id")
+    atlas_preferred_r4_projection_bound = true
     if isempty(fkeys)
         checks["f_point_count_model_current"] =
             !haskey(coverage, "atlas")
@@ -294,7 +342,23 @@ function _main(result_path::String)
             length(ftabs) == 1 &&
             isempty(first(ftabs)) &&
             get(coverage, "certified", false)
+        atlas_preferred_r4_projection_bound =
+            !haskey(doc["r4"], "route") &&
+            !haskey(doc["r4"], "atlas_leaf_id")
     else
+        replayed_atlas =
+            haskey(coverage, "atlas") ?
+            _plain(coverage["atlas"]) :
+            Dict{String,Any}()
+        atlas_replay =
+            isempty(replayed_atlas) ?
+            Dict{String,Any}("replayed" => false) :
+            Solve.replay_full_ideal_child_atlas(
+                replayed_atlas,
+                labels, unit, Nc,
+                joinpath(
+                    ringdir,
+                    "f_completeness"))
         checks["f_point_count_model_current"] =
             haskey(coverage, "atlas") &&
             get(
@@ -305,18 +369,20 @@ function _main(result_path::String)
             get(coverage, "route", "") ==
                 "full_ideal_child_chart_atlas" &&
             haskey(coverage, "atlas") &&
-            get(
-                Solve.replay_full_ideal_child_atlas(
-                    _plain(coverage["atlas"]),
-                    labels, unit, Nc,
-                    joinpath(
-                        ringdir,
-                        "f_completeness")),
-                "replayed", false)
+            get(atlas_replay, "replayed", false)
+        atlas_preferred_r4_projection_bound =
+            _atlas_preferred_r4_projection_bound(
+                doc["r4"], replayed_atlas)
+    end
+    if r4_projection_fields_present
+        checks["atlas_preferred_r4_projection_bound"] =
+            atlas_preferred_r4_projection_bound
     end
     checks["f_point_count_model_current"] ||
         return out(false)
     checks["f_coverage_replayed"] ||
+        return out(false)
+    atlas_preferred_r4_projection_bound ||
         return out(false)
 
     fquotient = fcomp["quotient"]
@@ -367,6 +433,10 @@ function _main(result_path::String)
         length(raw_rows) == length(doc["braidings"])
     checks["all_braiding_rows_are_terminal_pairs"] ||
         return out(false)
+    all(
+        Int(row["f_k"]) in f_indices
+        for row in raw_rows) ||
+        return out(false)
     pairs = Any[]
     pair_counts = Dict(
         k => 0 for k in f_indices)
@@ -379,13 +449,24 @@ function _main(result_path::String)
         end
         path = _artifact_path(
             ringdir, row["spec"])
-        Ftab, Rtab = _load_spec_bound(
-            path, labels, unit, Nd)
+        result = Solve.Verify._verify_modular_child(
+            fusion_parents[f_k], path)
+        result.loaded === nothing && begin
+            terminal_ok = false
+            break
+        end
+        bound = _strict_scalar_v3_data(
+            result.loaded, labels, unit, Nd)
+        bound === nothing && begin
+            terminal_ok = false
+            break
+        end
+        Ftab, Rtab = bound
         Ftab == ftabs[f_k] || begin
             terminal_ok = false
             break
         end
-        verdict = Solve.Verify.verify_modular(path)
+        verdict = result.verdict
         data =
             length(verdict) >= 3 ?
             verdict[3] : Dict{String,Any}()

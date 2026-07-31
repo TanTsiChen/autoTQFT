@@ -201,6 +201,76 @@ function write_json_fixture(doc, name)
     path
 end
 
+# A parent-bound modular batch must be scientifically identical to independent
+# standalone verification.  Its only reuse is the exact N/F proof state: every
+# child remains an independently parsed specification with an exact parent
+# binding, full R validation, both hexagons, and modular classification.
+z3_parent_path = joinpath(
+    mktempdir(), "z3_fusion_parent.json")
+Solve.emit_spec(
+    z3_labels, "1", z3_N, z3_F,
+    z3_parent_path)
+z3_conj_path = joinpath(
+    mktempdir(), "z3_conjugate_braiding.json")
+Solve.emit_spec(
+    z3_labels, "1", z3_N, z3_F,
+    z3_conj_path; rtab = z3_R_conj)
+z3_standalone = [
+    Solve.Verify.verify_modular(z3_path),
+    Solve.Verify.verify_modular(z3_conj_path)]
+z3_batch = Solve.Verify.verify_modular_children(
+    z3_parent_path, [z3_path, z3_conj_path])
+@assert z3_batch.parent ==
+        (:PROVED, "all pentagon equations hold")
+@assert z3_batch.children == z3_standalone
+
+z3_doc = JSON.parsefile(z3_path)
+z3_bad_n_doc = deepcopy(z3_doc)
+z3_bad_n_doc["N"][1][4] = 0
+z3_bad_n_path = write_json_fixture(
+    z3_bad_n_doc, "z3_child_bad_n.json")
+z3_bad_f_doc = deepcopy(z3_doc)
+first_z3_f_key = first(keys(z3_bad_f_doc["F"]))
+z3_bad_f_doc["F"][first_z3_f_key] =
+    Dict("rat" => Any[2, 1])
+z3_bad_f_path = write_json_fixture(
+    z3_bad_f_doc, "z3_child_bad_f.json")
+z3_bad_binding = Solve.Verify.verify_modular_children(
+    z3_parent_path, [z3_bad_n_path, z3_bad_f_path])
+@assert all(
+    verdict[1] == :INPUT_INVALID &&
+    occursin("exactly match", verdict[2])
+    for verdict in z3_bad_binding.children)
+z3_unverified_parent = Solve.Verify.verify_modular_children(
+    z3_bad_f_path, [z3_path])
+@assert z3_unverified_parent.parent[1] != :PROVED
+@assert isempty(z3_unverified_parent.children)
+
+z3_zero_r_doc = deepcopy(z3_doc)
+first_z3_r_key = first(keys(z3_zero_r_doc["R"]))
+z3_zero_r_doc["R"][first_z3_r_key] =
+    Dict("rat" => Any[0, 1])
+z3_zero_r_path = write_json_fixture(
+    z3_zero_r_doc, "z3_child_zero_r.json")
+z3_zero_r_standalone =
+    Solve.Verify.verify_modular(z3_zero_r_path)
+z3_zero_r_batch = Solve.Verify.verify_modular_children(
+    z3_parent_path, [z3_zero_r_path])
+@assert only(z3_zero_r_batch.children) ==
+        z3_zero_r_standalone
+@assert z3_zero_r_standalone[1] != :PROVED
+
+z3_malformed_child_path = joinpath(
+    mktempdir(), "z3_malformed_child.json")
+write(z3_malformed_child_path, "{")
+z3_malformed_standalone =
+    Solve.Verify.verify_modular(z3_malformed_child_path)
+z3_malformed_batch = Solve.Verify.verify_modular_children(
+    z3_parent_path, [z3_malformed_child_path])
+@assert only(z3_malformed_batch.children) ==
+        z3_malformed_standalone
+@assert z3_malformed_standalone[1] == :INPUT_INVALID
+
 base_doc = JSON.parsefile(semion_path)
 @assert Solve.Verify.rebuild_algnum(
     first(values(base_doc["F"]))) ==

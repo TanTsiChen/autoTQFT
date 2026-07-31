@@ -76,7 +76,7 @@ The balanced subject/artifact contract has semantic SHA-256
 `80c347d0cd9a8165ec2faeeb894a19a4ae1f0985bcce931c4c1bea476be91df9`.
 The content-bound parser, primary-decoding validator, and local-proposition
 validator overlay has semantic SHA-256
-`deaa276822ca1119e8fbe3a98463ed0846e9705a557125fb0f9c50fa8b1b3822`.
+`9aaa518885c1e34128f3270ad59a0d972a016b08a6c7d7f535ab4a5e359330a2`.
 
 All three surfaces are proposal or release candidates with
 `product_authority=false`. Their explicit blockers include an independent
@@ -122,10 +122,10 @@ reminted. Their current semantic SHA-256 values are:
 
 | Component overlay | Current semantic SHA-256 |
 |---|---|
-| v5 R local validity | `62ad20be022847258ad3187e8015a5c2d8fb618fc6724912815b74880257ba87` |
-| v6 scalar joint F/R subject | `70f0d6b6774575c3123cdb4cbff9be933b06ffbd42fef854f725a8f1474e2879` |
-| v7 pivotal local validity | `de17c3204bd0c050535a1c1cd15de167be8cca5313f53f05f915c6a1c53a9fb7` |
-| v8 scalar pivotal subject | `4489f61dcedc64786027d4fe290fb1db35b6a6df35f62c35df89c0c672f694de` |
+| v5 R local validity | `fe775c46ec7a262dd689540c8d0306a1a0ff9119892c80c7064bbac723369d2f` |
+| v6 scalar joint F/R subject | `c39ffb09ddf482058b4513361b4bd70cd3478dd175bc52c848b10272610c0f30` |
+| v7 pivotal local validity | `79dfd2e2c8bf0fc431552c797048fb6d0f6031e123bec2697dac8aea59929bba` |
+| v8 scalar pivotal subject | `edc457e2f41ae9be4eb44d3da782e70bb85ca32d5b29807711e53cfc61b1513c` |
 
 This remint reflects dependency bytes and does not change a profile,
 proposition, verdict, identity, scope, or release status.

@@ -55,6 +55,8 @@ def main():
     assert category["independent_replay"]["replayed"] is True
     assert CROSSPATH.BRAIDED._all_true(
         category["independent_replay"]["checks"])
+    assert "atlas_preferred_r4_projection_bound" not in (
+        category["independent_replay"]["checks"])
 
     rows = replay["category_presentations"]
     assert [row["pair_ordinal"] for row in rows] == [1, 2, 3, 4]

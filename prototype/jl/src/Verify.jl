@@ -8,7 +8,8 @@ using .Exact, Nemo
 import JSON
 export verify_based_ring, verify_fusion_category, verify_braided,
        verify_braided_v2,
-       verify_modular, verify_pivotal_refinement,
+       verify_modular, verify_modular_children,
+       verify_pivotal_refinement,
        verify_pivotal_refinement_v2, pivotal_character_system,
        pivotal_character_system_v2, verify_balanced_refinement,
        verify_balanced_refinement_v2, balancing_character_system,
@@ -395,14 +396,20 @@ end
 function _load_scalar_spec_envelope(path)
     document = load_spec_document(path)
     schema = _spec_schema(document)
-    schema == "spec@v1" &&
-        return _load_spec_envelope(
+    loaded = if schema == "spec@v1"
+        _load_spec_envelope(
             path; document = document)
-    schema == "spec@v3" &&
-        return _load_spec_v3_scalar_envelope(
+    elseif schema == "spec@v3"
+        _load_spec_v3_scalar_envelope(
             path; document = document)
-    throw(SpecificationInputError(
-        "scalar checker supports spec@v1 and scalar spec@v3"))
+    else
+        throw(SpecificationInputError(
+            "scalar checker supports spec@v1 and scalar spec@v3"))
+    end
+    # Retain only the validated envelope kind, not a second raw JSON tree.
+    # Strict fresh replay can therefore enforce its spec@v3 boundary without
+    # parsing the same scientific artifact again.
+    merge(loaded, (schema = schema,))
 end
 
 load_spec(path) = _load_scalar_spec_envelope(path).data
@@ -795,10 +802,7 @@ function verify_fusion_category_v2(path)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
-function verify_fusion_category(path)
-    loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
-    input_error === nothing || return input_error
+function _verify_fusion_category_loaded(loaded)
     metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, _ = loaded.data
@@ -867,10 +871,35 @@ function verify_fusion_category(path)
     return (:PROVED, "all pentagon equations hold")
 end
 
-function verify_braided(path)
-    pv = verify_fusion_category(path)
-    pv[1] == :PROVED || return pv
-    labels, unit, Nd, Ftab, Rtab = load_spec(path)
+"""In-memory proof state created only by the exact scalar fusion verifier.
+
+This object is process-local and deliberately has no serializer.  It carries
+the exact parsed parent used by the successful pentagon check so a batch of R
+children can be bound to that same N/F presentation without trusting a
+caller-supplied boolean or a persisted cache token.  A fresh process always
+rebuilds it from the parent specification.
+"""
+struct _VerifiedScalarFusionParent{T}
+    loaded::T
+end
+
+function _prepare_scalar_fusion_parent(path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
+    if input_error !== nothing
+        return (verdict = input_error, parent = nothing)
+    end
+    verdict = _verify_fusion_category_loaded(loaded)
+    parent = verdict[1] == :PROVED ?
+        _VerifiedScalarFusionParent(loaded) : nothing
+    (verdict = verdict, parent = parent)
+end
+
+verify_fusion_category(path) =
+    _prepare_scalar_fusion_parent(path).verdict
+
+function _verify_braided_after_fusion_loaded(loaded)
+    labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
     for a in labels, b in labels, c in labels
@@ -915,6 +944,19 @@ function verify_braided(path)
         end
     end
     return (:PROVED, "both hexagon equations hold")
+end
+
+function _verify_braided_loaded(loaded)
+    pentagon = _verify_fusion_category_loaded(loaded)
+    pentagon[1] == :PROVED || return pentagon
+    _verify_braided_after_fusion_loaded(loaded)
+end
+
+function verify_braided(path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
+    input_error === nothing || return input_error
+    _verify_braided_loaded(loaded)
 end
 
 """Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
@@ -3058,26 +3100,10 @@ end
 # dim(C) == FPdim(C). Pseudo-unitarity is not a
 # proof of existence of a compatible positive dagger structure, so this verifier never promotes
 # it to a UnitaryModularTensorCategoryProfile claim.
-function verify_modular(path)
-    loaded, input_error =
-        _safe_load(_load_scalar_spec_envelope, path)
-    input_error === nothing || return input_error
-    metadata_error = _scalar_metadata_gate(loaded)
-    metadata_error === nothing || return metadata_error
+function _classify_modular_after_lower_loaded(loaded)
     labels, unit, Nd, Ftab, Rtab = loaded.data
     n = length(labels)
-    # Verify the complete lower rung before deriving any dimensions or modular
-    # data. An invalid presentation must not be masked by a pre-check failure.
-    # Rank one has a unique trivial braiding even though its compact R table is
-    # empty; for higher rank an empty R table means only fusion data was supplied.
     has_nonunit = any(a != unit for a in labels)
-    if isempty(Rtab) && has_nonunit
-        pv = verify_fusion_category(path)
-        pv[1] == :PROVED || return pv
-    else
-        br = verify_braided(path)
-        br[1] == :PROVED || return br
-    end
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     Nv(a, b, c) = QQb(get(Nd, (a, b, c), 0))
     FK, _, Z, O = fk_closure(labels, unit, Nc, Ftab)
@@ -3247,5 +3273,100 @@ function verify_modular(path)
                 "gauss_phase_exact" => _rational_string(gauss_phase),
                 "central_charge_mod_8_exact" =>
                     _rational_string(central_charge_mod_8))))
+end
+
+function _verify_modular_loaded(loaded)
+    labels, unit, _, _, Rtab = loaded.data
+    # Verify the complete lower rung before deriving any dimensions or modular
+    # data. An invalid presentation must not be masked by a stronger-rung
+    # pre-check failure. Rank one has a unique trivial braiding even though its
+    # compact R table is empty; for higher rank an empty R table supplies only
+    # fusion data.
+    has_nonunit = any(a != unit for a in labels)
+    lower = if isempty(Rtab) && has_nonunit
+        _verify_fusion_category_loaded(loaded)
+    else
+        _verify_braided_loaded(loaded)
+    end
+    lower[1] == :PROVED || return lower
+    _classify_modular_after_lower_loaded(loaded)
+end
+
+function verify_modular(path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
+    input_error === nothing || return input_error
+    _verify_modular_loaded(loaded)
+end
+
+function _scalar_child_matches_parent(
+        parent::_VerifiedScalarFusionParent, child_loaded)
+    parent_labels, parent_unit, parent_N, parent_F, _ =
+        parent.loaded.data
+    child_labels, child_unit, child_N, child_F, _ =
+        child_loaded.data
+    child_labels == parent_labels &&
+        child_unit == parent_unit &&
+        child_N == parent_N &&
+        child_F == parent_F
+end
+
+function _verify_modular_child(
+        parent::_VerifiedScalarFusionParent, path)
+    child_loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
+    input_error === nothing ||
+        return (verdict = input_error, loaded = nothing)
+    metadata_error = _scalar_metadata_gate(child_loaded)
+    metadata_error === nothing ||
+        return (verdict = metadata_error, loaded = nothing)
+    _scalar_child_matches_parent(parent, child_loaded) ||
+        return (
+            verdict = (
+                :INPUT_INVALID,
+                "modular child N/F presentation does not exactly match " *
+                "its verified fusion parent"),
+            loaded = nothing)
+
+    labels, unit, _, _, Rtab = child_loaded.data
+    has_nonunit = any(a != unit for a in labels)
+    if !(isempty(Rtab) && has_nonunit)
+        braided =
+            _verify_braided_after_fusion_loaded(child_loaded)
+        braided[1] == :PROVED ||
+            return (verdict = braided, loaded = child_loaded)
+    end
+    (
+        verdict =
+            _classify_modular_after_lower_loaded(child_loaded),
+        loaded = child_loaded)
+end
+
+function _verify_modular_children(
+        parent::_VerifiedScalarFusionParent,
+        child_paths::AbstractVector)
+    [_verify_modular_child(parent, path) for path in child_paths]
+end
+
+"""Verify a batch of scalar R children against one exact fusion parent.
+
+The parent is parsed and its complete based-ring, rigidity, invertibility, and
+pentagon ladder is verified once. Each child is then parsed once, required to
+carry exactly the same labels, unit, N, and F values, and independently checked
+for complete/nondegenerate R data, both hexagons, and every requested modular
+classification predicate. Parent failure returns no child verdicts because no
+verified reuse boundary exists. The process-local parent proof state is never
+serialized; fresh replay reconstructs it from `parent_path`.
+"""
+function verify_modular_children(
+        parent_path, child_paths::AbstractVector)
+    prepared = _prepare_scalar_fusion_parent(parent_path)
+    prepared.parent === nothing &&
+        return (parent = prepared.verdict, children = Any[])
+    results =
+        _verify_modular_children(prepared.parent, child_paths)
+    (
+        parent = prepared.verdict,
+        children = [result.verdict for result in results])
 end
 end

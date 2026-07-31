@@ -31,11 +31,20 @@ This audit distinguishes three gates:
 
 - the **C4 gate** audits the 24 historical NOCAT assertions: 18 remain active proof targets and
   six are now exact-positive-evidence-bound invalidations;
-- the **positive-F gate** covers enumeration of every gauge-equivalence class of categorification,
-  including lower gauge strata;
+- the **positive-F gate** covers enumeration of every gauge-equivalence class
+  of categorification, including lower gauge strata, for each selected fixed
+  `N` whose declared census claim requests that enumeration;
 - the **restart gate** covers enumeration and end-to-end verification of the governed database.
 
 Passing C4 does not pass the positive-F or restart gates.
+These are closed-domain census and genesis gates, not an unbounded
+classification of all categories.  A candidate-scoped existence/discovery
+claim may instead stop after one complete exact presentation for its selected
+profile, independent replay, and the exact identity/novelty obligations of
+that claim.  It earns no all-solutions, fixed-`N` census, or negative theorem
+from that stop.  Conversely, selecting a census or finite-window DB claim
+makes its complete cover and quotient mandatory; performance cannot silently
+weaken it.
 
 ## Scientific scope correction: EMPTY is not full F-symbol enumeration
 
@@ -45,9 +54,10 @@ only shrink the variety. A bounded generator core may therefore propose an empti
 provided that the witness retains full-generator indices, hashes the complete generator list, and
 the independent replayer verifies the identity against generators rebuilt from `N`.
 
-This reasoning cannot enumerate nonempty solutions. The final theory deliverable requires every
-gauge-equivalence class of F-symbol solutions, not every raw point on continuous gauge orbits.
-For that claim:
+This reasoning cannot enumerate nonempty solutions. The fixed-`N`
+positive-F census and governed restart claims under this audit require every
+gauge-equivalence class of F-symbol solutions in their declared domains, not
+every raw point on continuous gauge orbits. For those claims:
 
 - every nonempty chart must use the full ideal for solution extraction;
 - every extracted F-table must pass the exact pentagon checker;
@@ -648,6 +658,231 @@ For every C4 `EMPTY`, the independent replayer:
 
 ## Remaining stage-by-stage findings
 
+### 2026-07-30 exact child-chart lex-route differential
+
+The general full-ideal child atlas previously constructed every leaf directly
+in a lexicographic ring and called `Singular.std`.  The solver already used
+Singular's exact standard-basis/FGLM-to-lex route elsewhere, so the child atlas
+now uses the same `stdfglm` route with direct lex as a complete fallback.  No
+generator, determinant localization, chart, point, quotient, coefficient
+field, or replay obligation changed.
+
+The acceptance evidence has three independent layers:
+
+1. every Fibonacci leaf passed exact mutual ideal membership between routed
+   and direct bases, with identical dimension, scheme length, and extracted
+   exact `QQBar` point set; a positive-dimensional control fell through to
+   direct lex and retained dimension one;
+2. the real N-only `R3_002` differential produced byte-identical F/R specs and
+   every F/hexagon witness, plus a byte-identical scientific `ring_result`
+   projection after removing operational source/environment/timing fields;
+3. a fresh process replayed the complete result and passed all F-spec,
+   F-atlas, hexagon-count, terminal-pair, F-quotient, and joint-F/R-quotient
+   checks.
+
+The direct baseline took 10,855.62 seconds and the routed run 905.74 seconds;
+the first full-rank atlas leaf closed at 497.7 seconds rather than about
+10,528 seconds.  The large 1.354 GB canonical leaf witness was byte-identical,
+so proof emission/replay rather than the new solving route now dominates this
+case.  Its in-memory replay peaked near 29 GB during observation.  That is a
+separate representation/lifetime audit lead, not permission to remove,
+truncate, sample, or weaken any certificate check.
+
+### 2026-07-30 child-atlas replay multiplicity and reference audit
+
+The follow-up audit separated five obligations that had previously been
+blurred together:
+
+1. bind the exact witness bytes by hash;
+2. admit only the declared witness claim kind;
+3. independently rebuild the complete leaf ideal and replay both ideal
+   inclusions, Buchberger's criterion, and the point-count claim;
+4. bind all replayed leaves into the deterministic exhaustive cover; and
+5. repeat the complete result replay in a fresh process.
+
+All five remain.  What did not remain was a producer-side replay immediately
+after each leaf emission, followed by the same leaf replay inside the atlas
+cover.  The latter strictly subsumes the former and writes the same leaf
+receipt into the final certificate.  Removing the first calculation changes
+no trust boundary: the atlas replay is still engine-independent, and the
+fresh-process result replay is still independent of producer memory.
+
+Reference checking also no longer parses the complete witness merely to
+recover its kind and then parses it again for the mathematical replay.  The
+reference hash is streamed with bounded auxiliary allocation, the reference
+must declare `vdim`, and the mathematical replay itself rejects an unknown or
+future claim kind even when the altered bytes are rehashed.  The general
+witness replayer now admits only the exact `empty` and `vdim` contracts.  This
+is a fail-closed strengthening, not a format relaxation.
+
+On the real source-blind `R3_002` control, the first full-rank leaf moved from
+497.7 seconds to 158.4--162.6 seconds after the duplicate replay was removed.
+The complete run repeated at 525.17 and 536.51 seconds, compared with 905.74
+seconds before this audit and 10,855.62 seconds for the saved direct-lex
+baseline.  Both follow-up runs retained the 1,354,625,510-byte witness with
+the same SHA-256.  All 30 non-operational artifacts and the normalized
+scientific result were byte-identical, current schema validation passed, and
+fresh-process replay again passed all 21 result checks.  The hash/single-parse
+change showed no separately claimable timing improvement; its deterministic
+benefits are removal of duplicate object materialization and strict unknown-
+kind rejection.
+
+The canonical JSON emitter still materializes a large document, and the exact
+SparsePolys replay itself remains the dominant calculation.  These are valid
+future representation/lifetime audit leads, but neither the 8 GiB diagnostic
+profile nor a sampled RSS value authorizes certificate compression, omitted
+checks, a weaker proof, or a scientific stop.
+
+### 2026-07-30 forced-atlas R4 proof-dependency audit
+
+A forced full-atlas run previously recomputed two closely related local
+systems in sequence: R4 rebuilt the solver main slice, and the complete atlas
+then rebuilt its preferred full-rank chart with every associator determinant
+localized.  The audit did not treat the two ideals as identical.  The latter
+is the determinant-open, category-relevant part of the former and therefore
+may have fewer algebraic points.  It cannot replace ordinary R4 on the
+main-slice/empty-strata route.
+
+For a successful forced atlas, however, global positive-F coverage already
+depends on the stronger complete chart tree: every leaf count replays, every
+determinant-open point is exactly checked, the rank-deficient residual is
+empty, and the shared `Aut(N)`-by-Gauge quotient closes.  The preferred atlas
+leaf begins with the exact gauge complement supplied by the proposer.  The
+runner now defers the separate R4 calculation in this one route and, only
+after atlas coverage certifies, projects that leaf's exact local count,
+witness, and replay receipt into a route-typed R4 certificate.
+
+This change is accepted only with the following fail-closed boundaries:
+
+1. the projection is explicitly local and determinant-open; it carries no
+   global authority of its own;
+2. schema semantics bind its route, leaf ID, dimension, scheme length,
+   distinct-point count when needed, extraction count, witness, and replay to
+   the unique first all-nonzero full-rank atlas leaf;
+3. the fresh-process braided-result replayer rebuilds and replays the atlas
+   before checking that binding; and
+4. an unresolved, uncertified, empty-inconsistent, verifier-rejected, or
+   projection-binding-failed atlas triggers the original independent R4 route
+   instead of inheriting the projection.
+
+Historical full-atlas artifacts with an independently computed R4 remain
+valid.  This is proof-DAG reuse under a stronger completed obligation, not a
+theorem-scope relaxation, a resource cutoff, or a claim that raw and
+determinant-localized ideals are equal.
+
+The milestone pre-push gate also exercised this compatibility claim against
+the promoted A1 level-one category/symmetry cross-path.  Its historical
+`braided-result-replay@v1` predates the route fields.  The current replayer
+still rejects a one-field partial route and still enforces exact atlas-leaf
+binding whenever the route is present, but it emits the named
+`atlas_preferred_r4_projection_bound` check only for such route-bearing
+artifacts.  A legacy artifact with both fields absent therefore reproduces its
+original canonical replay bytes instead of acquiring a vacuously true new
+field.  The frozen and current replays agree on every scientific field and
+the scientific projection remains unchanged.
+
+Focused acceptance exercised both contracts.  The complete positive-F suite
+passed its Fibonacci atlas, nonreduced trace-form, constructed surviving-child,
+cover-replay, and quotient controls.  A strict N-only `R2_001` run emitted the
+new `deferred` then `derived` R4 events, certified two F parents and all four
+braided parents, passed current schema semantics, and passed every
+fresh-process braided-result replay check including the new leaf binding.  Its
+scientific projection outside the intentionally replaced R4 certificate and
+operational fields matched the frozen `6debaf1` result.  That historical
+full-atlas result itself also passed the new schema and fresh replayer, and the
+rank-one trivial route remained unchanged.
+
+### 2026-07-30 scalar parent-bound verifier audit
+
+The verifier call graph had a second exact-work duplication independent of
+the atlas replay issue. A runner first certified every scalar F parent, but
+each emitted R child then entered `verify_modular` through the file API and
+reparsed and reverified the same N/F parent. The fresh-process result replayer
+likewise verified each F parent and then repeated that lower ladder for every
+child. Standalone `verify_modular` itself could parse one file up to three
+times through nested public entry points.
+
+The accepted boundary is proof-DAG reuse, not cached authority. Scalar
+standalone checks now parse once and execute the same monotone lower ladder on
+the loaded exact object. The runner and fresh replayer create an
+unserializable, process-local parent state only after the complete exact
+fusion verdict is `PROVED`. Every child is parsed once, exact-bound to the
+same labels, unit, N, and F values, and still runs its own R validation, both
+hexagons, and modular classification. A fresh process always reconstructs the
+parent state from its specification; no artifact bit, digest-only cache, or
+caller assertion can replace that verification. This first milestone is
+restricted to the scalar multiplicity-free lane. Matrix-valued multiplicity
+lanes retain their separate verifier and require their own typed reuse audit.
+
+Acceptance was semantic rather than timing-based. Pointed-Z3 controls gave
+identical full verdict tuples for standalone and parent-bound batches; exact
+N and F mutations were rejected at the parent binding, while a zero R entry
+and malformed JSON produced the same standalone and batch failures. The gate
+and positive-completeness suites passed. A strict N-only `R2_001` run again
+produced two certified F parents and four terminal F/R parents, and a fresh
+process replayed every atlas, hexagon, terminal, F-quotient, and joint
+F/R-quotient check. Its normalized scientific projection was identical to a
+clean snapshot of the immediately preceding `28fce87` implementation. The
+rank-one strict producer/replayer regression and the current DB schema suite
+also passed. No runtime measurement is assigned scientific authority.
+
+### 2026-07-30 pre-campaign solver--verifier boundary freeze
+
+The current 16-target strict braided campaign call graph was re-audited after
+the scalar parent-bound change. Its governed path is the multiplicity-free
+scalar `ring_runner` followed by the fresh `braided_result_replay`; it does not
+invoke the matrix verifier, refinement-artifact bundle, symmetry constructor,
+external-source adapters, or a spine writer. Repeated parsing still visible in
+those future lanes is real technical debt, but changing it is not a reason to
+expand the present campaign. Each lane must receive its own exact loaded-object
+and differential audit before activation.
+
+The remaining expensive repetitions on the current path are scientific
+obligations unless a separately proved dependency is introduced. A proposed
+F or R solution must pass the exact checker; a witness must be replayed before
+the producer can claim its proposition; the release gate must replay it again
+in a fresh process; F-only and joint F/R quotients certify different
+partitions; and the fresh replayer must reconstruct their complete membership
+edges. None of these may be removed merely because the producer computed
+related intermediate data. Reusing `Aut(N)` enumerations or eliminating an
+in-process quotient replay is deferred: on the measured `R3_002` control the
+F and joint quotients together took about two seconds, while the full F-atlas
+station took 517.5 seconds of a 536.5-second run. The small potential gain does
+not justify changing a proof contract immediately before the campaign.
+
+The optimizations admitted on this scalar path now have explicit generality
+boundaries:
+
+1. exact `stdfglm` replaces direct lex only for a zero-dimensional leaf and
+   retains direct lex as an exact fallback; the emitted witness is reduced and
+   lifted against the complete original ideal and independently replayed;
+2. producer-side atlas replay is performed once rather than twice, while the
+   mandatory fresh-process replay remains;
+3. forced full-atlas R4 reuse is only the preferred determinant-open leaf of
+   an already certified complete atlas, with schema-bound replay and the
+   independent R4 route as fail-closed fallback; and
+4. scalar fusion-parent reuse is process-local, exact-bound on labels/unit/N/F,
+   repeated afresh in the independent replayer, and does not apply to matrix
+   data.
+
+These routes passed exact differentials; none is a time, memory, degree,
+branch, rank, multiplicity, or solution truncation. Bounded presolve and
+certificate probes remain proposers only and must reach an exact fallback or
+return unresolved.
+
+The next governed run is therefore frozen to the committed 16-ring manifest,
+one ring worker, one Julia thread per worker, zero wall-time stop, zero memory
+stop, no ingest, and the complete exact fallback. The worker/thread choice is
+operational scheduling, not a scientific bound. A prior `R3_002` run measured
+21.514 GiB peak child RSS on a 48 GiB validation host, so two simultaneous
+algebra workers would leave little headroom for the operating system and
+interactive applications. This scheduling choice follows the measured
+headroom, not an unproved attribution of a prior host interruption to
+out-of-memory failure. Final external-union validation may use substantially
+more memory; the eight-GiB theory pressure profile remains diagnostic only.
+The host should remain awake during a long run, and any interruption is
+resumable operational evidence rather than a mathematical verdict.
+
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|
 | L0 ring enumeration | Frobenius-orbit binary backtracking; ranks 1--7 have complete-run records and corpus reconciliation; a local proposal now supplies canonical durable subtree/resume/replay contracts | Partial associativity repeatedly rescans `O(n^5)` equations; symmetry is leaf-only; the historical records remain neither durable nor independently replayed, and the new contract has no clean-snapshot release evidence yet | Review the artifact contract and replay ranks 1--7 under it; then add incremental constraints and sound partial symmetry pruning before rank 8--9, preserving the exact accepted set |
@@ -659,10 +894,10 @@ For every C4 `EMPTY`, the independent replayer:
 | Positive F enumeration | Replayed empty-strata fast path plus deterministic full-ideal support-rank atlas; bounded provenance uses complete tracked transformations, exact quotient-support lifting, or finite-field-proposed support followed by mandatory exact `QQ` readmission | The complete original-coordinate Pentagon ideal and every F-block determinant are bound on every leaf; a constructed exact survivor exercises the child branch because the current corpus has no natural survivor; the frozen 23-target campaign and all 21 witness replays passed the whole-set barrier, with five W1 main-slice targets still explicitly unresolved | Preserve the governed fixture, forced-atlas and provenance-routing regressions; close the named W1 main-slice obligations only through their own complete campaigns |
 | Solution extraction | Triangular components plus hash-indexed exact dedup | Historical multi-leading-variable gaps now resolve on tested rings | Add deterministic extraction telemetry and retain all-or-nothing component failure |
 | Positive completeness witness | Slice/coverage/quotient, presolve-localized vdim, trace-form distinct counts, replayed full-atlas cover, and explicit replayed Aut(N)-then-Gauge membership edges implemented | No current corpus table naturally occupies a child chart, so the surviving-child control remains constructed | Pressure-test larger systems without making pressure success an admission rule; retain nonreduced and child-chart negative controls |
-| Fusion verifier | Exact M1 and pentagon checks | Repeated parsing and prerequisite verification remain | Introduce parse-once typed inputs and verified-layer tokens |
+| Fusion verifier | Exact M1 and pentagon checks; scalar loaded-object entry and process-local verified-parent state implemented | Each prepared parent state is checked once and is not rechecked per R child; an explicitly replaced parent set is checked anew, and matrix-valued multiplicity parents remain separate | Preserve scalar differential/fresh-replay controls; design the matrix-lane analogue only with an equally exact binding |
 | Hexagon completeness | Per-F raw counts, replayed empty-ideal cores, exact trace-form distinct counts, a complete Laurent-character/Smith route, a general embedded primitive coefficient-field fallback, and a strict global joint `(F,R)` quotient with exhaustive replayed Aut(N) memberships are implemented | The historical 18 raw-count walls are closed, and cross-route tests cover cyclotomic, non-cyclotomic degree-three, and degree-six compositum arithmetic. Governed production artifacts still predate the corrected joint quotient, general-field descriptor, strict terminal allowlist, and trace-form route | Run the fresh governed strict global braided campaign, replay every field/count/classifier/quotient obligation, then validate the corrected R-spine mint |
 | Gauge/spine identity | Corrected shared joint F/R action is implemented and regression-tested | The historical 199 R-spines use the inverse relative R character and are not current identity evidence | Remint every R-spine under `equivalence@v1-joint-fr-gauge@2`, recompute relation edges, and reconcile entry coverage; retain old IDs only as audit history |
-| Modular classifier | Exact QQBar ladder | Rechecks fusion/braiding prerequisites on several paths | Refactor to one monotone verification ladder |
+| Modular classifier | Exact QQBar monotone loaded-object ladder with standalone parse-once and parent-bound scalar batches | Scalar duplicate lower-rung work is removed without changing predicates; no equivalent matrix batch exists yet | Preserve standalone/batch verdict identity and fresh-process replay; audit matrix reuse separately rather than projecting scalar assumptions |
 | Unitary and refinement profiles | Pseudo-unitary canonical-ribbon branch is separated from unitarizability; non-pseudo bare `(N,F,R)` stops at braided tags; ADR 0018 accepts the full child scope. Accepted ADR 0022 now has exact pivotal/spherical, balancing/ribbon, convention-locked induced-pivotal, positive-dimension child-unitarity theorem-application, raw-character, scalar parent-stabilizer, supplied parent-metric checkers, and an independently constructed matrix-hexagon-verified braided `Rep(A4)` parent | Product child/lineage schemas, persistent parent/completeness and stabilizer-equivariance binding, independent artifact replay, direct atomic unitary-child witnesses, complete compatible-metric existence, and multiplicity `equivalence@v2` remain absent | Release and complete the accepted hierarchy before claiming complete TQFT-profile coverage |
 | External validation sources | The v3 manifest pins all three local snapshots plus the Kac query/generator/backend chain; the immutable Kac source capture retains all 168 query points and is terminal, and exactification now lives in a separately bound validation-derived artifact. Source-local decimal rows and unadmitted candidates remain distinct; T matching is explicitly non-identifying | The mixed-layer `KacReference@v0` and first-S-only Verlinde calibration remain historical. Exact Kac S reconstruction, legacy consumer migration, pinned every-S-block online-corpus reruns, complete source inventories/authenticity records, N/S/source-ID entity resolution, and v2 re-adjudication of historical mismatch candidates are absent | Complete those remaining source/object mappings and reruns from the same pins. Lossless capture writers preserve nonterminal call/parse states; closure and release gates, not evidence preservation, fail closed. Keep the T-signature ledger as annex corroboration only |
 | Batch scheduling | Coarse file-size proxy | File bytes do not predict exact-algebra cost | Schedule from variables/generators/terms/strata and measured RSS; keep single-writer barriers |

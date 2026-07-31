@@ -82,6 +82,20 @@ residual, coverage, and manifest identity.
 The present registry still contains blockers, so only
 `development_candidate` emission is valid today.
 
+### Claim-calibrated execution lanes
+
+The complete chain below is the fixed-`N` census/genesis runner.  It is not a
+universal prerequisite for candidate discovery.  Under
+[ADR 0024](../decisions/0024-claim-calibrated-verification-lanes.md), the separate
+first-positive route may stop after one complete presentation for the selected
+profile has passed the exact verifier and fresh replay.  Such an artifact has
+existence authority only: a miss is `UNRESOLVED`, and the route emits no
+`EMPTY`, all-solutions, quotient-completeness, novelty, ingest, or writer
+claim.  Conversely, once a manifest selects the census/genesis chain, every
+chart, terminal table, and quotient obligation below is mandatory.  The two
+lanes share exact builders and verifiers but do not inherit one another's
+claim scope.
+
 ## The chain (verify-first, propose/verify at every layer)
 
 ```
@@ -173,6 +187,34 @@ The artifact contract consequently separates:
   coverage and quotient are certified. A complete cover with an unattached quotient remains
   incomplete catalogue evidence.
 
+There are two lossless ways to populate the local R4 field.  The ordinary
+route independently rebuilds the solver's declared main slice (or its exact
+all-M1 localization when the presolve trace is available).  On a forced,
+nontrivial full-atlas run, that reconstruction is deferred: the atlas orders
+the proposer-selected exact gauge complement first, so its unique first
+all-nonzero full-rank leaf fixes the same gauge-character basis and then
+localizes the complete set of associator-block determinants.  After the
+entire atlas and its leaf witnesses replay, that determinant-open preferred
+leaf may be projected into R4 with
+`route=full_ideal_atlas_preferred_chart` and its exact leaf ID, counts,
+witness, and replay receipt.  This is a category-relevant local chart
+certificate, not a count of the larger raw algebraic slice and not a global
+coverage theorem.
+
+The boundary validator binds every projected field to that unique leaf, and
+the release-facing fresh-process replayer reconstructs the atlas before
+checking the same binding.  If atlas coverage does not certify or the local
+projection binding cannot be constructed, the runner falls back to the
+ordinary independent R4 computation.  Thus the reuse removes
+one subsumed Gröbner/replay calculation only after the stronger global route
+has closed; it neither drops an unresolved obligation nor permits an atlas
+failure to inherit local trust.  Historical full-atlas artifacts with their
+separately computed R4 remain valid under the compatibility contract.  The
+fresh replayer enforces simultaneous absence of both route fields for those
+artifacts but does not serialize a new non-applicable check into their
+historical `braided-result-replay@v1`; route-bearing artifacts must serialize
+and pass the exact atlas-leaf binding check.
+
 The current coverage fast path uses `main_slice_plus_empty_pivot_strata`. Pivots in the M1 set
 are nonzero on every category. For each remaining pivot, a replayed emptiness identity for the
 bubble-nondegenerate pivot-zero locus proves that no valid category was missed. These stratum
@@ -250,6 +292,39 @@ An unknown or future string is unresolved until a versioned contract change;
 it can never be counted as a positive classification merely because it is
 nonempty text.
 
+Witnessed hexagon completeness has three mutually exclusive exact replay
+routes: a standard-basis/trace-form point count, a Laurent-character analysis,
+or an ordinary cofactor proof that the complete hexagon ideal is the unit
+ideal.  The cofactor-empty route is admissible only with its generator
+encoding, complete generator hash and count, variable count, exact coefficient
+field, independently rebuilt bubble, and replayed cofactor identity all bound;
+its declared dimension is `-1` and both `vdim` and `extracted` are zero.  It is
+not a failed solver or a zero-dimensional positive count.
+
+### Parent-bound exact verifier reuse (implemented 2026-07-30)
+
+The scalar multiplicity-free verifier is a monotone loaded-object ladder.
+Standalone `verify_braided` and `verify_modular` parse their specification
+once, then run all required lower rungs on that exact in-memory object. The
+strict N-only runner also retains a process-local fusion-parent proof state
+after the complete based-ring, rigidity, invertibility, M1, and pentagon
+checks succeed. All emitted R children of that parent are parsed once and
+must match its labels, unit, complete `N`, and complete `F` table by exact
+algebraic equality before any parent result is reused. Each child still
+independently checks the R contract, both hexagons, and the complete modular
+classification ladder.
+
+The proof state is neither an artifact nor an ingestible claim. It has no
+serializer, no stable identity, and no authority across processes. The
+strict braided-result replayer starts in a fresh process, reparses and exactly
+reverifies every F parent once, reconstructs a new process-local proof state,
+then reparses and rechecks every R child against that state. A parent that is
+not `PROVED`, a child whose N/F data differ, a malformed exact value, or any R,
+hexagon, or classifier failure remains fail-closed. Thus the reuse removes
+duplicate work inside one exact proof DAG; it does not omit a scientific
+predicate, persist a trust token, introduce a truncation, or change the fresh
+replay boundary.
+
 The relative R sign was reversed in the historical spine implementation. F-only spines remain
 valid, but all pre-correction R-spines and their relation edges are quarantined and must be
 reminted before braided identity or entry-level coverage can be claimed.
@@ -291,6 +366,44 @@ There is no mathematical chart, branch, degree, time, memory, or solution cap in
 Eight GiB remains only an optional theory-side pressure profile. An outer resource stop is
 resumable operational evidence and cannot change chart coverage, exactness, or admission.
 `AUTOTQFT_F_COVERAGE_ROUTE=full_ideal_atlas` forces this route for audit runs.
+
+Within each complete leaf, the current default computes the lexicographic
+Groebner basis with Singular's exact `stdfglm` route and falls back to an
+exact direct-lex standard basis when FGLM is inapplicable or fails.  This is an
+internal lossless computation route, not a search cap, theorem
+specialization, or user-facing scientific option.  The returned engine basis
+has no authority by itself: witness emission reduces it, lifts it against the
+complete original generator ideal, and the independent sparse replayer checks
+both ideal inclusions, Buchberger's criterion, dimension/count semantics, and
+the complete chart context.  The direct route remains available only for
+exact differential controls and fallback.
+
+The 2026-07-30 differential compared both routes leaf by leaf on the full
+Fibonacci atlas and compared a real `R3_002` N-only strict run against the
+saved direct-lex baseline.  All non-operational artifacts and the normalized
+scientific `ring_result` projection were byte-identical; fresh-process replay
+closed every F, R, atlas, hexagon, terminal-pair, F-quotient, and joint-F/R-
+quotient check.  End-to-end wall time changed from 10,855.62 seconds to 905.74
+seconds.  These timings motivate the route but carry no scientific authority.
+
+The producer performs one algebra replay of each emitted leaf, inside the
+complete atlas replay.  That replay checks every leaf count and witness and
+also binds the deterministic cover, leaf metadata, and total count.  An older
+immediate per-leaf replay performed the same SparsePolys calculation before
+the atlas replay and supplied neither an independent implementation nor a new
+process boundary, so it has been removed.  The release-facing
+`braided_result_replay.jl` still reloads and replays the complete atlas in a
+fresh process; this independent boundary is mandatory.
+
+Witness-reference hashes are computed as byte streams rather than by loading
+a second full copy of an artifact.  Reference binding still precedes the
+mathematical replay, and the replay now rejects every witness claim kind other
+than the exact `empty` and `vdim` contracts.  A second real `R3_002`
+differential found all 30 non-operational artifacts byte-identical and the
+normalized scientific result identical; current-schema validation and all 21
+fresh-process braided-result checks passed.  Two repeated runs completed in
+525.17 and 536.51 seconds.  The spread is reported as ordinary runtime
+variation, not scientific evidence or a promised performance bound.
 The sole theorem-level specialization is the rank-one tensor-unit category:
 its Pentagon coordinate set is empty, so the exact `trivial` route already
 proves the complete full ideal and no artificial chart artifact is created.
@@ -747,7 +860,7 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 | pentagon solver | `prototype/jl/src/Solve.jl` `solve_pentagon` |
 | F certification | `Verify.verify_fusion_category` (rung 0 + pentagon + M1) |
 | hexagon solver | `Solve.solve_hexagon` (exact Laurent-character contradiction prepass; small-cyclotomic routing tier plus general exact embedded primitive-field fallback over the same complete ideal) |
-| R certification + classifier | `Verify.verify_modular` (type lattice, ADR 0011) |
+| R certification + classifier | `Verify.verify_modular` and parent-bound `Verify.verify_modular_children` (same exact type lattice, ADR 0011; process-local fusion-proof reuse only) |
 | strict braided independent replay | `prototype/jl/braided_result_replay.jl` (current multiplicity-free N-only lane; all F/R specs, F atlas, field/count witnesses, terminal rows, F and joint quotients, after Python contract validation) |
 | R4 completeness | `Solve.pentagon_completeness` (in-process vdim / radical) |
 | R3 gauge/orbit identity | `prototype/jl/src/GaugeClasses.jl` (kernel invariants, orbits) |

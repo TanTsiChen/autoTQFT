@@ -174,15 +174,22 @@ function main(specpath, outdir)
 
     # ---- F layer: certify the given F, or solve the pentagon from N alone ----
     ftabs = nothing
+    # Process-local exact proof states.  These are created only by the fusion
+    # verifier and are never written to an artifact; a fresh replay rebuilds
+    # them from every parent specification.
+    verified_fusion_parents = Dict{Int,Any}()
     if haveF
-        tv = @elapsed pv = Solve.Verify.verify_fusion_category(specpath)
+        tv = @elapsed prepared =
+            Solve.Verify._prepare_scalar_fusion_parent(specpath)
+        pv = prepared.verdict
         res["pentagon"] = Dict("status" => "F_PRESENT", "n_solutions" => 1,
                                "n_certified" => pv[1] == :PROVED ? 1 : 0,
                                "seconds" => round(tv, digits = 2))
         push!(res["f_classes"], Dict("k" => 1, "spec" => basename(specpath),
                                      "verdict" => String(pv[1]), "detail" => pv[2]))
         pv[1] == :PROVED || return emit(pv[1] == :DISPROVED ? "GATE_FAILED" : "UNRESOLVED")
-        ftabs = [Solve.Verify.load_spec(specpath)[4]]
+        verified_fusion_parents[1] = prepared.parent
+        ftabs = [prepared.parent.loaded.data[4]]
     else
         println("stage: pentagon solve start"); flush(stdout)
         hb("pentagon_solve", "start";
@@ -323,9 +330,14 @@ function main(specpath, outdir)
         for (k, ft) in enumerate(sols)
             p = joinpath(outdir, "solved_$(ring)_$k.json")
             Solve.emit_spec(labels, unit, Nd, ft, p; ring = ring, cat = "$k")
-            v = Solve.Verify.verify_fusion_category(p)
+            prepared =
+                Solve.Verify._prepare_scalar_fusion_parent(p)
+            v = prepared.verdict
             nchecked += 1
             ncert += (v[1] == :PROVED ? 1 : 0)
+            v[1] == :PROVED &&
+                (verified_fusion_parents[k] =
+                    prepared.parent)
             row = Dict{String,Any}(
                 "k" => k, "spec" => basename(p),
                 "verdict" => String(v[1]),
@@ -380,26 +392,70 @@ function main(specpath, outdir)
             length(sols) :
             Int(main_solution_count_override)
         proofdir = joinpath(outdir, "f_completeness")
-        wd = get(ENV, "WITNESS_DIR", "")                   # optional local slice witness
-        wp = if request_coverage
-            mkpath(proofdir)
-            joinpath(proofdir, "slice_vdim.json")
-        elseif isempty(wd)
-            nothing
-        else
-            d = joinpath(wd, ring)
-            mkpath(d)
-            joinpath(d, "r4.json")
+        function compute_main_slice_r4()
+            wd = get(ENV, "WITNESS_DIR", "")               # optional local slice witness
+            wp = if request_coverage
+                mkpath(proofdir)
+                joinpath(proofdir, "slice_vdim.json")
+            elseif isempty(wd)
+                nothing
+            else
+                d = joinpath(wd, ring)
+                mkpath(d)
+                joinpath(d, "r4.json")
+            end
+            println(
+                "stage: R4 completeness start (",
+                main_solution_count, " solutions)")
+            flush(stdout)
+            hb(
+                "r4_completeness", "start";
+                n = main_solution_count,
+                route = "independent_solver_main_slice")
+            elapsed = @elapsed certificate =
+                Solve.pentagon_completeness(
+                    labels, unit, Nc, main_solution_count;
+                    witness = wp,
+                    proof_context = outcome.proof_context)
+            hb(
+                "r4_completeness", "done";
+                certified =
+                    get(certificate, "certified", nothing),
+                route = "independent_solver_main_slice")
+            certificate["seconds"] =
+                round(elapsed, digits = 2)
+            if request_coverage &&
+               get(certificate, "witness", nothing) isa Dict &&
+               haskey(certificate["witness"], "file")
+                certificate["witness"]["file"] =
+                    joinpath(
+                        basename(proofdir),
+                        String(certificate["witness"]["file"]))
+            end
+            certificate
         end
-        println("stage: R4 completeness start (", main_solution_count, " solutions)"); flush(stdout)
-        hb("r4_completeness", "start"; n = main_solution_count)
-        tr = @elapsed cert = Solve.pentagon_completeness(
-            labels, unit, Nc, main_solution_count;
-            witness = wp, proof_context = outcome.proof_context)
-        hb("r4_completeness", "done"; certified = get(cert, "certified", nothing))
-        cert["seconds"] = round(tr, digits = 2)
-        # R4 is deliberately local: it counts the main transverse gauge slice only.
-        # Global coverage is a separate certificate below.
+        # On the forced full-atlas route the preferred all-nonzero leaf is the
+        # same transverse gauge chart, restricted to the determinant-open
+        # fusion-category locus.  Defer R4 and project that independently
+        # replayed leaf after the complete atlas closes.  If the atlas does not
+        # close, fall back to the ordinary solver main-slice R4 computation so
+        # no local proof obligation or diagnostic is silently discarded.
+        defer_r4_to_atlas =
+            request_atlas && force_full_atlas &&
+            !isempty(Solve.pentagon_keys(labels, unit, Nc))
+        cert = nothing
+        if defer_r4_to_atlas
+            println(
+                "stage: R4 completeness deferred to full-ideal atlas preferred chart")
+            flush(stdout)
+            hb(
+                "r4_completeness", "deferred";
+                route = Solve.FULL_IDEAL_ATLAS_R4_ROUTE)
+        else
+            cert = compute_main_slice_r4()
+        end
+        # R4 remains deliberately local.  Global coverage is a separate
+        # certificate below and never follows from this projection alone.
         verdicts = String[String(r["verdict"]) for r in res["f_classes"]]
         accounting = Dict{String,Any}(
             "total" => length(verdicts),
@@ -432,6 +488,7 @@ function main(specpath, outdir)
             precomputed_atlas isa
                 Solve.FullIdealAtlasSolved ?
             precomputed_atlas.origins : nothing
+        completed_atlas = precomputed_atlas
         if precomputed_atlas isa
            Solve.FullIdealAtlasSolved
             coverage =
@@ -461,6 +518,7 @@ function main(specpath, outdir)
                     atlas isa Solve.FullIdealAtlasSolved,
                 seconds = round(ta, digits = 2))
             if atlas isa Solve.FullIdealAtlasSolved
+                completed_atlas = atlas
                 if isempty(atlas.solutions)
                     coverage = Dict{String,Any}(
                         "scope" =>
@@ -473,6 +531,7 @@ function main(specpath, outdir)
                     sols = atlas.solutions
                     atlas_origins = atlas.origins
                     res["f_classes"] = Any[]
+                    empty!(verified_fusion_parents)
                     ncert = 0
                     nchecked = 0
                     for (k, ft) in enumerate(sols)
@@ -483,11 +542,15 @@ function main(specpath, outdir)
                             labels, unit, Nd, ft, p;
                             ring = ring,
                             cat = "atlas_$k")
-                        verdict =
-                            Solve.Verify.verify_fusion_category(p)
+                        prepared =
+                            Solve.Verify._prepare_scalar_fusion_parent(p)
+                        verdict = prepared.verdict
                         nchecked += 1
                         ncert +=
                             verdict[1] == :PROVED ? 1 : 0
+                        verdict[1] == :PROVED &&
+                            (verified_fusion_parents[k] =
+                                prepared.parent)
                         push!(
                             res["f_classes"],
                             Dict(
@@ -565,10 +628,39 @@ function main(specpath, outdir)
                 "no globally enumerated determinant-nonzero point received a positive exact-verifier verdict"
             return emit("UNRESOLVED")
         end
-        if request_coverage && get(cert, "witness", nothing) isa Dict &&
-           haskey(cert["witness"], "file")
-            cert["witness"]["file"] =
-                joinpath(basename(proofdir), String(cert["witness"]["file"]))
+        if cert === nothing
+            if completed_atlas isa Solve.FullIdealAtlasSolved &&
+               get(coverage, "certified", false) &&
+               get(coverage, "route", "") ==
+                   "full_ideal_child_chart_atlas"
+                projected = try
+                    Solve.full_ideal_atlas_preferred_r4(
+                        completed_atlas)
+                catch err
+                    hb(
+                        "r4_completeness",
+                        "projection_failed";
+                        route =
+                            Solve.FULL_IDEAL_ATLAS_R4_ROUTE,
+                        error_type =
+                            String(nameof(typeof(err))))
+                    nothing
+                end
+                if projected === nothing
+                    cert = compute_main_slice_r4()
+                else
+                    cert = projected
+                    hb(
+                        "r4_completeness", "derived";
+                        certified = true,
+                        route =
+                            Solve.FULL_IDEAL_ATLAS_R4_ROUTE,
+                        atlas_leaf_id =
+                            cert["atlas_leaf_id"])
+                end
+            else
+                cert = compute_main_slice_r4()
+            end
         end
         res["r4"] = cert
         certidx = [Int(r["k"]) for r in res["f_classes"] if r["verdict"] == "PROVED"]
@@ -701,13 +793,27 @@ function main(specpath, outdir)
             push!(res["braidings"], Dict("f_k" => k, "status" => "UNRESOLVED",
                                          "detail" => "hexagon ideal not 0-dim / not triangular", "seconds" => secs))
         else
+            parent = get(
+                verified_fusion_parents, k, nothing)
+            parent === nothing && error(
+                "certified F-class $k has no process-local exact proof state")
+            child_paths = String[]
             for (m, rt) in enumerate(hs)
                 p = joinpath(outdir, "solved_$(ring)_$(k)_R$m.json")
                 Solve.emit_spec(labels, unit, Nd, ft, p; rtab = rt, ring = ring, cat = "$(k)_R$m")
-                v = Solve.Verify.verify_modular(p)
+                push!(child_paths, p)
+            end
+            child_results =
+                Solve.Verify._verify_modular_children(
+                    parent, child_paths)
+            length(child_results) == length(hs) || error(
+                "modular child verifier returned the wrong batch length")
+            for (m, rt) in enumerate(hs)
+                v = child_results[m].verdict
                 data = length(v) >= 3 ? v[3] : Dict{String,Any}()
                 row = Dict{String,Any}(
-                    "f_k" => k, "k" => m, "spec" => basename(p),
+                    "f_k" => k, "k" => m,
+                    "spec" => basename(child_paths[m]),
                     "verdict" => String(v[1]), "detail" => v[2],
                     "seconds" => secs)
                 merge!(row, profile_data(data))

@@ -19,6 +19,9 @@ const FULL_IDEAL_NONDEGENERACY_MODEL =
 const FULL_IDEAL_POINT_COUNT_MODEL =
     "scheme_length_plus_trace_form_distinct_points_char0@v1"
 
+const FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD =
+    :exact_stdfglm_then_direct_lex
+
 abstract type FullIdealAtlasOutcome end
 
 """A replayed algebraic atlas.  The tables still require the terminal exact
@@ -232,6 +235,46 @@ function _full_ideal_chart_system(
         determinant_count = condition_data.determinant_count)
 end
 
+"""Compute a lexicographic Groebner basis of one complete child-chart ideal.
+
+`stdfglm` is an exact standard-basis/FGLM algorithm for a zero-dimensional
+ideal in the same lexicographic polynomial ring.  It changes neither the
+generators nor the ideal.  Positive-dimensional inputs and backend failures
+fall through to the exact direct-lex standard basis, so this routing choice
+cannot turn an operational miss into a mathematical result.  `:direct_lex`
+is retained solely for exact differential controls and backend fallback; it
+is not a scientific truncation or a user-facing search bound.
+
+The returned basis remains untrusted until the ordinary full-ideal witness
+has reduced and lifted it against every original generator and the independent
+replayer has checked both ideal inclusions and Buchberger's criterion.
+"""
+function _full_ideal_lex_groebner(
+        I; method::Symbol =
+            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD)
+    method in (
+        :exact_stdfglm_then_direct_lex,
+        :direct_lex) ||
+        error("unsupported full-ideal lex Groebner method: $method")
+    method == :direct_lex && return (
+        basis = Singular.std(I),
+        route = :direct_lex)
+    try
+        basis = Singular.LibStandard.stdfglm(I)
+        # Singular library procedures return a plain ideal even though
+        # stdfglm has computed a lexicographic Groebner basis.  Marking that
+        # exact fact avoids an unnecessary recomputation by downstream
+        # Singular operations; witness emission independently reduces and
+        # certifies the basis before it can support a result.
+        basis.isGB = true
+        return (basis = basis, route = :stdfglm)
+    catch
+        return (
+            basis = Singular.std(I),
+            route = :direct_lex_fallback)
+    end
+end
+
 function _eval_presolve_at_assignment(p::Presolve.SP, values)
     total = QQBAR(0)
     for (monomial, coefficient) in p
@@ -408,16 +451,14 @@ function replay_full_ideal_child_atlas(
         ref = get(row, "witness", nothing)
         ref isa Dict || return out(false)
         path = joinpath(proofdir, basename(String(ref["file"])))
-        current_ref = try
-            Witness.existing_ref(path)
+        reference_bound = try
+            String(ref["kind"]) == "vdim" &&
+                Witness.file_sha256(path) ==
+                    String(ref["sha256"])
         catch
-            nothing
+            false
         end
-        expected_ref = Dict{String,Any}(
-            "file" => basename(String(ref["file"])),
-            "kind" => String(ref["kind"]),
-            "sha256" => String(ref["sha256"]))
-        current_ref == expected_ref || return out(false)
+        reference_bound || return out(false)
         replay = try
             Witness.replay_pentagon(path, labels, unit, Nc)
         catch
@@ -452,6 +493,8 @@ result unresolved.  No partial atlas is returned as global coverage.
 function enumerate_full_ideal_child_atlas(
         labels, unit, Nc, proofdir::String;
         preferred_complement = Int[],
+        lex_groebner_method::Symbol =
+            FULL_IDEAL_DEFAULT_LEX_GROEBNER_METHOD,
         progress = (_event, _details) -> nothing)
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return FullIdealAtlasSolved(
@@ -512,9 +555,11 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
-        G = try
-            Singular.std(Singular.Ideal(
-                system.ring, system.generators))
+        groebner_result = try
+            _full_ideal_lex_groebner(
+                Singular.Ideal(
+                    system.ring, system.generators);
+                method = lex_groebner_method)
         catch err
             return FullIdealAtlasUnresolved(
                 "full-ideal chart Groebner solve failed",
@@ -523,6 +568,7 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
+        G = groebner_result.basis
         dimension = try
             Int(Singular.dimension(G))
         catch err
@@ -683,38 +729,6 @@ function enumerate_full_ideal_child_atlas(
                     "leaf_id" => leaf["leaf_id"],
                     "error_type" => String(nameof(typeof(err)))))
         end
-        replay = try
-            Witness.replay_pentagon(
-                witness_path, labels, unit, Nc)
-        catch
-            Dict{String,Any}("replayed" => false)
-        end
-        get(replay, "replayed", false) ||
-            return FullIdealAtlasUnresolved(
-                "child-chart witness did not independently replay",
-                Dict{String,Any}(
-                    "stage" => "witness_replay",
-                    "leaf_id" => leaf["leaf_id"]))
-        get(replay["checks"], "standard_monomials", -1) ==
-            vdim ||
-            return FullIdealAtlasUnresolved(
-                "child-chart replay count mismatch",
-                Dict{String,Any}(
-                    "stage" => "witness_count",
-                    "leaf_id" => leaf["leaf_id"]))
-        if point_count_method ==
-           "trace_form_rank_char0"
-            get(replay["checks"], "trace_form_rank", -1) ==
-                distinct_points ||
-                return FullIdealAtlasUnresolved(
-                    "child-chart distinct-point witness mismatch",
-                    Dict{String,Any}(
-                        "stage" =>
-                            "witness_distinct_count",
-                        "leaf_id" =>
-                            leaf["leaf_id"]))
-        end
-
         row = Dict{String,Any}(
             "leaf_id" => String(leaf["leaf_id"]),
             "kind" => String(leaf["kind"]),
@@ -731,8 +745,7 @@ function enumerate_full_ideal_child_atlas(
             "extracted" => distinct_points,
             "witness" =>
                 _atlas_public_ref(
-                    proofdir, witness_ref),
-            "replay" => replay)
+                    proofdir, witness_ref))
         push!(rows, row)
         if leaf["kind"] == "full_rank"
             append!(all_tables, chart_tables)
@@ -745,6 +758,7 @@ function enumerate_full_ideal_child_atlas(
             position = position,
             total = length(tree.leaves),
             leaf_id = leaf["leaf_id"],
+            groebner_route = String(groebner_result.route),
             extracted = distinct_points))
     end
 
@@ -784,6 +798,14 @@ function enumerate_full_ideal_child_atlas(
         "raw_extracted" => length(all_tables),
         "distinct_extracted" => length(all_tables),
         "leaves" => rows)
+    # This is the sole producer-side algebra replay.  It replays every
+    # hash-bound leaf witness, validates the same per-leaf count semantics,
+    # writes each replay receipt into `rows`, and additionally rechecks the
+    # deterministic cover and total count.  Replaying each witness immediately
+    # after emission would duplicate this exact work without adding an
+    # independent implementation or process boundary.  The release-facing
+    # braided-result replayer still repeats the complete atlas in a fresh
+    # process.
     atlas_replay = replay_full_ideal_child_atlas(
         certificate, labels, unit, Nc, proofdir)
     get(atlas_replay, "replayed", false) ||
@@ -793,6 +815,85 @@ function enumerate_full_ideal_child_atlas(
     certificate["replay"] = atlas_replay
     FullIdealAtlasSolved(
         all_tables, origins, certificate)
+end
+
+const FULL_IDEAL_ATLAS_R4_ROUTE =
+    "full_ideal_atlas_preferred_chart"
+const FULL_IDEAL_ATLAS_R4_METHOD =
+    "replayed determinant-nondegenerate preferred full-ideal chart count"
+
+"""Project the preferred main-chart leaf of a replayed full atlas to R4.
+
+The atlas processes the all-nonzero branch first.  Its first full-rank leaf
+therefore fixes the same M1 rows and preferred non-M1 gauge complement used by
+the proposer, while localizing every associator-block determinant required of
+a fusion category.  Reusing that already replayed leaf preserves a precise
+determinant-open main-chart completeness certificate without independently
+rebuilding the solver's larger algebraic main slice.  The two ideals are not
+asserted to be equal.
+
+This is only a local, determinant-nondegenerate chart statement.  Global F
+coverage continues to rest on the complete atlas replay, terminal verification
+of every extracted point, and the exact Aut(N)-by-Gauge quotient.
+"""
+function full_ideal_atlas_preferred_r4(
+        atlas::FullIdealAtlasSolved)
+    certificate = atlas.certificate
+    get(certificate, "algebra_certified", false) ||
+        error("cannot derive R4 from an uncertified full-ideal atlas")
+    atlas_replay = get(certificate, "replay", nothing)
+    atlas_replay isa Dict &&
+        get(atlas_replay, "replayed", false) ||
+        error("cannot derive R4 from an unreplayed full-ideal atlas")
+    rows = get(certificate, "leaves", Any[])
+    preferred = [
+        row for row in rows
+        if String(get(row, "kind", "")) == "full_rank" &&
+           isempty(get(row, "zero_indices", Any[])) &&
+           all(
+               decision -> get(decision, "nonzero", false) === true,
+               get(row, "decision_path", Any[]))]
+    length(preferred) == 1 ||
+        error("full-ideal atlas lacks one unique preferred main chart")
+    row = only(preferred)
+    String(get(row, "leaf_id", "")) == "leaf-000001" ||
+        error("preferred full-ideal atlas chart is not the first leaf")
+    decisions = get(row, "decision_path", Any[])
+    decision_pivots = Int[
+        Int(decision["pivot_index"])
+        for decision in decisions]
+    decision_pivots == Int.(get(
+        certificate, "preferred_complement_indices", Int[])) ||
+        error("preferred full-ideal atlas chart does not use its declared complement")
+    length(get(row, "fixed_indices", Any[])) ==
+        Int(get(certificate, "full_gauge_rank", -1)) ||
+        error("preferred full-ideal atlas chart does not fix the full gauge rank")
+    length(decision_pivots) ==
+        Int(get(certificate, "full_gauge_rank", -1)) -
+        Int(get(certificate, "m1_gauge_rank", -1)) ||
+        error("preferred full-ideal atlas complement has the wrong rank")
+    replay = get(row, "replay", nothing)
+    _replayed_child_leaf_count(row, replay) === nothing &&
+        error("preferred full-ideal atlas chart lacks an exact point-count replay")
+
+    result = Dict{String,Any}(
+        "scope" => "main_gauge_slice",
+        "route" => FULL_IDEAL_ATLAS_R4_ROUTE,
+        "atlas_leaf_id" => String(row["leaf_id"]),
+        "dim" => Int(row["dimension"]),
+        "vdim" => Int(row["vdim"]),
+        "extracted" => Int(row["extracted"]),
+        "certified" => true,
+        "method" => FULL_IDEAL_ATLAS_R4_METHOD,
+        "trust" => "witnessed",
+        "witness" => row["witness"],
+        "replay" => replay)
+    if String(row["point_count_method"]) ==
+       "trace_form_rank_char0"
+        result["vdim_radical"] =
+            Int(row["distinct_points"])
+    end
+    result
 end
 
 """Bind a replayed algebraic atlas to terminal exact-verifier accounting.

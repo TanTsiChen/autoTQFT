@@ -34,6 +34,9 @@ VERDICTS_V1 = "verdicts@v1"
 RING_RESULT_V1 = "ring_result@v1"
 RING_RESULT_V2 = "ring_result@v2"
 FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
+FULL_IDEAL_ATLAS_R4_ROUTE = "full_ideal_atlas_preferred_chart"
+FULL_IDEAL_ATLAS_R4_METHOD = (
+    "replayed determinant-nondegenerate preferred full-ideal chart count")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "MTC_pseudounitary",
@@ -659,6 +662,81 @@ def _validate_full_ideal_child_atlas(atlas, nsol, f_classes):
     return origin_by_k
 
 
+def _validate_full_ideal_atlas_r4(r4, atlas):
+    """Bind an atlas-projected local R4 certificate to its exact leaf.
+
+    Historical full-atlas artifacts may carry the older independently
+    computed R4 slice and therefore have neither projection field.  If either
+    new field is present, however, both are mandatory and every mathematical
+    count and replay object must be the one on the unique preferred
+    determinant-open chart.  The global coverage claim continues to rest on
+    the complete atlas, not on this local projection.
+    """
+    route_present = "route" in r4
+    leaf_present = "atlas_leaf_id" in r4
+    if route_present != leaf_present:
+        raise jsonschema.ValidationError(
+            "full-atlas R4 projection route and leaf ID must appear together")
+    if not route_present:
+        return
+    if r4["route"] != FULL_IDEAL_ATLAS_R4_ROUTE:
+        raise jsonschema.ValidationError(
+            "unsupported full-atlas R4 projection route")
+
+    preferred_rows = [
+        row for row in atlas["leaves"]
+        if row["kind"] == "full_rank" and
+        row["zero_indices"] == [] and
+        all(decision["nonzero"] is True
+            for decision in row["decision_path"])
+    ]
+    if len(preferred_rows) != 1:
+        raise jsonschema.ValidationError(
+            "child atlas lacks one unique preferred determinant-open chart")
+    leaf = preferred_rows[0]
+    pivots = [decision["pivot_index"]
+              for decision in leaf["decision_path"]]
+    if (leaf["leaf_id"] != "leaf-000001" or
+            pivots != atlas["preferred_complement_indices"] or
+            len(leaf["fixed_indices"]) != atlas["full_gauge_rank"] or
+            len(pivots) !=
+            atlas["full_gauge_rank"] - atlas["m1_gauge_rank"]):
+        raise jsonschema.ValidationError(
+            "child-atlas preferred chart is not the declared main gauge slice")
+    if r4["atlas_leaf_id"] != leaf["leaf_id"]:
+        raise jsonschema.ValidationError(
+            "full-atlas R4 projection names the wrong chart leaf")
+    if (r4["certified"] is not True or
+            r4["trust"] != "witnessed" or
+            r4["method"] != FULL_IDEAL_ATLAS_R4_METHOD):
+        raise jsonschema.ValidationError(
+            "full-atlas R4 projection lacks its exact replayed trust binding")
+    forbidden = {
+        "localization", "gauge_complement_indices", "witness_error",
+    }
+    if forbidden & set(r4):
+        raise jsonschema.ValidationError(
+            "full-atlas R4 projection mixes incompatible slice evidence")
+    bindings = {
+        "dim": "dimension",
+        "vdim": "vdim",
+        "extracted": "extracted",
+        "witness": "witness",
+        "replay": "replay",
+    }
+    if any(r4.get(target) != leaf[source]
+           for target, source in bindings.items()):
+        raise jsonschema.ValidationError(
+            "full-atlas R4 projection is not bound to its chart count")
+    if leaf["point_count_method"] == "trace_form_rank_char0":
+        if r4.get("vdim_radical") != leaf["distinct_points"]:
+            raise jsonschema.ValidationError(
+                "full-atlas R4 projection loses its trace-form point count")
+    elif "vdim_radical" in r4:
+        raise jsonschema.ValidationError(
+            "radical count is not part of a reduced full-atlas R4 projection")
+
+
 def _validate_ring_automorphisms(rows, labels, unit, nrows):
     expected = set(labels)
     seen = set()
@@ -810,6 +888,10 @@ def validate_ring_result(doc):
         quotient = fcomp["quotient"]
         atlas_route = coverage["route"] == "full_ideal_child_chart_atlas"
         r4 = doc["r4"]
+        if (not atlas_route and
+                ("route" in r4 or "atlas_leaf_id" in r4)):
+            raise jsonschema.ValidationError(
+                "an atlas-projected R4 certificate requires full-atlas coverage")
         if not atlas_route and r4["extracted"] != nsol:
             raise jsonschema.ValidationError("R4 slice count does not match SOLVED extraction")
         localization = r4.get("localization")
@@ -849,6 +931,12 @@ def validate_ring_result(doc):
                     checks.get("claim_distinct_points") is not True):
                 raise jsonschema.ValidationError(
                     "R4 trace-form point count lacks its exact claim binding")
+        if atlas_route:
+            atlas_evidence = coverage.get("atlas")
+            if not isinstance(atlas_evidence, dict):
+                raise jsonschema.ValidationError(
+                    "full-atlas coverage route lacks its chart atlas")
+            _validate_full_ideal_atlas_r4(r4, atlas_evidence)
         accounting = _terminal_f_verdicts(doc["f_classes"])
         if fcomp["terminal_verifier"] != accounting:
             raise jsonschema.ValidationError("global F completeness verifier accounting is inconsistent")
@@ -1022,7 +1110,25 @@ def validate_ring_result(doc):
             if checks.get("binding_coefficient_field") is not True:
                 raise jsonschema.ValidationError(
                     "hexagon witness is not bound to its exact coefficient field")
-            if "toric_point_count" in checks:
+            if "binding_bub" in checks:
+                required_empty_checks = (
+                    "binding_gens_hash_encoding",
+                    "binding_gens_sha256",
+                    "binding_n_gens",
+                    "binding_nvars",
+                    "binding_coefficient_field",
+                    "binding_bub",
+                    "cofactor_identity_bub_s",
+                )
+                witness = hc.get("witness", {})
+                if (any(checks.get(key) is not True
+                        for key in required_empty_checks) or
+                        hc.get("dim") != -1 or hc.get("vdim") != 0 or
+                        hc.get("extracted") != 0 or
+                        witness.get("kind") != "empty"):
+                    raise jsonschema.ValidationError(
+                        "hexagon cofactor replay is not an exact empty-variety certificate")
+            elif "toric_point_count" in checks:
                 toric_count = checks.get("toric_point_count")
                 if (checks.get("exact_laurent_character_claim") is not True or
                         checks.get("binding_point_count_method") is not True or

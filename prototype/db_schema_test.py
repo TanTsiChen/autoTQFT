@@ -294,6 +294,27 @@ def _hex_completeness_row():
     }
 
 
+def _hex_empty_completeness_row():
+    return {
+        "f_k": 1, "dim": -1, "vdim": 0, "extracted": 0,
+        "certified": True, "trust": "witnessed",
+        "method": "inconsistent (no braidings)",
+        "witness": {
+            "file": "hex_completeness/hex_1.json",
+            "kind": "empty", "sha256": "e" * 64,
+        },
+        "replay": {"replayed": True, "checks": {
+            "binding_bub": True,
+            "binding_coefficient_field": True,
+            "binding_gens_hash_encoding": True,
+            "binding_gens_sha256": True,
+            "binding_n_gens": True,
+            "binding_nvars": True,
+            "cofactor_identity_bub_s": True,
+        }},
+    }
+
+
 def _toric_hex_completeness_row(n=2, route="smith_lattice_index"):
     contradiction = route != "smith_lattice_index"
     return {
@@ -566,13 +587,16 @@ def _ring_result_child_atlas():
         ],
         "r4": {
             "scope": "main_gauge_slice",
+            "route": DBS.FULL_IDEAL_ATLAS_R4_ROUTE,
+            "atlas_leaf_id": "leaf-000001",
             "dim": 0,
             "vdim": 1,
             "extracted": 1,
             "certified": True,
-            "method": "local main-slice count",
-            "trust": "engine",
-            "seconds": 0.1,
+            "method": DBS.FULL_IDEAL_ATLAS_R4_METHOD,
+            "trust": "witnessed",
+            "witness": json.loads(json.dumps(leaves[0]["witness"])),
+            "replay": json.loads(json.dumps(leaves[0]["replay"])),
         },
         "f_completeness": {
             "scope": "all_catalogue_entries_under_equivalence_v1",
@@ -791,6 +815,18 @@ def main():
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
     DBS.validate_ring_result(_ring_result_child_atlas())
+    legacy_atlas_r4 = _ring_result_child_atlas()
+    legacy_atlas_r4["r4"] = {
+        "scope": "main_gauge_slice",
+        "dim": 0,
+        "vdim": 1,
+        "extracted": 1,
+        "certified": True,
+        "method": "legacy independently computed local main-slice count",
+        "trust": "engine",
+        "seconds": 0.1,
+    }
+    DBS.validate_ring_result(legacy_atlas_r4)
     nonradical_atlas = _ring_result_child_atlas()
     nonradical_leaf = nonradical_atlas[
         "f_completeness"]["coverage"]["atlas"]["leaves"][0]
@@ -800,11 +836,21 @@ def main():
         "point_count_method": "trace_form_rank_char0",
         "replay": _trace_vdim_replay(2, 1),
     })
+    nonradical_atlas["r4"].update({
+        "vdim": 2,
+        "vdim_radical": 1,
+        "witness": json.loads(json.dumps(nonradical_leaf["witness"])),
+        "replay": json.loads(json.dumps(nonradical_leaf["replay"])),
+    })
     DBS.validate_ring_result(nonradical_atlas)
     DBS.validate_ring_result(_ring_result_braided_complete())
     hex_witnessed = _ring_result_solved()
     hex_witnessed["hex_completeness"] = [_hex_completeness_row()]
     DBS.validate_ring_result(hex_witnessed)
+    hex_empty_witnessed = _ring_result_solved()
+    hex_empty_witnessed["hex_completeness"] = [
+        _hex_empty_completeness_row()]
+    DBS.validate_ring_result(hex_empty_witnessed)
     hex_trace_witnessed = _ring_result_solved()
     trace_hex_row = _hex_completeness_row()
     trace_hex_row.update({
@@ -1125,6 +1171,11 @@ def main():
         (lambda d: d.__setitem__(
             "output_authority", "refinement_children"),
          "ring result claims refinement-child authority under the parent-only schema"),
+        (lambda d: d["r4"].update({
+            "route": DBS.FULL_IDEAL_ATLAS_R4_ROUTE,
+            "atlas_leaf_id": "leaf-000001",
+        }),
+         "a non-atlas result claims an atlas-projected R4 certificate"),
         (lambda d: d["r4"].__setitem__("scope", "all_categorifications"),
          "main-slice R4 relabelled as a global certificate"),
         (lambda d: d["r4"].__setitem__("extracted", 2),
@@ -1153,6 +1204,39 @@ def main():
     for mut, why in hex_negatives:
         r = _ring_result_solved()
         r["hex_completeness"] = [_hex_completeness_row()]
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    empty_hex_negatives = [
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_gens_hash_encoding"),
+         "empty hexagon witness omits its generator-hash encoding"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_nvars"),
+         "empty hexagon witness omits its variable-count binding"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_coefficient_field"),
+         "empty hexagon witness omits its exact coefficient field"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].pop(
+            "binding_bub"),
+         "empty hexagon witness omits its independently rebuilt bubble"),
+        (lambda d: d["hex_completeness"][0].__setitem__("dim", 0),
+         "empty hexagon witness is mislabeled zero-dimensional"),
+        (lambda d: d["hex_completeness"][0]["witness"].__setitem__(
+            "kind", "vdim"),
+         "empty hexagon cofactor replay is paired with a vdim witness"),
+        (lambda d: d["hex_completeness"][0]["replay"]["checks"].update({
+            "buchberger": True,
+            "claim_vdim": True,
+            "cofactor_identities": True,
+            "membership_reductions": True,
+            "standard_monomials": 0,
+        }),
+         "empty hexagon replay ambiguously matches the vdim contract"),
+    ]
+    for mut, why in empty_hex_negatives:
+        r = _ring_result_solved()
+        r["hex_completeness"] = [_hex_empty_completeness_row()]
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
@@ -1278,6 +1362,20 @@ def main():
         _rejects(r, DBS.validate_ring_result, why)
 
     child_atlas_negatives = [
+        (lambda d: d["r4"].pop("atlas_leaf_id"),
+         "full-atlas R4 route is detached from its preferred leaf"),
+        (lambda d: d["r4"].__setitem__(
+            "atlas_leaf_id", "leaf-000002"),
+         "full-atlas R4 projection names a nonpreferred chart"),
+        (lambda d: d["r4"].__setitem__(
+            "method", "generic local count"),
+         "full-atlas R4 projection loses its exact route semantics"),
+        (lambda d: d["r4"]["witness"].__setitem__(
+            "sha256", "f" * 64),
+         "full-atlas R4 projection is rebound to another witness"),
+        (lambda d: d["r4"]["replay"]["checks"].__setitem__(
+            "standard_monomials", 2),
+         "full-atlas R4 projection changes its replayed chart count"),
         (lambda d: d["f_completeness"]["coverage"]["atlas"].__setitem__(
             "raw_extracted", 1),
          "child atlas raw count omits one exact table"),
@@ -1467,7 +1565,8 @@ def main():
          len(ring_result_negatives) + len(toric_result_negatives) +
          len(counterexample_negatives) +
          len(grade_negatives) + len(solved_negatives) +
-         len(hex_negatives) + len(trace_hex_negatives) +
+         len(hex_negatives) + len(empty_hex_negatives) +
+         len(trace_hex_negatives) +
          len(braided_negatives) +
          len(child_atlas_negatives) + 7)
     print("db_schema_test: all contract assertions pass "

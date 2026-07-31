@@ -42,3 +42,29 @@ The extension schema validates the complete sidecar against the base
 `outputs/modular_s_quality.json`, which records deterministic multistart
 evidence, generic matrix invariants, and any explicitly requested model
 benchmark comparison without changing the canonical HDF5/JSON pair.
+
+These extension schemas were introduced while the implementation registry was
+still `specification_only`; no promoted production implementation or
+repository-tracked canonical artifact used an earlier form of their `v1`
+contracts. This revision freezes the first executable `v1` contract. Future
+breaking changes require new schema identifiers rather than silently
+narrowing `v1`.
+
+Optimizer evidence records both sequential search order and final entropy-sort
+order, the phase-fixed coefficient sequence for every restart, and separate
+coefficient and purity reproduction errors for the selected restart. The
+quality schema also fixes the versioned, benchmark-independent generic
+tolerance policy; a report cannot enlarge those tolerances. This generic gate
+is an additional, potentially stricter requirement and a model benchmark
+cannot relax it. Scalar constants are enforced by schema, while
+dimension-dependent and cross-field rules are enforced by the independent
+semantic validator.
+
+Model benchmark thresholds are not generic-library constants. The quality
+schema validates their nonnegative structure, while the post-seal,
+model-owned oracle and independent semantic validator bind the exact profile
+values and comparator evidence.
+
+Repository-relative path syntax is enforced by schema. Artifact, oracle, and
+comparator roles and their same-run or indexed-model bindings are enforced by
+the independent semantic validator.

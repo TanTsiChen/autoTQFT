@@ -5,9 +5,10 @@
 This file is mandatory whenever
 `lattice_numerics/library/dmrg/workflows/modular_s.md` is loaded. It adds
 optimizer-robustness and matrix-quality gates. Where the two documents differ,
-this file supersedes only the single-start initialization rule in Stage 7 and
-the completion checks affected by that rule; all other core workflow
-requirements remain authoritative.
+this file supersedes the single-start initialization rule in Stage 7, the
+optimizer and validation-tolerance policy needed to make that multistart gate
+mechanically reproducible, and the completion checks affected by those rules;
+all other core workflow requirements remain authoritative.
 
 This contract does not promote an implementation. Generated code remains
 run-local until a separate review promotes a reusable component.
@@ -48,9 +49,11 @@ For every cut and every sequential MES column:
    global phase.
 3. Run the declared projected-gradient optimizer from every retained seed with
    identical settings.
-4. Discard a restart only when it fails a declared finite-value or convergence
-   requirement. Never discard a converged restart because its answer is
-   unexpected.
+4. Record every finite restart, including every nonconverged restart. If a
+   restart cannot produce finite, schema-representable diagnostics, terminate
+   the Modular-S analysis as `UNRESOLVED` and preserve the failure in the event
+   log; do not silently discard it and continue. Never discard a converged
+   restart because its answer is unexpected.
 5. Select the converged restart with maximal purity. Break ties within
    `objective_tol` by the phase-fixed coefficient sequence and then by restart
    index.
@@ -61,9 +64,15 @@ For every cut and every sequential MES column:
    require phase-fixed coefficient and purity reproducibility within declared
    tolerances.
 8. Record every restart's seed kind, seed index, initial purity, final purity,
-   iterations, accepted steps, termination reason, gradient norm, and
-   convergence result. Record the selected restart and the primary-seed
-   stationarity test.
+   iterations, accepted steps, termination reason, gradient norm, convergence
+   result, final objective change, and phase-fixed coefficient sequence. The
+   quality-report `final_objective_change` is the same quantity recorded as
+   `convergence_diagnostics.objective_change` for a selected raw-result
+   restart. Record both the sequential search-column index and the final
+   sorted-column index. For the repeated selected restart, record its
+   phase-fixed coefficient sequence, purity, separate coefficient and purity
+   errors, and their maximum. These fields make the tie-break and
+   reproducibility arithmetic mechanically auditable after entropy sorting.
 
 A cut passes the optimizer gate only when all `M` selected columns converge,
 are orthonormal within tolerance, pass the stationarity guard, and reproduce
@@ -84,6 +93,22 @@ Record at least:
   nonnegative integer, when the vacuum denominator is numerically safe;
 - finite-value, dimension, and nonzero-denominator checks; and
 - all explicit tolerances.
+
+The generic quality tolerances are tracked-policy constants enforced by the
+validator, not report-controlled inputs. They are a strict, additional
+model-independent quality gate and may be tighter than a model benchmark;
+passing the benchmark cannot relax them. The quality schema fixes the policy
+version, policy origin, and scalar matrix tolerances. Optimizer objective and
+gradient tolerances and scalar numerical-validation tolerances are fixed by
+the versioned schemas and must equal the values sealed in the canonical
+Modular-S result. Dimension-dependent and cross-field rules, including the
+multistart count, seed order, selected-restart binding, and reproducibility
+arithmetic, are enforced by the independent semantic validator. Changing this
+policy requires a reviewed policy/schema revision and a new same-source smoke
+gate; a result file cannot enlarge it. Model-owned benchmark tolerances are
+intentionally not fixed by this generic schema: it validates only their
+nonnegative structure, while the sealed-oracle comparator and semantic
+validator bind their exact values after the raw artifacts have been hashed.
 
 The closest charge-conjugation search must enumerate permutation matrices,
 require `C*C = I`, and report the selected permutation. The Verlinde check must

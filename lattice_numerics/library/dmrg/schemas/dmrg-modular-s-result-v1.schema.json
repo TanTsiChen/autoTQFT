@@ -26,6 +26,7 @@
         "generated_source_path",
         "cuts",
         "optimizer",
+        "validation_tolerances",
         "overlap_phase_vectors",
         "linear_algebra_diagnostics",
         "s_real",
@@ -81,6 +82,32 @@
         },
         "optimizer": {
           "$ref": "#/$defs/optimizer"
+        },
+        "validation_tolerances": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gram_orthonormality",
+            "kernel_symmetry",
+            "linear_solve_residual",
+            "seed_norm",
+            "phase_deduplication",
+            "selected_restart_reproducibility",
+            "mes_orthonormality",
+            "purity_imaginary_residual",
+            "purity_upper_bound_slack"
+          ],
+          "properties": {
+            "gram_orthonormality": {"const": 0.00000001},
+            "kernel_symmetry": {"const": 0.00000001},
+            "linear_solve_residual": {"const": 0.00000001},
+            "seed_norm": {"const": 0.000000000001},
+            "phase_deduplication": {"const": 0.0000000001},
+            "selected_restart_reproducibility": {"const": 0.000000001},
+            "mes_orthonormality": {"const": 0.00000001},
+            "purity_imaginary_residual": {"const": 0.00000001},
+            "purity_upper_bound_slack": {"const": 0.00000001}
+          }
         },
         "overlap_phase_vectors": {
           "type": "object",
@@ -378,36 +405,13 @@
             "min_step"
           ],
           "properties": {
-            "maxiter": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "grad_tol": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "objective_tol": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "step0": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "armijo": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "exclusiveMaximum": 1
-            },
-            "backtrack": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "exclusiveMaximum": 1
-            },
-            "min_step": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
+            "maxiter": {"const": 5000},
+            "grad_tol": {"const": 0.000000001},
+            "objective_tol": {"const": 0.000000000001},
+            "step0": {"const": 0.25},
+            "armijo": {"const": 0.0001},
+            "backtrack": {"const": 0.5},
+            "min_step": {"const": 0.000000000001}
           }
         },
         "columns": {
@@ -425,6 +429,7 @@
       "required": [
         "cut_id",
         "column_index",
+        "search_column_index",
         "purity",
         "entropy",
         "phase_fixing_index",
@@ -445,12 +450,18 @@
           "type": "integer",
           "minimum": 1
         },
+        "search_column_index": {
+          "type": "integer",
+          "minimum": 1
+        },
         "purity": {
           "type": "number",
-          "minimum": 0
+          "exclusiveMinimum": 0,
+          "maximum": 1.00000001
         },
         "entropy": {
-          "type": "number"
+          "type": "number",
+          "minimum": -0.00000001
         },
         "phase_fixing_index": {
           "type": "integer",
@@ -465,7 +476,8 @@
           ],
           "properties": {
             "s2": {
-              "type": "number"
+              "type": "number",
+              "minimum": -0.00000001
             },
             "phase_fixed_coefficient_real_imag_sequence": {
               "$ref": "#/$defs/numberVector"
@@ -482,7 +494,8 @@
           "required": [
             "gradient_norm",
             "objective_change",
-            "termination_reason"
+            "termination_reason",
+            "accepted_steps"
           ],
           "properties": {
             "gradient_norm": {

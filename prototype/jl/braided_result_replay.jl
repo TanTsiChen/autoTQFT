@@ -162,6 +162,89 @@ function _parent_row_shape(row, required, allowed)
         issubset(fields, allowed)
 end
 
+"""Bind an optional atlas-derived R4 projection to the freshly replayed leaf.
+
+Artifacts emitted before this route existed remain replayable when both new
+fields are absent.  Once either field is present, the entire local count,
+witness reference, and fresh replay receipt must be exactly the preferred
+determinant-open chart of the complete atlas.
+"""
+function _atlas_preferred_r4_projection_bound(r4, atlas)
+    route_present = haskey(r4, "route")
+    leaf_present = haskey(r4, "atlas_leaf_id")
+    route_present == leaf_present || return false
+    route_present || return true
+    get(r4, "route", "") ==
+        Solve.FULL_IDEAL_ATLAS_R4_ROUTE || return false
+
+    rows = get(atlas, "leaves", Any[])
+    preferred = [
+        row for row in rows
+        if get(row, "kind", "") == "full_rank" &&
+           isempty(get(row, "zero_indices", Any[])) &&
+           all(
+               decision ->
+                   get(decision, "nonzero", false) === true,
+               get(row, "decision_path", Any[]))]
+    length(preferred) == 1 || return false
+    leaf = only(preferred)
+    decisions = get(leaf, "decision_path", Any[])
+    pivots = try
+        Int[decision["pivot_index"] for decision in decisions]
+    catch
+        return false
+    end
+    preferred_complement = try
+        Int.(atlas["preferred_complement_indices"])
+    catch
+        return false
+    end
+    full_rank = try
+        Int(atlas["full_gauge_rank"])
+    catch
+        return false
+    end
+    m1_rank = try
+        Int(atlas["m1_gauge_rank"])
+    catch
+        return false
+    end
+    get(leaf, "leaf_id", "") == "leaf-000001" ||
+        return false
+    pivots == preferred_complement || return false
+    length(get(leaf, "fixed_indices", Any[])) ==
+        full_rank || return false
+    length(pivots) == full_rank - m1_rank || return false
+    get(r4, "atlas_leaf_id", "") ==
+        get(leaf, "leaf_id", nothing) || return false
+    get(r4, "certified", false) === true || return false
+    get(r4, "trust", "") == "witnessed" || return false
+    get(r4, "method", "") ==
+        Solve.FULL_IDEAL_ATLAS_R4_METHOD || return false
+    isempty(intersect(
+        Set(String.(keys(r4))),
+        Set([
+            "localization", "gauge_complement_indices",
+            "witness_error"]))) || return false
+    bindings = (
+        ("dim", "dimension"),
+        ("vdim", "vdim"),
+        ("extracted", "extracted"),
+        ("witness", "witness"),
+        ("replay", "replay"))
+    all(
+        get(r4, target, nothing) ==
+            get(leaf, source, nothing)
+        for (target, source) in bindings) || return false
+    if get(leaf, "point_count_method", "") ==
+       "trace_form_rank_char0"
+        get(r4, "vdim_radical", nothing) ==
+            get(leaf, "distinct_points", nothing)
+    else
+        !haskey(r4, "vdim_radical")
+    end
+end
+
 function _main(result_path::String)
     result_path = abspath(result_path)
     ringdir = dirname(result_path)
@@ -294,7 +377,23 @@ function _main(result_path::String)
             length(ftabs) == 1 &&
             isempty(first(ftabs)) &&
             get(coverage, "certified", false)
+        checks["atlas_preferred_r4_projection_bound"] =
+            !haskey(doc["r4"], "route") &&
+            !haskey(doc["r4"], "atlas_leaf_id")
     else
+        replayed_atlas =
+            haskey(coverage, "atlas") ?
+            _plain(coverage["atlas"]) :
+            Dict{String,Any}()
+        atlas_replay =
+            isempty(replayed_atlas) ?
+            Dict{String,Any}("replayed" => false) :
+            Solve.replay_full_ideal_child_atlas(
+                replayed_atlas,
+                labels, unit, Nc,
+                joinpath(
+                    ringdir,
+                    "f_completeness"))
         checks["f_point_count_model_current"] =
             haskey(coverage, "atlas") &&
             get(
@@ -305,18 +404,16 @@ function _main(result_path::String)
             get(coverage, "route", "") ==
                 "full_ideal_child_chart_atlas" &&
             haskey(coverage, "atlas") &&
-            get(
-                Solve.replay_full_ideal_child_atlas(
-                    _plain(coverage["atlas"]),
-                    labels, unit, Nc,
-                    joinpath(
-                        ringdir,
-                        "f_completeness")),
-                "replayed", false)
+            get(atlas_replay, "replayed", false)
+        checks["atlas_preferred_r4_projection_bound"] =
+            _atlas_preferred_r4_projection_bound(
+                doc["r4"], replayed_atlas)
     end
     checks["f_point_count_model_current"] ||
         return out(false)
     checks["f_coverage_replayed"] ||
+        return out(false)
+    checks["atlas_preferred_r4_projection_bound"] ||
         return out(false)
 
     fquotient = fcomp["quotient"]

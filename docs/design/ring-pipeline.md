@@ -82,6 +82,20 @@ residual, coverage, and manifest identity.
 The present registry still contains blockers, so only
 `development_candidate` emission is valid today.
 
+### Claim-calibrated execution lanes
+
+The complete chain below is the fixed-`N` census/genesis runner.  It is not a
+universal prerequisite for candidate discovery.  Under
+[ADR 0024](../decisions/0024-claim-calibrated-verification-lanes.md), the separate
+first-positive route may stop after one complete presentation for the selected
+profile has passed the exact verifier and fresh replay.  Such an artifact has
+existence authority only: a miss is `UNRESOLVED`, and the route emits no
+`EMPTY`, all-solutions, quotient-completeness, novelty, ingest, or writer
+claim.  Conversely, once a manifest selects the census/genesis chain, every
+chart, terminal table, and quotient obligation below is mandatory.  The two
+lanes share exact builders and verifiers but do not inherit one another's
+claim scope.
+
 ## The chain (verify-first, propose/verify at every layer)
 
 ```
@@ -172,6 +186,30 @@ The artifact contract consequently separates:
   `equivalence@v1 = Aut(N) semidirect Gauge`. Overall `f_completeness.certified` is true iff both
   coverage and quotient are certified. A complete cover with an unattached quotient remains
   incomplete catalogue evidence.
+
+There are two lossless ways to populate the local R4 field.  The ordinary
+route independently rebuilds the solver's declared main slice (or its exact
+all-M1 localization when the presolve trace is available).  On a forced,
+nontrivial full-atlas run, that reconstruction is deferred: the atlas orders
+the proposer-selected exact gauge complement first, so its unique first
+all-nonzero full-rank leaf fixes the same gauge-character basis and then
+localizes the complete set of associator-block determinants.  After the
+entire atlas and its leaf witnesses replay, that determinant-open preferred
+leaf may be projected into R4 with
+`route=full_ideal_atlas_preferred_chart` and its exact leaf ID, counts,
+witness, and replay receipt.  This is a category-relevant local chart
+certificate, not a count of the larger raw algebraic slice and not a global
+coverage theorem.
+
+The boundary validator binds every projected field to that unique leaf, and
+the release-facing fresh-process replayer reconstructs the atlas before
+checking the same binding.  If atlas coverage does not certify or the local
+projection binding cannot be constructed, the runner falls back to the
+ordinary independent R4 computation.  Thus the reuse removes
+one subsumed Gröbner/replay calculation only after the stronger global route
+has closed; it neither drops an unresolved obligation nor permits an atlas
+failure to inherit local trust.  Historical full-atlas artifacts with their
+separately computed R4 remain valid under the compatibility contract.
 
 The current coverage fast path uses `main_slice_plus_empty_pivot_strata`. Pivots in the M1 set
 are nonzero on every category. For each remaining pivot, a replayed emptiness identity for the

@@ -587,13 +587,16 @@ def _ring_result_child_atlas():
         ],
         "r4": {
             "scope": "main_gauge_slice",
+            "route": DBS.FULL_IDEAL_ATLAS_R4_ROUTE,
+            "atlas_leaf_id": "leaf-000001",
             "dim": 0,
             "vdim": 1,
             "extracted": 1,
             "certified": True,
-            "method": "local main-slice count",
-            "trust": "engine",
-            "seconds": 0.1,
+            "method": DBS.FULL_IDEAL_ATLAS_R4_METHOD,
+            "trust": "witnessed",
+            "witness": json.loads(json.dumps(leaves[0]["witness"])),
+            "replay": json.loads(json.dumps(leaves[0]["replay"])),
         },
         "f_completeness": {
             "scope": "all_catalogue_entries_under_equivalence_v1",
@@ -812,6 +815,18 @@ def main():
     DBS.validate_ring_result(_ring_result_solved(coverage_complete=True))
     DBS.validate_ring_result(_ring_result_solved(quotient_complete=True))
     DBS.validate_ring_result(_ring_result_child_atlas())
+    legacy_atlas_r4 = _ring_result_child_atlas()
+    legacy_atlas_r4["r4"] = {
+        "scope": "main_gauge_slice",
+        "dim": 0,
+        "vdim": 1,
+        "extracted": 1,
+        "certified": True,
+        "method": "legacy independently computed local main-slice count",
+        "trust": "engine",
+        "seconds": 0.1,
+    }
+    DBS.validate_ring_result(legacy_atlas_r4)
     nonradical_atlas = _ring_result_child_atlas()
     nonradical_leaf = nonradical_atlas[
         "f_completeness"]["coverage"]["atlas"]["leaves"][0]
@@ -820,6 +835,12 @@ def main():
         "distinct_points": 1,
         "point_count_method": "trace_form_rank_char0",
         "replay": _trace_vdim_replay(2, 1),
+    })
+    nonradical_atlas["r4"].update({
+        "vdim": 2,
+        "vdim_radical": 1,
+        "witness": json.loads(json.dumps(nonradical_leaf["witness"])),
+        "replay": json.loads(json.dumps(nonradical_leaf["replay"])),
     })
     DBS.validate_ring_result(nonradical_atlas)
     DBS.validate_ring_result(_ring_result_braided_complete())
@@ -1150,6 +1171,11 @@ def main():
         (lambda d: d.__setitem__(
             "output_authority", "refinement_children"),
          "ring result claims refinement-child authority under the parent-only schema"),
+        (lambda d: d["r4"].update({
+            "route": DBS.FULL_IDEAL_ATLAS_R4_ROUTE,
+            "atlas_leaf_id": "leaf-000001",
+        }),
+         "a non-atlas result claims an atlas-projected R4 certificate"),
         (lambda d: d["r4"].__setitem__("scope", "all_categorifications"),
          "main-slice R4 relabelled as a global certificate"),
         (lambda d: d["r4"].__setitem__("extracted", 2),
@@ -1336,6 +1362,20 @@ def main():
         _rejects(r, DBS.validate_ring_result, why)
 
     child_atlas_negatives = [
+        (lambda d: d["r4"].pop("atlas_leaf_id"),
+         "full-atlas R4 route is detached from its preferred leaf"),
+        (lambda d: d["r4"].__setitem__(
+            "atlas_leaf_id", "leaf-000002"),
+         "full-atlas R4 projection names a nonpreferred chart"),
+        (lambda d: d["r4"].__setitem__(
+            "method", "generic local count"),
+         "full-atlas R4 projection loses its exact route semantics"),
+        (lambda d: d["r4"]["witness"].__setitem__(
+            "sha256", "f" * 64),
+         "full-atlas R4 projection is rebound to another witness"),
+        (lambda d: d["r4"]["replay"]["checks"].__setitem__(
+            "standard_monomials", 2),
+         "full-atlas R4 projection changes its replayed chart count"),
         (lambda d: d["f_completeness"]["coverage"]["atlas"].__setitem__(
             "raw_extracted", 1),
          "child atlas raw count omits one exact table"),

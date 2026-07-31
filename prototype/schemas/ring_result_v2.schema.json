@@ -360,6 +360,11 @@
    "additionalProperties": false,
    "properties": {
     "scope": {"const": "main_gauge_slice"},
+    "route": {"const": "full_ideal_atlas_preferred_chart"},
+    "atlas_leaf_id": {
+     "type": "string",
+     "pattern": "^leaf-[0-9]{6}$"
+    },
     "dim": {"type": "integer", "minimum": -1},
     "vdim": {"type": "integer", "minimum": 0},
     "vdim_radical": {"type": "integer", "minimum": 0},

@@ -31,11 +31,20 @@ This audit distinguishes three gates:
 
 - the **C4 gate** audits the 24 historical NOCAT assertions: 18 remain active proof targets and
   six are now exact-positive-evidence-bound invalidations;
-- the **positive-F gate** covers enumeration of every gauge-equivalence class of categorification,
-  including lower gauge strata;
+- the **positive-F gate** covers enumeration of every gauge-equivalence class
+  of categorification, including lower gauge strata, for each selected fixed
+  `N` whose declared census claim requests that enumeration;
 - the **restart gate** covers enumeration and end-to-end verification of the governed database.
 
 Passing C4 does not pass the positive-F or restart gates.
+These are closed-domain census and genesis gates, not an unbounded
+classification of all categories.  A candidate-scoped existence/discovery
+claim may instead stop after one complete exact presentation for its selected
+profile, independent replay, and the exact identity/novelty obligations of
+that claim.  It earns no all-solutions, fixed-`N` census, or negative theorem
+from that stop.  Conversely, selecting a census or finite-window DB claim
+makes its complete cover and quotient mandatory; performance cannot silently
+weaken it.
 
 ## Scientific scope correction: EMPTY is not full F-symbol enumeration
 
@@ -45,9 +54,10 @@ only shrink the variety. A bounded generator core may therefore propose an empti
 provided that the witness retains full-generator indices, hashes the complete generator list, and
 the independent replayer verifies the identity against generators rebuilt from `N`.
 
-This reasoning cannot enumerate nonempty solutions. The final theory deliverable requires every
-gauge-equivalence class of F-symbol solutions, not every raw point on continuous gauge orbits.
-For that claim:
+This reasoning cannot enumerate nonempty solutions. The fixed-`N`
+positive-F census and governed restart claims under this audit require every
+gauge-equivalence class of F-symbol solutions in their declared domains, not
+every raw point on continuous gauge orbits. For those claims:
 
 - every nonempty chart must use the full ideal for solution extraction;
 - every extracted F-table must pass the exact pentagon checker;
@@ -722,6 +732,54 @@ SparsePolys replay itself remains the dominant calculation.  These are valid
 future representation/lifetime audit leads, but neither the 8 GiB diagnostic
 profile nor a sampled RSS value authorizes certificate compression, omitted
 checks, a weaker proof, or a scientific stop.
+
+### 2026-07-30 forced-atlas R4 proof-dependency audit
+
+A forced full-atlas run previously recomputed two closely related local
+systems in sequence: R4 rebuilt the solver main slice, and the complete atlas
+then rebuilt its preferred full-rank chart with every associator determinant
+localized.  The audit did not treat the two ideals as identical.  The latter
+is the determinant-open, category-relevant part of the former and therefore
+may have fewer algebraic points.  It cannot replace ordinary R4 on the
+main-slice/empty-strata route.
+
+For a successful forced atlas, however, global positive-F coverage already
+depends on the stronger complete chart tree: every leaf count replays, every
+determinant-open point is exactly checked, the rank-deficient residual is
+empty, and the shared `Aut(N)`-by-Gauge quotient closes.  The preferred atlas
+leaf begins with the exact gauge complement supplied by the proposer.  The
+runner now defers the separate R4 calculation in this one route and, only
+after atlas coverage certifies, projects that leaf's exact local count,
+witness, and replay receipt into a route-typed R4 certificate.
+
+This change is accepted only with the following fail-closed boundaries:
+
+1. the projection is explicitly local and determinant-open; it carries no
+   global authority of its own;
+2. schema semantics bind its route, leaf ID, dimension, scheme length,
+   distinct-point count when needed, extraction count, witness, and replay to
+   the unique first all-nonzero full-rank atlas leaf;
+3. the fresh-process braided-result replayer rebuilds and replays the atlas
+   before checking that binding; and
+4. an unresolved, uncertified, empty-inconsistent, verifier-rejected, or
+   projection-binding-failed atlas triggers the original independent R4 route
+   instead of inheriting the projection.
+
+Historical full-atlas artifacts with an independently computed R4 remain
+valid.  This is proof-DAG reuse under a stronger completed obligation, not a
+theorem-scope relaxation, a resource cutoff, or a claim that raw and
+determinant-localized ideals are equal.
+
+Focused acceptance exercised both contracts.  The complete positive-F suite
+passed its Fibonacci atlas, nonreduced trace-form, constructed surviving-child,
+cover-replay, and quotient controls.  A strict N-only `R2_001` run emitted the
+new `deferred` then `derived` R4 events, certified two F parents and all four
+braided parents, passed current schema semantics, and passed every
+fresh-process braided-result replay check including the new leaf binding.  Its
+scientific projection outside the intentionally replaced R4 certificate and
+operational fields matched the frozen `6debaf1` result.  That historical
+full-atlas result itself also passed the new schema and fresh replayer, and the
+rank-one trivial route remained unchanged.
 
 | Stage | Current state | Finding | Required action |
 |---|---|---|---|

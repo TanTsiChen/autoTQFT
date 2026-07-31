@@ -537,8 +537,15 @@ strata = coverage_cert["strata"]
 # the empty-strata fast path.  It localizes every F-block determinant, replays
 # every chart count, and proves the rank-deficient residual empty.
 atlas_dir = joinpath(work, "full_ideal_atlas")
+atlas_keys = Solve.pentagon_keys(labels, unit, Nc)
+atlas_units = Solve.m1_unit_keys(atlas_keys)
+atlas_complement = [
+    i for i in Solve.gauge_fixed_keys(
+        atlas_keys, labels, unit, Nc)
+    if !(i in atlas_units)]
 atlas = Solve.enumerate_full_ideal_child_atlas(
-    labels, unit, Nc, atlas_dir)
+    labels, unit, Nc, atlas_dir;
+    preferred_complement = atlas_complement)
 @assert atlas isa Solve.FullIdealAtlasSolved
 @assert length(atlas.solutions) == length(sols)
 @assert atlas.certificate["algebra_certified"] === true
@@ -555,6 +562,38 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 @assert only(
     row for row in atlas.certificate["leaves"]
     if row["leaf_id"] == "leaf-000002")["extracted"] == 0
+atlas_r4 = Solve.full_ideal_atlas_preferred_r4(atlas)
+atlas_preferred_leaf = only(
+    row for row in atlas.certificate["leaves"]
+    if row["leaf_id"] == "leaf-000001")
+@assert atlas_r4["route"] ==
+        Solve.FULL_IDEAL_ATLAS_R4_ROUTE
+@assert atlas_r4["method"] ==
+        Solve.FULL_IDEAL_ATLAS_R4_METHOD
+@assert atlas_r4["atlas_leaf_id"] == "leaf-000001"
+@assert atlas_r4["dim"] ==
+        atlas_preferred_leaf["dimension"]
+@assert atlas_r4["vdim"] ==
+        atlas_preferred_leaf["vdim"]
+@assert atlas_r4["extracted"] ==
+        atlas_preferred_leaf["extracted"]
+@assert atlas_r4["witness"] ==
+        atlas_preferred_leaf["witness"]
+@assert atlas_r4["replay"] ==
+        atlas_preferred_leaf["replay"]
+unreplayed_atlas_certificate = deepcopy(atlas.certificate)
+unreplayed_atlas_certificate["replay"]["replayed"] = false
+unreplayed_atlas = Solve.FullIdealAtlasSolved(
+    atlas.solutions, atlas.origins,
+    unreplayed_atlas_certificate)
+unreplayed_r4_rejected = try
+    Solve.full_ideal_atlas_preferred_r4(
+        unreplayed_atlas)
+    false
+catch err
+    err isa ErrorException
+end
+@assert unreplayed_r4_rejected === true
 
 # The default child-chart route is an exact algorithm change, not a new
 # scientific proposition.  Rebuild every Fibonacci chart and compare its
@@ -563,9 +602,9 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
 # every extracted exact point must agree.  The ordinary atlas replay above
 # separately certifies the default route against the independently rebuilt
 # full ideal.
-atlas_keys = Solve.pentagon_keys(labels, unit, Nc)
 atlas_tree = Solve._full_ideal_chart_tree(
-    atlas_keys, labels, unit, Nc)
+    atlas_keys, labels, unit, Nc;
+    preferred_complement = atlas_complement)
 atlas_determinants = Solve._toric_associator_determinants(
     atlas_keys, labels, unit, Nc)
 fglm_routes = Symbol[]

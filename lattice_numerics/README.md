@@ -10,6 +10,13 @@ validating lattice calculations. The canonical agent entry point is
   `lattice_numerics/models/toric_code/model.md`; its model-owned numerical
   bindings are indexed separately under
   `lattice_numerics/models/toric_code/methods/INDEX.md`.
+- The full-real-space honeycomb hard-core-boson Haldane model at
+  `nu = 1/2` per unit cell is registered in
+  `lattice_numerics/models/honeycomb_hardcore_boson/model.md`. Its model-owned
+  ED representation, two-cut Renyi-2 MES, and modular-diagnostic conventions
+  are indexed under
+  `lattice_numerics/models/honeycomb_hardcore_boson/methods/INDEX.md`, with
+  blind finite-size benchmarks kept separately under its benchmark index.
 - DMRG method guidance, examples, configuration guidance, and output contracts
   are indexed from `lattice_numerics/library/dmrg/INDEX.md`.
 - ED method guidance is indexed from

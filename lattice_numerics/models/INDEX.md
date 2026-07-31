@@ -11,6 +11,7 @@ layers.
 | Model ID | Specification | Method-binding index | Benchmark index | Geometry | Local degrees of freedom | Couplings | Compatible methods |
 |---|---|---|---|---|---|---|---|
 | `toric_code` | `lattice_numerics/models/toric_code/model.md` | `lattice_numerics/models/toric_code/methods/INDEX.md` | `lattice_numerics/models/toric_code/benchmarks/INDEX.md` | Periodic square lattice | Edge qubits | `J_e`, `J_m` | ED, DMRG |
+| `honeycomb_hardcore_boson` | `lattice_numerics/models/honeycomb_hardcore_boson/model.md` | `lattice_numerics/models/honeycomb_hardcore_boson/methods/INDEX.md` | `lattice_numerics/models/honeycomb_hardcore_boson/benchmarks/INDEX.md` | Periodic honeycomb lattice with a triangular Bravais lattice | Hard-core boson occupation on A/B sites | `t`, `t_prime`, `t_double_prime`, `phi`, `V1`, `epsilon` | ED; DMRG after binding review |
 
 ## Model document contract
 

@@ -2,7 +2,7 @@
 
 Before performing any analysis, file access, modification, execution, testing, synchronization, commit, or push in this repository, every code assistant or automated agent must read `lattice_numerics/agents_numerics.md` in full and obey all applicable rules for the entire task. If the referenced file cannot be read, understood, or followed, stop immediately and report the blocker to the user; do not ignore, bypass, selectively apply, or weaken those rules.
 
-This file and all text below must remain in English. The referenced `lattice_numerics/agents_numerics.md` is the only Chinese-language file permitted in this repository.
+This file, all text below, and the referenced `lattice_numerics/agents_numerics.md` must remain in English.
 
 # AGENTS.md — agent session router (vendor-neutral)
 

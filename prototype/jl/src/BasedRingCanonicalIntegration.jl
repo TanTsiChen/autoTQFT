@@ -68,6 +68,7 @@ function _legacy_mapping_key(problem::RelabelingProblem, mapping)
         orientation,
     )
 end
+
 function _checked_minimizers(problem, candidate, minimizers)
     candidate = BigInt.(candidate)
     normalized = [Int.(mapping) for mapping in minimizers]
@@ -165,3 +166,4 @@ function normalized_context(
 end
 
 end
+

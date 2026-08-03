@@ -205,47 +205,61 @@ def _run_codex_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, san
     model = os.environ.get("AUTOTQFT_CODEX_MODEL")
     codex_relay = os.environ.get("AUTOTQFT_CODEX_BASE_URL")
     run_kwargs = _sandbox_run_kwargs(sandbox)
+    out_dir = os.path.join(sandbox["run_dir"], "out")
     # codex has no separate system-prompt channel; the combined text is what prompt_sha256
     # covers upstream, and the last agent message returns through /out as a transport file.
     argv = ["codex", "exec", "--sandbox", "danger-full-access",
             "--skip-git-repo-check", "-C", "/repo",
             "--output-last-message", "/out/.codex_last_message.txt", "-"]
-    extra_ro_mounts = []
+    plumbing_env = ["OPENAI_API_KEY", "AUTOTQFT_CODEX_BASE_URL", "AUTOTQFT_CODEX_MODEL"]
+    codex_home_out, prev_codex_home = None, os.environ.get("CODEX_HOME")
     if codex_relay:
         # Vendor-native default is OPENAI_API_KEY with no config; a custom relay needs a
-        # generated provider config mounted read-only at the agent's codex home.  The TOML
-        # key is composed (not a source-literal endpoint assignment) so the relay value
-        # never appears as a committed endpoint.
-        codex_home = os.path.join(sandbox["run_dir"], "codex-home")
-        os.makedirs(codex_home, exist_ok=True)
-        toml_lines = ['model_provider = "custom"']
+        # generated provider config.  codex uses ONE CODEX_HOME for both its config and its
+        # runtime state, so that home must be WRITABLE -- a read-only mount makes codex fail
+        # to start its app-server.  Place it under the writable /out exit mount and point
+        # CODEX_HOME there (a container path, inherited by name); the whole transport home is
+        # deleted from the collected out dir after the run.  The base_url key is composed (not
+        # a source-literal endpoint) so the relay value never appears in committed code.
+        codex_home_out = os.path.join(out_dir, ".codex-home")
+        os.makedirs(codex_home_out, exist_ok=True)
+        toml_lines = ['model_provider = "custom"',
+                      'preferred_auth_method = "apikey"']
         if model:
             toml_lines.append('model = "%s"' % model)
         toml_lines += ['', "[model_providers.custom]",
+                       'name = "custom"',                  # codex rejects an unnamed provider
                        '%s = "%s"' % ("base_url", codex_relay),
+                       'env_key = "OPENAI_API_KEY"',       # read the key the backend passes by name
                        'wire_api = "responses"',
                        "requires_openai_auth = true"]
-        with open(os.path.join(codex_home, "config.toml"), "w") as handle:
+        with open(os.path.join(codex_home_out, "config.toml"), "w") as handle:
             handle.write("\n".join(toml_lines) + "\n")
-        extra_ro_mounts.append((codex_home, "/agenthome/.codex"))
+        os.environ["CODEX_HOME"] = "/out/.codex-home"
+        plumbing_env.append("CODEX_HOME")
     host = _host_of(codex_relay) or "api.openai.com"
     try:
         res = sandbox_rt.run_sandboxed(
             argv, stdin_text=system_prompt + "\n\n" + task_prompt, budget_s=budget_s,
-            plumbing_hosts=[host],
-            plumbing_env=["OPENAI_API_KEY", "AUTOTQFT_CODEX_BASE_URL",
-                          "AUTOTQFT_CODEX_MODEL"],
-            extra_ro_mounts=extra_ro_mounts, **run_kwargs)
+            plumbing_hosts=[host], plumbing_env=plumbing_env, **run_kwargs)
     except sandbox_rt.SandboxUnavailable as exc:
         raise RunnerError("codex-cli sandbox unavailable: %s" % exc)
+    finally:
+        if codex_relay:
+            if prev_codex_home is None:
+                os.environ.pop("CODEX_HOME", None)
+            else:
+                os.environ["CODEX_HOME"] = prev_codex_home
     if res["exit"] != 0:
         raise RunnerError("codex-cli exit %d: %s" % (
             res["exit"], (res["stderr"] or "").strip()[-400:]))
-    transport = os.path.join(sandbox["run_dir"], "out", ".codex_last_message.txt")
+    transport = os.path.join(out_dir, ".codex_last_message.txt")
     if not os.path.isfile(transport):
         raise RunnerError("codex-cli produced no last-message transport file")
     text = open(transport).read()
     os.remove(transport)                                   # transport, never a collected artifact
+    if codex_home_out and os.path.isdir(codex_home_out):
+        shutil.rmtree(codex_home_out, ignore_errors=True)  # transport home, not an artifact
     return {"text": text, "model": model or "codex-cli-default",
             "sandbox_record": res["sandbox_record"]}
 

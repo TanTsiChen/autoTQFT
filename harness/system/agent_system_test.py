@@ -36,8 +36,38 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
-    AgentSystem, BACKENDS, _REPO_CODE, _timeout_seconds,
+    AgentSystem, BACKENDS, RunnerError, _REPO_CODE, _timeout_seconds,
 )
+
+
+def _fake_sandbox_record():
+    """A shape-valid sandbox-run@v1 record a patched fake attaches to a sandboxed session."""
+    return {
+        "schema": "sandbox-run@v1",
+        "image_digest": "sha256:" + "f0" * 32,
+        "plumbing_hosts": ["api.anthropic.com"],
+        "extra_egress": [],
+        "resolved_allowlist": ["api.anthropic.com"],
+        "env_names": ["ANTHROPIC_API_KEY"],
+        "workspace": None,
+        "workspace_index_sha256": None,
+        "limits": {"mem_gb": 4, "cpus": 2, "pids": 512},
+    }
+
+
+def _sandbox_capable_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None,
+                          sandbox=None):
+    """Like the real fake but tolerates a sandbox context and returns a sandbox_record.
+
+    The migrated tool kinds (audits, algorithm proposal) now run sandboxed, so their
+    hermetic exercise needs a fake that accepts the context the real fake refuses."""
+    path = os.environ.get("AUTOTQFT_AGENT_FAKE_OUTPUT")
+    if not path:
+        raise RunnerError("fake backend needs AUTOTQFT_AGENT_FAKE_OUTPUT=<file>")
+    res = {"text": open(path).read(), "model": "fake"}
+    if sandbox is not None:
+        res["sandbox_record"] = _fake_sandbox_record()
+    return res
 
 
 def build_root(tmp):
@@ -918,6 +948,72 @@ def machine_attestation_test(tmp):
           "human mode, and rejects an extra blob")
 
 
+def sandbox_wiring_test(tmp):
+    root = build_root(os.path.join(tmp, "sandbox-wiring"))
+    subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.name", "Automation"], check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.email",
+         "automation@example.invalid"], check=True)
+    subprocess.run(["git", "-C", root, "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", root, "commit", "-qm", "sandbox baseline"], check=True)
+    work = os.path.join(tmp, "sandbox-wiring-work")
+
+    class _ToolNoSandbox(AgentSystem):
+        def _build_kinds(self):
+            kinds = super()._build_kinds()
+            evil = dict(kinds["propose-lattice-model"])
+            evil["tools"] = ("Bash",)
+            evil.pop("sandbox", None)
+            kinds["evil-tool"] = evil
+            return kinds
+
+    try:
+        _ToolNoSandbox(root=root, work=work)
+    except ValueError as exc:
+        assert "sandbox profile" in str(exc), exc
+    else:
+        raise AssertionError(
+            "a tool-using kind without a sandbox profile was constructed")
+    print("sandbox wiring: a tool-using kind without a sandbox profile fails "
+          "construction")
+
+    system = AgentSystem(root=root, work=work)
+    assert "codex-cli" in BACKENDS
+    ledger(root, "add", "SBX", "sandboxed audit through the plain fake", "--note",
+           'exec: {"kind": "audit-claims", "params": {}}')
+    r = system.step(backend="fake", task_id="SBX")
+    assert r["verdict"] == "RUNNER_ERROR", r
+    assert "never sandboxes" in r["detail"], r
+    print("sandbox wiring: the real fake refuses a sandbox context and step() maps it "
+          "to a RUNNER_ERROR verdict")
+
+    class _WorkspaceSystem(AgentSystem):
+        def _build_kinds(self):
+            kinds = super()._build_kinds()
+            workspace_kind = dict(kinds["propose-lattice-model"])
+            workspace_kind["sandbox"] = {"extra_egress": [], "workspace": True}
+            kinds["blind-workspace"] = workspace_kind
+            return kinds
+
+    sysw = _WorkspaceSystem(root=root, work=work)
+    ledger(root, "add", "WSB", "blind production workspace probe", "--note",
+           'exec: {"kind": "blind-workspace", "params": '
+           '{"source_mode": "blind_production"}}')
+    state = sysw.main_agent_state()
+    reasons = {row["task"]: row["reason"] for row in state["visible_skips"]}
+    assert "WSB" in reasons, state
+    assert reasons["WSB"].startswith("CONTROL_GUARD:"), reasons["WSB"]
+    assert "SOURCE_FIREWALL" in reasons["WSB"], reasons["WSB"]
+    assert "persistent workspace" in reasons["WSB"], reasons["WSB"]
+    assert not any(
+        row["task"] == "WSB" for row in state["eligible_actions"])
+    print("sandbox wiring: blind production cannot declare a persistent workspace "
+          "(CONTROL_GUARD skip before nomination)")
+
+
 def main():
     assert _timeout_seconds(0) is None
     assert _timeout_seconds(17) == 17
@@ -1045,6 +1141,10 @@ def main():
     assert {r.get("task") for r in rs[:2]} == {"A3", "L1"}
     print("loop: drained A3+L1 to ACCEPTED, ended on NOOP")
 
+    # The migrated tool kinds run sandboxed; drive them through a sandbox-aware fake so
+    # the existing audit/algorithm assertions still hold hermetically.
+    _orig_fake = BACKENDS["fake"]
+    BACKENDS["fake"] = _sandbox_capable_fake
     audit_directive = 'exec: {"kind": "audit-claims", "params": {}}'
     ledger(root, "add", "AU1", "run the claims audit", "--note", audit_directive)
     ledger(root, "add", "AU2", "another claims audit", "--note", audit_directive)
@@ -1057,7 +1157,11 @@ def main():
     man = json.load(open(os.path.join(root, r["manifest"])))
     assert man["profile"] == "claims-audit"
     assert man["adjudicator"] == "report_contracts.validate_audit_report"
-    print("audit kind: report ACCEPTED into proposals/audits/")
+    assert man["sandbox"]["schema"] == "sandbox-run@v1", man
+    run_record = json.load(open(os.path.join(
+        s.work, "agent_runs", r["run"], "run.json")))
+    assert run_record["sandbox"]["schema"] == "sandbox-run@v1", run_record
+    print("audit kind: report ACCEPTED into proposals/audits/ with a recorded sandbox block")
 
     fake_output(tmp, "badscope.txt", json.dumps(dict(report, verdict_scope="binding")))
     r = s.step(backend="fake", task_id="AU2")
@@ -1103,6 +1207,7 @@ def main():
     assert r["verdict"] == "REJECTED_CONTRACT"
     assert r.get("escalated") == "HUMAN-GATE", r
     print("algorithm proposal: swapped wall evidence rejected")
+    BACKENDS["fake"] = _orig_fake
 
     # ---- increment 3: verb kinds + WAITING ----
     wave = ('exec: {"kind": "campaign-retry-wave", '
@@ -1411,6 +1516,7 @@ def main():
     main_agent_control_test(tmp)
     discovery_claim_gate_test(tmp)
     machine_attestation_test(tmp)
+    sandbox_wiring_test(tmp)
 
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")

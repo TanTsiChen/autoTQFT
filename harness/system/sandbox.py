@@ -95,17 +95,21 @@ def validate_sandbox_profile(profile):
 
 
 def _session_run_args(*, sess_name, net_name, proxy_name, repo_root, out_dir,
-                      workspace_dir, env_names, limits, digest, argv):
+                      workspace_dir, env_names, limits, digest, argv, extra_ro_mounts=()):
     """Materialize the session `docker run` argv (pure; unit-testable without docker).
 
     `env_names` are inherited BY NAME (`-e NAME`), so no credential value is ever placed in
     the argv.  `digest` -- not a mutable tag -- selects the image, and `argv` follows it.
+    `extra_ro_mounts` is an ordered list of (host_path, container_path) read-only mounts a
+    backend needs (e.g. a generated codex provider config); each is bind-mounted `:ro`.
     """
     args = ["run", "--rm", "--name", sess_name, "--network", net_name,
             "-v", "%s:/repo:ro" % repo_root,
             "-v", "%s:/out" % out_dir]
     if workspace_dir is not None:
         args += ["-v", "%s:/workspace" % workspace_dir]
+    for host_path, container_path in extra_ro_mounts:
+        args += ["-v", "%s:%s:ro" % (host_path, container_path)]
     proxy_url = "http://%s:%d" % (proxy_name, _PROXY_PORT)
     args += ["-e", "HTTP_PROXY=" + proxy_url,
              "-e", "HTTPS_PROXY=" + proxy_url,
@@ -194,7 +198,7 @@ def _workspace_index_sha256(workspace_dir):
 
 
 def run_sandboxed(argv, *, stdin_text, budget_s, repo_root, run_dir, profile,
-                  plumbing_hosts, plumbing_env, work_root, kind_name):
+                  plumbing_hosts, plumbing_env, work_root, kind_name, extra_ro_mounts=()):
     """Run one session container inside a fresh internal network behind an egress proxy.
 
     Returns {"stdout", "stderr", "exit", "sandbox_record"}.  A budget overrun kills the
@@ -238,7 +242,8 @@ def run_sandboxed(argv, *, stdin_text, budget_s, repo_root, run_dir, profile,
         session_args = _session_run_args(
             sess_name=sess, net_name=net, proxy_name=proxy,
             repo_root=repo_root, out_dir=out_dir, workspace_dir=workspace_dir,
-            env_names=present_env, limits=profile["limits"], digest=digest, argv=argv)
+            env_names=present_env, limits=profile["limits"], digest=digest, argv=argv,
+            extra_ro_mounts=extra_ro_mounts)
         try:
             r = subprocess.run(
                 ["docker", *session_args], input=stdin_text, capture_output=True,
@@ -257,6 +262,7 @@ def run_sandboxed(argv, *, stdin_text, budget_s, repo_root, run_dir, profile,
             "env_names": env_names,
             "workspace": kind_name if profile["workspace"] else None,
             "workspace_index_sha256": workspace_index,
+            "extra_ro_mounts": [container for _host, container in extra_ro_mounts],
             "limits": dict(profile["limits"]),
         }
         return {"stdout": r.stdout, "stderr": r.stderr, "exit": r.returncode,

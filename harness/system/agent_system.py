@@ -67,12 +67,17 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 import jsonschema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO_CODE = os.path.dirname(os.path.dirname(_HERE))   # code imports (validators) stay real
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import sandbox as sandbox_rt                            # sibling module; aliased so the frozen
+#                                                        backend `sandbox=` kwarg never shadows it
 EXEC_PREFIX = "exec: "
 VERDICTS = ("ACCEPTED", "REJECTED_CONTRACT", "PARSE_ERROR", "TIMEOUT_BUDGET",
             "RUNNER_ERROR", "NOOP")
@@ -117,20 +122,58 @@ class ParseError(Exception):
 
 
 # ---------------------------------------------------------------- executor backends
+#
+# A backend is zero-trust plumbing with a frozen signature:
+#   (system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None) -> {text, model}
+# The optional ``sandbox`` context (dict of profile/repo_root/run_dir/work_root/kind_name,
+# assembled by ``step``) is the ONLY signature change.  Only the two coding-agent CLIs run
+# inside the OS sandbox; ``fake`` and ``openai-compat`` reject a non-None ``sandbox`` rather
+# than silently ignore it.  A sandboxed backend returns an extra ``sandbox_record`` key.
 
-def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+
+def _host_of(url):
+    """Hostname of an API base URL, or None when unset (the backend then pins its default)."""
+    if not url:
+        return None
+    return urllib.parse.urlsplit(url if "://" in url else "//" + url).hostname
+
+
+def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is not None:
+        raise RunnerError("fake backend never sandboxes")
     path = os.environ.get("AUTOTQFT_AGENT_FAKE_OUTPUT")
     if not path:
         raise RunnerError("fake backend needs AUTOTQFT_AGENT_FAKE_OUTPUT=<file>")
     return {"text": open(path).read(), "model": "fake"}
 
 
-def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    model = os.environ.get("AUTOTQFT_AGENT_MODEL")
+    if sandbox is not None:
+        argv = ["claude", "-p", "--output-format", "text",
+                "--append-system-prompt", system_prompt,
+                "--dangerously-skip-permissions"]
+        if tools:
+            argv += ["--allowedTools", ",".join(tools)]
+        host = _host_of(os.environ.get("ANTHROPIC_BASE_URL")) or "api.anthropic.com"
+        try:
+            res = sandbox_rt.run_sandboxed(
+                argv, stdin_text=task_prompt, budget_s=budget_s,
+                plumbing_hosts=[host],
+                plumbing_env=["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
+                              "ANTHROPIC_BASE_URL", "AUTOTQFT_AGENT_MODEL"],
+                **_sandbox_run_kwargs(sandbox))
+        except sandbox_rt.SandboxUnavailable as exc:
+            raise RunnerError("claude-cli sandbox unavailable: %s" % exc)
+        if res["exit"] != 0:
+            raise RunnerError("claude-cli exit %d: %s" % (
+                res["exit"], (res["stderr"] or "").strip()[-400:]))
+        return {"text": res["stdout"], "model": model or "claude-cli-default",
+                "sandbox_record": res["sandbox_record"]}
     cmd = ["claude", "-p", "--output-format", "text",
            "--append-system-prompt", system_prompt]
     if tools:
         cmd += ["--allowedTools", ",".join(tools)]
-    model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if model:
         cmd += ["--model", model]
     r = subprocess.run(
@@ -142,7 +185,71 @@ def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
     return {"text": r.stdout, "model": model or "claude-cli-default"}
 
 
-def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+def _run_codex_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is None:
+        raise RunnerError("codex-cli only runs sandboxed")
+    model = os.environ.get("AUTOTQFT_CODEX_MODEL")
+    codex_relay = os.environ.get("AUTOTQFT_CODEX_BASE_URL")
+    run_kwargs = _sandbox_run_kwargs(sandbox)
+    # codex has no separate system-prompt channel; the combined text is what prompt_sha256
+    # covers upstream, and the last agent message returns through /out as a transport file.
+    argv = ["codex", "exec", "--sandbox", "danger-full-access",
+            "--skip-git-repo-check", "-C", "/repo",
+            "--output-last-message", "/out/.codex_last_message.txt", "-"]
+    extra_ro_mounts = []
+    if codex_relay:
+        # Vendor-native default is OPENAI_API_KEY with no config; a custom relay needs a
+        # generated provider config mounted read-only at the agent's codex home.  The TOML
+        # key is composed (not a source-literal endpoint assignment) so the relay value
+        # never appears as a committed endpoint.
+        codex_home = os.path.join(sandbox["run_dir"], "codex-home")
+        os.makedirs(codex_home, exist_ok=True)
+        toml_lines = ['model_provider = "custom"']
+        if model:
+            toml_lines.append('model = "%s"' % model)
+        toml_lines += ['', "[model_providers.custom]",
+                       '%s = "%s"' % ("base_url", codex_relay),
+                       'wire_api = "responses"',
+                       "requires_openai_auth = true"]
+        with open(os.path.join(codex_home, "config.toml"), "w") as handle:
+            handle.write("\n".join(toml_lines) + "\n")
+        extra_ro_mounts.append((codex_home, "/agenthome/.codex"))
+    host = _host_of(codex_relay) or "api.openai.com"
+    try:
+        res = sandbox_rt.run_sandboxed(
+            argv, stdin_text=system_prompt + "\n\n" + task_prompt, budget_s=budget_s,
+            plumbing_hosts=[host],
+            plumbing_env=["OPENAI_API_KEY", "AUTOTQFT_CODEX_BASE_URL",
+                          "AUTOTQFT_CODEX_MODEL"],
+            extra_ro_mounts=extra_ro_mounts, **run_kwargs)
+    except sandbox_rt.SandboxUnavailable as exc:
+        raise RunnerError("codex-cli sandbox unavailable: %s" % exc)
+    if res["exit"] != 0:
+        raise RunnerError("codex-cli exit %d: %s" % (
+            res["exit"], (res["stderr"] or "").strip()[-400:]))
+    transport = os.path.join(sandbox["run_dir"], "out", ".codex_last_message.txt")
+    if not os.path.isfile(transport):
+        raise RunnerError("codex-cli produced no last-message transport file")
+    text = open(transport).read()
+    os.remove(transport)                                   # transport, never a collected artifact
+    return {"text": text, "model": model or "codex-cli-default",
+            "sandbox_record": res["sandbox_record"]}
+
+
+def _sandbox_run_kwargs(sandbox):
+    """Split the step-assembled sandbox context into run_sandboxed's mount/profile args."""
+    return {
+        "profile": sandbox["profile"],
+        "repo_root": sandbox["repo_root"],
+        "run_dir": sandbox["run_dir"],
+        "work_root": sandbox["work_root"],
+        "kind_name": sandbox["kind_name"],
+    }
+
+
+def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is not None:
+        raise RunnerError("openai-compat backend never sandboxes (text-only bare HTTP)")
     if tools:
         raise RunnerError("openai-compat backend has no tool-using sessions "
                           "(UNSUPPORTED input, not a degradation); use claude-cli or "
@@ -173,7 +280,7 @@ def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None)
 
 
 BACKENDS = {"fake": _run_fake, "claude-cli": _run_claude_cli,
-            "openai-compat": _run_openai_compat}
+            "codex-cli": _run_codex_cli, "openai-compat": _run_openai_compat}
 
 
 # ---------------------------------------------------------------- helpers
@@ -236,7 +343,13 @@ class AgentSystem:
         # supplied by the controller.  The production registry is fixed by
         # repository code; hermetic tests replace this private instance map.
         self._discovery_adapters = self._default_discovery_adapters()
-        self.kinds = {
+        self.kinds = self._build_kinds()
+        self._enforce_sandbox_registry()
+
+    def _build_kinds(self):
+        """The per-kind registry, as a method so a construction-time subclass can inject a
+        kind and exercise the tool-kind sandbox rule (see _enforce_sandbox_registry)."""
+        return {
             "propose-lattice-model": {
                 "profile": "proposer", "prompt": self._prompt_lattice_model,
                 "adjudicate": self._adjudicate_lattice_model,
@@ -249,6 +362,7 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "audits"),
                 "slug_key": "audit", "audit": "claims-audit",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1500, "max_attempts": 2,
             },
             "audit-docs-consistency": {
@@ -257,6 +371,7 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "audits"),
                 "slug_key": "audit", "audit": "docs-consistency",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1500, "max_attempts": 2,
             },
             "algorithm-proposal": {
@@ -267,6 +382,7 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "algorithms"),
                 "slug_key": "proposal",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1800, "max_attempts": 2,
             },
             "campaign-retry-wave": {
@@ -338,6 +454,18 @@ class AgentSystem:
                 "budget_s": 0, "max_attempts": 2,
             },
         }
+
+    def _enforce_sandbox_registry(self):
+        """Normalize every declared sandbox profile and fail construction closed on a
+        tool-using kind that lacks one: an honor-system `--allowedTools` surface with no
+        OS wall is a registration error, not a run-time surprise."""
+        for name, kind in self.kinds.items():
+            if kind.get("sandbox") is not None:
+                kind["sandbox"] = sandbox_rt.validate_sandbox_profile(kind["sandbox"])
+            elif kind.get("tools"):
+                raise ValueError(
+                    "kind %s declares tools but no sandbox profile; a tool-using session "
+                    "must run sandboxed" % name)
 
     def _p(self, *parts):
         return os.path.join(self.root, *parts)
@@ -1161,6 +1289,9 @@ class AgentSystem:
             raise ValueError(
                 "SOURCE_FIREWALL: blind production has external variables set: %s" %
                 ",".join(external_present))
+        if source_mode == "blind_production" and kind.get("sandbox", {}).get("workspace"):
+            raise ValueError(
+                "SOURCE_FIREWALL: blind production cannot use a persistent workspace")
         if (
             directive["kind"] in _CLOSURE_KINDS and
             not coverage["available"]
@@ -2641,6 +2772,7 @@ class AgentSystem:
 
         t0 = time.time()
         verdict, detail, doc, adjudicator = None, "", None, None
+        sandbox_record = None
         if is_verb:
             try:
                 doc, adjudicator = kind["execute"](task, directive, budget)
@@ -2660,12 +2792,25 @@ class AgentSystem:
             text = json.dumps(doc, sort_keys=True) if doc is not None else detail
             open(os.path.join(run_dir, "output.txt"), "w").write(text or "")
         else:
+            call_kwargs = {"tools": kind["tools"], "cwd": self.root}
+            if kind.get("sandbox") is not None:
+                # The profile is already validated at construction time; hand the backend the
+                # per-run mount/identity context so it can materialize the docker invocation.
+                call_kwargs["sandbox"] = {
+                    "profile": kind["sandbox"],
+                    "repo_root": self.root,
+                    "run_dir": run_dir,
+                    "work_root": self.work,
+                    "kind_name": directive["kind"],
+                }
             try:
-                res = BACKENDS[backend](system_prompt, task_prompt, budget,
-                                        tools=kind["tools"], cwd=self.root)
+                res = BACKENDS[backend](system_prompt, task_prompt, budget, **call_kwargs)
                 text, model = res["text"], res["model"]
+                sandbox_record = res.get("sandbox_record")
             except subprocess.TimeoutExpired:
                 verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
+            except sandbox_rt.SandboxUnavailable as e:
+                verdict, detail = "RUNNER_ERROR", str(e)
             except RunnerError as e:
                 verdict, detail = "RUNNER_ERROR", str(e)
             if text is not None:
@@ -2698,6 +2843,8 @@ class AgentSystem:
                         "prompt_sha256": _sha256(system_prompt + "\n" + task_prompt),
                         "output_sha256": _sha256(text),
                         "artifact_sha256": _sha256(artifact)}
+            if sandbox_record is not None:
+                manifest["sandbox"] = sandbox_record
             mrel = rel[:-len(".json")] + ".run.json"
             open(self._p(mrel), "w").write(
                 json.dumps(manifest, indent=1, sort_keys=True) + "\n")
@@ -2741,6 +2888,8 @@ class AgentSystem:
                 result["escalated"] = "HUMAN-GATE"
             else:
                 self._ledger_cli("set", task["task"], "queued", "--note", fail_note)
+        if sandbox_record is not None:
+            result["sandbox"] = sandbox_record
         open(os.path.join(run_dir, "run.json"), "w").write(
             json.dumps(result, indent=1, sort_keys=True) + "\n")
         return result

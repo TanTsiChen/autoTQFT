@@ -10,11 +10,15 @@ docker-gated `integration_test()` (owned by a separate task) plugs into the same
 visibly rather than passing in silence.  No pytest: `python harness/system/sandbox_test.py`.
 """
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sandbox import (  # noqa: E402
-    _DEFAULT_LIMITS, _session_run_args, validate_sandbox_profile,
+    SandboxUnavailable, _DEFAULT_LIMITS, _image_digest, _session_run_args,
+    run_sandboxed, validate_sandbox_profile,
 )
 
 
@@ -149,6 +153,152 @@ def extra_ro_mounts_test():
     assert not any(a.endswith(":/agenthome/.codex:ro") for a in plain), plain
     print("PASS extra_ro_mounts_test: extra read-only mounts materialize :ro, in order, "
           "after the base mounts; none by default")
+
+
+def _docker_ready():
+    """Return (ready, reason).  The integration half runs only when the docker CLI, a live
+    daemon, AND the built image are all present; otherwise the suite SKIPS loudly."""
+    try:
+        r = subprocess.run(["docker", "info"], capture_output=True, text=True, timeout=30)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return (False, "docker CLI or daemon unavailable")
+    if r.returncode != 0:
+        return (False, "docker daemon not responding")
+    try:
+        _image_digest("autotqft-agent")
+    except SandboxUnavailable as exc:
+        return (False, str(exc))
+    return (True, "")
+
+
+def _it_run(argv, *, repo, base, budget_s=60, workspace=False, extra_egress=(),
+            plumbing_hosts=("api.anthropic.com",), plumbing_env=(),
+            extra_ro_mounts=(), work_root=None):
+    """One real sandboxed session against a throwaway repo; returns (res, run_dir, work_root).
+
+    Every mount dir is created under ``base`` (a docker-shared $HOME subtree) so bind-mount
+    writes round-trip to the host.  A shared ``work_root`` across two calls exercises the
+    per-kind persistent /workspace.  plumbing_hosts defaults to a vendor host the container
+    never actually dials -- the egress assertions override it explicitly."""
+    run_dir = tempfile.mkdtemp(prefix="run-", dir=base)
+    if work_root is None:
+        work_root = tempfile.mkdtemp(prefix="work-", dir=base)
+    profile = {"extra_egress": list(extra_egress), "workspace": workspace}
+    res = run_sandboxed(
+        list(argv), stdin_text="", budget_s=budget_s, repo_root=repo, run_dir=run_dir,
+        profile=profile, plumbing_hosts=list(plumbing_hosts),
+        plumbing_env=list(plumbing_env), work_root=work_root, kind_name="it",
+        extra_ro_mounts=list(extra_ro_mounts))
+    return res, run_dir, work_root
+
+
+def integration_test():
+    """Docker-gated: a real container proves the sandbox's structural walls (not just the
+    argv).  Skips VISIBLY when docker/the image is missing; never silently passes."""
+    ready, reason = _docker_ready()
+    if not ready:
+        print("SKIP (docker unavailable): %s" % reason)
+        return
+
+    # Bind-mount writes only round-trip to the host on a docker-SHARED path.  colima shares
+    # $HOME by default but NOT /tmp or /var/folders (macOS temp): a bind mount of a VM-local
+    # path is writable inside the container yet never reaches the host.  Production run dirs
+    # live under $AUTOTQFT_WORK (a $HOME subtree), so the harness mirrors that and roots every
+    # mount under $HOME.
+    base = tempfile.mkdtemp(prefix=".atqft-sbx-it-", dir=os.path.expanduser("~"))
+    try:
+        repo = tempfile.mkdtemp(prefix="repo-", dir=base)
+        with open(os.path.join(repo, "seed.txt"), "w") as handle:
+            handle.write("seed\n")
+
+        # (a) /repo is read-only: a write into it fails.
+        res, _, _ = _it_run(["sh", "-c", "touch /repo/x"], repo=repo, base=base)
+        assert res["exit"] != 0, "repo mount must be read-only (touch should fail)"
+
+        # (b) Egress is allowlisted: only the declared host tunnels; everything else refused.
+        probe = ("import urllib.request as u\n"
+                 "for h in ('example.com', 'example.org'):\n"
+                 "    try:\n"
+                 "        u.urlopen('https://%s' % h, timeout=25)\n"
+                 "    except Exception:\n"
+                 "        pass\n")
+        _res, run_dir, _ = _it_run(["python3", "-c", probe], repo=repo, base=base,
+                                   plumbing_hosts=["example.com"], budget_s=120)
+        egress = open(os.path.join(run_dir, "egress.log")).read()
+        assert "TUNNEL example.com:443" in egress, egress
+        assert "REFUSED example.org:443" in egress, egress
+
+        # (c) /out is the artifact exit path: a file written there is collected under run_dir/out.
+        res, run_dir, _ = _it_run(["sh", "-c", "echo hi > /out/artifact.txt"],
+                                  repo=repo, base=base)
+        collected = os.path.join(run_dir, "out", "artifact.txt")
+        assert os.path.isfile(collected) and open(collected).read().strip() == "hi", collected
+
+        # (d) /workspace persists across two runs of the same kind, and the post-run index
+        #     digest tracks what the agent left behind.
+        ws_work = tempfile.mkdtemp(prefix="ws-", dir=base)
+        r1, _, _ = _it_run(["sh", "-c", "echo one > /workspace/a.txt"], repo=repo, base=base,
+                           workspace=True, work_root=ws_work)
+        r2, _, _ = _it_run(["sh", "-c", "cat /workspace/a.txt; echo two > /workspace/b.txt"],
+                           repo=repo, base=base, workspace=True, work_root=ws_work)
+        assert "one" in r2["stdout"], "workspace must persist across runs of the same kind"
+        assert r1["sandbox_record"]["workspace"] == "it"
+        assert (r1["sandbox_record"]["workspace_index_sha256"]
+                != r2["sandbox_record"]["workspace_index_sha256"]), \
+            "the workspace index digest must track the changed contents"
+
+        # (e) The container environment is a whitelist: a declared name crosses (by name), an
+        #     undeclared host variable does not, and the fixed proxy/HOME plumbing is present.
+        os.environ["ATQFT_IT_WHITELISTED"] = "visible-marker"
+        os.environ["ATQFT_IT_SECRET"] = "must-not-cross"
+        try:
+            res, _, _ = _it_run(["env"], repo=repo, base=base,
+                                plumbing_env=["ATQFT_IT_WHITELISTED"])
+        finally:
+            os.environ.pop("ATQFT_IT_WHITELISTED", None)
+            os.environ.pop("ATQFT_IT_SECRET", None)
+        env_out = res["stdout"]
+        assert "ATQFT_IT_WHITELISTED=visible-marker" in env_out, "whitelisted name must cross"
+        assert "ATQFT_IT_SECRET" not in env_out, "an undeclared host variable must NOT cross"
+        assert "HOME=/agenthome" in env_out and "HTTP_PROXY=" in env_out, env_out
+
+        # (f) A budget overrun kills the container and raises TimeoutExpired; neither the
+        #     session nor the proxy container of THIS run survives the cleanup.  The check is
+        #     scoped to this run's unique id so a concurrent sandbox elsewhere never trips it.
+        to_run_dir = tempfile.mkdtemp(prefix="run-timeout-", dir=base)
+        to_runid = os.path.basename(to_run_dir)
+        timed_out = False
+        try:
+            run_sandboxed(
+                ["sh", "-c", "sleep 30"], stdin_text="", budget_s=3, repo_root=repo,
+                run_dir=to_run_dir, profile={"extra_egress": [], "workspace": False},
+                plumbing_hosts=["api.anthropic.com"], plumbing_env=[], work_root=base,
+                kind_name="it")
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        assert timed_out, "a budget overrun must raise TimeoutExpired"
+        ps = subprocess.run(["docker", "ps", "-a", "--format", "{{.Names}}"],
+                            capture_output=True, text=True)
+        assert not any(to_runid in n for n in ps.stdout.split()), \
+            "this run's sandbox container must not survive cleanup: %s" % ps.stdout
+
+        # (g) An extra read-only mount is readable, is NOT writable, and is recorded (by its
+        #     container target only) in the sandbox_record mount evidence.
+        extra = tempfile.mkdtemp(prefix="ro-", dir=base)
+        with open(os.path.join(extra, "cfg.txt"), "w") as handle:
+            handle.write("cfgdata\n")
+        res, _, _ = _it_run(
+            ["sh", "-c",
+             "cat /extra/cfg.txt; touch /extra/w 2>/dev/null && echo RW || echo RO"],
+            repo=repo, base=base, extra_ro_mounts=[(extra, "/extra")])
+        assert "cfgdata" in res["stdout"], res["stdout"]
+        assert "RO" in res["stdout"], "an extra mount must be read-only"
+        assert res["sandbox_record"]["extra_ro_mounts"] == ["/extra"], res["sandbox_record"]
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+    print("PASS integration_test: read-only /repo, allowlisted egress, /out collection, "
+          "workspace persistence, env whitelist, budget kill, recorded read-only mounts")
 
 
 def main():

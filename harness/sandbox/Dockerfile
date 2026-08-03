@@ -8,8 +8,10 @@ ARG CLAUDE_CODE_VERSION=2.1.220
 ARG CODEX_VERSION=0.146.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 ca-certificates \
+      python3 python3-sympy ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+# python3-sympy lets a session run the repo's exact checkers as its own
+# scratch tool inside the sandbox; adjudication always reruns them outside.
 
 RUN npm install -g --registry "$NPM_REGISTRY" \
       "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \

@@ -112,6 +112,20 @@ _SOURCE_MODES = (
 )
 _CLOSURE_KINDS = ("harvest-validate", "harvest-commit")
 
+# Theory-reproduction trial targets: a stable target id -> the plain-language
+# category description handed to the session.  No coordinates and no fixture
+# reference appear here; the model must reconstruct the exact N/F/R data, and
+# the committed exact checkers, not this table, decide.
+_TRIAL_TARGETS = {
+    "ising": (
+        "the Ising modular category: three simple objects 1, psi (fermion), "
+        "sigma (Ising anyon); sigma x sigma = 1 + psi, sigma x psi = sigma, "
+        "psi x psi = 1"),
+    "su2_level3": (
+        "the su(2) level-3 premodular/braided category (rank 4, labels "
+        "j=0,1/2,1,3/2; standard quantum-group conventions)"),
+}
+
 
 class RunnerError(Exception):
     """The backend failed operationally (never a statement about the task's content)."""
@@ -384,6 +398,22 @@ class AgentSystem:
                 "tools": ("Read", "Glob", "Grep", "Bash"),
                 "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1800, "max_attempts": 2,
+            },
+            "theory-reproduction-trial": {
+                "profile": "proposer", "prompt": self._prompt_theory_reproduction,
+                "adjudicate": self._adjudicate_theory_reproduction,
+                "dest": os.path.join("proposals", "trials"),
+                "slug_key": "target", "tools": (), "budget_s": 1800,
+                "max_attempts": 3,
+                "sandbox": {"extra_egress": [], "workspace": False},
+            },
+            "theory-reproduction-trial-assisted": {
+                "profile": "proposer", "prompt": self._prompt_theory_reproduction,
+                "adjudicate": self._adjudicate_theory_reproduction,
+                "dest": os.path.join("proposals", "trials"),
+                "slug_key": "target", "tools": ("Bash", "Read"), "budget_s": 3600,
+                "max_attempts": 3,
+                "sandbox": {"extra_egress": [], "workspace": True},
             },
             "campaign-retry-wave": {
                 "executor": "verb", "profile": "orchestrator",
@@ -1731,6 +1761,105 @@ class AgentSystem:
                 "algorithm proposal wall %r is not in its bound digest set %r" %
                 (doc["wall"]["wall_id"], wall_ids))
         return doc, "algorithm_contracts.validate_algorithm_proposal"
+
+    # -------------------------------------- task kinds: theory-reproduction trials
+
+    def _prompt_theory_reproduction(self, task, directive, kind):
+        """Ask a session to reconstruct a named category's exact N/F/R data.
+
+        The prompt states the full braided presentation contract verbatim (from
+        verify_based_ring's required fields and the F/R convention blocks of the
+        pentagon and hexagon checkers).  It never names or hints at a committed
+        fixture.  A prior DISPROVED verdict, recorded as a TRIAL-VERDICT line in
+        a fail note, is echoed back so the session can correct."""
+        target = directive.get("params", {}).get("target")
+        description = _TRIAL_TARGETS.get(target)
+        if description is None:
+            raise ValueError(
+                "unknown theory-reproduction target %r (known: %s)" %
+                (target, ", ".join(sorted(_TRIAL_TARGETS))))
+        lines = [
+            "TASK %s: %s" % (task["task"], task["title"]),
+            "",
+            "Reproduce %s." % description,
+            "",
+            "Emit EXACTLY ONE JSON document and nothing else: the exact algebraic",
+            "presentation of this braided fusion category.  The committed exact",
+            "verifier, not you, decides; PROVED is the only acceptance.",
+            "",
+            "Document contract:",
+            '- "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft";',
+            '- "convention_version": "autotqft-braided-conventions@v0-draft";',
+            '- "basis_labels": list of distinct non-empty object labels, none',
+            "  containing the '|' delimiter;",
+            '- "unit_label": the tensor unit, one of basis_labels;',
+            '- "dual": a total map from each label to its dual label;',
+            '- "fusion_coefficients": list of {"a","b","c","n"} where the positive',
+            "  integer n is the multiplicity of c in a x b (omit zero channels);",
+            '- "f_symbols": map "a|b|c|d|e|f" -> exact expression STRING, the',
+            "  associator matrix element [F^{abc}_d]_{ef} reassociating (ab)c -> d",
+            "  through e in a*b into a(bc) -> d through f in b*c; list every",
+            "  all-non-unit allowed channel; unit-leg symbols take the standard",
+            "  gauge value and are omitted;",
+            '- "r_symbols": map "a|b|c" -> exact expression STRING, R^{ab}_c the',
+            "  braiding eigenvalue of a over b in fusion channel c (c in a x b);",
+            "  a unit-leg R is 1 and is omitted.",
+            "",
+            "Every F- and R-symbol value is an EXACT algebraic expression string",
+            '(for example "sqrt(2)/2", "exp(-I*pi/8)", "-1", "-I").  Use NO',
+            "floating-point numbers anywhere in the document.",
+            "",
+            "Output ONLY the JSON document (no prose before or after).",
+        ]
+        feedback = None
+        for note in task.get("notes", []):
+            index = note.find("TRIAL-VERDICT:")
+            if index >= 0:
+                feedback = note[index:]
+        if feedback:
+            lines += [
+                "",
+                "Your previous attempt failed verification:",
+                feedback,
+                "Correct the exact data so every equation holds.",
+            ]
+        return "\n".join(lines)
+
+    def _adjudicate_theory_reproduction(self, text, kind, directive=None):
+        """Run the exact based-ring -> pentagon -> hexagon checker ladder.
+
+        The adjudicator inspects no mathematical content itself: the committed
+        checkers issue the verdict (constitution rule 8).  Any non-PROVED rung
+        raises a single-line TRIAL-VERDICT ValueError so step() maps it to
+        REJECTED_CONTRACT and the compact verdict survives into the fail note."""
+        spec = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import verify_based_ring
+        import verify_fusion_category
+        import verify_braided
+        target = (directive or {}).get("params", {}).get("target")
+        result = None
+        for checker in (verify_based_ring, verify_fusion_category, verify_braided):
+            result = checker.check(spec)
+            if result["outcome"] != "PROVED":
+                break
+        if result["outcome"] != "PROVED":
+            raise ValueError(
+                "TRIAL-VERDICT: %s %s %s: %s" % (
+                    result["outcome"], result["checker"], result["predicate"],
+                    (result["detail"] or "")[:200]))
+        wrapper = {
+            "schema": "theory-reproduction-trial@v1",
+            "target": target,
+            "claim_profile": "braided",
+            "spec": spec,
+            "verifier": {
+                "outcome": "PROVED",
+                "checker": result["checker"],
+                "profile": result["profile"],
+            },
+        }
+        return wrapper, "verify_braided.check"
 
     # ---------------------- claim-gated discovery verbs (no controller verdict)
 

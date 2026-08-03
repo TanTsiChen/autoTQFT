@@ -1,0 +1,73 @@
+{
+  "schema": "identity-domain-artifact-successor-registry@v7",
+  "registry_version": "autotqft-identity-domains@atlas-artifact-candidate-7-based-ring-canonical-evidence",
+  "activation": "release-candidate",
+  "authority": "identity_resolution_only_no_verdict_no_writer",
+  "product_authority": false,
+  "profile_set": "autotqft-stage-i-atlas-artifact-layer-identities@v8-candidate",
+  "base_registry": {
+    "schema": "identity-domain-artifact-successor-registry@v6",
+    "registry_version": "autotqft-identity-domains@atlas-artifact-candidate-6-compatible-unitary",
+    "semantic_sha256": "e80a1cf91690db5133a8d217785c3a26425db0e8d3844c7951bed0107430b93d"
+  },
+  "additional_entries": [
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.canonicalization-proposition.based-ring@unit-duality-layout-lexmin-v1",
+      "equivalence_ruleset": "exact-logical-n-canonical-payload-route-evidence-body-equality@v1",
+      "identity_profile": "based-ring-canonical-identity-proposition-body@v1",
+      "namespace": "CP",
+      "object_kind": "atlas_canonicalization_proposition",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.equivalence-context.based-ring@legacy-pullback-complete-aut-v1",
+      "equivalence_ruleset": "exact-canonical-pullback-and-complete-automorphism-action-body-equality@v1",
+      "identity_profile": "based-ring-equivalence-context-body@v1",
+      "namespace": "EC",
+      "object_kind": "atlas_equivalence_context",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.evidence-package.based-ring-canonicalization@candidate-v1",
+      "equivalence_ruleset": "exact-role-closed-content-addressed-package-body-equality@v1",
+      "identity_profile": "based-ring-canonicalization-evidence-package-body@v1",
+      "namespace": "EP",
+      "object_kind": "atlas_evidence_package_manifest",
+      "value_language": "autotqft-exact-json-values@v1"
+    },
+    {
+      "canonicalizer": "autotqft-exact-json@v1",
+      "digest_algorithm": "sha256",
+      "domain": "autotqft.atlas.validity-proposition.n@based-ring-v2-no-subject",
+      "equivalence_ruleset": "exact-n-presentation-validity-replay-body-equality@v2",
+      "identity_profile": "n-based-ring-validity-proposition-body@v2",
+      "namespace": "VP",
+      "object_kind": "atlas_profile_validity_proposition",
+      "value_language": "autotqft-exact-json-values@v1"
+    }
+  ],
+  "open_requirements": [
+    "based_ring_canonical_claim_contract_adapter",
+    "complete_compatible_metric_existence_decision",
+    "component_bound_assurance_level_3_replay",
+    "general_matrix_equivalence_v2",
+    "guarded_writer_admission",
+    "human_immutable_rule_release_review",
+    "independent_compatible_unitary_mathematical_replay",
+    "independent_cross_language_registry_replay",
+    "item_accounted_legacy_balanced_artifact_disposition",
+    "item_accounted_legacy_f_artifact_disposition",
+    "item_accounted_legacy_n_artifact_disposition",
+    "item_accounted_legacy_pivotal_artifact_disposition",
+    "item_accounted_legacy_r_artifact_disposition",
+    "released_content_bound_registry_manifest",
+    "released_package_locator_and_component_overlay",
+    "successor_matrix_compatible_unitary_artifact_profiles"
+  ]
+}

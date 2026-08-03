@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-scalar-braiding-quotient-candidate@v1-candidate",
+  "title": "Untrusted global joint F/R presentation quotient candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "candidate_id", "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-scalar-braiding-quotient-candidate@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^scalar-braiding-quotient-candidate-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "coverageGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group_index", "fusion_parent_subject", "fusion_parent_receipt",
+        "solution_domain_input", "coverage_receipt", "member_subject_ids"
+      ],
+      "properties": {
+        "group_index": {"type": "integer", "minimum": 1},
+        "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
+        "fusion_parent_receipt": {"$ref": "#/$defs/artifactReference"},
+        "solution_domain_input": {"$ref": "#/$defs/artifactReference"},
+        "coverage_receipt": {"$ref": "#/$defs/artifactReference"},
+        "member_subject_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+          }
+        }
+      }
+    },
+    "pairBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair_index", "group_index", "local_solver_index",
+        "fusion_parent_subject", "proposal_artifact", "child_receipt"
+      ],
+      "properties": {
+        "pair_index": {"type": "integer", "minimum": 1},
+        "group_index": {"type": "integer", "minimum": 1},
+        "local_solver_index": {"type": "integer", "minimum": 1},
+        "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
+        "proposal_artifact": {"$ref": "#/$defs/artifactReference"},
+        "child_receipt": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "indexClass": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "automorphism": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "membership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_class", "source", "automorphism", "target_class", "target"
+      ],
+      "properties": {
+        "source_class": {"type": "integer", "minimum": 1},
+        "source": {"type": "integer", "minimum": 1},
+        "automorphism": {"type": "integer", "minimum": 1},
+        "target_class": {"type": "integer", "minimum": 1},
+        "target": {"type": "integer", "minimum": 1}
+      }
+    },
+    "quotientClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route", "gauge_classes", "orbits", "automorphisms",
+        "membership_witnesses"
+      ],
+      "properties": {
+        "route": {"enum": ["trivial", "exact_joint_aut_gauge_orbits"]},
+        "gauge_classes": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/indexClass"}
+        },
+        "orbits": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/indexClass"}
+        },
+        "automorphisms": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/automorphism"}
+        },
+        "membership_witnesses": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/membership"}
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "braided_family", "presentation_profile",
+        "member_proposition_profile", "equivalence_profile",
+        "quotient_ruleset", "coverage_groups", "pair_bindings",
+        "quotient_claim", "scientific_verdict",
+        "solution_family_exhaustion_authority",
+        "exact_equivalence_authority", "global_quotient_authority",
+        "category_identity_authority", "admission_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "untrusted_scalar_braiding_global_joint_quotient_candidate_no_verdict_no_identity_no_writer"
+        },
+        "braided_family": {"$ref": "#/$defs/artifactReference"},
+        "presentation_profile": {"$ref": "#/$defs/profile"},
+        "member_proposition_profile": {
+          "const": "braided-fusion-category-validity@v1"
+        },
+        "equivalence_profile": {"const": "joint-fr-equivalence@v1"},
+        "quotient_ruleset": {
+          "const": "equivalence@v1:Aut(N)_semidirect_Gauge_on_F_and_R"
+        },
+        "coverage_groups": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/coverageGroup"}
+        },
+        "pair_bindings": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/pairBinding"}
+        },
+        "quotient_claim": {"$ref": "#/$defs/quotientClaim"},
+        "scientific_verdict": {"const": "NONE"},
+        "solution_family_exhaustion_authority": {"const": false},
+        "exact_equivalence_authority": {"const": false},
+        "global_quotient_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-solver-request@v1-candidate",
+  "title": "ADR 0039 proposal-only scientific solver request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "request_id", "body"
+  ],
+  "properties": {
+    "schema": {"const": "scientific-solver-request@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "request_id": {
+      "type": "string",
+      "pattern": "^solver-request-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "operationalControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagnostic_wall_time_stop_seconds",
+        "diagnostic_process_tree_memory_stop_bytes",
+        "worker_count", "on_operational_stop",
+        "scientific_scope_effect", "time_for_space_substitution"
+      ],
+      "properties": {
+        "diagnostic_wall_time_stop_seconds": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1},
+            {"$ref": "#/$defs/exactDuration"}
+          ]
+        },
+        "diagnostic_process_tree_memory_stop_bytes": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1}
+          ]
+        },
+        "worker_count": {"type": "integer", "minimum": 1},
+        "on_operational_stop": {
+          "const": "retain_materialized_proposals_and_report_no_verdict"
+        },
+        "scientific_scope_effect": {"const": "none"},
+        "time_for_space_substitution": {"const": false}
+      }
+    },
+    "exactDuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "numerator_seconds", "denominator"],
+      "properties": {
+        "schema": {"const": "exact-rational-duration-seconds@v1"},
+        "numerator_seconds": {"type": "integer", "minimum": 1},
+        "denominator": {"type": "integer", "minimum": 1}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "query_kind", "scientific_scope", "target_profile",
+        "presentation_profile", "input_artifacts",
+        "exact_coordinate_domain", "solver_route_profile",
+        "equivalence_profile", "source_mode", "output_retention",
+        "operational_controls", "verdict_authority",
+        "category_identity_authority", "admission_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "untrusted_solver_request_no_verdict_no_identity_no_admission_no_writer"
+        },
+        "query_kind": {
+          "enum": [
+            "find_one_presentation",
+            "complete_partial_presentation",
+            "enumerate_declared_finite_solution_domain",
+            "propose_empty_domain_certificate"
+          ]
+        },
+        "scientific_scope": {
+          "enum": [
+            "one_presentation_existence_search_no_family_claim",
+            "declared_partial_coordinate_completion_no_family_claim",
+            "declared_finite_solution_domain_exhaustion",
+            "declared_finite_solution_domain_emptiness"
+          ]
+        },
+        "target_profile": {"$ref": "#/$defs/profile"},
+        "presentation_profile": {"$ref": "#/$defs/profile"},
+        "input_artifacts": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactReference"}
+        },
+        "exact_coordinate_domain": {"$ref": "#/$defs/artifactReference"},
+        "solver_route_profile": {"$ref": "#/$defs/profile"},
+        "equivalence_profile": {"$ref": "#/$defs/profile"},
+        "source_mode": {
+          "enum": [
+            "source_blind_discovery",
+            "source_blind_production",
+            "external_validation_no_ingest",
+            "synthetic_regression"
+          ]
+        },
+        "output_retention": {
+          "const": "all_materialized_complete_presentations_accounted"
+        },
+        "operational_controls": {"$ref": "#/$defs/operationalControls"},
+        "verdict_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

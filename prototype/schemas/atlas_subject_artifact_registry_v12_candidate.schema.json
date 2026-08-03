@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-subject-artifact-registry-v12-candidate@v1",
+  "title": "ADR 0037 release-candidate based-ring support contract",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "base_registry", "n_predecessor_registry",
+    "identity_domain_registry", "replacement_bindings",
+    "additional_artifact_bindings", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "atlas-subject-artifact-successor-registry@v12-candidate"
+    },
+    "registry_version": {
+      "const": "autotqft-atlas-subject-artifacts@proposal-21-candidate-11-based-ring-canonical-support"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {
+      "const": "subject_artifact_contract_only_no_verdict_no_writer"
+    },
+    "product_authority": {"const": false},
+    "base_registry": {"$ref": "#/$defs/registryBinding"},
+    "n_predecessor_registry": {"$ref": "#/$defs/registryBinding"},
+    "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
+    "replacement_bindings": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"type": "object"}
+    },
+    "additional_artifact_bindings": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"type": "object"}
+    },
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "string", "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    }
+  },
+  "$defs": {
+    "registryBinding": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {
+          "type": "string", "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

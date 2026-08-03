@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-solution-domain-family-input@v1-candidate",
+  "title": "Resolved-input manifest for a declared finite solution-family C8 replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "input_id", "body"
+  ],
+  "properties": {
+    "schema": {"const": "scientific-solution-domain-family-input@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "input_id": {
+      "type": "string",
+      "pattern": "^solution-domain-family-input-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "solver_request", "solver_proposal_bundle",
+        "frozen_positive_family", "coverage_certificate_candidate",
+        "member_proposition_profile", "proposal_dispositions",
+        "positive_subject_ids", "query_kind", "domain_semantics",
+        "terminal_disposition_semantics", "positive_family_semantics",
+        "c8_replay_readiness", "scientific_verdict",
+        "solution_family_exhaustion_authority",
+        "exact_equivalence_authority", "global_quotient_authority",
+        "category_identity_authority", "admission_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "declared_domain_c8_input_only_no_coverage_verdict_no_identity_no_writer"
+        },
+        "solver_request": {"$ref": "#/$defs/artifactReference"},
+        "solver_proposal_bundle": {"$ref": "#/$defs/artifactReference"},
+        "frozen_positive_family": {"$ref": "#/$defs/artifactReference"},
+        "coverage_certificate_candidate": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "member_proposition_profile": {"$ref": "#/$defs/profile"},
+        "proposal_dispositions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/disposition"}
+        },
+        "positive_subject_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactId"}
+        },
+        "query_kind": {
+          "const": "enumerate_declared_finite_solution_domain"
+        },
+        "domain_semantics": {
+          "const": "exact_solver_request_coordinate_domain_not_resource_window"
+        },
+        "terminal_disposition_semantics": {
+          "const": "every_distinct_materialized_proposal_has_one_scoped_object_receipt"
+        },
+        "positive_family_semantics": {
+          "const": "exactly_proved_proposals_only_not_yet_a_coverage_verdict"
+        },
+        "c8_replay_readiness": {
+          "enum": [
+            "READY_FOR_C8_CERTIFICATE_REPLAY",
+            "NONTERMINAL_PROPOSAL_DISPOSITIONS"
+          ]
+        },
+        "scientific_verdict": {"const": "NONE"},
+        "solution_family_exhaustion_authority": {"const": false},
+        "exact_equivalence_authority": {"const": false},
+        "global_quotient_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"$ref": "#/$defs/artifactId"},
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_artifact", "object_receipt", "object_receipt_id",
+        "outcome"
+      ],
+      "properties": {
+        "proposal_artifact": {"$ref": "#/$defs/artifactReference"},
+        "object_receipt": {"$ref": "#/$defs/artifactReference"},
+        "object_receipt_id": {
+          "type": "string",
+          "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "enum": [
+            "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
+            "UNRESOLVED", "UNSUPPORTED", "RESOURCE_STOPPED",
+            "INTERRUPTED", "IMPLEMENTATION_FAILURE"
+          ]
+        }
+      }
+    }
+  }
+}

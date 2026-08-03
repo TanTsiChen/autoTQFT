@@ -35,6 +35,7 @@ import atlas_claim_bundle as BUNDLES
 import atlas_claim_contract_registry as CONTRACTS
 import atlas_claim_record as CLAIMS
 import atlas_claim_state as STATE
+import atlas_record_assembly_engine as RECORD_ASSEMBLY_ENGINE
 import atlas_release_gate as GATES
 import canonical_identity as CI
 import kb_identity_v2 as K2
@@ -314,8 +315,7 @@ def _current_conflict_groups(current_claims):
     public caller first validates the complete policy fold, which in turn
     replays the admitted claim/state closure.
     """
-    by_key = {}
-    for claim in current_claims:
+    def projection(claim):
         CI.validate_identity(claim)
         assertion = claim.get("payload", {}).get("assertion")
         if not isinstance(assertion, dict):
@@ -325,44 +325,15 @@ def _current_conflict_groups(current_claims):
         key = key_reference["canonical_identity"]
         value = assertion.get("value")
         CI.canonical_bytes(value)
-        group = by_key.setdefault(key["id"], {
-            "key": key,
-            "values": {},
-        })
-        _same_identity(group["key"], key, "current claim key")
-        value_bytes = CI.canonical_json(value)
-        group["values"].setdefault(value_bytes, {
-            "value": _copy_exact(value), "claims": []})["claims"].append(
-                claim)
+        return key, value
 
-    rows = []
-    conflict_count = 0
-    for key_id in sorted(by_key):
-        entry = by_key[key_id]
-        value_rows = []
-        for value_key in sorted(entry["values"]):
-            value_entry = entry["values"][value_key]
-            claims = [_reference(row) for row in value_entry["claims"]]
-            claims.sort(key=CI.canonical_json)
-            value_rows.append({
-                "schema": CONFLICT_VALUE_GROUP_SCHEMA,
-                "value": value_entry["value"],
-                "claims": claims,
-                "claim_count": len(claims),
-            })
-        outcome = "CONFLICT" if len(value_rows) > 1 else "COMPATIBLE"
-        if outcome == "CONFLICT":
-            conflict_count += 1
-        rows.append({
-            "schema": CONFLICT_KEY_GROUP_SCHEMA,
-            "claim_key": _reference(entry["key"]),
-            "relation_profile": "exclusive_exact_value@v1",
-            "value_groups": value_rows,
-            "distinct_value_count": len(value_rows),
-            "outcome": outcome,
-        })
-    rows.sort(key=CI.canonical_json)
-    return rows, conflict_count
+    return RECORD_ASSEMBLY_ENGINE.exclusive_exact_value_groups(
+        current_claims, projection=projection,
+        reference_factory=_reference, copy_exact=_copy_exact,
+        value_group_schema=CONFLICT_VALUE_GROUP_SCHEMA,
+        key_group_schema=CONFLICT_KEY_GROUP_SCHEMA,
+        record_references_field="claims", record_count_field="claim_count",
+        key_reference_field="claim_key")
 
 
 def _validated_policy_fold(value, context):
@@ -558,14 +529,12 @@ def _logical_closure_from_receipts(receipts, context):
 
 
 def _exact_identity_maps_equal(left, right, label):
-    if set(left) != set(right):
-        missing = sorted(set(left) - set(right))
-        extra = sorted(set(right) - set(left))
+    try:
+        RECORD_ASSEMBLY_ENGINE.require_exact_identity_cover(
+            left, right, label)
+    except RECORD_ASSEMBLY_ENGINE.RecordAssemblyConflict as exc:
         raise AtlasAssemblyConflict(
-            "%s exact cover differs (missing=%s, extra=%s)" %
-            (label, missing, extra))
-    for item_id in sorted(left):
-        _same_identity(left[item_id], right[item_id], label)
+            str(exc)) from exc
 
 
 def _union_artifact_references(records):

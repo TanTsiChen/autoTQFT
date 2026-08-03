@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-subject-artifact-effective-v12-candidate@v1",
+  "title": "Compiled ADR 0037 subject/artifact successor contract",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "source_registry_closure",
+    "identity_domain_registry", "artifact_bindings",
+    "artifact_record_identity_profiles", "subject_bindings",
+    "subject_default_artifacts", "profile_artifact_policies",
+    "legacy_compatibility_dispositions", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "atlas-subject-artifact-effective-contract@v12-candidate"
+    },
+    "registry_version": {
+      "const": "autotqft-atlas-subject-artifacts@effective-proposal-21-candidate-1"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {"const": "compiled_contract_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "source_registry_closure": {
+      "type": "array", "minItems": 12, "maxItems": 12,
+      "items": {"$ref": "#/$defs/registryBinding"}
+    },
+    "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
+    "artifact_bindings": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object"}
+    },
+    "artifact_record_identity_profiles": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object"}
+    },
+    "subject_bindings": {"type": "array", "minItems": 1},
+    "subject_default_artifacts": {"type": "array", "minItems": 1},
+    "profile_artifact_policies": {"type": "array", "minItems": 1},
+    "legacy_compatibility_dispositions": {"type": "array"},
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "string", "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    }
+  },
+  "$defs": {
+    "registryBinding": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {
+          "type": "string", "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

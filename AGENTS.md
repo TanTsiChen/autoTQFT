@@ -317,6 +317,31 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     revision. Historical revisions replay under their own bound run contexts.
     Owner:
     [ADR 0033](docs/decisions/0033-global-selected-run-edge-catalog-assembly.md).
+27. **Solver proposals and verifier judgments are separate execution
+    contracts** — choosing or completing unknown coordinates belongs to an
+    untrusted solver; checking one frozen closed proposition belongs to the
+    single-object verifier; completeness, emptiness, and global quotient
+    claims belong to explicit set/equivalence certifiers. Every already
+    materialized complete presentation is durably accounted, but no proposal
+    is a category or product row before exact validity and equivalence.
+    Batch-returning APIs must archive the complete returned batch before any
+    first-positive check; if interruption can occur before that durable
+    boundary, report a contract breach/non-verdict and keep the streaming or
+    materialization-callback requirement open rather than claiming lossless
+    interruption recovery.
+    Verification follows a cheap-exact dependency DAG; an exact early
+    counterexample may stop a scoped claim, while heuristics and resources
+    never prune a census or create a verdict. Content-bound reuse requires the
+    full artifact/proposition/runtime/component binding and never substitutes
+    for an independent implementation or fresh release replay. Independent
+    evidence uses a distinct implementation in a fresh process; a global
+    presentation quotient requires both exact-equivalence replay and complete
+    set closure, never only one of them. A validation session is
+    nonserializable, binds one exact execution, rejects local
+    state/assembly shape and parent-edge defects before dependency replay, and
+    cannot cross into an independent or release receipt. State, assembly, and
+    the guarded writer consume receipts and invoke no category algebra. Owner:
+    [ADR 0039](docs/decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md).
 
 ## Environment
 

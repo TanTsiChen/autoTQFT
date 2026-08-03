@@ -5,8 +5,8 @@ import copy
 import jsonschema
 
 import atlas_claim_bundle as BUNDLE
+import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
-import identity_domain_registry_successor as IDENTITY
 import kb_identity_v2 as K2
 
 
@@ -40,15 +40,13 @@ def _synthetic_registered_record(
     it.
     """
     address_field, profile = BUNDLE._ITEM_PROFILES[document_schema]
-    identity = IDENTITY.mint_registered_identity(
-        BUNDLE._IDENTITY_REGISTRY, profile,
+    identity = BUNDLE._mint_registered_identity(
+        profile,
         {
             "schema": profile["identity_profile"],
             "name": name,
             "root": K2.canonical_identity_reference(root),
-        },
-        expected_registry_semantic_sha256=
-            BUNDLE._IDENTITY_REGISTRY_SHA256)
+        })
     return {
         "schema": document_schema,
         address_field: identity["id"],
@@ -57,11 +55,8 @@ def _synthetic_registered_record(
 
 
 def _remint_bundle(document):
-    identity = IDENTITY.mint_registered_identity(
-        BUNDLE._IDENTITY_REGISTRY, BUNDLE.BUNDLE_PROFILE,
-        document["canonical_identity"]["payload"],
-        expected_registry_semantic_sha256=
-            BUNDLE._IDENTITY_REGISTRY_SHA256)
+    identity = BUNDLE._mint_registered_identity(
+        BUNDLE.BUNDLE_PROFILE, document["canonical_identity"]["payload"])
     document["bundle_id"] = identity["id"]
     document["canonical_identity"] = identity
     return document
@@ -105,6 +100,12 @@ def main():
 
     bundle = BUNDLE.pack_documents([first, second])
     assert BUNDLE.validate_physical_bundle(bundle) is bundle
+    one_pass_roots, one_pass_items = (
+        BUNDLE.validated_physical_documents(bundle))
+    assert {row["claim_id"] for row in one_pass_roots} == {
+        first["claim_id"], second["claim_id"]}
+    assert {row["claim_id"] for row in one_pass_items} >= {
+        first["claim_id"], second["claim_id"]}
     unpacked = BUNDLE.unpack_documents(bundle)
     assert unpacked == sorted(
         [first, second], key=lambda row: CI.canonical_json({
@@ -190,10 +191,8 @@ def main():
 
     body = copy.deepcopy(bundle["canonical_identity"]["payload"])
     body["activation"] = "released"
-    promoted_identity = IDENTITY.mint_registered_identity(
-        BUNDLE._IDENTITY_REGISTRY, BUNDLE.BUNDLE_PROFILE, body,
-        expected_registry_semantic_sha256=
-            BUNDLE._IDENTITY_REGISTRY_SHA256)
+    promoted_identity = BUNDLE._mint_registered_identity(
+        BUNDLE.BUNDLE_PROFILE, body)
     promoted = {
         "schema": BUNDLE.BUNDLE_SCHEMA,
         "bundle_id": promoted_identity["id"],
@@ -211,7 +210,20 @@ def main():
             a=K2.canonical_identity_reference(prior),
             b=K2.canonical_identity_reference(prior))
     deep = _synthetic_registered_record("deep", prior)
-    deep_bundle = BUNDLE.pack_documents([deep])
+    original_validator = RECORD_ENGINE.validate_identity_streaming
+    validation_calls = {}
+
+    def counted_validator(identity, *args, **kwargs):
+        key = id(identity)
+        validation_calls[key] = validation_calls.get(key, 0) + 1
+        return original_validator(identity, *args, **kwargs)
+
+    RECORD_ENGINE.validate_identity_streaming = counted_validator
+    try:
+        deep_bundle = BUNDLE.pack_documents([deep])
+    finally:
+        RECORD_ENGINE.validate_identity_streaming = original_validator
+    assert validation_calls and max(validation_calls.values()) == 1
     assert len(deep_bundle["canonical_identity"]["payload"][
         "envelope_nodes"]) == 10
     assert len(CI.canonical_bytes(deep_bundle)) < len(CI.canonical_bytes(deep))
@@ -243,6 +255,27 @@ def main():
         "scientific-attempt-record@v1",
     }
 
+    successor_schemas = [
+        "scientific-subject-resolution-record@v1-candidate",
+        "scientific-artifact-relation-record@v1-candidate",
+        "scientific-subject-resolution-record@v2-candidate",
+        "scientific-successor-assurance-bundle@v1-candidate",
+        "scientific-successor-assurance-bundle@v2-candidate",
+        "scientific-record-admission-receipt@v1-candidate",
+        "scientific-record-admission-manifest@v1-candidate",
+        "scientific-successor-claim-record@v1-candidate",
+        "scientific-successor-claim-assurance-bundle@v1-candidate",
+        "scientific-successor-record-admission-receipt@v2-candidate",
+        "scientific-successor-record-admission-manifest@v2-candidate",
+    ]
+    successor_bundle = BUNDLE.pack_documents([
+        _synthetic_registered_record(schema, leaf, schema)
+        for schema in successor_schemas])
+    assert {
+        row["schema"]
+        for row in BUNDLE.unpack_logical_items(successor_bundle)
+    } == set(successor_schemas)
+
     changed_accounting = copy.deepcopy(nested_bundle)
     changed_accounting["canonical_identity"]["payload"][
         "logical_item_accounting_sha256"] = "0" * 64
@@ -266,15 +299,13 @@ def main():
         "public unpack ignored an unreachable physical node")
 
     # Persisted exact JSON has arrays, not Python-only tuple containers.
-    tuple_identity = IDENTITY.mint_registered_identity(
-        BUNDLE._IDENTITY_REGISTRY, CLAIM_PROFILE,
+    tuple_identity = BUNDLE._mint_registered_identity(
+        CLAIM_PROFILE,
         {
             "schema": "scientific-claim-record-body@v1",
             "name": "tuple",
             "python_only": (1, 2),
-        },
-        expected_registry_semantic_sha256=
-            BUNDLE._IDENTITY_REGISTRY_SHA256)
+        })
     tuple_record = {
         "schema": "scientific-claim-record@v1",
         "claim_id": tuple_identity["id"],
@@ -294,16 +325,14 @@ def main():
         "cyclic Python container entered the exact-JSON wire domain")
 
     shared_container = [1, 2]
-    shared_identity = IDENTITY.mint_registered_identity(
-        BUNDLE._IDENTITY_REGISTRY, CLAIM_PROFILE,
+    shared_identity = BUNDLE._mint_registered_identity(
+        CLAIM_PROFILE,
         {
             "schema": "scientific-claim-record-body@v1",
             "name": "shared-container",
             "left": shared_container,
             "right": shared_container,
-        },
-        expected_registry_semantic_sha256=
-            BUNDLE._IDENTITY_REGISTRY_SHA256)
+        })
     shared_record = {
         "schema": "scientific-claim-record@v1",
         "claim_id": shared_identity["id"],
@@ -315,7 +344,7 @@ def main():
     print(
         "atlas_claim_bundle_test: exact logical round trip, deterministic "
         "DAG interning, tagged-wire literal safety, forced bucket/address "
-        "collision controls, root/contained-record accounting, closed public "
+        "collision controls, legacy/successor item accounting, closed public "
         "unpack, and proposal authority boundary pass")
 
 

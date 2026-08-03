@@ -1,0 +1,305 @@
+"""Rank-one parent-dependent R-family C8 integration and authority controls."""
+
+import copy
+import os
+import pickle
+
+import canonical_identity as CI
+import solver_verifier_braiding_domain_accounting as ACCOUNTING
+import solver_verifier_braided_child_executor as CHILD
+import solver_verifier_contract as CONTRACT
+import solver_verifier_frozen_family as FAMILY
+import solver_verifier_object_executor as OBJECT
+import solver_verifier_scalar_braiding_coverage as COVERAGE
+import solver_verifier_scalar_braiding_quotient as QUOTIENT
+import solver_verifier_solution_domain as DOMAIN
+
+
+def rejects(action, label):
+    try:
+        action()
+    except (TypeError, ValueError, RuntimeError):
+        return
+    raise AssertionError("scalar braiding C8 accepted " + label)
+
+
+def _remint(candidate, mutation):
+    body = copy.deepcopy(candidate["body"])
+    mutation(body)
+    return {
+        "schema": COVERAGE.CANDIDATE_SCHEMA,
+        "canonicalizer": COVERAGE.CANDIDATE_CANONICALIZER,
+        "digest_algorithm": COVERAGE.CANDIDATE_DIGEST_ALGORITHM,
+        "candidate_id": COVERAGE._candidate_id(body),
+        "body": body,
+    }
+
+
+def main():
+    if not (os.environ.get("JULIA_BIN") and os.environ.get(
+            "JULIA_VERIFY_PROJECT")):
+        print(
+            "solver_verifier_scalar_braiding_coverage_test: runtime "
+            "unavailable; no scientific verdict")
+        return
+    parent_document = {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": "R1_SCALAR_BRAIDING_C8",
+        "cat": "fusion-parent",
+        "labels": ["1"],
+        "unit": "1",
+        "N": [["1", "1", "1", 1]],
+        "F": {},
+        "R": {},
+        "unrecognised": [],
+        "multiplicity_free": True,
+    }
+    child_document = copy.deepcopy(parent_document)
+    child_document["cat"] = "unique-trivial-braided-child"
+    parent_raw = CI.canonical_bytes(parent_document)
+    child_raw = CI.canonical_bytes(child_document)
+    parent_reference = CONTRACT.artifact_reference(
+        "scalar-braiding-c8-rank-one-f-parent",
+        "complete-exact-nf-presentation@v1", parent_raw)
+    child_reference = CONTRACT.artifact_reference(
+        "scalar-braiding-c8-rank-one-r-child",
+        "complete-exact-nfr-presentation@v1", child_raw)
+
+    parent_execution = OBJECT.execute_closed_presentation(
+        parent_reference, parent_raw, "fusion_category")
+    parent_receipt = parent_execution.receipt
+    assert parent_receipt["body"]["outcome"] == "PROVED"
+    child_execution = CHILD.execute_braided_child_presentation(
+        parent_execution, child_reference, child_raw)
+    child_receipt = child_execution.receipt
+    assert child_receipt["body"]["outcome"] == "PROVED"
+    assert child_receipt["body"]["parent_receipt_ids"] == [
+        parent_receipt["receipt_id"]]
+
+    parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
+    request = CONTRACT.build_solver_request(
+        query_kind="enumerate_declared_finite_solution_domain",
+        target_profile="braided-fusion-category-validity@v1",
+        presentation_profile="complete-exact-nfr-presentation@v1",
+        input_artifacts=[parent_reference, parent_receipt_reference],
+        exact_coordinate_domain=parent_reference,
+        solver_route_profile="exact-scalar-hexagon-enumeration@v1",
+        equivalence_profile="joint-fr-equivalence@v1",
+        source_mode="synthetic_regression")
+    hexagon_coverage = {
+        "dim": 0,
+        "vdim": 1,
+        "extracted": 1,
+        "certified": True,
+        "trust": "theorem",
+        "method": "trivial (no R-keys)",
+    }
+    candidate = COVERAGE.build_scalar_braiding_coverage_candidate(
+        request, parent_reference, parent_receipt, [child_reference],
+        hexagon_coverage, {})
+    candidate_raw = CI.canonical_bytes(candidate)
+    bundle = CONTRACT.build_solver_proposal_bundle(
+        request=request,
+        execution_outcome="COMPLETED",
+        proposals=[{
+            "proposal_artifact": child_reference,
+            "origin_ids": ["rank-one-hexagon-solver/1"],
+            "coordinate_closure": "solver_asserted_complete_unverified",
+            "verification_state": "NOT_YET_VERIFIED",
+            "source_mode": "synthetic_regression",
+        }],
+        certificate_candidates=[{
+            "certificate_kind": "solution_family_coverage",
+            "artifact": COVERAGE.candidate_reference(candidate),
+            "scientific_authority": False,
+        }],
+        resume_frontiers=[],
+        raw_engine_candidates_seen=1,
+        complete_presentations_materialized=1,
+        all_raw_candidate_dispositions_accounted=True)
+    family = FAMILY.build_frozen_parent_family(
+        "braided-fusion-category-validity@v1", [{
+            "subject_reference": child_reference,
+            "subject_bytes": child_raw,
+            "receipt": child_receipt,
+        }])
+    child_receipt_raw = child_execution.artifact_bytes(
+        child_receipt["receipt_id"])
+    resolved_family = FAMILY.resolve_frozen_parent_family(
+        family,
+        subject_bytes_by_id={child_reference["artifact_id"]: child_raw},
+        receipt_bytes_by_id={
+            child_receipt["receipt_id"]: child_receipt_raw})
+    c8_input = DOMAIN.build_solution_domain_family_input(
+        request, bundle, resolved_family,
+        coverage_candidate_bytes=candidate_raw,
+        disposition_receipts_by_proposal_id={
+            child_reference["artifact_id"]: child_receipt,
+        })
+    parent_receipt_raw = parent_execution.artifact_bytes(
+        parent_receipt["receipt_id"])
+    resolved_input = DOMAIN.resolve_solution_domain_family_input(
+        c8_input,
+        request_bytes=CI.canonical_bytes(request),
+        bundle_bytes=CI.canonical_bytes(bundle),
+        resolved_positive_family=resolved_family,
+        coverage_candidate_bytes=candidate_raw,
+        proposal_bytes_by_id={child_reference["artifact_id"]: child_raw},
+        receipt_bytes_by_id={
+            child_receipt["receipt_id"]: child_receipt_raw},
+        request_domain_bytes_by_id={
+            parent_reference["artifact_id"]: parent_raw,
+            parent_receipt["receipt_id"]: parent_receipt_raw,
+        })
+    execution = COVERAGE.execute_scalar_braiding_solution_family_coverage(
+        resolved_input, witness_bytes_by_logical_name={})
+    receipt = execution.receipt
+    CONTRACT.validate_verification_receipt(receipt)
+    body = receipt["body"]
+    assert body["outcome"] == "PROVED"
+    assert body["verification_scope"] == "declared_solution_family"
+    assert body["parent_receipt_ids"] == sorted([
+        parent_receipt["receipt_id"], child_receipt["receipt_id"]])
+    assert [row["cost_class"] for row in body["predicate_plan"]] == [
+        "C0_contract_bytes", "C8_set_claims"]
+    kernel_ids = [
+        artifact_id for artifact_id in execution.artifact_ids
+        if artifact_id.startswith(
+            "scalar-braiding-coverage-kernel-sha256-")]
+    assert len(kernel_ids) == 1
+    kernel = CI.loads_exact_json(
+        execution.artifact_bytes(kernel_ids[0]).decode("utf-8"))
+    assert kernel["coverage_route"] == "trivial"
+    assert kernel["solution_family_coverage_replayed"] is True
+    assert kernel["fusion_validity_recomputed"] is False
+    assert kernel["braided_child_validity_recomputed"] is False
+    assert kernel["exact_equivalence_computed"] is False
+    assert kernel["global_quotient_computed"] is False
+
+    coverage_groups = [{
+        "resolved_input": resolved_input,
+        "coverage_execution": execution,
+    }]
+    quotient_claim = {
+        "scope": "catalogue_entries",
+        "equivalence": QUOTIENT.QUOTIENT_RULESET,
+        "gauge_action_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "certified": True,
+        "route": "trivial",
+        "reason": "the rank-one joint F/R family has one exact orbit",
+        "trust": "theorem",
+        "n_gauge_classes": 1,
+        "n_orbits": 1,
+        "gauge_classes": [[1]],
+        "orbits": [[1]],
+        "automorphisms": [["1"]],
+        "membership_witnesses": [{
+            "source_class": 1,
+            "source": 1,
+            "automorphism": 1,
+            "target_class": 1,
+            "target": 1,
+        }],
+        "membership_replay": {"replayed": True, "checks": {}},
+    }
+    quotient_candidate = QUOTIENT.build_scalar_braiding_quotient_candidate(
+        resolved_family, coverage_groups, quotient_claim)
+    quotient_execution = QUOTIENT.execute_scalar_braiding_global_quotient(
+        resolved_family, coverage_groups, quotient_candidate)
+    quotient_receipt = quotient_execution.receipt
+    CONTRACT.validate_verification_receipt(quotient_receipt)
+    assert quotient_receipt["body"]["outcome"] == "PROVED"
+    assert [
+        row["cost_class"]
+        for row in quotient_receipt["body"]["predicate_plan"]
+    ] == [
+        "C0_contract_bytes", "C7_identity_equivalence", "C8_set_claims"]
+    quotient_kernel_ids = [
+        artifact_id for artifact_id in quotient_execution.artifact_ids
+        if artifact_id.startswith(
+            "scalar-braiding-global-quotient-kernel-sha256-")]
+    assert len(quotient_kernel_ids) == 1
+    quotient_kernel = CI.loads_exact_json(
+        quotient_execution.artifact_bytes(
+            quotient_kernel_ids[0]).decode("utf-8"))
+    assert quotient_kernel["global_quotient_replayed"] is True
+    assert quotient_kernel["fusion_validity_recomputed"] is False
+    assert quotient_kernel["braided_child_validity_recomputed"] is False
+    assert quotient_kernel["per_parent_coverage_recomputed"] is False
+    assert quotient_kernel["pairwise_object_verification_invoked"] is False
+    assert quotient_kernel["category_identity_computed"] is False
+
+    fusion_family = FAMILY.build_frozen_parent_family(
+        "fusion-category-validity@v1", [{
+            "subject_reference": parent_reference,
+            "subject_bytes": parent_raw,
+            "receipt": parent_receipt,
+        }])
+    resolved_fusion_family = FAMILY.resolve_frozen_parent_family(
+        fusion_family,
+        subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
+        receipt_bytes_by_id={
+            parent_receipt["receipt_id"]: parent_receipt_raw})
+    accounting_input = ACCOUNTING.build_braiding_domain_accounting_input(
+        resolved_fusion_family, coverage_groups, [], quotient_execution)
+    accounting_execution = ACCOUNTING.execute_braiding_domain_accounting(
+        accounting_input, resolved_fusion_family, coverage_groups, [],
+        quotient_execution)
+    accounting_receipt = accounting_execution.receipt
+    CONTRACT.validate_verification_receipt(accounting_receipt)
+    assert accounting_receipt["body"]["outcome"] == "PROVED"
+    assert accounting_receipt["body"]["verification_scope"] == (
+        "family_materialization_accounting")
+    assert accounting_input["body"]["terminal_domains"][0][
+        "terminal_kind"] == "nonempty_solution_family"
+    assert accounting_input["body"]["positive_braided_family"] == (
+        resolved_family.manifest_reference())
+    assert accounting_input["body"]["global_joint_quotient_receipt"] == (
+        CONTRACT.document_reference(quotient_receipt))
+    assert [
+        row["cost_class"]
+        for row in accounting_receipt["body"]["predicate_plan"]
+    ] == ["C0_contract_bytes", "C8_set_claims"]
+    rejects(
+        lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+            resolved_fusion_family, coverage_groups + coverage_groups, [],
+            quotient_execution),
+        "two terminal R-family receipts for one F parent")
+    rejects(
+        lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+            resolved_fusion_family, coverage_groups, [], None),
+        "a positive R family without its global joint quotient")
+    rejects(lambda: pickle.dumps(execution), "a serializable execution")
+    rejects(
+        lambda: pickle.dumps(quotient_execution),
+        "a serializable quotient execution")
+    rejects(
+        lambda: pickle.dumps(accounting_execution),
+        "a serializable accounting execution")
+    rejects(
+        lambda: COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+            candidate_raw + b"\n"),
+        "noncanonical candidate bytes")
+    rejects(
+        lambda: COVERAGE.validate_scalar_braiding_coverage_candidate(
+            _remint(
+                candidate,
+                lambda body: body.__setitem__(
+                    "global_quotient_authority", True))),
+        "joint quotient authority")
+    rejects(
+        lambda: COVERAGE.execute_scalar_braiding_solution_family_coverage(
+            resolved_input,
+            witness_bytes_by_logical_name={"ambient.json": b"ambient"}),
+        "ambient witness bytes")
+    print(
+        "solver_verifier_scalar_braiding_coverage_test: positive F parent, "
+        "dependent trivial R child, exact request/bundle/family binding, fresh "
+        "C0/C8 theorem replay, separate C7/C8 joint quotient, and no repeated "
+        "fusion/child/coverage or identity authority, plus receipt-only "
+        "terminal-domain accounting passed")
+
+
+if __name__ == "__main__":
+    main()

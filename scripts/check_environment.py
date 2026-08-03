@@ -17,6 +17,8 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIREMENTS = os.path.join(REPO, "requirements.txt")
+SAT_EVIDENCE_REQUIREMENTS = os.path.join(
+    REPO, "requirements-sat-evidence.txt")
 JULIA_PROJECT = os.path.join(REPO, "prototype", "jl")
 LEAN_PROJECT = os.path.join(REPO, "prototype", "lean")
 PYTHON_SERIES = (3, 12)
@@ -33,14 +35,29 @@ EXTERNAL_REQUIRED_VARS = EXTERNAL_SOURCE_VARS[1:]
 EXTERNAL_DIR_VARS = {
     "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
 DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "sympy"}
+SAT_EVIDENCE_PYTHON_DEPS = {"python-sat", "six"}
+SAT_EVIDENCE_TOOLS = (
+    (
+        "AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN",
+        "CaDiCaL LRAT producer",
+        "1.9.5",
+    ),
+    (
+        "AUTOTQFT_LRAT_REFERENCE_CHECKER_BIN",
+        "LRAT reference checker",
+        "0.2.0",
+    ),
+)
 
 
 def _normalized_distribution(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def parse_requirements(path=REQUIREMENTS):
+def parse_requirements(path=REQUIREMENTS, *, required=None):
     """Read the complete exact-pin file and reject non-exact entries."""
+    if required is None:
+        required = DIRECT_PYTHON_DEPS
     result = {}
     with open(path, encoding="utf-8") as handle:
         for line_number, raw in enumerate(handle, 1):
@@ -56,7 +73,7 @@ def parse_requirements(path=REQUIREMENTS):
             if name in result:
                 raise ValueError("requirements contain a duplicate distribution")
             result[name] = match.group(2)
-    if not DIRECT_PYTHON_DEPS.issubset(result):
+    if not set(required).issubset(result):
         raise ValueError("requirements omit a direct autoTQFT dependency")
     return result
 
@@ -348,12 +365,97 @@ def _check_optional_msolve(report, env):
         )
 
 
+def _check_optional_sat_evidence(report, env):
+    configured = [
+        (variable, name, expected, env.get(variable, "").strip())
+        for variable, name, expected in SAT_EVIDENCE_TOOLS
+    ]
+    present = [value for _variable, _name, _expected, value in configured]
+    if not any(present):
+        report.info(
+            "LRAT evidence tools",
+            "not configured; proposal-v2 native generation remains unavailable",
+        )
+        return
+    if not all(present):
+        report.warning(
+            "LRAT evidence tools",
+            "configuration is partial; both producer and reference checker are needed",
+        )
+        return
+    for _variable, name, expected, value in configured:
+        executable = _resolve_executable(value, env)
+        if not executable:
+            report.warning(name, "configured optional executable is unavailable")
+            continue
+        try:
+            completed = subprocess.run(
+                [executable, "--version"],
+                cwd=REPO,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            report.warning(name, "optional executable did not start cleanly")
+            continue
+        version = (completed.stdout + completed.stderr).strip()
+        if completed.returncode != 0:
+            report.warning(name, "optional executable did not report its version")
+        elif version != expected:
+            report.warning(
+                name,
+                "configured replaceable tool reports %s; pinned default is %s"
+                % (version or "no version", expected),
+            )
+        else:
+            report.info(
+                name,
+                "configured tool reports pinned-default version %s; this "
+                "does not verify its source receipt or grant proof authority"
+                % expected,
+            )
+
+
+def _check_sat_evidence_python(report):
+    try:
+        requirements = parse_requirements(
+            SAT_EVIDENCE_REQUIREMENTS,
+            required=SAT_EVIDENCE_PYTHON_DEPS,
+        )
+    except (OSError, ValueError) as exc:
+        report.failed("SAT evidence Python pins", str(exc))
+        return
+    mismatches = []
+    for distribution, expected in sorted(requirements.items()):
+        try:
+            actual = importlib.metadata.version(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            mismatches.append("%s is missing" % distribution)
+            continue
+        if actual != expected:
+            mismatches.append(
+                "%s is %s, expected %s" % (distribution, actual, expected))
+    if mismatches:
+        report.failed("SAT evidence Python pins", "; ".join(mismatches))
+    else:
+        report.passed(
+            "SAT evidence Python pins",
+            "%d exact untrusted-proposer distribution versions match"
+            % len(requirements),
+        )
+
+
 def check_theory(report, env):
+    _check_sat_evidence_python(report)
     julia_value = env.get("JULIA_BIN", "").strip()
     julia = _resolve_executable(julia_value, env)
     if not julia:
         report.failed("Julia executable", "JULIA_BIN is missing or not executable")
         _check_optional_msolve(report, env)
+        _check_optional_sat_evidence(report, env)
         return
 
     project_value = env.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -367,6 +469,7 @@ def check_theory(report, env):
             "JULIA_VERIFY_PROJECT must name this checkout's prototype/jl",
         )
         _check_optional_msolve(report, env)
+        _check_optional_sat_evidence(report, env)
         return
     report.passed("Julia project", "current checkout owns the pinned environment")
 
@@ -436,6 +539,7 @@ def check_theory(report, env):
             "pinned Singular/Nemo/Hecke/JSON stack executes the gate suite",
         )
     _check_optional_msolve(report, env)
+    _check_optional_sat_evidence(report, env)
 
 
 def check_production_firewall(report, env):

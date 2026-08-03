@@ -250,6 +250,58 @@ def _forbidden_negative_words(result):
     assert '"DISPROVED"' not in encoded
 
 
+def _forge_solver_archive(source_output, target_output, proposal_raw):
+    request = json.load(open(
+        os.path.join(source_output, POSITIVE.SOLVER_REQUEST_FILE),
+        encoding="utf-8"))
+    _write_json(
+        os.path.join(target_output, POSITIVE.SOLVER_REQUEST_FILE),
+        request)
+    digest = POSITIVE._sha256(proposal_raw)
+    artifact_id = "first-positive-proposal-sha256-" + digest
+    reference = POSITIVE.SV_CONTRACT.artifact_reference(
+        artifact_id,
+        "complete-exact-scalar-presentation@v1",
+        proposal_raw,
+        "application/json")
+    bundle = POSITIVE.SV_CONTRACT.build_solver_proposal_bundle(
+        request=request,
+        execution_outcome="COMPLETED",
+        proposals=[{
+            "proposal_artifact": reference,
+            "origin_ids": ["forged-origin"],
+            "coordinate_closure": "solver_asserted_complete_unverified",
+            "verification_state": "NOT_YET_VERIFIED",
+            "source_mode": "source_blind_discovery",
+        }],
+        certificate_candidates=[],
+        resume_frontiers=[],
+        raw_engine_candidates_seen=1,
+        complete_presentations_materialized=1,
+        all_raw_candidate_dispositions_accounted=False)
+    _write_json(
+        os.path.join(target_output, POSITIVE.SOLVER_PROPOSAL_BUNDLE_FILE),
+        bundle)
+    proposal_directory = os.path.join(
+        target_output, POSITIVE.SOLVER_PROPOSAL_DIRECTORY)
+    os.makedirs(proposal_directory)
+    with open(os.path.join(
+            proposal_directory, artifact_id + ".json"), "wb") as handle:
+        handle.write(proposal_raw)
+
+
+def _solver_archive(output_directory):
+    request = json.load(open(
+        os.path.join(output_directory, POSITIVE.SOLVER_REQUEST_FILE),
+        encoding="utf-8"))
+    bundle = json.load(open(
+        os.path.join(
+            output_directory, POSITIVE.SOLVER_PROPOSAL_BUNDLE_FILE),
+        encoding="utf-8"))
+    POSITIVE.SV_CONTRACT.validate_solver_proposal_bundle(bundle, request)
+    return request, bundle
+
+
 def main():
     ring_runner_before = open(RING_RUNNER, "rb").read()
     full_fixture_path = os.path.join(
@@ -297,6 +349,8 @@ def main():
             "VERIFIED_POSITIVE"), full_result["body"]["execution"]
         assert full_result["body"]["execution"]["route"] == (
             "supplied_exact_presentation")
+        assert not os.path.exists(os.path.join(
+            full_out, POSITIVE.SOLVER_PROPOSAL_BUNDLE_FILE))
         assert open(
             os.path.join(full_out, POSITIVE.POSITIVE_SPEC_FILE), "rb").read() == (
                 _canonical_bytes(full_fixture))
@@ -338,6 +392,11 @@ def main():
             "outcome": "PROVED",
             "detail": "all pentagon equations hold",
         }
+        vec_request, vec_bundle = _solver_archive(vec_out)
+        assert vec_request["body"]["query_kind"] == "find_one_presentation"
+        assert vec_bundle["body"]["execution_outcome"] == "COMPLETED"
+        assert vec_bundle["body"]["scientific_verdict"] == "NONE"
+        assert vec_bundle["body"]["category_identity_authority"] is False
         _replay(root, "vec-z2-n-only", vec_out, vec_campaign_path)
         production_vec_dir = os.path.join(root, "ring-runner-vec")
         production_vec = _run_ring_runner(
@@ -417,6 +476,18 @@ def main():
             encoding="utf-8"))
         assert semion["R"] == {}
         assert semion_output["R"]
+        semion_request, semion_bundle = _solver_archive(semion_out)
+        assert semion_request["body"]["query_kind"] == (
+            "complete_partial_presentation")
+        semion_accounting = semion_bundle["body"][
+            "materialization_accounting"]
+        assert semion_accounting[
+            "complete_presentations_materialized"] >= 2
+        assert semion_accounting["distinct_complete_presentations"] == len(
+            semion_bundle["body"]["proposals"])
+        assert all(
+            proposal["verification_state"] == "NOT_YET_VERIFIED"
+            for proposal in semion_bundle["body"]["proposals"])
         semion_replay_path, semion_replay = _replay(
             root, "semion-f-only", semion_out, semion_campaign_path)
 
@@ -450,6 +521,7 @@ def main():
             forged_dir, POSITIVE.POSITIVE_SPEC_FILE)
         _write_json(forged_spec_path, forged_spec)
         forged_spec_raw = open(forged_spec_path, "rb").read()
+        _forge_solver_archive(semion_out, forged_dir, forged_spec_raw)
         forged_result = copy.deepcopy(semion_result)
         forged_result["body"]["execution"]["output_spec"][
             "file_sha256"] = POSITIVE._sha256(forged_spec_raw)

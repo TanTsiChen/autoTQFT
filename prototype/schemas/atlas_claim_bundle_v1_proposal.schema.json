@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:autotqft:schema:atlas-claim-bundle-v1-proposal",
   "title": "Proposal-only canonical Atlas claim-envelope DAG pack",
-  "$comment": "Structural schema only. Complete-envelope expansion/remint, collision rejection, reachability, contained-record accounting, and authority boundaries are enforced by atlas_claim_bundle.py. Scientific CL/AS/AT validation and expected-run completeness belong to the guarded writer.",
+  "$comment": "Structural schema only. Complete-envelope expansion/remint, collision rejection, reachability, contained-record accounting, and authority boundaries are enforced by atlas_claim_bundle.py. Scientific record/support/assurance/admission validation and expected-run completeness belong to the guarded writer.",
   "type": "object",
   "required": ["schema", "bundle_id", "canonical_identity"],
   "additionalProperties": false,
@@ -109,11 +109,26 @@
             "scientific-attempt-record@v1",
             "scientific-attempt-record@v2",
             "scientific-claim-record@v1",
-            "scientific-claim-record@v2"
+            "scientific-claim-record@v2",
+            "scientific-subject-resolution-record@v1-candidate",
+            "scientific-artifact-relation-record@v1-candidate",
+            "scientific-subject-resolution-record@v2-candidate",
+            "scientific-successor-assurance-bundle@v1-candidate",
+            "scientific-successor-assurance-bundle@v2-candidate",
+            "scientific-record-admission-receipt@v1-candidate",
+            "scientific-record-admission-manifest@v1-candidate",
+            "scientific-successor-claim-record@v1-candidate",
+            "scientific-successor-claim-assurance-bundle@v1-candidate",
+            "scientific-successor-record-admission-receipt@v2-candidate",
+            "scientific-successor-record-admission-manifest@v2-candidate"
           ]
         },
         "address_field": {
-          "enum": ["assessment_id", "attempt_id", "claim_id"]
+          "enum": [
+            "assessment_id", "attempt_id", "claim_id",
+            "support_record_id", "assurance_bundle_id", "receipt_id",
+            "manifest_id"
+          ]
         },
         "item_id": {"$ref": "#/$defs/identityId"},
         "node": {"type": "integer", "minimum": 0}

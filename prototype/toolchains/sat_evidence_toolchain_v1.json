@@ -1,0 +1,37 @@
+{
+  "schema": "sat-evidence-toolchain-manifest@v1",
+  "authority": "machine-install-provenance-only-no-scientific-authority",
+  "toolchain_id": "autotqft-sat-evidence@v1",
+  "tools": [
+    {
+      "id": "cadical-lrat-producer",
+      "name": "CaDiCaL",
+      "role": "untrusted-proof-producer",
+      "repository": "https://github.com/arminbiere/cadical.git",
+      "release_tag": "rel-1.9.5",
+      "source_commit": "146207318796f094dcded87349a64f0c6927309e",
+      "license_spdx": "MIT",
+      "executable_relative_path": "build/cadical",
+      "public_interface": "cadical --lrat --no-binary --checkproof=3 INPUT.cnf OUTPUT.lrat"
+    },
+    {
+      "id": "lrat-trim-reference-checker",
+      "name": "Lrat-Trim",
+      "role": "development-reference-checker-no-solo-authority",
+      "repository": "https://github.com/arminbiere/lrat-trim.git",
+      "release_tag": "rel-0.2.0",
+      "source_commit": "80f22c57fb2d74cb72210f5b334a1ffe2160a628",
+      "license_spdx": "MIT",
+      "executable_relative_path": "lrat-trim",
+      "public_interface": "lrat-trim INPUT.cnf INPUT.lrat"
+    }
+  ],
+  "claim_boundaries": {
+    "source_pin_is_proof_validity": false,
+    "binary_digest_is_proof_validity": false,
+    "proof_producer_is_authority": false,
+    "reference_checker_alone_is_authority": false,
+    "tool_absence_is_scientific_refutation": false,
+    "third_party_source_or_binary_is_vendored": false
+  }
+}

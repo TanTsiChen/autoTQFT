@@ -17,35 +17,28 @@ function main(arguments)
     length(arguments) == 1 ||
         error("usage: symmetry_a1_s1_spine_identity.jl SPEC_V3")
     path = only(arguments)
-    fusion = Verify.verify_fusion_category(path)
+    loaded, input_error =
+        Verify._safe_load(Verify._load_scalar_spec_envelope, path)
+    input_error === nothing ||
+        error("ordinary spine integration input failed")
+    loaded.schema == "spec@v3" ||
+        error("ordinary spine integration requires spec@v3")
+    prepared = Verify._certify_scalar_braided_loaded(loaded)
+    fusion = prepared.fusion
     fusion[1] == :PROVED ||
         error("ordinary spine integration requires a proved fusion category")
-    braided = Verify.verify_braided(path)
+    braided = prepared.braided
+    braided === nothing &&
+        error("ordinary spine integration requires supplied braiding data")
     braided[1] == :PROVED ||
         error("ordinary spine integration requires a proved braiding")
-
-    document = Verify.load_spec_document(path)
-    get(document, "schema", nothing) == "spec@v3" ||
-        error("ordinary spine integration requires spec@v3")
-    get(document, "indexing", nothing) == "scalar@v1" ||
-        error("A1 S1 ordinary spine integration requires scalar indexing")
-    _raw, labels, unit, Nd, unrecognised, multiplicity_free =
-        Verify._load_common(
-            path,
-            "spec@v3";
-            expected_fields = Verify.SPEC_V3_FIELDS,
-            document = document)
-    isempty(unrecognised) ||
-        error("ordinary spine integration rejects unrecognised exact values")
-    multiplicity_free ||
-        error("A1 S1 ordinary spine integration is multiplicity-free")
-    loaded_labels, loaded_unit, loaded_Nd, F, R = Verify.load_spec(path)
-    loaded_labels == labels && loaded_unit == unit && loaded_Nd == Nd ||
-        error("ordinary spine readers disagree on the based ring")
-
+    prepared.object === nothing &&
+        error("proved braided presentation has no process-local proof state")
+    labels, unit, Nd, F, R = prepared.object.loaded.data
     Nrows = Any[
-        Any[String(row[1]), String(row[2]), String(row[3]), BigInt(row[4])]
-        for row in document["N"]
+        Any[a, b, c, get(Nd, (a, b, c), 0)]
+        for a in labels for b in labels for c in labels
+        if get(Nd, (a, b, c), 0) > 0
     ]
     context = Spine._canonical_orbit_context(labels, unit, Nrows)
     f_signature = Spine._canonical_f_orbit_signature_v2(F, context)

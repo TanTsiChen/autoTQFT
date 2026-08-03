@@ -170,18 +170,22 @@ function _verified_scalar_parent(document)
         error(
             "scalar refinement artifact requires exact scalar spec@v3")
     _with_parent_document(document) do path
-        fusion = Verify.verify_fusion_category(path)
+        prepared = Verify._prepare_scalar_braided_object(path)
+        fusion = prepared.fusion
         fusion[1] == :PROVED ||
             error(
                 "refinement parent did not pass the exact fusion checker: " *
                 string(fusion[1]))
-        braided = Verify.verify_braided(path)
+        braided = prepared.braided
+        braided === nothing &&
+            error("refinement parent does not supply exact braiding data")
         braided[1] == :PROVED ||
             error(
                 "refinement parent did not pass the exact braided checker: " *
                 string(braided[1]))
-        labels, unit, Nd, F, R =
-            Verify.load_spec(path)
+        prepared.object === nothing &&
+            error("proved braided parent has no process-local proof state")
+        labels, unit, Nd, F, R = prepared.object.loaded.data
         compact_F, compact_R, fkeys, rkeys =
             _compact_parent_tables(
                 labels, unit, Nd, F, R)

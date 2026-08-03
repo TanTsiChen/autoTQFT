@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-support-records@v1-candidate",
+  "title": "ADR 0038 typed successor support records",
+  "$comment": "Structural interchange only. Exact component replay and scientific joins are enforced by atlas_support_record_v1.py. This schema grants no admission, writer, or product authority.",
+  "oneOf": [
+    {"$ref": "#/$defs/subjectResolutionDocument"},
+    {"$ref": "#/$defs/artifactRelationDocument"}
+  ],
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "artifactSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "artifact_profile", "artifact"],
+      "properties": {
+        "role": {"$ref": "#/$defs/profile"},
+        "artifact_profile": {"$ref": "#/$defs/profile"},
+        "artifact": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "propositionSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "proposition"],
+      "properties": {
+        "role": {"$ref": "#/$defs/profile"},
+        "proposition": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "componentSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "scope", "component"],
+      "properties": {
+        "role": {"$ref": "#/$defs/profile"},
+        "scope": {"$ref": "#/$defs/profile"},
+        "component": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "subjectResolutionBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "runtime_contract", "support_profile", "subject_kind",
+        "subject", "primary_artifacts", "propositions", "evidence_package",
+        "evidence_replay_results", "component_bindings",
+        "support_dependencies", "outcome", "equivalence_context_consumed",
+        "complete_support_accounting", "released_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-subject-resolution-record-body@v1"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "support_profile": {
+          "const": "based-ring-from-n-validity-and-canonical@candidate-v1"
+        },
+        "subject_kind": {"const": "based_ring"},
+        "subject": {"$ref": "#/$defs/identityReference"},
+        "primary_artifacts": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"$ref": "#/$defs/artifactSupport"}
+        },
+        "propositions": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"$ref": "#/$defs/propositionSupport"}
+        },
+        "evidence_package": {"$ref": "#/$defs/identityReference"},
+        "evidence_replay_results": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "component_bindings": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "items": {"$ref": "#/$defs/componentSupport"}
+        },
+        "support_dependencies": {"type": "array", "maxItems": 0},
+        "outcome": {"const": "PROVED_RESOLVED"},
+        "equivalence_context_consumed": {"const": false},
+        "complete_support_accounting": {"const": true},
+        "released_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "artifactRelationBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "runtime_contract", "relation_profile", "artifact_class",
+        "artifact", "subject_kind", "subject", "primary_artifact",
+        "propositions", "evidence_package", "evidence_replay_results",
+        "component_bindings", "support_dependencies", "endpoints",
+        "allowed_consumer_scopes", "outcome", "required_for_n_subject",
+        "context_is_category_identity", "complete_support_accounting",
+        "released_authority", "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-relation-record-body@v1"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "relation_profile": {
+          "const": "based-ring-equivalence-context-to-f-or-fr@candidate-v1"
+        },
+        "artifact_class": {"const": "equivalence_context"},
+        "artifact": {"$ref": "#/$defs/identityReference"},
+        "subject_kind": {"const": "based_ring"},
+        "subject": {"$ref": "#/$defs/identityReference"},
+        "primary_artifact": {"$ref": "#/$defs/identityReference"},
+        "propositions": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"$ref": "#/$defs/propositionSupport"}
+        },
+        "evidence_package": {"$ref": "#/$defs/identityReference"},
+        "evidence_replay_results": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "component_bindings": {
+          "type": "array", "minItems": 5, "maxItems": 5,
+          "items": {"$ref": "#/$defs/componentSupport"}
+        },
+        "support_dependencies": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "endpoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["logical_presentation", "based_ring_subject"],
+          "properties": {
+            "logical_presentation": {"$ref": "#/$defs/identityReference"},
+            "based_ring_subject": {"$ref": "#/$defs/identityReference"}
+          }
+        },
+        "allowed_consumer_scopes": {
+          "const": ["based_ring_equivalence_context_for_f_or_fr"]
+        },
+        "outcome": {"const": "PROVED_RELATED"},
+        "required_for_n_subject": {"const": false},
+        "context_is_category_identity": {"const": false},
+        "complete_support_accounting": {"const": true},
+        "released_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "subjectResolutionIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.atlas.support.subject-resolution@candidate-v1"
+            },
+            "namespace": {"const": "SR"},
+            "payload": {"$ref": "#/$defs/subjectResolutionBody"}
+          }
+        }
+      ]
+    },
+    "artifactRelationIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.atlas.support.artifact-relation@candidate-v1"
+            },
+            "namespace": {"const": "AR"},
+            "payload": {"$ref": "#/$defs/artifactRelationBody"}
+          }
+        }
+      ]
+    },
+    "subjectResolutionDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "support_record_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-subject-resolution-record@v1-candidate"},
+        "support_record_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/subjectResolutionIdentity"}
+      }
+    },
+    "artifactRelationDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "support_record_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-relation-record@v1-candidate"},
+        "support_record_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/artifactRelationIdentity"}
+      }
+    }
+  }
+}

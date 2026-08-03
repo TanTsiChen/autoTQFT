@@ -1,0 +1,5 @@
+# Exact Python dependencies for the replaceable, untrusted SAT evidence
+# proposer and its development tests. The independent proof replayers do not
+# assign authority to this environment.
+python-sat==1.9.dev7
+six==1.17.0

@@ -28,25 +28,27 @@ function main()
     length(ARGS) == 1 ||
         error("usage: atlas_f_scalar_subject_driver.jl SPEC_V3")
     path = only(ARGS)
-    document = Verify.load_spec_document(path)
-    get(document, "schema", nothing) == "spec@v3" ||
+    loaded, input_error =
+        Verify._safe_load(Verify._load_scalar_spec_envelope, path)
+    input_error === nothing ||
+        error("scalar F subject input failed: " * String(input_error[1]))
+    loaded.schema == "spec@v3" ||
         error("scalar F subject requires spec@v3")
-    get(document, "indexing", nothing) == "scalar@v1" ||
-        error("scalar F subject refuses matrix indexing")
-    get(document, "multiplicity_free", nothing) === true ||
-        error("scalar F subject requires declared multiplicity freedom")
-    isempty(get(document, "unrecognised", Any[])) ||
-        error("scalar F subject refuses unrecognised exact values")
-    isempty(get(document, "R", Dict())) ||
-        error("fusion-category subject input must not smuggle R coordinates")
-
-    profile = Verify.verify_fusion_category(path)
-    profile[1] == :PROVED ||
-        error("scalar F subject requires a proved fusion presentation")
-    labels, unit, Nd, F, R = Verify.load_spec(path)
+    labels, unit, Nd, F, R = loaded.data
     isempty(R) || error("scalar F loader retained unexpected R data")
     all(value <= 1 for value in values(Nd)) ||
         error("scalar F subject refuses genuine fusion multiplicity")
+    prepared = Verify._certify_scalar_fusion_loaded(loaded)
+    prepared.parent === nothing &&
+        error(
+            "scalar F subject requires a proved fusion presentation: " *
+            String(prepared.verdict[1]))
+
+    Nrows = Any[
+        Any[a, b, c, get(Nd, (a, b, c), 0)]
+        for a in labels for b in labels for c in labels
+        if get(Nd, (a, b, c), 0) > 0
+    ]
 
     fkeys, _rkeys = GaugeClasses._scalar_parent_key_universe(
         labels, unit, Nd)
@@ -54,7 +56,7 @@ function main()
         error("scalar F subject input is not the complete N-derived universe")
 
     context = Spine._canonical_orbit_context(
-        labels, unit, document["N"])
+        labels, unit, Nrows)
     signature = Spine._canonical_f_orbit_signature_v2(F, context)
     signature_document = JSON.parse(signature)
     get(signature_document, "schema", nothing) ==
@@ -65,7 +67,7 @@ function main()
         error("scalar F canonical lattice rule changed")
 
     subject = Spine._full_spine_identity(
-        "F", labels, unit, document["N"];
+        "F", labels, unit, Nrows;
         f_orbit_signature = signature)
     JSON.print(stdout, Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,

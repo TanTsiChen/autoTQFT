@@ -36,6 +36,14 @@ OBSERVATION_CONTEXTS = frozenset({
     "first_positive_fresh_replay_process",
     "candidate_equivalence_solver_process",
     "candidate_equivalence_fresh_replay_process",
+    "candidate_equivalence_parent_receipt_process",
+    "single_closed_presentation_primary_process",
+    "braided_child_from_fusion_parent_process",
+    "scalar_fusion_solution_family_coverage_replay_process",
+    "scalar_braiding_solution_family_coverage_replay_process",
+    "scalar_fusion_global_quotient_replay_process",
+    "scalar_braiding_global_joint_quotient_replay_process",
+    "braiding_domain_accounting_process",
 })
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

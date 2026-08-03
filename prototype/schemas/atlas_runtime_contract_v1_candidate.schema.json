@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-runtime-contract@v1-candidate",
+  "title": "ADR 0038 explicit successor runtime contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "contract_version", "activation", "authority",
+    "product_authority", "identity_domain_registry",
+    "atlas_profile_registry", "subject_artifact_contract",
+    "validator_component_registry", "legacy_claim_contract",
+    "support_record_schema", "support_record_validator",
+    "support_record_v2_schema", "support_record_v2_validator",
+    "successor_admission_schema", "successor_admission_validator",
+    "successor_admission_v2_schema", "successor_admission_v2_validator",
+    "successor_claim_schema", "successor_claim_validator",
+    "successor_admission_v3_schema", "successor_admission_v3_validator",
+    "record_engine", "record_state_engine", "record_assembly_engine",
+    "physical_dag_schema", "physical_dag_codec",
+    "successor_state_schema", "successor_state_validator",
+    "successor_assembly_schema", "successor_assembly_validator",
+    "validation_session",
+    "supported_record_families", "required_component_scopes",
+    "engine_policy", "adapter_policy", "release_blockers"
+  ],
+  "properties": {
+    "schema": {"const": "atlas-runtime-contract@v1-candidate"},
+    "contract_version": {
+      "const": "autotqft-atlas-runtime@transaction-validation-session-candidate-6"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {
+      "const": "runtime_binding_only_no_admission_no_writer_no_product"
+    },
+    "product_authority": {"const": false},
+    "identity_domain_registry": {"$ref": "#/$defs/registryBinding"},
+    "atlas_profile_registry": {"$ref": "#/$defs/registryBinding"},
+    "subject_artifact_contract": {"$ref": "#/$defs/registryBinding"},
+    "validator_component_registry": {"$ref": "#/$defs/registryBinding"},
+    "legacy_claim_contract": {"$ref": "#/$defs/legacyBinding"},
+    "support_record_schema": {"$ref": "#/$defs/blob"},
+    "support_record_validator": {"$ref": "#/$defs/blob"},
+    "support_record_v2_schema": {"$ref": "#/$defs/blob"},
+    "support_record_v2_validator": {"$ref": "#/$defs/blob"},
+    "successor_admission_schema": {"$ref": "#/$defs/blob"},
+    "successor_admission_validator": {"$ref": "#/$defs/blob"},
+    "successor_admission_v2_schema": {"$ref": "#/$defs/blob"},
+    "successor_admission_v2_validator": {"$ref": "#/$defs/blob"},
+    "successor_claim_schema": {"$ref": "#/$defs/blob"},
+    "successor_claim_validator": {"$ref": "#/$defs/blob"},
+    "successor_admission_v3_schema": {"$ref": "#/$defs/blob"},
+    "successor_admission_v3_validator": {"$ref": "#/$defs/blob"},
+    "record_engine": {"$ref": "#/$defs/blob"},
+    "record_state_engine": {"$ref": "#/$defs/blob"},
+    "record_assembly_engine": {"$ref": "#/$defs/blob"},
+    "physical_dag_schema": {"$ref": "#/$defs/blob"},
+    "physical_dag_codec": {"$ref": "#/$defs/blob"},
+    "successor_state_schema": {"$ref": "#/$defs/blob"},
+    "successor_state_validator": {"$ref": "#/$defs/blob"},
+    "successor_assembly_schema": {"$ref": "#/$defs/blob"},
+    "successor_assembly_validator": {"$ref": "#/$defs/blob"},
+    "validation_session": {"$ref": "#/$defs/blob"},
+    "supported_record_families": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"$ref": "#/$defs/recordFamily"}
+    },
+    "required_component_scopes": {
+      "type": "array", "minItems": 9, "maxItems": 9,
+      "items": {"$ref": "#/$defs/componentScope"}
+    },
+    "engine_policy": {"$ref": "#/$defs/enginePolicy"},
+    "adapter_policy": {"$ref": "#/$defs/adapterPolicy"},
+    "release_blockers": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\)(?!.*\u0000).+$"
+    },
+    "blob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "legacyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding", "role", "accepted_by_successor",
+        "automatic_upgrade"
+      ],
+      "properties": {
+        "binding": {"$ref": "#/$defs/registryBinding"},
+        "role": {"const": "byte_exact_differential_target_only"},
+        "accepted_by_successor": {"const": false},
+        "automatic_upgrade": {"const": false}
+      }
+    },
+    "identityProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_kind", "identity_profile", "equivalence_ruleset"
+      ],
+      "properties": {
+        "object_kind": {
+          "type": "string", "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "identity_profile": {"$ref": "#/$defs/profile"},
+        "equivalence_ruleset": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "recordFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "document_schema", "body_schema", "identity_profile",
+        "validation_status", "admission_status", "writer_authority"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "document_schema": {"$ref": "#/$defs/profile"},
+        "body_schema": {"$ref": "#/$defs/profile"},
+        "identity_profile": {"$ref": "#/$defs/identityProfile"},
+        "validation_status": {"const": "content_bound_candidate"},
+        "admission_status": {
+          "const": "content_bound_candidate_not_released"
+        },
+        "writer_authority": {"const": false}
+      }
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {}
+      }
+    },
+    "componentScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "scope", "component"],
+      "properties": {
+        "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "scope": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "component": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "enginePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static_contract_validation_once_per_process",
+        "static_source_bytes_reread_and_rehashed_once_per_outer_operation",
+        "scientific_instances_evaluated_once_per_exact_transaction_binding",
+        "fresh_independent_replay_requires_new_transaction",
+        "runtime_validation_reuse_requires_full_envelope_equality",
+        "validation_session_serializable",
+        "local_shape_checked_before_dependency_replay",
+        "state_and_assembly_invoke_category_algebra",
+        "resource_thresholds_select_scientific_scope",
+        "time_for_space_substitution", "single_guarded_writer_required",
+        "support_records_have_writer_authority",
+        "claim_records_have_writer_authority",
+        "assurance_and_admission_have_writer_authority",
+        "state_and_assembly_have_writer_authority",
+        "physical_dag_codec_has_scientific_authority",
+        "physical_dag_streaming_changes_logical_bytes",
+        "baseline_state_event_semantics_complete",
+        "direct_support_duplicates_transitive_e3",
+        "typed_dependency_roles_preserved",
+        "claim_keys_bind_runtime_implementation"
+      ],
+      "properties": {
+        "static_contract_validation_once_per_process": {"const": true},
+        "static_source_bytes_reread_and_rehashed_once_per_outer_operation": {"const": true},
+        "scientific_instances_evaluated_once_per_exact_transaction_binding": {"const": true},
+        "fresh_independent_replay_requires_new_transaction": {"const": true},
+        "runtime_validation_reuse_requires_full_envelope_equality": {"const": true},
+        "validation_session_serializable": {"const": false},
+        "local_shape_checked_before_dependency_replay": {"const": true},
+        "state_and_assembly_invoke_category_algebra": {"const": false},
+        "resource_thresholds_select_scientific_scope": {"const": false},
+        "time_for_space_substitution": {"const": false},
+        "single_guarded_writer_required": {"const": true},
+        "support_records_have_writer_authority": {"const": false},
+        "claim_records_have_writer_authority": {"const": false},
+        "assurance_and_admission_have_writer_authority": {"const": false},
+        "state_and_assembly_have_writer_authority": {"const": false},
+        "physical_dag_codec_has_scientific_authority": {"const": false},
+        "physical_dag_streaming_changes_logical_bytes": {"const": false},
+        "baseline_state_event_semantics_complete": {"const": false},
+        "direct_support_duplicates_transitive_e3": {"const": false},
+        "typed_dependency_roles_preserved": {"const": true},
+        "claim_keys_bind_runtime_implementation": {"const": false}
+      }
+    },
+    "adapterPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shared_engine_status", "legacy_adapter_status",
+        "successor_adapter_status", "legacy_bytes_must_match",
+        "cross_version_record_reinterpretation", "ambient_registry_mutation",
+        "automatic_successor_fallback"
+      ],
+      "properties": {
+        "shared_engine_status": {
+          "const": "version_neutral_dependency_admission_engine_extracted"
+        },
+        "legacy_adapter_status": {
+          "const": "byte_exact_dependency_graph_differential_passed_state_unchanged"
+        },
+        "successor_adapter_status": {
+          "const": "v1_v2_support_v3_claim_baseline_state_assembly_and_transaction_local_reuse_candidate_events_deferred"
+        },
+        "legacy_bytes_must_match": {"const": true},
+        "cross_version_record_reinterpretation": {"const": false},
+        "ambient_registry_mutation": {"const": false},
+        "automatic_successor_fallback": {"const": false}
+      }
+    }
+  }
+}

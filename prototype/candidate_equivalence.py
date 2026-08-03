@@ -186,7 +186,8 @@ def _scrubbed_environment(implementation_snapshot=None):
 
 def _run_kernel(
         candidate_raw, reference_raw, profile, runtime_attestation, *,
-        implementation_snapshot, environment=None):
+        implementation_snapshot, environment=None,
+        proved_parent_pair_raw=None):
     environment = (
         _scrubbed_environment(implementation_snapshot)
         if environment is None else
@@ -247,20 +248,32 @@ def _run_kernel(
         runtime_request = os.path.join(temporary, "runtime-attestation.json")
         with open(runtime_request, "wb") as handle:
             handle.write(_canonical_bytes(runtime_attestation))
+        parent_pair = None
+        if proved_parent_pair_raw is not None:
+            if not isinstance(proved_parent_pair_raw, bytes):
+                raise ValueError(
+                    "proved-parent pair context requires frozen exact bytes")
+            parent_pair = os.path.join(
+                temporary, "proved-parent-pair.json")
+            with open(parent_pair, "xb") as handle:
+                handle.write(proved_parent_pair_raw)
+        command = [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + project,
+            snapshot_driver,
+            candidate_snapshot,
+            reference_snapshot,
+            profile,
+            runtime_request,
+            output,
+        ]
+        if parent_pair is not None:
+            command.append(parent_pair)
         try:
             subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    snapshot_driver,
-                    candidate_snapshot,
-                    reference_snapshot,
-                    profile,
-                    runtime_request,
-                    output,
-                ],
+                command,
                 cwd=REPO,
                 env=environment,
                 check=True,

@@ -29,6 +29,8 @@ from types import MappingProxyType
 import atlas_claim_contract_registry as CONTRACTS
 import atlas_claim_record as CLAIMS
 import atlas_profile_registry as ATLAS
+import atlas_record_engine as RECORD_ENGINE
+import atlas_record_state_engine as RECORD_STATE_ENGINE
 import atlas_subject_artifact_registry as SUBJECTS
 import canonical_identity as CI
 import identity_domain_registry_successor as IDENTITY
@@ -596,54 +598,52 @@ def _claim_assertion(identity):
 
 
 def _claim_dependency_edges(claims):
-    rows = []
-    for dependent in claims.values():
-        assertion = _claim_assertion(dependent)
-        references = []
-        references.extend(
-            ("required_profile", row["claim"])
-            for row in assertion["required_profile_claims"])
-        references.extend(
-            ("premise", row) for row in assertion["premise_claims"])
-        for role, reference in references:
-            dependency = reference["canonical_identity"]
-            if dependency["id"] not in claims:
-                raise ValueError(
-                    "admission manifest is not closed under claim dependencies")
-            _same_identity(
-                dependency, claims[dependency["id"]],
-                "admission-manifest dependency")
-            rows.append({
-                "schema": DEPENDENCY_EDGE_SCHEMA,
-                "role": role,
-                "dependency_claim": _reference(dependency),
-                "dependent_claim": _reference(dependent),
-            })
-    rows.sort(key=CI.canonical_json)
-    if len({CI.canonical_json(row) for row in rows}) != len(rows):
-        raise ValueError("admission manifest has duplicate dependency edges")
-    return rows
+    return RECORD_ENGINE.build_dependency_edges(
+        claims, _claim_dependencies, edge_schema=DEPENDENCY_EDGE_SCHEMA,
+        dependency_field="dependency_claim",
+        dependent_field="dependent_claim")
+
+
+def _claim_dependencies(dependent):
+    assertion = _claim_assertion(dependent)
+    return [
+        *[("required_profile", row["claim"]["canonical_identity"])
+          for row in assertion["required_profile_claims"]],
+        *[("premise", row["canonical_identity"])
+          for row in assertion["premise_claims"]],
+    ]
+
+
+def _claim_from_admission_receipt(receipt):
+    _validate_profile_identity("scientific_claim_admission_receipt", receipt)
+    receipt_body = receipt.get("payload")
+    if (
+            not isinstance(receipt_body, dict) or
+            not isinstance(receipt_body.get("claim"), dict) or
+            not isinstance(
+                receipt_body["claim"].get("canonical_identity"), dict)):
+        raise ValueError("admission manifest contains a malformed receipt")
+    claim = receipt_body["claim"]["canonical_identity"]
+    _claim_identity(claim)
+    return claim
+
+
+def _claim_admission_graph(receipt_references):
+    return RECORD_ENGINE.build_admission_graph(
+        receipt_references, _claim_from_admission_receipt,
+        _claim_dependencies, edge_schema=DEPENDENCY_EDGE_SCHEMA,
+        dependency_field="dependency_claim",
+        dependent_field="dependent_claim")
 
 
 def _validate_dependency_acyclic(claims, edges):
-    dependencies = {claim_id: set() for claim_id in claims}
-    for edge in edges:
-        dependencies[edge["dependent_claim"]["id"]].add(
-            edge["dependency_claim"]["id"])
-    state = {}
-
-    def visit(claim_id):
-        if state.get(claim_id) == "visiting":
-            raise ClaimStateConflict("admitted claim dependency graph has a cycle")
-        if state.get(claim_id) == "done":
-            return
-        state[claim_id] = "visiting"
-        for dependency_id in sorted(dependencies[claim_id]):
-            visit(dependency_id)
-        state[claim_id] = "done"
-
-    for claim_id in sorted(claims):
-        visit(claim_id)
+    try:
+        RECORD_ENGINE.validate_acyclic(
+            claims, edges, dependency_field="dependency_claim",
+            dependent_field="dependent_claim")
+    except RECORD_ENGINE.RecordGraphConflict as exc:
+        raise ClaimStateConflict(
+            "admitted claim dependency graph has a cycle") from exc
 
 
 def _manifest_projection(identity, context, *, seen=None):
@@ -688,26 +688,9 @@ def _manifest_projection(identity, context, *, seen=None):
         ancestor_manifest_ids.add(parent["id"])
         ancestor_manifest_ids.update(
             parent_projection["ancestor_manifest_ids"])
-    receipts = {}
-    claims = {}
-    for reference in body["admission_receipts"]:
-        receipt = _resolved_embedded(
-            reference, None, "admission receipt",
-            profile_id="scientific_claim_admission_receipt")
-        previous = receipts.setdefault(receipt["id"], receipt)
-        _same_identity(previous, receipt, "admission receipt")
-        receipt_body = receipt.get("payload")
-        if (
-                not isinstance(receipt_body, dict) or
-                not isinstance(receipt_body.get("claim"), dict) or
-                not isinstance(
-                    receipt_body["claim"].get("canonical_identity"), dict)):
-            raise ValueError("admission manifest contains a malformed receipt")
-        claim = receipt_body["claim"]["canonical_identity"]
-        _claim_identity(claim)
-        if claim["id"] in claims:
-            raise ValueError("one claim has multiple admission receipts")
-        claims[claim["id"]] = claim
+    graph = _claim_admission_graph(body["admission_receipts"])
+    receipts = graph["receipts"]
+    claims = graph["records"]
     if body["claim_count"] != len(claims):
         raise ValueError("admission-manifest claim count changed")
     current_receipt_ids = set(receipts)
@@ -732,14 +715,15 @@ def _manifest_projection(identity, context, *, seen=None):
     for receipt in receipts.values():
         _validate_admission_receipt_identity(
             receipt, closed_context, claim_context=closed_claim_context)
-    expected_edges = _claim_dependency_edges(claims)
+    expected_edges = graph["dependency_edges"]
     if body["dependency_edge_index"] != expected_edges:
         raise ValueError("admission-manifest dependency index is incomplete")
     _validate_dependency_acyclic(claims, expected_edges)
-    if body["receipt_accounting_sha256"] != _sha256(
-            body["admission_receipts"]):
+    if body["receipt_accounting_sha256"] != graph[
+            "receipt_accounting_sha256"]:
         raise ValueError("admission-receipt accounting changed")
-    if body["dependency_accounting_sha256"] != _sha256(expected_edges):
+    if body["dependency_accounting_sha256"] != graph[
+            "dependency_accounting_sha256"]:
         raise ValueError("claim-dependency accounting changed")
     CI.canonical_bytes(body)
     result = {
@@ -762,21 +746,9 @@ def mint_admission_manifest(receipts, *, extends=(), context):
     receipt_refs = _canonical_reference_set(
         receipts, "admission receipts",
         profile_id="scientific_claim_admission_receipt")
-    claims = {}
-    for reference in receipt_refs:
-        receipt_body = reference["canonical_identity"].get("payload")
-        if (
-                not isinstance(receipt_body, dict) or
-                not isinstance(receipt_body.get("claim"), dict) or
-                not isinstance(
-                    receipt_body["claim"].get("canonical_identity"), dict)):
-            raise ValueError("admission manifest contains a malformed receipt")
-        claim = receipt_body["claim"]["canonical_identity"]
-        if claim["id"] in claims:
-            raise ValueError("one claim has multiple admission receipts")
-        claims[claim["id"]] = claim
-    edges = _claim_dependency_edges(claims)
-    _validate_dependency_acyclic(claims, edges)
+    graph = _claim_admission_graph(receipt_refs)
+    claims = graph["records"]
+    edges = graph["dependency_edges"]
     body = {
         "schema": ADMISSION_MANIFEST_BODY_SCHEMA,
         "activation": _ACTIVATION,
@@ -784,8 +756,9 @@ def mint_admission_manifest(receipts, *, extends=(), context):
         "admission_receipts": receipt_refs,
         "claim_count": len(claims),
         "dependency_edge_index": edges,
-        "receipt_accounting_sha256": _sha256(receipt_refs),
-        "dependency_accounting_sha256": _sha256(edges),
+        "receipt_accounting_sha256": graph["receipt_accounting_sha256"],
+        "dependency_accounting_sha256": graph[
+            "dependency_accounting_sha256"],
         "product_authority": False,
     }
     identity = _mint("scientific_claim_admission_manifest", body)
@@ -1006,19 +979,10 @@ def _manifest_identity(value):
 
 
 def _dependency_descendants(target_id, projection):
-    dependents = {claim_id: set() for claim_id in projection["claims"]}
-    for edge in projection["dependency_edges"]:
-        dependents[edge["dependency_claim"]["id"]].add(
-            edge["dependent_claim"]["id"])
-    affected = set()
-    frontier = list(sorted(dependents[target_id]))
-    while frontier:
-        claim_id = frontier.pop(0)
-        if claim_id in affected:
-            continue
-        affected.add(claim_id)
-        frontier.extend(sorted(dependents[claim_id] - affected))
-    return [projection["claims"][claim_id] for claim_id in sorted(affected)]
+    return RECORD_ENGINE.dependency_descendants(
+        target_id, projection["claims"], projection["dependency_edges"],
+        dependency_field="dependency_claim",
+        dependent_field="dependent_claim")
 
 
 def _validate_impact_identity(identity, context):
@@ -1318,54 +1282,23 @@ def _closed_event_heads(events, projection, axis):
 
 
 def _dependencies_by_claim(projection):
-    result = {claim_id: set() for claim_id in projection["claims"]}
-    for edge in projection["dependency_edges"]:
-        result[edge["dependent_claim"]["id"]].add(
-            edge["dependency_claim"]["id"])
-    return result
+    return RECORD_ENGINE.dependency_sets(
+        projection["claims"], projection["dependency_edges"],
+        dependency_field="dependency_claim",
+        dependent_field="dependent_claim")
 
 
 def _effective_states(projection, direct_states):
     dependencies = _dependencies_by_claim(projection)
-    memo = {}
-
-    def fold(claim_id):
-        if claim_id in memo:
-            return memo[claim_id]
-        dependency_rows = [fold(value) for value in sorted(dependencies[claim_id])]
-        blockers = [
-            {
-                "schema": DEPENDENCY_BLOCKER_SCHEMA,
-                "claim": _reference(projection["claims"][dependency_id]),
-                "effective_validity": dependency_state["effective"],
-            }
-            for dependency_id, dependency_state in zip(
-                sorted(dependencies[claim_id]), dependency_rows)
-            if dependency_state["effective"] != "VALID"
-        ]
-        direct = direct_states[claim_id]
-        if direct == "INVALIDATED":
-            effective, basis = "INVALIDATED", "DIRECT_INVALIDATION"
-        elif any(
-                row["effective_validity"] == "INVALIDATED"
-                for row in blockers):
-            effective, basis = "INVALIDATED", "DEPENDENCY_INVALIDATION"
-        elif direct == "UNDER_REVIEW":
-            effective, basis = "UNDER_REVIEW", "DIRECT_UNDER_REVIEW"
-        elif blockers:
-            effective, basis = "UNDER_REVIEW", "DEPENDENCY_UNDER_REVIEW"
-        else:
-            effective, basis = "VALID", "ADMISSION_OR_EXPLICIT_REVALIDATION"
-        memo[claim_id] = {
-            "effective": effective,
-            "basis": basis,
-            "blockers": blockers,
-        }
-        return memo[claim_id]
-
-    for claim_id in sorted(projection["claims"]):
-        fold(claim_id)
-    return memo
+    try:
+        return RECORD_STATE_ENGINE.fold_effective_validity(
+            projection["claims"], dependencies, direct_states,
+            reference_factory=_reference,
+            blocker_schema=DEPENDENCY_BLOCKER_SCHEMA,
+            blocker_record_field="claim")
+    except RECORD_STATE_ENGINE.RecordStateConflict as exc:
+        raise ClaimStateConflict(
+            "admitted claim dependency graph has a cycle") from exc
 
 
 def _fold_body(

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "based-ring-canonicalization-evidence-package-manifest@candidate-v1",
+  "title": "Closed based-ring canonicalization evidence package candidate",
+  "description": "Portable content-addressed package closure only. The operational root is not identity, and the manifest grants no proof, admission, writer, or product authority.",
+  "type": "object",
+  "required": [
+    "schema",
+    "authority",
+    "package_identity",
+    "released_authority",
+    "product_authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "based-ring-canonicalization-evidence-package-manifest@candidate-v1"
+    },
+    "authority": {
+      "const": "release_candidate_only_no_verdict_no_writer"
+    },
+    "package_identity": {"$ref": "#/$defs/package_identity"},
+    "released_authority": {"const": false},
+    "product_authority": {"const": false}
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "member": {
+      "type": "object",
+      "required": [
+        "role",
+        "logical_name",
+        "media_type",
+        "encoding_profile",
+        "sha256",
+        "byte_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "logical_name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "media_type": {"type": "string", "minLength": 1},
+        "encoding_profile": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "package_body": {
+      "type": "object",
+      "required": [
+        "schema",
+        "package_profile",
+        "digest_algorithm",
+        "member_addressing",
+        "required_roles",
+        "member_count",
+        "members",
+        "operational_root_in_identity",
+        "manifest_address_is_proof_verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "based-ring-canonicalization-evidence-package-body@v1"
+        },
+        "package_profile": {
+          "const": "based-ring-canonicalization-lrat-e3-package@candidate-v1"
+        },
+        "digest_algorithm": {"const": "sha256"},
+        "member_addressing": {
+          "const": "safe-logical-basename-plus-sha256@v1"
+        },
+        "required_roles": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "member_count": {"const": 5},
+        "members": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/member"}
+        },
+        "operational_root_in_identity": {"const": false},
+        "manifest_address_is_proof_verdict": {"const": false}
+      }
+    },
+    "package_identity": {
+      "type": "object",
+      "required": [
+        "schema",
+        "domain",
+        "namespace",
+        "canonicalizer",
+        "digest_algorithm",
+        "digest",
+        "id",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {
+          "const": "autotqft.evidence-package.based-ring-canonicalization@candidate-v1"
+        },
+        "namespace": {"const": "EP"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {"type": "string", "pattern": "^EP2-sha256-[0-9a-f]{64}$"},
+        "payload": {"$ref": "#/$defs/package_body"}
+      }
+    }
+  }
+}

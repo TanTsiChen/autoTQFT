@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-braiding-domain-accounting-input@v1-candidate",
+  "title": "Exact terminal braiding-domain accounting over one frozen F family",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "input_id", "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-braiding-domain-accounting-input@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "input_id": {
+      "type": "string",
+      "pattern": "^braiding-domain-accounting-input-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "parentMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "parent_receipt", "parent_receipt_id"],
+      "properties": {
+        "subject": {"$ref": "#/$defs/artifactReference"},
+        "parent_receipt": {"$ref": "#/$defs/artifactReference"},
+        "parent_receipt_id": {
+          "type": "string",
+          "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+        }
+      }
+    },
+    "terminalDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fusion_parent_subject", "fusion_parent_receipt",
+        "terminal_kind", "terminal_receipt"
+      ],
+      "properties": {
+        "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
+        "fusion_parent_receipt": {"$ref": "#/$defs/artifactReference"},
+        "terminal_kind": {
+          "enum": ["nonempty_solution_family", "empty_locus"]
+        },
+        "terminal_receipt": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "fusion_parent_family", "fusion_parent_members",
+        "terminal_domains", "positive_braided_family",
+        "global_joint_quotient_receipt", "accounting_semantics",
+        "scientific_verdict", "solution_family_exhaustion_authority",
+        "exact_equivalence_authority", "category_identity_authority",
+        "admission_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "frozen_f_family_terminal_r_domain_accounting_input_no_algebra_no_identity_no_writer"
+        },
+        "fusion_parent_family": {"$ref": "#/$defs/artifactReference"},
+        "fusion_parent_members": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/parentMember"}
+        },
+        "terminal_domains": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/terminalDomain"}
+        },
+        "positive_braided_family": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/artifactReference"}
+          ]
+        },
+        "global_joint_quotient_receipt": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/artifactReference"}
+          ]
+        },
+        "accounting_semantics": {
+          "const": "exactly_one_terminal_r_domain_receipt_per_supplied_f_parent_positive_pairs_quotiented_once"
+        },
+        "scientific_verdict": {"const": "NONE"},
+        "solution_family_exhaustion_authority": {"const": false},
+        "exact_equivalence_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@ import jsonschema
 import db_schema as DBS
 import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
+import solver_verifier_contract as SV_CONTRACT
 import theory_candidate as CANDIDATE
 
 
@@ -43,6 +44,9 @@ RUNNER = os.path.join(_HERE, "jl", "first_positive_runner.jl")
 REPLAYER = os.path.join(_HERE, "jl", "first_positive_replay.jl")
 RESULT_FILE = "first_positive_result.json"
 POSITIVE_SPEC_FILE = "verified_positive_spec.json"
+SOLVER_REQUEST_FILE = "scientific_solver_request.json"
+SOLVER_PROPOSAL_BUNDLE_FILE = "scientific_solver_proposal_bundle.json"
+SOLVER_PROPOSAL_DIRECTORY = "solver_proposals"
 
 _SUPPORTED_PROFILES = {
     "fusion_category",
@@ -176,7 +180,8 @@ def _guard_output_directory(output_dir, repo):
         raise ValueError("first-positive output directory may not be a symlink")
     os.makedirs(resolved, exist_ok=True)
     if any(os.path.lexists(os.path.join(resolved, name)) for name in (
-            RESULT_FILE, POSITIVE_SPEC_FILE)):
+            RESULT_FILE, POSITIVE_SPEC_FILE, SOLVER_REQUEST_FILE,
+            SOLVER_PROPOSAL_BUNDLE_FILE, SOLVER_PROPOSAL_DIRECTORY)):
         raise ValueError("first-positive output already exists; no overwrite allowed")
     return resolved
 
@@ -295,6 +300,179 @@ def _body(prefix, execution, runtime_attestation):
     body["claim_limits"] = dict(_CLAIM_LIMITS)
     body["fresh_replay"] = dict(_FRESH_REPLAY)
     return body
+
+
+def _solver_request(context, operational_timeout_seconds):
+    """Compile the legacy first-positive intent into ADR 0039's query."""
+    document = context["input_document"]
+    prefix = context["body_prefix"]
+    if (
+            document is None or
+            prefix["candidate"]["payload_kind"] !=
+            "partial_exact_constraints" or
+            prefix["request"]["presentation_profile"] != "scalar@v1" or
+            prefix["request"]["blocking_profile"] not in
+            _SUPPORTED_PROFILES):
+        return None
+
+    supplied_f = bool(document["F"])
+    supplied_r = bool(document["R"])
+    blocking_profile = prefix["request"]["blocking_profile"]
+    if not supplied_f:
+        if blocking_profile == "braided_fusion_category" and supplied_r:
+            return None
+        query_kind = "find_one_presentation"
+        target_profile = (
+            "fusion-category@v1"
+            if blocking_profile == "fusion_category" else
+            "braided-fusion-category@v1")
+        route_profile = (
+            "first-positive-scalar-pentagon-with-full-ideal-fallback@v1")
+    elif blocking_profile == "braided_fusion_category" and not supplied_r:
+        query_kind = "complete_partial_presentation"
+        target_profile = "braided-fusion-category@v1"
+        route_profile = "first-positive-scalar-hexagon@v1"
+    else:
+        # The current runner does not complete a partially supplied F table or
+        # replace supplied R constraints. It either verifies those exact bytes
+        # directly or returns a nonterminal result without invoking a solver.
+        return None
+
+    payload = prefix["candidate"]
+    input_reference = SV_CONTRACT.artifact_reference(
+        payload["candidate_record_id"],
+        payload["payload_schema"],
+        context["payload_raw"],
+        "application/json")
+    controls = SV_CONTRACT.operational_controls(
+        wall_time_stop_seconds=operational_timeout_seconds)
+    return SV_CONTRACT.build_solver_request(
+        query_kind=query_kind,
+        target_profile=target_profile,
+        presentation_profile="complete-exact-scalar-presentation@v1",
+        input_artifacts=[input_reference],
+        exact_coordinate_domain=input_reference,
+        solver_route_profile=route_profile,
+        equivalence_profile="no-equivalence-claim@v1",
+        source_mode="source_blind_discovery",
+        operational_controls=controls)
+
+
+def _validate_solver_request_context(request, context):
+    SV_CONTRACT.validate_solver_request(request)
+    expected = _solver_request(context, None)
+    if expected is None:
+        raise ValueError("a solver request was attached to a verifier-only route")
+    expected_body = dict(expected["body"])
+    expected_body["operational_controls"] = request[
+        "body"]["operational_controls"]
+    if request["body"] != expected_body:
+        raise ValueError("first-positive solver request changed its science")
+    return request
+
+
+def _proposal_file_name(artifact_id):
+    prefix = "first-positive-proposal-sha256-"
+    digest = artifact_id[len(prefix):] if artifact_id.startswith(prefix) else ""
+    if len(digest) != 64 or any(character not in "0123456789abcdef"
+                                for character in digest):
+        raise ValueError("first-positive proposal identity is not path-safe")
+    return artifact_id + ".json"
+
+
+def _validate_solver_archive(
+        archive_root, solver_request, *, result=None,
+        allowed_outcomes=None):
+    request_path = os.path.join(archive_root, SOLVER_REQUEST_FILE)
+    request, request_raw = _load_exact_file(
+        request_path, "first-positive scientific solver request")
+    SV_CONTRACT.validate_solver_request(request)
+    if request != solver_request:
+        raise ValueError("first-positive solver request changed")
+
+    bundle_path = os.path.join(
+        archive_root, SOLVER_PROPOSAL_BUNDLE_FILE)
+    bundle_raw = open(bundle_path, "rb").read()
+    bundle = SV_CONTRACT.loads_exact_document(
+        bundle_raw, linked_request=request)
+    if allowed_outcomes is not None and bundle["body"][
+            "execution_outcome"] not in allowed_outcomes:
+        raise ValueError("first-positive proposal bundle has the wrong outcome")
+
+    proposal_directory = os.path.join(
+        archive_root, SOLVER_PROPOSAL_DIRECTORY)
+    expected_files = set()
+    proposal_bytes = {}
+    for proposal in bundle["body"]["proposals"]:
+        reference = proposal["proposal_artifact"]
+        filename = _proposal_file_name(reference["artifact_id"])
+        expected_files.add(filename)
+        path = os.path.join(proposal_directory, filename)
+        if os.path.islink(path) or not os.path.isfile(path):
+            raise ValueError("first-positive proposal artifact is unavailable")
+        raw = open(path, "rb").read()
+        if (
+                len(raw) != reference["byte_count"] or
+                _sha256(raw) != reference["sha256"]):
+            raise ValueError("first-positive proposal bytes changed")
+        proposal_document = CANDIDATE._load_json_bytes(
+            raw, "first-positive solver proposal", allow_float=False)
+        DBS.validate_spec_v3(proposal_document)
+        if (
+                proposal_document["indexing"] != "scalar@v1" or
+                proposal_document["unrecognised"]):
+            raise ValueError(
+                "first-positive solver proposal is not a complete exact scalar spec")
+        proposal_bytes[reference["artifact_id"]] = raw
+    actual_files = set()
+    if os.path.isdir(proposal_directory):
+        if os.path.islink(proposal_directory):
+            raise ValueError("first-positive proposal directory is a symlink")
+        actual_files = set(os.listdir(proposal_directory))
+    if actual_files != expected_files:
+        raise ValueError(
+            "first-positive proposal directory and bundle are not bijective")
+
+    if result is not None:
+        execution = result["body"]["execution"]
+        if execution["outcome"] == "VERIFIED_POSITIVE" and execution[
+                "route"] != "supplied_exact_presentation":
+            selected_path = os.path.join(
+                archive_root, execution["output_spec"]["file"])
+            selected_raw = open(selected_path, "rb").read()
+            if selected_raw not in proposal_bytes.values():
+                raise ValueError(
+                    "selected first-positive presentation is absent from its "
+                    "lossless proposal bundle")
+    return request, request_raw, bundle, bundle_raw, proposal_bytes
+
+
+def _copy_solver_archive(
+        source_root, target_root, solver_request, *, result=None,
+        allowed_outcomes=None):
+    request, request_raw, bundle, bundle_raw, proposal_bytes = (
+        _validate_solver_archive(
+            source_root, solver_request, result=result,
+            allowed_outcomes=allowed_outcomes))
+    _write_raw_new(
+        os.path.join(target_root, SOLVER_REQUEST_FILE), request_raw)
+    _write_raw_new(
+        os.path.join(target_root, SOLVER_PROPOSAL_BUNDLE_FILE), bundle_raw)
+    if proposal_bytes:
+        proposal_directory = os.path.join(
+            target_root, SOLVER_PROPOSAL_DIRECTORY)
+        if os.path.lexists(proposal_directory):
+            raise ValueError("first-positive proposal directory already exists")
+        os.makedirs(proposal_directory)
+        for artifact_id, raw in sorted(proposal_bytes.items()):
+            _write_raw_new(
+                os.path.join(
+                    proposal_directory, _proposal_file_name(artifact_id)),
+                raw)
+    _validate_solver_archive(
+        target_root, request, result=result,
+        allowed_outcomes=allowed_outcomes)
+    return bundle
 
 
 def _unresolved(
@@ -431,6 +609,35 @@ def validate_result(
                 execution["route"] != "not_attempted"):
             raise ValueError(
                 "claimed exact presentation acquired a solver route")
+
+    request_path = os.path.join(result_root, SOLVER_REQUEST_FILE)
+    bundle_path = os.path.join(result_root, SOLVER_PROPOSAL_BUNDLE_FILE)
+    has_request = os.path.isfile(request_path) and not os.path.islink(request_path)
+    has_bundle = os.path.isfile(bundle_path) and not os.path.islink(bundle_path)
+    if has_request != has_bundle:
+        raise ValueError(
+            "first-positive solver request and proposal bundle are not paired")
+    solver_routes = {
+        "scalar_pentagon_first_verified",
+        "scalar_full_ideal_first_verified",
+        "scalar_hexagon_first_verified",
+        "scalar_full_ideal_hexagon_first_verified",
+    }
+    if execution["route"] in solver_routes and not has_bundle:
+        raise ValueError(
+            "solver-positive result lacks lossless proposal accounting")
+    if has_bundle:
+        request, _raw = _load_exact_file(
+            request_path, "first-positive scientific solver request")
+        _validate_solver_request_context(request, context)
+        allowed = {"COMPLETED"}
+        if execution["outcome"] == "UNRESOLVED":
+            allowed = {
+                "COMPLETED", "RESOURCE_STOPPED", "INTERRUPTED",
+                "UNSUPPORTED", "IMPLEMENTATION_FAILURE",
+            }
+        _validate_solver_archive(
+            result_root, request, result=result, allowed_outcomes=allowed)
     return result
 
 
@@ -451,7 +658,9 @@ def _julia_command(script, environment=None):
     ]
 
 
-def _finalize(document, temporary_root, output_dir, campaign_path, root, repo):
+def _finalize(
+        document, temporary_root, output_dir, campaign_path, root, repo,
+        solver_request):
     validate_result(
         document, campaign_path, root=root,
         result_root=temporary_root, repo=repo)
@@ -461,12 +670,34 @@ def _finalize(document, temporary_root, output_dir, campaign_path, root, repo):
         if os.path.lexists(target):
             raise ValueError("positive output spec already exists")
         shutil.copyfile(source, target)
+    if os.path.isfile(os.path.join(
+            temporary_root, SOLVER_PROPOSAL_BUNDLE_FILE)):
+        if solver_request is None:
+            raise ValueError("runner emitted proposals without a solver request")
+        _copy_solver_archive(
+            temporary_root, output_dir, solver_request, result=document,
+            allowed_outcomes={"COMPLETED"})
     target_result = os.path.join(output_dir, RESULT_FILE)
     _write_canonical_new(target_result, document)
     validate_result(
         document, campaign_path, root=root,
         result_root=output_dir, repo=repo)
     return document
+
+
+def _harvest_nonterminal_solver_archive(
+        temporary_root, output_dir, solver_request):
+    bundle_path = os.path.join(
+        temporary_root, SOLVER_PROPOSAL_BUNDLE_FILE)
+    if solver_request is None or not os.path.isfile(bundle_path):
+        return False
+    _copy_solver_archive(
+        temporary_root, output_dir, solver_request,
+        allowed_outcomes={
+            "COMPLETED", "RESOURCE_STOPPED", "INTERRUPTED",
+            "UNSUPPORTED", "IMPLEMENTATION_FAILURE",
+        })
+    return True
 
 
 def run(
@@ -493,6 +724,8 @@ def run(
         observation_context="first_positive_solver_process",
         operational_timeout_seconds=operational_timeout_seconds,
         repo=repo)
+    solver_request = _solver_request(
+        context, operational_timeout_seconds)
 
     immediate_reason = None
     if prefix["input_spec"] is None:
@@ -512,6 +745,7 @@ def run(
         "schema": "first-positive-run-request@v1",
         "body_prefix": prefix,
         "runtime_attestation": runtime_attestation,
+        "solver_request": solver_request,
     }
     with tempfile.TemporaryDirectory(
             prefix="autotqft-first-positive-") as temporary:
@@ -519,6 +753,10 @@ def run(
         frozen_input_path = os.path.join(temporary, "frozen_input_spec.json")
         _write_canonical_new(request_path, request)
         _write_raw_new(frozen_input_path, context["payload_raw"])
+        if solver_request is not None:
+            _write_canonical_new(
+                os.path.join(temporary, SOLVER_REQUEST_FILE),
+                solver_request)
         try:
             completed = subprocess.run(
                 [
@@ -535,6 +773,8 @@ def run(
                 timeout=operational_timeout_seconds,
             )
         except subprocess.TimeoutExpired:
+            _harvest_nonterminal_solver_archive(
+                temporary, output_dir, solver_request)
             result = _unresolved(
                 prefix, "OPERATIONAL_TIMEOUT", runtime_attestation)
             _write_canonical_new(os.path.join(output_dir, RESULT_FILE), result)
@@ -543,6 +783,8 @@ def run(
                 result_root=output_dir, repo=repo)
             return result
         except (OSError, RuntimeError):
+            _harvest_nonterminal_solver_archive(
+                temporary, output_dir, solver_request)
             result = _unresolved(
                 prefix, "RUNNER_PROCESS_FAILED", runtime_attestation)
             _write_canonical_new(os.path.join(output_dir, RESULT_FILE), result)
@@ -553,6 +795,8 @@ def run(
 
         engine_result_path = os.path.join(temporary, RESULT_FILE)
         if completed.returncode != 0 or not os.path.isfile(engine_result_path):
+            _harvest_nonterminal_solver_archive(
+                temporary, output_dir, solver_request)
             result = _unresolved(
                 prefix, "RUNNER_PROCESS_FAILED", runtime_attestation)
             _write_canonical_new(os.path.join(output_dir, RESULT_FILE), result)
@@ -565,8 +809,10 @@ def run(
                 engine_result_path, "first-positive engine result")
             return _finalize(
                 result, temporary, output_dir,
-                campaign_path, root, repo)
+                campaign_path, root, repo, solver_request)
         except (ValueError, jsonschema.ValidationError):
+            _harvest_nonterminal_solver_archive(
+                temporary, output_dir, solver_request)
             result = _unresolved(
                 prefix, "RUNNER_RESULT_INVALID", runtime_attestation)
             _write_canonical_new(os.path.join(output_dir, RESULT_FILE), result)

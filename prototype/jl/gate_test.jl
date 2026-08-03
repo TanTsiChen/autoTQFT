@@ -100,6 +100,28 @@ z3_path = joinpath(mktempdir(), "z3_pointed.json")
 Solve.emit_spec(z3_labels, "1", z3_N, z3_F, z3_path; rtab = z3_R)
 z3_base = Solve.Verify.verify_modular(z3_path)
 @assert z3_base[1] == :MTC_pseudounitary
+z3_closed = Solve.Verify.verify_closed_scalar_object(z3_path)
+@assert z3_closed.scope == "single_exact_scalar_presentation"
+@assert z3_closed.fusion ==
+        Solve.Verify.verify_fusion_category(z3_path)
+@assert z3_closed.braided ==
+        Solve.Verify.verify_braided(z3_path)
+@assert z3_closed.classification == z3_base
+z3_braided_execution =
+    Solve.Verify._prepare_scalar_braided_object(z3_path)
+@assert z3_braided_execution.object !== nothing
+@assert z3_braided_execution.fusion == z3_closed.fusion
+@assert z3_braided_execution.braided == z3_closed.braided
+@assert z3_braided_execution.verdict == z3_closed.braided
+z3_loaded = z3_braided_execution.object.loaded
+z3_ring_execution =
+    Solve.Verify._certify_scalar_based_ring_loaded(z3_loaded)
+@assert z3_ring_execution.object !== nothing
+@assert Solve.Verify._verify_fusion_category_loaded(
+            z3_loaded, z3_ring_execution.object) == z3_closed.fusion
+z3_separate_parse = Solve.Verify._load_scalar_spec_envelope(z3_path)
+@test_throws ErrorException Solve.Verify._verify_fusion_category_loaded(
+    z3_separate_parse, z3_ring_execution.object)
 @assert z3_base[3]["spherical_structure_origin"] ==
         "canonical_from_pseudounitarity"
 @assert z3_base[3]["ribbon_structure_origin"] ==
@@ -183,6 +205,12 @@ semion_F_ok = Dict{NTuple{6,String},Nemo.QQBarFieldElem}(
     ("s","s","s","s","1","1") => Solve.QQBAR(-1))
 semion_path = joinpath(mktempdir(), "semion.json")
 Solve.emit_spec(["1","s"], "1", semion_N, semion_F_ok, semion_path)
+semion_closed = Solve.Verify.verify_closed_scalar_object(semion_path)
+@assert semion_closed.fusion ==
+        Solve.Verify.verify_fusion_category(semion_path)
+@assert semion_closed.braided === nothing
+@assert semion_closed.classification ==
+        Solve.Verify.verify_modular(semion_path)
 semion_R_bad = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(
     ("s","s","1") => Nemo.root_of_unity(Solve.QQBAR, 4),
     ("1","s","s") => Solve.QQBAR(2))
@@ -190,6 +218,10 @@ bad_unit_r_path = joinpath(mktempdir(), "bad_unit_r.json")
 Solve.emit_spec(["1","s"], "1", semion_N, semion_F_ok, bad_unit_r_path;
                 rtab = semion_R_bad)
 @assert Solve.Verify.verify_braided(bad_unit_r_path)[1] == :INPUT_INVALID
+bad_braided_execution =
+    Solve.Verify._prepare_scalar_braided_object(bad_unit_r_path)
+@assert bad_braided_execution.object === nothing
+@assert bad_braided_execution.verdict[1] == :INPUT_INVALID
 
 # The exact checker owns its input contract. It must not depend on the batch
 # wrapper to prevent JSON coercions from changing the mathematical object.

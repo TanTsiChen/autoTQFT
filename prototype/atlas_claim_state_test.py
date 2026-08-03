@@ -28,6 +28,30 @@ def _identity(domain, namespace, **payload):
     return CI.mint_identity(domain, namespace, payload)
 
 
+def _legacy_dependency_edge_reference(claims):
+    """Frozen pre-engine algorithm for byte-exact differential control."""
+    rows = []
+    for dependent in claims.values():
+        assertion = dependent["payload"]["assertion"]
+        references = [
+            *[("required_profile", row["claim"])
+              for row in assertion["required_profile_claims"]],
+            *[("premise", row) for row in assertion["premise_claims"]],
+        ]
+        for role, reference in references:
+            dependency = reference["canonical_identity"]
+            rows.append({
+                "schema": STATE.DEPENDENCY_EDGE_SCHEMA,
+                "role": role,
+                "dependency_claim": K2.canonical_identity_reference(
+                    dependency),
+                "dependent_claim": K2.canonical_identity_reference(
+                    dependent),
+            })
+    rows.sort(key=CI.canonical_json)
+    return rows
+
+
 def main():
     subjects = {}
     claims = {}
@@ -182,6 +206,11 @@ def main():
     commutative = claim(
         "core_predicates", "commutative_grothendieck_ring", True,
         premises=[rank])
+    legacy_graph_fixture = {
+        value["claim_id"]: value["canonical_identity"]
+        for value in (rank, commutative)}
+    assert STATE._claim_dependency_edges(legacy_graph_fixture) == (
+        _legacy_dependency_edge_reference(legacy_graph_fixture))
 
     components = {}
     for role in STATE.validation_suite_roles():

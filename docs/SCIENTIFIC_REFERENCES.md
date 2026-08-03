@@ -160,3 +160,27 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+
+### `Wetzler_Heule_Hunt_DRAT_trim@doi_10.1007_978-3-319-09284-3_31`
+
+- **Source:** Nathan Wetzler, Marijn J. H. Heule, and Warren A. Hunt, Jr., [*DRAT-trim: Efficient Checking and Trimming Using Expressive Clausal Proofs*](https://doi.org/10.1007/978-3-319-09284-3_31), in *Theory and Applications of Satisfiability Testing -- SAT 2014*, LNCS 8561, 422--429.
+- **Pin:** published SAT 2014 version, DOI 10.1007/978-3-319-09284-3_31.
+- **Locator:** Sections 2--3, especially Definition 1's AT/RUP condition and the zero-terminated lemma/deletion grammar ending in the empty clause.
+- **Repository role:** supplies the standard clausal RUP/DRUP proof semantics used to certify that the exact based-ring canonicalization challenge and complete-minimizer challenge are unsatisfiable.
+- **Applicability:** autoTQFT accepts only RUP additions and independently reconstructs the complete CNF from the fusion tensor and claimed candidate; it does not use RAT as a fallback. Solver output alone has no authority. Ignoring deletion instructions in the local replay remains sound here because every retained clause is an original clause or an already accepted RUP consequence; this local argument and the mathematical CNF binding are checked independently rather than inherited from the tool paper.
+
+### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
+
+- **Source:** Luís Cruz-Filipe, Marijn J. H. Heule, Warren A. Hunt, Jr., Matt Kaufmann, and Peter Schneider-Kamp, [*Efficient Certified RAT Verification*](https://arxiv.org/abs/1612.02353), CADE-26, LNCS 10395 (2017), 220--236.
+- **Pin:** arXiv:1612.02353v1; published DOI 10.1007/978-3-319-63046-5_14.
+- **Locator:** Section 3, especially the LRAT clause-ID, deletion, and ordered antecedent format; Section 4 and its certified checker algorithms.
+- **Repository role:** defines the logical LRAT evidence language used by the proposal-v2 based-ring minimality and complete-minimizer refutations. The admitted subset is ASCII LRAT with positive RUP antecedents only; negative RAT antecedents are rejected.
+- **Applicability:** the LRAT trace has meaning only relative to the complete independently reconstructed CNF and exact original clause-ID order. A producer return code, source identity, executable digest, malformed trace, missing trace, or resource failure has no verdict authority.
+
+### `Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21`
+
+- **Source:** Florian Pollitt, Mathias Fleury, and Armin Biere, [*Faster LRAT Checking Than Solving with CaDiCaL*](https://doi.org/10.4230/LIPIcs.SAT.2023.21), SAT 2023, LIPIcs 271, Article 21, 1--12.
+- **Pin:** published SAT 2023 version, DOI 10.4230/LIPIcs.SAT.2023.21.
+- **Locator:** Sections 1--3, especially the clause-ID/antecedent explanation, native CaDiCaL LRAT construction, and Lrat-Trim checker/trimmer architecture.
+- **Repository role:** supports the replaceable native-LRAT producer/reference-checker architecture. The default machine-local tool provenance is separately pinned to CaDiCaL `rel-1.9.5` commit `146207318796f094dcded87349a64f0c6927309e` and Lrat-Trim `rel-0.2.0` commit `80f22c57fb2d74cb72210f5b334a1ffe2160a628`.
+- **Applicability:** both third-party programs are untrusted evidence tools. Lrat-Trim supplies a development reference replay, not sole authority; only the final exact trace replayed against the independently reconstructed autoTQFT proposition can contribute to the required assurance level.

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "closed-artifact-durable-archive-result@v1-candidate",
+  "title": "CR-1 durable archive operational result",
+  "type": "object",
+  "required": [
+    "schema", "manifest_id", "artifact_count", "root_count",
+    "objects_published", "objects_idempotent", "root_publication",
+    "physical_closure_replayed", "category_algebra_recomputed",
+    "archive_persistence_authority", "scientific_authority",
+    "admission_authority", "product_writer_authority", "product_authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "closed-artifact-durable-archive-result@v1-candidate"},
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+    },
+    "artifact_count": {"type": "integer", "minimum": 1},
+    "root_count": {"type": "integer", "minimum": 1},
+    "objects_published": {"type": "integer", "minimum": 0},
+    "objects_idempotent": {"type": "integer", "minimum": 0},
+    "root_publication": {"enum": ["PUBLISHED", "IDEMPOTENT"]},
+    "physical_closure_replayed": {"const": true},
+    "category_algebra_recomputed": {"const": false},
+    "archive_persistence_authority": {"const": true},
+    "scientific_authority": {"const": false},
+    "admission_authority": {"const": false},
+    "product_writer_authority": {"const": false},
+    "product_authority": {"const": false}
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "closed-artifact-collision-quarantine@v1-candidate",
+  "title": "CR-1 durable archive collision quarantine manifest",
+  "type": "object",
+  "required": [
+    "schema", "address_kind", "address", "reason", "inputs",
+    "scientific_authority", "admission_authority",
+    "product_writer_authority", "product_authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "closed-artifact-collision-quarantine@v1-candidate"},
+    "address_kind": {"enum": ["artifact", "manifest"]},
+    "address": {"type": "string", "minLength": 1},
+    "reason": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+    "inputs": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/input"}
+    },
+    "scientific_authority": {"const": false},
+    "admission_authority": {"const": false},
+    "product_writer_authority": {"const": false},
+    "product_authority": {"const": false}
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "required": ["role", "file", "sha256", "byte_count"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "file": {"type": "string", "pattern": "^input-[1-9][0-9]*\\.bin$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_count": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

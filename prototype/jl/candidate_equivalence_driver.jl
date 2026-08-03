@@ -19,21 +19,25 @@ include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 using .Verify, .GaugeClasses
 using .ExactRuntimeProbe
 import JSON
+using SHA
 
 const SCHEMA = "candidate-equivalence-kernel@v1"
 const FUSION_RULESET = "equivalence@v1"
 const BRAIDED_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
-function _validate_runtime_request(path)
+function _validate_runtime_request(path; parent_receipt_mode = false)
     runtime = JSON.parsefile(path)
     Set(keys(runtime)) == Set([
         "schema", "attestation_id", "observation_context", "body"]) ||
         error("candidate-equivalence runtime request fields changed")
     runtime["schema"] == "exact-runtime-attestation@v1" ||
         error("unsupported candidate-equivalence runtime request")
-    runtime["observation_context"] in (
-        "candidate_equivalence_solver_process",
-        "candidate_equivalence_fresh_replay_process") ||
+    allowed_contexts = parent_receipt_mode ?
+        ("candidate_equivalence_parent_receipt_process",) :
+        (
+            "candidate_equivalence_solver_process",
+            "candidate_equivalence_fresh_replay_process")
+    runtime["observation_context"] in allowed_contexts ||
         error("candidate-equivalence runtime context changed")
     body = runtime["body"]
     body isa AbstractDict ||
@@ -47,6 +51,133 @@ function _validate_runtime_request(path)
                 "candidate-equivalence scientific runtime changed at $key")
     end
     runtime
+end
+
+function _artifact_reference_fields(reference)
+    reference isa AbstractDict ||
+        error("proved-parent pair artifact reference is absent")
+    Set(keys(reference)) == Set([
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"]) ||
+        error("proved-parent pair artifact-reference fields changed")
+    reference["schema"] == "scientific-artifact-reference@v1" ||
+        error("proved-parent pair artifact-reference schema changed")
+    reference["media_type"] == "application/json" ||
+        error("proved-parent pair requires exact JSON artifacts")
+    reference["byte_count"] isa Integer ||
+        error("proved-parent pair byte count is not integral")
+    reference["byte_count"] >= 0 ||
+        error("proved-parent pair byte count is negative")
+    digest = reference["sha256"]
+    digest isa AbstractString &&
+        occursin(r"^[0-9a-f]{64}$", digest) ||
+        error("proved-parent pair digest is invalid")
+    nothing
+end
+
+function _validate_parent_pair(path, candidate_path, reference_path, profile)
+    pair = JSON.parsefile(path)
+    Set(keys(pair)) == Set([
+        "schema", "canonicalizer", "digest_algorithm", "pair_id", "body"]) ||
+        error("proved-parent pair fields changed")
+    pair["schema"] == "scientific-exact-presentation-pair@v1-candidate" ||
+        error("unsupported proved-parent pair schema")
+    pair["canonicalizer"] == "autotqft-exact-json@v1" ||
+        error("proved-parent pair canonicalizer changed")
+    pair["digest_algorithm"] == "sha256" ||
+        error("proved-parent pair digest algorithm changed")
+    body = pair["body"]
+    body isa AbstractDict || error("proved-parent pair body is absent")
+    Set(keys(body)) == Set([
+        "authority", "frozen_parent_family", "categorical_profile",
+        "member_proposition_profile", "members", "pair_semantics",
+        "scientific_verdict", "solution_family_exhaustion_authority",
+        "exact_equivalence_authority", "global_quotient_authority",
+        "category_identity_authority", "admission_authority",
+        "writer_authority", "product_authority"]) ||
+        error("proved-parent pair body fields changed")
+    body["authority"] ==
+        "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer" ||
+        error("proved-parent pair authority changed")
+    body["categorical_profile"] == profile ||
+        error("proved-parent pair profile changed")
+    accepted_parent_profiles = profile == "fusion_category" ?
+        Set([
+            "fusion-category-validity@v1",
+            "braided-fusion-category-validity@v1"]) :
+        Set(["braided-fusion-category-validity@v1"])
+    body["member_proposition_profile"] in accepted_parent_profiles ||
+        error("proved-parent proposition is too weak for this pair")
+    body["pair_semantics"] ==
+        "one_unordered_pair_from_one_supplied_frozen_parent_family" ||
+        error("proved-parent pair semantics changed")
+    body["scientific_verdict"] == "NONE" ||
+        error("proved-parent input acquired a scientific verdict")
+    for key in (
+            "solution_family_exhaustion_authority",
+            "exact_equivalence_authority", "global_quotient_authority",
+            "category_identity_authority", "admission_authority",
+            "writer_authority", "product_authority")
+        body[key] === false ||
+            error("proved-parent input acquired forbidden authority at $key")
+    end
+    family = body["frozen_parent_family"]
+    _artifact_reference_fields(family)
+    family["artifact_schema"] ==
+        "scientific-frozen-parent-family@v1-candidate" ||
+        error("proved-parent pair family schema changed")
+
+    members = body["members"]
+    members isa AbstractVector && length(members) == 2 ||
+        error("proved-parent pair requires exactly two members")
+    ordering = [
+        (String(row["subject"]["artifact_id"]),
+         String(row["parent_receipt_id"]))
+        for row in members]
+    ordering == sort(ordering) ||
+        error("proved-parent pair members are not canonical")
+    length(unique(first.(ordering))) == 2 ||
+        error("proved-parent pair repeats a subject")
+    length(unique(last.(ordering))) == 2 ||
+        error("proved-parent pair repeats a parent receipt")
+    for (row, presentation_path) in zip(
+            members, (candidate_path, reference_path))
+        Set(keys(row)) == Set([
+            "subject", "parent_receipt", "parent_receipt_id"]) ||
+            error("proved-parent pair member fields changed")
+        subject = row["subject"]
+        receipt = row["parent_receipt"]
+        _artifact_reference_fields(subject)
+        _artifact_reference_fields(receipt)
+        receipt["artifact_schema"] ==
+            "scientific-verification-receipt@v1-candidate" ||
+            error("proved-parent receipt schema changed")
+        receipt["artifact_id"] == row["parent_receipt_id"] ||
+            error("proved-parent receipt identity changed")
+        raw = read(presentation_path)
+        subject["byte_count"] == length(raw) ||
+            error("proved-parent subject byte count changed")
+        subject["sha256"] == bytes2hex(sha256(raw)) ||
+            error("proved-parent subject bytes changed")
+    end
+    pair
+end
+
+function _attach_parent_pair_evidence!(result, pair, pair_raw)
+    body = pair["body"]
+    evidence = result["evidence"]
+    evidence["proved_parent_receipt_mode"] = true
+    evidence["frozen_pair_id"] = pair["pair_id"]
+    evidence["frozen_pair_sha256"] = bytes2hex(sha256(pair_raw))
+    evidence["frozen_parent_family_id"] =
+        body["frozen_parent_family"]["artifact_id"]
+    evidence["parent_receipt_ids"] = sort([
+        row["parent_receipt_id"] for row in body["members"]])
+    evidence["closed_object_proposition_consumed_from_parent_receipts"] =
+        body["member_proposition_profile"]
+    evidence["repeated_object_verification_skipped"] = true
+    evidence["global_quotient_claimed"] = false
+    result
 end
 
 function _result(outcome, profile, proof_kind, detail; evidence = Dict{String,Any}())
@@ -65,19 +196,35 @@ function _common(path)
     get(document, "schema", nothing) == "spec@v3" ||
         throw(Verify.SpecificationInputError(
             "candidate equivalence requires exact-root spec@v3"))
-    j, labels, unit, Nd, unrecognised, multiplicity_free =
+    indexing = get(document, "indexing", nothing)
+    loaded = indexing == "scalar@v1" ?
+        Verify._load_spec_v3_scalar_envelope(
+            path; document = document) : nothing
+    j, labels, unit, Nd, unrecognised, multiplicity_free = if loaded === nothing
         Verify._load_common(
             path, "spec@v3";
             expected_fields = Verify.SPEC_V3_FIELDS,
             document = document)
+    else
+        scalar_labels, scalar_unit, scalar_Nd, _F, _R = loaded.data
+        (
+            document,
+            scalar_labels,
+            scalar_unit,
+            scalar_Nd,
+            loaded.unrecognised,
+            loaded.multiplicity_free)
+    end
     (
+        path = path,
         document = j,
         labels = labels,
         unit = unit,
         fusion = Nd,
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free,
-        indexing = get(j, "indexing", nothing))
+        indexing = indexing,
+        loaded = loaded)
 end
 
 _nv(Nd, a, b, c) = get(Nd, (a, b, c), 0)
@@ -148,10 +295,24 @@ function _based_ring_isomorphisms(A, B)
     out
 end
 
-function _profile_check(path, profile)
-    result = profile == "fusion_category" ?
-        Verify.verify_fusion_category(path) :
-        Verify.verify_braided(path)
+function _profile_check(presentation, profile, based_ring = nothing)
+    # Scalar inputs are parsed and their exact algebraic values rebuilt once.
+    # The braided route consumes the already-proved fusion rung instead of
+    # invoking another fusion-plus-braiding wrapper on the same artifact.
+    result = if presentation.loaded === nothing
+        profile == "fusion_category" ?
+            Verify.verify_fusion_category(presentation.path) :
+            Verify.verify_braided(presentation.path)
+    else
+        fusion = Verify._verify_fusion_category_loaded(
+            presentation.loaded, based_ring)
+        if profile == "fusion_category" || fusion[1] != :PROVED
+            fusion
+        else
+            Verify._verify_braided_after_fusion_loaded(
+                presentation.loaded)
+        end
+    end
     (outcome = String(result[1]), detail = String(result[2]))
 end
 
@@ -173,7 +334,9 @@ function _same_class(classes)
     any(group -> 1 in group && 2 in group, classes)
 end
 
-function compare(candidate_path, reference_path, profile)
+function compare(
+        candidate_path, reference_path, profile;
+        proved_parent_pair = nothing)
     profile in ("fusion_category", "braided_fusion_category") ||
         return _result(
             "INPUT_INVALID", profile, "UNSUPPORTED_PROFILE",
@@ -181,36 +344,50 @@ function compare(candidate_path, reference_path, profile)
     candidate = _common(candidate_path)
     reference = _common(reference_path)
 
-    candidate_ring = Verify.verify_based_ring(
-        candidate.labels, candidate.unit, candidate.fusion)
-    reference_ring = Verify.verify_based_ring(
-        reference.labels, reference.unit, reference.fusion)
-    if candidate_ring[1] != :PROVED || reference_ring[1] != :PROVED
-        return _result(
-            "INPUT_INVALID", profile, "BASED_RING_INPUT_NOT_PROVED",
-            "an input fusion tensor is not a proved based ring";
-            evidence = Dict{String,Any}(
-                "candidate_based_ring_outcome" => String(candidate_ring[1]),
-                "reference_based_ring_outcome" => String(reference_ring[1])))
-    end
+    candidate_ring_execution = nothing
+    reference_ring_execution = nothing
+    candidate_check = nothing
+    if proved_parent_pair === nothing
+        candidate_ring_execution = candidate.loaded === nothing ?
+            (
+                verdict = Verify.verify_based_ring(
+                    candidate.labels, candidate.unit, candidate.fusion),
+                object = nothing) :
+            Verify._certify_scalar_based_ring_loaded(candidate.loaded)
+        reference_ring_execution = reference.loaded === nothing ?
+            (
+                verdict = Verify.verify_based_ring(
+                    reference.labels, reference.unit, reference.fusion),
+                object = nothing) :
+            Verify._certify_scalar_based_ring_loaded(reference.loaded)
+        candidate_ring = candidate_ring_execution.verdict
+        reference_ring = reference_ring_execution.verdict
+        if candidate_ring[1] != :PROVED || reference_ring[1] != :PROVED
+            return _result(
+                "INPUT_INVALID", profile, "BASED_RING_INPUT_NOT_PROVED",
+                "an input fusion tensor is not a proved based ring";
+                evidence = Dict{String,Any}(
+                    "candidate_based_ring_outcome" => String(candidate_ring[1]),
+                    "reference_based_ring_outcome" => String(reference_ring[1])))
+        end
 
-    # The candidate is the claimed category and must be proved at the requested
-    # profile.  The reference may be an authenticated external N-only record:
-    # exact based-ring nonisomorphism is already a necessary-invariant
-    # exclusion, while a possible same-ring match needs the stronger profile
-    # data below.
-    candidate_check = _profile_check(candidate_path, profile)
-    candidate_check.outcome == "PROVED" ||
-        return _result(
-            candidate_check.outcome == "INPUT_INVALID" ?
-                "INPUT_INVALID" :
-            candidate_check.outcome == "UNSUPPORTED" ?
-                "UNSUPPORTED" : "INDETERMINATE",
-            profile,
-            "CANDIDATE_PROFILE_NOT_PROVED",
-            "the candidate must be proved at the requested category profile";
-            evidence = Dict{String,Any}(
-                "candidate_profile_outcome" => candidate_check.outcome))
+        # The legacy candidate/reference route retains its standalone C1--C5
+        # proof.  The parent-receipt route below consumes those already-issued
+        # object propositions and runs only exact pair predicates.
+        candidate_check = _profile_check(
+            candidate, profile, candidate_ring_execution.object)
+        candidate_check.outcome == "PROVED" ||
+            return _result(
+                candidate_check.outcome == "INPUT_INVALID" ?
+                    "INPUT_INVALID" :
+                candidate_check.outcome == "UNSUPPORTED" ?
+                    "UNSUPPORTED" : "INDETERMINATE",
+                profile,
+                "CANDIDATE_PROFILE_NOT_PROVED",
+                "the candidate must be proved at the requested category profile";
+                evidence = Dict{String,Any}(
+                    "candidate_profile_outcome" => candidate_check.outcome))
+    end
 
     isomorphisms = _based_ring_isomorphisms(candidate, reference)
     if isempty(isomorphisms)
@@ -237,18 +414,25 @@ function compare(candidate_path, reference_path, profile)
                 "based_ring_isomorphism_count" => length(isomorphisms)))
     end
 
-    reference_check = _profile_check(reference_path, profile)
-    reference_check.outcome == "PROVED" ||
-        return _profile_failure(
-            profile, candidate_check, reference_check)
+    if proved_parent_pair === nothing
+        reference_check = _profile_check(
+            reference, profile, reference_ring_execution.object)
+        reference_check.outcome == "PROVED" ||
+            return _profile_failure(
+                profile, candidate_check, reference_check)
+    end
 
     labels = candidate.labels
     unit = candidate.unit
     Nd = candidate.fusion
-    labels_c, unit_c, Nd_c, F_c, R_c = Verify.load_spec(candidate_path)
+    candidate.loaded === nothing &&
+        error("proved scalar candidate has no loaded exact presentation")
+    reference.loaded === nothing &&
+        error("proved scalar reference has no loaded exact presentation")
+    labels_c, unit_c, Nd_c, F_c, R_c = candidate.loaded.data
     labels_c == labels && unit_c == unit && Nd_c == Nd ||
         error("candidate scalar loader changed the exact based-ring data")
-    _labels_r, _unit_r, _Nd_r, F_r, R_r = Verify.load_spec(reference_path)
+    _labels_r, _unit_r, _Nd_r, F_r, R_r = reference.loaded.data
     fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(
         labels, unit, Nd)
     fkeys_reference, rkeys_reference =
@@ -330,15 +514,28 @@ function compare(candidate_path, reference_path, profile)
 end
 
 function main()
-    length(ARGS) == 5 || error(
+    length(ARGS) in (5, 6) || error(
         "usage: candidate_equivalence_driver.jl " *
-        "CANDIDATE REFERENCE PROFILE RUNTIME_ATTESTATION OUTPUT")
-    candidate_path, reference_path, profile, runtime_path, output_path = ARGS
+        "CANDIDATE REFERENCE PROFILE RUNTIME_ATTESTATION OUTPUT " *
+        "[PROVED_PARENT_PAIR]")
+    candidate_path, reference_path, profile, runtime_path, output_path =
+        ARGS[1:5]
+    parent_pair_path = length(ARGS) == 6 ? ARGS[6] : nothing
     result = try
         # This observation is made inside the process that executes the exact
         # comparison.  A sibling probe cannot attest this scientific process.
-        _validate_runtime_request(runtime_path)
-        compare(candidate_path, reference_path, profile)
+        _validate_runtime_request(
+            runtime_path;
+            parent_receipt_mode = parent_pair_path !== nothing)
+        parent_pair = parent_pair_path === nothing ? nothing :
+            _validate_parent_pair(
+                parent_pair_path, candidate_path, reference_path, profile)
+        compared = compare(
+            candidate_path, reference_path, profile;
+            proved_parent_pair = parent_pair)
+        parent_pair === nothing ? compared :
+            _attach_parent_pair_evidence!(
+                compared, parent_pair, read(parent_pair_path))
     catch error
         if error isa Verify.SpecificationInputError ||
            error isa Verify.Exact.ExactInputError

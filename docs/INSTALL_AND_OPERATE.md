@@ -15,7 +15,9 @@ A usable theory installation has:
 1. a Git checkout containing only portable code, contracts, and committed
    scientific records;
 2. a separate persistent data workspace;
-3. a CPython 3.12 environment matching `requirements.txt`;
+3. a CPython 3.12 environment matching `requirements.txt`, plus the separately
+   pinned untrusted-proposer packages in `requirements-sat-evidence.txt` for
+   the theory profile;
 4. the Julia version and package graph pinned by
    `prototype/jl/Manifest.toml`; and
 5. an explicit run profile that either excludes or admits external validation
@@ -61,6 +63,8 @@ Optional tools:
 
 - `lake`/`elan` for the Lean E4 lane;
 - `msolve` for an untrusted proposal-engine experiment; and
+- source-pinned CaDiCaL and Lrat-Trim for proposal-v2 based-ring LRAT
+  generation and reference replay; and
 - `gh` for GitHub publication workflow only.
 
 Use an upstream-supported installer or a native package manager. Homebrew is
@@ -102,11 +106,19 @@ equivalent operation if the checkout already exists.
 python3.12 -m venv .autotqft/venv
 .autotqft/venv/bin/python -m ensurepip --upgrade
 .autotqft/venv/bin/python -m pip install --requirement requirements.txt
+.autotqft/venv/bin/python -m pip install \
+  --requirement requirements-sat-evidence.txt
 ```
 
-`requirements.txt` pins the complete Python runtime/test distribution set.
-Changing one of those versions is an environment change that requires the
-focused tests and scientific replay appropriate to the affected dependency.
+`requirements.txt` pins the trusted core runtime/test distribution set used by
+the validator-component bindings. `requirements-sat-evidence.txt` separately
+pins PySAT and its direct compatibility dependency for the replaceable,
+untrusted certificate proposer and proposal tests. The proof replayers do not
+derive authority from those packages. Keeping this file separate prevents one
+proposer dependency from silently reminting every validator component while
+still making the theory development environment reproducible. Changing a pin
+in either file requires the focused tests and scientific replay appropriate to
+the affected dependency.
 
 ### 2. Create the persistent core configuration
 
@@ -154,7 +166,54 @@ resolver accepts an image only when both the production Manifest hash and a
 runtime fingerprint match the current depot, Julia executable/version,
 operating system, and architecture. No sysimage is required for correctness.
 
-### 4. Install repository hooks
+### 4. Optionally install the LRAT evidence tools
+
+The proposal-v2 scalable based-ring evidence route uses a replaceable,
+untrusted native LRAT producer and a third-party reference checker. Install the
+audited defaults into ignored machine-local storage with:
+
+```bash
+"$AUTOTQFT_PYTHON" scripts/install_sat_evidence_tools.py --jobs 1
+```
+
+The installer clones and verifies the exact source commits declared in
+`prototype/toolchains/sat_evidence_toolchain_v1.json`, builds outside committed
+content, and writes a machine-local receipt with relative executable paths and
+binary digests. It refuses a mismatched existing target rather than replacing
+it. `--jobs` controls native compilation only; it is not a scientific runtime
+or search limit.
+
+Copy the two printed exports into the ignored `.autotqft/env.local`, or
+uncomment the corresponding default-layout lines in
+`.autotqft/env.local.example`. In a multi-worktree setup, use an explicit
+stable machine-local `--target` and point every worktree's persistent
+environment to that installation. No committed path depends on a particular
+checkout location.
+
+The product interface invokes CaDiCaL only through its public
+DIMACS-file-to-LRAT-file CLI. Do not substitute the private PySAT proof
+attachment path: incremental clause loading does not establish the original
+DIMACS clause-ID reservation required by the audited LRAT route. The producer,
+source pin, executable digest, internal solver check, return code, and
+Lrat-Trim reference replay are not proof authority. Python and Julia must each
+reconstruct and replay the complete logical proof. Missing tools leave this
+proposal lane unavailable and never create a mathematical rejection.
+
+These native tools are optional for the core runtime.  The pre-push suite
+always exercises the proof parsers, exact reconstruction, and adversarial
+controls; when both tools are configured it additionally generates a native
+proposal-v2 bundle and runs all three replay routes.  An `UNAVAILABLE` native
+subroute is therefore not a failed core gate, but a green gate carrying that
+message also does not qualify or replace native LRAT evidence.  Any milestone
+that claims the native three-route qualification must configure the pinned
+defaults and record their actual successful replay.  This workflow boundary
+does not turn tool availability into scientific evidence or a category
+verdict.
+
+<!-- scientific-ref: CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1 -->
+<!-- scientific-ref: Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21 -->
+
+### 5. Install repository hooks
 
 ```bash
 ./scripts/install_githooks.sh
@@ -163,7 +222,7 @@ operating system, and architecture. No sysimage is required for correctness.
 The native hooks apply the same commit/push gates regardless of editor or
 agent vendor. They are repository workflow safeguards, not scientific proof.
 
-### 5. Check the installation
+### 6. Check the installation
 
 ```bash
 . .autotqft/env.local
@@ -385,9 +444,16 @@ freshly verify the portable release with:
 Promotion grants family coverage only for levels 1--4 under the named global
 form and chirality. Level 4 is neither a capability boundary nor a permanent
 scientific boundary. A higher-level or broader-family release requires a new
-versioned manifest selected by the frozen union or a discovery claim; before a
-high-level A1 expansion, the factorial generic based-ring canonicalizer must be
-replaced losslessly.
+versioned manifest selected by the frozen union or a discovery claim. The
+proposal-only shared-circuit SAT canonicalizer now replaces factorial candidate
+construction without changing the exact identity, but high-level product
+expansion remains gated by ADR 0035.  The selected level-30 claims now have
+durable fresh Python/Julia plus reference replay, and the complete affected
+regressions passed.  The separate human-reviewed production-integration
+policy, qualified implementation, and immutable release remain. The
+exhaustive canonicalizer remains the current product entrypoint until those
+gates close. No rank/level or resource threshold substitutes for missing
+evidence.
 
 The current release was produced from clean snapshot `613ebcf` and freshly
 replayed once more before promotion. Its family replay records
@@ -740,15 +806,19 @@ thresholds to make an environment or campaign pass.
 
 1. Copy or clone the Git repository normally.
 2. Copy the external data workspace and source snapshots byte-for-byte.
-3. Recreate the Python environment from `requirements.txt`; do not copy a
-   virtual environment.
-4. Copy the two environment examples to their ignored local names and adapt
+3. Recreate the Python environment from `requirements.txt` and
+   `requirements-sat-evidence.txt`; do not copy a virtual environment.
+4. If proposal-v2 LRAT generation/reference replay is needed, rebuild its
+   machine-local native tools with the source-pinned installer rather than
+   copying binaries from the old machine. Preserve scientific evidence blobs
+   byte-for-byte in the external workspace.
+5. Copy the two environment examples to their ignored local names and adapt
    only machine-local paths.
-5. Re-instantiate and precompile the pinned Julia project in the new depot.
+6. Re-instantiate and precompile the pinned Julia project in the new depot.
    Treat copied Julia compiled caches and sysimages as disposable; the runtime
    fingerprint will reject an incompatible image until it is rebuilt.
-6. Run `core`, `theory`, and `production`.
-7. If external validation is needed, source the validation file and run
+7. Run `core`, `theory`, and `production`.
+8. If external validation is needed, source the validation file and run
    `external`.
 
 For source migration, the authoritative detailed procedure is

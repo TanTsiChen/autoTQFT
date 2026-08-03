@@ -273,15 +273,22 @@ function replay_artifact(artifact)
                 "canonical A1 twist reconstructed from R is inconsistent")
         end
 
-        pentagon = Verify.verify_fusion_category(path)
-        hexagon = Verify.verify_braided(path)
-        modular = Verify.verify_modular(path)
+        closed = Verify.verify_closed_scalar_object(path)
+        pentagon = closed.fusion
+        hexagon = closed.braided
+        modular = closed.classification
         _require(
             pentagon[1] == :PROVED,
             "general verifier did not prove the A1 pentagon: $(pentagon)")
         _require(
+            hexagon !== nothing,
+            "general verifier did not execute the A1 braided rung")
+        _require(
             hexagon[1] == :PROVED,
             "general verifier did not prove both A1 hexagons: $(hexagon)")
+        _require(
+            modular !== nothing,
+            "general verifier did not execute the A1 classification rung")
         _require(
             modular[1] == :MTC_pseudounitary,
             "general verifier did not recover the expected A1 modular class: $(modular[1])")

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-exact-presentation-pair@v1-candidate",
+  "title": "Frozen proved-parent presentation pair without an equivalence verdict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "pair_id", "body"
+  ],
+  "properties": {
+    "schema": {"const": "scientific-exact-presentation-pair@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "pair_id": {
+      "type": "string",
+      "pattern": "^exact-presentation-pair-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "frozen_parent_family", "categorical_profile",
+        "member_proposition_profile", "members", "pair_semantics",
+        "scientific_verdict", "solution_family_exhaustion_authority",
+        "exact_equivalence_authority", "global_quotient_authority",
+        "category_identity_authority", "admission_authority",
+        "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer"
+        },
+        "frozen_parent_family": {"$ref": "#/$defs/artifactReference"},
+        "categorical_profile": {
+          "enum": ["fusion_category", "braided_fusion_category"]
+        },
+        "member_proposition_profile": {"$ref": "#/$defs/profile"},
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/member"}
+        },
+        "pair_semantics": {
+          "const": "one_unordered_pair_from_one_supplied_frozen_parent_family"
+        },
+        "scientific_verdict": {"const": "NONE"},
+        "solution_family_exhaustion_authority": {"const": false},
+        "exact_equivalence_authority": {"const": false},
+        "global_quotient_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "receiptId": {
+      "type": "string",
+      "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "parent_receipt", "parent_receipt_id"],
+      "properties": {
+        "subject": {"$ref": "#/$defs/artifactReference"},
+        "parent_receipt": {"$ref": "#/$defs/artifactReference"},
+        "parent_receipt_id": {"$ref": "#/$defs/receiptId"}
+      }
+    }
+  }
+}

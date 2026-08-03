@@ -1,0 +1,392 @@
+"""Adversarial and cross-language tests for proposal-v2 LRAT evidence."""
+
+import copy
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+
+import jsonschema
+
+import based_ring_canonical_lrat as LRAT
+import based_ring_canonical_sat as SAT
+import based_ring_canonicalization_integration as INTEGRATION
+import canonical_identity as CI
+import kb_identity_v2 as K2
+import symmetry_a1_s0 as A1
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class _ContradictoryUnitChallenge:
+    num_vars = 1
+
+    @staticmethod
+    def clauses():
+        yield (1,)
+        yield (-1,)
+
+
+def _expect_rejected(proof):
+    try:
+        LRAT.check_lrat_rup(_ContradictoryUnitChallenge(), proof)
+    except (TypeError, ValueError):
+        return
+    raise AssertionError("malformed LRAT proof was accepted")
+
+
+def _a1_input(level):
+    labels = [str(index) for index in range(level + 1)]
+    rows = [
+        [str(left), str(right), str(target), value]
+        for left, right, target, value in A1._fusion_rows(level)
+    ]
+    return labels, "0", rows
+
+
+def _z3_tensor():
+    return [
+        ["1", "1", "1", 1],
+        ["1", "a", "a", 1],
+        ["1", "b", "b", 1],
+        ["a", "1", "a", 1],
+        ["b", "1", "b", 1],
+        ["a", "a", "b", 1],
+        ["a", "b", "1", 1],
+        ["b", "a", "1", 1],
+        ["b", "b", "a", 1],
+    ]
+
+
+def _invoke_julia(arguments):
+    julia = os.environ.get("JULIA_BIN", "").strip()
+    project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise AssertionError(
+            "JULIA_BIN and JULIA_VERIFY_PROJECT are required for independent "
+            "proposal-v2 replay")
+    return subprocess.run(
+        [julia, "--project=" + project, *arguments],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def _run_julia(arguments):
+    completed = _invoke_julia(arguments)
+    if completed.returncode != 0:
+        raise AssertionError(
+            "independent Julia LRAT replay failed:\n" +
+            completed.stdout + completed.stderr)
+    return completed
+
+
+def _write_certificate(path, document):
+    with open(path, "wb") as handle:
+        handle.write(CI.canonical_bytes(document))
+
+
+def _build_and_replay_bundle(
+        labels, unit, rows, directory, *, cadical, reference, schema):
+    certificate, generation = LRAT.build_certificate_bundle(
+        labels, unit, rows, directory, cadical_bin=cadical)
+    assert all(
+        not report["solver_return_is_authority"]
+        for report in generation.values())
+    assert LRAT.validate_certificate_bundle(
+        certificate, directory) == certificate
+    assert certificate["canonical_payload"] == K2.canonical_based_ring(
+        labels, unit, rows)
+    jsonschema.validate(certificate, schema)
+
+    certificate_path = os.path.join(directory, "certificate.json")
+    _write_certificate(certificate_path, certificate)
+    julia_replay = _run_julia([
+        os.path.join(HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
+        certificate_path,
+        directory,
+    ])
+    report = json.loads(julia_replay.stdout)
+    source = certificate["source_presentation"]
+    problem = SAT.prepare_problem(
+        source["labels"], source["unit"], source["N"])
+    positions = {
+        label: index for index, label in enumerate(problem.labels)}
+    minimizers = tuple(
+        tuple(positions[label] for label in mapping)
+        for mapping in certificate[
+            "complete_minimizer_target_to_source_labels"])
+    normalized_context = (
+        INTEGRATION.normalized_equivalence_context_fields(
+            problem, certificate["canonical_payload"], minimizers))
+    assert report == {
+        "schema": "based-ring-canonicalization-certificate-replay@proposal-v2",
+        "certificate_replayed": True,
+        "canonical_payload_sha256": certificate[
+            "canonical_payload_sha256"],
+        "lex_minimality_lrat_replayed": True,
+        "minimizer_completeness_lrat_replayed": True,
+        "automorphism_order": certificate[
+            "canonical_payload"]["automorphism_order"],
+        "legacy_primary_selector": normalized_context["selector"],
+        "legacy_primary_target_to_source_labels": normalized_context[
+            "canonical_to_source_labels"],
+        "automorphism_representation": normalized_context[
+            "automorphism_representation"],
+        "canonical_label_image_permutations": normalized_context[
+            "canonical_label_image_permutations"],
+        "assurance_level_3_route_still_requires_reference_replay": True,
+    }
+
+    for stem in ("lex-minimality", "minimizer-completeness"):
+        checked = subprocess.run(
+            [reference, stem + ".cnf", stem + ".lrat"],
+            cwd=directory,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if checked.returncode not in (0, 20) or "VERIFIED" not in (
+                checked.stdout + checked.stderr):
+            raise AssertionError(
+                "source-pinned LRAT reference replay failed:\n" +
+                checked.stdout + checked.stderr)
+    return certificate, certificate_path, generation
+
+
+def main():
+    valid = b"3 0 1 2 0\n"
+    replay = LRAT.check_lrat_rup(_ContradictoryUnitChallenge(), valid)
+    assert replay.sha256 == (
+        "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc")
+    assert replay.line_count == replay.addition_count == 1
+    assert replay.final_clause_id == 3
+    for malformed in (
+            b"",
+            b"3 0 1 2 0",
+            b"3 0 1 2 0\r\n",
+            b"3 0 1 2 \xff 0\n",
+            b"3 0 -1 0\n",
+            b"2 0 1 2 0\n",
+            b"3 1 -1 0 1 2 0\n",
+            b"3 1 1 0 1 2 0\n",
+            b"3 0 1 0\n",
+            b"3 0 1 2 0\n3 d 1 0\n",
+            b"2 d 9 0\n3 0 1 2 0\n",
+            b"2 d 1 1 0\n3 0 2 0\n",
+            b"2 d 1 0\n3 0 1 2 0\n",
+            b"3 0 1 2 0\n4 0 3 0\n",
+            b"3 0 1 1 2 0\n",
+            b"03 0 1 2 0\n"):
+        _expect_rejected(malformed)
+
+    # Duplicate input literals do not change the original clause ID universe.
+    class DuplicateInput:
+        num_vars = 1
+
+        @staticmethod
+        def clauses():
+            yield (1, 1)
+            yield (-1,)
+
+    assert LRAT.check_lrat_rup(DuplicateInput(), valid).final_clause_id == 3
+
+    class TautologicalInput:
+        num_vars = 1
+
+        @staticmethod
+        def clauses():
+            yield (1, -1)
+            yield (1,)
+            yield (-1,)
+
+    try:
+        LRAT.check_lrat_rup(
+            TautologicalInput(), b"4 0 1 2 3 0\n")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tautological original antecedent was accepted")
+
+    completed = _run_julia([
+        os.path.join(HERE, "jl", "based_ring_canonical_lrat_test.jl")
+    ])
+    assert "independent Julia tests: PASS" in completed.stdout
+
+    with open(
+            os.path.join(
+                HERE, "schemas",
+                "based_ring_canonicalization_certificate_v2_proposal.schema.json"),
+            encoding="utf-8") as handle:
+        schema = json.load(handle)
+    jsonschema.Draft202012Validator.check_schema(schema)
+
+    with open(
+            os.path.join(
+                HERE, "toolchains", "sat_evidence_toolchain_v1.json"),
+            encoding="utf-8") as handle:
+        toolchain = json.load(handle)
+    tools = {tool["id"]: tool for tool in toolchain["tools"]}
+    assert tools["cadical-lrat-producer"]["source_commit"] == (
+        "146207318796f094dcded87349a64f0c6927309e")
+    assert tools["lrat-trim-reference-checker"]["source_commit"] == (
+        "80f22c57fb2d74cb72210f5b334a1ffe2160a628")
+    assert all(not value for value in toolchain["claim_boundaries"].values())
+
+    cadical = os.environ.get(
+        "AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN", "").strip()
+    reference = os.environ.get(
+        "AUTOTQFT_LRAT_REFERENCE_CHECKER_BIN", "").strip()
+    if not cadical or not reference:
+        print(
+            "based-ring LRAT native integration: UNAVAILABLE "
+            "(proposal tools are not configured; no scientific verdict)")
+        print("based-ring canonical LRAT proposal tests: PASS")
+        return
+
+    labels, unit, rows = _a1_input(2)
+    with tempfile.TemporaryDirectory() as temporary:
+        certificate, certificate_path, _generation = _build_and_replay_bundle(
+            labels, unit, rows, temporary,
+            cadical=cadical, reference=reference, schema=schema)
+
+        def expect_bundle_rejected(document):
+            try:
+                LRAT.validate_certificate_bundle(document, temporary)
+            except ValueError:
+                return
+            raise AssertionError("mutated proposal-v2 bundle was accepted")
+
+        mutated = copy.deepcopy(certificate)
+        mutated["claim_boundaries"]["product_authority"] = True
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["admission_requirement"]["minimum_assurance_level"] = 2
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["canonical_payload"]["automorphism_order"] += 1
+        mutated["canonical_payload_sha256"] = hashlib.sha256(
+            CI.canonical_bytes(mutated["canonical_payload"])).hexdigest()
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["source_presentation_sha256"] = "0" * 64
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        for row in mutated["source_presentation"]["N"]:
+            if row[:3] == ["1", "1", "2"]:
+                row[3] += 1
+                break
+        else:
+            raise AssertionError("A1 mutation target is absent")
+        mutated["source_presentation_sha256"] = hashlib.sha256(
+            CI.canonical_bytes(mutated["source_presentation"])).hexdigest()
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["primary_target_to_source_labels"] = list(reversed(
+            mutated["primary_target_to_source_labels"]))
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["complete_minimizer_target_to_source_labels"] = []
+        mutated["canonical_payload"]["automorphism_order"] = 0
+        mutated["canonical_payload_sha256"] = hashlib.sha256(
+            CI.canonical_bytes(mutated["canonical_payload"])).hexdigest()
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["statements"][
+            "strictly_smaller_relabeling_does_not_exist"]["proof"][
+                "sha256"] = "0" * 64
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["claim_boundaries"]["product_authority"] = True
+        _write_certificate(certificate_path, mutated)
+        rejected = _invoke_julia([
+            os.path.join(
+                HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
+            certificate_path,
+            temporary,
+        ])
+        assert rejected.returncode != 0
+        _write_certificate(certificate_path, certificate)
+
+        cnf_path = os.path.join(temporary, "lex-minimality.cnf")
+        with open(cnf_path, "rb") as handle:
+            original_cnf = handle.read()
+        with open(cnf_path, "wb") as handle:
+            handle.write(original_cnf + b"1 0\n")
+        expect_bundle_rejected(certificate)
+        rejected = _invoke_julia([
+            os.path.join(
+                HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
+            certificate_path,
+            temporary,
+        ])
+        assert rejected.returncode != 0
+        with open(cnf_path, "wb") as handle:
+            handle.write(original_cnf)
+
+        proof_path = os.path.join(temporary, "lex-minimality.lrat")
+        with open(proof_path, "rb") as handle:
+            original_proof = handle.read()
+        with open(proof_path, "wb") as handle:
+            handle.write(original_proof + b"1 d 1 0\n")
+        expect_bundle_rejected(certificate)
+        with open(proof_path, "wb") as handle:
+            handle.write(original_proof)
+
+        # The same v2 bundle must still validate after the negative controls;
+        # the producer and reference tool identities never enter its logic.
+        assert LRAT.validate_certificate_bundle(
+            certificate, temporary) == certificate
+
+    # Exercise proposal-v2 itself, not only its proposal-v1 oracle, on the
+    # generality boundaries that can otherwise be hidden by A1: rank one,
+    # a genuine dual pair with the source unit reordered, noncommutative
+    # multiplication, and coefficients beyond native integer widths.
+    with open(
+            os.path.join(HERE, "fixtures", "vec_s3.json"),
+            encoding="utf-8") as handle:
+        vec_s3 = json.load(handle)
+    controls = [
+        ("rank-one", ["vacuum"], "vacuum", [
+            ["vacuum", "vacuum", "vacuum", 1],
+        ]),
+        ("dual-pair-reordered-unit", ["a", "1", "b"], "1", _z3_tensor()),
+        ("noncommutative", vec_s3["basis_labels"], vec_s3["unit_label"], [
+            [row["a"], row["b"], row["c"], row["n"]]
+            for row in vec_s3["fusion_coefficients"]
+        ]),
+        ("arbitrary-large-coefficient", ["x", "1"], "1", [
+            ["1", "1", "1", 1],
+            ["1", "x", "x", 1],
+            ["x", "1", "x", 1],
+            ["x", "x", "1", 1],
+            ["x", "x", "x", 2 ** 100],
+        ]),
+    ]
+    for _name, control_labels, control_unit, control_rows in controls:
+        with tempfile.TemporaryDirectory() as temporary:
+            _certificate, _certificate_path, generation = (
+                _build_and_replay_bundle(
+                    control_labels, control_unit, control_rows, temporary,
+                    cadical=cadical, reference=reference, schema=schema))
+            if _name == "rank-one":
+                assert any(
+                    report["original_empty_clause_completion"]
+                    for report in generation.values())
+
+    print("based-ring canonical LRAT proposal tests: PASS")
+
+
+if __name__ == "__main__":
+    main()

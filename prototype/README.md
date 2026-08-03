@@ -121,7 +121,7 @@ profile predicates, the topological data and the record model — are what matte
   development-candidate mode is non-launchable. Production waves are
   no-ingest and use an isolated staging KB; product minting remains behind a
   future whole-set barrier and dedicated single writer.
-- `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`.
+- `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`. New NOCAT attempts also compile the candidate ADR 0039 find-one and empty-domain requests into an append-only `solver_contract_attempts/attempt-NNNNNN/` archive. These sidecars carry no verdict, identity, admission, writer, or product authority.
 - `rank_one_braided_replay_test.py` — environment-dependent strict N-only
   producer-to-independent-replayer regression. It locks the certified
   non-atlas F-quotient membership seam as well as the joint F/R quotient, and
@@ -159,7 +159,14 @@ profile predicates, the topological data and the record model — are what matte
   six bound invalidations before the single writer released `autotqft-rules@0.2` and upgraded
   all 18 active KB entries. Its frozen N-only workers stop with the non-ingestible
   `COUNTEREXAMPLE` status as soon as one emitted F-table receives an exact `PROVED` verdict;
-  this refutes NOCAT without pretending to enumerate all F-symbols or solve any hexagons.
+  this refutes NOCAT without pretending to enumerate all F-symbols or solve any hexagons. New
+  candidate-adapter runs archive the entire complete batch returned by the solver before that
+  first check and invoke the separate empty-domain request only if no verified witness was found.
+  The empty-domain sidecar retains a C4 proof only as an untrusted certificate candidate; the
+  existing independent C4 replay remains the sole `EMPTY` authority. `Vec(Z_2)` locks lossless
+  early-return accounting, and `R4_010` reproduces the released proof grade and witness hashes.
+  The current vector-returning solver API still needs a streaming/materialization callback before
+  D5 can be guaranteed across a process death inside the returned-batch archive transaction.
   The older e52 snapshot still contains `R6_026` as an active
   target and is therefore audit-only, never harvestable.
   `c4_nocat_v1.json` remains immutable audit history for the stopped first wave.
@@ -284,6 +291,20 @@ profile predicates, the topological data and the record model — are what matte
   exist. Cross-language replay, item-accounted legacy disposition, `F/R` and
   refinement slices, runtime attestation, human release, migration, admission,
   and product writing remain open.
+  `identity_domain_registry_artifact_v8.py`,
+  `atlas_subject_artifact_registry_v12.py`,
+  `atlas_subject_artifact_effective_v12.py`, and
+  `atlas_validator_component_registry_v12.py` implement the ADR 0037
+  release-candidate support boundary. They keep N-validity-v2,
+  canonicalization, the unchanged based-ring subject, and the stronger
+  pullback/full-`Aut(N)` context separate; bind a closed multi-blob evidence
+  package and scoped components; and compile the exact root-plus-v2--v12
+  artifact vocabulary once while rechecking every source digest. The compiled
+  vocabulary has eight artifact profiles and explicit legacy dispositions.
+  It has no claim, admission, writer, migration, or product authority. The
+  legacy claim runtime remains bound to the root registry, so a generic
+  successor runtime adapter requires a separate human architecture decision;
+  these records must not be inserted under legacy identities.
   `identity_domain_registry_artifact_v3.py` through
   `identity_domain_registry_artifact_v4.py`,
   `atlas_subject_artifact_registry_v3.py` through
@@ -503,8 +524,306 @@ profile predicates, the topological data and the record model — are what matte
   `F/R`, categorical refinements, and realization are explicitly absent, so
   its honest `EXACT_N_ST_PRESENT` adapter fails the product-origin authority
   gate. The level set is not permanent. The generic exact based-ring
-  relabeling minimum is factorial for all-self-dual `A1` and must be replaced
-  by a lossless scalable canonicalization before high-level expansion.
+  relabeling minimum was constructed factorially for all-self-dual `A1`. The
+  proposal-only `based_ring_canonical_sat.py` path now reproduces its unchanged
+  payload and complete automorphism order with source-bound CNF and two exact
+  UNSAT certificates. Its immutable v1 DRUP route and retained direct encoding
+  remain differential oracles. The accepted immutable v2 path in
+  `based_ring_canonical_lrat.py` binds standard ASCII LRAT RUP-only proofs;
+  `jl/src/BasedRingCanonicalLRAT.jl` independently parses and replays their
+  ordered antecedents after the existing Julia implementation reconstructs the
+  full payload and CNFs. Both versions use an exact three-stage shared tensor
+  circuit with `O(B r^3)` auxiliary variables and `O(B r^4)` clauses for
+  coefficient bit width `B`, without any scientific cutoff. Adversarial
+  controls and the independent Julia reconstruction in
+  `jl/src/BasedRingCanonicalSAT.jl`
+  reproduce both the direct and compact propositions. The v2 contract requires
+  assurance level 3: Python and Julia full replay plus the source-pinned
+  Lrat-Trim development reference. The default CaDiCaL producer and Lrat-Trim
+  checker are installed machine-locally by
+  `../scripts/install_sat_evidence_tools.py`. The replaceable Python proposer
+  dependencies are pinned separately in `../requirements-sat-evidence.txt` so
+  they do not silently alter the trusted core validator-component bindings;
+  neither dependency set, native tool, source pin, nor solver return has
+  authority. Both persisted level-30 v2 claims have now passed initial and
+  post-`fsync` fresh Python/Julia plus reference replay, and the complete
+  affected regressions passed. The human integration decision is now recorded
+  by ADR 0036. Its proposal-only successor in
+  `based_ring_canonicalization_integration.py` separates exact N validity,
+  unchanged canonical-identity admission, and the stronger legacy-pullback plus
+  complete-`Aut(N)` context. An N-only subject consumes the first two records;
+  F/R equivalence additionally consumes the third. Required-route,
+  route-agnostic, and differential requests preserve the actual method and
+  every failed attempt without a rank or resource threshold. Independent
+  `jl/src/BasedRingCanonicalIntegration.jl` reconstruction covers the legacy
+  selector and full automorphism action. The separate proposal-only
+  `jl/src/BasedRingCanonicalSpineAdapter.jl` reproduces the current exhaustive
+  F and joint F/R orbit identities without changing `jl/src/Spine.jl`. All
+  successor records remain proposal-only. A fresh persisted-package rank-31
+  replay has now passed in solver-disabled Python and independent Julia; both
+  paths agree on the unchanged payload, legacy pullback, and complete
+  order-two `Aut(N)` action. The package locator, released component bindings,
+  typed failure boundary, guarded admission writer, component-bound replay,
+  migration, and immutable rule release are still required before any product
+  entrypoint changes or distinct `F/R` categories can be merged.
+- `identity_domain_registry_artifact_v9.py` +
+  `identity_domain_registry_artifact_v10.py` +
+  `atlas_runtime_contract_v1.py` + `atlas_record_engine.py` +
+  `atlas_support_record_v1.py` + `atlas_successor_admission_v1.py` — the first
+  two ADR 0038 successor-runtime milestones. Identity v9 adds exactly the
+  RuntimeContract, typed subject-resolution support, and typed
+  additional-artifact relation support; v10 adds exactly assurance-bundle,
+  generic record-admission receipt, and dependency-closed admission-manifest
+  identities. Runtime candidate 2 supersedes the earlier support-only
+  candidate and binds the exact Atlas vocabulary, effective root-to-v12
+  subject/artifact contract, seven v12 component scopes, both support and
+  assurance/admission schema/validator blobs, and the legacy claim contract
+  only as a byte-exact differential target. It forbids ambient registry
+  mutation, automatic successor fallback, legacy reinterpretation, scientific
+  resource thresholds, and support/admission writer authority. The based-ring
+  subject record retains complete logical N, N-validity-v2, canonical
+  proposition, closed package, composite E3, component closure, and the
+  unchanged subject without consuming the stronger context. A separate
+  relation record binds that context to the subject and only the declared
+  complete F or joint F/R quotient scope. The version-neutral engine now owns
+  exact record maps, dependency closure, acyclicity, canonical graph
+  accounting, and descendant projection; the legacy claim-state adapter
+  reproduces its frozen dependency-edge bytes and full existing tests. The
+  successor assurance freshly replays the exact E3 and complete support,
+  receipts bind that assurance without becoming product rows, and a manifest
+  requires the complete subject-to-relation dependency closure. One native
+  Fibonacci vertical passes Python, Julia, and reference replay plus
+  adversarial evidence/component/runtime/scope/dependency/authority and typed
+  non-verdict controls. Exact E3 reuse is transaction-local and occurs only
+  under identical runtime, package, E3, component, and route bindings. These
+  remain release candidates. Successor N/F/R claims plus baseline state and
+  common assembly are now implemented without event, writer, or product
+  authority. The separate frozen legacy MC-4 differential now reproduces the
+  complete claim-state, conflict, assembly, release-scope, and no-write writer
+  proposal bytes exactly. The exact transaction-session RuntimeContract
+  remint, real A1 session differential, single guarded writer, remaining frozen
+  large differentials, migration, immutable release, and product activation
+  remain open.
+- `solver_verifier_contract.py` +
+  `schemas/scientific_solver_request_v1_candidate.schema.json` +
+  `schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json` +
+  `schemas/scientific_verification_receipt_v1_candidate.schema.json` — the
+  ADR 0039 proposal-only execution boundary. Four explicit solver query kinds
+  distinguish one witness, partial completion, declared finite exhaustion,
+  and proposed empty-locus proof. A solver bundle retains every already
+  materialized complete presentation through distinct artifacts and exact
+  origin accounting, even after an operational stop, but grants no verdict,
+  category identity, admission, writer, or product authority. A verification
+  receipt binds one closed proposition or one explicit set/equivalence
+  certificate to a monotone cheap-exact plan, complete trace, runtime, route,
+  implementation, and component closure. Reuse requires the complete binding;
+  a hash-address hit still requires exact artifact-byte comparison, and
+  repeated execution of one implementation cannot become independent
+  evidence. Public receipt construction is split into closed-object,
+  fresh-independent, assurance, set, equivalence, and state entrypoints; an
+  exact global quotient must contain both C7 relation replay and C8 set
+  closure. Assurance and state receipts cannot rerun category algebra.
+  `jl/src/Verify.jl::verify_closed_scalar_object` is the first matching local
+  executor: one exact scalar document is parsed once, fusion and applicable
+  braided predicates run once, and classification consumes the proved lower
+  rung. Scope-selected process-local proof states let F consumers stop after
+  fusion and R/refinement/ordinary-spine consumers stop after braiding; only
+  classification consumers run the classifier. F, R, and context-bound
+  identity kernels parse their presentation once, and the context-bound path
+  performs local proof before C7 equivalence-context reconstruction. The exact
+  pair-equivalence kernel also parses each scalar endpoint once and reuses C1
+  and fusion only for the identical in-memory object. These proof states have
+  no serializer or independent-evidence authority. Standalone rung entrypoints
+  remain independent differential oracles, and the matrix braided wrapper
+  likewise reuses one parsed document and one pentagon result.
+  `solver_verifier_object_executor.py` now emits a typed primary receipt for
+  one complete scalar or genuine-multiplicity `spec@v3`; exact Z3 braided and
+  `Rep(A4)` multiplicity-two fusion controls pass.  A separately resolved
+  `scientific-frozen-parent-family@v1-candidate` binds supplied subject and
+  positive receipt bytes without claiming a solution domain.  From it,
+  `solver_verifier_equivalence_executor.py` selects one canonical pair and
+  runs the C7 exact scalar relabel/gauge kernel without replaying the two
+  parent object propositions.  The C7 receipt still has no global quotient,
+  category identity, admission, writer, or product authority.
+  `solver_verifier_solution_domain.py` separately binds the exact enumeration
+  request and request-domain bytes, lossless bundle, every terminal object
+  receipt, proved-positive family, and untrusted coverage candidate without
+  declaring that family exhaustive.  The first profile-specific consumer,
+  `solver_verifier_scalar_fusion_coverage.py`, freshly replays rank-one,
+  witnessed main-slice-plus-empty-strata, or full-ideal child-atlas coverage.
+  It consumes parent validity, requires every counted scalar-F point to be
+  positively verified, and emits only a C0/C8 declared-family receipt.  Real
+  rank-one, Fibonacci main-slice, and `Vec(Z_2)` full-atlas controls pass.  No
+  equivalence, global quotient, identity, admission, writer, or product work
+  is performed by this C8 endpoint.
+  `solver_verifier_scalar_fusion_quotient.py` then optionally consumes the
+  positive C8 receipt and replays the exact support-restricted
+  character-lattice gauge classes, exhaustive `Aut(N)` actions, every
+  class-action membership, and the resulting whole-family orbit partition.
+  Its C0/C7/C8 receipt consumes all object and coverage parents without
+  rerunning them, and it never replaces the retained presentations with one
+  row.  Rank-one and `Vec(Z_2)` positive controls plus a false-membership
+  rejection pass.  Category identity, admission, writer, product authority,
+  parent admission, and independent/release replay remain separate open work.
+  `solver_verifier_braided_child_executor.py` consumes one positive exact F
+  parent and checks only the bound R child; it never repeats the parent's
+  pentagon. A dependent child is typed by its positive fusion receipt and exact
+  parent relation, not by a storage-profile whitelist; C0 requires parent bytes
+  with no supplied R and exact child-to-parent N/F equality. The generic primary
+  verifier likewise does not mistake a source/domain artifact profile for a
+  proposition type: a content-bound complete artifact may request only its
+  lower fusion proposition, preserving an established parent when an optional
+  stronger child fails. Common proposal outputs still use distinct NF and NFR
+  identities, including when rank-one coordinate bytes agree.
+  `solver_verifier_scalar_braiding_coverage.py` separately proves a
+  requested nonempty R family or exact empty R locus, and
+  `solver_verifier_scalar_braiding_quotient.py` replays the one global joint
+  F/R quotient over all positive pairs.  The receipt-only
+  `solver_verifier_braiding_domain_accounting.py` then requires exactly one
+  positive-or-empty terminal per supplied F parent and the joint quotient
+  whenever any positive pair exists.  Rank-one, noncommutative `Vec(S_3)`, and
+  complete `Vec(Z_2)` controls pass without minting identity or product rows.
+  These stronger C8/C7 claims run only when requested; one-object discovery
+  validity does not schedule them implicitly.
+  `solver_verifier_proposal_adapters.py` and
+  `jl/scientific_scalar_category_proposal_driver.jl` give the ordinary scalar
+  N-to-F/proved-F-to-R routes and the A1 family-parameter constructor one
+  lossless request/bundle interface.  Every normal-return proposal, origin,
+  exact input, and producer output is content-bound before checking.  The
+  solver ordinal is retained only as an origin: equal coordinates coalesce
+  within one profile, while NF and NFR artifact identities remain typed even
+  when rank-one coordinate bytes agree.  `verify_one_proposal` lets an
+  orchestrating agent choose one archived proposal at a time but dispatches it
+  only to the route-authorized primary F, dependent R-child, or complete A1
+  verifier.  It returns a separate receipt and leaves the immutable bundle at
+  `NOT_YET_VERIFIED`; it never schedules C7/C8.  The
+  adapters grant no verdict, completeness, equivalence, identity, admission,
+  writer, or product authority.  The rank-one category differential retains
+  the standalone braided verdict while the parent-plus-child plan uses one C4
+  predicate rather than two; the A1 level-1 proposal retains the exact primary
+  constructor output and passes the same ordinary closed-object verifier.
+  Candidate first-positive and NOCAT adapters now compile explicit requests
+  and archive every complete member of a normally returned solver batch before
+  verifier inspection; arbitrary-interruption streaming and general legacy
+  activation remain open. These adapters release no rule or data.
+- `closed_artifact_closure.py` +
+  `schemas/closed_artifact_profile_registry_v1_candidate.schema.json` +
+  `schemas/closed_artifact_closure_manifest_v1_candidate.schema.json` — the
+  ADR 0040 `CR-1` proposal-only compact-reference boundary. A nonserializable
+  compiled profile capability binds canonical descriptors to process-local
+  validators without release authority. The manifest retains a nonempty root
+  set, one exact assignment per artifact identity, and every typed dependency
+  occurrence; its resolver requires the exact registry and all artifact bytes,
+  rejects missing, extra, duplicate, cyclic, mistyped, noncanonical, and
+  unreachable inputs, and retains both unequal byte sequences on an
+  equal-address collision while publishing no root. Exact-JSON and opaque
+  non-JSON controls pass through distinct registered profiles. Each artifact
+  is validated once per resolver, a fresh resolver repeats the checks rather
+  than consuming a prior cache, and a 2,000-node dependency chain is checked
+  iteratively. This candidate invokes no category algebra and has no verdict,
+  equivalence, admission, writer, database, independent-evidence, or product
+  authority. `solver_verifier_cr1_adapter.py` now closes the already computed
+  scalar-category proposal batches plus F-parent/R-child receipts through
+  this boundary. It binds every proposal to its exact origin and producer row,
+  rejects exchanged origin ownership, and checks the typed outer profile of
+  every root reference. With every solver and one-object verifier entrypoint
+  replaced by a fatal control during closure, the two receipt byte strings
+  remain unchanged and the chain retains exactly one C4 parent predicate. The
+  explicitly A1-scoped adapter closes the existing symmetry proposal and
+  direct braided receipt; its constructor and verifier entrypoints are fatal
+  during closure and the receipt bytes remain unchanged. Both routes now use
+  one input-independent fixed candidate registry. Its reviewed scientific and
+  route universe has 23 explicit artifact schemas, media interpretations, and
+  role/target sets. Runtime-bound integration adds exactly five interface
+  profiles—the CR-1 RuntimeContract, two typed runtime-bound roots, receipt
+  state, and receipt assembly. The complete-envelope differential adds two
+  transport-only identity-node/root profiles, so the compiled registry has 30
+  profiles. Neither the five interface profiles nor the two transport profiles
+  widen category or symmetry-family coverage. Input
+  artifacts cannot expand the universe, and an unknown profile yields a typed
+  unsupported non-verdict rather than a scientific rejection. The
+  implementation profiles bind their complete outer bodies, expected logical
+  component sets, source media profiles, and content-bound component
+  identities. Compiled profile maps/descriptors and resolved reference/byte
+  tables are mechanically immutable as well as noncopyable and
+  nonserializable. The atomic adapter path reuses its already validated
+  builder index instead of immediately validating the same immutable bytes a
+  second time; its manifest is unchanged, while every later fresh resolver
+  still repeats the complete validation. The real scalar-plus-A1 vertical
+  passes under these stricter callbacks with unchanged receipts.
+  `atlas_validator_component_registry_v14.py`,
+  `atlas_validator_component_effective_v14.py`, and
+  `atlas_runtime_contract_v2.py` now bind that compiler, the fixed registry
+  identity, the effective component, and every selected implementation/schema
+  byte through one candidate RuntimeContract; callers cannot inject callbacks.
+  `solver_verifier_cr1_runtime_adapter.py` builds a single exact closure rooted
+  at receipt assembly. Its state consumes only unchanged receipts and typed
+  parent edges, and fatal controls prove that state/assembly invoke neither
+  category algebra nor a writer. These artifacts still grant no scientific,
+  admission, release, database, or product authority. Other category and
+  symmetry profiles remain named capability extensions rather than implicit
+  coverage. `solver_verifier_cr1_fresh_replay.py` now sends both closures as
+  one canonical exact-byte batch to a new interpreter without files or an
+  operational timeout. The child recompiles the fixed registry, resolves every
+  byte and edge with category-algebra entrypoints made fatal, and returns exact
+  assembly/state/root/receipt snapshots that match the parent byte-for-byte.
+  Its receipt explicitly says that a fresh process is not an independent
+  implementation or independent evidence. This same-implementation replay
+  therefore did not satisfy the separate distinct-implementation obligation.
+  `closed_artifact_archive.py` now persists a freshly resolved closure with
+  every exact object written and fsynced before the manifest root is linked.
+  It replays the complete closure from physical object bytes before root
+  publication; exact retries are idempotent, while equal-address unequal-byte
+  collisions and corruption beneath an already published root retain the
+  conflicting evidence in quarantine and never repair or select one side.
+  Controls cover interruption after the first object, before the root link,
+  and after the root link but before the root-directory fsync.
+  `solver_verifier_cr1_archive.py` removes caller registry choice, requires the
+  effective-v14 RuntimeContract/component binding, and reloads the scalar and
+  A1 receipt closures byte-for-byte with category algebra fatal. This is
+  physical archive authority only: it grants no scientific, admission,
+  product-writer, product, or release authority.
+  `complete_envelope_cr1_bridge.py` now compactly represents every distinct
+  valid old identity while preserving every logical occurrence and exact
+  expanded byte. `complete_envelope_a1_oracle_capture.py` observes the
+  unchanged final old assembly only after the frozen oracle returns normally,
+  adds no timeout or inner-loop I/O, and publishes one coarse exact capture.
+  `complete_envelope_a1_fresh_replay.py` mechanically spawns a new interpreter;
+  a same-process caller cannot claim a fresh replay. The scientific crosswalk
+  compares the complete A1 level-1 N tensor and exact F=-1/R=+i logical
+  identities under only the declared `0/g0`, `1/g1` bijection. The current
+  proposer/verifier/Runtime/fresh-replay/archive composition passes and the
+  final result denies total semantic equivalence, census completeness, and
+  independent evidence. The actual frozen-oracle capture and combined
+  differential subsequently passed under the final Runtime binding: the
+  unique 6,942,387,135-byte old assembly was compared completely, the current
+  93-artifact archive replayed, and the scoped A1 N/F/R and local-coherence
+  crosswalk agreed. A standalone Julia implementation subsequently resolved
+  all 121 old-archive artifacts and 586 dependency occurrences and compared
+  the complete old stream exactly under a content-bound receipt. This is
+  independent evidence only for the old CR-1 closure/round-trip scope. The
+  remaining 22 profiles, independent current-A1 and ordinary-scalar replay,
+  released component/runtime and environment authority, and human immutable
+  activation remain open for the scalar/A1 component. The guarded-writer
+  boundary review is complete: a CR-1 archive is not an admitted current view.
+  Successor receipt-to-record admission, event/current-view semantics,
+  category-canon identity, common assembly, and the single product writer
+  remain separate Stage-I integration gates.
+- `atlas_validation_session.py` — a nonserializable, candidate-only
+  transaction boundary over admission-v3, baseline state, and common assembly.
+  One session binds one exact operational execution and one private replay
+  transaction. Complete manifest identities are collision-compared, cached
+  evidence-package members are reread byte-exactly, malformed local state or
+  assembly fails before dependency replay, and each deterministic state or
+  assembly is built once per exact parent binding. State/assembly invoke no
+  F/R, pentagon, hexagon, ideal, or equivalence procedure. Independent and
+  release replay require new sessions; the standalone public entrypoints stay
+  fresh-transaction differential oracles. `atlas_claim_bundle.py` now mints
+  and validates its root identity through the byte-equivalent streaming path,
+  with the full physical/logical codec regression unchanged. The frozen legacy
+  state/assembly/no-write path is also byte-identical. RuntimeContract remint
+  is complete; the actual captured old/new A1 N/F/R differential remains
+  mandatory before this candidate checkpoint is complete.
 - `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
   `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +

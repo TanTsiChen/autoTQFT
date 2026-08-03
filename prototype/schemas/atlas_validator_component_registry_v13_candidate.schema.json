@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-validator-component-successor-registry@v13-candidate",
+  "title": "ADR 0038 context-bound scalar F/R component overlay",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority", "suite",
+    "product_authority", "scope_completion", "base_registry",
+    "required_roles", "partially_implemented_roles",
+    "supplemental_components", "open_roles", "dependency_blobs",
+    "registry_schema", "release_blockers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-validator-component-successor-registry@v13-candidate"},
+    "registry_version": {
+      "const": "autotqft-atlas-validator-components@candidate-13-context-bound-fr-subject"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {"const": "component_resolution_only_no_verdict_no_writer"},
+    "suite": {"const": "scientific-claim-validation-suite@v1"},
+    "product_authority": {"const": false},
+    "scope_completion": {"type": "string", "minLength": 1},
+    "base_registry": {"$ref": "#/$defs/baseRegistry"},
+    "required_roles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/role"}
+    },
+    "partially_implemented_roles": {
+      "const": ["subject_and_parent_validator"]
+    },
+    "supplemental_components": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"$ref": "#/$defs/component"}
+    },
+    "open_roles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/role"}
+    },
+    "dependency_blobs": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/blob"}
+    },
+    "registry_schema": {"$ref": "#/$defs/blob"},
+    "release_blockers": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\)(?!.*\u0000).+$"
+    },
+    "blob": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "baseRegistry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "atlas-validator-component-successor-registry@v12-candidate"},
+        "registry_version": {
+          "const": "autotqft-atlas-validator-components@candidate-12-based-ring-canonical-evidence"
+        },
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "role", "component_profile", "entrypoint", "semantic_contract",
+        "call_signature", "supported_scopes", "unsupported_scope_semantics",
+        "dependency_paths", "dependency_sha256", "implementation_status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"const": "subject_and_parent_validator"},
+        "component_profile": {"type": "string", "minLength": 1},
+        "entrypoint": {
+          "type": "object",
+          "required": ["module", "callable"],
+          "additionalProperties": false,
+          "properties": {
+            "module": {"const": "atlas_fr_context_subject"},
+            "callable": {"const": "resolve_subject"}
+          }
+        },
+        "semantic_contract": {"type": "string", "minLength": 1},
+        "call_signature": {"type": "string", "minLength": 1},
+        "supported_scopes": {
+          "const": [
+            "braided_fusion_category_scalar_with_based_ring_context",
+            "fusion_category_scalar_with_based_ring_context"
+          ]
+        },
+        "unsupported_scope_semantics": {"const": "fail_closed"},
+        "dependency_paths": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/path"}
+        },
+        "dependency_sha256": {"$ref": "#/$defs/sha256"},
+        "implementation_status": {
+          "const": "context_bound_scalar_fr_subject_candidate_not_released"
+        }
+      }
+    }
+  }
+}

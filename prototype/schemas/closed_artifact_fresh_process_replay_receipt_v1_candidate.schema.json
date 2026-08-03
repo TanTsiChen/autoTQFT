@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "closed-artifact-fresh-process-replay-receipt@v1-candidate",
+  "title": "CR-1 fresh-process exact-byte replay receipt",
+  "type": "object",
+  "required": ["schema", "replay_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "closed-artifact-fresh-process-replay-receipt@v1-candidate"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^closed-artifact-fresh-process-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "request_id", "authority", "process_model", "cases",
+        "category_algebra_evaluations", "fresh_process",
+        "independent_implementation", "independent_evidence",
+        "scientific_authority", "admission_authority",
+        "writer_authority", "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-fresh-process-request-sha256-[0-9a-f]{64}$"
+        },
+        "authority": {
+          "const": "fresh_process_resolution_only_no_independent_evidence"
+        },
+        "process_model": {
+          "const": "new_interpreter_no_parent_capability_or_cache"
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/case"}
+        },
+        "category_algebra_evaluations": {"const": 0},
+        "fresh_process": {"const": true},
+        "independent_implementation": {"const": false},
+        "independent_evidence": {"const": false},
+        "scientific_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": [
+        "case_id", "route", "manifest_id", "root_ids",
+        "artifact_count", "snapshots", "receipts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "route": {
+          "enum": ["scalar_category", "a1_symmetry"]
+        },
+        "manifest_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "root_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "artifact_count": {"type": "integer", "minimum": 1},
+        "snapshots": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/snapshot"}
+        },
+        "receipts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/snapshot"}
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["role", "reference", "raw_base64"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "reference": {"$ref": "#/$defs/reference"},
+        "raw_base64": {"type": "string"}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

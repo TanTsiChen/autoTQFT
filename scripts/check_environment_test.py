@@ -10,6 +10,17 @@ import check_environment as envcheck
 pins = envcheck.parse_requirements()
 assert envcheck.DIRECT_PYTHON_DEPS.issubset(pins)
 assert all(pins.values())
+sat_pins = envcheck.parse_requirements(
+    envcheck.SAT_EVIDENCE_REQUIREMENTS,
+    required=envcheck.SAT_EVIDENCE_PYTHON_DEPS,
+)
+assert envcheck.SAT_EVIDENCE_PYTHON_DEPS.issubset(sat_pins)
+assert set(pins).isdisjoint(sat_pins)
+sat_python = envcheck.Report(io.StringIO())
+envcheck._check_sat_evidence_python(sat_python)
+assert sat_python.ok
+assert any(name == "SAT evidence Python pins"
+           for _status, name, _detail in sat_python.records)
 
 with tempfile.TemporaryDirectory() as temporary:
     repo = os.path.join(temporary, "repo")
@@ -59,6 +70,18 @@ assert not poisoned.ok
 detail = next(detail for status, name, detail in poisoned.records
               if status == "FAIL" and name == "production source firewall")
 assert all(name in detail for name in envcheck.EXTERNAL_SOURCE_VARS)
+
+optional = envcheck.Report(io.StringIO())
+envcheck._check_optional_sat_evidence(optional, {})
+assert optional.ok
+assert any(name == "LRAT evidence tools" for _status, name, _detail
+           in optional.records)
+
+partial = envcheck.Report(io.StringIO())
+envcheck._check_optional_sat_evidence(
+    partial, {"AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN": "/missing/cadical"})
+assert partial.ok
+assert any(status == "WARN" for status, _name, _detail in partial.records)
 
 print(
     "check_environment_test: exact pins, external storage, and source-firewall "

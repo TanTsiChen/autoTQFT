@@ -9,6 +9,7 @@ import JSON
 export verify_based_ring, verify_fusion_category, verify_braided,
        verify_braided_v2,
        verify_modular, verify_modular_children,
+       verify_closed_scalar_object,
        verify_pivotal_refinement,
        verify_pivotal_refinement_v2, pivotal_character_system,
        pivotal_character_system_v2, verify_balanced_refinement,
@@ -683,10 +684,7 @@ function _scalar_metadata_gate(envelope)
     nothing
 end
 
-function verify_fusion_category_v2(path)
-    loaded, input_error =
-        _safe_load(_load_matrix_spec_envelope, path)
-    input_error === nothing || return input_error
+function _verify_fusion_category_v2_loaded(loaded)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -802,12 +800,41 @@ function verify_fusion_category_v2(path)
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
-function _verify_fusion_category_loaded(loaded)
+function verify_fusion_category_v2(path)
+    loaded, input_error =
+        _safe_load(_load_matrix_spec_envelope, path)
+    input_error === nothing || return input_error
+    _verify_fusion_category_v2_loaded(loaded)
+end
+
+"""Process-local binding of one loaded scalar envelope to a proved based ring."""
+struct _VerifiedScalarBasedRingEnvelope{T}
+    loaded::T
+end
+
+function _certify_scalar_based_ring_loaded(loaded)
+    labels, unit, Nd, _, _ = loaded.data
+    verdict = verify_based_ring(labels, unit, Nd)
+    object = verdict[1] == :PROVED ?
+        _VerifiedScalarBasedRingEnvelope(loaded) : nothing
+    (verdict = verdict, object = object)
+end
+
+function _verify_fusion_category_loaded(
+        loaded,
+        based_ring::Union{Nothing,_VerifiedScalarBasedRingEnvelope} = nothing)
     metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, _ = loaded.data
-    br = verify_based_ring(labels, unit, Nd)           # the ladder: rung 0 before the pentagon rung
-    br[1] == :PROVED || return br
+    if based_ring === nothing
+        certified = _certify_scalar_based_ring_loaded(loaded)
+        certified.object === nothing && return certified.verdict
+    else
+        based_ring.loaded === loaded ||
+            error(
+                "based-ring proof state belongs to another loaded " *
+                "scalar presentation")
+    end
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
@@ -883,16 +910,31 @@ struct _VerifiedScalarFusionParent{T}
     loaded::T
 end
 
+"""Process-local proof state for one exact scalar braided presentation.
+
+Only the exact fusion-plus-hexagon ladder below can construct this value.  It
+has no serializer and no persisted-receipt authority; it exists solely so a
+same-process deterministic consumer can use the exact table that was just
+checked without parsing or checking the presentation again.
+"""
+struct _VerifiedScalarBraidedObject{T}
+    loaded::T
+end
+
+function _certify_scalar_fusion_loaded(loaded)
+    verdict = _verify_fusion_category_loaded(loaded)
+    parent = verdict[1] == :PROVED ?
+        _VerifiedScalarFusionParent(loaded) : nothing
+    (verdict = verdict, parent = parent)
+end
+
 function _prepare_scalar_fusion_parent(path)
     loaded, input_error =
         _safe_load(_load_scalar_spec_envelope, path)
     if input_error !== nothing
         return (verdict = input_error, parent = nothing)
     end
-    verdict = _verify_fusion_category_loaded(loaded)
-    parent = verdict[1] == :PROVED ?
-        _VerifiedScalarFusionParent(loaded) : nothing
-    (verdict = verdict, parent = parent)
+    _certify_scalar_fusion_loaded(loaded)
 end
 
 verify_fusion_category(path) =
@@ -952,12 +994,41 @@ function _verify_braided_loaded(loaded)
     _verify_braided_after_fusion_loaded(loaded)
 end
 
-function verify_braided(path)
+function _certify_scalar_braided_loaded(loaded)
+    fusion = _certify_scalar_fusion_loaded(loaded)
+    if fusion.parent === nothing
+        return (
+            fusion = fusion.verdict,
+            braided = nothing,
+            verdict = fusion.verdict,
+            object = nothing)
+    end
+    braided = _verify_braided_after_fusion_loaded(
+        fusion.parent.loaded)
+    object = braided[1] == :PROVED ?
+        _VerifiedScalarBraidedObject(fusion.parent.loaded) : nothing
+    (
+        fusion = fusion.verdict,
+        braided = braided,
+        verdict = braided,
+        object = object)
+end
+
+function _prepare_scalar_braided_object(path)
     loaded, input_error =
         _safe_load(_load_scalar_spec_envelope, path)
-    input_error === nothing || return input_error
-    _verify_braided_loaded(loaded)
+    if input_error !== nothing
+        return (
+            fusion = input_error,
+            braided = nothing,
+            verdict = input_error,
+            object = nothing)
+    end
+    _certify_scalar_braided_loaded(loaded)
 end
+
+verify_braided(path) =
+    _prepare_scalar_braided_object(path).verdict
 
 """Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
 
@@ -977,13 +1048,7 @@ Consequently a vertex-basis change gives
 The two block equations below reduce entry-for-entry to `verify_braided` when
 every fusion multiplicity is one.
 """
-function verify_braided_v2(path)
-    pentagon = verify_fusion_category_v2(path)
-    pentagon[1] == :PROVED || return pentagon
-
-    loaded, input_error =
-        _safe_load(_load_matrix_spec_envelope, path)
-    input_error === nothing || return input_error
+function _verify_braided_after_fusion_v2_loaded(loaded)
     labels, unit, Nd, FM, RM = loaded.data
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Z = QQb(0)
@@ -1179,6 +1244,15 @@ function verify_braided_v2(path)
     (
         :PROVED,
         "both matrix hexagon equations hold on $checked path-space blocks")
+end
+
+function verify_braided_v2(path)
+    loaded, input_error =
+        _safe_load(_load_matrix_spec_envelope, path)
+    input_error === nothing || return input_error
+    pentagon = _verify_fusion_category_v2_loaded(loaded)
+    pentagon[1] == :PROVED || return pentagon
+    _verify_braided_after_fusion_v2_loaded(loaded)
 end
 
 # ---- Exact pivotal/spherical refinement predicates (proposal implementation).
@@ -3274,6 +3348,66 @@ function _classify_modular_after_lower_loaded(loaded)
                 "central_charge_mod_8_exact" =>
                     _rational_string(central_charge_mod_8))))
 end
+
+"""Verify one exact scalar presentation through its applicable object rungs.
+
+The specification is parsed once.  The based-ring, rigidity, invertibility,
+and pentagon predicates run once; if the presentation supplies a braiding (or
+is rank one, where the trivial braiding is forced), both hexagons run once;
+classification then consumes that already verified lower rung.  ``nothing``
+means that a higher rung was not executed after an earlier failure or because
+no braiding was supplied.  It is never a scientific verdict.
+
+This entry point certifies only the supplied closed presentation.  It performs
+no solution-family exhaustion, equivalence quotient, or category-census
+claim.  The standalone public rung functions remain independent differential
+and fresh-replay oracles.
+"""
+function _verify_closed_scalar_loaded(loaded)
+    fusion = _verify_fusion_category_loaded(loaded)
+    fusion[1] == :PROVED || return (
+        scope = "single_exact_scalar_presentation",
+        fusion = fusion,
+        braided = nothing,
+        classification = nothing)
+
+    labels, unit, _, _, Rtab = loaded.data
+    has_nonunit = any(label != unit for label in labels)
+    braided_applicable = !(isempty(Rtab) && has_nonunit)
+    braided = braided_applicable ?
+        _verify_braided_after_fusion_loaded(loaded) : nothing
+    braided !== nothing && braided[1] != :PROVED && return (
+        scope = "single_exact_scalar_presentation",
+        fusion = fusion,
+        braided = braided,
+        classification = nothing)
+
+    (
+        scope = "single_exact_scalar_presentation",
+        fusion = fusion,
+        braided = braided,
+        classification = _classify_modular_after_lower_loaded(loaded))
+end
+
+function _prepare_closed_scalar_object(path)
+    loaded, input_error =
+        _safe_load(_load_scalar_spec_envelope, path)
+    if input_error !== nothing
+        return (
+            verification = (
+                scope = "single_exact_scalar_presentation",
+                fusion = input_error,
+                braided = nothing,
+                classification = nothing),
+            loaded = nothing)
+    end
+    (
+        verification = _verify_closed_scalar_loaded(loaded),
+        loaded = loaded)
+end
+
+verify_closed_scalar_object(path) =
+    _prepare_closed_scalar_object(path).verification
 
 function _verify_modular_loaded(loaded)
     labels, unit, _, _, Rtab = loaded.data

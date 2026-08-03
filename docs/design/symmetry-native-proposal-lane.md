@@ -202,14 +202,151 @@ by the product-origin boundary. The implementation is in
 `prototype/campaigns/symmetry_a1_s0_pilot_v1.json`, and the independent replay
 is `prototype/jl/symmetry_a1_s0_replay.jl`.
 
-One scaling obligation is already visible. The shared proposal based-ring
-identity currently minimizes over every unit- and duality-compatible
-relabeling. That exact generic algorithm is tractable for the small pilot but
-grows factorially for an all-self-dual `A1` label set. Before using S0 as a
-high-level producer, replace that implementation with a lossless canonical
+One scaling obligation was already visible in the current product entrypoint.
+It minimizes over every unit- and duality-compatible relabeling by exhaustive
+enumeration. That exact generic implementation is tractable for the small
+pilot but grows factorially for an all-self-dual `A1` label set. Before using
+S0 as a high-level product producer, release and integrate a lossless canonical
 labeling algorithm or certificate that reproduces the same canonical tensor.
 Do not hide the problem behind a permanent level cutoff or a
-presentation-dependent identity.
+presentation-dependent identity. The proposal below closes the candidate and
+certificate representation locally; it does not self-authorize product use.
+
+A proposal-only proof-carrying vertical slice now preserves that exact
+`unit-duality-layout-lexmin@v1` meaning while replacing factorial construction
+by SAT search. It uses Boolean variables for the complete unit- and
+duality-compatible bijection, constructs the lexicographic minimum without a
+rank or level cutoff, and returns an explicit target-to-source relabeling. Two
+separate UNSAT propositions protect the result:
+
+1. a complete CNF asserts that a strictly smaller tensor presentation exists;
+   its admitted exact UNSAT refutation proves minimality; and
+2. every relabeling attaining the minimum is listed and checked, then a second
+   CNF blocks the complete list. Its admitted exact UNSAT refutation proves
+   that no minimizer was omitted. After one isomorphism is fixed, composition
+   gives a bijection between these minimizers and the canonical ring
+   automorphisms, so the list cardinality is the existing exact
+   `automorphism_order`.
+
+The first direct SAT encoding remains an exhaustive oracle, but comparing each
+canonical tensor cell against every locally compatible source triple can grow
+as the sixth power of rank. The certificate path now uses a second, lossless
+shared circuit. With `B` equal to the exact bit width of the largest fusion
+coefficient, three one-hot multiplexer stages construct
+`N[pi(a),pi(b),pi(c)]` once for every non-unit cell. Numeric lexicographic
+comparison is then the ordinary most-significant-bit-first comparison of these
+fixed-width exact nonnegative integers. The circuit has `O(B r^3)` auxiliary
+variables and `O(B r^4)` clauses; it introduces no coefficient, rank, level,
+time, memory, or search truncation. The direct and shared-circuit encodings
+produce the same minimum, complete minimizer set, automorphism order, and full
+canonical payload on every differential control. The direct encoding is
+retained as an independent finite-domain oracle rather than deleted.
+
+<!-- scientific-ref: Wetzler_Heule_Hunt_DRAT_trim@doi_10.1007_978-3-319-09284-3_31 -->
+<!-- scientific-ref: CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1 -->
+<!-- scientific-ref: Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21 -->
+
+`python-sat` remains an untrusted proposer: neither the solver name nor its
+`SAT`/`UNSAT` return is a verdict. Python checks every positive relabeling
+directly. Immutable proposal-v1 retains simple and watched RUP-only DRUP replay
+as differential evidence. The accepted [ADR 0035](../decisions/0035-lrat-evidence-for-scalable-based-ring-canonicalization.md)
+adds, rather than reinterprets v1, an immutable proposal-v2 route using
+standard newline-terminated ASCII LRAT with positive ordered RUP antecedents.
+Negative RAT antecedents are rejected. Deterministic gzip is allowed only as a
+storage wrapper: all digests and proof semantics bind the uncompressed logical
+ASCII stream.
+
+The default untrusted v2 producer is source-pinned CaDiCaL invoked through the
+public file CLI on the exact DIMACS artifact. This boundary is material. A
+private PySAT attachment experiment loaded clauses incrementally without
+reserving the complete original clause-ID range and emitted a trace rejected
+by an external LRAT checker; that path is therefore forbidden for product
+evidence. Other producers remain replaceable when their final logical proof
+passes the same replay contract. CaDiCaL's source tag, executable digest,
+internal proof check, and UNSAT return are provenance or defense-in-depth, not
+authority.
+
+For the rank-one strict-minimum challenge, the input CNF itself contains an
+original empty clause and CaDiCaL can emit an empty file. That file has no
+evidence meaning. The untrusted adapter deterministically replaces it with a
+single LRAT empty-clause addition citing the exact original empty-clause ID;
+the normal independent replay paths then prove the line. The admitted replay
+also rejects already satisfied antecedents instead of treating them as
+ordered-chain no-ops.
+
+Python and Julia independently reconstruct the full source-bound payload,
+mapping set, exact clause order, and both v2 proofs, using separate LRAT
+parsers and ordered-RUP implementations. Source-pinned Lrat-Trim supplies a
+third development reference replay but has no sole authority. The v2 profile
+requires assurance level 3. The complete released 115-ring
+multiplicity-free rank-1--7 window, reversed source label orders, all released
+A1 levels 1--4, a nontrivial dual-pair control, rank one, a noncommutative
+Vec(S3) control, and arbitrary-large-integer multiplicity remain mandatory
+differentials against the exhaustive/direct/DRUP oracles.
+
+The first native scale control reconstructed and replayed the A1 level-14 lex
+proof as 147,099,436 logical bytes, 302,667 physical LRAT records, 225,929
+additions, and final empty-clause ID 406,310. Its complete-minimizer proof has
+37,666 logical bytes, 852 records, and final empty-clause ID 171,523. Python,
+Julia, and source-pinned Lrat-Trim reconstruct and replay the same complete
+two-claim level-14 bundle. These measurements show feasibility and format
+compatibility; they are not a scientific rank, time, memory, proof-size, or
+acceptance threshold.
+
+The frozen `sources/kac_query_manifest_v2.json` A1 manifest selects level 30
+(category rank 31) as a real scaling endpoint rather than an invented
+benchmark. At that
+endpoint the compact proposer constructs a directly checked candidate and
+enumerates two candidate-realizing minimizers. Python and Julia independently
+reconstruct byte-identical 3,573,805-clause lex and 3,482,075-clause
+minimizer-completeness CNFs. Both logical LRAT claims are now durably
+persisted.  The 17,118,333,268-byte minimality proof and 215,823-byte
+minimizer-completeness proof passed initial and post-`fsync` fresh Python and
+Julia reconstruction/replay plus source-pinned Lrat-Trim replay.  The fresh
+Python process had no native-tool access and installed an import hook that
+would reject PySAT.  This closes the selected high-rank encoding and E3
+evidence differential, not product integration or a generic high-rank
+theorem. The earlier DRUP route independently replayed the candidate's
+two-minimizer completeness claim but did not replay the large minimality
+trace; it remains an oracle, not a v2 substitute.
+
+Both proposal versions have portable fail-closed envelopes. They bind the
+complete source presentation, unchanged canonical payload, one primary
+relabeling, complete minimizer list, exact separately stored DIMACS/proof
+content, and `shared-relabeling-bit-circuit@proposal-v1`, preventing a verifier
+from silently reconstructing another proposition. V1 binds DRUP under
+`prototype/schemas/based_ring_canonicalization_certificate_v1_proposal.schema.json`.
+V2 binds logical LRAT under
+`prototype/schemas/based_ring_canonicalization_certificate_v2_proposal.schema.json`;
+its Python implementation is `prototype/based_ring_canonical_lrat.py` and its
+independent replayer is
+`prototype/jl/based_ring_canonical_lrat_replay.jl`. Source, candidate,
+relabeling, assurance, authority, CNF, proof, digest, clause-ID, deletion,
+antecedent, or blob-binding mutations fail closed.
+
+This is still not the production replacement. The current spine identity
+entrypoints use the exhaustive canonicalizer and every proposal certificate
+states `product_authority=false`. The checker/evidence choice is closed by
+ADR 0035, and the selected level-30 three-route replay is complete. The
+human-reviewed integration boundary is now fixed by
+[ADR 0036](../decisions/0036-claim-calibrated-based-ring-canonicalization-integration.md):
+N validity, unchanged canonical identity, and the stronger pullback/full
+`Aut(N)` equivalence context are separate authority records; exact methods sit
+behind route-specific, route-agnostic, or differential requests; and untrusted
+search proposals cannot drop or merge candidates. Its implementation remains
+proposal-only and a later immutable rule release is required before activation.
+An eventual Lean bridge remains the
+highest assurance lane but is not a Stage-I first-production prerequisite once
+strict level 3 closes. Based-ring equality merges only the based-ring layer;
+it never merges distinct `F/R` categories or refinement children.
+
+The compact CNF removes the direct sixth-power construction but does not make
+generic canonical labeling or proof replay asymptotically trivial. Missing
+tools, generation or checker failure, interruption, or resource exhaustion
+remains `UNRESOLVED`/`RESOURCE_LIMIT`; it never authorizes a presentation key,
+a smaller relabeling domain, an unproved automorphism count, or any negative
+scientific claim. There is no rank or level threshold in the admitted
+proposition.
 
 ### S1 — complete `F/R` construction
 
@@ -262,12 +399,27 @@ implementation does not import the primary constructor, reconstructs
 q-integers through the quotient formula, rebuilds every `q`-`6j`, compares
 every exact `N/F/R` value and key universe, checks the twist/monodromy
 relations, and then invokes the general fusion, braided, and modular
-classifiers. All four listed members pass the exact pentagon, both exact
+classifiers through one loaded closed-object ladder.  This retains each rung's
+separate result while evaluating the pentagon and hexagons only once per member
+inside that independent implementation; a fresh independent process still
+reconstructs the whole ladder. All four listed members pass the exact pentagon, both exact
 hexagons, rigidity/invertibility checks, and the `MTC_pseudounitary`
 classification cross-check. Their `(N,F,R)` nonzero-row/key counts are
 respectively `(4,1,1)`, `(10,14,5)`, `(20,71,13)`, and `(35,238,26)`. This does
 not claim a separately reconstructed compatible-unitary structure or a
 microscopic realization.
+
+The candidate high-throughput execution boundary now wraps one exact A1 level
+parameter in the same solver request and lossless proposal bundle used by the
+ordinary scalar category-coordinate lane.  It retains the exact parameter,
+formula ruleset, complete primary output, N/F/R proposal, and content-addressed
+origin, but assigns none of them a category-validity verdict.  The complete
+proposal then enters the ordinary closed-object verifier.  This common shape
+does not replace the independently reconstructed family replay above, weaken
+its release gate, or turn a single requested level into a family-exhaustion
+claim.  Conversely, the ordinary lane first proposes all F presentations in
+one normal-return batch and later proposes all R children over a proved F
+parent; it does not inherit A1 formula authority or symmetry-family coverage.
 
 The manifest declares no unlisted level, other global form, other root datum,
 or category-rank census. A level-5 primary-construction regression exercises
@@ -313,11 +465,47 @@ complete exact N/F/R cross-path. It does not prove compatible unitarity,
 novelty, a microscopic realization, an unlisted family member, or a global
 category census.
 
-Before high-level A1 expansion, the factorial generic
-based-ring relabeling minimum must be replaced by a lossless scalable identity
-procedure. Broader root data and construction operations are separate
-versioned family claims, not consequences of this manifest and not automatic
-Stage-I blockers.
+The proposal implementation has now replaced factorial candidate construction
+with the lossless shared-circuit SAT route while preserving the old exhaustive
+implementation as an oracle. Before high-level A1 product expansion, the
+selected level-30 LRAT and independent-replay gates are now closed; ADR 0035
+also passed the complete affected regressions.  The successor's fresh rank-31
+persisted-package integration replay now additionally reconstructs matching
+Python/Julia canonical identity, legacy pullback, and complete `Aut(N)` context.
+ADR 0037 accepts the `SYM-CAN-R1` release architecture at release-candidate
+scope. The closed package, typed E3 replay, separated identity profiles, and
+scoped component overlay are implemented, and a v12 subject/artifact successor
+plus exact root-to-v12 effective-contract compiler now preserve the separated
+N-validity/canonicalization/context boundary. The post-implementation audit
+found that the legacy claim runtime is bound to the root registry and cannot
+legally consume those successors. ADR 0038 now accepts one explicit
+RuntimeContract with byte-exact legacy and disjoint successor adapters. Its
+first release-candidate slice added the successor identity overlay, bound the
+exact runtime closure, and validated separate subject-resolution and scoped
+additional-artifact relation records with complete E3 support. The second
+candidate milestone extracts one version-neutral dependency/admission graph
+engine, retains the legacy claim-state dependency bytes under differential
+tests, and adds content-bound assurance, candidate receipts, and a
+dependency-closed manifest for those two support families. A native Fibonacci
+subject-plus-context vertical freshly passes Python, Julia, and reference E3
+replay, including typed operational non-verdicts and adversarial closure
+controls. Candidate admission is not released admission and grants no writer
+authority. The successor predicate-claim, common baseline state/assembly, the
+complete legacy state/assembly differential, and one full A1 N/F/R successor
+vertical are implemented. The later CR-1 actual-old/current differential also
+replayed the unique 6,942,387,135-byte old assembly and agreed on the exact A1
+level-1 N/F/R plus local-coherence proposition under the final Runtime
+binding. A standalone Julia implementation has since independently resolved
+the old 121-artifact CR-1 archive and exactly compared the complete old
+logical-root stream. This closes only the old closure/round-trip evidence
+scope; the current A1 profile closure still needs the remaining registered
+profile validators and its own independent receipt. High-level activation
+also still requires released admission/current-view and exact category
+identity, convergence on the single guarded-writer path, and a separate
+immutable rule release.
+Broader root data and construction operations are
+separate versioned family claims, not consequences of this manifest and not
+automatic Stage-I blockers.
 
 ### S2 — closure operations
 
@@ -498,5 +686,10 @@ The following must close before implementation is called production-ready:
 4. which symmetry-to-lattice templates are admitted as typed seed generators;
 5. the independent replay and eventual Lean certificate boundary for each
    construction theorem beyond the current Python/Julia A1 S0/S1 controls; and
-6. a lossless scalable based-ring canonical-labeling implementation that
-   reproduces the exact proposal identity without factorial enumeration.
+6. closure of ADR 0035's remaining activation gates after the completed
+   level-30 E3, complete affected regressions, ADR 0036 identity boundary, and
+   proposal large-witness integration replay: decide and implement the generic
+   successor claim-runtime adapter over the now-compiled ADR 0037 contract,
+   connect it to the single guarded-admission architecture, repeat the replay
+   under those frozen bytes, and conduct an immutable rule-release review
+   before changing an entrypoint.

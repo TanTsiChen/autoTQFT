@@ -26,6 +26,14 @@ const AUTHORITY =
     "exact_local_positive_solver_result_no_admission_no_writer"
 const RESULT_FILE = "first_positive_result.json"
 const POSITIVE_SPEC_FILE = "verified_positive_spec.json"
+const SOLVER_REQUEST_SCHEMA = "scientific-solver-request@v1-candidate"
+const SOLVER_BUNDLE_SCHEMA =
+    "scientific-solver-proposal-bundle@v1-candidate"
+const SOLVER_REQUEST_FILE = "scientific_solver_request.json"
+const SOLVER_BUNDLE_FILE = "scientific_solver_proposal_bundle.json"
+const SOLVER_PROPOSAL_DIRECTORY = "solver_proposals"
+const SOLVER_PROPOSAL_ARTIFACT_SCHEMA =
+    "complete-exact-scalar-presentation@v1"
 const CLAIM_LIMITS = Dict{String,Any}(
     "negative_or_nonexistence_claim" => "FORBIDDEN",
     "solution_family_exhaustion" => "NOT_CLAIMED",
@@ -41,6 +49,182 @@ const FRESH_REPLAY = Dict{String,Any}(
 
 sha256hex(raw::Vector{UInt8}) = bytes2hex(SHA.sha256(raw))
 sha256hex(path::String) = sha256hex(read(path))
+
+function execution_contract_id(schema, prefix, body)
+    raw = Vector{UInt8}(codeunits(Solve._cjson(Any[
+        "autotqft-scientific-execution-contract@v1",
+        schema,
+        body])))
+    prefix * sha256hex(raw)
+end
+
+function validate_solver_request(request)
+    request isa AbstractDict ||
+        error("scientific solver request is absent")
+    Set(keys(request)) == Set([
+        "schema", "canonicalizer", "digest_algorithm", "request_id",
+        "body"]) || error("scientific solver request fields changed")
+    request["schema"] == SOLVER_REQUEST_SCHEMA ||
+        error("unsupported scientific solver request")
+    request["canonicalizer"] == "autotqft-exact-json@v1" ||
+        error("scientific solver request canonicalizer changed")
+    request["digest_algorithm"] == "sha256" ||
+        error("scientific solver request digest changed")
+    body = request["body"]
+    request["request_id"] == execution_contract_id(
+        SOLVER_REQUEST_SCHEMA, "solver-request-sha256-", body) ||
+        error("scientific solver request identity is stale")
+    body["authority"] ==
+        "untrusted_solver_request_no_verdict_no_identity_no_admission_no_writer" ||
+        error("scientific solver request authority changed")
+    for field in (
+            "verdict_authority", "category_identity_authority",
+            "admission_authority", "writer_authority", "product_authority")
+        body[field] === false ||
+            error("scientific solver request acquired $field")
+    end
+    body["output_retention"] ==
+        "all_materialized_complete_presentations_accounted" ||
+        error("scientific solver request weakened output retention")
+    body["source_mode"] == "source_blind_discovery" ||
+        error("first-positive solver request is not source-blind")
+    request
+end
+
+function artifact_reference(artifact_id, artifact_schema, raw)
+    Dict{String,Any}(
+        "schema" => "scientific-artifact-reference@v1",
+        "artifact_id" => artifact_id,
+        "artifact_schema" => artifact_schema,
+        "media_type" => "application/json",
+        "byte_count" => length(raw),
+        "sha256" => sha256hex(raw))
+end
+
+function new_materialization_tracker(solver_request)
+    Dict{String,Any}(
+        "solver_request" => solver_request,
+        "invoked" => false,
+        "raw_engine_candidates_seen" => 0,
+        "complete_presentations_materialized" => 0,
+        "proposals" => Dict{String,Any}())
+end
+
+function proposal_bundle(tracker, execution_outcome)
+    request = tracker["solver_request"]
+    request === nothing &&
+        error("materialization tracker has no scientific solver request")
+    request_raw = Vector{UInt8}(codeunits(Solve._cjson(request)))
+    proposals = Any[]
+    for artifact_id in sort!(collect(keys(tracker["proposals"])))
+        row = tracker["proposals"][artifact_id]
+        push!(proposals, Dict{String,Any}(
+            "proposal_artifact" => row["reference"],
+            "origin_ids" => sort!(unique(String.(row["origin_ids"]))),
+            "coordinate_closure" =>
+                "solver_asserted_complete_unverified",
+            "verification_state" => "NOT_YET_VERIFIED",
+            "source_mode" => request["body"]["source_mode"]))
+    end
+    materialized = Int(
+        tracker["complete_presentations_materialized"])
+    distinct = length(proposals)
+    body = Dict{String,Any}(
+        "authority" =>
+            "untrusted_solver_proposals_no_verdict_no_identity_no_admission_no_writer",
+        "request_reference" => artifact_reference(
+            request["request_id"], request["schema"], request_raw),
+        "query_kind" => request["body"]["query_kind"],
+        "source_mode" => request["body"]["source_mode"],
+        "execution_outcome" => execution_outcome,
+        "proposals" => proposals,
+        "certificate_candidates" => Any[],
+        "resume_frontiers" => Any[],
+        "materialization_accounting" => Dict{String,Any}(
+            "raw_engine_candidates_seen" => Int(
+                tracker["raw_engine_candidates_seen"]),
+            "complete_presentations_materialized" => materialized,
+            "distinct_complete_presentations" => distinct,
+            "byte_duplicate_materializations" =>
+                materialized - distinct,
+            "emitted_distinct_proposals" => distinct,
+            "all_materialized_complete_presentations_accounted" => true,
+            # The first-positive adapter accounts every complete table
+            # returned at its boundary. It does not claim a disposition of
+            # internal CAS points that never became complete presentations.
+            "all_raw_candidate_dispositions_accounted" => false),
+        "scientific_verdict" => "NONE",
+        "search_exhaustion_authority" => false,
+        "category_identity_authority" => false,
+        "admission_authority" => false,
+        "writer_authority" => false,
+        "product_authority" => false)
+    Dict{String,Any}(
+        "schema" => SOLVER_BUNDLE_SCHEMA,
+        "canonicalizer" => "autotqft-exact-json@v1",
+        "digest_algorithm" => "sha256",
+        "bundle_id" => execution_contract_id(
+            SOLVER_BUNDLE_SCHEMA,
+            "solver-proposal-bundle-sha256-", body),
+        "body" => body)
+end
+
+function write_proposal_bundle!(tracker, outdir, execution_outcome)
+    tracker["invoked"] || return
+    document = proposal_bundle(tracker, execution_outcome)
+    path = joinpath(outdir, SOLVER_BUNDLE_FILE)
+    temporary = path * ".tmp"
+    open(temporary, "w") do io
+        write(io, Solve._cjson(document))
+    end
+    mv(temporary, path; force = true)
+end
+
+function mark_solver_invoked!(tracker, outdir)
+    tracker["solver_request"] === nothing &&
+        error("solver invocation lacks a scientific solver request")
+    tracker["invoked"] = true
+    write_proposal_bundle!(tracker, outdir, "RESOURCE_STOPPED")
+end
+
+function require_solver_query(tracker, query_kind)
+    request = tracker["solver_request"]
+    request === nothing && error("solver query is absent")
+    request["body"]["query_kind"] == query_kind ||
+        error("scientific solver query differs from the executed route")
+end
+
+function retain_materialized_batch!(tracker, outdir, rows)
+    tracker["invoked"] ||
+        error("complete proposal materialized before solver invocation")
+    proposal_directory = joinpath(outdir, SOLVER_PROPOSAL_DIRECTORY)
+    mkpath(proposal_directory)
+    for row in rows
+        origin_id = String(row.origin_id)
+        raw = read(String(row.path))
+        digest = sha256hex(raw)
+        artifact_id = "first-positive-proposal-sha256-" * digest
+        target = joinpath(proposal_directory, artifact_id * ".json")
+        if haskey(tracker["proposals"], artifact_id)
+            read(target) == raw ||
+                error("proposal digest collision has unequal exact bytes")
+            push!(tracker["proposals"][artifact_id]["origin_ids"], origin_id)
+        else
+            ispath(target) &&
+                error("untracked first-positive proposal file already exists")
+            cp(String(row.path), target; force = false)
+            tracker["proposals"][artifact_id] = Dict{String,Any}(
+                "reference" => artifact_reference(
+                    artifact_id, SOLVER_PROPOSAL_ARTIFACT_SCHEMA, raw),
+                "origin_ids" => Any[origin_id])
+        end
+    end
+    tracker["raw_engine_candidates_seen"] = Int(
+        tracker["raw_engine_candidates_seen"]) + length(rows)
+    tracker["complete_presentations_materialized"] = Int(
+        tracker["complete_presentations_materialized"]) + length(rows)
+    write_proposal_bundle!(tracker, outdir, "RESOURCE_STOPPED")
+end
 
 function result_id(body)
     raw = Vector{UInt8}(codeunits(
@@ -143,7 +327,9 @@ end
 function validate_request(specpath, requestpath)
     request = JSON.parsefile(requestpath)
     Set(keys(request)) ==
-        Set(["schema", "body_prefix", "runtime_attestation"]) ||
+        Set([
+            "schema", "body_prefix", "runtime_attestation",
+            "solver_request"]) ||
         error("first-positive request fields changed")
     request["schema"] == "first-positive-run-request@v1" ||
         error("unsupported first-positive request")
@@ -188,19 +374,25 @@ function validate_request(specpath, requestpath)
         error("first-positive presentation profile is stale")
     String(input["indexing"]) == presentation ||
         error("first-positive input binding indexing is stale")
-    prefix, document, runtime_attestation
+    solver_request = request["solver_request"]
+    solver_request === nothing || validate_solver_request(solver_request)
+    prefix, document, runtime_attestation, solver_request
 end
 
 function main(specpath, requestpath, outdir)
     mkpath(outdir)
-    prefix, document, runtime_attestation =
+    prefix, document, runtime_attestation, solver_request =
         validate_request(specpath, requestpath)
+    tracker = new_materialization_tracker(solver_request)
+    function finish(document)
+        write_proposal_bundle!(tracker, outdir, "COMPLETED")
+        emit_result(outdir, document)
+    end
     request = prefix["request"]
     presentation = String(request["presentation_profile"])
     profile = String(request["blocking_profile"])
     verifier_method(presentation, profile) === nothing &&
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "BLOCKING_PROFILE_HAS_NO_RELEASED_POSITIVE_ROUTE",
@@ -215,8 +407,7 @@ function main(specpath, requestpath, outdir)
         nothing
     end
     if direct !== nothing && direct[1] == :PROVED
-        return emit_result(
-            outdir,
+        return finish(
             positive(
                 prefix, outdir, specpath,
                 "supplied_exact_presentation", direct,
@@ -230,8 +421,7 @@ function main(specpath, requestpath, outdir)
     # enter a solver route below.
     payload_kind = String(prefix["candidate"]["payload_kind"])
     if payload_kind == "claimed_exact_presentation"
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "CLAIMED_EXACT_PRESENTATION_DID_NOT_VERIFY",
@@ -244,8 +434,7 @@ function main(specpath, requestpath, outdir)
     # A supplied exact matrix presentation can succeed above; a partial one
     # stays unresolved and gains no negative or quotient meaning.
     if presentation == "multiplicity@v2"
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "MATRIX_SOLVER_NOT_IMPLEMENTED_FOR_PARTIAL_PRESENTATION",
@@ -258,8 +447,7 @@ function main(specpath, requestpath, outdir)
         nothing
     end
     loaded === nothing &&
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "NO_EXACT_VERIFIED_POSITIVE",
@@ -272,8 +460,7 @@ function main(specpath, requestpath, outdir)
         # The failed direct check above means that exact presentation was not
         # proved.  Replacing it with another solver-produced R would change the
         # candidate proposition and is therefore forbidden.
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "SUPPLIED_EXACT_CONSTRAINTS_DID_NOT_VERIFY",
@@ -281,12 +468,15 @@ function main(specpath, requestpath, outdir)
     end
 
     function braid_candidate(ft, f_index, route, workdir)
+        mark_solver_invoked!(tracker, outdir)
         hs = try
             Solve.solve_hexagon(labels, unit, Nd, ft)
         catch
             nothing
         end
         hs isa AbstractVector || return nothing
+        candidates = String[]
+        materialized = Any[]
         for (r_index, rt) in enumerate(hs)
             candidate = joinpath(
                 workdir,
@@ -295,6 +485,15 @@ function main(specpath, requestpath, outdir)
                 labels, unit, Nd, ft, candidate;
                 rtab = rt, ring = ring,
                 cat = "$(f_index)_R$(r_index)")
+            push!(candidates, candidate)
+            push!(materialized, (
+                origin_id =
+                    "$(route)-f$(f_index)-r$(r_index)",
+                path = candidate))
+        end
+        retain_materialized_batch!(
+            tracker, outdir, materialized)
+        for candidate in candidates
             verdict = try
                 Solve.Verify.verify_braided(candidate)
             catch
@@ -313,8 +512,7 @@ function main(specpath, requestpath, outdir)
     # hexagons.  Partial or inconsistent F data are not silently discarded.
     if !isempty(supplied_f)
         profile == "braided_fusion_category" ||
-            return emit_result(
-                outdir,
+            return finish(
                 unresolved(
                     prefix, "not_attempted",
                     "PARTIAL_SCALAR_CONSTRAINT_SOLVER_NOT_IMPLEMENTED",
@@ -325,29 +523,27 @@ function main(specpath, requestpath, outdir)
             nothing
         end
         (fusion_verdict !== nothing && fusion_verdict[1] == :PROVED) ||
-            return emit_result(
-                outdir,
+            return finish(
                 unresolved(
                     prefix, "not_attempted",
                     "PARTIAL_SCALAR_CONSTRAINT_SOLVER_NOT_IMPLEMENTED",
                     runtime_attestation))
+        require_solver_query(tracker, "complete_partial_presentation")
         document = mktempdir() do workdir
             braid_candidate(
                 supplied_f, 1,
                 "scalar_hexagon_first_verified", workdir)
         end
         document === nothing &&
-            return emit_result(
-                outdir,
+            return finish(
                 unresolved(
                     prefix, "scalar_hexagon_first_verified",
                     "NO_EXACT_VERIFIED_POSITIVE",
                     runtime_attestation))
-        return emit_result(outdir, document)
+        return finish(document)
     end
     profile == "braided_fusion_category" && !isempty(supplied_r) &&
-        return emit_result(
-            outdir,
+        return finish(
             unresolved(
                 prefix, "not_attempted",
                 "PARTIAL_SCALAR_CONSTRAINT_SOLVER_NOT_IMPLEMENTED",
@@ -357,6 +553,8 @@ function main(specpath, requestpath, outdir)
 
     function inspect_tables(tables, atlas_route)
         mktempdir() do workdir
+            candidates = String[]
+            materialized = Any[]
             for (f_index, ft) in enumerate(tables)
                 candidate = joinpath(workdir, "fusion_$(f_index).json")
                 Solve.emit_spec(
@@ -364,6 +562,17 @@ function main(specpath, requestpath, outdir)
                     rtab = supplied_r,
                     ring = ring,
                     cat = atlas_route ? "atlas_$(f_index)" : "$(f_index)")
+                push!(candidates, candidate)
+                push!(materialized, (
+                    origin_id = atlas_route ?
+                        "full-ideal-f$(f_index)" :
+                        "main-slice-f$(f_index)",
+                    path = candidate))
+            end
+            retain_materialized_batch!(
+                tracker, outdir, materialized)
+            for (f_index, ft) in enumerate(tables)
+                candidate = candidates[f_index]
                 fusion_verdict = try
                     Solve.Verify.verify_fusion_category(candidate)
                 catch
@@ -392,8 +601,10 @@ function main(specpath, requestpath, outdir)
         end
     end
 
-    # The exact solver may materialize more than one table.  We deliberately
-    # expose and bind only the first exact-verifier positive.
+    # The exact solver may materialize more than one table. Account the whole
+    # returned batch before selecting the first exact-verifier positive.
+    require_solver_query(tracker, "find_one_presentation")
+    mark_solver_invoked!(tracker, outdir)
     outcome = try
         Solve.solve_pentagon(labels, unit, Nc)
     catch
@@ -401,7 +612,7 @@ function main(specpath, requestpath, outdir)
     end
     if outcome isa Solve.PentagonSolved
         found = inspect_tables(outcome.solutions, false)
-        found === nothing || return emit_result(outdir, found)
+        found === nothing || return finish(found)
     end
 
     # A main-slice miss is not a negative result.  Use the already-existing
@@ -418,10 +629,9 @@ function main(specpath, requestpath, outdir)
     end
     if atlas isa Solve.FullIdealAtlasSolved
         found = inspect_tables(atlas.solutions, true)
-        found === nothing || return emit_result(outdir, found)
+        found === nothing || return finish(found)
     end
-    emit_result(
-        outdir,
+    finish(
         unresolved(
             prefix, "scalar_full_ideal_first_verified",
             "NO_EXACT_VERIFIED_POSITIVE",

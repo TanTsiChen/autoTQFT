@@ -29,22 +29,28 @@ function main()
     length(ARGS) == 1 ||
         error("usage: atlas_r_scalar_subject_driver.jl SPEC_V3")
     path = only(ARGS)
-    document = Verify.load_spec_document(path)
-    get(document, "schema", nothing) == "spec@v3" ||
+    loaded, input_error =
+        Verify._safe_load(Verify._load_scalar_spec_envelope, path)
+    input_error === nothing ||
+        error(
+            "scalar joint F/R subject input failed: " *
+            String(input_error[1]))
+    loaded.schema == "spec@v3" ||
         error("scalar joint F/R subject requires spec@v3")
-    get(document, "indexing", nothing) == "scalar@v1" ||
-        error("scalar joint F/R subject refuses matrix indexing")
-    get(document, "multiplicity_free", nothing) === true ||
-        error("scalar joint F/R subject requires declared multiplicity freedom")
-    isempty(get(document, "unrecognised", Any[])) ||
-        error("scalar joint F/R subject refuses unrecognised exact values")
-
-    profile = Verify.verify_braided(path)
-    profile[1] == :PROVED ||
-        error("scalar joint F/R subject requires a proved braided presentation")
-    labels, unit, Nd, F, R = Verify.load_spec(path)
+    labels, unit, Nd, F, R = loaded.data
     all(value <= 1 for value in values(Nd)) ||
         error("scalar joint F/R subject refuses genuine fusion multiplicity")
+    prepared = Verify._certify_scalar_braided_loaded(loaded)
+    prepared.object === nothing &&
+        error(
+            "scalar joint F/R subject requires a proved braided " *
+            "presentation: " * String(prepared.verdict[1]))
+
+    Nrows = Any[
+        Any[a, b, c, get(Nd, (a, b, c), 0)]
+        for a in labels for b in labels for c in labels
+        if get(Nd, (a, b, c), 0) > 0
+    ]
 
     fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(
         labels, unit, Nd)
@@ -54,7 +60,7 @@ function main()
         error("scalar joint F/R subject has an incomplete R universe")
 
     context = Spine._canonical_orbit_context(
-        labels, unit, document["N"])
+        labels, unit, Nrows)
     f_signature = Spine._canonical_f_orbit_signature_v2(F, context)
     joint_signature =
         Spine._canonical_joint_fr_orbit_signature_v2(F, R, context)
@@ -70,10 +76,10 @@ function main()
     end
 
     fusion_parent = Spine._full_spine_identity(
-        "F", labels, unit, document["N"];
+        "F", labels, unit, Nrows;
         f_orbit_signature = f_signature)
     subject = Spine._full_spine_identity(
-        "R", labels, unit, document["N"];
+        "R", labels, unit, Nrows;
         f_orbit_signature = f_signature,
         joint_fr_orbit_signature = joint_signature)
     nonunit = [label for label in labels if label != unit]

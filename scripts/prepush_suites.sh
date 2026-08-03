@@ -54,6 +54,36 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          spine_origin_test.py \
          spine_record_test.py \
          kb_identity_v2_test.py \
+         based_ring_canonical_sat_test.py \
+         based_ring_canonical_lrat_test.py \
+         based_ring_canonical_evidence_package_test.py \
+         based_ring_canonicalization_integration_test.py \
+         based_ring_canonical_release_candidate_test.py \
+         solver_verifier_contract_test.py \
+         solver_verifier_object_executor_test.py \
+         solver_verifier_braided_child_executor_test.py \
+         solver_verifier_frozen_family_test.py \
+         solver_verifier_equivalence_executor_test.py \
+         solver_verifier_solution_domain_test.py \
+         solver_verifier_proposal_adapters_test.py \
+         closed_artifact_closure_test.py \
+         closed_artifact_archive_test.py \
+         solver_verifier_cr1_adapter_test.py \
+         complete_envelope_cr1_bridge_test.py \
+         complete_envelope_a1_oracle_capture_test.py \
+         complete_envelope_a1_fresh_replay_test.py \
+         complete_envelope_a1_scientific_crosswalk_test.py \
+         complete_envelope_a1_differential_test.py \
+         atlas_validator_component_registry_v14_test.py \
+         atlas_validator_component_effective_v14_test.py \
+         atlas_runtime_contract_v2_test.py \
+         exact_runtime_attestation_test.py \
+         solver_verifier_cr1_runtime_adapter_test.py \
+         atlas_subject_artifact_registry_v12_test.py \
+         atlas_subject_artifact_effective_v12_test.py \
+         atlas_successor_runtime_candidate_test.py \
+         atlas_record_assembly_engine_test.py \
+         atlas_record_state_engine_test.py \
          canonical_identity_migration_test.py \
          migration_universe_test.py \
          atlas_migration_policy_registry_test.py \
@@ -71,7 +101,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          atlas_claim_record_test.py \
          atlas_claim_state_test.py \
          atlas_release_gate_test.py \
-         atlas_assembly_test.py \
+         atlas_legacy_state_assembly_differential_test.py \
          atlas_claim_bundle_test.py \
          atlas_subject_artifact_registry_test.py \
          atlas_edge_profile_registry_test.py \
@@ -82,6 +112,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          theory_candidate_test.py \
          discovery_campaign_test.py \
          first_positive_test.py \
+         nocat_solver_contract_test.py \
          novelty_dossier_test.py \
          gen_kac_query_manifest_v2_test.py \
          source_universe_test.py \
@@ -107,6 +138,10 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
     echo "suite: $t"
     "$PY" "$t"
 done
+echo "suite: complete_envelope_independent_replay_test.jl"
+"$JULIA_BIN" --startup-file=no --history-file=no \
+    --project="$JULIA_VERIFY_PROJECT" \
+    jl/complete_envelope_independent_replay_test.jl
 echo "suite: agent_system_test.py"
 "$PY" ../harness/system/agent_system_test.py
 echo "prepush suites: ALL PASS"

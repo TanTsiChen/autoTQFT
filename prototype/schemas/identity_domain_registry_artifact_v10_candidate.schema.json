@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "identity-domain-artifact-v10-candidate@v1",
+  "title": "ADR 0038 successor assurance and admission identities",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "profile_set", "base_registry",
+    "additional_entries", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "identity-domain-artifact-successor-registry@v9"},
+    "registry_version": {
+      "const": "autotqft-identity-domains@atlas-artifact-candidate-9-successor-record-admission"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {"const": "identity_resolution_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "profile_set": {
+      "const": "autotqft-stage-i-atlas-artifact-layer-identities@v10-candidate"
+    },
+    "base_registry": {"$ref": "#/$defs/baseRegistry"},
+    "additional_entries": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "uniqueItems": true, "items": {"$ref": "#/$defs/entry"}
+    },
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "profile": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"},
+    "baseRegistry": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "identity-domain-artifact-successor-registry@v8"},
+        "registry_version": {
+          "const": "autotqft-identity-domains@atlas-artifact-candidate-8-successor-runtime-support"
+        },
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "canonicalizer", "digest_algorithm", "domain", "equivalence_ruleset",
+        "identity_profile", "namespace", "object_kind", "value_language"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "equivalence_ruleset": {"$ref": "#/$defs/profile"},
+        "identity_profile": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "object_kind": {"$ref": "#/$defs/name"},
+        "value_language": {"const": "autotqft-exact-json-values@v1"}
+      }
+    }
+  }
+}

@@ -5,12 +5,13 @@ envelopes.  This module changes only physical serialization: every reachable
 envelope is stored once, bundle-local ordinals replace repeated embedded
 copies, and unpacking reconstructs and revalidates the original bytes.  Hashes
 are lookup aids only; complete canonical bytes decide interning and equality.
-The bundle is only a physical codec for registered CL/AS/AT envelopes.  A v2
-record's AB is retained as a reachable identity node, but AB is not a separate
-logical CL/AS/AT root.  This codec does not run typed scientific validators,
-prove that a producer supplied every expected run output, replay a
-proposition, admit a claim, or write the product.  Those obligations belong to
-the future manifest-bound guarded writer.
+The bundle is only a physical codec for registered Atlas claim, assessment,
+attempt, support, assurance, receipt, and admission-manifest envelopes.  Every
+other referenced identity is still retained as a reachable node.  This codec
+does not run typed scientific validators, prove that a producer supplied every
+expected run output, replay a proposition, admit a claim, or write the
+product.  Those obligations belong to the future manifest-bound guarded
+writer.
 """
 
 import copy
@@ -20,8 +21,9 @@ import os
 
 import jsonschema
 
+import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
-import identity_domain_registry_successor as IDENTITY
+import identity_domain_registry_artifact_v12 as IDENTITY
 import kb_identity_v2 as K2
 
 
@@ -78,6 +80,95 @@ _ITEM_PROFILES = {
             "identity_profile": "scientific-claim-record-body@v2",
             "equivalence_ruleset": "exact-claim-record-body-equality@v2",
         }),
+    "scientific-subject-resolution-record@v1-candidate": (
+        "support_record_id", {
+            "object_kind": "scientific_subject_resolution_record",
+            "identity_profile": "scientific-subject-resolution-record-body@v1",
+            "equivalence_ruleset": (
+                "exact-subject-artifact-proposition-evidence-component-"
+                "support-body-equality@v1"),
+        }),
+    "scientific-artifact-relation-record@v1-candidate": (
+        "support_record_id", {
+            "object_kind": "scientific_artifact_relation_record",
+            "identity_profile": "scientific-artifact-relation-record-body@v1",
+            "equivalence_ruleset": (
+                "exact-artifact-subject-endpoint-scope-support-body-"
+                "equality@v1"),
+        }),
+    "scientific-subject-resolution-record@v2-candidate": (
+        "support_record_id", {
+            "object_kind": "scientific_subject_resolution_record",
+            "identity_profile": "scientific-subject-resolution-record-body@v2",
+            "equivalence_ruleset": (
+                "exact-subject-parent-artifact-proposition-direct-result-"
+                "dependency-body-equality@v2"),
+        }),
+    "scientific-successor-assurance-bundle@v1-candidate": (
+        "assurance_bundle_id", {
+            "object_kind": "scientific_successor_assurance_bundle",
+            "identity_profile": "scientific-successor-assurance-bundle-body@v1",
+            "equivalence_ruleset": (
+                "exact-target-package-e3-proposition-component-support-"
+                "accounting-body-equality@v1"),
+        }),
+    "scientific-successor-assurance-bundle@v2-candidate": (
+        "assurance_bundle_id", {
+            "object_kind": "scientific_successor_assurance_bundle",
+            "identity_profile": "scientific-successor-assurance-bundle-body@v2",
+            "equivalence_ruleset": (
+                "exact-target-direct-validation-dependency-support-"
+                "accounting-body-equality@v2"),
+        }),
+    "scientific-record-admission-receipt@v1-candidate": (
+        "receipt_id", {
+            "object_kind": "scientific_record_admission_receipt",
+            "identity_profile": "scientific-record-admission-receipt-body@v1",
+            "equivalence_ruleset": (
+                "exact-record-assurance-runtime-admission-body-equality@v1"),
+        }),
+    "scientific-record-admission-manifest@v1-candidate": (
+        "manifest_id", {
+            "object_kind": "scientific_record_admission_manifest",
+            "identity_profile": "scientific-record-admission-manifest-body@v1",
+            "equivalence_ruleset": (
+                "exact-closed-record-receipt-dependency-manifest-body-"
+                "equality@v1"),
+        }),
+    "scientific-successor-claim-record@v1-candidate": (
+        "claim_id", {
+            "object_kind": "scientific_claim_record",
+            "identity_profile": "scientific-successor-claim-record-body@v1",
+            "equivalence_ruleset": (
+                "exact-key-value-artifact-proposition-support-dependency-"
+                "body-equality@v1"),
+        }),
+    "scientific-successor-claim-assurance-bundle@v1-candidate": (
+        "assurance_bundle_id", {
+            "object_kind": "scientific_successor_claim_assurance_bundle",
+            "identity_profile": "scientific-successor-claim-assurance-body@v1",
+            "equivalence_ruleset": (
+                "exact-claim-target-admitted-dependency-replay-accounting-"
+                "body-equality@v1"),
+        }),
+    "scientific-successor-record-admission-receipt@v2-candidate": (
+        "receipt_id", {
+            "object_kind": "scientific_successor_record_admission_receipt",
+            "identity_profile": (
+                "scientific-successor-record-admission-receipt-body@v2"),
+            "equivalence_ruleset": (
+                "exact-record-assurance-typed-dependency-receipt-body-"
+                "equality@v2"),
+        }),
+    "scientific-successor-record-admission-manifest@v2-candidate": (
+        "manifest_id", {
+            "object_kind": "scientific_successor_record_admission_manifest",
+            "identity_profile": (
+                "scientific-successor-record-admission-manifest-body@v2"),
+            "equivalence_ruleset": (
+                "exact-mixed-version-record-receipt-typed-dependency-manifest-"
+                "body-equality@v2"),
+        }),
 }
 
 _WIRE_PROFILE = {
@@ -93,10 +184,13 @@ _WIRE_PROFILE = {
 _IDENTITY_REGISTRY_SHA256 = IDENTITY.PROPOSAL_REGISTRY_SEMANTIC_SHA256
 _IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITY.load_registry(
     expected_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+_RESOLVED_PROFILES = IDENTITY.resolve_profiles(
+    _IDENTITY_REGISTRY,
+    (BUNDLE_PROFILE,) + tuple(
+        profile for _address, profile in _ITEM_PROFILES.values()),
+    expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
 _ITEM_PROFILE_ENTRIES = {
-    document_schema: IDENTITY.resolve_profile(
-        _IDENTITY_REGISTRY, **profile,
-        expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+    document_schema: _RESOLVED_PROFILES[profile["identity_profile"]]
     for document_schema, (_address_field, profile) in _ITEM_PROFILES.items()
 }
 _SCHEMA_PATH = os.path.join(
@@ -109,76 +203,145 @@ def _load_schema():
         return json.load(handle)
 
 
-def _is_identity(value):
-    if not isinstance(value, dict) or value.get("schema") != CI.SCHEMA:
-        return False
-    try:
-        CI.validate_identity(value)
-    except ValueError:
-        # ``schema`` is ordinary exact-JSON data outside a typed record
-        # position.  A reserved-looking but invalid envelope must therefore
-        # remain a literal object rather than narrowing the codec's value
-        # domain.  Typed CL/AS/AT validation owns malformed-reference errors.
-        return False
-    return True
+def _mint_registered_identity(profile, payload):
+    entry = _RESOLVED_PROFILES[profile["identity_profile"]]
+    return RECORD_ENGINE.mint_identity_streaming(
+        entry["domain"], entry["namespace"], payload)
 
 
-def _is_identity_reference(value):
+def _validate_registered_identity(profile, identity):
+    entry = _RESOLVED_PROFILES[profile["identity_profile"]]
+    RECORD_ENGINE.validate_identity_streaming(
+        identity, expected_domain=entry["domain"],
+        expected_namespace=entry["namespace"])
     if (
-            not isinstance(value, dict) or
-            value.get("schema") != K2.IDENTITY_REFERENCE_SCHEMA):
-        return False
-    try:
-        K2.validate_identity_reference(value)
-    except ValueError:
-        # Preserve reserved-looking literal objects losslessly; physical DAG
-        # packing does not acquire the typed record validator's authority.
-        return False
-    return True
+            identity["canonicalizer"] != entry["canonicalizer"] or
+            identity["digest_algorithm"] != entry["digest_algorithm"]):
+        raise ValueError("claim-bundle registered identity profile changed")
+    return identity
+
+
+def _validate_item_identity(
+        document_schema, identity, *, identity_prevalidated=False):
+    entry = _ITEM_PROFILE_ENTRIES[document_schema]
+    if identity_prevalidated:
+        if (
+                identity.get("domain") != entry["domain"] or
+                identity.get("namespace") != entry["namespace"]):
+            raise ValueError("claim-bundle item identity profile changed")
+    else:
+        RECORD_ENGINE.validate_identity_streaming(
+            identity, expected_domain=entry["domain"],
+            expected_namespace=entry["namespace"])
+    if (
+            identity["canonicalizer"] != entry["canonicalizer"] or
+            identity["digest_algorithm"] != entry["digest_algorithm"]):
+        raise ValueError("claim-bundle item identity profile changed")
+    return identity
 
 
 class _EnvelopeInterner:
     def __init__(self, bucket_function=None, address_function=None):
         self.bucket_function = bucket_function or (
-            lambda raw: hashlib.sha256(raw).hexdigest())
+            lambda compact: hashlib.sha256(compact).hexdigest())
         self.address_function = address_function or (lambda identity: identity["id"])
-        self.by_bytes = {}
         self.by_address = {}
         self.buckets = {}
+        # These caches are confined to one synchronous pack operation and
+        # retain the object itself, not only ``id(value)``, so Python address
+        # reuse cannot create a false hit.  Every distinct envelope is still
+        # fully validated, and equal logical addresses still undergo a full
+        # canonical-stream collision comparison.
+        self._validated_identities = {}
+        self._classifications = {}
+
+    def validate_identity(self, identity):
+        address = id(identity)
+        prior = self._validated_identities.get(address)
+        if prior is identity:
+            return identity
+        RECORD_ENGINE.validate_identity_streaming(identity)
+        self._validated_identities[address] = identity
+        return identity
+
+    def classify(self, value):
+        if not isinstance(value, dict):
+            return "literal"
+        address = id(value)
+        prior = self._classifications.get(address)
+        if prior is not None and prior[0] is value:
+            return prior[1]
+        kind = "literal"
+        if value.get("schema") == K2.IDENTITY_REFERENCE_SCHEMA:
+            try:
+                if set(value) != {"schema", "id", "canonical_identity"}:
+                    raise ValueError("invalid canonical identity reference")
+                identity = self.validate_identity(value["canonical_identity"])
+                if value["id"] != identity["id"]:
+                    raise ValueError(
+                        "identity reference address/envelope mismatch")
+            except ValueError:
+                pass
+            else:
+                kind = "identity_reference"
+        elif value.get("schema") == CI.SCHEMA:
+            try:
+                self.validate_identity(value)
+            except ValueError:
+                pass
+            else:
+                kind = "identity"
+        self._classifications[address] = (value, kind)
+        return kind
 
     def add(self, identity):
         pending_identities = [identity]
+        scanned_containers = set()
         while pending_identities:
             current = pending_identities.pop()
-            CI.validate_identity(current)
-            raw = CI.canonical_bytes(current)
+            self.validate_identity(current)
             address = self.address_function(current)
             prior = self.by_address.get(address)
-            if prior is not None and prior != raw:
-                raise CI.IdentityCollisionError(
-                    "one identity address names unequal complete envelopes")
-            self.by_address[address] = raw
-            if raw in self.by_bytes:
+            if prior is not None:
+                if (
+                        prior["id"] != current["id"] or
+                        RECORD_ENGINE.iterative_canonical_compare(
+                            CI.canonical_envelope(
+                                prior["domain"], prior["namespace"],
+                                prior["payload"]),
+                            CI.canonical_envelope(
+                                current["domain"], current["namespace"],
+                                current["payload"])) != 0):
+                    raise CI.IdentityCollisionError(
+                        "one identity address names unequal complete "
+                        "envelopes")
                 continue
-            bucket = self.bucket_function(raw)
-            for existing in self.buckets.setdefault(bucket, []):
-                if existing == raw:
-                    break
-            else:
-                self.buckets[bucket].append(raw)
-            self.by_bytes[raw] = copy.deepcopy(current)
+            self.by_address[address] = current
+            # Buckets are lookup diagnostics only.  Full canonical streams,
+            # above, decide every equal-address comparison.
+            compact = current["id"].encode("ascii")
+            bucket = self.bucket_function(compact)
+            self.buckets.setdefault(bucket, []).append(address)
 
             pending_values = [current["payload"]]
             while pending_values:
                 value = pending_values.pop()
-                if _is_identity_reference(value):
-                    K2.validate_identity_reference(value)
+                kind = self.classify(value)
+                if kind == "identity_reference":
                     pending_identities.append(value["canonical_identity"])
-                elif _is_identity(value):
+                elif kind == "identity":
                     pending_identities.append(value)
                 elif isinstance(value, dict):
+                    container = id(value)
+                    if container in scanned_containers:
+                        continue
+                    scanned_containers.add(container)
                     pending_values.extend(value.values())
                 elif isinstance(value, list):
+                    container = id(value)
+                    if container in scanned_containers:
+                        continue
+                    scanned_containers.add(container)
                     pending_values.extend(value)
 
 
@@ -186,6 +349,7 @@ def _validate_json_native(value):
     """Reject cycles/Python-only values without duplicating a logical tree."""
     pending = [(False, value)]
     active = set()
+    validated = set()
     while pending:
         leaving, item = pending.pop()
         if isinstance(item, tuple):
@@ -198,6 +362,9 @@ def _validate_json_native(value):
         address = id(item)
         if leaving:
             active.remove(address)
+            validated.add(address)
+            continue
+        if address in validated:
             continue
         if address in active:
             raise ValueError("claim-bundle exact-JSON input contains a cycle")
@@ -216,36 +383,39 @@ def _validate_json_native(value):
     return value
 
 
-def _validate_item_document(document):
+def _validate_item_document(
+        document, *, identity_validator=None, identity_prevalidated=False):
     if not isinstance(document, dict) or document.get("schema") not in _ITEM_PROFILES:
         raise ValueError("claim bundle contains an unsupported top-level item")
-    address_field, profile = _ITEM_PROFILES[document["schema"]]
+    address_field, _profile = _ITEM_PROFILES[document["schema"]]
     if set(document) != {"schema", address_field, "canonical_identity"}:
         raise ValueError("invalid Atlas record document shape")
     identity = document["canonical_identity"]
-    IDENTITY.validate_registered_identity(
-        _IDENTITY_REGISTRY, profile, identity,
-        expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+    if identity_validator is not None:
+        identity_validator(identity)
+        identity_prevalidated = True
+    _validate_item_identity(
+        document["schema"], identity,
+        identity_prevalidated=identity_prevalidated)
     if document[address_field] != identity["id"]:
         raise ValueError("Atlas record address differs from its full identity")
     return address_field, identity
 
 
-def _pack_value(value, ordinals, *, root=False):
-    if _is_identity_reference(value):
-        K2.validate_identity_reference(value)
+def _pack_value(value, ordinals, classifier, *, root=False):
+    kind = classifier(value) if isinstance(value, dict) else "literal"
+    if kind == "identity_reference":
         identity = value["canonical_identity"]
         return {
             "wire_type": WIRE_REFERENCE_TYPE,
             "id": identity["id"],
-            "node": ordinals[CI.canonical_bytes(identity)],
+            "node": ordinals[identity["id"]],
         }
-    if _is_identity(value) and not root:
-        CI.validate_identity(value)
+    if kind == "identity" and not root:
         return {
             "wire_type": WIRE_NODE_TYPE,
             "id": value["id"],
-            "node": ordinals[CI.canonical_bytes(value)],
+            "node": ordinals[value["id"]],
         }
     if value is None:
         return {"wire_type": WIRE_NULL_TYPE}
@@ -259,29 +429,30 @@ def _pack_value(value, ordinals, *, root=False):
         return {
             "wire_type": WIRE_OBJECT_TYPE,
             "members": [
-                {"key": key, "value": _pack_value(value[key], ordinals)}
+                {"key": key, "value": _pack_value(
+                    value[key], ordinals, classifier)}
                 for key in sorted(value)
             ],
         }
     if isinstance(value, list):
         return {
             "wire_type": WIRE_ARRAY_TYPE,
-            "items": [_pack_value(item, ordinals) for item in value],
+            "items": [
+                _pack_value(item, ordinals, classifier) for item in value],
         }
     raise ValueError("claim-bundle wire encoder received non-exact JSON")
 
 
-def _item_descriptor(identity):
-    """Return the CL/AS/AT document shape for a registered record identity."""
-    for document_schema, (address_field, profile) in _ITEM_PROFILES.items():
+def _item_descriptor(identity, *, identity_prevalidated=False):
+    """Return the registered Atlas document shape for one record identity."""
+    for document_schema, (address_field, _profile) in _ITEM_PROFILES.items():
         entry = _ITEM_PROFILE_ENTRIES[document_schema]
         if (
                 identity.get("domain") == entry["domain"] and
                 identity.get("namespace") == entry["namespace"]):
-            IDENTITY.validate_registered_identity(
-                _IDENTITY_REGISTRY, profile, identity,
-                expected_registry_semantic_sha256=
-                    _IDENTITY_REGISTRY_SHA256)
+            _validate_item_identity(
+                document_schema, identity,
+                identity_prevalidated=identity_prevalidated)
             return document_schema, address_field
     return None
 
@@ -295,11 +466,13 @@ def _index_row(document_schema, address_field, identity, node):
     }
 
 
-def _item_document(document_schema, address_field, identity):
+def _item_document(
+        document_schema, address_field, identity, *, copy_identity=True):
     return {
         "schema": document_schema,
         address_field: identity["id"],
-        "canonical_identity": copy.deepcopy(identity),
+        "canonical_identity": (
+            copy.deepcopy(identity) if copy_identity else identity),
     }
 
 
@@ -329,7 +502,8 @@ def pack_documents(
     items = []
     seen_items = set()
     for document in normalized_documents:
-        address_field, identity = _validate_item_document(document)
+        address_field, identity = _validate_item_document(
+            document, identity_validator=interner.validate_identity)
         # Collision comparison precedes ordinary duplicate-root detection.
         interner.add(identity)
         item_key = (document["schema"], address_field, identity["id"])
@@ -338,35 +512,37 @@ def pack_documents(
         seen_items.add(item_key)
         items.append((document["schema"], address_field, identity))
 
-    raw_nodes = sorted(
-        interner.by_bytes,
-        key=lambda raw: interner.by_bytes[raw]["id"])
-    ordinals = {raw: ordinal for ordinal, raw in enumerate(raw_nodes)}
+    identities = sorted(
+        interner.by_address.values(), key=lambda identity: identity["id"])
+    ordinals = {
+        identity["id"]: ordinal
+        for ordinal, identity in enumerate(identities)}
     nodes = []
-    for ordinal, raw in enumerate(raw_nodes):
-        identity = interner.by_bytes[raw]
+    for ordinal, identity in enumerate(identities):
         nodes.append({
             "ordinal": ordinal,
             "identity_id": identity["id"],
-            "packed_identity": _pack_value(identity, ordinals, root=True),
+            "packed_identity": _pack_value(
+                identity, ordinals, interner.classify, root=True),
         })
     root_index = [
         _index_row(
             schema, address_field, identity,
-            ordinals[CI.canonical_bytes(identity)])
+            ordinals[identity["id"]])
         for schema, address_field, identity in items
     ]
     root_index.sort(key=CI.canonical_json)
 
     logical_item_index = []
-    for raw in raw_nodes:
-        identity = interner.by_bytes[raw]
-        descriptor = _item_descriptor(identity)
+    for identity in identities:
+        descriptor = _item_descriptor(
+            identity, identity_prevalidated=True)
         if descriptor is None:
             continue
         document_schema, address_field = descriptor
         logical_item_index.append(_index_row(
-            document_schema, address_field, identity, ordinals[raw]))
+            document_schema, address_field, identity,
+            ordinals[identity["id"]]))
     logical_item_index.sort(key=CI.canonical_json)
     body = {
         "schema": BUNDLE_BODY_SCHEMA,
@@ -380,9 +556,7 @@ def pack_documents(
         "logical_item_accounting_sha256": _accounting_sha256(
             logical_item_index),
     }
-    identity = IDENTITY.mint_registered_identity(
-        _IDENTITY_REGISTRY, BUNDLE_PROFILE, body,
-        expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+    identity = _mint_registered_identity(BUNDLE_PROFILE, body)
     return {
         "schema": BUNDLE_SCHEMA,
         "bundle_id": identity["id"],
@@ -401,9 +575,7 @@ def _bundle_identity(document):
             not isinstance(document.get("bundle_id"), str)):
         raise ValueError("invalid Atlas claim-bundle document")
     identity = document["canonical_identity"]
-    IDENTITY.validate_registered_identity(
-        _IDENTITY_REGISTRY, BUNDLE_PROFILE, identity,
-        expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+    _validate_registered_identity(BUNDLE_PROFILE, identity)
     if document["bundle_id"] != identity["id"]:
         raise ValueError("claim-bundle address differs from its identity")
     body = identity["payload"]
@@ -451,7 +623,7 @@ def _expand_documents(document):
 
     def expand_node(ordinal):
         if ordinal in memo:
-            return copy.deepcopy(memo[ordinal])
+            return memo[ordinal]
         if ordinal not in nodes:
             raise ValueError("claim-bundle wire reference names no node")
         if ordinal in state:
@@ -459,12 +631,12 @@ def _expand_documents(document):
         state.add(ordinal)
         row = nodes[ordinal]
         expanded = expand_value(row["packed_identity"])
-        CI.validate_identity(expanded)
+        RECORD_ENGINE.validate_identity_streaming(expanded)
         if expanded["id"] != row["identity_id"]:
             raise ValueError("expanded envelope differs from its node address")
         memo[ordinal] = expanded
         state.remove(ordinal)
-        return copy.deepcopy(expanded)
+        return expanded
 
     def expand_value(value):
         if not isinstance(value, dict) or not isinstance(
@@ -483,7 +655,11 @@ def _expand_documents(document):
             if target["id"] != value["id"]:
                 raise ValueError("wire reference address differs from target")
             if wire_type == WIRE_REFERENCE_TYPE:
-                return K2.canonical_identity_reference(target)
+                return {
+                    "schema": K2.IDENTITY_REFERENCE_SCHEMA,
+                    "id": target["id"],
+                    "canonical_identity": target,
+                }
             return target
         if wire_type == WIRE_NULL_TYPE:
             if set(value) != {"wire_type"}:
@@ -563,8 +739,9 @@ def _expand_documents(document):
                 raise ValueError(
                     "claim-bundle item address differs from its node")
             item = _item_document(
-                row["document_schema"], row["address_field"], item_identity)
-            _validate_item_document(item)
+                row["document_schema"], row["address_field"], item_identity,
+                copy_identity=False)
+            _validate_item_document(item, identity_prevalidated=True)
             documents.append(item)
         return documents
 
@@ -578,12 +755,18 @@ def _expand_documents(document):
     all_identities = [expand_node(ordinal) for ordinal in nodes]
     expected_logical = []
     for item_identity in all_identities:
-        descriptor = _item_descriptor(item_identity)
+        descriptor = _item_descriptor(
+            item_identity, identity_prevalidated=True)
         if descriptor is not None:
             expected_logical.append(_item_document(
-                descriptor[0], descriptor[1], item_identity))
-    if sorted(map(CI.canonical_json, logical_documents)) != sorted(
-            map(CI.canonical_json, expected_logical)):
+                descriptor[0], descriptor[1], item_identity,
+                copy_identity=False))
+    def logical_key(item):
+        address_field, _profile = _ITEM_PROFILES[item["schema"]]
+        return item["schema"], address_field, item[address_field]
+
+    if sorted(map(logical_key, logical_documents)) != sorted(
+            map(logical_key, expected_logical)):
         raise ValueError(
             "logical item index does not account for every contained record")
     if body["logical_item_accounting_sha256"] != _accounting_sha256(
@@ -598,7 +781,12 @@ def _validated_physical_documents(document):
     if document != expected:
         raise ValueError(
             "claim bundle differs from canonical fresh physical packing")
-    CI.canonical_bytes(document)
+    # Complete exact-JSON traversal remains mandatory, but materializing the
+    # expanded bundle as one giant intermediate string adds no validation.
+    # The streaming canonicalizer has byte-for-byte differential coverage
+    # against ``canonical_bytes`` and preserves the exact logical semantics.
+    for _chunk in CI.iter_canonical_bytes(document):
+        pass
     return roots, logical_items
 
 
@@ -608,13 +796,25 @@ def unpack_documents(document):
     Returned envelopes have not passed CL/AS/AT scientific replay.
     """
     roots, _logical_items = _validated_physical_documents(document)
-    return roots
+    return copy.deepcopy(roots)
+
+
+def validated_physical_documents(document):
+    """Return roots and logical items after one complete physical audit.
+
+    This is the one-pass API for callers that need both views.  It performs
+    the same expansion, full-envelope validation, reachability accounting,
+    and canonical fresh repack as the separate public validation/unpack
+    methods; it grants no scientific admission or writer authority.
+    """
+    roots, logical_items = _validated_physical_documents(document)
+    return copy.deepcopy(roots), copy.deepcopy(logical_items)
 
 
 def unpack_logical_items(document):
-    """Resolve every contained CL/AS/AT after physical-closure validation."""
+    """Resolve every indexed Atlas item after physical-closure validation."""
     _roots, logical_items = _validated_physical_documents(document)
-    return logical_items
+    return copy.deepcopy(logical_items)
 
 
 def validate_physical_bundle(document):

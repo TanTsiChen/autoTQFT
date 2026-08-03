@@ -8,6 +8,11 @@ pseudo-unitarity/UMTC criterion is superseded by
 D1/D3–D6 stand. ADR 0024 clarifies D1's execution semantics: one verifier
 authority compiles multiple claim-calibrated lanes; an invocation need not run
 R2–R5 obligations belonging to a different proposition.
+[ADR 0039](0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md)
+further supersedes only D1's process-topology wording that solver and verifier
+are “ONE engine”: one exact scientific semantics now compiles to separate
+solver, single-object verifier, set/equivalence certifier, receipt-state, and
+guarded-writer execution contracts. The R2–R5 propositions remain unchanged.
 **Date:** 2026-07-18
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (boundary), [0006](0006-verification-engine.md) (verification engine), [0007](0007-discovery-engine.md) (discovery engine), [0008](0008-layered-search-tooling-assurance.md) (layered search; the four decisions)
 

@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "complete-envelope-a1-independent-replay-receipt@v1-candidate",
+  "title": "Complete-envelope A1 independent exact-byte replay receipt",
+  "description": "Proposal-only evidence that one fresh, content-bound Julia implementation reconstructed the frozen CR-1 A1 logical root and compared its complete byte stream with the frozen oracle. This receipt grants no category, equivalence, admission, writer, product, release, or general scientific authority.",
+  "type": "object",
+  "required": [
+    "schema",
+    "canonicalizer",
+    "digest_algorithm",
+    "receipt_id",
+    "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "complete-envelope-a1-independent-replay-receipt@v1-candidate"
+    },
+    "canonicalizer": {
+      "const": "autotqft-exact-json@v1"
+    },
+    "digest_algorithm": {
+      "const": "sha256"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^complete-envelope-a1-independent-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "$ref": "#/$defs/body"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "content": {
+      "type": "object",
+      "required": ["byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["role", "logical_name", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logical_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": [
+        "language",
+        "source_bundle_sha256",
+        "source_files",
+        "reader_loading_model",
+        "driver_binding_model",
+        "non_driver_compiled_sha256_enforced",
+        "python_loaded",
+        "python_subprocess_consumed",
+        "archive_runtime_selected_reader"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "const": "Julia"
+        },
+        "source_bundle_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "allOf": [
+                {"$ref": "#/$defs/source"},
+                {
+                  "properties": {
+                    "role": {"const": "canonical_identity"},
+                    "logical_name": {
+                      "const": "prototype/jl/src/CanonicalIdentity.jl"
+                    },
+                    "byte_count": {"const": 15666},
+                    "sha256": {
+                      "const": "d259957cf6b11e0d356529f605ecb05e6732b703b3d3437d54d4f9aa00e72e7d"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {"$ref": "#/$defs/source"},
+                {
+                  "properties": {
+                    "role": {"const": "execution_driver"},
+                    "logical_name": {
+                      "const": "prototype/jl/complete_envelope_a1_independent_replay.jl"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {"$ref": "#/$defs/source"},
+                {
+                  "properties": {
+                    "role": {"const": "independent_reader"},
+                    "logical_name": {
+                      "const": "prototype/jl/src/CompleteEnvelopeIndependentReplay.jl"
+                    },
+                    "byte_count": {"const": 80546},
+                    "sha256": {
+                      "const": "d9e748c3de84cf154e266d9734bd98332f32a15daa13cbb89104d0fa116e0eca"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {"$ref": "#/$defs/source"},
+                {
+                  "properties": {
+                    "role": {"const": "receipt_schema"},
+                    "logical_name": {
+                      "const": "prototype/schemas/complete_envelope_a1_independent_replay_receipt_v1_candidate.schema.json"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "items": false
+        },
+        "reader_loading_model": {
+          "const": "compiled-sha-verified-private-exact-byte-copy-before-module-evaluation"
+        },
+        "driver_binding_model": {
+          "const": "measured-before-archive-replay-and-rehashed-after-oracle-comparison"
+        },
+        "non_driver_compiled_sha256_enforced": {"const": true},
+        "python_loaded": {"const": false},
+        "python_subprocess_consumed": {"const": false},
+        "archive_runtime_selected_reader": {"const": false}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "project_toml",
+        "manifest_toml",
+        "active_project_bytes_match_candidate",
+        "julia_executable",
+        "julia_sysimage",
+        "julia_implementation",
+        "julia_version",
+        "manifest_julia_version",
+        "kernel",
+        "architecture",
+        "word_size_bits",
+        "julia_threads",
+        "eval_or_load_command_count",
+        "startup_file",
+        "history_file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_toml": {
+          "allOf": [
+            {"$ref": "#/$defs/content"},
+            {
+              "properties": {
+                "byte_count": {"const": 196},
+                "sha256": {
+                  "const": "7a42115c361ecb7b07a1730d433aa05a8cfcc63a5f5bb26bad0b8ef9181371c5"
+                }
+              }
+            }
+          ]
+        },
+        "manifest_toml": {
+          "allOf": [
+            {"$ref": "#/$defs/content"},
+            {
+              "properties": {
+                "byte_count": {"const": 11193},
+                "sha256": {
+                  "const": "cf539c9613515c851b95ecf04b25c2e7025ca45befd0594486bc882d6ded37dd"
+                }
+              }
+            }
+          ]
+        },
+        "active_project_bytes_match_candidate": {"const": true},
+        "julia_executable": {"$ref": "#/$defs/content"},
+        "julia_sysimage": {"$ref": "#/$defs/content"},
+        "julia_implementation": {"const": "Julia"},
+        "julia_version": {"const": "1.12.6"},
+        "manifest_julia_version": {"const": "1.12.6"},
+        "kernel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "word_size_bits": {
+          "enum": [32, 64, 128]
+        },
+        "julia_threads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "eval_or_load_command_count": {"const": 0},
+        "startup_file": {"const": false},
+        "history_file": {"const": false}
+      }
+    },
+    "input": {
+      "const": {
+        "closure_manifest_id": "closed-artifact-closure-manifest-sha256-0c51db2b3620f5eae31b2ee240ba56d952e934e5e3453f93303599def92913e5",
+        "manifest_root_ids": [
+          "atlas-runtime-contract-v2-sha256-6a5798d0e20f76019ecec14a0c97846897bce7b25c850b4e5ca91b221c906a55",
+          "complete-envelope-root-sha256-3a21124c82d952cbfe60a871747476a8e1b061a3fe0765c0cfdc5fcd61335bdb"
+        ],
+        "logical_root_id": "complete-envelope-root-sha256-3a21124c82d952cbfe60a871747476a8e1b061a3fe0765c0cfdc5fcd61335bdb",
+        "profile_registry_id": "closed-artifact-profile-registry-sha256-2c82ab2b55a7d0b10eddfe43ee8172cec0694d31fbde0fce116a9e607d75e262",
+        "runtime_contract_id": "atlas-runtime-contract-v2-sha256-6a5798d0e20f76019ecec14a0c97846897bce7b25c850b4e5ca91b221c906a55",
+        "oracle_exact_byte_count": 6942387135,
+        "oracle_exact_sha256": "9f7dc2ce95449e748c01cd6a1552e5581a3f9774317cecfca935420b363e2780"
+      }
+    },
+    "result": {
+      "const": {
+        "artifact_count": 121,
+        "dependency_occurrence_count": 586,
+        "identity_node_count": 58,
+        "root_direct_identity_occurrence_count": 1,
+        "closure_identity_dependency_occurrence_count": 524,
+        "complete_exact_byte_stream_compared": true,
+        "exact_byte_count": 6942387135,
+        "exact_sha256": "9f7dc2ce95449e748c01cd6a1552e5581a3f9774317cecfca935420b363e2780",
+        "exact_byte_match": true,
+        "external_profile_handlers_used": false,
+        "bindings_stable_through_execution": true
+      }
+    },
+    "process": {
+      "const": {
+        "process_model": "standalone_new_julia_interpreter_no_parent_capability_verdict_or_scientific_cache",
+        "fresh_process": true,
+        "parent_process_capability_consumed": false,
+        "prior_verdict_consumed": false,
+        "prior_receipt_consumed": false,
+        "scientific_cache_consumed": false,
+        "caller_supplied_result_consumed": false
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "activation",
+        "authority",
+        "claim_scope",
+        "implementation_binding",
+        "runtime_environment",
+        "input_binding",
+        "result",
+        "process",
+        "independent_implementation",
+        "independent_evidence",
+        "independent_evidence_scope",
+        "category_algebra_recomputed",
+        "released_authority",
+        "scientific_authority",
+        "category_identity_authority",
+        "equivalence_authority",
+        "admission_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "activation": {"const": "proposal-only"},
+        "authority": {
+          "const": "independent_exact_byte_replay_observation_no_scientific_verdict_no_admission_no_writer"
+        },
+        "claim_scope": {
+          "const": "cr1-old-a1-archive-closure-and-complete-logical-root-byte-roundtrip@v1"
+        },
+        "implementation_binding": {"$ref": "#/$defs/implementation"},
+        "runtime_environment": {"$ref": "#/$defs/environment"},
+        "input_binding": {"$ref": "#/$defs/input"},
+        "result": {"$ref": "#/$defs/result"},
+        "process": {"$ref": "#/$defs/process"},
+        "independent_implementation": {"const": true},
+        "independent_evidence": {"const": true},
+        "independent_evidence_scope": {
+          "const": "cr1-old-a1-archive-closure-and-complete-logical-root-byte-roundtrip@v1"
+        },
+        "category_algebra_recomputed": {"const": false},
+        "released_authority": {"const": false},
+        "scientific_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

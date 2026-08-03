@@ -38,12 +38,71 @@ def main():
         environment,
         observation_context="first_positive_fresh_replay_process",
         repo=REPO)
+    parent_pair = RUNTIME.observe(
+        environment,
+        observation_context="candidate_equivalence_parent_receipt_process",
+        repo=REPO)
+    closed_object = RUNTIME.observe(
+        environment,
+        observation_context="single_closed_presentation_primary_process",
+        repo=REPO)
+    braided_child = RUNTIME.observe(
+        environment,
+        observation_context="braided_child_from_fusion_parent_process",
+        repo=REPO)
+    scalar_coverage = RUNTIME.observe(
+        environment,
+        observation_context=(
+            "scalar_fusion_solution_family_coverage_replay_process"),
+        repo=REPO)
+    braiding_coverage = RUNTIME.observe(
+        environment,
+        observation_context=(
+            "scalar_braiding_solution_family_coverage_replay_process"),
+        repo=REPO)
+    scalar_quotient = RUNTIME.observe(
+        environment,
+        observation_context=(
+            "scalar_fusion_global_quotient_replay_process"),
+        repo=REPO)
+    braiding_quotient = RUNTIME.observe(
+        environment,
+        observation_context=(
+            "scalar_braiding_global_joint_quotient_replay_process"),
+        repo=REPO)
+    braiding_accounting = RUNTIME.observe(
+        environment,
+        observation_context="braiding_domain_accounting_process",
+        repo=REPO)
     RUNTIME.validate_live(solver, repo=REPO)
     RUNTIME.validate_recorded(solver, repo=REPO)
     RUNTIME.validate_live(replay, repo=REPO)
+    RUNTIME.validate_live(parent_pair, repo=REPO)
+    RUNTIME.validate_live(closed_object, repo=REPO)
+    RUNTIME.validate_live(braided_child, repo=REPO)
+    RUNTIME.validate_live(scalar_coverage, repo=REPO)
+    RUNTIME.validate_live(braiding_coverage, repo=REPO)
+    RUNTIME.validate_live(scalar_quotient, repo=REPO)
+    RUNTIME.validate_live(braiding_quotient, repo=REPO)
+    RUNTIME.validate_live(braiding_accounting, repo=REPO)
     assert set(solver["body"]) == set(RUNTIME.REQUIRED_KEYS)
     assert solver["body"] == replay["body"]
+    assert solver["body"] == parent_pair["body"]
+    assert solver["body"] == closed_object["body"]
+    assert solver["body"] == braided_child["body"]
+    assert solver["body"] == scalar_coverage["body"]
+    assert solver["body"] == braiding_coverage["body"]
+    assert solver["body"] == scalar_quotient["body"]
+    assert solver["body"] == braiding_quotient["body"]
+    assert solver["body"] == braiding_accounting["body"]
     assert solver["attestation_id"] != replay["attestation_id"]
+    assert solver["attestation_id"] != parent_pair["attestation_id"]
+    assert solver["attestation_id"] != closed_object["attestation_id"]
+    assert solver["attestation_id"] != braided_child["attestation_id"]
+    assert solver["attestation_id"] != scalar_coverage["attestation_id"]
+    assert solver["attestation_id"] != braiding_coverage["attestation_id"]
+    assert solver["attestation_id"] != scalar_quotient["attestation_id"]
+    assert solver["attestation_id"] != braiding_quotient["attestation_id"]
     assert RUNTIME.canonical_digest(solver) != (
         RUNTIME.canonical_digest(replay))
 

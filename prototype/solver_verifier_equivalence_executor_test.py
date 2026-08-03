@@ -1,0 +1,252 @@
+"""Adversarial and exact-kernel controls for the parent-receipt C7 path."""
+
+import copy
+import os
+import pickle
+
+import canonical_identity as CI
+import solver_verifier_contract as CONTRACT
+import solver_verifier_equivalence_executor as EXECUTOR
+import solver_verifier_frozen_family as FAMILY
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def rejects(action, label):
+    try:
+        action()
+    except (TypeError, ValueError, RuntimeError):
+        return
+    raise AssertionError("pair-equivalence executor accepted " + label)
+
+
+def _reference(identity, raw, schema="complete-exact-nfr-presentation@v1"):
+    return CONTRACT.artifact_reference(identity, schema, raw)
+
+
+def _positive_receipt(subject, suffix, profile):
+    runtime = _reference(
+        "runtime-" + suffix, b"runtime:" + suffix.encode("ascii"),
+        "runtime-contract@v1")
+    implementation = _reference(
+        "implementation-" + suffix,
+        b"implementation:" + suffix.encode("ascii"),
+        "validator-implementation@v1")
+    component = _reference(
+        "component-" + suffix, b"component:" + suffix.encode("ascii"),
+        "validator-component@v1")
+    evidence = _reference(
+        "evidence-" + suffix, b"evidence:" + suffix.encode("ascii"),
+        "exact-predicate-evidence@v1")
+    plan = [
+        {
+            "predicate_id": "contract",
+            "cost_class": "C0_contract_bytes",
+            "depends_on": [],
+            "proposition": "exact-contract-and-indexing@v1",
+        },
+        {
+            "predicate_id": "based_ring",
+            "cost_class": "C1_based_ring",
+            "depends_on": ["contract"],
+            "proposition": "exact-based-ring-validity@v1",
+        },
+        {
+            "predicate_id": "local_blocks",
+            "cost_class": "C3_local_blocks",
+            "depends_on": ["based_ring"],
+            "proposition": "complete-exact-coordinate-blocks@v1",
+        },
+        {
+            "predicate_id": "pentagon",
+            "cost_class": "C4_global_coherence",
+            "depends_on": ["local_blocks"],
+            "proposition": "exact-pentagon-coherence@v1",
+        },
+        {
+            "predicate_id": "braiding",
+            "cost_class": "C5_child_profile",
+            "depends_on": ["pentagon"],
+            "proposition": "exact-hexagon-coherence@v1",
+        },
+    ]
+    trace = [{
+        "predicate_id": item["predicate_id"],
+        "outcome": "PROVED",
+        "evidence_artifacts": [evidence],
+    } for item in plan]
+    return CONTRACT.build_primary_object_receipt(
+        subject=subject,
+        proposition_profile=profile,
+        verification_route_profile="exact-scalar-closed-object@v1",
+        runtime_contract=runtime,
+        implementation=implementation,
+        component_closure=[component],
+        predicate_plan=plan,
+        execution_trace=trace,
+        outcome="PROVED")
+
+
+def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1"):
+    subject_a = _reference("z3-presentation-a", raw_a)
+    subject_b = _reference("z3-presentation-b", raw_b)
+    receipt_a = _positive_receipt(subject_a, "z3-a", profile)
+    receipt_b = _positive_receipt(subject_b, "z3-b", profile)
+    family = FAMILY.build_frozen_parent_family(profile, [
+        {
+            "subject_reference": subject_b,
+            "subject_bytes": raw_b,
+            "receipt": receipt_b,
+        },
+        {
+            "subject_reference": subject_a,
+            "subject_bytes": raw_a,
+            "receipt": receipt_a,
+        },
+    ])
+    resolved = FAMILY.resolve_frozen_parent_family(
+        family,
+        subject_bytes_by_id={
+            subject_a["artifact_id"]: raw_a,
+            subject_b["artifact_id"]: raw_b,
+        },
+        receipt_bytes_by_id={
+            receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
+            receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
+        })
+    return family, resolved, (receipt_a, receipt_b)
+
+
+def _remint_pair(pair, mutation):
+    body = copy.deepcopy(pair["body"])
+    mutation(body)
+    return {
+        "schema": EXECUTOR.PAIR_SCHEMA,
+        "canonicalizer": EXECUTOR.PAIR_CANONICALIZER,
+        "digest_algorithm": EXECUTOR.PAIR_DIGEST_ALGORITHM,
+        "pair_id": EXECUTOR._pair_id(body),
+        "body": body,
+    }
+
+
+def main():
+    fixture = os.path.join(
+        HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
+    original = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
+    first = copy.deepcopy(original)
+    second = copy.deepcopy(original)
+    first["cat"] = "pointed-z3-parent-receipt-control-a"
+    second["cat"] = "pointed-z3-parent-receipt-control-b"
+    raw_a = CI.canonical_bytes(first)
+    raw_b = CI.canonical_bytes(second)
+    family, resolved, parents = _family(raw_a, raw_b)
+
+    pair = EXECUTOR.build_exact_presentation_pair(
+        resolved, "z3-presentation-b", "z3-presentation-a",
+        "braided_fusion_category")
+    EXECUTOR.validate_exact_presentation_pair(pair)
+    pair_raw = CI.canonical_bytes(pair)
+    assert EXECUTOR.loads_exact_presentation_pair(pair_raw) == pair
+    assert [
+        row["subject"]["artifact_id"]
+        for row in pair["body"]["members"]
+    ] == ["z3-presentation-a", "z3-presentation-b"]
+    assert pair["body"]["frozen_parent_family"] == (
+        resolved.manifest_reference())
+    assert pair["body"]["scientific_verdict"] == "NONE"
+    for field in (
+            "solution_family_exhaustion_authority",
+            "exact_equivalence_authority", "global_quotient_authority",
+            "category_identity_authority", "admission_authority",
+            "writer_authority", "product_authority"):
+        assert pair["body"][field] is False
+
+    rejects(
+        lambda: EXECUTOR.loads_exact_presentation_pair(pair_raw + b"\n"),
+        "noncanonical persisted pair bytes")
+    rejects(
+        lambda: EXECUTOR.build_exact_presentation_pair(
+            resolved, "z3-presentation-a", "z3-presentation-a",
+            "braided_fusion_category"),
+        "a self-pair")
+    rejects(
+        lambda: EXECUTOR.build_exact_presentation_pair(
+            resolved, "z3-presentation-a", "ambient-presentation",
+            "braided_fusion_category"),
+        "an ambient family member")
+    rejects(
+        lambda: EXECUTOR.validate_exact_presentation_pair(_remint_pair(
+            pair,
+            lambda body: body.__setitem__(
+                "global_quotient_authority", True))),
+        "global quotient authority")
+    rejects(
+        lambda: EXECUTOR.validate_exact_presentation_pair(_remint_pair(
+            pair, lambda body: body["members"].reverse())),
+        "noncanonical pair order")
+
+    _fusion_family, fusion_resolved, _fusion_parents = _family(
+        raw_a, raw_b, profile="fusion-category-validity@v1")
+    rejects(
+        lambda: EXECUTOR.build_exact_presentation_pair(
+            fusion_resolved, "z3-presentation-a", "z3-presentation-b",
+            "braided_fusion_category"),
+        "fusion-only parents as braided parents")
+
+    if os.environ.get("JULIA_BIN") and os.environ.get(
+            "JULIA_VERIFY_PROJECT"):
+        execution = EXECUTOR.execute_exact_presentation_pair(
+            resolved, "z3-presentation-b", "z3-presentation-a",
+            "braided_fusion_category")
+        receipt = execution.receipt
+        CONTRACT.validate_verification_receipt(receipt)
+        body = receipt["body"]
+        assert body["verification_scope"] == "exact_presentation_pair"
+        assert body["outcome"] == "PROVED"
+        assert body["parent_receipt_ids"] == sorted(
+            receipt["receipt_id"] for receipt in parents)
+        assert [
+            item["cost_class"] for item in body["predicate_plan"]
+        ] == ["C0_contract_bytes", "C7_identity_equivalence"]
+        assert body["solver_invoked"] is False
+        assert body["search_authority"] is False
+        assert body["writer_authority"] is False
+        kernel_reference = body["execution_trace"][1][
+            "evidence_artifacts"][0]
+        kernel = CI.loads_exact_json(
+            execution.artifact_bytes(
+                kernel_reference["artifact_id"]).decode("utf-8"))
+        assert kernel["outcome"] == "EQUIVALENT"
+        assert kernel["evidence"]["proved_parent_receipt_mode"] is True
+        assert kernel["evidence"]["frozen_pair_id"] == pair["pair_id"]
+        assert kernel["evidence"]["global_quotient_claimed"] is False
+        for reference in (
+                [body["subject"], body["runtime_contract"],
+                 body["implementation"]] +
+                body["component_closure"] +
+                body["execution_trace"][0]["evidence_artifacts"] +
+                body["execution_trace"][1]["evidence_artifacts"]):
+            raw = execution.artifact_bytes(reference["artifact_id"])
+            assert CONTRACT.artifact_reference(
+                reference["artifact_id"], reference["artifact_schema"], raw,
+                media_type=reference["media_type"]) == reference
+        rejects(
+            lambda: pickle.dumps(execution),
+            "a serializable execution capability")
+        rejects(
+            lambda: copy.copy(execution),
+            "a copyable execution capability")
+        exact_status = "exact parent-receipt C7 kernel"
+    else:
+        exact_status = "structural-only runtime-unavailable control"
+
+    print(
+        "solver_verifier_equivalence_executor_test: canonical frozen pair, "
+        "profile-strength boundary, exact parent dependencies, C0-to-C7 "
+        "receipt, no quotient/identity/writer authority, and " +
+        exact_status + " passed")
+
+
+if __name__ == "__main__":
+    main()

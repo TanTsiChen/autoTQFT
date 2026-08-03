@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-validator-component-effective-contract@v14-candidate",
+  "title": "Effective v13 plus v14 CR-1 validator-component contract",
+  "type": "object",
+  "required": [
+    "schema", "registry_version", "activation", "authority",
+    "product_authority", "base_effective_registry",
+    "source_registry_closure", "required_roles",
+    "unscoped_registry_components", "scoped_component_implementations",
+    "scope_index", "scoped_implementation_count", "scope_count", "open_roles",
+    "global_role_completion_claimed", "open_requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "atlas-validator-component-effective-contract@v14-candidate"},
+    "registry_version": {
+      "const": "autotqft-atlas-validator-components@effective-candidate-14-v1"
+    },
+    "activation": {"const": "release-candidate"},
+    "authority": {"const": "compiled_component_contract_only_no_verdict_no_writer"},
+    "product_authority": {"const": false},
+    "base_effective_registry": {"$ref": "#/$defs/binding"},
+    "source_registry_closure": {
+      "type": "array", "minItems": 14, "maxItems": 14,
+      "items": {"$ref": "#/$defs/binding"}
+    },
+    "required_roles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    },
+    "unscoped_registry_components": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"$ref": "#/$defs/unscoped"}
+    },
+    "scoped_component_implementations": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/implementation"}
+    },
+    "scope_index": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/scopeRow"}
+    },
+    "scoped_implementation_count": {"type": "integer", "minimum": 1},
+    "scope_count": {"type": "integer", "minimum": 1},
+    "open_roles": {
+      "const": [
+        "assurance_bundle_validator",
+        "claim_admission_validator",
+        "claim_record_validator"
+      ]
+    },
+    "global_role_completion_claimed": {"const": false},
+    "open_requirements": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "scopeName": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "binding": {
+      "type": "object",
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "unscoped": {
+      "type": "object",
+      "required": ["role", "source_registry", "component"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/name"},
+        "source_registry": {"$ref": "#/$defs/binding"},
+        "component": {"type": "object"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["implementation_id", "source_registry", "component"],
+      "additionalProperties": false,
+      "properties": {
+        "implementation_id": {"$ref": "#/$defs/sha256"},
+        "source_registry": {"$ref": "#/$defs/binding"},
+        "component": {"type": "object"}
+      }
+    },
+    "scopeRow": {
+      "type": "object",
+      "required": ["role", "scope", "implementation_id"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/name"},
+        "scope": {"$ref": "#/$defs/scopeName"},
+        "implementation_id": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

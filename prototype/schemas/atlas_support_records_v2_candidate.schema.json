@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-support-records@v2-candidate",
+  "title": "Context-bound complete F/R support in the scalar equivalence lane",
+  "$comment": "Scalar names the multiplicity-free equivalence algorithm, not a partial artifact or weaker subject. Structural interchange only. The Python validator freshly replays the exact context-bound component and all scientific joins. This schema grants no admission, writer, release, or product authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "support_record_id", "canonical_identity"],
+  "properties": {
+    "schema": {"const": "scientific-subject-resolution-record@v2-candidate"},
+    "support_record_id": {"type": "string"},
+    "canonical_identity": {"$ref": "#/$defs/subjectResolutionIdentity"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "artifactSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "artifact_profile", "artifact"],
+      "properties": {
+        "role": {"const": "subject_coordinates"},
+        "artifact_profile": {
+          "enum": ["f_coordinates", "r_coordinates"]
+        },
+        "artifact": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "propositionSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "proposition"],
+      "properties": {
+        "role": {
+          "enum": [
+            "fusion_category_validity",
+            "braided_fusion_category_validity"
+          ]
+        },
+        "proposition": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "componentSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "scope", "component"],
+      "properties": {
+        "role": {"const": "subject_and_parent_validator"},
+        "scope": {
+          "enum": [
+            "fusion_category_scalar_with_based_ring_context",
+            "braided_fusion_category_scalar_with_based_ring_context"
+          ]
+        },
+        "component": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "subjectResolutionBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "runtime_contract", "support_profile",
+        "resolution_level", "subject_kind", "subject",
+        "semantic_parent_kind", "semantic_parent", "primary_artifact",
+        "validity_proposition", "direct_validation_result",
+        "component_binding", "support_dependencies", "outcome",
+        "complete_primary_artifact", "complete_direct_validation_result",
+        "context_consumed", "solution_family_exhaustion_computed",
+        "solution_set_orbit_partition_computed",
+        "global_braiding_enumeration_computed",
+        "complete_support_accounting", "released_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-subject-resolution-record-body@v2"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "support_profile": {
+          "enum": [
+            "fusion-category-from-complete-scalar-presentation-validity-and-admitted-based-ring-context@candidate-v3",
+            "braided-fusion-category-from-complete-scalar-presentation-validity-fusion-parent-and-admitted-based-ring-context@candidate-v3"
+          ]
+        },
+        "resolution_level": {"enum": ["F", "R"]},
+        "subject_kind": {
+          "enum": [
+            "fusion_parent",
+            "braided_parent"
+          ]
+        },
+        "subject": {"$ref": "#/$defs/identityReference"},
+        "semantic_parent_kind": {
+          "enum": ["based_ring", "fusion_parent"]
+        },
+        "semantic_parent": {"$ref": "#/$defs/identityReference"},
+        "primary_artifact": {"$ref": "#/$defs/artifactSupport"},
+        "validity_proposition": {"$ref": "#/$defs/propositionSupport"},
+        "direct_validation_result": {"$ref": "#/$defs/identityReference"},
+        "component_binding": {"$ref": "#/$defs/componentSupport"},
+        "support_dependencies": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "outcome": {"const": "PROVED_RESOLVED"},
+        "complete_primary_artifact": {"const": true},
+        "complete_direct_validation_result": {"const": true},
+        "context_consumed": {"const": true},
+        "solution_family_exhaustion_computed": {"const": false},
+        "solution_set_orbit_partition_computed": {"const": false},
+        "global_braiding_enumeration_computed": {"const": false},
+        "complete_support_accounting": {"const": true},
+        "released_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "subjectResolutionIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.atlas.support.subject-resolution@candidate-v2"
+            },
+            "namespace": {"const": "SR"},
+            "payload": {"$ref": "#/$defs/subjectResolutionBody"}
+          }
+        }
+      ]
+    }
+  }
+}

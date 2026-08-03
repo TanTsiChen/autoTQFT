@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-successor-admission@v2-candidate",
+  "title": "Context-bound F/R support assurance and mixed-version admission",
+  "$comment": "Structural interchange only. Fresh context admission and direct F/R replay, mixed support-graph closure, and authority boundaries are enforced by atlas_successor_admission_v2.py.",
+  "oneOf": [
+    {"$ref": "#/$defs/assuranceDocument"},
+    {"$ref": "#/$defs/receiptDocument"},
+    {"$ref": "#/$defs/manifestDocument"}
+  ],
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "recordKind": {
+      "enum": [
+        "scientific_artifact_relation_record",
+        "scientific_subject_resolution_record"
+      ]
+    },
+    "supportItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "role", "value"],
+      "properties": {
+        "schema": {"const": "scientific-successor-assurance-support-item@v2"},
+        "role": {"$ref": "#/$defs/profile"},
+        "value": {}
+      }
+    },
+    "freshReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile", "completed", "context_admission_freshly_replayed",
+        "direct_validation_result_identity_matches_target",
+        "target_support_replayed", "dependency_admission_closed_by_manifest",
+        "typed_failure_policy"
+      ],
+      "properties": {
+        "profile": {
+          "const": "fresh-runtime-bound-direct-support-replay@candidate-v2"
+        },
+        "completed": {"const": true},
+        "context_admission_freshly_replayed": {"const": true},
+        "direct_validation_result_identity_matches_target": {"const": true},
+        "target_support_replayed": {"const": true},
+        "dependency_admission_closed_by_manifest": {"const": true},
+        "typed_failure_policy": {
+          "const": "validator-rejection-only-other-failures-are-nonverdicts@v1"
+        }
+      }
+    },
+    "assuranceBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "activation", "runtime_contract", "target_record_kind",
+        "target_record", "resolution_level", "asserted_outcome",
+        "primary_artifact", "validity_proposition",
+        "direct_validation_result", "component_binding",
+        "context_relation_admission_receipt", "context_admission_manifest",
+        "support_dependencies", "support_item_index",
+        "support_item_accounting_sha256", "fresh_replay",
+        "complete_support_accounting", "released_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-successor-assurance-bundle-body@v2"},
+        "activation": {"const": "release-candidate"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "target_record_kind": {"const": "scientific_subject_resolution_record"},
+        "target_record": {"$ref": "#/$defs/identityReference"},
+        "resolution_level": {"enum": ["F", "R"]},
+        "asserted_outcome": {"const": "PROVED_RESOLVED"},
+        "primary_artifact": {"type": "object"},
+        "validity_proposition": {"type": "object"},
+        "direct_validation_result": {"$ref": "#/$defs/identityReference"},
+        "component_binding": {"type": "object"},
+        "context_relation_admission_receipt": {"$ref": "#/$defs/identityReference"},
+        "context_admission_manifest": {"$ref": "#/$defs/identityReference"},
+        "support_dependencies": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "support_item_index": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/supportItem"}
+        },
+        "support_item_accounting_sha256": {"$ref": "#/$defs/sha256"},
+        "fresh_replay": {"$ref": "#/$defs/freshReplay"},
+        "complete_support_accounting": {"const": true},
+        "released_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "receiptBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "activation", "runtime_contract", "record_kind", "record",
+        "assurance_bundle", "support_dependencies", "decision",
+        "baseline_validity", "baseline_lifecycle", "record_is_product_row",
+        "released_authority", "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-record-admission-receipt-body@v1"},
+        "activation": {"const": "release-candidate"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "record_kind": {"const": "scientific_subject_resolution_record"},
+        "record": {"$ref": "#/$defs/identityReference"},
+        "assurance_bundle": {"$ref": "#/$defs/identityReference"},
+        "support_dependencies": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "decision": {"const": "CANDIDATE_VALIDATED_NOT_RELEASED"},
+        "baseline_validity": {"const": "VALID"},
+        "baseline_lifecycle": {"const": "ACTIVE"},
+        "record_is_product_row": {"const": false},
+        "released_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "dependencyEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "role", "dependency_record", "dependent_record"],
+      "properties": {
+        "schema": {"const": "scientific-record-dependency-edge@v1"},
+        "role": {"const": "support_dependency"},
+        "dependency_record": {"$ref": "#/$defs/identityReference"},
+        "dependent_record": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "kindCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_kind", "count"],
+      "properties": {
+        "record_kind": {"$ref": "#/$defs/recordKind"},
+        "count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "manifestBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "activation", "runtime_contract", "lineage_status",
+        "extends", "admission_receipts", "record_count", "record_kind_counts",
+        "dependency_edge_index", "receipt_accounting_sha256",
+        "dependency_accounting_sha256", "released_admission_established",
+        "product_authority"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-record-admission-manifest-body@v1"},
+        "activation": {"const": "release-candidate"},
+        "runtime_contract": {"$ref": "#/$defs/identityReference"},
+        "lineage_status": {
+          "const": "single-revision-candidate-state-lineage-deferred"
+        },
+        "extends": {"type": "array", "maxItems": 0},
+        "admission_receipts": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "record_count": {"type": "integer", "minimum": 1},
+        "record_kind_counts": {
+          "type": "array", "minItems": 1, "maxItems": 2,
+          "items": {"$ref": "#/$defs/kindCount"}
+        },
+        "dependency_edge_index": {
+          "type": "array", "items": {"$ref": "#/$defs/dependencyEdge"}
+        },
+        "receipt_accounting_sha256": {"$ref": "#/$defs/sha256"},
+        "dependency_accounting_sha256": {"$ref": "#/$defs/sha256"},
+        "released_admission_established": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "assuranceIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {"const": "autotqft.atlas.assurance.successor@candidate-v2"},
+            "namespace": {"const": "AB"},
+            "payload": {"$ref": "#/$defs/assuranceBody"}
+          }
+        }
+      ]
+    },
+    "receiptIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {"const": "autotqft.atlas.admission.record-receipt@candidate-v1"},
+            "namespace": {"const": "RA"},
+            "payload": {"$ref": "#/$defs/receiptBody"}
+          }
+        }
+      ]
+    },
+    "manifestIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {"const": "autotqft.atlas.admission.record-manifest@candidate-v1"},
+            "namespace": {"const": "RM"},
+            "payload": {"$ref": "#/$defs/manifestBody"}
+          }
+        }
+      ]
+    },
+    "assuranceDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "assurance_bundle_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-successor-assurance-bundle@v2-candidate"},
+        "assurance_bundle_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/assuranceIdentity"}
+      }
+    },
+    "receiptDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "receipt_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-record-admission-receipt@v1-candidate"},
+        "receipt_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/receiptIdentity"}
+      }
+    },
+    "manifestDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "manifest_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-record-admission-manifest@v1-candidate"},
+        "manifest_id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/manifestIdentity"}
+      }
+    }
+  }
+}

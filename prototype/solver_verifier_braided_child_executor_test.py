@@ -1,0 +1,170 @@
+"""Focused controls for parent-dependent one-R-child verification."""
+
+import copy
+import os
+import pickle
+
+import canonical_identity as CI
+import solver_verifier_braided_child_executor as CHILD
+import solver_verifier_contract as CONTRACT
+import solver_verifier_frozen_family as FAMILY
+import solver_verifier_object_executor as OBJECT
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def rejects(action, label):
+    try:
+        action()
+    except (TypeError, ValueError, RuntimeError):
+        return
+    raise AssertionError("braided-child executor accepted " + label)
+
+
+def _reference(name, raw):
+    return CONTRACT.artifact_reference(
+        name, "complete-exact-nfr-presentation@v1", raw)
+
+
+def main():
+    fixture = os.path.join(
+        HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")
+    braided = CI.loads_exact_json(open(fixture, encoding="utf-8").read())
+    braided["cat"] = "parent-dependent-z3-braided-child"
+    fusion = copy.deepcopy(braided)
+    fusion["cat"] = "parent-dependent-z3-fusion-parent"
+    fusion["R"] = {}
+    fusion_raw = CI.canonical_bytes(fusion)
+    braided_raw = CI.canonical_bytes(braided)
+    fusion_reference = CONTRACT.artifact_reference(
+        "parent-dependent-z3-fusion-parent",
+        "complete-exact-nf-presentation@v1", fusion_raw)
+    braided_reference = _reference(
+        "parent-dependent-z3-braided-child", braided_raw)
+
+    if not (os.environ.get("JULIA_BIN") and os.environ.get(
+            "JULIA_VERIFY_PROJECT")):
+        print(
+            "solver_verifier_braided_child_executor_test: runtime "
+            "unavailable; no scientific verdict")
+        return
+
+    parent = OBJECT.execute_closed_presentation(
+        fusion_reference, fusion_raw, "fusion_category")
+    parent_receipt = parent.receipt
+    assert parent_receipt["body"]["outcome"] == "PROVED"
+    assert parent_receipt["body"]["proposition_profile"] == (
+        "fusion-category-validity@v1")
+
+    parent_with_r = copy.deepcopy(fusion)
+    parent_with_r["R"] = copy.deepcopy(braided["R"])
+    parent_with_r_raw = CI.canonical_bytes(parent_with_r)
+    parent_with_r_reference = CONTRACT.artifact_reference(
+        "parent-dependent-z3-fusion-parent-with-r",
+        "complete-exact-nf-presentation@v1", parent_with_r_raw)
+    parent_with_r_execution = OBJECT.execute_closed_presentation(
+        parent_with_r_reference, parent_with_r_raw, "fusion_category")
+    assert parent_with_r_execution.receipt["body"]["outcome"] == "PROVED"
+    rejects(
+        lambda: CHILD.execute_braided_child_presentation(
+            parent_with_r_execution, braided_reference, braided_raw),
+        "an NF parent carrying supplied R coordinates")
+
+    execution = CHILD.execute_braided_child_presentation(
+        parent, braided_reference, braided_raw)
+    receipt = execution.receipt
+    CONTRACT.validate_verification_receipt(receipt)
+    body = receipt["body"]
+    assert body["outcome"] == "PROVED"
+    assert body["verifier_role"] == "dependent_exact"
+    assert body["verification_scope"] == "one_closed_presentation"
+    assert body["proposition_profile"] == (
+        "braided-fusion-category-validity@v1")
+    assert body["parent_receipt_ids"] == [parent_receipt["receipt_id"]]
+    assert [row["cost_class"] for row in body["predicate_plan"]] == [
+        "C0_contract_bytes", "C0_contract_bytes", "C5_child_profile"]
+    assert all(
+        row["cost_class"] != "C4_global_coherence"
+        for row in body["predicate_plan"])
+    kernel_reference = body["execution_trace"][-1][
+        "evidence_artifacts"][0]
+    kernel = CI.loads_exact_json(
+        execution.artifact_bytes(
+            kernel_reference["artifact_id"]).decode("utf-8"))
+    assert kernel["outcome"] == "PROVED"
+    assert kernel["parent_fusion_receipt_consumed"] is True
+    assert kernel["fusion_validity_recomputed"] is False
+    assert kernel["braided_child_predicate_evaluated"] is True
+    assert kernel["solver_invoked"] is False
+    assert kernel["solution_family_exhaustion_computed"] is False
+    assert kernel["global_quotient_computed"] is False
+
+    family = FAMILY.build_frozen_parent_family(
+        "braided-fusion-category-validity@v1", [{
+            "subject_reference": braided_reference,
+            "subject_bytes": braided_raw,
+            "receipt": receipt,
+        }])
+    resolved_family = FAMILY.resolve_frozen_parent_family(
+        family,
+        subject_bytes_by_id={
+            braided_reference["artifact_id"]: braided_raw},
+        receipt_bytes_by_id={
+            receipt["receipt_id"]:
+                execution.artifact_bytes(receipt["receipt_id"]),
+        })
+    assert resolved_family.parent_receipt(
+        braided_reference["artifact_id"])["receipt_id"] == (
+            receipt["receipt_id"])
+
+    changed_f = copy.deepcopy(braided)
+    first_f = sorted(changed_f["F"])[0]
+    changed_f["F"][first_f] = {"rat": [2, 1]}
+    changed_f_raw = CI.canonical_bytes(changed_f)
+    changed_f_execution = CHILD.execute_braided_child_presentation(
+        parent,
+        _reference("parent-dependent-z3-changed-f", changed_f_raw),
+        changed_f_raw)
+    changed_f_receipt = changed_f_execution.receipt
+    assert changed_f_receipt["body"]["outcome"] == "INPUT_INVALID"
+    assert [
+        row["predicate_id"]
+        for row in changed_f_receipt["body"]["execution_trace"]
+    ] == ["parent_receipt_contract", "parent_nf_binding"]
+
+    bad_r = copy.deepcopy(braided)
+    first_r = sorted(bad_r["R"])[0]
+    bad_r["R"][first_r] = {"rat": [0, 1]}
+    bad_r_raw = CI.canonical_bytes(bad_r)
+    bad_r_execution = CHILD.execute_braided_child_presentation(
+        parent,
+        _reference("parent-dependent-z3-bad-r", bad_r_raw),
+        bad_r_raw)
+    bad_r_receipt = bad_r_execution.receipt
+    assert bad_r_receipt["body"]["outcome"] == "DISPROVED"
+    assert [
+        row["predicate_id"]
+        for row in bad_r_receipt["body"]["execution_trace"]
+    ] == [
+        "parent_receipt_contract", "parent_nf_binding",
+        "braided_coherence"]
+
+    rejects(
+        lambda: CHILD.execute_braided_child_presentation(
+            object(), braided_reference, braided_raw),
+        "a non-capability parent")
+    rejects(lambda: pickle.dumps(execution), "a serializable capability")
+    rejects(
+        lambda: CHILD.execute_braided_child_presentation(
+            parent, braided_reference, braided_raw + b"\n"),
+        "child bytes outside their reference")
+    print(
+        "solver_verifier_braided_child_executor_test: exact positive F "
+        "parent consumption, C0 N/F binding, scalar C5-only child replay, "
+        "changed-F rejection, bad-R refutation, and no repeated fusion/solver/"
+        "set/quotient authority passed")
+
+
+if __name__ == "__main__":
+    main()

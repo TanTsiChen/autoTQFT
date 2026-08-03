@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-verification-receipt@v1-candidate",
+  "title": "ADR 0039 scoped exact verification receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "receipt_id", "body"
+  ],
+  "properties": {
+    "schema": {"const": "scientific-verification-receipt@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "costClass": {
+      "enum": [
+        "C0_contract_bytes", "C1_based_ring",
+        "C2_exact_necessary_invariants", "C3_local_blocks",
+        "C4_global_coherence", "C5_child_profile",
+        "C6_independent_replay", "C7_identity_equivalence",
+        "C8_set_claims", "C9_state_release"
+      ]
+    },
+    "planItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["predicate_id", "cost_class", "depends_on", "proposition"],
+      "properties": {
+        "predicate_id": {
+          "type": "string", "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cost_class": {"$ref": "#/$defs/costClass"},
+        "depends_on": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        },
+        "proposition": {"$ref": "#/$defs/profile"}
+      }
+    },
+    "traceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["predicate_id", "outcome", "evidence_artifacts"],
+      "properties": {
+        "predicate_id": {
+          "type": "string", "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "outcome": {
+          "enum": [
+            "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
+            "UNRESOLVED", "UNSUPPORTED",
+            "RESOURCE_STOPPED", "INTERRUPTED", "IMPLEMENTATION_FAILURE"
+          ]
+        },
+        "evidence_artifacts": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactReference"}
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "verifier_role", "verification_scope", "subject",
+        "proposition_profile", "verification_route_profile",
+        "runtime_contract", "implementation",
+        "component_closure", "parent_receipt_ids",
+        "parent_implementation_ids", "predicate_plan",
+        "execution_trace", "outcome", "reuse_key", "fresh_process",
+        "reuse_collision_policy",
+        "independent_from_parent",
+        "repeated_same_implementation_counts_as_independent",
+        "unknown_coordinates_selected", "solver_invoked",
+        "heuristic_pruning_used", "search_authority",
+        "admission_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "scoped_exact_candidate_receipt_no_admission_no_writer_no_product"
+        },
+        "verifier_role": {
+          "enum": [
+            "primary_exact", "dependent_exact",
+            "independent_exact_replay",
+            "assurance_composite_exact_replay",
+            "set_certificate_exact_replay",
+            "equivalence_certificate_exact_replay",
+            "state_accounting_exact_replay"
+          ]
+        },
+        "verification_scope": {
+          "enum": [
+            "one_closed_presentation",
+            "one_closed_presentation_assurance",
+            "declared_solution_family", "declared_empty_locus",
+            "exact_presentation_pair", "global_presentation_quotient",
+            "family_materialization_accounting", "state_release_accounting"
+          ]
+        },
+        "subject": {"$ref": "#/$defs/artifactReference"},
+        "proposition_profile": {"$ref": "#/$defs/profile"},
+        "verification_route_profile": {"$ref": "#/$defs/profile"},
+        "runtime_contract": {"$ref": "#/$defs/artifactReference"},
+        "implementation": {"$ref": "#/$defs/artifactReference"},
+        "component_closure": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactReference"}
+        },
+        "parent_receipt_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+          }
+        },
+        "parent_implementation_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+          }
+        },
+        "predicate_plan": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/planItem"}
+        },
+        "execution_trace": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/traceItem"}
+        },
+        "outcome": {
+          "enum": [
+            "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
+            "UNRESOLVED", "UNSUPPORTED",
+            "RESOURCE_STOPPED", "INTERRUPTED", "IMPLEMENTATION_FAILURE"
+          ]
+        },
+        "reuse_key": {
+          "type": "string",
+          "pattern": "^verification-reuse-sha256-[0-9a-f]{64}$"
+        },
+        "reuse_collision_policy": {
+          "const": "sha256_address_hit_requires_exact_artifact_byte_comparison"
+        },
+        "fresh_process": {"type": "boolean"},
+        "independent_from_parent": {"type": "boolean"},
+        "repeated_same_implementation_counts_as_independent": {"const": false},
+        "unknown_coordinates_selected": {"const": false},
+        "solver_invoked": {"const": false},
+        "heuristic_pruning_used": {"const": false},
+        "search_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

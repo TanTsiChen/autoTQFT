@@ -32,9 +32,11 @@ Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -45,6 +47,8 @@ import jsonschema
 
 import db_schema
 import kb_ingest
+import canonical_identity as canonical
+import solver_verifier_contract as solver_contract
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 TERMINAL = {
@@ -56,6 +60,13 @@ _MEM_KILLED = set()
 _PEAK_TREE_RSS_KB = {}                                    # sampled aggregate tree RSS; advisory
 _LOCK = threading.Lock()
 _WATCHDOG_POLL_S = 2
+
+NOCAT_CONTRACT_ROOT = "solver_contract_attempts"
+NOCAT_FIND_REQUEST_FILE = "find_one_request.json"
+NOCAT_EMPTY_REQUEST_FILE = "empty_domain_request.json"
+NOCAT_FIND_BUNDLE_FILE = "find_one_proposal_bundle.json"
+NOCAT_EMPTY_BUNDLE_FILE = "empty_domain_proposal_bundle.json"
+_NOCAT_ATTEMPT = re.compile(r"^attempt-([0-9]{6})$")
 
 
 def _process_snapshot():
@@ -212,6 +223,199 @@ def _quarantine(rundir, ring, reason, detail):
                              "ts": int(time.time())}, sort_keys=True) + "\n")
 
 
+def _write_canonical_new(path, document):
+    raw = canonical.canonical_bytes(document)
+    with open(path, "xb") as handle:
+        handle.write(raw)
+    return raw
+
+
+def _load_canonical_contract(path, label):
+    if os.path.islink(path) or not os.path.isfile(path):
+        raise ValueError("%s is absent or not a regular file" % label)
+    raw = open(path, "rb").read()
+    try:
+        document = canonical.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ValueError("%s is not strict exact JSON: %s" % (label, exc)) from exc
+    if canonical.canonical_bytes(document) != raw:
+        raise ValueError("%s bytes are not canonical" % label)
+    return document, raw
+
+
+def _next_nocat_contract_attempt(outdir):
+    root = os.path.join(outdir, NOCAT_CONTRACT_ROOT)
+    if os.path.lexists(root) and (os.path.islink(root) or not os.path.isdir(root)):
+        raise ValueError("NOCAT solver-contract root is not a real directory")
+    os.makedirs(root, exist_ok=True)
+    numbers = []
+    for name in os.listdir(root):
+        match = _NOCAT_ATTEMPT.fullmatch(name)
+        path = os.path.join(root, name)
+        if match is None or os.path.islink(path) or not os.path.isdir(path):
+            raise ValueError("NOCAT solver-contract root has an unexpected member")
+        numbers.append(int(match.group(1)))
+    number = max(numbers, default=0) + 1
+    if number > 999999:
+        raise ValueError("NOCAT solver-contract attempt namespace is exhausted")
+    attempt = os.path.join(root, "attempt-%06d" % number)
+    os.mkdir(attempt)
+    return attempt
+
+
+def _prepare_nocat_contract(outdir, spec_path, spec_document, budget):
+    """Compile the two scientifically distinct NOCAT solver requests."""
+    attempt = _next_nocat_contract_attempt(outdir)
+    raw = open(spec_path, "rb").read()
+    digest = hashlib.sha256(raw).hexdigest()
+    input_reference = solver_contract.artifact_reference(
+        "nocat-input-sha256-" + digest,
+        str(spec_document["schema"]), raw, "application/json")
+    controls = solver_contract.operational_controls(
+        wall_time_stop_seconds=None if budget == 0 else budget,
+        worker_count=1)
+    common = {
+        "presentation_profile": "complete-exact-scalar-presentation@v1",
+        "input_artifacts": [input_reference],
+        "exact_coordinate_domain": input_reference,
+        "equivalence_profile": "no-equivalence-claim@v1",
+        "source_mode": "external_validation_no_ingest",
+        "operational_controls": controls,
+    }
+    find_request = solver_contract.build_solver_request(
+        query_kind="find_one_presentation",
+        target_profile="fusion-category@v1",
+        solver_route_profile=(
+            "historical-nocat-counterexample-scalar-pentagon@v1"),
+        **common)
+    empty_request = solver_contract.build_solver_request(
+        query_kind="propose_empty_domain_certificate",
+        target_profile="scalar-fusion-category-empty-locus@v1",
+        solver_route_profile="historical-nocat-global-empty-locus@v1",
+        **common)
+    _write_canonical_new(
+        os.path.join(attempt, NOCAT_FIND_REQUEST_FILE), find_request)
+    _write_canonical_new(
+        os.path.join(attempt, NOCAT_EMPTY_REQUEST_FILE), empty_request)
+    return attempt, find_request, empty_request
+
+
+def _validate_contract_artifact_directory(
+        attempt, directory_name, references, *, exact_json):
+    directory = os.path.join(attempt, directory_name)
+    expected = {}
+    for reference in references:
+        artifact_id = reference["artifact_id"]
+        if (os.path.basename(artifact_id) != artifact_id or
+                "/" in artifact_id or "\\" in artifact_id):
+            raise ValueError("solver artifact identity is not path-safe")
+        expected[artifact_id + ".json"] = reference
+    if not os.path.lexists(directory):
+        if expected:
+            raise ValueError("solver bundle cites an absent artifact directory")
+        return {}
+    if os.path.islink(directory) or not os.path.isdir(directory):
+        raise ValueError("solver artifact directory is not a real directory")
+    names = sorted(os.listdir(directory))
+    if names != sorted(expected):
+        raise ValueError("solver bundle and artifact directory are not a bijection")
+    raw_by_id = {}
+    for name in names:
+        path = os.path.join(directory, name)
+        if os.path.islink(path) or not os.path.isfile(path):
+            raise ValueError("solver artifact is not a regular file")
+        raw = open(path, "rb").read()
+        reference = expected[name]
+        if (len(raw) != reference["byte_count"] or
+                hashlib.sha256(raw).hexdigest() != reference["sha256"]):
+            raise ValueError("solver artifact bytes differ from their reference")
+        if exact_json:
+            try:
+                value = canonical.loads_exact_json(raw.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise ValueError(
+                    "solver presentation is not strict exact JSON") from exc
+            if canonical.canonical_bytes(value) != raw:
+                raise ValueError("solver presentation bytes are not canonical")
+        raw_by_id[reference["artifact_id"]] = raw
+    return raw_by_id
+
+
+def _load_nocat_bundle(attempt, filename, request, proposal_directory,
+                       certificate_directory):
+    path = os.path.join(attempt, filename)
+    if not os.path.exists(path):
+        return None, {}
+    bundle, _raw = _load_canonical_contract(path, filename)
+    solver_contract.validate_solver_proposal_bundle(bundle, request)
+    proposal_raw = _validate_contract_artifact_directory(
+        attempt, proposal_directory,
+        [row["proposal_artifact"] for row in bundle["body"]["proposals"]],
+        exact_json=True)
+    _validate_contract_artifact_directory(
+        attempt, certificate_directory,
+        [row["artifact"] for row in bundle["body"]["certificate_candidates"]],
+        exact_json=False)
+    return bundle, proposal_raw
+
+
+def _validate_nocat_contract_attempt(
+        attempt, expected_find_request, expected_empty_request,
+        result=None, partial=False):
+    find_request, _raw = _load_canonical_contract(
+        os.path.join(attempt, NOCAT_FIND_REQUEST_FILE),
+        "NOCAT find-one request")
+    empty_request, _raw = _load_canonical_contract(
+        os.path.join(attempt, NOCAT_EMPTY_REQUEST_FILE),
+        "NOCAT empty-domain request")
+    if (find_request != expected_find_request or
+            empty_request != expected_empty_request):
+        raise ValueError("persisted NOCAT requests differ from the compiled requests")
+    solver_contract.validate_solver_request(find_request)
+    solver_contract.validate_solver_request(empty_request)
+
+    find_bundle, find_raw = _load_nocat_bundle(
+        attempt, NOCAT_FIND_BUNDLE_FILE, find_request,
+        "find_one_proposals", "find_one_certificate_candidates")
+    empty_bundle, empty_raw = _load_nocat_bundle(
+        attempt, NOCAT_EMPTY_BUNDLE_FILE, empty_request,
+        "empty_domain_proposals", "empty_domain_certificate_candidates")
+    if partial or result is None:
+        return find_bundle, empty_bundle
+    for bundle in (find_bundle, empty_bundle):
+        if (bundle is not None and
+                bundle["body"]["execution_outcome"] != "COMPLETED"):
+            raise ValueError("a normal NOCAT result retained a nonterminal solver bundle")
+
+    status = result["pipeline_status"]
+    if status in {"COUNTEREXAMPLE", "EMPTY"} and find_bundle is None:
+        raise ValueError("terminal NOCAT result lacks its find-one accounting")
+    if status == "COUNTEREXAMPLE":
+        selected_name = result["pentagon"]["counterexample_spec"]
+        if os.path.basename(selected_name) != selected_name:
+            raise ValueError("NOCAT counterexample result has an unsafe spec name")
+        outdir = os.path.dirname(os.path.dirname(attempt))
+        selected_path = os.path.join(outdir, selected_name)
+        if os.path.islink(selected_path) or not os.path.isfile(selected_path):
+            raise ValueError("NOCAT counterexample spec is absent")
+        selected_raw = open(selected_path, "rb").read()
+        if not any(raw == selected_raw for raw in {
+                **find_raw, **empty_raw}.values()):
+            raise ValueError(
+                "NOCAT counterexample is absent from the lossless proposal archive")
+    elif status == "EMPTY":
+        if empty_bundle is None:
+            raise ValueError("NOCAT EMPTY result lacks its empty-domain request bundle")
+        kinds = [row["certificate_kind"] for row in
+                 empty_bundle["body"]["certificate_candidates"]]
+        accounting = empty_bundle["body"]["materialization_accounting"]
+        if (kinds != ["empty_locus"] or
+                accounting["all_raw_candidate_dispositions_accounted"] is not True):
+            raise ValueError(
+                "NOCAT EMPTY result lacks one fully accounted empty-locus candidate")
+    return find_bundle, empty_bundle
+
+
 def run_one(spec_path, rundir, budget, julia, project):
     """WORKER: one ring's solve/certify chain -- artifact production only, no shared-state writes
     (quarantine + ingest happen in the main thread).  Returns
@@ -245,11 +449,34 @@ def run_one(spec_path, rundir, budget, julia, project):
     # never silently projected here. The byte loader above also rejects a
     # repeated JSON member before it can be collapsed by the host parser.
     os.makedirs(outdir, exist_ok=True)
+    nocat_contract_attempt = None
+    nocat_find_request = None
+    nocat_empty_request = None
+    if os.environ.get("AUTOTQFT_NOCAT_AUDIT", "0") == "1":
+        try:
+            (nocat_contract_attempt,
+             nocat_find_request,
+             nocat_empty_request) = _prepare_nocat_contract(
+                 outdir, spec_path, doc, budget)
+        except (OSError, ValueError, solver_contract.ExecutionContractRejected) as exc:
+            return out(
+                "CONTRACT_BREACH", ring,
+                quarantine=("CONTRACT_BREACH", exc))
+
+    def validate_nocat_attempt(*, result=None, partial=False):
+        if nocat_contract_attempt is None:
+            return None
+        return _validate_nocat_contract_attempt(
+            nocat_contract_attempt, nocat_find_request, nocat_empty_request,
+            result=result, partial=partial)
+
     cmd = [julia]
     if os.environ.get("JULIA_SYSIMAGE"):
         cmd += ["-J", os.environ["JULIA_SYSIMAGE"]]
     cmd += ["--project=%s" % project, os.path.join(_HERE, "jl", "ring_runner.jl"),
             os.path.abspath(spec_path), os.path.abspath(outdir)]
+    if nocat_contract_attempt is not None:
+        cmd.append(os.path.abspath(nocat_contract_attempt))
     with open(os.path.join(outdir, "runner.log"), "w") as log:   # log = human debris, never data
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
         with _LOCK:
@@ -259,6 +486,12 @@ def run_one(spec_path, rundir, budget, julia, project):
             with _LOCK:
                 mem_killed = proc.pid in _MEM_KILLED
             if mem_killed:                                 # rule 9a honest lane (resumable)
+                try:
+                    validate_nocat_attempt(partial=True)
+                except ValueError as exc:
+                    return out(
+                        "CONTRACT_BREACH", ring,
+                        quarantine=("CONTRACT_BREACH", exc))
                 return out("MEM_BUDGET", ring,
                            quarantine=(
                                "MEM_BUDGET",
@@ -269,6 +502,12 @@ def run_one(spec_path, rundir, budget, julia, project):
             if proc.poll() is None:
                 proc.kill()
             proc.wait(timeout=10)
+            try:
+                validate_nocat_attempt(partial=True)
+            except ValueError as exc:
+                return out(
+                    "CONTRACT_BREACH", ring,
+                    quarantine=("CONTRACT_BREACH", exc))
             return out("TIMEOUT_BUDGET", ring,
                        quarantine=("TIMEOUT_BUDGET", "budget %ds exceeded (resumable)" % budget))
         finally:
@@ -277,12 +516,24 @@ def run_one(spec_path, rundir, budget, julia, project):
                 _MEM_KILLED.discard(proc.pid)
                 _PEAK_TREE_RSS_KB.pop(proc.pid, None)
     if not os.path.exists(rpath):
+        try:
+            validate_nocat_attempt(partial=True)
+        except ValueError as exc:
+            return out(
+                "CONTRACT_BREACH", ring,
+                quarantine=("CONTRACT_BREACH", exc))
         return out("RUNNER_ERROR", ring,
                    quarantine=("RUNNER_ERROR", "no ring_result.json; see %s/runner.log" % ring))
     try:
         res = db_schema.validate_ring_result(json.load(open(rpath)))
     except (jsonschema.ValidationError, ValueError) as e:
         return out("CONTRACT_BREACH", ring, quarantine=("CONTRACT_BREACH", getattr(e, "message", e)))
+    try:
+        validate_nocat_attempt(result=res)
+    except ValueError as exc:
+        return out(
+            "CONTRACT_BREACH", ring,
+            quarantine=("CONTRACT_BREACH", exc))
     st = res["pipeline_status"]
     if st in ("GATE_FAILED", "UNSUPPORTED"):               # intake-DISPROVED semantics: annex, source-attributed
         return out(st, ring, quarantine=(st, res.get("gate", {}).get("detail", "")))

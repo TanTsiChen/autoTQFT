@@ -216,6 +216,44 @@ validates the mechanisms and test fixtures only; it does not produce a
 discovery or establish novelty. Actual discovery actions require a new
 campaign made from the clean committed snapshot containing the adapters.
 
+### 6. Optional: build the session sandbox image
+
+Sandboxed executor sessions (the coding-agent CLI backends and the live
+reproduction trials) need a local Docker engine and a machine-local image. This
+step is not required for `core` or `theory` installs. Any engine that provides
+the `docker` CLI works (Docker Desktop, colima, OrbStack); the design record is
+[the sandboxed-executor spec](superpowers/specs/2026-08-03-sandboxed-executor-design.md).
+
+```bash
+./harness/sandbox/build.sh
+```
+
+The committed `Dockerfile` is the contract; the BUILT `autotqft-agent` image is
+machine-local (the Julia-sysimage pattern) and per-run manifests record its
+digest. Behind a restricted network, point the build at a registry mirror with
+the `NPM_REGISTRY` build-arg (machine-local, never committed):
+
+```bash
+NPM_REGISTRY=https://your-registry-mirror/ ./harness/sandbox/build.sh
+```
+
+`$AUTOTQFT_WORK` MUST live under a Docker-shared host path. A Docker engine only
+round-trips bind-mount writes on a shared path: colima shares `$HOME` by default
+but NOT `/tmp` or the OS temp directory, and a run directory on a VM-local path
+is writable inside the container yet SILENTLY never reaches the host — the `/out`
+artifacts and `/workspace` state simply vanish. The default sibling layout keeps
+`$AUTOTQFT_WORK` under `$HOME`; preserve that when relocating the data workspace.
+
+The two sandboxed backends draw their model endpoint from the machine-local
+environment, by variable NAME only (values never enter an argv or a manifest).
+`claude-cli` uses `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` /
+`ANTHROPIC_API_KEY`. `codex-cli` uses `AUTOTQFT_CODEX_BASE_URL` and
+`AUTOTQFT_CODEX_MODEL` in `.autotqft/env.local`, and expects the relay API key AS
+`OPENAI_API_KEY` (an operator whose key lives in another variable maps it to that
+name; a configurable key variable is a possible future enhancement). Leaving
+`AUTOTQFT_CODEX_BASE_URL` unset selects the vendor-native OpenAI path. Do not
+commit any endpoint value or key.
+
 ## Environment profiles
 
 | Profile | Mechanically checked | What it does not claim |

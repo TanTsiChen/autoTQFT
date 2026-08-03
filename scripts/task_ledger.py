@@ -26,7 +26,11 @@ import os
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-LEDGER = os.path.join(os.path.dirname(_HERE), "tasks", "ledger.jsonl")
+# AUTOTQFT_LEDGER_DIR is a TEST-ONLY override: trial drivers set it to the
+# gitignored test_trials/ so test tasks never touch the canonical ledger.
+LEDGER = os.path.join(
+    os.environ.get("AUTOTQFT_LEDGER_DIR", "").strip()
+    or os.path.join(os.path.dirname(_HERE), "tasks"), "ledger.jsonl")
 STATES = ("queued", "in_progress", "blocked", "done", "superseded")
 OPEN_STATES = ("in_progress", "blocked", "queued")
 

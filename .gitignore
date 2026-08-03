@@ -64,3 +64,6 @@ prototype/lean/certs/
 /prototype/fixtures/negative_report.json
 /prototype/fixtures/db_roundtrip_report.json
 kb/index.sqlite
+
+# breakpoint-trial test artifacts (machine-local test evidence, never canon)
+/test_trials/

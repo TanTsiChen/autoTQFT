@@ -67,12 +67,17 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 import jsonschema
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO_CODE = os.path.dirname(os.path.dirname(_HERE))   # code imports (validators) stay real
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import sandbox as sandbox_rt                            # sibling module; aliased so the frozen
+#                                                        backend `sandbox=` kwarg never shadows it
 EXEC_PREFIX = "exec: "
 VERDICTS = ("ACCEPTED", "REJECTED_CONTRACT", "PARSE_ERROR", "TIMEOUT_BUDGET",
             "RUNNER_ERROR", "NOOP")
@@ -107,6 +112,20 @@ _SOURCE_MODES = (
 )
 _CLOSURE_KINDS = ("harvest-validate", "harvest-commit")
 
+# Theory-reproduction trial targets: a stable target id -> the plain-language
+# category description handed to the session.  No coordinates and no fixture
+# reference appear here; the model must reconstruct the exact N/F/R data, and
+# the committed exact checkers, not this table, decide.
+_TRIAL_TARGETS = {
+    "ising": (
+        "the Ising modular category: three simple objects 1, psi (fermion), "
+        "sigma (Ising anyon); sigma x sigma = 1 + psi, sigma x psi = sigma, "
+        "psi x psi = 1"),
+    "su2_level3": (
+        "the su(2) level-3 premodular/braided category (rank 4, labels "
+        "j=0,1/2,1,3/2; standard quantum-group conventions)"),
+}
+
 
 class RunnerError(Exception):
     """The backend failed operationally (never a statement about the task's content)."""
@@ -117,20 +136,58 @@ class ParseError(Exception):
 
 
 # ---------------------------------------------------------------- executor backends
+#
+# A backend is zero-trust plumbing with a frozen signature:
+#   (system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None) -> {text, model}
+# The optional ``sandbox`` context (dict of profile/repo_root/run_dir/work_root/kind_name,
+# assembled by ``step``) is the ONLY signature change.  Only the two coding-agent CLIs run
+# inside the OS sandbox; ``fake`` and ``openai-compat`` reject a non-None ``sandbox`` rather
+# than silently ignore it.  A sandboxed backend returns an extra ``sandbox_record`` key.
 
-def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+
+def _host_of(url):
+    """Hostname of an API base URL, or None when unset (the backend then pins its default)."""
+    if not url:
+        return None
+    return urllib.parse.urlsplit(url if "://" in url else "//" + url).hostname
+
+
+def _run_fake(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is not None:
+        raise RunnerError("fake backend never sandboxes")
     path = os.environ.get("AUTOTQFT_AGENT_FAKE_OUTPUT")
     if not path:
         raise RunnerError("fake backend needs AUTOTQFT_AGENT_FAKE_OUTPUT=<file>")
     return {"text": open(path).read(), "model": "fake"}
 
 
-def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    model = os.environ.get("AUTOTQFT_AGENT_MODEL")
+    if sandbox is not None:
+        argv = ["claude", "-p", "--output-format", "text",
+                "--append-system-prompt", system_prompt,
+                "--dangerously-skip-permissions"]
+        if tools:
+            argv += ["--allowedTools", ",".join(tools)]
+        host = _host_of(os.environ.get("ANTHROPIC_BASE_URL")) or "api.anthropic.com"
+        try:
+            res = sandbox_rt.run_sandboxed(
+                argv, stdin_text=task_prompt, budget_s=budget_s,
+                plumbing_hosts=[host],
+                plumbing_env=["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
+                              "ANTHROPIC_BASE_URL", "AUTOTQFT_AGENT_MODEL"],
+                **_sandbox_run_kwargs(sandbox))
+        except sandbox_rt.SandboxUnavailable as exc:
+            raise RunnerError("claude-cli sandbox unavailable: %s" % exc)
+        if res["exit"] != 0:
+            raise RunnerError("claude-cli exit %d: %s" % (
+                res["exit"], (res["stderr"] or "").strip()[-400:]))
+        return {"text": res["stdout"], "model": model or "claude-cli-default",
+                "sandbox_record": res["sandbox_record"]}
     cmd = ["claude", "-p", "--output-format", "text",
            "--append-system-prompt", system_prompt]
     if tools:
         cmd += ["--allowedTools", ",".join(tools)]
-    model = os.environ.get("AUTOTQFT_AGENT_MODEL")
     if model:
         cmd += ["--model", model]
     r = subprocess.run(
@@ -142,7 +199,85 @@ def _run_claude_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
     return {"text": r.stdout, "model": model or "claude-cli-default"}
 
 
-def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None):
+def _run_codex_cli(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is None:
+        raise RunnerError("codex-cli only runs sandboxed")
+    model = os.environ.get("AUTOTQFT_CODEX_MODEL")
+    codex_relay = os.environ.get("AUTOTQFT_CODEX_BASE_URL")
+    run_kwargs = _sandbox_run_kwargs(sandbox)
+    out_dir = os.path.join(sandbox["run_dir"], "out")
+    # codex has no separate system-prompt channel; the combined text is what prompt_sha256
+    # covers upstream, and the last agent message returns through /out as a transport file.
+    argv = ["codex", "exec", "--sandbox", "danger-full-access",
+            "--skip-git-repo-check", "-C", "/repo",
+            "--output-last-message", "/out/.codex_last_message.txt", "-"]
+    plumbing_env = ["OPENAI_API_KEY", "AUTOTQFT_CODEX_BASE_URL", "AUTOTQFT_CODEX_MODEL"]
+    codex_home_out, prev_codex_home = None, os.environ.get("CODEX_HOME")
+    if codex_relay:
+        # Vendor-native default is OPENAI_API_KEY with no config; a custom relay needs a
+        # generated provider config.  codex uses ONE CODEX_HOME for both its config and its
+        # runtime state, so that home must be WRITABLE -- a read-only mount makes codex fail
+        # to start its app-server.  Place it under the writable /out exit mount and point
+        # CODEX_HOME there (a container path, inherited by name); the whole transport home is
+        # deleted from the collected out dir after the run.  The base_url key is composed (not
+        # a source-literal endpoint) so the relay value never appears in committed code.
+        codex_home_out = os.path.join(out_dir, ".codex-home")
+        os.makedirs(codex_home_out, exist_ok=True)
+        toml_lines = ['model_provider = "custom"',
+                      'preferred_auth_method = "apikey"']
+        if model:
+            toml_lines.append('model = "%s"' % model)
+        toml_lines += ['', "[model_providers.custom]",
+                       'name = "custom"',                  # codex rejects an unnamed provider
+                       '%s = "%s"' % ("base_url", codex_relay),
+                       'env_key = "OPENAI_API_KEY"',       # read the key the backend passes by name
+                       'wire_api = "responses"',
+                       "requires_openai_auth = true"]
+        with open(os.path.join(codex_home_out, "config.toml"), "w") as handle:
+            handle.write("\n".join(toml_lines) + "\n")
+        os.environ["CODEX_HOME"] = "/out/.codex-home"
+        plumbing_env.append("CODEX_HOME")
+    host = _host_of(codex_relay) or "api.openai.com"
+    try:
+        res = sandbox_rt.run_sandboxed(
+            argv, stdin_text=system_prompt + "\n\n" + task_prompt, budget_s=budget_s,
+            plumbing_hosts=[host], plumbing_env=plumbing_env, **run_kwargs)
+    except sandbox_rt.SandboxUnavailable as exc:
+        raise RunnerError("codex-cli sandbox unavailable: %s" % exc)
+    finally:
+        if codex_relay:
+            if prev_codex_home is None:
+                os.environ.pop("CODEX_HOME", None)
+            else:
+                os.environ["CODEX_HOME"] = prev_codex_home
+    if res["exit"] != 0:
+        raise RunnerError("codex-cli exit %d: %s" % (
+            res["exit"], (res["stderr"] or "").strip()[-400:]))
+    transport = os.path.join(out_dir, ".codex_last_message.txt")
+    if not os.path.isfile(transport):
+        raise RunnerError("codex-cli produced no last-message transport file")
+    text = open(transport).read()
+    os.remove(transport)                                   # transport, never a collected artifact
+    if codex_home_out and os.path.isdir(codex_home_out):
+        shutil.rmtree(codex_home_out, ignore_errors=True)  # transport home, not an artifact
+    return {"text": text, "model": model or "codex-cli-default",
+            "sandbox_record": res["sandbox_record"]}
+
+
+def _sandbox_run_kwargs(sandbox):
+    """Split the step-assembled sandbox context into run_sandboxed's mount/profile args."""
+    return {
+        "profile": sandbox["profile"],
+        "repo_root": sandbox["repo_root"],
+        "run_dir": sandbox["run_dir"],
+        "work_root": sandbox["work_root"],
+        "kind_name": sandbox["kind_name"],
+    }
+
+
+def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None, sandbox=None):
+    if sandbox is not None:
+        raise RunnerError("openai-compat backend never sandboxes (text-only bare HTTP)")
     if tools:
         raise RunnerError("openai-compat backend has no tool-using sessions "
                           "(UNSUPPORTED input, not a degradation); use claude-cli or "
@@ -173,7 +308,7 @@ def _run_openai_compat(system_prompt, task_prompt, budget_s, tools=(), cwd=None)
 
 
 BACKENDS = {"fake": _run_fake, "claude-cli": _run_claude_cli,
-            "openai-compat": _run_openai_compat}
+            "codex-cli": _run_codex_cli, "openai-compat": _run_openai_compat}
 
 
 # ---------------------------------------------------------------- helpers
@@ -236,7 +371,13 @@ class AgentSystem:
         # supplied by the controller.  The production registry is fixed by
         # repository code; hermetic tests replace this private instance map.
         self._discovery_adapters = self._default_discovery_adapters()
-        self.kinds = {
+        self.kinds = self._build_kinds()
+        self._enforce_sandbox_registry()
+
+    def _build_kinds(self):
+        """The per-kind registry, as a method so a construction-time subclass can inject a
+        kind and exercise the tool-kind sandbox rule (see _enforce_sandbox_registry)."""
+        return {
             "propose-lattice-model": {
                 "profile": "proposer", "prompt": self._prompt_lattice_model,
                 "adjudicate": self._adjudicate_lattice_model,
@@ -249,6 +390,7 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "audits"),
                 "slug_key": "audit", "audit": "claims-audit",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1500, "max_attempts": 2,
             },
             "audit-docs-consistency": {
@@ -257,6 +399,7 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "audits"),
                 "slug_key": "audit", "audit": "docs-consistency",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1500, "max_attempts": 2,
             },
             "algorithm-proposal": {
@@ -267,7 +410,24 @@ class AgentSystem:
                 "dest": os.path.join("proposals", "algorithms"),
                 "slug_key": "proposal",
                 "tools": ("Read", "Glob", "Grep", "Bash"),
+                "sandbox": {"extra_egress": [], "workspace": False},
                 "budget_s": 1800, "max_attempts": 2,
+            },
+            "theory-reproduction-trial": {
+                "profile": "proposer", "prompt": self._prompt_theory_reproduction,
+                "adjudicate": self._adjudicate_theory_reproduction,
+                "dest": "test_trials",
+                "slug_key": "target", "tools": (), "budget_s": 1800,
+                "max_attempts": 3,
+                "sandbox": {"extra_egress": [], "workspace": False},
+            },
+            "theory-reproduction-trial-assisted": {
+                "profile": "proposer", "prompt": self._prompt_theory_reproduction,
+                "adjudicate": self._adjudicate_theory_reproduction,
+                "dest": "test_trials",
+                "slug_key": "target", "tools": ("Bash", "Read"), "budget_s": 3600,
+                "max_attempts": 3,
+                "sandbox": {"extra_egress": [], "workspace": True},
             },
             "campaign-retry-wave": {
                 "executor": "verb", "profile": "orchestrator",
@@ -338,6 +498,18 @@ class AgentSystem:
                 "budget_s": 0, "max_attempts": 2,
             },
         }
+
+    def _enforce_sandbox_registry(self):
+        """Normalize every declared sandbox profile and fail construction closed on a
+        tool-using kind that lacks one: an honor-system `--allowedTools` surface with no
+        OS wall is a registration error, not a run-time surprise."""
+        for name, kind in self.kinds.items():
+            if kind.get("sandbox") is not None:
+                kind["sandbox"] = sandbox_rt.validate_sandbox_profile(kind["sandbox"])
+            elif kind.get("tools"):
+                raise ValueError(
+                    "kind %s declares tools but no sandbox profile; a tool-using session "
+                    "must run sandboxed" % name)
 
     def _p(self, *parts):
         return os.path.join(self.root, *parts)
@@ -755,8 +927,17 @@ class AgentSystem:
 
     # -------------------------------------------------- scheduler
 
+    def _ledger_file(self):
+        """tasks/ledger.jsonl, or AUTOTQFT_LEDGER_DIR/ledger.jsonl when that
+        TEST-ONLY override is set (trial drivers point it at the gitignored
+        test_trials/ so test tasks never enter the canonical ledger)."""
+        override = os.environ.get("AUTOTQFT_LEDGER_DIR", "").strip()
+        if override:
+            return os.path.join(override, "ledger.jsonl")
+        return self._p("tasks", "ledger.jsonl")
+
     def _fold_ledger(self):
-        path = self._p("tasks", "ledger.jsonl")
+        path = self._ledger_file()
         tasks = {}
         if not os.path.exists(path):
             return tasks
@@ -1161,6 +1342,9 @@ class AgentSystem:
             raise ValueError(
                 "SOURCE_FIREWALL: blind production has external variables set: %s" %
                 ",".join(external_present))
+        if source_mode == "blind_production" and kind.get("sandbox", {}).get("workspace"):
+            raise ValueError(
+                "SOURCE_FIREWALL: blind production cannot use a persistent workspace")
         if (
             directive["kind"] in _CLOSURE_KINDS and
             not coverage["available"]
@@ -1269,7 +1453,7 @@ class AgentSystem:
                     "task": task["task"],
                     "reason": "CONTROL_GUARD: " + str(exc),
                 })
-        ledger_path = self._p("tasks", "ledger.jsonl")
+        ledger_path = self._ledger_file()
         ledger_raw = (
             open(ledger_path, "rb").read()
             if os.path.isfile(ledger_path) else b"")
@@ -1600,6 +1784,105 @@ class AgentSystem:
                 "algorithm proposal wall %r is not in its bound digest set %r" %
                 (doc["wall"]["wall_id"], wall_ids))
         return doc, "algorithm_contracts.validate_algorithm_proposal"
+
+    # -------------------------------------- task kinds: theory-reproduction trials
+
+    def _prompt_theory_reproduction(self, task, directive, kind):
+        """Ask a session to reconstruct a named category's exact N/F/R data.
+
+        The prompt states the full braided presentation contract verbatim (from
+        verify_based_ring's required fields and the F/R convention blocks of the
+        pentagon and hexagon checkers).  It never names or hints at a committed
+        fixture.  A prior DISPROVED verdict, recorded as a TRIAL-VERDICT line in
+        a fail note, is echoed back so the session can correct."""
+        target = directive.get("params", {}).get("target")
+        description = _TRIAL_TARGETS.get(target)
+        if description is None:
+            raise ValueError(
+                "unknown theory-reproduction target %r (known: %s)" %
+                (target, ", ".join(sorted(_TRIAL_TARGETS))))
+        lines = [
+            "TASK %s: %s" % (task["task"], task["title"]),
+            "",
+            "Reproduce %s." % description,
+            "",
+            "Emit EXACTLY ONE JSON document and nothing else: the exact algebraic",
+            "presentation of this braided fusion category.  The committed exact",
+            "verifier, not you, decides; PROVED is the only acceptance.",
+            "",
+            "Document contract:",
+            '- "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft";',
+            '- "convention_version": "autotqft-braided-conventions@v0-draft";',
+            '- "basis_labels": list of distinct non-empty object labels, none',
+            "  containing the '|' delimiter;",
+            '- "unit_label": the tensor unit, one of basis_labels;',
+            '- "dual": a total map from each label to its dual label;',
+            '- "fusion_coefficients": list of {"a","b","c","n"} where the positive',
+            "  integer n is the multiplicity of c in a x b (omit zero channels);",
+            '- "f_symbols": map "a|b|c|d|e|f" -> exact expression STRING, the',
+            "  associator matrix element [F^{abc}_d]_{ef} reassociating (ab)c -> d",
+            "  through e in a*b into a(bc) -> d through f in b*c; list every",
+            "  all-non-unit allowed channel; unit-leg symbols take the standard",
+            "  gauge value and are omitted;",
+            '- "r_symbols": map "a|b|c" -> exact expression STRING, R^{ab}_c the',
+            "  braiding eigenvalue of a over b in fusion channel c (c in a x b);",
+            "  a unit-leg R is 1 and is omitted.",
+            "",
+            "Every F- and R-symbol value is an EXACT algebraic expression string",
+            '(for example "sqrt(2)/2", "exp(-I*pi/8)", "-1", "-I").  Use NO',
+            "floating-point numbers anywhere in the document.",
+            "",
+            "Output ONLY the JSON document (no prose before or after).",
+        ]
+        feedback = None
+        for note in task.get("notes", []):
+            index = note.find("TRIAL-VERDICT:")
+            if index >= 0:
+                feedback = note[index:]
+        if feedback:
+            lines += [
+                "",
+                "Your previous attempt failed verification:",
+                feedback,
+                "Correct the exact data so every equation holds.",
+            ]
+        return "\n".join(lines)
+
+    def _adjudicate_theory_reproduction(self, text, kind, directive=None):
+        """Run the exact based-ring -> pentagon -> hexagon checker ladder.
+
+        The adjudicator inspects no mathematical content itself: the committed
+        checkers issue the verdict (constitution rule 8).  Any non-PROVED rung
+        raises a single-line TRIAL-VERDICT ValueError so step() maps it to
+        REJECTED_CONTRACT and the compact verdict survives into the fail note."""
+        spec = _extract_json(text)
+        sys.path.insert(0, os.path.join(_REPO_CODE, "prototype"))
+        import verify_based_ring
+        import verify_fusion_category
+        import verify_braided
+        target = (directive or {}).get("params", {}).get("target")
+        result = None
+        for checker in (verify_based_ring, verify_fusion_category, verify_braided):
+            result = checker.check(spec)
+            if result["outcome"] != "PROVED":
+                break
+        if result["outcome"] != "PROVED":
+            raise ValueError(
+                "TRIAL-VERDICT: %s %s %s: %s" % (
+                    result["outcome"], result["checker"], result["predicate"],
+                    (result["detail"] or "")[:200]))
+        wrapper = {
+            "schema": "theory-reproduction-trial@v1",
+            "target": target,
+            "claim_profile": "braided",
+            "spec": spec,
+            "verifier": {
+                "outcome": "PROVED",
+                "checker": result["checker"],
+                "profile": result["profile"],
+            },
+        }
+        return wrapper, "verify_braided.check"
 
     # ---------------------- claim-gated discovery verbs (no controller verdict)
 
@@ -2641,6 +2924,7 @@ class AgentSystem:
 
         t0 = time.time()
         verdict, detail, doc, adjudicator = None, "", None, None
+        sandbox_record = None
         if is_verb:
             try:
                 doc, adjudicator = kind["execute"](task, directive, budget)
@@ -2660,12 +2944,25 @@ class AgentSystem:
             text = json.dumps(doc, sort_keys=True) if doc is not None else detail
             open(os.path.join(run_dir, "output.txt"), "w").write(text or "")
         else:
+            call_kwargs = {"tools": kind["tools"], "cwd": self.root}
+            if kind.get("sandbox") is not None:
+                # The profile is already validated at construction time; hand the backend the
+                # per-run mount/identity context so it can materialize the docker invocation.
+                call_kwargs["sandbox"] = {
+                    "profile": kind["sandbox"],
+                    "repo_root": self.root,
+                    "run_dir": run_dir,
+                    "work_root": self.work,
+                    "kind_name": directive["kind"],
+                }
             try:
-                res = BACKENDS[backend](system_prompt, task_prompt, budget,
-                                        tools=kind["tools"], cwd=self.root)
+                res = BACKENDS[backend](system_prompt, task_prompt, budget, **call_kwargs)
                 text, model = res["text"], res["model"]
+                sandbox_record = res.get("sandbox_record")
             except subprocess.TimeoutExpired:
                 verdict, detail = "TIMEOUT_BUDGET", "backend exceeded %ds" % budget
+            except sandbox_rt.SandboxUnavailable as e:
+                verdict, detail = "RUNNER_ERROR", str(e)
             except RunnerError as e:
                 verdict, detail = "RUNNER_ERROR", str(e)
             if text is not None:
@@ -2698,6 +2995,8 @@ class AgentSystem:
                         "prompt_sha256": _sha256(system_prompt + "\n" + task_prompt),
                         "output_sha256": _sha256(text),
                         "artifact_sha256": _sha256(artifact)}
+            if sandbox_record is not None:
+                manifest["sandbox"] = sandbox_record
             mrel = rel[:-len(".json")] + ".run.json"
             open(self._p(mrel), "w").write(
                 json.dumps(manifest, indent=1, sort_keys=True) + "\n")
@@ -2741,6 +3040,8 @@ class AgentSystem:
                 result["escalated"] = "HUMAN-GATE"
             else:
                 self._ledger_cli("set", task["task"], "queued", "--note", fail_note)
+        if sandbox_record is not None:
+            result["sandbox"] = sandbox_record
         open(os.path.join(run_dir, "run.json"), "w").write(
             json.dumps(result, indent=1, sort_keys=True) + "\n")
         return result

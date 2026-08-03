@@ -42,7 +42,7 @@
 - Create: `harness/sandbox/build.sh`
 
 **Interfaces:**
-- Produces: machine-local docker image tagged `autotqft-agent`, containing `claude` and `codex` on PATH, `python3`, non-root user `agent` (uid 1000), `HOME=/agenthome`.
+- Produces: machine-local docker image tagged `autotqft-agent`, containing `claude` and `codex` on PATH, `python3`, non-root user `agent` (uid 1001 — the node base image already owns uid 1000), `HOME=/agenthome`.
 
 - [ ] **Step 1: Write the Dockerfile**
 
@@ -57,8 +57,10 @@ ARG CLAUDE_CODE_VERSION=2.1.220
 ARG CODEX_VERSION=0.146.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 ca-certificates \
+      python3 python3-sympy ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+# python3-sympy lets a session run the repo's exact checkers as its own
+# scratch tool inside the sandbox; adjudication always reruns them outside.
 
 RUN npm install -g --registry "$NPM_REGISTRY" \
       "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
@@ -67,7 +69,7 @@ RUN npm install -g --registry "$NPM_REGISTRY" \
 
 # Non-root: the CLIs refuse permission-bypass modes as root, and the sandbox
 # should not hand out root anyway.
-RUN useradd -m -u 1000 -d /agenthome -s /bin/bash agent
+RUN useradd -m -u 1001 -d /agenthome -s /bin/bash agent
 USER agent
 ENV HOME=/agenthome
 WORKDIR /repo

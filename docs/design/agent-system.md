@@ -193,6 +193,13 @@ must content-bind them first.
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
 | theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `test_trials/` (gitignored test artifacts) | 3 |
 | theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `test_trials/` (gitignored test artifacts) | 3 |
+
+The two trial kinds are TEST machinery end to end: their driver
+(`harness/sandbox/trial_breakpoint.py`) also routes every ledger read/write to
+the gitignored `test_trials/ledger.jsonl` via the test-only
+`AUTOTQFT_LEDGER_DIR` override in the committed ledger CLI, so trial tasks,
+verdicts, and manifests (which record endpoint hostnames as evidence) never
+enter the canonical ledger or any committed tree.
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
 | campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
 | harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |

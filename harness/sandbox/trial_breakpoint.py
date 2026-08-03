@@ -140,7 +140,18 @@ def _print_report(task_id, kind_name, args, report, final_verdict):
     sys.stdout.flush()
 
 
+def _use_test_ledger():
+    """Trials are tests: route every ledger read/write (this process and the
+    task_ledger.py subprocesses, via the inherited environment) to the
+    gitignored test_trials/ ledger, never the canonical tasks/ledger.jsonl."""
+    test_dir = os.path.join(_ROOT, "test_trials")
+    os.makedirs(test_dir, exist_ok=True)
+    os.environ["AUTOTQFT_LEDGER_DIR"] = test_dir
+    print("test ledger: test_trials/ledger.jsonl (canonical ledger untouched)")
+
+
 def main(argv=None):
+    _use_test_ledger()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--backend", required=True,
                     choices=["claude-cli", "codex-cli", "fake"])

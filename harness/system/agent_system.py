@@ -927,8 +927,17 @@ class AgentSystem:
 
     # -------------------------------------------------- scheduler
 
+    def _ledger_file(self):
+        """tasks/ledger.jsonl, or AUTOTQFT_LEDGER_DIR/ledger.jsonl when that
+        TEST-ONLY override is set (trial drivers point it at the gitignored
+        test_trials/ so test tasks never enter the canonical ledger)."""
+        override = os.environ.get("AUTOTQFT_LEDGER_DIR", "").strip()
+        if override:
+            return os.path.join(override, "ledger.jsonl")
+        return self._p("tasks", "ledger.jsonl")
+
     def _fold_ledger(self):
-        path = self._p("tasks", "ledger.jsonl")
+        path = self._ledger_file()
         tasks = {}
         if not os.path.exists(path):
             return tasks
@@ -1444,7 +1453,7 @@ class AgentSystem:
                     "task": task["task"],
                     "reason": "CONTROL_GUARD: " + str(exc),
                 })
-        ledger_path = self._p("tasks", "ledger.jsonl")
+        ledger_path = self._ledger_file()
         ledger_raw = (
             open(ledger_path, "rb").read()
             if os.path.isfile(ledger_path) else b"")

@@ -51,6 +51,7 @@ def _fake_sandbox_record():
         "env_names": ["ANTHROPIC_API_KEY"],
         "workspace": None,
         "workspace_index_sha256": None,
+        "extra_ro_mounts": [],
         "limits": {"mem_gb": 4, "cpus": 2, "pids": 512},
     }
 
@@ -1014,6 +1015,96 @@ def sandbox_wiring_test(tmp):
           "(CONTROL_GUARD skip before nomination)")
 
 
+def theory_reproduction_trial_test(tmp):
+    """The trial kinds adjudicate a braided presentation with the committed exact
+    checkers only, and a DISPROVED verdict feeds back into the next prompt.
+
+    Hermetic: no docker, no LLM.  The exact checkers live in the real repository
+    prototype (the adjudicator imports them by _REPO_CODE path), so a miniature
+    root suffices; the emitted document text is supplied directly."""
+    base = os.path.join(tmp, "trial")
+    root = build_root(base)
+    subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.name", "Automation"], check=True)
+    subprocess.run(
+        ["git", "-C", root, "config", "user.email",
+         "automation@example.invalid"], check=True)
+    subprocess.run(["git", "-C", root, "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", root, "commit", "-qm", "trial baseline"], check=True)
+    work = os.path.join(tmp, "trial-work")
+    system = AgentSystem(root=root, work=work)
+
+    for name in ("theory-reproduction-trial", "theory-reproduction-trial-assisted"):
+        assert name in system.kinds, "trial kind %s must be registered" % name
+        assert system.kinds[name]["sandbox"] is not None, name
+    assert system.kinds["theory-reproduction-trial"]["tools"] == ()
+    assert system.kinds["theory-reproduction-trial"]["sandbox"]["workspace"] is False
+    assert system.kinds["theory-reproduction-trial-assisted"]["tools"] == (
+        "Bash", "Read")
+    assert system.kinds["theory-reproduction-trial-assisted"][
+        "sandbox"]["workspace"] is True
+
+    kind = system.kinds["theory-reproduction-trial"]
+    directive = {"kind": "theory-reproduction-trial",
+                 "params": {"target": "ising"}}
+    fixture = json.load(open(os.path.join(
+        _REPO_CODE, "prototype", "fixtures", "braided", "ising.json")))
+
+    # (i) the committed Ising presentation is accepted, wrapped, and PROVED.
+    doc, adjudicator = kind["adjudicate"](json.dumps(fixture), kind, directive)
+    assert doc["schema"] == "theory-reproduction-trial@v1", doc
+    assert doc["target"] == "ising"
+    assert doc["claim_profile"] == "braided"
+    assert doc["spec"] == fixture
+    assert doc["verifier"]["outcome"] == "PROVED", doc
+    assert adjudicator == "verify_braided.check"
+    print("trial adjudicator: committed Ising presentation ACCEPTED at PROVED")
+
+    # (ii) a sign-flipped R-symbol fails the hexagon; the ValueError is a single
+    # compact TRIAL-VERDICT line naming the braided/hexagon checker.
+    broken = json.loads(json.dumps(fixture))
+    broken["r_symbols"]["sigma|sigma|1"] = "exp(I*pi/8)"
+    try:
+        kind["adjudicate"](json.dumps(broken), kind, directive)
+    except ValueError as exc:
+        msg = str(exc)
+        assert msg.startswith("TRIAL-VERDICT:"), msg
+        assert "DISPROVED" in msg, msg
+        assert "hexagon" in msg, msg
+        assert "\n" not in msg, "verdict must survive as a single ledger-note line"
+    else:
+        raise AssertionError("a broken hexagon presentation was accepted")
+    print("trial adjudicator: flipped R-symbol -> single-line TRIAL-VERDICT "
+          "naming the hexagon checker")
+
+    # (iii) a full step() on the broken spec leaves the task queued with the
+    # verdict in a note, and the NEXT prompt echoes that verdict line back.
+    orig_fake = BACKENDS["fake"]
+    BACKENDS["fake"] = _sandbox_capable_fake
+    try:
+        fake_output(base, "broken.txt", json.dumps(broken))
+        ledger(root, "add", "TR1", "reproduce the Ising category", "--note",
+               'exec: {"kind": "theory-reproduction-trial", '
+               '"params": {"target": "ising"}}')
+        r = system.step(backend="fake", task_id="TR1")
+        assert r["verdict"] == "REJECTED_CONTRACT", r
+        assert "TRIAL-VERDICT:" in r["detail"], r
+        task = system._fold_ledger()["TR1"]
+        assert task["state"] == "queued", task
+        assert any("TRIAL-VERDICT:" in note for note in task["notes"]), task
+        follow_up = system._prompt_theory_reproduction(task, directive, kind)
+        assert "Your previous attempt failed verification:" in follow_up, follow_up
+        assert "TRIAL-VERDICT:" in follow_up, follow_up
+        assert "fixtures" not in follow_up.lower(), \
+            "the prompt must not hint at the committed fixture"
+    finally:
+        BACKENDS["fake"] = orig_fake
+    print("trial feedback loop: REJECTED verdict returns to queued and the "
+          "next prompt carries the exact TRIAL-VERDICT line")
+
+
 def main():
     assert _timeout_seconds(0) is None
     assert _timeout_seconds(17) == 17
@@ -1514,9 +1605,10 @@ def main():
     print("knife-trial: allowlisted exact twin gate crosses verb plumbing")
 
     main_agent_control_test(tmp)
+    sandbox_wiring_test(tmp)
+    theory_reproduction_trial_test(tmp)
     discovery_claim_gate_test(tmp)
     machine_attestation_test(tmp)
-    sandbox_wiring_test(tmp)
 
     empty = build_root(os.path.join(tmp, "empty"))
     r = AgentSystem(root=empty, work=os.path.join(tmp, "work2")).step(backend="fake")

@@ -113,9 +113,48 @@ def docker_args_test():
           "digest-pinned image")
 
 
+def extra_ro_mounts_test():
+    """A backend (e.g. codex with a generated provider config) may request extra read-only
+    mounts; they materialize as `:ro` binds, in order, after the base mounts and before the
+    image token, and are absent by default."""
+    digest = "sha256:" + "ab" * 32
+    mounts = [("/tmp/run/codex-home", "/agenthome/.codex"),
+              ("/tmp/run/second", "/agenthome/second")]
+    args = _session_run_args(
+        sess_name="s", net_name="n", proxy_name="p",
+        repo_root="/tmp/repo", out_dir="/tmp/run/out", workspace_dir=None,
+        env_names=[], limits=_DEFAULT_LIMITS, digest=digest, argv=["codex", "exec"],
+        extra_ro_mounts=mounts)
+
+    # Each extra mount is bind-mounted read-only (never rw), host:container:ro form.
+    assert "/tmp/run/codex-home:/agenthome/.codex:ro" in args, args
+    assert "/tmp/run/second:/agenthome/second:ro" in args, args
+    for host_path, container_path in mounts:
+        assert "%s:%s" % (host_path, container_path) not in args, \
+            "an extra mount must never be rw (missing :ro)"
+
+    # Ordering: extra mounts follow the read-only repo mount, preserve their given order,
+    # and precede the image token that the command follows.
+    i_repo = args.index("/tmp/repo:/repo:ro")
+    i_codex = args.index("/tmp/run/codex-home:/agenthome/.codex:ro")
+    i_second = args.index("/tmp/run/second:/agenthome/second:ro")
+    i_digest = args.index(digest)
+    assert i_repo < i_codex < i_second < i_digest, args
+
+    # Default: no extra mounts materialize when a backend requests none.
+    plain = _session_run_args(
+        sess_name="s", net_name="n", proxy_name="p",
+        repo_root="/tmp/repo", out_dir="/tmp/run/out", workspace_dir=None,
+        env_names=[], limits=_DEFAULT_LIMITS, digest=digest, argv=["true"])
+    assert not any(a.endswith(":/agenthome/.codex:ro") for a in plain), plain
+    print("PASS extra_ro_mounts_test: extra read-only mounts materialize :ro, in order, "
+          "after the base mounts; none by default")
+
+
 def main():
     profile_validation_test()
     docker_args_test()
+    extra_ro_mounts_test()
     if "integration_test" in globals():
         globals()["integration_test"]()
     else:

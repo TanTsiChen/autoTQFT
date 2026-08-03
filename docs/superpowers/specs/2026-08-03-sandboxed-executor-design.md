@@ -1,6 +1,6 @@
 # Sandboxed executor backend for AI sessions — design spec
 
-Date: 2026-08-03. Status: approved design, pre-implementation.
+Date: 2026-08-03. Status: implemented 2026-08-03.
 Owner docs after implementation: docs/design/agent-system.md (executor backends
 section) gains a sandbox subsection; this spec is the design record.
 

@@ -83,6 +83,68 @@ The profile's system prompt is the GENERATED surface (`harness/generated/<p>.sys
 — single source discipline: the loop consumes what gen_adapters emits, so any vendor
 runner and this system read identical prompts.
 
+### Sandboxed sessions
+
+An OS-level wall (Docker) is a TYPED per-kind capability (`sandbox-profile@v1`), orthogonal
+to the backend.  It converts three honor-system contracts into mechanical ones: a read-only
+`/repo` (even a rogue `Bash` cannot touch `kb/`, `rings/`, the ledger, `.git`), an EMPTY
+environment except a name-only whitelist (the structural inversion of the source-variable
+blacklist), and every network/scratch/limit as a declared, manifest-recorded value.  Only
+the two coding-agent CLIs run inside it (`claude-cli`, `codex-cli`); there is no bare-host
+fallback — a missing docker CLI/daemon/image/proxy is `RUNNER_ERROR`.  Design record:
+[the sandboxed-executor spec](../superpowers/specs/2026-08-03-sandboxed-executor-design.md);
+runner `harness/system/sandbox.py`, image contract `harness/sandbox/`.
+
+Profile shape (`sandbox-profile@v1`, validated at registry construction — a tool-using kind
+with no sandbox is a construction-time `ValueError`): `image` (default `autotqft-agent`),
+`extra_egress` (`[]`), `workspace` (bool), `env_whitelist` (names), `limits`
+(`mem_gb`/`cpus`/`pids`).
+
+| mount | mode | lifetime | role |
+|---|---|---|---|
+| `/repo` | ro | per run | the worktree the agent reads |
+| `/out` | rw | fresh per run | the ONLY artifact exit path (collected to `$AUTOTQFT_WORK/agent_runs/<run>/out/`) |
+| `/workspace` | rw | persistent per kind | untrusted scratch — structurally non-canonical: validators/adjudicators never read it, nothing is promoted from it; a post-run index digest records what state the agent saw |
+
+Egress is one uniform mechanism: an internal-only network whose sole outbound route is an
+allowlisting CONNECT proxy sidecar.  The allowlist is ALWAYS the running backend's pinned
+plumbing hosts (the Anthropic API for `claude-cli`; the OpenAI/relay host for `codex-cli`)
+PLUS the kind's `extra_egress`.  The API channel is required session plumbing, not a task
+capability; `extra_egress` (`[]` by default and by migration) is the ONLY task-declared
+egress.  Non-allowlisted hosts are refused and logged.  Credentials cross by NAME only
+(`docker run -e NAME`) — no value ever appears in an argv or a manifest.
+
+| condition | outcome |
+|---|---|
+| docker CLI/daemon/image/proxy missing or broken | `RUNNER_ERROR` |
+| session exceeds budget | `TIMEOUT_BUDGET` (container killed) |
+| container OOM / pids limit | `RUNNER_ERROR` with the limit named |
+| `blind_production` kind declares a `workspace` | fail-closed at the pre-lease recheck (`SOURCE_FIREWALL`) |
+
+`workspace` is a typed capability a `blind_production` kind may NOT hold (untrusted memory
+has no place in source-blind genesis); the kernel's pre-lease recheck fails closed on it.
+`agent-run@v1` gains a `sandbox` block (`sandbox-run@v1`, also copied into `run_dir/run.json`):
+image digest, declared `extra_egress` + resolved allowlist, env whitelist NAMES, workspace
+key + post-run index digest, extra read-only mount targets, limits.
+
+The manifest records the resolved allowlist HOSTNAMES as evidence, and these manifests live
+in the UNCOMMITTED `proposals/` inbox; promotion out of the inbox is the guarded step where a
+machine-local endpoint hostname must be reviewed and stripped — the privacy scan enforces
+this at commit time (vendor-default hostnames pass; a relay or private host does not).  In a
+real run the egress log shows the direct vendor API host REFUSED while only the operator's
+configured endpoint host was tunneled — the designed fail-closed behavior.
+
+The exact verifier interacts with a sandboxed trial three separate ways: (a) authoritative
+adjudication is HOST-side only — the committed checkers issue the verdict (constitution rule
+8), never the model; (b) an assisted trial may run those same committed checkers IN-SANDBOX
+as scratch to self-check before answering (`sympy` is in the image, `/repo` is ro, so the
+self-check can inform but never alter canon); (c) a non-`PROVED` verdict returns as a single
+`TRIAL-VERDICT:` line through the ordinary retry note, so the next prompt carries the exact
+failure.  The two trial kinds (`theory-reproduction-trial`,
+`theory-reproduction-trial-assisted`) are proposal-lane ADVISORY kinds: they emit a candidate
+braided presentation the committed based-ring→fusion→braided checker ladder adjudicates, and
+never issue a scientific verdict themselves.
+
 ## Adjudication: verdict discipline
 
 Per-kind mechanical adjudicators; the agent's text is never the result.  Verdicts do not
@@ -129,6 +191,8 @@ must content-bind them first.
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
+| theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `proposals/trials/` | 3 |
+| theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `proposals/trials/` | 3 |
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
 | campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
 | harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |

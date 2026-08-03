@@ -36,7 +36,8 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent_system import (  # noqa: E402
-    AgentSystem, BACKENDS, RunnerError, _REPO_CODE, _timeout_seconds,
+    AgentSystem, BACKENDS, RunnerError, _FIRST_POSITIVE_IMPLEMENTATION_FILES,
+    _REPO_CODE, _timeout_seconds,
 )
 
 
@@ -96,30 +97,8 @@ def build_root(tmp):
                 ("prototype", "main_agent_contracts.py"),
                 ("kb", "registry", "profiles.json")):
         shutil.copy(os.path.join(_REPO_CODE, *rel), os.path.join(root, *rel))
-    for rel in (
-        ("prototype", "discovery_campaign.py"),
-        ("prototype", "discovery_claims.py"),
-        ("prototype", "theory_candidate.py"),
-        ("prototype", "theory_boundary_gate.py"),
-        ("prototype", "db_schema.py"),
-        ("prototype", "exact_runtime_attestation.py"),
-        ("prototype", "discovery_claim_registry.json"),
-        ("prototype", "theory_boundary_registry.json"),
-        ("prototype", "first_positive.py"),
-        ("prototype", "jl", "Project.toml"),
-        ("prototype", "jl", "Manifest.toml"),
-        ("prototype", "jl", "exact_runtime_probe.jl"),
-        ("prototype", "jl", "first_positive_runner.jl"),
-        ("prototype", "jl", "first_positive_replay.jl"),
-        ("prototype", "schemas", "discovery_campaign_v1.schema.json"),
-        ("prototype", "schemas", "discovery_claim_registry_v1.schema.json"),
-        ("prototype", "schemas", "discovery_obligation_plan_v1.schema.json"),
-        ("prototype", "schemas", "exact_runtime_attestation_v1.schema.json"),
-        ("prototype", "schemas", "first_positive_result_v1.schema.json"),
-        ("prototype", "schemas", "first_positive_replay_v1.schema.json"),
-        ("prototype", "schemas", "spec_v3.schema.json"),
-        ("prototype", "schemas", "theory_candidate_v1.schema.json"),
-    ):
+    for path in _FIRST_POSITIVE_IMPLEMENTATION_FILES:
+        rel = tuple(path.split("/"))
         shutil.copy(os.path.join(_REPO_CODE, *rel), os.path.join(root, *rel))
     for prof in (
         "proposer", "claims-audit", "docs-consistency",
@@ -705,7 +684,7 @@ def discovery_claim_gate_test(tmp):
         handle.write(original_campaign)
 
     implementation_path = os.path.join(
-        root, "prototype", "db_schema.py")
+        root, "prototype", "solver_verifier_contract.py")
     implementation_raw = open(implementation_path, "rb").read()
     with open(implementation_path, "ab") as handle:
         handle.write(b"\n")

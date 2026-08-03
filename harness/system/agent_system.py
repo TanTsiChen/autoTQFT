@@ -94,6 +94,42 @@ _GUARDED_WRITER_PATHS = (
     "prototype/fixtures/",
     "tasks/ledger.jsonl",
 )
+
+_DISCOVERY_CONTRACT_FILES = (
+    "prototype/discovery_campaign.py",
+    "prototype/discovery_claims.py",
+    "prototype/theory_candidate.py",
+    "prototype/theory_boundary_gate.py",
+    "prototype/discovery_claim_registry.json",
+    "prototype/theory_boundary_registry.json",
+    "prototype/schemas/discovery_campaign_v1.schema.json",
+    "prototype/schemas/discovery_claim_registry_v1.schema.json",
+    "prototype/schemas/discovery_obligation_plan_v1.schema.json",
+    "prototype/schemas/theory_candidate_v1.schema.json",
+)
+
+_FIRST_POSITIVE_IMPLEMENTATION_FILES = _DISCOVERY_CONTRACT_FILES + (
+    "prototype/canonical_identity.py",
+    "prototype/db_schema.py",
+    "prototype/exact_runtime_attestation.py",
+    "prototype/first_positive.py",
+    "prototype/solver_verifier_contract.py",
+    "prototype/jl/Project.toml",
+    "prototype/jl/Manifest.toml",
+    "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/first_positive_runner.jl",
+    "prototype/jl/first_positive_replay.jl",
+    "prototype/schemas/exact_runtime_attestation_v1.schema.json",
+    "prototype/schemas/first_positive_result_v1.schema.json",
+    "prototype/schemas/first_positive_replay_v1.schema.json",
+    "prototype/schemas/"
+    "scientific_solver_request_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "scientific_solver_proposal_bundle_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "scientific_verification_receipt_v1_candidate.schema.json",
+    "prototype/schemas/spec_v3.schema.json",
+)
 _EXTERNAL_SOURCE_VARS = (
     "AUTOTQFT_EXTERNAL_DB_ROOT",
     "ANYONWIKI_DIR",
@@ -526,38 +562,12 @@ class AgentSystem:
         of availability: until their owning increment lands, those actions are
         visible CONTROL_GUARD skips rather than placeholder commands.
         """
-        contract_files = (
-            "prototype/discovery_campaign.py",
-            "prototype/discovery_claims.py",
-            "prototype/theory_candidate.py",
-            "prototype/theory_boundary_gate.py",
-            "prototype/discovery_claim_registry.json",
-            "prototype/theory_boundary_registry.json",
-            "prototype/schemas/discovery_campaign_v1.schema.json",
-            "prototype/schemas/discovery_claim_registry_v1.schema.json",
-            "prototype/schemas/discovery_obligation_plan_v1.schema.json",
-            "prototype/schemas/theory_candidate_v1.schema.json",
-        )
-        first_positive_files = contract_files + (
-            "prototype/db_schema.py",
-            "prototype/exact_runtime_attestation.py",
-            "prototype/first_positive.py",
-            "prototype/jl/Project.toml",
-            "prototype/jl/Manifest.toml",
-            "prototype/jl/exact_runtime_probe.jl",
-            "prototype/jl/first_positive_runner.jl",
-            "prototype/jl/first_positive_replay.jl",
-            "prototype/schemas/exact_runtime_attestation_v1.schema.json",
-            "prototype/schemas/first_positive_result_v1.schema.json",
-            "prototype/schemas/first_positive_replay_v1.schema.json",
-            "prototype/schemas/spec_v3.schema.json",
-        )
         return {
             "first-positive-proposal@v1": {
                 "action_kind": "discovery-theory-proposal",
                 "operation": "untrusted_first_positive_search",
                 "source_phase": "source_blind",
-                "implementation_files": first_positive_files,
+                "implementation_files": _FIRST_POSITIVE_IMPLEMENTATION_FILES,
                 "input_artifact_role": None,
                 "result_contract": "first-positive-result@v1",
                 "runtime_attestation_contract":
@@ -568,7 +578,7 @@ class AgentSystem:
                 "action_kind": "discovery-candidate-replay",
                 "operation": "fresh_exact_profile_replay",
                 "source_phase": "source_blind",
-                "implementation_files": first_positive_files,
+                "implementation_files": _FIRST_POSITIVE_IMPLEMENTATION_FILES,
                 "input_artifact_role": "first_positive_result",
                 "input_contract": "verified-first-positive-result@v1",
                 "result_contract": "first-positive-replay@v1",
@@ -580,7 +590,7 @@ class AgentSystem:
                 "action_kind": "discovery-candidate-admission",
                 "operation": "mechanical_exact_profile_admission_replay",
                 "source_phase": "source_blind",
-                "implementation_files": first_positive_files,
+                "implementation_files": _FIRST_POSITIVE_IMPLEMENTATION_FILES,
                 "input_artifact_role": "first_positive_result",
                 "input_contract": "verified-first-positive-result@v1",
                 "result_contract": "first-positive-replay@v1",

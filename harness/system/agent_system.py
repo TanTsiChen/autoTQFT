@@ -416,7 +416,7 @@ class AgentSystem:
             "theory-reproduction-trial": {
                 "profile": "proposer", "prompt": self._prompt_theory_reproduction,
                 "adjudicate": self._adjudicate_theory_reproduction,
-                "dest": os.path.join("proposals", "trials"),
+                "dest": "test_trials",
                 "slug_key": "target", "tools": (), "budget_s": 1800,
                 "max_attempts": 3,
                 "sandbox": {"extra_egress": [], "workspace": False},
@@ -424,7 +424,7 @@ class AgentSystem:
             "theory-reproduction-trial-assisted": {
                 "profile": "proposer", "prompt": self._prompt_theory_reproduction,
                 "adjudicate": self._adjudicate_theory_reproduction,
-                "dest": os.path.join("proposals", "trials"),
+                "dest": "test_trials",
                 "slug_key": "target", "tools": ("Bash", "Read"), "budget_s": 3600,
                 "max_attempts": 3,
                 "sandbox": {"extra_egress": [], "workspace": True},

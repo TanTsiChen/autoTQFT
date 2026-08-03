@@ -191,8 +191,8 @@ must content-bind them first.
 | audit-claims | claims-audit | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | audit-docs-consistency | docs-consistency | session (Read/Glob/Grep/Bash) | `report_contracts.validate_audit_report` | `proposals/audits/` | 2 |
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
-| theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `proposals/trials/` | 3 |
-| theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `proposals/trials/` | 3 |
+| theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `test_trials/` (gitignored test artifacts) | 3 |
+| theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `test_trials/` (gitignored test artifacts) | 3 |
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
 | campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
 | harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |

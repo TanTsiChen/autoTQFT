@@ -1,0 +1,187 @@
+# equivalence@v2 candidate-pair orbit decision — design
+
+**Audience:** theory-track builders; the D3 station owners
+**Status:** implementation design for the candidate-pair decision procedure
+(first draft 2026-08-04). Proposal-only until the rule-evolution human gate;
+this design releases NO rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
+`docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
+route 3, ADR 0016 D6, ROADMAP I.g/T-49.
+
+## 1. Scope — exactly one open station
+
+Deciding whether TWO given multiplicity-bearing exact parents are the same
+category is the open station named in D3.1: "the release needs either an exact
+orbit-witness procedure or a proven separating invariant/canonical-form
+theorem." The audit's Section 3 route 3 already fixes the admissible pairwise
+decision: *"Candidate pairs can then be decided by the full polynomial system
+for the gauge matrices with every determinant inverted: nonempty proves
+equivalence and a replayed unit ideal proves inequivalence."*
+
+This design implements that decision, end to end, for one frozen candidate and
+one frozen reference at the `fusion_category` or `braided_fusion_category`
+profile, with `spec@v2`/`spec@v3` matrix parents. Deliberate non-claims:
+
+- NO global quotient, census, exactly-once count, or catalogue re-key
+  (D3.4 items 4–9 stay open; the ADR 0016 D6 re-key is untouched).
+- NO matrix solver claim (D3.3 stays open).
+- NO released rule: every emitted artifact carries a
+  `@proposal` ruleset tag and the candidate-equivalence adapter's default
+  behavior (fail closed at `MATRIX_EQUIVALENCE_UNRELEASED`) is unchanged
+  unless the caller passes an explicit proposal opt-in.
+- Failure to extract a witness or to finish a Gröbner basis is
+  `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
+
+## 2. The decision semantics
+
+Fix two proved parents A (candidate) and B (reference) at the requested
+profile, both with complete matrix coordinate universes determined by their
+fusion tensors. Monoidal (resp. braided) equivalence of the skeletal parents
+is equivalent to: there exists a unit-fixing based-ring isomorphism
+`sigma: A -> B` and a full gauge `U = {U^{ab}_c in GL(N^{ab}_c)}` over all
+nonzero fusion spaces (unit-adjacent spaces INCLUDED) with
+
+    F_B = U_left · F_A^sigma · U_right^{-1}      (blockwise, checker convention)
+    R_B = U^{ab}_c · R_A^sigma · (U^{ba}_c)^{-1} (braided profile only)
+
+- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+  (gauge orbits are exactly the fibers of the equivalence quotient for fixed
+  fusion data; relabelling by the finite based-ring group completes it)
+- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+  (the stabilizer is the scalar-coboundary subgroup — used ONLY to motivate
+  witness-search slicing, never for soundness of a verdict)
+
+The index conventions are the landed ones from
+`GaugeClasses.verify_matrix_parent_gauge_witness` (source-basis rows,
+target-basis columns, `R' = U_ab R U_ba^{-1}`,
+`equivalence@v1-joint-fr-gauge@2` orientation).
+
+**Strict-unit bridge avoidance.** The open
+`NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED` obligation is not consumed:
+the polynomial system quantifies over the FULL gauge group. Spec parents keep
+unit-slot blocks implicit at the canonical scale-1 identity (normative
+contract, `docs/design/multiplicity.md` D3.2); the system therefore also
+generates every unit-involving F block equation with the implicit identity
+blocks substituted on both sides, through the same general blockwise
+transform. Preservation of the unit blocks is then a mechanical consequence
+of the equations, not a theorem assumption.
+
+## 3. The polynomial system
+
+Variables, per nonzero fusion space `(a,b,c)` with `n = N^{ab}_c` (source
+tensor; `sigma` transports to the reference): the entries of `U^{ab}_c`
+(n×n) and of an adjoined inverse `V^{ab}_c` (n×n). Generators:
+
+1. `U^{ab}_c V^{ab}_c - I` and `V^{ab}_c U^{ab}_c - I` (invertibility as
+   exact localization, the `MatrixFusionScheme` house pattern);
+2. for every `(a,b,c,d)` over ALL labels with nonempty path spaces:
+   `F_B-block · U_right - U_left · F_A^sigma-block = 0` entrywise
+   (inverse-free clearing of `U_right^{-1}`; unit-involving blocks use the
+   implicit canonical identity);
+3. braided profile: `R_B-block · U^{ba}_c - U^{ab}_c · R_A^sigma-block = 0`;
+4. one variable `z` with the minimal polynomial of the exact coefficient
+   field generator (the released `coefficient_home` route: `cyclotomic@v1`
+   with its complete `embedded_primitive@v1` fallback). Every exact F/R value
+   is mapped losslessly to a polynomial in `z`; the whole system lives in
+   `QQ[z, U, V]`.
+
+The `sigma` loop is the complete exhaustive unit-fixing based-ring
+isomorphism enumeration already used by the candidate-equivalence driver
+(colour pruning + complete recheck).
+
+## 4. Verdicts and certificates
+
+Per `sigma`, the ideal `I_sigma` is consistent over `QQbar` iff a gauge
+exists for that relabelling (Hilbert Nullstellensatz over the rational
+presentation; the adjoined `z` makes the coefficient field explicit and the
+Galois action permutes embeddings without changing consistency).
+
+- **EQUIVALENT** — terminal only with an EXTRACTED exact witness
+  `(sigma, U)` that the landed, independent
+  `verify_matrix_parent_gauge_witness` replays (`:PROVED`), after strict-unit
+  normalization through the landed `normalize_matrix_gauge_units` when the
+  extracted point is not already strict-unit. Witness search order (all
+  proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
+  strict-unit slice with deterministic linear slicing down to dimension zero
+  and exact triangular extraction over `QQbar`; (iii) same on the full
+  system. Slicing constants come from a fixed deterministic sequence bound to
+  the input content hash; slice failure retries with the next offset and a
+  complete miss is `INDETERMINATE`.
+- **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
+  each certified by an exact cofactor identity `1 = sum c_i f_i`
+  (`Singular.lift` against the reduced basis) and replayed engine-free by
+  exact sparse polynomial arithmetic over `QQ` against independently rebuilt
+  generators. An engine's empty-variety report without a replayed identity is
+  NOT a verdict.
+- **INDETERMINATE** — everything else: an unfinished basis, a nonunit ideal
+  with no extractable witness, an operational interruption. Typed detail
+  strings name the miss; no configured degree/term/time/memory truncation
+  exists anywhere in the module.
+- **UNSUPPORTED / INPUT_INVALID** — capability and contract failures, as in
+  the v1 driver.
+
+A multiplicity-free pair is decided by the same code path; the released
+scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and
+serve as the embedding cross-check in tests.
+
+## 5. Integration surface
+
+- `prototype/jl/src/MatrixEquivalence.jl` — system builder, decision,
+  certificate emission, engine-free unit-ideal replay. Ruleset tag:
+  `equivalence@v2-candidate-pair-orbit-decision@proposal`.
+- `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
+  (Section 6).
+- `prototype/jl/candidate_equivalence_driver.jl` — accepts an optional sixth
+  argument `matrix-orbit-proposal`; ONLY then do same-ring matrix pairs route
+  to the new decision instead of `MATRIX_EQUIVALENCE_UNRELEASED`. The default
+  invocation is byte-for-byte behavior-identical to v1.
+- `prototype/candidate_equivalence.py` — `--matrix-orbit-proposal` opt-in
+  flag threading the same argument; emitted artifacts then carry the
+  `@proposal` ruleset in evidence, keeping the released/unreleased boundary
+  visible to every consumer.
+
+## 6. Literature validation (the known example)
+
+The Rep(A4) near-group ring (`Z3` invertibles + one object `3`,
+`3⊗3 = 1 + 1p + 1pp + 2·3`, genuine `N^{3,3}_3 = 2`) with its TWO committed
+exact parents:
+
+- scientific-ref: EGO_corollary_7_4_n3@arxiv_math_0304194v2 — exactly two
+  monoidal classes for this ring; the repository's
+  `a4_neargroup_classification_certificate.json` binds the hypotheses.
+
+Tests, all exact and self-contained:
+
+1. **Positive, genuinely nonabelian:** `mult_control.build()` vs itself
+   pulled back by the nontrivial ring automorphism `1p <-> 1pp` and gauged by
+   a non-diagonal `GL(2)` change on `Hom(3⊗3,3)` plus non-unit scalars
+   elsewhere → `EQUIVALENT`, and the emitted witness replays through the
+   landed independent checker. Run at both profiles (F-only and joint F/R).
+2. **Negative, literature-anchored:** `mult_control.build()` vs
+   `mult_control_a4_twisted.build()` (the strictly `Z3`-invariant nontrivial
+   `H^3(V4,U(1))` class) → `DISTINCT` at the fusion profile, with BOTH
+   `sigma`s' unit-ideal cofactor identities replayed engine-free. Cross-check:
+   this agrees with the pinned EGO two-class theorem certificate and the
+   opposite pivotal indicators (+1 / −1).
+3. **Mult-free embedding regression:** a scalar pair (pointed `Z3` with
+   distinct committed 3-cocycle classes, plus a gauged-equal pair) decided by
+   the matrix path agrees with the released scalar `equivalence@v1`
+   classification on the lifted specs.
+4. **Fail-closed controls:** a mutated single F entry flips the pair to
+   `DISTINCT` with replayed certificates; an incomplete coordinate universe →
+   `INDETERMINATE`-class outcome, not a verdict; tampered cofactors and
+   tampered witnesses are rejected by the replay layer; the stabilizer
+   (scalar coboundary) applied to a parent stays `EQUIVALENT`.
+
+## 7. What this closes and what stays open
+
+Closes: the candidate-pair `Aut(N)`-then-`prod GL` orbit decision named open
+in D3.1/T-49 — as a mechanically complete, independently replayable,
+proposal-only capability.
+
+Stays open (unchanged): rule-gate release of `equivalence@v2`; the D3.4
+global quotient, census and exactly-once counting; the strict-unit-to-full-G
+scheme bridge for the QUOTIENT presentation; the D3.3 matrix solver; braided
+extension proof for the full released child-profile breadth (the braided
+pairwise convention here is the accepted
+`equivalence@v1-joint-fr-gauge@2` orientation lifted blockwise, exactly the
+landed witness-replayer equation).

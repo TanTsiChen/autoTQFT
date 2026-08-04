@@ -5,10 +5,11 @@
 # landed independent checker, DISTINCT requires one engine-free replayed
 # unit-ideal cofactor identity per based-ring isomorphism, and everything
 # else stays nonterminal.  Literature anchors: the Rep(A4) near-group ring
-# has exactly two monoidal classes (EGO Corollary 7.4, pinned by
+# has exactly two monoidal classes
+# (scientific-ref: EGO_corollary_7_4_n3@arxiv_math_0304194v2, pinned by
 # fixtures/a4_neargroup_classification_certificate.json), and pointed
-# Z2/Z3 cocycle categories give the multiplicity-free embedding regression
-# against released equivalence@v1 machinery.
+# Z2/Z3/V4 cocycle categories give the multiplicity-free embedding
+# regression against released equivalence@v1 machinery.
 include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
 using .MatrixEquivalence.Verify

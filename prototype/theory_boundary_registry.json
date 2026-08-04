@@ -680,8 +680,8 @@
       "id": "matrix_multiplicity_stack_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Matrix pentagon and matrix hexagon verification, a no-truncation strict-unit matrix fusion-scheme constructor, a proposal artifact embedding the complete common equation source and product-GL factor/path census, both theorem-required exact Rep(A4)-ring parents, and a deterministic independently replayed ring-specific proposal certificate now exist. The common artifact is reconstructed independently in Julia/Singular and pure Python, but verifies no geometric-quotient theorem hypothesis and explicitly lacks the strict-unit-to-full-G theorem bridge. General matrix F/R solving, complete metric-existence evidence, child quotienting, and released equivalence@v2 under the nonabelian product of GL gauge groups remain unfinished.",
-      "current_scope": "spec@v2 and multiplicity spec@v3 intake; exact matrix pentagon and hexagon checkers; complete symbolic pentagon, associator-inverse, and rigidity-bubble equations for fixed N; a canonical proposal-only common-source artifact with complete embedded sparse polynomials and product-GL path data; both Rep(A4)-ring parent classes with N^33_3=2; a proposal-only exactly-once theorem certificate for that named ring; and proposal-only exact positive gauge and metric witnesses",
+      "summary": "Matrix pentagon and matrix hexagon verification, a no-truncation strict-unit matrix fusion-scheme constructor, a proposal artifact embedding the complete common equation source and product-GL factor/path census, both theorem-required exact Rep(A4)-ring parents, and a deterministic independently replayed ring-specific proposal certificate now exist. The common artifact is reconstructed independently in Julia/Singular and pure Python, but verifies no geometric-quotient theorem hypothesis and explicitly lacks the strict-unit-to-full-G theorem bridge. A proposal-only candidate-pair orbit decision also exists: per exhaustive unit-fixing based-ring isomorphism, the full-gauge determinant-inverted system yields either an extracted witness replayed by the independent matrix-gauge checker or an engine-free replayed unit-ideal cofactor identity, with every miss nonterminal; it decides one frozen pair only. General matrix F/R solving, complete metric-existence evidence, child quotienting, the global product-GL quotient, and released equivalence@v2 under the nonabelian product of GL gauge groups remain unfinished.",
+      "current_scope": "spec@v2 and multiplicity spec@v3 intake; exact matrix pentagon and hexagon checkers; complete symbolic pentagon, associator-inverse, and rigidity-bubble equations for fixed N; a canonical proposal-only common-source artifact with complete embedded sparse polynomials and product-GL path data; both Rep(A4)-ring parent classes with N^33_3=2; a proposal-only exactly-once theorem certificate for that named ring; proposal-only exact positive gauge and metric witnesses; and a proposal-only candidate-pair orbit decision with replayed positive witnesses and per-isomorphism engine-free unit-ideal exclusion certificates (one frozen pair only, no released rule)",
       "locations": [
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/MatrixFusionScheme.jl",
@@ -705,6 +705,11 @@
         "prototype/mult_control.py",
         "prototype/mult_control_a4_twisted.py",
         "prototype/mult_control_a4_twisted_test.py",
+        "prototype/jl/src/MatrixEquivalence.jl",
+        "prototype/jl/matrix_equivalence_driver.jl",
+        "prototype/jl/matrix_equivalence_test.jl",
+        "prototype/matrix_equivalence_test.py",
+        "docs/design/equivalence-v2-candidate-pair-decision.md",
         "docs/design/multiplicity.md",
         "docs/ROADMAP.md"
       ],
@@ -802,6 +807,26 @@
           "token": "formal normalized 2-cochain"
         },
         {
+          "path": "prototype/jl/src/MatrixEquivalence.jl",
+          "token": "failure to find a witness is not a refutation"
+        },
+        {
+          "path": "prototype/jl/matrix_equivalence_driver.jl",
+          "token": "releases no rule"
+        },
+        {
+          "path": "prototype/jl/matrix_equivalence_test.jl",
+          "token": "replay_distinct_certificate"
+        },
+        {
+          "path": "prototype/matrix_equivalence_test.py",
+          "token": "released adapter fail-closed"
+        },
+        {
+          "path": "docs/design/equivalence-v2-candidate-pair-decision.md",
+          "token": "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED"
+        },
+        {
           "path": "docs/design/multiplicity.md",
           "token": "equivalence@v2"
         }
@@ -816,7 +841,8 @@
         "the complete common-source artifact regenerates byte-for-byte in Julia and an independent pure-Python reconstruction, with theorem-hypothesis and authority overclaims rejected",
         "the Rep(A4)-ring proposal certificate regenerates byte-for-byte and independently rejects theorem, class, lift, invariant, automorphism, cohomology, exactly-once, and authority mutations",
         "general matrix F/R solver output independently passes the closed matrix checker",
-        "complete quotient and stabilizer accounting"
+        "complete quotient and stabilizer accounting",
+        "candidate-pair orbit decision: replayed witness equivalence and per-isomorphism engine-free unit-ideal exclusion on both Rep(A4)-ring parents"
       ]
     },
     {

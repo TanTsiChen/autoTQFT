@@ -21,13 +21,18 @@ This design implements that decision, end to end, for one frozen candidate and
 one frozen reference at the `fusion_category` or `braided_fusion_category`
 profile, with `spec@v2`/`spec@v3` matrix parents. Deliberate non-claims:
 
-- NO global quotient, census, exactly-once count, or catalogue re-key
-  (D3.4 items 4–9 stay open; the ADR 0016 D6 re-key is untouched).
+- NO global quotient, census, exactly-once count, or catalogue re-key.
+  Of the audit report's Section 4 "Required exact construction" items,
+  none is claimed closed by this lane: items 4–9 stay open, item 2 (the
+  strict-unit-to-full-G convention bridge) is deliberately BYPASSED here
+  rather than proved (Section 2 below), and item 3's stabilizer statement
+  is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
-- NO released rule: every emitted artifact carries a
-  `@proposal` ruleset tag and the candidate-equivalence adapter's default
-  behavior (fail closed at `MATRIX_EQUIVALENCE_UNRELEASED`) is unchanged
-  unless the caller passes an explicit proposal opt-in.
+- NO released rule: every emitted artifact carries a `@proposal` ruleset
+  tag, and the released candidate-equivalence adapter is untouched — it
+  keeps failing closed on matrix pairs at
+  `MATRIX_EQUIVALENCE_UNRELEASED`, with no opt-in of any kind, until the
+  rule-evolution human gate.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
@@ -101,11 +106,12 @@ Galois action permutes embeddings without changing consistency).
   normalization through the landed `normalize_matrix_gauge_units` when the
   extracted point is not already strict-unit. Witness search order (all
   proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
-  strict-unit slice with deterministic linear slicing down to dimension zero
-  and exact triangular extraction over `QQbar`; (iii) same on the full
-  system. Slicing constants come from a fixed deterministic sequence bound to
-  the input content hash; slice failure retries with the next offset and a
-  complete miss is `INDETERMINATE`.
+  strict-unit slice with deterministic torus anchors and, on retry, extra
+  deterministic linear slicing down to dimension zero, then exact
+  triangular extraction over `QQbar`. The retry count is a DECLARED
+  proposer-only search control (`WITNESS_SLICE_ATTEMPTS`, currently 3): it
+  bounds only the positive-witness search, and a complete miss is
+  `INDETERMINATE` — never a negative premise.
 - **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
   (`Singular.lift` against the reduced basis) and replayed engine-free by

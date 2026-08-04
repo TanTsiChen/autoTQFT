@@ -117,9 +117,13 @@ following false:
 - product authority.
 
 The fixed registry's other 22 profiles were absent from the old capture and
-remain typed unresolved in this implementation.  They must be implemented and
-adversarially tested before the current A1 and representative ordinary-scalar
-Runtime closures receive their own independently bound replay receipts.
+remain typed unresolved in this historical implementation.  The successor
+[fixed-profile and route replay](cr1-independent-profile-union-replay-2026-08-03.md)
+implements those profiles and has now published independently bound current-A1
+and representative ordinary-scalar receipts.  The old receipt and driver
+remain bound to their original committed reader bytes; their compiled hash was
+not advanced to the successor source.
+
 Released effective-component/runtime-environment authority, immutable human
 activation, receipt-to-record admission, exact category-canon membership,
 event/current-view semantics, common assembly, and the single guarded writer

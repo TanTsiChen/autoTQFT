@@ -3,18 +3,34 @@
 
 include(joinpath(@__DIR__, "src", "CompleteEnvelopeIndependentReplay.jl"))
 using .CompleteEnvelopeIndependentReplay
-include(joinpath(@__DIR__, "complete_envelope_a1_independent_replay.jl"))
 using Test
 import SHA
 
 const IR = CompleteEnvelopeIndependentReplay
 const CI = CompleteEnvelopeIndependentReplay.CanonicalIdentity
-const A1R = CompleteEnvelopeA1IndependentReplay
 
 canonical(value) = IR.canonical_stream_bytes(value)
 sha256(raw) = bytes2hex(SHA.sha256(raw))
 document_digest(tag, schema, body) =
     sha256(canonical(Any[tag, schema, body]))
+
+# The old-A1 evidence executable is intentionally bound to the reviewed reader
+# bytes at commit 19a2efe.  Once the successor reader evolves, that historical
+# driver remains evidence at its receipt-bound commit and must not have its
+# compiled hash silently updated.  Its unit controls run only at the bound
+# source version; successor-driver controls belong to the new executable.
+const _LEGACY_A1_READER_SHA256 =
+    "d9e748c3de84cf154e266d9734bd98332f32a15daa13cbb89104d0fa116e0eca"
+const _LEGACY_A1_DRIVER_COMPATIBLE = sha256(read(joinpath(
+    @__DIR__, "src", "CompleteEnvelopeIndependentReplay.jl"))) ==
+    _LEGACY_A1_READER_SHA256
+if _LEGACY_A1_DRIVER_COMPATIBLE
+    include(joinpath(@__DIR__, "complete_envelope_a1_independent_replay.jl"))
+    const A1R = CompleteEnvelopeA1IndependentReplay
+end
+
+include(joinpath(@__DIR__, "cr1_independent_archive_replay.jl"))
+const CR1R = CR1IndependentArchiveReplay
 
 function artifact_reference(artifact_id, artifact_schema, raw;
                             media_type = "application/json")
@@ -633,6 +649,81 @@ end
         "manifest", actual_manifest, ".json")) != actual_manifest * ".json"
 end
 
+@testset "exact compact-reference occurrence extraction" begin
+    @test length(IR._FIXED_EXACT_JSON_PROFILE_RULES) == 22
+    function compact_reference(token, schema = "complete-exact-n-presentation@v1")
+        Dict{String,Any}(
+            "schema" => "scientific-artifact-reference@v1",
+            "artifact_id" => "test-artifact-" * token,
+            "artifact_schema" => schema,
+            "media_type" => "application/json",
+            "byte_count" => 1,
+            "sha256" => repeat(token, 64))
+    end
+
+    document = Dict{String,Any}(
+        # Object traversal must be key-sorted, independent of insertion order.
+        "z_unknown" => compact_reference("a"),
+        "body" => Dict{String,Any}(
+            "components" => Any[
+                Dict{String,Any}("artifact" => compact_reference("b"))],
+            "input_artifacts" => Any[
+                compact_reference("c"), compact_reference("d")],
+            "subject" => compact_reference("e")))
+    occurrences = IR._compact_reference_dependencies(document, "parent")
+    @test [(row.occurrence, row.role, row.dependency_artifact_id)
+           for row in occurrences] == [
+        (IR._path_occurrence(("body", "components", 0, "artifact")),
+         "validator_component", "test-artifact-b"),
+        (IR._path_occurrence(("body", "input_artifacts", 0)),
+         "solver_input", "test-artifact-c"),
+        (IR._path_occurrence(("body", "input_artifacts", 1)),
+         "solver_input", "test-artifact-d"),
+        (IR._path_occurrence(("body", "subject")),
+         "verified_subject", "test-artifact-e"),
+        (IR._path_occurrence(("z_unknown",)),
+         "embedded_artifact", "test-artifact-a"),
+    ]
+
+    # Once an exact compact reference is recognized it is an atomic leaf;
+    # strings inside it must not be reinterpreted as nested references.
+    @test length(IR._compact_reference_dependencies(
+        compact_reference("f"), "root-parent")) == 1
+
+    malformed = compact_reference("0")
+    malformed["sha256"] = "not-a-digest"
+    @test_throws ReplayRejected IR._compact_reference_dependencies(
+        malformed, "parent")
+
+    descriptor = Dict{String,Any}(
+        "artifact_schema" => "complete-exact-n-presentation@v1",
+        "media_type" => "application/json",
+        "byte_validation_profile" => "autotqft-exact-json@v1",
+        "identity_validation_profile" =>
+            "existing-exact-document-identity-" *
+            "complete-exact-n-presentation@v1@v1",
+        "dependency_extraction_profile" =>
+            "exact-compact-reference-occurrences@v1",
+        "dependency_rules" => Any[])
+    @test IR._require_exact_json_descriptor(
+        descriptor, "complete-exact-n-presentation@v1") === nothing
+    for field in (
+            "media_type", "byte_validation_profile",
+            "identity_validation_profile", "dependency_extraction_profile")
+        substituted = deepcopy(descriptor)
+        substituted[field] = "substituted-profile@v1"
+        @test_throws ReplayRejected IR._require_exact_json_descriptor(
+            substituted, "complete-exact-n-presentation@v1")
+    end
+    substituted = deepcopy(descriptor)
+    push!(substituted["dependency_rules"], Dict{String,Any}(
+        "role" => "embedded_artifact",
+        "target_artifact_schemas" => Any[
+            "complete-exact-n-presentation@v1"]))
+    @test_throws ReplayRejected IR._require_exact_json_descriptor(
+        substituted, "complete-exact-n-presentation@v1")
+end
+
 @testset "fixed Runtime and opaque source profiles" begin
     fixture = build_runtime_validator_fixture()
     validated = validate_structural_runtime(fixture.document)
@@ -720,12 +811,12 @@ end
         fixture.raw_by_name["prototype/canonical_identity.py"],
         Dict{String,ProfileHandler}(), selected["artifact_id"])
 
-    unimplemented_raw = canonical(Dict{String,Any}(
+    invalid_n_raw = canonical(Dict{String,Any}(
         "schema" => "complete-exact-n-presentation@v1"))
-    unimplemented_reference = artifact_reference(
-        "unimplemented-profile-sha256-" * repeat("a", 64),
-        "complete-exact-n-presentation@v1", unimplemented_raw)
-    unimplemented_descriptor = Dict{String,Any}(
+    invalid_n_reference = artifact_reference(
+        "invalid-profile-sha256-" * repeat("a", 64),
+        "complete-exact-n-presentation@v1", invalid_n_raw)
+    n_descriptor = Dict{String,Any}(
         "artifact_schema" => "complete-exact-n-presentation@v1",
         "media_type" => "application/json",
         "byte_validation_profile" => "autotqft-exact-json@v1",
@@ -735,10 +826,47 @@ end
         "dependency_extraction_profile" =>
             "exact-compact-reference-occurrences@v1",
         "dependency_rules" => Any[])
-    @test_throws ReplayUnresolved IR._validate_profile_artifact(
-        unimplemented_descriptor, unimplemented_reference,
-        unimplemented_raw, Dict{String,ProfileHandler}(),
-        unimplemented_reference["artifact_id"])
+    @test_throws ReplayRejected IR._validate_profile_artifact(
+        n_descriptor, invalid_n_reference,
+        invalid_n_raw, Dict{String,ProfileHandler}(),
+        invalid_n_reference["artifact_id"])
+
+    valid_n = Dict{String,Any}(
+        "schema" => "spec@v3",
+        "indexing" => "scalar@v1",
+        "ring" => "trivial-fusion-ring",
+        "cat" => "trivial-category",
+        "labels" => Any["0"],
+        "unit" => "0",
+        "N" => Any[Any["0", "0", "0", 1]],
+        "F" => Dict{String,Any}(),
+        "R" => Dict{String,Any}(),
+        "unrecognised" => Any[],
+        "multiplicity_free" => true)
+    valid_n_raw = canonical(valid_n)
+    valid_n_reference = artifact_reference(
+        "valid-n-profile-sha256-" * sha256(valid_n_raw),
+        "complete-exact-n-presentation@v1", valid_n_raw)
+    parsed_n, n_dependencies = IR._validate_profile_artifact(
+        n_descriptor, valid_n_reference, valid_n_raw,
+        Dict{String,ProfileHandler}(), valid_n_reference["artifact_id"])
+    @test parsed_n == valid_n
+    @test isempty(n_dependencies)
+
+    reducible = deepcopy(valid_n)
+    reducible["F"]["0|0|0|0|0|0"] = Dict{String,Any}(
+        "coeffs" => Any[-1, 0, 1],
+        "root_order" => "real_imag_lex_exact@v1",
+        "root_index" => 1)
+    @test_throws ReplayRejected IR._validate_spec_v3(reducible)
+
+    assigned = Dict(valid_n_reference["artifact_id"] => valid_n_reference)
+    embedded = Dict{String,Any}("subject" => deepcopy(valid_n_reference))
+    @test IR._validate_embedded_reference_bindings(
+        embedded, assigned) === nothing
+    embedded["subject"]["sha256"] = repeat("0", 64)
+    @test_throws ReplayUnresolved IR._validate_embedded_reference_bindings(
+        embedded, assigned)
 
     bad_source_reference = deepcopy(selected)
     bad_source_reference["sha256"] = repeat("0", 64)
@@ -1040,6 +1168,8 @@ end
     end
 end
 
+if _LEGACY_A1_DRIVER_COMPATIBLE
+
 function a1_synthetic_target(fixture)
     root = A1R.IR.parse_exact_json_bytes(
         fixture.raw_by_id[fixture.root_id])
@@ -1330,7 +1460,331 @@ end
     end
 end
 
+else
+
+@testset "old-A1 executable remains receipt-bound to its historical reader" begin
+    driver_source = read(joinpath(
+        @__DIR__, "complete_envelope_a1_independent_replay.jl"), String)
+    @test !_LEGACY_A1_DRIVER_COMPATIBLE
+    @test occursin(
+        "EXPECTED_INDEPENDENT_READER_SHA256 =\n    \"" *
+        _LEGACY_A1_READER_SHA256 * "\"", driver_source)
+end
+
+end
+
+function build_state_assembly_projection_fixture()
+    fusion_id = "scientific-verification-receipt-sha256-" * repeat("1", 64)
+    braided_id = "scientific-verification-receipt-sha256-" * repeat("2", 64)
+    legacy_id =
+        "scalar-category-receipt-chain-sha256-" * repeat("3", 64)
+    runtime_id =
+        "scalar-category-receipt-chain-v2-sha256-" * repeat("4", 64)
+    state_id = "closed-artifact-receipt-state-sha256-" * repeat("5", 64)
+    assembly_id =
+        "closed-artifact-receipt-assembly-sha256-" * repeat("6", 64)
+
+    fusion = Dict{String,Any}(
+        "schema" => IR.VERIFICATION_RECEIPT_SCHEMA,
+        "receipt_id" => fusion_id,
+        "body" => Dict{String,Any}(
+            "outcome" => "PROVED",
+            "parent_receipt_ids" => Any[]))
+    braided = Dict{String,Any}(
+        "schema" => IR.VERIFICATION_RECEIPT_SCHEMA,
+        "receipt_id" => braided_id,
+        "body" => Dict{String,Any}(
+            "outcome" => "PROVED",
+            "parent_receipt_ids" => Any[fusion_id]))
+    fusion_reference = artifact_reference(
+        fusion_id, IR.VERIFICATION_RECEIPT_SCHEMA, canonical(fusion))
+    braided_reference = artifact_reference(
+        braided_id, IR.VERIFICATION_RECEIPT_SCHEMA, canonical(braided))
+
+    legacy = Dict{String,Any}(
+        "schema" => IR.SCALAR_ROOT_SCHEMA,
+        "chain_id" => legacy_id,
+        "body" => Dict{String,Any}(
+            "fusion_receipt" => fusion_reference,
+            "braided_receipt" => braided_reference))
+    legacy_reference = artifact_reference(
+        legacy_id, IR.SCALAR_ROOT_SCHEMA, canonical(legacy))
+    runtime = Dict{String,Any}(
+        "schema" => IR.SCALAR_RUNTIME_ROOT_SCHEMA,
+        "root_id" => runtime_id,
+        "body" => Dict{String,Any}("legacy_root" => legacy_reference))
+    runtime_reference = artifact_reference(
+        runtime_id, IR.SCALAR_RUNTIME_ROOT_SCHEMA, canonical(runtime))
+
+    edge = Dict{String,Any}(
+        "dependent_receipt_id" => braided_id,
+        "role" => "proved_parent",
+        "dependency_receipt_id" => fusion_id)
+    state = Dict{String,Any}(
+        "schema" => IR.RECEIPT_STATE_SCHEMA,
+        "state_id" => state_id,
+        "body" => Dict{String,Any}(
+            "receipt_root" => runtime_reference,
+            "receipts" => Any[
+                Dict{String,Any}(
+                    "role" => "fusion_parent",
+                    "receipt" => fusion_reference,
+                    "outcome" => "PROVED",
+                    "parent_receipt_ids" => Any[]),
+                Dict{String,Any}(
+                    "role" => "braided_child",
+                    "receipt" => braided_reference,
+                    "outcome" => "PROVED",
+                    "parent_receipt_ids" => Any[fusion_id]),
+            ],
+            "dependency_edges" => Any[edge],
+            "conflicts" => Any[]))
+    state_reference = artifact_reference(
+        state_id, IR.RECEIPT_STATE_SCHEMA, canonical(state))
+    assembly = Dict{String,Any}(
+        "schema" => IR.RECEIPT_ASSEMBLY_SCHEMA,
+        "assembly_id" => assembly_id,
+        "body" => Dict{String,Any}(
+            "receipt_root" => runtime_reference,
+            "receipt_state" => state_reference,
+            "receipt_count" => 2,
+            "dependency_edge_count" => 1,
+            "conflict_count" => 0))
+    documents = Dict{String,Any}(
+        fusion_id => fusion,
+        braided_id => braided,
+        legacy_id => legacy,
+        runtime_id => runtime,
+        state_id => state,
+        assembly_id => assembly)
+    (documents=documents, state=state, assembly=assembly, runtime=runtime,
+     legacy=legacy, expected_roles=("fusion_parent", "braided_child"),
+     manifest_roots=Any[assembly_id])
+end
+
+@testset "state/assembly projection is exactly bound to route receipts" begin
+    fixture = build_state_assembly_projection_fixture()
+    validate(fixture) = IR._validate_state_assembly_projection(
+        fixture.documents, fixture.state, fixture.assembly, fixture.runtime,
+        fixture.legacy, fixture.expected_roles, fixture.manifest_roots)
+    @test validate(fixture) === nothing
+
+    wrong_outcome = deepcopy(fixture)
+    wrong_outcome.state["body"]["receipts"][1]["outcome"] = "FAILED"
+    @test_throws ReplayRejected validate(wrong_outcome)
+
+    swapped_roles = deepcopy(fixture)
+    swapped_roles.state["body"]["receipts"][1]["role"] = "braided_child"
+    swapped_roles.state["body"]["receipts"][2]["role"] = "fusion_parent"
+    @test_throws ReplayRejected validate(swapped_roles)
+
+    wrong_parent = deepcopy(fixture)
+    wrong_parent.state["body"]["receipts"][2]["parent_receipt_ids"] = Any[]
+    wrong_parent.state["body"]["dependency_edges"] = Any[]
+    @test_throws ReplayRejected validate(wrong_parent)
+
+    wrong_edge = deepcopy(fixture)
+    edge = wrong_edge.state["body"]["dependency_edges"][1]
+    edge["dependent_receipt_id"], edge["dependency_receipt_id"] =
+        edge["dependency_receipt_id"], edge["dependent_receipt_id"]
+    @test_throws ReplayRejected validate(wrong_edge)
+
+    substituted_receipt = deepcopy(fixture)
+    substitute_id =
+        "scientific-verification-receipt-sha256-" * repeat("7", 64)
+    substitute = Dict{String,Any}(
+        "schema" => IR.VERIFICATION_RECEIPT_SCHEMA,
+        "receipt_id" => substitute_id,
+        "body" => Dict{String,Any}(
+            "outcome" => "PROVED", "parent_receipt_ids" => Any[]))
+    substituted_receipt.documents[substitute_id] = substitute
+    substituted_receipt.state["body"]["receipts"][1]["receipt"] =
+        artifact_reference(
+            substitute_id, IR.VERIFICATION_RECEIPT_SCHEMA,
+            canonical(substitute))
+    @test_throws ReplayRejected validate(substituted_receipt)
+
+    wrong_count = deepcopy(fixture)
+    wrong_count.assembly["body"]["receipt_count"] = 3
+    @test_throws ReplayRejected validate(wrong_count)
+
+    wrong_root = deepcopy(fixture)
+    wrong_root.manifest_roots[1] = "different-root"
+    @test_throws ReplayRejected validate(wrong_root)
+end
+
+function mint_cr1_test_receipt(target, implementation, environment)
+    previous = CR1R._FRESH_EXECUTION_TOKEN[]
+    token = Ref{Nothing}()
+    CR1R._FRESH_EXECUTION_TOKEN[] = token
+    try
+        CR1R._build_receipt(
+            target, implementation, environment,
+            CR1R._expected_result(target); token=token)
+    finally
+        CR1R._FRESH_EXECUTION_TOKEN[] = previous
+    end
+end
+
+function remint_cr1_test_receipt!(receipt)
+    receipt["receipt_id"] = CR1R._receipt_id(receipt["body"])
+    receipt
+end
+
+@testset "successor CR-1 driver binds fixed targets and no-authority receipts" begin
+    bindings = CR1R._measure_execution_bindings()
+    @test sort(collect(keys(CR1R.TARGETS))) == [
+        "current_a1_runtime_archive",
+        "representative_scalar_runtime_archive",
+    ]
+    @test sum(values(CR1R.CURRENT_A1_TARGET.profile_counts)) ==
+        CR1R.CURRENT_A1_TARGET.artifact_count
+    @test sum(values(CR1R.REPRESENTATIVE_SCALAR_TARGET.profile_counts)) ==
+        CR1R.REPRESENTATIVE_SCALAR_TARGET.artifact_count
+    observed_registered_profiles = union(
+        Set(keys(CR1R.CURRENT_A1_TARGET.profile_counts)),
+        Set(keys(CR1R.REPRESENTATIVE_SCALAR_TARGET.profile_counts)))
+    delete!(observed_registered_profiles, IR.PROFILE_REGISTRY_SCHEMA)
+    union!(observed_registered_profiles, Set((
+        IR.IDENTITY_NODE_SCHEMA,
+        IR.LOGICAL_ROOT_SCHEMA,
+    )))
+    fixed_registered_profiles = union(
+        IR._BUILTIN_EXACT_JSON_PROFILES,
+        Set(first.(IR._SOURCE_PROFILE_ROWS)),
+        Set((
+            IR.RUNTIME_CONTRACT_SCHEMA,
+            IR.IDENTITY_NODE_SCHEMA,
+            IR.LOGICAL_ROOT_SCHEMA,
+        )))
+    @test length(fixed_registered_profiles) == 30
+    @test observed_registered_profiles == fixed_registered_profiles
+
+    substituted_tree_spec = merge(
+        first(CR1R.PACKAGE_SOURCE_SPECS), (sha256=repeat("0", 64),))
+    @test_throws CR1R.ReplayBoundaryRejected begin
+        CR1R._measure_package_source_tree(substituted_tree_spec)
+    end
+
+    for target in (
+            CR1R.CURRENT_A1_TARGET,
+            CR1R.REPRESENTATIVE_SCALAR_TARGET)
+        receipt = mint_cr1_test_receipt(
+            target, bindings.implementation, bindings.environment)
+        @test CR1R._validate_receipt(
+            receipt, target;
+            expected_implementation=bindings.implementation,
+            expected_environment=bindings.environment) == receipt
+        @test CR1R.IR.parse_exact_json_bytes(
+            CR1R.IR.canonical_stream_bytes(receipt)) == receipt
+        @test receipt["body"]["result"][
+            "route_cross_document_semantics_replayed"]
+        @test receipt["body"]["result"][
+            "embedded_references_exactly_bound"]
+        @test !receipt["body"]["result"]["category_algebra_recomputed"]
+        environment = receipt["body"]["runtime_environment"]
+        @test environment["compiled_modules"] === false
+        @test environment["package_images"] === false
+        @test length(environment["package_source_trees"]) == 9
+        @test length(environment["native_libraries"]) == 6
+        @test environment["package_source_bundle_sha256"] ==
+            CR1R._canonical_sha256(environment["package_source_trees"])
+        @test all(!receipt["body"][flag] for flag in (
+            "released_authority", "scientific_authority",
+            "category_identity_authority", "equivalence_authority",
+            "admission_authority", "writer_authority", "product_authority"))
+
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._build_receipt(
+            target, bindings.implementation, bindings.environment,
+            CR1R._expected_result(target); token=Ref{Nothing}())
+
+        changed_target = deepcopy(receipt)
+        changed_target["body"]["target"] =
+            target === CR1R.CURRENT_A1_TARGET ?
+            CR1R.REPRESENTATIVE_SCALAR_TARGET.name :
+            CR1R.CURRENT_A1_TARGET.name
+        remint_cr1_test_receipt!(changed_target)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_target, target)
+
+        changed_profile = deepcopy(receipt)
+        changed_profile["body"]["result"][
+            "observed_artifact_profiles"][1]["count"] += 1
+        remint_cr1_test_receipt!(changed_profile)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_profile, target)
+
+        changed_source = deepcopy(receipt)
+        changed_source["body"]["implementation_binding"][
+            "source_files"][1]["sha256"] = repeat("0", 64)
+        changed_source["body"]["implementation_binding"][
+            "source_bundle_sha256"] = CR1R._canonical_sha256(
+                changed_source["body"]["implementation_binding"][
+                    "source_files"])
+        remint_cr1_test_receipt!(changed_source)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_source, target;
+            expected_implementation=bindings.implementation)
+
+        changed_authority = deepcopy(receipt)
+        changed_authority["body"]["scientific_authority"] = true
+        remint_cr1_test_receipt!(changed_authority)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_authority, target)
+
+        changed_package_tree = deepcopy(receipt)
+        changed_package_tree["body"]["runtime_environment"][
+            "package_source_trees"][1]["sha256"] = repeat("0", 64)
+        changed_package_tree["body"]["runtime_environment"][
+            "package_source_bundle_sha256"] = CR1R._canonical_sha256(
+                changed_package_tree["body"]["runtime_environment"][
+                    "package_source_trees"])
+        remint_cr1_test_receipt!(changed_package_tree)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_package_tree, target)
+
+        changed_native_library = deepcopy(receipt)
+        changed_native_library["body"]["runtime_environment"][
+            "native_libraries"][1]["sha256"] = repeat("0", 64)
+        remint_cr1_test_receipt!(changed_native_library)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_native_library, target;
+            expected_environment=bindings.environment)
+
+        changed_package_cache = deepcopy(receipt)
+        changed_package_cache["body"]["runtime_environment"][
+            "compiled_modules"] = true
+        remint_cr1_test_receipt!(changed_package_cache)
+        @test_throws CR1R.ReplayBoundaryRejected CR1R._validate_receipt(
+            changed_package_cache, target)
+    end
+
+    driver_source = read(joinpath(
+        @__DIR__, "cr1_independent_archive_replay.jl"), String)
+    @test occursin("validate_identities = true", driver_source)
+    @test !occursin("profile_handlers =", driver_source)
+    @test occursin("length(arguments) == 3", driver_source)
+    @test occursin("options.startupfile == 2", driver_source)
+    @test occursin("options.historyfile == 0", driver_source)
+    @test occursin("options.use_compiled_modules == 0", driver_source)
+    @test occursin("options.use_pkgimages == 0", driver_source)
+    @test occursin("Base.unsafe_load_commands(options.commands)", driver_source)
+
+    paths = CR1R._candidate_paths()
+    @test sha256(read(paths["independent_reader"])) ==
+        CR1R.EXPECTED_INDEPENDENT_READER_SHA256
+    @test sha256(read(paths["canonical_identity"])) ==
+        CR1R.EXPECTED_CANONICAL_IDENTITY_SHA256
+    @test sha256(read(paths["receipt_schema"])) ==
+        CR1R.EXPECTED_RECEIPT_SCHEMA_SHA256
+    @test sha256(read(paths["project_toml"])) ==
+        CR1R.EXPECTED_PROJECT_TOML_SHA256
+    @test sha256(read(paths["manifest_toml"])) ==
+        CR1R.EXPECTED_MANIFEST_TOML_SHA256
+end
+
 println(
     "complete_envelope_independent_replay_test.jl: independent exact parser, " *
-    "streaming emitter, selected archive closure, bridge identity, exact " *
-    "A1 receipt boundary, and byte-for-byte oracle controls pass")
+    "streaming emitter, fixed exact-JSON/source profiles, archive closure, " *
+    "route semantics, bridge identity, historical A1 source binding, " *
+    "successor receipt binding, and byte-for-byte oracle controls pass")

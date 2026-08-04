@@ -549,9 +549,10 @@ A separately bound standalone Julia implementation subsequently closed the
 distinct old-archive exact-byte gate at only its declared closure/round-trip
 scope; see the
 [independent replay execution report](../reports/complete-envelope-a1-independent-replay-execution-2026-08-03.md).
-The remaining 22 registered profiles, independent current-A1 and
-ordinary-scalar replay, released component/runtime and environment authority,
-and human immutable activation remain separate gates.
+The successor implementation and execution below subsequently closed the
+remaining fixed-profile/current-A1/ordinary-scalar candidate-evidence gate.
+Released component/runtime and environment authority and human immutable
+activation remain separate gates.
 
 ### Independent old-A1 replay checkpoint — 2026-08-03
 
@@ -574,5 +575,43 @@ and release authority all remain false.
 
 The old archive exercises only the two bridge profiles, the frozen
 RuntimeContract profile, and five opaque source profiles.  The other 22 fixed
-profiles remain typed unresolved until independently implemented and tested;
-current A1 and representative ordinary-scalar receipts therefore remain open.
+profiles remain typed unresolved in that historical implementation.  The old
+driver remains bound to those original committed bytes rather than being
+silently advanced to a successor reader.
+
+### Independent fixed-profile and route replay checkpoint — 2026-08-03
+
+A successor source-bound Julia implementation now independently validates all
+22 exact-JSON profiles, exact embedded compact-reference assignments,
+independently extracted typed dependencies, and the scalar/A1 cross-document
+route relations.  Fresh processes published current-A1 receipt
+`cr1-independent-archive-replay-sha256-2cb8d39be4945dd268fa275f3ebbffeed037297ce484f73a73286b7f4aa2c98c`
+and representative-scalar receipt
+`cr1-independent-archive-replay-sha256-5063cfc2ba4dfd8af72b5e5151884ed69a7c6ee76f70195a8a44e5a94a928568`.
+
+These final receipts additionally bind the route-selected receipt set and
+role mapping to the compact state, reconstruct every typed parent edge from
+the resolved receipts, require exact state/assembly accounting, and require
+the assembly to be the sole manifest root.  Thus individually valid route,
+state, and assembly documents cannot be recombined into an inconsistent
+closure.
+
+Because exact polynomial irreducibility is checked through Nemo/FLINT, valid
+executions disable Julia compiled modules and package images, bind the exact
+source trees of all nine loaded external packages before module loading and
+after replay, and record and remeasure the Julia executable, sysimage, and six
+loaded native algebra libraries.  These bindings are path-free in the
+receipts.
+
+The current-A1 and scalar targets jointly exercise 28 registered profiles;
+the historical old-A1 replay exercises the two transport profiles absent
+from those Runtime closures.  A mechanical set equality checks that the
+three-target evidence set covers all 30 fixed descriptors.  See the
+[fixed-profile replay report](../reports/cr1-independent-profile-union-replay-2026-08-03.md).
+
+This closes fixed-registry implementation and execution coverage at the two
+declared archive/profile/route scopes.  It does not recompute category
+algebra and grants no scientific verdict, equivalence, category identity,
+admission, release, writer, or product authority.  Claim-selected future
+matrix-family set/equivalence profiles are extensions rather than silently
+covered by this fixed registry.

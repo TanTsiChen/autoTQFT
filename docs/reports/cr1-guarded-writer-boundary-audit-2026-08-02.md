@@ -86,16 +86,20 @@ admission and writer authority.  Closing the component's guarded-writer
 *review* means that its downstream boundary is now fixed; it does not mean
 that guarded-writer integration or product activation is complete.
 
-The first two items in the original component-local evidence list have since
+The first three items in the original component-local evidence list have since
 completed at their declared candidate-evidence scopes under the final Runtime
 binding: see the
-[differential execution report](complete-envelope-a1-cr1-differential-execution-2026-08-03.md)
-and the
-[independent old-A1 replay report](complete-envelope-a1-independent-replay-execution-2026-08-03.md).
+[differential execution report](complete-envelope-a1-cr1-differential-execution-2026-08-03.md),
+the
+[independent old-A1 replay report](complete-envelope-a1-independent-replay-execution-2026-08-03.md),
+and the successor
+[fixed-profile and route report](cr1-independent-profile-union-replay-2026-08-03.md).
+The last report closes built-in validation and independent execution coverage
+for all 30 fixed registry profiles across the old-A1, current-A1, and
+representative-scalar evidence set.
+
 The remaining component-local release evidence is:
 
-- built-in validation for the remaining 22 registered profiles followed by
-  independent current-A1 and representative ordinary-scalar replay;
 - released effective component contract;
 - released runtime-environment attestation; and
 - the separate human immutable-rule review.

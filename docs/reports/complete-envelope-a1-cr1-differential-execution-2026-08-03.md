@@ -99,12 +99,14 @@ that had remained open after the harness checkpoint.  It did not itself close
 the distinct-implementation old-oracle gate.  That gate subsequently passed
 under the separately bound
 [independent replay receipt](complete-envelope-a1-independent-replay-execution-2026-08-03.md).
+The successor
+[fixed-profile and route replay](cr1-independent-profile-union-replay-2026-08-03.md)
+has also closed independent current-A1 and ordinary-scalar execution for the
+complete fixed profile registry at the declared archive/profile/route scopes.
 The following remain open:
 
-1. independent replay of the current A1 and representative ordinary-scalar
-   Runtime closures after their complete registered profile set is supported;
-2. released component and runtime-environment authority; or
-3. human immutable activation.
+1. released component and runtime-environment authority; and
+2. human immutable activation.
 
 Receipt-to-record adaptation, released admission, exact category-canon
 membership, event/current-view semantics, common assembly, and the single

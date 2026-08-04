@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-SV-EXEC",
-  "base_commit": "9eaff00167b072afa5039fe43825bf2b71ee99c3",
+  "base_commit": "19a2efe1e7b6ddf381aaea53972a66824cf1a586",
   "done": [
     "The actual frozen old-A1 oracle capture completed normally with exactly one 6,942,387,135-byte assembly and a content-bound compact CR-1 archive",
     "The old-A1 capture records 58 distinct canonical identities, 524 identity occurrences, 121 closure artifacts, and exact expanded-stream roundtrip",
@@ -14,11 +14,16 @@
     "The final-code Julia reader independently replays the actual old compact archive with 121 artifacts, 586 dependency occurrences, 30 profiles, two roots, no caller handlers, and complete reconstruction of all 58 identity nodes; the remaining 22 zero-count profiles stay fail-closed",
     "The fixed-profile audit accounts for all 121 old-capture artifacts and 586 occurrences: 59 bridge artifacts with 524 occurrences, one RuntimeContract plus 60 source artifacts with 62 occurrences, and one registry artifact; the other 22 registered profiles have zero old-capture artifacts and remain untested there",
     "The content-bound standalone Julia execution completed normally and published receipt complete-envelope-a1-independent-replay-sha256-76df79cf5608ff11c5b337b772d7acf9028d064d76192b81d7175602c8e89784: all 121 artifacts, 586 dependency occurrences, 58 identity nodes, one root-direct and 524 closure identity-dependency occurrences, and the complete 6,942,387,135-byte oracle matched exactly",
-    "The canonical receipt passed independent exact parsing and byte round-trip, receipt-ID recomputation, Draft 2020-12 schema validation, fixed source/Project/Manifest hash rechecks, and machine-path privacy review; its independent evidence is scoped only to the old CR-1 closure and logical-root roundtrip, with every scientific/equivalence/category-identity/admission/writer/product/release flag false"
+    "The canonical receipt passed independent exact parsing and byte round-trip, receipt-ID recomputation, Draft 2020-12 schema validation, fixed source/Project/Manifest hash rechecks, and machine-path privacy review; its independent evidence is scoped only to the old CR-1 closure and logical-root roundtrip, with every scientific/equivalence/category-identity/admission/writer/product/release flag false",
+    "The successor Julia reader now independently validates all remaining 22 fixed exact-JSON profiles, exact embedded compact-reference assignments, independently extracted typed dependencies, and scalar/A1 cross-document route semantics with no caller profile handlers or category-algebra execution",
+    "Final source-and-runtime-bound executions published current-A1 receipt cr1-independent-archive-replay-sha256-2cb8d39be4945dd268fa275f3ebbffeed037297ce484f73a73286b7f4aa2c98c for 93 artifacts/120 occurrences and representative-scalar receipt cr1-independent-archive-replay-sha256-5063cfc2ba4dfd8af72b5e5151884ed69a7c6ee76f70195a8a44e5a94a928568 for 118 artifacts/173 occurrences; these supersede all earlier successor preflight and pre-runtime-binding receipts",
+    "The final route replay exactly binds each state role to the route-selected receipt, checks row outcomes and parents against resolved receipts, reconstructs every typed dependency edge, checks assembly accounting, and requires the assembly as the sole manifest root",
+    "The independent executable disables compiled modules and package images, binds all nine Nemo/FLINT-route package source trees before module loading and after replay, and records and remeasures the exact Julia executable, sysimage, and six native algebra libraries without persisting machine paths",
+    "The current-A1 and scalar closures exercise 28 registered profiles and the historical old-A1 archive exercises the two absent bridge profiles; a focused mechanical set equality now proves complete execution coverage of all 30 fixed registry descriptors while preserving every scientific/equivalence/category-identity/admission/release/writer/product flag as false",
+    "Both successor receipts passed canonical-byte roundtrip, independent receipt-ID recomputation, Draft 2020-12 schema validation, exact implementation/runtime/Project/Manifest binding, and no-machine-path review; the 183-check focused Julia suite passes",
+    "The complete repository pre-push suite passes after the final runtime-binding closure, including privacy/reference, solver/verifier/Runtime, category/symmetry, three-external-source, independent Julia replay, and agent-system gates"
   ],
   "remaining": [
-    "Implement and adversarially test the remaining 22 fixed profiles before independently replaying the current A1 and representative ordinary-scalar Runtime archives; bind each new execution to its exact implementation/runtime/input closure and publish only its declared scope",
-    "Reconcile the final milestone dependency closure, run the focused CR-1/v14/Runtime cascade plus reference and privacy gates, and prepare one milestone commit when requested",
     "Keep released component/runtime/environment authority and human immutable activation as later open gates; keep receipt-to-record, admission, category-canon, event/current-view, common assembly, and the single guarded writer as Stage-I integration work"
   ]
 }

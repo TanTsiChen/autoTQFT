@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cr1-independent-archive-replay-receipt@v1-candidate",
+  "title": "Independent Julia CR-1 archive and route replay observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "canonicalizer",
+    "digest_algorithm",
+    "receipt_id",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "cr1-independent-archive-replay-receipt@v1-candidate"
+    },
+    "canonicalizer": {
+      "const": "autotqft-exact-json@v1"
+    },
+    "digest_algorithm": {
+      "const": "sha256"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^cr1-independent-archive-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "$ref": "#/$defs/body"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+    },
+    "sourceMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logical_name",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "logical_name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/+-]*$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "environmentFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logical_name",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "logical_name": {
+          "enum": [
+            "prototype/jl/Project.toml",
+            "prototype/jl/Manifest.toml"
+          ]
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "contentMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "packageSourceTree": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "uuid",
+        "version",
+        "manifest_git_tree_sha1",
+        "entrypoint",
+        "entry_count",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "AbstractAlgebra",
+            "FLINT_jll",
+            "JLLWrappers",
+            "MacroTools",
+            "Nemo",
+            "OpenBLAS32_jll",
+            "PrecompileTools",
+            "Preferences",
+            "RandomExtensions"
+          ]
+        },
+        "uuid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+(?:\\.[0-9]+){2}(?:\\+[0-9]+)?$"
+        },
+        "manifest_git_tree_sha1": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "entrypoint": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/+-]*$"
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "nativeLibrary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logical_name",
+        "file_name",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "logical_name": {
+          "enum": [
+            "flint",
+            "gmp",
+            "gmpxx",
+            "mpfr",
+            "openblas32",
+            "openblas64"
+          ]
+        },
+        "file_name": {
+          "type": "string",
+          "pattern": "^[^/\\\\]+$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "profileCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_schema",
+        "count"
+      ],
+      "properties": {
+        "artifact_schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "target",
+        "implementation_binding",
+        "runtime_environment",
+        "input_binding",
+        "result",
+        "process",
+        "independent_implementation",
+        "independent_evidence",
+        "independent_evidence_scope",
+        "released_authority",
+        "scientific_authority",
+        "category_identity_authority",
+        "equivalence_authority",
+        "admission_authority",
+        "writer_authority",
+        "product_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "independent_cr1_archive_and_route_replay_observation_no_category_algebra_no_scientific_verdict_no_admission_no_writer"
+        },
+        "target": {
+          "enum": [
+            "current_a1_runtime_archive",
+            "representative_scalar_runtime_archive"
+          ]
+        },
+        "implementation_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_files",
+            "source_bundle_sha256",
+            "non_driver_compiled_sha256_enforced",
+            "reader_loading_model",
+            "caller_selected_profile_handlers",
+            "language",
+            "python_loaded",
+            "python_subprocess_consumed",
+            "archive_runtime_selected_reader"
+          ],
+          "properties": {
+            "source_files": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/sourceMeasurement"
+              }
+            },
+            "source_bundle_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "non_driver_compiled_sha256_enforced": {
+              "const": true
+            },
+            "reader_loading_model": {
+              "const": "compiled_sha_verified_private_exact_byte_copy_before_module_evaluation"
+            },
+            "caller_selected_profile_handlers": {
+              "const": false
+            },
+            "language": {
+              "const": "Julia"
+            },
+            "python_loaded": {
+              "const": false
+            },
+            "python_subprocess_consumed": {
+              "const": false
+            },
+            "archive_runtime_selected_reader": {
+              "const": false
+            }
+          }
+        },
+        "runtime_environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "julia_implementation",
+            "julia_version",
+            "kernel",
+            "architecture",
+            "word_size_bits",
+            "julia_threads",
+            "compiled_modules",
+            "package_images",
+            "julia_executable",
+            "julia_sysimage",
+            "project_toml",
+            "manifest_toml",
+            "package_source_trees",
+            "package_source_bundle_sha256",
+            "native_libraries"
+          ],
+          "properties": {
+            "julia_implementation": {
+              "const": "Julia"
+            },
+            "julia_version": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:\\.[0-9]+){2}$"
+            },
+            "kernel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "architecture": {
+              "type": "string",
+              "minLength": 1
+            },
+            "word_size_bits": {
+              "enum": [32, 64, 128]
+            },
+            "julia_threads": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "compiled_modules": {
+              "const": false
+            },
+            "package_images": {
+              "const": false
+            },
+            "julia_executable": {
+              "$ref": "#/$defs/contentMeasurement"
+            },
+            "julia_sysimage": {
+              "$ref": "#/$defs/contentMeasurement"
+            },
+            "project_toml": {
+              "$ref": "#/$defs/environmentFile"
+            },
+            "manifest_toml": {
+              "$ref": "#/$defs/environmentFile"
+            },
+            "package_source_trees": {
+              "type": "array",
+              "minItems": 9,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/packageSourceTree"
+              }
+            },
+            "package_source_bundle_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "native_libraries": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/nativeLibrary"
+              }
+            }
+          }
+        },
+        "input_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_id",
+            "root_ids",
+            "profile_registry_id",
+            "runtime_id",
+            "expected_artifact_count",
+            "expected_dependency_occurrence_count"
+          ],
+          "properties": {
+            "manifest_id": {
+              "$ref": "#/$defs/artifactId"
+            },
+            "root_ids": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/artifactId"
+              }
+            },
+            "profile_registry_id": {
+              "$ref": "#/$defs/artifactId"
+            },
+            "runtime_id": {
+              "$ref": "#/$defs/artifactId"
+            },
+            "expected_artifact_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "expected_dependency_occurrence_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "artifact_count",
+            "dependency_occurrence_count",
+            "profile_descriptor_count",
+            "built_in_exact_json_profile_count",
+            "observed_artifact_profiles",
+            "external_profile_handlers_used",
+            "embedded_references_exactly_bound",
+            "route_cross_document_semantics_replayed",
+            "bridge_identity_validation_requested",
+            "read_only_replay",
+            "category_algebra_recomputed",
+            "scientific_verdict_emitted"
+          ],
+          "properties": {
+            "artifact_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "dependency_occurrence_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "profile_descriptor_count": {
+              "const": 30
+            },
+            "built_in_exact_json_profile_count": {
+              "const": 22
+            },
+            "observed_artifact_profiles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/profileCount"
+              }
+            },
+            "external_profile_handlers_used": {
+              "const": false
+            },
+            "embedded_references_exactly_bound": {
+              "const": true
+            },
+            "route_cross_document_semantics_replayed": {
+              "const": true
+            },
+            "bridge_identity_validation_requested": {
+              "const": true
+            },
+            "read_only_replay": {
+              "const": true
+            },
+            "category_algebra_recomputed": {
+              "const": false
+            },
+            "scientific_verdict_emitted": {
+              "const": false
+            }
+          }
+        },
+        "process": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "startup_file_disabled",
+            "history_file_disabled",
+            "compiled_modules_disabled",
+            "package_images_disabled",
+            "parent_process_capability_consumed",
+            "prior_verdict_consumed",
+            "prior_replay_receipt_consumed",
+            "scientific_cache_consumed",
+            "caller_supplied_result_consumed"
+          ],
+          "properties": {
+            "model": {
+              "const": "standalone_new_julia_interpreter_no_parent_capability_verdict_or_scientific_cache"
+            },
+            "startup_file_disabled": {
+              "const": true
+            },
+            "history_file_disabled": {
+              "const": true
+            },
+            "compiled_modules_disabled": {
+              "const": true
+            },
+            "package_images_disabled": {
+              "const": true
+            },
+            "parent_process_capability_consumed": {
+              "const": false
+            },
+            "prior_verdict_consumed": {
+              "const": false
+            },
+            "prior_replay_receipt_consumed": {
+              "const": false
+            },
+            "scientific_cache_consumed": {
+              "const": false
+            },
+            "caller_supplied_result_consumed": {
+              "const": false
+            }
+          }
+        },
+        "independent_implementation": {
+          "const": true
+        },
+        "independent_evidence": {
+          "const": true
+        },
+        "independent_evidence_scope": {
+          "enum": [
+            "cr1-current-a1-archive-profile-and-route-replay@v1",
+            "cr1-representative-scalar-archive-profile-and-route-replay@v1"
+          ]
+        },
+        "released_authority": {
+          "const": false
+        },
+        "scientific_authority": {
+          "const": false
+        },
+        "category_identity_authority": {
+          "const": false
+        },
+        "equivalence_authority": {
+          "const": false
+        },
+        "admission_authority": {
+          "const": false
+        },
+        "writer_authority": {
+          "const": false
+        },
+        "product_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

@@ -139,7 +139,10 @@ not become true in that differential.  A standalone Julia implementation
 subsequently resolved the complete old archive and compared all
 6,942,387,135 bytes under a separately bound receipt; see the
 [independent replay execution report](complete-envelope-a1-independent-replay-execution-2026-08-03.md).
-That later evidence is scoped to the old closure/round-trip proposition.  The
-remaining 22 profiles, independent current-A1 and ordinary-scalar replay,
-released effective component/runtime and environment authority, and human
+That later evidence is scoped to the old closure/round-trip proposition.  A
+successor
+[fixed-profile and route replay](cr1-independent-profile-union-replay-2026-08-03.md)
+has now closed the remaining 22 profiles and independent current-A1 and
+ordinary-scalar execution at their declared archive/profile/route scopes.
+Released effective component/runtime and environment authority and human
 immutable activation remain separate later obligations.

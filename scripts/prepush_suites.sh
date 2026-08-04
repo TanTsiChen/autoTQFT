@@ -140,6 +140,7 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
 done
 echo "suite: complete_envelope_independent_replay_test.jl"
 "$JULIA_BIN" --startup-file=no --history-file=no \
+    --compiled-modules=no --pkgimages=no \
     --project="$JULIA_VERIFY_PROJECT" \
     jl/complete_envelope_independent_replay_test.jl
 echo "suite: agent_system_test.py"

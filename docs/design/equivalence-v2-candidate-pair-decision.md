@@ -129,6 +129,10 @@ A multiplicity-free pair is decided by the same code path; the released
 scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and
 serve as the embedding cross-check in tests.
 
+A step-by-step account of how a pair is judged, with the soundness
+argument for each verdict, is
+`docs/reports/equivalence-v2-pair-decision-technical-summary-2026-08-04.md`.
+
 ## 5. Integration surface
 
 - `prototype/jl/src/MatrixEquivalence.jl` — system builder, decision,

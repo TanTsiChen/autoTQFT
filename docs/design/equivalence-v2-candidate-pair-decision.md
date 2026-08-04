@@ -130,14 +130,18 @@ serve as the embedding cross-check in tests.
   `equivalence@v2-candidate-pair-orbit-decision@proposal`.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
-- `prototype/jl/candidate_equivalence_driver.jl` — accepts an optional sixth
-  argument `matrix-orbit-proposal`; ONLY then do same-ring matrix pairs route
-  to the new decision instead of `MATRIX_EQUIVALENCE_UNRELEASED`. The default
-  invocation is byte-for-byte behavior-identical to v1.
-- `prototype/candidate_equivalence.py` — `--matrix-orbit-proposal` opt-in
-  flag threading the same argument; emitted artifacts then carry the
-  `@proposal` ruleset in evidence, keeping the released/unreleased boundary
-  visible to every consumer.
+- `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
+  (candidate, reference, profile, output). The RELEASED
+  candidate-equivalence adapter is deliberately untouched: its
+  implementation snapshot pins a minimal Julia file closure, and wiring the
+  proposal decision into it belongs to the rule-evolution gate, not to this
+  lane. Until then the adapter keeps failing closed on matrix pairs
+  (`MATRIX_EQUIVALENCE_UNRELEASED`) — the Python gate test asserts exactly
+  that, so the proposal lane cannot silently become a release.
+- `prototype/matrix_equivalence_test.py` — pre-push structural gate
+  (proposal markers, reference bindings, released-adapter fail-closed);
+  `--julia` additionally runs the exact battery under the pinned
+  environment.
 
 ## 6. Literature validation (the known example)
 
@@ -162,15 +166,20 @@ Tests, all exact and self-contained:
    `sigma`s' unit-ideal cofactor identities replayed engine-free. Cross-check:
    this agrees with the pinned EGO two-class theorem certificate and the
    opposite pivotal indicators (+1 / −1).
-3. **Mult-free embedding regression:** a scalar pair (pointed `Z3` with
-   distinct committed 3-cocycle classes, plus a gauged-equal pair) decided by
-   the matrix path agrees with the released scalar `equivalence@v1`
-   classification on the lifted specs.
-4. **Fail-closed controls:** a mutated single F entry flips the pair to
-   `DISTINCT` with replayed certificates; an incomplete coordinate universe →
-   `INDETERMINATE`-class outcome, not a verdict; tampered cofactors and
-   tampered witnesses are rejected by the replay layer; the stabilizer
-   (scalar coboundary) applied to a parent stays `EQUIVALENT`.
+3. **Mult-free embedding regression:** pointed `Z2` (trivial vs the
+   nontrivial cocycle → `DISTINCT`), pointed `Z3` (a gauged automorphism
+   pullback → `EQUIVALENT`; the nontrivial cocycle vs trivial →
+   `DISTINCT`; the inversion acts on `H^3(Z3,U(1))` by squares, hence
+   trivially, so the pullback stays in the same class), and pointed `V4`
+   under an order-three pullback, where the two cocycles sit in different
+   gauge classes without relabelling, so the discovered witness must carry
+   a nontrivial `sigma`. Every verdict is cross-checked against the
+   released scalar `equivalence@v1` classification on the same tables.
+4. **Fail-closed controls:** an incomplete coordinate universe or a braided
+   request without complete R data → a nonterminal outcome, never a
+   verdict; a mismatched label basis → `UNSUPPORTED`; an unknown profile →
+   `INPUT_INVALID`; tampered cofactors are rejected by the engine-free
+   replay.
 
 ## 7. What this closes and what stays open
 

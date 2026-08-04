@@ -79,6 +79,29 @@ index α ∈ {1..N^{ab}_c}:
   not prove inequivalence, and the primitives supply no global orbit coverage,
   invariant-ring generation, canonical quotient point, or exactly-once count.
 
+  A proposal-only exact CANDIDATE-PAIR orbit decision has now landed
+  (`docs/design/equivalence-v2-candidate-pair-decision.md`;
+  `prototype/jl/src/MatrixEquivalence.jl`), the D3.4 audit's admissible
+  pairwise route: for two profile-proved matrix parents and every
+  exhaustively enumerated unit-fixing based-ring isomorphism, the full-gauge
+  polynomial system with every determinant inverted (adjoined two-sided
+  inverses; unit-involving blocks generated with the contract-fixed implicit
+  identities, so no strict-unit-to-full-`G` bridge is assumed) decides the
+  pair. `EQUIVALENT` is terminal only through an extracted exact witness
+  replayed by the landed independent checker; `DISTINCT` only through one
+  exact unit-ideal cofactor identity per isomorphism, replayed engine-free
+  against independently rebuilt generators; a witness-search miss stays
+  `INDETERMINATE`. Validation: the Rep(A4) self-pair under its nontrivial
+  automorphism plus a non-diagonal `GL(2)` gauge replays `EQUIVALENT` at
+  the fusion and braided profiles; Rep(A4) versus the nontrivial-cocycle
+  parent replays `DISTINCT`, agreeing with the pinned
+  Etingof--Gelaki--Ostrik two-class certificate; pointed `Z2`/`Z3`/`V4`
+  controls agree with released scalar `equivalence@v1` classifications.
+  This closes only the pairwise decision: it is not a released rule, and it
+  supplies no global quotient, census, exactly-once count, or catalogue
+  re-key; the released candidate-equivalence adapter still fails closed on
+  matrix pairs until the rule-evolution gate.
+
 ### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
 
 Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
@@ -301,9 +324,10 @@ quotient/completeness mini-trial → equivalence@v2 decision → D3.3 solver
 (behind the W1 preprocessing knife) → D3.6 bounded multiplicity-ring
 enumeration → D3.5 release + re-close. Only the `spec@v2` part of D3.1 has
 landed as a released contract; the proposal-only exact positive parent-witness
-replayer, common full-equation/factor artifact, and ring-specific Rep(A4)
-exactly-once theorem certificate have landed, but the general equivalence
-relation remains open. D3.2 checker controls now include
+replayer, common full-equation/factor artifact, ring-specific Rep(A4)
+exactly-once theorem certificate, and now the proposal-only candidate-pair
+orbit decision have landed, but the released general equivalence rule, the
+global quotient, and every census obligation remain open. D3.2 checker controls now include
 matrix pentagon, both matrix hexagons, and supplied compatible-unitary metrics
 on the genuine-multiplicity braided Rep(A4) vector. Both current external
 multiplicity rows also have exact N-level determinations. General matrix F/R

@@ -78,7 +78,20 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          atlas_validator_component_effective_v14_test.py \
          atlas_runtime_contract_v2_test.py \
          exact_runtime_attestation_test.py \
+         exact_runtime_attestation_v2_test.py \
+         exact_runtime_attestation_v3_test.py \
          solver_verifier_cr1_runtime_adapter_test.py \
+         identity_domain_registry_artifact_v14_test.py \
+         identity_domain_registry_artifact_v15_test.py \
+         solver_verifier_cr1_successor_adapter_test.py \
+         atlas_validator_component_registry_v15_test.py \
+         atlas_validator_component_registry_v16_test.py \
+         atlas_validator_component_effective_v16_test.py \
+         atlas_runtime_contract_v3_test.py \
+         atlas_fr_receipt_backed_subject_test.py \
+         atlas_fr_independent_c7_source_closure_test.py \
+         atlas_fr_independent_c7_test.py \
+         solver_verifier_cr1_independent_c6_test.py \
          atlas_subject_artifact_registry_v12_test.py \
          atlas_subject_artifact_effective_v12_test.py \
          atlas_successor_runtime_candidate_test.py \

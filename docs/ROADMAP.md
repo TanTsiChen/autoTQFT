@@ -938,15 +938,122 @@ registered profiles; see the
 [fixed-profile replay report](reports/cr1-independent-profile-union-replay-2026-08-03.md).
 Released component/runtime and environment authority and human immutable
 activation remain later component gates.  The guarded-writer review is
-already complete: a CR-1 archive is not an admitted current view.  Successor
-receipt-to-record admission, exact category-canon membership,
-event/current-view and post-admission folds, common assembly, and the single
-guarded writer remain separate Stage-I product-integration gates.
+already complete: a CR-1 archive is not an admitted current view.  A tested
+candidate now transports unchanged scalar and A1 receipts into exact complete
+`F -> R` presentation-evidence records with no category algebra and no
+scientific-claim, subject, equivalence, admission, state, writer, release, or
+product authority.  The receipt-backed successor now also binds those records
+to canonical based-ring context, computes only C7, closes the immutable
+30-plus-7-profile exact-byte graph under RuntimeContract-v3, and emits
+support-v3 plus primary-only claim-v2.  Scalar two-receipt and A1
+shared-receipt verticals both pass the unchanged-oracle differential, fresh
+`SP2`/`XR2` reconstruction, exact occurrence/byte preservation, collision
+controls, and v1 claim-key/N-parent compatibility.  These artifacts remain
+non-admissible.  A process-local independent C6 executor now passes the
+scalar two-process and A1 shared-process mathematical controls under a
+domain-separated runtime-v2 attestation, including exact transport,
+implementation-independence, mutation, and collision checks.  Its separate
+ten-profile overlay preserves the immutable 37-profile base and closes a
+47-profile exact wrapper graph under source-bound component/effective-v17
+and RuntimeContract-v4.  Scalar and A1 fresh no-algebra resolution,
+dependency/substitution controls, and released-authority rejection pass.
+A separate two-profile assurance overlay now preserves those 47 descriptors
+exactly and closes a 49-profile composite graph.  It fully validates primary
+claims only under their native 37-profile registry and C6 wrappers only
+under their native 47-profile registry, requires fixed Runtime-v3 and
+source-bound Runtime-v5 process-local capabilities, then performs only exact
+cross-lane joins and fresh no-algebra replay.  Scalar and A1 pass, while a
+scalar-primary/A1-C6 cross-route join, raw Runtime-shaped input, collisions,
+missing runtime, invented native N/context evidence, and old-admission
+acceptance fail closed.  The composite remains explicitly non-admissible.
+An exact-byte-keyed static-import syntax cache subsequently reminted every
+source-bound descendant and passed the complete scalar/A1 differential in
+1229.59 s without changing either registry identity, mathematics, rejection
+control, or authority; Runtime-v4 import/identity validation remains a
+separate measured control-plane cost.
+A separate nine-profile native overlay now preserves all 49 assurance
+descriptors exactly and closes a 58-profile graph.  It validates complete
+Atlas subject/context records, their candidate receipts and closed manifests,
+the exact logical N and based-ring endpoints, and the complete pullback plus
+`Aut(N)` action before separately binding assured F/R claim validation.
+Scalar two-receipt and A1 shared-receipt routes pass source-bound construction
+and fresh no-algebra replay; cross-route evidence, partial automorphism data,
+manifest substitutions, collisions, missing runtime, raw Runtime-shaped
+inputs, and old-admission parsing fail closed.  The full diagnostic completed
+in 1,836.18 s with maximum RSS 1,137,360,896 bytes and no swap; these are
+measurements rather than scientific limits.  The 58-profile result remains
+non-admissible and grants no category-identity, equivalence, release,
+current-view, writer, or product authority.  The new candidate-admission
+version, released runtime/environment and immutable-rule review, exact
+category-canon membership, event/current-view and post-admission folds,
+common assembly, and the single guarded writer remain separate Stage-I
+product-integration gates.
+A separate four-profile candidate-admission overlay now preserves every
+58-profile descriptor exactly and closes a 62-profile presentation-level
+graph. It admits either one exact F validation or one exact F-to-R chain;
+each manifest row directly binds level, receipt, and target validation.
+Scalar two-receipt and A1 shared-receipt routes pass source-bound
+construction and fresh 62-profile no-algebra replay, while cross-route
+parents, R-without-F, duplicate receipts, missing target/runtime, raw or
+forged capabilities, source-media substitutions, collisions, old admission
+parsers, and every predecessor registry fail closed. The full diagnostic
+completed in 2,316.65 s with maximum RSS 1,137,967,104 bytes and no swap;
+these remain observations rather than scientific limits. This closes
+validated-presentation candidate admission only. Exact equivalence and
+category-canon membership, released admission/environment, event/current
+view, common assembly, immutable activation, and the guarded writer remain
+open and must not be inferred from the 62-profile result.
+A separate four-profile category-membership overlay now preserves every
+62-profile descriptor exactly and closes a 66-profile candidate graph. It
+joins each admitted F or exact F-to-R presentation chain to the complete SP2
+identity already reconstructed by the native C7 evidence; it neither mints a
+second category identifier nor reruns category algebra. F uses
+`equivalence@v1`, R uses `equivalence@v1-joint-fr-gauge@2`, and every R
+membership must project to the exact retained F envelope. Scalar two-receipt
+and A1 shared-receipt routes pass F-only and F/R construction, fresh
+66-profile replay, complete-envelope and occurrence accounting, collisions,
+missing dependencies, ruleset and parent mutations, cross-route joins, raw
+or forged capabilities, false authority, and every predecessor registry. The
+full diagnostic completed in 3,547.80 s with maximum RSS 1,147,060,224 bytes
+and no swap; these remain observations rather than scientific limits. This
+closes candidate membership in one exact category identity class only.
+Independent C7 assurance, the released equivalence/identity/component/runtime
+and environment bundle, current-canon membership, uniqueness/novelty,
+claim-selected C8/global quotient, event/current-view folds, common assembly,
+immutable activation, and the guarded writer remain separate gates. C8 is not
+inserted into the single-candidate discovery path unless the selected claim is
+a census or finite-family quotient.
+
+A further four-profile independent-C7 overlay now preserves every 66-profile
+descriptor exactly and closes a 70-profile candidate graph.  Its separately
+bound 65-file mathematical implementation enumerates the complete
+canonical-label minimizer fibre without a cutoff, independently reconstructs
+the F and joint F/R character matrices, uses the Python/SymPy saturated-lattice
+backend rather than the primary Julia/Nemo orbit kernel, and evaluates every
+exact monomial through an isolated Julia driver.  Component-v22,
+effective-v22 and Runtime-v9 bind semantic digests
+`99455ce930cfcc85acf5280c7460899954102320ecc8bf4912c597295e12956c`,
+`acabffef631ace742410df35a51250471f99b7aa82a1d50fb5e9fd734cd74dfa`
+and
+`abce249a53b239b243df27015515eecb937e153644d0d0fcad6d6bd2bc1a3416`;
+the resulting registry is
+`closed-artifact-profile-registry-sha256-61b3670874111b19da1d10a94cf1a6e9bc93a0869737c9cf31738721e2c8990e`.
+Scalar and A1 routes pass construction and fresh 70-profile replay with every
+primary C7 entrypoint poisoned, exact runtime attestation, cross-route
+rejection and complete authority controls.  The diagnostic completed in
+6,957.25 s with maximum RSS 1,144,094,720 bytes and no swap; these are
+measurements, not limits.  This closes only candidate independent-C7 assurance
+for complete multiplicity-free scalar/A1 presentations.  Genuine multiplicity
+remains fail-closed to `equivalence@v2`, and immutable release of the exact
+equivalence/identity/component/runtime/environment bundle, normalized
+membership edges, category canon, uniqueness/novelty, current view, common
+assembly, final frozen replay and the guarded writer all remain open.  C8 and
+global quotient remain claim-selected for family or census completeness.
 
 This checkpoint supersedes the time-sensitive “live”, “next”, profile-count,
-and pending-integration clauses in the historical `T-SV-EXEC` table row below;
-the row's scientific claim decomposition and earlier evidence history remain
-in force.
+Runtime-remint, A1-session, and pending-integration clauses in the historical
+`I.e`, `T-SV-EXEC`, `T-SYM`, and ordered step 9 text below; those passages'
+scientific claim decomposition and earlier evidence history remain in force.
 
 | Ledger item | Gate(s) | Reclassified obligation |
 |---|---|---|
@@ -1303,10 +1410,29 @@ the first-discovery milestone; their gate is the table above.
    legacy dependency graph also retains its exact bytes under the common
    engine adapter. Candidate successor claims and common state/assembly are
    implemented, and the complete frozen legacy state/assembly/no-write
-   differential reproduces every canonical digest. Release still requires the
-   exact RuntimeContract/component remint, a real A1 N/F/R successor-session
-   vertical, single guarded-writer integration, final replay under frozen
-   bytes, and immutable rule review before the high-level manifest expands.
+   differential reproduces every canonical digest. The exact CR-1
+   RuntimeContract/component remint and real A1 session are complete. The
+   receipt-backed scalar/A1 successor now also passes its Runtime-v3 compact
+   C7/support-v3/primary-claim-v2 vertical. A process-local independent C6
+   executor passes scalar and A1 positive/mutation controls, and its immutable
+   37-plus-10 source-bound profile/runtime overlay passes fresh no-algebra
+   wrapper resolution. A further two-profile, source-bound assurance overlay
+   now joins the native 37-profile primary closure and native 47-profile C6
+   closure without rerunning C4/C5/C7 in fresh replay; scalar and A1 pass under
+   the 49-profile registry, with no admission or release authority. Release
+   evidence was then replayed after exact-byte source-import syntax caching;
+   scalar and A1 remained differential-equal and cross-route evidence remained
+   rejected, while all source-bound descendants were reminted. Native compact
+   N/context, claim-validator profiles, and validated-presentation candidate
+   admission, exact candidate SP2 membership and separately bound complete
+   independent C7 assurance now pass the scalar/A1 58/62/66/70-profile gates
+   without rerunning category algebra. Release still requires the exact
+   equivalence/identity/environment/component bundle, event/current-view and
+   post-admission folds, common assembly, single guarded-writer integration,
+   final replay under frozen bytes, and immutable rule review before the
+   high-level manifest expands. Claim-selected C8/global quotient remains
+   mandatory for census and finite-family quotient claims, not for an isolated
+   candidate membership.
    Additional root-data
    `N/S/T` work proceeds only under a selected versioned claim; no partial
    modular data is promoted to a full category and Track-R adjudication remains

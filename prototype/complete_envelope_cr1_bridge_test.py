@@ -173,6 +173,42 @@ def main():
     root_links = _first_links(root_document["body"]["packed_root"])
     assert len(root_links) == 3
 
+    root_alias = copy.deepcopy(root_reference)
+    root_alias["artifact_id"] = "complete-envelope-root-alias"
+    root_alias_resolved, _assignments = CLOSURE.build_and_resolve_closure(
+        [root_alias], _node_assignments(graph) + [(root_alias, root_raw)],
+        registry)
+    rejects(
+        lambda: BRIDGE.unpack_root_document(root_alias_resolved, root_alias),
+        "a logical root stored under an alias instead of its content address")
+
+    single_graph = BRIDGE.pack_root_document(
+        {
+            "schema": "synthetic-complete-envelope-single@v1",
+            "identity": _identity("single"),
+        },
+        root_profile="synthetic-complete-envelope-differential@v1")
+    single_node_reference, single_node_raw = _node_assignments(single_graph)[0]
+    single_root_reference, single_root_raw = _root_assignment(single_graph)
+    single_root = BRIDGE.loads_logical_root(single_root_raw)
+    single_node_alias = copy.deepcopy(single_node_reference)
+    single_node_alias["artifact_id"] = "complete-envelope-node-alias"
+    _first_links(single_root["body"]["packed_root"])[0]["artifact"] = (
+        single_node_alias)
+    single_root = _remint_root(single_root)
+    single_root_reference, single_root_raw = BRIDGE._artifact_reference(
+        single_root)
+    node_alias_resolved, _assignments = CLOSURE.build_and_resolve_closure(
+        [single_root_reference],
+        [(single_node_alias, single_node_raw),
+         (single_root_reference, single_root_raw)],
+        registry)
+    rejects(
+        lambda: BRIDGE.unpack_root_document(
+            node_alias_resolved, single_root_reference),
+        "an identity node stored under an alias instead of its content "
+        "address")
+
     duplicate_occurrence = copy.deepcopy(root_document)
     duplicate_links = _first_links(
         duplicate_occurrence["body"]["packed_root"])

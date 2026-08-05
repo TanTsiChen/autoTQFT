@@ -837,6 +837,10 @@ def unpack_root_document(resolved, root_reference):
                 "complete-envelope root reference changed")
         root = loads_logical_root(
             resolved.artifact_bytes(root_reference["artifact_id"]))
+        if root["root_id"] != root_reference["artifact_id"]:
+            raise CompleteEnvelopeBridgeRejected(
+                "complete-envelope root outer address differs from its "
+                "content address")
     except (CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved) as exc:
         raise CompleteEnvelopeBridgeRejected(
@@ -858,6 +862,10 @@ def unpack_root_document(resolved, root_reference):
                 raise CompleteEnvelopeBridgeRejected(
                     "complete-envelope node reference changed")
             node = loads_identity_node(resolved.artifact_bytes(artifact_id))
+            if node["node_id"] != artifact_id:
+                raise CompleteEnvelopeBridgeRejected(
+                    "complete-envelope node outer address differs from its "
+                    "content address")
         except (CLOSURE.ArtifactClosureRejected,
                 CLOSURE.ArtifactClosureUnresolved) as exc:
             raise CompleteEnvelopeBridgeRejected(

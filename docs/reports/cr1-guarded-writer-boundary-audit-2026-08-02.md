@@ -112,7 +112,8 @@ following layers must be exact and released for the selected claim:
 | Layer | Required proposition | Current status |
 |---|---|---|
 | CR-1 archive | Complete exact physical proposal/receipt closure | Candidate implemented and tested |
-| Receipt adapter | Exact conversion to typed successor support/claim records without changing receipt semantics | Open |
+| Receipt adapter | Exact conversion from unchanged receipts to complete logical-coordinate presentation evidence, without subject or claim authority | Candidate implemented and tested; downstream consumption remains open |
+| Support/claim join | Canonical based-ring support plus claim-selected C7 subject/equivalence evidence and receipt-backed successor claims | Open |
 | Scientific admission | Fresh released assurance and dependency-closed admission | Candidate mechanisms exist; release open |
 | Category identity | Exact equivalence membership and one category-canon identity for every selected product class | Claim-dependent; global product integration open |
 | Current state | Closed validity/lifecycle event histories and dependency impact | Successor baseline only; events open |
@@ -136,9 +137,12 @@ Two downstream work streams may proceed without changing this boundary:
    solver/verifier interface and archive scientifically inert with respect to
    product admission.
 2. Build the successor admission/current-view integration against the frozen
-   receipt interface: typed receipt-to-record adaptation, exact category-
-   identity membership, released admission, events, post-admission folds,
-   common assembly, and finally the existing no-write guarded-writer proposal.
+   receipt interface. The no-authority receipt-to-presentation-evidence
+   adapter is now a tested candidate. Next consume it alongside canonical
+   based-ring and claim-selected C7 support in the existing successor
+   claim/assurance/admission stack; then close exact category-identity
+   membership, events, post-admission folds, common assembly, and finally the
+   existing no-write guarded-writer proposal.
 
 The actual mutating writer comes only after both streams converge, the
 external-source firewall and exactly-once migration/accounting gates pass,

@@ -49,7 +49,65 @@ def _copy_dependencies(registry, root):
         shutil.copy2(source, target)
 
 
+def _assert_exact_import_cache():
+    COMPONENTS._exact_import_syntax.cache_clear()
+    original_parse = COMPONENTS.ast.parse
+    calls = []
+
+    def counted_parse(*args, **kwargs):
+        calls.append(args[0])
+        return original_parse(*args, **kwargs)
+
+    COMPONENTS.ast.parse = counted_parse
+    try:
+        relative = "prototype/exact_import_cache_probe.py"
+        raw = b"import canonical_identity\nfrom os import path\n"
+        first = COMPONENTS._exact_import_syntax(relative, raw)
+        second = COMPONENTS._exact_import_syntax(relative, raw)
+        assert first == second
+        assert first == (("canonical_identity", "os"), False, False)
+        assert len(calls) == 1
+
+        changed = raw + b"import json\n"
+        changed_projection = COMPONENTS._exact_import_syntax(
+            relative, changed)
+        assert changed_projection == (
+            ("canonical_identity", "json", "os"), False, False)
+        assert len(calls) == 2
+
+        dynamic = COMPONENTS._exact_import_syntax(
+            relative, b"import importlib\nimportlib.import_module('json')\n")
+        assert dynamic[1:] == (True, False)
+        relative_projection = COMPONENTS._exact_import_syntax(
+            relative, b"from .local import value\n")
+        assert relative_projection[1:] == (False, True)
+    finally:
+        COMPONENTS.ast.parse = original_parse
+        COMPONENTS._exact_import_syntax.cache_clear()
+
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = os.path.join(temporary, "prototype")
+        os.makedirs(directory)
+        dynamic_path = os.path.join(directory, "dynamic_probe.py")
+        with open(dynamic_path, "wb") as handle:
+            handle.write(b"__import__('json')\n")
+        _reject(
+            lambda: COMPONENTS._local_imports(
+                temporary, "prototype/dynamic_probe.py"),
+            "exact-byte cache accepted a dynamic import",
+            "unregistered dynamic import")
+        relative_path = os.path.join(directory, "relative_probe.py")
+        with open(relative_path, "wb") as handle:
+            handle.write(b"from .local import value\n")
+        _reject(
+            lambda: COMPONENTS._local_imports(
+                temporary, "prototype/relative_probe.py"),
+            "exact-byte cache accepted a relative import",
+            "relative import")
+
+
 def main():
+    _assert_exact_import_cache()
     registry, _raw = COMPONENTS.load_registry(
         expected_semantic_sha256=
             COMPONENTS.REGISTRY_SEMANTIC_SHA256)
@@ -171,8 +229,9 @@ def main():
 
     print(
         "atlas_validator_component_registry_test: exact role accounting, "
-        "fixed entrypoints, recursive local-import/data/environment closure, "
-        "portable component identities, and release non-authority pass")
+        "exact-byte-keyed static-import reuse, fixed entrypoints, recursive "
+        "local-import/data/environment closure, portable component identities, "
+        "and release non-authority pass")
 
 
 if __name__ == "__main__":

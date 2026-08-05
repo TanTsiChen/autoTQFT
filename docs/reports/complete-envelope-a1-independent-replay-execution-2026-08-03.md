@@ -125,6 +125,7 @@ remain bound to their original committed reader bytes; their compiled hash was
 not advanced to the successor source.
 
 Released effective-component/runtime-environment authority, immutable human
-activation, receipt-to-record admission, exact category-canon membership,
-event/current-view semantics, common assembly, and the single guarded writer
-remain separate open gates.
+activation, canonical-support/C7 consumption of the now-tested
+receipt-to-presentation-evidence candidate, successor claim assurance and
+admission, exact category-canon membership, event/current-view semantics,
+common assembly, and the single guarded writer remain separate open gates.

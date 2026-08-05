@@ -164,8 +164,10 @@ The following remain open and are not implied by this report:
 
 1. review and release the effective CR-1 profile/component and runtime-
    environment contracts through the immutable human rule gate;
-2. adapt admitted receipts into the normalized successor record/state/
-   assembly path without category algebra or semantic rewriting;
+2. consume the now-tested no-authority receipt-to-presentation-evidence
+   adapter through canonical based-ring and claim-selected C7 support, then
+   close normalized successor claim assurance, admission, state, and assembly
+   without category algebra or semantic rewriting;
 3. supply claim-selected exact equivalence and category-canon membership;
 4. integrate the single common guarded writer only after the complete
    admitted current view and independently replayed release scope close; and

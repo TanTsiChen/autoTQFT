@@ -14,6 +14,7 @@ import solver_verifier_cr1_archive as CR1_ARCHIVE
 import solver_verifier_cr1_fresh_replay as FRESH
 import solver_verifier_cr1_adapter_test as FIX
 import solver_verifier_cr1_runtime_adapter as BOUND
+import solver_verifier_cr1_successor_adapter_test as SUCCESSOR_ADAPTER_TEST
 import solver_verifier_object_executor as OBJECT
 import solver_verifier_proposal_adapters as PROPOSAL
 
@@ -119,6 +120,14 @@ def main():
     fresh_symmetry = closed_symmetry.fresh_resolve()
     assert fresh_symmetry.root_ids == (
         closed_symmetry.assembly["assembly_id"],)
+
+    # Reuse these already constructed immutable closures for the downstream
+    # receipt-adapter controls.  Running the same expensive RuntimeContract
+    # source-profile construction in a second process would add no distinct
+    # scientific proposition.
+    SUCCESSOR_ADAPTER_TEST.run_adapter_controls(
+        closed, closed_symmetry, scalar_resolved=fresh,
+        symmetry_resolved=fresh_symmetry)
 
     fresh_process = BOUND.replay_closures_in_fresh_process(
         closed, closed_symmetry)

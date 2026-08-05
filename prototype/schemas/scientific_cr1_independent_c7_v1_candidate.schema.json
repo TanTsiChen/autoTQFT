@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-cr1-independent-c7@v1-candidate",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "implementation_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-cr1-independent-c7-implementation@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "implementation_id": {"type": "string", "pattern": "^cr1-independent-c7-implementation-sha256-[0-9a-f]{64}$"},
+        "body": {"type": "object"}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "runtime_id", "body"],
+      "properties": {
+        "schema": {"const": "atlas-cr1-independent-c7-runtime@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "runtime_id": {"type": "string", "pattern": "^atlas-independent-c7-runtime-sha256-[0-9a-f]{64}$"},
+        "body": {"type": "object"}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "replay_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-cr1-independent-c7-replay@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "replay_id": {"type": "string", "pattern": "^cr1-independent-c7-replay-sha256-[0-9a-f]{64}$"},
+        "body": {"type": "object"}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "manifest_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-cr1-independent-c7-manifest@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "manifest_id": {"type": "string", "pattern": "^cr1-independent-c7-manifest-sha256-[0-9a-f]{64}$"},
+        "body": {"type": "object"}
+      }
+    }
+  ]
+}

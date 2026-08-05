@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exact-runtime-attestation@v2",
+  "title": "C6-scoped path-free exact-algebra runtime observation",
+  "type": "object",
+  "required": [
+    "schema",
+    "attestation_id",
+    "observation_context",
+    "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "exact-runtime-attestation@v2"
+    },
+    "attestation_id": {
+      "type": "string",
+      "pattern": "^exact-runtime-attestation-v2-sha256:[0-9a-f]{64}$"
+    },
+    "observation_context": {
+      "const": "cr1_successor_independent_c6_process"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "python_runtime",
+        "julia_runtime",
+        "oscar_environment",
+        "singular_runtime",
+        "platform",
+        "thread_environment",
+        "resource_controls"
+      ],
+      "properties": {
+        "python_runtime": {"type": "object"},
+        "julia_runtime": {"type": "object"},
+        "oscar_environment": {"type": "object"},
+        "singular_runtime": {"type": "object"},
+        "platform": {"type": "object"},
+        "thread_environment": {"type": "object"},
+        "resource_controls": {"type": "object"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

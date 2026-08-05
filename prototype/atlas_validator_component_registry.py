@@ -22,6 +22,7 @@ import hashlib
 import importlib
 import os
 import re
+from functools import lru_cache
 from types import MappingProxyType
 
 import jsonschema
@@ -180,13 +181,16 @@ def _local_module_path(repo, module):
     return None
 
 
-def _local_imports(repo, relative):
-    raw = open(_repo_path(repo, relative), "rb").read()
+@lru_cache(maxsize=None)
+def _exact_import_syntax(relative, raw):
+    """Project exact Python bytes to imports and forbidden syntax flags."""
     try:
         tree = ast.parse(raw, filename=relative)
     except SyntaxError as exc:
         raise ValueError("component dependency is not valid Python") from exc
-    imports = set()
+    candidates = set()
+    dynamic_import = False
+    relative_import = False
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             dynamic = (
@@ -198,20 +202,32 @@ def _local_imports(repo, relative):
                 node.func.value.id == "importlib" and
                 node.func.attr == "import_module")
             if dynamic:
-                raise ValueError(
-                    "component closure contains an unregistered dynamic import")
-        candidates = []
+                dynamic_import = True
+        node_candidates = []
         if isinstance(node, ast.Import):
-            candidates = [alias.name for alias in node.names]
+            node_candidates = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
             if node.level:
-                raise ValueError(
-                    "release-candidate component uses a relative import")
+                relative_import = True
             if node.module:
-                candidates = [node.module]
-        for candidate in candidates:
-            if _local_module_path(repo, candidate) is not None:
-                imports.add(candidate)
+                node_candidates = [node.module]
+        candidates.update(node_candidates)
+    return tuple(sorted(candidates)), dynamic_import, relative_import
+
+
+def _local_imports(repo, relative):
+    raw = open(_repo_path(repo, relative), "rb").read()
+    candidates, dynamic_import, relative_import = _exact_import_syntax(
+        relative, raw)
+    if dynamic_import:
+        raise ValueError(
+            "component closure contains an unregistered dynamic import")
+    if relative_import:
+        raise ValueError(
+            "release-candidate component uses a relative import")
+    imports = {
+        candidate for candidate in candidates
+        if _local_module_path(repo, candidate) is not None}
     return tuple(sorted(imports))
 
 

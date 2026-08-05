@@ -801,14 +801,196 @@ profile predicates, the topological data and the record model — are what matte
   crosswalk agreed. A standalone Julia implementation subsequently resolved
   all 121 old-archive artifacts and 586 dependency occurrences and compared
   the complete old stream exactly under a content-bound receipt. This is
-  independent evidence only for the old CR-1 closure/round-trip scope. The
-  remaining 22 profiles, independent current-A1 and ordinary-scalar replay,
-  released component/runtime and environment authority, and human immutable
-  activation remain open for the scalar/A1 component. The guarded-writer
-  boundary review is complete: a CR-1 archive is not an admitted current view.
-  Successor receipt-to-record admission, event/current-view semantics,
-  category-canon identity, common assembly, and the single product writer
-  remain separate Stage-I integration gates.
+  independent evidence only for the old CR-1 closure/round-trip scope. A
+  source-bound successor Julia implementation now validates the other 22
+  exact-JSON profiles plus the current-A1 and representative-scalar route
+  relations. Together the three receipts exercise all 30 fixed registry
+  profiles without widening their declared scope.
+  `solver_verifier_cr1_successor_adapter.py` now transports each unchanged
+  positive receipt into distinct complete `F` and `R` presentation-evidence
+  records. The scalar route retains its receipt parent; the A1 route derives
+  both levels from one receipt while retaining an exact adapter `F -> R`
+  dependency. A process-local nonserializable session validates one runtime
+  trust root and reuses an expectation only for the same immutable resolved
+  closure instance; a second instance replays the adapter-relevant bytes and
+  joins. Fresh sessions remain required for independent or release replay.
+  Fatal controls establish zero category
+  algebra and the records deny scientific-claim, subject, equivalence,
+  admission, state, writer, release, and product authority. Released
+  component/runtime and environment authority and human immutable activation
+  remain open for the scalar/A1 component. The guarded-writer boundary review
+  is complete: a CR-1 archive or presentation-evidence record is not an
+  admitted current view. Receipt-backed successor support/claim admission,
+  exact category-canon identity, event/current-view semantics, common
+  assembly, and the single product writer remain separate Stage-I integration
+  gates.
+- `solver_verifier_cr1_successor_compact.py` +
+  `solver_verifier_cr1_successor_resolved.py` +
+  `solver_verifier_cr1_successor_records.py` +
+  `solver_verifier_cr1_successor_claim_compat.py` +
+  `atlas_runtime_contract_v3.py` — the compact receipt-backed successor
+  vertical. The immutable 30-profile CR-1 registry is extended by exactly
+  seven reviewed profiles for adapter, based-ring identity, compact semantic
+  subject, C7 result, support-v3, primary-only claim-v2, and RuntimeContract-v3.
+  Both scalar two-receipt and A1 shared-receipt routes now pass the complete
+  old-oracle C7 differential, fresh exact-byte closure replay, `SP2`/`XR2`
+  reconstruction, dependency-occurrence accounting, collision rejection,
+  support-v3, and v1-key/N-parent-compatible claim-v2. Closure construction
+  runs no solver or local category algebra. Fixed resolved validators replay
+  deterministic semantic/context/receipt joins; same-closure reuse is never
+  independent evidence and a fresh closure revalidates. The focused
+  compatibility implementation is byte-equal to the legacy claim-key/N-claim
+  oracle without source-binding the legacy implementation. These records
+  remain `PRIMARY_ONLY_NOT_ADMISSIBLE`. Independent C6 replay, a separate
+  evidence-only assurance composite, and native N/context claim validation now
+  exist, but none changes these primary records in place. Candidate admission,
+  released runtime environment, immutable human review, current-view/assembly,
+  and the guarded writer remain open.
+- `exact_runtime_attestation_v2.py` +
+  `solver_verifier_cr1_independent_c6.py` +
+  `solver_verifier_cr1_independent_c6_records.py` +
+  `solver_verifier_cr1_successor_compact_c6.py` +
+  `atlas_runtime_contract_v4.py` — the process-local receipt-backed C6
+  mathematical executor and its registered exact-byte evidence closure.
+  Runtime v2 adds a domain-separated C6 execution context while delegating
+  every environment-body check to immutable v1.
+  The executor freshly replays exact adapter/source-receipt/logical-transport
+  joins, retains the primary receipt evidence closure, and invokes only the
+  separately implemented Atlas F/R Julia kernels. The scalar route uses an
+  independent F process plus a full independent F/R process; A1 shares one
+  full braided execution while emitting distinct F and R receipts. Positive
+  routes, exact transport differential, F/R mathematical mutations,
+  implementation distinction, collision controls, and absence of primary
+  solver/equivalence/admission/writer authority pass. The immutable 37-profile
+  successor registry is preserved byte-for-byte and extended by ten explicit
+  C6 profiles for runtime-v2, the source-bound profile RuntimeContract,
+  implementation, kernel, logical N/F/R, complete NF/NFR transports, and the
+  receipt wrapper. The resulting 47-profile closure passes fresh resolution
+  with all category-algebra entrypoints fatal. Component/effective v17 and
+  Runtime-v4 bind the route compiler and every selected source byte; the old
+  generic receipt profile remains fail-closed. A C6 wrapper alone still has no
+  assurance, admission, release, current-view, writer, or product authority.
+- `solver_verifier_cr1_c6_assurance.py` +
+  `atlas_validator_component_registry_v18.py` +
+  `atlas_validator_component_effective_v18.py` +
+  `atlas_runtime_contract_v5.py` — the receipt-backed C6 evidence-composition
+  boundary. Primary claims are fully validated only in their unchanged native
+  37-profile closure; independent wrappers are fully validated only in their
+  unchanged native 47-profile closure. A fixed Runtime-v3 validator and a
+  nonserializable capability issued by the fixed source-bound Runtime-v5
+  loader are both mandatory. Exact shared references and canonical bytes are
+  then joined, without pretending that a 47/49-profile descendant registry is
+  the original validator capability. The immutable 47 descriptors are
+  extended by exactly two assurance profiles, yielding the 49-profile registry
+  `closed-artifact-profile-registry-sha256-6ba5f29e7e53b1bd5a1c184fb2c8a4d78bba7803700dbb9b0e356c7f1daec612`.
+  Component-v18, effective-v18, and Runtime-v5 bind the compiler and exact
+  source closure. Scalar two-receipt and A1 shared-receipt routes pass native
+  validation, exact F-to-R assurance construction, and fresh 49-profile
+  no-algebra replay; cross-route evidence, collisions, missing runtime, raw
+  Runtime-shaped documents, invented native N/context evidence, and old
+  admission-v1/v2/v3 acceptance fail closed. These composites explicitly
+  remain non-admissible and grant no category-identity, equivalence, release,
+  current-view, writer, or product authority. Candidate admission, released
+  component/environment authority, and immutable activation remain open.
+  Exact source-import syntax is now reused only for an
+  identical repository-relative filename and byte string; fresh scalar/A1
+  differential replay preserved all mathematics and negative controls. The
+  remaining Runtime-v4 import/identity cost is tracked separately, and source
+  validation is never skipped.
+- `solver_verifier_cr1_native_n_context.py` +
+  `atlas_validator_component_registry_v19.py` +
+  `atlas_validator_component_effective_v19.py` +
+  `atlas_runtime_contract_v6.py` — the native Atlas N/context and separately
+  bound claim-validation boundary. The immutable 49-profile assurance registry
+  is preserved byte-for-byte and extended by nine exact profiles for the Atlas
+  subject record, context-relation record, complete equivalence-context
+  identity, candidate-admission receipt and manifest, native N support, native
+  context support, F/R claim validation, and source-bound Runtime-v6. The
+  resulting 58-profile registry is
+  `closed-artifact-profile-registry-sha256-9280a66ba9feb8dbff246a05b6dbed6d6601d63b8a513878b8e613d87c91425a`.
+  Native N support keeps context out of the lower subject proposition. Native
+  context support separately checks the exact relation endpoints, canonical
+  proposition, E3 package/result, complete pullback and `Aut(N)` action,
+  receipt, and closed manifest. F/R validation first replays the unchanged
+  49-profile assurance, then preserves the exact F-to-R parent chain without
+  rerunning E3, C4, C5, C6, C7, or a category solver. Scalar two-receipt and A1
+  shared-receipt routes pass fresh 58-profile replay; cross-route substitution,
+  partial `Aut(N)`, manifest omission/substitution, collisions, missing runtime,
+  raw Runtime-shaped inputs, and old admission-v1/v2/v3 parsing fail closed.
+  The measured full diagnostic took 1,836.18 seconds with a 1,137,360,896-byte
+  maximum resident set and no swap; these are observations, not scientific
+  limits. Claim validation states only that later candidate-admission
+  prerequisites were validated. It grants no admission, category identity,
+  equivalence, release, current-view, writer, or product authority. The
+  distinct candidate-admission version is implemented below.
+- `solver_verifier_cr1_candidate_admission.py` +
+  `atlas_validator_component_registry_v20.py` +
+  `atlas_validator_component_effective_v20.py` +
+  `atlas_runtime_contract_v7.py` — exact validated-presentation candidate
+  admission over the immutable 58-profile native claim boundary. Four new
+  profiles bind a source-bound Runtime, admission assurance, receipt, and
+  closed manifest, yielding the 62-profile registry
+  `closed-artifact-profile-registry-sha256-c98e713676c8f9722bc59b2fbe81e50f1b181baa79b8ac0d0d6a04fb0ea7c310`.
+  An F-only manifest is complete in its declared fusion-presentation scope; an
+  R admission is valid only with the exact F receipt named by its native R
+  validation. Every manifest row directly accounts for level, receipt, and
+  target. Cheap exact joins precede native replay, and the F node recursively
+  proved by R is reused only inside private empty transaction state. Scalar
+  two-receipt and A1 shared-receipt routes pass F-only, F/R, and fresh
+  62-profile no-algebra replay. Cross-route parent substitution, R-without-F,
+  duplicates, missing target/runtime, raw or forged runtime capabilities,
+  source-media substitution, collisions, old admission parsers, and all
+  30/37/47/49/58 predecessor registries fail closed. The full diagnostic took
+  2,316.65 seconds with 1,137,967,104-byte maximum RSS and no swap; these are
+  observations, not limits. Candidate admission is presentation-level only.
+  It grants no category identity, equivalence, released admission,
+  current-view, writer, or product authority.
+- `solver_verifier_cr1_category_membership.py` +
+  `atlas_validator_component_registry_v21.py` +
+  `atlas_validator_component_effective_v21.py` +
+  `atlas_runtime_contract_v8.py` — exact candidate category-identity
+  membership over the immutable 62-profile presentation-admission boundary.
+  Four new profiles bind a source-bound Runtime, membership assurance,
+  receipt, and closed manifest, yielding the 66-profile registry
+  `closed-artifact-profile-registry-sha256-372edc98223307f391f696d6973956d98bd4b3a4ba3eb2141db34664b27db823`.
+  The membership is an edge from an admitted presentation to the complete SP2
+  identity already reconstructed by native C7 evidence; it does not mint a
+  second category identifier or rerun category algebra. F uses
+  `equivalence@v1`; R uses corrected joint F/R gauge equivalence and must
+  project byte-exactly to the retained F membership. Scalar and A1 routes pass
+  F-only and F/R construction, fresh 66-profile replay, exact-envelope and
+  dependency accounting, collision, missing-dependency, ruleset, R-parent,
+  cross-route, predecessor-registry, runtime-capability, and false-authority
+  controls. The final diagnostic took 3,547.80 seconds with a
+  1,147,060,224-byte maximum RSS and no swap; these are observations, not
+  limits. This candidate grants no independent-C7, C8/global-quotient,
+  current-canon, uniqueness, released-equivalence/admission, writer, or product
+  authority. The separately bound independent C7 candidate required before
+  authoritative promotion, deduplication, or writing is the next layer.
+- `atlas_fr_independent_c7.py` +
+  `solver_verifier_cr1_independent_c7.py` +
+  `atlas_validator_component_registry_v22.py` +
+  `atlas_validator_component_effective_v22.py` +
+  `atlas_runtime_contract_v9.py` — genuinely separate complete C7 replay over
+  the immutable 66-profile membership boundary. Four new profiles bind the
+  exact 65-file mathematical implementation, Runtime-v9 capability, replay and
+  manifest, yielding the 70-profile registry
+  `closed-artifact-profile-registry-sha256-61b3670874111b19da1d10a94cf1a6e9bc93a0869737c9cf31738721e2c8990e`.
+  The source, effective-component and Runtime semantic digests are
+  `99455ce930cfcc85acf5280c7460899954102320ecc8bf4912c597295e12956c`,
+  `acabffef631ace742410df35a51250471f99b7aa82a1d50fb5e9fd734cd74dfa`
+  and
+  `abce249a53b239b243df27015515eecb937e153644d0d0fcad6d6bd2bc1a3416`.
+  Complete unit-fixing minimizer-fibre enumeration has no cutoff; F and joint
+  F/R coordinate universes, character matrices, saturated lattices and exact
+  monomials are independently rebuilt, with primary C7 entrypoints poisoned.
+  Scalar and A1 construction plus fresh resolved replay pass in 6,957.25
+  seconds with maximum RSS 1,144,094,720 bytes and no swap. These are
+  observations, not limits. The result is candidate assurance for complete
+  multiplicity-free scalar/A1 presentations only. Genuine multiplicity fails
+  closed to `equivalence@v2`, and no C8/global quotient, released equivalence
+  or identity, category canon, uniqueness/novelty, current-view, writer or
+  product authority is granted.
 - `atlas_validation_session.py` — a nonserializable, candidate-only
   transaction boundary over admission-v3, baseline state, and common assembly.
   One session binds one exact operational execution and one private replay
@@ -822,8 +1004,10 @@ profile predicates, the topological data and the record model — are what matte
   and validates its root identity through the byte-equivalent streaming path,
   with the full physical/logical codec regression unchanged. The frozen legacy
   state/assembly/no-write path is also byte-identical. RuntimeContract remint
-  is complete; the actual captured old/new A1 N/F/R differential remains
-  mandatory before this candidate checkpoint is complete.
+  and the captured old/current A1 N/F/R differential are complete at candidate-
+  evidence scope. They do not supply released environment/component authority,
+  exact equivalence, category-canon membership, current-view membership, or
+  writer authority.
 - `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
   `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +

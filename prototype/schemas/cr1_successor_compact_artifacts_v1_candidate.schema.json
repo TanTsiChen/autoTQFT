@@ -1,0 +1,409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cr1-successor-compact-artifacts@v1-candidate",
+  "title": "Receipt-backed compact successor artifact family",
+  "$comment": "Structural candidate only. Python validators enforce content addresses, exact role joins, primary-only assurance, compatibility scope, and no authority.",
+  "oneOf": [
+    {"$ref": "#/$defs/semanticSubject"},
+    {"$ref": "#/$defs/c7Result"},
+    {"$ref": "#/$defs/support"},
+    {"$ref": "#/$defs/claim"},
+    {"$ref": "#/$defs/runtime"}
+  ],
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "sourceArtifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {
+          "enum": [
+            "implementation-source@v1", "json-document-source@v1",
+            "json-schema-source@v1", "julia-source@v1",
+            "python-source@v1"
+          ]
+        },
+        "media_type": {"enum": ["application/json", "text/plain"]},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "artifact_schema": {
+              "enum": ["json-document-source@v1", "json-schema-source@v1"]
+            },
+            "media_type": {"const": "application/json"}
+          }
+        },
+        {
+          "properties": {
+            "artifact_schema": {
+              "enum": [
+                "implementation-source@v1", "julia-source@v1",
+                "python-source@v1"
+              ]
+            },
+            "media_type": {"const": "text/plain"}
+          }
+        }
+      ]
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {"type": "string", "minLength": 1},
+        "payload": {}
+      }
+    },
+    "noAuthority": {
+      "type": "object",
+      "properties": {
+        "scientific_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "released_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      },
+      "required": [
+        "scientific_authority", "admission_authority",
+        "current_view_authority", "released_authority",
+        "writer_authority", "product_authority"
+      ]
+    },
+    "semanticSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "canonicalizer", "digest_algorithm",
+        "semantic_subject_id", "body"
+      ],
+      "properties": {
+        "schema": {"const": "atlas-compact-category-semantic-subject@v1-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "semantic_subject_id": {"type": "string", "pattern": "^atlas-compact-semantic-subject-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "unevaluatedProperties": false,
+          "allOf": [
+            {"$ref": "#/$defs/noAuthority"},
+            {
+              "type": "object",
+              "required": [
+                "activation", "authority", "compatibility_scope", "level",
+                "original_identity_id", "based_ring_identity",
+                "canonical_f_orbit_signature",
+                "canonical_joint_fr_orbit_signature",
+                "category_identity_authority", "scientific_authority",
+                "admission_authority", "current_view_authority",
+                "released_authority", "writer_authority", "product_authority"
+              ],
+              "properties": {
+                "activation": {"const": "release-candidate"},
+                "authority": {"const": "compact_exact_semantic_subject_no_claim_no_admission"},
+                "compatibility_scope": {"const": "complete-envelope-atlas-n-context-input@v1-differential"},
+                "level": {"enum": ["F", "R"]},
+                "original_identity_id": {"type": "string", "pattern": "^SP2-sha256-[0-9a-f]{64}$"},
+                "based_ring_identity": {"$ref": "#/$defs/artifactReference"},
+                "canonical_f_orbit_signature": {"type": "string"},
+                "canonical_joint_fr_orbit_signature": {"type": ["string", "null"]},
+                "category_identity_authority": {"const": false}
+              }
+            }
+          ]
+        }
+      }
+    },
+    "kernelReceipt": {
+      "type": "object",
+      "minProperties": 1,
+      "$comment": "The bound Python profile enforces the exact level-specific F/R kernel field set and values."
+    },
+    "c7Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "result_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-receipt-backed-context-subject-result@v2-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "result_id": {"type": "string", "pattern": "^receipt-backed-c7-result-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "unevaluatedProperties": false,
+          "allOf": [
+            {"$ref": "#/$defs/noAuthority"},
+            {
+              "type": "object",
+              "required": [
+                "activation", "authority", "level",
+                "original_result_identity_id", "resolution_profile",
+                "scope", "compatibility_scope", "runtime_contract",
+                "presentation_evidence", "context_compatibility_root",
+                "semantic_parent", "fusion_receipt_backed_result",
+                "semantic_subject", "kernel_receipt",
+                "primary_receipt_evidence_consumed", "context_consumed",
+                "complete_automorphism_action_consumed",
+                "semantic_orbit_identity_computed",
+                "category_algebra_recomputed",
+                "independent_mathematical_replay_consumed", "assurance_status",
+                "solution_family_exhaustion_computed",
+                "solution_set_orbit_partition_computed",
+                "global_braiding_enumeration_computed", "scientific_authority",
+                "admission_authority", "current_view_authority",
+                "released_authority", "writer_authority", "product_authority"
+              ],
+              "properties": {
+                "activation": {"const": "release-candidate"},
+                "authority": {"const": "receipt_backed_context_bound_c7_primary_only_no_admission"},
+                "level": {"enum": ["F", "R"]},
+                "original_result_identity_id": {"type": "string", "pattern": "^XR2-sha256-[0-9a-f]{64}$"},
+                "resolution_profile": {"$ref": "#/$defs/profile"},
+                "scope": {"$ref": "#/$defs/profile"},
+                "compatibility_scope": {"const": "complete-envelope-atlas-n-context-input@v1-differential"},
+                "runtime_contract": {"$ref": "#/$defs/artifactReference"},
+                "presentation_evidence": {"$ref": "#/$defs/artifactReference"},
+                "context_compatibility_root": {"$ref": "#/$defs/artifactReference"},
+                "semantic_parent": {"$ref": "#/$defs/artifactReference"},
+                "fusion_receipt_backed_result": {
+                  "oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifactReference"}]
+                },
+                "semantic_subject": {"$ref": "#/$defs/artifactReference"},
+                "kernel_receipt": {"$ref": "#/$defs/kernelReceipt"},
+                "primary_receipt_evidence_consumed": {"const": true},
+                "context_consumed": {"const": true},
+                "complete_automorphism_action_consumed": {"const": true},
+                "semantic_orbit_identity_computed": {"const": true},
+                "category_algebra_recomputed": {"const": false},
+                "independent_mathematical_replay_consumed": {"const": false},
+                "assurance_status": {"const": "PRIMARY_ONLY_NOT_ADMISSIBLE"},
+                "solution_family_exhaustion_computed": {"const": false},
+                "solution_set_orbit_partition_computed": {"const": false},
+                "global_braiding_enumeration_computed": {"const": false}
+              }
+            }
+          ]
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "support_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-receipt-backed-support-record@v3-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "support_id": {"type": "string", "pattern": "^receipt-backed-support-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "unevaluatedProperties": false,
+          "allOf": [
+            {"$ref": "#/$defs/noAuthority"},
+            {
+              "type": "object",
+              "required": [
+                "activation", "authority", "level", "support_profile",
+                "compatibility_scope", "runtime_contract",
+                "presentation_evidence", "direct_c7_result",
+                "context_compatibility_root", "semantic_parent",
+                "semantic_subject", "fusion_support", "assurance_status",
+                "complete_support_accounting", "category_algebra_recomputed",
+                "independent_mathematical_replay_consumed",
+                "scientific_authority", "admission_authority",
+                "current_view_authority", "released_authority",
+                "writer_authority", "product_authority"
+              ],
+              "properties": {
+                "activation": {"const": "release-candidate"},
+                "authority": {"const": "receipt_backed_primary_only_support_no_admission"},
+                "level": {"enum": ["F", "R"]},
+                "support_profile": {"$ref": "#/$defs/profile"},
+                "compatibility_scope": {"const": "complete-envelope-atlas-n-context-input@v1-differential"},
+                "runtime_contract": {"$ref": "#/$defs/artifactReference"},
+                "presentation_evidence": {"$ref": "#/$defs/artifactReference"},
+                "direct_c7_result": {"$ref": "#/$defs/artifactReference"},
+                "context_compatibility_root": {"$ref": "#/$defs/artifactReference"},
+                "semantic_parent": {"$ref": "#/$defs/artifactReference"},
+                "semantic_subject": {"$ref": "#/$defs/artifactReference"},
+                "fusion_support": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifactReference"}]},
+                "assurance_status": {"const": "PRIMARY_ONLY_NOT_ADMISSIBLE"},
+                "complete_support_accounting": {"const": true},
+                "category_algebra_recomputed": {"const": false},
+                "independent_mathematical_replay_consumed": {"const": false}
+              }
+            }
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "claim_id", "body"],
+      "properties": {
+        "schema": {"const": "scientific-receipt-backed-claim-record@v2-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "claim_id": {"type": "string", "pattern": "^receipt-backed-claim-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "activation", "authority", "level", "claim_contract",
+            "subject_kind", "compatibility_scope", "runtime_contract",
+            "support_record", "semantic_subject",
+            "semantic_claim_key_compatibility_root", "required_parent_claim",
+            "asserted_proposition", "asserted_value", "equivalence_profile",
+            "assurance_status", "record_is_scientific_claim",
+            "independent_mathematical_replay_consumed",
+            "complete_claim_support_accounting", "scientific_authority",
+            "admission_authority", "current_view_authority",
+            "released_authority", "writer_authority", "product_authority"
+          ],
+          "properties": {
+            "activation": {"const": "release-candidate"},
+            "authority": {"const": "primary_receipt_backed_candidate_claim_no_admission"},
+            "level": {"enum": ["F", "R"]},
+            "claim_contract": {"$ref": "#/$defs/profile"},
+            "subject_kind": {"enum": ["fusion_parent", "braided_parent"]},
+            "compatibility_scope": {"const": "complete-envelope-atlas-claim-key-and-n-parent-input@v1-differential"},
+            "runtime_contract": {"$ref": "#/$defs/artifactReference"},
+            "support_record": {"$ref": "#/$defs/artifactReference"},
+            "semantic_subject": {"$ref": "#/$defs/artifactReference"},
+            "semantic_claim_key_compatibility_root": {"$ref": "#/$defs/artifactReference"},
+            "required_parent_claim": {"$ref": "#/$defs/artifactReference"},
+            "asserted_proposition": {"enum": ["fusion_category", "braided_fusion_category"]},
+            "asserted_value": {"const": "PROVED"},
+            "equivalence_profile": {"$ref": "#/$defs/profile"},
+            "assurance_status": {"const": "PRIMARY_ONLY_NOT_ADMISSIBLE"},
+            "record_is_scientific_claim": {"const": true},
+            "independent_mathematical_replay_consumed": {"const": false},
+            "complete_claim_support_accounting": {"const": true},
+            "scientific_authority": {"const": false},
+            "admission_authority": {"const": false},
+            "current_view_authority": {"const": false},
+            "released_authority": {"const": false},
+            "writer_authority": {"const": false},
+            "product_authority": {"const": false}
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "canonicalizer", "digest_algorithm", "runtime_id", "body"],
+      "properties": {
+        "schema": {"const": "atlas-runtime-contract@v3-candidate"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "runtime_id": {"type": "string", "pattern": "^atlas-runtime-contract-v3-sha256-[0-9a-f]{64}$"},
+        "body": {
+          "unevaluatedProperties": false,
+          "allOf": [
+            {"$ref": "#/$defs/noAuthority"},
+            {
+              "type": "object",
+              "required": [
+                "activation", "authority", "base_cr1_runtime_contract",
+                "base_atlas_runtime_contract", "effective_component_registry",
+                "profile_registry", "profile_component_binding",
+                "receipt_backed_c7_component_bindings", "components",
+                "compatibility_scopes", "exact_source_bytes_required",
+                "caller_selected_callbacks",
+                "matrix_or_additional_family_completion_claimed",
+                "scientific_authority", "admission_authority",
+                "current_view_authority", "released_authority",
+                "writer_authority", "product_authority"
+              ],
+              "properties": {
+                "activation": {"const": "release-candidate"},
+                "authority": {"const": "combined_exact_byte_runtime_no_verdict_no_writer"},
+                "base_cr1_runtime_contract": {"$ref": "#/$defs/artifactReference"},
+                "base_atlas_runtime_contract": {"$ref": "#/$defs/artifactReference"},
+                "effective_component_registry": {"$ref": "#/$defs/artifactReference"},
+                "profile_registry": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["schema", "registry_id"],
+                  "properties": {
+                    "schema": {"const": "closed-artifact-profile-registry@v1-candidate"},
+                    "registry_id": {"type": "string", "pattern": "^closed-artifact-profile-registry-sha256-[0-9a-f]{64}$"}
+                  }
+                },
+                "profile_component_binding": {"$ref": "#/$defs/canonicalIdentity"},
+                "receipt_backed_c7_component_bindings": {
+                  "type": "array", "minItems": 2, "maxItems": 2,
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["level", "component"],
+                    "properties": {
+                      "level": {"enum": ["F", "R"]},
+                      "component": {"$ref": "#/$defs/canonicalIdentity"}
+                    }
+                  }
+                },
+                "components": {
+                  "type": "array", "minItems": 1,
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["logical_name", "artifact"],
+                    "properties": {
+                      "logical_name": {"type": "string", "minLength": 1},
+                      "artifact": {"$ref": "#/$defs/sourceArtifactReference"}
+                    }
+                  }
+                },
+                "compatibility_scopes": {
+                  "const": [
+                    "complete-envelope-atlas-claim-key-and-n-parent-input@v1-differential",
+                    "complete-envelope-atlas-n-context-input@v1-differential"
+                  ]
+                },
+                "exact_source_bytes_required": {"const": true},
+                "caller_selected_callbacks": {"const": false},
+                "matrix_or_additional_family_completion_claimed": {"const": false}
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

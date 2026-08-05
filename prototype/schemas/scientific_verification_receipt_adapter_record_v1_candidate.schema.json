@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-verification-receipt-adapter-record@v1-candidate",
+  "title": "CR-1 exact receipt to presentation-evidence record adapter",
+  "$comment": "Structural interchange only. The Python validator replays the bound CR-1 closure, exact receipt route, complete logical-coordinate transport, and F-to-R dependency. This record is not a scientific successor claim and grants no category-identity, equivalence, admission, state, writer, release, or product authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "adapter_record_id", "canonical_identity"],
+  "properties": {
+    "schema": {
+      "const": "scientific-verification-receipt-adapter-record@v1-candidate"
+    },
+    "adapter_record_id": {"type": "string"},
+    "canonical_identity": {"$ref": "#/$defs/adapterIdentity"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"$ref": "#/$defs/artifactId"},
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*2-sha256-[0-9a-f]{64}$"
+        },
+        "payload": {}
+      }
+    },
+    "identityReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "canonical-identity-reference@v1"},
+        "id": {"type": "string"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "predicateProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "proposition_profile", "predicate_plan_rows",
+        "execution_trace_rows", "projection_outcome"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-verification-receipt-predicate-projection@v1"
+        },
+        "proposition_profile": {
+          "enum": [
+            "fusion-category-validity@v1",
+            "braided-fusion-category-validity@v1"
+          ]
+        },
+        "predicate_plan_rows": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"type": "object"}
+        },
+        "execution_trace_rows": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {"type": "object"}
+        },
+        "projection_outcome": {"const": "PROVED"}
+      }
+    },
+    "logicalCoordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "n_logical_presentation", "f_logical_presentation",
+        "r_logical_presentation"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-verification-logical-coordinate-closure@v1"
+        },
+        "n_logical_presentation": {"$ref": "#/$defs/identityReference"},
+        "f_logical_presentation": {"$ref": "#/$defs/identityReference"},
+        "r_logical_presentation": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/identityReference"}
+          ]
+        }
+      }
+    },
+    "primaryArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "artifact_profile", "artifact"],
+      "properties": {
+        "role": {"const": "subject_coordinates"},
+        "artifact_profile": {"enum": ["f_coordinates", "r_coordinates"]},
+        "artifact": {"$ref": "#/$defs/identityReference"}
+      }
+    },
+    "scopeBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "one_closed_presentation_validity_only",
+        "based_ring_canonicalization_computed", "semantic_subject_computed",
+        "equivalence_computed", "solution_family_exhaustion_computed",
+        "solution_set_orbit_partition_computed",
+        "global_braiding_enumeration_computed",
+        "category_census_completeness_computed"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-receipt-adapter-scope-boundary@v1"
+        },
+        "one_closed_presentation_validity_only": {"const": true},
+        "based_ring_canonicalization_computed": {"const": false},
+        "semantic_subject_computed": {"const": false},
+        "equivalence_computed": {"const": false},
+        "solution_family_exhaustion_computed": {"const": false},
+        "solution_set_orbit_partition_computed": {"const": false},
+        "global_braiding_enumeration_computed": {"const": false},
+        "category_census_completeness_computed": {"const": false}
+      }
+    },
+    "adapterBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "activation", "authority", "adapter_profile", "route",
+        "record_level", "closure_manifest_id", "closure_root",
+        "receipt_state", "receipt_root", "runtime_contract", "source_role",
+        "source_receipt_reference", "source_receipt",
+        "source_parent_receipt_ids", "source_presentation",
+        "predicate_projection", "transport_profile", "logical_coordinates",
+        "primary_artifact", "parent_adapter_records", "outcome",
+        "complete_source_receipt_binding", "complete_coordinate_projection",
+        "complete_parent_accounting", "category_algebra_recomputed",
+        "claim_scope", "record_is_scientific_claim",
+        "independent_evidence_claimed", "scientific_authority",
+        "category_identity_authority", "equivalence_authority",
+        "admission_authority", "current_view_authority",
+        "released_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-verification-receipt-adapter-record-body@v1"
+        },
+        "activation": {"const": "release-candidate"},
+        "authority": {
+          "const": "receipt_bound_presentation_evidence_no_subject_no_admission_no_writer"
+        },
+        "adapter_profile": {
+          "enum": [
+            "cr1-fusion-presentation-validity-evidence@candidate-v1",
+            "cr1-braided-presentation-validity-evidence@candidate-v1"
+          ]
+        },
+        "route": {"enum": ["scalar_category", "a1_symmetry"]},
+        "record_level": {"enum": ["F", "R"]},
+        "closure_manifest_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "closure_root": {"$ref": "#/$defs/artifactReference"},
+        "receipt_state": {"$ref": "#/$defs/artifactReference"},
+        "receipt_root": {"$ref": "#/$defs/artifactReference"},
+        "runtime_contract": {"$ref": "#/$defs/artifactReference"},
+        "source_role": {
+          "enum": ["fusion_parent", "braided_child", "symmetry_braided"]
+        },
+        "source_receipt_reference": {"$ref": "#/$defs/artifactReference"},
+        "source_receipt": {
+          "type": "object",
+          "required": [
+            "schema", "canonicalizer", "digest_algorithm", "receipt_id",
+            "body"
+          ]
+        },
+        "source_parent_receipt_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^verification-receipt-sha256-[0-9a-f]{64}$"
+          }
+        },
+        "source_presentation": {"$ref": "#/$defs/artifactReference"},
+        "predicate_projection": {"$ref": "#/$defs/predicateProjection"},
+        "transport_profile": {
+          "const": "exact-spec-v3-to-complete-atlas-logical-coordinates@v1"
+        },
+        "logical_coordinates": {"$ref": "#/$defs/logicalCoordinates"},
+        "primary_artifact": {"$ref": "#/$defs/primaryArtifact"},
+        "parent_adapter_records": {
+          "type": "array", "maxItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identityReference"}
+        },
+        "outcome": {"const": "PROVED_PRESENTATION_VALIDITY"},
+        "complete_source_receipt_binding": {"const": true},
+        "complete_coordinate_projection": {"const": true},
+        "complete_parent_accounting": {"const": true},
+        "category_algebra_recomputed": {"const": false},
+        "claim_scope": {"$ref": "#/$defs/scopeBoundary"},
+        "record_is_scientific_claim": {"const": false},
+        "independent_evidence_claimed": {"const": false},
+        "scientific_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "released_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    },
+    "adapterIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/canonicalIdentity"},
+        {
+          "properties": {
+            "domain": {
+              "const": "autotqft.atlas.support.verification-receipt-adapter@candidate-v1"
+            },
+            "namespace": {"const": "VRA"},
+            "payload": {"$ref": "#/$defs/adapterBody"}
+          }
+        }
+      ]
+    }
+  }
+}

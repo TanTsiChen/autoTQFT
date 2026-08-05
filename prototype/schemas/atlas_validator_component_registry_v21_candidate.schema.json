@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-validator-component-successor-registry@v21-candidate",
+  "title": "Atlas category-membership component overlay candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "registry_version", "activation", "authority", "suite",
+    "product_authority", "scope_completion", "base_registry",
+    "required_roles", "partially_implemented_roles",
+    "supplemental_components", "open_roles", "dependency_blobs",
+    "registry_schema", "release_blockers"
+  ],
+  "properties": {
+    "schema": {"const": "atlas-validator-component-successor-registry@v21-candidate"},
+    "registry_version": {"const": "autotqft-atlas-validator-components@candidate-21-category-membership"},
+    "activation": {"const": "release-candidate"},
+    "authority": {"const": "component_resolution_only_no_verdict_no_writer"},
+    "suite": {"type": "string", "minLength": 1},
+    "product_authority": {"const": false},
+    "scope_completion": {"const": "scalar-a1-candidate-category-identity-membership-only-no-independent-c7-c8-current-view-or-release"},
+    "base_registry": {"$ref": "#/$defs/registryBinding"},
+    "required_roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "partially_implemented_roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "supplemental_components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {"$ref": "#/$defs/component"}
+    },
+    "open_roles": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "dependency_blobs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/blob"}
+    },
+    "registry_schema": {"$ref": "#/$defs/blob"},
+    "release_blockers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "registry_version", "semantic_sha256"],
+      "properties": {
+        "schema": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1},
+        "semantic_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "blob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "callable"],
+      "properties": {
+        "module": {"const": "solver_verifier_cr1_category_membership"},
+        "callable": {"const": "compile_category_membership_profile_registry_candidate"}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role", "component_profile", "entrypoint", "semantic_contract",
+        "call_signature", "supported_scopes", "unsupported_scope_semantics",
+        "dependency_paths", "dependency_sha256", "implementation_status"
+      ],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "component_profile": {"const": "exact-closed-artifact-category-membership-profile-compiler@candidate-1"},
+        "entrypoint": {"$ref": "#/$defs/entrypoint"},
+        "semantic_contract": {"type": "string", "minLength": 1},
+        "call_signature": {"const": "no-input-to-immutable-process-local-66-profile-registry@v1"},
+        "supported_scopes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {"const": "closed_artifact_scalar_a1_category_identity_membership"}
+        },
+        "unsupported_scope_semantics": {"const": "fail_closed"},
+        "dependency_paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "dependency_sha256": {"$ref": "#/$defs/sha256"},
+        "implementation_status": {"const": "category_membership_profile_component_candidate_not_released"}
+      }
+    }
+  }
+}

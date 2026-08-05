@@ -74,9 +74,22 @@ The common D3.4 source has a separate proposal artifact which embeds every
 strict-unit matrix-fusion coordinate and retained sparse equation, plus the
 complete product-`GL` factor and associator-path census. Fresh Julia
 regeneration and an independent pure-Python reconstruction agree exactly.
-The artifact verifies no quotient-theorem hypothesis, leaves the
-strict-unit-to-full-`G` bridge open, and supplies neither a solver nor a
-negative orbit decision.
+That common-source artifact verifies no quotient-theorem hypothesis,
+leaves the strict-unit-to-full-`G` bridge open, and itself supplies
+neither a solver nor a negative orbit decision.
+A proposal-only candidate-PAIR orbit decision now exists
+(`jl/src/MatrixEquivalence.jl` + `jl/matrix_equivalence_driver.jl`, design
+in `docs/design/equivalence-v2-candidate-pair-decision.md`): per exhaustive
+unit-fixing based-ring isomorphism, the full-gauge determinant-inverted
+system yields either an extracted witness replayed by the independent
+matrix-gauge checker (`EQUIVALENT`) or an engine-free replayed unit-ideal
+cofactor identity (`DISTINCT`), with every miss nonterminal. The two
+Rep(A4)-ring parents decide `DISTINCT` in agreement with the pinned
+two-class certificate; the gauged/relabelled self-pair decides
+`EQUIVALENT` at both profiles. This is a pairwise decision only — the
+general product-`GL` quotient, census counting, and any rule release remain
+open, and the released candidate-equivalence adapter still fails closed on
+matrix pairs.
 Results are
 stored through the pre-ledger persistence of
 [ADR 0003](../docs/decisions/0003-pre-ledger-persistence.md).

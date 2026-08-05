@@ -165,7 +165,8 @@ Deferred (drafted ahead of need; retained as sketches, see the
   kb-schema, classifier-and-registry, replayable-witnesses, kb-entry-v2-bundle,
   agent-harness, agent-system, agentic theory control, characterization and
   construction lineage, symmetry-native proposal, lattice-verifiables,
-  realization-protocol, multiplicity, categorical-refinement-profiles) — the
+  realization-protocol, multiplicity, equivalence-v2-candidate-pair-decision,
+  categorical-refinement-profiles) — the
   ROADMAP's design anchors; the status dashboard (scripts/dashboard.py) documents
   itself in the root README
 

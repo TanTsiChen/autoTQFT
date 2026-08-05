@@ -1,0 +1,1190 @@
+"""equivalence@v2 candidate-pair orbit decision (proposal-only).
+
+Decides whether two frozen, profile-proved matrix parents on isomorphic based
+rings are the same category, by the D3.4 audit's admissible pairwise route:
+for each exhaustively enumerated unit-fixing based-ring isomorphism, the full
+polynomial system for the gauge matrices with every determinant inverted is
+consistent iff a gauge exists.  A nonempty system becomes `EQUIVALENT` only
+through an extracted exact witness replayed by the landed independent
+`verify_matrix_parent_gauge_witness`; an empty system becomes `DISTINCT` only
+through an exact unit-ideal cofactor identity replayed engine-free against
+independently rebuilt generators.  Everything else is nonterminal.
+
+The system quantifies over the FULL gauge group: unit-involving F blocks are
+generated from the same blockwise transform with the contract-fixed implicit
+identity blocks substituted, so no strict-unit-to-full-G theorem bridge is
+assumed anywhere in a terminal verdict.
+
+scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
+  (for fixed fusion data, gauge orbits are exactly the fibers of the
+  equivalence quotient; the finite based-ring relabelling group completes
+  monoidal equivalence)
+scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
+  (the point-independent scalar-coboundary stabilizer motivates the
+  witness-search torus anchors; soundness never rests on it — anchors only
+  restrict the PROPOSER search, and every miss is nonterminal)
+
+This module releases no rule.  Its ruleset tag is `@proposal`, its authority
+is one frozen candidate against one frozen reference, and the D3.4 global
+quotient, census, exactly-once counting and catalogue re-key stay open.
+"""
+module MatrixEquivalence
+
+include(joinpath(@__DIR__, "Verify.jl"))
+include(joinpath(@__DIR__, "GaugeClasses.jl"))
+include(joinpath(@__DIR__, "Solve.jl"))
+using .Verify
+using .GaugeClasses
+import .Solve
+import Singular, Nemo, SHA
+
+const SparsePolys = Solve.SparsePolys
+
+export decide_pair, replay_distinct_certificate,
+       witness_gauge_matrices, PAIR_SCHEMA, PAIR_RULESET
+
+const QQBAR = Nemo.QQBarField()
+const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v1"
+const PAIR_RULESET =
+    "equivalence@v2-candidate-pair-orbit-decision@proposal"
+const CERTIFICATE_SCHEMA =
+    "matrix-equivalence-unit-ideal@proposal-v1"
+const CLAIM_SCOPE =
+    "one_frozen_candidate_one_frozen_reference_only_" *
+    "no_global_quotient_no_census_no_rule_release"
+
+# Proposer-only witness-search controls.  These bound ONLY the search for a
+# positive witness; a miss is nonterminal (`INDETERMINATE`) and no negative
+# verdict ever depends on them.
+const WITNESS_SLICE_ATTEMPTS = 3
+
+# ---------------------------------------------------------------------------
+# result envelope
+
+function _result(outcome, profile, proof_kind, detail;
+                 evidence = Dict{String,Any}())
+    Dict{String,Any}(
+        "schema" => PAIR_SCHEMA,
+        "ruleset" => PAIR_RULESET,
+        "claim_scope" => CLAIM_SCOPE,
+        "outcome" => outcome,
+        "categorical_profile" => profile,
+        "proof_kind" => proof_kind,
+        "detail" => detail,
+        "evidence" => evidence)
+end
+
+# ---------------------------------------------------------------------------
+# input loading
+
+struct PairSide
+    path::String
+    labels::Vector{String}
+    unit::String
+    fusion::Dict{NTuple{3,String},Int}
+    FM::Dict{NTuple{6,String},Dict{NTuple{4,Int},Nemo.QQBarFieldElem}}
+    RM::Dict{NTuple{3,String},Dict{NTuple{2,Int},Nemo.QQBarFieldElem}}
+end
+
+function _load_side(path, profile)
+    check = profile == "fusion_category" ?
+        Verify.verify_fusion_category_v2(path) :
+        Verify.verify_braided_v2(path)
+    check[1] == :PROVED ||
+        return (nothing, String(check[1]), String(check[2]))
+    labels, unit, Nd, FM, RM = Verify.load_spec_v2(path)
+    (PairSide(path, labels, unit, Nd, FM, RM), "PROVED", "")
+end
+
+_nv(side::PairSide, a, b, c) = get(side.fusion, (a, b, c), 0)
+
+# ---------------------------------------------------------------------------
+# based-ring isomorphism exhaustion (unit-fixing; colours prune only, every
+# completed bijection is rechecked on the complete fusion tensor)
+
+function _object_colour(side::PairSide, a)
+    entries = sort!([
+        _nv(side, a, b, c)
+        for b in side.labels for c in side.labels])
+    left_sums = sort!([
+        sum(_nv(side, a, b, c) for c in side.labels)
+        for b in side.labels])
+    right_sums = sort!([
+        sum(_nv(side, b, a, c) for c in side.labels)
+        for b in side.labels])
+    (a == side.unit, Tuple(entries),
+     Tuple(left_sums), Tuple(right_sums))
+end
+
+function based_ring_isomorphisms(A::PairSide, B::PairSide)
+    length(A.labels) == length(B.labels) ||
+        return Vector{Dict{String,String}}()
+    colours_a = Dict(
+        a => _object_colour(A, a) for a in A.labels)
+    colours_b = Dict(
+        b => _object_colour(B, b) for b in B.labels)
+    candidates = Dict(
+        a => [b for b in B.labels
+              if colours_a[a] == colours_b[b]]
+        for a in A.labels)
+    any(isempty, values(candidates)) &&
+        return Vector{Dict{String,String}}()
+    order = sort!(
+        collect(A.labels);
+        by = a -> (length(candidates[a]), a))
+    out = Vector{Dict{String,String}}()
+    mapping = Dict{String,String}()
+    used = Set{String}()
+    function visit(position)
+        if position > length(order)
+            all(
+                _nv(A, a, b, c) ==
+                    _nv(B, mapping[a], mapping[b], mapping[c])
+                for a in A.labels
+                for b in A.labels
+                for c in A.labels) &&
+                push!(out, copy(mapping))
+            return
+        end
+        a = order[position]
+        for b in candidates[a]
+            b in used && continue
+            (a == A.unit) == (b == B.unit) || continue
+            mapping[a] = b
+            push!(used, b)
+            assigned = collect(keys(mapping))
+            partial_ok = all(
+                _nv(A, x, y, z) ==
+                    _nv(B, mapping[x], mapping[y], mapping[z])
+                for x in assigned
+                for y in assigned
+                for z in assigned)
+            partial_ok && visit(position + 1)
+            delete!(used, b)
+            delete!(mapping, a)
+        end
+    end
+    visit(1)
+    out
+end
+
+# ---------------------------------------------------------------------------
+# exact value handling
+
+"Exact rational content of a degree-one QQBar value."
+function _rational_value(value)
+    Zx, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    mp = Nemo.minpoly(Zx, value)
+    Nemo.degree(mp) == 1 ||
+        error("value is not rational")
+    q = -Nemo.coeff(mp, 0) // Nemo.coeff(mp, 1)
+    Rational{BigInt}(q)
+end
+
+"All exact values appearing in both parents (F and, when braided, R)."
+function _pair_values(A::PairSide, B::PairSide, braided)
+    values = Nemo.QQBarFieldElem[]
+    for side in (A, B)
+        for block in Base.values(side.FM),
+            value in Base.values(block)
+            push!(values, value)
+        end
+        braided || continue
+        for block in Base.values(side.RM),
+            value in Base.values(block)
+            push!(values, value)
+        end
+    end
+    values
+end
+
+"""Coefficients of one exact value in the `QQ[z]` presentation of the
+coefficient home (`z` the embedded generator; `nothing` field means QQ)."""
+function _value_coeffs(value, home)
+    if haskey(home.val2field, value)
+        element = home.val2field[value]
+        K = home.field
+        return [Rational{BigInt}(Nemo.coeff(element, i))
+                for i in 0:(Nemo.degree(K) - 1)]
+    end
+    [_rational_value(value)]
+end
+
+"Minimal polynomial of the embedded generator as ascending QQ coefficients."
+function _home_minpoly(home)
+    home.field === nothing && return nothing
+    K = home.field
+    polynomial = Nemo.defining_polynomial(K)
+    [Rational{BigInt}(Nemo.coeff(polynomial, i))
+     for i in 0:Nemo.degree(polynomial)]
+end
+
+# ---------------------------------------------------------------------------
+# the gauge polynomial system
+
+struct GaugeSystem
+    variables::Vector{String}
+    var_index::Dict{String,Int}
+    spaces::Vector{NTuple{3,String}}          # all nonzero fusion spaces
+    variable_spaces::Vector{NTuple{3,String}} # spaces carrying U/V variables
+    fixed_spaces::Set{NTuple{3,String}}       # strict-unit-fixed spaces
+    zindex::Int                                # 0 when the field is QQ
+end
+
+_u_name(space, row, col) =
+    "u|" * join(space, "|") * "|$row|$col"
+_v_name(space, row, col) =
+    "v|" * join(space, "|") * "|$row|$col"
+
+"""Lay out variables for the gauge system.  `strict_unit_slice` fixes every
+unit-adjacent gauge to the identity (witness search only); the full system
+carries variables on every nonzero fusion space."""
+function _gauge_layout(A::PairSide, home; strict_unit_slice)
+    spaces = sort!([
+        key for (key, multiplicity) in A.fusion
+        if multiplicity > 0])
+    fixed = Set{NTuple{3,String}}()
+    variable_spaces = NTuple{3,String}[]
+    for space in spaces
+        if strict_unit_slice &&
+           (space[1] == A.unit || space[2] == A.unit)
+            push!(fixed, space)
+        else
+            push!(variable_spaces, space)
+        end
+    end
+    variables = String[]
+    for space in variable_spaces
+        n = A.fusion[space]
+        for row in 1:n, col in 1:n
+            push!(variables, _u_name(space, row, col))
+        end
+    end
+    for space in variable_spaces
+        n = A.fusion[space]
+        for row in 1:n, col in 1:n
+            push!(variables, _v_name(space, row, col))
+        end
+    end
+    zindex = 0
+    if home.field !== nothing
+        push!(variables, "zK")
+        zindex = length(variables)
+    end
+    GaugeSystem(
+        variables,
+        Dict(name => i for (i, name) in enumerate(variables)),
+        spaces, variable_spaces, fixed, zindex)
+end
+
+# sparse QQ polynomials assembled as exponent-vector => coefficient maps
+const SparseGen = Dict{Vector{Int},Rational{BigInt}}
+
+function _add_term!(p::SparseGen, exponents::Vector{Int},
+                    coefficient::Rational{BigInt})
+    iszero(coefficient) && return p
+    current = get(p, exponents, Rational{BigInt}(0))
+    total = current + coefficient
+    if iszero(total)
+        delete!(p, exponents)
+    else
+        p[exponents] = total
+    end
+    p
+end
+
+"One monomial in a single gauge variable (or a constant when `index == 0`)."
+function _linear_exponents(system::GaugeSystem, index::Int)
+    exponents = zeros(Int, length(system.variables))
+    index > 0 && (exponents[index] = 1)
+    exponents
+end
+
+"""A symbolic gauge entry: either an exact constant (fixed space) or one
+variable index."""
+struct GaugeEntry
+    constant::Union{Rational{BigInt},Nothing}
+    index::Int
+end
+
+function _gauge_entry(system::GaugeSystem, A::PairSide,
+                      space, row, col)
+    if space in system.fixed_spaces
+        return GaugeEntry(
+            Rational{BigInt}(row == col ? 1 : 0), 0)
+    end
+    GaugeEntry(
+        nothing,
+        system.var_index[_u_name(space, row, col)])
+end
+
+"""Multiply two symbolic gauge entries against an exact `QQ[z]` coefficient
+and add the resulting monomial into `p`.  `zpow` carries the z-power of the
+coefficient."""
+function _add_product!(p::SparseGen, system::GaugeSystem,
+                       coefficient::Rational{BigInt}, zpow::Int,
+                       entries::Vector{GaugeEntry}, sign::Int)
+    value = Rational{BigInt}(sign) * coefficient
+    iszero(value) && return p
+    exponents = zeros(Int, length(system.variables))
+    zpow > 0 && (exponents[system.zindex] += zpow)
+    for entry in entries
+        if entry.constant !== nothing
+            value *= entry.constant
+            iszero(value) && return p
+        else
+            exponents[entry.index] += 1
+        end
+    end
+    _add_term!(p, exponents, value)
+end
+
+"""The implicit strict-unit F block: identity under the contract-fixed
+canonical path pairing whenever a, b, or c is the unit.  The enumerated
+paths already force the unit-determined internal channels, so the pairing
+matches the one free multiplicity index on each side."""
+function _implicit_unit_entry(unit, a, b, c,
+                              left, right, row, col)
+    _, al, be = left[row]
+    _, ga, de = right[col]
+    a == unit && return be == ga ? 1 : 0
+    b == unit && return be == de ? 1 : 0
+    c == unit && return al == de ? 1 : 0
+    error("implicit unit block requested for a non-unit triple")
+end
+
+"""Exact F block of one side as QQBar matrix entries, with implicit
+strict-unit identity blocks generated for unit-involving triples."""
+function _f_entry(side::PairSide, a, b, c, d,
+                  left, right, row, col)
+    if side.unit in (a, b, c)
+        return QQBAR(_implicit_unit_entry(
+            side.unit, a, b, c, left, right, row, col))
+    end
+    e, al, be = left[row]
+    f, ga, de = right[col]
+    block = get(side.FM, (a, b, c, d, e, f), nothing)
+    block === nothing &&
+        throw(Verify.SpecificationInputError(
+            "missing F block ($a,$b,$c;$d;$e,$f)"))
+    value = get(block, (al, be, ga, de), nothing)
+    value === nothing &&
+        throw(Verify.SpecificationInputError(
+            "missing F entry ($a,$b,$c;$d) at ($al,$be,$ga,$de)"))
+    value
+end
+
+_left_paths(side::PairSide, a, b, c, d) = [
+    (e, al, be)
+    for e in side.labels
+    for al in 1:_nv(side, a, b, e)
+    for be in 1:_nv(side, e, c, d)]
+_right_paths(side::PairSide, a, b, c, d) = [
+    (f, ga, de)
+    for f in side.labels
+    for ga in 1:_nv(side, b, c, f)
+    for de in 1:_nv(side, a, f, d)]
+
+"""Generate the complete pair system for one relabelling `sigma`
+(candidate = target, reference = source): every F block equation
+`F_cand · U_right − U_left · F_ref^sigma = 0`, the braided R equations,
+and both two-sided inverse identities per variable space.  Unit-involving
+blocks are included except on the strict-unit slice, where they are
+identically satisfied."""
+function _pair_generators(A::PairSide, B::PairSide, sigma,
+                          system::GaugeSystem, home;
+                          braided,
+                          include_unit_blocks = true)
+    generators = SparseGen[]
+
+    minpoly = _home_minpoly(home)
+    if minpoly !== nothing
+        p = SparseGen()
+        for (power, coefficient) in enumerate(minpoly)
+            exponents = zeros(Int, length(system.variables))
+            exponents[system.zindex] = power - 1
+            _add_term!(p, exponents,
+                       Rational{BigInt}(coefficient))
+        end
+        push!(generators, p)
+    end
+
+    value_coeffs(value) = _value_coeffs(value, home)
+
+    for a in A.labels, b in A.labels, c in A.labels,
+        d in A.labels
+        has_unit = A.unit in (a, b, c)
+        has_unit && !include_unit_blocks && continue
+        left = _left_paths(A, a, b, c, d)
+        isempty(left) && continue
+        right = _right_paths(A, a, b, c, d)
+        isempty(right) && continue
+        for row in eachindex(left), col in eachindex(right)
+            p = SparseGen()
+            e_row = left[row][1]
+            f_col = right[col][1]
+            # F_cand(row, mid) * U_right(mid, col): U_right couples paths
+            # with equal internal channel f.
+            for mid in eachindex(right)
+                f_mid, ga_mid, de_mid = right[mid]
+                f_mid == f_col || continue
+                value = has_unit ?
+                    QQBAR(_implicit_unit_entry(
+                        A.unit, a, b, c, left, right,
+                        row, mid)) :
+                    _f_entry(A, a, b, c, d, left, right,
+                             row, mid)
+                iszero(value) && continue
+                entries = [
+                    _gauge_entry(
+                        system, A, (b, c, f_col),
+                        ga_mid, right[col][2]),
+                    _gauge_entry(
+                        system, A, (a, f_col, d),
+                        de_mid, right[col][3])]
+                for (zpow, coefficient) in
+                    enumerate(value_coeffs(value))
+                    _add_product!(
+                        p, system, coefficient, zpow - 1,
+                        entries, 1)
+                end
+            end
+            # U_left(row, mid) * F_ref^sigma(mid, col): U_left couples paths
+            # with equal internal channel e.
+            for mid in eachindex(left)
+                e_mid, al_mid, be_mid = left[mid]
+                e_mid == e_row || continue
+                value = has_unit ?
+                    QQBAR(_implicit_unit_entry(
+                        A.unit, a, b, c, left, right,
+                        mid, col)) :
+                    begin
+                        smap = x -> sigma[x]
+                        e_s, al_s, be_s = left[mid]
+                        f_s, ga_s, de_s = right[col]
+                        block = get(
+                            B.FM,
+                            (smap(a), smap(b), smap(c),
+                             smap(d), smap(e_s), smap(f_s)),
+                            nothing)
+                        block === nothing &&
+                            throw(Verify.SpecificationInputError(
+                                "missing reference F block"))
+                        v = get(
+                            block, (al_s, be_s, ga_s, de_s),
+                            nothing)
+                        v === nothing &&
+                            throw(Verify.SpecificationInputError(
+                                "missing reference F entry"))
+                        v
+                    end
+                iszero(value) && continue
+                entries = [
+                    _gauge_entry(
+                        system, A, (a, b, e_row),
+                        left[row][2], al_mid),
+                    _gauge_entry(
+                        system, A, (e_row, c, d),
+                        left[row][3], be_mid)]
+                for (zpow, coefficient) in
+                    enumerate(value_coeffs(value))
+                    _add_product!(
+                        p, system, coefficient, zpow - 1,
+                        entries, -1)
+                end
+            end
+            isempty(p) || push!(generators, p)
+        end
+    end
+
+    if braided
+        nonunit = [x for x in A.labels if x != A.unit]
+        for a in nonunit, b in nonunit, c in A.labels
+            n = _nv(A, a, b, c)
+            n == 0 && continue
+            cand = get(A.RM, (a, b, c), nothing)
+            src = get(
+                B.RM, (sigma[a], sigma[b], sigma[c]),
+                nothing)
+            (cand === nothing || src === nothing) &&
+                throw(Verify.SpecificationInputError(
+                    "missing R block for the braided profile"))
+            for row in 1:n, col in 1:n
+                p = SparseGen()
+                # R_cand(row, mid) * U(b,a,c)(mid, col)
+                for mid in 1:n
+                    value = cand[(row, mid)]
+                    iszero(value) && continue
+                    entries = [_gauge_entry(
+                        system, A, (b, a, c), mid, col)]
+                    for (zpow, coefficient) in
+                        enumerate(_value_coeffs(value, home))
+                        _add_product!(
+                            p, system, coefficient, zpow - 1,
+                            entries, 1)
+                    end
+                end
+                # U(a,b,c)(row, mid) * R_ref^sigma(mid, col)
+                for mid in 1:n
+                    value = src[(mid, col)]
+                    iszero(value) && continue
+                    entries = [_gauge_entry(
+                        system, A, (a, b, c), row, mid)]
+                    for (zpow, coefficient) in
+                        enumerate(_value_coeffs(value, home))
+                        _add_product!(
+                            p, system, coefficient, zpow - 1,
+                            entries, -1)
+                    end
+                end
+                isempty(p) || push!(generators, p)
+            end
+        end
+    end
+
+    # two-sided inverse identities: U V = V U = I on every variable space
+    for space in system.variable_spaces
+        n = A.fusion[space]
+        for (first_name, second_name) in
+            ((_u_name, _v_name), (_v_name, _u_name))
+            for row in 1:n, col in 1:n
+                p = SparseGen()
+                for mid in 1:n
+                    exponents = zeros(
+                        Int, length(system.variables))
+                    exponents[system.var_index[
+                        first_name(space, row, mid)]] += 1
+                    exponents[system.var_index[
+                        second_name(space, mid, col)]] += 1
+                    _add_term!(p, exponents,
+                               Rational{BigInt}(1))
+                end
+                row == col &&
+                    _add_term!(
+                        p,
+                        zeros(Int, length(system.variables)),
+                        Rational{BigInt}(-1))
+                isempty(p) || push!(generators, p)
+            end
+        end
+    end
+
+    generators
+end
+
+# ---------------------------------------------------------------------------
+# Singular bridge
+
+function _singular_ring(system::GaugeSystem; ordering)
+    Singular.polynomial_ring(
+        Singular.QQ, system.variables;
+        ordering = ordering)
+end
+
+function _singular_poly(R, generator::SparseGen)
+    builder = Singular.MPolyBuildCtx(R)
+    for (exponents, coefficient) in
+        sort!(collect(generator); by = first)
+        Singular.push_term!(
+            builder,
+            Singular.QQ(coefficient),
+            exponents)
+    end
+    Singular.finish(builder)
+end
+
+function _is_unit_ideal(G)
+    for i in 1:Singular.ngens(G)
+        p = G[i]
+        iszero(p) && continue
+        if all(
+            all(iszero, exponents)
+            for exponents in Singular.exponent_vectors(p))
+            return true
+        end
+    end
+    false
+end
+
+# ---------------------------------------------------------------------------
+# serialization
+
+function _serialize_sparse(generator::SparseGen)
+    Any[
+        Any[
+            string(numerator(coefficient)) * "/" *
+            string(denominator(coefficient)),
+            Any[exponents...]]
+        for (exponents, coefficient) in
+            sort!(collect(generator); by = first)]
+end
+
+function _parse_rational(text)
+    pieces = split(String(text), "/")
+    length(pieces) == 2 ||
+        error("certificate coefficient is not p/q")
+    numerator = parse(BigInt, pieces[1])
+    denominator = parse(BigInt, pieces[2])
+    denominator > 0 ||
+        error("certificate coefficient has a nonpositive denominator")
+    numerator // denominator
+end
+
+function _parse_sparse(serialized, nvars)
+    p = SparseGen()
+    for term in serialized
+        length(term) == 2 ||
+            error("certificate polynomial term is malformed")
+        exponents = Int[Int(x) for x in term[2]]
+        length(exponents) == nvars ||
+            error("certificate exponent width is wrong")
+        all(x -> x >= 0, exponents) ||
+            error("certificate exponent is negative")
+        _add_term!(p, exponents, _parse_rational(term[1]))
+    end
+    p
+end
+
+_sparse_to_spoly(p::SparseGen, nvars) =
+    SparsePolys.SPoly{Rational{BigInt}}(
+        nvars,
+        Dict(
+            copy(exponents) => coefficient
+            for (exponents, coefficient) in p))
+
+function _singular_to_sparse(p, nvars)
+    out = SparseGen()
+    for (exponents, coefficient) in zip(
+            Singular.exponent_vectors(p),
+            Singular.coefficients(p))
+        _add_term!(
+            out, Int[exponents...],
+            Rational{BigInt}(Singular.QQ(coefficient)))
+    end
+    out
+end
+
+function _file_sha256(path)
+    open(path, "r") do io
+        SHA.bytes2hex(SHA.sha256(io))
+    end
+end
+
+function _field_descriptor(home)
+    home.field === nothing && return "QQ"
+    home.descriptor
+end
+
+# ---------------------------------------------------------------------------
+# DISTINCT: unit-ideal certificate per relabelling
+
+function _unit_ideal_certificate(A, B, sigma, system,
+                                 generators, R, I, home,
+                                 braided)
+    one_target = Singular.Ideal(R, [one(R)])
+    lifted, remainder = Singular.lift(I, one_target)
+    for j in 1:Singular.ngens(remainder)
+        all(iszero, Array(remainder[j])) ||
+            error("unit-ideal lift left a nonzero remainder")
+    end
+    row = Array(lifted[1])
+    length(row) == length(generators) ||
+        error("unit-ideal cofactor row width is wrong")
+    # in-engine identity check before anything is emitted
+    acc = zero(R)
+    for (i, cofactor) in enumerate(row)
+        iszero(cofactor) && continue
+        acc += cofactor * _singular_poly(R, generators[i])
+    end
+    acc == one(R) ||
+        error("unit-ideal cofactor identity failed in-engine")
+    cofactors = Dict{String,Any}()
+    for (i, cofactor) in enumerate(row)
+        iszero(cofactor) && continue
+        cofactors[string(i)] = _serialize_sparse(
+            _singular_to_sparse(
+                cofactor, length(system.variables)))
+    end
+    Dict{String,Any}(
+        "schema" => CERTIFICATE_SCHEMA,
+        "ruleset" => PAIR_RULESET,
+        "relabeling" => Dict(
+            label => sigma[label] for label in A.labels),
+        "profile_braided" => braided,
+        "variables" => copy(system.variables),
+        "coeff_field" => _field_descriptor(home),
+        "generator_encoding" => "sparse_qq_stream@v1",
+        "generators" => Any[
+            _serialize_sparse(generator)
+            for generator in generators],
+        "cofactors" => cofactors,
+        "candidate_sha256" => _file_sha256(A.path),
+        "reference_sha256" => _file_sha256(B.path))
+end
+
+"""Engine-free replay of one DISTINCT certificate: rebuild the generators
+independently from the two spec files and the certificate's relabelling,
+require exact generator agreement, then verify `1 = sum c_i f_i` by sparse
+exact arithmetic.  Any failure is `false`."""
+function replay_distinct_certificate(
+        candidate_path, reference_path, certificate)
+    try
+        certificate isa AbstractDict || return false
+        String(certificate["schema"]) ==
+            CERTIFICATE_SCHEMA || return false
+        _file_sha256(candidate_path) ==
+            String(certificate["candidate_sha256"]) ||
+            return false
+        _file_sha256(reference_path) ==
+            String(certificate["reference_sha256"]) ||
+            return false
+        profile = Bool(certificate["profile_braided"]) ?
+            "braided_fusion_category" : "fusion_category"
+        A, a_state, _ = _load_side(candidate_path, profile)
+        B, b_state, _ = _load_side(reference_path, profile)
+        (A === nothing || B === nothing) && return false
+        sigma = Dict(
+            String(key) => String(value)
+            for (key, value) in certificate["relabeling"])
+        Set(keys(sigma)) == Set(A.labels) || return false
+        braided = profile == "braided_fusion_category"
+        home = Solve.coefficient_home_from_descriptor(
+            _pair_values(A, B, braided),
+            certificate["coeff_field"])
+        system = _gauge_layout(
+            A, home; strict_unit_slice = false)
+        [String(name) for name in
+         certificate["variables"]] == system.variables ||
+            return false
+        nvars = length(system.variables)
+        rebuilt = _pair_generators(
+            A, B, sigma, system, home;
+            braided = braided,
+            include_unit_blocks = true)
+        declared = certificate["generators"]
+        length(declared) == length(rebuilt) || return false
+        for (serialized, generator) in zip(declared, rebuilt)
+            _parse_sparse(serialized, nvars) == generator ||
+                return false
+        end
+        acc = SparsePolys.spzero(
+            Rational{BigInt}, nvars)
+        for (key, serialized) in certificate["cofactors"]
+            index = parse(Int, String(key))
+            1 <= index <= length(rebuilt) || return false
+            cofactor = _sparse_to_spoly(
+                _parse_sparse(serialized, nvars), nvars)
+            acc = acc + cofactor * _sparse_to_spoly(
+                rebuilt[index], nvars)
+        end
+        acc == SparsePolys.spconst(
+            nvars, Rational{BigInt}(1))
+    catch
+        false
+    end
+end
+
+# ---------------------------------------------------------------------------
+# EQUIVALENT: witness search (proposer-only; misses are nonterminal)
+
+"""Deterministic torus anchors: one-dimensional non-unit-adjacent spaces
+whose scalar-coboundary weight vectors reach the full weight-lattice rank.
+Anchoring `u = 1` on them cuts the stabilizer torus out of the witness
+search; the choice restricts only the proposer."""
+function _torus_anchor_spaces(A::PairSide, system::GaugeSystem)
+    nonunit = [x for x in A.labels if x != A.unit]
+    index = Dict(x => i for (i, x) in enumerate(nonunit))
+    weight(space) = begin
+        w = zeros(Int, length(nonunit))
+        haskey(index, space[1]) && (w[index[space[1]]] += 1)
+        haskey(index, space[2]) && (w[index[space[2]]] += 1)
+        haskey(index, space[3]) && (w[index[space[3]]] -= 1)
+        w
+    end
+    all_weights = [weight(space)
+                   for space in system.variable_spaces]
+    isempty(all_weights) && return NTuple{3,String}[]
+    matrix_of(rows) = Nemo.matrix(
+        Nemo.QQ,
+        [Rational{BigInt}(rows[i][j])
+         for i in eachindex(rows),
+             j in eachindex(nonunit)])
+    target_rank = Nemo.rank(matrix_of(all_weights))
+    anchors = NTuple{3,String}[]
+    selected = Vector{Vector{Int}}()
+    for space in system.variable_spaces
+        A.fusion[space] == 1 || continue
+        candidate = vcat(selected, [weight(space)])
+        if Nemo.rank(matrix_of(candidate)) > length(selected)
+            push!(anchors, space)
+            push!(selected, weight(space))
+            length(selected) == target_rank && break
+        end
+    end
+    anchors
+end
+
+"""Deterministic extra affine slice generators for one retry attempt.
+Constants come from a fixed integer recurrence; they restrict only the
+proposer's search."""
+function _extra_slice(system::GaugeSystem, attempt::Int,
+                      count::Int)
+    generators = SparseGen[]
+    state = 1009 * attempt + 7
+    nextval() = (state = mod(state * 31 + 17, 1013); state + 1)
+    for _ in 1:count
+        p = SparseGen()
+        for index in eachindex(system.variables)
+            index == system.zindex && continue
+            coefficient = Rational{BigInt}(nextval() % 13 - 6)
+            iszero(coefficient) && continue
+            _add_term!(
+                p, _linear_exponents(system, index),
+                coefficient)
+        end
+        _add_term!(
+            p, zeros(Int, length(system.variables)),
+            Rational{BigInt}(-(nextval() % 11 + 1)))
+        push!(generators, p)
+    end
+    generators
+end
+
+function _full_gauge_dict(A::PairSide, assignment)
+    gauge = Dict{NTuple{3,String},Any}()
+    for (space, multiplicity) in A.fusion
+        multiplicity > 0 || continue
+        gauge[space] = Nemo.identity_matrix(
+            QQBAR, multiplicity)
+    end
+    for (space, block) in assignment
+        gauge[space] = block
+    end
+    gauge
+end
+
+function _assignment_from_solution(A::PairSide, system,
+                                   solution)
+    assignment = Dict{NTuple{3,String},Any}()
+    for space in system.variable_spaces
+        n = A.fusion[space]
+        block = Nemo.zero_matrix(QQBAR, n, n)
+        for row in 1:n, col in 1:n
+            index = system.var_index[
+                _u_name(space, row, col)]
+            block[row, col] = get(
+                solution, index, QQBAR(0))
+        end
+        iszero(Nemo.det(block)) && return nothing
+        assignment[space] = block
+    end
+    assignment
+end
+
+function _witness_search(A::PairSide, B::PairSide, sigma,
+                         home; braided)
+    system = _gauge_layout(
+        A, home; strict_unit_slice = true)
+    generators = _pair_generators(
+        A, B, sigma, system, home;
+        braided = braided,
+        include_unit_blocks = false)
+    for anchor in _torus_anchor_spaces(A, system)
+        p = SparseGen()
+        _add_term!(
+            p,
+            _linear_exponents(
+                system,
+                system.var_index[_u_name(anchor, 1, 1)]),
+            Rational{BigInt}(1))
+        _add_term!(
+            p, zeros(Int, length(system.variables)),
+            Rational{BigInt}(-1))
+        push!(generators, p)
+    end
+    root = home.embedding_root
+    for attempt in 0:(WITNESS_SLICE_ATTEMPTS - 1)
+        attempt_generators = attempt == 0 ? generators :
+            vcat(generators,
+                 _extra_slice(system, attempt, attempt))
+        R, _ = _singular_ring(system; ordering = :lex)
+        I = Singular.Ideal(
+            R,
+            [_singular_poly(R, generator)
+             for generator in attempt_generators])
+        G = Singular.std(I; complete_reduction = true)
+        _is_unit_ideal(G) && continue
+        Singular.dimension(G) == 0 || continue
+        solutions = Solve.solutions_from_gb(
+            G, length(system.variables))
+        solutions === nothing &&
+            (solutions = Solve.solutions_via_triang(
+                G, length(system.variables)))
+        solutions === nothing && continue
+        for solution in solutions
+            if system.zindex > 0
+                get(solution, system.zindex, QQBAR(0)) ==
+                    root || continue
+            end
+            assignment = _assignment_from_solution(
+                A, system, solution)
+            assignment === nothing && continue
+            gauge = _full_gauge_dict(A, assignment)
+            replay =
+                GaugeClasses.verify_matrix_parent_gauge_witness(
+                    A.labels, A.unit, A.fusion,
+                    B.FM, braided ? B.RM : nothing,
+                    A.FM, braided ? A.RM : nothing,
+                    sigma, gauge)
+            replay[1] == :PROVED && return gauge
+        end
+    end
+    nothing
+end
+
+function _serialize_gauge(A::PairSide, gauge)
+    out = Dict{String,Any}()
+    for (space, block) in gauge
+        n = A.fusion[space]
+        out[join(space, "|")] = Any[
+            Any[
+                Verify.Exact.serialize_qqbar(block[row, col])
+                for col in 1:n]
+            for row in 1:n]
+    end
+    out
+end
+
+"Rebuild a serialized witness gauge into exact QQBar matrices."
+function witness_gauge_matrices(serialized, labels, Nd)
+    gauge = Dict{NTuple{3,String},Any}()
+    for (key, rows) in serialized
+        parts = split(String(key), "|")
+        length(parts) == 3 ||
+            error("witness gauge key is malformed")
+        space = NTuple{3,String}(String.(parts))
+        n = get(Nd, space, 0)
+        n > 0 || error("witness gauge names a zero fusion space")
+        block = Nemo.zero_matrix(QQBAR, n, n)
+        for row in 1:n, col in 1:n
+            block[row, col] =
+                Verify.rebuild_algnum(rows[row][col])
+        end
+        gauge[space] = block
+    end
+    gauge
+end
+
+# ---------------------------------------------------------------------------
+# the decision
+
+function _sigma_fast_path(A::PairSide, B::PairSide, sigma,
+                          braided)
+    for (key, block) in A.FM
+        source = get(
+            B.FM,
+            NTuple{6,String}(sigma[x] for x in key),
+            nothing)
+        source === nothing && return false
+        block == source || return false
+    end
+    length(A.FM) == length(B.FM) || return false
+    if braided
+        for (key, block) in A.RM
+            source = get(
+                B.RM,
+                NTuple{3,String}(sigma[x] for x in key),
+                nothing)
+            source === nothing && return false
+            block == source || return false
+        end
+        length(A.RM) == length(B.RM) || return false
+    end
+    true
+end
+
+function _equivalent_result(A, B, sigma, gauge, profile,
+                            braided, isomorphism_count)
+    replay = GaugeClasses.verify_matrix_parent_gauge_witness(
+        A.labels, A.unit, A.fusion,
+        B.FM, braided ? B.RM : nothing,
+        A.FM, braided ? A.RM : nothing,
+        sigma, gauge)
+    replay[1] == :PROVED ||
+        return _result(
+            "INDETERMINATE", profile,
+            "WITNESS_REPLAY_FAILED",
+            "an extracted witness did not replay through the landed independent checker")
+    _result(
+        "EQUIVALENT", profile,
+        "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH",
+        "an exact relabelling-and-gauge witness replays through the landed independent checker";
+        evidence = Dict{String,Any}(
+            "equivalence_ruleset" => PAIR_RULESET,
+            "based_ring_isomorphism_count" =>
+                isomorphism_count,
+            "relabeling" => Dict(
+                label => sigma[label]
+                for label in A.labels),
+            "gauge" => _serialize_gauge(A, gauge),
+            "witness_replay" => String(replay[1]),
+            "witness_checker_ruleset" =>
+                replay[3]["ruleset"],
+            "arithmetic" => "EXACT_QQBAR_AND_QQ_GROEBNER"))
+end
+
+function _decide(candidate_path, reference_path, profile)
+    profile in ("fusion_category",
+                "braided_fusion_category") ||
+        return _result(
+            "INPUT_INVALID", profile, "UNSUPPORTED_PROFILE",
+            "the pair decision accepts fusion_category or braided_fusion_category")
+    braided = profile == "braided_fusion_category"
+
+    A, a_outcome, a_detail = _load_side(
+        candidate_path, profile)
+    A === nothing &&
+        return _result(
+            a_outcome in ("INPUT_INVALID", "UNSUPPORTED") ?
+                a_outcome : "INDETERMINATE",
+            profile, "CANDIDATE_PROFILE_NOT_PROVED",
+            "the candidate is not proved at the requested profile: " *
+            a_detail)
+    B, b_outcome, b_detail = _load_side(
+        reference_path, profile)
+    B === nothing &&
+        return _result(
+            b_outcome in ("INPUT_INVALID", "UNSUPPORTED") ?
+                b_outcome : "INDETERMINATE",
+            profile, "REFERENCE_PROFILE_NOT_PROVED",
+            "the reference is not proved at the requested profile: " *
+            b_detail)
+
+    Set(A.labels) == Set(B.labels) ||
+        return _result(
+            "UNSUPPORTED", profile,
+            "LABEL_BASIS_MISMATCH",
+            "the candidate-pair decision requires one shared label basis")
+
+    isomorphisms = based_ring_isomorphisms(A, B)
+    if isempty(isomorphisms)
+        return _result(
+            "DISTINCT", profile,
+            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
+            "the complete exact fusion tensors admit no unit-fixing based-ring isomorphism";
+            evidence = Dict{String,Any}(
+                "equivalence_ruleset" => PAIR_RULESET,
+                "based_ring_isomorphism_count" => 0,
+                "based_ring_isomorphism_search_exhausted" =>
+                    true))
+    end
+
+    for sigma in isomorphisms
+        _sigma_fast_path(A, B, sigma, braided) || continue
+        gauge = _full_gauge_dict(
+            A, Dict{NTuple{3,String},Any}())
+        result = _equivalent_result(
+            A, B, sigma, gauge, profile, braided,
+            length(isomorphisms))
+        result["outcome"] == "EQUIVALENT" && return result
+    end
+
+    home = Solve.coefficient_home(
+        _pair_values(A, B, braided))
+
+    certificates = Any[]
+    unresolved = Vector{Dict{String,String}}()
+    for sigma in isomorphisms
+        system = _gauge_layout(
+            A, home; strict_unit_slice = false)
+        generators = _pair_generators(
+            A, B, sigma, system, home;
+            braided = braided,
+            include_unit_blocks = true)
+        R, _ = _singular_ring(
+            system; ordering = :degrevlex)
+        I = Singular.Ideal(
+            R,
+            [_singular_poly(R, generator)
+             for generator in generators])
+        G = Singular.std(I)
+        if _is_unit_ideal(G)
+            certificate = _unit_ideal_certificate(
+                A, B, sigma, system, generators, R, I,
+                home, braided)
+            replay_distinct_certificate(
+                candidate_path, reference_path,
+                certificate) ||
+                return _result(
+                    "INDETERMINATE", profile,
+                    "CERTIFICATE_SELF_REPLAY_FAILED",
+                    "a unit-ideal certificate failed its engine-free self replay")
+            push!(certificates, certificate)
+            continue
+        end
+        # This relabelling's system is consistent by engine report; only a
+        # replayed extracted witness can make that terminal.
+        gauge = _witness_search(
+            A, B, sigma, home; braided = braided)
+        gauge !== nothing &&
+            return _equivalent_result(
+                A, B, sigma, gauge, profile, braided,
+                length(isomorphisms))
+        push!(unresolved, sigma)
+    end
+    isempty(unresolved) ||
+        return _result(
+            "INDETERMINATE", profile,
+            "ORBIT_WITNESS_EXTRACTION_INCOMPLETE",
+            "a relabelling's gauge system is not excluded and no witness was extracted; failure to find a witness is not a refutation";
+            evidence = Dict{String,Any}(
+                "unresolved_relabelings" => Any[
+                    Dict(
+                        label => sigma[label]
+                        for label in A.labels)
+                    for sigma in unresolved]))
+
+    _result(
+        "DISTINCT", profile,
+        "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION",
+        "every unit-fixing based-ring isomorphism has a replayed unit-ideal cofactor identity over the determinant-inverted full gauge system";
+        evidence = Dict{String,Any}(
+            "equivalence_ruleset" => PAIR_RULESET,
+            "based_ring_isomorphism_count" =>
+                length(isomorphisms),
+            "based_ring_isomorphism_search_exhausted" =>
+                true,
+            "unit_ideal_certificates" => certificates,
+            "arithmetic" => "EXACT_QQ_GROEBNER_WITH_ENGINE_FREE_REPLAY"))
+end
+
+"""Decide one frozen candidate against one frozen reference at the given
+profile.  Typed nonterminal outcomes follow the candidate-equivalence
+adapter's vocabulary; no operational failure may become a verdict."""
+function decide_pair(candidate_path, reference_path, profile)
+    try
+        _decide(candidate_path, reference_path, profile)
+    catch error
+        error isa InterruptException && rethrow()
+        error isa OutOfMemoryError && rethrow()
+        if error isa Verify.SpecificationInputError ||
+           error isa Verify.Exact.ExactInputError
+            return _result(
+                "INPUT_INVALID", profile,
+                "EXACT_INPUT_CONTRACT_FAILURE",
+                "an input failed the exact specification contract")
+        end
+        if error isa Verify.VerifierCapabilityError
+            return _result(
+                "UNSUPPORTED", profile,
+                "EXACT_VERIFIER_CAPABILITY_BOUNDARY",
+                "the exact verifier cannot address this input")
+        end
+        _result(
+            "INDETERMINATE", profile,
+            "IMPLEMENTATION_FAILURE",
+            "the candidate-pair exact decision did not close")
+    end
+end
+
+end # module

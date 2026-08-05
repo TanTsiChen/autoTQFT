@@ -7,8 +7,10 @@ polynomial system for the gauge matrices with every determinant inverted is
 consistent iff a gauge exists.  A nonempty system becomes `EQUIVALENT` only
 through an extracted exact witness replayed by the landed independent
 `verify_matrix_parent_gauge_witness`; an empty system becomes `DISTINCT` only
-through an exact unit-ideal cofactor identity replayed engine-free against
-independently rebuilt generators.  Everything else is nonterminal.
+through an exact unit-ideal cofactor identity replayed without the Gröbner
+engine against generators freshly rebuilt from the frozen inputs by the same
+audited proposition compiler.  That replay is engine-independent but not
+implementation-independent.  Everything else is nonterminal.
 
 The system quantifies over the FULL gauge group: unit-involving F blocks are
 generated from the same blockwise transform with the contract-fixed implicit
@@ -44,11 +46,13 @@ export decide_pair, replay_distinct_certificate,
        witness_gauge_matrices, PAIR_SCHEMA, PAIR_RULESET
 
 const QQBAR = Nemo.QQBarField()
-const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v1"
+const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v2"
 const PAIR_RULESET =
     "equivalence@v2-candidate-pair-orbit-decision@proposal"
 const CERTIFICATE_SCHEMA =
     "matrix-equivalence-unit-ideal@proposal-v1"
+const SUBJECT_PAIR_SCHEMA =
+    "matrix-equivalence-subject-pair@proposal-v1"
 const CLAIM_SCOPE =
     "one_frozen_candidate_one_frozen_reference_only_" *
     "no_global_quotient_no_census_no_rule_release"
@@ -166,6 +170,19 @@ function based_ring_isomorphisms(A::PairSide, B::PairSide)
     end
     visit(1)
     out
+end
+
+"Mechanically validate one complete unit-fixing based-ring isomorphism."
+function _valid_based_ring_isomorphism(A::PairSide, B::PairSide, sigma)
+    sigma isa AbstractDict || return false
+    Set(keys(sigma)) == Set(A.labels) || return false
+    all(value -> value isa String, values(sigma)) || return false
+    Set(values(sigma)) == Set(B.labels) || return false
+    get(sigma, A.unit, nothing) == B.unit || return false
+    all(
+        _nv(A, a, b, c) ==
+            _nv(B, sigma[a], sigma[b], sigma[c])
+        for a in A.labels for b in A.labels for c in A.labels)
 end
 
 # ---------------------------------------------------------------------------
@@ -670,6 +687,39 @@ function _file_sha256(path)
     end
 end
 
+"Bind one caller-owned exact input without persisting another local copy."
+function _subject_binding(path, role)
+    Dict{String,Any}(
+        "schema" => "exact-input-byte-binding@proposal-v1",
+        "role" => role,
+        "media_type" => "application/json",
+        "byte_count" => filesize(path),
+        "digest_algorithm" => "sha256",
+        "sha256" => _file_sha256(path))
+end
+
+function _subject_pair(candidate_path, reference_path)
+    Dict{String,Any}(
+        "schema" => SUBJECT_PAIR_SCHEMA,
+        "candidate" => _subject_binding(
+            candidate_path, "candidate"),
+        "reference" => _subject_binding(
+            reference_path, "reference"))
+end
+
+function _subject_unchanged(path, binding)
+    filesize(path) == binding["byte_count"] &&
+        _file_sha256(path) == binding["sha256"]
+end
+
+function _subject_pair_unchanged(
+        candidate_path, reference_path, subjects)
+    _subject_unchanged(
+        candidate_path, subjects["candidate"]) &&
+        _subject_unchanged(
+            reference_path, subjects["reference"])
+end
+
 function _field_descriptor(home)
     home.field === nothing && return "QQ"
     home.descriptor
@@ -722,16 +772,25 @@ function _unit_ideal_certificate(A, B, sigma, system,
         "reference_sha256" => _file_sha256(B.path))
 end
 
-"""Engine-free replay of one DISTINCT certificate: rebuild the generators
-independently from the two spec files and the certificate's relabelling,
-require exact generator agreement, then verify `1 = sum c_i f_i` by sparse
-exact arithmetic.  Any failure is `false`."""
-function replay_distinct_certificate(
+"""Replay one DISTINCT certificate without the Gröbner engine.
+
+The trusted proposition compiler rebuilds the generators from frozen inputs,
+requires exact agreement with the serialized stream, and verifies
+`1 = sum c_i f_i` by sparse exact arithmetic.  This separates the certificate
+checker from Singular, but deliberately does not claim an implementation-
+independent reconstruction of the categorical equations.
+"""
+function _replay_distinct_certificate_bound(
         candidate_path, reference_path, certificate)
     try
         certificate isa AbstractDict || return false
         String(certificate["schema"]) ==
             CERTIFICATE_SCHEMA || return false
+        String(certificate["ruleset"]) ==
+            PAIR_RULESET || return false
+        String(certificate["generator_encoding"]) ==
+            "sparse_qq_stream@v1" || return false
+        certificate["profile_braided"] isa Bool || return false
         _file_sha256(candidate_path) ==
             String(certificate["candidate_sha256"]) ||
             return false
@@ -746,7 +805,7 @@ function replay_distinct_certificate(
         sigma = Dict(
             String(key) => String(value)
             for (key, value) in certificate["relabeling"])
-        Set(keys(sigma)) == Set(A.labels) || return false
+        _valid_based_ring_isomorphism(A, B, sigma) || return false
         braided = profile == "braided_fusion_category"
         home = Solve.coefficient_home_from_descriptor(
             _pair_values(A, B, braided),
@@ -778,10 +837,24 @@ function replay_distinct_certificate(
                 rebuilt[index], nvars)
         end
         acc == SparsePolys.spconst(
-            nvars, Rational{BigInt}(1))
+            nvars, Rational{BigInt}(1)) || return false
+        # Detect replacement during a long replay. Production callers should
+        # supply content-addressed immutable paths; this pre/post identity
+        # check fails closed without adding per-pair temporary-file writes.
+        _file_sha256(candidate_path) ==
+            String(certificate["candidate_sha256"]) &&
+            _file_sha256(reference_path) ==
+                String(certificate["reference_sha256"])
     catch
         false
     end
+end
+
+"Check one certificate against stable, exact caller-owned input bytes."
+function replay_distinct_certificate(
+        candidate_path, reference_path, certificate)
+    _replay_distinct_certificate_bound(
+        candidate_path, reference_path, certificate)
 end
 
 # ---------------------------------------------------------------------------
@@ -1112,7 +1185,7 @@ function _decide(candidate_path, reference_path, profile)
             certificate = _unit_ideal_certificate(
                 A, B, sigma, system, generators, R, I,
                 home, braided)
-            replay_distinct_certificate(
+            _replay_distinct_certificate_bound(
                 candidate_path, reference_path,
                 certificate) ||
                 return _result(
@@ -1162,28 +1235,52 @@ end
 profile.  Typed nonterminal outcomes follow the candidate-equivalence
 adapter's vocabulary; no operational failure may become a verdict."""
 function decide_pair(candidate_path, reference_path, profile)
+    # Reject an invalid proposition before touching caller paths. Valid-profile
+    # inputs are bound before computation and rehashed afterward. Production
+    # callers should supply content-addressed immutable paths; a detected
+    # replacement is nonterminal and no per-pair temporary copy is written.
+    profile in ("fusion_category",
+                "braided_fusion_category") ||
+        return _decide(candidate_path, reference_path, profile)
+    subject_binding = nothing
     try
-        _decide(candidate_path, reference_path, profile)
+        subjects = _subject_pair(
+            candidate_path, reference_path)
+        subject_binding = subjects
+        result = _decide(
+            candidate_path, reference_path, profile)
+        if !_subject_pair_unchanged(
+                candidate_path, reference_path, subjects)
+            result = _result(
+                "INDETERMINATE", profile,
+                "SUBJECT_BYTES_CHANGED_DURING_DECISION",
+                "a candidate or reference path changed while the pair was being evaluated")
+        end
+        result["subjects"] = subjects
+        result
     catch error
         error isa InterruptException && rethrow()
         error isa OutOfMemoryError && rethrow()
-        if error isa Verify.SpecificationInputError ||
-           error isa Verify.Exact.ExactInputError
-            return _result(
+        result = if error isa Verify.SpecificationInputError ||
+                    error isa Verify.Exact.ExactInputError
+            _result(
                 "INPUT_INVALID", profile,
                 "EXACT_INPUT_CONTRACT_FAILURE",
                 "an input failed the exact specification contract")
-        end
-        if error isa Verify.VerifierCapabilityError
-            return _result(
+        elseif error isa Verify.VerifierCapabilityError
+            _result(
                 "UNSUPPORTED", profile,
                 "EXACT_VERIFIER_CAPABILITY_BOUNDARY",
                 "the exact verifier cannot address this input")
+        else
+            _result(
+                "INDETERMINATE", profile,
+                "IMPLEMENTATION_FAILURE",
+                "the candidate-pair exact decision did not close")
         end
-        _result(
-            "INDETERMINATE", profile,
-            "IMPLEMENTATION_FAILURE",
-            "the candidate-pair exact decision did not close")
+        subject_binding === nothing ||
+            (result["subjects"] = subject_binding)
+        result
     end
 end
 

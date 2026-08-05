@@ -160,6 +160,18 @@ fermionic, non-semisimple, higher dimensions.
 | I.h | genesis: historical debug archive plus an independently generated product DB | ADR 0003, 0014, 0015, 0016 D7, 0030, 0031; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g, `T-EXT-QUAL`, and #45. Before genesis, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. Every legacy identity and semantic occurrence must be dispositioned without erasure, but product rows are generated from an empty state rather than migrated answers. Native-profile external reproduction and exact category mapping remain separate annex claims; product categories remain exactly once under the released equivalence. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
 
+**I.g authority correction (2026-08-05):** the table row's phrase
+"decides each" describes the exact proposition and its proof-carrying terminal
+branches, not a total algorithm. The bounded positive witness proposer may
+return `INDETERMINATE`, and the negative cofactor replay is independent of the
+Gröbner engine but still uses the same audited proposition compiler. Therefore
+general pair-decision closure, an implementation-independent negative compiler,
+persisted fresh-process result replay, rule release, and every global quotient
+or census claim remain open. Every valid-profile result with readable inputs
+now binds the exact candidate/reference bytes before computation and rechecks them afterward;
+production callers must supply content-addressed immutable paths, and the core
+does not write a temporary copy per pair.
+
 **CR-1 status correction (2026-08-03):** the time-sensitive I.e wording that
 still lists RuntimeContract remint, the real A1 successor vertical, or final
 frozen-byte differential as open is historical.  Those items are complete at

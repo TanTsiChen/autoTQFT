@@ -25,7 +25,7 @@ DESIGN = os.path.join(
     "equivalence-v2-candidate-pair-decision.md")
 
 PAIR_RULESET = "equivalence@v2-candidate-pair-orbit-decision@proposal"
-PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v1"
+PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v2"
 CERTIFICATE_SCHEMA = "matrix-equivalence-unit-ideal@proposal-v1"
 REQUIRED_REFERENCES = (
     "scientific-ref: "
@@ -52,6 +52,9 @@ def structural():
     # A miss of the proposer-only witness search must be nonterminal.
     assert "INDETERMINATE" in module
     assert "failure to find a witness is not a refutation" in module
+    assert "matrix-equivalence-subject-pair@proposal-v1" in module
+    assert "engine-independent but not" in module
+    assert "implementation-independent" in module
 
     driver = _read(DRIVER)
     assert "MatrixEquivalence" in driver

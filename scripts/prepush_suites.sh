@@ -40,7 +40,6 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
          mult_control_a4_twisted_test.py \
          a4_neargroup_certificate_test.py \
          matrix_fusion_scheme_artifact_test.py \
-         matrix_equivalence_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py kac_backend_test.py \
          external_error_dossier_test.py \
@@ -152,6 +151,8 @@ for t in db_schema_test.py kb_ingest_test.py kb_spine_test.py kb_validity_test.p
     echo "suite: $t"
     "$PY" "$t"
 done
+echo "suite: matrix_equivalence_test.py --julia"
+"$PY" matrix_equivalence_test.py --julia
 echo "suite: complete_envelope_independent_replay_test.jl"
 "$JULIA_BIN" --startup-file=no --history-file=no \
     --compiled-modules=no --pkgimages=no \

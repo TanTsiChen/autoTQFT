@@ -82,14 +82,18 @@ A proposal-only candidate-PAIR orbit decision now exists
 in `docs/design/equivalence-v2-candidate-pair-decision.md`): per exhaustive
 unit-fixing based-ring isomorphism, the full-gauge determinant-inverted
 system yields either an extracted witness replayed by the independent
-matrix-gauge checker (`EQUIVALENT`) or an engine-free replayed unit-ideal
-cofactor identity (`DISTINCT`), with every miss nonterminal. The two
+matrix-gauge checker (`EQUIVALENT`) or a unit-ideal cofactor identity replayed
+without the Gröbner engine (`DISTINCT`), with every miss nonterminal. The
+negative replay rebuilds the proposition from frozen inputs with the same
+audited compiler; it is not implementation-independent. Every result binds
+the exact candidate/reference bytes once both inputs are readable. The two
 Rep(A4)-ring parents decide `DISTINCT` in agreement with the pinned
 two-class certificate; the gauged/relabelled self-pair decides
-`EQUIVALENT` at both profiles. This is a pairwise decision only — the
-general product-`GL` quotient, census counting, and any rule release remain
-open, and the released candidate-equivalence adapter still fails closed on
-matrix pairs.
+`EQUIVALENT` at both profiles. These are sound terminal branches, not a total
+pairwise decision: witness extraction and an independently implemented
+negative proposition compiler remain open. The general product-`GL` quotient,
+census counting, and any rule release also remain open, and the released
+candidate-equivalence adapter still fails closed on matrix pairs.
 Results are
 stored through the pre-ledger persistence of
 [ADR 0003](../docs/decisions/0003-pre-ledger-persistence.md).

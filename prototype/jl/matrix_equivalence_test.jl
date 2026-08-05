@@ -16,7 +16,7 @@ using .MatrixEquivalence.Verify
 using .MatrixEquivalence.GaugeClasses
 using Nemo
 using Test
-import JSON
+import JSON, SHA
 
 const Q = Nemo.QQBarField()
 const FIXTURE = joinpath(
@@ -242,6 +242,14 @@ end
     @test occursin(
         "no_global_quotient", result["claim_scope"])
     @test outcome_of(result) == "EQUIVALENT"
+    @test result["subjects"]["schema"] ==
+          "matrix-equivalence-subject-pair@proposal-v1"
+    @test result["subjects"]["candidate"]["sha256"] ==
+          SHA.bytes2hex(SHA.sha256(read(path)))
+    @test result["subjects"]["reference"]["sha256"] ==
+          SHA.bytes2hex(SHA.sha256(read(path)))
+    @test result["subjects"]["candidate"]["byte_count"] ==
+          filesize(path)
     # The self-pair witness must replay through the landed independent
     # positive checker, not merely be asserted.
     @test result["evidence"]["witness_replay"] == "PROVED"
@@ -288,6 +296,21 @@ end
     entry[1][1] = entry[1][1] == "2/1" ? "3/1" : "2/1"
     @test MatrixEquivalence.replay_distinct_certificate(
         trivial_path, twisted_path, tampered) === false
+
+    # A valid cofactor identity for a malformed relabelling or a different
+    # ruleset is not a certificate for this proposition.
+    bad_relabeling = deepcopy(certificates[1])
+    bad_relabeling["relabeling"]["s"] = "1"
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, twisted_path, bad_relabeling) === false
+    bad_ruleset = deepcopy(certificates[1])
+    bad_ruleset["ruleset"] = "equivalence@v2-other-proposal"
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, twisted_path, bad_ruleset) === false
+    bad_encoding = deepcopy(certificates[1])
+    bad_encoding["generator_encoding"] = "unbound-stream"
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, twisted_path, bad_encoding) === false
 
     # equivalence@v1 embedding regression: the released scalar machinery
     # separates the same pair.

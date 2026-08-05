@@ -1,7 +1,7 @@
 # equivalence@v2 candidate-pair orbit decision — design
 
 **Audience:** theory-track builders; the D3 station owners
-**Status:** implementation design for the candidate-pair decision procedure
+**Status:** implementation design for a sound, partial candidate-pair procedure
 (first draft 2026-08-04). Proposal-only until the rule-evolution human gate;
 this design releases NO rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
@@ -17,9 +17,12 @@ decision: *"Candidate pairs can then be decided by the full polynomial system
 for the gauge matrices with every determinant inverted: nonempty proves
 equivalence and a replayed unit ideal proves inequivalence."*
 
-This design implements that decision, end to end, for one frozen candidate and
-one frozen reference at the `fusion_category` or `braided_fusion_category`
-profile, with `spec@v2`/`spec@v3` matrix parents. Deliberate non-claims:
+This design implements the exact full-gauge proposition and proof-carrying
+terminal branches for one frozen candidate and one frozen reference at the
+`fusion_category` or `braided_fusion_category` profile, with `spec@v2`/`spec@v3`
+matrix parents. It is not a total decision algorithm: the bounded positive
+witness proposer may return `INDETERMINATE` on a proper ideal. Deliberate
+non-claims:
 
 - NO global quotient, census, exactly-once count, or catalogue re-key.
   Of the audit report's Section 4 "Required exact construction" items,
@@ -45,8 +48,8 @@ is equivalent to: there exists a unit-fixing based-ring isomorphism
 `sigma: A -> B` and a full gauge `U = {U^{ab}_c in GL(N^{ab}_c)}` over all
 nonzero fusion spaces (unit-adjacent spaces INCLUDED) with
 
-    F_B = U_left · F_A^sigma · U_right^{-1}      (blockwise, checker convention)
-    R_B = U^{ab}_c · R_A^sigma · (U^{ba}_c)^{-1} (braided profile only)
+    F_A = U_left · F_B^sigma · U_right^{-1}      (blockwise, checker convention)
+    R_A = U^{ab}_c · R_B^sigma · (U^{ba}_c)^{-1} (braided profile only)
 
 - scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
   (gauge orbits are exactly the fibers of the equivalence quotient for fixed
@@ -79,10 +82,10 @@ tensor; `sigma` transports to the reference): the entries of `U^{ab}_c`
 1. `U^{ab}_c V^{ab}_c - I` and `V^{ab}_c U^{ab}_c - I` (invertibility as
    exact localization, the `MatrixFusionScheme` house pattern);
 2. for every `(a,b,c,d)` over ALL labels with nonempty path spaces:
-   `F_B-block · U_right - U_left · F_A^sigma-block = 0` entrywise
+   `F_A-block · U_right - U_left · F_B^sigma-block = 0` entrywise
    (inverse-free clearing of `U_right^{-1}`; unit-involving blocks use the
    implicit canonical identity);
-3. braided profile: `R_B-block · U^{ba}_c - U^{ab}_c · R_A^sigma-block = 0`;
+3. braided profile: `R_A-block · U^{ba}_c - U^{ab}_c · R_B^sigma-block = 0`;
 4. one variable `z` with the minimal polynomial of the exact coefficient
    field generator (the released `coefficient_home` route: `cyclotomic@v1`
    with its complete `embedded_primitive@v1` fallback). Every exact F/R value
@@ -102,10 +105,10 @@ Galois action permutes embeddings without changing consistency).
 
 - **EQUIVALENT** — terminal only with an EXTRACTED exact witness
   `(sigma, U)` that the landed, independent
-  `verify_matrix_parent_gauge_witness` replays (`:PROVED`), after strict-unit
-  normalization through the landed `normalize_matrix_gauge_units` when the
-  extracted point is not already strict-unit. Witness search order (all
-  proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
+  `verify_matrix_parent_gauge_witness` replays (`:PROVED`). The current
+  extractor searches strict-unit gauges directly; it does not extract a full
+  gauge and then invoke `normalize_matrix_gauge_units`. Witness search order
+  (all proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
   strict-unit slice with deterministic torus anchors and, on retry, extra
   deterministic linear slicing down to dimension zero, then exact
   triangular extraction over `QQbar`. The retry count is a DECLARED
@@ -114,10 +117,12 @@ Galois action permutes embeddings without changing consistency).
   `INDETERMINATE` — never a negative premise.
 - **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
-  (`Singular.lift` against the reduced basis) and replayed engine-free by
-  exact sparse polynomial arithmetic over `QQ` against independently rebuilt
-  generators. An engine's empty-variety report without a replayed identity is
-  NOT a verdict.
+  (`Singular.lift` against the reduced basis) and replayed without the
+  Gröbner engine by exact sparse polynomial arithmetic over `QQ`. The replay
+  freshly rebuilds the generators from the frozen inputs, but it uses the
+  same audited proposition compiler as the proposer; it is engine-independent,
+  not implementation-independent. An engine's empty-variety report without a
+  replayed identity is NOT a verdict.
 - **INDETERMINATE** — everything else: an unfinished basis, a nonunit ideal
   with no extractable witness, an operational interruption. Typed detail
   strings name the miss; no configured degree/term/time/memory truncation
@@ -137,7 +142,12 @@ argument for each verdict, is
 
 - `prototype/jl/src/MatrixEquivalence.jl` — system builder, decision,
   certificate emission, engine-free unit-ideal replay. Ruleset tag:
-  `equivalence@v2-candidate-pair-orbit-decision@proposal`.
+  `equivalence@v2-candidate-pair-orbit-decision@proposal`. Every valid-profile
+  call with readable inputs binds both by exact SHA-256/byte count before computation,
+  rechecks them afterward, and emits those bindings in
+  `matrix-equivalence-pair@proposal-v2`. A detected replacement is
+  `INDETERMINATE`; no per-pair temporary copy is written. Production callers
+  are expected to supply content-addressed immutable paths.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
@@ -150,8 +160,8 @@ argument for each verdict, is
   that, so the proposal lane cannot silently become a release.
 - `prototype/matrix_equivalence_test.py` — pre-push structural gate
   (proposal markers, reference bindings, released-adapter fail-closed);
-  `--julia` additionally runs the exact battery under the pinned
-  environment.
+  the pre-push suite invokes `--julia`, so the exact battery is mandatory under
+  the pinned environment rather than being replaced by the structural checks.
 
 ## 6. Literature validation (the known example)
 
@@ -188,16 +198,23 @@ Tests, all exact and self-contained:
 4. **Fail-closed controls:** an incomplete coordinate universe or a braided
    request without complete R data → a nonterminal outcome, never a
    verdict; a mismatched label basis → `UNSUPPORTED`; an unknown profile →
-   `INPUT_INVALID`; tampered cofactors are rejected by the engine-free
-   replay.
+   `INPUT_INVALID`; tampered cofactors, relabellings, rulesets, and generator
+   encodings are rejected by replay. Result envelopes bind the frozen input
+   bytes.
 
 ## 7. What this closes and what stays open
 
-Closes: the candidate-pair `Aut(N)`-then-`prod GL` orbit decision named open
-in D3.1/T-49 — as a mechanically complete, independently replayable,
-proposal-only capability.
+Advances the candidate-pair `Aut(N)`-then-`prod GL` station named open in
+D3.1/T-49: the full necessary polynomial proposition is constructed, and both
+terminal outcomes require exact replayable evidence. It does **not** close a
+total pair-decision capability because witness extraction is intentionally
+incomplete, and the negative certificate replay does not yet have an
+implementation-independent proposition compiler.
 
-Stays open (unchanged): rule-gate release of `equivalence@v2`; the D3.4
+Stays open: total pair adjudication or a released policy for
+`INDETERMINATE`; an implementation-independent reconstruction of the negative
+proposition; persisted fresh-process result replay; rule-gate release of
+`equivalence@v2`; the D3.4
 global quotient, census and exactly-once counting; the strict-unit-to-full-G
 scheme bridge for the QUOTIENT presentation; the D3.3 matrix solver; braided
 extension proof for the full released child-profile breadth (the braided

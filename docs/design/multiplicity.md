@@ -86,21 +86,24 @@ index α ∈ {1..N^{ab}_c}:
   exhaustively enumerated unit-fixing based-ring isomorphism, the full-gauge
   polynomial system with every determinant inverted (adjoined two-sided
   inverses; unit-involving blocks generated with the contract-fixed implicit
-  identities, so no strict-unit-to-full-`G` bridge is assumed) decides the
+  identities, so no strict-unit-to-full-`G` bridge is assumed) evaluates the
   pair. `EQUIVALENT` is terminal only through an extracted exact witness
   replayed by the landed independent checker; `DISTINCT` only through one
-  exact unit-ideal cofactor identity per isomorphism, replayed engine-free
-  against independently rebuilt generators; a witness-search miss stays
+  exact unit-ideal cofactor identity per isomorphism, replayed without the
+  Gröbner engine against generators rebuilt by the same audited proposition
+  compiler; a witness-search miss stays
   `INDETERMINATE`. Validation: the Rep(A4) self-pair under its nontrivial
   automorphism plus a non-diagonal `GL(2)` gauge replays `EQUIVALENT` at
   the fusion and braided profiles; Rep(A4) versus the nontrivial-cocycle
   parent replays `DISTINCT`, agreeing with the pinned
   Etingof--Gelaki--Ostrik two-class certificate; pointed `Z2`/`Z3`/`V4`
   controls agree with released scalar `equivalence@v1` classifications.
-  This closes only the pairwise decision: it is not a released rule, and it
-  supplies no global quotient, census, exactly-once count, or catalogue
-  re-key; the released candidate-equivalence adapter still fails closed on
-  matrix pairs until the rule-evolution gate.
+  This supplies sound proof-carrying terminal branches, not a total pairwise
+  decision: the positive proposer is incomplete and the negative proposition
+  compiler is not independently implemented. It is not a released rule and
+  supplies no global quotient, census, exactly-once count, or catalogue re-key;
+  the released candidate-equivalence adapter still fails closed on matrix
+  pairs until the rule-evolution gate.
 
 ### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
 

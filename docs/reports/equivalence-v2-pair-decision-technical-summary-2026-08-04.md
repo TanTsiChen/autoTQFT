@@ -7,7 +7,8 @@
 `docs/design/equivalence-v2-candidate-pair-decision.md`; route authority
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`
 Section 3, route 3)
-**Authority:** one frozen candidate against one frozen reference; ruleset
+**Authority:** sound terminal evidence for one frozen candidate against one
+frozen reference, with `INDETERMINATE` permitted; ruleset
 `equivalence@v2-candidate-pair-orbit-decision@proposal`; no rule release, no
 global quotient, no census, no catalogue re-key.
 
@@ -105,11 +106,15 @@ trusted. Per `sigma`:
 3. the certificate — relabelling, deterministic variable order, coefficient
    field descriptor, the complete serialized generator list, the sparse
    cofactors, and the SHA-256 of both frozen input files — is then replayed
-   ENGINE-FREE before the verdict is emitted: the replayer rebuilds every
-   generator independently from the two spec files and the certificate's
-   relabelling, requires exact generator agreement, and evaluates
+   without the Gröbner engine before the verdict is emitted: the replayer
+   rebuilds every generator from the frozen spec files and the certificate's
+   relabelling using the same audited proposition compiler, requires exact
+   generator agreement, validates the complete based-ring isomorphism and
+   ruleset/encoding contract, and evaluates
    `sum c_i · f_i = 1` by sparse exact rational arithmetic
-   (`SparsePolys`), with no Groebner engine anywhere in the replay path.
+   (`SparsePolys`), with no Groebner engine anywhere in the replay path. This
+   is engine-independent replay, not an implementation-independent derivation
+   of the generator system.
 
 A failed lift, a failed in-engine identity, or a failed self-replay makes
 the whole decision `INDETERMINATE` — a broken certificate is never
@@ -181,6 +186,13 @@ IS the equivalence witness, independent of everything the search did.
 - `INPUT_INVALID` — contract failures (unknown profile, malformed exact
   data).
 
+For every valid profile, both caller paths are bound by exact SHA-256 and byte
+count before computation and rechecked afterward. A detected replacement is
+nonterminal. Every outcome after successful input binding carries those
+bindings, so a persisted result cannot silently float to different input bytes. Production callers must supply
+content-addressed immutable paths; the core does not add a temporary-file write
+for every pair.
+
 The braided and fusion profiles are decided independently; a braided
 `DISTINCT` does not assert fusion-level distinctness, and vice versa.
 
@@ -205,15 +217,20 @@ The braided and fusion profiles are decided independently; a braided
   without complete R data, mismatched label bases, unknown profiles, and
   tampered cofactors all land on the correct nonterminal or rejection
   path.
-- **Round trip:** driver-emitted JSON artifacts replay in a fresh process
-  (both Rep(A4) certificates), so the certificate format itself is part of
-  what was tested.
+- **Certificate contract:** same-process engine-free replay rejects mutated
+  cofactors, relabellings, rulesets, and generator encodings. A committed
+  fresh-process replay of persisted driver output remains open and is not
+  claimed by this battery.
 
 ## 7. Boundary
 
-This procedure decides ONE pair. It does not enumerate orbits, count
-classes, present the geometric quotient, provide a canonical form or
-catalogue key, solve pentagon/hexagon systems, or release any rule; the
+This procedure attempts ONE pair and emits only proof-carrying terminal
+outcomes; a proper ideal whose exact witness is not found remains
+`INDETERMINATE`. It does not enumerate orbits, count classes, present the
+geometric quotient, provide a canonical form or catalogue key, solve
+pentagon/hexagon systems, or release any rule. Its negative replay is
+Gröbner-engine-independent but still shares the proposition compiler with the
+proposer; a distinct compiler remains a release requirement. The
 released candidate-equivalence adapter continues to fail closed on matrix
 pairs until the rule-evolution human gate. Those obligations remain owned
 by D3.3/D3.4/D3.6 and ADR 0016 D6 as before.

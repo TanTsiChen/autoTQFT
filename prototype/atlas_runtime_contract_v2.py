@@ -27,7 +27,7 @@ SCHEMA = CR1.CR1_RUNTIME_SCHEMA
 CONTRACT_VERSION = "autotqft-atlas-runtime@cr1-exact-byte-candidate-1"
 AUTHORITY = CR1.CR1_RUNTIME_AUTHORITY
 REGISTRY_SEMANTIC_SHA256 = (
-    "1eeb277286dded04b3e82541183ed1b8605b413c6d224ba591d274a0978365fc")
+    "00f2526c870c0723b973b1c3723003289f00a88fd6347d6dbe0b1f8e39bc1c28")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)

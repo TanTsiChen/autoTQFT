@@ -210,6 +210,33 @@ def main():
             ADMISSION.mint_assured_admission(subject, execution=execution))
         relation_assurance, relation_receipt = (
             ADMISSION.mint_assured_admission(relation, execution=execution))
+
+        # A schema-valid but deterministically false receipt must be rejected
+        # before its assurance triggers another scientific E3 replay.
+        changed_relation_receipt = _remint(
+            relation_receipt, "receipt_id",
+            lambda body: body.__setitem__(
+                "support_dependencies",
+                [_reference(relation["canonical_identity"])]))
+        original_assurance_validator = ADMISSION._validate_assurance_bundle
+        changed_receipt_replays = {"count": 0}
+
+        def forbidden_changed_receipt_replay(*_args, **_kwargs):
+            changed_receipt_replays["count"] += 1
+            raise RuntimeError("changed receipt reached assurance replay")
+
+        ADMISSION._validate_assurance_bundle = (
+            forbidden_changed_receipt_replay)
+        try:
+            rejects(
+                lambda: ADMISSION.validate_admission_receipt(
+                    changed_relation_receipt, execution=execution),
+                "changed deterministic receipt reached assurance replay")
+        finally:
+            ADMISSION._validate_assurance_bundle = (
+                original_assurance_validator)
+        assert changed_receipt_replays["count"] == 0
+
         ADMISSION.validate_assurance_bundle(
             subject_assurance, subject, execution=execution)
         ADMISSION.validate_admission_receipt(

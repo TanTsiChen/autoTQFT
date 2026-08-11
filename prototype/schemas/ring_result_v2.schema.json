@@ -45,7 +45,10 @@
    "required": ["replayed", "checks"],
    "additionalProperties": false,
    "properties": {
-    "replayed": {"const": true},
+    "replayed": {
+     "const": true,
+     "description": "producer-declared replay state in the v2 envelope; consumers must independently replay certificate content before granting NOCAT authority"
+    },
     "checks": {
      "type": "object",
      "required": [
@@ -961,7 +964,7 @@
   },
   "source": {
    "type": "object",
-   "description": "intake source stamp, passed through opaquely"
+   "description": "producer-declared intake stamp retained in the result artifact; it has no category identity, external-mapping, coverage, or native-KB provenance authority"
   },
   "env": {
    "type": "object",
@@ -1009,7 +1012,7 @@
     "COUNTEREXAMPLE",
     "UNRESOLVED"
    ],
-   "description": "EMPTY is proof-admitted global NOCAT only; COUNTEREXAMPLE is one exact-verified fusion category refuting a NOCAT proposition; engine empty candidates are UNRESOLVED"
+   "description": "EMPTY is a producer-declared global NOCAT envelope requiring an independent content replay before any theorem admission; COUNTEREXAMPLE is one exact-verified fusion category refuting a NOCAT proposition; engine empty candidates are UNRESOLVED"
   },
   "pentagon": {
    "type": "object",

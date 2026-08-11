@@ -877,8 +877,10 @@ try
     @assert isempty(intersect(Set(admitted.proof["strata"]["m1"]),
                               Set(r["pivot"] for r in admitted.proof["strata"]["strata"])))
 
-    # Spine admission rejects the historical engine-only entry and accepts exactly the compacted
-    # C4 grade under the released ruleset.
+    # Spine admission rejects both the historical engine-only entry and the
+    # compact producer grade.  Even when the producer internally replayed its
+    # proof, the KB/spine consumer has not reconstructed and independently
+    # replayed the referenced certificate content.
     rejected = false
     try
         Spine.mint_ring("R4_010", [(:nocat, 0, entry)])
@@ -899,7 +901,13 @@ try
         "strata_witnesses" => [pub(r["witness"]) for r in st["strata"]])
     admitted_entry["window"]["ruleset"] = "autotqft-rules@0.2"
     admitted_entry["window"]["reach"]["completeness"] = "witnessed"
-    @assert Spine.mint_ring("R4_010", [(:nocat, 0, admitted_entry)]) == 1
+    compact_rejected = false
+    try
+        Spine.mint_ring("R4_010", [(:nocat, 0, admitted_entry)])
+    catch err
+        compact_rejected = occursin("UNDER_REVIEW", sprint(showerror, err))
+    end
+    @assert compact_rejected
 
     # The localized route must independently replay the trace and reconstructed reduced ideal.
     ENV["AUTOTQFT_PENTAGON_PRESOLVE"] = "1"

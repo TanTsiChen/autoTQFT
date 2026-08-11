@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scalar-a1-release-independent-layer66-replay@v1-candidate",
+  "title": "Scalar/A1 independent 66-profile terminal-archive replay",
+  "description": "Exact proposal-only evidence for independent replay of the fixed 62-profile predecessor plus four candidate category-membership profiles. The replay reconstructs exact SP2 identities and R-to-F parent projections but does not rerun category algebra, establish global uniqueness, or grant authority.",
+  "type": "object",
+  "required": ["schema", "canonicalizer", "digest_algorithm", "receipt_id", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "scalar-a1-release-independent-layer66-replay@v1-candidate"},
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^scalar-a1-release-independent-layer66-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "dependencyOccurrence": {
+      "type": "object",
+      "required": ["dependent_artifact_id", "occurrence", "role", "dependency_artifact_id"],
+      "additionalProperties": false,
+      "properties": {
+        "dependent_artifact_id": {"type": "string", "minLength": 1},
+        "occurrence": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.:-]*$"},
+        "role": {"type": "string", "minLength": 1},
+        "dependency_artifact_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "activation", "authority", "terminal_manifest", "terminal_root",
+        "terminal_profile_registry", "layer66_profile_registry_id",
+        "terminal_profile_count", "layer_profile_count",
+        "excluded_terminal_profile_count", "physical_artifact_count",
+        "physical_occurrence_count", "layer_artifact_count",
+        "layer_occurrence_count", "layer_profiles", "excluded_terminal_profiles",
+        "layer_artifact_ids", "layer_dependency_occurrences",
+        "all_terminal_bytes_hash_checked", "generic_terminal_graph_validated",
+        "fixed62_replay_consumed", "membership4_identity_validation_replayed",
+        "membership4_typed_occurrence_extraction_replayed",
+        "membership_runtime_source_bindings_replayed",
+        "membership_assurance_joins_replayed",
+        "membership_receipt_joins_replayed",
+        "membership_manifest_joins_replayed",
+        "candidate_admission_receipts_consumed",
+        "candidate_category_identity_membership_replayed",
+        "sp2_identity_reconstruction_replayed",
+        "r_to_f_identity_projection_replayed",
+        "independent_layer66_implementation",
+        "independent_layer66_execution_observed", "category_algebra_recomputed",
+        "independent_c7_assurance_established",
+        "solution_family_exhaustion_computed", "global_quotient_computed",
+        "category_uniqueness_established",
+        "released_category_identity_membership_established",
+        "current_canon_membership_established",
+        "complete_terminal_profile_replay", "independent_full_release_closure",
+        "complete_authority_acceptance_closure",
+        "complete_execution_influence_closure", "exact_source_byte_closure",
+        "complete_artifact_occurrence_release_closure",
+        "portable_package_complete", "out_of_package_trust_selected",
+        "fresh_release_replay_complete", "scientific_authority",
+        "category_identity_authority", "equivalence_authority",
+        "admission_authority", "current_view_authority", "released_authority",
+        "release_authority", "writer_authority", "product_authority",
+        "external_union_authority", "genesis_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "activation": {"const": "local-independent-layer-replay-candidate"},
+        "authority": {"const": "independent_66_profile_subset_replay_no_scientific_or_release_authority"},
+        "terminal_manifest": {
+          "allOf": [
+            {"$ref": "#/$defs/artifactReference"},
+            {"const": {
+              "schema": "scientific-artifact-reference@v1",
+              "artifact_id": "closed-artifact-closure-manifest-sha256-f9952be06b2c7437952c385f0cbab04e9fb0107f92fc2e8d798c5a30489b57e0",
+              "artifact_schema": "closed-artifact-closure-manifest@v1-candidate",
+              "media_type": "application/json",
+              "byte_count": 2472089,
+              "sha256": "4a11953479f73cacd2873e810d25036a7499bcaa44d7abf573905274c7ebc3e1"
+            }}
+          ]
+        },
+        "terminal_root": {
+          "allOf": [
+            {"$ref": "#/$defs/artifactReference"},
+            {"const": {
+              "schema": "scientific-artifact-reference@v1",
+              "artifact_id": "ROQ2-sha256-596b31543d02eca2d26fe4e292c6a047231865ea7a91e313c1eeea1d593d7fc4",
+              "artifact_schema": "scientific-category-release-partition-origin-support-qualification@v1-candidate",
+              "media_type": "application/json",
+              "byte_count": 8370,
+              "sha256": "f63d1bdd3b68a72ce0c2a9c37d8d67efacd0d9db535f9ad01e537f1b79ca2746"
+            }}
+          ]
+        },
+        "terminal_profile_registry": {
+          "allOf": [
+            {"$ref": "#/$defs/artifactReference"},
+            {"const": {
+              "schema": "scientific-artifact-reference@v1",
+              "artifact_id": "closed-artifact-profile-registry-sha256-128fa9e2ad3cbfdb445da27b72a1d46a71806b15cbb7d07ac5926796fceb718f",
+              "artifact_schema": "closed-artifact-profile-registry@v1-candidate",
+              "media_type": "application/json",
+              "byte_count": 74921,
+              "sha256": "003b1008ad8e5e3748da1119c1c0b9e0c274967af455c26aa5e4ed5556cdbfe9"
+            }}
+          ]
+        },
+        "layer66_profile_registry_id": {"const": "closed-artifact-profile-registry-sha256-372edc98223307f391f696d6973956d98bd4b3a4ba3eb2141db34664b27db823"},
+        "terminal_profile_count": {"const": 85},
+        "layer_profile_count": {"const": 66},
+        "excluded_terminal_profile_count": {"const": 19},
+        "physical_artifact_count": {"const": 1015},
+        "physical_occurrence_count": {"const": 6639},
+        "layer_artifact_count": {"const": 973},
+        "layer_occurrence_count": {"const": 2552},
+        "layer_profiles": {
+          "type": "array", "minItems": 66, "maxItems": 66,
+          "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+        },
+        "excluded_terminal_profiles": {
+          "type": "array", "minItems": 19, "maxItems": 19,
+          "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+        },
+        "layer_artifact_ids": {
+          "type": "array", "minItems": 973, "maxItems": 973,
+          "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+        },
+        "layer_dependency_occurrences": {
+          "type": "array", "minItems": 2552, "maxItems": 2552,
+          "uniqueItems": true, "items": {"$ref": "#/$defs/dependencyOccurrence"}
+        },
+        "all_terminal_bytes_hash_checked": {"const": true},
+        "generic_terminal_graph_validated": {"const": true},
+        "fixed62_replay_consumed": {"const": true},
+        "membership4_identity_validation_replayed": {"const": true},
+        "membership4_typed_occurrence_extraction_replayed": {"const": true},
+        "membership_runtime_source_bindings_replayed": {"const": true},
+        "membership_assurance_joins_replayed": {"const": true},
+        "membership_receipt_joins_replayed": {"const": true},
+        "membership_manifest_joins_replayed": {"const": true},
+        "candidate_admission_receipts_consumed": {"const": true},
+        "candidate_category_identity_membership_replayed": {"const": true},
+        "sp2_identity_reconstruction_replayed": {"const": true},
+        "r_to_f_identity_projection_replayed": {"const": true},
+        "independent_layer66_implementation": {"const": true},
+        "independent_layer66_execution_observed": {"const": true},
+        "category_algebra_recomputed": {"const": false},
+        "independent_c7_assurance_established": {"const": false},
+        "solution_family_exhaustion_computed": {"const": false},
+        "global_quotient_computed": {"const": false},
+        "category_uniqueness_established": {"const": false},
+        "released_category_identity_membership_established": {"const": false},
+        "current_canon_membership_established": {"const": false},
+        "complete_terminal_profile_replay": {"const": false},
+        "independent_full_release_closure": {"const": false},
+        "complete_authority_acceptance_closure": {"const": false},
+        "complete_execution_influence_closure": {"const": false},
+        "exact_source_byte_closure": {"const": false},
+        "complete_artifact_occurrence_release_closure": {"const": false},
+        "portable_package_complete": {"const": false},
+        "out_of_package_trust_selected": {"const": false},
+        "fresh_release_replay_complete": {"const": false},
+        "scientific_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "released_authority": {"const": false},
+        "release_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "external_union_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  }
+}

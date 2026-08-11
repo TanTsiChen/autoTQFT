@@ -8,10 +8,66 @@ may rely on the other to make an off-contract object safe.  Run: python3 db_sche
 """
 import json
 import os
+import subprocess
+import sys
 
 import jsonschema
 
 import db_schema as DBS
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+
+
+def _julia_routing_export(relative_script):
+    """Read one Julia implementation's live contract through JSON output."""
+    julia = os.environ.get("JULIA_BIN", "").strip()
+    project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise RuntimeError(
+            "cross-language routing test requires JULIA_BIN and "
+            "JULIA_VERIFY_PROJECT from .autotqft/env.local")
+    run = subprocess.run(
+        [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + project,
+            os.path.join(REPO, *relative_script.split("/")),
+            "--export-routing-contract-json",
+        ],
+        cwd=REPO,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(run.stdout)
+
+
+def cross_language_routing_gate():
+    """Require exact ID/set equality across Python and both Julia paths."""
+    expected = {
+        "schema": "braided-terminal-routing-contract-export@v1",
+        "contract_id": "ring-result-v2-braided-terminal-routing@v1",
+        "current_braided_terminal_verdicts": [
+            "MTC_pseudounitary",
+            "degenerate_braided_nonunitary",
+            "nondegenerate_braided_nonunitary",
+            "premodular",
+            "symmetric",
+            "symmetric_nonunitary",
+        ],
+    }
+    python_contract = DBS.braided_terminal_routing_contract()
+    assert python_contract == expected
+    for relative in (
+            "prototype/jl/src/RingRunnerV2Contract.jl",
+            "prototype/jl/braided_result_replay.jl"):
+        assert _julia_routing_export(relative) == python_contract
+    print(
+        "db_schema_cross_language_routing_test: PASS exact version/set "
+        "equality across Python, Julia producer, and Julia replay")
 
 
 def _spec():
@@ -728,6 +784,18 @@ def _ring_result_braided_complete():
             "total": 1, "classified": 1, "rejected": 0, "unresolved": 0,
         },
     }
+    return out
+
+
+def _ring_result_full_data():
+    """A supplied exact N/F/R presentation with one positive classifier row."""
+    out = _ring_result_solved()
+    out["pentagon"] = {"status": "FULL_DATA", "seconds": 0.0}
+    out["f_classes"] = []
+    out.pop("r4")
+    out.pop("f_completeness")
+    out["braidings"] = [json.loads(json.dumps(
+        _ring_result_braided_complete()["braidings"][0]))]
     return out
 
 
@@ -1475,6 +1543,77 @@ def main():
         mut(r)
         _rejects(r, DBS.validate_ring_result, why)
 
+    # Positive and materialized pair rows have the same fail-closed v2 contract
+    # in ordinary SOLVED/F_PRESENT lanes as they do under the stronger global
+    # braided-completeness request.
+    ordinary_positive = _ring_result_solved()
+    ordinary_positive["braidings"] = [json.loads(json.dumps(
+        _ring_result_braided_complete()["braidings"][0]))]
+    DBS.validate_ring_result(ordinary_positive)
+    supplied_f_positive = json.loads(json.dumps(ordinary_positive))
+    supplied_f_positive["pentagon"] = {
+        "status": "F_PRESENT", "n_certified": 1, "seconds": 0.0,
+    }
+    supplied_f_positive.pop("r4")
+    supplied_f_positive.pop("f_completeness")
+    DBS.validate_ring_result(supplied_f_positive)
+    ordinary_future = _ring_result_solved()
+    ordinary_future["braidings"] = [{
+        "f_k": 1,
+        "k": 1,
+        "spec": "future_R1.json",
+        "verdict": "future_scientific_tag",
+        "detail": "not admitted by ring_result@v2",
+        "seconds": 0.1,
+    }]
+    # An ordinary OK may retain this nonterminal R attempt because its proved F
+    # parent remains valid; the row has no category-admission authority.
+    DBS.validate_ring_result(ordinary_future)
+    unconditional_braided_negatives = [
+        (lambda d: d["braidings"][0].pop("pseudo_unitary"),
+         "ordinary positive row bypasses current profile validation"),
+        (lambda d: d["braidings"][0].pop("detail"),
+         "ordinary positive row lacks its exact classifier detail"),
+        (lambda d: d["braidings"][0].__setitem__("k", True),
+         "ordinary materialized pair uses a Boolean child index"),
+        (lambda d: d["braidings"][0].__setitem__("f_k", 2),
+         "ordinary pair is detached from its proved F parent"),
+        (lambda d: d["braidings"][0].__setitem__(
+            "spec", "../outside.json"),
+         "ordinary materialized pair escapes its artifact directory"),
+        (lambda d: d["braidings"].append(json.loads(json.dumps(
+            d["braidings"][0]))),
+         "ordinary materialized pairs repeat one F/R coordinate"),
+    ]
+    for mut, why in unconditional_braided_negatives:
+        r = json.loads(json.dumps(ordinary_positive))
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+
+    full_positive = _ring_result_full_data()
+    DBS.validate_ring_result(full_positive)
+    full_data_negatives = [
+        (lambda d: d.__setitem__("braidings", []),
+         "FULL_DATA/OK has no terminal classifier row"),
+        (lambda d: d["braidings"].append(dict(
+            d["braidings"][0], k=2, spec="verified_second.json")),
+         "FULL_DATA/OK has more than one positive classifier row"),
+        (lambda d: d["braidings"][0].pop("muger_center_kind"),
+         "FULL_DATA positive row bypasses current profile validation"),
+    ]
+    for mut, why in full_data_negatives:
+        r = _ring_result_full_data()
+        mut(r)
+        _rejects(r, DBS.validate_ring_result, why)
+    for tag in (
+            "DISPROVED", "INPUT_INCOMPLETE", "INPUT_INVALID", "GATE_FAILED",
+            "UNRESOLVED", "UNSUPPORTED", "ERROR", "future_scientific_tag"):
+        r = _ring_result_full_data()
+        r["braidings"][0]["verdict"] = tag
+        _rejects(
+            r, DBS.validate_ring_result,
+            "FULL_DATA/OK admits nonpositive classifier tag %s" % tag)
+
     requested_without_braided = _ring_result_solved(quotient_complete=True)
     requested_without_braided["env"] = {
         "global_braided_completeness_requested": True,
@@ -1552,12 +1691,6 @@ def main():
     for mut, why in solved_negatives:
         r = _ring_result_solved(); mut(r); _rejects(r, DBS.validate_ring_result, why)
 
-    full = _ring_result_solved()
-    full["pentagon"] = {"status": "FULL_DATA", "seconds": 0.0}
-    full["f_classes"] = []
-    full["braidings"] = [{"f_k": 1, "verdict": "INPUT_INCOMPLETE"}]
-    _rejects(full, DBS.validate_ring_result, "FULL_DATA INPUT_INCOMPLETE collapsed to OK")
-
     n = (len(spec_negatives) + len(spec_v2_negatives) + 1 +
          len(duplicate_spec_documents) +
          len(spec_v3_scalar_negatives) + 1 +
@@ -1568,6 +1701,8 @@ def main():
          len(hex_negatives) + len(empty_hex_negatives) +
          len(trace_hex_negatives) +
          len(braided_negatives) +
+         len(unconditional_braided_negatives) +
+         len(full_data_negatives) + 8 +
          len(child_atlas_negatives) + 7)
     print("db_schema_test: all contract assertions pass "
           "(legacy v1/v2 plus exact-root v3 positives valid, "
@@ -1575,4 +1710,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--cross-language-routing"]:
+        cross_language_routing_gate()
+    elif sys.argv[1:]:
+        raise SystemExit(
+            "usage: db_schema_test.py [--cross-language-routing]")
+    else:
+        main()

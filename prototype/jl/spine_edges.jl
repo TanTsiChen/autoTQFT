@@ -18,7 +18,8 @@
 #   known uniform 4-fold residual; FR_2_1_0_1 trivial.
 #
 # Usage: julia --project=<env> spine_edges.jl [ring ...]      (default: every ring with spines)
-# Env: KB_DIR, RESULTS_JSONL (edge/residual rows; kb_spine.py ingest_edges applies them).
+# Env: KB_DIR, RESULTS_JSONL. Rows are legacy migration evidence only;
+# kb_spine.py public edge mutation is compatibility-only and refuses writes.
 include(joinpath(@__DIR__, "src", "Spine.jl"))
 import .Spine
 import .Spine: Solve, GaugeClasses

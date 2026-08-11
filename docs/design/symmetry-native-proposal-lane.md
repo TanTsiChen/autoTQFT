@@ -598,10 +598,14 @@ L0, or by two closure operations is one category spine with multiple
 construction edges. Neither modular data nor a family label is an identity
 certificate.
 
-At least one typed exact origin is required for admission, but merging does not
-discard other independently replayed discovery paths. Additional family
-members and a matching L0 path remain content-bound construction or coverage
-edges attached to the one category spine.
+Every solver or constructor return requires complete typed operational
+provenance so that its proposal can be replayed and accounted for. A scientific
+construction origin is a different proposition: it is an optional
+post-identity edge and is not required for category membership or category
+existence. When one or more such origins are established, merging retains all
+independently replayed discovery paths. Additional family members and a
+matching L0 path remain content-bound construction or coverage edges attached
+to the one category spine.
 
 The category merge does not erase TQFT-presentation data. A WZW/Chern--Simons
 construction also carries chiral-central-charge lift, global form, discrete

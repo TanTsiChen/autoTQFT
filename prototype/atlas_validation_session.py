@@ -12,6 +12,7 @@ fresh-replay and differential oracles.
 """
 
 import copy
+import os
 
 import atlas_record_engine as RECORD_ENGINE
 import atlas_successor_admission_v3 as ADMISSION
@@ -23,7 +24,7 @@ class ValidationSession:
     """Reuse one exact proof DAG inside one non-authoritative transaction."""
 
     __slots__ = (
-        "_execution", "_transaction", "_state_by_manifest",
+        "_execution", "_transaction", "_issuing_pid", "_state_by_manifest",
         "_assembly_by_state_manifest")
 
     def __init__(self, *, execution):
@@ -33,6 +34,7 @@ class ValidationSession:
         execution.validate_tools()
         self._execution = execution
         self._transaction = ADMISSION._ReplayTransaction()
+        self._issuing_pid = os.getpid()
         # Freeze the complete operational execution binding at construction,
         # before a caller can mutate a supplied package-root mapping.
         ADMISSION._bind_execution(self._transaction, execution)
@@ -51,12 +53,19 @@ class ValidationSession:
     def __deepcopy__(self, _memo):
         raise TypeError("validation sessions cannot be copied")
 
+    def _require_issuing_process(self):
+        if self._issuing_pid != os.getpid():
+            raise ValueError(
+                "validation session belongs to another process")
+
     def _validated_manifest(self, document):
+        self._require_issuing_process()
         return ADMISSION._validate_admission_manifest(
             document, self._execution, self._transaction)
 
     def mint_admission_manifest(self, receipts):
         """Mint and validate one candidate v3 manifest in this session."""
+        self._require_issuing_process()
         document = ADMISSION._mint_admission_manifest(
             receipts, self._execution, self._transaction)
         self._validated_manifest(document)
@@ -64,11 +73,13 @@ class ValidationSession:
 
     def validate_admission_manifest(self, document):
         """Validate a manifest without granting released admission."""
+        self._require_issuing_process()
         self._validated_manifest(document)
         return document
 
     def mint_claim_admission(self, claim, dependency_manifest):
         """Mint one claim assurance/receipt under this exact transaction."""
+        self._require_issuing_process()
         return ADMISSION._mint_assured_admission(
             claim, dependency_manifest, self._execution,
             self._transaction)
@@ -89,12 +100,14 @@ class ValidationSession:
 
     def mint_state_fold(self, admission_manifest):
         """Mint one deterministic baseline state after exact admission."""
+        self._require_issuing_process()
         manifest = self._validated_manifest(admission_manifest)
         return copy.deepcopy(self._expected_state(manifest))
 
     def validate_state_fold(
             self, document, admission_manifest, *, require_released=False):
         """Validate state without rerunning category algebra."""
+        self._require_issuing_process()
         manifest_identity = ADMISSION._manifest_identity(admission_manifest)
         prevalidated = STATE._prevalidate_state_fold_binding(
             document, manifest_identity,
@@ -128,6 +141,7 @@ class ValidationSession:
 
     def mint_assembly(self, state_fold, admission_manifest):
         """Mint one deterministic assembly from a session-validated state."""
+        self._require_issuing_process()
         manifest_identity = ADMISSION._manifest_identity(admission_manifest)
         prevalidated_state = STATE._prevalidate_state_fold_binding(
             state_fold, manifest_identity)
@@ -144,6 +158,7 @@ class ValidationSession:
             self, document, state_fold, admission_manifest, *,
             require_released=False):
         """Validate assembly without category-solver or verifier callbacks."""
+        self._require_issuing_process()
         state_identity = STATE.state_identity(state_fold)
         manifest_identity = ADMISSION._manifest_identity(admission_manifest)
         prevalidated_state = STATE._prevalidate_state_fold_binding(

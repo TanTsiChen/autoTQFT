@@ -125,10 +125,19 @@ def main():
         assert body["execution_policy"]["product_writer"] == "forbidden"
         assert body["execution_policy"]["resource_stop_semantics"] == (
             "OPERATIONAL_NONTERMINAL_OBLIGATION_REMAINS_OPEN")
-        assert body["theory_boundary_registry"]["entry_count"] == 59
+        assert body["theory_boundary_registry"]["entry_count"] == 61
         assert body["theory_boundary_registry"][
-            "nonretired_entry_count"] == 52
-        assert len(body["theory_boundary_disposition"]["entries"]) == 52
+            "nonretired_entry_count"] == 54
+        boundary_entries = body["theory_boundary_disposition"]["entries"]
+        assert len(boundary_entries) == 54
+        open_gaps = {
+            row["id"] for row in boundary_entries
+            if row["registry_status"] == "open_gap"
+        }
+        assert "nocat_content_replay_and_remint_boundary" in open_gaps
+        assert (
+            "legacy_kb_positive_authority_and_spine_routing_boundary" in
+            open_gaps)
         assert body["theory_boundary_disposition"]["semantics"] == (
             "accounting_only_does_not_close_or_waive_registry_gaps")
         assert "ready" not in body["theory_boundary_disposition"]
@@ -292,7 +301,7 @@ def main():
 
     print(
         "discovery_campaign_test: candidate/snapshot/ruleset/registry "
-        "bindings, 52-entry claim disposition, matrix-local split, two-phase "
+        "bindings, 54-entry claim disposition, matrix-local split, two-phase "
         "source firewall, 73-control ambient-mode scrub, nonsemantic "
         "resources, and no-ingest/no-writer authority pass")
 

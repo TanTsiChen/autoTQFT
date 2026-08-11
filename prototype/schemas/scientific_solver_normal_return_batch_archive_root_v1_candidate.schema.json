@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-solver-normal-return-batch-archive-root@v1-candidate",
+  "title": "Proposal-only durable-before-selection normal-return batch root",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "root_id", "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-solver-normal-return-batch-archive-root@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "root_id": {
+      "type": "string",
+      "pattern": "^normal-return-batch-archive-root-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+    },
+    "identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"$ref": "#/$defs/identity"},
+        "artifact_schema": {"$ref": "#/$defs/profile"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "referenceArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactReference"}
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activation", "authority", "request_reference",
+        "v1_proposal_bundle_reference", "v2_proposal_bundle_reference",
+        "producer_return_reference",
+        "normal_return_replay_receipt_reference",
+        "bridge_envelope_reference", "solver_route_profile",
+        "invocation_id", "proposal_artifacts", "origin_artifacts",
+        "artifact_index",
+        "authenticated_normal_return_presentation_count",
+        "distinct_proposal_count", "byte_duplicate_materialization_count",
+        "origin_count", "artifact_count", "artifact_index_sha256",
+        "proposal_owner_accounting_sha256",
+        "complete_bridge_artifact_inventory_bound",
+        "complete_replayed_normal_return_projection_bound",
+        "durable_archive_publication_required_before_selection",
+        "producer_or_solver_reinvoked", "category_verifier_replayed",
+        "producer_normal_return_causally_established",
+        "durable_archive_established_by_this_document",
+        "archive_persistence_authority", "archive_observation_authority",
+        "causal_invocation_provenance_authority",
+        "arbitrary_interruption_losslessness_authority",
+        "raw_candidate_disposition_authority", "coverage_authority",
+        "c8_set_claim_authority", "search_exhaustion_authority",
+        "family_exhaustion_authority",
+        "constructor_semantics_authentication_authority",
+        "equivalence_authority", "scientific_verdict",
+        "scientific_authority", "verdict_authority",
+        "object_validity_authority", "identity_authority",
+        "category_identity_authority", "admission_authority",
+        "release_authority", "current_view_authority", "writer_authority",
+        "product_authority", "genesis_authority"
+      ],
+      "properties": {
+        "activation": {"const": "proposal-only"},
+        "authority": {
+          "const": "proposal_only_exact_replayed_normal_return_bridge_archive_root_no_causal_provenance_no_scientific_verdict_no_identity_no_admission_no_release_no_writer_no_product"
+        },
+        "request_reference": {"$ref": "#/$defs/artifactReference"},
+        "v1_proposal_bundle_reference": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "v2_proposal_bundle_reference": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "producer_return_reference": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "normal_return_replay_receipt_reference": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "bridge_envelope_reference": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "solver_route_profile": {"$ref": "#/$defs/profile"},
+        "invocation_id": {
+          "type": "string",
+          "pattern": "^solver-invocation-sha256-[0-9a-f]{64}$"
+        },
+        "proposal_artifacts": {"$ref": "#/$defs/referenceArray"},
+        "origin_artifacts": {"$ref": "#/$defs/referenceArray"},
+        "artifact_index": {
+          "allOf": [
+            {"$ref": "#/$defs/referenceArray"},
+            {"minItems": 1}
+          ]
+        },
+        "authenticated_normal_return_presentation_count": {
+          "type": "integer", "minimum": 0
+        },
+        "distinct_proposal_count": {"type": "integer", "minimum": 0},
+        "byte_duplicate_materialization_count": {
+          "type": "integer", "minimum": 0
+        },
+        "origin_count": {"type": "integer", "minimum": 0},
+        "artifact_count": {"type": "integer", "minimum": 1},
+        "artifact_index_sha256": {"$ref": "#/$defs/digest"},
+        "proposal_owner_accounting_sha256": {"$ref": "#/$defs/digest"},
+        "complete_bridge_artifact_inventory_bound": {"const": true},
+        "complete_replayed_normal_return_projection_bound": {"const": true},
+        "durable_archive_publication_required_before_selection": {
+          "const": true
+        },
+        "producer_or_solver_reinvoked": {"const": false},
+        "category_verifier_replayed": {"const": false},
+        "producer_normal_return_causally_established": {"const": false},
+        "durable_archive_established_by_this_document": {"const": false},
+        "archive_persistence_authority": {"const": false},
+        "archive_observation_authority": {"const": false},
+        "causal_invocation_provenance_authority": {"const": false},
+        "arbitrary_interruption_losslessness_authority": {"const": false},
+        "raw_candidate_disposition_authority": {"const": false},
+        "coverage_authority": {"const": false},
+        "c8_set_claim_authority": {"const": false},
+        "search_exhaustion_authority": {"const": false},
+        "family_exhaustion_authority": {"const": false},
+        "constructor_semantics_authentication_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "scientific_verdict": {"const": "NONE"},
+        "scientific_authority": {"const": false},
+        "verdict_authority": {"const": false},
+        "object_validity_authority": {"const": false},
+        "identity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  }
+}

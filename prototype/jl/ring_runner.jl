@@ -10,7 +10,8 @@
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 include(joinpath(@__DIR__, "src", "SolverVerifierContract.jl"))
-using .Solve, .GaugeClasses, .SolverVerifierContract
+include(joinpath(@__DIR__, "src", "RingRunnerV2Contract.jl"))
+using .Solve, .GaugeClasses, .SolverVerifierContract, .RingRunnerV2Contract
 import JSON
 
 const PROFILE_DATA_FIELDS = (
@@ -22,14 +23,6 @@ const PROFILE_DATA_FIELDS = (
     "muger_center_kind", "muger_center_simple_labels",
     "global_dimension", "fp_global_dimension", "lower_rung")
 
-const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
-    "MTC_pseudounitary",
-    "premodular",
-    "symmetric",
-    "nondegenerate_braided_nonunitary",
-    "degenerate_braided_nonunitary",
-    "symmetric_nonunitary",
-])
 const OUTPUT_AUTHORITY =
     "fusion_and_braided_parents_only_no_refinement_children"
 const NOCAT_FIND_REQUEST_FILE = "find_one_request.json"
@@ -181,11 +174,9 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
             "seconds" => round(tv, digits = 2))
         merge!(row, profile_data(data))
         push!(res["braidings"], row)
-        if v[1] == :DISPROVED
-            return emit("GATE_FAILED")
-        elseif v[1] in (:INPUT_INCOMPLETE, :UNRESOLVED, :UNSUPPORTED, :ERROR)
-            return emit("UNRESOLVED")                      # fail closed: incomplete is never OK
-        end
+        full_data_status = full_data_pipeline_status(v[1])
+        full_data_status == "OK" ||
+            return emit(full_data_status)                   # all unknown/operational tags fail closed
         supplied_coverage_setting =
             get(ENV, "AUTOTQFT_GLOBAL_F_COVERAGE", "0")
         supplied_completeness_setting =

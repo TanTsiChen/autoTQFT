@@ -1,5 +1,29 @@
 # CR-1 independent C7 category-identity replay pre-audit — 2026-08-04
 
+> **Historical-byte notice (2026-08-05).** The candidate digests and
+> 6,957.25-second replay below bind the pre-correction source closure only.
+> Exact-input repairs subsequently reminted component-v22, effective-v22 and
+> Runtime-v9 to `2ceefedebadbadfa95aed30424b099af4c8404432fff5b9ff7c086b45028ab9e`,
+> `e5b5ec0458f5d9339c5fab5cf0517caaaf3abd2cdc833773d4da209496f54399`
+> and `20ec142bb2f1309593978cb369d936b29c46b1a22f317d07331c2878df77ca34`.
+> The remint chain reproduced exactly, and its affected scalar/A1 70-profile
+> replay subsequently passed in 7,196.38 seconds with maximum RSS
+> 1,143,291,904 bytes and zero recorded swaps. That current-closure result is
+> recorded in the roadmap and ledger; this report remains the historical
+> pre-correction audit. No assurance, identity, admission, release, writer or
+> product authority transfers from the historical run.
+
+> **Current-byte notice (2026-08-06).** Later admission/session hardening
+> reminted the complete Runtime/component dependency chain without changing
+> the independent-C7 proposition. The affected scalar/A1 70-profile vertical
+> passed under those current bytes in 7,130.36 seconds with maximum RSS
+> 1,143,357,440 bytes and zero swaps; focused independent C7 separately passed
+> in 374.67 seconds with maximum RSS 1,102,184,448 bytes and zero swaps. The
+> accepted release rule requires newly versioned v2 identities that bind their
+> immutable `candidate-evidence-manifest@v1`, which retains the original
+> mixed-version candidate objects. It does not promote any artifact
+> described in this historical pre-audit.
+
 ## Scope and decision
 
 This audit fixes the next release-blocking proposition after candidate
@@ -221,10 +245,10 @@ every speculative proposal pay the assurance cost.
    separate released category-canon/current-view/writer boundary.  C8 remains
    claim-selected and is not introduced into this gate.
 
-## Candidate implementation checkpoint
+## Historical candidate implementation checkpoint (superseded bytes)
 
-The distinct mathematical core and its source-bound candidate control plane
-are now implemented.  The mathematical implementation identity contains the
+In the historical closure, the distinct mathematical core and its source-bound
+candidate control plane were implemented.  Its mathematical implementation identity contains the
 exact 65-file static-import, dynamic-data and Python/Julia environment closure;
 a mechanical set-equality test rejects either omissions or undeclared files.
 The isolated evaluator still imports only the accepted exact-value substrate

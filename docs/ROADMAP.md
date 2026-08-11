@@ -7,6 +7,42 @@ supersedes the earlier capability roadmap (P0–P4 framing; its anchors ADR 0004
 historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the stage map
 (STATUS retains finer phase history).
 
+> **P0 authority correction (2026-08-05; supersedes every later C4-closed or
+> definitive-NOCAT sentence in this file):** the 18 retained `EMPTY` artifacts
+> and historical KB grades are manifest/envelope/hash-bound, but the current
+> callable code does not independently reconstruct and replay the certificate
+> algebra from their witness bytes. `nocat_recert` mutation is disabled and
+> `coverage_audit` admits none of the 18. Their effective validity is
+> `UNDER_REVIEW`, and both the Julia spine minter and generic spine writer reject the historical and compact
+> producer-grade forms rather than trusting field/hash shape. I.f/C4 is therefore reopened for a
+> content-replaying adapter, fresh whole-set replay, and remint. The six exact
+> positive counterexample invalidations are separate and remain valid. No
+> final product/current view may inherit NOCAT authority from the old schema,
+> ruleset label, grade, or validity state.
+
+> **Native positive-mint correction (2026-08-05):** the exact scalar native
+> adapter still performs fresh N/F/R/classifier replay, but public KB minting
+> now ends as `CATEGORY_CONTRACT_NO_INGEST` before any plan, event, or object.
+> Immutable rules@0.2 lacks the six-tag/`pentagon_PROVED` vocabulary, legacy
+> `umtc-v1` cannot truthfully type all scalar parents/children, and `debug`
+> phase is not filtered by every consumer. The transaction machinery described
+> later is retained candidate implementation tested only behind an isolated
+> fault injection. Successor profile-typed envelopes, an append-only ruleset,
+> guarded writer, and atomic completed current view are required before minting.
+
+> **ADR-0039 D5 execution correction (2026-08-08; supersedes later wording
+> that treats arbitrary-interruption retention as one universal production
+> gate):** every production route requires archive-atomic retention and fresh
+> replay of its complete normal-return batch before selection. A no-root
+> interruption is `NONTERMINAL`. A route whose exact rerun cannot mechanically
+> reproduce complete outputs must predeclare a durable-acknowledged prefix or
+> use smaller archive-atomic normal-return batches; deterministic exactly
+> replayable routes may use that prefix as an optional recovery enhancement.
+> Finite-domain coverage and global quotients still require separate C8
+> frontier/cover checkpoints. The policy is accepted; causal attempt/topology,
+> archive-aware CR-1 integration, immutable production roots, and writer
+> activation remain open.
+
 ## 1. Ultimate scope and the three axes
 
 **Ceiling:** any well-defined topological theory of matter, plus its physical realizations. The
@@ -155,7 +191,7 @@ fermionic, non-semisimple, higher dimensions.
 | I.c | solver: partial data → certified completion proposals (propose/verify) | ADR 0006; `Solve.jl` (pentagon + triang.lib fallback, exact general-field hexagon, R4 slice certificates) | ✅ per-solution propose/verify in the mult-free window. Hexagon coefficients use a small-cyclotomic performance route with an exact embedded primitive-field fallback, so the conductor ceiling is not a capability boundary. Remaining walls include deep-real recognition ×36 cats and stdfglm-timeout rings. Presolve-localized positive R4 is replayable, but this does **not** claim the general lower-stratum chart cover, which remains I.f |
 | I.d | autonomous production machinery | `docs/design/ring-pipeline.md`; `docs/design/agent-system.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md` | ✅ #44 closed the scientific campaign machinery: all intake lanes, v2 ingest, inline certificates/witnesses, a snapshot-isolated driver with disable-able operational watchdogs, durable evidence, honest TIMEOUT, and the deterministic agent execution/adjudication kernel. `T-ASYS4` increment 4 closed current-summary wave state, bounded diagnostic routing, wall-bound advisory algorithm proposals, the exact knife twin gate, and local-only machine-attested harvest commits. `T-MAIN-AGENT` then landed `main-agent-action@v1`: a tool-free main agent selects one content-bound eligible action; the kernel rechecks ledger/ruleset/coverage state, exact registered capabilities, campaign snapshot, source firewall, item/manifest accounting and current-summary identity before the original per-kind executor/adjudicator runs. Invalid, stale, unavailable or timed-out control falls back to fresh FIFO without consuming a scientific-task attempt. Session delegation is exactly one level to the pre-registered profile; the action cannot create commands, capabilities, verdicts, writers or rule changes. The historical “46/46” S/T calibration checked only the first S block of each successfully parsed S-bearing ring and did not fail on source parse errors; it remains calibration history and the pinned every-block rerun belongs to #45 |
 | I.e | own both production first quantifiers: category-coordinate L0 global finite-window enumeration plus symmetry-coordinate family-parameter construction; evaluate heuristic AI proposal without assigning it completeness | `docs/design/ring-enumerator.md`; `docs/design/symmetry-native-proposal-lane.md`; `docs/design/agentic-theory-control-and-proposal-experiments.md`; ADR 0007/0008/0019 | 🔄 The first category-coordinate quantifier is released for every multiplicity-free based ring at ranks 1--7. Clean snapshot `703d0b8` generated and freshly replayed 1/2/4/10/16/39/43 rings; three replay paths reproduced the same 115-ring `REPLAYED_FINITE_WINDOW_EXHAUSTION` artifact. The release-only writer has promoted all seven `rings@v2` files, published the exact set manifest last, and migrated every product consumer off historical `rings@v1`; file-universe, digest, release-binding, source-firewall, identity, and consumer-bypass mutations pass. This claims neither categorification nor larger multiplicity, unlisted ranks, or an absolute census; the multiplicity-above-one first quantifier remains separate and no endpoint is permanent. The symmetry lane preserves its proposal-only exact `A1` S0 slice and has a first finite S1 manifest at levels 1--4. Its production-blind constructor materializes complete compact-gauge exact `N/F/R`; an implementation independent of the primary formula code reconstructs every key/value and then passes the general exact pentagon, both-hexagon, rigidity/invertibility, and modular checks for all four members. A governed no-ingest campaign requires the complete manifest exactly once, byte-identical durable resume, one unique real released-L0 leaf for every member (level/rank/position `1/2/1`, `2/3/1`, `3/4/2`, `4/5/3`), and cross-language entry through the ordinary scalar F and joint-F/R spine identity. Clean snapshot `613ebcf` completed the run and an additional fresh validation before the dedicated writer promoted 18 canonical files with `FAMILY_PARAMETER_COVER_REPLAYED`; its artifact-set SHA-256 is `6c9ce5347db6761d276d5dc7671ef4d9e2af6f0a5951f43b6b6da0d441ec9e77`. The L0 match is only a based-ring origin; complete category equivalence is not inferred from it. A level-5 primary control proves level 4 is not a coded cap. The separate clean snapshot `56b25b5` then solved `R2_001` from N-only category input with no symmetry-release read, independently replayed complete coverage and exact quotienting of 2 F and 4 joint F/R orbits, and only after freezing those bytes compared all four freshly verified presentations to A1 level 1. Pair 4 was the unique exact joint F/R identity match. A second solve reproduced scientific projection SHA-256 `7c56d4b6c849ff532cd0635ead11a33debd84a1bb6d81fac442f13e6a9a2ddb7` before writer-only promotion with `FULL_CATEGORY_CROSSPATH_REPLAYED`. This closes one complete-category cross-path, not compatible unitarity, microscopic realization, unlisted levels, other root data, or a category-rank census. A proposal-only SAT route now replaces factorial candidate construction without changing identity semantics. Its direct complete encoding remains an oracle, while a separately reconstructed shared tensor circuit reduces the certificate CNF from sixth-power to `O(B r^4)` clauses and carries independently replayed minimality/minimizer-completeness proofs without a scientific cutoff. ADR 0035 fixes the proposal-v2 scalable evidence profile to logical ASCII LRAT with independent Python/Julia reconstruction and reference replay at assurance level 3. The selected level-30 bundle, complete affected regression gate, and fresh proposal rank-31 integrated Python/Julia identity-context replay have passed. `SYM-CAN-R1` is accepted by ADR 0037 at release-candidate scope. The closed package, typed E3, identity/component candidates, and v12 effective subject/artifact contract now pass focused controls. ADR 0038 accepts the explicit RuntimeContract and disjoint-adapter architecture. Identity v9/v10, RuntimeContract candidate 2, separate based-ring subject/context support, the common dependency/admission graph engine, and content-bound assurance plus dependency-closed candidate admission now pass a complete native Fibonacci E3 vertical and adversarial controls. The common-engine successor N/F/R claim, baseline-state, and assembly candidates are implemented, and the complete frozen legacy MC-4 state/assembly/no-write differential reproduces every canonical digest. Released admission and writer authority remain absent; the RuntimeContract remint, one real A1 N/F/R session vertical, single guarded-writer integration, remaining frozen-byte replay, and a separate immutable rule release remain open. Broader families and closure operations expand only for a released manifest, frozen-union residual, or selected discovery claim; they are not automatic Stage-I blockers. Both lanes remain mandatory and Kac remains validation-only. The later `T-AI-PROPOSE` experiment assigns no completeness to an AI proposer. |
-| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; accepted ADR 0020/0021/0022/0023; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 historical NOCAT re-certification is closed under `autotqft-rules@0.2`: the corrected partition is 18 active targets plus six exact invalidations; one frozen no-ingest snapshot produced 17 independently replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029` under the soft 8 GiB pressure profile, then the same snapshot resumed at 10 GiB, reran only `R7_029`, and produced its replayed `EMPTY`. The 18-plus-six whole-set barrier passed and the single writer upgraded all 18 active KB entries. The resource change altered neither the proposition nor the evidence threshold. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. Zero-dimensional multiplicity is now removed by an exact characteristic-zero trace-form replay rather than an admitted radical-engine count, and the strict joint `(F,R)` quotient emits/replays every class×automorphism membership edge. The exact Laurent-character hexagon route has closed all 18 historical raw-count timeouts in a commit-bound whole-set audit: seven Smith-index systems contain 3,153 raw braidings in total and eleven character-relation systems are empty; every parent and witness rechecked independently. The first positive-strata replacement attempt exposed an emitter regression after exact bounded membership had already been proved: a redundant target lift discarded available provenance. Complete tracked-basis extraction repaired that wall, but the next pressure run caught an overbroad tracked route on `FR_3_1_0_3` at more than 24 GB and worse wall time. The corrected router retains complete tracked and quotient-support exact paths and admits finite-field-proposed support only after fresh `QQ` membership, exact full-width identity reconstruction and independent replay. A same-machine A/B rejected using that compaction on wider inputs because its small memory reduction cost substantial time. The frozen `ddaf40d` no-watchdog campaign then certified all 23 active targets under one proposition; a fresh process replayed all 21 referenced complete-list-bound witnesses, and the whole-set validator confirmed exact target, witness, replay, source and snapshot partitions before the single writer replaced the fixture. Five W1 main-slice targets remain explicitly unresolved, and the fixture expressly records that the three-database external union was not evaluated. Exact pivotal/spherical and balancing/ribbon proposal checkers now reconstruct complete operator blocks, enumerate every raw scalar child through exact Smith data, independently replay the solution count, and pass a multiplicity-free parent-stabilizer quotient mini-trial; the `V4` control proves that quotienting by all ring automorphisms would over-identify children. An exact compatible-unitary metric checker now verifies every positive Gram block and all induced F/R isometries, including a genuine `N^{3,3}_3=2` Rep(A4) witness and non-unit-modulus gauge covariance. The gauge test exposed and corrected the only matrix R convention consistent with accepted `equivalence@v1`: source-basis rows, target-basis columns, and `R'=U_ab R U_ba^-1`. The independent finite-group writer now also constructs the complete braided `Rep(A4)` F/R control from intertwiners and the symmetric flip; both exact matrix hexagons pass under v2, v3, and a non-diagonal joint gauge. The proposal-only scalar parent, child, lineage, quotient, and completeness artifact is now locally closed, including exact parent binding; complete compatible-metric existence, independent mathematical replay, profile release, product wiring, and the nonabelian multiplicity `equivalence@v2` quotient remain product-activation gaps under accepted ADR 0022. ADR 0020, ADR 0021, and the amended ADR 0022 and ADR 0023 designs were accepted prospectively on 2026-07-27; product activation for the latter two remains deferred. Candidate receipt-consuming scalar terminal-pair accounting and exhaustive joint F/R quotient replay now pass rank-one, `Vec(S_3)`, and complete `Vec(Z_2)` controls. The remaining braided-parent release work is the governed N-only whole-set campaign applying those mechanisms with exact-field witness replay, corrected R-spine minting, immutable rules, and product integration. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected. The identity audit additionally found both short `SP-`/`EV-` digests and presentation-order-dependent sparse-N hashing. Existing ADR 0023 staging has cross-language canonical N/full-ID controls and a current-repository 1,953-item migration gate. Isolated successor primitives close the canonical saturated gauge lattice, exact R-to-F parent envelope, and event-v3 subject/evidence replay locally. A nineteen-entry content-bound proposal registry, including scalar child, lineage and refinement-completeness identities, plus a normalized immutable OR/PV/MB/RL/RC/SR layer, and proposal-only all-root mechanism now close exact edge endpoints, lossless category/symmetry origin coexistence, typed exclusive-claim conflicts, and append-only record supersession locally. Registry/profile release, product persistence, a released manifest over the real authoritative roots, real dispositions, independent remint, and production wiring remain open. The v1 KB is unchanged, item-specific remint evidence is absent, and the boundary remains open |
+| I.f | constructive completeness at every middle quantifier + grade self-description | hexagon completeness certificate; R4 stratification; replayable witnesses; ADR 0017/0018; accepted ADR 0020/0021/0022/0023; `docs/design/categorical-refinement-profiles.md`; `kb/registry/profiles.json` | 🔄 C4 computation is retained as candidate evidence, but NOCAT authority is reopened. The frozen campaign produced 18 producer-declared `EMPTY` artifacts and six exact positive invalidations; the 18 compact grades bind envelopes and hashes, not consumer-side certificate-content replay, so they are `UNDER_REVIEW`, cannot mint NOCAT spines, and require a content-replaying adapter, fresh whole-set run, and successor-profile remint. The historical 8 GiB stop and same-snapshot 10 GiB resume remain useful operational evidence, not a scientific threshold or current theorem admission. The deterministic full-ideal child atlas now replays every determinant-localized leaf, cover exhaustion, terminal exact F checks, and explicit Aut(N)-then-Gauge membership edges; a constructed exact ideal supplies the surviving-child regression because the current corpus has no natural survivor. Zero-dimensional multiplicity is now removed by an exact characteristic-zero trace-form replay rather than an admitted radical-engine count, and the strict joint `(F,R)` quotient emits/replays every class×automorphism membership edge. The exact Laurent-character hexagon route has closed all 18 historical raw-count timeouts in a commit-bound whole-set audit: seven Smith-index systems contain 3,153 raw braidings in total and eleven character-relation systems are empty; every parent and witness rechecked independently. The first positive-strata replacement attempt exposed an emitter regression after exact bounded membership had already been proved: a redundant target lift discarded available provenance. Complete tracked-basis extraction repaired that wall, but the next pressure run caught an overbroad tracked route on `FR_3_1_0_3` at more than 24 GB and worse wall time. The corrected router retains complete tracked and quotient-support exact paths and admits finite-field-proposed support only after fresh `QQ` membership, exact full-width identity reconstruction and independent replay. A same-machine A/B rejected using that compaction on wider inputs because its small memory reduction cost substantial time. The frozen `ddaf40d` no-watchdog campaign then certified all 23 active targets under one proposition; a fresh process replayed all 21 referenced complete-list-bound witnesses, and the whole-set validator confirmed exact target, witness, replay, source and snapshot partitions before the single writer replaced the fixture. Five W1 main-slice targets remain explicitly unresolved, and the fixture expressly records that the three-database external union was not evaluated. Exact pivotal/spherical and balancing/ribbon proposal checkers now reconstruct complete operator blocks, enumerate every raw scalar child through exact Smith data, independently replay the solution count, and pass a multiplicity-free parent-stabilizer quotient mini-trial; the `V4` control proves that quotienting by all ring automorphisms would over-identify children. An exact compatible-unitary metric checker now verifies every positive Gram block and all induced F/R isometries, including a genuine `N^{3,3}_3=2` Rep(A4) witness and non-unit-modulus gauge covariance. The gauge test exposed and corrected the only matrix R convention consistent with accepted `equivalence@v1`: source-basis rows, target-basis columns, and `R'=U_ab R U_ba^-1`. The independent finite-group writer now also constructs the complete braided `Rep(A4)` F/R control from intertwiners and the symmetric flip; both exact matrix hexagons pass under v2, v3, and a non-diagonal joint gauge. The proposal-only scalar parent, child, lineage, quotient, and completeness artifact is now locally closed, including exact parent binding; complete compatible-metric existence, independent mathematical replay, profile release, product wiring, and the nonabelian multiplicity `equivalence@v2` quotient remain product-activation gaps under accepted ADR 0022. ADR 0020, ADR 0021, and the amended ADR 0022 and ADR 0023 designs were accepted prospectively on 2026-07-27; product activation for the latter two remains deferred. Candidate receipt-consuming scalar terminal-pair accounting and exhaustive joint F/R quotient replay now pass rank-one, `Vec(S_3)`, and complete `Vec(Z_2)` controls. The remaining braided-parent release work is the governed N-only whole-set campaign applying those mechanisms with exact-field witness replay, corrected R-spine minting, immutable rules, and product integration. The historical joint-spine R character had the wrong relative sign: 199 R-spines are quarantined and must be reminted under `equivalence@v1-joint-fr-gauge@2`; 98 F-spines are unaffected. The identity audit additionally found both short `SP-`/`EV-` digests and presentation-order-dependent sparse-N hashing. Existing ADR 0023 staging has cross-language canonical N/full-ID controls and a current-repository 1,953-item migration gate. Isolated successor primitives close the canonical saturated gauge lattice, exact R-to-F parent envelope, and event-v3 subject/evidence replay locally. A nineteen-entry content-bound proposal registry, including scalar child, lineage and refinement-completeness identities, plus a normalized immutable OR/PV/MB/RL/RC/SR layer, and proposal-only all-root mechanism now close exact edge endpoints, lossless category/symmetry origin coexistence, typed exclusive-claim conflicts, and append-only record supersession locally. Registry/profile release, product persistence, a released manifest over the real authoritative roots, real dispositions, independent remint, and production wiring remain open. The v1 KB is unchanged, item-specific remint evidence is absent, and the boundary remains open |
 | I.g | multiplicity capability (spec@v2, equivalence@v2, finite-window first quantifier) | ADR 0018; `docs/design/multiplicity.md` (D3.1-D3.6); `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` | ⏳ (#49), genesis-blocking. `spec@v2`, exact matrix pentagon/hexagon checking, and an independently constructed braided `Rep(A4)` F/R control with `N^{3,3}_3=2` have landed; scalar embedding, v2/v3 identity, non-diagonal joint F/R gauge covariance, completeness, and equation mutations are tested. A strict-unit matrix fusion-scheme constructor with no configured truncation now rebuilds every F coordinate, pentagon equation, associator-inverse equation and rigidity-bubble localization for fixed proved, host-addressable `N`; all 1,461 retained Rep(A4) generators vanish exactly at the independent parent. A proposal-only common-source artifact embeds all 249 coordinates, all equations, all 19 product-`GL` factors and all 48 path blocks; fresh Julia regeneration and an independent pure-Python reconstruction agree exactly. It explicitly verifies no quotient-theorem hypothesis, lacks the strict-unit-to-full-`G` theorem bridge, and neither solves the scheme nor computes its quotient. An unaddressable input produces a nonterminal capability residual before construction rather than being clipped or mathematically rejected. A proposal-only exact parent-witness replayer proves supplied positive `Aut(N)`-then-`prod GL(N)` orbit memberships; Rep(A4) tests combine its nontrivial ring automorphism with a non-diagonal `GL(2)` change. It does not decide nonmembership. D3.4's theorem semantics are fixed to the exact geometric quotient. The ring-specific Rep(A4) support mini-trial now has a deterministic machine-readable proposal certificate: it pins the classification and invariant theorems, reconstructs all ring hypotheses and both based-ring automorphisms, embeds both selector-free exact-root `spec@v3` parents, replays their canonical indicators, and rejects eleven one-fault mutations. This gives proposal-level exactly-once support for this named ring only; the artifact remains rule-gated and explicitly does not release general `equivalence@v2`, a general product-`GL` quotient, or a matrix solver. Both currently explicit external multiplicity residuals have independent exact N-level determinations: rank-5 `(A2)_4` neutral factor and rank-6 `(G2)_3`, both with max N = 2. This makes 2 a provisional external-reproduction hypothesis only. A lossless pinned census must determine `m_external` for the rank-at-most-6 slice before the first window freezes; afterward the project deliberately expands beyond `m_external`, with no permanent finite multiplicity ceiling. A proposal-only exact candidate-pair orbit decision has landed (`docs/design/equivalence-v2-candidate-pair-decision.md`, `prototype/jl/src/MatrixEquivalence.jl`): for two profile-proved matrix parents it exhausts the unit-fixing based-ring isomorphisms and decides each through the full-gauge determinant-inverted polynomial system — `EQUIVALENT` only via an extracted witness replayed by the landed independent checker, `DISTINCT` only via per-isomorphism unit-ideal cofactor identities replayed engine-free, every miss nonterminal. The Rep(A4) self-pair (nontrivial automorphism plus non-diagonal `GL(2)` gauge) replays `EQUIVALENT` at both profiles and the two Rep(A4)-ring parents replay `DISTINCT` in agreement with the pinned two-class certificate; pointed controls agree with released scalar `equivalence@v1`. It releases no rule and adds no quotient, census, or exactly-once authority. General matrix F/R solving, rule-gated `equivalence@v2` release, the global product-`GL` quotient, child-quotient extension, and multiplicity L0 remain open |
 | I.h | genesis: historical debug archive plus an independently generated product DB | ADR 0003, 0014, 0015, 0016 D7, 0030, 0031; `docs/design/characterization-and-construction-lineage.md` | ⏳ after I.e–I.g, `T-EXT-QUAL`, and #45. Before genesis, `T-KB-CHAR` must split intrinsic R5 claims, refinement-dependent facts, presentation-derived quantities, construction lineage, and external-source family matches; the current opaque fields and 69 GH-derived debug tags cannot be copied into the blind product. Every legacy identity and semantic occurrence must be dispositioned without erasure, but product rows are generated from an empty state rather than migrated answers. Native-profile external reproduction and exact category mapping remain separate annex claims; product categories remain exactly once under the released equivalence. The layered license decision executes at its triggers |
 | I.i | Lean E4 expansion (today: based-ring rung only) | the grade-elevation axis | ⏳ **does NOT block genesis (ruling 2026-07-20)**: entries ship at E2/E3 and upgrade as Lean coverage grows; the DB is versioned ("max grade = released rule-set coverage") |
@@ -166,11 +202,37 @@ branches, not a total algorithm. The bounded positive witness proposer may
 return `INDETERMINATE`, and the negative cofactor replay is independent of the
 Gröbner engine but still uses the same audited proposition compiler. Therefore
 general pair-decision closure, an implementation-independent negative compiler,
-persisted fresh-process result replay, rule release, and every global quotient
-or census claim remain open. Every valid-profile result with readable inputs
+rule release, and every global quotient or census claim remain open. Persisted
+exact result replay is now implemented at authority-free candidate scope as
+recorded below; its CLI tests supply fresh-process separation, while its
+receipt does not attest process history or producer independence. Every
+valid-profile result with readable inputs
 now binds the exact candidate/reference bytes before computation and rechecks them afterward;
 production callers must supply content-addressed immutable paths, and the core
 does not write a temporary copy per pair.
+
+**I.g dual-label-basis correction (2026-08-05):** the proposal successor no
+longer treats object names as a scientific boundary. It validates one complete
+unit-fixing map from the candidate target basis to the reference source basis,
+transports every F/R object label, and replays the full target-indexed matrix
+gauge. Multiplicity indices remain Hom-basis coordinates. Both positive
+witnesses and negative unit-ideal certificates pass cross-basis controls, but
+the procedure remains partial, proposal-only, and without quotient, census,
+rule-release, writer, or product authority.
+
+**I.g persisted-pair replay checkpoint (2026-08-05):** an authority-free
+candidate now replays one serialized terminal matrix-pair result from exact
+bound candidate/reference/result bytes. It re-proves both requested parent
+profiles, separately exhausts unit-fixing based-ring maps, replays positive
+dual-label witnesses, and accepts a negative only from no ring map or one exact
+unit-ideal identity per exhausted map. The 127-assertion fresh-process CLI
+battery includes equal-rank `Vec(Z4)`/`Vec(V4)` exhaustion and complete
+two-map `Z3` certificate accounting. This closes persisted exact replay only.
+The unit-ideal proposition compiler and parent loader are still shared with the
+producer; the receipt does not attest process history or producer provenance.
+An independently implemented negative compiler, human rule release, the
+global product-GL quotient, census, writer, and product authority remain open,
+and the released adapter continues to fail closed on matrix pairs.
 
 **CR-1 status correction (2026-08-03):** the time-sensitive I.e wording that
 still lists RuntimeContract remint, the real A1 successor vertical, or final
@@ -732,10 +794,11 @@ stated generally for this.
 
 | Item | Status |
 |---|---|
-| Mechanized canonical data path (only committed writers/verifiers mutate canon; untrusted human/AI proposals remain outside guarded trees; logs never data carriers) | ✅ operative; log-bridge retirement pending |
+| Mechanized canonical data path (only committed writers/verifiers mutate canon; untrusted human/AI proposals remain outside guarded trees; logs never data carriers) | 🔄 The historical/debug guarded-tree anti-hand-edit tripwire is operative. The released product-current selector, complete current head, and atomic guarded KB writer are not yet implemented/released; legacy KB writers are compatibility-only and grant no authority. |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
-| Contracts (spec / verdicts / ring_result / kb-entry @v1) | ✅; schema evolution via the rule-evolution gate |
-| Dynamic KB (intent-first events, plan-then-commit, idempotent) | ✅ storage/event machinery. F-spine orbit semantics remain valid in the current debug snapshot. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Accepted ADR 0020 additionally requires every F and joint `(F,R)` content key to be reminted under exact-root serialization before genesis; acceptance is prospective, the migration remains open, and no existing debug ID is silently reinterpreted. Current canonical audit: all 18 historical NOCAT rows have definitive proof admission under `autotqft-rules@0.2`; 98/297 spines are current and 199 are named-deferred; entry membership is 387 definitive + 4848 named-deferred + 325 unaccounted out of 5560. `coverage_audit` therefore remains intentionally RED with 325 leaks, all in spine membership. The previous 1012/5235 and GREEN metrics are historical only. The committed `sources-manifest@v3` pins the three external source identities and the Kac query/generator/backend/capture chain. Its AnyonWiki and GHY source-local universes now replay independently; the GHY pin is a complete official-listing capture whose 677 records and 2,037 raw responses yield 655 exact necessary-invariant mappings, 21 listing-only records with all endpoints absent, and one parse-unresolved source inconsistency. GHY universe enumeration is closed but its 22-record mapping/adjudication residual remains nonterminal; exact three-source entity resolution and the post-blind one-by-one union report remain open I.b obligations. |
+| Contracts (spec / verdicts / ring_result / kb-entry) | 🔄 `ring_result@v2` is a compatibility/debug boundary. Its six current positive tags are cross-language locked by `ring-result-v2-braided-terminal-routing@v1`; a content-closed successor and release remain open. Schema evolution still uses the rule-evolution gate. |
+| Dynamic KB (intent-first events, plan-then-commit, idempotent) | 🔄 Legacy storage/event machinery exists, but it is not a released product writer/current view. Historical F-spine orbit/equivalence calculations remain candidate routing evidence only; they are not C7 admission or currentness. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Accepted ADR 0020 additionally requires every F and joint `(F,R)` content key to be reminted under exact-root serialization before genesis; acceptance is prospective, the migration remains open, and no existing debug ID is silently reinterpreted. The 18 historical NOCAT rows are `UNDER_REVIEW` and excluded from spine mint and product coverage until content replay/remint; the six exact positive invalidations remain authoritative. Consequently all older definitive-entry and coverage numerators are stale and must be recomputed before release. The committed `sources-manifest@v3` pins the three external source identities and the Kac query/generator/backend/capture chain. Its AnyonWiki and GHY source-local universes now replay independently; the GHY pin is a complete official-listing capture whose 677 records and 2,037 raw responses yield 655 exact necessary-invariant mappings, 21 listing-only records with all endpoints absent, and one parse-unresolved source inconsistency. GHY universe enumeration is closed but its 22-record mapping/adjudication residual remains nonterminal; exact three-source entity resolution and the post-blind one-by-one union report remain open I.b obligations. |
+| Native result → debug-KB boundary | 🔄 Exact scalar `spec@v3` now receives fresh N/F/R/classifier replay, type-sensitive collision checks, a manifest-bound no-clobber transaction, exact occupied-parent read-set replay, and interrupted-prefix recovery. Batch classification writes once at completion without reducing checks. Legacy spec remains compatibility-only, genuine multiplicity remains representation-only pending its full matrix vertical, producer `EMPTY` is typed `NOCAT_NO_INDEPENDENT_REPLAY`, and positive scalar KB mint is typed `CATEGORY_CONTRACT_NO_INGEST`. The 24 historical NOCAT files remain immutable audit records, but the 18 non-invalidated assertions are effectively `UNDER_REVIEW` and cannot mint spines; each future admitted theorem requires independent content replay and remint. A successor category envelope/ruleset, repository-wide guarded writer, and immutable product/current-view integration remain open. |
 | Timing/telemetry (advisory, never trust-chain; env-stamped, no identifiers) | ✅ v1; keycount×degree buckets + peak-RSS + contention flags pending |
 | Certificates program (trust decoupling; minimal permissive checker) | 📐 direction fixed (ADR 0013); replayable witnesses start in I.f |
 | Two human gates only (rule evolution; genesis) | ✅ operative |
@@ -1042,8 +1105,8 @@ bound 65-file mathematical implementation enumerates the complete
 canonical-label minimizer fibre without a cutoff, independently reconstructs
 the F and joint F/R character matrices, uses the Python/SymPy saturated-lattice
 backend rather than the primary Julia/Nemo orbit kernel, and evaluates every
-exact monomial through an isolated Julia driver.  Component-v22,
-effective-v22 and Runtime-v9 bind semantic digests
+exact monomial through an isolated Julia driver.  The completed run bound
+Component-v22, effective-v22 and Runtime-v9 semantic digests
 `99455ce930cfcc85acf5280c7460899954102320ecc8bf4912c597295e12956c`,
 `acabffef631ace742410df35a51250471f99b7aa82a1d50fb5e9fd734cd74dfa`
 and
@@ -1062,6 +1125,690 @@ membership edges, category canon, uniqueness/novelty, current view, common
 assembly, final frozen replay and the guarded writer all remain open.  C8 and
 global quotient remain claim-selected for family or census completeness.
 
+**2026-08-05 exact-input and symmetry-origin correction checkpoint.** Three
+exact-input or candidate-soundness defects were closed without expanding scientific
+authority. The independent matrix-F path now checks every explicit
+strict-unit and unit-forbidden coordinate before canonical projection; an
+inconsistent Rep(A4) unit block is rejected by both ordinary and independent
+F/R verification. The based-ring predicate now promotes every admitted
+coefficient to arbitrary-precision arithmetic before checking the axioms; a
+real machine-overflow false positive is `DISPROVED`. Normal spec loaders still
+require machine-addressable multiplicities, so beyond-machine coefficients
+remain an explicit input-capability gap rather than an end-to-end supported
+route.
+
+An additive `spine-origin@v2-candidate` retains v1 symmetry/L0 provenance and
+binds exact F, joint F/R, and R-to-F-parent identities. The level-1 A1 control
+mechanically rejects the other three categories with the same based ring. A
+first draft's caller-selected full-category callback was rejected as unsound
+even at candidate scope; the adapter is now fixed in-module and an echo
+validator cannot be injected. The v2 record remains authority-free. Released
+symmetry provenance still requires a source-bound post-independent-C7
+promotion, immutable component/runtime closure, typed failure semantics, and
+human rule review. An exact F/R, R-to-F-parent, presentation, or source-binding
+mismatch may terminally refute only the origin-binding claim; unsupported,
+runtime, resource, or missing-component failures remain nonterminal, and no
+origin outcome refutes the category itself. Category validity is not
+conditional on a symmetry origin, and the promotion must consume existing
+category receipts rather than repeat C4/C5 or primary/independent C7. The
+correctness fixes changed two files in the 65-file independent-C7 mathematical
+closure. Candidate component-v22, effective-v22, and Runtime-v9 have been
+mechanically reminted to
+`2ceefedebadbadfa95aed30424b099af4c8404432fff5b9ff7c086b45028ab9e`,
+`e5b5ec0458f5d9339c5fab5cf0517caaaf3abd2cdc833773d4da209496f54399`,
+and
+`20ec142bb2f1309593978cb369d936b29c46b1a22f317d07331c2878df77ca34`.
+Fresh compilation of Runtime-v3 through Runtime-v9 reproduced every candidate
+byte for byte and every registry validator accepted its corresponding
+candidate. The fresh affected scalar/A1 70-profile replay under those bytes has
+now passed in 7,196.38 seconds with maximum RSS 1,143,291,904 bytes and zero
+recorded swaps. Both complete candidate verticals passed, primary-C7
+entrypoints were poisoned during independent replay, and cross-route evidence
+was rejected. The earlier 6,957.25-second execution remains evidence only for
+the preceding closure; it was not transferred to the remint.
+
+An additive candidate-only A1 construction-to-category binding is now
+implemented and adversarially audited. It can issue a process-local credential
+only after freshly replaying that complete source-bound 70-profile closure,
+then binds one candidate instance of the accepted
+`internal_category_construction@v1` profile to one exact joint-F/R category
+output. Its operational receipt replay and passive MC-5 projection are
+exact-byte joins and rerun no category algebra. The evidence root includes the
+complete CR-1 manifest, A1 family and construction replays, F/R membership and
+independent-C7 artifacts, Runtime-v8/v9, and the reminted effective/component
+closure. It mints neither a validity verdict nor a second category identity
+and every authority field remains false. The reminted integrated gate has now
+passed: the A1 route issued the credential after another complete fresh F/R
+independent-C7 replay, while the scalar route issued none; receipt reopen,
+remint and passive MC-5 projection then passed with C4/C5/C7/A1 algebra
+entrypoints fatal. The baseline completed in 7,926.21 seconds with maximum RSS
+1,140,195,328 bytes and zero recorded swaps. The credential was process-local,
+nonserializable and expired with the test process; no receipt, edge, rule or
+product record was persisted or promoted. Additive MC-5 release and OR/SR
+product wiring remain separate human decisions; v1 OR/SR semantics are not
+silently reinterpreted.
+
+**2026-08-06 current-byte qualification and release-identity checkpoint.**
+The successor admission/session hardening now performs deterministic receipt,
+manifest, assurance and local state/assembly joins before expensive replay,
+without removing any scientific replay from a valid path. Runtime validation
+and the admission proof DAG may be reused only under exact collision-checked
+equality inside one process-local transaction. The A1 construction binding
+may consume one nonserializable, one-use fresh-C7 observation only for the
+same manifest and resolved closure; it cannot cross processes, closures,
+levels or claims and is not independent evidence. The affected scalar/A1
+70-profile vertical passed under the current bytes in 7,130.36 seconds with
+maximum RSS 1,143,357,440 bytes and zero recorded swaps. A separate focused
+independent-C7 execution passed in 374.67 seconds with maximum RSS
+1,102,184,448 bytes and zero swaps. Both routes retained exact F-to-R
+parentage, complete candidate admission/membership, primary-C7 poisoning,
+cross-route rejection and all no-authority controls. These observations are
+not scientific resource constraints.
+
+The accepted release-identity rule is additive and versioned: authoritative
+successor records will be newly minted v2 identities that bind their complete
+immutable `candidate-evidence-manifest@v1` plus the released rule, component,
+runtime, environment and replay basis. The manifest closes over the original
+mixed-version candidate objects without relabelling them. No candidate
+identity is mutated or
+reinterpreted in place. The decision permits implementation of the released
+vertical but grants no current-canon, uniqueness, release, writer or product
+authority by itself.
+
+Human review also accepts the narrowly scoped C7-reuse rule exercised by the
+current-byte run. One complete fresh independent-C7 replay may produce one
+nonserializable observation consumed atomically by the immediately following
+A1 construction binding only for the same process, exact manifest and exact
+resolved closure object. It cannot cross claims, levels, closures or
+processes, cannot be consumed twice, and grants no independent or durable
+authority. Fresh release and genuinely independent replay remain mandatory.
+
+**2026-08-06 ADR-0042 scalar/A1 release-basis successor checkpoint.** A
+science-first implementation audit found that the first successor draft had
+hashed route-specific assurance into membership identity. That would mint a
+second membership when an identical presentation was replayed by another
+route or runtime and would violate MC-4 normalized claim/evidence semantics.
+ADR 0042 now fixes four separate identities: route-independent mathematical
+category identity; the pure presentation-to-category membership proposition;
+route/runtime/evidence-specific assurance supporting that proposition; and
+post-identity proposal or construction origins. Distinct equivalent
+presentations retain distinct memberships to one category identity. An exact
+duplicate presentation retains one membership while every assurance and
+origin occurrence remains immutable and separately reachable.
+
+The additive candidate uses identity registry v17
+`f543ede0e609f5081fc6bf3c52c5b699c76d000fbff7ab6327a399caaef51e96`
+and the scalar/A1-only 80-profile registry
+`closed-artifact-profile-registry-sha256-5447e7b259dec77d6876ed04ff37633cb33d5a3650e3ff4d5c1187da51e07b81`.
+Component v24, effective v24, and Runtime-v11 bind the exact selected sources
+at semantic digests
+`4cbb680861d054aa877f1deb37e07db7be6613d4d968470f9d8e1f4ccfd6103d`,
+`719a6f425071be7a30d7a25ecdede2beb966f3467baafb0985a993b648f41ecd`,
+and
+`5d4d964f183f2a73476a9d916029d4a184bec116c314af0ada01c9a16445f3f5`.
+The core, identity-domain, profile, effective-component, Runtime capability,
+portable-root, collision, singleton-partition, and adapter boundary controls
+pass. The first complete current-byte scalar/A1 mathematical vertical passed
+every route-local gate and exposed the stale assumption that the real outputs
+were one exact presentation. A corrected run then closed the right pair and
+partition before exposing a test-only partition-wrapper field access. After a
+focused schema control was added, the final current-byte vertical exited 0 in
+7,534.18 seconds with maximum RSS 1,140,375,552 bytes and zero swaps. It proves
+two exact-presentation memberships with equal complete category identity, two
+retained route assurances, disjoint category/symmetry origins, one terminal
+`EQUIVALENT` pair, and one two-member one-class one-proof partition, with all
+cross-route evidence rejected and no downstream authority. These measurements
+are diagnostics rather than limits. A separate assurance-qualified
+pair/partition support proposition is still required before activation;
+sibling assurance roots alone do not establish it. All records remain
+candidate-only: immutable activation,
+released roots and fresh assurance, current-scope closure, writer/product,
+external-union, and genesis authority remain open. General matrix identity
+and matrix release remain a separate lane and do not block this qualified
+multiplicity-free scalar/A1 slice.
+
+**2026-08-07 ADR-0042 selected-proposal origin-support checkpoint.** D11
+Layer A is implemented additively and remains authority-free. Identity
+registry v19 extends the unchanged v18 predecessor only with `ROS` exact
+membership-origin-support and `ROQ` complete partition-coverage identities;
+the 85-profile registry preserves every one of the 83 qualification profiles
+and adds only those two support profiles. Python derives the complete owner
+set for the exact selected proposal from the resolved CR-1 route source and
+joins it through the exact membership/assurance/admission/primary-presentation
+chain. No public API accepts an origin set, subset, digest-only replacement,
+cardinality witness, or caller projection cache. The aggregate derives every
+direct selected-scope obligation plus its exact `R`-to-`F` membership/
+assurance parent and coalesces only an identical pair. The current scalar/A1
+matched case therefore requires four typed `F/R` supports. A fresh Julia
+process reopens
+the fixed 30-profile CR-1 archive, independently validates the complete owner
+map, requires the support root to equal the archive's assembly-selected legacy
+root, and derives the selected subset without category algebra. The fixed
+30-profile archive is the exact relevant CR-1 subgraph projection, not the
+same manifest as the successor source closure. Its result and all assembled
+supports explicitly lack scientific-construction, immutable-
+activation, release, current-view, writer, and product authority.
+
+The focused Python structural/adversarial controls and Julia selected-owner
+mutation controls pass. This closes the candidate construction boundary only.
+The complete current-byte scalar/A1 vertical through the sole 85-profile
+partition-support root, a reviewed typed Julia replay binding, a successor
+Runtime with authenticated package/bootstrap binding, and immutable activation
+remain open. Runtime-v12 is a fixed predecessor and is not promoted in place.
+Layer B symmetry/WZW/gauging/condensation construction edges remain separate
+scientific propositions; neither Layer-A provenance nor its absence proves or
+refutes one.
+
+**2026-08-07 ADR-0042 assurance-qualification implementation checkpoint.**
+The separate support proposition required by D7/D8 is implemented additively
+at authority-free candidate scope. Identity registry v18 adds only the `RPQ`
+and `RSQ` support domains. The 83-profile registry retains the complete
+80-profile scalar/A1 release basis and adds one typed Runtime profile plus
+pair- and partition-qualification profiles. Component/effective v25 and
+Runtime-v12 bind the exact compiler, source closure, and fixed noncopyable
+capability-bound adapter. The partition qualification is the sole final root;
+it freshly resolves every exact membership assurance, every retained pair
+proof and pair qualification, and the fixed Runtime without executing category
+algebra. Missing, duplicate, crossed, unrelated, collision-bearing, or
+caller-substituted support fails closed. Pure membership, pair, selected-scope,
+and partition bytes remain unchanged.
+
+The twelve-test fresh-process aggregate gate passed in 1,565.63 seconds with
+maximum RSS 194,953,216 bytes and zero swaps. These observations are
+diagnostics, not acceptance limits. This closes only the candidate
+implementation blocker. Fresh released assurance, identical-presentation
+multi-origin qualification, authenticated immutable identity/profile/
+component/runtime activation, current-scope closure, common assembly, the
+single guarded writer, product, external-union, and genesis authority remain
+open. General matrix identity and independent matrix assurance remain a
+separate lane. The full current-byte scalar/A1 vertical is a distinct execution
+gate; focused support tests cannot substitute for it. That complete gate now
+exits zero in 18,727.87 seconds with maximum RSS 1,138,475,008 bytes and zero
+swaps. Both scientific routes, the common 81-profile and release-basis
+80-profile closures, and the final Runtime-v12-bound 83-profile qualification
+pass. Its sole partition-qualification root covers both exact membership
+assurances and the retained equivalent pair proof without changing any pure
+claim identity. These resource observations are diagnostics, not limits. The
+fixed candidate Runtime still carries the current-byte activation blocker;
+the external run is evidence for immutable review, not an in-place authority
+change.
+
+**2026-08-07 solver-verifier science audit; full-validation result recorded
+2026-08-08.** Before the
+changed 85-profile full vertical, the complete scalar/A1 chain and ADRs
+0039--0042 were re-audited against correctness, accuracy, completeness, rigor,
+and then efficiency. The audit preserves the proposition decomposition:
+proposal, one-object validity, C6, admission, C7 identity/equivalence, C8
+domain cover, membership, pair/partition, assurance, origin support,
+scientific construction, and product authority remain distinct. It corrected
+three material integration defects: every qualified R occurrence now brings
+its exact F membership/assurance parent into D11; optional A1 Layer B runs only
+after all Layer-A and crossed-route controls and performs its own immediately
+consumed fresh C7 replay; and the centralized downstream no-category-algebra
+guard now covers 31 solver, local-validity, C6, C7, ideal, and equivalence
+entrypoints. The Julia projector now rejects a merely co-present legacy root
+and requires the unique assembly/runtime-selected archive root. Focused
+origin-support and Julia controls pass. No existing category verdict was
+relaxed or invalidated. After three additional fail-closed integration findings
+were corrected, the fourth current-byte full vertical for the exact rank-two
+multiplicity-free scalar pair-4/A1-level-one fixture passed in 8,183.01 seconds
+with maximum RSS 1,139,916,800 bytes and zero swaps. Its scope is not a
+permanent rank, level, memory, or time bound. The complete
+audit, nonclaims, efficiency analysis, and ordered path through immutable
+release, production accounting, matrix/high-rank work, both proposal lanes,
+three-source route qualification, and repeated source-blind genesis are in
+the [pre-full-validation audit](reports/solver-verifier-chain-and-plan-pre-full-validation-audit-2026-08-07.md).
+
+**2026-08-06 category-v2 candidate implementation checkpoint.** ADR 0041's
+first candidate milestone is implemented without collapsing its quantifiers.
+Identity registry v16 and fixed validators keep the closed evidence manifest,
+presentation membership, three-valued pair disposition, selected scope, and
+selected-scope partition separate. Scalar category-coordinate and A1 symmetry
+adapters share one membership profile, and SP2 joins their category class
+exactly when their complete category identities agree without identifying
+distinct exact presentations. The rank-distinct Vec/A1 level-one control remains as a negative
+branch. The complete current-byte matched control now also proves that the
+frozen source-blind `R2_001` pair-4 output and A1 level one retain two
+exact-presentation F/R memberships, one terminal equivalent pair, selected
+scope, and one-class
+partition under all 81 profiles. Cross-route evidence is rejected. The matrix
+adapter requires fresh persisted Julia replay before a terminal pair result;
+this is not an independent implementation, a search miss remains
+`INDETERMINATE`, and stable general matrix identity remains open.
+
+The candidate closure now contains 81 exact profiles and is bound by
+component/effective v23 and Runtime-v10. The profile registry and three
+semantic digests are
+`e504aa57fb037df0f3dd8936f7a2547d6fef33e003f649d5602e0e056ed20519`,
+`b27ff5dddf390cc411d81e50c21a7917af636e65597088040aad70239eac9029`,
+`f305ea9e12ca3ced4e0b647c81fbf967289746fab2922786cab357ab8ce34b4e`,
+and
+`f767bd74e97afdeb67f53e5180c669a61b1c6318d8819f45f58f5d767c2a55ee`.
+Current-byte profile, effective-component, runtime, and fresh matrix gates
+passed; the matrix path exercised terminal `EQUIVALENT` and `DISTINCT`
+adapter branches in 171.41 seconds with maximum RSS 1,415,495,680 bytes and
+no recorded swap. The complete matched scalar/A1 vertical passed from scratch
+in 6,981.70 seconds with maximum RSS 1,139,212,288 bytes and no recorded swap.
+It retained the predecessor 70-profile registry while allowing the closure
+builder to supply the active compiled 81-profile registry exactly once; an
+equal-identity/different-byte replacement remains a collision. Observed
+running times and memory use are diagnostic data only, never scientific
+cutoffs or release criteria.
+
+The closing order is a partial order, not one global matrix barrier. First
+freeze candidate implementation bytes and rerun the fresh matrix path plus the
+complete scalar/A1 vertical; both qualifications are now complete at
+authority-free candidate scope. The amended human scope decision now accepts
+the first exact scalar/A1 route-scoped scientific unit: `complete` means
+complete validation and identity of each admitted presentation, not a
+scalar/A1 census or Stage-I product. A future matrix release must prove either
+complete-N eligibility-domain disjointness or exact identity/equivalence
+compatibility throughout any scalar overlap before matrix product membership,
+future-DB uniqueness, or genesis. The accepted RU-A-prime release architecture
+uses an exact scalar/A1 authority projection and separately derives the
+authority-acceptance, execution-influence, exact-source, and artifact/typed-
+occurrence closures; broader matrix and symmetry candidates remain preserved
+without authority. The first authority-free implementation checkpoint rejects
+the current 151-module adapter closure as that bootstrap because it reaches
+Runtime-v10--v12 and the matrix adapter. The persisted descriptor snapshot and
+a stdlib-only independent reader both derive the complete 85-profile typed
+graph from one root with every authority false. A second exact binding and
+independent reader account for all 170 callback definitions and 15 repo-local
+defining sources, including factory-local functions and lambdas. Independent
+callback execution is not inferred from this binding. A fixed direct compiler
+now reproduces all 85 descriptors and 170 bindings without importing the
+historical compiler, matrix adapter, or Runtime-v10--v12. Its static graph has
+114 modules, 483 import edges, and 16 dynamic resolver sites; exact registered
+resolution expands it to 120 modules and 17 entrypoint roots. The registered
+projection has 284 files, while syntax finds 266 existing repository paths
+and 68 reference-only gaps. No unresolved difference is called dormant.
+
+The direct compiler plus 105 exact callback-definition seeds conservatively
+reaches 911 functions in 77 modules through 1,883 resolved edges. It separates
+1,245 exact runtime leaves from 2,740 unresolved dispatch sites. One
+callable-parameter call is proved absent only under an exact `None` guard in
+the positively resolved contexts; unresolved upstream dispatch prevents a
+global non-reachability claim. Fixed propagation proves 101 file reads and 36
+old-table omissions. The 86 fixed path names remain a separate evidence class;
+12 old omissions have path-name but not target-byte influence. Twenty path
+roles remain outside selected reads, 12 explained only by the separate CLI
+graph and eight by neither selected nor CLI fixed-read proof.
+
+The import-context audit separates 1,115 lexical imports into 1,100
+module-initialization sites, one positively reached body import, and 14
+not-yet-positively-reached body imports. Its selected graph has 114 modules and
+478 edges. Seven hundred four selected initialization calls add 53 functions
+outside the callback graph, giving 964 combined positive callables and 109
+fixed reads with the same 36 old-table omissions. All 318 unresolved external
+calls retain 19 lexical import associations: 201 stdlib roots in the audit
+interpreter and 117 non-stdlib roots (`jsonschema` 115, `sympy` 2). Runtime
+target identity, protocols, transitive package/native bytes, and environment
+closure remain false. The ten exact main-guard calls remain a separate
+six-entrypoint CLI capability with 13 reads, including 12 script-only residual
+paths.
+
+The conservative repository-byte envelope independently reconstructs the
+mechanical union of the 284-file registered projection and all 266 path
+references. It binds 352 exact files and 5,994,625 bytes: 86 registered-only,
+198 common, and all 68 reference-only files. This fixed inventory is not an
+execution allowlist or final source-occurrence closure. The standalone
+component/effective pair binds the direct compiler, descriptor/callback/gap
+evidence, and envelope; it resolves exactly one role/scope without v23--v25,
+matrix, or Runtime-v10--v12 inheritance. A reviewed semantic seed fixes the
+two accepted routes, F/R profiles and rulesets, complete-N multiplicity-free
+eligibility, three adapter stages, exact route roles, four closure names, and
+deferred claim classes without a rank or resource threshold. The direct
+Runtime binds that seed, identity-v19, the stable 85-profile/677-edge graph,
+and exact bootstrap bytes. Its known surface contains 126 local modules, 535
+import edges, 16 still-open dynamic sites, and 298 mechanical paths. The
+current content identities are
+`scalar-a1-release-repository-byte-envelope-sha256-3d489025ca73f5da83acee44a48047698594cf382e2ce5543defb53e9c9fbc42`,
+`scalar-a1-release-profile-component-sha256-f99e7c377826a3818097066bc2dca6fb6c2ea82f0e4713978040ef686bdba709`,
+`scalar-a1-release-profile-effective-sha256-7ba276e2e5738888e6e8f0c13e6274bd1da96619221d7a7e3b1b03197b53a86c`,
+`scalar-a1-release-semantic-seed-sha256-781c6482279072b745f20248da19bf0c85a7321a17fb68c9b531f92741e14a25`,
+and
+`scalar-a1-release-runtime-sha256-d0658240f267f4b357af375d3339c8fae5cfe3e8d119629a3ee0cee81c2aa638`.
+
+The successor mechanical authority-acceptance audit derives the ten Runtime
+roots, all 85 profile nodes and 677 type-acceptance edges, all 170 callback
+slots, both route-role inventories, all three direct adapter stages, and 179
+selected instance edges from the observed terminal graph. It keeps profile
+target unions, actual artifact occurrences, and scientific authority distinct.
+Its identity is
+`scalar-a1-release-authority-acceptance-v2-sha256-a1d752b9ec97c244447f6d3357364d2e09ef934974640f678f6dd9f937de373b`.
+Independent positive-inventory receipt
+`scalar-a1-release-authority-positive-independent-replay-sha256-73a126756cd08df8470dd832064ed0d803d7fe241377dc8a8c84687e9fe7350d`
+reconstructs those Runtime/profile/callback/adapter sets, independently checks
+the complete terminal graph's structure and profile typing, and exactly
+matches the selected 179-edge subset. This closes the predecessor's missing
+positive-set reconstruction, not the authority graph or artifact payload
+closure: all twelve negative-boundary classes remain open for persisted
+complete fresh replay, complete independent reconstruction is absent, and
+every authority field remains false.
+
+The post-Layer-85 correction now derives execution from the three adapters in
+the reviewed semantic seed, rather than treating the narrower profile-compiler
+audit as the full chain. Candidate
+`scalar-a1-release-direct-chain-execution-sha256-11061b152e67fb1a5c99d116115e1547077b119fe9a1aef058828519210e4d4e`
+binds 132 static modules, 138 registered-dynamic modules, a 389-file
+mechanical repository safety union, 1,154 positive functions, and 3,587
+unresolved dispatch sites without entering matrix or Runtime-v10--v12.
+Independent receipt
+`scalar-a1-release-direct-chain-execution-independent-replay-sha256-4c4d0b2ba415037df6963366c9ed19d438fb4fd923de9e145e063f43e777364c`
+matches the static/import/registered-file sets, not the diagnostic call graph
+or a complete execution/source closure. The exact status and next ordering are
+in the
+[post-Layer-85 four-closure audit](reports/scalar-a1-post-layer85-four-closure-readiness-audit-2026-08-10.md).
+That audit now also records the phase correction: the three adapters are the
+downstream acceptance roots, whereas the historical full vertical imports
+Runtime-v11/v12 and computes their mathematical inputs first. The 389-file
+set must not be enforced as a whole-release allowlist. The next closure step
+is a direct full-release driver plus mechanically derived, independently
+replayed phase boundaries for primary mathematics, downstream acceptance,
+independent replay, archive/handoff, and package verification.
+The first direct refactor now preserves the evidence-bound 83/85 projector
+byte for byte and reconstructs the exact 80-profile ancestor in a separate
+additive module. It excludes Runtime-v10/v11/v12, matrix pair/profile, and
+historical downstream adapters from the 176-module initialization closure.
+Its direct validation vertical is intentionally fixture-input-backed. At that
+checkpoint, producer closure had to reuse the existing source-blind
+`solve_category` whole-category phase
+(two F and four joint F/R orbits frozen before A1 comparison) and add an exact
+post-freeze bridge into the ordinary proposal/receipt/CR-1 interface; the
+match-guided real-intersection fixture is not whole-category producer evidence.
+That exact post-freeze interface is now implemented for replay of the promoted
+release. It retains the complete promoted tree and campaign-manifest bytes,
+projects only the route-local `cat`, mechanically rebinds every F/FR orbit and
+verdict to exact result/comparison sources, verifies all six category siblings,
+and closes the unique pair-4 scalar plus independent A1 CR-1 roots. The
+hardened 473.25-second control reached 1,461,174,272-byte maximum RSS with zero
+swap/block I/O. This is not yet the fresh producer run or a release-profile
+closure: typed closure of the handoff and all sibling receipts, direct
+downstream consumption, fresh `solve_category`, transitive source/execution
+closure, and every authority remain open.
+
+The separate fixture-input-backed direct entrypoint has now completed the
+selected 80/83/85-profile release, qualification, and origin-support vertical
+for both scalar/A1 routes, including four fresh independent Julia projections
+and final A1 construction binding, while excluding Runtime-v10/v11/v12 and the
+matrix candidate. It used 8,203.42 CPU seconds, reached 1,141,637,120-byte
+maximum RSS, and performed no swap or block I/O. Its 19,675.68-second elapsed
+time includes host sleep and is not a performance baseline. It neither
+consumed the post-freeze handoff nor reran the N-only producer; composition of
+the two passed checkpoints remains the next scientific execution boundary.
+
+The predecessor direct Runtime ran the complete scalar/A1 vertical in 8,007.45
+seconds with 1,138,065,408-byte maximum RSS and zero swap. The current
+semantic-seed-bound `...d0658240` Runtime has now rerun the complete vertical
+successfully in 8,394.56 seconds with 1,139,163,136-byte maximum RSS, zero swap,
+and zero block I/O. Both real routes passed the old/direct output differential:
+pure spec/category/membership output agreed, route and assurance evidence
+reminted under the direct roots, and the unchanged old transform executed
+against validated direct roots equalled every direct output and assignment.
+The current run also passed the 80/81/83/85-profile closures, Runtime-v12
+partition qualification, four fresh Julia archive projections, cross-route
+rejection, and the separately ordered optional A1 Layer-B fresh-C7 one-use
+construction binding. Current-byte route-output execution is therefore closed
+at candidate scope only.
+
+A later normal-return run durably published the exact terminal
+`closed-artifact-closure-manifest-sha256-f9952be06b2c7437952c385f0cbab04e9fb0107f92fc2e8d798c5a30489b57e0`
+archive object-first/root-last: 1,015 artifact payloads, 6,639 typed
+occurrences, zero links, and approximately 36 MB on the observed filesystem.
+It completed in 8,304.96 seconds with 1,146,798,080-byte maximum RSS, zero
+swap, and zero block I/O. The files remain owner-writable, so this establishes
+normal-return local retention and physical reloadability, not package
+immutability or trust.
+
+The direct-only fresh-process consumer then replayed that exact archive to
+`scalar-a1-release-clean-direct-terminal-replay-sha256-b1509ceddcede1ddb0341cd8bf3453d7e702bd7f2f37b610f14e3662af9af3e6`
+in 1,483.08 seconds with 187,596,800-byte maximum RSS, zero swap, and zero
+block I/O. It compiled the direct 85-profile registry, validated all 1,015
+artifacts and 6,639 occurrences, replayed qualification and origin-support
+joins, recovered category-coordinate scalar and symmetry-coordinate A1
+origins, and made every one of 31 registered algebra/search entrypoints fatal
+(31 loaded, zero unguarded). This exact finite denial surface is not a complete
+inventory of category mathematics, threads, subprocesses, hostile code-copy
+paths, or execution influence. The receipt consequently keeps complete
+algebra nonexecution, independent implementation/evidence, complete execution
+influence, exact source-byte closure, portable package, out-of-package trust,
+fresh release replay, and every authority field false.
+
+The independent Julia reconstruction has now advanced additively from the
+immutable historical 30-profile reader through the first seven successor
+profiles. The 37-profile reader hash-checks every one of the 1,015 terminal
+artifact payloads, generically validates all 6,639 manifest occurrences,
+locally validates the 904 artifacts in its profile layer, and exactly
+reconstructs their 822 typed dependency occurrences. It additionally resolves
+both scalar and A1 adapter F/R chains through their source receipt, assembly,
+state, runtime-root and legacy-root bindings, then checks the based-ring,
+compact semantic-subject, C7, support and claim joins. The write-once candidate
+receipt is
+`scalar-a1-release-independent-layer37-replay-sha256-eb336e46b8144bea5d1c9d51c1f0bd663d54fc879334d3853cc3ac26a86ebaa9`.
+The final archive replay took 10.05 seconds with 834,174,976-byte maximum RSS
+and zero swap/block I/O; independent Python and Julia controls reconstruct the
+same exact 904/822 subset from the committed terminal manifest and reject
+reminted boundary mutations. This is not a C7-kernel mathematical replay, a
+validation of the other 48 profiles, source-influence closure, full independent
+release closure, packaging, trust, fresh release replay, or authority.
+
+The additive reconstruction has subsequently reached the fixed 49-profile
+C6-assurance boundary. The new Julia layer independently recompiles the twelve
+added descriptors, validates all 24 added artifacts, reconstructs complete
+N/F/R logical coordinates and deterministic matrix transports, resolves C6
+wrapper/F-parent chains, and reconstructs primary/C6 assurance agreement. Its
+cumulative terminal projection is exactly 928 artifacts and 1,557 typed
+occurrences. The write-once receipt is
+`scalar-a1-release-independent-layer49-replay-sha256-4b5ad2166860779530c9b4aa78bbdeb20f07765ad7a2d8a844a8fd45351c71b2`;
+the final idempotent replay completed in 14.24 seconds at 980,893,696-byte
+maximum RSS with zero swap/block I/O. Cross-language projection tests and
+Julia reminted-join mutations pass.
+
+This 49-profile result validates the archived receipt evidence but does not
+rerun the C6 pentagon/hexagon kernel. It also exposes rather than hides a
+historical scope restriction: the registered C6 transport validator requires
+`multiplicity_free=true`, so the result is not evidence for general
+multiplicity even though its coordinate indexing is `multiplicity@v2`. Both
+facts are machine-readable false/nonclaim fields in the receipt.
+
+The independent reconstruction first reached the fixed 58-profile native
+N/context boundary. That additive reader recompiles all nine new descriptors,
+validates 23 added artifacts, exactly projects 951 artifacts and 1,905 typed
+occurrences, and reconstructs subject/relation/admission, complete-envelope
+compatibility, and all four route/level claim joins. It independently checks
+the complete based-ring axioms, rebuilds the canonical based ring, and proves
+that the declared complete `Aut(N)` list is a tensor-preserving finite group
+with the stated order. Its receipt is
+`scalar-a1-release-independent-layer58-replay-sha256-f7d7fa4eff5fde19baf031598441420b0df061b4fd0e02961bd46578b6306d6e`;
+the final driver replay completed in 113.15 seconds at 1,518,878,720-byte
+maximum RSS with no swap or block I/O. It validates retained E3 evidence but
+does not replay LRAT, and it does not recompute F/R category algebra,
+solution-family exhaustion, or a global quotient.
+
+The next immutable additive reader now reaches the 62-profile
+presentation-candidate-admission boundary without changing any predecessor.
+It recompiles four descriptors; validates one Runtime, four assurances, four
+receipts, their Runtime-v20 source bindings, and both route-local F-to-R parent
+chains; and exactly reproduces 960 artifacts and 2,212 typed occurrences. Its
+receipt is
+`scalar-a1-release-independent-layer62-replay-sha256-c3cb8a4026341885c1d941f3083b7903f06bfd714d6c1d323fb42642fb6f91c0`;
+the final write-once replay took 170.74 seconds at 1,856,110,592-byte maximum
+RSS with no swap or block I/O. The terminal archive contains no physical
+candidate-admission-manifest instance. The receipt therefore keeps manifest
+instance replay false, while separate synthetic F-only and F/R controls test
+the validator and accounting. This layer establishes only exact
+presentation-level candidate admission; category algebra, category identity,
+equivalence, current-view membership, released admission, and every authority
+remain false.
+
+The additive 62-to-66 reader now reaches candidate category-identity
+membership. It recompiles four descriptors and exactly validates one Runtime,
+four assurances, four receipts, four manifests, and 340 new occurrences. For
+both routes it reconstructs the SP2 identity from the semantic subject and
+checks the exact R-to-F identity, assurance, and receipt projections. Receipt
+`scalar-a1-release-independent-layer66-replay-sha256-4a964ef858e184a7360a081b9e5a6515eeddf921bfb26fd9317d08de2604aee0`
+binds 66 profiles, 973 artifacts, and 2,552 occurrences. Its final write-once
+replay took 226.41 seconds at 1,855,012,864-byte maximum RSS with no swap or
+block I/O. A locally valid reminted R-SP2 identity with a different F
+projection, crossed-route parents, and wrong receipt parents fail closed.
+This does not rerun category algebra or establish global uniqueness, released
+membership, current-view membership, or authority. The next immutable
+successor consumes this 66-profile boundary without changing its meaning.
+
+The additive 66-to-70 reader now reaches independently replayed C7 assurance.
+It validates the four immutable independent-C7 profiles and their exact
+10-artifact/414-occurrence surface, including the archived 65-file
+mathematical source closure. Its separate Julia/Nemo path exhausts the full
+canonical-label minimizer fibre, reconstructs the F and joint F/R character
+matrices, proves each recorded canonical row-Hermite basis is the complete
+saturated integer left kernel, reevaluates every invariant monomial in exact
+QQBar arithmetic, and remints all four SP2 envelopes. Receipt
+`scalar-a1-release-independent-layer70-replay-sha256-5bb09e7a9cbd1fe210449c1f90bfb50d73b395c5ee84a91aefc79092ac8ab02b`
+binds 70 profiles, 983 artifacts, and 2,966 occurrences. Its final write-once
+replay took 305.02 seconds at 2,146,172,928-byte maximum RSS with no swap or
+block I/O. The exact scope is the retained complete multiplicity-free
+scalar/A1 presentations. Multiplicity-bearing `equivalence@v2`, F/R category
+algebra, solution-family exhaustion, global braiding or quotient computation,
+C8, global uniqueness, release/current-view membership, and all authority
+remain false. The next immutable additive boundary is 70-to-80.
+
+The additive 70-to-80 reader now reaches the unqualified category release
+basis. It recompiles ten descriptors and validates the exact
+24-artifact/3,207-occurrence overlay: two embedded registries, two route-local
+closed manifests, four canonical `spec@v3` transports, one recorded Runtime,
+four route manifests, four assurances, four pure memberships, one pair, one
+selected scope, and one scope partition. The Julia reader independently
+matches each route closure to the layer-70 artifact/typed-edge projection and
+reconstructs every spec from complete logical N/F/R coordinates. It does not
+fold route or evidence into membership identity. The two route-distinct R
+presentations are retained as separate memberships to the same complete
+multiplicity-free mathematical identity, and the resulting one-class
+partition proves exactly-once coverage only inside the supplied two-member
+scope. Receipt
+`scalar-a1-release-independent-layer80-replay-sha256-84080e10c8b23428f74e9d3de444fdefde02a8ce5f478544a927917f841b3e48`
+binds 80 profiles, 1,007 artifacts, and 6,173 occurrences. The final write-once
+replay took 306.74 seconds at 2,250,833,920-byte maximum RSS with no swap or
+block I/O. This is not assurance qualification, proposal-origin support,
+current/domain closure, census completeness, novelty, global uniqueness,
+multiplicity-bearing equivalence, released membership, or authority. Continue
+at 80-to-83, then 83-to-85, before proving exact equality of the four release
+closures.
+
+The additive 80-to-83 successor now independently reconstructs the candidate
+assurance-support layer. It recompiles three descriptors and validates the
+exact three-artifact/406-occurrence overlay: one Runtime with 388 selected
+source occurrences and three typed root occurrences, one pair support, and one
+partition support. Every selected archived source reference is recomputed from
+its logical name and bytes; the base/effective/identity roots and terminal
+profile alias are also checked. The Runtime loader remains one fixed external
+bootstrap reference outside the archive and is therefore an explicit package,
+trust, and source-closure blocker, not an implicitly validated component. The
+support joins cover every member of the retained pair and supplied scope with
+a matching candidate assurance and cover the retained partition proof with its
+exact pair support. Receipt
+`scalar-a1-release-independent-layer83-replay-sha256-a03c72045f9e704f9fe9bb6b09f5123da39d69a90e4756feb52a859534fa75b2`
+binds 83 profiles, 1,010 artifacts, and 6,579 occurrences. It took 300.71
+seconds at 2,198,814,720-byte maximum RSS with zero swap/block I/O. It does not
+establish fresh released assurance, released qualification, independent
+source-inventory completeness, source/execution closure, proposal-origin
+support, current/domain/census/global claims, or authority. Two terminal
+profiles remained at that checkpoint; the next paragraph records their
+83-to-85 completion before exact four-closure set equality.
+
+The terminal 83-to-85 successor is now complete. Its independent Julia reader
+recompiles both origin-support descriptors and validates the exact
+five-artifact/60-occurrence overlay: four route-and-level-specific
+membership/assurance supports and one partition cover. It replays the full
+route-local proposal-bundle owner universe, selects the complete owner set of
+the route-selected proposal, rejects selected/unselected owner crossing, and
+joins that proposal to the membership, C7, admission, claim/support, and
+presentation-evidence records. The partition obligation set is derived from
+the two qualified R rows plus their exact F parent membership/assurance pairs;
+the four support rows must cover that derived set bijectively. Receipt
+`scalar-a1-release-independent-layer85-replay-sha256-7c5b4299a30b99fbc46a735293b3b6e40a14701682901174c7bf27c388411e6c`
+binds the complete 85-profile, 1,015-artifact, 6,639-occurrence terminal
+projection. Its full replay took 315.47 seconds at 2,264,580,096-byte maximum
+RSS with zero swap/block I/O. This is complete terminal-profile interpretation,
+not complete release closure: operational proposal origin does not establish a
+scientific construction edge, and released support, independent equality of
+all four ADR-0043 closures, packaging, trust, fresh release replay, and every
+authority remain false.
+
+Sampling the cumulative full vertical also locates a real engineering hotspot
+in repeated recursive exact-JSON canonicalization of growing prefix closures.
+The 58-profile layer makes the cause concrete: only 23 new physical artifacts
+add 348 occurrences, while canonical-identity references recursively embed
+complete identities inside admission receipts and manifests, producing roughly
+0.7--2.7 MB records that are repeatedly parsed and revalidated. This is a
+successor-profile design debt, not permission to reinterpret immutable bytes
+or skip a proof. A future non-recursive content-addressed successor must first
+obtain exact Python/Julia byte equality, mutation and exception-domain
+agreement, and archived-replay call counts; it must preserve every artifact,
+occurrence, proposition, and fail-closed boundary and may not trade scientific
+completeness for runtime or memory.
+
+A stdlib-only exact selected-Runtime record reader now lets downstream joins
+recognize immutable canonical bytes without importing or rerunning the full
+Runtime/component/solver derivation; it exposes no Runtime capability and full
+validation remains mandatory before execution. The no-authority execution
+boundary
+`scalar-a1-release-execution-boundary-sha256-9e3f1d7875a8741672546ed13b6192286f7102d0f8a3432b6baf7db380347d45`
+separates orchestrator, untrusted producer, single-object verifier,
+set/equivalence certifier, independent replayer, and typed join roles. It
+requires immutable exact-byte handoff, full-binding-only sealed-worker reuse,
+fresh independent/release replay, isolated Python/Julia invocation, no
+scientific truncation, and NONTERMINAL resource stops. Enforcement is still
+false.
+
+The no-authority external-runtime observation
+`scalar-a1-release-external-runtime-inventory-sha256-71737ef75c6c3e1a640652456d18a063ab5397adc9bbd7391de76d73417b1195`
+now binds 15,298 entries in nine path-free logical roots, including
+1,189,855,728 regular-file bytes. The Python partition retains every one of
+2,808 installed-distribution file occurrences while keeping the nine
+verifier-core distributions disjoint from the two producer-only SAT
+distributions. Conservative whole Julia application, package, artifact, and
+scratchspace trees and both native SAT-evidence binaries are also bound. A
+fresh stdlib-only implementation independently rebuilt the trees and parsed
+installed `RECORD` CSV files rather than importing the primary inventory.
+This is a current-environment observation, not the portable package or an
+execution allowlist. The venv control bytes are relocation-dependent, the
+Julia selector is outside the selected direct runtime, excluded depot caches
+are not proved unreachable, Julia Manifest-to-runtime reachability and native
+loader/system-library closure remain open, and no source trust is inferred
+from a receipt or digest. CPython 3.12 isolated startup with `-S` also requires
+an explicit sealed dependency-root injection; that release mechanism is not
+yet implemented.
+
+Producer/verifier dependency separation and causal archive-aware handoff,
+independently reconstructed authority-acceptance/execution/source/occurrence
+closures, external loader/system bytes, portable package/trust anchor, fresh released
+replay, and all scientific or release authority remain open. The
+existing coding-agent Docker sandbox is explicitly not the verifier
+release environment: it has agent API egress, optional persistent workspace,
+a machine-local non-reproducible build contract, and default operational
+resource stops. A later strict verifier profile may reuse only generic
+digest-selection, empty-environment, read-only-mount, and fail-closed
+mechanisms. The historical standalone CR-1 Julia replay's exact executable,
+sysimage, package-tree, and native-library measurements are reusable closure
+machinery, but its fixed inventory omits the selected Python runtime and is not
+a portable package. The external trust record remains
+undecided. Only after
+that remaining choice may the lane add fresh
+release assurance, newly minted closure-bound released
+identity/profile/runtime authority, event/current-view folds, common assembly,
+and the single guarded atomic writer without waiting for a general matrix
+identity. No candidate object is promoted in place. In parallel, a released
+matrix pair requires its own independent assurance, and a matrix presentation
+requires a stable general identity before entering product membership or a
+product partition. The combined v23/v10 candidate inventory must therefore
+not be promoted wholesale; the release layer issues route-scoped capabilities
+and fails closed on an
+unsupported matrix route without reducing scalar/A1 authority. Frozen-byte
+route replay still precedes external-union qualification and clean genesis.
+No gate may infer authority from another claim type. Route-role completeness,
+selected-scope uniqueness, census, current-view, writer, and product authority
+all remain false at this checkpoint.
+
 This checkpoint supersedes the time-sensitive “live”, “next”, profile-count,
 Runtime-remint, A1-session, and pending-integration clauses in the historical
 `I.e`, `T-SV-EXEC`, `T-SYM`, and ordered step 9 text below; those passages'
@@ -1075,15 +1822,16 @@ scientific claim decomposition and earlier evidence history remain in force.
 | `T-DISC-POSITIVE` | Discovery launch (done) | The candidate-scoped exact route accepts a complete claimed presentation only byte-for-byte after direct verification and may complete only a payload declared as partial constraints. Every miss or operational stop is unresolved; no negative, exhaustion, quotient, novelty, ingest, or writer claim is emitted. The stronger all-completions route remains unchanged. |
 | `T-SV-EXEC` | Discovery + Census + Genesis infrastructure | ADR 0039 now separates coordinate-selecting solver requests, losslessly accounted untrusted proposal bundles, closed single-object verification receipts, set/equivalence certificate receipts, receipt state, and the guarded writer. Candidate schemas and a pure adversarial validator enforce four explicit solver quantifiers, path-free content binding, resource-inert scope, complete accounting of every already materialized presentation, cheap-exact trace order, exact-byte collision checks after content-address hits, full-binding reuse, distinct independent implementations, no category algebra in assurance/state receipts, and no proposal/writer/product authority. The receipt constructor surface now has distinct closed-object, fresh-independent, assurance, set, equivalence, and state entrypoints; global quotients mechanically require both C7 equivalence replay and C8 set closure. The linked route audit classifies the current production, symmetry, compatibility, and diagnostic solver surfaces by query and physical materialization behavior. Candidate first-positive and NOCAT adapters now archive each complete returned batch before inspecting its first member. NOCAT uses distinct find-one and empty-domain requests, append-only retry attempts, and a non-authoritative empty-locus candidate; real `Vec(Z_2)` and `R4_010` controls preserve the early counterexample and exact released C4 proof-grade behavior. A nonserializable transaction-wide Atlas validation-session candidate now binds one exact execution, reuses one fully equal admission proof DAG, rejects local state/assembly defects before dependency replay, constructs each deterministic state/assembly once per exact parent, and preserves distinct fresh sessions for independent/release replay. The bundle-root streaming canonicalizer passes the complete unchanged-byte codec regression, and assembly round-trip comparison no longer materializes two recursively expanded byte strings. Julia now has once-loaded, scope-selected scalar fusion, braided, and classification ladders. F, R, context-bound identity, ordinary A1 spine, and refinement consumers stop at the rung they request; C7 context reconstruction follows local proof. Process-local proof states are exact-object-bound, nonserializable, and never independent evidence. The typed primary object executor now emits `one_closed_presentation` receipts for complete scalar and genuine-multiplicity `spec@v3`; exact braided Z3 and multiplicity-two `Rep(A4)` controls pass. A frozen supplied-family contract binds subject and positive parent-receipt bytes without claiming a solution domain. Its pair executor consumes exactly two parent dependencies and runs only the scalar C7 relabel/gauge decision, producing a C0/C7 receipt with no global quotient, identity, admission, or writer authority; the legacy standalone pair oracle remains unchanged. A separate declared-domain capability binds the exact enumeration request and request-domain bytes, lossless proposal bundle, every terminal object receipt, proved-positive family, and untrusted coverage candidate without inferring exhaustion. Its scalar-F C8 consumer freshly replays the rank-one, witnessed main-slice-plus-empty-strata, or full-ideal child-atlas cover while consuming rather than recomputing object validity. Rank-one, Fibonacci, and `Vec(Z_2)` controls pass; the resulting C0/C8 receipt has no equivalence, global-quotient, identity, admission, writer, or product authority. A distinct scalar global-quotient executor consumes that positive C8 receipt and all object parents, then replays the complete support-restricted character-lattice gauge classes, exhaustive `Aut(N)` list, every class-action membership, and the induced whole-family orbit partition without rerunning object validity or coverage. Rank-one and nontrivial `Vec(Z_2)` controls plus a false-membership rejection pass; its C0/C7/C8 receipt preserves every presentation and grants no category identity, admission, writer, product, independent-implementation, or release authority. Matrix braided verification also reuses one parse and pentagon result. Focused scalar, matrix, refinement, and candidate-equivalence controls pass, while legacy F/R semantic-subject suites correctly stop at stale source-bound registries only after their mathematical controls pass. The dependent scalar-R child consumes a proved F receipt and runs C5 without repeating C4. Separate positive-family and exact-empty R C8 executors, one global joint F/R quotient, and receipt-only terminal accounting now require exactly one terminal R disposition per supplied F parent; rank-one, `Vec(S_3)`, and complete `Vec(Z_2)` controls pass. Ordinary scalar N-to-F/proved-F-to-R and A1 parameter-to-N/F/R proposal adapters now share the same content-bound no-authority request/bundle interface. Their representative vertical preserves the standalone exact verdict, retains all normal-return proposals and producer origins, and reduces the tested parent-plus-child path from two C4 plans to one. The complete frozen legacy MC-4 state/assembly/no-write differential now reproduces every canonical digest. ADR 0040 accepts the `CR-1` resolved exact-byte closure boundary; its first proposal-only manifest/resolver candidate retains every typed dependency occurrence, validates exact-JSON and opaque-byte profiles separately, rejects incomplete or mistyped closure, preserves both sides of an equal-address unequal-byte collision, validates each artifact once per resolver, and grants no verdict, identity, admission, writer, independent-evidence, or product authority. The explicitly scalar-category N-to-F-to-R proposal/receipt vertical now resolves through CR-1 with both mathematical receipt byte strings unchanged, exactly one C4 parent predicate, and fatal controls proving that closure invokes no solver or one-object verifier. Its post-acceptance audit additionally binds each origin to its exact proposal row and distinct producer materialization, rejects exchanged origin ownership, and checks every route-specific outer reference profile. The explicitly A1-scoped symmetry proposal/direct-braided-receipt vertical uses the same boundary and likewise preserves its receipt while constructor and verifier entrypoints are fatal during closure. Both now use one fixed 23-schema candidate registry with explicit media and role/target rules; input bytes cannot expand the registry, unknown profiles remain typed non-verdict unsupported capabilities, and complete verifier-implementation/component bindings are checked. The real scalar-plus-A1 vertical passes with unchanged receipts. Matrix and additional symmetry profiles remain named extensions rather than implicit coverage. Exact RuntimeContract/component remint, receipt-only state/assembly, durable archive, and the actual complete-envelope A1 differential are complete at candidate-evidence scope. A standalone Julia implementation independently resolves the old 121-artifact archive and exactly compares its 6,942,387,135-byte logical root under a content-bound no-authority receipt. Its successor implements the other 22 exact-JSON profiles, exact embedded-reference binding, and scalar/A1 cross-document route replay; fresh current-A1 and representative-scalar receipts plus the historical bridge receipt mechanically exercise all 30 fixed registry descriptors. Released CR-1 profile/component and environment authority, claim-selected matrix-family set/equivalence profiles, successor admission/writer integration, and immutable activation remain pending. The current vector-returning solver API also leaves arbitrary-interruption D5 closure open between in-memory return and durable batch commit. Downstream admission/current-view work may proceed against the frozen receipt interface; do not make unbounded completeness a Stage-I discovery prerequisite. Full ideal, finite exhaustion, global quotient, and fresh independent replay remain intact at the explicit claims that require them. |
 | `T-DISC-AGENT` | Discovery launch (done) | Registered proposal, replay, and local admission-check actions carry the exact claim gate and frozen repository state through the deterministic kernel. The main agent nominates only; it cannot create a verifier, equivalence rule, verdict, or writer action. |
-| `T-DISC-NOVELTY` | Discovery admission infrastructure (done) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require fresh exact replay. Source-local replay implementations now exist outside the dossier, but the dossier's original full-`spec@v3` inventory contract has not yet been replaced and its validator registry intentionally remains fail-closed. It therefore cannot assert novelty until released typed source adapters authenticate every finite database record mapping. Candidate-bound literature review is a separate open-world audit over a frozen positive: it uses general search tools, citation chains, domain knowledge, and human review, records identified close hits and exact comparisons, and gives no search engine or absolute-literature-completeness authority to the repository. |
+| `T-DISC-NOVELTY` | Discovery admission infrastructure (legacy slice done; v2 activation open) | Candidate-centered exact pair disposition and `novelty-dossier@v1` are implemented. An authenticated valid reference based ring that is exhaustively nonisomorphic to the proved candidate is an exact necessary-invariant exclusion; same-ring scalar close matches require complete exact character-lattice decisions, and same-ring matrix close matches remain unresolved pending their claim-required method. Terminal pair results and first-positive evidence require fresh exact replay. Source-local replay implementations now exist outside the dossier, but the dossier's original full-`spec@v3` inventory contract has not yet been replaced and its validator registry intentionally remains fail-closed. The [novelty-v2 activation audit](reports/stage1-novelty-v2-activation-audit-2026-08-08.md) further establishes that frozen v1 is historical-only because its routing rule is fail-open for future classification tags; own-canon v2 remains candidate-only; and source-specific category-reference roles plus invariant/profile conventions require a human decision before a new typed dossier, consumer, or agent action. No current path can assert novelty. Candidate-bound literature review is a separate open-world audit over a frozen positive: it uses general search tools, citation chains, domain knowledge, and human review, records identified close hits and exact comparisons, and gives no search engine or absolute-literature-completeness authority to the repository. |
 | `T-DISC-REFS` | Discovery admission | The independently replayed source-local substrate is now terminal for the pre-genesis own canon (5,569 items/5,542 records), AnyonWiki (5,040/2,745), and finite Kac v2 (426 explicit points); GHY universe enumeration is terminal at 2,038 items/677 records. A separately sealed proposal accounts for all 22 nonterminal GHY records: 20 source-listing-authenticated WZW coordinates bind candidate Kac necessary-invariant profiles, one `finiteGr-` locator remains broken, and one record has an exact declared-rank/weight-cardinality conflict. For that conflict, primary `.m`/`.std` and independent HTML/glossary implementations now bind distinct checker hashes, disposition every one of the 677 records, agree on the exact `6 != 8` target, retain the 21 endpoint-absent controls plus the separately cardinality-noncomparable `qu2^5` control, and compose a strong `external-error-dossier@v2` candidate. Its review remains `PENDING`, the staged evidence is not a released annex, and release-admissible/external-error authority remains false. The source fields remain absent or unresolved, no comparison mapping is released, and no equivalence, source-correctness, product, or external-error authority is granted. Human-review the WZW validation-derived adaptation rule, retain the broken locator without guessing, review and release or reject the conflict dossier only through the strict human event path, adapt the novelty dossier to the four typed finite database universes, and register the final external-database comparison action against a clean committed snapshot. Candidate-bound literature audit begins only for a frozen positive and does not build a provider-specific searcher. One authenticated exact match may establish a scoped known match. A novelty claim instead requires every finite record to be authenticated at its native comparison profile and every plausible candidate match to be exactly established or excluded; an underdetermining close record needs exhaustive compatible-fiber disposition under the novelty domain or remains a blocker. Every identified plausible literature match must also be dispositioned, and the audit scope must be stated without claiming exhaustive coverage of all literature. |
 | `T-CAP-REUSE-AUDIT` | Cross-cutting assurance | The shared-path audit is recorded in the Stage-1 capability-boundary report: stronger mechanisms are preserved and classified by exact proposition, theorem domain, assurance, generality, future consumer, regressions, and adverse Stage-1 coupling. Re-audit the relevant row whenever a candidate uses it or an implementation changes. |
+| `T-GAP-CAP-AUDIT` | Discovery + Census tooling (in progress; not an unconditional release gate) | Before implementing a selected broader finite-group/group-theoretical category family, expanding the symmetry lane where group computation is a material dependency, replacing the existing exact `Aut(N)`, group-action/orbit, representation, or character-table paths, **or selecting the production high-rank/genuine-multiplicity equivalence algorithm**, audit the [official GAP system](https://www.gap-system.org/) and relevant versioned packages. Inventory the exact repository propositions and current implementations first; map only semantically matching GAP operations and hypotheses; test representative exact workloads for correctness, replayability, interoperability, provenance, and resource behavior; and record whether to adopt a backend, borrow an algorithm, or retain the current route. In particular, do not infer that finite-group functionality decides the continuous product-`GL` gauge problem. Pin all adopted core/package versions and complete input/output artifacts. GAP remains an untrusted proposer/certificate backend: the independent repository checker retains every validity, completeness, equivalence, identity, admission, writer, and product verdict. The [capability audit](reports/gap-capability-audit-2026-08-08.md), proposal-only fixed-control character-table/full-N differential, faithful-coloured-graph `Aut(N)` differential, and fixed `V4` F/R orbit/stabilizer differential now pass. The first exhausts every unit-preserving N-isomorphism for three controls while excluding backend metadata and category equivalence from its proof; the second agrees with the exhaustive repo oracle on all 16 automorphisms of four controls; and the third exhausts the complete six-element action, 108 action laws, three-point orbit, two-element stabilizer, and wrong-action negative control. All remain proposal-only with no runtime authority. HAP, content-bound interoperation, authenticated environment, scaling, and non-diagonal continuous-gauge boundary trials remain open. This work does not block earlier selected scalar/A1 claims. |
 | `T-SCI-REF` | Cross-cutting scientific assurance | The active scientific-reference policy now requires an inspected source, stable version, precise locator, repository role, hypotheses, and convention translation for every external result that supports a claim. The first high-risk pass corrected the d-number attribution and bound the A1, Kac--Peterson/Verlinde, multiplicity, `Rep(A4)`, and refinement mainlines. Terminal exact-algebra, torsion/field, L0-exhaustion, constructor/interpretation, and legacy-prose backfill remain open in the linked audit. This is not a literature searcher and a green structural binding check is not semantic citation completeness; release-relevant claim paths must close before Stage-I activation. |
 | `T-SYM` | Discovery + Census | The first finite simply connected positive-chiral `A1 q`-`6j F/R` manifest (levels 1--4) is released with full exact materialization, independent formula reconstruction, and general pentagon/both-hexagon replay. Clean snapshot `613ebcf` completed exact manifest exhaustion/resume, unique matches to the real released L0 canon, ordinary scalar F/joint-FR spine identities, and a second fresh replay before writer-only promotion; ring equality was not promoted to category equality. Clean snapshot `56b25b5` subsequently closed the first concrete complete-category cross-path: an N-only `R2_001` category solve, frozen before any symmetry-release read, replayed complete 2-orbit F and 4-orbit joint-F/R quotients; exactly pair 4 matched the positive-chiral A1 level-1 joint identity. A second solve reproduced projection `7c56d4b…` before `FULL_CATEGORY_CROSSPATH_REPLAYED` promotion. The proposal SAT route now supplies the unchanged exact lex-min identity, complete automorphism count, portable source/payload/CNF/proof bindings, and independent Python/Julia replay without rank or level cutoff. Its certificate binds a lossless shared tensor circuit with `O(B r^4)` clauses while retaining the direct complete encoding as an oracle. It is not product authority: ADR 0035 selects the proposal-v2 LRAT/E3 profile, and the selected level-30 bundle, complete affected regressions, and fresh proposal rank-31 integrated Python/Julia identity-context replay have passed. ADR 0037 accepts `SYM-CAN-R1` at release-candidate scope. The closed package, typed E3, identity/component candidates, and v12 effective subject/artifact contract now pass focused controls. ADR 0038 accepts one explicit RuntimeContract, disjoint legacy/successor adapters, and admitted typed-support architecture at release-candidate design scope. Identity v9/v10, RuntimeContract candidate 2, separate based-ring subject-resolution/context-relation records, the common dependency/admission graph engine, and successor assurance plus dependency-closed candidate admission now pass the complete native Fibonacci vertical. The common-engine successor N/F/R claim, baseline-state, and assembly candidates are implemented, and the complete frozen legacy MC-4 state/assembly/no-write differential reproduces every canonical digest. Released admission and writer authority remain absent; the RuntimeContract remint, real A1 N/F/R session vertical, single guarded-writer integration, remaining frozen-byte replay, and separate immutable rule release remain open. Broader root-data/level/operation coverage is selected-manifest or later family-census work, not an implicit Stage-I demand. |
 | `T-CAT-RELEASE` | Census + integrated activation (done for its declared proposition) | The explicit first manifest selects every multiplicity-free based ring at ranks 1--7 and states that neither all categorifications, larger multiplicity, unlisted ranks, nor an absolute census is claimed. Clean snapshot `703d0b8` generated and freshly replayed all seven members (1/2/4/10/16/39/43); the canonical 115-ring artifact carries `REPLAYED_FINITE_WINDOW_EXHAUSTION`, and three full replay paths produced identical release bytes. The release-only single writer promoted all seven `rings@v2` files and published `category-l0-canon@v1` last. Product intake and the strict braided campaign require the complete release-bound canon with no historical fallback; the reconciler and dashboard do likewise. `T-46` rank-8/9 work remains proposal/census work unless a later manifest selects it. |
 | `T-46` | Discovery + Census | Rank-8/9 subtrees may propose candidates immediately with explicit incomplete coverage. Clean ranks-1--7 replay and a complete rank-8/9 cover are required only for the corresponding census claim. |
 | `T-BRAID-COMP` | Claim-required + Census + Genesis | Exact R local validity and the proposal-only semantic orbit identity of one proved-valid multiplicity-free scalar `(F,R)` presentation are implemented as distinct slices. The latter does not enumerate all braidings or partition an exhaustive solution family. A braided existence claim needs those local hexagons and its applicable structural identity; novelty additionally needs exact inequivalence against every close match. Candidate scalar positive/empty terminal accounting and exhaustive joint F/R quotient replay are implemented over a supplied proved F family, preserve every presentation, and reject duplicate/missing terminal assignments; immutable release, corrected R-spine remint, matrix profiles, and product integration remain census/genesis work. |
-| `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
+| `T-49` | Claim-required + Census + Genesis | A multiplicity presentation triggers complete matrix-coordinate local equations. Only a possible same-ring novelty match additionally triggers a candidate-specific `prod GL` equivalence decision. The proposal compares independently named object-label bases through an exact unit-fixing based-ring map plus full target-basis gauge, but remains partial and unreleased. General `equivalence@v2`, the matrix solver, multiplicity L0, and child quotient still block multiplicity census/genesis, not one-object existence. |
 | `T-UNIT-RIB` | Claim-required + Census + Genesis | Required only for a claim declared pivotal, spherical, balanced, ribbon, modular, or compatibly unitary, along the exact ancestor branch. Dense pivotal and balanced physical/logical artifacts and their one-child local propositions are implemented for complete scalar and matrix inputs. The balanced proposition binds one exact positive R parent, every double-braiding block, ribbon classification, convention-locked Drinfeld reconstruction, and the verifier-derived complete pivotal artifact plus local pivotal proposition; semion, retained non-ribbon Z3, and genuine-multiplicity Rep(A4) controls pass. Separate candidates identify one proved-valid multiplicity-free scalar pivotal child under its exact F-parent stabilizer and one scalar balanced child under its exact braided-parent stabilizer, then bind that balanced child to the exact induced pivotal child and Drinfeld lineage; applicable spherical/ribbon-v2 wrappers are reproduced exactly. The Z3 local path agrees byte-for-byte with the persisted global bundle, while V4 separates fusion/braided stabilizers and balanced/pivotal orbit sizes. A further candidate binds a canonical complete scalar Gram witness to that exact ribbon child, replays every parent F/R isometry and the same-child Galindo theorem path, and correctly separates positive proof, exact nonpositive/nonreal dimension obstruction, and rejected-candidate `UNRESOLVED`; non-unit-modulus gauge covariance passes. None of these local slices makes an all-child, metric-existence, or quotient-completeness claim, and genuine-multiplicity semantic identity fails closed. Transaction-local exact-result reuse removes only deterministic duplicate execution inside one trusted call; registered scientific entrypoints and fresh processes replay fully. A genuinely independent mathematical replay, the claim-runtime additional-artifact relation validator, complete compatible-metric existence, general matrix equivalence, exhaustive refinement-child/metric enumeration and quotient, and released product profiles remain open at their applicable gates. |
 | `T-EXT-OBJECT` | Genesis | Historical task name retained. It now owns two noninterchangeable annex surfaces under ADR 0031: native-profile reproduction for every source record and exact category mappings/cross-source joins only wherever the stronger identity proposition is proved. It must not infer a universal object-union cardinality or weaken the exactly-once product spine. `T-DISC-REFS` owns the narrower source-local inventories and mapping/exclusion proofs needed for one candidate; its artifacts should be reused here without making global exact mapping a discovery prerequisite beyond the candidate's novelty claim. |
 | `T-51` | Claim-required + Census | Required only for a selected non-spherical pivotal claim or evidence path; closing all six historical terminal rows belongs to catalogue census. |
@@ -1152,8 +1900,15 @@ not.
    of all 22 explicit GHY residuals: release validation-derived WZW mappings
    only under an approved rule, retain the broken locator without inference,
    and route the exact cardinality conflict through the strict external-error
-   dossier process without filling or rewriting source fields. Integrate the
-   four finite typed database universes into the fail-closed novelty action.
+   dossier process without filling or rewriting source fields. Before
+   integrating the four finite typed database universes, make and version the
+   source-specific category-reference-role and invariant-profile decision in
+   the
+   [novelty-v2 activation audit](reports/stage1-novelty-v2-activation-audit-2026-08-08.md),
+   release the fail-closed own-canon v2 universe, and implement a new typed
+   dossier/consumer. The frozen v1 universe remains historical compatibility
+   and cannot be a live novelty selector. Then integrate all four universes
+   into the fail-closed novelty action.
    Keep candidate-bound literature review separate: it begins only after a
    positive is frozen, uses general search tools plus human domain review,
    records all identified close hits and exact comparisons, and does not
@@ -1232,8 +1987,11 @@ the first-discovery milestone; their gate is the table above.
    signature-only external proxies quarantined. ADR 0018 accepts the refinement hierarchy
    and the no-permanent-cap multiplicity policy; `max N=2` remains only the current
    source-reproduction hypothesis;
-1. ✅ Completed: run the corrected frozen 18-target C4 campaign no-ingest, validate the 18+6
-   partition, and perform one controlled harvest to `autotqft-rules@0.2`. An exact-positive
+1. ⚠️ Historical compute completed; theorem admission reopened: the frozen 18-target C4
+   campaign and 18+6 partition remain candidate/audit evidence, and the old controlled harvest
+   remains immutable history, but it did not supply consumer-side certificate-content replay.
+   Implement that replay adapter, rerun the whole set, and remint under a successor profile before
+   any of the 18 can become product NOCAT authority. An exact-positive
    F-table ends an individual NOCAT audit as non-ingestible `COUNTEREXAMPLE`; it does not trigger
    R4/hexagon work or masquerade as an all-F enumeration. The initial 8 GiB soft-envelope stop
    and same-snapshot 10 GiB resume are operational history, not a scientific boundary;
@@ -1445,6 +2203,16 @@ the first-discovery milestone; their gate is the table above.
    high-level manifest expands. Claim-selected C8/global quotient remains
    mandatory for census and finite-family quotient claims, not for an isolated
    candidate membership.
+   Symmetry origin is optional post-identity provenance and never a condition
+   for category validity. Its future source-bound promotion occurs only after
+   released independent C7, consumes the exact construction-presentation
+   membership and category receipts without rerunning category algebra, and
+   grants no category-validity, current-view, writer, novelty, census, or
+   product authority. The current A1 independent replay plus ordinary spine
+   reconstruction remains a candidate differential oracle, not the production
+   promotion hot path. The 2026-08-05 mathematical-source remint received its
+   own passing affected 70-profile replay; that candidate evidence did not
+   itself release the source-bound promotion.
    Additional root-data
    `N/S/T` work proceeds only under a selected versioned claim; no partial
    modular data is promoted to a full category and Track-R adjudication remains
@@ -1463,7 +2231,12 @@ the first-discovery milestone; their gate is the table above.
    and the exact manifest requirement in every product consumer. Downstream
    intake now replays through that canon. Keep ranks 8--9 as proposal or
    successor census work unless a later reviewed manifest selects them;
-12. run the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, then
+12. before a selected higher-Lie, finite-group, or group-theoretical symmetry
+   expansion, before replacing the existing exact group-action machinery, or
+   before selecting the production high-rank/genuine-multiplicity equivalence
+   algorithm, execute `T-GAP-CAP-AUDIT`; this is a triggered capability
+   decision, not an automatic blocker for earlier scalar/A1 claims. Then run
+   the pinned rank-at-most-6 source multiplicity census, freeze `m_external`, and
    complete D3 in the corrected order through `equivalence@v2`, bounded
    multiplicity-ring enumeration, external-slice re-close, higher-cap discovery
    windows, and higher-Lie-type symmetry-coordinate `F/R`;
@@ -1493,9 +2266,11 @@ the first-discovery milestone; their gate is the table above.
 Lean (I.i) proceeds in parallel as grades allow; it cannot substitute for any missing quantified
 coverage above.
 
-Current gate baseline (2026-07-26): `coverage_audit` is deliberately RED, not a production
-regression. All 18 historical NOCAT records now have current global proof admission; the
-remaining 325 leaks are entries outside current spine membership. The 199 stale R-spines and
-their 4848 otherwise uncovered members are named-deferred rather than falsely counted as current
-identity evidence. A future green result must be earned by remint and actual membership closure;
+Current gate baseline (authority correction 2026-08-05): `coverage_audit` is
+deliberately RED, not a production regression. All 18 historical NOCAT records
+are `UNDER_REVIEW` and have no current global-proof or product admission; the
+remaining 325 leaks are entries outside current spine membership. The 199
+stale R-spines and their 4,848 otherwise uncovered members are named-deferred
+rather than falsely counted as current identity evidence. A future green
+result must be earned by content replay, remint, and actual membership closure;
 changing the audit partition to hide these obligations is forbidden.

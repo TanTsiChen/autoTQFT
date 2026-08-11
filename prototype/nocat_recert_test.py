@@ -186,6 +186,21 @@ def main():
             manifest_path, rundir, kb_dir=test_kb, repo=td)
         assert len(rows) == 1 and rows[0][0] == "R4_999"
 
+        release_calls = []
+        original_release = NR.kb_ingest.release_c4_ruleset
+        NR.kb_ingest.release_c4_ruleset = lambda: release_calls.append(True)
+        try:
+            try:
+                NR.harvest(manifest_path, rundir, check_only=False)
+            except NR.kb_ingest.NativeIngestNoIndependentNocatReplay:
+                pass
+            else:
+                raise AssertionError(
+                    "producer witness bindings upgraded the NOCAT KB")
+        finally:
+            NR.kb_ingest.release_c4_ruleset = original_release
+        assert release_calls == []
+
         summary["rows"].append({"spec": spec_name, "status": "EMPTY"})
         _write(os.path.join(rundir, "run_summary.json"), summary)
         try:
@@ -195,7 +210,7 @@ def main():
             assert "exact spec partition" in str(exc)
         else:
             raise AssertionError("duplicate campaign summary row crossed the whole-set barrier")
-    print("nocat_recert_test: exact manifest and whole-set harvest barrier pass")
+    print("nocat_recert_test: exact producer-evidence audit and no-harvest boundary pass")
 
 
 if __name__ == "__main__":

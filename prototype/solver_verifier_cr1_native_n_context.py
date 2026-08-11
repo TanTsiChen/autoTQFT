@@ -428,6 +428,82 @@ def _based_ring_from_subject(identity):
             "subject record based ring is invalid") from exc
 
 
+def _validate_admitted_positive_n_validity_proposition(identity):
+    """Validate the retained positive N proposition without replaying N.
+
+    The native N/context layer consumes a subject record that has already
+    passed the explicit successor-admission replay.  Its CR-1 profile
+    validator is responsible for exact bytes, registered identity, and the
+    complete retained result envelope; it must not call either N checker
+    again while extracting closure dependencies.  Fresh mathematical replay
+    remains mandatory at the upstream admission and release-assurance gates.
+    """
+    try:
+        BASED_RING._validate_profile_identity(
+            BASED_RING._N_VALIDITY_PROFILE, identity)
+        payload = identity["payload"]
+        required = {
+            "schema", "authority", "logical_presentation", "profile",
+            "ordinary_replay", "independent_replay", "outcome",
+            "semantic_subject_present", "canonicalization_premise_present",
+            "released_authority", "product_authority",
+        }
+        if not isinstance(payload, dict) or set(payload) != required:
+            raise NativeContextRejected(
+                "admitted N-validity proposition has the wrong envelope")
+        N_ARTIFACT.validate_logical_presentation_identity(
+            payload["logical_presentation"])
+        ordinary = payload["ordinary_replay"]
+        independent = payload["independent_replay"]
+        if (
+                not isinstance(ordinary, dict) or
+                set(ordinary) != {
+                    "outcome", "profile", "checker", "predicate", "detail"} or
+                ordinary != {
+                    "outcome": "PROVED",
+                    "profile": "BasedRingProfile@v1",
+                    "checker": "prototype-based-ring-checker@v0",
+                    "predicate": None,
+                    "detail": "all BasedRingProfile@v1 predicates hold",
+                }):
+            raise NativeContextRejected(
+                "admitted N-validity ordinary result is not exact positive "
+                "evidence")
+        if (
+                not isinstance(independent, dict) or
+                set(independent) != {
+                    "schema", "checker", "outcome", "predicate", "witness"} or
+                independent != {
+                    "schema": "atlas-n-independent-based-ring-replay@v1",
+                    "checker": (
+                        "independent-dense-left-regular-based-ring-replay@v1"),
+                    "outcome": "PROVED",
+                    "predicate": None,
+                    "witness": {},
+                }):
+            raise NativeContextRejected(
+                "admitted N-validity independent result is not exact positive "
+                "evidence")
+        if (
+                payload["schema"] != BASED_RING.N_VALIDITY_SCHEMA or
+                payload["authority"] != BASED_RING.CANDIDATE_AUTHORITY or
+                payload["profile"] != "BasedRingProfile@v1" or
+                payload["outcome"] != "PROVED_VALID" or
+                payload["semantic_subject_present"] is not False or
+                payload["canonicalization_premise_present"] is not False or
+                payload["released_authority"] is not False or
+                payload["product_authority"] is not False):
+            raise NativeContextRejected(
+                "admitted N-validity proposition crossed its exact positive "
+                "candidate boundary")
+    except (KeyError, TypeError, ValueError) as exc:
+        if isinstance(exc, NativeContextRejected):
+            raise
+        raise NativeContextRejected(
+            "admitted N-validity proposition is invalid") from exc
+    return identity
+
+
 def validate_subject_record(document):
     try:
         identity = ATLAS_CONTEXT._typed_document(
@@ -458,7 +534,7 @@ def validate_subject_record(document):
             "subject canonical proposition")
         n_validity = ATLAS_CONTEXT._reference_identity(
             propositions[1]["proposition"], "subject N validity")
-        BASED_RING.validate_n_validity_proposition(n_validity)
+        _validate_admitted_positive_n_validity_proposition(n_validity)
         _same(
             n_validity["payload"]["logical_presentation"], logical_n,
             "subject N validity/logical N")

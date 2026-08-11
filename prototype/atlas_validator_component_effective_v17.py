@@ -18,7 +18,7 @@ REGISTRY_VERSION = (
     "autotqft-atlas-validator-components@effective-candidate-17-v1")
 AUTHORITY = "compiled_component_contract_only_no_verdict_no_writer"
 REGISTRY_SEMANTIC_SHA256 = (
-    "fd9b63d5b5d9b192ce20b2e0ee0c31ee4566c5e1ce8f285a75ee454e4bdc9227")
+    "3f06e3da49be17ceab02f61345191320e8495089bd224c4e0c0a8aa9788194eb")
 COMPONENT_BODY_SCHEMA = "atlas-effective-validator-component-body@v3"
 COMPONENT_DOMAIN = (
     "autotqft.validator-component@atlas-effective-candidate-v17")

@@ -2508,6 +2508,112 @@
       ]
     },
     {
+      "id": "nocat_content_replay_and_remint_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Historical NOCAT compact grades bind producer-declared envelope fields and witness hashes but no current KB or spine consumer reconstructs and independently replays the certificate algebra. They cannot support theorem, completeness, identity, spine, current-view, or product authority.",
+      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED; native EMPTY ingest, mutating harvest, coverage admission, and NOCAT spine mint all fail closed",
+      "locations": [
+        "prototype/nocat_recert.py",
+        "prototype/kb_validity.py",
+        "prototype/coverage_audit.py",
+        "prototype/kb_ingest.py",
+        "prototype/kb_spine.py",
+        "prototype/jl/src/Spine.jl",
+        "docs/ROADMAP.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/nocat_recert.py",
+          "token": "C4 harvest is disabled before content-bound independent EMPTY replay"
+        },
+        {
+          "path": "prototype/kb_validity.py",
+          "token": "def historical_nocat_disposition("
+        },
+        {
+          "path": "prototype/coverage_audit.py",
+          "token": "A successor must add a"
+        },
+        {
+          "path": "prototype/kb_ingest.py",
+          "token": "native EMPTY ingestion is disabled"
+        },
+        {
+          "path": "prototype/kb_spine.py",
+          "token": "NOCAT spine requires content-bound"
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "content-bound independent replay"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A producer EMPTY, replay boolean, compact grade, schema pass, or witness digest match remains candidate evidence only. Missing consumer-side algebra replay yields NOCAT_NO_INDEPENDENT_REPLAY or UNDER_REVIEW and can never be interpreted as no categorification.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Implement a versioned consumer that reconstructs the exact polynomial system and every claimed membership, cover, stratum, and cofactor identity from content-bound witness bytes; independently replay a fresh complete 18-target set; remint each surviving theorem under a successor evidence profile; retain all six exact invalidations; then update validity, coverage, spine, and current-view dispatch explicitly.",
+      "required_tests": [
+        "arbitrary bytes with matching declared hashes cannot grant NOCAT authority",
+        "historical and compact producer grades cannot mint a NOCAT spine",
+        "only a successor content-replay receipt over the exact subject can leave UNDER_REVIEW"
+      ]
+    },
+    {
+      "id": "legacy_kb_positive_authority_and_spine_routing_boundary",
+      "semantic_class": "capability_boundary",
+      "status": "open_gap",
+      "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries, while legacy spine readers treated missing validity events and precomputed rows as sufficient routing evidence. Those positive writers now fail closed, and the debug spine path independently checks exact v2 payloads, current finite routing tags, full identities, member resolution, and same-batch F parents. These checks harden compatibility mechanics but do not create released admission receipts, bind the legacy short SP address to the full identity in persisted spine@v1, independently replay each member's category equations, or grant product authority.",
+      "current_scope": "kb_assemble@v1 and the retired braiding-log bridge are compatibility-only with no writes; historical braided scope rejects unknown/future classification strings; Julia and Python short-spine paths reject negative, nonterminal, unknown, legacy-v1, unresolved-member, invalid-status, stale-parent, and malformed-full-identity rows before a write; native positive category ingest remains disabled; 301 historical own-canon v2 SOLVED rows still lack released admission receipts and therefore remain outside the successor product/current-view path",
+      "locations": [
+        "prototype/kb_assemble.py",
+        "prototype/kb_ingest.py",
+        "prototype/braided_campaign.py",
+        "prototype/kb_spine.py",
+        "prototype/jl/src/Spine.jl",
+        "prototype/kb_legacy_writer_boundary_test.py",
+        "prototype/kb_spine_test.py",
+        "prototype/jl/spine_member_routing_test.jl",
+        "docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/kb_assemble.py",
+          "token": "class LegacyAssemblerCompatibilityOnly"
+        },
+        {
+          "path": "prototype/kb_ingest.py",
+          "token": "retired braiding-log ingestion is compatibility-only"
+        },
+        {
+          "path": "prototype/braided_campaign.py",
+          "token": "def _historical_braided_scope_routing("
+        },
+        {
+          "path": "prototype/kb_spine.py",
+          "token": "legacy kb-entry@v1 cannot enter the content-bound spine path"
+        },
+        {
+          "path": "prototype/jl/src/Spine.jl",
+          "token": "routing_only_no_category_verdict"
+        },
+        {
+          "path": "prototype/kb_legacy_writer_boundary_test.py",
+          "token": "legacy category writers: compatibility-only fail-closed PASS"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "A schema pass, producer report, parsed log tag, missing validity event, filename role, routing allowlist hit, full-identity shape check, or precomputed spine row is never a category admission. Missing exact receipt, current-scope membership, equation replay, or full writer binding remains NOT_ESTABLISHED/compatibility-only and cannot enter product/current view.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Release one content-closed scalar/matrix category claim profile; bind each exact N/F/R artifact and independent local-validity receipt; resolve presentation-to-category membership under the released equivalence; require an explicit admission/current-scope manifest with no implicit-valid baseline; persist full spine identities and exact F-parent/member bindings; then let the single atomic guarded writer consume only those receipts. Retain legacy records as historical assertions and migration evidence, never as product defaults.",
+      "required_tests": [
+        "a schema-valid but pentagon-false producer spec cannot create a positive KB entry",
+        "negative, nonterminal, unknown and future classification tags cannot enter historical scope, F/R spines or current view",
+        "every product spine member resolves to an explicitly admitted exact receipt and one full identity",
+        "one full identity has one active canonical head while all historical presentations remain accounted",
+        "the guarded writer is atomic, idempotent and rejects any missing or extra member before the first product write"
+      ]
+    },
+    {
       "id": "scientific_worker_resource_stops",
       "semantic_class": "operational_stop",
       "status": "active",

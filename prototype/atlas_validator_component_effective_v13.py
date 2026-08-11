@@ -35,7 +35,7 @@ SCHEMA = "atlas-validator-component-effective-contract@v13-candidate"
 REGISTRY_VERSION = (
     "autotqft-atlas-validator-components@effective-candidate-13-v1")
 AUTHORITY = "compiled_component_contract_only_no_verdict_no_writer"
-REGISTRY_SEMANTIC_SHA256 = "bd10f3220378eeb229cddb9e84aac8e3d9bfe4dcb5764dfe37696d7c96459454"
+REGISTRY_SEMANTIC_SHA256 = "8161ec1e1a2a8cc6b349364e796d2ffd196a22428c9f82d665fec00f1fba3f23"
 COMPONENT_BODY_SCHEMA = "atlas-effective-validator-component-body@v1"
 COMPONENT_DOMAIN = (
     "autotqft.validator-component@atlas-effective-candidate-v13")

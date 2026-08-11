@@ -17,7 +17,7 @@ CONTRACT_VERSION = (
     "autotqft-atlas-runtime@cr1-candidate-admission-candidate-1")
 AUTHORITY = ADMISSION.RUNTIME_AUTHORITY
 REGISTRY_SEMANTIC_SHA256 = (
-    "1ea28a93dbeb38be2f1a2e13ee69e062983b4ca618ccdb50c4dd264902ba7c46")
+    "6cde3b16eb79a2ce942c220e4aa2f0c77a9576cbc641b5e58ea5e5c7aa7f1cdd")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)

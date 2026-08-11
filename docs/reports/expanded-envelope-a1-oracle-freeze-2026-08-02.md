@@ -77,6 +77,68 @@ This is a source-and-contract oracle binding, not a claim that a mutable
 checkout is a closed portable artifact store.  CR-1 must close that remaining
 gap by carrying the exact assigned bytes in its manifest.
 
+## Post-freeze successor boundary — 2026-08-10
+
+The historical source generation above remains immutable evidence for the
+executed 2026-08-02 oracle.  Later candidate development intentionally changed
+nine of its repository paths: the A1 vertical test, RuntimeContract-v1 source
+and candidate, effective-v13 source and candidate, admission v1/v2/v3, and the
+validation session.  Those changes harden deterministic rejection order,
+collision-safe reuse, and process ownership and remint the corresponding
+candidate bindings.  They do not rewrite this report or redefine the old
+capture as if it had run under the new bytes.
+
+Consequently, `complete_envelope_a1_oracle_capture.py` still rejects the
+current checkout when asked to produce the historical capture.  Its focused
+test accepts only either the complete historical hash set or the exact
+reviewed nine-file successor hash set; an additional or unequal drift fails.
+The latter case leaves the historical driver inactive while retaining the
+generic exactly-once, no-overwrite, and exact-bridge controls.  This follows
+the same evidence rule as the independently bound Julia replay driver: a
+historical executable remains evidence at its bound source generation and is
+not silently reminted whenever its successor evolves.
+
+Current scientific regression is a separate proposition.  It consumes the
+exact retained same-implementation legacy replay evidence derived from the
+historical capture and archive in the scoped old-projection/current-path
+differential.  That legacy receipt itself retains
+`independent_implementation = false` and `independent_evidence = false`; a
+separate recorded Julia receipt independently replays the underlying archive
+and stream at its narrower closure/round-trip scope.  No independence flag is
+transferred between the two records.  The current regression separately runs
+the native A1 N/F/R admission/session vertical.  Passing either current check
+does not claim that the old program was rerun, and source-byte compatibility
+alone cannot replace either mathematical check.
+
+The successor differential executed on 2026-08-10.  Before using the retained
+legacy evidence, it reloaded the canonical historical differential, required
+its recorded SHA-256
+`cf9ce4ef709cde7736b518973aa4cf050dba8303e3ab3daffe00d038b3debd60`
+and result ID
+`complete-envelope-a1-differential-sha256-048826618488a2fbd708238f102d44bd576d4cf9fe5804e1baf0588f118d5961`,
+and validated that document against the unchanged capture summary.  It then
+ran the current A1 proposer, verifier, Runtime closure, fresh-process replay,
+and archive before performing the exact crosswalk.  The new result is
+
+`complete-envelope-a1-differential-sha256-2b856658ffe98933d5b2a647e296269b3c03209a3f61719aed25e89d337725cf`
+
+with exact result-file SHA-256
+`f094f059abeaf6b30bc91d16f83f9dde46f517b1650c3c62193d8f88274fd10c`.
+It records `EXACT_COMMON_PROPOSITION_AGREEMENT` only for
+`a1-level-1-exact-nfr-and-local-coherence-only`, binds current closure manifest
+`closed-artifact-closure-manifest-sha256-04a4616cbae02e8dec1a8fd60c0ad173065797c6177713047226f3345137c52e`
+and verification receipt
+`verification-receipt-sha256-b9299b0512d0f9388ce997bc2e140c10004186fffe0f5970ff02e183abbbadec`,
+and retains all 93 current closure artifacts.  Total equivalence, census
+completeness, implementation independence, scientific/category/equivalence
+authority, admission, writer, and product authority remain false.
+
+The run took 409.66 seconds and reached 1,018,740,736-byte maximum resident
+size with zero swap.  These are diagnostics, not limits.  It deliberately did
+not reread the complete old stream or rerun the old oracle in this execution:
+those historical facts were consumed through their exact prior evidence, not
+reasserted as fresh work.
+
 ## Diagnostic resource trace
 
 The captured `/usr/bin/time -l` result was:

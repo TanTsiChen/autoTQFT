@@ -1,7 +1,9 @@
 #!/usr/bin/env julia
-# spine_mint: ADR 0016 D5/D7 VERBATIM -- mint SPINE records (catalogue identity) from the debug
-# KB's slice entries, WHATEVER their lane (solver SOLVED__ slices AND corpus FR__cat_ entries
-# are all just certified slice members -- D7 makes no provenance distinction).
+# spine_mint: legacy ADR 0016 D5/D7 candidate-orbit computation over the
+# historical debug KB. Current routing rejects negative/nonterminal/unknown
+# records, but routing is not local validity, category admission, current-view
+# selection, or product authority. The public Python short-spine writer is
+# compatibility-only, so these JSONL rows cannot mutate the product.
 #   F level : exact-deduped F-tables -> COMPLETE kernel-monomial gauge invariants -> merged
 #             under the exactly-enumerated Aut(N);
 #   R level : (N, F, R) under the SAME group -- the R gauge action stacks onto the same vertex

@@ -182,15 +182,23 @@ def _v1_support_document(identity, schema):
 
 
 def _record_runtime(identity):
+    body = identity.get("payload")
+    if not isinstance(body, dict) or "runtime_contract" not in body:
+        raise ValueError("support-v2 record has no runtime binding")
     return _reference_identity(
-        identity["payload"]["runtime_contract"], "support-v2 runtime")
+        body["runtime_contract"], "support-v2 runtime")
 
 
 def _record_dependencies(identity):
+    body = identity.get("payload")
+    if (
+            not isinstance(body, dict) or
+            not isinstance(body.get("support_dependencies"), list)):
+        raise ValueError("support-v2 record has no dependency array")
     return [
         ("support_dependency", _reference_identity(
             reference, "support dependency"))
-        for reference in identity["payload"]["support_dependencies"]
+        for reference in body["support_dependencies"]
     ]
 
 
@@ -446,8 +454,14 @@ def validate_assurance_bundle(document, record, *, execution):
 
 
 def _receipt_from_assurance(record_identity, assurance_identity):
+    assurance_body = assurance_identity.get("payload")
+    if (
+            not isinstance(assurance_body, dict) or
+            "target_record" not in assurance_body):
+        raise ValueError(
+            "admission-v2 assurance lacks its deterministic target")
     assurance_record = _reference_identity(
-        assurance_identity["payload"]["target_record"],
+        assurance_body["target_record"],
         "receipt assurance target")
     _same_identity(
         assurance_record, record_identity, "receipt assurance target")
@@ -455,7 +469,13 @@ def _receipt_from_assurance(record_identity, assurance_identity):
     # logical receipt is byte-identical; only the in-memory representation is
     # shared before the one whole-payload snapshot.
     record_identity = assurance_record
-    body = record_identity["payload"]
+    body = record_identity.get("payload")
+    if (
+            not isinstance(body, dict) or
+            "runtime_contract" not in body or
+            not isinstance(body.get("support_dependencies"), list)):
+        raise ValueError(
+            "admission-v2 record lacks deterministic support fields")
     payload = {
         "schema": RECEIPT_BODY_SCHEMA,
         "activation": "release-candidate",
@@ -489,7 +509,10 @@ def mint_assured_admission(record, *, execution):
 
 def _receipt_record(identity):
     _validate_profile_identity(_RECEIPT_PROFILE, identity)
-    return _reference_identity(identity["payload"]["record"], "receipt record")
+    body = identity.get("payload")
+    if not isinstance(body, dict) or "record" not in body:
+        raise ValueError("admission-v2 receipt does not contain a record")
+    return _reference_identity(body["record"], "receipt record")
 
 
 def _validate_admission_receipt(document, execution, transaction):
@@ -499,14 +522,17 @@ def _validate_admission_receipt(document, execution, transaction):
     record_identity = _support_identity(_receipt_record(identity))
     assurance_identity = _reference_identity(
         identity["payload"]["assurance_bundle"], "receipt assurance-v2")
+    # Compare the complete deterministic receipt join before replaying the
+    # assurance's E3/category-support path.  This changes only rejection
+    # order, never which scientific checks are required for acceptance.
+    expected = _receipt_from_assurance(record_identity, assurance_identity)
+    _same_identity(
+        identity, expected["canonical_identity"], "admission receipt-v2")
     assurance_document = _document(
         ASSURANCE_DOCUMENT_SCHEMA, "assurance_bundle_id",
         assurance_identity)
     _validate_assurance_bundle(
         assurance_document, record_identity, execution, transaction)
-    expected = _receipt_from_assurance(record_identity, assurance_identity)
-    _same_identity(
-        identity, expected["canonical_identity"], "admission receipt-v2")
     return identity
 
 
@@ -590,8 +616,11 @@ def _manifest_document(receipt_references):
 def _validate_any_receipt(document, execution, v1_transaction):
     identity = _validate_profile_identity(
         _RECEIPT_PROFILE, document["canonical_identity"])
+    body = identity.get("payload")
+    if not isinstance(body, dict) or "assurance_bundle" not in body:
+        raise ValueError("mixed manifest receipt has no assurance")
     assurance = _reference_identity(
-        identity["payload"]["assurance_bundle"], "mixed assurance")
+        body["assurance_bundle"], "mixed assurance")
     schema = assurance.get("payload", {}).get("schema")
     if schema == ASSURANCE_BODY_SCHEMA:
         return _validate_admission_receipt(

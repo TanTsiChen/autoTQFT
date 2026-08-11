@@ -36,20 +36,14 @@ def _set(name, total, definitive, deferred, unaccounted_items, note=""):
 
 
 def _nocat_admitted(entry, validity):
-    if validity is None:
-        return False
-    if kb_validity.status_for_entry(
-            entry, kb=KB, repo=os.path.dirname(KB),
-            folded=validity) != "VALID":
-        return False
-    grade = entry.get("grades", {}).get("no_categorification", {})
-    try:
-        db_schema.validate_nocat_grade(grade)
-    except Exception:                                      # noqa: BLE001
-        return False
-    window = entry.get("window", {})
-    return (window.get("ruleset") == "autotqft-rules@0.2" and
-            window.get("reach", {}).get("completeness") == "witnessed")
+    # The historical grade validates a compact producer-declared envelope and
+    # byte digests, not the algebra inside its witness.  Until a content-bound
+    # independent replay adapter and remint are released, no such row can
+    # close a production/census obligation.
+    # This is deliberately not a configuration flag.  A successor must add a
+    # versioned evidence profile and explicit content-replay dispatch before
+    # admission can become reachable.
+    return False
 
 
 def _hex_admitted(row):
@@ -177,17 +171,9 @@ def audit():
         man = json.load(open(man_p))
         want = {r["ring"] for r in man["rings"]}
         got_def_names, got_wall_names = set(), set()
-        for fn in os.listdir(os.path.join(KB, "objects")):   # KB entries ARE definitive evidence
-            if not fn.startswith(("SOLVED__R", "NOCAT__R")):
-                continue
-            rng = fn.replace(".json", "").split("__")[1]
-            if rng not in want:
-                continue
-            if fn.startswith("NOCAT__"):
-                entry = json.load(open(os.path.join(KB, "objects", fn)))
-                if not _nocat_admitted(entry, validity):
-                    continue                             # historical engine-only NOCAT is not definitive
-            got_def_names.add(rng)
+        # Legacy debug KB rows have no generic admission baseline.  They are
+        # historical/calibration assertions, never definitive production
+        # evidence merely because a filename exists.
         for rr in glob.glob(os.path.join(prod, "*", "ring_result.json")):
             try:
                 doc = db_schema.validate_ring_result(json.load(open(rr)))
@@ -195,9 +181,12 @@ def audit():
                 continue
             st = doc.get("pipeline_status")
             ring = doc.get("ring")
-            if st in ("OK", "EMPTY", "GATE_FAILED", "UNSUPPORTED"):
-                got_def_names.add(ring)
-            elif st in ("UNRESOLVED", "TIMEOUT_BUDGET"):
+            if st in (
+                    "OK", "EMPTY", "GATE_FAILED", "UNSUPPORTED",
+                    "UNRESOLVED", "TIMEOUT_BUDGET"):
+                # ring_result@v2 is producer evidence.  Until the appropriate
+                # content-replay/admission receipt is released, every terminal
+                # or operational producer status remains a named wall here.
                 got_wall_names.add(ring)
         qp = os.path.join(prod, "quarantine.jsonl")
         if os.path.exists(qp):
@@ -211,7 +200,8 @@ def audit():
         out.append(_set("canon.production_rings", len(want), len(got_def_names),
                         len(got_wall_names),
                         sorted(missing),
-                        "set partition: proof-admitted results + named quarantine walls; no double count"))
+                        "set partition: released receipt-admitted results + named "
+                        "producer/quarantine walls; debug KB filenames grant no authority"))
 
     # 4. Product NOCAT proof admission (C4).  A filename or bare engine dim=-1 is not definitive.
     nocat = []
@@ -220,7 +210,7 @@ def audit():
     for fn in sorted(glob.glob(os.path.join(KB, "objects", "NOCAT__*.json"))):
         entry = json.load(open(fn))
         status = ("UNDER_REVIEW" if validity is None else
-                  kb_validity.status_for_entry(
+                  kb_validity.historical_nocat_disposition(
                       entry, kb=KB, repo=os.path.dirname(KB),
                       folded=validity))
         if status == "INVALIDATED":
@@ -231,9 +221,9 @@ def audit():
             admitted.append(entry["id"])
     out.append(_set("kb.nocat_proof_admission", len(nocat), len(admitted), 0,
                     sorted(set(nocat) - set(admitted)),
-                    "current, non-invalidated targets require a global replayed "
-                    "no-completion certificate under C4; invalidated historical "
-                    "assertions are excluded from new use"))
+                    "historical rows remain non-admitted until a content-bound "
+                    "independent no-completion replay and remint are released; "
+                    "invalidated assertions remain excluded"))
 
     # 5. KB entries vs spine membership. Read the canonical text layer directly: index.sqlite is
     # derived and may be absent or stale, so it cannot be the evidence source for a closure gate.

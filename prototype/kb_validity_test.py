@@ -27,6 +27,24 @@ def main():
             "payload_sha256": KV._payload_sha(obj),
         }
         _write(os.path.join(kb, "objects", "NOCAT__R1_test.json"), entry)
+        assert KV.status_for_entry(
+            entry, kb=kb, repo=root) == "NOT_ESTABLISHED"
+        assert KV.historical_nocat_disposition(
+            entry, kb=kb, repo=root) == "UNDER_REVIEW"
+        unadmitted_positive = dict(entry)
+        unadmitted_positive["id"] = "SOLVED:R1_test/1"
+        unadmitted_positive["classification"] = {
+            "type": "pentagon_PROVED"}
+        assert KV.status_for_entry(
+            unadmitted_positive, kb=kb, repo=root) == "NOT_ESTABLISHED"
+        try:
+            KV.historical_nocat_disposition(
+                unadmitted_positive, kb=kb, repo=root)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "NOCAT recertification disposition generalized to a category")
         spec = {
             "schema": "spec@v1", "ring": "R1_test", "cat": "counterexample",
             "labels": ["1"], "unit": "1", "N": obj["N"],

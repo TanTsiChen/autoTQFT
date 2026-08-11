@@ -64,7 +64,8 @@ Optional tools:
 - `lake`/`elan` for the Lean E4 lane;
 - `msolve` for an untrusted proposal-engine experiment; and
 - source-pinned CaDiCaL and Lrat-Trim for proposal-v2 based-ring LRAT
-  generation and reference replay; and
+  generation and reference replay;
+- GAP 4.16.0 for the proposal-only finite-group representative trials; and
 - `gh` for GitHub publication workflow only.
 
 Use an upstream-supported installer or a native package manager. Homebrew is
@@ -213,6 +214,35 @@ verdict.
 <!-- scientific-ref: CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1 -->
 <!-- scientific-ref: Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21 -->
 
+### 4b. Optionally configure GAP representative trials
+
+GAP is not a core or production dependency.  The current proposal-only trial
+was audited against GAP 4.16.0; the official source archive used in that audit
+has SHA-256
+`aaa296b32a5d7bf25fd80f241d23ec1f58b74e991ae730fafe40e54eb3af6e7e`.
+Install GAP with an upstream-supported method into ignored machine-local
+storage, then add its executable to the ignored persistent environment:
+
+```bash
+export GAP_BIN="/path/to/gap"
+```
+
+Run the current exact character/fusion differential with:
+
+```bash
+. .autotqft/env.local
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/gap_rep_character_fusion_trial_candidate_test.py
+```
+
+The trial observes the GAP core and loaded-package versions, exports a
+path-free canonical protocol, and independently replays the character/fusion
+arithmetic in Python.  It deliberately records that the executable is not yet
+mechanically bound to the published source archive.  A pass grants no `F/R`,
+category, equivalence, release, writer, or product authority.  See the
+[GAP capability audit](reports/gap-capability-audit-2026-08-08.md) before
+adding a package or adopting a GAP-backed route.
+
 ### 5. Install repository hooks
 
 ```bash
@@ -239,6 +269,29 @@ unavailable; it does not invalidate the exact checker.
 The pre-push suite is hermetic with respect to all three external databases.
 It checks the committed engineering and scientific regression surfaces but
 does not claim the open classification window is complete.
+
+The committed scalar/A1 external-runtime inventory is a path-free observation
+of one development environment, not a portable release package. Its normal
+test validates the recorded exact structure without requiring another
+contributor's machine to reproduce the same platform bytes. On the environment
+that owns the observation, explicitly request the fresh isolated byte replay
+with:
+
+```bash
+. .autotqft/env.local
+AUTOTQFT_EXTERNAL_RUNTIME_INVENTORY_LIVE_REPLAY=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/scalar_a1_release_external_runtime_inventory_test.py
+```
+
+The opt-in process uses `-I -S -B`, independently walks all selected trees,
+and reconstructs Python distribution ownership from installed `RECORD` CSV
+files. A pass verifies that current named bytes match the observation; it does
+not prove that excluded bytes are unreachable, close native system-library
+loading, authenticate source, establish relocation, or grant release
+authority. Do not make another machine match this candidate by copying or
+editing machine paths. The eventual release builder must instead construct a
+new sealed portable package and replay its newly minted inventory.
 
 Before releasing `spec@v3` on a designated release host, or admitting another
 platform for exact-root production, run the cross-stack conformance regression
@@ -572,9 +625,14 @@ dedicated single writer may mint or supersede the product DB. That writer is a
 remaining genesis capability; the generic pipeline cannot bypass it.
 
 Accepted ADR 0023 has pre-activation full-identity spine/event staging writers
-and a current-repository migration inventory. A staging spine
-currently requires one typed exact category or symmetry origin, the
-writer-supplied frozen L0 window, and fixed replay/construction validators. The
+and a current-repository migration inventory. The historical v1 staging spine
+currently requires one typed exact category or symmetry construction origin,
+the writer-supplied frozen L0 window, and fixed replay/construction validators.
+That requirement describes the old staging implementation; it is not a
+scientific prerequisite for CAT-V2 membership and must not be copied into the
+released-v2 path. Operational solver/proposal provenance remains mandatory,
+whereas a scientific construction-origin edge is optional after category
+identity. The
 category validator reruns the committed Julia L0 campaign from a
 manifest-declared evidence root with no wall-time cap and requires
 byte-identical canonical `replay.json` output. These tools deliberately target

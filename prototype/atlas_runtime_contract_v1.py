@@ -29,7 +29,7 @@ CONTRACT_VERSION = (
 AUTHORITY = "runtime_binding_only_no_admission_no_writer_no_product"
 RUNTIME_BODY_SCHEMA = "scientific-runtime-contract-body@v1"
 REGISTRY_SEMANTIC_SHA256 = (
-    "1ff1621f12b98d8e0e37fe3bc9055115d670358b8d1acb74e763918325342b70")
+    "2eda5b1b7b70255751abc9634ce4f1cd89519311b6aecf7d91adc30a736aab97")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)

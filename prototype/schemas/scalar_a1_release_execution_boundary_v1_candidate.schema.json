@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scalar/A1 execution-boundary candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "manifest_version", "manifest_id", "body"],
+  "properties": {
+    "schema": {"const": "scalar-a1-release-execution-boundary@v1-candidate"},
+    "manifest_version": {"const": "autotqft-scalar-a1-release-execution-boundary@candidate-1"},
+    "manifest_id": {"type": "string", "pattern": "^scalar-a1-release-execution-boundary-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activation", "authority", "accepted_decision_handles",
+        "selected_direct_runtime", "semantic_seed_manifest_root",
+        "execution_roles", "exact_byte_handoff_policy",
+        "verification_worker_reuse_policy", "isolated_runtime_policy",
+        "scientific_invariants", "implementation_status",
+        "activation_blockers", "scientific_authority", "release_authority",
+        "admission_authority", "current_view_authority", "writer_authority",
+        "product_authority", "external_union_authority", "genesis_authority"
+      ],
+      "properties": {
+        "activation": {"const": "preimplementation-audit-candidate"},
+        "authority": {"const": "execution_boundary_policy_candidate_no_scientific_or_release_authority"},
+        "accepted_decision_handles": {
+          "const": ["SV-EXEC-1", "SCA1-RU-A"]
+        },
+        "selected_direct_runtime": {"$ref": "#/$defs/artifactReference"},
+        "semantic_seed_manifest_root": {"$ref": "#/$defs/artifactReference"},
+        "execution_roles": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "uniqueItems": true, "items": {"$ref": "#/$defs/executionRole"}
+        },
+        "exact_byte_handoff_policy": {"type": "object"},
+        "verification_worker_reuse_policy": {"type": "object"},
+        "isolated_runtime_policy": {"type": "object"},
+        "scientific_invariants": {"type": "object"},
+        "implementation_status": {"type": "object"},
+        "activation_blockers": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "scientific_authority": {"const": false},
+        "release_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "external_union_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "sha256", "byte_count", "media_type"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_count": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "executionRole": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "role", "trust_class", "input_contract", "output_contract",
+        "permitted_operations", "forbidden_operations"
+      ],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "trust_class": {"type": "string", "minLength": 1},
+        "input_contract": {"type": "string", "minLength": 1},
+        "output_contract": {"type": "string", "minLength": 1},
+        "permitted_operations": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "forbidden_operations": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

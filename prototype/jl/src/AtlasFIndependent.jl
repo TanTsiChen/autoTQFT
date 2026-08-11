@@ -150,6 +150,34 @@ function verify(path)
         get(block, (alpha, beta, gamma, delta), zero_value)
     end
 
+    # Fvalue reconstructs the convention-fixed strict-unit closure.  Before
+    # using that projection, compare every redundant coordinate supplied by
+    # the frozen transport with the exact value it states.  Otherwise a
+    # contradictory unit-block entry (including an off-diagonal entry whose
+    # canonical value is zero) would be silently replaced and this replay
+    # would prove a different presentation from the one it received.
+    for ((a, b, c, d, e, f), block) in blocks
+        for ((alpha, beta, gamma, delta), value) in block
+            expected =
+                !allowed(a, b, c, d, e, f) ? zero_value :
+                a == unit ?
+                    (e == b && f == d && beta == gamma ?
+                        one_value : zero_value) :
+                b == unit ?
+                    (e == a && f == c && beta == delta ?
+                        one_value : zero_value) :
+                c == unit ?
+                    (e == d && f == b && alpha == delta ?
+                        one_value : zero_value) : nothing
+            expected === nothing && continue
+            value == expected ||
+                return (
+                    :INPUT_INVALID,
+                    "explicit strict-unit or forbidden F coordinate " *
+                    "contradicts the canonical closure")
+        end
+    end
+
     nonunit = [label for label in labels if label != unit]
     for a in nonunit, b in nonunit, c in nonunit, d in labels,
         e in labels, f in labels

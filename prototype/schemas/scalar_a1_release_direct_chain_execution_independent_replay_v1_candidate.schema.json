@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotqft.example.invalid/schemas/scalar_a1_release_direct_chain_execution_independent_replay_v1_candidate.schema.json",
+  "title": "Scalar/A1 direct-chain independent mechanical replay candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_version", "receipt_id", "body"],
+  "properties": {
+    "schema": {
+      "const": "scalar-a1-release-direct-chain-execution-independent-replay@v1-candidate"
+    },
+    "receipt_version": {
+      "const": "autotqft-scalar-a1-release-direct-chain-execution-independent-replay@candidate-1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^scalar-a1-release-direct-chain-execution-independent-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activation",
+        "authority",
+        "candidate_inventory_id",
+        "candidate_exact_file_sha256",
+        "candidate_exact_file_byte_count",
+        "semantic_seed_id",
+        "selected_entrypoint_count",
+        "static_module_count",
+        "expanded_module_count",
+        "registered_repository_file_count",
+        "mechanical_existing_path_count",
+        "repository_mechanical_union_file_count",
+        "supplemental_file_count",
+        "input_candidate_exact_bytes_checked",
+        "independent_implementation",
+        "static_registered_repository_set_equality_established",
+        "positive_call_diagnostic_independently_reconstructed",
+        "complete_execution_inventory_independently_reconstructed",
+        "authority_acceptance_graph_complete",
+        "execution_influence_graph_complete",
+        "exact_source_byte_closure_complete",
+        "artifact_typed_occurrence_closure_complete",
+        "portable_package_complete",
+        "out_of_package_trust_selected",
+        "fresh_release_replay_complete",
+        "scientific_authority",
+        "release_authority",
+        "admission_authority",
+        "current_view_authority",
+        "writer_authority",
+        "product_authority",
+        "external_union_authority",
+        "genesis_authority"
+      ],
+      "properties": {
+        "activation": {
+          "const": "independent-static-registered-repository-replay-candidate"
+        },
+        "authority": {
+          "const": "independent_mechanical_subset_replay_only_no_execution_closure_or_release_authority"
+        },
+        "candidate_inventory_id": {"type": "string", "minLength": 1},
+        "candidate_exact_file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate_exact_file_byte_count": {"type": "integer", "minimum": 1},
+        "semantic_seed_id": {"type": "string", "minLength": 1},
+        "selected_entrypoint_count": {"const": 3},
+        "static_module_count": {"type": "integer", "minimum": 1},
+        "expanded_module_count": {"type": "integer", "minimum": 1},
+        "registered_repository_file_count": {"type": "integer", "minimum": 1},
+        "mechanical_existing_path_count": {"type": "integer", "minimum": 1},
+        "repository_mechanical_union_file_count": {"type": "integer", "minimum": 1},
+        "supplemental_file_count": {"type": "integer", "minimum": 1},
+        "input_candidate_exact_bytes_checked": {"const": true},
+        "independent_implementation": {"const": true},
+        "static_registered_repository_set_equality_established": {"const": true},
+        "positive_call_diagnostic_independently_reconstructed": {"const": false},
+        "complete_execution_inventory_independently_reconstructed": {"const": false},
+        "authority_acceptance_graph_complete": {"const": false},
+        "execution_influence_graph_complete": {"const": false},
+        "exact_source_byte_closure_complete": {"const": false},
+        "artifact_typed_occurrence_closure_complete": {"const": false},
+        "portable_package_complete": {"const": false},
+        "out_of_package_trust_selected": {"const": false},
+        "fresh_release_replay_complete": {"const": false},
+        "scientific_authority": {"const": false},
+        "release_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "external_union_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  }
+}

@@ -5,8 +5,8 @@ rings are the same category, by the D3.4 audit's admissible pairwise route:
 for each exhaustively enumerated unit-fixing based-ring isomorphism, the full
 polynomial system for the gauge matrices with every determinant inverted is
 consistent iff a gauge exists.  A nonempty system becomes `EQUIVALENT` only
-through an extracted exact witness replayed by the landed independent
-`verify_matrix_parent_gauge_witness`; an empty system becomes `DISTINCT` only
+through an extracted exact witness replayed by the separate dual-label-basis
+adapter and the landed same-basis matrix-gauge checker; an empty system becomes `DISTINCT` only
 through an exact unit-ideal cofactor identity replayed without the Gröbner
 engine against generators freshly rebuilt from the frozen inputs by the same
 audited proposition compiler.  That replay is engine-independent but not
@@ -22,9 +22,11 @@ scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
   equivalence quotient; the finite based-ring relabelling group completes
   monoidal equivalence)
 scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
-  (the point-independent scalar-coboundary stabilizer motivates the
-  witness-search torus anchors; soundness never rests on it — anchors only
-  restrict the PROPOSER search, and every miss is nonterminal)
+  (the simultaneous F/R gauge action and the based-ring-relabelled orbit
+  description support the braided terminal semantics; separately, the
+  point-independent scalar-coboundary stabilizer motivates the
+  witness-search torus anchors, but that stabilizer claim is proposer-only
+  and never carries verdict soundness — every search miss is nonterminal)
 
 This module releases no rule.  Its ruleset tag is `@proposal`, its authority
 is one frozen candidate against one frozen reference, and the D3.4 global
@@ -34,9 +36,11 @@ module MatrixEquivalence
 
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "GaugeClasses.jl"))
+include(joinpath(@__DIR__, "MatrixGaugeWitnessDualBasis.jl"))
 include(joinpath(@__DIR__, "Solve.jl"))
 using .Verify
 using .GaugeClasses
+import .MatrixGaugeWitnessDualBasis
 import .Solve
 import Singular, Nemo, SHA
 
@@ -46,13 +50,16 @@ export decide_pair, replay_distinct_certificate,
        witness_gauge_matrices, PAIR_SCHEMA, PAIR_RULESET
 
 const QQBAR = Nemo.QQBarField()
-const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v2"
+const PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v3"
 const PAIR_RULESET =
-    "equivalence@v2-candidate-pair-orbit-decision@proposal"
+    "equivalence@v2-candidate-pair-orbit-decision@proposal-v2"
 const CERTIFICATE_SCHEMA =
-    "matrix-equivalence-unit-ideal@proposal-v1"
+    "matrix-equivalence-unit-ideal@proposal-v2"
 const SUBJECT_PAIR_SCHEMA =
     "matrix-equivalence-subject-pair@proposal-v1"
+const MAPPING_DIRECTION =
+    MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION
+const GAUGE_COORDINATE_BASIS = "candidate_target"
 const CLAIM_SCOPE =
     "one_frozen_candidate_one_frozen_reference_only_" *
     "no_global_quotient_no_census_no_rule_release"
@@ -175,8 +182,10 @@ end
 "Mechanically validate one complete unit-fixing based-ring isomorphism."
 function _valid_based_ring_isomorphism(A::PairSide, B::PairSide, sigma)
     sigma isa AbstractDict || return false
+    length(A.labels) == length(B.labels) || return false
     Set(keys(sigma)) == Set(A.labels) || return false
     all(value -> value isa String, values(sigma)) || return false
+    length(Set(values(sigma))) == length(A.labels) || return false
     Set(values(sigma)) == Set(B.labels) || return false
     get(sigma, A.unit, nothing) == B.unit || return false
     all(
@@ -758,8 +767,11 @@ function _unit_ideal_certificate(A, B, sigma, system,
     Dict{String,Any}(
         "schema" => CERTIFICATE_SCHEMA,
         "ruleset" => PAIR_RULESET,
-        "relabeling" => Dict(
+        "mapping_direction" => MAPPING_DIRECTION,
+        "target_to_source_labels" => Dict(
             label => sigma[label] for label in A.labels),
+        "polynomial_coordinate_basis" =>
+            GAUGE_COORDINATE_BASIS,
         "profile_braided" => braided,
         "variables" => copy(system.variables),
         "coeff_field" => _field_descriptor(home),
@@ -790,6 +802,10 @@ function _replay_distinct_certificate_bound(
             PAIR_RULESET || return false
         String(certificate["generator_encoding"]) ==
             "sparse_qq_stream@v1" || return false
+        String(certificate["mapping_direction"]) ==
+            MAPPING_DIRECTION || return false
+        String(certificate["polynomial_coordinate_basis"]) ==
+            GAUGE_COORDINATE_BASIS || return false
         certificate["profile_braided"] isa Bool || return false
         _file_sha256(candidate_path) ==
             String(certificate["candidate_sha256"]) ||
@@ -804,7 +820,8 @@ function _replay_distinct_certificate_bound(
         (A === nothing || B === nothing) && return false
         sigma = Dict(
             String(key) => String(value)
-            for (key, value) in certificate["relabeling"])
+            for (key, value) in
+                certificate["target_to_source_labels"])
         _valid_based_ring_isomorphism(A, B, sigma) || return false
         braided = profile == "braided_fusion_category"
         home = Solve.coefficient_home_from_descriptor(
@@ -845,7 +862,9 @@ function _replay_distinct_certificate_bound(
             String(certificate["candidate_sha256"]) &&
             _file_sha256(reference_path) ==
                 String(certificate["reference_sha256"])
-    catch
+    catch error
+        (error isa InterruptException || error isa OutOfMemoryError) &&
+            rethrow()
         false
     end
 end
@@ -1004,8 +1023,9 @@ function _witness_search(A::PairSide, B::PairSide, sigma,
             assignment === nothing && continue
             gauge = _full_gauge_dict(A, assignment)
             replay =
-                GaugeClasses.verify_matrix_parent_gauge_witness(
+                MatrixGaugeWitnessDualBasis.verify_matrix_parent_gauge_witness_dual_basis(
                     A.labels, A.unit, A.fusion,
+                    B.labels, B.unit, B.fusion,
                     B.FM, braided ? B.RM : nothing,
                     A.FM, braided ? A.RM : nothing,
                     sigma, gauge)
@@ -1077,9 +1097,11 @@ function _sigma_fast_path(A::PairSide, B::PairSide, sigma,
 end
 
 function _equivalent_result(A, B, sigma, gauge, profile,
-                            braided, isomorphism_count)
-    replay = GaugeClasses.verify_matrix_parent_gauge_witness(
+                            braided, isomorphism_count;
+                            groebner_search_used)
+    replay = MatrixGaugeWitnessDualBasis.verify_matrix_parent_gauge_witness_dual_basis(
         A.labels, A.unit, A.fusion,
+        B.labels, B.unit, B.fusion,
         B.FM, braided ? B.RM : nothing,
         A.FM, braided ? A.RM : nothing,
         sigma, gauge)
@@ -1087,23 +1109,33 @@ function _equivalent_result(A, B, sigma, gauge, profile,
         return _result(
             "INDETERMINATE", profile,
             "WITNESS_REPLAY_FAILED",
-            "an extracted witness did not replay through the landed independent checker")
+            "an extracted witness did not replay through the separate exact adapter")
     _result(
         "EQUIVALENT", profile,
         "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH",
-        "an exact relabelling-and-gauge witness replays through the landed independent checker";
+        "an exact relabelling-and-gauge witness replays through the separate exact adapter";
         evidence = Dict{String,Any}(
             "equivalence_ruleset" => PAIR_RULESET,
             "based_ring_isomorphism_count" =>
                 isomorphism_count,
-            "relabeling" => Dict(
+            "mapping_direction" => MAPPING_DIRECTION,
+            "target_to_source_labels" => Dict(
                 label => sigma[label]
                 for label in A.labels),
-            "gauge" => _serialize_gauge(A, gauge),
+            "gauge_coordinate_basis" =>
+                GAUGE_COORDINATE_BASIS,
+            "target_basis_gauge" => _serialize_gauge(A, gauge),
             "witness_replay" => String(replay[1]),
             "witness_checker_ruleset" =>
                 replay[3]["ruleset"],
-            "arithmetic" => "EXACT_QQBAR_AND_QQ_GROEBNER"))
+            "witness_search_route" =>
+                groebner_search_used ?
+                    "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY" :
+                    "DIRECT_EXACT_WITNESS_REPLAY",
+            "arithmetic" =>
+                groebner_search_used ?
+                    "EXACT_QQBAR_AND_QQ_GROEBNER" :
+                    "EXACT_QQBAR"))
 end
 
 function _decide(candidate_path, reference_path, profile)
@@ -1133,12 +1165,6 @@ function _decide(candidate_path, reference_path, profile)
             "the reference is not proved at the requested profile: " *
             b_detail)
 
-    Set(A.labels) == Set(B.labels) ||
-        return _result(
-            "UNSUPPORTED", profile,
-            "LABEL_BASIS_MISMATCH",
-            "the candidate-pair decision requires one shared label basis")
-
     isomorphisms = based_ring_isomorphisms(A, B)
     if isempty(isomorphisms)
         return _result(
@@ -1158,7 +1184,8 @@ function _decide(candidate_path, reference_path, profile)
             A, Dict{NTuple{3,String},Any}())
         result = _equivalent_result(
             A, B, sigma, gauge, profile, braided,
-            length(isomorphisms))
+            length(isomorphisms);
+            groebner_search_used = false)
         result["outcome"] == "EQUIVALENT" && return result
     end
 
@@ -1202,7 +1229,8 @@ function _decide(candidate_path, reference_path, profile)
         gauge !== nothing &&
             return _equivalent_result(
                 A, B, sigma, gauge, profile, braided,
-                length(isomorphisms))
+                length(isomorphisms);
+                groebner_search_used = true)
         push!(unresolved, sigma)
     end
     isempty(unresolved) ||
@@ -1211,7 +1239,8 @@ function _decide(candidate_path, reference_path, profile)
             "ORBIT_WITNESS_EXTRACTION_INCOMPLETE",
             "a relabelling's gauge system is not excluded and no witness was extracted; failure to find a witness is not a refutation";
             evidence = Dict{String,Any}(
-                "unresolved_relabelings" => Any[
+                "mapping_direction" => MAPPING_DIRECTION,
+                "unresolved_target_to_source_label_maps" => Any[
                     Dict(
                         label => sigma[label]
                         for label in A.labels)

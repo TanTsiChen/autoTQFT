@@ -1,6 +1,10 @@
 # 0039 — Solver/verifier execution contract and lossless proposal accounting
 
-**Status:** accepted human scientific-execution decision, 2026-08-01;
+**Status:** accepted human scientific-execution decision, 2026-08-01; D5
+interruption semantics amended by human decision, 2026-08-08, to require a
+common normal-return archive-atomic floor, a conditionally mandatory
+durable-acknowledged prefix for non-replayable routes, and separate C8
+coverage checkpoints;
 proposal-only request/bundle/receipt contracts, adversarial validator, and the
 candidate first-positive, NOCAT, typed one-object, frozen-parent, and exact
 pair-C7 adapters implemented; the candidate scalar-F C8 solution-family
@@ -148,27 +152,72 @@ classification implementations are retained.  They move behind the query and
 claim whose quantifiers require them; they are not deleted, truncated, or
 replaced by heuristic evidence.
 
-### D5 — Every materialized complete presentation is durably accounted
+### D5 — Normal-return batches are archive-atomic; stronger interruption claims are explicit
 
-The solver/verifier boundary uses an inclusion-only proposal bundle.  Every
-complete presentation already materialized by a solver invocation must have
-exactly one disposition in that bundle:
+The common production floor is
+`normal_return_batch_archive_atomic@v1`.  The solver/verifier boundary uses an
+inclusion-only proposal bundle.  Every complete presentation in one normally
+returned batch must have exactly one disposition in that bundle:
 
 - one distinct proposal artifact;
 - a byte-duplicate origin edge to an already listed proposal; or
 - an exact typed rejection before complete-presentation materialization, with
   aggregate accounting and replayable proof whenever it supports a census.
 
-Already materialized siblings cannot be silently deleted merely because a
-consumer requested the first positive witness.  A true first-positive solver
-may stop generation before additional siblings are materialized.  If its
-backend necessarily materializes a batch, all complete members of that batch
-must be accounted without blocking the first-positive consumer on immediate
+No selection, verification, assurance, admission, or writer consumer may run
+until the complete batch and every origin have been published objects-first,
+root-last and freshly replayed through the archive-aware validator.  A
+completed-empty normal return is archived as an exact zero-proposal batch but
+has no emptiness authority without a separate C8 receipt.
+
+Siblings in a normally returned batch cannot be silently deleted merely
+because a consumer requested the first positive witness.  A true
+first-positive solver may stop generation before additional siblings are
+constructed.  If its backend necessarily materializes a batch, all complete
+members of that returned batch are retained without forcing immediate
 verification of every sibling.
 
-A resource-stopped or interrupted run may still retain all proposals
-materialized before the stop.  That partial bundle has no coverage or emptiness
+An invocation that stops before a durable batch root is an auditable
+`NONTERMINAL` attempt and contributes no proposal disposition, empty-domain
+claim, coverage claim, equivalence result, current view, or product state.  A
+retry has a distinct attempt identity and binds the exact request, route,
+implementation, runtime, environment, source closure, random seed where
+applicable, and child-invocation topology.  Comparing two successful exact
+runs may test route determinism; it cannot reconstruct or prove equality to an
+invisible failed prefix.
+
+An authority-bearing production transaction must authenticate that the bound
+producer actually executed; producer-shaped exact bytes alone establish no
+causal invocation.  Its attempt manifest closes every direct or nested child
+invocation and states the process/host/storage failure model under which root
+publication is called durable.  Downstream eligibility requires archive-aware
+revalidation of that manifest and its full closure; standalone structural or
+content-address validation remains non-authoritative.
+
+`durable_acknowledged_prefix@v1` is a separate stronger operational profile.
+It is mandatory, or the route must be refactored into smaller archive-atomic
+normal-return batches, when a route can produce a complete presentation long
+before normal return and exact rerun cannot mechanically reproduce the same
+presentation multiset and semantic origins.  It remains an optional recovery
+enhancement for deterministic, exactly replayable routes.  The route manifest
+selects this policy before execution; it cannot be enabled after observing a
+result.  The producer stops on sink failure, retains every duplicate origin,
+and acknowledges only content that has reached the declared durable boundary.
+An acknowledged prefix grants no validity, equivalence, coverage, or product
 authority.
+
+Finite-domain exhaustion, emptiness, and global quotient claims use the
+separate `c8_subdomain_checkpoint@v1` frontier/cover semantics.  Neither a
+normal-return batch root nor an acknowledged prefix proves an unvisited branch
+absent or a declared domain exhausted.
+
+Literal retention of every schema-complete table that ever existed only in
+volatile process memory is not a common Stage-I requirement.  Under the
+current process model a crash can destroy both the table and the only evidence
+that it existed, so claiming such retention would not be mechanically
+verifiable.  The stronger research objective remains available for a future
+persistent-completion execution model and is not treated as disproved or
+forbidden.
 
 ### D6 — Presentations, category identity, and product rows remain separate
 
@@ -282,9 +331,13 @@ byte/content-bound differential evidence, and a later human release decision.
   one-object validity.
 - Treating a resource limit as a finite scientific domain is rejected because
   it converts unfinished work into a false completeness or emptiness claim.
-- Dropping already materialized siblings in a first-positive path is rejected
-  because it loses legitimate discovery output without strengthening the
-  witness claim.
+- Dropping any member of a normally returned batch in a first-positive path is
+  rejected because it loses legitimate discovery output without strengthening
+  the witness claim.
+- Claiming retention of a volatile-only complete table after the crash that
+  destroyed both the table and its only evidence is rejected under the
+  current process model.  A future persistent-completion model may make that a
+  new mechanically verifiable profile.
 - Writing every solver presentation as one category is rejected because
   presentation identity is not category equivalence.
 - Caching by a partial key or treating repeated execution as independent
@@ -374,11 +427,12 @@ batch, and at normal completion.  It does not add I/O to algebraic inner
 loops.  The current `solve_pentagon` and `solve_hexagon` APIs nevertheless
 return in-memory vectors rather than streaming materialization events.  A
 process death after such a vector exists but before its archive transaction
-finishes cannot honestly prove D5 accounting and remains a contract breach or
-resource non-verdict.  Full interruption-safe D5 closure therefore still
-requires a solver-level streaming/materialization callback or an equivalent
-transactional boundary.  No timeout, memory envelope, or partial archive is
-promoted to a scientific cutoff.
+finishes is therefore a no-root `NONTERMINAL` attempt under the amended common
+profile, not successful-batch accounting and not a scientific disposition.
+A solver-level durable callback or smaller archive-atomic batch boundary is
+still required for any route whose predeclared manifest requires
+`durable_acknowledged_prefix@v1`.  No timeout, memory envelope, failed attempt,
+or partial archive is promoted to a scientific cutoff.
 
 No verification receipt consumer, equivalence endpoint, guarded writer, or
 product path has been activated by this checkpoint.  Existing terminal NOCAT
@@ -634,9 +688,10 @@ scientific verdict authority.
 2. every current solver route is classified by query kind and audited for
    complete-presentation materialization and sibling retention;
 3. first-positive and NOCAT adapters preserve the blocking claim while
-   accounting every already materialized complete sibling (closed for normal
-   returned batches at candidate-adapter scope; arbitrary-interruption
-   streaming boundary remains open);
+   accounting every member of every normal-return batch (closed at candidate-
+   adapter scope); route manifests must additionally select and implement the
+   acknowledged-prefix or smaller-batch boundary wherever amended D5 requires
+   it;
 4. one-object verifier entrypoints reject partial coordinates and never launch
    completion or unrelated enumeration (candidate scalar and matrix primary
    receipt path implemented; independent/release implementation remains);

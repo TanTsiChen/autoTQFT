@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/autotqft/schemas/scalar_a1_release_authority_acceptance_audit_v2_candidate.schema.json",
+  "title": "Direct scalar/A1 authority-acceptance inventory candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "audit_version", "audit_id", "body"],
+  "properties": {
+    "schema": {"const": "scalar-a1-release-authority-acceptance-audit@v2-candidate"},
+    "audit_version": {"const": "autotqft-scalar-a1-release-authority-acceptance@candidate-2"},
+    "audit_id": {"type": "string", "pattern": "^scalar-a1-release-authority-acceptance-v2-sha256-[0-9a-f]{64}$"},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activation", "authority", "accepted_architecture", "semantic_seed",
+        "route_runtime_acceptance", "downstream_runtime_acceptance",
+        "shared_runtime_roots", "shared_runtime_root_count",
+        "selected_component", "type_acceptance_profile_graph",
+        "type_acceptance_profile_count", "type_acceptance_edge_count",
+        "profile_callback_bindings", "profile_callback_binding_count",
+        "adapter_acceptance_stages", "adapter_acceptance_stage_count",
+        "terminal_instance_observation", "acceptance_instance_edge_selection_rule",
+        "denial_control_sources", "negative_authority_boundary_inventory",
+        "open_negative_authority_boundaries", "deferred_authority_sinks",
+        "profile_type_edges_are_instance_edges",
+        "terminal_occurrence_manifest_is_authority_graph",
+        "source_presence_proves_runtime_acceptance",
+        "semantic_seed_exactly_bound", "route_runtime_root_surface_exactly_bound",
+        "downstream_runtime_root_surface_exactly_bound",
+        "profile_descriptor_and_callback_inventory_complete",
+        "static_adapter_acceptance_edges_exactly_bound",
+        "observed_terminal_acceptance_edge_inventory_complete",
+        "negative_authority_boundary_replay_complete",
+        "authority_acceptance_graph_established",
+        "independent_authority_graph_reconstruction_complete",
+        "activation_blockers", "scientific_authority", "release_authority",
+        "admission_authority", "current_view_authority", "writer_authority",
+        "product_authority", "external_union_authority", "genesis_authority"
+      ],
+      "properties": {
+        "activation": {"const": "direct-runtime-and-instance-evidence-candidate"},
+        "authority": {"const": "direct_runtime_adapter_and_observed_instance_inventory_only_no_scientific_or_release_authority"},
+        "accepted_architecture": {"const": "adr-0043-exact-authority-projection-four-closure"},
+        "semantic_seed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifact", "manifest_id", "accepted_proposition", "accepted_routes", "accepted_identity_profiles", "complete_n_eligibility"],
+          "properties": {
+            "artifact": {"$ref": "#/$defs/artifactReference"},
+            "manifest_id": {"type": "string", "minLength": 1},
+            "accepted_proposition": {"type": "string", "minLength": 1},
+            "accepted_routes": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "object"}},
+            "accepted_identity_profiles": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "object"}},
+            "complete_n_eligibility": {"type": "object"}
+          }
+        },
+        "route_runtime_acceptance": {"$ref": "#/$defs/routeRuntime"},
+        "downstream_runtime_acceptance": {"$ref": "#/$defs/downstreamRuntime"},
+        "shared_runtime_roots": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/sharedRoot"}},
+        "shared_runtime_root_count": {"type": "integer", "minimum": 1},
+        "selected_component": {"type": "object"},
+        "type_acceptance_profile_graph": {"type": "object"},
+        "type_acceptance_profile_count": {"type": "integer", "minimum": 1},
+        "type_acceptance_edge_count": {"type": "integer", "minimum": 1},
+        "profile_callback_bindings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "object"}},
+        "profile_callback_binding_count": {"type": "integer", "minimum": 1},
+        "adapter_acceptance_stages": {"type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/adapterStage"}},
+        "adapter_acceptance_stage_count": {"const": 3},
+        "terminal_instance_observation": {"$ref": "#/$defs/terminalObservation"},
+        "acceptance_instance_edge_selection_rule": {"type": "object"},
+        "denial_control_sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/source"}},
+        "negative_authority_boundary_inventory": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/denial"}},
+        "open_negative_authority_boundaries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "deferred_authority_sinks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "object"}},
+        "profile_type_edges_are_instance_edges": {"const": false},
+        "terminal_occurrence_manifest_is_authority_graph": {"const": false},
+        "source_presence_proves_runtime_acceptance": {"const": false},
+        "semantic_seed_exactly_bound": {"const": true},
+        "route_runtime_root_surface_exactly_bound": {"const": true},
+        "downstream_runtime_root_surface_exactly_bound": {"const": true},
+        "profile_descriptor_and_callback_inventory_complete": {"const": true},
+        "static_adapter_acceptance_edges_exactly_bound": {"const": true},
+        "observed_terminal_acceptance_edge_inventory_complete": {"const": true},
+        "negative_authority_boundary_replay_complete": {"const": false},
+        "authority_acceptance_graph_established": {"const": false},
+        "independent_authority_graph_reconstruction_complete": {"const": false},
+        "activation_blockers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "scientific_authority": {"const": false},
+        "release_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "external_union_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "artifact_id", "artifact_schema", "sha256", "byte_count", "media_type"],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logical_path", "sha256", "byte_count"],
+      "properties": {
+        "logical_path": {"type": "string", "pattern": "^prototype/[^/].*"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "artifact"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "sharedRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route_runtime_role", "downstream_runtime_role", "artifact"],
+      "properties": {
+        "route_runtime_role": {"type": "string", "minLength": 1},
+        "downstream_runtime_role": {"type": "string", "minLength": 1},
+        "artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "runtimeOccurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dependent_artifact", "role", "occurrence", "dependency_artifact"],
+      "properties": {
+        "dependent_artifact": {"$ref": "#/$defs/artifactReference"},
+        "role": {"type": "string", "minLength": 1},
+        "occurrence": {"type": "string", "minLength": 1},
+        "dependency_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "acceptanceEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "dependent_artifact", "role", "occurrence", "dependency_artifact"],
+      "properties": {
+        "stage": {"enum": ["route-membership-and-assurance", "pair-and-partition-assurance-qualification", "selected-proposal-origin-support"]},
+        "dependent_artifact": {"$ref": "#/$defs/artifactReference"},
+        "role": {"type": "string", "minLength": 1},
+        "occurrence": {"type": "string", "minLength": 1},
+        "dependency_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "routeRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "capability_root_occurrences", "capability_root_occurrence_count", "projected_route_root_roles", "projected_route_roots"],
+      "properties": {
+        "runtime": {"$ref": "#/$defs/artifactReference"},
+        "capability_root_occurrences": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/root"}},
+        "capability_root_occurrence_count": {"type": "integer", "minimum": 1},
+        "projected_route_root_roles": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "projected_route_roots": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/root"}}
+      }
+    },
+    "downstreamRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "capability_root_occurrences", "capability_root_occurrence_count", "runtime_component_occurrences", "runtime_component_occurrence_count", "qualification_profile_registry", "qualification_profile_count", "origin_support_profile_registry", "origin_support_profile_count"],
+      "properties": {
+        "runtime": {"$ref": "#/$defs/artifactReference"},
+        "capability_root_occurrences": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/root"}},
+        "capability_root_occurrence_count": {"type": "integer", "minimum": 1},
+        "runtime_component_occurrences": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/runtimeOccurrence"}},
+        "runtime_component_occurrence_count": {"type": "integer", "minimum": 1},
+        "qualification_profile_registry": {"$ref": "#/$defs/artifactReference"},
+        "qualification_profile_count": {"type": "integer", "minimum": 1},
+        "origin_support_profile_registry": {"$ref": "#/$defs/artifactReference"},
+        "origin_support_profile_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "adapterStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "module", "callable", "source", "fixed_runtime_module", "fixed_runtime_import_alias", "runtime_root_guard", "runtime_root_guard_call", "required_stage_calls", "session_factory", "fixed_profile_compiler_call", "runtime_surface", "forbidden_imports_present", "static_source_and_acceptance_call_binding_complete"],
+      "properties": {
+        "stage": {"type": "string", "minLength": 1},
+        "module": {"type": "string", "minLength": 1},
+        "callable": {"type": "string", "minLength": 1},
+        "source": {"$ref": "#/$defs/source"},
+        "fixed_runtime_module": {"type": "string", "minLength": 1},
+        "fixed_runtime_import_alias": {"type": "string", "minLength": 1},
+        "runtime_root_guard": {"type": "string", "minLength": 1},
+        "runtime_root_guard_call": {"type": "string", "minLength": 1},
+        "required_stage_calls": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "session_factory": {"type": ["string", "null"]},
+        "fixed_profile_compiler_call": {"type": ["string", "null"]},
+        "runtime_surface": {"enum": ["direct-route-runtime", "direct-downstream-runtime"]},
+        "forbidden_imports_present": {"type": "array", "maxItems": 0},
+        "static_source_and_acceptance_call_binding_complete": {"const": true}
+      }
+    },
+    "terminalObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest", "manifest_sha256", "transport_byte_count", "terminal_root", "artifact_count", "typed_occurrence_count", "selected_acceptance_edges", "selected_acceptance_edge_count", "selected_acceptance_dependent_artifact_count", "selected_acceptance_dependency_artifact_count", "selected_acceptance_edge_count_by_stage", "route_input_profile_registry", "route_manifest_count", "f_role_inventory_occurrence_count", "r_role_inventory_occurrence_count", "route_role_artifact_occurrence_count", "route_labels_rederived_from_persisted_artifact_bytes", "integrated_direct_downstream_differential_complete", "persisted_artifact_payload_bytes_complete"],
+      "properties": {
+        "manifest": {"$ref": "#/$defs/artifactReference"},
+        "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "transport_byte_count": {"type": "integer", "minimum": 1},
+        "terminal_root": {"$ref": "#/$defs/artifactReference"},
+        "artifact_count": {"type": "integer", "minimum": 1},
+        "typed_occurrence_count": {"type": "integer", "minimum": 1},
+        "selected_acceptance_edges": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/acceptanceEdge"}},
+        "selected_acceptance_edge_count": {"type": "integer", "minimum": 1},
+        "selected_acceptance_dependent_artifact_count": {"type": "integer", "minimum": 1},
+        "selected_acceptance_dependency_artifact_count": {"type": "integer", "minimum": 1},
+        "selected_acceptance_edge_count_by_stage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["route-membership-and-assurance", "pair-and-partition-assurance-qualification", "selected-proposal-origin-support"],
+          "properties": {
+            "route-membership-and-assurance": {"type": "integer", "minimum": 1},
+            "pair-and-partition-assurance-qualification": {"type": "integer", "minimum": 1},
+            "selected-proposal-origin-support": {"type": "integer", "minimum": 1}
+          }
+        },
+        "route_input_profile_registry": {"$ref": "#/$defs/artifactReference"},
+        "route_manifest_count": {"type": "integer", "minimum": 1},
+        "f_role_inventory_occurrence_count": {"type": "integer", "minimum": 1},
+        "r_role_inventory_occurrence_count": {"type": "integer", "minimum": 1},
+        "route_role_artifact_occurrence_count": {"type": "integer", "minimum": 1},
+        "route_labels_rederived_from_persisted_artifact_bytes": {"const": false},
+        "integrated_direct_downstream_differential_complete": {"const": true},
+        "persisted_artifact_payload_bytes_complete": {"const": false}
+      }
+    },
+    "denial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["denial_class", "candidate_rejection_mechanism_bound", "persisted_fresh_replay_receipt_bound", "evidence_sources", "remaining_obligation"],
+      "properties": {
+        "denial_class": {"type": "string", "minLength": 1},
+        "candidate_rejection_mechanism_bound": {"type": "boolean"},
+        "persisted_fresh_replay_receipt_bound": {"const": false},
+        "evidence_sources": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/source"}},
+        "remaining_obligation": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

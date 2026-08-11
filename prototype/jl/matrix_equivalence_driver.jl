@@ -3,7 +3,7 @@
 """Proposal-only candidate-pair driver for the equivalence@v2 orbit decision.
 
 One frozen candidate against one frozen reference at one profile; the result
-is the `matrix-equivalence-pair@proposal-v2` envelope of
+is the `matrix-equivalence-pair@proposal-v3` envelope of
 `src/MatrixEquivalence.jl`.  This driver releases no rule: the released
 candidate-equivalence adapter keeps failing closed on matrix pairs
 (`MATRIX_EQUIVALENCE_UNRELEASED`) until the rule-evolution human gate, and

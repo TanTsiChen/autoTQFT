@@ -1,8 +1,9 @@
-"""C4 historical-NOCAT re-certification barrier and harvest writer.
+"""C4 historical-NOCAT producer-evidence audit barrier.
 
 The compute phase runs ring_pipeline from a frozen snapshot with ingestion disabled. Harvest first
-validates the entire manifest exactly once, every ring_result@v2 proof, every witness byte hash,
-and every N payload identity. Only then does it release rules@0.2 and serially upgrade the KB.
+validates the entire manifest exactly once, every ring_result@v2 envelope, every witness byte hash,
+and every N payload identity. These checks do not parse or independently replay the certificate
+content. The former KB-upgrade path is disabled until that independent adapter exists.
 """
 import argparse
 import glob
@@ -199,8 +200,25 @@ def resolve_specs(manifest_path, spec_dir, kb_dir=None, repo=None):
     return paths
 
 
+def _validate_producer_witness_bindings(doc, result_path):
+    """Bind declared EMPTY witness bytes without granting theorem authority."""
+    proof = doc["pentagon"]["proof"]
+    refs = [proof["slice"]["witness"]]
+    refs += [row["witness"] for row in proof["strata"]["strata"]]
+    base = os.path.realpath(os.path.dirname(result_path))
+    for ref in refs:
+        path = os.path.realpath(os.path.join(base, ref["file"]))
+        if os.path.commonpath([base, path]) != base or not os.path.isfile(path):
+            raise ValueError(
+                "NOCAT producer witness is missing or escapes the run artifact")
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if digest != ref["sha256"]:
+            raise ValueError(
+                "NOCAT producer witness sha256 mismatch: %s" % ref["file"])
+
+
 def validate_run(manifest_path, run_dir, kb_dir=None, repo=None):
-    """Whole-set barrier: return validated (ring, result_path, result_doc) rows."""
+    """Validate a whole producer-evidence set; grant no EMPTY authority."""
     man = load_manifest(manifest_path, kb_dir=kb_dir, repo=repo)
     expected = {r["ring"]: r for r in man["rings"]}
     result_paths = sorted(glob.glob(os.path.join(run_dir, "*", "ring_result.json")))
@@ -215,11 +233,11 @@ def validate_run(manifest_path, run_dir, kb_dir=None, repo=None):
         if ring not in expected:
             raise ValueError("unexpected ring_result outside the manifest: %s" % ring)
         if doc["pipeline_status"] != "EMPTY":
-            raise ValueError("%s is %s, not C4-admitted EMPTY" %
+            raise ValueError("%s is %s, not producer-declared EMPTY" %
                              (ring, doc["pipeline_status"]))
         if _payload_sha(doc["object"]) != expected[ring]["payload_sha256"]:
             raise ValueError("%s result N payload differs from the frozen manifest" % ring)
-        kb_ingest._nocat_proof_grade(doc, path)
+        _validate_producer_witness_bindings(doc, path)
         validated.append((ring, path, doc))
     missing = sorted(set(expected) - set(found))
     if missing:
@@ -257,9 +275,10 @@ def validate_kb_targets(manifest_path, kb_dir=None, repo=None):
                 entry.get("payload_sha256") != row["payload_sha256"] or
                 _payload_sha(entry["payload"]["object"]) != row["payload_sha256"]):
             raise ValueError("%s KB target identity differs from the frozen manifest" % ring)
-        status = kb_validity.status_for_entry(
+        status = kb_validity.historical_nocat_disposition(
             entry, kb=kb_dir, repo=repo, folded=folded)
-        expected_status = "INVALIDATED" if ring in excluded else "VALID"
+        expected_status = (
+            "INVALIDATED" if ring in excluded else "UNDER_REVIEW")
         if status != expected_status:
             raise ValueError(
                 "%s evidence validity is %s, expected %s" %
@@ -267,24 +286,14 @@ def validate_kb_targets(manifest_path, kb_dir=None, repo=None):
 
 
 def harvest(manifest_path, run_dir, check_only=False):
+    if not check_only:
+        raise kb_ingest.NativeIngestNoIndependentNocatReplay(
+            "C4 harvest is disabled before content-bound independent EMPTY replay")
     rows = validate_run(manifest_path, run_dir)
     validate_kb_targets(manifest_path)
-    if check_only:
-        print("nocat-recert: %d/%d artifacts pass the whole-set C4 barrier" %
-              (len(rows), len(rows)))
-        return
-    kb_ingest.release_c4_ruleset()
-    for ring, path, _doc in rows:
-        kb_ingest.ingest_ring_result(path, os.path.dirname(path))
-    for ring, _path, _doc in rows:
-        entry_path = os.path.join(
-            kb_ingest.KB, "objects", "NOCAT__%s.json" % ring)
-        entry = json.load(open(entry_path))
-        if entry.get("window", {}).get("ruleset") != kb_ingest.RULESET:
-            raise RuntimeError("%s did not receive the C4 ruleset stamp" % ring)
-        db_schema.validate_nocat_grade(entry["grades"]["no_categorification"])
-    print("nocat-recert: %d/%d NOCAT entries upgraded under %s" %
-          (len(rows), len(rows), kb_ingest.RULESET))
+    print("nocat-recert: %d/%d producer artifacts pass the read-only "
+          "manifest/byte-binding audit; no NOCAT authority granted" %
+          (len(rows), len(rows)))
 
 
 def main():

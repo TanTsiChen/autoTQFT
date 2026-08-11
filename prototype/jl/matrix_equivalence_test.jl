@@ -14,9 +14,19 @@ include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
 using .MatrixEquivalence.Verify
 using .MatrixEquivalence.GaugeClasses
+using .MatrixEquivalence.MatrixGaugeWitnessDualBasis
 using Nemo
 using Test
 import JSON, SHA
+
+struct OperationalFailureCertificate <: AbstractDict{String,Any}
+    error::Exception
+end
+Base.length(::OperationalFailureCertificate) = 0
+Base.iterate(::OperationalFailureCertificate) = nothing
+Base.getindex(
+    certificate::OperationalFailureCertificate, ::String) =
+    throw(certificate.error)
 
 const Q = Nemo.QQBarField()
 const FIXTURE = joinpath(
@@ -83,6 +93,43 @@ function exact_matrix_doc(template, FM, RM)
         for (base, block) in RM
         for (indices, value) in block)
     doc
+end
+
+"Relabel every object coordinate, including the tensor unit, without changing Hom-basis indices."
+function relabel_document(document, target_to_source)
+    source = deepcopy(document)
+    labels = String.(source["labels"])
+    Set(keys(target_to_source)) == Set(labels) ||
+        error("relabel_document has the wrong domain")
+    length(Set(values(target_to_source))) == length(labels) ||
+        error("relabel_document is not injective")
+    source["labels"] = [target_to_source[label] for label in labels]
+    source["unit"] = target_to_source[String(source["unit"])]
+    source["N"] = Any[
+        Any[
+            target_to_source[String(row[1])],
+            target_to_source[String(row[2])],
+            target_to_source[String(row[3])],
+            row[4]]
+        for row in source["N"]]
+    function relabel_key(key, object_arity)
+        parts = split(String(key), "|")
+        length(parts) >= object_arity ||
+            error("coordinate key is shorter than its object-label arity")
+        join(
+            vcat(
+                [target_to_source[parts[index]]
+                 for index in 1:object_arity],
+                parts[(object_arity + 1):end]),
+            "|")
+    end
+    source["F"] = Dict(
+        relabel_key(key, 6) => value
+        for (key, value) in source["F"])
+    source["R"] = Dict(
+        relabel_key(key, 3) => value
+        for (key, value) in source["R"])
+    source
 end
 
 "Apply a strict-unit matrix gauge and relabelling exactly as the landed checkers do."
@@ -226,6 +273,19 @@ function outcome_of(result)
     String(result["outcome"])
 end
 
+@testset "operational failures are not scientific certificate rejection" begin
+    @test_throws OutOfMemoryError begin
+        MatrixEquivalence.replay_distinct_certificate(
+            "unused-candidate", "unused-reference",
+            OperationalFailureCertificate(OutOfMemoryError()))
+    end
+    @test_throws InterruptException begin
+        MatrixEquivalence.replay_distinct_certificate(
+            "unused-candidate", "unused-reference",
+            OperationalFailureCertificate(InterruptException()))
+    end
+end
+
 @testset "result envelope is typed and proposal-scoped" begin
     work = mktempdir()
     trivial = pointed_doc(
@@ -300,9 +360,19 @@ end
     # A valid cofactor identity for a malformed relabelling or a different
     # ruleset is not a certificate for this proposition.
     bad_relabeling = deepcopy(certificates[1])
-    bad_relabeling["relabeling"]["s"] = "1"
+    bad_relabeling["target_to_source_labels"]["s"] = "1"
     @test MatrixEquivalence.replay_distinct_certificate(
         trivial_path, twisted_path, bad_relabeling) === false
+    bad_direction = deepcopy(certificates[1])
+    bad_direction["mapping_direction"] =
+        "reference_source_labels_to_candidate_target_labels"
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, twisted_path, bad_direction) === false
+    bad_coordinate_basis = deepcopy(certificates[1])
+    bad_coordinate_basis["polynomial_coordinate_basis"] =
+        "reference_source"
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, twisted_path, bad_coordinate_basis) === false
     bad_ruleset = deepcopy(certificates[1])
     bad_ruleset["ruleset"] = "equivalence@v2-other-proposal"
     @test MatrixEquivalence.replay_distinct_certificate(
@@ -330,6 +400,27 @@ end
     @test length(GaugeClasses.classify_tables(
         [scalar_trivial, scalar_twisted],
         fkeys, Z2_LABELS, "1", Nc)) == 2
+
+    # The negative proposition is presentation-independent too: rename the
+    # complete reference basis, including its tensor unit, and replay the
+    # resulting cross-basis unit-ideal certificate.
+    rename = Dict("1" => "u", "s" => "x")
+    renamed_twisted_path = write_doc(
+        joinpath(work, "z2-twisted-renamed.json"),
+        relabel_document(twisted, rename))
+    cross_basis = MatrixEquivalence.decide_pair(
+        trivial_path, renamed_twisted_path, "fusion_category")
+    @test outcome_of(cross_basis) == "DISTINCT"
+    @test length(cross_basis["evidence"][
+              "unit_ideal_certificates"]) == 1
+    cross_certificate = cross_basis["evidence"][
+        "unit_ideal_certificates"][1]
+    @test cross_certificate["mapping_direction"] ==
+          MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION
+    @test cross_certificate["target_to_source_labels"] == rename
+    @test MatrixEquivalence.replay_distinct_certificate(
+        trivial_path, renamed_twisted_path,
+        cross_certificate) === true
 end
 
 @testset "pointed Z3: gauged automorphism pullback is EQUIVALENT; nontrivial cocycle vs trivial is DISTINCT" begin
@@ -439,8 +530,11 @@ end
             cycle_sigma[x], cycle_sigma[y],
             cycle_sigma[z]);
         schema = "spec@v2")
+    source_rename = Dict(
+        "1" => "u", "a" => "w", "b" => "x", "c" => "y")
     pulled_path = write_doc(
-        joinpath(work, "v4-pulled.json"), pulled)
+        joinpath(work, "v4-pulled-renamed.json"),
+        relabel_document(pulled, source_rename))
     @test Verify.verify_fusion_category_v2(
               source_path)[1] == :PROVED
     @test Verify.verify_fusion_category_v2(
@@ -469,9 +563,39 @@ end
         source_path, pulled_path, "fusion_category")
     @test outcome_of(result) == "EQUIVALENT"
     @test result["evidence"]["witness_replay"] == "PROVED"
-    relabeling = result["evidence"]["relabeling"]
-    @test relabeling != Dict(
-        label => label for label in labels)
+    target_to_source = result["evidence"][
+        "target_to_source_labels"]
+    @test Set(keys(target_to_source)) == Set(labels)
+    @test Set(values(target_to_source)) ==
+          Set(values(source_rename))
+    @test result["evidence"]["mapping_direction"] ==
+          MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION
+
+    # Both compositions below are unit-fixing based-ring isomorphisms.  Only
+    # the inverse-cycle pullback has the correct F direction, so this detects
+    # a silent inversion of target->source semantics.
+    inverse_cycle = Dict(value => key for (key, value) in cycle_sigma)
+    correct_map = Dict(
+        label => source_rename[inverse_cycle[label]] for label in labels)
+    wrong_map = Dict(
+        label => source_rename[cycle_sigma[label]] for label in labels)
+    labels_t, unit_t, Nd_t, FM_t, _RM_t =
+        Verify.load_spec_v2(source_path)
+    labels_s, unit_s, Nd_s, FM_s, _RM_s =
+        Verify.load_spec_v2(pulled_path)
+    identity_gauge = Dict(
+        key => identity_matrix(Q, multiplicity)
+        for (key, multiplicity) in Nd_t if multiplicity > 0)
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_t, unit_t, Nd_t,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, nothing, FM_t, nothing,
+                  correct_map, identity_gauge)[1] == :PROVED
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_t, unit_t, Nd_t,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, nothing, FM_t, nothing,
+                  wrong_map, identity_gauge)[1] == :DISPROVED
 end
 
 @testset "Rep(A4) self-pair under ring automorphism and non-diagonal GL(2) gauge" begin
@@ -498,34 +622,174 @@ end
     candidate_path = write_doc(
         joinpath(work, "a4-gauged.json"),
         exact_matrix_doc(template, gauged_FM, gauged_RM))
+    source_rename = Dict(
+        "1" => "u", "1p" => "p", "1pp" => "q", "3" => "x")
+    reference_path = write_doc(
+        joinpath(work, "a4-reference-renamed.json"),
+        relabel_document(template, source_rename))
     @test Verify.verify_braided_v2(candidate_path)[1] ==
+          :PROVED
+    @test Verify.verify_braided_v2(reference_path)[1] ==
           :PROVED
 
     fusion = MatrixEquivalence.decide_pair(
-        candidate_path, FIXTURE, "fusion_category")
+        candidate_path, reference_path, "fusion_category")
     @test outcome_of(fusion) == "EQUIVALENT"
     @test fusion["evidence"]["witness_replay"] == "PROVED"
 
     braided = MatrixEquivalence.decide_pair(
-        candidate_path, FIXTURE, "braided_fusion_category")
+        candidate_path, reference_path, "braided_fusion_category")
     @test outcome_of(braided) == "EQUIVALENT"
     @test braided["evidence"]["witness_replay"] == "PROVED"
+    @test braided["evidence"]["witness_search_route"] ==
+          "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY"
+    @test braided["evidence"]["arithmetic"] ==
+          "EXACT_QQBAR_AND_QQ_GROEBNER"
 
     # Re-verify the returned braided witness against the landed checker
     # independently of the module's own replay bookkeeping.
     witness_sigma = Dict(
         String(key) => String(value)
-        for (key, value) in braided["evidence"]["relabeling"])
+        for (key, value) in
+            braided["evidence"]["target_to_source_labels"])
     witness_gauge =
         MatrixEquivalence.witness_gauge_matrices(
-            braided["evidence"]["gauge"], labels, Nd)
+            braided["evidence"]["target_basis_gauge"], labels, Nd)
     labels_c, unit_c, Nd_c, FM_c, RM_c =
         Verify.load_spec_v2(candidate_path)
-    replay = GaugeClasses.verify_matrix_parent_gauge_witness(
+    labels_s, unit_s, Nd_s, FM_s, RM_s =
+        Verify.load_spec_v2(reference_path)
+    replay = verify_matrix_parent_gauge_witness_dual_basis(
         labels_c, unit_c, Nd_c,
-        FM, RM, FM_c, RM_c,
+        labels_s, unit_s, Nd_s,
+        FM_s, RM_s, FM_c, RM_c,
         witness_sigma, witness_gauge)
     @test replay[1] == :PROVED
+    @test replay[3]["mapping_direction"] ==
+          MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION
+    @test replay[3]["gauge_coordinate_basis"] ==
+          "candidate_target"
+
+    # The legacy same-label core remains unchanged and keeps replaying the
+    # same exact parent with an identity object map and identity full gauge.
+    identity_map = Dict(label => label for label in labels_s)
+    identity_source_gauge = Dict(
+        key => identity_matrix(Q, multiplicity)
+        for (key, multiplicity) in Nd_s if multiplicity > 0)
+    @test GaugeClasses.verify_matrix_parent_gauge_witness(
+                  labels_s, unit_s, Nd_s,
+                  FM_s, RM_s, FM_s, RM_s,
+                  identity_map, identity_source_gauge)[1] == :PROVED
+
+    # The map is validated independently of the proposer.  These one-fault
+    # mutations remain nonterminal input failures, never positive evidence.
+    wrong_unit_map = copy(witness_sigma)
+    unit_image = wrong_unit_map[unit_c]
+    nonunit_target = first(label for label in labels_c if label != unit_c)
+    nonunit_image = wrong_unit_map[nonunit_target]
+    wrong_unit_map[unit_c] = nonunit_image
+    wrong_unit_map[nonunit_target] = unit_image
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_c, unit_c, Nd_c,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, RM_s, FM_c, RM_c,
+                  wrong_unit_map, witness_gauge)[1] == :INPUT_INVALID
+    nonfusion_map = copy(witness_sigma)
+    one_dimensional_target = first(
+        label for label in labels_c
+        if label != unit_c && label != "3")
+    nonfusion_map[one_dimensional_target], nonfusion_map["3"] =
+        nonfusion_map["3"], nonfusion_map[one_dimensional_target]
+    nonfusion_replay =
+        verify_matrix_parent_gauge_witness_dual_basis(
+            labels_c, unit_c, Nd_c,
+            labels_s, unit_s, Nd_s,
+            FM_s, RM_s, FM_c, RM_c,
+            nonfusion_map, witness_gauge)
+    @test nonfusion_replay[1] == :INPUT_INVALID
+    @test occursin("complete fusion tensor", nonfusion_replay[2])
+
+    duplicate_image_map = copy(witness_sigma)
+    duplicate_targets = [
+        label for label in labels_c if label != unit_c][1:2]
+    duplicate_image_map[duplicate_targets[2]] =
+        duplicate_image_map[duplicate_targets[1]]
+    duplicate_replay =
+        verify_matrix_parent_gauge_witness_dual_basis(
+            labels_c, unit_c, Nd_c,
+            labels_s, unit_s, Nd_s,
+            FM_s, RM_s, FM_c, RM_c,
+            duplicate_image_map, witness_gauge)
+    @test duplicate_replay[1] == :INPUT_INVALID
+    @test occursin("repeated source image", duplicate_replay[2])
+
+    rank_mismatch_labels = vcat(labels_c, ["rank-mismatch-control"])
+    rank_mismatch_map = Dict(
+        label => witness_sigma[label] for label in labels_c)
+    rank_mismatch_map["rank-mismatch-control"] =
+        witness_sigma[duplicate_targets[1]]
+    rank_mismatch_replay =
+        verify_matrix_parent_gauge_witness_dual_basis(
+            rank_mismatch_labels, unit_c, Nd_c,
+            labels_s, unit_s, Nd_s,
+            FM_s, RM_s, FM_c, RM_c,
+            rank_mismatch_map, witness_gauge)
+    @test rank_mismatch_replay[1] == :INPUT_INVALID
+    @test occursin("ranks differ", rank_mismatch_replay[2])
+
+    source_keyed_gauge = Dict(
+        NTuple{3,String}(witness_sigma[label] for label in key) => block
+        for (key, block) in witness_gauge)
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_c, unit_c, Nd_c,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, RM_s, FM_c, RM_c,
+                  witness_sigma, source_keyed_gauge)[1] == :INPUT_INCOMPLETE
+
+    missing_gauge = copy(witness_gauge)
+    delete!(missing_gauge, ("3", "3", "3"))
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_c, unit_c, Nd_c,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, RM_s, FM_c, RM_c,
+                  witness_sigma, missing_gauge)[1] == :INPUT_INCOMPLETE
+
+    singular_gauge = copy(witness_gauge)
+    singular_gauge[("3", "3", "3")] = zero_matrix(Q, 2, 2)
+    singular_replay =
+        verify_matrix_parent_gauge_witness_dual_basis(
+            labels_c, unit_c, Nd_c,
+            labels_s, unit_s, Nd_s,
+            FM_s, RM_s, FM_c, RM_c,
+            witness_sigma, singular_gauge)
+    @test singular_replay[1] == :INPUT_INVALID
+    @test occursin("singular", singular_replay[2])
+
+    mutated_source_F = deepcopy(FM_s)
+    mutated_f_key = first(sort([
+        key for key in keys(mutated_source_F)
+        if all(label -> label != unit_s, key[1:3])]))
+    mutated_f_index = first(sort(collect(
+        keys(mutated_source_F[mutated_f_key]))))
+    mutated_source_F[mutated_f_key][mutated_f_index] += Q(1)
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_c, unit_c, Nd_c,
+                  labels_s, unit_s, Nd_s,
+                  mutated_source_F, RM_s, FM_c, RM_c,
+                  witness_sigma, witness_gauge)[1] == :DISPROVED
+
+    mutated_source_R = deepcopy(RM_s)
+    mutated_r_key = first(sort([
+        key for key in keys(mutated_source_R)
+        if key[1] != unit_s && key[2] != unit_s]))
+    mutated_r_index = first(sort(collect(
+        keys(mutated_source_R[mutated_r_key]))))
+    mutated_source_R[mutated_r_key][mutated_r_index] += Q(1)
+    @test verify_matrix_parent_gauge_witness_dual_basis(
+                  labels_c, unit_c, Nd_c,
+                  labels_s, unit_s, Nd_s,
+                  FM_s, mutated_source_R, FM_c, RM_c,
+                  witness_sigma, witness_gauge)[1] == :DISPROVED
 end
 
 @testset "Rep(A4) vs the nontrivial V4 cocycle parent is DISTINCT (EGO two classes)" begin
@@ -585,29 +849,23 @@ end
         omega_path, omega_path, "braided_fusion_category")
     @test !(outcome_of(unbraided) in ("EQUIVALENT", "DISTINCT"))
 
-    # Distinct label bases are outside this contract.
-    relabeled = deepcopy(omega)
-    relabeled["labels"] = ["1", "x", "y"]
-    relabeled["N"] = Any[
-        Any[
-            Dict("g" => "x", "h" => "y", "1" => "1")[row[1]],
-            Dict("g" => "x", "h" => "y", "1" => "1")[row[2]],
-            Dict("g" => "x", "h" => "y", "1" => "1")[row[3]],
-            row[4]]
-        for row in relabeled["N"]]
-    relabeled["F"] = Dict(
-        join(
-            vcat(
-                [Dict("g" => "x", "h" => "y", "1" => "1")[p]
-                 for p in split(key, "|")[1:6]],
-                split(key, "|")[7:10]),
-            "|") => value
-        for (key, value) in relabeled["F"])
+    # Object names, including the unit name, are presentation data rather
+    # than a category invariant.  A disjoint exact label basis must replay the
+    # same category rather than becoming unsupported.
+    rename = Dict("1" => "u", "g" => "x", "h" => "y")
+    relabeled = relabel_document(omega, rename)
     relabeled_path = write_doc(
         joinpath(work, "z3-relabeled.json"), relabeled)
-    unsupported = MatrixEquivalence.decide_pair(
+    cross_basis = MatrixEquivalence.decide_pair(
         omega_path, relabeled_path, "fusion_category")
-    @test outcome_of(unsupported) == "UNSUPPORTED"
+    @test outcome_of(cross_basis) == "EQUIVALENT"
+    @test cross_basis["evidence"]["mapping_direction"] ==
+          MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION
+    @test cross_basis["evidence"]["target_to_source_labels"] ==
+          rename
+    @test cross_basis["evidence"]["witness_search_route"] ==
+          "DIRECT_EXACT_WITNESS_REPLAY"
+    @test cross_basis["evidence"]["arithmetic"] == "EXACT_QQBAR"
 
     # An unknown profile is an input contract failure.
     invalid = MatrixEquivalence.decide_pair(

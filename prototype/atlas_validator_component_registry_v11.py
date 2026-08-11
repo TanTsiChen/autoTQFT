@@ -32,7 +32,7 @@ AUTHORITY = "component_resolution_only_no_verdict_no_writer"
 SUITE = BASE.SUITE
 BASE_SEMANTIC_SHA256 = BASE.REGISTRY_SEMANTIC_SHA256
 REGISTRY_SEMANTIC_SHA256 = (
-    "d49e832622862dbdabf2c8603003f8a7ad943a27e278585cda634484b13593ea")
+    "68a8db0664323a9572d3c99894ebeeec0273eeb81b5587e3b65ba6a956e63f64")
 COMPONENT_DOMAIN = (
     "autotqft.validator-component@atlas-compatible-unitary-scalar-"
     "candidate-v11")

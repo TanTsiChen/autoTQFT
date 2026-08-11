@@ -1,13 +1,14 @@
-"""Governed strict braided campaign for the current own-canon product parents.
+"""Governed strict braided pre-genesis qualification campaign.
 
 This campaign has one deliberately narrow claim.  It recomputes the complete
 multiplicity-free F/R catalogue, under the current exact equivalence, for every
-own-canon fusion ring that has at least one current valid SOLVED fusion parent
-in the committed debug KB.  It does *not* claim exhaustion of a rank window,
+own-canon fusion ring represented in the frozen historical debug calibration
+snapshot.  It does *not* claim a released current-product scope, exhaustion of a rank window,
 evaluate an external database, or use historical F/R tables as solver input.
 
-The historical parents and children only freeze the product scope and support
-later reconciliation.  Their counts are never expected answer counts.
+The historical parents and children only freeze a calibration scope and
+support later reconciliation.  Their counts are never expected answer counts
+or product admission.
 """
 import argparse
 import collections
@@ -61,6 +62,41 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 OWN_CANON_RING = re.compile(r"^R([1-9][0-9]*)_([0-9]{3})$")
 SOLVED_ENTRY = re.compile(
     r"^SOLVED:(R[1-9][0-9]*_[0-9]{3})/([1-9][0-9]*)(?:/R([1-9][0-9]*))?$")
+
+# This is a compatibility routing vocabulary for freezing the historical
+# debug-KB scope only.  It grants no category validity, identity, admission or
+# product authority.  Unknown/future strings fail closed instead of silently
+# entering the finite campaign denominator.  The first six tags are the
+# current ring_result@v2 language boundary; the remaining tags are the exact
+# legacy spellings present in the frozen own-canon snapshot.
+HISTORICAL_BRAIDED_SCOPE_TYPES = frozenset(
+    db_schema.CURRENT_BRAIDED_TERMINAL_VERDICTS | {
+        "UMTC", "MTC_nonunitary", "premodular_nonunitary", "fusion",
+    })
+
+# Frozen v1 spelling retained only so the historical manifest remains
+# byte-compatible.  It is not a truthful current-product selector; the loader
+# interprets it solely as the legacy debug calibration universe described by
+# ``_legacy_debug_calibration_snapshot``.
+_LEGACY_TARGET_SELECTOR_TOKEN = (
+    "current_valid_own_canon_SOLVED_fusion_parent_rings")
+
+
+def _historical_braided_scope_routing(entry):
+    classification = entry.get("classification") or {}
+    type_tag = classification.get("type")
+    profile = classification.get("profile")
+    if type_tag not in HISTORICAL_BRAIDED_SCOPE_TYPES:
+        return False
+    if profile not in {"braided@v1", "modular@v1"}:
+        return False
+    obj = (entry.get("payload") or {}).get("object") or {}
+    if type_tag == "fusion":
+        # The only historical braided-child use is the rank-one trivial
+        # category, whose scalar R-coordinate set is empty.  A general fusion
+        # tag is not a positive braiding verdict.
+        return obj.get("rank") == 1 and obj.get("R") == {}
+    return True
 
 EXTERNAL_SOURCE_ENVIRONMENT = frozenset({
     "AUTOTQFT_EXTERNAL_DB_ROOT",
@@ -270,10 +306,13 @@ def _entry_fusion_tensor_payload_sha256(entry):
     })
 
 
-def _current_product_snapshot(repo=REPO, kb_dir=KB, *, canon_state=None):
-    """Return the current valid own-canon F-parent/R-child snapshot.
+def _legacy_debug_calibration_snapshot(
+        repo=REPO, kb_dir=KB, *, canon_state=None):
+    """Return a typed historical own-canon reconciliation snapshot.
 
-    Named ``FR_*`` slice entries are intentionally outside this selector.
+    ``NOT_ESTABLISHED`` rows may be retained as historical assertions, but
+    they gain no category validity, admission, current-view or product
+    authority.  Named ``FR_*`` slice entries are outside this selector.
     """
     canon_state = (
         _load_canon_state(repo) if canon_state is None else canon_state)
@@ -289,10 +328,15 @@ def _current_product_snapshot(repo=REPO, kb_dir=KB, *, canon_state=None):
         match = SOLVED_ENTRY.fullmatch(str(entry.get("id", "")))
         if match is None:
             continue
-        if kb_validity.status_for_entry(
-                entry, kb=kb_dir, repo=repo,
-                folded=folded_validity) != "VALID":
+        evidence_state = kb_validity.status_for_entry(
+            entry, kb=kb_dir, repo=repo,
+            folded=folded_validity)
+        if evidence_state == "INVALIDATED":
             continue
+        if evidence_state not in {"NOT_ESTABLISHED", "VALID"}:
+            raise ValueError(
+                "%s has a nonterminal historical evidence disposition" %
+                entry.get("id"))
         if (not SHA256.fullmatch(str(entry.get("payload_sha256", ""))) or
                 _content_sha256(entry.get("payload")) !=
                 entry["payload_sha256"]):
@@ -313,17 +357,23 @@ def _current_product_snapshot(repo=REPO, kb_dir=KB, *, canon_state=None):
             parent_entries[entry["id"]] = entry
             entries_by_ring[ring]["fusion_parents"].append(entry)
         else:
+            if not _historical_braided_scope_routing(entry):
+                raise ValueError(
+                    "%s has no registered historical braided-scope routing" %
+                    entry["id"])
             child_entries.append(entry)
             entries_by_ring[ring]["braided_children"].append(entry)
 
     if not parent_entries:
-        raise ValueError("current own-canon fusion-parent snapshot is empty")
+        raise ValueError(
+            "frozen historical own-canon fusion-parent snapshot is empty")
     for child in child_entries:
         parent_id = child.get("parent_id")
         parent = parent_entries.get(parent_id)
         if parent is None:
             raise ValueError(
-                "%s lacks a current own-canon fusion parent" % child["id"])
+                "%s lacks its frozen historical own-canon fusion parent" %
+                child["id"])
         if child.get("parent_payload_sha256") != parent.get("payload_sha256"):
             raise ValueError(
                 "%s parent payload binding is stale" % child["id"])
@@ -372,8 +422,7 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
         raise ValueError("strict braided campaign manifest shape is invalid")
     scope = doc["scope"]
     expected_scope = {
-        "target_selector":
-            "current_valid_own_canon_SOLVED_fusion_parent_rings",
+        "target_selector": _LEGACY_TARGET_SELECTOR_TOKEN,
         "multiplicity_free": True,
         "named_FR_slice_included": False,
         "finite_rank_window_exhaustion_claim": False,
@@ -381,7 +430,9 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
         "external_union_evaluated": False,
     }
     if scope != expected_scope:
-        raise ValueError("strict braided campaign scope is not the released scope")
+        raise ValueError(
+            "strict braided campaign scope is not the frozen legacy "
+            "calibration scope")
     expected_scientific_contract = {
         "input": "N_only_spec@v3_scalar_from_category-l0-canon@v1",
         "exact_value_contract": EXACT_VALUE_CONTRACT,
@@ -401,7 +452,7 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
         raise ValueError(
             "strict braided campaign resource semantics are not current")
 
-    snapshot = _current_product_snapshot(
+    snapshot = _legacy_debug_calibration_snapshot(
         repo=repo, kb_dir=kb_dir, canon_state=canon_state)
     declared_snapshot = doc["historical_product_snapshot"]
     required_snapshot_keys = {
@@ -424,7 +475,8 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
             declared_snapshot.get("braided_child_identity_sha256") !=
             snapshot["braided_child_identity_sha256"]):
         raise ValueError(
-            "campaign historical product snapshot differs from the current KB")
+            "campaign historical calibration snapshot differs from the "
+            "debug KB")
 
     targets = doc["targets"]
     if not isinstance(targets, list) or not targets:
@@ -434,7 +486,8 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
             len(target_rings) != len(set(target_rings)) or
             target_rings != snapshot["target_rings"]):
         raise ValueError(
-            "campaign targets are not the exact current product-parent ring set")
+            "campaign targets are not the exact frozen calibration-parent "
+            "ring set")
     required_target_keys = {
         "ring", "categorical_rank", "canon_position",
         "spec", "canon_list_sha256",
@@ -464,7 +517,9 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
                 len(ring_entries["fusion_parents"]) or
                 row.get("historical_braided_child_count") !=
                 len(ring_entries["braided_children"])):
-            raise ValueError("%s target identity is not current" % ring)
+            raise ValueError(
+                "%s target identity differs from the frozen calibration" %
+                ring)
     return doc
 
 

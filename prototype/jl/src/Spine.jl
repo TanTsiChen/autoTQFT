@@ -59,6 +59,47 @@ const R_SPINE_PROFILE = (
     equivalence_ruleset = "equivalence@v1-joint-fr-gauge@2",
     canonicalizer = CanonicalIdentity.CANONICALIZER,
 )
+const CURRENT_BRAIDED_TERMINAL_VERDICTS = (
+    "MTC_pseudounitary",
+    "premodular",
+    "symmetric",
+    "nondegenerate_braided_nonunitary",
+    "degenerate_braided_nonunitary",
+    "symmetric_nonunitary",
+)
+
+"""Compatibility routing for the legacy short-spine computation.
+
+This is not category admission: released product rows still require the
+successor receipt/current-view/guarded-writer vertical.  It merely prevents a
+negative, nonterminal, unknown, or legacy unbound record from entering an F/R
+orbit computation because of its filename.  Rejecting a child does not erase
+an independently admitted fusion parent.
+"""
+function _spine_record_routing(kind, entry)
+    get(entry, "schema", "") == "kb-entry@v2" ||
+        return (false, "legacy_or_unknown_entry_schema")
+    classification = get(entry, "classification", Dict{String,Any}())
+    classification isa AbstractDict ||
+        return (false, "invalid_classification_shape")
+    type_tag = String(get(classification, "type", ""))
+    profile = String(get(classification, "profile", ""))
+    if kind == :parent
+        return (
+            type_tag == "pentagon_PROVED" &&
+                profile == "fusion_cat@v1",
+            "fusion_parent_requires_current_exact_routing")
+    elseif kind == :child
+        expected_profile =
+            type_tag == "MTC_pseudounitary" ?
+                "modular@v1" : "braided@v1"
+        return (
+            type_tag in CURRENT_BRAIDED_TERMINAL_VERDICTS &&
+                profile == expected_profile,
+            "braided_child_requires_current_terminal_routing")
+    end
+    (false, "record_role_has_no_current_spine_routing")
+end
 
 function _emit(row)
     out = get(ENV, "RESULTS_JSONL", "")
@@ -756,61 +797,38 @@ function mint_ring(ring, recs)
     nocat = [e for (kind, _, e) in recs if kind == :nocat]
     n_minted = 0
     if !isempty(nocat)
-        grade = get(get(nocat[1], "grades", Dict{String,Any}()),
-                    "no_categorification", Dict{String,Any}())
-        m1 = get(grade, "m1", Any[])
-        strata = get(grade, "strata", Any[])
-        sw = get(grade, "strata_witnesses", Any[])
-        pivots = get(grade, "pivots", -1)
-        nm1 = get(grade, "m1_pivots", -1)
-        nstrata = get(grade, "strata_pivots", -1)
-        refs = vcat([get(grade, "slice_witness", nothing)], sw)
-        window = get(nocat[1], "window", Dict{String,Any}())
-        reach = get(window, "reach", Dict{String,Any}())
-        function refok(r)
-            r isa Dict || return false
-            f = String(get(r, "file", ""))
-            safe = !isempty(f) && !startswith(f, "/") &&
-                   !(".." in split(f, "/")) && !occursin('\0', f)
-            safe && get(r, "kind", "") == "empty" &&
-                get(r, "replayed", false) === true &&
-                occursin(r"^[0-9a-f]{64}$", String(get(r, "sha256", "")))
+        # The historical compact grade binds producer fields and witness
+        # hashes, but this consumer neither reconstructs nor independently
+        # replays the polynomial certificate content.  Shape checks are not
+        # theorem checks.  A successor evidence profile must bring a content
+        # replayer and reminted subject before this branch can mint.
+        error("NOCAT:$ring is UNDER_REVIEW: content-bound independent replay " *
+              "and successor-profile remint are required before spine mint")
+    end
+    routed = Tuple[]
+    for record in recs
+        kind, _, entry = record
+        admitted, reason = _spine_record_routing(kind, entry)
+        if admitted
+            push!(routed, record)
+        else
+            _emit(Dict(
+                "kind" => "spine_member_rejected",
+                "ring" => ring,
+                "entry_id" => String(get(entry, "id", "")),
+                "reason" => reason,
+                "authority" => "routing_only_no_category_verdict"))
         end
-        refpaths = [String(get(r, "file", "")) for r in refs if r isa Dict]
-        admitted = get(window, "ruleset", "") == "autotqft-rules@0.2" &&
-                   get(reach, "completeness", "") == "witnessed" &&
-                   get(grade, "scope", "") == "all_categorifications" &&
-                   get(grade, "replayed", false) === true &&
-                   get(grade, "route", "") in ("ungauged_localized",
-                                                "gauge_slice_plus_strata") &&
-                   pivots == nm1 + nstrata &&
-                   nm1 == length(m1) && nstrata == length(strata) &&
-                   length(unique(m1)) == length(m1) &&
-                   length(unique(strata)) == length(strata) &&
-                   isempty(intersect(Set(m1), Set(strata))) &&
-                   length(sw) == nstrata && all(refok, refs) &&
-                   length(refpaths) == length(refs) &&
-                   length(unique(refpaths)) == length(refpaths)
-        admitted || error("NOCAT:$ring is not proof-admitted: spine mint requires a globally " *
-                          "scoped replayed no-completion certificate")
-        nocat_obj = _obj(nocat[1])
-        sid = _sid([nocat_obj["N"], "NOCAT"])
-        full_identity = _full_spine_identity(
-            "NOCAT",
-            String.(nocat_obj["labels"]),
-            String(nocat_obj["unit"]),
-            nocat_obj["N"])
-        _emit(Dict("kind" => "spine", "level" => "NOCAT", "spine_id" => sid, "ring" => ring,
-                   "representative" => nocat[1]["id"], "members" => [nocat[1]["id"]],
-                   "orbit_size" => 1,
-                   "canonical_identity" => full_identity))
-        n_minted += 1
     end
     # ---- collect certified slices, lane-blind: deduped F tables + (F,R) records ----
-    parents = [(tag, e) for (kind, tag, e) in recs if kind == :parent]
-    cats    = [(tag, e) for (kind, tag, e) in recs if kind == :cat]
-    childs  = [(tag, e) for (kind, tag, e) in recs if kind == :child]
-    isempty(parents) && isempty(cats) && return n_minted
+    parents = [(tag, e) for (kind, tag, e) in routed if kind == :parent]
+    cats    = [(tag, e) for (kind, tag, e) in routed if kind == :cat]
+    childs  = [(tag, e) for (kind, tag, e) in routed if kind == :child]
+    if isempty(parents) && isempty(cats)
+        isempty(childs) ||
+            error("routed braided child lacks its exact routed F parent")
+        return n_minted
+    end
     e0 = !isempty(parents) ? parents[1][2] : cats[1][2]
     obj0 = _obj(e0)
     labels = String.(obj0["labels"]); unit = String(obj0["unit"])
@@ -842,7 +860,8 @@ function mint_ring(ring, recs)
         isempty(R) || push!(crecs, (fi, R, e["id"]))
     end
     for ((fk, _), e) in childs
-        haskey(slice_of_parent, fk) || continue
+        haskey(slice_of_parent, fk) ||
+            error("routed braided child lacks its exact routed F parent")
         push!(crecs, (slice_of_parent[fk], _table(get(_obj(e), "R", Dict{String,Any}()), Val(3)), e["id"]))
     end
     # ---- F-level orbits ----
@@ -861,6 +880,10 @@ function mint_ring(ring, recs)
     MJ = commutative && !isempty(rkeys) ?
          GaugeClasses.joint_gauge_matrix(keys6, rkeys, labels, unit, Nc) :
          nothing
+    !isempty(childs) && MJ === nothing &&
+        error(
+            "routed braided child has no released joint F/R identity route " *
+            "(including the rank-one empty-R case)")
     canonical_context =
         _canonical_orbit_context(labels, unit, obj0["N"])
     rval(R) = Nemo.QQBarFieldElem[get(R, k, QQBAR(0)) for k in rkeys]
@@ -948,25 +971,55 @@ function main(rings)
     end
     todo = isempty(rings) ? sort(collect(keys(byring))) : rings
     total = 0
+    terminal_count = 0
+    incomplete_count = 0
+    error_count = 0
     for ring in todo
         haskey(byring, ring) || (println("SKIP $ring: no entries"); continue)
+        routing_rejections = [
+            (entry, reason)
+            for (kind, _, entry) in byring[ring]
+            for (admitted, reason) in
+                (_spine_record_routing(kind, entry),)
+            if !admitted
+        ]
         ok = true
         t = @elapsed n = try
             mint_ring(ring, byring[ring])
         catch err
             ok = false
+            error_count += 1
             _emit(Dict("kind" => "spine_error", "ring" => ring, "error" => sprint(showerror, err)))
             println(rpad(ring, 16), " ERROR: ", sprint(showerror, err)[1:min(end, 160)])
             0
         end
         # per-ring completion marker: the resume key for the budgeted campaign driver
-        ok && _emit(Dict("kind" => "spine_ring_done", "ring" => ring, "n" => n,
-                         "seconds" => round(t, digits = 1)))
+        if ok && isempty(routing_rejections)
+            _emit(Dict("kind" => "spine_ring_done", "ring" => ring, "n" => n,
+                       "seconds" => round(t, digits = 1),
+                       "authority" =>
+                           "legacy_candidate_orbit_complete_no_admission"))
+            terminal_count += 1
+        elseif ok
+            _emit(Dict(
+                "kind" => "spine_ring_incomplete",
+                "ring" => ring,
+                "n" => n,
+                "rejected_entry_ids" => sort(String[
+                    String(get(entry, "id", ""))
+                    for (entry, _) in routing_rejections]),
+                "reason" =>
+                    "one_or_more_inputs_have_no_current_candidate_routing",
+                "authority" => "nonterminal_no_completion_authority"))
+            incomplete_count += 1
+        end
         total += n
         println(rpad(ring, 16), " spines=", n, "  $(round(t, digits=1))s")
         flush(stdout)
     end
-    println("SPINE MINT DONE: $total records")
+    println(
+        "SPINE MINT FINISHED: emitted=$total terminal=$terminal_count " *
+        "incomplete=$incomplete_count errors=$error_count")
 end
 
 end # module

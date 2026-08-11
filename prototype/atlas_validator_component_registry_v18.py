@@ -20,7 +20,7 @@ AUTHORITY = "component_resolution_only_no_verdict_no_writer"
 SUITE = BASE.SUITE
 BASE_SEMANTIC_SHA256 = BASE.REGISTRY_SEMANTIC_SHA256
 REGISTRY_SEMANTIC_SHA256 = (
-    "3c0212adb3832feff511d9f5dcfe5140d21dee230972962e0a976903f50223aa")
+    "ecb01fa9f15d18f9172763b53756f4d83d916a842c83ca63e088dff85a50b471")
 COMPONENT_BODY_SCHEMA = "atlas-c6-assurance-profile-component-body@v1"
 COMPONENT_DOMAIN = (
     "autotqft.validator-component@atlas-c6-assurance-candidate-v18")

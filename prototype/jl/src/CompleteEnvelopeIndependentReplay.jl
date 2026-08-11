@@ -81,6 +81,9 @@ const _RUNTIME_PREFIX = "atlas-runtime-contract-v2-sha256-"
 const _FIXED_RUNTIME_ID =
     "atlas-runtime-contract-v2-sha256-" *
     "6a5798d0e20f76019ecec14a0c97846897bce7b25c850b4e5ca91b221c906a55"
+const _CURRENT_FIXED_RUNTIME_ID =
+    "atlas-runtime-contract-v2-sha256-" *
+    "c002d6e76b84f61d3ac5fd89037bc3a377bcf9c778b7f07a9f2c121ae7014435"
 const _FIXED_PROJECT_TOML_SHA256 =
     "7a42115c361ecb7b07a1730d433aa05a8cfcc63a5f5bb26bad0b8ef9181371c5"
 const _FIXED_MANIFEST_TOML_SHA256 =
@@ -103,6 +106,18 @@ const _SOURCE_COMPONENT_VERSION =
     "autotqft-atlas-validator-components@candidate-14-cr1-scalar-a1"
 const _SOURCE_COMPONENT_SEMANTIC_SHA256 =
     "4ed5662be779ea5606c60c09f3bd2595192e2f12b43bba9ba2ff9984f44a3cfb"
+const _CURRENT_EFFECTIVE_COMPONENT_SEMANTIC_SHA256 =
+    "292bb11c67e74d19962adff6500f5193ed5d817a584117905f8e9e7972937d88"
+const _CURRENT_SOURCE_COMPONENT_SEMANTIC_SHA256 =
+    "763173467a146c03a9c970330bfe56ad3f2bbd888a0928ae8d135244b10f4354"
+const _FIXED_RUNTIME_COMPONENT_BINDINGS = Dict(
+    _FIXED_RUNTIME_ID => (
+        effective = _EFFECTIVE_COMPONENT_SEMANTIC_SHA256,
+        source = _SOURCE_COMPONENT_SEMANTIC_SHA256),
+    _CURRENT_FIXED_RUNTIME_ID => (
+        effective = _CURRENT_EFFECTIVE_COMPONENT_SEMANTIC_SHA256,
+        source = _CURRENT_SOURCE_COMPONENT_SEMANTIC_SHA256),
+)
 const _COMPONENT_ROLE = "atlas_profile_registry_validator"
 const _COMPONENT_SCOPE = "closed_artifact_scalar_a1"
 
@@ -1307,7 +1322,7 @@ function _runtime_component_id(logical_name::String, digest::String)
         Any[_RUNTIME_COMPONENT_TAG, logical_name, digest])
 end
 
-function _validate_profile_component_binding(binding)
+function _validate_profile_component_binding(binding, expected_binding)
     try
         CanonicalIdentity.validate_identity(
             binding;
@@ -1345,7 +1360,7 @@ function _validate_profile_component_binding(binding)
     effective == Dict{String,Any}(
         "schema" => _EFFECTIVE_COMPONENT_SCHEMA,
         "registry_version" => _EFFECTIVE_COMPONENT_VERSION,
-        "semantic_sha256" => _EFFECTIVE_COMPONENT_SEMANTIC_SHA256) ||
+        "semantic_sha256" => expected_binding.effective) ||
         _reject("effective component-registry binding changed")
     source = _require_keys(
         payload["source_registry"],
@@ -1354,7 +1369,7 @@ function _validate_profile_component_binding(binding)
     source == Dict{String,Any}(
         "schema" => _SOURCE_COMPONENT_SCHEMA,
         "registry_version" => _SOURCE_COMPONENT_VERSION,
-        "semantic_sha256" => _SOURCE_COMPONENT_SEMANTIC_SHA256) ||
+        "semantic_sha256" => expected_binding.source) ||
         _reject("source component-registry binding changed")
 
     component = _require_keys(
@@ -1449,6 +1464,19 @@ function _validate_runtime_document(
             "writer_authority", "product_authority")
         _require_false(body[flag], "Runtime contract " * flag)
     end
+    expected_id = _RUNTIME_PREFIX * _canonical_sha256(
+        Any[_RUNTIME_TAG, body])
+    object["runtime_id"] == expected_id ||
+        _reject("Runtime ID does not bind its complete body")
+    expected_binding = if require_fixed_candidate
+        get(_FIXED_RUNTIME_COMPONENT_BINDINGS, object["runtime_id"], nothing)
+    else
+        # Structural mutation tests retain the historical fixed component
+        # proposition but deliberately do not acquire archive authority.
+        _FIXED_RUNTIME_COMPONENT_BINDINGS[_FIXED_RUNTIME_ID]
+    end
+    expected_binding === nothing &&
+        _reject("Runtime contract substituted every frozen v2 candidate")
     profile_registry = _require_keys(
         body["profile_registry"], ("schema", "registry_id"),
         "Runtime profile-registry binding")
@@ -1458,7 +1486,7 @@ function _validate_runtime_document(
         _reject("Runtime contract changed its fixed profile registry")
 
     component = _validate_profile_component_binding(
-        body["profile_component_binding"])
+        body["profile_component_binding"], expected_binding)
     rows = body["components"]
     rows isa AbstractVector ||
         _reject("Runtime source components are not an array")
@@ -1531,14 +1559,6 @@ function _validate_runtime_document(
         "prototype/atlas_validator_component_effective_v14_candidate.json"] ||
         _reject("Runtime effective registry differs from its source component")
 
-    expected_id = _RUNTIME_PREFIX * _canonical_sha256(
-        Any[_RUNTIME_TAG, body])
-    object["runtime_id"] == expected_id ||
-        _reject("Runtime ID does not bind its complete body")
-    if require_fixed_candidate
-        object["runtime_id"] == _FIXED_RUNTIME_ID ||
-            _reject("Runtime contract substituted the frozen v2 candidate")
-    end
     object
 end
 

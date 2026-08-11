@@ -14,12 +14,14 @@ import jsonschema
 import atlas_record_engine as RECORD_ENGINE
 import atlas_runtime_contract_v1 as RUNTIME
 import atlas_successor_admission_v1 as ADMISSION_V1
+import atlas_successor_admission_v2 as ADMISSION_V2
 import atlas_successor_admission_v3 as ADMISSION
 import atlas_successor_assembly_v1 as ASSEMBLY
 import atlas_successor_claim_v1 as CLAIMS
 import atlas_successor_claim_v1_test as CLAIM_FIX
 import atlas_successor_state_v1 as STATE
 import atlas_support_record_v1 as SUPPORT
+import atlas_support_record_v2 as SUPPORT_V2
 import atlas_validation_session as SESSION
 import canonical_identity as CI
 
@@ -32,8 +34,65 @@ def rejects(action, label):
     raise AssertionError("validation session accepted " + label)
 
 
+def rejects_cross_process(action, label):
+    try:
+        action()
+    except ValueError as exc:
+        if str(exc) == "validation session belongs to another process":
+            return
+        raise AssertionError(
+            "cross-process session reached " + label +
+            " before the process boundary") from exc
+    except Exception as exc:
+        raise AssertionError(
+            "cross-process session reached " + label +
+            " before the process boundary") from exc
+    raise AssertionError("validation session accepted cross-process " + label)
+
+
 def _reference(identity):
     return RECORD_ENGINE.identity_reference(identity)
+
+
+def _synthetic_v2_receipt():
+    runtime = CLAIM_FIX._identity("RT", "session-v2-runtime")
+    dependencies = [
+        _reference(CLAIM_FIX._identity("SR", "session-v2-dependency-0")),
+        _reference(CLAIM_FIX._identity("SR", "session-v2-dependency-1")),
+    ]
+    record = SUPPORT_V2._mint({
+        "schema": SUPPORT_V2.BODY_SCHEMA,
+        "runtime_contract": _reference(runtime),
+        "support_dependencies": dependencies,
+    })
+    assurance = ADMISSION_V2._mint(
+        ADMISSION_V2._ASSURANCE_PROFILE, {
+            "schema": ADMISSION_V2.ASSURANCE_BODY_SCHEMA,
+            "target_record": _reference(record),
+        })
+    return ADMISSION_V2._receipt_from_assurance(record, assurance)
+
+
+def _rejects_before_assurance_replay(
+        module, receipt, change, validator_name, execution, label):
+    changed = _remint(receipt, "receipt_id", change)
+    original = getattr(module, validator_name)
+    calls = {"count": 0}
+
+    def forbidden(*_args, **_kwargs):
+        calls["count"] += 1
+        raise RuntimeError("false deterministic receipt reached replay")
+
+    setattr(module, validator_name, forbidden)
+    try:
+        rejects(
+            lambda: module.validate_admission_receipt(
+                changed, execution=execution),
+            label)
+    finally:
+        setattr(module, validator_name, original)
+    if calls["count"] != 0:
+        raise AssertionError(label + " reached assurance replay")
 
 
 def _synthetic_manifest():
@@ -104,7 +163,9 @@ def _synthetic_manifest():
         support_receipt_identity)
 
     fake_claim_assurance = CLAIM_FIX._identity(
-        "AB", "session-claim-assurance")
+        "AB", "session-claim-assurance", {
+            "target_record": _reference(claim_identity),
+        })
     claim_receipt_identity = ADMISSION._mint(
         ADMISSION._RECEIPT_PROFILE, {
             "schema": ADMISSION.RECEIPT_BODY_SCHEMA,
@@ -155,12 +216,112 @@ def main():
     different_execution = ADMISSION.AdmissionExecutionContext(
         {}, "different-julia-candidate", "julia-project-candidate",
         "reference-checker-candidate")
+
+    fake_runtime = CLAIM_FIX._identity("RT", "session-runtime-cache")
+    runtime_transaction = ADMISSION._ReplayTransaction()
+    original_runtime_validator = (
+        ADMISSION_V1.RUNTIME.validate_runtime_contract_identity)
+    runtime_calls = {"count": 0}
+
+    def counted_runtime_validator(identity):
+        runtime_calls["count"] += 1
+        RECORD_ENGINE.same_identity(
+            fake_runtime, identity, "synthetic session runtime",
+            streaming=True)
+        return {"required_component_scopes": []}
+
+    ADMISSION_V1.RUNTIME.validate_runtime_contract_identity = (
+        counted_runtime_validator)
+    try:
+        ADMISSION_V1._runtime_components(
+            fake_runtime, runtime_transaction)
+        ADMISSION_V1._runtime_components(
+            copy.deepcopy(fake_runtime), runtime_transaction)
+        changed_runtime = copy.deepcopy(fake_runtime)
+        changed_runtime["payload"]["label"] = "changed-runtime-bytes"
+        rejects(
+            lambda: ADMISSION_V1._runtime_components(
+                changed_runtime, runtime_transaction),
+            "equal-address unequal-byte runtime cache reuse")
+    finally:
+        ADMISSION_V1.RUNTIME.validate_runtime_contract_identity = (
+            original_runtime_validator)
+    assert runtime_calls["count"] == 1
+
     transaction = ADMISSION._ReplayTransaction()
     ADMISSION._bind_execution(transaction, execution)
     rejects(
         lambda: ADMISSION._bind_execution(
             transaction, different_execution),
         "one replay transaction crossing execution contexts")
+
+    receipt_identities = [
+        row["canonical_identity"] for row in
+        manifest_identity["payload"]["admission_receipts"]]
+    v1_receipt_identity = next(
+        identity for identity in receipt_identities
+        if identity["payload"]["schema"] ==
+        ADMISSION_V1.RECEIPT_BODY_SCHEMA)
+    v3_receipt_identity = next(
+        identity for identity in receipt_identities
+        if identity["payload"]["schema"] == ADMISSION.RECEIPT_BODY_SCHEMA)
+    v1_receipt = ADMISSION_V1._document(
+        ADMISSION_V1.RECEIPT_DOCUMENT_SCHEMA, "receipt_id",
+        v1_receipt_identity)
+    v3_receipt = ADMISSION._document(
+        ADMISSION.RECEIPT_DOCUMENT_SCHEMA, "receipt_id",
+        v3_receipt_identity)
+    v2_receipt = _synthetic_v2_receipt()
+
+    _rejects_before_assurance_replay(
+        ADMISSION_V1, v1_receipt,
+        lambda body: body["support_dependencies"].append(
+            copy.deepcopy(body["record"])),
+        "_validate_assurance_bundle", execution,
+        "a false deterministic v1 receipt")
+    _rejects_before_assurance_replay(
+        ADMISSION_V2, v2_receipt,
+        lambda body: body["support_dependencies"].reverse(),
+        "_validate_assurance_bundle", execution,
+        "a false deterministic v2 receipt")
+    _rejects_before_assurance_replay(
+        ADMISSION, v3_receipt,
+        lambda body: body["record_dependencies"].append(
+            copy.deepcopy(body["record_dependencies"][0])),
+        "_validate_assurance", execution,
+        "a false deterministic v3 receipt")
+    malformed_v3_assurance = CLAIM_FIX._identity(
+        "AB", "session-malformed-claim-assurance")
+    _rejects_before_assurance_replay(
+        ADMISSION, v3_receipt,
+        lambda body: body.__setitem__(
+            "assurance_bundle", _reference(malformed_v3_assurance)),
+        "_validate_assurance", execution,
+        "a v3 receipt with a structurally incomplete assurance")
+
+    # A malformed manifest must fail its own deterministic graph/accounting
+    # comparison before any support or claim receipt starts scientific replay.
+    malformed_manifest = _remint(
+        manifest, "manifest_id",
+        lambda body: body.__setitem__(
+            "record_count", body["record_count"] + 1))
+    original_receipt_validator = ADMISSION._validate_any_receipt
+    malformed_replay_calls = {"count": 0}
+
+    def forbidden_malformed_receipt_replay(*_args, **_kwargs):
+        malformed_replay_calls["count"] += 1
+        raise RuntimeError("malformed manifest reached receipt replay")
+
+    ADMISSION._validate_any_receipt = forbidden_malformed_receipt_replay
+    try:
+        rejects(
+            lambda: ADMISSION._validate_admission_manifest(
+                malformed_manifest, execution,
+                ADMISSION._ReplayTransaction()),
+            "a manifest with false deterministic accounting")
+    finally:
+        ADMISSION._validate_any_receipt = original_receipt_validator
+    assert malformed_replay_calls["count"] == 0
 
     original_manifest_validator = ADMISSION._validate_admission_manifest
     original_state_builder = STATE._state_document_from_validated_manifest
@@ -246,6 +407,27 @@ def main():
         rejects(lambda: pickle.dumps(session), "session serialization")
         rejects(lambda: copy.copy(session), "session copying")
 
+        original_getpid = SESSION.os.getpid
+        SESSION.os.getpid = lambda: original_getpid() + 1
+        try:
+            cross_process_calls = [
+                ("manifest mint", lambda: session.mint_admission_manifest([])),
+                ("manifest validation", lambda: (
+                    session.validate_admission_manifest(None))),
+                ("claim admission mint", lambda: (
+                    session.mint_claim_admission(None, None))),
+                ("state mint", lambda: session.mint_state_fold(None)),
+                ("state validation", lambda: (
+                    session.validate_state_fold(None, None))),
+                ("assembly mint", lambda: session.mint_assembly(None, None)),
+                ("assembly validation", lambda: (
+                    session.validate_assembly(None, None, None))),
+            ]
+            for label, action in cross_process_calls:
+                rejects_cross_process(action, label)
+        finally:
+            SESSION.os.getpid = original_getpid
+
         fresh = SESSION.ValidationSession(execution=execution)
         fresh.validate_admission_manifest(manifest)
         assert counts["admission_replay"] == 2
@@ -256,8 +438,11 @@ def main():
 
     print(
         "atlas_validation_session_test: exact execution binding, "
-        "transaction-local admission reuse, one deterministic state/assembly "
-        "build, unchanged bytes, fresh-session separation, mutation "
+        "collision-safe transaction-local runtime/admission reuse, one "
+        "deterministic state/assembly "
+        "build, deterministic v1/v2/v3 receipt and malformed-manifest "
+        "rejection before scientific replay, "
+        "unchanged bytes, fresh-session/process separation, mutation "
         "rejection, nonserialization, and no-authority controls passed")
 
 

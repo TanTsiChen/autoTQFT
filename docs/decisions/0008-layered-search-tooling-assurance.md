@@ -106,6 +106,22 @@ CAS tooling is a **pluggable ladder, decided per wall**:
   capability as a first-class blocker, so installing the backend auto-raises the
   reachable rung.
 
+`GAP` in this ladder is a capability-audit candidate, not a current dependency or a
+verdict authority.  Before expanding native finite-group/group-theoretical category
+constructors, broadening the symmetry lane into a selected higher-Lie or finite-group
+manifest, or replacing the existing exact `Aut(N)`, group-action/orbit,
+representation, or character-table machinery, execute `T-GAP-CAP-AUDIT`.  That audit
+must map each exact repository obligation to the relevant GAP core or package
+operation, inspect its mathematical contract and hypotheses, pin the core and package
+versions, and compare representative exact inputs against the current independent
+implementation.  Adoption may mean using a backend, borrowing an algorithm, or
+rejecting both; performance may choose only between scientifically equivalent exact
+routes.  Any GAP output remains an untrusted proposal or certificate input and gains
+no validity, completeness, equivalence, identity, admission, writer, or product
+authority until the repository's independent exact checker replays the claimed
+proposition.  See the [official GAP project](https://www.gap-system.org/) and its
+[reference manual](https://docs.gap-system.org/doc/ref/manual.pdf).
+
 ### 6. Assurance refinement — cross-check is scaffolding; the encoding audit is the floor
 
 N-version cross-check across *independent implementations* (the E3

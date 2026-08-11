@@ -332,6 +332,30 @@ def main():
             f_record, execution=execution)
         r_assurance, r_receipt = ADMISSION_V2.mint_assured_admission(
             r_record, execution=execution)
+
+        changed_f_receipt = _remint_identity_document(
+            f_receipt, "receipt_id",
+            lambda body: body["support_dependencies"].reverse())
+        original_v2_assurance_validator = (
+            ADMISSION_V2._validate_assurance_bundle)
+        changed_v2_receipt_replays = {"count": 0}
+
+        def forbidden_changed_v2_receipt_replay(*_args, **_kwargs):
+            changed_v2_receipt_replays["count"] += 1
+            raise RuntimeError("changed v2 receipt reached assurance replay")
+
+        ADMISSION_V2._validate_assurance_bundle = (
+            forbidden_changed_v2_receipt_replay)
+        try:
+            rejects(
+                lambda: ADMISSION_V2.validate_admission_receipt(
+                    changed_f_receipt, execution=execution),
+                "changed deterministic v2 receipt reached assurance replay")
+        finally:
+            ADMISSION_V2._validate_assurance_bundle = (
+                original_v2_assurance_validator)
+        assert changed_v2_receipt_replays["count"] == 0
+
         for assurance in (f_assurance, r_assurance):
             body = assurance["canonical_identity"]["payload"]
             assert body["fresh_replay"][
@@ -430,6 +454,27 @@ def main():
             claim_chain["full_manifest"])
 
         n_claim, f_claim, r_claim = claim_chain["claims"]
+
+        changed_claim_receipt = _remint_identity_document(
+            claim_chain["receipts"][1], "receipt_id",
+            lambda body: body["record_dependencies"].reverse())
+        original_v3_assurance_validator = ADMISSION_V3._validate_assurance
+        changed_v3_receipt_replays = {"count": 0}
+
+        def forbidden_changed_v3_receipt_replay(*_args, **_kwargs):
+            changed_v3_receipt_replays["count"] += 1
+            raise RuntimeError("changed v3 receipt reached assurance replay")
+
+        ADMISSION_V3._validate_assurance = forbidden_changed_v3_receipt_replay
+        try:
+            rejects(
+                lambda: ADMISSION_V3.validate_admission_receipt(
+                    changed_claim_receipt, execution=execution),
+                "changed deterministic v3 receipt reached assurance replay")
+        finally:
+            ADMISSION_V3._validate_assurance = original_v3_assurance_validator
+        assert changed_v3_receipt_replays["count"] == 0
+
         assert [
             row["canonical_identity"]["payload"]["claim_level"]
             for row in claim_chain["claims"]] == ["N", "F", "R"]

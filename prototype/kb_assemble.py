@@ -1,4 +1,4 @@
-"""Deterministic assembler for the STRUCTURED KB (kb-entry@v1) -- the object-spined verified DB.
+"""Compatibility-only legacy snapshot assembler for ``kb-entry@v1``.
 
 Joins the existing evidence artifacts into ONE complete record per object (the answer to "do we have
 a database or just evidence records"):
@@ -11,7 +11,16 @@ TAGS its origin, never limits coverage). Deterministic: sorted keys, content-der
 timestamps -- re-assembly of unchanged inputs is a zero-diff. Debug-phase snapshots carry
 phase="debug" and are re-graded at the ledger genesis (full answer key + rule freeze).
 
-Usage: python3 kb_assemble.py <specs_dir> <kb_out_dir>
+The historical implementation below joined producer specs to a separately
+named report, but it did not bind each report verdict to the exact spec bytes
+or independently replay the category equations.  In particular,
+``assemble_solved`` used to turn schema validity into ``pentagon_PROVED``.
+Both public entry points therefore fail closed before creating an output
+directory.  The code remains readable for migration archaeology; current
+proposal capture uses the source-universe adapters, and category records need
+the released receipt/current-view/guarded-writer path.
+
+Usage: python3 kb_assemble.py <specs_dir> <kb_out_dir>  # refuses by design
   env: CORPUS_SHA (AnyonWiki git SHA pin), REPORT (default fixtures/db_roundtrip_julia_report.json),
        GANNONHOEHN_DIR (optional -> GH match grades)
 """
@@ -30,7 +39,19 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 KB_SCHEMA = json.load(open(os.path.join(_HERE, "schemas", "kb_entry.schema.json")))
 
 
+class LegacyAssemblerCompatibilityOnly(ValueError):
+    """The v1 assembler has no authority to mint a scientific KB record."""
+
+
+def _refuse_legacy_assembly():
+    raise LegacyAssemblerCompatibilityOnly(
+        "kb_assemble@v1 is compatibility-only: schema checks and an unbound "
+        "producer report cannot mint category validity; use proposal/source "
+        "capture followed by exact receipt admission and the guarded writer")
+
+
 def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
+    _refuse_legacy_assembly()
     report_path = report_path or os.path.join(_HERE, "fixtures", "db_roundtrip_julia_report.json")
     report = json.load(open(report_path))["results"]
 
@@ -104,6 +125,7 @@ def assemble(specs_dir, out_dir, corpus_sha, report_path=None):
 def assemble_solved(solved_dir, out_dir, note, corpus_sha):
     """SOLVER-produced candidates -> SOLVED:<ring>/<k> entries (f_r_origin=solver, pre-gauge-dedup).
     The F-data here exists in NO external DB -- the first fully-ours records (storage ruling)."""
+    _refuse_legacy_assembly()
     os.makedirs(os.path.join(out_dir, "objects"), exist_ok=True)
     index = []
     for path in sorted(glob.glob(os.path.join(solved_dir, "solved_*.json"))):

@@ -72,6 +72,16 @@ def main():
         manifest["scientific_contract"]["output_authority"] ==
         campaign.OUTPUT_AUTHORITY)
 
+    historical_child = json.load(open(os.path.join(
+        campaign.KB, "objects", "SOLVED__R3_003__1__R1.json")))
+    assert campaign._historical_braided_scope_routing(historical_child)
+    future_negative = copy.deepcopy(historical_child)
+    future_negative["classification"]["type"] = "future_no_category"
+    assert not campaign._historical_braided_scope_routing(future_negative)
+    disguised_nocat = copy.deepcopy(historical_child)
+    disguised_nocat["classification"]["type"] = "no_categorification"
+    assert not campaign._historical_braided_scope_routing(disguised_nocat)
+
     original_canon_loader = campaign.L0_CANON.load_canon
     try:
         campaign.L0_CANON.load_canon = lambda _repo: (_ for _ in ()).throw(

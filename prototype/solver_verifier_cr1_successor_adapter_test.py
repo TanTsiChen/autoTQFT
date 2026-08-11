@@ -1,6 +1,8 @@
 """Adversarial no-authority tests for CR-1 receipt adaptation."""
 
 import copy
+import hashlib
+import os
 
 import jsonschema
 
@@ -8,12 +10,18 @@ import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
 import canonical_identity as CI
+import db_schema
 import solver_verifier_contract as CONTRACT
 import solver_verifier_cr1_adapter_test as FIX
 import solver_verifier_cr1_runtime_adapter as BOUND
 import solver_verifier_cr1_successor_adapter as ADAPTER
 import solver_verifier_object_executor as OBJECT
 import solver_verifier_proposal_adapters as PROPOSAL
+
+
+A1_RELEASE_LEVELS = (1, 2, 3, 4)
+R2_001_PAIR4_RELEASE_SHA256 = (
+    "5cfd6bdcf1012eb10e832e0d1ecc5cd5e173a1dfc30b27a0d149a3296b478987")
 
 
 def rejects(action, label):
@@ -24,9 +32,9 @@ def rejects(action, label):
     raise AssertionError("CR-1 successor adapter accepted " + label)
 
 
-def _closed_a1_route():
+def _closed_a1_route(level=1):
     symmetry_batch = PROPOSAL.propose_a1_symmetry_category(
-        1, source_mode="synthetic_regression")
+        level, source_mode="synthetic_regression")
     symmetry_reference, symmetry_raw = symmetry_batch.proposal(
         symmetry_batch.proposal_ids[0])
     symmetry_execution = FIX._symmetry_execution(
@@ -35,31 +43,85 @@ def _closed_a1_route():
         symmetry_batch, symmetry_execution)
 
 
-def _closed_routes():
-    spec = FIX._spec("synthetic-successor-adapter")
-    spec_raw = CI.canonical_bytes(spec)
-    n_reference = FIX._reference(
-        "cr1-successor-n", "complete-exact-n-presentation@v1", spec_raw)
-    nf_reference = FIX._reference(
-        "cr1-successor-nf", PROPOSAL.FUSION_PRESENTATION_PROFILE, spec_raw)
-    nfr_reference = FIX._reference(
-        "cr1-successor-nfr", PROPOSAL.BRAIDED_PRESENTATION_PROFILE, spec_raw)
+def _closed_a1_routes(levels=A1_RELEASE_LEVELS):
+    return tuple(_closed_a1_route(level) for level in levels)
 
-    fusion_execution = FIX._fusion_execution(nf_reference, spec_raw)
+
+def _closed_scalar_route(spec, artifact_prefix):
+    """Close exact N-only -> F -> F/R bytes for one scalar presentation.
+
+    This helper supplies synthetic proposal/receipt provenance for adapter
+    regression only.  It does not claim that a solver found the supplied
+    presentation; downstream independent mathematical replay remains required.
+    """
+    db_schema.validate_spec_v3(spec)
+    if spec["indexing"] != "scalar@v1" or spec["multiplicity_free"] is not True:
+        raise AssertionError("scalar CR-1 fixture is outside the fixed profile")
+    n_spec = copy.deepcopy(spec)
+    n_spec["F"] = {}
+    n_spec["R"] = {}
+    fusion_spec = copy.deepcopy(spec)
+    fusion_spec["R"] = {}
+    n_raw = CI.canonical_bytes(n_spec)
+    fusion_raw = CI.canonical_bytes(fusion_spec)
+    braided_raw = CI.canonical_bytes(spec)
+    n_reference = FIX._reference(
+        artifact_prefix + "-n", "complete-exact-n-presentation@v1", n_raw)
+    nf_reference = FIX._reference(
+        artifact_prefix + "-nf", PROPOSAL.FUSION_PRESENTATION_PROFILE,
+        fusion_raw)
+    nfr_reference = FIX._reference(
+        artifact_prefix + "-nfr", PROPOSAL.BRAIDED_PRESENTATION_PROFILE,
+        braided_raw)
+
+    fusion_execution = FIX._fusion_execution(nf_reference, fusion_raw)
     fusion_receipt_reference = CONTRACT.document_reference(
         fusion_execution.receipt)
     braided_execution = FIX._braided_execution(
-        fusion_execution, nfr_reference, spec_raw)
+        fusion_execution, nfr_reference, braided_raw)
     fusion_batch = FIX._batch(
-        "fusion", [n_reference], [spec_raw], nf_reference, spec_raw, spec)
+        "fusion", [n_reference], [n_raw], nf_reference, fusion_raw,
+        fusion_spec)
     braiding_batch = FIX._batch(
         "braiding", [nf_reference, fusion_receipt_reference],
-        [spec_raw, fusion_execution.artifact_bytes(
+        [fusion_raw, fusion_execution.artifact_bytes(
             fusion_execution.receipt["receipt_id"])],
-        nfr_reference, spec_raw, spec)
-    scalar = BOUND.close_scalar_category_receipt_chain(
+        nfr_reference, braided_raw, spec)
+    return BOUND.close_scalar_category_receipt_chain(
         fusion_batch, fusion_execution, braiding_batch, braided_execution)
 
+
+def _closed_r2_001_pair4_scalar_route():
+    """Repackage the frozen source-blind R2_001 pair-4 presentation.
+
+    The promoted cross-path release separately binds the actual exhaustive
+    solve and proves pair 4 is its unique A1 level-one joint-F/R match.  This
+    helper does not rerun or claim that solve; it supplies new synthetic
+    receipt provenance so the current adapter/independent-replay stack can
+    consume the already frozen exact category-coordinate bytes.
+    """
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    fixture = os.path.join(
+        repo, "symmetry", "a1_s1_category_crosspath_level_1_release_v1",
+        "evidence", "category", "R2_001", "solved_R2_001_2_R2.json")
+    with open(fixture, "rb") as handle:
+        raw = handle.read()
+    if hashlib.sha256(raw).hexdigest() != R2_001_PAIR4_RELEASE_SHA256:
+        raise AssertionError("released R2_001 pair-4 bytes changed")
+    try:
+        spec = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise AssertionError(
+            "released R2_001 pair-4 fixture is not strict exact JSON") from exc
+    if CI.canonical_bytes(spec) != raw:
+        raise AssertionError(
+            "released R2_001 pair-4 fixture is not canonical exact JSON")
+    return _closed_scalar_route(spec, "cr1-r2-001-pair4")
+
+
+def _closed_routes():
+    scalar = _closed_scalar_route(
+        FIX._spec("synthetic-successor-adapter"), "cr1-successor")
     return scalar, _closed_a1_route()
 
 
@@ -264,9 +326,92 @@ def run_adapter_controls(
         "writer/release/product authority passed")
 
 
+def run_a1_release_level_controls(routes, levels=A1_RELEASE_LEVELS):
+    """Check exact no-authority transport for every released A1 member.
+
+    This is deliberately a low-level route/adapter control.  The fixture
+    supplies already formed positive one-presentation receipts, so this test
+    neither reruns category algebra nor upgrades the finite family release to a
+    category-census or product claim.
+    """
+    if tuple(levels) != A1_RELEASE_LEVELS or len(routes) != len(levels):
+        raise AssertionError("A1 release-level control requires levels 1-4")
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "released-level CR-1 adaptation invoked category algebra")
+
+    controls = (
+        (OBJECT, "execute_closed_presentation"),
+        (PROPOSAL.A1, "generate_primary"),
+        (N_ARTIFACT, "build_validity_proposition"),
+        (F_ARTIFACT, "build_validity_proposition"),
+        (R_ARTIFACT, "build_validity_proposition"),
+    )
+    originals = [(owner, name, getattr(owner, name)) for owner, name in controls]
+    session = ADAPTER.open_adapter_session()
+    resolved_routes = []
+    record_sets = []
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        for level, route in zip(levels, routes):
+            resolved = route.fresh_resolve()
+            records = session.build_adapter_records(resolved)
+            session.validate_adapter_records(records, resolved)
+            _assert_record_boundary(
+                records, ADAPTER.A1_ROUTE,
+                ("symmetry_braided", "symmetry_braided"))
+
+            f_record, r_record = records
+            f_payload = _payload(f_record)
+            r_payload = _payload(r_record)
+            source_reference = f_payload["source_presentation"]
+            assert source_reference == r_payload["source_presentation"]
+            source_raw = resolved.artifact_bytes(
+                source_reference["artifact_id"])
+            source = CI.loads_exact_json(source_raw.decode("utf-8"))
+            assert CI.canonical_bytes(source) == source_raw
+            assert source["ring"] == "A1-level-%d-fusion-ring" % level
+            assert source["cat"] == "A1-level-%d-positive-q6j-gauge" % level
+            assert source["labels"] == [
+                str(label) for label in range(level + 1)]
+            assert f_payload["source_receipt_reference"] == (
+                r_payload["source_receipt_reference"])
+            assert f_payload["source_receipt"] == r_payload["source_receipt"]
+            resolved_routes.append(resolved)
+            record_sets.append(records)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+
+    assert len({
+        _payload(records[0])["logical_coordinates"][
+            "n_logical_presentation"]["id"]
+        for records in record_sets
+    }) == len(A1_RELEASE_LEVELS)
+    assert len({
+        _payload(records[1])["logical_coordinates"][
+            "r_logical_presentation"]["id"]
+        for records in record_sets
+    }) == len(A1_RELEASE_LEVELS)
+    rejects(
+        lambda: session.validate_adapter_records(
+            record_sets[0], resolved_routes[1]),
+        "level-1 adapter records against the level-2 closure")
+
+    print(
+        "solver_verifier_cr1_successor_adapter_test: released A1 levels "
+        "1-4 each preserve one exact shared-receipt F/R transport with "
+        "distinct N and joint-F/R logical identities and no category algebra "
+        "or stronger authority")
+
+
 def main():
     scalar, symmetry = _closed_routes()
     run_adapter_controls(scalar, symmetry)
+    run_a1_release_level_controls(
+        (symmetry,) + _closed_a1_routes(A1_RELEASE_LEVELS[1:]))
 
 
 if __name__ == "__main__":

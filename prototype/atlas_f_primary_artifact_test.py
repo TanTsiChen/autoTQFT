@@ -21,6 +21,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 A4_LEGACY = os.path.join(HERE, "fixtures", "mult_control_a4.spec.json")
 A4_LIFT_DRIVER = os.path.join(HERE, "jl", "atlas_f_fixture_v3_driver.jl")
+F_REPLAY_DRIVER = os.path.join(
+    HERE, "jl", "atlas_f_primary_artifact_driver.jl")
+R_REPLAY_DRIVER = os.path.join(
+    HERE, "jl", "atlas_r_primary_artifact_driver.jl")
 
 
 def rejects(action, label):
@@ -174,6 +178,32 @@ def _a4_exact_spec():
             check=True)
         with open(output, encoding="utf-8") as handle:
             return DBS.validate_spec_v3(json.load(handle))
+
+
+def _dual_replay(driver, spec):
+    julia = os.environ.get("JULIA_BIN", "").strip()
+    project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise RuntimeError(
+            "JULIA_BIN and JULIA_VERIFY_PROJECT are required for exact replay")
+    with tempfile.TemporaryDirectory() as temporary:
+        input_path = os.path.join(temporary, "input.spec.json")
+        with open(input_path, "wb") as handle:
+            handle.write(_raw(spec))
+        completed = subprocess.run(
+            [
+                julia,
+                "--startup-file=no",
+                "--history-file=no",
+                "--project=" + project,
+                driver,
+                input_path,
+            ],
+            cwd=REPO,
+            check=True,
+            capture_output=True,
+            text=True)
+        return json.loads(completed.stdout)
 
 
 def _n_from_spec(spec):
@@ -479,6 +509,28 @@ def main():
     assert resolution["computed"] is False
     assert resolution["status"] == (
         "UNRESOLVED_GENERAL_MATRIX_EQUIVALENCE_V2")
+
+    # The Rep(A4) block with a=1 and N^{3,3}_3=2 has an implicit 2x2
+    # strict-unit identity.  Its beta=1, gamma=2 entry is therefore exactly
+    # zero.  A contradictory explicit one must be rejected from the frozen
+    # input by both F implementations, and the combined independent R path
+    # must preserve that rejection instead of proving a projected table.
+    bad_unit_a4 = copy.deepcopy(a4_spec)
+    bad_unit_key = "1|3|3|3|3|3|1|1|2|1"
+    a4_multiplicities = {
+        tuple(row[:3]): row[3] for row in bad_unit_a4["N"]}
+    assert bad_unit_a4["unit"] == "1"
+    assert (
+        a4_multiplicities[("1", "3", "3")],
+        a4_multiplicities[("3", "3", "3")]) == (1, 2)
+    assert bad_unit_key not in bad_unit_a4["F"]
+    bad_unit_a4["F"][bad_unit_key] = _rat(1)
+    f_bad_unit_replay = _dual_replay(F_REPLAY_DRIVER, bad_unit_a4)
+    assert f_bad_unit_replay["ordinary"]["outcome"] == "INPUT_INVALID"
+    assert f_bad_unit_replay["independent"]["outcome"] == "INPUT_INVALID"
+    r_bad_unit_replay = _dual_replay(R_REPLAY_DRIVER, bad_unit_a4)
+    assert r_bad_unit_replay["ordinary"]["outcome"] == "INPUT_INVALID"
+    assert r_bad_unit_replay["independent"]["outcome"] == "INPUT_INVALID"
 
     incomplete = copy.deepcopy(compact_document)
     incomplete["entries"].pop()

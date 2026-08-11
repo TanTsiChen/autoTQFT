@@ -13,6 +13,22 @@ This is an adapter inventory, not a release.  It changes no result, route,
 database, solver, verifier, equivalence rule, or writer authority.  The four
 solver query kinds below are logical quantifiers, not performance modes.
 
+**Authority correction (2026-08-05):** the later phrase “existing independent
+C4 replay” is historical and superseded. The callable C4 validator binds
+manifest/envelope/witness hashes but does not replay witness content; no
+current EMPTY candidate has NOCAT product authority, and harvest remains
+disabled pending content replay and remint.
+
+**D5 execution correction (2026-08-08):** the amended human decision makes a
+complete archive-atomic normal-return batch the common floor and treats a
+no-root interruption as `NONTERMINAL`. Streaming or smaller atomic batches are
+conditionally mandatory only where exact rerun cannot mechanically reproduce
+complete outputs; they remain optional recovery enhancements for deterministic
+exactly replayable routes. The route observations below remain valid, but any
+phrase “arbitrary-interruption D5 closure” names the stronger acknowledged-
+prefix proposition rather than a universal production requirement. C8 remains
+separate.
+
 ## Classification rules
 
 - `find_one_presentation` asks only for one existence witness from a closed

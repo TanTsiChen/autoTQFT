@@ -1,10 +1,12 @@
 # Theory algorithm audit before C4 recertification and clean-room restart
 
-Date: 2026-07-24; updated 2026-07-26
-Status: C4 replacement campaign completed and harvested. All 18 active targets passed exact
-global replay under one frozen snapshot, all six historical false NOCAT assertions remain bound
-to exact positive invalidations, and `autotqft-rules@0.2` now governs the 18 upgraded entries.
-The next theory gate is general positive-F child-chart completeness, not a database restart.
+Date: 2026-07-24; updated 2026-07-26; authority correction 2026-08-05
+Status correction: the campaign computed and hash-bound 18 `EMPTY` candidate artifacts, but the
+current callable validator does not reconstruct and independently replay the certificate content.
+Its former harvest path is disabled, and the historical grades are not current product authority.
+All later statements in this report calling C4 closed or those 18 rows definitive are superseded
+pending a content-replaying adapter, fresh whole-set replay, and remint. The six historical false
+NOCAT assertions remain separately bound to exact positive invalidations.
 
 ## Decision
 

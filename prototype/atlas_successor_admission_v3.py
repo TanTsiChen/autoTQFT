@@ -82,14 +82,13 @@ class _ReplayTransaction(ADMISSION_V1._ReplayTransaction):
 
     __slots__ = (
         "validated_receipts", "validated_manifests", "validated_claims",
-        "validated_runtime_contracts", "execution_reuse_key")
+        "execution_reuse_key")
 
     def __init__(self):
         super().__init__()
         self.validated_receipts = {}
         self.validated_manifests = {}
         self.validated_claims = {}
-        self.validated_runtime_contracts = {}
         self.execution_reuse_key = None
 
 
@@ -241,6 +240,8 @@ def _receipt_record(identity):
         raise ValueError("admission receipt has no body")
     if body.get("schema") == RECEIPT_BODY_SCHEMA:
         _validate_profile_identity(_RECEIPT_PROFILE, identity)
+        if "record" not in body:
+            raise ValueError("claim receipt does not contain a record")
         return _reference_identity(body["record"], "claim receipt record")
     if body.get("schema") == ADMISSION_V1.RECEIPT_BODY_SCHEMA:
         return ADMISSION_V1._receipt_record(identity)
@@ -259,9 +260,25 @@ def _record_kind(identity):
     raise ValueError("admission-v3 graph contains an unknown record family")
 
 
+def _claim_dependency_fields(identity):
+    body = identity.get("payload")
+    assertion = body.get("assertion") if isinstance(body, dict) else None
+    if (
+            not isinstance(body, dict) or
+            not isinstance(assertion, dict) or
+            not isinstance(assertion.get("support_dependencies"), list) or
+            not isinstance(assertion.get("required_claims"), list) or
+            any(
+                not isinstance(row, dict) or "claim" not in row
+                for row in assertion.get("required_claims", []))):
+        raise ValueError("claim has no deterministic dependency arrays")
+    return body, assertion
+
+
 def _record_dependencies(identity):
     body_schema = identity.get("payload", {}).get("schema")
     if body_schema == CLAIMS.BODY_SCHEMA:
+        _claim_dependency_fields(identity)
         return CLAIMS.record_dependencies(identity)
     if body_schema == SUPPORT_V2.BODY_SCHEMA:
         return ADMISSION_V2._record_dependencies(identity)
@@ -410,6 +427,8 @@ def _validate_any_receipt(document, execution, transaction):
         result = _validate_claim_receipt(
             document, execution, transaction, identity_validated=True)
     elif body.get("schema") == ADMISSION_V1.RECEIPT_BODY_SCHEMA:
+        if "assurance_bundle" not in body:
+            raise ValueError("mixed receipt has no assurance")
         assurance = _reference_identity(
             body["assurance_bundle"], "mixed admission assurance")
         assurance_schema = assurance.get("payload", {}).get("schema")
@@ -447,6 +466,18 @@ def _validate_admission_manifest(document, execution, transaction):
     RECORD_ENGINE.canonical_sort(expected_references, streaming=True)
     if references != expected_references:
         raise ValueError("admission-v3 receipts are not canonical")
+
+    # Reconstruct and compare the complete deterministic graph/accounting
+    # body before any receipt performs scientific replay.  This is not a
+    # substitute for the receipt replays below: it is a cheap, exact
+    # fail-closed boundary that prevents an already malformed manifest from
+    # spending time in E3 or claim validation before its own immutable bytes
+    # are rejected.  Runtime validation performed by the reconstruction is
+    # transaction-local and is reused by the later scientific checks.
+    expected = _manifest_document(
+        references, transaction.validated_runtime_contracts)
+    _same(identity, expected["canonical_identity"], "admission-v3 manifest")
+
     for reference in references:
         receipt = _reference_identity(reference, "manifest receipt")
         receipt_schema = (
@@ -455,9 +486,6 @@ def _validate_admission_manifest(document, execution, transaction):
             else ADMISSION_V1.RECEIPT_DOCUMENT_SCHEMA)
         receipt_document = _document(receipt_schema, "receipt_id", receipt)
         _validate_any_receipt(receipt_document, execution, transaction)
-    expected = _manifest_document(
-        references, transaction.validated_runtime_contracts)
-    _same(identity, expected["canonical_identity"], "admission-v3 manifest")
     transaction.validated_manifests[identity["id"]] = identity
     return identity
 
@@ -491,9 +519,11 @@ def validate_admission_manifest(document, *, execution):
     return document
 
 
-def _claim_replay(claim_identity, dependency_manifest, execution, transaction):
+def _prevalidate_claim_replay(
+        claim_identity, dependency_manifest, transaction):
+    """Close every deterministic claim/dependency join before replay."""
     if not isinstance(transaction, _ReplayTransaction):
-        raise ValueError("claim replay lacks an exact outer transaction")
+        raise ValueError("claim prevalidation lacks an exact outer transaction")
     CLAIMS.validate_claim_identity(
         claim_identity, validated=transaction.validated_claims,
         runtime_cache=transaction.validated_runtime_contracts)
@@ -501,9 +531,6 @@ def _claim_replay(claim_identity, dependency_manifest, execution, transaction):
     CLAIMS._runtime_binding(
         runtime, transaction.validated_runtime_contracts)
     manifest = _manifest_identity(dependency_manifest)
-    manifest_document = _document(
-        MANIFEST_DOCUMENT_SCHEMA, "manifest_id", manifest)
-    _validate_admission_manifest(manifest_document, execution, transaction)
     _same(
         runtime,
         _reference_identity(
@@ -514,6 +541,17 @@ def _claim_replay(claim_identity, dependency_manifest, execution, transaction):
     actual = _manifest_record_map(manifest)
     _exact_record_maps(
         expected, actual, "claim exact admitted dependency closure")
+    return manifest, actual
+
+
+def _claim_replay(claim_identity, dependency_manifest, execution, transaction):
+    if not isinstance(transaction, _ReplayTransaction):
+        raise ValueError("claim replay lacks an exact outer transaction")
+    manifest, actual = _prevalidate_claim_replay(
+        claim_identity, dependency_manifest, transaction)
+    manifest_document = _document(
+        MANIFEST_DOCUMENT_SCHEMA, "manifest_id", manifest)
+    _validate_admission_manifest(manifest_document, execution, transaction)
     return manifest, actual
 
 
@@ -596,10 +634,16 @@ def _validate_assurance(
     manifest = _reference_identity(
         identity["payload"]["dependency_admission_manifest"],
         "claim dependency manifest")
-    manifest, records = _claim_replay(
-        claim_identity, manifest, execution, transaction)
+    # The v3 assurance is fully determined by the claim and exact dependency
+    # graph.  Compare that complete body before any dependency receipt runs
+    # scientific replay, then perform the still-mandatory replay once.
+    manifest, records = _prevalidate_claim_replay(
+        claim_identity, manifest, transaction)
     expected = _assurance_from_replay(claim_identity, manifest, records)
     _same(identity, expected["canonical_identity"], "claim assurance")
+    manifest_document = _document(
+        MANIFEST_DOCUMENT_SCHEMA, "manifest_id", manifest)
+    _validate_admission_manifest(manifest_document, execution, transaction)
     return identity
 
 
@@ -620,15 +664,25 @@ def validate_claim_assurance(document, claim, *, execution):
 
 
 def _receipt_from_assurance(claim_identity, assurance_identity):
+    assurance_body = assurance_identity.get("payload")
+    if (
+            not isinstance(assurance_body, dict) or
+            "target_record" not in assurance_body):
+        raise ValueError(
+            "claim assurance lacks its deterministic target")
+    claim_body, _assertion = _claim_dependency_fields(claim_identity)
+    if "runtime_contract" not in claim_body:
+        raise ValueError(
+            "claim lacks deterministic receipt dependency fields")
     _same(
         _reference_identity(
-            assurance_identity["payload"]["target_record"],
+            assurance_body["target_record"],
             "claim receipt assurance target"),
         claim_identity, "claim receipt assurance target")
     payload = {
         "schema": RECEIPT_BODY_SCHEMA,
         "activation": "release-candidate",
-        "runtime_contract": claim_identity["payload"]["runtime_contract"],
+        "runtime_contract": claim_body["runtime_contract"],
         "record_kind": "scientific_claim_record",
         "record": _reference(claim_identity),
         "assurance_bundle": _reference(assurance_identity),
@@ -677,12 +731,14 @@ def _validate_claim_receipt(
         identity["payload"]["record"], "claim receipt record"))
     assurance = _reference_identity(
         identity["payload"]["assurance_bundle"], "claim receipt assurance")
+    # Reject a changed deterministic receipt before its assurance replays the
+    # complete admitted dependency graph.
+    expected = _receipt_from_assurance(claim, assurance)
+    _same(identity, expected["canonical_identity"], "claim receipt")
     assurance_document = _document(
         ASSURANCE_DOCUMENT_SCHEMA, "assurance_bundle_id", assurance)
     _validate_assurance(
         assurance_document, claim, execution, transaction)
-    expected = _receipt_from_assurance(claim, assurance)
-    _same(identity, expected["canonical_identity"], "claim receipt")
     return identity
 
 

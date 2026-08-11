@@ -38,6 +38,10 @@ FULL_IDEAL_ATLAS_R4_ROUTE = "full_ideal_atlas_preferred_chart"
 FULL_IDEAL_ATLAS_R4_METHOD = (
     "replayed determinant-nondegenerate preferred full-ideal chart count")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+# This ID/set pair is immutable.  A changed set is a successor contract, never
+# an in-place edit or an observed-tag union.
+BRAIDED_TERMINAL_ROUTING_CONTRACT_ID = (
+    "ring-result-v2-braided-terminal-routing@v1")
 CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "MTC_pseudounitary",
     "premodular",
@@ -46,6 +50,24 @@ CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 })
+
+
+def braided_terminal_routing_contract():
+    """Return the versioned fail-closed routing vocabulary.
+
+    This is a language-boundary contract, not a category-validity result.
+    Changing its ID or terminal set requires an explicit cross-language
+    contract update; consumers must never grow the set by unioning observed
+    or future strings into it.
+    """
+    return {
+        "schema": "braided-terminal-routing-contract-export@v1",
+        "contract_id": BRAIDED_TERMINAL_ROUTING_CONTRACT_ID,
+        "current_braided_terminal_verdicts": sorted(
+            CURRENT_BRAIDED_TERMINAL_VERDICTS),
+    }
+
+
 CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS = frozenset({
     "rank",
     "pseudo_unitary",
@@ -797,12 +819,141 @@ def _is_rank_one_tensor_unit_object(object_data):
     )
 
 
+def _is_positive_json_index(value):
+    """Return whether ``value`` is a positive JSON integer, excluding bool."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+def _validate_braided_spec_reference(spec, row_index):
+    """Validate the path syntax that ring_result@v2 can bind by itself.
+
+    This is deliberately a lexical contract check.  Physical containment and
+    exact referenced bytes belong to the consuming replay boundary; accepting
+    an absolute or parent-traversing reference here would nevertheless make
+    even that later check ambiguous.
+    """
+    if (not isinstance(spec, str) or not spec or
+            os.path.isabs(spec) or "\0" in spec or
+            ".." in spec.replace("\\", "/").split("/")):
+        raise jsonschema.ValidationError(
+            "raw braided pair %d lacks a safe exact-spec reference" %
+            row_index)
+
+
+def _validate_positive_braided_row(row, obj, row_index):
+    """Validate one current positive classifier row, in every v2 lane."""
+    if "seconds" not in row or "detail" not in row:
+        raise jsonschema.ValidationError(
+            "terminal braided pair %d lacks its exact classifier record" %
+            row_index)
+    missing_profile = CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS - set(row)
+    if missing_profile:
+        raise jsonschema.ValidationError(
+            "terminal braided pair %d lacks current profile fields: %s" %
+            (row_index, ", ".join(sorted(missing_profile))))
+    classifier_row = dict(row)
+    classifier_row["time"] = classifier_row["seconds"]
+    validate_verdicts({
+        "schema": VERDICTS_V1,
+        "results": {"pair-%d" % row_index: classifier_row},
+    })
+    if row.get("rank") != obj["rank"]:
+        raise jsonschema.ValidationError(
+            "terminal braided pair rank disagrees with its parent ring")
+    labels = set(obj["labels"])
+    unit = obj["unit"]
+    twists = row.get("twist_h_by_label_exact")
+    if twists is not None and set(twists) != labels:
+        raise jsonschema.ValidationError(
+            "terminal braided pair twists do not name the parent labels")
+    transparent = row.get("muger_center_simple_labels")
+    if (not isinstance(transparent, list) or
+            not set(transparent) <= labels or unit not in transparent):
+        raise jsonschema.ValidationError(
+            "terminal braided pair has an invalid Muger-center label set")
+    center = row.get("muger_center_kind")
+    if row.get("pseudo_unitary") is True and (
+            row.get("spherical_structure") != "PROVED" or
+            row.get("spherical_structure_origin") !=
+            "canonical_from_pseudounitarity" or
+            row.get("ribbon_structure") != "PROVED" or
+            row.get("ribbon_structure_origin") !=
+            "canonical_spherical_structure_plus_braiding"):
+        raise jsonschema.ValidationError(
+            "pseudo-unitary terminal pair lacks its canonical "
+            "spherical/ribbon provenance")
+    if row.get("pseudo_unitary") is False and (
+            row.get("spherical_structure") != "NOT_SUPPLIED" or
+            row.get("spherical_structure_origin") != "none" or
+            row.get("ribbon_structure") != "NOT_SUPPLIED" or
+            row.get("ribbon_structure_origin") != "none"):
+        raise jsonschema.ValidationError(
+            "non-pseudo-unitary terminal pair invents unsupported "
+            "spherical/ribbon provenance")
+    if center == "trivial" and set(transparent) != {unit}:
+        raise jsonschema.ValidationError(
+            "trivial Muger center is not exactly the tensor unit")
+    if center == "symmetric" and set(transparent) != labels:
+        raise jsonschema.ValidationError(
+            "symmetric Muger center does not contain every parent label")
+
+
+def _validate_braided_pair_rows(doc):
+    """Return all materialized F/R pair rows after unconditional v2 checks.
+
+    Hexagon-solver operational rows contain only ``f_k`` plus ``status`` and
+    remain non-pair evidence.  Any row carrying a child coordinate, spec, or
+    classifier verdict is a materialized pair and must have a unique positive
+    coordinate, a safe exact-spec reference, and the correct F parent.  A
+    current positive verdict additionally receives the complete classifier
+    profile validation irrespective of global-completeness mode.
+    """
+    proved_f = {
+        int(row["k"]) for row in doc["f_classes"]
+        if row.get("verdict") == "PROVED" and
+        _is_positive_json_index(row.get("k"))
+    }
+    full_data = doc.get("pentagon", {}).get("status") == "FULL_DATA"
+    pair_rows = []
+    coordinates = set()
+    for row_index, row in enumerate(doc["braidings"], 1):
+        is_pair = any(field in row for field in ("k", "spec", "verdict"))
+        if not is_pair:
+            continue
+        f_k = row.get("f_k")
+        r_k = row.get("k")
+        if (not _is_positive_json_index(f_k) or
+                not _is_positive_json_index(r_k)):
+            raise jsonschema.ValidationError(
+                "raw braided pair %d has invalid F/R indices" % row_index)
+        if full_data:
+            if f_k != 1:
+                raise jsonschema.ValidationError(
+                    "FULL_DATA braided pair is not bound to its inline F parent")
+        elif f_k not in proved_f:
+            raise jsonschema.ValidationError(
+                "raw braided pair is not bound to a certified parent F table")
+        _validate_braided_spec_reference(row.get("spec"), row_index)
+        coordinate = (int(f_k), int(r_k))
+        if coordinate in coordinates:
+            raise jsonschema.ValidationError(
+                "raw braided pair coordinates are not unique")
+        coordinates.add(coordinate)
+        pair_rows.append(row)
+        if row.get("verdict") in CURRENT_BRAIDED_TERMINAL_VERDICTS:
+            _validate_positive_braided_row(row, doc["object"], row_index)
+    return pair_rows
+
+
 def validate_ring_result(doc):
-    """Validate the current ring_result@v2 contract (ring_runner -> ring_pipeline)."""
+    """Validate the ring_result@v2 producer envelope, not certificate authority."""
     jsonschema.validate(doc, schema("ring_result_v2.schema.json"))
     status = doc["pipeline_status"]
     pent = doc.get("pentagon", {})
     fcomp = doc.get("f_completeness")
+    # Cheap row-shape and current positive-classifier checks run before the
+    # more expensive completeness/quotient consistency graph below.
+    raw_pairs = _validate_braided_pair_rows(doc)
     if status in ("OK", "EMPTY", "COUNTEREXAMPLE") and doc["gate"]["outcome"] != "PROVED":
         raise jsonschema.ValidationError("%s requires a PROVED based-ring gate" % status)
     if status == "EMPTY":
@@ -823,8 +974,9 @@ def validate_ring_result(doc):
                 # nonunit coordinate simultaneously; it deliberately does not
                 # claim that the exponential zero/nonzero branch partition was
                 # materialized.  The JSON schema admits this sole declarative
-                # false only when the independently replayed global closure is
-                # present and true.
+                # false only when the producer declares the v3 global-closure
+                # checks present and true. A consumer still has to replay the
+                # referenced certificate content independently.
                 if (
                     key == "branch_partition_exhaustive" and
                     checks.get("binding_global_membership_scope") is True and
@@ -1221,31 +1373,10 @@ def validate_ring_result(doc):
         if len({int(row["f_k"]) for row in hex_rows}) != len(hex_rows):
             raise jsonschema.ValidationError(
                 "hexagon completeness has duplicate F-table rows")
-        raw_pairs = [
-            row for row in doc["braidings"]
-            if isinstance(row.get("k"), int) and
-            not isinstance(row.get("k"), bool) and
-            isinstance(row.get("f_k"), int) and
-            not isinstance(row.get("f_k"), bool)]
         all_braiding_rows_are_pairs = (
             len(raw_pairs) == len(doc["braidings"]))
         pair_coordinates = [
             (int(row["f_k"]), int(row["k"])) for row in raw_pairs]
-        if len(pair_coordinates) != len(set(pair_coordinates)):
-            raise jsonschema.ValidationError(
-                "raw braided pair coordinates are not unique")
-        for row in raw_pairs:
-            f_k = int(row["f_k"])
-            r_k = int(row["k"])
-            if f_k not in proved_f or r_k < 1:
-                raise jsonschema.ValidationError(
-                    "raw braided pair is not bound to a certified parent F table")
-            spec = row.get("spec")
-            if (not isinstance(spec, str) or not spec or
-                    os.path.isabs(spec) or "\0" in spec or
-                    ".." in spec.replace("\\", "/").split("/")):
-                raise jsonschema.ValidationError(
-                    "raw braided pair lacks a safe exact-spec reference")
         for f_k in proved_f:
             r_indices = sorted(
                 r_k for parent, r_k in pair_coordinates if parent == f_k)
@@ -1279,66 +1410,6 @@ def validate_ring_result(doc):
         # terminal type requires an explicit contract update; arbitrary text
         # is never interpreted as a positive braided classification.
         n_unresolved = len(raw_pairs) - n_classified - n_rejected
-        obj = doc["object"]
-        labels = set(obj["labels"])
-        unit = obj["unit"]
-        for pair_index, row in enumerate(raw_pairs, 1):
-            if row.get("verdict", "") not in \
-                    CURRENT_BRAIDED_TERMINAL_VERDICTS:
-                continue
-            if "seconds" not in row or "detail" not in row:
-                raise jsonschema.ValidationError(
-                    "terminal braided pair %d lacks its exact classifier record"
-                    % pair_index)
-            missing_profile = (
-                CURRENT_BRAIDED_REQUIRED_PROFILE_FIELDS - set(row))
-            if missing_profile:
-                raise jsonschema.ValidationError(
-                    "terminal braided pair %d lacks current profile fields: %s"
-                    % (pair_index, ", ".join(sorted(missing_profile))))
-            classifier_row = dict(row)
-            classifier_row["time"] = classifier_row["seconds"]
-            validate_verdicts({
-                "schema": VERDICTS_V1,
-                "results": {"pair-%d" % pair_index: classifier_row},
-            })
-            if row.get("rank") != obj["rank"]:
-                raise jsonschema.ValidationError(
-                    "terminal braided pair rank disagrees with its parent ring")
-            twists = row.get("twist_h_by_label_exact")
-            if twists is not None and set(twists) != labels:
-                raise jsonschema.ValidationError(
-                    "terminal braided pair twists do not name the parent labels")
-            transparent = row.get("muger_center_simple_labels")
-            if (not isinstance(transparent, list) or
-                    not set(transparent) <= labels or unit not in transparent):
-                raise jsonschema.ValidationError(
-                    "terminal braided pair has an invalid Muger-center label set")
-            center = row.get("muger_center_kind")
-            if row.get("pseudo_unitary") is True and (
-                    row.get("spherical_structure") != "PROVED" or
-                    row.get("spherical_structure_origin") !=
-                    "canonical_from_pseudounitarity" or
-                    row.get("ribbon_structure") != "PROVED" or
-                    row.get("ribbon_structure_origin") !=
-                    "canonical_spherical_structure_plus_braiding"):
-                raise jsonschema.ValidationError(
-                    "pseudo-unitary terminal pair lacks its canonical "
-                    "spherical/ribbon provenance")
-            if row.get("pseudo_unitary") is False and (
-                    row.get("spherical_structure") != "NOT_SUPPLIED" or
-                    row.get("spherical_structure_origin") != "none" or
-                    row.get("ribbon_structure") != "NOT_SUPPLIED" or
-                    row.get("ribbon_structure_origin") != "none"):
-                raise jsonschema.ValidationError(
-                    "non-pseudo-unitary terminal pair invents unsupported "
-                    "spherical/ribbon provenance")
-            if center == "trivial" and set(transparent) != {unit}:
-                raise jsonschema.ValidationError(
-                    "trivial Muger center is not exactly the tensor unit")
-            if center == "symmetric" and set(transparent) != labels:
-                raise jsonschema.ValidationError(
-                    "symmetric Muger center does not contain every parent label")
         expected_terminal = {
             "total": len(raw_pairs),
             "classified": n_classified,
@@ -1479,19 +1550,24 @@ def validate_ring_result(doc):
     if status == "OK" and pent["status"] == "F_PRESENT" and pent.get("n_certified") != 1:
         raise jsonschema.ValidationError("F_PRESENT/OK requires the supplied F-table to be certified")
     if status == "OK" and pent["status"] == "FULL_DATA":
-        operational = {"INPUT_INCOMPLETE", "UNRESOLVED", "UNSUPPORTED", "ERROR", "DISPROVED"}
-        if not doc["braidings"] or any(r.get("verdict") in operational for r in doc["braidings"]):
-            raise jsonschema.ValidationError("FULL_DATA/OK requires a terminal classifier verdict")
+        if (len(doc["braidings"]) != 1 or
+                doc["braidings"][0].get("verdict") not in
+                CURRENT_BRAIDED_TERMINAL_VERDICTS):
+            raise jsonschema.ValidationError(
+                "FULL_DATA/OK requires exactly one current positive "
+                "terminal classifier verdict")
     if status == "UNRESOLVED" and pent.get("status") == "PROVED_EMPTY":
-        raise jsonschema.ValidationError("a replayed global EMPTY cannot be routed as UNRESOLVED")
+        raise jsonschema.ValidationError(
+            "a producer-declared global EMPTY cannot be routed as UNRESOLVED")
     return doc
 
 
 def validate_nocat_grade(grade):
-    """Validate the compact KB-side C4 proof grade.
+    """Validate the historical compact KB-side C4 grade envelope.
 
-    The ring-result schema validates the rich proof artifact; this validator preserves the
-    admission-critical partition and witness bindings after ingestion has compacted it.
+    This checks shape, partition accounting, and witness digest syntax only. It
+    does not parse or independently replay certificate bytes and therefore
+    cannot by itself grant no-categorification authority.
     """
     required = {
         "scope", "route", "replayed", "pivots", "m1_pivots", "strata_pivots",
@@ -1501,7 +1577,8 @@ def validate_nocat_grade(grade):
         raise jsonschema.ValidationError("NOCAT grade is missing C4 admission fields")
     if (grade["scope"] != "all_categorifications" or grade["replayed"] is not True or
             grade["route"] not in ("ungauged_localized", "gauge_slice_plus_strata")):
-        raise jsonschema.ValidationError("NOCAT grade is not globally proof-admitted")
+        raise jsonschema.ValidationError(
+            "NOCAT grade lacks the historical claimed-global envelope")
     m1 = grade["m1"]
     strata = grade["strata"]
     if not isinstance(m1, list) or not isinstance(strata, list):

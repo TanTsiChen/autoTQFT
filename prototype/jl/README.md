@@ -14,6 +14,60 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   irreducible integer minimal polynomial plus an exact public root-order index;
   `serialize_qqbar` emits that identity without a numerical selector, while
   legacy v1/v2 numeric selectors remain fail-closed compatibility inputs only.
+- `src/ScalarA1ReleaseIndependentLayer37Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer49Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer58Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer62Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer66Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer70Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer80Replay.jl`,
+  `src/ScalarA1ReleaseIndependentLayer83Replay.jl`, and
+  `src/ScalarA1ReleaseIndependentLayer85Replay.jl` — additive independent
+  readers for the fixed terminal scalar/A1 release graph. They preserve every
+  predecessor and reconstruct profiles 31--37, 38--49, 50--58, 59--62,
+  63--66, 67--70, 71--80, 81--83, and 84--85 respectively. Layer 49 covers
+  complete N/F/R logical-coordinate
+  universes, deterministic transports, C6 wrapper/F-parent joins, and
+  primary/C6 assurance joins. Layer 58 covers native N/context records,
+  candidate admission, compatibility roots, and resolved F/R claim joins, and
+  independently recomputes the exact based-ring axioms, canonical based ring,
+  and complete finite `Aut(N)` action. Layer 62 covers exact
+  presentation-candidate admission, Runtime-v20 source bindings, and
+  route-local F-to-R parent chains. Layer 66 reconstructs candidate SP2
+  membership and exact R-to-F identity parents. Layer 70 validates the
+  archived independent-C7 source closure, proves complete saturated kernels,
+  exactly reevaluates all invariant monomials, and remints all four retained
+  multiplicity-free SP2 envelopes. Layer 80 independently checks the
+  two route-local source closures, rebuilds four canonical specs, preserves
+  pure membership propositions, separately replays their assurance joins, and
+  partitions only the supplied two-member R scope. Layer 83 rebinds
+  the qualification Runtime's selected archived sources and reconstructs
+  exact candidate assurance coverage for the retained pair and partition
+  without claiming fresh release or released qualification. Layer 85
+  reconstructs complete route-local proposal-origin ownership, joins each
+  selected proposal to its membership/C7/presentation evidence, and proves a
+  bijective four-obligation F/R partition cover while keeping proposal origin
+  operational rather than scientific construction provenance. Their
+  persisted receipts
+  bind exact 904/822, 928/1,557, 951/1,905, 960/2,212, 973/2,552, 983/2,966,
+  1,007/6,173, 1,010/6,579, and 1,015/6,639
+  artifact/occurrence projections. The
+  49-profile reader validates archived C6 mathematical receipts but does not
+  rerun C6 and remains multiplicity-free-only; the 58-profile reader validates
+  retained E3 evidence but does not replay LRAT or F/R category algebra. The
+  terminal graph has no layer-62 admission-manifest instance, which the
+  layer-62 receipt records explicitly rather than treating as vacuous
+  evidence. None
+  grants release or scientific authority; the layer-70 and layer-80 readers are
+  explicitly not multiplicity-bearing `equivalence@v2` evidence, and the
+  layer-80 reader is not assurance qualification, origin support, current-scope
+  closure, census completeness, or global uniqueness. The layer-83 reader
+  validates candidate support coverage only; its external loader bootstrap, independent
+  source-inventory completeness, package/trust, fresh release, origin support,
+  and every authority remain open. The layer-85 reader closes the terminal
+  profile projection but not ADR-0043 four-closure equality, released origin support,
+  scientific construction provenance, packaging, trust, fresh release, or any
+  authority.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag. Its matrix lane checks complete multiplicity pentagons and both complete matrix hexagons under the source-row/target-column R convention. It also contains the proposed, non-product-authoritative exact pivotal/spherical, balancing/ribbon, and compatible-unitary metric child predicates from ADR 0022; these predicates require a separately verified parent binding before any future DB admission. The metric checker uses complete positive fusion-space coordinate metrics and all F/R isometry equations, not Euclidean unitarity in the presented gauge.
 - `src/MatrixFusionScheme.jl` — the no-configured-truncation strict-unit
   symbolic fusion scheme for arbitrary host-addressable multiplicities. It
@@ -47,7 +101,7 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
 - `src/Presolve.jl` — the W1 structural-elimination knife: exact, bijective solitary-linear-term eliminations (vdim-preserving) iterated to fixpoint over sparse monomials BEFORE any engine sees the system.
 - `src/MSolveEngine.jl` — msolve (F4 + FGLM rational parametrization) as an UNTRUSTED alternative 0-dim solver behind the same certify gates; pure subprocess + parse (`MSOLVE_BIN` env-located), all trust decisions stay in Solve.jl.
 - `src/SparsePoly.jl` — the replayer's minimal exact multivariate polynomial layer (own monomial order, division, S-polynomials, standard-monomial count); the witness replay chain touches no Groebner engine.
-- `src/Spine.jl` — the catalogue-identity core (ADR 0016 D5/D7): the canonical-key machinery shared by the `spine_mint.jl` and `spine_edges.jl` drivers.
+- `src/Spine.jl` — the historical candidate-orbit/identity machinery (legacy ADR 0016 D5/D7), shared by `spine_mint.jl` and `spine_edges.jl`. Its routing and JSONL output grant no category admission, current-view, or product authority; public short-spine mutation is compatibility-only.
 - `src/RefinementArtifacts.jl`, `refinement_artifact_writer.jl`, and
   `refinement_artifact_replay.jl` — proposal-only scalar ADR 0022 persistence.
   They require a complete exact scalar `spec@v3` parent that passes the full

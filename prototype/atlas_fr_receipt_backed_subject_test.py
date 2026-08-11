@@ -1,7 +1,10 @@
 """Integrated scalar/A1 controls from receipt-backed C7 through C6 assurance."""
 
 import copy
+import hashlib
 import os
+import subprocess
+import sys
 import tempfile
 from functools import lru_cache
 
@@ -24,6 +27,7 @@ import atlas_runtime_contract_v6 as RUNTIME_V6
 import atlas_runtime_contract_v7 as RUNTIME_V7
 import atlas_runtime_contract_v8 as RUNTIME_V8
 import atlas_runtime_contract_v9 as RUNTIME_V9
+import scalar_a1_release_runtime_contract as DIRECT_CATEGORY_RELEASE_RUNTIME
 import atlas_successor_claim_v1 as LEGACY_CLAIM
 import atlas_successor_admission_v1 as ADMISSION
 import atlas_successor_admission_v2 as ADMISSION_V2
@@ -44,8 +48,12 @@ import atlas_validator_component_registry_v21 as MEMBERSHIP_COMPONENT
 import atlas_validator_component_registry_v22 as C7_COMPONENT
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
+import kb_identity_v2 as K2
 import solver_verifier_cr1_successor_adapter as ADAPTER
 import solver_verifier_cr1_successor_adapter_test as ADAPTER_FIX
+import solver_verifier_cr1_adapter as CR1_ADAPTER
+import solver_verifier_cr1_archive as CR1_ARCHIVE
+import solver_verifier_cr1_fresh_replay as CR1_FRESH_REPLAY
 import solver_verifier_cr1_successor_claim_compat as CLAIM_COMPAT
 import solver_verifier_cr1_successor_compact as COMPACT
 import solver_verifier_cr1_successor_records as RECORDS
@@ -57,8 +65,112 @@ import solver_verifier_cr1_native_n_context as NATIVE
 import solver_verifier_cr1_candidate_admission as CANDIDATE_ADMISSION
 import solver_verifier_cr1_category_membership as CATEGORY_MEMBERSHIP
 import solver_verifier_cr1_independent_c7 as INDEPENDENT_C7
+import solver_verifier_cr1_a1_construction_binding as A1_BINDING
 import solver_verifier_cr1_successor_compact_c6 as C6_COMPACT
+import solver_verifier_braided_child_executor as BRAIDED_CHILD
 import solver_verifier_object_executor as OBJECT
+import solver_verifier_proposal_adapters as PROPOSAL
+import solver_verifier_category_v2_candidate as CATEGORY_V2
+import solver_verifier_category_v2_scalar_a1_adapter as CATEGORY_V2_ADAPTER
+import solver_verifier_category_v2_release_candidate as CATEGORY_RELEASE
+import solver_verifier_category_v2_release_scalar_a1_direct_adapter \
+    as DIRECT_CATEGORY_RELEASE_ADAPTER
+import solver_verifier_category_v2_release_qualification_candidate \
+    as CATEGORY_RELEASE_QUALIFICATION
+import solver_verifier_category_v2_release_origin_support_candidate \
+    as CATEGORY_RELEASE_ORIGIN_SUPPORT
+import symmetry_a1_s1 as A1
+
+
+# These modules belong only to the preserved Runtime-v11/v12 differential.
+# Keeping their import out of module initialization lets a direct successor
+# reuse the upstream scientific functions without initializing the broad
+# predecessor line. The historical main below still loads every dependency
+# before executing its unchanged differential.
+CATEGORY_RELEASE_RUNTIME = None
+CATEGORY_RELEASE_QUALIFICATION_RUNTIME = None
+CATEGORY_RELEASE_PROFILES = None
+CATEGORY_RELEASE_ADAPTER = None
+CATEGORY_RELEASE_QUALIFICATION_ADAPTER = None
+CATEGORY_RELEASE_QUALIFICATION_PROFILES = None
+CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER = None
+CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES = None
+CATEGORY_V2_PAIR = None
+CATEGORY_V2_PROFILES = None
+
+
+def _load_historical_category_release_dependencies():
+    """Load the preserved broad release differential only on explicit use."""
+    global CATEGORY_RELEASE_RUNTIME
+    global CATEGORY_RELEASE_QUALIFICATION_RUNTIME
+    global CATEGORY_RELEASE_PROFILES
+    global CATEGORY_RELEASE_ADAPTER
+    global CATEGORY_RELEASE_QUALIFICATION_ADAPTER
+    global CATEGORY_RELEASE_QUALIFICATION_PROFILES
+    global CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER
+    global CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES
+    global CATEGORY_V2_PAIR
+    global CATEGORY_V2_PROFILES
+    if CATEGORY_RELEASE_RUNTIME is not None:
+        if any(value is None for value in (
+                CATEGORY_RELEASE_QUALIFICATION_RUNTIME,
+                CATEGORY_RELEASE_PROFILES,
+                CATEGORY_RELEASE_ADAPTER,
+                CATEGORY_RELEASE_QUALIFICATION_ADAPTER,
+                CATEGORY_RELEASE_QUALIFICATION_PROFILES,
+                CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER,
+                CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES,
+                CATEGORY_V2_PAIR, CATEGORY_V2_PROFILES)):
+            raise AssertionError(
+                "historical category-release dependency set is partial")
+        return
+
+    import atlas_runtime_contract_v11 as release_runtime
+    import atlas_runtime_contract_v12 as qualification_runtime
+    import solver_verifier_category_v2_release_profile_registry \
+        as release_profiles
+    import solver_verifier_category_v2_release_scalar_a1_adapter \
+        as release_adapter
+    import solver_verifier_category_v2_release_qualification_adapter \
+        as qualification_adapter
+    import solver_verifier_category_v2_release_qualification_profile_registry \
+        as qualification_profiles
+    import solver_verifier_category_v2_release_origin_support_adapter \
+        as origin_support_adapter
+    import solver_verifier_category_v2_release_origin_support_profile_registry \
+        as origin_support_profiles
+    import solver_verifier_category_v2_sp2_pair_adapter as category_v2_pair
+    import solver_verifier_category_v2_profile_registry as category_v2_profiles
+
+    CATEGORY_RELEASE_RUNTIME = release_runtime
+    CATEGORY_RELEASE_QUALIFICATION_RUNTIME = qualification_runtime
+    CATEGORY_RELEASE_PROFILES = release_profiles
+    CATEGORY_RELEASE_ADAPTER = release_adapter
+    CATEGORY_RELEASE_QUALIFICATION_ADAPTER = qualification_adapter
+    CATEGORY_RELEASE_QUALIFICATION_PROFILES = qualification_profiles
+    CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER = origin_support_adapter
+    CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES = origin_support_profiles
+    CATEGORY_V2_PAIR = category_v2_pair
+    CATEGORY_V2_PROFILES = category_v2_profiles
+
+
+def _assert_reusable_import_boundary():
+    """Reject broad predecessor initialization before explicit loading."""
+    broad = (
+        "atlas_runtime_contract_v10",
+        "atlas_runtime_contract_v11",
+        "atlas_runtime_contract_v12",
+        "solver_verifier_category_v2_release_scalar_a1_adapter",
+        "solver_verifier_category_v2_release_qualification_adapter",
+        "solver_verifier_category_v2_release_origin_support_adapter",
+        "solver_verifier_category_v2_matrix_pair_adapter",
+        "solver_verifier_category_v2_profile_registry",
+    )
+    loaded = sorted(name for name in broad if name in sys.modules)
+    if loaded:
+        raise AssertionError(
+            "reusable scientific vertical initialized broad predecessors: " +
+            ", ".join(loaded))
 
 
 def rejects(action, label):
@@ -347,6 +459,32 @@ def _resolved_assignments_without_registry(resolved):
             continue
         rows.append((reference, resolved.artifact_bytes(artifact_id)))
     return tuple(rows)
+
+
+def _without_exact_compiled_registry_assignment(assignments, registry):
+    """Remove only the registry supplied separately to the next builder.
+
+    A category-v2 closure also retains its predecessor profile registry as a
+    scientific dependency of the candidate-evidence manifest.  Filtering by
+    artifact schema would therefore be unsound: it would delete that exact
+    predecessor evidence together with the active compiled registry.
+    """
+    retained = []
+    removed = 0
+    registry_reference = registry.reference
+    for reference, raw in assignments:
+        if reference["artifact_id"] != registry_reference["artifact_id"]:
+            retained.append((reference, raw))
+            continue
+        if reference != registry_reference or raw != registry.raw:
+            raise CI.IdentityCollisionError(
+                "compiled profile-registry assignment collided")
+        removed += 1
+    if removed != 1:
+        raise AssertionError(
+            "canonical closure assignments did not contain exactly one "
+            "compiled profile registry")
+    return tuple(retained)
 
 
 def _resolved_dependency_assignments(resolved, root_references):
@@ -2469,8 +2607,6 @@ def run_independent_c7_controls(
         fresh = CLOSURE.resolve_closure(
             CI.canonical_bytes(resolved.manifest), canonical_assignments,
             independent_registry)
-        INDEPENDENT_C7.validate_resolved_manifest(
-            replays["manifest"], fresh)
     finally:
         for owner, name, original in originals:
             setattr(owner, name, original)
@@ -2570,18 +2706,54 @@ def run_independent_c7_controls(
         lambda: INDEPENDENT_C7.validate_replay(changed),
         "an independent-C7 replay with a forged runtime attestation")
 
+    # Freshly validate the retained independent-C7 proposition once for this
+    # Layer-A lane.  The optional Layer-B construction lane deliberately does
+    # its own later replay and immediately consumes that separate one-use
+    # observation; no capability is carried across intervening Layer-A work.
+    replay_calls = {"manifest": 0, "levels": []}
+    original_manifest_replay = INDEPENDENT_C7.validate_resolved_manifest
+    original_category_replay = INDEPENDENT_C7_MATH.replay_category_identity
+
+    def counted_manifest_replay(*args, **kwargs):
+        replay_calls["manifest"] += 1
+        return original_manifest_replay(*args, **kwargs)
+
+    def counted_category_replay(*args, **kwargs):
+        level = kwargs.get("level", args[2] if len(args) > 2 else None)
+        replay_calls["levels"].append(level)
+        return original_category_replay(*args, **kwargs)
+
+    originals = [
+        (owner, name, getattr(owner, name))
+        for owner, name in primary_controls]
+    INDEPENDENT_C7.validate_resolved_manifest = counted_manifest_replay
+    INDEPENDENT_C7_MATH.replay_category_identity = counted_category_replay
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, primary_c7_forbidden)
+        INDEPENDENT_C7.validate_resolved_manifest(
+            replays["manifest"], fresh)
+    finally:
+        INDEPENDENT_C7.validate_resolved_manifest = original_manifest_replay
+        INDEPENDENT_C7_MATH.replay_category_identity = (
+            original_category_replay)
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+    assert replay_calls == {"manifest": 1, "levels": ["F", "R"]}
+
     print(
         "atlas_fr_receipt_backed_subject_test: " + route_label +
         " exact independent F/F-R SP2 replay passed with primary C7 "
         "entrypoints poisoned; C8, family exhaustion, global quotient, "
         "uniqueness, current view, release, writer, and product authority "
         "remain absent")
-    return {
+    result = {
         **replays,
         "fusion_manifest": fusion_only_manifest,
         "resolved": fresh,
         "assignments": _resolved_assignments_without_registry(fresh),
     }
+    return result
 
 
 def _component(runtime_document, role, scope):
@@ -2629,6 +2801,838 @@ def _mint_context_receipts_in_one_transaction(
     return subject_receipt, relation_receipt, subject_manifest, manifest
 
 
+def _exercise_a1_construction_binding(
+        source_resolved, independent_c7, semantic_route, route_label):
+    """Run the optional Layer-B lane after Layer A has already completed.
+
+    This lane performs its own fresh independent-C7 replay and consumes the
+    resulting one-use observation immediately.  The deliberate replay keeps
+    the accepted one-use policy while ensuring that Layer-B failure cannot be
+    a prerequisite for any Layer-A membership, release, or origin proposition.
+    """
+    if semantic_route != ADAPTER.A1_ROUTE:
+        raise AssertionError(
+            "A1 construction binding was requested for a non-A1 route")
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " construction binding phase 1/3 fresh independent-C7 replay",
+        flush=True)
+    fresh_c7_observation = (
+        A1_BINDING.observe_fresh_independent_c7_for_a1(
+            independent_c7["manifest"], independent_c7["resolved"]))
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " construction binding phase 2/3 immediately consume one-use "
+        "observation with downstream algebra disabled",
+        flush=True)
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "A1 construction receipt replay or MC-5 projection reran "
+            "category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        result_capability = A1_BINDING.issue_after_fresh_replay(
+            source_resolved, independent_c7["manifest"],
+            independent_c7["resolved"],
+            fresh_c7_observation=fresh_c7_observation)
+        receipt = A1_BINDING.mint_receipt(result_capability)
+        reopened = A1_BINDING.validate_operational_receipt(
+            receipt, credential_capability=result_capability)
+        reminted = A1_BINDING.mint_receipt(result_capability)
+        projection = A1_BINDING.project_internal_category_construction(
+            receipt, credential_capability=result_capability)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+
+    expected_raw = CI.canonical_bytes(receipt)
+    assert CI.canonical_bytes(reopened) == expected_raw
+    assert CI.canonical_bytes(reminted) == expected_raw
+    assert receipt["body"]["route"] == ADAPTER.A1_ROUTE
+    assert receipt["body"]["edge_profile"] == (
+        "internal_category_construction@v1")
+    assert projection["edge_profile"] == receipt["body"]["edge_profile"]
+    assert projection["assertion_payload"] == {}
+    assert len(projection["key_endpoints"]) == 1
+    assert len(projection["result_endpoints"]) == 1
+    assert projection["key_endpoints"][0]["identity"]["id"] == (
+        receipt["body"]["construction_presentation"]["id"])
+    assert projection["result_endpoints"][0]["role"] == "category_output"
+    assert projection["result_endpoints"][0]["identity"]["id"] == (
+        receipt["body"]["category_output"]["id"])
+    assert receipt["body"]["fusion_parent_support"]["id"] not in (
+        CI.canonical_json(projection["result_endpoints"]))
+    assert projection["evidence_receipt"] == (
+        A1_BINDING.receipt_reference(receipt))
+    assert projection["equivalence_profile"] == (
+        receipt["body"]["output_equivalence_ruleset"])
+    assert projection["projection_authority"] == (
+        A1_BINDING.PROJECTION_AUTHORITY)
+    for field in A1_BINDING._FALSE_AUTHORITY_FIELDS:
+        assert receipt["body"][field] is False
+        assert projection[field] is False
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " construction binding phase 3/3 exact receipt/MC-5 projection "
+        "passed with category algebra entrypoints fatal; no rule or product "
+        "authority granted",
+        flush=True)
+    return {"receipt": receipt, "projection": projection}
+
+
+def _resolve_common_category_v2(
+        adapted, independent_c7, independent_registry,
+        category_v2_registry):
+    """Close real adapted bytes under the fixed 81-profile registry."""
+    source_resolved = independent_c7["resolved"]
+    source_manifest = source_resolved.manifest
+    assignments = [
+        *independent_c7["assignments"],
+        (independent_registry.reference, independent_registry.raw),
+        (CLOSURE.manifest_reference(source_manifest),
+         CI.canonical_bytes(source_manifest)),
+    ]
+    for level in adapted["levels"]:
+        row = adapted["memberships"][level]
+        evidence = row["evidence_manifest"]
+        membership = row["membership"]
+        assignments.extend((
+            (CATEGORY_V2.evidence_manifest_reference(
+                evidence), CI.canonical_bytes(evidence)),
+            (CATEGORY_V2.membership_reference(
+                membership), CI.canonical_bytes(membership)),
+        ))
+    assignments = _merge_exact_assignments(assignments)
+    root = CATEGORY_V2.membership_reference(
+        adapted["root_membership"])
+    resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+        (root,), assignments, category_v2_registry)
+    fresh = CLOSURE.resolve_closure(
+        CI.canonical_bytes(resolved.manifest), canonical_assignments,
+        category_v2_registry)
+
+    assert fresh.root_ids == (root["artifact_id"],)
+    assert fresh.artifact_ids == resolved.artifact_ids
+    assert fresh.manifest["body"]["profile_registry"] == (
+        category_v2_registry.reference)
+    assert source_resolved.manifest_id == source_manifest["manifest_id"]
+    assert CLOSURE.manifest_reference(source_manifest)["artifact_id"] in (
+        fresh.artifact_ids)
+    assert independent_registry.reference["artifact_id"] in fresh.artifact_ids
+    for level in adapted["levels"]:
+        row = adapted["memberships"][level]
+        for document, reference in (
+                (row["evidence_manifest"],
+                 CATEGORY_V2.evidence_manifest_reference(
+                     row["evidence_manifest"])),
+                (row["membership"],
+                 CATEGORY_V2.membership_reference(
+                     row["membership"]))):
+            assert fresh.artifact_reference(reference["artifact_id"]) == (
+                reference)
+            assert fresh.artifact_bytes(reference["artifact_id"]) == (
+                CI.canonical_bytes(document))
+    assert fresh.scientific_authority is False
+    assert fresh.independent_evidence is False
+    downstream_assignments = _without_exact_compiled_registry_assignment(
+        canonical_assignments, category_v2_registry)
+    assert all(
+        reference["artifact_id"] !=
+            category_v2_registry.reference["artifact_id"]
+        for reference, _raw in downstream_assignments)
+    assert any(
+        reference == independent_registry.reference and
+            raw == independent_registry.raw
+        for reference, raw in downstream_assignments)
+    return fresh, downstream_assignments
+
+
+def _category_v2_algebra_controls():
+    """Every algebra/search entrypoint forbidden below candidate membership.
+
+    The release, comparison, qualification, and origin-support layers are
+    exact joins over already established mathematical identities and evidence.
+    Keeping the complete list here makes an accidental call back into proposal,
+    category algebra, or independent equivalence replay fail immediately.
+    """
+    return (
+        (PROPOSAL, "propose_scalar_fusion_children"),
+        (PROPOSAL, "propose_scalar_braiding_children"),
+        (PROPOSAL, "propose_a1_symmetry_category"),
+        (A1, "generate_primary"),
+        (A1, "ordinary_spine_integration"),
+        (A1, "validate_artifact"),
+        (OBJECT, "execute_closed_presentation"),
+        (OBJECT, "_run_kernel"),
+        (BRAIDED_CHILD, "execute_braided_child_presentation"),
+        (BRAIDED_CHILD, "_run_kernel"),
+        (FIX.N, "build_validity_proposition"),
+        (F_ARTIFACT, "build_validity_proposition"),
+        (R_ARTIFACT, "build_validity_proposition"),
+        (FIX.BASED_RING, "build_n_validity_proposition"),
+        (FIX.BASED_RING, "build_canonical_proposition"),
+        (FIX.BASED_RING, "build_equivalence_context"),
+        (FIX.BASED_RING, "resolve_based_ring_subject"),
+        (SUBJECT, "resolve_subject_from_receipt"),
+        (SUBJECT, "_run_kernel"),
+        (F_SUBJECT, "resolve_scalar_subject"),
+        (F_SUBJECT, "_run_kernel"),
+        (R_SUBJECT, "resolve_scalar_subject"),
+        (R_SUBJECT, "_run_kernel"),
+        (OLD_CONTEXT, "resolve_subject"),
+        (OLD_CONTEXT, "_run_kernel"),
+        (C6, "execute_route"),
+        (C6, "_run_math"),
+        (INDEPENDENT_C7, "validate_resolved_manifest"),
+        (INDEPENDENT_C7, "validate_resolved_replay"),
+        (INDEPENDENT_C7_MATH, "_run_evaluator"),
+        (INDEPENDENT_C7_MATH, "replay_category_identity"),
+    )
+
+
+def _category_v2_based_ring_rank(membership):
+    """Read the exact canonical based-ring rank from one membership."""
+    identity = CATEGORY_V2_PAIR.category_identity(membership)
+    K2.validate_spine_identity(
+        identity,
+        expected_level=membership["canonical_identity"]["payload"][
+            "category_level"])
+    based_ring_identity = identity["payload"]["based_ring_identity"]
+    K2.validate_based_ring_identity(based_ring_identity)
+    return based_ring_identity["payload"]["rank"]
+
+
+def _adapt_common_category_v2(
+        category_membership, independent_c7, independent_registry,
+        category_v2_registry, route_label):
+    """Perform and close the post-assurance join with all algebra disabled."""
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " common category-v2 exact-byte adaptation",
+        flush=True)
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "common category-v2 adaptation reran category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        adapted = CATEGORY_V2_ADAPTER.adapt_membership_chain(
+            category_membership["manifest"], independent_c7["manifest"],
+            independent_c7["resolved"])
+        resolved, assignments = _resolve_common_category_v2(
+            adapted, independent_c7, independent_registry,
+            category_v2_registry)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+    assert adapted["route"] == category_membership["route"]
+    assert adapted["levels"] == ("F", "R")
+    assert adapted["released_authority"] is False
+    assert adapted["current_view_authority"] is False
+    assert adapted["writer_authority"] is False
+    assert adapted["product_authority"] is False
+    adapted["resolved"] = resolved
+    adapted["assignments"] = assignments
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " real F/R category-v2 roots passed fresh 81-profile exact-byte "
+        "closure with all category algebra entrypoints fatal",
+        flush=True)
+    return adapted
+
+
+def _resolve_category_release_basis(
+        adapted, independent_c7, independent_registry, release_registry, *,
+        release_adapter=None):
+    """Close one assurance-supported claim under scalar/A1-only profiles."""
+    if release_adapter is None:
+        release_adapter = CATEGORY_RELEASE_ADAPTER
+    if release_adapter is None:
+        raise AssertionError("category-release adapter was not selected")
+    source_manifest = independent_c7["resolved"].manifest
+    assignments = _merge_exact_assignments(
+        independent_c7["assignments"],
+        ((independent_registry.reference, independent_registry.raw),
+         (CLOSURE.manifest_reference(source_manifest),
+          CI.canonical_bytes(source_manifest))),
+        release_adapter.artifact_assignments(adapted))
+    root = CATEGORY_RELEASE.assurance_reference(
+        adapted["root_assurance"])
+    resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+        (root,), assignments, release_registry)
+    fresh = CLOSURE.resolve_closure(
+        CI.canonical_bytes(resolved.manifest), canonical_assignments,
+        release_registry)
+    assert fresh.root_ids == (root["artifact_id"],)
+    assert fresh.artifact_ids == resolved.artifact_ids
+    assert fresh.manifest["body"]["profile_registry"] == (
+        release_registry.reference)
+    assert fresh.scientific_authority is False
+    assert fresh.independent_evidence is False
+    downstream = _without_exact_compiled_registry_assignment(
+        canonical_assignments, release_registry)
+    return fresh, downstream
+
+
+def _assert_direct_category_release_route_differential(
+        current_adapted, category_membership, independent_c7,
+        release_runtime_capability, direct_release_runtime_capability):
+    """Replay the real route transformation across the Runtime transition.
+
+    The direct Runtime intentionally changes the three implementation/evidence
+    roots, so route manifests and assurances must be reminted.  Production
+    specs, mathematical category identities, and pure memberships must remain
+    exact.  A test-only replay of the immutable old transformation against the
+    already validated direct roots then proves full output equality with the
+    direct adapter; this is an execution differential, not caller-selectable
+    production authority.
+    """
+    direct_adapted = DIRECT_CATEGORY_RELEASE_ADAPTER.adapt_membership_chain(
+        category_membership["manifest"], independent_c7["manifest"],
+        independent_c7["resolved"],
+        runtime_capability=direct_release_runtime_capability)
+    current_roots = CATEGORY_RELEASE_ADAPTER._root_assignments(
+        release_runtime_capability)
+    direct_roots = DIRECT_CATEGORY_RELEASE_ADAPTER._root_assignments(
+        direct_release_runtime_capability)
+    expected_roles = {
+        "component_registry_root",
+        "identity_registry_root",
+        "runtime_contract_root",
+    }
+    assert set(current_roots) == expected_roles
+    assert set(direct_roots) == expected_roles
+    assert current_roots != direct_roots
+
+    for field in (
+            "route", "levels", "released_authority",
+            "current_view_authority", "writer_authority",
+            "product_authority"):
+        assert direct_adapted[field] == current_adapted[field]
+    assert direct_adapted["root_membership"] == (
+        current_adapted["root_membership"])
+    assert direct_adapted["root_assurance"] != (
+        current_adapted["root_assurance"])
+    for level in current_adapted["levels"]:
+        current = current_adapted["memberships"][level]
+        direct = direct_adapted["memberships"][level]
+        for field in (
+                "production_spec_v3", "production_spec_reference",
+                "mathematical_category_identity", "membership"):
+            assert direct[field] == current[field]
+        assert direct["route_manifest"] != current["route_manifest"]
+        assert direct["assurance"] != current["assurance"]
+
+    original_root_roles = CATEGORY_RELEASE_RUNTIME.root_role_assignments
+
+    def fixed_direct_roots(capability):
+        if capability is not release_runtime_capability:
+            raise AssertionError(
+                "route differential received another Runtime capability")
+        return copy.deepcopy(direct_roots)
+
+    try:
+        CATEGORY_RELEASE_RUNTIME.root_role_assignments = fixed_direct_roots
+        old_transform_direct_roots = (
+            CATEGORY_RELEASE_ADAPTER.adapt_membership_chain(
+                category_membership["manifest"],
+                independent_c7["manifest"], independent_c7["resolved"],
+                runtime_capability=release_runtime_capability))
+    finally:
+        CATEGORY_RELEASE_RUNTIME.root_role_assignments = original_root_roles
+
+    assert old_transform_direct_roots == direct_adapted
+    assert CATEGORY_RELEASE_ADAPTER.artifact_assignments(
+        old_transform_direct_roots) == (
+            DIRECT_CATEGORY_RELEASE_ADAPTER.artifact_assignments(
+                direct_adapted))
+
+
+def _adapt_category_release_basis(
+        category_membership, independent_c7, independent_registry,
+        release_registry, release_runtime_capability,
+        direct_release_runtime_capability, route_label):
+    """Run the real no-algebra release-basis remint and exact closure."""
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " scalar/A1 release-basis exact-byte adaptation",
+        flush=True)
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "scalar/A1 release-basis adaptation reran category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        adapted = CATEGORY_RELEASE_ADAPTER.adapt_membership_chain(
+            category_membership["manifest"], independent_c7["manifest"],
+            independent_c7["resolved"],
+            runtime_capability=release_runtime_capability)
+        _assert_direct_category_release_route_differential(
+            adapted, category_membership, independent_c7,
+            release_runtime_capability, direct_release_runtime_capability)
+        resolved, assignments = _resolve_category_release_basis(
+            adapted, independent_c7, independent_registry, release_registry)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+    assert adapted["route"] == category_membership["route"]
+    assert adapted["levels"] == ("F", "R")
+    assert all(adapted[field] is False for field in (
+        "released_authority", "current_view_authority",
+        "writer_authority", "product_authority"))
+    adapted["resolved"] = resolved
+    adapted["assignments"] = assignments
+    print(
+        "atlas_fr_receipt_backed_subject_test: " + route_label +
+        " proposed F/R mathematical identities, exact route roles, assurance, "
+        "memberships, direct-Runtime output differential, and fresh "
+        "80-profile closure passed without category algebra or release "
+        "authority",
+        flush=True)
+    return adapted
+
+
+def _release_proposal_origins(adapted):
+    """Resolve every exact proposal-origin occurrence retained by one route."""
+    route_manifest = adapted["memberships"]["R"]["route_manifest"]
+    source_rows = route_manifest["canonical_identity"]["payload"][
+        "source_artifact_index"]
+    references = [
+        reference for reference in source_rows
+        if reference["artifact_schema"] == PROPOSAL.ORIGIN_SCHEMA]
+    if not references:
+        raise AssertionError("release route retained no proposal origin")
+    origins = []
+    for reference in references:
+        assert adapted["resolved"].artifact_reference(
+            reference["artifact_id"]) == reference
+        raw = adapted["resolved"].artifact_bytes(reference["artifact_id"])
+        origin = CI.loads_exact_json(raw.decode("utf-8"))
+        assert CI.canonical_bytes(origin) == raw
+        assert CR1_ADAPTER._validate_origin(origin) == origin
+        assert origin["origin_id"] == reference["artifact_id"]
+        origins.append(origin)
+    assert len({origin["origin_id"] for origin in origins}) == len(origins)
+    return tuple(origins)
+
+
+def _exercise_release_origin_support(
+        qualified_release_partition, scalar_assurance, symmetry_assurance,
+        qualification_runtime_capability, *, julia, julia_project,
+        origin_support_adapter=None, origin_support_registry_id=None):
+    """Close Layer-A support and independently replay each CR-1 projection."""
+    print(
+        "atlas_fr_receipt_backed_subject_test: exact selected-proposal "
+        "origin support and fresh independent Julia projection replay",
+        flush=True)
+
+    if origin_support_adapter is None:
+        origin_support_adapter = CATEGORY_RELEASE_ORIGIN_SUPPORT_ADAPTER
+    if origin_support_registry_id is None:
+        if CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES is None:
+            raise AssertionError("origin-support profile root was not selected")
+        origin_support_registry_id = (
+            CATEGORY_RELEASE_ORIGIN_SUPPORT_PROFILES.
+            COMBINED_PROFILE_REGISTRY_ID)
+    if origin_support_adapter is None:
+        raise AssertionError("origin-support adapter was not selected")
+    session = origin_support_adapter.open_origin_support_session(
+        qualification_runtime_capability)
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "selected-proposal origin support reran category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    scalar_f = scalar_assurance["category_release"]["memberships"]["F"]
+    scalar_r = scalar_assurance["category_release"]["memberships"]["R"]
+    symmetry_f = symmetry_assurance[
+        "category_release"]["memberships"]["F"]
+    symmetry_r = symmetry_assurance[
+        "category_release"]["memberships"]["R"]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        built = origin_support_adapter.assemble_partition_origin_support_candidate(
+            session,
+            qualified_release_partition["partition_qualification"],
+            source_resolved=qualified_release_partition["resolved"])
+        rejects(
+            lambda: CATEGORY_RELEASE_ORIGIN_SUPPORT.
+            build_membership_origin_support_candidate(
+                scalar_r["membership"], symmetry_r["assurance"],
+                resolved=qualified_release_partition["resolved"]),
+            "crossed scalar membership and A1 assurance origin support")
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+
+    supports = built["membership_origin_supports"]
+    assert len(supports) == 4
+    support_by_route_level = {
+        (
+            support["canonical_identity"]["payload"]["route"],
+            support["canonical_identity"]["payload"]["category_level"],
+        ): support
+        for support in supports}
+    assert set(support_by_route_level) == {
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "F"),
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "R"),
+        (CATEGORY_RELEASE.A1_ROUTE, "F"),
+        (CATEGORY_RELEASE.A1_ROUTE, "R"),
+    }
+    root = built["partition_origin_support_qualification"]
+    root_body = root["canonical_identity"]["payload"]
+    assert root_body["membership_count"] == 4
+    assert root_body["assurance_count"] == 4
+    assert root_body["support_count"] == 4
+    assert root_body[
+        "every_qualified_membership_assurance_origin_supported_candidate"] \
+        is True
+    assert built["resolved"].root_ids == (
+        CATEGORY_RELEASE_ORIGIN_SUPPORT.partition_origin_support_reference(
+            root)["artifact_id"],)
+    assert built["resolved"].manifest["body"]["profile_registry"][
+        "artifact_id"] == origin_support_registry_id
+    assert built["fresh_resolved"].artifact_ids == (
+        built["resolved"].artifact_ids)
+    assert all(built[field] is False for field in (
+        "successor_runtime_activated",
+        "independent_projection_replay_established",
+        "released_authority", "scientific_authority",
+        "current_view_authority", "writer_authority",
+        "product_authority"))
+
+    origin_lanes = {}
+    for route_level, support in support_by_route_level.items():
+        body = support["canonical_identity"]["payload"]
+        assert body["selected_origin_count"] == len(
+            body["selected_proposal_origins"])
+        assert body["selected_origin_accounting_sha256"] == hashlib.sha256(
+            CI.canonical_bytes(body["selected_proposal_origins"])).hexdigest()
+        lanes = set()
+        for reference in body["selected_proposal_origins"]:
+            raw = built["fresh_resolved"].artifact_bytes(
+                reference["artifact_id"])
+            origin = CI.loads_exact_json(raw.decode("utf-8"))
+            assert CI.canonical_bytes(origin) == raw
+            assert origin["body"]["proposal_artifact"] == (
+                body["selected_proposal"])
+            lanes.add(origin["body"]["lane"])
+        origin_lanes[route_level] = lanes
+    assert origin_lanes == {
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "F"): {"category_coordinates"},
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "R"): {"category_coordinates"},
+        (CATEGORY_RELEASE.A1_ROUTE, "F"): {"symmetry_coordinates"},
+        (CATEGORY_RELEASE.A1_ROUTE, "R"): {"symmetry_coordinates"},
+    }
+    symmetry_f_support = support_by_route_level[
+        (CATEGORY_RELEASE.A1_ROUTE, "F")]
+    symmetry_f_body = symmetry_f_support[
+        "canonical_identity"]["payload"]
+    symmetry_r_support = support_by_route_level[
+        (CATEGORY_RELEASE.A1_ROUTE, "R")]
+    symmetry_r_body = symmetry_r_support[
+        "canonical_identity"]["payload"]
+    assert symmetry_f_body["category_level"] == "F"
+    assert symmetry_r_body["category_level"] == "R"
+    assert symmetry_f_body["selected_proposal"] == (
+        symmetry_r_body["selected_proposal"])
+    assert symmetry_f_body["selected_proposal_origins"] == (
+        symmetry_r_body["selected_proposal_origins"])
+    assert symmetry_f_support["origin_support_id"] != (
+        symmetry_r_support["origin_support_id"])
+    assert symmetry_r["membership"]["canonical_identity"]["payload"][
+        "fusion_parent_membership"] == (
+            CATEGORY_RELEASE.membership_reference(symmetry_f["membership"]))
+    scalar_f_support = support_by_route_level[
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "F")]
+    scalar_r_support = support_by_route_level[
+        (CATEGORY_RELEASE.SCALAR_ROUTE, "R")]
+    assert scalar_f_support["origin_support_id"] != (
+        scalar_r_support["origin_support_id"])
+    assert scalar_r["membership"]["canonical_identity"]["payload"][
+        "fusion_parent_membership"] == (
+            CATEGORY_RELEASE.membership_reference(scalar_f["membership"]))
+
+    route_sources = {
+        CATEGORY_RELEASE.SCALAR_ROUTE: scalar_assurance["cr1_resolved"],
+        CATEGORY_RELEASE.A1_ROUTE: symmetry_assurance["cr1_resolved"],
+    }
+    replay_results = []
+    with tempfile.TemporaryDirectory() as temporary:
+        archive_directory = os.path.join(temporary, "cr1-archive")
+        quarantine_directory = os.path.join(temporary, "quarantine")
+        archive_session = CR1_ARCHIVE.open_cr1_archive_session()
+        for route in sorted(route_sources):
+            resolved = route_sources[route]
+            with CR1_FRESH_REPLAY._fatal_category_algebra_controls():
+                archived = archive_session.archive(
+                    resolved, archive_directory, quarantine_directory)
+            assert archived["category_algebra_recomputed"] is False
+            assert archived["scientific_authority"] is False
+            assert archived["product_writer_authority"] is False
+
+        driver = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "jl",
+            "category_release_origin_projection_replay.jl")
+        for index, route_level in enumerate(sorted(support_by_route_level)):
+            route, _level = route_level
+            support = support_by_route_level[route_level]
+            support_path = os.path.join(
+                temporary, "origin-support-%d.json" % index)
+            result_path = os.path.join(
+                temporary, "origin-replay-%d.json" % index)
+            with open(support_path, "xb") as handle:
+                handle.write(CI.canonical_bytes(support))
+            command = [
+                julia, "--project=" + julia_project,
+                "--startup-file=no", "--history-file=no",
+                "--compiled-modules=no", "--pkgimages=no", driver,
+                archive_directory, route_sources[route].manifest_id,
+                support_path, result_path,
+            ]
+            completed = subprocess.run(
+                command, check=False, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True)
+            if completed.returncode != 0:
+                raise AssertionError(
+                    "independent selected-origin projection failed: " +
+                    completed.stderr)
+            with open(result_path, "rb") as handle:
+                raw = handle.read()
+            result = CI.loads_exact_json(raw.decode("utf-8"))
+            assert CI.canonical_bytes(result) == raw
+            result_body = result["body"]
+            assert result["replay_id"] == (
+                "category-release-origin-projection-replay-sha256-" +
+                hashlib.sha256(CI.canonical_bytes([
+                    "autotqft-category-release-selected-proposal-origin-"
+                    "projection-replay@v1", result_body])).hexdigest())
+            projection = result_body["projection"]
+            support_body = support["canonical_identity"]["payload"]
+            assert projection["support"]["artifact_id"] == (
+                support["origin_support_id"])
+            assert projection["proposal_route_root"] == (
+                support_body["proposal_route_root"])
+            assert projection["selected_proposal"] == (
+                support_body["selected_proposal"])
+            assert projection["selected_proposal_origins"] == (
+                support_body["selected_proposal_origins"])
+            assert all(result_body[field] is True for field in (
+                "archive_exact_bytes_verified",
+                "complete_bundle_origin_ownership_replayed",
+                "selected_proposal_projection_replayed",
+                "support_projection_exactly_matched", "fresh_process"))
+            assert all(result_body[field] is False for field in (
+                "category_algebra_recomputed", "scientific_verdict_emitted",
+                "immutable_activation_established", "released_authority",
+                "scientific_authority", "admission_authority",
+                "current_view_authority", "writer_authority",
+                "product_authority"))
+            replay_results.append(result)
+
+    print(
+        "atlas_fr_receipt_backed_subject_test: two route-specific Layer-A "
+        "F/R supports retained only their selected proposal owners; exact 85-"
+        "profile closure and four fresh Julia CR-1 archive projections passed "
+        "with category algebra fatal and immutable activation still false",
+        flush=True)
+    return {"built": built, "independent_replays": tuple(replay_results)}
+
+
+def _compare_partition_and_resolve_common_category_v2(
+        scalar_v2, symmetry_v2, category_v2_registry):
+    """Close the real cross-lane pair and finite partition as one graph."""
+    print(
+        "atlas_fr_receipt_backed_subject_test: real scalar/A1 category-v2 "
+        "matched pair, selected scope, one-class partition, and fresh "
+        "81-profile closure",
+        flush=True)
+
+    scalar_r_membership = scalar_v2["memberships"]["R"]["membership"]
+    symmetry_r_membership = symmetry_v2["memberships"]["R"]["membership"]
+    assert _category_v2_based_ring_rank(scalar_r_membership) == 2
+    assert _category_v2_based_ring_rank(symmetry_r_membership) == 2
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "common category-v2 pair or closure reran category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        pair = CATEGORY_V2_PAIR.compare_complete_memberships(
+            scalar_r_membership,
+            scalar_v2["memberships"]["R"]["evidence_manifest"],
+            symmetry_r_membership,
+            symmetry_v2["memberships"]["R"]["evidence_manifest"],
+            left_fusion_parent=
+                scalar_v2["memberships"]["F"]["membership"],
+            right_fusion_parent=
+                symmetry_v2["memberships"]["F"]["membership"])
+        pair_reference = CATEGORY_V2.pair_disposition_reference(pair)
+        subjects = tuple(pair["canonical_identity"]["payload"]["subjects"])
+        scope = CATEGORY_V2.build_selected_scope(subjects)
+        scope_reference = CATEGORY_V2.selected_scope_reference(scope)
+        common_class = tuple(sorted(
+            subject["subject_key"] for subject in subjects))
+        partition = CATEGORY_V2.build_partition(
+            scope, (common_class,), (pair,))
+        partition_reference = CATEGORY_V2.partition_reference(partition)
+        assignments = _merge_exact_assignments(
+            scalar_v2["assignments"], symmetry_v2["assignments"],
+            ((pair_reference, CI.canonical_bytes(pair)),
+             (scope_reference, CI.canonical_bytes(scope)),
+             (partition_reference, CI.canonical_bytes(partition))))
+        resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+            (partition_reference,), assignments, category_v2_registry)
+        fresh = CLOSURE.resolve_closure(
+            CI.canonical_bytes(resolved.manifest), canonical_assignments,
+            category_v2_registry)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+
+    body = pair["canonical_identity"]["payload"]
+    assert body["disposition"] == "EQUIVALENT"
+    assert body["decision_basis"] == "complete_candidate_identity_invariant"
+    assert body["assurance_profile"] == (
+        "complete-sp2-identity-invariant@candidate-v1")
+    assert body["released_pair_disposition_authority"] is False
+    partition_body = partition["canonical_identity"]["payload"]
+    assert partition_body["scope_member_count"] == 2
+    assert partition_body["class_count"] == 1
+    assert partition_body["pair_proof_count"] == 1
+    assert partition_body["domain_cover_established"] is False
+    assert partition_body["census_established"] is False
+    assert fresh.root_ids == (partition_reference["artifact_id"],)
+    assert fresh.artifact_ids == resolved.artifact_ids
+    for document, reference in (
+            (pair, pair_reference), (scope, scope_reference),
+            (partition, partition_reference)):
+        assert fresh.artifact_reference(reference["artifact_id"]) == reference
+        assert fresh.artifact_bytes(reference["artifact_id"]) == (
+            CI.canonical_bytes(document))
+    assert fresh.scientific_authority is False
+    assert fresh.independent_evidence is False
+    return pair, scope, partition, fresh
+
+
+def _compare_partition_and_resolve_category_release_basis(
+        scalar_release, symmetry_release, release_registry):
+    """Coalesce claims while retaining both exact route assurances."""
+    print(
+        "atlas_fr_receipt_backed_subject_test: real scalar/A1 proposed-release "
+        "matched pair, selected scope, partition, and fresh 80-profile closure",
+        flush=True)
+    scalar_membership = scalar_release["memberships"]["R"]["membership"]
+    symmetry_membership = symmetry_release["memberships"]["R"]["membership"]
+    scalar_assurance = scalar_release["memberships"]["R"]["assurance"]
+    symmetry_assurance = symmetry_release["memberships"]["R"]["assurance"]
+
+    def forbidden_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "scalar/A1 release pair or partition reran category algebra")
+
+    controls = _category_v2_algebra_controls()
+    originals = [(owner, name, getattr(owner, name))
+                 for owner, name in controls]
+    try:
+        for owner, name, _original in originals:
+            setattr(owner, name, forbidden_algebra)
+        same_membership = CATEGORY_RELEASE._same_identity(
+            scalar_membership["canonical_identity"],
+            symmetry_membership["canonical_identity"],
+            "cross-route normalized membership proposition")
+        pair = None
+        memberships = (scalar_membership,)
+        if not same_membership:
+            pair = CATEGORY_RELEASE.compare_memberships(
+                scalar_membership, symmetry_membership)
+            memberships = (scalar_membership, symmetry_membership)
+        scope = CATEGORY_RELEASE.build_selected_scope(memberships)
+        partition_result = CATEGORY_RELEASE.build_partition_candidate(scope)
+        partition = partition_result["partition"]
+        pairs = partition_result["pair_dispositions"]
+        if pair is None:
+            assert pairs == ()
+        else:
+            assert len(pairs) == 1 and pairs[0] == pair
+        rows = [
+            (CATEGORY_RELEASE.selected_scope_reference(scope),
+             CI.canonical_bytes(scope)),
+            (CATEGORY_RELEASE.partition_reference(partition),
+             CI.canonical_bytes(partition)),
+        ]
+        if pair is not None:
+            rows.append((
+                CATEGORY_RELEASE.pair_disposition_reference(pair),
+                CI.canonical_bytes(pair)))
+        assignments = _merge_exact_assignments(
+            scalar_release["assignments"], symmetry_release["assignments"],
+            rows)
+        roots = (
+            CATEGORY_RELEASE.partition_reference(partition),
+            CATEGORY_RELEASE.assurance_reference(scalar_assurance),
+            CATEGORY_RELEASE.assurance_reference(symmetry_assurance),
+        )
+        resolved, canonical_assignments = CLOSURE.build_and_resolve_closure(
+            roots, assignments, release_registry)
+        fresh = CLOSURE.resolve_closure(
+            CI.canonical_bytes(resolved.manifest), canonical_assignments,
+            release_registry)
+    finally:
+        for owner, name, original in originals:
+            setattr(owner, name, original)
+    partition_body = partition["canonical_identity"]["payload"]
+    if pair is not None:
+        pair_body = pair["canonical_identity"]["payload"]
+        assert pair_body["disposition"] == "EQUIVALENT"
+        assert pair_body[
+            "membership_or_evidence_inequality_used_as_obstruction"] is False
+        assert pair_body["released_pair_disposition_authority"] is False
+    assert partition_body["scope_member_count"] == (2 if pair else 1)
+    assert partition_body["class_count"] == 1
+    assert partition_body["proof_count"] == (1 if pair else 0)
+    assert partition_body["current_scope_established"] is False
+    assert partition_body["domain_cover_established"] is False
+    assert partition_body["census_established"] is False
+    assert set(fresh.root_ids) == {
+        CATEGORY_RELEASE.partition_reference(partition)["artifact_id"],
+        CATEGORY_RELEASE.assurance_reference(scalar_assurance)["artifact_id"],
+        CATEGORY_RELEASE.assurance_reference(symmetry_assurance)["artifact_id"],
+    }
+    assert CATEGORY_RELEASE.assurance_reference(
+        scalar_assurance) != CATEGORY_RELEASE.assurance_reference(
+            symmetry_assurance)
+    assert fresh.artifact_ids == resolved.artifact_ids
+    assert fresh.scientific_authority is False
+    assert fresh.independent_evidence is False
+    return pair, scope, partition, fresh
+
+
 def _run_closed_route(
         closed_route, route_label, *, runtime_identity, locator, parser,
         replayer, e3_binding, old_resolver, old_f_component, old_r_component,
@@ -2641,7 +3645,9 @@ def _run_closed_route(
         membership_runtime_capability, membership_runtime_assignments,
         membership_registry, independent_runtime,
         independent_runtime_capability, independent_runtime_assignments,
-        independent_registry):
+        independent_registry, category_v2_registry, release_registry,
+        release_runtime_capability, direct_release_runtime_capability,
+        release_basis_adapter=None, include_common_category_v2=True):
     """Exercise one distinct receipt graph through the complete candidate."""
     adapter_resolved = closed_route.fresh_resolve()
     adapter_session = ADAPTER.open_adapter_session()
@@ -2801,10 +3807,28 @@ def _run_closed_route(
             independent_registry=independent_registry,
             membership_registry=membership_registry,
             route_label=route_label)
+        category_v2 = None
+        if include_common_category_v2:
+            if category_v2_registry is None:
+                raise AssertionError(
+                    "common category-v2 registry was not selected")
+            category_v2 = _adapt_common_category_v2(
+                category_membership, independent_c7, independent_registry,
+                category_v2_registry, route_label)
+        if release_basis_adapter is None:
+            release_basis_adapter = _adapt_category_release_basis
+        category_release = release_basis_adapter(
+            category_membership, independent_c7, independent_registry,
+            release_registry, release_runtime_capability,
+            direct_release_runtime_capability, route_label)
         assurance["native"] = native
         assurance["candidate_admission"] = candidate_admission
         assurance["category_membership"] = category_membership
         assurance["independent_c7"] = independent_c7
+        if category_v2 is not None:
+            assurance["category_v2"] = category_v2
+        assurance["category_release"] = category_release
+        assurance["cr1_resolved"] = adapter_resolved
 
     print(
         "atlas_fr_receipt_backed_subject_test: one-transaction admitted " +
@@ -2813,10 +3837,12 @@ def _run_closed_route(
 
 
 def main():
+    _load_historical_category_release_dependencies()
     print(
         "atlas_fr_receipt_backed_subject_test: source-bound "
         "49/58/62/66/70-profile assurance, native N/context, admission, "
-        "category-membership, and independent-C7 control planes",
+        "category-membership, independent-C7, and proposed scalar/A1 "
+        "release-basis control planes",
         flush=True)
     (assurance_runtime, assurance_runtime_capability,
      assurance_runtime_assignments, assurance_registry) = (
@@ -2833,6 +3859,19 @@ def main():
     (independent_runtime, independent_runtime_capability,
      independent_runtime_assignments, independent_registry) = (
         _independent_c7_control_plane())
+    category_v2_registry = (
+        CATEGORY_V2_PROFILES.compile_category_v2_profile_registry_candidate())
+    release_registry = (
+        CATEGORY_RELEASE_PROFILES.
+        compile_category_v2_release_profile_registry_candidate())
+    release_runtime, _release_runtime_raw = (
+        CATEGORY_RELEASE_RUNTIME.load_registry(
+            expected_semantic_sha256=
+                CATEGORY_RELEASE_RUNTIME.REGISTRY_SEMANTIC_SHA256))
+    assert release_runtime["body"]["profile_registry"] == (
+        release_registry.reference)
+    release_runtime_capability = (
+        CATEGORY_RELEASE_RUNTIME.open_category_release_runtime())
     cadical = os.environ.get(
         "AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN", "").strip()
     reference = os.environ.get(
@@ -2845,6 +3884,9 @@ def main():
             "control plane available; native scalar/A1 runtime UNAVAILABLE "
             "(no scientific verdict)")
         return
+
+    direct_release_runtime_capability = (
+        DIRECT_CATEGORY_RELEASE_RUNTIME.open_runtime())
 
     runtime_document, _raw = RUNTIME.load_registry(
         expected_semantic_sha256=RUNTIME.REGISTRY_SEMANTIC_SHA256)
@@ -2878,7 +3920,8 @@ def main():
         "subject_and_parent_validator", scope=OLD_CONTEXT.R_SCOPE,
         registry=context_registry)
 
-    scalar, symmetry = ADAPTER_FIX._closed_routes()
+    scalar = ADAPTER_FIX._closed_r2_001_pair4_scalar_route()
+    symmetry = ADAPTER_FIX._closed_a1_route()
     assurance_results = []
     for closed_route, route_label in (
             (scalar, "scalar-two-receipt"),
@@ -2911,11 +3954,184 @@ def main():
             independent_runtime=independent_runtime,
             independent_runtime_capability=independent_runtime_capability,
             independent_runtime_assignments=independent_runtime_assignments,
-            independent_registry=independent_registry))
+            independent_registry=independent_registry,
+            category_v2_registry=category_v2_registry,
+            release_registry=release_registry,
+            release_runtime_capability=release_runtime_capability,
+            direct_release_runtime_capability=(
+                direct_release_runtime_capability)))
 
     scalar_assurance, symmetry_assurance = assurance_results
     assert scalar_assurance["route"] == ADAPTER.SCALAR_ROUTE
     assert symmetry_assurance["route"] == ADAPTER.A1_ROUTE
+    assert "construction_binding" not in scalar_assurance
+    assert "construction_binding" not in symmetry_assurance
+    for level in ("F", "R"):
+        scalar_membership = scalar_assurance["category_v2"]["memberships"][
+            level]["membership"]
+        symmetry_membership = symmetry_assurance["category_v2"]["memberships"][
+            level]["membership"]
+        assert (
+            _category_v2_based_ring_rank(scalar_membership),
+            _category_v2_based_ring_rank(symmetry_membership)) == (2, 2)
+        assert _same(
+            CATEGORY_V2_PAIR.category_identity(scalar_membership),
+            CATEGORY_V2_PAIR.category_identity(symmetry_membership))
+    (cross_route_pair, cross_route_scope, cross_route_partition,
+     cross_route_partition_resolved) = (
+        _compare_partition_and_resolve_common_category_v2(
+            scalar_assurance["category_v2"],
+            symmetry_assurance["category_v2"], category_v2_registry))
+    assert cross_route_pair["canonical_identity"]["payload"][
+        "disposition"] == "EQUIVALENT"
+    assert cross_route_pair["canonical_identity"]["payload"][
+        "released_pair_disposition_authority"] is False
+    assert cross_route_partition["canonical_identity"]["payload"][
+        "selected_scope"] == CATEGORY_V2.selected_scope_reference(
+            cross_route_scope)
+    assert cross_route_partition_resolved.root_ids == (
+        CATEGORY_V2.partition_reference(cross_route_partition)[
+            "artifact_id"],)
+    (release_pair, release_scope, release_partition,
+     release_partition_resolved) = (
+        _compare_partition_and_resolve_category_release_basis(
+            scalar_assurance["category_release"],
+            symmetry_assurance["category_release"], release_registry))
+    assert release_pair is not None
+    scalar_release_r = scalar_assurance[
+        "category_release"]["memberships"]["R"]
+    symmetry_release_r = symmetry_assurance[
+        "category_release"]["memberships"]["R"]
+    assert scalar_release_r["membership"] != symmetry_release_r["membership"]
+    assert release_pair["canonical_identity"]["payload"][
+        "disposition"] == "EQUIVALENT"
+    assert release_pair["canonical_identity"]["payload"][
+        "decision_basis"] == "equal_complete_mathematical_category_identity"
+    assert release_pair["canonical_identity"]["payload"][
+        "membership_or_evidence_inequality_used_as_obstruction"] is False
+    assert CATEGORY_RELEASE.assurance_reference(
+        scalar_release_r["assurance"]) != (
+            CATEGORY_RELEASE.assurance_reference(
+                symmetry_release_r["assurance"]))
+    scalar_release_origins = _release_proposal_origins(
+        scalar_assurance["category_release"])
+    symmetry_release_origins = _release_proposal_origins(
+        symmetry_assurance["category_release"])
+    assert {origin["body"]["lane"] for origin in scalar_release_origins} == {
+        "category_coordinates"}
+    assert {origin["body"]["lane"] for origin in symmetry_release_origins} == {
+        "symmetry_coordinates"}
+    assert {
+        origin["origin_id"] for origin in scalar_release_origins
+    }.isdisjoint({
+        origin["origin_id"] for origin in symmetry_release_origins})
+    assert release_partition["canonical_identity"]["payload"][
+        "selected_scope"] == (
+        CATEGORY_RELEASE.selected_scope_reference(release_scope))
+    assert set(release_partition_resolved.root_ids) == {
+        CATEGORY_RELEASE.partition_reference(release_partition)[
+            "artifact_id"],
+        CATEGORY_RELEASE.assurance_reference(
+            scalar_release_r["assurance"])["artifact_id"],
+        CATEGORY_RELEASE.assurance_reference(
+            symmetry_release_r["assurance"])["artifact_id"],
+    }
+    release_pair_before_qualification = CI.canonical_bytes(release_pair)
+    release_partition_before_qualification = CI.canonical_bytes(
+        release_partition)
+    release_memberships_before_qualification = tuple(
+        CI.canonical_bytes(value["membership"])
+        for value in (scalar_release_r, symmetry_release_r))
+    qualification_runtime, _qualification_runtime_raw = (
+        CATEGORY_RELEASE_QUALIFICATION_RUNTIME.load_registry(
+            expected_semantic_sha256=
+                CATEGORY_RELEASE_QUALIFICATION_RUNTIME.
+                REGISTRY_SEMANTIC_SHA256))
+    assert qualification_runtime["body"]["profile_registry"][
+        "artifact_id"] == (
+            CATEGORY_RELEASE_QUALIFICATION_PROFILES.
+            COMBINED_PROFILE_REGISTRY_ID)
+    assert qualification_runtime["body"][
+        "released_assurance_qualified_pair_partition_established"] is False
+    assert "current_byte_scalar_a1_release_vertical_qualification" in (
+        qualification_runtime["body"]["activation_blockers"])
+    qualification_runtime_capability = (
+        CATEGORY_RELEASE_QUALIFICATION_RUNTIME.
+        open_category_release_qualification_runtime())
+    qualification_session = (
+        CATEGORY_RELEASE_QUALIFICATION_ADAPTER.
+        open_qualification_session(qualification_runtime_capability))
+
+    def forbidden_qualification_algebra(*_args, **_kwargs):
+        raise AssertionError(
+            "assurance qualification reran category algebra")
+
+    qualification_controls = _category_v2_algebra_controls()
+    qualification_originals = [
+        (owner, name, getattr(owner, name))
+        for owner, name in qualification_controls]
+    try:
+        for owner, name, _original in qualification_originals:
+            setattr(owner, name, forbidden_qualification_algebra)
+        qualified_release_partition = (
+            CATEGORY_RELEASE_QUALIFICATION_ADAPTER.
+            qualify_partition_candidate(
+                qualification_session, release_partition, release_scope,
+                (scalar_release_r["assurance"],
+                 symmetry_release_r["assurance"]),
+                source_resolved=release_partition_resolved))
+    finally:
+        for owner, name, original in qualification_originals:
+            setattr(owner, name, original)
+    assert len(qualified_release_partition["pair_qualifications"]) == 1
+    pair_qualification = qualified_release_partition[
+        "pair_qualifications"][0]
+    pair_qualification_body = pair_qualification[
+        "canonical_identity"]["payload"]
+    assert pair_qualification_body["pair_claim"] == (
+        CATEGORY_RELEASE.pair_disposition_reference(release_pair))
+    assert pair_qualification_body["membership_count"] == 2
+    assert pair_qualification_body["assurance_count"] == 2
+    partition_qualification = qualified_release_partition[
+        "partition_qualification"]
+    partition_qualification_body = partition_qualification[
+        "canonical_identity"]["payload"]
+    assert partition_qualification_body["partition_claim"] == (
+        CATEGORY_RELEASE.partition_reference(release_partition))
+    assert partition_qualification_body["scope_member_count"] == 2
+    assert partition_qualification_body["assurance_count"] == 2
+    assert partition_qualification_body["pair_proof_count"] == 1
+    assert partition_qualification_body[
+        "every_scope_membership_assurance_covered_candidate"] is True
+    assert partition_qualification_body[
+        "every_partition_pair_proof_qualified_candidate"] is True
+    assert partition_qualification_body[
+        "released_partition_qualification_established"] is False
+    assert partition_qualification_body["current_scope_established"] is False
+    assert partition_qualification_body["domain_cover_established"] is False
+    assert partition_qualification_body["census_established"] is False
+    assert qualified_release_partition["resolved"].root_ids == (
+        CATEGORY_RELEASE_QUALIFICATION.
+        partition_qualification_reference(partition_qualification)[
+            "artifact_id"],)
+    assert qualified_release_partition["fresh_resolved"].artifact_ids == (
+        qualified_release_partition["resolved"].artifact_ids)
+    assert all(qualified_release_partition[field] is False for field in (
+        "released_authority", "current_view_authority", "writer_authority",
+        "product_authority", "scientific_authority"))
+    assert CI.canonical_bytes(release_pair) == (
+        release_pair_before_qualification)
+    assert CI.canonical_bytes(release_partition) == (
+        release_partition_before_qualification)
+    assert tuple(
+        CI.canonical_bytes(value["membership"])
+        for value in (scalar_release_r, symmetry_release_r)) == (
+            release_memberships_before_qualification)
+    origin_support = _exercise_release_origin_support(
+        qualified_release_partition, scalar_assurance, symmetry_assurance,
+        qualification_runtime_capability,
+        julia=julia, julia_project=julia_project)
+    assert len(origin_support["independent_replays"]) == 4
     cross_session = ASSURANCE.open_assurance_session(
         scalar_assurance["primary_resolved"],
         symmetry_assurance["c6_resolved"],
@@ -2979,16 +4195,50 @@ def main():
             symmetry_assurance["category_membership"]["braided_receipt"]),
         "a scalar F independent replay joined to an A1 R membership")
 
+    # Layer B is deliberately exercised only after every Layer-A category,
+    # release, qualification, origin-support, and crossed-route control has
+    # completed.  A symmetry-construction edge is useful provenance, but it is
+    # not a prerequisite for any mathematical membership or release-basis
+    # conclusion above and therefore cannot adversely couple to those claims.
+    symmetry_construction_binding = _exercise_a1_construction_binding(
+        symmetry_assurance["cr1_resolved"],
+        symmetry_assurance["independent_c7"],
+        symmetry_assurance["candidate_admission"]["route"],
+        "A1-shared-receipt")
+    assert symmetry_construction_binding["receipt"]["body"]["route"] == (
+        ADAPTER.A1_ROUTE)
+    symmetry_assurance["construction_binding"] = symmetry_construction_binding
+
     print(
         "atlas_fr_receipt_backed_subject_test: scalar two-receipt and A1 "
         "shared-receipt routes both completed the full candidate vertical, "
         "including independent C6 assurance and native N/context claim "
         "validation, exact F/F-R candidate admission, and exact candidate "
-        "SP2 membership plus independent complete C7 identity replay; "
+        "SP2 membership plus independent complete C7 identity replay; real "
+        "category-v2 F/R memberships, the cross-lane pair, selected scope, "
+        "and exact frozen R2_001 pair-4/A1 level-one one-class partition "
+        "freshly closed under all 81 profiles; the proposed scalar/A1 "
+        "route-independent F/R mathematical identities, presentation "
+        "memberships, two retained route assurances over two distinct exact "
+        "presentations, their terminal equivalent pair, selected scope, and "
+        "one-class partition "
+        "also freshly closed under their "
+        "separate 80-profile registry; both exact membership assurances and "
+        "the retained equivalent pair proof were then covered by one final "
+        "Runtime-v12-bound partition-qualification root under the additive "
+        "83-profile registry, without changing any pure membership, pair, "
+        "selected-scope, or partition identity; the derived 85-profile "
+        "Layer-A root then retained all four exact scalar/A1 F/R "
+        "membership-assurance origin supports and four independent Julia "
+        "archive projections; only after every Layer-A and crossed-route "
+        "control completed did the optional A1 Layer-B lane perform its own "
+        "fresh independent-C7 replay and immediately consume its one-use "
+        "construction observation; "
         "cross-route evidence was rejected and C8, global quotient, current "
         "canon, uniqueness, release, writer, and product authority were not "
         "granted")
 
 
 if __name__ == "__main__":
+    _assert_reusable_import_boundary()
     main()

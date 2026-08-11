@@ -537,7 +537,9 @@ def run_one(spec_path, rundir, budget, julia, project):
     st = res["pipeline_status"]
     if st in ("GATE_FAILED", "UNSUPPORTED"):               # intake-DISPROVED semantics: annex, source-attributed
         return out(st, ring, quarantine=(st, res.get("gate", {}).get("detail", "")))
-    ing = (rpath, outdir) if st in ("OK", "EMPTY") else None   # EMPTY = a theorem: product content
+    # EMPTY remains a producer artifact.  The native writer gives it no NOCAT
+    # authority until an independent content-replay adapter exists.
+    ing = (rpath, outdir) if st in ("OK", "EMPTY") else None
     return out(st, ring, ingest=ing)
 
 
@@ -585,7 +587,29 @@ def main():
             if r["quarantine"]:
                 _quarantine(args.run, r["ring"], *r["quarantine"])
             if r["ingest"] and not args.no_ingest:
-                kb_ingest.ingest_ring_result(*r["ingest"])  # serialized: events.jsonl seq stays strict
+                try:
+                    kb_ingest.ingest_ring_result(
+                        *r["ingest"])  # serialized: events.jsonl seq stays strict
+                except kb_ingest.NativeIngestCompatibilityOnly:
+                    # Legacy spec@v1 remains verifier-readable evidence, but
+                    # current category minting requires an exact spec@v3
+                    # remint.  This is a typed no-ingest disposition, not a
+                    # scientific refutation or an operational quarantine.
+                    r["status"] = "COMPATIBILITY_ONLY_NO_INGEST"
+                except kb_ingest.NativeIngestRepresentationNotWritable:
+                    # Current exact matrix evidence remains in ring_result;
+                    # the legacy debug-KB payload type is scalar-only and must
+                    # not mislabel it as multiplicity-free.
+                    r["status"] = "REPRESENTATION_NO_INGEST"
+                except kb_ingest.NativeIngestNoIndependentNocatReplay:
+                    # The artifact and its byte-bound witnesses are retained,
+                    # but producer self-attestation cannot mint a theorem.
+                    r["status"] = "NOCAT_NO_INDEPENDENT_REPLAY"
+                except kb_ingest.NativeIngestCategoryContractNotWritable:
+                    # Exact scalar category evidence remains in ring_result;
+                    # the historical KB envelope/ruleset cannot truthfully
+                    # type the current classifier vocabulary or payload.
+                    r["status"] = "CATEGORY_CONTRACT_NO_INGEST"
             counts[r["status"]] = counts.get(r["status"], 0) + 1
             rows[sp] = {
                 "spec": os.path.basename(sp),

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-category-v2-release-qualification-v1-candidate",
+  "title": "ADR 0042 assurance-qualified pair and partition support records",
+  "$comment": "Structural envelopes only. Python validators enforce exact membership-to-assurance coverage, pair-proof qualification, Runtime binding, accounting, dependency closure, and all no-authority boundaries.",
+  "oneOf": [
+    {"$ref": "#/$defs/pairQualificationDocument"},
+    {"$ref": "#/$defs/partitionQualificationDocument"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "profile": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._@/:-]*$"},
+    "canonicalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "domain", "namespace", "canonicalizer",
+        "digest_algorithm", "digest", "id", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "canonical-identity@v1"},
+        "domain": {"$ref": "#/$defs/profile"},
+        "namespace": {"enum": ["RPQ", "RSQ"]},
+        "canonicalizer": {"const": "autotqft-exact-json@v1"},
+        "digest_algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/sha256"},
+        "id": {"type": "string", "pattern": "^(RPQ|RSQ)2-sha256-[0-9a-f]{64}$"},
+        "payload": {"type": "object"}
+      }
+    },
+    "pairQualificationDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "pair_qualification_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-category-release-pair-assurance-qualification@v1-candidate"},
+        "pair_qualification_id": {"type": "string", "pattern": "^RPQ2-sha256-[0-9a-f]{64}$"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    },
+    "partitionQualificationDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "partition_qualification_id", "canonical_identity"],
+      "properties": {
+        "schema": {"const": "scientific-category-release-partition-assurance-qualification@v1-candidate"},
+        "partition_qualification_id": {"type": "string", "pattern": "^RSQ2-sha256-[0-9a-f]{64}$"},
+        "canonical_identity": {"$ref": "#/$defs/canonicalIdentity"}
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spine-origin@v2-candidate",
+  "title": "Full-category-bound symmetry origin candidate",
+  "$comment": "Additive candidate-only successor to spine-origin@v1. The embedded v1 origin retains family/L0 provenance; exact F and R envelopes prevent a based-ring-only attachment. This schema grants no release, current-view, writer, or product authority.",
+  "type": "object",
+  "required": [
+    "schema",
+    "lane",
+    "authority",
+    "based_ring_identity_id",
+    "evidence",
+    "released_authority",
+    "current_view_authority",
+    "writer_authority",
+    "product_authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spine-origin@v2-candidate"
+    },
+    "lane": {
+      "const": "symmetry_coordinate_construction"
+    },
+    "authority": {
+      "const": "candidate_full_category_bound_symmetry_origin_not_released"
+    },
+    "based_ring_identity_id": {
+      "type": "string",
+      "pattern": "^BR2-sha256-[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    },
+    "released_authority": {
+      "const": false
+    },
+    "current_view_authority": {
+      "const": false
+    },
+    "writer_authority": {
+      "const": false
+    },
+    "product_authority": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "identityReference": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "canonical_identity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "canonical-identity-reference@v1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^SP2-sha256-[0-9a-f]{64}$"
+        },
+        "canonical_identity": {
+          "type": "object"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "schema",
+        "legacy_origin",
+        "fusion_category_identity",
+        "braided_category_identity",
+        "binding_profile"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "symmetry-coordinate-construction-origin@v2-candidate"
+        },
+        "legacy_origin": {
+          "type": "object"
+        },
+        "fusion_category_identity": {
+          "$ref": "#/$defs/identityReference"
+        },
+        "braided_category_identity": {
+          "$ref": "#/$defs/identityReference"
+        },
+        "binding_profile": {
+          "const": "complete-exact-n-f-r-and-r-to-f-parent@candidate-v1"
+        }
+      }
+    }
+  }
+}

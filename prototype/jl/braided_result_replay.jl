@@ -25,6 +25,10 @@ const PROFILE_DATA_FIELDS = (
     "muger_center_kind", "muger_center_simple_labels",
     "global_dimension", "fp_global_dimension", "lower_rung")
 
+# Independent copy by design.  A changed set requires a successor contract ID;
+# observed/future tags are never unioned into this set.
+const BRAIDED_TERMINAL_ROUTING_CONTRACT_ID =
+    "ring-result-v2-braided-terminal-routing@v1"
 const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "MTC_pseudounitary",
     "premodular",
@@ -33,6 +37,16 @@ const CURRENT_BRAIDED_TERMINAL_VERDICTS = Set([
     "degenerate_braided_nonunitary",
     "symmetric_nonunitary",
 ])
+
+function braided_terminal_routing_contract()
+    Dict{String,Any}(
+        "schema" => "braided-terminal-routing-contract-export@v1",
+        "contract_id" => BRAIDED_TERMINAL_ROUTING_CONTRACT_ID,
+        "current_braided_terminal_verdicts" =>
+            sort!(collect(CURRENT_BRAIDED_TERMINAL_VERDICTS)))
+end
+
+
 const F_POINT_COUNT_MODEL =
     "scheme_length_plus_trace_form_distinct_points_char0@v1"
 const OUTPUT_AUTHORITY =
@@ -685,4 +699,9 @@ function main()
         exit(1)
 end
 
-main()
+if ARGS == ["--export-routing-contract-json"]
+    JSON.print(stdout, braided_terminal_routing_contract())
+    println()
+else
+    main()
+end

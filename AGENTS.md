@@ -321,14 +321,20 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     contracts** — choosing or completing unknown coordinates belongs to an
     untrusted solver; checking one frozen closed proposition belongs to the
     single-object verifier; completeness, emptiness, and global quotient
-    claims belong to explicit set/equivalence certifiers. Every already
-    materialized complete presentation is durably accounted, but no proposal
-    is a category or product row before exact validity and equivalence.
-    Batch-returning APIs must archive the complete returned batch before any
-    first-positive check; if interruption can occur before that durable
-    boundary, report a contract breach/non-verdict and keep the streaming or
-    materialization-callback requirement open rather than claiming lossless
-    interruption recovery.
+    claims belong to explicit set/equivalence certifiers. Every complete
+    presentation and origin in a normal-return batch is durably archived and
+    freshly replayed before selection, but no proposal is a category or
+    product row before exact validity and equivalence. A no-root interruption
+    is a `NONTERMINAL` attempt with no proposal disposition or scientific
+    state; a retry is a distinct fully bound attempt and cannot be claimed to
+    reproduce an invisible failed prefix. A route that can produce complete
+    presentations well before normal return and cannot mechanically reproduce
+    the same outputs on exact rerun must predeclare a durable-acknowledged
+    prefix or use smaller archive-atomic normal-return batches. Deterministic,
+    exactly replayable routes may use that prefix as an optional recovery
+    enhancement. Neither batch retention nor an acknowledged prefix proves
+    C8 coverage, emptiness, or a global quotient; those require a separate
+    declared frontier/cover checkpoint.
     Verification follows a cheap-exact dependency DAG; an exact early
     counterexample may stop a scoped claim, while heuristics and resources
     never prune a census or create a verdict. Content-bound reuse requires the
@@ -342,6 +348,30 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     cannot cross into an independent or release receipt. State, assembly, and
     the guarded writer consume receipts and invoke no category algebra. Owner:
     [ADR 0039](docs/decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md).
+28. **Claim-complete release slices are not project-complete classifications**
+    — `complete` for the first scalar/A1 immutable unit means complete exact
+    validation and identity of each admitted presentation, not enumeration of
+    all scalar categories, A1 levels, ranks, or symmetry families. That unit
+    grants no matrix, census, future-DB uniqueness, product, external-union,
+    novelty, or genesis authority. A later matrix identity must either prove
+    its genuine-multiplicity complete-N domain disjoint from the scalar domain
+    or prove an exact cross-profile identity/equivalence bridge throughout any
+    multiplicity-free overlap. An unsupported overlap is `INDETERMINATE` and
+    cannot create a second product identity or be hidden by routing. Owner:
+    [ADR 0042](docs/decisions/0042-released-scalar-a1-category-identity-membership-and-assurance.md) +
+    [release-unit audit](docs/reports/scalar-a1-route-scoped-immutable-release-unit-decision-audit-2026-08-08.md).
+29. **Release authority is an exact projection with four distinct closures** —
+    the first scalar/A1 unit derives and independently reconstructs its
+    authority-acceptance, execution-influence, exact source-byte, and
+    artifact/typed-occurrence closures. Shared physical source remains bound
+    whenever it can influence selected execution; broader matrix and symmetry
+    candidates remain preserved without authority. A profile count, source
+    scan, runtime trace, handwritten complete allowlist, or dormant flag cannot
+    substitute for any closure. The successor bootstraps the selected common
+    engine directly rather than inheriting broad predecessor initialization,
+    and every authority remains false until the separate trust and immutable-
+    activation decisions close. Owner:
+    [ADR 0043](docs/decisions/0043-exact-authority-projection-and-four-closure-release-unit.md).
 
 ## Environment
 

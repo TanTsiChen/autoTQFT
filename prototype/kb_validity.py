@@ -172,13 +172,36 @@ def current_validity(kb=KB, repo=REPO):
 
 
 def status_for_entry(entry, kb=KB, repo=REPO, folded=None):
+    """Return only explicit evidence-path state.
+
+    Absence is ``NOT_ESTABLISHED``.  It is never an implicit validity
+    baseline, category proof, claim admission or current-product decision.
+    Released Atlas claim state may start from an explicit admission receipt;
+    this legacy KB registry has no such generic baseline.
+    """
     folded = current_validity(kb=kb, repo=repo) if folded is None else folded
     event = folded.get(entry["id"])
     if event is None:
-        return "VALID"
+        return "NOT_ESTABLISHED"
     if event["subject_payload_sha256"] != entry.get("payload_sha256"):
         raise ValueError("validity event payload does not match the KB entry")
     return event["evidence_validity"]
+
+
+def historical_nocat_disposition(entry, kb=KB, repo=REPO, folded=None):
+    """Typed recertification disposition for the frozen historical NOCAT set.
+
+    This helper cannot be used for a positive category, generic legacy row or
+    product selector.  The six explicit exact counterexample events remain
+    ``INVALIDATED``; a historical assertion with no evidence event is
+    ``UNDER_REVIEW`` until content replay/remint.  An explicit future event is
+    returned unchanged.
+    """
+    if (entry.get("classification") or {}).get("type") != \
+            "no_categorification":
+        raise ValueError("historical NOCAT disposition requires a NOCAT row")
+    status = status_for_entry(entry, kb=kb, repo=repo, folded=folded)
+    return "UNDER_REVIEW" if status == "NOT_ESTABLISHED" else status
 
 
 def _verify_fusion_counterexample(path):

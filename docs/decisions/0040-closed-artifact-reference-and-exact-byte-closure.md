@@ -4,8 +4,9 @@
 candidate contract, adversarial implementation, durable physical archive,
 guarded-writer boundary review, actual-old/current complete-envelope A1
 differential, and scoped independent old-A1 exact-byte replay completed;
-current scalar/A1 independent replay, immutable rule release, product writer
-implementation/activation, migration, and genesis use deferred
+current candidate scalar/A1 independent replay completed; immutable rule
+release, product writer implementation/activation, migration, and genesis use
+deferred
 
 **Decision handle:** `CR-1`
 
@@ -615,3 +616,52 @@ algebra and grants no scientific verdict, equivalence, category identity,
 admission, release, writer, or product authority.  Claim-selected future
 matrix-family set/equivalence profiles are extensions rather than silently
 covered by this fixed registry.
+
+### Current-byte transaction qualification and released identity decision — 2026-08-06
+
+Successor admission now rejects malformed deterministic joins before any
+expensive scientific replay while retaining every replay on the valid path.
+One process-local validation session is bound to its issuing process and may
+reuse only an exactly equal RuntimeContract and admission proof DAG inside one
+transaction. Equal-address unequal-byte inputs fail closed, and a fresh
+session still performs a fresh validation. The A1 construction path has a
+still narrower one-use permit: it consumes one exact fresh independent-C7
+observation only for the immediately following construction binding in the
+same process, manifest and resolved closure. It is nonserializable, cannot
+cross closures or processes, and supplies no second independent evidence.
+
+The resulting current-byte scalar/A1 70-profile vertical passed in 7,130.36
+seconds with maximum RSS 1,143,357,440 bytes and zero recorded swaps. Both
+routes completed candidate F and joint-F/R admission, exact SP2 membership,
+and independent complete C7 replay. The A1 path then consumed its one-use
+observation and completed receipt replay and MC-5 projection while every
+category-algebra entrypoint was fatal. A separate focused independent-C7
+execution passed in 374.67 seconds with maximum RSS 1,102,184,448 bytes and
+zero recorded swaps. These measurements are diagnostics, not limits. The
+result grants no C8, global-quotient, current-canon, uniqueness, release,
+writer or product authority.
+
+The human release-identity decision is now accepted: every authoritative
+released successor record will use a newly versioned v2 identity. Its body
+must bind one complete immutable `candidate-evidence-manifest@v1` and the
+released rule, component, runtime, environment and replay basis that justifies
+promotion. That manifest closes over the original mixed-version candidate
+objects; it does not relabel them all as v1. Every candidate identity remains
+historical evidence and must never be reinterpreted, mutated or promoted in
+place. Reminting the released record does not authorize skipping the
+claim-required fresh release
+replay, and downstream exact-byte reuse does not become independent evidence.
+This decision authorizes implementation of the v2 boundary; it does not by
+itself release a rule, record, current view or writer.
+
+The human C7-reuse decision is also accepted. After one complete fresh
+independent-C7 replay, the immediately following A1 construction binding may
+atomically consume exactly one nonserializable observation only in the same
+process, for the same manifest bytes and the same resolved closure object.
+The observation cannot be constructed, copied, persisted, consumed twice or
+used across a process, closure, level or claim. Any mismatch rejects rather
+than silently falling back. A fresh release process and every genuinely
+independent evidence path still replay C7 from exact bytes. Repeating the same
+implementation inside one transaction is not a second independent result;
+the accepted one-use rule removes only that duplicate execution and changes
+no proposition, quantifier, receipt byte or authority.

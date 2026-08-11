@@ -52,6 +52,66 @@ r = Solve.Verify.verify_based_ring(["1","a","b"], "1", z3bad)
 println("z3-broken gate  -> ", r); @assert r[1] == :DISPROVED
 r = Solve.Verify.verify_based_ring(["1","x"], "1", z2bad)
 println("z2-broken gate  -> ", r); @assert r[1] == :DISPROVED
+
+# Machine-word wraparound must not turn a false associativity identity into a
+# proof.  With M=typemax(Int), the tensor below obeys the unit, simple-dual,
+# Frobenius, and dual anti-involution predicates, but exact associativity would
+# require 1=M^2.  Native Int arithmetic instead has M^2 == 1 modulo the word
+# size, which was once enough for this invalid tensor to reach :PROVED.
+machine_max = typemax(Int)
+overflow_assoc_bad = Dict{Tuple{String,String,String},Int}(
+    ("1", "1", "1") => 1,
+    ("1", "a", "a") => 1,
+    ("1", "b", "b") => 1,
+    ("a", "1", "a") => 1,
+    ("b", "1", "b") => 1,
+    ("a", "a", "1") => 1,
+    ("b", "b", "1") => 1,
+    ("a", "a", "b") => machine_max,
+    ("a", "b", "a") => machine_max,
+    ("b", "a", "a") => machine_max,
+)
+r = Solve.Verify.verify_based_ring(
+    ["1", "a", "b"], "1", overflow_assoc_bad)
+println("overflow gate   -> ", r)
+@assert r[1] == :DISPROVED
+@assert occursin("based_ring/associativity", r[2])
+@assert BigInt(machine_max)^2 != 1
+
+overflow_spec_path = joinpath(mktempdir(), "overflow_assoc_bad.json")
+open(overflow_spec_path, "w") do stream
+    JSON.print(stream, Dict{String,Any}(
+        "schema" => "spec@v2",
+        "ring" => "machine-wraparound-adversarial",
+        "cat" => "not-a-category",
+        "labels" => ["1", "a", "b"],
+        "unit" => "1",
+        "N" => Any[
+            Any[key[1], key[2], key[3], value]
+            for (key, value) in overflow_assoc_bad],
+        "F" => Dict{String,Any}(),
+        "R" => Dict{String,Any}(),
+        "unrecognised" => String[],
+        "multiplicity_free" => false,
+    ))
+end
+@assert Solve.Verify.verify_fusion_category_v2(
+    overflow_spec_path)[1] == :DISPROVED
+
+# Exact based-ring validation itself has no machine-word cutoff.  The rank-two
+# rule x^2 = 1 + M*x is associative for every nonnegative integer M, including
+# a multiplicity that is not addressable as an Int by downstream matrix-space
+# constructors.
+arbitrary_multiplicity = BigInt(machine_max) + 1
+large_rank_two = Dict{Tuple{String,String,String},BigInt}(
+    ("1", "1", "1") => 1,
+    ("1", "x", "x") => 1,
+    ("x", "1", "x") => 1,
+    ("x", "x", "1") => 1,
+    ("x", "x", "x") => arbitrary_multiplicity,
+)
+@assert Solve.Verify.verify_based_ring(
+    ["1", "x"], "1", large_rank_two)[1] == :PROVED
 @assert Solve.Verify.verify_based_ring(
     ["1"], "1", Dict(("1", "1", "1") => true))[1] == :INPUT_INVALID
 @assert Solve.Verify.verify_based_ring(

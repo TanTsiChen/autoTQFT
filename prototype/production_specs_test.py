@@ -31,7 +31,12 @@ def main():
         assert manifest["n_specs"] == 1
         assert not manifest["theory_boundary_disposition"]["ready"]
         assert len(
-            manifest["theory_boundary_disposition"]["blockers"]) == 14
+            manifest["theory_boundary_disposition"]["blockers"]) == 16
+        assert "nocat_content_replay_and_remint_boundary" in (
+            manifest["theory_boundary_disposition"]["blockers"])
+        assert (
+            "legacy_kb_positive_authority_and_spine_routing_boundary" in
+            manifest["theory_boundary_disposition"]["blockers"])
         assert manifest["solver_environment"] == PROD.SOLVER_ENVIRONMENT
         assert manifest["thread_environment"] == PROD.THREAD_ENVIRONMENT
         PROD.validate_campaign_manifest(manifest)

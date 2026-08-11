@@ -61,6 +61,13 @@ def main():
         {"certified": True, "trust": "witnessed",
          "replay": {"replayed": False}})
 
+    # Historical NOCAT schema/grade validity is not an independent replay of
+    # the certificate content and therefore cannot close current coverage.
+    assert not CA._nocat_admitted({}, {})
+    assert not CA._nocat_admitted(
+        {"classification": {"type": "no_categorification"}},
+        {"NOCAT:forged": {"evidence_validity": "VALID"}})
+
     # Exhaustive accounting is necessary but not sufficient for scientific
     # closure: a named timeout/capability wall remains an open obligation.
     accounting_only = CA._summary([

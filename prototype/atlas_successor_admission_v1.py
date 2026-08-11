@@ -108,10 +108,11 @@ class AdmissionExecutionContext:
 class _ReplayTransaction:
     """Private exact-replay reuse; never serializable or authoritative."""
 
-    __slots__ = ("e3",)
+    __slots__ = ("e3", "validated_runtime_contracts")
 
     def __init__(self):
         self.e3 = {}
+        self.validated_runtime_contracts = {}
 
 
 def _copy_exact(value):
@@ -233,7 +234,9 @@ def _record_kind(identity):
 
 
 def _record_runtime(identity):
-    body = identity["payload"]
+    body = identity.get("payload")
+    if not isinstance(body, dict) or "runtime_contract" not in body:
+        raise ValueError("support record has no runtime binding")
     return _identity_from_reference(
         body["runtime_contract"], "support runtime")
 
@@ -260,8 +263,24 @@ def _manifest_from_identity(identity):
     }
 
 
-def _runtime_components(runtime_identity):
-    contract = RUNTIME.validate_runtime_contract_identity(runtime_identity)
+def _runtime_components(runtime_identity, transaction):
+    if not isinstance(transaction, _ReplayTransaction):
+        raise ValueError("runtime validation lacks an exact replay transaction")
+    prior = transaction.validated_runtime_contracts.get(
+        runtime_identity.get("id") if isinstance(runtime_identity, dict)
+        else None)
+    if prior is None:
+        contract = RUNTIME.validate_runtime_contract_identity(
+            runtime_identity)
+        transaction.validated_runtime_contracts[runtime_identity["id"]] = {
+            "identity": copy.deepcopy(runtime_identity),
+            "document": contract,
+        }
+    else:
+        _same_identity(
+            prior["identity"], runtime_identity,
+            "cached admission runtime contract")
+        contract = prior["document"]
     result = {}
     for row in contract["required_component_scopes"]:
         key = (row["role"], row["scope"])
@@ -331,7 +350,7 @@ def _validate_cached_e3_artifacts(execution, transaction):
 def _fresh_e3(record_identity, execution, transaction):
     execution.validate_tools()
     runtime_identity = _record_runtime(record_identity)
-    _contract, components = _runtime_components(runtime_identity)
+    _contract, components = _runtime_components(runtime_identity, transaction)
     evidence_component = components[
         ("evidence_replayer", "based_ring_canonicalization_e3")]
     package_identity = _record_package(record_identity)
@@ -556,12 +575,19 @@ def validate_assurance_bundle(document, record, *, execution):
 
 
 def _receipt_from_assurance(record_identity, assurance_identity):
-    body = record_identity["payload"]
+    body = record_identity.get("payload")
+    if (
+            not isinstance(body, dict) or
+            "runtime_contract" not in body or
+            not isinstance(body.get("support_dependencies"), list)):
+        raise ValueError(
+            "admission receipt record lacks deterministic support fields")
+    record_kind = _record_kind(record_identity)
     payload = {
         "schema": RECEIPT_BODY_SCHEMA,
         "activation": "release-candidate",
         "runtime_contract": _copy_exact(body["runtime_contract"]),
-        "record_kind": _record_kind(record_identity),
+        "record_kind": record_kind,
         "record": _reference(record_identity),
         "assurance_bundle": _reference(assurance_identity),
         "support_dependencies": _copy_exact(body["support_dependencies"]),
@@ -612,13 +638,16 @@ def _validate_admission_receipt(
     record_identity = _receipt_record(identity)
     assurance_identity = _identity_from_reference(
         identity["payload"]["assurance_bundle"], "admission assurance")
+    # The receipt body is a deterministic join of the record and assurance.
+    # Reject a changed receipt before the assurance performs its expensive E3
+    # replay; the replay remains mandatory immediately afterward.
+    expected = _receipt_from_assurance(record_identity, assurance_identity)
+    _same_identity(
+        identity, expected["canonical_identity"], "record admission receipt")
     assurance_document = _document(
         ASSURANCE_DOCUMENT_SCHEMA, "assurance_bundle_id", assurance_identity)
     _validate_assurance_bundle(
         assurance_document, record_identity, execution, transaction)
-    expected = _receipt_from_assurance(record_identity, assurance_identity)
-    _same_identity(
-        identity, expected["canonical_identity"], "record admission receipt")
     return identity
 
 
@@ -629,10 +658,15 @@ def validate_admission_receipt(document, *, execution):
 
 
 def _record_dependencies(record_identity):
+    body = record_identity.get("payload")
+    if (
+            not isinstance(body, dict) or
+            not isinstance(body.get("support_dependencies"), list)):
+        raise ValueError("support record has no dependency array")
     return [
         ("support_dependency", _identity_from_reference(
             reference, "support dependency"))
-        for reference in record_identity["payload"]["support_dependencies"]
+        for reference in body["support_dependencies"]
     ]
 
 

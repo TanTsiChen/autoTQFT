@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-category-release-selected-proposal-origin-projection-replay-v1-candidate",
+  "title": "Fresh-process selected-proposal origin projection observation",
+  "$comment": "The result independently verifies a fixed CR-1 archive and compares the complete selected-proposal owner set with one exact Layer-A support. It is an authority-free candidate observation and does not activate release.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "replay_id", "body"],
+  "properties": {
+    "schema": {
+      "const": "scientific-category-release-selected-proposal-origin-projection-replay@v1-candidate"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^category-release-origin-projection-replay-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_schema": {"type": "string", "minLength": 1},
+        "media_type": {"const": "application/json"},
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "supportMarker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "artifact_schema"],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^ROS2-sha256-[0-9a-f]{64}$"
+        },
+        "artifact_schema": {
+          "const": "scientific-category-release-membership-proposal-origin-support@v1-candidate"
+        }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "support", "archive_manifest_id", "archive_profile_registry_id",
+        "proposal_route_root", "route", "category_level",
+        "proposal_bundle", "selected_proposal", "selected_proposal_origins",
+        "selected_origin_count", "selected_origin_accounting_sha256"
+      ],
+      "properties": {
+        "support": {"$ref": "#/$defs/supportMarker"},
+        "archive_manifest_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "archive_profile_registry_id": {
+          "const": "closed-artifact-profile-registry-sha256-2c82ab2b55a7d0b10eddfe43ee8172cec0694d31fbde0fce116a9e607d75e262"
+        },
+        "proposal_route_root": {"$ref": "#/$defs/artifactReference"},
+        "route": {"enum": ["scalar_category", "a1_symmetry"]},
+        "category_level": {"enum": ["F", "R"]},
+        "proposal_bundle": {"$ref": "#/$defs/artifactReference"},
+        "selected_proposal": {"$ref": "#/$defs/artifactReference"},
+        "selected_proposal_origins": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactReference"}
+        },
+        "selected_origin_count": {"type": "integer", "minimum": 1},
+        "selected_origin_accounting_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "authority", "projection",
+        "archive_exact_bytes_verified",
+        "complete_bundle_origin_ownership_replayed",
+        "selected_proposal_projection_replayed",
+        "support_projection_exactly_matched", "fresh_process",
+        "category_algebra_recomputed", "scientific_verdict_emitted",
+        "immutable_activation_established", "released_authority",
+        "scientific_authority", "admission_authority",
+        "current_view_authority", "writer_authority", "product_authority"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scientific-category-release-selected-proposal-origin-projection-replay-body@v1"
+        },
+        "authority": {
+          "const": "independent_archive_origin_projection_observation_no_release"
+        },
+        "projection": {"$ref": "#/$defs/projection"},
+        "archive_exact_bytes_verified": {"const": true},
+        "complete_bundle_origin_ownership_replayed": {"const": true},
+        "selected_proposal_projection_replayed": {"const": true},
+        "support_projection_exactly_matched": {"const": true},
+        "fresh_process": {"const": true},
+        "category_algebra_recomputed": {"const": false},
+        "scientific_verdict_emitted": {"const": false},
+        "immutable_activation_established": {"const": false},
+        "released_authority": {"const": false},
+        "scientific_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

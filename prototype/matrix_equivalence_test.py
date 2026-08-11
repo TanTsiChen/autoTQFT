@@ -16,6 +16,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 MODULE = os.path.join(HERE, "jl", "src", "MatrixEquivalence.jl")
+DUAL_BASIS_CHECKER = os.path.join(
+    HERE, "jl", "src", "MatrixGaugeWitnessDualBasis.jl")
 DRIVER = os.path.join(HERE, "jl", "matrix_equivalence_driver.jl")
 BATTERY = os.path.join(HERE, "jl", "matrix_equivalence_test.jl")
 RELEASED_DRIVER = os.path.join(
@@ -24,9 +26,14 @@ DESIGN = os.path.join(
     REPO, "docs", "design",
     "equivalence-v2-candidate-pair-decision.md")
 
-PAIR_RULESET = "equivalence@v2-candidate-pair-orbit-decision@proposal"
-PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v2"
-CERTIFICATE_SCHEMA = "matrix-equivalence-unit-ideal@proposal-v1"
+PAIR_RULESET = (
+    "equivalence@v2-candidate-pair-orbit-decision@proposal-v2")
+PAIR_SCHEMA = "matrix-equivalence-pair@proposal-v3"
+CERTIFICATE_SCHEMA = "matrix-equivalence-unit-ideal@proposal-v2"
+DUAL_BASIS_RULESET = (
+    "equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1")
+MAPPING_DIRECTION = (
+    "candidate_target_labels_to_reference_source_labels")
 REQUIRED_REFERENCES = (
     "scientific-ref: "
     "Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1",
@@ -55,6 +62,24 @@ def structural():
     assert "matrix-equivalence-subject-pair@proposal-v1" in module
     assert "engine-independent but not" in module
     assert "implementation-independent" in module
+    assert "LABEL_BASIS_MISMATCH" not in module
+    assert "MatrixGaugeWitnessDualBasis.jl" in module
+    assert "target_to_source_labels" in module
+    assert "target_basis_gauge" in module
+
+    checker = _read(DUAL_BASIS_CHECKER)
+    assert DUAL_BASIS_RULESET in checker
+    assert MAPPING_DIRECTION in checker
+    for marker in REQUIRED_REFERENCES:
+        assert marker in checker, marker
+    assert "target_fusion" in checker
+    assert "source_fusion" in checker
+    assert "_transport_f_table" in checker
+    assert "_transport_r_table" in checker
+    assert "GaugeClasses.verify_matrix_parent_gauge_witness" in checker
+    assert "no pairwise negative" in checker
+    assert "length(target_labels) == length(source_labels)" in checker
+    assert "repeated source image" in checker
 
     driver = _read(DRIVER)
     assert "MatrixEquivalence" in driver
@@ -63,6 +88,22 @@ def structural():
     battery = _read(BATTERY)
     assert "replay_distinct_certificate" in battery
     assert "a4_neargroup_classification_certificate.json" in battery
+    assert "z2-twisted-renamed.json" in battery
+    assert "a4-reference-renamed.json" in battery
+    assert "MatrixGaugeWitnessDualBasis.MAPPING_DIRECTION" in battery
+    for adversarial_control in (
+            "nonfusion_replay",
+            "duplicate_replay",
+            "rank_mismatch_replay",
+            "missing_gauge",
+            "singular_replay",
+            "mutated_source_F",
+            "mutated_source_R",
+            "bad_coordinate_basis",
+            "DIRECT_EXACT_WITNESS_REPLAY",
+            "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY",
+            "GaugeClasses.verify_matrix_parent_gauge_witness"):
+        assert adversarial_control in battery
 
     # The released adapter must keep failing closed on matrix pairs until
     # the rule-evolution human gate; the proposal lane never edits it.

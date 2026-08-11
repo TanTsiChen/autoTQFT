@@ -725,6 +725,40 @@ end
 end
 
 @testset "fixed Runtime and opaque source profiles" begin
+    candidate_path = normpath(joinpath(
+        @__DIR__, "..", "atlas_runtime_contract_v2_candidate.json"))
+    candidate_raw = read(candidate_path)
+    if !isempty(candidate_raw) && candidate_raw[end] == 0x0a
+        candidate_raw = candidate_raw[1:end-1]
+    end
+    candidate = IR.parse_exact_json_bytes(candidate_raw)
+    @test candidate["runtime_id"] == IR._CURRENT_FIXED_RUNTIME_ID
+    @test IR._validate_runtime_document(candidate) == candidate
+    candidate_reference = artifact_reference(
+        candidate["runtime_id"], "atlas-runtime-contract@v2-candidate",
+        candidate_raw)
+    candidate_document, candidate_occurrences = IR._validate_profile_artifact(
+        runtime_descriptor(), candidate_reference, candidate_raw,
+        Dict{String,ProfileHandler}(), candidate["runtime_id"])
+    @test candidate_document == candidate
+    @test length(candidate_occurrences) == 62
+
+    crossed_fixed_binding = deepcopy(candidate)
+    crossed_payload = crossed_fixed_binding["body"][
+        "profile_component_binding"]["payload"]
+    crossed_payload["effective_registry"]["semantic_sha256"] =
+        IR._EFFECTIVE_COMPONENT_SEMANTIC_SHA256
+    crossed_payload["source_registry"]["semantic_sha256"] =
+        IR._SOURCE_COMPONENT_SEMANTIC_SHA256
+    crossed_payload["implementation_id"] = sha256(canonical(
+        Dict{String,Any}(
+            "source_registry" => crossed_payload["source_registry"],
+            "component" => crossed_payload["component"])))
+    remint_component_binding!(crossed_fixed_binding["body"])
+    remint_runtime!(crossed_fixed_binding)
+    @test_throws ReplayRejected IR._validate_runtime_document(
+        crossed_fixed_binding)
+
     fixture = build_runtime_validator_fixture()
     validated = validate_structural_runtime(fixture.document)
     @test validated == fixture.document

@@ -9,6 +9,20 @@
 > (`docs/design/ring-pipeline.md`). This document is the invariant sketch for
 > the genesis-era ledger, not the KB design of record.
 
+The retained native scalar transaction candidate is a narrower implementation control:
+its durable intent binds both a new-object manifest and an exact occupied-object
+read set, publishes complete files without clobbering, reopens both sets before
+completion, and recovers an interrupted prefix only under the original
+sequence and bytes. This closes parent/child snapshot drift for cooperating
+native callers. It is not this document's released protocol: legacy writers do
+not yet share its lock, legacy readers can observe a published object prefix
+before the completion event, and a noncooperating write can still race the
+final read-set check. Final genesis therefore requires one guarded writer and
+readers that consume only an atomically published completed manifest/current
+head. Public positive minting is additionally fail-closed before planning
+because the current ruleset and payload envelope cannot type the new category
+records truthfully; only isolated fault-injected tests exercise this candidate.
+
 **Purpose:** explore durable-write invariants without selecting an implementation
 
 Scope: durable ingestion, concurrency, ordering, publication, recovery, and

@@ -18,7 +18,7 @@ REGISTRY_VERSION = (
     "autotqft-atlas-validator-components@effective-candidate-19-v1")
 AUTHORITY = "compiled_component_contract_only_no_verdict_no_writer"
 REGISTRY_SEMANTIC_SHA256 = (
-    "b49aa16afcacb1f28711fda5cda486d3acd7089c6fef33cf2d7bc5f618f9d61d")
+    "e83657249849d27aa32ea7997652eb2c231df1c8759efd0578d8684f3589cc09")
 COMPONENT_BODY_SCHEMA = "atlas-effective-validator-component-body@v3"
 COMPONENT_DOMAIN = (
     "autotqft.validator-component@atlas-effective-candidate-v19")
@@ -64,24 +64,21 @@ def _overlay_binding(module, document):
 
 @lru_cache(maxsize=1)
 def _validated_default_template():
-    base, _base_raw = BASE.load_registry(
+    base, base_raw = BASE.load_registry(
         expected_semantic_sha256=BASE.REGISTRY_SEMANTIC_SHA256)
-    overlay, _overlay_raw = NATIVE_OVERLAY.load_registry(
+    overlay, overlay_raw = NATIVE_OVERLAY.load_registry(
         expected_semantic_sha256=
             NATIVE_OVERLAY.REGISTRY_SEMANTIC_SHA256)
-    return _copy_exact(base), _copy_exact(overlay)
+    return _copy_exact(base), base_raw, _copy_exact(overlay), overlay_raw
 
 
 def _default_documents():
-    template = _validated_default_template()
-    base, _raw = BASE.load_registry(
-        expected_semantic_sha256=BASE.REGISTRY_SEMANTIC_SHA256)
-    overlay, _raw = NATIVE_OVERLAY.load_registry(
-        expected_semantic_sha256=
-            NATIVE_OVERLAY.REGISTRY_SEMANTIC_SHA256)
-    if (base, overlay) != template:
+    base, base_raw, overlay, overlay_raw = _validated_default_template()
+    if (
+            open(BASE.DEFAULT_REGISTRY, "rb").read() != base_raw or
+            open(NATIVE_OVERLAY.DEFAULT_REGISTRY, "rb").read() != overlay_raw):
         raise ValueError("effective v19 source changed after validation")
-    return base, overlay
+    return _copy_exact(base), _copy_exact(overlay)
 
 
 def _append_overlay(implementations, scope_index, overlay):

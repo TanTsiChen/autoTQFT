@@ -1,10 +1,14 @@
 # The ring pipeline — one mechanical chain from intake to DB
 
-Status: agreed design (2026-07-20); orchestrator v0 BUILT the same day (`prototype/ring_pipeline.py`
-+ `prototype/jl/ring_runner.jl`, contract `prototype/schemas/ring_result.schema.json`, ingest tail
-`kb_ingest.ingest_ring_result`) and smoke-validated end to end (N-only intake -> 4 certified
-F-classes -> R4 certificate -> 2 gauge classes -> 16 classified braidings -> 20 KB entries;
-gate-failure intake -> quarantine; re-run fully idempotent). Batch parallelism landed
+Status: agreed design (2026-07-20). The legacy debug orchestrator v0 was built
+(`prototype/ring_pipeline.py` + `prototype/jl/ring_runner.jl`) and historically
+smoke-validated end to end (N-only intake -> 4 certified F-classes -> R4
+certificate -> 2 gauge classes -> 16 classified braidings -> 20 debug KB
+entries; gate-failure intake -> quarantine; re-run fully idempotent). That
+historical write result is not current product authority. Public legacy
+category/NOCAT/spine mutation now fails closed; the content-closed successor,
+released admission/current view, and one atomic guarded product writer remain
+open. Batch parallelism landed
 (`ring_pipeline --jobs`, ring-grain worker pool with a serialized ingest tail). Not yet
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role
@@ -12,6 +16,14 @@ inside it, **including data transfer**. Stage boundaries are versioned structure
 (compatibility-only legacy `spec@v1/v2`, accepted exact-root `spec@v3`,
 `verdicts@v1`, and the KB contracts),
 never prose or logs.
+
+**Current authority correction (2026-08-05):** `EMPTY` in `ring_result@v2`
+is producer evidence, not a theorem admitted by a downstream consumer. Native
+NOCAT ingest is disabled; historical compact grades are `UNDER_REVIEW`; and
+the spine minter fails closed until a successor adapter independently rebuilds
+and replays certificate content and remints the exact subject. Likewise,
+positive scalar results remain result artifacts but cannot mint KB categories
+until the successor profile/ruleset/current-view contract is released.
 
 ## The interface
 
@@ -119,8 +131,12 @@ solve the MISSING layers, certifying each proposal before the next layer solves
   (the solvers themselves are fail-closed: they refuse an N the rung-0 checker has not passed)
   |
   v
-tail: classifier verdicts -> R4 -> R3 (exact joint F/R quotient -> versioned spine dedup)
-      -> R5 characterization -> KB ingest (intent-event-first) -> ledger/report refresh
+mathematical tail: classifier verdicts -> R4 -> R3 exact joint F/R quotient
+      -> local validity receipt -> exact C7 category-membership candidate
+product tail (OPEN): released admission -> complete current-scope assembly
+      -> one atomic guarded writer -> immutable current head / ledger refresh
+legacy debug ingest is calibration/migration archaeology and currently refuses
+      public category, NOCAT and short-spine mutation
 ```
 
 The historical external “union” grouped source rows by rank and twist/signature fingerprints.
@@ -292,6 +308,53 @@ An unknown or future string is unresolved until a versioned contract change;
 it can never be counted as a positive classification merely because it is
 nonempty text.
 
+The exact routing vocabulary is versioned as
+`ring-result-v2-braided-terminal-routing@v1`. A cross-language gate compares
+the Python validator, Julia producer, and independent Julia result replayer as
+canonical JSON; a set or version mismatch is fatal. This is deliberately a
+compatibility boundary for the historical `ring_result@v2`, not the final
+content-closed product result contract. Adding a classifier tag therefore
+requires a new reviewed contract version and its complete evidence semantics,
+not an unversioned union of strings.
+
+The native scalar debug-KB adapter consumes only exact `spec@v3` bytes. It
+freshly replays N/F/R validity and classification, requires complete parent
+joins and exact logical tables, and treats rounded displays and producer prose
+as non-authoritative. Producer gauge/completeness summaries, producer-declared
+source stamps, and ambient external-database twist matches remain in their
+result/validation artifacts; none becomes an entry grade, identity, provenance,
+or completeness claim at this boundary. The current ruleset name is accepted
+only when its strict-JSON body matches the immutable scientific digest.
+
+After exact replay, the public path currently returns
+`CATEGORY_CONTRACT_NO_INGEST` before planning or writing: immutable rules@0.2
+does not contain the current six-tag/`pentagon_PROVED` vocabulary, and legacy
+`umtc-v1` cannot truthfully type every F-only or braided/nonmodular payload.
+`phase=debug` is not a safety boundary because legacy consumers do not all
+filter it. An append-only successor ruleset plus profile-typed scalar payload,
+admission, and current-view contracts are therefore release blockers; lossy
+mapping to `UMTC`/`MTC_nonunitary` is forbidden.
+
+The retained candidate transaction mechanism puts existing parents in an
+exact read set and new objects in a no-clobber manifest. Durable intent precedes publication,
+both manifests are rechecked before completion, and an interrupted prefix is
+recoverable only under the same sequence and exact bytes. Batch
+classification uses one final write rather than rewriting the growing result
+after every row; no mathematical check is removed. This mechanism is exercised
+only by isolated fault-injected tests while the public no-ingest gate is shut.
+It is not release-atomic: legacy readers can see a published prefix before the completion
+event, and its lock is not yet the repository-wide guarded writer. Genesis
+requires readers to consume only a completed manifest/atomic head plus closure
+of the final recheck-to-completion race.
+
+Legacy `spec@v1/v2` inputs remain compatibility-only. A current
+`multiplicity@v2` presentation is exact verifier input but is not writable as
+the scalar `umtc-v1` payload: it fails closed until a matrix-native result
+contract, payload profile, classifier ladder, `equivalence@v2`, spine, and
+current-view vertical are all released. A genuine `N>1` `Rep(A4)` control
+locks this representation boundary; a rank-one matrix label alone is not a
+positive multiplicity end-to-end test.
+
 Witnessed hexagon completeness has three mutually exclusive exact replay
 routes: a standard-basis/trace-form point count, a Laurent-character analysis,
 or an ordinary cofactor proof that the complete hexagon ideal is the unit
@@ -325,9 +388,11 @@ duplicate work inside one exact proof DAG; it does not omit a scientific
 predicate, persist a trust token, introduce a truncation, or change the fresh
 replay boundary.
 
-The relative R sign was reversed in the historical spine implementation. F-only spines remain
-valid, but all pre-correction R-spines and their relation edges are quarantined and must be
-reminted before braided identity or entry-level coverage can be claimed.
+The relative R sign was reversed in the historical spine implementation. The
+historical F-orbit/equivalence computation remains usable candidate evidence,
+but neither it nor its short spine address is admitted/current product state.
+All pre-correction R-spines and their relation edges are quarantined and must
+be reminted before braided identity or entry-level coverage can be claimed.
 
 Until a positive-completeness ruleset is released, KB ingest retains R4 only as
 `grades.slice_completeness`; it must not populate the global completeness grade or a witnessed
@@ -603,13 +668,30 @@ The typed boundary is:
 - `PentagonUnresolved(reason, evidence)`;
 - `PentagonInvalidRing(outcome, detail)`.
 
-`ring_result@v2` permits `pipeline_status=EMPTY` only with
-`pentagon.status=PROVED_EMPTY`, global scope, an exhaustive **gauge-pivot** partition, and replayed
-witness references. Within the main toric witness, the schema admits exactly one of two shapes:
+`ring_result@v2` permits a producer to report `pipeline_status=EMPTY` only with
+`pentagon.status=PROVED_EMPTY`, global scope, an exhaustive **gauge-pivot** partition, and declared
+replay/witness references. Within the main toric witness, the schema admits exactly one of two shapes:
 an exhaustive v1/v2 residual-coordinate branch partition, or a v3 global membership identity in
-the complete transformed localized ideal. Python schema validation, KB ingest, spine minting,
-and the coverage audit each enforce the admission independently. Historical NOCAT records remain
-debug evidence but are not definitive coverage until re-certified under C4.
+the complete transformed localized ideal. Schema validation checks this producer envelope; it is
+not an independent content replay. The general native adapter therefore returns the typed
+`NOCAT_NO_INDEPENDENT_REPLAY` disposition before any event or object write and cannot mint a
+no-categorification theorem. A separate content-replaying C4 adapter and writer are required but
+are not yet implemented. The callable `nocat_recert` path
+validates the manifest, envelope, and witness byte hashes only; its mutating harvest mode is now
+disabled before any ruleset or object write. Historical NOCAT records remain audit evidence, but
+final genesis must exclude or downgrade them until certificate content is independently replayed
+and each admitted theorem is reminted; schema or legacy validity state alone cannot bootstrap
+product authority. Their effective validity is `UNDER_REVIEW`, both the Julia
+spine minter and generic spine writer reject the compact grade, and `coverage_audit` keeps this entire
+admission set open in the meantime.
+
+**2026-08-05 authority correction.** Earlier text and campaign reports described the 18 retained
+EMPTY artifacts as independently replayed and the C4 harvest as closed. The current callable code
+does not support that statement: it accepts arbitrary witness bytes with the declared digest and
+does not reconstruct the cofactor or membership identity from those bytes. The frozen
+calculations and witness files remain candidate evidence, and the six positive-counterexample
+invalidations remain logically separate, but the 18 negative theorems are not current product
+authority until the missing replay/remint vertical is implemented and run.
 
 The historical upgrade is a two-phase committed campaign, not an ad-hoc sweep.
 `c4_nocat_v1` remains immutable audit history for the original 24 assertions; its first frozen
@@ -843,15 +925,21 @@ batch classify with coverage-checked merge (rule 4).
 
 ## The autonomy loop and the only human gates
 
-Final coupling: the search enumerator **reads the DB/ledger frontier** to choose its next
-proposals — search -> intake -> pipeline -> DB -> search. Anomalies flag-and-continue into
-quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE the data path:
+Final coupling: the search enumerator may read only a **released current
+frontier** to choose its next proposals — search -> intake -> exact receipts ->
+admission/current assembly -> guarded product head -> search. Legacy debug-KB
+rows may be used only by an explicitly historical calibration/migration lane;
+they cannot silently become the frontier. Anomalies flag-and-continue into
+quarantine; the pipeline never halts for a human. Exactly two gates live
+OUTSIDE the data path:
 
 1. **rule/semantics evolution** — human-gated, version-stamped; the pipeline never silently
    changes its own judgment criteria;
-2. **genesis/promotion** — debug KB -> ledger under frozen rules.
+2. **genesis/activation** — empty-state successor assembly followed by atomic
+   publication of the complete frozen current head. The legacy debug KB may be
+   reconciled as migration evidence, but is never promoted directly.
 
-## Stations (all built)
+## Stations (mathematical/debug chain built; product authority still open)
 
 | station | code |
 | --- | --- |
@@ -864,8 +952,10 @@ quarantine; the pipeline never halts for a human. Exactly two gates live OUTSIDE
 | strict braided independent replay | `prototype/jl/braided_result_replay.jl` (current multiplicity-free N-only lane; all F/R specs, F atlas, field/count witnesses, terminal rows, F and joint quotients, after Python contract validation) |
 | R4 completeness | `Solve.pentagon_completeness` (in-process vdim / radical) |
 | R3 gauge/orbit identity | `prototype/jl/src/GaugeClasses.jl` (kernel invariants, orbits) |
-| R5 characterization | `prototype/kb_assemble.py` |
-| ingest | `prototype/kb_ingest.py` (intent-event-first) |
+| historical R5/debug assembly | `prototype/kb_assemble.py` (compatibility-only; public mutation refuses) |
+| producer-result replay / historical storage | `prototype/kb_ingest.py` (exact replay is retained, but positive and NOCAT product minting refuse; successor guarded writer open) |
+| historical short-spine migration mechanics | `prototype/kb_spine.py` (compatibility-only; public mutation refuses; routing is not admission) |
+| product admission/current-view/write | **not released**: content-closed local receipts + exact C7 membership + release admission + current-scope assembly + one atomic guarded writer required |
 | ledger / report | `prototype/union_ledger.py`, `prototype/gen_verifier_report.py` |
 | batch envelope | `prototype/jl/verify_batch.jl` (verdicts@v1) |
 

@@ -1,9 +1,12 @@
 """PreToolUse guard: the mechanization red line, enforced by the harness.
 
 No human or LLM hand-edits the data path (docs/ROADMAP.md section 3; docs/design/ring-pipeline.md).
-Canonical data trees are written ONLY by the committed writers:
+This is an anti-hand-edit tripwire, not scientific authority. Guarded data
+trees are written ONLY by a committed, authority-appropriate
+writer. For the KB, the historical writers are currently compatibility-only
+and no released product writer exists:
 
-    kb/                  <- prototype/kb_ingest.py, kb_assemble.py, kb_index.py (via ring_pipeline)
+    kb/                  <- successor guarded product writer (not yet released)
     rings/               <- the enumerator (prototype/jl enum lane via its driver)
     symmetry/            <- released symmetry-family campaign writers
     prototype/fixtures/  <- campaign drivers and report generators
@@ -30,7 +33,7 @@ EXEMPT_BASENAMES = ("README.md",)
 # contains both a write-shaped construct AND a guarded-tree token.  Clause locality keeps
 # read-only uses clean (`grep ... kb/ | tee /tmp/out` writes outside the tree) and closes the
 # mention-a-sanctioned-writer bypass (`kb_ingest ... && rm -rf kb/objects`: the rm clause is
-# judged on its own).  Sanctioned writers need no allowlist -- they are python invocations with
+# judged on its own). Invoked writers need no allowlist -- they are Python invocations with
 # no shell write verb in their clause.
 CLAUSE_SPLIT = re.compile(r"\|\||&&|[|;\n]")
 WRITE_VERB = re.compile(
@@ -81,8 +84,9 @@ def main():
         if hit:
             sys.stderr.write(
                 "BLOCKED: '%s' is on the mechanized data path (%s). No hand edits -- these trees "
-                "are written only by their committed writers (kb_ingest/kb_assemble/ring_pipeline "
-                "for kb/, the enumerator for rings/, symmetry-family campaign writers for "
+                "are written only by an authority-appropriate committed writer (the KB product "
+                "writer is not yet released; legacy kb_ingest/kb_assemble/kb_spine paths are "
+                "compatibility-only; use the enumerator for rings/, symmetry-family campaign writers for "
                 "symmetry/, campaign drivers for prototype/fixtures/, "
                 "scripts/task_ledger.py for the ledger). Run the writer, or if the writer itself "
                 "is wrong, fix the writer and re-run. See CLAUDE.md 'data path'.\n" % (path, hit))
@@ -96,8 +100,8 @@ def main():
                 sys.stderr.write(
                     "BLOCKED: clause %r looks like a direct shell write into a mechanized data "
                     "tree (kb/, rings/, symmetry/, prototype/fixtures/, tasks/ledger.jsonl). "
-                    "Use the "
-                    "committed writer for that tree instead (see CLAUDE.md 'data path'). If "
+                    "Use the authority-appropriate committed writer for that tree instead; "
+                    "for kb/ no product writer is released yet (see CLAUDE.md 'data path'). If "
                     "this is a false positive (a read-only clause), rephrase it without the "
                     "write-shaped token.\n" % clause.strip())
                 return 2

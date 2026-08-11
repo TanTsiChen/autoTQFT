@@ -2,8 +2,9 @@
 
 **Audience:** theory-track builders; the D3 station owners
 **Status:** implementation design for a sound, partial candidate-pair procedure
-(first draft 2026-08-04). Proposal-only until the rule-evolution human gate;
-this design releases NO rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
+(first draft 2026-08-04; dual-label-basis successor 2026-08-05).
+Proposal-only until the rule-evolution human gate; this design releases NO
+rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
 route 3, ADR 0016 D6, ROADMAP I.g/T-49.
 
@@ -43,10 +44,12 @@ non-claims:
 
 Fix two proved parents A (candidate) and B (reference) at the requested
 profile, both with complete matrix coordinate universes determined by their
-fusion tensors. Monoidal (resp. braided) equivalence of the skeletal parents
-is equivalent to: there exists a unit-fixing based-ring isomorphism
-`sigma: A -> B` and a full gauge `U = {U^{ab}_c in GL(N^{ab}_c)}` over all
-nonzero fusion spaces (unit-adjacent spaces INCLUDED) with
+fusion tensors. Their finite object-label bases are independent presentation
+data and may even be disjoint. Monoidal (resp. braided) equivalence of the
+skeletal parents is equivalent to: there exists a unit-fixing based-ring
+isomorphism `sigma: labels(A) -> labels(B)` and a full gauge
+`U = {U^{ab}_c in GL(N_A^{ab}_c)}` over all nonzero target fusion spaces
+(unit-adjacent spaces INCLUDED) with
 
     F_A = U_left · F_B^sigma · U_right^{-1}      (blockwise, checker convention)
     R_A = U^{ab}_c · R_B^sigma · (U^{ba}_c)^{-1} (braided profile only)
@@ -55,13 +58,26 @@ nonzero fusion spaces (unit-adjacent spaces INCLUDED) with
   (gauge orbits are exactly the fibers of the equivalence quotient for fixed
   fusion data; relabelling by the finite based-ring group completes it)
 - scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
-  (the stabilizer is the scalar-coboundary subgroup — used ONLY to motivate
+  (its simultaneous F/R gauge action and based-ring-relabelled orbit
+  description support the braided terminal semantics; its distinct
+  scalar-coboundary stabilizer result is used ONLY to motivate proposer
   witness-search slicing, never for soundness of a verdict)
 
-The index conventions are the landed ones from
-`GaugeClasses.verify_matrix_parent_gauge_witness` (source-basis rows,
-target-basis columns, `R' = U_ab R U_ba^{-1}`,
-`equivalence@v1-joint-fr-gauge@2` orientation).
+Every persisted map has the explicit direction
+`candidate_target_labels_to_reference_source_labels`. The separate exact
+`MatrixGaugeWitnessDualBasis` adapter validates both label bases, both units,
+the two complete fusion tensors and this complete bijection; it then pulls the
+source F/R keys onto the target object-label basis and invokes the landed
+same-basis `GaugeClasses.verify_matrix_parent_gauge_witness` core. This is
+search-independent witness replay, not implementation-independent assurance.
+The Hom-basis multiplicity indices are not object labels and are not
+permuted: non-unit target-indexed GL blocks are the arbitrary changes from
+pulled source Hom bases
+to target Hom bases, while the explicitly supplied unit-adjacent blocks are
+the convention-fixed identities required by the landed positive checker. The
+matrix orientation remains source-basis rows, target-basis columns,
+`R' = U_ab R U_ba^{-1}`, with the `equivalence@v1-joint-fr-gauge@2`
+convention.
 
 **Strict-unit bridge avoidance.** The open
 `NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED` obligation is not consumed:
@@ -75,8 +91,8 @@ of the equations, not a theorem assumption.
 
 ## 3. The polynomial system
 
-Variables, per nonzero fusion space `(a,b,c)` with `n = N^{ab}_c` (source
-tensor; `sigma` transports to the reference): the entries of `U^{ab}_c`
+Variables, per nonzero target fusion space `(a,b,c)` with `n = N_A^{ab}_c`
+(`sigma` transports its object labels to the reference): the entries of `U^{ab}_c`
 (n×n) and of an adjoined inverse `V^{ab}_c` (n×n). Generators:
 
 1. `U^{ab}_c V^{ab}_c - I` and `V^{ab}_c U^{ab}_c - I` (invertibility as
@@ -104,8 +120,12 @@ presentation; the adjoined `z` makes the coefficient field explicit and the
 Galois action permutes embeddings without changing consistency).
 
 - **EQUIVALENT** — terminal only with an EXTRACTED exact witness
-  `(sigma, U)` that the landed, independent
-  `verify_matrix_parent_gauge_witness` replays (`:PROVED`). The current
+  `(sigma, U)` that the separate exact dual-label-basis adapter replays through
+  the landed same-basis `verify_matrix_parent_gauge_witness` core
+  (`:PROVED`). The adapter is independent of the witness search but shares the
+  landed matrix-equation checker and is not implementation-independent. It
+  reconstructs and validates the label transport; it
+  does not accept a source table already renamed by the proposer. The current
   extractor searches strict-unit gauges directly; it does not extract a full
   gauge and then invoke `normalize_matrix_gauge_units`. Witness search order
   (all proposer-only, misses nonterminal): (i) the identity gauge; (ii) the
@@ -115,6 +135,10 @@ Galois action permutes embeddings without changing consistency).
   proposer-only search control (`WITNESS_SLICE_ATTEMPTS`, currently 3): it
   bounds only the positive-witness search, and a complete miss is
   `INDETERMINATE` — never a negative premise.
+  The evidence names the actual search route. A direct pulled-back identity
+  match records exact QQBar witness replay only; a witness obtained after the
+  polynomial search separately records the QQ Gröbner step. Artifact
+  provenance therefore never implies that a solver ran on the fast path.
 - **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
   (`Singular.lift` against the reduced basis) and replayed without the
@@ -140,16 +164,42 @@ argument for each verdict, is
 
 ## 5. Integration surface
 
+- `prototype/jl/src/MatrixGaugeWitnessDualBasis.jl` — separate exact positive
+  target/source label-basis validator and exact F/R pullback adapter over the
+  unchanged landed same-basis checker; search-independent but not
+  implementation-independent. Ruleset:
+  `equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1`.
 - `prototype/jl/src/MatrixEquivalence.jl` — system builder, decision,
   certificate emission, engine-free unit-ideal replay. Ruleset tag:
-  `equivalence@v2-candidate-pair-orbit-decision@proposal`. Every valid-profile
+  `equivalence@v2-candidate-pair-orbit-decision@proposal-v2`. This successor
+  supersedes the historical same-label-domain proposal without reinterpreting
+  its artifacts. Every valid-profile
   call with readable inputs binds both by exact SHA-256/byte count before computation,
   rechecks them afterward, and emits those bindings in
-  `matrix-equivalence-pair@proposal-v2`. A detected replacement is
+  `matrix-equivalence-pair@proposal-v3`. Unit-ideal certificates use
+  `matrix-equivalence-unit-ideal@proposal-v2`, name the exact
+  target-to-source map and declare that their polynomial coordinates are on
+  the candidate target basis. A detected replacement is
   `INDETERMINATE`; no per-pair temporary copy is written. Production callers
   are expected to supply content-addressed immutable paths.
+- `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
+  `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
+  one serialized terminal result against exact candidate, reference, and
+  result bytes. It re-proves both requested parent profiles, uses a separately
+  written exhaustive unit-fixing ring-map enumerator, replays the positive
+  dual-label witness, and requires either an empty map set or one engine-free
+  unit-ideal identity for every exhausted map on a negative. The unit-ideal
+  generator reconstruction and parent loader still come from the producer's
+  audited implementation, so this is persisted exact replay but not an
+  implementation-independent negative compiler. Process separation is
+  established when the CLI is launched in a new process; the receipt does not
+  attest launch history, producer/search provenance, or caller isolation.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 127-assertion
+  fresh-process battery for all terminal proof kinds, exact envelope/route
+  binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
+  and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
   (candidate, reference, profile, output). The RELEASED
   candidate-equivalence adapter is deliberately untouched: its
@@ -179,7 +229,8 @@ Tests, all exact and self-contained:
    pulled back by the nontrivial ring automorphism `1p <-> 1pp` and gauged by
    a non-diagonal `GL(2)` change on `Hom(3⊗3,3)` plus non-unit scalars
    elsewhere → `EQUIVALENT`, and the emitted witness replays through the
-   landed independent checker. Run at both profiles (F-only and joint F/R).
+   separate exact dual-basis adapter after every reference label, including the
+   unit, is renamed. Run at both profiles (F-only and joint F/R).
 2. **Negative, literature-anchored:** `mult_control.build()` vs
    `mult_control_a4_twisted.build()` (the strictly `Z3`-invariant nontrivial
    `H^3(V4,U(1))` class) → `DISTINCT` at the fusion profile, with BOTH
@@ -187,34 +238,47 @@ Tests, all exact and self-contained:
    this agrees with the pinned EGO two-class theorem certificate and the
    opposite pivotal indicators (+1 / −1).
 3. **Mult-free embedding regression:** pointed `Z2` (trivial vs the
-   nontrivial cocycle → `DISTINCT`), pointed `Z3` (a gauged automorphism
+   nontrivial cocycle under a disjoint reference label basis → `DISTINCT`
+   with replay), pointed `Z3` (a gauged automorphism
    pullback → `EQUIVALENT`; the nontrivial cocycle vs trivial →
    `DISTINCT`; the inversion acts on `H^3(Z3,U(1))` by squares, hence
    trivially, so the pullback stays in the same class), and pointed `V4`
-   under an order-three pullback, where the two cocycles sit in different
-   gauge classes without relabelling, so the discovered witness must carry
-   a nontrivial `sigma`. Every verdict is cross-checked against the
+   under an order-three pullback and disjoint source labels, where the two
+   cocycles sit in different gauge classes without relabelling, so the
+   discovered witness must carry a nontrivial `sigma`. The correct
+   target-to-source composition proves while its inverse fails. Every verdict
+   is cross-checked against the
    released scalar `equivalence@v1` classification on the same tables.
 4. **Fail-closed controls:** an incomplete coordinate universe or a braided
    request without complete R data → a nonterminal outcome, never a
-   verdict; a mismatched label basis → `UNSUPPORTED`; an unknown profile →
-   `INPUT_INVALID`; tampered cofactors, relabellings, rulesets, and generator
-   encodings are rejected by replay. Result envelopes bind the frozen input
+   verdict; rank-mismatched or repeated-image maps, a fusion-nonpreserving or
+   unit-changing bijection, source-keyed gauges, missing or singular target
+   gauge blocks, a single mutated transported R coordinate, reversed
+   mapping-direction tags, an unknown profile, tampered cofactors, rulesets,
+   and generator encodings are rejected. The unchanged same-label core also
+   replays a legacy identity witness. Result envelopes bind the frozen input
    bytes.
+5. **Persisted replay controls:** non-diagonal multiplicity-two Rep(A4)
+   witnesses survive exact fresh-process replay; semion/anti-semion is
+   fusion-equivalent but braided-distinct and rejects profile relabelling;
+   equal-rank `Vec(Z4)` versus `Vec(V4)` exhausts nonempty candidate choices to
+   no completed map; and the nontrivial-versus-trivial `Z3` cocycle requires
+   exactly two distinct map certificates. Missing, duplicate, mutated,
+   cross-profile, wrong-route, and nonterminal persisted artifacts reject.
 
 ## 7. What this closes and what stays open
 
 Advances the candidate-pair `Aut(N)`-then-`prod GL` station named open in
 D3.1/T-49: the full necessary polynomial proposition is constructed, and both
-terminal outcomes require exact replayable evidence. It does **not** close a
+terminal outcomes require exact replayable evidence independently of arbitrary
+object-label names. It does **not** close a
 total pair-decision capability because witness extraction is intentionally
 incomplete, and the negative certificate replay does not yet have an
 implementation-independent proposition compiler.
 
 Stays open: total pair adjudication or a released policy for
 `INDETERMINATE`; an implementation-independent reconstruction of the negative
-proposition; persisted fresh-process result replay; rule-gate release of
-`equivalence@v2`; the D3.4
+proposition; rule-gate release of `equivalence@v2`; the D3.4
 global quotient, census and exactly-once counting; the strict-unit-to-full-G
 scheme bridge for the QUOTIENT presentation; the D3.3 matrix solver; braided
 extension proof for the full released child-profile breadth (the braided

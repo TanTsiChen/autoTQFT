@@ -446,7 +446,9 @@ end
 # THE intake gate: every N entering the system -- from the search enumerator, an external-DB adapter,
 # or a human -- is an UNTRUSTED proposal until this passes (propose/verify at every layer, layer 0
 # included). The dual is DERIVED from the pairing (search proposes only N), so a broken pairing is a
-# DISPROVED here, not a missing input. Integer arithmetic throughout; first violated predicate reported.
+# DISPROVED here, not a missing input. Arbitrary-precision integer arithmetic
+# throughout; first violated predicate reported.  In particular, associativity
+# must never be evaluated modulo the machine word size.
 function verify_based_ring(labels, unit, Nd)
     labels isa AbstractVector ||
         return (:INPUT_INVALID, "based_ring/shape: labels must be an array")
@@ -459,6 +461,7 @@ function verify_based_ring(labels, unit, Nd)
     unit in labels || return (:INPUT_INVALID, "based_ring/shape: unit not in basis")
     Nd isa AbstractDict ||
         return (:INPUT_INVALID, "based_ring/shape: N must be a dictionary")
+    exact_N = Dict{Tuple{String,String,String},BigInt}()
     for (key, n) in Nd
         key isa Tuple && length(key) == 3 && all(a -> a isa String, key) ||
             return (:INPUT_INVALID,
@@ -470,8 +473,10 @@ function verify_based_ring(labels, unit, Nd)
             return (:INPUT_INVALID,
                     "based_ring/integrality: N[$a,$b,$c] must be an integer, not $(typeof(n))")
         n >= 0 || return (:INPUT_INVALID, "based_ring/integrality: N[$a,$b,$c]=$n < 0")
+        exact_N[(a, b, c)] = BigInt(n)
     end
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
+    zero_N = BigInt(0)
+    Nv(a, b, c) = get(exact_N, (a, b, c), zero_N)
     for a in labels, b in labels                       # unit equations N[1,a,b] = N[a,1,b] = delta_ab
         want = a == b ? 1 : 0
         Nv(unit, a, b) == want || return (:DISPROVED, "based_ring/unit: N[1,$a,$b]=$(Nv(unit,a,b)) != $want")

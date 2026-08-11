@@ -55,6 +55,7 @@ def _emitted_files(directory):
 
 def main():
     old_kb, old_events = KI.KB, KI.EVENTS
+    old_contract_gate = KI._native_category_contract_gate
     try:
         with tempfile.TemporaryDirectory() as temporary:
             first = os.path.join(temporary, "first")
@@ -93,19 +94,17 @@ def main():
             registry_dir = os.path.join(kb, "registry")
             os.makedirs(object_dir)
             os.makedirs(registry_dir)
+            released_registry = json.load(open(os.path.join(
+                ROOT, "kb", "registry", "profiles.json"),
+                encoding="utf-8"))
             _write_json(
                 os.path.join(registry_dir, "profiles.json"),
                 {
                     "schema": "profiles-registry@v1",
                     "current": KI.RULESET,
                     "rulesets": {
-                        KI.RULESET: {
-                            "profiles": {
-                                "fusion_cat@v1": [
-                                    "fusion_cat/pentagon"]},
-                            "verdict_types": {
-                                "lanes": ["SOLVED"]},
-                        },
+                        KI.RULESET:
+                            released_registry["rulesets"][KI.RULESET],
                     },
                 })
             open(os.path.join(kb, "events.jsonl"), "w").close()
@@ -145,6 +144,19 @@ def main():
             }
             result_path = os.path.join(first, "ring_result.json")
             _write_json(result_path, result)
+            try:
+                KI.ingest_ring_result(result_path, first)
+            except KI.NativeIngestCategoryContractNotWritable:
+                pass
+            else:
+                raise AssertionError(
+                    "unreleased scalar KB contract minted E2E entries")
+            assert os.listdir(object_dir) == []
+            assert open(KI.EVENTS).read() == ""
+
+            # Isolated test-only bypass preserves coverage of the candidate
+            # entry/spine mechanics without granting writer authority.
+            KI._native_category_contract_gate = lambda: None
             KI.ingest_ring_result(result_path, first)
 
             for index, spec in enumerate(specs, 1):
@@ -168,10 +180,11 @@ def main():
                 for row in rows)
     finally:
         KI.KB, KI.EVENTS = old_kb, old_events
+        KI._native_category_contract_gate = old_contract_gate
 
     print(
         "spec_v3_e2e_test: clean-process bytes and "
-        "solver/checker/ingest/spine exact identity pass")
+        "solver/checker plus guarded candidate-ingest/spine exact identity pass")
 
 
 if __name__ == "__main__":

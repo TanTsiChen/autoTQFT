@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-causal-category-attempt-intent@v1-candidate",
+  "title": "Prelaunch scalar category producer attempt intent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "attempt_id", "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-causal-category-attempt-intent@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {
+          "type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "operationalControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagnostic_wall_time_stop_seconds",
+        "diagnostic_process_tree_memory_stop_bytes", "worker_count",
+        "on_operational_stop", "scientific_scope_effect",
+        "time_for_space_substitution"
+      ],
+      "properties": {
+        "diagnostic_wall_time_stop_seconds": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1},
+            {"$ref": "#/$defs/exactDuration"}
+          ]
+        },
+        "diagnostic_process_tree_memory_stop_bytes": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1}
+          ]
+        },
+        "worker_count": {"type": "integer", "minimum": 1},
+        "on_operational_stop": {
+          "const": "retain_materialized_proposals_and_report_no_verdict"
+        },
+        "scientific_scope_effect": {"const": "none"},
+        "time_for_space_substitution": {"const": false}
+      }
+    },
+    "exactDuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "numerator_seconds", "denominator"],
+      "properties": {
+        "schema": {"const": "exact-rational-duration-seconds@v1"},
+        "numerator_seconds": {"type": "integer", "minimum": 1},
+        "denominator": {"type": "integer", "minimum": 1}
+      }
+    },
+    "componentBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "artifact"],
+      "properties": {
+        "role": {
+          "enum": [
+            "python_causal_supervisor",
+            "python_proposal_adapter",
+            "python_fusion_coverage_candidate_builder",
+            "julia_category_driver",
+            "julia_project", "julia_manifest"
+          ]
+        },
+        "artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "upstreamParentBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_attempt_id", "parent_attempt_terminal",
+        "parent_selection_qualification", "parent_presentation",
+        "positive_parent_receipt"
+      ],
+      "properties": {
+        "parent_attempt_id": {
+          "type": "string",
+          "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"
+        },
+        "parent_attempt_terminal": {"$ref": "#/$defs/artifactReference"},
+        "parent_selection_qualification": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "parent_presentation": {"$ref": "#/$defs/artifactReference"},
+        "positive_parent_receipt": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "attempt_nonce", "invocation_ordinal",
+        "retry_of_attempt_id", "lane", "mode", "solver_route_profile",
+        "source_mode", "request_reference", "input_artifacts",
+        "upstream_parent_binding",
+        "producer_components", "command_profile",
+        "invocation_topology_profile", "retention_profile",
+        "acknowledged_prefix_profile", "rng_profile",
+        "operational_controls", "storage_failure_model",
+        "process_failure_model", "selected_component_bytes_bound",
+        "complete_source_closure_established",
+        "complete_runtime_closure_established",
+        "complete_environment_closure_established",
+        "producer_launch_observed", "producer_return_observed",
+        "scientific_verdict", "causal_invocation_provenance_authority",
+        "complete_source_closure_authority",
+        "complete_runtime_closure_authority",
+        "complete_environment_closure_authority",
+        "arbitrary_interruption_losslessness_authority",
+        "raw_candidate_disposition_authority", "coverage_authority",
+        "c8_set_claim_authority", "search_exhaustion_authority",
+        "family_exhaustion_authority", "equivalence_authority",
+        "scientific_authority", "verdict_authority",
+        "object_validity_authority", "identity_authority",
+        "category_identity_authority", "admission_authority",
+        "release_authority", "current_view_authority", "writer_authority",
+        "product_authority", "genesis_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "prelaunch_intent_only_no_causal_provenance_no_scientific_verdict_no_identity_no_admission_no_release_no_writer_no_product"
+        },
+        "attempt_nonce": {
+          "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "invocation_ordinal": {"type": "integer", "minimum": 1},
+        "retry_of_attempt_id": {
+          "type": ["string", "null"],
+          "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"
+        },
+        "lane": {"const": "category_coordinates"},
+        "mode": {"enum": ["fusion", "fusion_atlas", "braiding"]},
+        "solver_route_profile": {
+          "enum": [
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"
+          ]
+        },
+        "source_mode": {
+          "type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "request_reference": {"$ref": "#/$defs/artifactReference"},
+        "input_artifacts": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactReference"}
+        },
+        "upstream_parent_binding": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/upstreamParentBinding"}
+          ]
+        },
+        "producer_components": {
+          "type": "array", "minItems": 5, "maxItems": 6,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/componentBinding"}
+        },
+        "command_profile": {
+          "const": "julia-category-driver-no-startup-no-history@v1"
+        },
+        "invocation_topology_profile": {
+          "const": "direct-single-producer-invocation@v1"
+        },
+        "retention_profile": {
+          "const": "normal-return-batch-archive-atomic@v1"
+        },
+        "acknowledged_prefix_profile": {
+          "const": "not-selected-for-this-direct-route"
+        },
+        "rng_profile": {
+          "const": "producer-rng-closure-not-yet-established"
+        },
+        "operational_controls": {"$ref": "#/$defs/operationalControls"},
+        "storage_failure_model": {
+          "const": "local-single-host-owner-writable-filesystem-fsync-candidate"
+        },
+        "process_failure_model": {
+          "const": "one-supervised-local-subprocess-candidate"
+        },
+        "selected_component_bytes_bound": {"const": true},
+        "complete_source_closure_established": {"const": false},
+        "complete_runtime_closure_established": {"const": false},
+        "complete_environment_closure_established": {"const": false},
+        "producer_launch_observed": {"const": false},
+        "producer_return_observed": {"const": false},
+        "scientific_verdict": {"const": "NONE"},
+        "causal_invocation_provenance_authority": {"const": false},
+        "complete_source_closure_authority": {"const": false},
+        "complete_runtime_closure_authority": {"const": false},
+        "complete_environment_closure_authority": {"const": false},
+        "arbitrary_interruption_losslessness_authority": {"const": false},
+        "raw_candidate_disposition_authority": {"const": false},
+        "coverage_authority": {"const": false},
+        "c8_set_claim_authority": {"const": false},
+        "search_exhaustion_authority": {"const": false},
+        "family_exhaustion_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "scientific_authority": {"const": false},
+        "verdict_authority": {"const": false},
+        "object_validity_authority": {"const": false},
+        "identity_authority": {"const": false},
+        "category_identity_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "release_authority": {"const": false},
+        "current_view_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false},
+        "genesis_authority": {"const": false}
+      }
+    }
+  }
+}

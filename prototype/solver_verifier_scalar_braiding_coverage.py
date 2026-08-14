@@ -20,6 +20,7 @@ import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
+import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_solution_domain as DOMAIN
 import theory_candidate as CANDIDATE
 
@@ -71,6 +72,8 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_braided_child_executor.py",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
+    "prototype/solver_verifier_empty_solution_domain.py",
+    "prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json",
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
@@ -367,8 +370,11 @@ def _validated_parent_request(
     parent_body = fusion_parent_receipt["body"]
     parent_receipt_reference = CONTRACT.document_reference(
         fusion_parent_receipt)
+    expected_query_kinds = (
+        {expected_query_kind} if isinstance(expected_query_kind, str) else
+        set(expected_query_kind))
     if (
-            request_body["query_kind"] != expected_query_kind or
+            request_body["query_kind"] not in expected_query_kinds or
             request_body["target_profile"] != MEMBER_PROPOSITION_PROFILE or
             request_body["exact_coordinate_domain"] !=
             fusion_parent_subject or
@@ -477,7 +483,19 @@ def build_scalar_braiding_empty_candidate(
     """Freeze an untrusted exact claim that one proved F parent has no R child."""
     request_body, parent_receipt_reference = _validated_parent_request(
         request, fusion_parent_subject, fusion_parent_receipt,
-        "propose_empty_domain_certificate")
+        {
+            "propose_empty_domain_certificate",
+            "enumerate_declared_finite_solution_domain",
+        })
+    expected_route = (
+        "exact-scalar-hexagon-emptiness@v1"
+        if request_body["query_kind"] == "propose_empty_domain_certificate"
+        else "scalar-hexagon-enumeration-normal-return-batch@v1")
+    if (
+            request_body["solver_route_profile"] != expected_route or
+            request_body["equivalence_profile"] != "joint-fr-equivalence@v1"):
+        raise ScalarBraidingCoverageRejected(
+            "empty R-locus request changed its exact route or equivalence scope")
     route, coverage = _normalized_coverage(hexagon_coverage, 0)
     if route != "replayed_hexagon_empty_witness":
         raise ScalarBraidingCoverageRejected(
@@ -1132,50 +1150,94 @@ def execute_scalar_braiding_solution_family_coverage(
 
 
 def execute_scalar_braiding_empty_locus(
-        request, bundle, parent_execution, candidate, *,
-        witness_bytes_by_logical_name, environment=None):
+        request_or_resolved_input, bundle=None, parent_execution=None,
+        candidate=None, *, witness_bytes_by_logical_name, environment=None):
     """Replay exact absence of every scalar R child over one proved F parent.
 
     This endpoint deliberately has no frozen positive-family input.  An empty
     locus is a C8 theorem over the complete hexagon coordinate domain, not a
     degenerate instance of a nonempty family and not a quotient claim.
     """
-    try:
-        (
-            parent_receipt, parent_receipt_reference, _parent_receipt_raw,
-            parent_reference, parent_raw,
-        ) = CHILD._validate_parent_execution(parent_execution)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus replay requires a positive fusion-parent execution") \
-            from exc
-    try:
-        CONTRACT.validate_solver_request(request)
-        CONTRACT.validate_solver_proposal_bundle(bundle, request)
-        validate_scalar_braiding_coverage_candidate(candidate)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise ScalarBraidingCoverageRejected(
-            "empty R-locus request, bundle, or candidate is invalid") from exc
+    resolved_empty_input = (
+        request_or_resolved_input
+        if isinstance(
+            request_or_resolved_input,
+            EMPTY_DOMAIN.ResolvedEmptySolutionDomainInput)
+        else None)
+    if resolved_empty_input is not None:
+        if bundle is not None or parent_execution is not None or candidate is not None:
+            raise ScalarBraidingCoverageRejected(
+                "resolved empty-domain replay forbids parallel legacy inputs")
+        empty_input = resolved_empty_input.document
+        empty_body = empty_input["body"]
+        try:
+            request = CONTRACT.loads_exact_document(
+                resolved_empty_input.artifact_bytes(
+                    empty_body["solver_request"]["artifact_id"]))
+            bundle = CONTRACT.loads_exact_document(
+                resolved_empty_input.artifact_bytes(
+                    empty_body["solver_proposal_bundle"]["artifact_id"]),
+                linked_request=request)
+            candidate_raw = resolved_empty_input.artifact_bytes(
+                empty_body["coverage_certificate_candidate"]["artifact_id"])
+            candidate = loads_exact_scalar_braiding_coverage_candidate(
+                candidate_raw)
+            parent_reference = empty_body["fusion_parent_subject"]
+            parent_raw = resolved_empty_input.artifact_bytes(
+                parent_reference["artifact_id"])
+            parent_receipt_reference = empty_body["fusion_parent_receipt"]
+            parent_receipt_raw = resolved_empty_input.artifact_bytes(
+                parent_receipt_reference["artifact_id"])
+            parent_receipt = CONTRACT.loads_exact_document(parent_receipt_raw)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ScalarBraidingCoverageRejected(
+                "resolved empty-domain input is not exactly closed") from exc
+        input_raw = CI.canonical_bytes(empty_input)
+        subject_reference = CONTRACT.artifact_reference(
+            empty_input["input_id"], EMPTY_DOMAIN.SCHEMA, input_raw)
+        compatibility_mode = False
+    else:
+        request = request_or_resolved_input
+        try:
+            (
+                parent_receipt, parent_receipt_reference, _parent_receipt_raw,
+                parent_reference, parent_raw,
+            ) = CHILD._validate_parent_execution(parent_execution)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarBraidingCoverageRejected(
+                "empty R-locus replay requires a positive fusion-parent execution") \
+                from exc
+        try:
+            CONTRACT.validate_solver_request(request)
+            CONTRACT.validate_solver_proposal_bundle(bundle, request)
+            validate_scalar_braiding_coverage_candidate(candidate)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarBraidingCoverageRejected(
+                "empty R-locus request, bundle, or candidate is invalid") from exc
+        candidate_raw = CI.canonical_bytes(candidate)
+        empty_input = None
+        input_raw = None
+        subject_reference = None
+        compatibility_mode = True
+    expected_query = (
+        "propose_empty_domain_certificate" if compatibility_mode else
+        "enumerate_declared_finite_solution_domain")
     request_body, expected_parent_receipt_reference = (
         _validated_parent_request(
-            request, parent_reference, parent_receipt,
-            "propose_empty_domain_certificate"))
+            request, parent_reference, parent_receipt, expected_query))
     candidate_body = candidate["body"]
-    candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = candidate_reference(candidate)
     request_raw = CI.canonical_bytes(request)
     request_ref = CONTRACT.document_reference(request)
     bundle_raw = CI.canonical_bytes(bundle)
     bundle_ref = CONTRACT.artifact_reference(
         bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA, bundle_raw)
-    expected_certificates = [{
-        "certificate_kind": "empty_locus",
-        "artifact": candidate_ref,
+    expected_certificates = ([{
+        "certificate_kind": "empty_locus", "artifact": candidate_ref,
         "scientific_authority": False,
-    }]
+    }] if compatibility_mode else [])
     if (
-            request_body["query_kind"] !=
-            "propose_empty_domain_certificate" or
+            request_body["query_kind"] != expected_query or
             bundle["body"]["proposals"] or
             bundle["body"]["certificate_candidates"] !=
             expected_certificates or
@@ -1192,6 +1254,16 @@ def execute_scalar_braiding_empty_locus(
             candidate_body["proposal_bindings"]):
         raise ScalarBraidingCoverageRejected(
             "empty R-locus bindings do not close one exact parent domain")
+    if not compatibility_mode and (
+            empty_body["coverage_candidate_binding"] !=
+                EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE or
+            empty_body["solver_request"] != request_ref or
+            empty_body["solver_proposal_bundle"] != bundle_ref or
+            empty_body["coverage_certificate_candidate"] != candidate_ref or
+            empty_body["fusion_parent_subject"] != parent_reference or
+            empty_body["fusion_parent_receipt"] != parent_receipt_reference):
+        raise ScalarBraidingCoverageRejected(
+            "post-archive empty-domain manifest changed one exact dependency")
 
     if not isinstance(witness_bytes_by_logical_name, dict):
         raise ScalarBraidingCoverageRejected(
@@ -1238,7 +1310,7 @@ def execute_scalar_braiding_empty_locus(
     kernel_reference, kernel_raw = _kernel_reference(kernel)
 
     binding_evidence = sorted(
-        [
+        ([subject_reference] if subject_reference is not None else []) + [
             request_ref, bundle_ref, candidate_ref, parent_reference,
             parent_receipt_reference,
         ],
@@ -1274,7 +1346,7 @@ def execute_scalar_braiding_empty_locus(
         })
     receipt = CONTRACT.build_set_certificate_receipt(
         verification_scope="declared_empty_locus",
-        subject=bundle_ref,
+        subject=bundle_ref if compatibility_mode else subject_reference,
         proposition_profile=EMPTY_PROPOSITION_PROFILE,
         verification_route_profile=EMPTY_VERIFICATION_ROUTE_PROFILE,
         runtime_contract=runtime_reference,
@@ -1287,10 +1359,17 @@ def execute_scalar_braiding_empty_locus(
         fresh_process=True)
 
     artifacts = {}
-    for artifact_id in parent_execution.artifact_ids:
-        _put_artifact(
-            artifacts, artifact_id,
-            parent_execution.artifact_bytes(artifact_id))
+    if compatibility_mode:
+        for artifact_id in parent_execution.artifact_ids:
+            _put_artifact(
+                artifacts, artifact_id,
+                parent_execution.artifact_bytes(artifact_id))
+    else:
+        _put_artifact(artifacts, subject_reference["artifact_id"], input_raw)
+        for artifact_id in resolved_empty_input.artifact_ids:
+            _put_artifact(
+                artifacts, artifact_id,
+                resolved_empty_input.artifact_bytes(artifact_id))
     for reference, raw in (
             (request_ref, request_raw),
             (bundle_ref, bundle_raw),

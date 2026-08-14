@@ -3,11 +3,13 @@
 import copy
 import os
 import pickle
+import tempfile
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_object_executor as OBJECT
+import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_scalar_fusion_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
@@ -166,15 +168,34 @@ def main():
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
     rejects(lambda: copy.copy(execution), "a copyable execution")
 
-    quotient_claim = {
-        "scope": "catalogue_entries",
-        "equivalence": QUOTIENT.QUOTIENT_RULESET,
-        "certified": True,
+    proposed_quotient = (
+        POST_QUOTIENT.propose_scalar_fusion_quotient_candidate(
+            resolved_input, execution))
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-rank-one-f-quotient-candidate-") as temporary:
+        archived_quotient = POST_QUOTIENT.archive_quotient_candidate(
+            proposed_quotient, temporary)
+        assert archived_quotient.scientific_authority is False
+        assert archived_quotient.equivalence_authority is False
+        quotient_candidate = archived_quotient.resolve()
+        object_directory = os.path.join(temporary, "objects")
+        object_path = os.path.join(
+            object_directory,
+            sorted(
+                name for name in os.listdir(object_directory)
+                if not name.startswith("."))[0])
+        with open(object_path, "r+b") as handle:
+            first = handle.read(1)
+            handle.seek(0)
+            handle.write(b"X" if first != b"X" else b"Y")
+            handle.flush()
+            os.fsync(handle.fileno())
+        rejects(
+            lambda: archived_quotient.resolve(),
+            "a corrupt fusion-quotient candidate archive")
+    assert quotient_candidate == proposed_quotient
+    assert quotient_candidate["body"]["quotient_claim"] == {
         "route": "trivial",
-        "reason": "the rank-one exact scalar family has one orbit",
-        "trust": "theorem",
-        "n_gauge_classes": 1,
-        "n_orbits": 1,
         "gauge_classes": [[1]],
         "orbits": [[1]],
         "automorphisms": [["1"]],
@@ -185,10 +206,7 @@ def main():
             "target_class": 1,
             "target": 1,
         }],
-        "membership_replay": {"replayed": True, "checks": {}},
     }
-    quotient_candidate = QUOTIENT.build_scalar_fusion_quotient_candidate(
-        resolved_input, execution, quotient_claim)
     quotient_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
         resolved_input, execution, quotient_candidate)
     quotient_receipt = quotient_execution.receipt

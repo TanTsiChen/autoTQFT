@@ -36,6 +36,22 @@ const NOCAT_EMPTY_CANDIDATE_SCHEMA =
 profile_data(data) = Dict{String,Any}(
     field => data[field] for field in PROFILE_DATA_FIELDS if haskey(data, field))
 
+function producer_materialization_origins(chart_origins)
+    counts = Dict{String,Int}()
+    result = String[]
+    for raw_origin in chart_origins
+        leaf_id = String(raw_origin)
+        point_ordinal = get(counts, leaf_id, 0) + 1
+        counts[leaf_id] = point_ordinal
+        push!(result,
+              leaf_id * "/point-" * lpad(string(point_ordinal), 6, '0'))
+    end
+    length(result) == length(chart_origins) &&
+        length(unique(result)) == length(result) ||
+        error("producer materialization origins are not one-to-one")
+    result
+end
+
 function main(specpath, outdir, nocat_contract_dir = nothing)
     t0 = time()
     mkpath(outdir)
@@ -405,6 +421,10 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
         if request_nocat_audit
             materialized_solution_paths = String[]
             materialized_rows = Any[]
+            precomputed_materialization_origins =
+                precomputed_atlas isa Solve.FullIdealAtlasSolved ?
+                producer_materialization_origins(
+                    precomputed_atlas.origins) : String[]
             origin_prefix =
                 solution_contract_tracker === find_tracker ?
                 "main-slice" : "empty-fallback-atlas"
@@ -413,8 +433,13 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                 Solve.emit_spec(
                     labels, unit, Nd, ft, p; ring = ring, cat = "$k")
                 push!(materialized_solution_paths, p)
+                materialization_origin =
+                    precomputed_atlas isa Solve.FullIdealAtlasSolved ?
+                    precomputed_materialization_origins[k] : "$k"
                 push!(materialized_rows, (
-                    origin_id = "$origin_prefix/$k", path = p))
+                    origin_id =
+                        "$origin_prefix/$materialization_origin",
+                    path = p))
             end
             SolverVerifierContract.retain_batch!(
                 solution_contract_tracker, materialized_rows;
@@ -641,6 +666,8 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                     if request_nocat_audit
                         atlas_solution_paths = String[]
                         atlas_materialized_rows = Any[]
+                        atlas_materialization_origins =
+                            producer_materialization_origins(atlas.origins)
                         for (k, ft) in enumerate(sols)
                             p = joinpath(
                                 outdir,
@@ -651,7 +678,9 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
                                 cat = "atlas_$k")
                             push!(atlas_solution_paths, p)
                             push!(atlas_materialized_rows, (
-                                origin_id = "full-ideal-atlas/$k",
+                                origin_id =
+                                    "full-ideal-atlas/" *
+                                    atlas_materialization_origins[k],
                                 path = p))
                         end
                         SolverVerifierContract.retain_batch!(

@@ -9,9 +9,12 @@ import tempfile
 
 import canonical_identity as CI
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
+import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
+import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_object_executor as OBJECT
+import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 
 
@@ -99,6 +102,7 @@ def main():
         parent_reference, parent_raw, "fusion_category")
     parent_receipt = parent_execution.receipt
     assert parent_receipt["body"]["outcome"] == "PROVED"
+    parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
     assert coverage["dim"] == -1
     assert coverage["vdim"] == 0
     assert coverage["extracted"] == 0
@@ -134,6 +138,84 @@ def main():
     assert kernel["exact_equivalence_computed"] is False
     assert kernel["global_quotient_computed"] is False
 
+    # Production enumeration keeps the solver's zero-member normal-return
+    # bundle immutable.  Its independent post-archive emptiness candidate is
+    # bound through a distinct portable C8 input, never spliced back into the
+    # producer history.
+    enumeration_request = CONTRACT.build_solver_request(
+        query_kind="enumerate_declared_finite_solution_domain",
+        target_profile="braided-fusion-category-validity@v1",
+        presentation_profile="complete-exact-nfr-presentation@v1",
+        input_artifacts=[parent_reference, parent_receipt_reference],
+        exact_coordinate_domain=parent_reference,
+        solver_route_profile=(
+            "scalar-hexagon-enumeration-normal-return-batch@v1"),
+        equivalence_profile="joint-fr-equivalence@v1",
+        source_mode="synthetic_regression")
+    enumeration_bundle = CONTRACT.build_solver_proposal_bundle(
+        request=enumeration_request,
+        execution_outcome="COMPLETED",
+        proposals=[], certificate_candidates=[], resume_frontiers=[],
+        raw_engine_candidates_seen=0,
+        complete_presentations_materialized=0,
+        all_raw_candidate_dispositions_accounted=True)
+    enumeration_candidate = COVERAGE.build_scalar_braiding_empty_candidate(
+        enumeration_request, parent_reference, parent_receipt, coverage,
+        {logical_name: witness_raw})
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-vec-s3-postarchive-empty-") as temporary:
+        archived_candidate = (
+            ATTEMPT.archive_scalar_braiding_coverage_candidate(
+                enumeration_candidate, {logical_name: witness_raw},
+                temporary))
+        assert archived_candidate.scientific_authority is False
+        assert archived_candidate.coverage_authority is False
+        frozen_candidate, frozen_witnesses = archived_candidate.resolve()
+        frozen_candidate_raw = CI.canonical_bytes(frozen_candidate)
+        empty_input = EMPTY_DOMAIN.build_empty_solution_domain_input(
+            enumeration_request, enumeration_bundle, parent_execution,
+            coverage_candidate_bytes=frozen_candidate_raw,
+            coverage_candidate_binding=EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE,
+            coverage_candidate_reference=COVERAGE.candidate_reference(
+                frozen_candidate))
+        resolved_empty_input = EMPTY_DOMAIN.resolve_empty_solution_domain_input(
+            empty_input,
+            request_bytes=CI.canonical_bytes(enumeration_request),
+            bundle_bytes=CI.canonical_bytes(enumeration_bundle),
+            parent_execution=parent_execution,
+            coverage_candidate_bytes=frozen_candidate_raw)
+        postarchive_execution = COVERAGE.execute_scalar_braiding_empty_locus(
+            resolved_empty_input,
+            witness_bytes_by_logical_name=frozen_witnesses)
+        object_directory = os.path.join(temporary, "objects")
+        object_path = os.path.join(
+            object_directory,
+            sorted(
+                name for name in os.listdir(object_directory)
+                if not name.startswith("."))[0])
+        with open(object_path, "r+b") as handle:
+            first = handle.read(1)
+            handle.seek(0)
+            handle.write(b"X" if first != b"X" else b"Y")
+            handle.flush()
+            os.fsync(handle.fileno())
+        rejects(
+            lambda: archived_candidate.resolve(),
+            "a corrupt post-archive empty candidate closure")
+    assert postarchive_execution.receipt["body"]["outcome"] == "PROVED"
+    assert postarchive_execution.receipt["body"]["subject"][
+        "artifact_schema"] == EMPTY_DOMAIN.SCHEMA
+    assert execution.receipt["body"]["subject"]["artifact_schema"] == (
+        CONTRACT.BUNDLE_SCHEMA)
+    rejects(
+        lambda: EMPTY_DOMAIN.build_empty_solution_domain_input(
+            enumeration_request, enumeration_bundle, parent_execution,
+            coverage_candidate_bytes=frozen_candidate_raw,
+            coverage_candidate_binding=EMPTY_DOMAIN.EMBEDDED_CANDIDATE,
+            coverage_candidate_reference=COVERAGE.candidate_reference(
+                frozen_candidate)),
+        "an enumeration candidate relabelled as embedded producer output")
+
     parent_receipt_raw = parent_execution.artifact_bytes(
         parent_receipt["receipt_id"])
     fusion_family = FAMILY.build_frozen_parent_family(
@@ -147,10 +229,21 @@ def main():
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={
             parent_receipt["receipt_id"]: parent_receipt_raw})
+    # Keep the compatibility path mechanically replayable, but close the
+    # production terminal accounting from the post-archive C8 receipt.  The
+    # latter's subject is the typed empty-domain input rather than the legacy
+    # producer bundle, so this detects any break in the new causal handoff.
+    legacy_accounting_input = (
+        ACCOUNTING.build_braiding_domain_accounting_input(
+            resolved_fusion_family, [], [execution]))
+    legacy_accounting_execution = (
+        ACCOUNTING.execute_braiding_domain_accounting(
+            legacy_accounting_input, resolved_fusion_family, [], [execution]))
+    assert legacy_accounting_execution.receipt["body"]["outcome"] == "PROVED"
     accounting_input = ACCOUNTING.build_braiding_domain_accounting_input(
-        resolved_fusion_family, [], [execution])
+        resolved_fusion_family, [], [postarchive_execution])
     accounting_execution = ACCOUNTING.execute_braiding_domain_accounting(
-        accounting_input, resolved_fusion_family, [], [execution])
+        accounting_input, resolved_fusion_family, [], [postarchive_execution])
     accounting_receipt = accounting_execution.receipt
     CONTRACT.validate_verification_receipt(accounting_receipt)
     assert accounting_receipt["body"]["outcome"] == "PROVED"
@@ -162,7 +255,8 @@ def main():
     assert accounting_input["body"]["global_joint_quotient_receipt"] is None
     rejects(
         lambda: ACCOUNTING.build_braiding_domain_accounting_input(
-            resolved_fusion_family, [], [execution, execution]),
+            resolved_fusion_family, [], [
+                postarchive_execution, postarchive_execution]),
         "two terminal empty-locus receipts for one F parent")
 
     tampered_witness = CI.loads_exact_json(witness_raw.decode("utf-8"))
@@ -183,6 +277,137 @@ def main():
         lambda: pickle.dumps(accounting_execution),
         "a serializable accounting execution")
     rejects(
+        lambda: pickle.dumps(legacy_accounting_execution),
+        "a serializable legacy accounting execution")
+
+    # Exercise the actual production boundary from a causal, archived F
+    # parent through a real zero-member R solver return.  The known strict
+    # associator is injected only as an authority-free producer candidate;
+    # C4 still verifies it independently before the real R producer launches.
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-vec-s3-causal-empty-") as causal_directory:
+        n_only = copy.deepcopy(parent_document)
+        n_only["F"] = {}
+        n_only["R"] = {}
+        n_raw = CI.canonical_bytes(n_only)
+        n_reference = CONTRACT.artifact_reference(
+            "causal-empty-vec-s3-n",
+            "complete-exact-n-presentation@v1", n_raw)
+        producer_output = {
+            "schema": ADAPTER.CATEGORY_OUTPUT_SCHEMA,
+            "authority": ADAPTER._OUTPUT_AUTHORITY,
+            "mode": "fusion",
+            "execution_outcome": "COMPLETED",
+            "detail": (
+                "authority-free strict Vec(S3) associator candidate for the "
+                "causal empty-R integration control"),
+            "raw_engine_candidates_seen": 1,
+            "complete_presentations": [{
+                "origin_id": "vec-s3-control/strict-associator",
+                "spec": copy.deepcopy(parent_document),
+            }],
+            "scientific_verdict": "NONE",
+            "solution_family_exhaustion_authority": False,
+            "empty_locus_authority": False,
+            "exact_equivalence_authority": False,
+            "category_identity_authority": False,
+            "admission_authority": False,
+            "writer_authority": False,
+            "product_authority": False,
+        }
+        original_driver = ADAPTER._run_category_driver
+
+        def strict_parent_proposer(
+                mode, input_raw, _environment, *, launch_observer=None):
+            assert mode == "fusion"
+            assert input_raw == n_raw
+            assert callable(launch_observer)
+            launch_observer()
+            return copy.deepcopy(producer_output)
+
+        ADAPTER._run_category_driver = strict_parent_proposer
+        try:
+            causal_parent_attempt = ATTEMPT.supervise_scalar_fusion(
+                n_reference, n_raw, base_directory=causal_directory,
+                attempt_nonce="vec-s3-parent-0001", invocation_ordinal=1,
+                source_mode="synthetic_regression")
+        finally:
+            ADAPTER._run_category_driver = original_driver
+        assert len(causal_parent_attempt.proposal_ids) == 1
+        causal_parent = causal_parent_attempt.verify_one(
+            causal_parent_attempt.proposal_ids[0])
+        assert causal_parent.receipt["body"]["outcome"] == "PROVED"
+
+        causal_r_attempt = ATTEMPT.supervise_scalar_braiding_family(
+            causal_parent, base_directory=causal_directory,
+            attempt_nonce="vec-s3-r-family-0001", invocation_ordinal=2,
+            source_mode="synthetic_regression")
+        assert causal_r_attempt.proposal_ids == ()
+        causal_r_state = ATTEMPT._open_completed_attempt_state(
+            causal_directory, causal_r_attempt.attempt_id,
+            causal_r_attempt.terminal_manifest_id)
+        causal_r_bundle = causal_r_state["batch_state"]["v1_bundle"]
+        assert causal_r_bundle["body"]["proposals"] == []
+        assert causal_r_bundle["body"]["certificate_candidates"] == []
+        zero_accounting = causal_r_bundle["body"][
+            "materialization_accounting"]
+        assert zero_accounting == {
+            "raw_engine_candidates_seen": 0,
+            "complete_presentations_materialized": 0,
+            "distinct_complete_presentations": 0,
+            "byte_duplicate_materializations": 0,
+            "emitted_distinct_proposals": 0,
+            "all_materialized_complete_presentations_accounted": True,
+            "all_raw_candidate_dispositions_accounted": True,
+        }
+
+        causal_candidate, causal_witnesses = (
+            ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
+                causal_r_attempt, causal_parent))
+        candidate_directory = os.path.join(
+            causal_directory, "empty-candidate")
+        causal_archived_candidate = (
+            ATTEMPT.archive_scalar_braiding_coverage_candidate(
+                causal_candidate, causal_witnesses, candidate_directory))
+        resolved_causal_empty = (
+            ATTEMPT.resolve_archived_scalar_braiding_empty_domain_input(
+                causal_r_attempt, causal_parent,
+                causal_archived_candidate))
+        _frozen_causal_candidate, frozen_causal_witnesses = (
+            causal_archived_candidate.resolve())
+        causal_empty_execution = COVERAGE.execute_scalar_braiding_empty_locus(
+            resolved_causal_empty,
+            witness_bytes_by_logical_name=frozen_causal_witnesses)
+        assert causal_empty_execution.receipt["body"]["outcome"] == "PROVED"
+        assert causal_empty_execution.receipt["body"]["subject"][
+            "artifact_schema"] == EMPTY_DOMAIN.SCHEMA
+
+        causal_parent_reference = causal_parent.receipt["body"]["subject"]
+        causal_parent_raw = causal_parent.execution.artifact_bytes(
+            causal_parent_reference["artifact_id"])
+        causal_parent_receipt_raw = causal_parent.execution.artifact_bytes(
+            causal_parent.receipt["receipt_id"])
+        causal_family = FAMILY.build_frozen_parent_family(
+            "fusion-category-validity@v1", [{
+                "subject_reference": causal_parent_reference,
+                "subject_bytes": causal_parent_raw,
+                "receipt": causal_parent.receipt,
+            }])
+        resolved_causal_family = FAMILY.resolve_frozen_parent_family(
+            causal_family,
+            subject_bytes_by_id={
+                causal_parent_reference["artifact_id"]: causal_parent_raw},
+            receipt_bytes_by_id={
+                causal_parent.receipt["receipt_id"]:
+                    causal_parent_receipt_raw})
+        causal_accounting_input = (
+            ACCOUNTING.build_braiding_domain_accounting_input(
+                resolved_causal_family, [], [causal_empty_execution]))
+        causal_accounting = ACCOUNTING.execute_braiding_domain_accounting(
+            causal_accounting_input, resolved_causal_family, [],
+            [causal_empty_execution])
+        assert causal_accounting.receipt["body"]["outcome"] == "PROVED"
+    rejects(
         lambda: COVERAGE.build_scalar_braiding_coverage_candidate(
             request, parent_reference, parent_receipt, [], coverage,
             {logical_name: witness_raw}),
@@ -195,7 +420,10 @@ def main():
     print(
         "solver_verifier_scalar_braiding_empty_test: proved Vec(S3) has no "
         "scalar R child by fresh complete-hexagon replay, rejected a tampered "
-        "claim, retained only the F-parent dependency, and invoked no child, "
+        "claim, distinguished legacy embedded and production post-archive "
+        "empty-candidate provenance, closed a real causal zero-member R "
+        "solver/archive/C8/accounting chain, rejected a corrupt candidate "
+        "archive, retained only the F-parent dependency, and invoked no child, "
         "quotient, identity, or writer authority; receipt-only terminal-domain "
         "accounting also closed")
 

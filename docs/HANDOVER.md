@@ -323,19 +323,22 @@ fixture into source-blind whole-category evidence: it selects the F parent
 from A1 bytes before solving that parent's R children. Reuse the existing
 cross-path `solve_category` phase, which freezes both F and all four joint F/R
 orbits first; the required next operation was to bridge the post-freeze unique
-match into lossless proposal, receipt, and CR-1 closure bytes.
+match into a lossless exact handoff.  A later provenance audit clarified that
+the already frozen release cannot be redescribed as a new solver proposal or
+normal return; only a fresh causal run may supply that provenance.
 The additive post-freeze bridge now closes that interface for the promoted
 `R2_001` release at no-authority candidate scope. It retains the complete
 release tree and campaign-manifest bytes, records a `cat`-only transport into
-the legacy proposal contract, rebinds all result/comparison metadata to the
-exact sources, verifies all two F plus four joint F/R siblings, and closes only
-the unique pair-4 scalar root and the separate A1 root. The hardened test
-passed in 473.25 seconds at 1,461,174,272-byte maximum RSS with zero swap/block
-I/O. Do not call this producer closure: it validates an already promoted
-release and does not fresh-run `solve_category`. Next add typed handoff and
-verification-result profiles with all sibling receipt/source occurrences,
-feed the selected roots into the direct downstream vertical, and then run the
-same interface from a fresh N-only solve.
+an explicit no-producer batch, rebinds all result/comparison metadata to the
+exact sources, and verifies all two F plus four joint F/R siblings.  The
+selected scalar receipts remain a transport summary rather than a proposal
+CR-1; the independently executed A1 constructor retains its separate ordinary
+current-byte, non-runtime-bound proposal root. Do not call this producer
+closure: it validates an already
+promoted release and does not fresh-run `solve_category`. Next add the typed
+scalar transport downstream profile with all sibling receipt/source
+occurrences, feed it into the direct vertical, and then retain genuine causal
+proposal archives from a fresh N-only solve.
 The separate fixture-input-backed direct entrypoint has now passed the complete
 selected 80/83/85-profile release, qualification, and origin-support vertical
 for both routes, including four fresh independent Julia projections and the

@@ -171,8 +171,9 @@ def main():
 
             # The separate empty-domain request is exercised on the smallest
             # current exact NOCAT regression.  Its certificate remains an
-            # untrusted candidate in this sidecar even though the unchanged
-            # legacy C4 verifier independently authorizes ring_result EMPTY.
+            # untrusted producer candidate: byte/hash binding is not an
+            # independent content replay and cannot reproduce or upgrade the
+            # historical compact NOCAT grade.
             empty_spec_path = os.path.join(root, "r4_010.json")
             with open(empty_spec_path, "wb") as handle:
                 handle.write(canonical.canonical_bytes(_r4_010()))
@@ -186,13 +187,25 @@ def main():
                 empty_outdir, "ring_result.json"), encoding="utf-8"))
             empty_result_path = os.path.join(
                 empty_outdir, "ring_result.json")
-            reproduced_grade = kb_ingest._nocat_proof_grade(
-                empty_result, empty_result_path)
-            historical_entry = json.load(open(os.path.join(
-                REPO, "kb", "objects", "NOCAT__R4_010.json"),
-                encoding="utf-8"))
-            assert reproduced_grade == historical_entry[
-                "grades"]["no_categorification"]
+            previous_kb = kb_ingest.KB
+            isolated_kb = os.path.join(root, "empty-ingest-kb")
+            kb_ingest.KB = isolated_kb
+            try:
+                try:
+                    kb_ingest.ingest_ring_result(
+                        empty_result_path, empty_outdir)
+                except kb_ingest.NativeIngestNoIndependentNocatReplay:
+                    pass
+                else:
+                    raise AssertionError(
+                        "producer-bound EMPTY upgraded the NOCAT KB without "
+                        "independent content replay")
+            finally:
+                kb_ingest.KB = previous_kb
+            assert not os.path.exists(os.path.join(
+                isolated_kb, "events.jsonl"))
+            assert not os.path.exists(os.path.join(
+                isolated_kb, "objects"))
             empty_attempt = os.path.join(
                 empty_outdir, pipeline.NOCAT_CONTRACT_ROOT,
                 "attempt-000001")
@@ -226,7 +239,8 @@ def main():
                 os.environ[key] = value
     print(
         "nocat_solver_contract_test: two-query separation, lossless "
-        "pre-verifier sibling accounting, and exact C4 EMPTY differential pass")
+        "pre-verifier sibling accounting, producer-declared EMPTY retention, "
+        "and no-independent-replay KB refusal pass")
 
 
 if __name__ == "__main__":

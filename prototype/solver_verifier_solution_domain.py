@@ -26,6 +26,8 @@ CANONICALIZER = "autotqft-exact-json@v1"
 DIGEST_ALGORITHM = "sha256"
 READY = "READY_FOR_C8_CERTIFICATE_REPLAY"
 NONTERMINAL = "NONTERMINAL_PROPOSAL_DISPOSITIONS"
+EMBEDDED_CANDIDATE = "embedded_in_solver_normal_return_bundle"
+POST_ARCHIVE_CANDIDATE = "post_archive_independent_candidate"
 TERMINAL_OBJECT_OUTCOMES = {"PROVED", "DISPROVED", "INPUT_INVALID"}
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,6 +130,10 @@ def validate_solution_domain_family_input(document):
             raise
         raise SolutionDomainInputRejected(
             "solution-domain family input has an invalid reference") from exc
+    if body["coverage_candidate_binding"] not in {
+            EMBEDDED_CANDIDATE, POST_ARCHIVE_CANDIDATE}:
+        raise SolutionDomainInputRejected(
+            "coverage candidate binding has unknown provenance")
     dispositions = body["proposal_dispositions"]
     expected = sorted(
         dispositions,
@@ -175,7 +181,9 @@ def validate_solution_domain_family_input(document):
 
 def build_solution_domain_family_input(
         request, bundle, resolved_positive_family, *,
-        coverage_candidate_bytes, disposition_receipts_by_proposal_id):
+        coverage_candidate_bytes, disposition_receipts_by_proposal_id,
+        coverage_candidate_binding=EMBEDDED_CANDIDATE,
+        coverage_candidate_reference=None):
     """Build one C8 input manifest without checking its coverage candidate."""
     try:
         CONTRACT.validate_solver_request(request)
@@ -199,16 +207,34 @@ def build_solution_domain_family_input(
         raise SolutionDomainInputRejected(
             "solution-family input requires a resolved positive family")
 
-    coverage_matches = [
+    bundled_coverage = [
         row for row in bundle_body["certificate_candidates"]
-        if row["certificate_kind"] == "solution_family_coverage" and
-        row["artifact"]["byte_count"] == len(coverage_candidate_bytes) and
-        row["artifact"]["sha256"] == _sha256(coverage_candidate_bytes)
-    ] if isinstance(coverage_candidate_bytes, bytes) else []
-    if len(coverage_matches) != 1:
+        if row["certificate_kind"] == "solution_family_coverage"]
+    if coverage_candidate_binding == EMBEDDED_CANDIDATE:
+        coverage_matches = [
+            row for row in bundled_coverage
+            if isinstance(coverage_candidate_bytes, bytes) and
+            row["artifact"]["byte_count"] == len(coverage_candidate_bytes) and
+            row["artifact"]["sha256"] == _sha256(coverage_candidate_bytes)]
+        if len(coverage_matches) != 1 or coverage_candidate_reference is not None:
+            raise SolutionDomainInputRejected(
+                "one exact bundled coverage candidate was not selected")
+        coverage_reference = coverage_matches[0]["artifact"]
+    elif coverage_candidate_binding == POST_ARCHIVE_CANDIDATE:
+        if bundled_coverage:
+            raise SolutionDomainInputRejected(
+                "post-archive coverage candidate conflicts with a bundled one")
+        try:
+            CONTRACT._validate_artifact_reference(
+                coverage_candidate_reference)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise SolutionDomainInputRejected(
+                "post-archive coverage candidate lacks its exact reference") \
+                from exc
+        coverage_reference = _copy_exact(coverage_candidate_reference)
+    else:
         raise SolutionDomainInputRejected(
-            "one exact bundled coverage candidate was not selected")
-    coverage_reference = coverage_matches[0]["artifact"]
+            "coverage candidate binding has unknown provenance")
     _artifact_bytes_match(
         coverage_reference, coverage_candidate_bytes,
         "coverage certificate candidate")
@@ -290,6 +316,7 @@ def build_solution_domain_family_input(
         "frozen_positive_family": (
             resolved_positive_family.manifest_reference()),
         "coverage_certificate_candidate": _copy_exact(coverage_reference),
+        "coverage_candidate_binding": coverage_candidate_binding,
         "member_proposition_profile": member_profile,
         "proposal_dispositions": dispositions,
         "positive_subject_ids": positive_ids,
@@ -429,9 +456,19 @@ def resolve_solution_domain_family_input(
         row["artifact"] for row in bundle["body"]["certificate_candidates"]
         if row["certificate_kind"] == "solution_family_coverage" and
         row["artifact"] == body["coverage_certificate_candidate"]]
-    if len(bundled_coverage) != 1:
+    if body["coverage_candidate_binding"] == EMBEDDED_CANDIDATE:
+        if len(bundled_coverage) != 1:
+            raise SolutionDomainInputRejected(
+                "resolved bundle lacks the selected coverage candidate")
+    elif body["coverage_candidate_binding"] == POST_ARCHIVE_CANDIDATE:
+        if bundled_coverage or any(
+                row["certificate_kind"] == "solution_family_coverage"
+                for row in bundle["body"]["certificate_candidates"]):
+            raise SolutionDomainInputRejected(
+                "resolved post-archive candidate was also embedded in bundle")
+    else:
         raise SolutionDomainInputRejected(
-            "resolved bundle lacks the selected coverage candidate")
+            "resolved coverage candidate binding is unknown")
     proposal_ids = {
         row["proposal_artifact"]["artifact_id"] for row in dispositions}
     receipt_ids = {row["object_receipt_id"] for row in dispositions}

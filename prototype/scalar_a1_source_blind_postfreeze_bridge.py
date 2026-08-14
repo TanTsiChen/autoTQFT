@@ -3,8 +3,10 @@
 The category producer has already frozen and independently replayed every F
 and joint F/R result before the symmetry release is read.  This module does
 not invoke that solver again.  It translates the durable cross-path bytes into
-the ordinary proposal-bundle boundary, then lets the existing verifier and
-CR-1 layers consume those exact transported bytes.
+an exact no-producer transport boundary, then lets the existing closed-object
+verifier consume those exact transported bytes.  It must not manufacture a
+solver normal return, raw-engine accounting, or producer origin for historical
+data that is only being transported.
 
 The historical proposal contract requires the route-local ``cat`` string to
 equal its parent's string.  The full category solver instead assigns a
@@ -34,8 +36,8 @@ import canonical_identity as CI
 import db_schema
 import solver_verifier_contract as CONTRACT
 import solver_verifier_cr1_adapter as CR1
-import solver_verifier_cr1_runtime_adapter as CR1_RUNTIME
 import solver_verifier_proposal_adapters as PROPOSAL
+import solver_verifier_transport_batch as TRANSPORT
 import symmetry_a1_s1_crosspath as CROSSPATH
 
 
@@ -44,6 +46,12 @@ HANDOFF_BODY_SCHEMA = "scalar-a1-source-blind-postfreeze-handoff-body@v1"
 HANDOFF_AUTHORITY = (
     "exact_postfreeze_transport_no_release_no_census_no_writer")
 HANDOFF_PREFIX = "scalar-a1-postfreeze-handoff-sha256-"
+TRANSPORT_VERIFICATION_SCHEMA = (
+    "scalar-a1-postfreeze-transport-verification-summary@v1-candidate")
+TRANSPORT_VERIFICATION_AUTHORITY = (
+    "exact_transport_receipt_summary_no_producer_no_cr1_no_release_no_writer")
+TRANSPORT_VERIFICATION_PREFIX = (
+    "scalar-a1-postfreeze-transport-verification-sha256-")
 SOURCE_PREFIX = "scalar-a1-postfreeze-source-sha256-"
 N_INPUT_PREFIX = "scalar-a1-postfreeze-n-input-sha256-"
 SOURCE_MODE = "source_blind_production"
@@ -71,6 +79,7 @@ _CHECKS = {
     "a1_proposal_frozen_after_category_replay": True,
     "unique_postfreeze_joint_fr_intersection_retained": True,
     "category_solver_invoked_by_bridge": False,
+    "category_producer_normal_return_claimed_by_bridge": False,
     "product_ingest_performed": False,
 }
 
@@ -85,6 +94,18 @@ def _sha256(raw):
 
 def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
+
+
+def _exact_equal(left, right):
+    """Compare JSON values without Python's ``True == 1`` coercion."""
+    try:
+        return CI.canonical_bytes(left) == CI.canonical_bytes(right)
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_positive_int(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
 def _exact_spec(raw, label):
@@ -134,7 +155,7 @@ def _validate_promoted_manifest(raw):
             document.get("id") != "a1-s1-category-crosspath-level-1-v1" or
             not isinstance(document.get("claim"), str) or
             not document["claim"] or
-            document.get("category_target") != {
+            not _exact_equal(document.get("category_target"), {
                 "ring": "R2_001",
                 "categorical_rank": 2,
                 "canon_position": 1,
@@ -144,19 +165,23 @@ def _validate_promoted_manifest(raw):
                     "f418cb42698c9a2fbbb6947a59ab11a069068284ee209a8ab692c520186fbee3",
                 "based_ring_identity_id":
                     "BR2-sha256-194b1a4bb1e91895d8fd02dcf1069f0bb603090cd31ae7226490557d230f7b49",
-            } or
-            document.get("symmetry_target") != {
+            }) or
+            not _exact_equal(document.get("symmetry_target"), {
                 "family_release": "symmetry/a1_s1_levels_1_4_release_v1",
                 "level": 1,
-            } or
-            document.get("scientific_contract") !=
-                CROSSPATH.EXPECTED_SCIENTIFIC_CONTRACT or
-            document.get("phase_contract") !=
-                CROSSPATH.EXPECTED_PHASE_CONTRACT or
-            document.get("resource_policy") !=
-                CROSSPATH.BRAIDED.RESOURCE_POLICY or
-            document.get("claim_boundaries") !=
-                CROSSPATH.EXPECTED_CLAIM_BOUNDARIES):
+            }) or
+            not _exact_equal(
+                document.get("scientific_contract"),
+                CROSSPATH.EXPECTED_SCIENTIFIC_CONTRACT) or
+            not _exact_equal(
+                document.get("phase_contract"),
+                CROSSPATH.EXPECTED_PHASE_CONTRACT) or
+            not _exact_equal(
+                document.get("resource_policy"),
+                CROSSPATH.BRAIDED.RESOURCE_POLICY) or
+            not _exact_equal(
+                document.get("claim_boundaries"),
+                CROSSPATH.EXPECTED_CLAIM_BOUNDARIES)):
         raise ScalarA1PostfreezeBridgeRejected(
             "cross-path manifest changed scientific meaning")
     return document
@@ -185,16 +210,13 @@ def _n_input_reference(raw):
         "complete-exact-n-presentation@v1", raw)
 
 
-def _proposal_reference(raw, presentation_profile):
-    typed_digest = _sha256(CI.canonical_bytes([
-        "autotqft-solver-proposal-artifact@v1",
-        presentation_profile,
-        len(raw),
-        _sha256(raw),
-    ]))
-    return CONTRACT.artifact_reference(
-        "solver-proposal-sha256-" + typed_digest,
-        presentation_profile, raw)
+def _transport_reference(raw, presentation_profile):
+    try:
+        return TRANSPORT.transported_presentation_reference(
+            raw, presentation_profile)
+    except (TypeError, ValueError) as exc:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "post-freeze transport reference is invalid") from exc
 
 
 def _put(assignments, reference, raw):
@@ -244,95 +266,78 @@ def _transport_spec(source_raw, parent_raw, mode):
     transported["cat"] = parent["cat"]
     transported_raw = CI.canonical_bytes(transported)
     _exact_spec(transported_raw, "post-freeze transported presentation")
-    if any(transported[field] != source[field] for field in _SCIENCE_FIELDS):
+    if any(
+            not _exact_equal(transported[field], source[field])
+            for field in _SCIENCE_FIELDS):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze transport changed a mathematical coordinate field")
     changed = sorted(
-        key for key in source if source[key] != transported[key])
+        key for key in source
+        if not _exact_equal(source[key], transported[key]))
     if changed != ["cat"]:
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze transport did not change exactly route-local cat")
     return transported, transported_raw
 
 
-def _category_output(mode, materialized_rows):
+def _transport_batch_record(batch):
+    if type(batch) is not TRANSPORT.ResolvedTransportBatch:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "post-freeze transport record requires an exact transport batch")
+    batch = batch.fresh_resolve()
+    document = batch.batch
+    raw = CI.canonical_bytes(document)
+    batch_reference = CONTRACT.artifact_reference(
+        document["batch_id"], TRANSPORT.BATCH_SCHEMA, raw)
+    rows = [batch.artifact_reference(artifact_id)
+            for artifact_id in batch.artifact_ids]
     return {
-        "schema": PROPOSAL.CATEGORY_OUTPUT_SCHEMA,
-        "authority": PROPOSAL._OUTPUT_AUTHORITY,
-        "mode": mode,
-        "execution_outcome": "COMPLETED",
-        "detail": (
-            "durable source-blind cross-path bytes projected after complete "
-            "category freeze; no category solver rerun"),
-        "raw_engine_candidates_seen": len(materialized_rows),
-        "complete_presentations": materialized_rows,
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "empty_locus_authority": False,
-        "exact_equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
+        "batch": batch_reference,
+        "artifact_index": rows,
+        "artifact_count": len(rows),
+        "artifact_accounting_sha256": _sha256(CI.canonical_bytes(rows)),
+    }, {
+        artifact_id: (
+            batch.artifact_reference(artifact_id),
+            batch.artifact_bytes(artifact_id))
+        for artifact_id in batch.artifact_ids
     }
 
 
-def _make_category_batch(
-        mode, parent_reference, parent_raw, rows, *, parent_receipt=None):
-    if mode == "fusion":
-        route = "scalar-pentagon-normal-return-batch@v1"
-        target = "fusion-category-validity@v1"
-        profile = PROPOSAL.FUSION_PRESENTATION_PROFILE
-        query_kind = "find_one_presentation"
-        input_rows = [(parent_reference, parent_raw)]
-    elif mode == "braiding":
-        route = "scalar-hexagon-normal-return-batch@v1"
-        target = "braided-fusion-category-validity@v1"
-        profile = PROPOSAL.BRAIDED_PRESENTATION_PROFILE
-        query_kind = "complete_partial_presentation"
-        if parent_receipt is None:
-            raise ScalarA1PostfreezeBridgeRejected(
-                "braiding transport lacks its proved F receipt")
-        receipt_reference, receipt_raw = parent_receipt
-        input_rows = [
-            (parent_reference, parent_raw),
-            (receipt_reference, receipt_raw),
-        ]
-    else:
+def _transport_batch_from_record(record, assignments, label):
+    required = {
+        "batch", "artifact_index", "artifact_count",
+        "artifact_accounting_sha256",
+    }
+    if not isinstance(record, dict) or set(record) != required:
         raise ScalarA1PostfreezeBridgeRejected(
-            "post-freeze batch has an unknown mode")
-
-    input_references = [reference for reference, _raw in input_rows]
-    request = CONTRACT.build_solver_request(
-        query_kind=query_kind,
-        target_profile=target,
-        presentation_profile=profile,
-        input_artifacts=input_references,
-        exact_coordinate_domain=parent_reference,
-        solver_route_profile=route,
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode=SOURCE_MODE)
-    materialized = [{
-        "origin_id": (
-            "source-blind-postfreeze/" + mode + "/" +
-            row["source_artifact"]["artifact_id"]),
-        "spec": _exact_spec(row["transport_raw"], mode + " transport"),
-    } for row in rows]
-    output = _category_output(mode, materialized)
-    parent_document = _exact_spec(parent_raw, mode + " parent")
-    PROPOSAL._validate_category_output(output, mode, parent_document)
-    output_raw = CI.canonical_bytes(output)
-    output_reference = CONTRACT.artifact_reference(
-        "category-producer-output-sha256-" + _sha256(output_raw),
-        PROPOSAL.CATEGORY_OUTPUT_SCHEMA, output_raw)
-    return PROPOSAL._resolved_batch(
-        request, materialized, "COMPLETED", len(materialized),
-        output["detail"], lane="category_coordinates", route=route,
-        source_mode=SOURCE_MODE, presentation_profile=profile,
-        input_artifacts=input_references,
-        retained_input_bytes=input_rows,
-        producer_artifacts=[output_reference],
-        retained_producer_bytes=[(output_reference, output_raw)])
+            label + " transport-batch record changed shape")
+    rows = record["artifact_index"]
+    if (
+            rows != sorted(rows, key=lambda row: row["artifact_id"]) or
+            len({row["artifact_id"] for row in rows}) != len(rows) or
+            record["artifact_count"] != len(rows) or
+            record["artifact_accounting_sha256"] !=
+                _sha256(CI.canonical_bytes(rows)) or
+            record["batch"] not in rows):
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " transport-batch artifact accounting changed")
+    exact_rows = []
+    for reference in rows:
+        pair = assignments.get(reference["artifact_id"])
+        if pair is None or pair[0] != reference:
+            raise ScalarA1PostfreezeBridgeRejected(
+                label + " transport-batch artifact is absent")
+        exact_rows.append(pair)
+    batch_pair = assignments.get(record["batch"]["artifact_id"])
+    if batch_pair is None or batch_pair[0] != record["batch"]:
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " transport-batch root is absent")
+    try:
+        return TRANSPORT.reopen_transport_batch(batch_pair[1], exact_rows)
+    except (TypeError, ValueError) as exc:
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " transport batch failed exact replay") from exc
 
 
 def _batch_record(batch):
@@ -471,7 +476,7 @@ def freeze_promoted_postfreeze_handoff(*, repo=CROSSPATH.REPO, environment=None)
         source_reference, source_raw = sources[relative]
         _transported, transport_raw = _transport_spec(
             source_raw, n_raw, "fusion")
-        transport_reference = _proposal_reference(
+        transport_reference = _transport_reference(
             transport_raw, PROPOSAL.FUSION_PRESENTATION_PROFILE)
         _put(assignments, transport_reference, transport_raw)
         f_rows.append({
@@ -487,9 +492,16 @@ def freeze_promoted_postfreeze_handoff(*, repo=CROSSPATH.REPO, environment=None)
         })
         f_raw_by_k[f_k] = transport_raw
     f_rows.sort(key=lambda row: row["f_k"])
-    fusion_batch = _make_category_batch(
-        "fusion", n_reference, n_raw, f_rows)
-    fusion_record, fusion_assignments = _batch_record(fusion_batch)
+    fusion_batch = TRANSPORT.build_transport_batch(
+        "fusion", n_reference, n_raw, [{
+            "source_artifact": row["source_artifact"],
+            "source_raw": assignments[
+                row["source_artifact"]["artifact_id"]][1],
+            "transport_artifact": row["transport_artifact"],
+            "transport_raw": row["transport_raw"],
+            "source_coordinate": {"f_k": row["f_k"]},
+        } for row in f_rows])
+    fusion_record, fusion_assignments = _transport_batch_record(fusion_batch)
     for reference, raw in fusion_assignments.values():
         _put(assignments, reference, raw)
 
@@ -509,7 +521,7 @@ def freeze_promoted_postfreeze_handoff(*, repo=CROSSPATH.REPO, environment=None)
         source_reference, source_raw = sources[relative]
         _transported, transport_raw = _transport_spec(
             source_raw, f_raw_by_k[row["f_k"]], "braiding")
-        transport_reference = _proposal_reference(
+        transport_reference = _transport_reference(
             transport_raw, PROPOSAL.BRAIDED_PRESENTATION_PROFILE)
         _put(assignments, transport_reference, transport_raw)
         r_rows.append({
@@ -568,7 +580,7 @@ def freeze_promoted_postfreeze_handoff(*, repo=CROSSPATH.REPO, environment=None)
         "evidence/" + CROSSPATH.COMPARISON_FILE][0]
     body = {
         "schema": HANDOFF_BODY_SCHEMA,
-        "activation": "proposal-only",
+        "activation": "transport-plus-constructor-proposal-only",
         "authority": HANDOFF_AUTHORITY,
         "source_release_root": CROSSPATH.RELEASE_ROOT_RELATIVE,
         "source_release": source_release_reference,
@@ -592,7 +604,7 @@ def freeze_promoted_postfreeze_handoff(*, repo=CROSSPATH.REPO, environment=None)
             {key: _copy_exact(value) for key, value in row.items()
              if key != "transport_raw"}
             for row in r_rows],
-        "fusion_batch": fusion_record,
+        "fusion_transport_batch": fusion_record,
         "a1_batch": a1_record,
         "a1_proposal": a1_reference,
         "category_completeness": {
@@ -651,12 +663,19 @@ def _assignment_map(assignments):
         if not isinstance(row, (tuple, list)) or len(row) != 2:
             raise ScalarA1PostfreezeBridgeRejected(
                 "post-freeze handoff assignment has the wrong shape")
+        reference = row[0]
+        artifact_id = reference.get("artifact_id") if isinstance(
+            reference, dict) else None
+        if artifact_id in result:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "post-freeze handoff repeats an assignment identity")
         _put(result, row[0], row[1])
     return result
 
 
 def _validate_transport_rows(
-        body, assignments, source_by_path, result, comparison):
+        body, assignments, source_by_path, result, comparison, *,
+        source_prefix=None):
     n_reference = body["n_input"]["transport_artifact"]
     n_pair = assignments.get(n_reference["artifact_id"])
     if n_pair is None or n_pair[0] != n_reference:
@@ -664,7 +683,14 @@ def _validate_transport_rows(
             "post-freeze N transport is absent")
     n_raw = n_pair[1]
     ring = result["ring"]
-    release_prefix = CROSSPATH.RELEASE_ROOT_RELATIVE + "/"
+    if source_prefix is None:
+        source_prefix = CROSSPATH.RELEASE_ROOT_RELATIVE + "/evidence/"
+    if (
+            not isinstance(source_prefix, str) or not source_prefix or
+            not source_prefix.endswith("/") or
+            CROSSPATH._SAFE_RELATIVE.fullmatch(source_prefix[:-1]) is None):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "post-freeze transport source prefix is unsafe")
     f_fields = {
         "f_k", "source_artifact", "transport_artifact", "source_cat",
         "transport_cat", "changed_fields", "terminal_verdict",
@@ -676,6 +702,7 @@ def _validate_transport_rows(
             not isinstance(f_rows, list) or
             any(not isinstance(row, dict) or set(row) != f_fields
                 for row in f_rows) or
+            any(not _is_positive_int(row["f_k"]) for row in f_rows) or
             f_rows != sorted(f_rows, key=lambda row: row["f_k"]) or
             len(result_f_by_k) != len(result["f_classes"]) or
             {row["f_k"] for row in f_rows} != set(result_f_by_k)):
@@ -693,19 +720,20 @@ def _validate_transport_rows(
                 "post-freeze F source or transport is absent")
         result_row = result_f_by_k[row["f_k"]]
         expected_source_path = (
-            release_prefix + "evidence/category/" + ring + "/" +
+            source_prefix + "category/" + ring + "/" +
             result_row["spec"])
         _document, expected_raw = _transport_spec(source[1], n_raw, "fusion")
         if (
                 source_by_path.get(expected_source_path) != source[0] or
                 expected_raw != transported[1] or
-                row["changed_fields"] != ["cat"] or
+                not _exact_equal(row["changed_fields"], ["cat"]) or
                 row["source_cat"] != _exact_spec(source[1], "source F")["cat"] or
                 row["transport_cat"] != _exact_spec(n_raw, "N input")["cat"] or
                 row["terminal_verdict"] != result_row["verdict"] or
-                row["f_equivalence_orbit"] !=
-                    _f_orbit(result, row["f_k"]) or
-                row["transport_artifact"] != _proposal_reference(
+                not _exact_equal(
+                    row["f_equivalence_orbit"],
+                    _f_orbit(result, row["f_k"])) or
+                row["transport_artifact"] != _transport_reference(
                     transported[1], PROPOSAL.FUSION_PRESENTATION_PROFILE)):
             raise ScalarA1PostfreezeBridgeRejected(
                 "post-freeze F transport record changed")
@@ -731,6 +759,8 @@ def _validate_transport_rows(
             not isinstance(r_rows, list) or
             any(not isinstance(row, dict) or set(row) != r_fields
                 for row in r_rows) or
+            any(not all(_is_positive_int(row[field]) for field in (
+                "pair_ordinal", "f_k", "r_k")) for row in r_rows) or
             r_rows != sorted(r_rows, key=lambda row: row["pair_ordinal"]) or
             len(comparison_by_pair) != len(comparison["category_presentations"]) or
             {row["pair_ordinal"] for row in r_rows} != set(result_r_by_pair) or
@@ -748,7 +778,7 @@ def _validate_transport_rows(
         result_row = result_r_by_pair[row["pair_ordinal"]]
         comparison_row = comparison_by_pair[row["pair_ordinal"]]
         expected_source_path = (
-            release_prefix + "evidence/" + comparison_row["spec"])
+            source_prefix + comparison_row["spec"])
         _document, expected_raw = _transport_spec(
             source[1], f_raw_by_k[row["f_k"]], "braiding")
         if (
@@ -757,25 +787,27 @@ def _validate_transport_rows(
                 source_by_path.get(expected_source_path) != source[0] or
                 _sha256(source[1]) != comparison_row["spec_sha256"] or
                 expected_raw != transported[1] or
-                row["changed_fields"] != ["cat"] or
+                not _exact_equal(row["changed_fields"], ["cat"]) or
                 row["source_cat"] !=
                     _exact_spec(source[1], "source R")["cat"] or
                 row["transport_cat"] !=
                     _exact_spec(f_raw_by_k[row["f_k"]], "F parent")["cat"] or
-                row["f_k"] != result_row["f_k"] or
-                row["f_k"] != comparison_row["f_k"] or
-                row["r_k"] != result_row["k"] or
-                row["r_k"] != comparison_row["r_k"] or
+                not _exact_equal(row["f_k"], result_row["f_k"]) or
+                not _exact_equal(row["f_k"], comparison_row["f_k"]) or
+                not _exact_equal(row["r_k"], result_row["k"]) or
+                not _exact_equal(row["r_k"], comparison_row["r_k"]) or
                 row["terminal_verdict"] != result_row["verdict"] or
                 row["terminal_verdict"] !=
                     comparison_row["terminal_verdict"] or
-                row["joint_fr_equivalence_orbit"] !=
-                    result_row["braided_equivalence_orbit"] or
-                row["joint_fr_equivalence_orbit"] !=
-                    comparison_row["braided_equivalence_orbit"] or
+                not _exact_equal(
+                    row["joint_fr_equivalence_orbit"],
+                    result_row["braided_equivalence_orbit"]) or
+                not _exact_equal(
+                    row["joint_fr_equivalence_orbit"],
+                    comparison_row["braided_equivalence_orbit"]) or
                 row["selected_intersection"] is not
                     comparison_row["exact_joint_f_r_identity_match"] or
-                row["transport_artifact"] != _proposal_reference(
+                row["transport_artifact"] != _transport_reference(
                     transported[1], PROPOSAL.BRAIDED_PRESENTATION_PROFILE)):
             raise ScalarA1PostfreezeBridgeRejected(
                 "post-freeze R transport record changed")
@@ -788,11 +820,12 @@ def _validate_transport_rows(
     if len(selected) != 1:
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze transport lacks one selected intersection")
-    fusion_batch = _batch_from_record(
-        body["fusion_batch"], assignments, "fusion")
-    if set(fusion_batch.proposal_ids) != expected_f_ids:
+    fusion_batch = _transport_batch_from_record(
+        body["fusion_transport_batch"], assignments, "fusion")
+    if set(fusion_batch.presentation_ids) != expected_f_ids:
         raise ScalarA1PostfreezeBridgeRejected(
-            "post-freeze fusion batch differs from all frozen F transports")
+            "post-freeze fusion transport batch differs from all frozen F "
+            "transports")
     return n_raw, f_raw_by_k, selected[0], fusion_batch
 
 
@@ -818,7 +851,8 @@ def open_postfreeze_handoff(raw, assignment_rows):
         "source_artifact_count", "source_artifact_accounting_sha256",
         "category_result_source", "category_replay_source",
         "comparison_source", "n_input",
-        "fusion_presentations", "braided_presentations", "fusion_batch",
+        "fusion_presentations", "braided_presentations",
+        "fusion_transport_batch",
         "a1_batch", "a1_proposal", "category_completeness",
         "selected_intersection", "checks", *_FALSE_AUTHORITY_FIELDS,
     }
@@ -831,10 +865,11 @@ def open_postfreeze_handoff(raw, assignment_rows):
             document["digest_algorithm"] != CONTRACT.DIGEST_ALGORITHM or
             document["handoff_id"] != expected_id or
             body["schema"] != HANDOFF_BODY_SCHEMA or
-            body["activation"] != "proposal-only" or
+            body["activation"] !=
+                "transport-plus-constructor-proposal-only" or
             body["authority"] != HANDOFF_AUTHORITY or
             body["source_release_root"] != CROSSPATH.RELEASE_ROOT_RELATIVE or
-            body["checks"] != _CHECKS or
+            not _exact_equal(body["checks"], _CHECKS) or
             any(body[field] is not False for field in _FALSE_AUTHORITY_FIELDS)):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze handoff crossed its fixed no-authority boundary")
@@ -898,17 +933,17 @@ def open_postfreeze_handoff(raw, assignment_rows):
             release.get("schema") != CROSSPATH.RELEASE_SCHEMA or
             release.get("claim_grade") != CROSSPATH.CLAIM_GRADE or
             release.get("evidence_root") != "evidence" or
-            release.get("manifest") != {
+            not _exact_equal(release.get("manifest"), {
                 "file": CROSSPATH.MANIFEST_RELATIVE,
                 "sha256": _sha256(manifest_raw),
-            } or
-            release.get("checks") != {
+            }) or
+            not _exact_equal(release.get("checks"), {
                 "release_written_only_after_fresh_reproduction": True,
                 "release_file_written_last": True,
                 "immutable_no_overwrite_writer": True,
                 "external_source_input_used": False,
                 "product_ingest_performed": False,
-            } or
+            }) or
             not isinstance(release_artifacts, list) or
             any(
                 not isinstance(row, dict) or set(row) != {"file", "sha256"} or
@@ -974,7 +1009,7 @@ def open_postfreeze_handoff(raw, assignment_rows):
             attestation.get("code_snapshot") != release["code_snapshot"] or
             attestation.get("scientific_projection_sha256") !=
                 release["scientific_projection_sha256"] or
-            attestation.get("checks") != {
+            not _exact_equal(attestation.get("checks"), {
                 "fresh_category_solver_rerun_before_promotion": True,
                 "fresh_independent_category_replay_passed": True,
                 "fresh_symmetry_replay_passed": True,
@@ -982,7 +1017,7 @@ def open_postfreeze_handoff(raw, assignment_rows):
                 "operational_timing_or_memory_not_used_as_scientific_input":
                     True,
                 "product_ingest_performed": False,
-            } or
+            }) or
             _sha256(attestation_raw) !=
                 release["promotion_attestation_sha256"]):
         raise ScalarA1PostfreezeBridgeRejected(
@@ -1033,7 +1068,7 @@ def open_postfreeze_handoff(raw, assignment_rows):
             "post-freeze named scientific source changed its exact path")
 
     completeness = body["category_completeness"]
-    if completeness != {
+    if not _exact_equal(completeness, {
             "f_raw_solution_count": len(body["fusion_presentations"]),
             "f_equivalence_orbit_count": len(body["fusion_presentations"]),
             "joint_f_r_raw_solution_count":
@@ -1042,7 +1077,7 @@ def open_postfreeze_handoff(raw, assignment_rows):
                 len(body["braided_presentations"]),
             "global_f_completeness_certified": True,
             "global_braided_completeness_certified": True,
-            }:
+            }):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze category completeness projection changed")
     n_raw, f_raw_by_k, selected, fusion_batch = _validate_transport_rows(
@@ -1056,15 +1091,15 @@ def open_postfreeze_handoff(raw, assignment_rows):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze A1 proposal reference changed")
     selection = body["selected_intersection"]
-    if (
-            selection["pair_ordinal"] != selected["pair_ordinal"] or
-            selection["f_k"] != selected["f_k"] or
-            selection["r_k"] != selected["r_k"] or
-            selection["category_presentation"] !=
-                selected["transport_artifact"] or
-            selection["a1_presentation"] != a1_reference or
-            selection["identity_profile"] !=
-                "collision_safe_exact_joint_F_R_spine_identity"):
+    if not _exact_equal(selection, {
+            "pair_ordinal": selected["pair_ordinal"],
+            "f_k": selected["f_k"],
+            "r_k": selected["r_k"],
+            "category_presentation": selected["transport_artifact"],
+            "a1_presentation": a1_reference,
+            "identity_profile":
+                "collision_safe_exact_joint_F_R_spine_identity",
+            }):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze selected intersection changed")
 
@@ -1092,9 +1127,11 @@ def open_postfreeze_handoff(raw, assignment_rows):
             comparison.get("schema") != CROSSPATH.COMPARISON_SCHEMA or
             comparison.get("scientific_projection_sha256") !=
                 release["scientific_projection_sha256"] or
-            body["category_completeness"] != expected_completeness or
-            comparison.get("unique_exact_joint_f_r_match_pair_ordinal") !=
-                selection["pair_ordinal"] or
+            not _exact_equal(
+                body["category_completeness"], expected_completeness) or
+            not _exact_equal(
+                comparison.get("unique_exact_joint_f_r_match_pair_ordinal"),
+                selection["pair_ordinal"]) or
             len(comparison_matches) != 1):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze handoff differs from its exact comparison source")
@@ -1109,7 +1146,8 @@ def open_postfreeze_handoff(raw, assignment_rows):
         row["transport_artifact"]["artifact_id"]
         for row in body["braided_presentations"])
     expected_assignment_ids.update(
-        row["artifact_id"] for row in body["fusion_batch"]["artifact_index"])
+        row["artifact_id"]
+        for row in body["fusion_transport_batch"]["artifact_index"])
     expected_assignment_ids.update(
         row["artifact_id"] for row in body["a1_batch"]["artifact_index"])
     if set(assignments) != expected_assignment_ids:
@@ -1132,13 +1170,184 @@ def open_postfreeze_handoff(raw, assignment_rows):
         "n_raw": n_raw,
         "f_raw_by_k": f_raw_by_k,
         "selected": selected,
-        "fusion_batch": fusion_batch,
+        "fusion_transport_batch": fusion_batch,
         "a1_batch": a1_batch,
     }
 
 
+def _transport_batch_reference(batch):
+    if type(batch) is not TRANSPORT.ResolvedTransportBatch:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary received another batch type")
+    batch = batch.fresh_resolve()
+    document = batch.batch
+    raw = CI.canonical_bytes(document)
+    reference = CONTRACT.artifact_reference(
+        document["batch_id"], TRANSPORT.BATCH_SCHEMA, raw)
+    if batch.artifact_reference(document["batch_id"]) != reference or (
+            batch.artifact_bytes(document["batch_id"]) != raw):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary batch root changed")
+    return reference
+
+
+def _proved_receipt_reference(execution, label):
+    try:
+        receipt = execution.receipt
+        CONTRACT.validate_verification_receipt(receipt)
+        reference = CONTRACT.document_reference(receipt)
+        raw = execution.artifact_bytes(reference["artifact_id"])
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " has no exact verification receipt") from exc
+    if (
+            receipt["body"]["outcome"] != "PROVED" or
+            raw != CI.canonical_bytes(receipt)):
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " is not one exact positive verification receipt")
+    return receipt, reference
+
+
+def _transport_verification_summary(
+        handoff_raw, fusion_batch, fusion_executions, braiding_batches,
+        braiding_executions, selected):
+    """Bind all candidate receipts while explicitly denying proposal causality."""
+    handoff = CI.loads_exact_json(handoff_raw.decode("utf-8"))
+    handoff_reference = CONTRACT.artifact_reference(
+        handoff["handoff_id"], HANDOFF_SCHEMA, handoff_raw)
+    fusion_batch_reference = _transport_batch_reference(fusion_batch)
+    fusion_rows = []
+    fusion_receipts = {}
+    for f_k, execution in sorted(fusion_executions.items()):
+        if not _is_positive_int(f_k):
+            raise ScalarA1PostfreezeBridgeRejected(
+                "transport verification summary has an invalid F ordinal")
+        receipt, reference = _proved_receipt_reference(
+            execution, "transported F sibling")
+        fusion_receipts[f_k] = receipt
+        fusion_rows.append({
+            "f_k": f_k,
+            "presentation": receipt["body"]["subject"],
+            "receipt": reference,
+        })
+    braiding_batch_rows = []
+    for f_k, batch in sorted(braiding_batches.items()):
+        if f_k not in fusion_receipts:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "R transport batch lacks its verified F parent")
+        batch_document = batch.batch
+        expected_parent_receipt = CONTRACT.document_reference(
+            fusion_receipts[f_k])
+        if batch_document["body"]["parent_receipt"] != expected_parent_receipt:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "R transport batch changed its exact F parent receipt")
+        braiding_batch_rows.append({
+            "f_k": f_k,
+            "batch": _transport_batch_reference(batch),
+        })
+    braiding_rows = []
+    for pair_ordinal, execution in sorted(braiding_executions.items()):
+        if not _is_positive_int(pair_ordinal):
+            raise ScalarA1PostfreezeBridgeRejected(
+                "transport verification summary has an invalid pair ordinal")
+        receipt, reference = _proved_receipt_reference(
+            execution, "transported F/R sibling")
+        parent_ids = receipt["body"]["parent_receipt_ids"]
+        matching_f = [
+            f_k for f_k, parent in fusion_receipts.items()
+            if parent_ids == [parent["receipt_id"]]
+        ]
+        if len(matching_f) != 1:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "transported F/R receipt lacks one exact F parent")
+        braiding_rows.append({
+            "pair_ordinal": pair_ordinal,
+            "f_k": matching_f[0],
+            "presentation": receipt["body"]["subject"],
+            "receipt": reference,
+        })
+    selected_f_rows = [
+        row for row in fusion_rows if row["f_k"] == selected["f_k"]]
+    selected_r_rows = [
+        row for row in braiding_rows
+        if row["pair_ordinal"] == selected["pair_ordinal"] and
+            row["f_k"] == selected["f_k"]]
+    selected_parent = braiding_batches[selected["f_k"]].batch["body"][
+        "parent_presentation"]
+    if (
+            len(selected_f_rows) != 1 or len(selected_r_rows) != 1 or
+            selected_f_rows[0]["presentation"] != selected_parent or
+            selected_r_rows[0]["presentation"] !=
+                selected["transport_artifact"]):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary changed the selected pair")
+    handoff_body = handoff["body"]
+    expected_f = {
+        row["f_k"]: row["transport_artifact"]
+        for row in handoff_body["fusion_presentations"]}
+    expected_r = {
+        row["pair_ordinal"]: (row["f_k"], row["transport_artifact"])
+        for row in handoff_body["braided_presentations"]}
+    if (
+            fusion_batch_reference !=
+                handoff_body["fusion_transport_batch"]["batch"] or
+            {row["f_k"]: row["presentation"] for row in fusion_rows} !=
+                expected_f or
+            {row["pair_ordinal"]: (row["f_k"], row["presentation"])
+             for row in braiding_rows} != expected_r or
+            {row["f_k"] for row in braiding_batch_rows} != set(expected_f) or
+            len(fusion_rows) != len(expected_f) or
+            len(braiding_rows) != len(expected_r)):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary omitted or added a declared "
+            "sibling")
+    body = {
+        "activation": "transport-verification-only",
+        "authority": TRANSPORT_VERIFICATION_AUTHORITY,
+        "handoff": handoff_reference,
+        "fusion_transport_batch": fusion_batch_reference,
+        "fusion_receipts": fusion_rows,
+        "braiding_transport_batches": braiding_batch_rows,
+        "braiding_receipts": braiding_rows,
+        "selected_pair_ordinal": selected["pair_ordinal"],
+        "selected_f_k": selected["f_k"],
+        "selected_r_k": selected["r_k"],
+        "all_declared_siblings_verified": True,
+        "producer_invocation_claimed": False,
+        "producer_normal_return_claimed": False,
+        "raw_engine_candidate_accounting_claimed": False,
+        "proposal_cr1_integration_claimed": False,
+        "scientific_authority": False,
+        "category_identity_authority": False,
+        "equivalence_authority": False,
+        "admission_authority": False,
+        "released_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    document = {
+        "schema": TRANSPORT_VERIFICATION_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "summary_id": TRANSPORT_VERIFICATION_PREFIX + _sha256(
+            CI.canonical_bytes([
+                "autotqft-scalar-a1-postfreeze-transport-verification@v1",
+                body,
+            ])),
+        "body": body,
+    }
+    summary_raw = CI.canonical_bytes(document)
+    return {
+        "document": document,
+        "raw": summary_raw,
+        "reference": CONTRACT.artifact_reference(
+            document["summary_id"], TRANSPORT_VERIFICATION_SCHEMA,
+            summary_raw),
+    }
+
+
 def verify_postfreeze_handoff(raw, assignment_rows, *, environment=None):
-    """Verify every transported sibling, then close only the selected CR-1 pair."""
+    """Verify every transported sibling without inventing producer provenance."""
     opened = open_postfreeze_handoff(raw, assignment_rows)
     body = opened["document"]["body"]
     assignments = opened["assignments"]
@@ -1146,41 +1355,56 @@ def verify_postfreeze_handoff(raw, assignment_rows, *, environment=None):
     fusion_executions = {}
     for row in body["fusion_presentations"]:
         proposal_id = row["transport_artifact"]["artifact_id"]
-        execution = PROPOSAL.verify_one_proposal(
-            opened["fusion_batch"], proposal_id,
+        execution = TRANSPORT.verify_one_presentation(
+            opened["fusion_transport_batch"], proposal_id,
             environment=clean_environment)
         if execution.receipt["body"]["outcome"] != "PROVED":
             raise ScalarA1PostfreezeBridgeRejected(
                 "one transported F sibling did not verify")
         fusion_executions[row["f_k"]] = execution
 
-    braiding_batches = {}
+    braiding_transport_batches = {}
     braiding_executions = {}
     for f_row in body["fusion_presentations"]:
         f_k = f_row["f_k"]
         parent_execution = fusion_executions[f_k]
-        parent_reference, parent_raw = opened["fusion_batch"].proposal(
+        parent_reference, parent_raw = opened[
+            "fusion_transport_batch"].presentation(
             f_row["transport_artifact"]["artifact_id"])
         receipt_reference = CONTRACT.document_reference(
             parent_execution.receipt)
         receipt_raw = parent_execution.artifact_bytes(
             receipt_reference["artifact_id"])
         rows = []
+        source_rows = []
         for row in body["braided_presentations"]:
             if row["f_k"] != f_k:
                 continue
-            rows.append({
-                **_copy_exact(row),
+            rows.append(row)
+            source_rows.append({
+                "source_artifact": row["source_artifact"],
+                "source_raw": assignments[
+                    row["source_artifact"]["artifact_id"]][1],
+                "transport_artifact": row["transport_artifact"],
                 "transport_raw": assignments[
                     row["transport_artifact"]["artifact_id"]][1],
+                "source_coordinate": {
+                    "pair_ordinal": row["pair_ordinal"],
+                    "f_k": row["f_k"],
+                    "r_k": row["r_k"],
+                },
             })
-        batch = _make_category_batch(
-            "braiding", parent_reference, parent_raw, rows,
-            parent_receipt=(receipt_reference, receipt_raw))
-        braiding_batches[f_k] = batch
+        try:
+            batch = TRANSPORT.build_transport_batch(
+                "braiding", parent_reference, parent_raw, source_rows,
+                parent_receipt=(receipt_reference, receipt_raw))
+        except (TypeError, ValueError) as exc:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "one post-freeze R transport family failed exact replay") from exc
+        braiding_transport_batches[f_k] = batch
         for row in rows:
             proposal_id = row["transport_artifact"]["artifact_id"]
-            execution = PROPOSAL.verify_one_proposal(
+            execution = TRANSPORT.verify_one_presentation(
                 batch, proposal_id, parent_execution=parent_execution,
                 environment=clean_environment)
             if execution.receipt["body"]["outcome"] != "PROVED":
@@ -1196,22 +1420,17 @@ def verify_postfreeze_handoff(raw, assignment_rows, *, environment=None):
             "post-freeze A1 proposal did not verify")
 
     selected = opened["selected"]
-    selected_f = fusion_executions[selected["f_k"]]
-    selected_r = braiding_executions[selected["pair_ordinal"]]
-    scalar_closure = CR1_RUNTIME.close_scalar_category_receipt_chain(
-        opened["fusion_batch"], selected_f,
-        braiding_batches[selected["f_k"]], selected_r)
-    a1_closure = CR1_RUNTIME.close_a1_symmetry_receipt(
+    a1_closure = CR1.close_a1_symmetry_receipt(
         opened["a1_batch"], a1_execution)
-    if scalar_closure.root["root_id"] == a1_closure.root["root_id"]:
-        raise ScalarA1PostfreezeBridgeRejected(
-            "independent scalar and A1 CR-1 roots collapsed")
+    verification_summary = _transport_verification_summary(
+        raw, opened["fusion_transport_batch"], fusion_executions,
+        braiding_transport_batches, braiding_executions, selected)
     return {
-        "scalar_closure": scalar_closure,
+        "scalar_transport_verification_summary": verification_summary,
         "a1_closure": a1_closure,
-        "fusion_batch": opened["fusion_batch"],
+        "fusion_transport_batch": opened["fusion_transport_batch"],
         "fusion_executions": fusion_executions,
-        "braiding_batches": braiding_batches,
+        "braiding_transport_batches": braiding_transport_batches,
         "braiding_executions": braiding_executions,
         "a1_batch": opened["a1_batch"],
         "a1_execution": a1_execution,
@@ -1221,5 +1440,7 @@ def verify_postfreeze_handoff(raw, assignment_rows, *, environment=None):
         "all_joint_fr_sibling_receipts_proved":
             len(braiding_executions) == len(body["braided_presentations"]),
         "category_solver_invoked_by_bridge": False,
+        "category_producer_normal_return_claimed_by_bridge": False,
+        "scalar_proposal_cr1_integrated": False,
         **{field: False for field in _FALSE_AUTHORITY_FIELDS},
     }

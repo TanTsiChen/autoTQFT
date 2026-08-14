@@ -548,6 +548,11 @@ atlas = Solve.enumerate_full_ideal_child_atlas(
     preferred_complement = atlas_complement)
 @assert atlas isa Solve.FullIdealAtlasSolved
 @assert length(atlas.solutions) == length(sols)
+@assert length(atlas.origins) == length(atlas.solutions)
+# Fibonacci's preferred atlas leaf contains both exact points.  This is the
+# regression that requires producer wrappers to derive a separate occurrence
+# identity instead of changing the mathematical atlas-origin semantics.
+@assert length(unique(atlas.origins)) < length(atlas.origins)
 @assert atlas.certificate["algebra_certified"] === true
 @assert atlas.certificate["n_full_rank_charts"] == 2
 @assert atlas.certificate["n_rank_deficient_residuals"] == 1
@@ -584,8 +589,7 @@ atlas_preferred_leaf = only(
 unreplayed_atlas_certificate = deepcopy(atlas.certificate)
 unreplayed_atlas_certificate["replay"]["replayed"] = false
 unreplayed_atlas = Solve.FullIdealAtlasSolved(
-    atlas.solutions, atlas.origins,
-    unreplayed_atlas_certificate)
+    atlas.solutions, atlas.origins, unreplayed_atlas_certificate)
 unreplayed_r4_rejected = try
     Solve.full_ideal_atlas_preferred_r4(
         unreplayed_atlas)

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-causal-category-attempt-terminal@v1-candidate",
+  "title": "Completed local-supervisor scalar category attempt observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "terminal_id", "body"
+  ],
+  "properties": {
+    "schema": {
+      "const": "scientific-causal-category-attempt-terminal@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "terminal_id": {
+      "type": "string",
+      "pattern": "^causal-category-terminal-sha256-[0-9a-f]{64}$"
+    },
+    "body": {"$ref": "#/$defs/body"}
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "artifact_id", "artifact_schema", "media_type",
+        "byte_count", "sha256"
+      ],
+      "properties": {
+        "schema": {"const": "scientific-artifact-reference@v1"},
+        "artifact_id": {
+          "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+        },
+        "artifact_schema": {
+          "type": "string", "pattern": "^[a-z0-9][a-z0-9._@/-]*$"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
+        },
+        "byte_count": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "falseAuthority": {"const": false},
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority", "attempt_id", "attempt_nonce", "intent_root",
+        "intent_archive_manifest_id", "batch_archive_root",
+        "batch_archive_manifest_id", "request_reference", "lane", "mode",
+        "solver_route_profile", "process_boundary_outcome",
+        "producer_declared_execution_outcome", "producer_launch_observed",
+        "producer_zero_exit_observed",
+        "producer_normal_return_causally_observed",
+        "complete_batch_archived_before_terminal",
+        "fresh_batch_archive_replayed_before_terminal",
+        "category_verifier_invoked_before_terminal",
+        "direct_child_invocation_count", "causal_observation_scope",
+        "complete_source_closure_established",
+        "complete_runtime_closure_established",
+        "complete_environment_closure_established", "scientific_verdict",
+        "causal_invocation_provenance_authority",
+        "complete_source_closure_authority",
+        "complete_runtime_closure_authority",
+        "complete_environment_closure_authority",
+        "arbitrary_interruption_losslessness_authority",
+        "raw_candidate_disposition_authority", "coverage_authority",
+        "c8_set_claim_authority", "search_exhaustion_authority",
+        "family_exhaustion_authority", "equivalence_authority",
+        "scientific_authority", "verdict_authority",
+        "object_validity_authority", "identity_authority",
+        "category_identity_authority", "admission_authority",
+        "release_authority", "current_view_authority", "writer_authority",
+        "product_authority", "genesis_authority"
+      ],
+      "properties": {
+        "authority": {
+          "const": "local_supervisor_and_archive_order_observation_only_no_trusted_causal_provenance_no_scientific_verdict_no_identity_no_admission_no_release_no_writer_no_product"
+        },
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"
+        },
+        "attempt_nonce": {
+          "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "intent_root": {"$ref": "#/$defs/artifactReference"},
+        "intent_archive_manifest_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "batch_archive_root": {"$ref": "#/$defs/artifactReference"},
+        "batch_archive_manifest_id": {
+          "type": "string",
+          "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"
+        },
+        "request_reference": {"$ref": "#/$defs/artifactReference"},
+        "lane": {"const": "category_coordinates"},
+        "mode": {"enum": ["fusion", "fusion_atlas", "braiding"]},
+        "solver_route_profile": {
+          "enum": [
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"
+          ]
+        },
+        "process_boundary_outcome": {"const": "NORMAL_RETURN"},
+        "producer_declared_execution_outcome": {"const": "COMPLETED"},
+        "producer_launch_observed": {"const": true},
+        "producer_zero_exit_observed": {"const": true},
+        "producer_normal_return_causally_observed": {"const": true},
+        "complete_batch_archived_before_terminal": {"const": true},
+        "fresh_batch_archive_replayed_before_terminal": {"const": true},
+        "category_verifier_invoked_before_terminal": {"const": false},
+        "direct_child_invocation_count": {"const": 0},
+        "causal_observation_scope": {
+          "const": "single-local-supervisor-process-order-observation-candidate"
+        },
+        "complete_source_closure_established": {"const": false},
+        "complete_runtime_closure_established": {"const": false},
+        "complete_environment_closure_established": {"const": false},
+        "scientific_verdict": {"const": "NONE"},
+        "causal_invocation_provenance_authority": {"$ref": "#/$defs/falseAuthority"},
+        "complete_source_closure_authority": {"$ref": "#/$defs/falseAuthority"},
+        "complete_runtime_closure_authority": {"$ref": "#/$defs/falseAuthority"},
+        "complete_environment_closure_authority": {"$ref": "#/$defs/falseAuthority"},
+        "arbitrary_interruption_losslessness_authority": {"$ref": "#/$defs/falseAuthority"},
+        "raw_candidate_disposition_authority": {"$ref": "#/$defs/falseAuthority"},
+        "coverage_authority": {"$ref": "#/$defs/falseAuthority"},
+        "c8_set_claim_authority": {"$ref": "#/$defs/falseAuthority"},
+        "search_exhaustion_authority": {"$ref": "#/$defs/falseAuthority"},
+        "family_exhaustion_authority": {"$ref": "#/$defs/falseAuthority"},
+        "equivalence_authority": {"$ref": "#/$defs/falseAuthority"},
+        "scientific_authority": {"$ref": "#/$defs/falseAuthority"},
+        "verdict_authority": {"$ref": "#/$defs/falseAuthority"},
+        "object_validity_authority": {"$ref": "#/$defs/falseAuthority"},
+        "identity_authority": {"$ref": "#/$defs/falseAuthority"},
+        "category_identity_authority": {"$ref": "#/$defs/falseAuthority"},
+        "admission_authority": {"$ref": "#/$defs/falseAuthority"},
+        "release_authority": {"$ref": "#/$defs/falseAuthority"},
+        "current_view_authority": {"$ref": "#/$defs/falseAuthority"},
+        "writer_authority": {"$ref": "#/$defs/falseAuthority"},
+        "product_authority": {"$ref": "#/$defs/falseAuthority"},
+        "genesis_authority": {"$ref": "#/$defs/falseAuthority"}
+      }
+    }
+  }
+}

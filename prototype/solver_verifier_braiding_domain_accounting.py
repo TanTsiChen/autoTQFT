@@ -18,6 +18,7 @@ import canonical_identity as CI
 import discovery_campaign as CAMPAIGN
 import exact_runtime_attestation as RUNTIME
 import solver_verifier_contract as CONTRACT
+import solver_verifier_empty_solution_domain as EMPTY_DOMAIN
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_scalar_braiding_quotient as QUOTIENT
@@ -55,6 +56,8 @@ _COMPONENT_FILES = (
     "prototype/schemas/scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
+    "prototype/solver_verifier_empty_solution_domain.py",
+    "prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json",
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
@@ -178,11 +181,29 @@ def _empty_terminal(execution):
         raise BraidingDomainAccountingRejected(
             "empty terminal is not a positive exact R-locus receipt")
     bundle_reference = receipt_body["subject"]
-    bundle_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
+    subject_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
     try:
-        bundle_unlinked = CI.loads_exact_json(bundle_raw.decode("utf-8"))
-        request_reference = bundle_unlinked["body"]["request_reference"]
+        subject = CI.loads_exact_json(subject_raw.decode("utf-8"))
+        if subject.get("schema") == EMPTY_DOMAIN.SCHEMA:
+            empty_input = EMPTY_DOMAIN.loads_exact_empty_solution_domain_input(
+                subject_raw)
+            empty_body = empty_input["body"]
+            request_reference = empty_body["solver_request"]
+            bundle_reference = empty_body["solver_proposal_bundle"]
+            candidate_reference = empty_body[
+                "coverage_certificate_candidate"]
+            expected_parent_subject = empty_body["fusion_parent_subject"]
+            expected_parent_receipt = empty_body["fusion_parent_receipt"]
+            post_archive = True
+        else:
+            empty_input = None
+            request_reference = subject["body"]["request_reference"]
+            candidate_reference = None
+            expected_parent_subject = None
+            expected_parent_receipt = None
+            post_archive = False
         request_raw = execution.artifact_bytes(request_reference["artifact_id"])
+        bundle_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
         request = CONTRACT.loads_exact_document(request_raw)
         bundle = CONTRACT.loads_exact_document(
             bundle_raw, linked_request=request)
@@ -190,11 +211,18 @@ def _empty_terminal(execution):
         raise BraidingDomainAccountingRejected(
             "empty terminal request or bundle is not exactly resolved") from exc
     certificates = bundle["body"]["certificate_candidates"]
-    if len(certificates) != 1 or certificates[0][
-            "certificate_kind"] != "empty_locus":
-        raise BraidingDomainAccountingRejected(
-            "empty terminal bundle does not select exactly one empty claim")
-    candidate_reference = certificates[0]["artifact"]
+    if post_archive:
+        if (
+                certificates or empty_body["coverage_candidate_binding"] !=
+                    EMPTY_DOMAIN.POST_ARCHIVE_CANDIDATE):
+            raise BraidingDomainAccountingRejected(
+                "post-archive empty terminal changed candidate provenance")
+    else:
+        if len(certificates) != 1 or certificates[0][
+                "certificate_kind"] != "empty_locus":
+            raise BraidingDomainAccountingRejected(
+                "empty terminal bundle does not select exactly one empty claim")
+        candidate_reference = certificates[0]["artifact"]
     candidate_raw = execution.artifact_bytes(
         candidate_reference["artifact_id"])
     candidate = COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
@@ -207,7 +235,12 @@ def _empty_terminal(execution):
             "replayed_hexagon_empty_witness" or
             candidate_body["proposal_bindings"] or
             receipt_body["parent_receipt_ids"] != [
-                candidate_body["fusion_parent_receipt"]["artifact_id"]]):
+                candidate_body["fusion_parent_receipt"]["artifact_id"]] or
+            (post_archive and (
+                candidate_body["fusion_parent_subject"] !=
+                    expected_parent_subject or
+                candidate_body["fusion_parent_receipt"] !=
+                    expected_parent_receipt))):
         raise BraidingDomainAccountingRejected(
             "empty terminal is detached from its exact F parent")
     return {

@@ -75,26 +75,42 @@ def _transport_mutation_controls():
             CI.canonical_bytes(changed_manifest)),
         "changed promoted-manifest scientific phase contract")
 
+    # Python considers True equal to integer 1.  Exact scientific JSON does
+    # not: a boolean level must not pass an integer-valued manifest check.
+    changed_manifest = copy.deepcopy(manifest)
+    changed_manifest["symmetry_target"]["level"] = True
+    _expect_rejected(
+        lambda: BRIDGE._validate_promoted_manifest(
+            CI.canonical_bytes(changed_manifest)),
+        "boolean substituted for an exact integer level")
+
 
 def main():
     _transport_mutation_controls()
 
     original_driver = BRIDGE.PROPOSAL._run_category_driver
+    original_scalar_cr1 = BRIDGE.CR1.close_scalar_category_receipt_chain
 
     def forbidden_category_solver(*_args, **_kwargs):
         raise AssertionError(
             "post-freeze bridge invoked the category-coordinate solver")
 
+    def forbidden_scalar_proposal_cr1(*_args, **_kwargs):
+        raise AssertionError(
+            "post-freeze transport was reinterpreted as a proposal CR-1")
+
     BRIDGE.PROPOSAL._run_category_driver = forbidden_category_solver
+    BRIDGE.CR1.close_scalar_category_receipt_chain = (
+        forbidden_scalar_proposal_cr1)
     try:
         frozen = BRIDGE.freeze_promoted_postfreeze_handoff()
         document = frozen["document"]
         body = document["body"]
         assert document["handoff_id"] == (
             "scalar-a1-postfreeze-handoff-sha256-"
-            "038e0dca28d10e37686b04a3f525dbb8e73d760fab54f009836b8dfc91faef43")
+            "364af0ddd2f90cd445e6ad8328252d1f7207e4d844d2e9dcb148f2a4c415c91d")
         assert body["source_artifact_count"] == 18
-        assert len(frozen["assignments"]) == 38
+        assert len(frozen["assignments"]) == 36
         assert body["category_completeness"] == {
             "f_raw_solution_count": 2,
             "f_equivalence_orbit_count": 2,
@@ -106,6 +122,23 @@ def main():
         assert len(body["fusion_presentations"]) == 2
         assert len(body["braided_presentations"]) == 4
         assert body["selected_intersection"]["pair_ordinal"] == 4
+        fusion_transport = opened_transport = (
+            BRIDGE._transport_batch_from_record(
+                body["fusion_transport_batch"],
+                BRIDGE._assignment_map(frozen["assignments"]), "fusion"))
+        assert set(fusion_transport.presentation_ids) == {
+            row["transport_artifact"]["artifact_id"]
+            for row in body["fusion_presentations"]}
+        assert all(
+            not proposal_id.startswith("solver-proposal-sha256-")
+            for proposal_id in fusion_transport.presentation_ids)
+        transport_body = opened_transport.batch["body"]
+        assert transport_body["producer_invocation_claimed"] is False
+        assert transport_body["producer_normal_return_claimed"] is False
+        assert transport_body[
+            "raw_engine_candidate_accounting_claimed"] is False
+        assert "execution_outcome" not in transport_body
+        assert "raw_engine_candidates_seen" not in transport_body
 
         # Reopen only from the serialized handoff and exact assignments.
         opened = BRIDGE.open_postfreeze_handoff(
@@ -119,6 +152,12 @@ def main():
         _expect_rejected(
             lambda: BRIDGE.open_postfreeze_handoff(frozen["raw"], omitted),
             "omitted source artifact")
+
+        _expect_rejected(
+            lambda: BRIDGE.open_postfreeze_handoff(
+                frozen["raw"],
+                tuple(frozen["assignments"]) + (frozen["assignments"][0],)),
+            "identical duplicate assignment")
 
         omitted_manifest = tuple(
             row for row in frozen["assignments"]
@@ -150,6 +189,15 @@ def main():
             "self-consistent false F orbit metadata")
 
         changed = copy.deepcopy(document)
+        changed["body"]["fusion_presentations"][0]["f_k"] = True
+        changed_raw, changed_assignments = _remint_handoff(
+            changed, frozen["assignments"])
+        _expect_rejected(
+            lambda: BRIDGE.open_postfreeze_handoff(
+                changed_raw, changed_assignments),
+            "boolean substituted for an exact F ordinal")
+
+        changed = copy.deepcopy(document)
         changed["body"]["braided_presentations"][0][
             "terminal_verdict"] = "PROVED"
         changed_raw, changed_assignments = _remint_handoff(
@@ -175,20 +223,32 @@ def main():
         assert verified["all_f_sibling_receipts_proved"] is True
         assert verified["all_joint_fr_sibling_receipts_proved"] is True
         assert verified["category_solver_invoked_by_bridge"] is False
-        assert verified["scalar_closure"].root["root_id"] != (
-            verified["a1_closure"].root["root_id"])
+        assert verified[
+            "category_producer_normal_return_claimed_by_bridge"] is False
+        assert verified["scalar_proposal_cr1_integrated"] is False
+        summary = verified[
+            "scalar_transport_verification_summary"]["document"]["body"]
+        assert summary["producer_invocation_claimed"] is False
+        assert summary["producer_normal_return_claimed"] is False
+        assert summary["raw_engine_candidate_accounting_claimed"] is False
+        assert summary["proposal_cr1_integration_claimed"] is False
+        assert len(summary["fusion_receipts"]) == 2
+        assert len(summary["braiding_receipts"]) == 4
+        assert verified["a1_closure"].root["root_id"]
         assert all(
             verified[field] is False
             for field in BRIDGE._FALSE_AUTHORITY_FIELDS)
     finally:
         BRIDGE.PROPOSAL._run_category_driver = original_driver
+        BRIDGE.CR1.close_scalar_category_receipt_chain = original_scalar_cr1
 
     print(
         "scalar_a1_source_blind_postfreeze_bridge_test: the replayed "
         "two-F/four-joint-FR source-blind tree crosses an exact serialized "
-        "cat-only transport into ordinary proposal/verifier/CR-1, all six "
-        "siblings verify, the unique pair-4 intersection closes, and every "
-        "authority remains false")
+        "cat-only no-producer transport into the closed-object verifier, all "
+        "six siblings verify, the unique pair-4 intersection is retained, "
+        "proposal CR-1 reinterpretation is forbidden, and every authority "
+        "remains false")
 
 
 if __name__ == "__main__":

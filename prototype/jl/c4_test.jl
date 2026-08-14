@@ -710,6 +710,68 @@ tampered_global_replay =
         tampered_global_hybrid, global_hybrid_analysis)
 @assert !tampered_global_replay.replayed
 
+# The finite branch-materialization control is not a mathematical cutoff.
+# With two residual nonunits, cap=2 closes the four exact zero/nonzero
+# branches directly, while cap=1 declines that exponential route.  The latter
+# still closes by an exact identity in the complete transformed ideal.  The
+# same identity route also remains available for 13 residual variables, one
+# beyond the implementation-wide branch cap of 12, and is independently
+# replayed against every transformed generator.
+branch_control_generators(nvars) = [
+    spterm(nvars, [(1, 1)]),
+    spsum(
+        spterm(nvars, [(1, 1)]),
+        spterm(nvars, [], -one(Q))),
+]
+branch_control_toric(nvars) = (
+    applicable = true,
+    inconsistent = false,
+    gens = branch_control_generators(nvars),
+    nvars = nvars,
+    units = Set{Int}())
+
+two_variable_toric = branch_control_toric(2)
+two_variable_low_cap = Solve._toric_branch_analysis(
+    two_variable_toric; max_branch_variables = 1)
+two_variable_full_cap = Solve._toric_branch_analysis(
+    two_variable_toric; max_branch_variables = 2)
+@assert !two_variable_low_cap.certified
+@assert isempty(two_variable_low_cap.branches)
+@assert two_variable_full_cap.certified
+@assert two_variable_full_cap.closed == 4
+low_cap_analysis = (
+    toric = two_variable_toric,
+    branches = two_variable_low_cap)
+low_cap_global = Solve.Witness.toric_global_membership_candidate(
+    low_cap_analysis; degree_bounds = (1, 2), smax = 1)
+@assert low_cap_global.certified
+
+above_cap_toric = branch_control_toric(13)
+above_cap_branches = Solve._toric_branch_analysis(
+    above_cap_toric;
+    max_branch_variables = Solve.TORIC_MAX_BRANCH_VARIABLES)
+@assert !above_cap_branches.certified
+@assert length(above_cap_branches.branch_variables) == 13
+@assert isempty(above_cap_branches.branches)
+above_cap_analysis = (
+    toric = above_cap_toric,
+    branches = above_cap_branches)
+above_cap_global = Solve.Witness.toric_global_membership_candidate(
+    above_cap_analysis; degree_bounds = (1, 2), smax = 1)
+@assert above_cap_global.certified
+above_cap_doc = Dict{String,Any}(
+    "context" => Dict{String,Any}(
+        "branch_closure_policy" =>
+            "global_exact_localized_membership@v1"),
+    "toric_global_membership_witness" =>
+        Solve.Witness._toric_global_membership_document(
+            above_cap_analysis, above_cap_global))
+above_cap_replay = Solve.Witness._replay_toric_global_membership(
+    above_cap_doc, above_cap_analysis)
+@assert above_cap_replay.replayed
+@assert above_cap_replay.checks[
+    "global_localized_ideal_closed"]
+
 # Positive control: the Fibonacci pentagon system has an exact fusion-category
 # realization, so the full-determinant toric checker must retain a branch.
 fib_labels = ["1", "t"]

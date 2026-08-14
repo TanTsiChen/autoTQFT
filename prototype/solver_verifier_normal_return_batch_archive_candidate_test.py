@@ -318,6 +318,47 @@ def main():
         for row in qb["body"]["selected_origin_artifacts"]} == set(b_origins)
     assert qa["body"]["selected_origin_count"] == 2
     assert qb["body"]["selected_origin_count"] == 1
+
+    # One transaction-scoped multi-selection performs one complete physical
+    # load, retains the whole validated batch, and derives both owner sets.
+    # Archive-aware multi-validation performs one further complete load; it
+    # must not regress to one O(batch) load per proposal.
+    physical_loads = {"count": 0}
+    original_physical_load = ARCHIVE.DurableClosureArchiveSession.load
+
+    def counted_physical_load(archive_session, *args, **kwargs):
+        physical_loads["count"] += 1
+        return original_physical_load(archive_session, *args, **kwargs)
+
+    ARCHIVE.DurableClosureArchiveSession.load = counted_physical_load
+    try:
+        qualified_many = reloaded.qualify_many()
+        assert physical_loads["count"] == 1
+        assert tuple(
+            row["body"]["selected_proposal"]["artifact_id"]
+            for row in qualified_many) == tuple(sorted((a_id, b_id)))
+        assert qualified_many == (
+            qa if a_id < b_id else qb,
+            qb if a_id < b_id else qa,
+        )
+        validated_many = (
+            BATCH_ARCHIVE.validate_selection_qualifications_with_archive(
+                tuple(reversed(qualified_many)), reloaded))
+        assert validated_many == qualified_many
+        assert physical_loads["count"] == 2
+    finally:
+        ARCHIVE.DurableClosureArchiveSession.load = original_physical_load
+    assert reloaded.qualify_many([a_id]) == (qa,)
+    reject(
+        lambda: reloaded.qualify_many([a_id, a_id]),
+        "a repeated multi-selection proposal identity")
+    reject(
+        lambda: reloaded.qualify_many(["outside-archive"]),
+        "an out-of-archive multi-selection proposal identity")
+    reject(
+        lambda: BATCH_ARCHIVE.
+            validate_selection_qualifications_with_archive((qa, qa), reloaded),
+        "repeated documents in archive-aware multi-validation")
     reject(
         lambda: BATCH_ARCHIVE.qualify_archived_proposal(
             reloaded, a_id, list(a_origins)),
@@ -477,7 +518,8 @@ def main():
         "solver_verifier_normal_return_batch_archive_candidate_test: exact "
         "request/v1/v2/producer/replay/bridge/proposal/origin inventory is "
         "published objects-first/root-last and freshly reloaded before "
-        "selection; A retains o1+o2 while B/o3 remains archived and later "
+        "selection; transaction-scoped qualify_many loads the complete batch "
+        "once while A retains o1+o2 and B/o3 remains archived and later "
         "selectable; missing B/o3, owner swaps, v1/v2 mismatch, stale "
         "receipt, corruption, caller owner lists, in-memory private-token "
         "forgery, and pre-root selection fail closed; each qualification "

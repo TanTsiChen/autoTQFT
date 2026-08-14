@@ -1,9 +1,10 @@
 # 0043 — Exact authority projection and four-closure release unit
 
 **Status:** accepted human release-unit architecture decision, 2026-08-08;
-authority-free successor implementation authorized; immutable rule release,
-out-of-package trust selection, current-view, writer, product, external-union,
-and genesis authority deferred
+authority-free successor implementation authorized; post-freeze provenance
+wording amended 2026-08-13; immutable rule release, out-of-package trust
+selection, current-view, writer, product, external-union, and genesis authority
+deferred
 
 **Decision handle:** `SCA1-RU-A`
 
@@ -247,18 +248,23 @@ The direct candidate is not yet the D4 full-release driver because its two
 input routes still come from historical fixture constructors. The final
 producer phase must run the existing source-blind complete `R2_001` category
 solve, freeze all two F and four joint F/R orbits before any A1 comparison,
-then bridge the post-freeze selected intersection into ordinary proposal,
-receipt, and CR-1 closure bytes without deleting sibling evidence.
+then retain the fresh causal proposal archives and selected receipts without
+deleting sibling evidence.  An already frozen historical release may cross an
+exact transport/receipt boundary, but it cannot be reminted as a new solver
+normal return or producer origin.
 
 The first additive bridge checkpoint now validates that interface against the
 already promoted source-blind release. It retains the complete promoted tree
-and campaign-manifest bytes, records a `cat`-only transport into the historical
-proposal contract, rebinds every derived orbit/verdict/path/label field to the
-exact result and comparison sources, verifies every sibling, and closes only
-the unique scalar/A1 intersection roots. This does not satisfy D4 by itself:
-the final driver must still fresh-run `solve_category`, type and close the
-handoff plus every sibling receipt as release occurrences, feed the selected
-roots into the direct downstream stages, and close the transitive execution
+and campaign-manifest bytes, records a `cat`-only transport in an explicit
+no-producer batch, rebinds every derived orbit/verdict/path/label field to the
+exact result and comparison sources, and verifies every sibling.  The selected
+scalar receipts remain a no-authority transport summary and are not admitted
+to the producer-specific proposal CR-1; the independent A1 constructor retains
+its ordinary current-byte, non-runtime-bound proposal root. This does not
+satisfy D4 by itself: the final driver
+must still fresh-run `solve_category`, retain its causal proposal archives,
+type and close every sibling receipt as release occurrences, feed the selected
+records into the direct downstream stages, and close the transitive execution
 and source sets. All authority remains false at this checkpoint.
 
 A full normal-return run published the exact terminal

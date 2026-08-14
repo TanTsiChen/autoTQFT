@@ -71,9 +71,16 @@ for t in db_schema_test.py kb_ingest_test.py kb_legacy_writer_boundary_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
          solver_verifier_proposal_adapters_test.py \
+         solver_verifier_proposal_adapters_v2_candidate_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          solver_verifier_normal_return_replay_candidate_test.py \
          solver_verifier_real_batch_v2_bridge_candidate_test.py \
+         solver_verifier_causal_category_attempt_test.py \
+         solver_verifier_causal_full_atlas_test.py \
+         solver_verifier_scalar_fusion_coverage_test.py \
+         solver_verifier_scalar_braiding_coverage_test.py \
+         solver_verifier_scalar_braiding_empty_test.py \
+         solver_verifier_transport_batch_test.py \
          solver_verifier_normal_return_batch_archive_candidate_test.py \
          closed_artifact_closure_test.py \
          closed_artifact_archive_test.py \

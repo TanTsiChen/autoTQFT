@@ -4,12 +4,15 @@ The existing proposal adapters use the process-local ``ResolvedProposalBatch``
 shape after a scalar-F solver, scalar-R solver, or A1 constructor returns.  Its
 constructor is not factory-bound, so this module establishes no causal claim
 that such a producer actually ran.  It authenticates only a byte-consistent,
-producer-shaped normal-return closure.  It does not invoke any producer again:
-one candidate-v2 declaration is derived from the retained exact v1
-request/bundle and producer-return, proposal, and origin bytes, then checked by
-the producer-specific normal-return replayer.
+producer-shaped normal-return closure.  A v1 diagnostic bundle whose declared
+execution outcome is ``UNSUPPORTED`` or ``IMPLEMENTATION_FAILURE`` is not a
+normal solver return and fails closed; a successful process exit cannot change
+that taxonomy.  The bridge does not invoke any producer again: one candidate-v2
+declaration is derived from the retained exact v1 request/bundle and
+producer-return, proposal, and origin bytes, then checked by the
+producer-specific normal-return replayer.
 
-Only the three direct, single-invocation routes are supported.  A collection
+Only the four direct, single-invocation routes are supported.  A collection
 of batches, an unknown route, extra retained artifacts, or a shape that would
 need more than one invocation fails closed.  The result is process-local and
 has no durability, arbitrary-interruption, scientific-verdict, identity,
@@ -23,7 +26,7 @@ import hashlib
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
-import solver_verifier_proposal_adapters as ADAPTER
+import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import symmetry_a1_s1 as A1
 
@@ -41,6 +44,10 @@ class RealBatchV2BridgeRejected(ValueError):
 
 class RealBatchV2BridgeUnsupported(RealBatchV2BridgeRejected):
     """The input would require an unsupported route or invocation topology."""
+
+
+class RealBatchV2BridgeNoNormalReturn(RealBatchV2BridgeRejected):
+    """The retained producer boundary explicitly did not return normally."""
 
 
 def _sha256(raw):
@@ -148,10 +155,16 @@ def _source_snapshot(batch):
 
 
 def _producer_profile(route):
-    if route in {REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE}:
+    if route in {
+            REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE,
+            REPLAY.BRAIDING_ENUMERATION_ROUTE}:
         return (
             REPLAY.CATEGORY_OUTPUT_SCHEMA,
             "category-producer-output-sha256-")
+    if route == REPLAY.FUSION_ATLAS_ROUTE:
+        return (
+            REPLAY.CATEGORY_ATLAS_OUTPUT_SCHEMA,
+            "category-atlas-producer-output-sha256-")
     if route == REPLAY.A1_ROUTE:
         return A1.PRIMARY_SCHEMA, "a1-primary-output-sha256-"
     raise RealBatchV2BridgeUnsupported(
@@ -255,6 +268,64 @@ def _validate_retained_roles(snapshot, return_reference):
                 "origin_id": origin_id,
                 "proposal_artifact": _copy_exact(proposal_reference),
             })
+    for candidate in bundle["body"]["certificate_candidates"]:
+        reference = candidate["artifact"]
+        try:
+            raw = artifacts[reference["artifact_id"]]
+        except KeyError as exc:
+            raise RealBatchV2BridgeRejected(
+                "resolved batch omitted a retained certificate candidate") \
+                from exc
+        _artifact_bytes_match(
+            reference, raw, "retained certificate candidate")
+        _canonical_document(raw, "retained certificate candidate")
+        expected_ids.add(reference["artifact_id"])
+        if (
+                route != REPLAY.FUSION_ATLAS_ROUTE or
+                candidate["certificate_kind"] !=
+                    "solution_family_coverage" or
+                candidate["scientific_authority"] is not False):
+            raise RealBatchV2BridgeUnsupported(
+                "set certificate is outside the supported full-atlas route")
+        certificate = REPLAY.F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+            raw)
+        for witness in certificate["body"]["witness_artifacts"]:
+            witness_reference = witness["artifact"]
+            try:
+                witness_raw = artifacts[witness_reference["artifact_id"]]
+            except KeyError as exc:
+                raise RealBatchV2BridgeRejected(
+                    "resolved atlas batch omitted a retained witness") from exc
+            _artifact_bytes_match(
+                witness_reference, witness_raw, "retained atlas witness")
+            _canonical_document(witness_raw, "retained atlas witness")
+            expected_ids.add(witness_reference["artifact_id"])
+    if route == REPLAY.FUSION_ATLAS_ROUTE:
+        output = _canonical_document(
+            artifacts[return_reference["artifact_id"]],
+            "retained full-atlas producer return")
+        try:
+            witness_manifest = REPLAY.F_COVERAGE._witness_reference_rows(
+                output["coverage_candidate_payload"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RealBatchV2BridgeRejected(
+                "retained full-atlas output has an invalid witness manifest") \
+                from exc
+        for logical_name, _kind, digest in witness_manifest:
+            artifact_id = REPLAY.F_COVERAGE._witness_artifact_id(
+                logical_name, digest)
+            try:
+                witness_raw = artifacts[artifact_id]
+            except KeyError as exc:
+                raise RealBatchV2BridgeRejected(
+                    "retained full-atlas output omitted a witness") from exc
+            reference = CONTRACT.artifact_reference(
+                artifact_id, "exact-polynomial-witness@v1", witness_raw)
+            if reference["sha256"] != digest:
+                raise RealBatchV2BridgeRejected(
+                    "retained full-atlas witness differs from its manifest")
+            _canonical_document(witness_raw, "retained full-atlas witness")
+            expected_ids.add(artifact_id)
     if set(artifacts) != expected_ids:
         raise RealBatchV2BridgeUnsupported(
             "resolved batch contains artifacts outside one direct invocation; "
@@ -266,8 +337,13 @@ def _validate_retained_roles(snapshot, return_reference):
 
 def _raw_candidate_accounting(request):
     route = request["body"]["solver_route_profile"]
-    if route in {REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE}:
+    if route in {
+            REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE,
+            REPLAY.BRAIDING_ENUMERATION_ROUTE}:
         return BUNDLE_V2.raw_candidates_not_exposed()
+    if route == REPLAY.FUSION_ATLAS_ROUTE:
+        raise RealBatchV2BridgeRejected(
+            "full-atlas raw accounting requires its exact certificate manifest")
     if route == REPLAY.A1_ROUTE:
         parameter, ruleset = request["body"]["input_artifacts"]
         return BUNDLE_V2.raw_candidates_not_applicable_constructor(
@@ -444,11 +520,16 @@ def bridge_resolved_proposal_batch(batch):
     if route not in REPLAY.SUPPORTED_ROUTES:
         raise RealBatchV2BridgeUnsupported(
             "resolved proposal batch route has no direct real-batch replay")
-    if (
-            v1_bundle["body"]["certificate_candidates"] or
-            v1_bundle["body"]["resume_frontiers"]):
+    if v1_bundle["body"]["resume_frontiers"] or (
+            route != REPLAY.FUSION_ATLAS_ROUTE and
+            v1_bundle["body"]["certificate_candidates"]):
         raise RealBatchV2BridgeRejected(
             "direct real-batch bridge cannot project set certificates or frontiers")
+    execution_outcome = v1_bundle["body"]["execution_outcome"]
+    if execution_outcome != "COMPLETED":
+        raise RealBatchV2BridgeNoNormalReturn(
+            "v1 producer boundary declared " + execution_outcome +
+            "; process return is not a solver NORMAL_RETURN")
     return_reference, return_raw = _find_return_artifact(
         route, snapshot["artifacts"])
     assignments = _validate_retained_roles(snapshot, return_reference)
@@ -456,11 +537,17 @@ def bridge_resolved_proposal_batch(batch):
         invocation = BUNDLE_V2.build_invocation(
             request, 1, BUNDLE_V2.NORMAL_RETURN,
             assignments, [return_reference])
+        certificates = v1_bundle["body"]["certificate_candidates"]
+        if route == REPLAY.FUSION_ATLAS_ROUTE:
+            raw_accounting = (
+                BUNDLE_V2.raw_candidate_disposition_manifest_bound(
+                    return_reference))
+        else:
+            raw_accounting = _raw_candidate_accounting(request)
         v2_bundle = BUNDLE_V2.build_solver_proposal_bundle(
-            request,
-            v1_bundle["body"]["execution_outcome"],
+            request, execution_outcome,
             v1_bundle["body"]["proposals"],
-            [], [], [invocation], _raw_candidate_accounting(request))
+            certificates, [], [invocation], raw_accounting)
         resolver = dict(snapshot["artifacts"])
         v2_raw = CI.canonical_bytes(v2_bundle)
         v2_reference = REPLAY._bundle_reference(v2_bundle)

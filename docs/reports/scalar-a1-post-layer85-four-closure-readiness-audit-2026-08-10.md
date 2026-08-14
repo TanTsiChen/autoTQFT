@@ -191,13 +191,15 @@ parent.  It therefore cannot replace the frozen source-blind whole-category
 phase, even though every proposal batch it actually emits is losslessly
 retained.
 
-The remaining interface gap at that checkpoint was precise: after the source-blind category phase
-has frozen all proposals and the independent A1 phase has frozen its output,
-a new adapter must convert the selected, post-freeze unique intersection into
-the ordinary proposal-bundle, verifier-receipt, and CR-1 closure interface
-while retaining the complete sibling proposal/disposition evidence.  It must
-not rerun or answer-key-guide the category solver, and it must hand exact bytes
-across the phase boundary rather than process-local Python objects.
+The remaining interface gap at that checkpoint was initially phrased as a
+conversion of the selected post-freeze intersection into an ordinary proposal
+bundle and CR-1.  The later provenance audit corrected that wording.  Once only
+frozen campaign bytes are available, the adapter may transport and verify them
+but cannot truthfully assert a new solver invocation, normal return, raw-engine
+candidate count, or producer origin.  A future fresh causal run may retain its
+genuine proposal archives directly.  Both paths must retain complete sibling
+evidence and hand exact bytes—not process-local Python objects—across the phase
+boundary.
 
 That interface now has an additive no-authority candidate.  The
 `scalar_a1_source_blind_postfreeze_bridge.py` checkpoint first freshly
@@ -209,7 +211,10 @@ proposal.  Because the historical proposal interface requires a route-local
 only `cat` changes.  Schema, index convention, reference ring, labels, unit,
 N, F, R, unresolved-coordinate list, and multiplicity flag remain exact under
 the projection, while both source and transported bytes remain content
-addressed.
+addressed.  The transported category rows are not re-described as solver
+outputs: their batch and lineage explicitly deny producer invocation, normal
+return, and raw-engine-candidate accounting, and their artifact addresses are
+disjoint from solver-proposal addresses.
 
 Reopening no longer accepts derived metadata merely because a reminted handoff
 is self-consistent.  It rechecks the promoted manifest's fixed scientific scope,
@@ -219,19 +224,24 @@ terminal verdict, source and transport route label, comparison result, and the
 unique pair-4 intersection.  Missing source bytes and self-consistent mutations
 of the completeness flag, F orbit, R verdict, or R route label fail closed.
 The ordinary verifier then proves both F and all four joint F/R siblings plus
-the A1 proposal; only the selected scalar and A1 presentations are closed as
-distinct CR-1 roots.
+the A1 proposal.  The selected scalar receipts enter a no-authority
+transport-verification summary, not the producer-specific proposal CR-1.  The
+A1 proposal independently closes through its ordinary current-byte,
+non-runtime-bound constructor CR-1.  A
+typed scalar transport-to-release/CR-1 successor remains an explicit open
+interface rather than manufacturing producer provenance.
 
-The exact handoff is
-`scalar-a1-postfreeze-handoff-sha256-038e0dca28d10e37686b04a3f525dbb8e73d760fab54f009836b8dfc91faef43`;
-it accounts for 18 source artifacts and 38 total pre-verification assignments.
-The hardened end-to-end control completed in 473.25 seconds with a
-1,461,174,272-byte maximum resident set, zero swap, and zero block I/O.  This
-closes the exact post-freeze transport checkpoint, not producer closure.  It
-replays an already promoted source-blind release; it does not invoke a fresh
+The reminted exact handoff is
+`scalar-a1-postfreeze-handoff-sha256-364af0ddd2f90cd445e6ad8328252d1f7207e4d844d2e9dcb148f2a4c415c91d`;
+it accounts for 18 source artifacts and 36 total pre-verification assignments.
+The reminted end-to-end control completed in 269.95 seconds with a
+1,385,562,112-byte maximum resident set and zero swap or block I/O.  These are
+diagnostics, not proposition bounds.  This closes the exact post-freeze
+transport checkpoint, not producer closure.
+It replays an already promoted source-blind release; it does not invoke a fresh
 N-only category solve, grant any authority, establish a transitive source tree
-for the solver/runtime/L0 inputs, or yet bind the handoff and all sibling
-receipts into the final release profile and occurrence graph.
+for the solver/runtime/L0 inputs, or yet bind the transport handoff and all
+sibling receipts into the final release profile and occurrence graph.
 
 A separate fixture-input-backed execution of
 `scalar_a1_release_direct_validation_vertical_candidate.py` subsequently

@@ -6,10 +6,53 @@ Status: read-only chain audit complete; the narrow proposal-only archive and
 selection-qualification candidate is implemented and independently accepted
 at explicit no-authority scope.  It is not integrated into the CR-1 successor
 or production transaction.  The later amended ADR-0039 D5 decision selects
-normal-return archive atomicity but does not promote this candidate.  This
-report grants no producer-causality, validity, coverage, identity, equivalence,
-admission, release, current-view, writer, product, external-union, or genesis
-authority.
+normal-return archive atomicity but does not promote this candidate.  A
+2026-08-13 additive checkpoint now composes the archive with a local causal
+scalar F/R attempt and separate C8/quotient/accounting endpoints, as recorded
+below.  This report grants no trusted producer-causality, identity, admission,
+release, current-view, writer, product, external-union, or genesis authority;
+validity, coverage, and equivalence receipts remain limited to their exact
+tested candidate propositions.
+
+## 2026-08-13 successor checkpoint
+
+The original audit correctly found that the then-current CR-1 path did not
+mechanically require a durable full-batch root before selection.  The additive
+candidate path now closes that local ordering without rewriting the historical
+CR-1 release candidate:
+
+```text
+durable prelaunch intent -> one producer normal return
+    -> complete objects-first/root-last batch -> fresh reload
+    -> selected closed-object verification
+    -> separately requested C8 and exact quotient replay
+    -> terminal per-parent family accounting
+```
+
+The full-ideal F producer retains every atlas leaf witness and every complete F
+presentation before verification.  Every proved F parent then receives exactly
+one separately predeclared R-family attempt.  A completed-empty R batch is
+retained as execution history but becomes an empty-locus result only after a
+separately archived candidate is independently replayed by the C8 checker.
+Positive families analogously require exact count replay.  F and joint F/R
+partition proposals are archived without authority and accepted only after the
+quotient executor recomputes the complete Gauge and `Aut(N)` action.
+
+The source-blind `Vec(Z_2)` control closes two F presentations, four total F/R
+presentations, both quotients, and exact positive/empty parent accounting.  It
+then reads the hash-pinned frozen `R2_001` release and obtains the same complete
+coordinate sets.  The source-blind noncommutative `Vec(S_3)` control closes a
+real zero-member R family.  Corruption, missing or duplicated members, changed
+origins, early verification, invalid family projection, and malformed terminal
+accounting fail closed.
+
+This is candidate data-plane evidence, not an authority upgrade.  The intent
+binds selected component bytes but does not close their transitive source,
+native runtime, environment, or host/storage trust assumptions.  It neither
+integrates the released scalar/A1 CR-1 successor nor supplies current-view,
+writer, product, external-union, or genesis authority.  Exact transport of an
+already frozen campaign presentation is a separate lineage and cannot claim
+that a solver ran.
 
 ## Exact question
 
@@ -19,7 +62,7 @@ or verifier selects one proposal?  If the logical answer is yes, is that full
 batch already durably published and mechanically required to precede
 selection?
 
-The two answers are different:
+At the date of the original read-only audit, the two answers were different:
 
 - the current proposal and CR-1 logic retains the complete normal-return batch;
   no selection-first logical data loss was found; but
@@ -227,8 +270,12 @@ release gate must authenticate the committed prefix across every
 acknowledgement/restart fault point.  The successful-normal-return archive is
 still required; it does not supply that stronger prefix evidence.
 
-Thus this archive-first normal-return candidate implements part of the selected
-common data plane, but production activation still requires causal execution,
-attempt/topology binding, CR-1 consumer integration, fixed all-route controls,
-and an authority-bearing immutable successor.  It does not implement a route-
-specific acknowledged prefix or any C8 checkpoint.
+Thus this narrow archive-first normal-return object implements part of the
+selected common data plane.  The additive successor now supplies a locally
+observed attempt/topology binding, fixed all-route controls, and separately
+composed C8 checkpoints.  Production activation still requires trusted
+source-bound causal execution, complete implementation/runtime/environment and
+failure-model closure, CR-1 consumer integration, and an authority-bearing
+immutable successor.  The narrow archive object itself does not implement a
+route-specific acknowledged prefix and never turns a normal-return root into a
+C8 result.

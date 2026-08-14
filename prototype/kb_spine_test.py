@@ -22,11 +22,13 @@ def _write_jsonl(path, rows):
             fh.write(json.dumps(row, sort_keys=True) + "\n")
 
 
-def _refuses(function, label):
+def _refuses(function, label, contains=None):
     try:
         function()
     except SystemExit as exc:
         assert "INGEST REFUSED" in str(exc), (label, exc)
+        if contains is not None:
+            assert contains in str(exc), (label, exc)
         return
     raise AssertionError("unsafe compatibility mutation was accepted: " + label)
 
@@ -189,7 +191,7 @@ def main():
 
         nocat = dict(base)
         nocat.update({
-            "spine_id": "SP-0000000000000001",
+            "spine_id": base["spine_id"],
             "level": "NOCAT",
             "representative": "NOCAT:R-test",
             "members": ["NOCAT:R-test"],
@@ -200,7 +202,8 @@ def main():
         _refuses(
             lambda: kb_spine._ingest_spines_compatibility_debug(
                 nocat_input, fixture_kb=kb),
-            "historical compact NOCAT spine")
+            "historical compact NOCAT spine",
+            "content-bound independent replay and remint")
         assert not os.path.exists(events)
         assert not os.path.exists(spines) or not os.listdir(spines)
 
@@ -229,13 +232,14 @@ def main():
                 encoding="utf-8") as handle:
             json.dump(negative_entry, handle, indent=1, sort_keys=True)
         _admit_fixture_entry(root, kb, negative_entry)
-        negative_row = _f_row(negative_entry, "SP-0000000000000002")
+        negative_row = _f_row(negative_entry, base["spine_id"])
         negative_input = os.path.join(root, "negative-disguise.jsonl")
         _write_jsonl(negative_input, [negative_row])
         _refuses(
             lambda: kb_spine._ingest_spines_compatibility_debug(
                 negative_input, fixture_kb=kb),
-            "negative classification disguised as an F member")
+            "negative classification disguised as an F member",
+            "no registered positive category routing")
 
         nonterminal_entry = copy.deepcopy(parent_a)
         nonterminal_entry["id"] = "SOLVED:R1_nonterminal/1"
@@ -249,16 +253,17 @@ def main():
             json.dump(nonterminal_entry, handle, indent=1, sort_keys=True)
         _admit_fixture_entry(root, kb, nonterminal_entry)
         nonterminal_row = _f_row(
-            nonterminal_entry, "SP-0000000000000003")
+            nonterminal_entry, base["spine_id"])
         nonterminal_input = os.path.join(root, "nonterminal.jsonl")
         _write_jsonl(nonterminal_input, [nonterminal_row])
         _refuses(
             lambda: kb_spine._ingest_spines_compatibility_debug(
                 nonterminal_input, fixture_kb=kb),
-            "nonterminal classification disguised as an F member")
+            "nonterminal classification disguised as an F member",
+            "no registered positive category routing")
 
         unresolved = copy.deepcopy(base)
-        unresolved["spine_id"] = "SP-0000000000000004"
+        unresolved["spine_id"] = base["spine_id"]
         unresolved["representative"] = "SOLVED:missing/1"
         unresolved["members"] = ["SOLVED:missing/1"]
         unresolved_input = os.path.join(root, "unresolved-member.jsonl")
@@ -266,7 +271,8 @@ def main():
         _refuses(
             lambda: kb_spine._ingest_spines_compatibility_debug(
                 unresolved_input, fixture_kb=kb),
-            "unresolved spine member")
+            "unresolved spine member",
+            "does not resolve in the exact object set")
         assert not os.path.exists(events)
 
         # Detect all duplicate addresses before creating the first target
@@ -396,8 +402,9 @@ def main():
             os.path.join(spines, other["spine_id"] + ".json"))
 
     print(
-        "kb_spine_test: real-KB writes and traversal fail closed; explicit "
-        "VALID temporary fixture mechanics PASS")
+        "kb_spine_test: real-KB writes and traversal fail closed; short-ID "
+        "collisions fail closed before writes; explicit VALID temporary "
+        "fixture mechanics PASS")
 
 
 if __name__ == "__main__":

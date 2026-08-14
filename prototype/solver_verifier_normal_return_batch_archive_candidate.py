@@ -5,10 +5,11 @@ reopens the complete v1/v2/replay projection, binds every bridge artifact in
 one closure root, delegates objects-first/root-last persistence to
 ``closed_artifact_archive``.  The public session returns a process-local
 handle after a fresh physical reload, but neither the handle nor its private
-constructor token is evidence.  Every proposal-selection call reopens the
-public archive path and manifest physically before deriving the complete
-owner set from archived v2 bytes; callers cannot supply, trim, or rewrite
-origins.
+constructor token is evidence.  A single-selection call reopens the public
+archive path and manifest physically.  The transaction-scoped multi-selection
+call performs that same complete physical load exactly once, retains the whole
+validated batch in memory, and derives every requested complete owner set from
+that one immutable snapshot; callers cannot supply, trim, or rewrite origins.
 
 This candidate does not authenticate that a producer was causally invoked,
 does not cover interruption before the bridge reached this boundary, and does
@@ -29,9 +30,10 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
-import solver_verifier_proposal_adapters as ADAPTER
+import solver_verifier_proposal_adapters_v2_candidate as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import solver_verifier_real_batch_v2_bridge_candidate as BRIDGE
+import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import symmetry_a1_s1 as A1
 
 
@@ -77,6 +79,9 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     BRIDGE.SCHEMA,
     ADAPTER.ORIGIN_SCHEMA,
     ADAPTER.CATEGORY_OUTPUT_SCHEMA,
+    ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
+    F_COVERAGE.CANDIDATE_SCHEMA,
+    "exact-polynomial-witness@v1",
     A1.PRIMARY_SCHEMA,
     "complete-exact-n-presentation@v1",
     ADAPTER.FUSION_PRESENTATION_PROFILE,
@@ -415,6 +420,14 @@ def _bridge_reference_inventory(
         put(proposal["proposal_artifact"], "proposal")
     for row in replay_receipt["body"]["reconstructed_presentations"]:
         put(row["origin_artifact"], "proposal origin")
+    route_replay = replay_receipt["body"]["route_replay"]
+    if route_replay["kind"] == (
+            "DIRECT_SCALAR_FUSION_ATLAS_NORMAL_RETURN"):
+        candidate = route_replay["coverage_candidate_artifact"]
+        if candidate is not None:
+            put(candidate, "full-atlas coverage candidate")
+        for row in route_replay["witness_artifacts"]:
+            put(row["artifact"], "full-atlas witness")
     return references
 
 
@@ -736,6 +749,9 @@ class FreshLoadedNormalReturnBatch:
     def qualify(self, proposal_id):
         return qualify_archived_proposal(self, proposal_id)
 
+    def qualify_many(self, proposal_ids=None):
+        return qualify_archived_proposals(self, proposal_ids)
+
 
 _CAPABILITY_TOKEN = object()
 
@@ -772,9 +788,8 @@ def _capability_state(capability):
     return state
 
 
-def qualify_archived_proposal(capability, proposal_id):
-    """Select one archived proposal; derive all owners from archived v2."""
-    state = _capability_state(capability)
+def _qualification_from_state(state, proposal_id):
+    """Derive one owner-complete selection from one fully validated snapshot."""
     if not isinstance(proposal_id, str) or not proposal_id:
         raise NormalReturnBatchArchiveRejected(
             "archived proposal selection requires one proposal identity")
@@ -865,6 +880,45 @@ def qualify_archived_proposal(capability, proposal_id):
     return document
 
 
+def qualify_archived_proposal(capability, proposal_id):
+    """Select one archived proposal after one complete physical archive load."""
+    return _qualification_from_state(
+        _capability_state(capability), proposal_id)
+
+
+def qualify_archived_proposals(capability, proposal_ids=None):
+    """Select many proposals from one complete fresh-loaded batch snapshot.
+
+    ``None`` means the complete proposal set.  An explicit subset carries no
+    coverage or completeness authority; it only avoids reloading the identical
+    immutable archive once per selected proposal.
+    """
+    state = _capability_state(capability)
+    all_ids = tuple(sorted(
+        row["proposal_artifact"]["artifact_id"]
+        for row in state["v2_bundle"]["body"]["proposals"]))
+    if proposal_ids is None:
+        selected_ids = all_ids
+    else:
+        if not isinstance(proposal_ids, (tuple, list)):
+            raise NormalReturnBatchArchiveRejected(
+                "multi-selection proposal identities are not an exact list")
+        selected_ids = tuple(proposal_ids)
+        if (
+                any(not isinstance(value, str) or not value
+                    for value in selected_ids) or
+                len(selected_ids) != len(set(selected_ids))):
+            raise NormalReturnBatchArchiveRejected(
+                "multi-selection proposal identities are invalid or repeated")
+        selected_ids = tuple(sorted(selected_ids))
+    if not set(selected_ids).issubset(all_ids):
+        raise NormalReturnBatchArchiveRejected(
+            "multi-selection contains a proposal outside the archived batch")
+    return tuple(
+        _qualification_from_state(state, proposal_id)
+        for proposal_id in selected_ids)
+
+
 def validate_selection_qualification_with_archive(document, capability):
     """Recompute one qualification from the fresh-loaded archived v2 bytes."""
     validate_selection_qualification(document)
@@ -881,6 +935,38 @@ def validate_selection_qualification_with_archive(document, capability):
         raise NormalReturnBatchArchiveRejected(
             "selection qualification differs from archived v2 owner derivation")
     return document
+
+
+def validate_selection_qualifications_with_archive(documents, capability):
+    """Recompute many qualifications after one complete physical reload."""
+    if not isinstance(documents, (tuple, list)):
+        raise NormalReturnBatchArchiveRejected(
+            "archive-aware multi-validation requires an exact document list")
+    exact_documents = tuple(documents)
+    proposal_ids = []
+    for document in exact_documents:
+        validate_selection_qualification(document)
+        try:
+            proposal_ids.append(
+                document["body"]["selected_proposal"]["artifact_id"])
+        except (KeyError, TypeError) as exc:
+            raise NormalReturnBatchArchiveRejected(
+                "multi-validation document lacks its selected proposal") from exc
+    if len(proposal_ids) != len(set(proposal_ids)):
+        raise NormalReturnBatchArchiveRejected(
+            "archive-aware multi-validation repeats one proposal")
+    state = _capability_state(capability)
+    expected = tuple(
+        _qualification_from_state(state, proposal_id)
+        for proposal_id in sorted(proposal_ids))
+    ordered_documents = tuple(sorted(
+        exact_documents,
+        key=lambda document: document["body"]["selected_proposal"][
+            "artifact_id"]))
+    if ordered_documents != expected:
+        raise NormalReturnBatchArchiveRejected(
+            "multi-selection qualifications differ from archived v2 owners")
+    return ordered_documents
 
 
 class NormalReturnBatchArchiveSession:

@@ -1,10 +1,10 @@
-"""Exact producer-specific replay of three direct v2 normal-return routes.
+"""Exact producer-specific replay of four direct v2 normal-return routes.
 
 This additive candidate authenticates one already completed adapter boundary:
 the exact returned artifact is parsed, its proposal and content-derived origin
 projection is rebuilt, and every rebuilt byte string is reopened through the
-supplied artifact resolver.  It supports only the direct scalar-F, direct
-scalar-R, and single-parameter A1 constructor adapters.
+supplied artifact resolver.  It supports only direct scalar-F, full-ideal
+scalar-F atlas, direct scalar-R, and single-parameter A1 constructor adapters.
 
 The current proposal-bundle v2 invocation row cannot express the nested
 pentagon/selected-F-parent/hexagon relation of first-positive execution.
@@ -27,6 +27,7 @@ import canonical_identity as CI
 import db_schema
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
+import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import symmetry_a1_s1 as A1
 
 
@@ -44,14 +45,25 @@ CATEGORY_OUTPUT_SCHEMA = (
 CATEGORY_OUTPUT_AUTHORITY = (
     "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_"
     "no_writer")
+CATEGORY_ATLAS_OUTPUT_SCHEMA = (
+    "scientific-scalar-fusion-atlas-proposal-output@v1-candidate")
+CATEGORY_ATLAS_OUTPUT_AUTHORITY = (
+    "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_"
+    "no_writer")
 ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
 ORIGIN_AUTHORITY = (
     "untrusted_proposal_origin_no_verdict_no_identity_no_writer")
 
 FUSION_ROUTE = "scalar-pentagon-normal-return-batch@v1"
+FUSION_ATLAS_ROUTE = (
+    "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1")
 BRAIDING_ROUTE = "scalar-hexagon-normal-return-batch@v1"
+BRAIDING_ENUMERATION_ROUTE = (
+    "scalar-hexagon-enumeration-normal-return-batch@v1")
 A1_ROUTE = "a1-wzw-q6j-fr-constructor@v1"
-SUPPORTED_ROUTES = {FUSION_ROUTE, BRAIDING_ROUTE, A1_ROUTE}
+SUPPORTED_ROUTES = {
+    FUSION_ROUTE, FUSION_ATLAS_ROUTE, BRAIDING_ROUTE,
+    BRAIDING_ENUMERATION_ROUTE, A1_ROUTE}
 
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
@@ -154,6 +166,28 @@ class _ExactResolver:
         _artifact_bytes_match(reference, raw, label)
         return raw
 
+    def get_by_content_address(self, artifact_id, label):
+        """Resolve bytes whose full reference must be rebuilt from a manifest."""
+        if not isinstance(artifact_id, str) or not artifact_id:
+            raise NormalReturnReplayRejected(
+                label + " content address is malformed")
+        if artifact_id not in self._cache:
+            try:
+                raw = (
+                    self._resolver(artifact_id)
+                    if callable(self._resolver) else
+                    self._resolver[artifact_id])
+            except MemoryError:
+                raise
+            except Exception as exc:
+                raise NormalReturnReplayRejected(
+                    label + " is absent from the exact artifact resolver") from exc
+            if not isinstance(raw, bytes):
+                raise NormalReturnReplayRejected(
+                    label + " resolver value is not immutable bytes")
+            self._cache[artifact_id] = raw
+        return self._cache[artifact_id]
+
 
 def _canonical_json_bytes(raw, label):
     try:
@@ -226,9 +260,13 @@ def _origin_document(
 
 def _validate_request_shape(request, route):
     body = request["body"]
+    expected_equivalence = {
+        FUSION_ATLAS_ROUTE: "fusion-equivalence@v1",
+        BRAIDING_ENUMERATION_ROUTE: "joint-fr-equivalence@v1",
+    }.get(route, "no-equivalence-claim@v1")
     common = (
         body["solver_route_profile"] == route and
-        body["equivalence_profile"] == "no-equivalence-claim@v1")
+        body["equivalence_profile"] == expected_equivalence)
     if not common:
         raise NormalReturnReplayRejected(
             "direct normal-return request changed its route or equivalence scope")
@@ -240,9 +278,20 @@ def _validate_request_shape(request, route):
             body["presentation_profile"] == FUSION_PRESENTATION_PROFILE and
             len(inputs) == 1 and
             body["exact_coordinate_domain"] == inputs[0])
-    elif route == BRAIDING_ROUTE:
+    elif route == FUSION_ATLAS_ROUTE:
         valid = (
-            body["query_kind"] == "complete_partial_presentation" and
+            body["query_kind"] ==
+                "enumerate_declared_finite_solution_domain" and
+            body["target_profile"] == "fusion-category-validity@v1" and
+            body["presentation_profile"] == FUSION_PRESENTATION_PROFILE and
+            len(inputs) == 1 and
+            body["exact_coordinate_domain"] == inputs[0])
+    elif route in {BRAIDING_ROUTE, BRAIDING_ENUMERATION_ROUTE}:
+        valid = (
+            body["query_kind"] == (
+                "enumerate_declared_finite_solution_domain"
+                if route == BRAIDING_ENUMERATION_ROUTE else
+                "complete_partial_presentation") and
             body["target_profile"] ==
                 "braided-fusion-category-validity@v1" and
             body["presentation_profile"] == BRAIDED_PRESENTATION_PROFILE and
@@ -515,6 +564,9 @@ def _reject_role_collisions(request_reference, bundle_reference, invocation,
             row["origin_artifact"]
             for row in reconstruction["reconstructed_presentations"]]),
     ]
+    route_replay = reconstruction.get("route_replay_artifacts", ())
+    if route_replay:
+        groups.append(("route_evidence", list(route_replay)))
     owners = {}
     for role, references in groups:
         for reference in references:
@@ -554,9 +606,18 @@ def _common_context(request, bundle, artifact_resolver):
     if len(invocation["return_batch_artifacts"]) != 1:
         raise NormalReturnReplayRejected(
             "direct producer replay requires exactly one unsplit return artifact")
-    if (
-            bundle["body"]["certificate_candidates"] or
-            bundle["body"]["resume_frontiers"]):
+    certificates = bundle["body"]["certificate_candidates"]
+    frontiers = bundle["body"]["resume_frontiers"]
+    if route == FUSION_ATLAS_ROUTE:
+        if frontiers or len(certificates) > 1 or (
+                certificates and (
+                    certificates[0]["certificate_kind"] !=
+                        "solution_family_coverage" or
+                    certificates[0]["scientific_authority"] is not False)):
+            raise NormalReturnReplayRejected(
+                "full-atlas return has an invalid coverage-candidate/frontier "
+                "shape")
+    elif certificates or frontiers:
         raise NormalReturnReplayRejected(
             "direct proposal adapter replay cannot consume set certificates or frontiers")
     resolver = _ExactResolver(artifact_resolver)
@@ -613,7 +674,21 @@ def _scalar_reconstruction(request, bundle, context, mode):
     reconstruction = _reconstruct_rows(
         rows, request, return_reference, "category_coordinates",
         request["body"]["presentation_profile"])
-    route_replay = {
+    if context["route"] == BRAIDING_ENUMERATION_ROUTE:
+        route_replay = {
+            "kind": "DIRECT_SCALAR_BRAIDING_ENUMERATION_NORMAL_RETURN",
+            "producer_mode": "braiding",
+            "declared_family_quantifier": (
+                "complete_return_batch_for_declared_finite_r_domain_"
+                "pending_independent_c8"),
+            "legacy_output_count_interpretation": (
+                "normal_return_complete_presentation_rows_only_no_raw_cas_claim"),
+            "raw_cas_candidates_exposed": False,
+            "coverage_replayed": False,
+            "c8_set_claim_authority": False,
+        }
+    else:
+        route_replay = {
         "kind": (
             "DIRECT_SCALAR_FUSION_NORMAL_RETURN"
             if mode == "fusion" else
@@ -622,6 +697,186 @@ def _scalar_reconstruction(request, bundle, context, mode):
         "legacy_output_count_interpretation": (
             "normal_return_complete_presentation_rows_only_no_raw_cas_claim"),
         "raw_cas_candidates_exposed": False,
+        }
+    return reconstruction, route_replay
+
+
+def _atlas_reconstruction(request, bundle, context):
+    accounting = bundle["body"]["proposal_accounting"]
+    raw_accounting = accounting["raw_candidate_accounting"]
+    certificate_rows = bundle["body"]["certificate_candidates"]
+    return_reference = context["return_reference"]
+    return_raw = context["resolver"].get(
+        return_reference, "full-atlas producer return artifact")
+    if (
+            return_reference["artifact_schema"] !=
+                CATEGORY_ATLAS_OUTPUT_SCHEMA or
+            return_reference["media_type"] != "application/json" or
+            return_reference["artifact_id"] !=
+                "category-atlas-producer-output-sha256-" +
+                _sha256(return_raw)):
+        raise NormalReturnReplayRejected(
+            "full-atlas return artifact is not its direct producer identity")
+    if (
+            raw_accounting["state"] !=
+                BUNDLE_V2.RAW_DISPOSITION_MANIFEST_BOUND or
+            raw_accounting["disposition_manifest"] != return_reference or
+            raw_accounting["manifest_validation_authority"] is not False):
+        raise NormalReturnReplayRejected(
+            "full-atlas raw accounting does not bind the complete producer return")
+    output = _canonical_json_bytes(
+        return_raw, "full-atlas producer return artifact")
+    coordinate_reference = request["body"]["exact_coordinate_domain"]
+    coordinate_raw = context["resolver"].get(
+        coordinate_reference, "full-atlas exact coordinate parent")
+    input_document = _exact_spec(
+        coordinate_raw, "full-atlas exact coordinate parent")
+    if (
+            input_document["indexing"] != "scalar@v1" or
+            input_document["F"] or input_document["R"]):
+        raise NormalReturnReplayRejected(
+            "full-atlas replay requires an exact N-only parent")
+    required = {
+        "schema", "authority", "mode", "execution_outcome", "detail",
+        "raw_engine_candidates_seen", "complete_presentations",
+        "coverage_candidate_payload", "scientific_verdict",
+        "solution_family_exhaustion_authority", "empty_locus_authority",
+        "exact_equivalence_authority", "category_identity_authority",
+        "admission_authority", "writer_authority", "product_authority",
+    }
+    if (
+            set(output) != required or
+            output.get("schema") != CATEGORY_ATLAS_OUTPUT_SCHEMA or
+            output.get("authority") != CATEGORY_ATLAS_OUTPUT_AUTHORITY or
+            output.get("mode") != "fusion_atlas" or
+            output.get("execution_outcome") != "COMPLETED" or
+            bundle["body"]["execution_outcome"] != "COMPLETED" or
+            not isinstance(output.get("detail"), str) or not output["detail"] or
+            isinstance(output.get("raw_engine_candidates_seen"), bool) or
+            not isinstance(output.get("raw_engine_candidates_seen"), int) or
+            output["raw_engine_candidates_seen"] < 0 or
+            not isinstance(output.get("complete_presentations"), list) or
+            output.get("scientific_verdict") != "NONE" or
+            any(output[field] is not False for field in (
+                "solution_family_exhaustion_authority",
+                "empty_locus_authority", "exact_equivalence_authority",
+                "category_identity_authority", "admission_authority",
+                "writer_authority", "product_authority"))):
+        raise NormalReturnReplayRejected(
+            "full-atlas producer normal-return contract changed")
+    rows = output["complete_presentations"]
+    if len(rows) != output["raw_engine_candidates_seen"]:
+        raise NormalReturnReplayRejected(
+            "full-atlas returned-row accounting changed")
+    raw_origins = []
+    for row in rows:
+        if (
+                not isinstance(row, dict) or
+                set(row) != {"origin_id", "spec"} or
+                not isinstance(row["origin_id"], str) or
+                not row["origin_id"]):
+            raise NormalReturnReplayRejected(
+                "full-atlas returned a malformed presentation row")
+        spec_raw = CI.canonical_bytes(row["spec"])
+        spec = _exact_spec(spec_raw, "full-atlas returned presentation")
+        if (
+                spec["indexing"] != "scalar@v1" or
+                spec["ring"] != input_document["ring"] or
+                spec["cat"] != input_document["cat"] or
+                spec["labels"] != input_document["labels"] or
+                spec["unit"] != input_document["unit"] or
+                spec["N"] != input_document["N"] or spec["R"] or
+                spec["unrecognised"] != [] or
+                spec["multiplicity_free"] is not True):
+            raise NormalReturnReplayRejected(
+                "full-atlas proposal changed its exact N parent")
+        raw_origins.append(row["origin_id"])
+    if len(raw_origins) != len(set(raw_origins)):
+        raise NormalReturnReplayRejected(
+            "full-atlas producer repeated a materialization origin")
+    reconstruction = _reconstruct_rows(
+        rows, request, return_reference, "category_coordinates",
+        FUSION_PRESENTATION_PROFILE)
+
+    proposal_references_in_solver_order = [
+        row["proposal_artifact"]
+        for row in reconstruction["reconstructed_presentations"]]
+    if proposal_references_in_solver_order:
+        if len(certificate_rows) != 1:
+            raise NormalReturnReplayRejected(
+                "nonempty full-atlas return lacks one coverage candidate")
+        certificate_reference = certificate_rows[0]["artifact"]
+        certificate_raw = context["resolver"].get(
+            certificate_reference, "full-atlas coverage candidate")
+        try:
+            certificate = (
+                F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+                    certificate_raw))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise NormalReturnReplayRejected(
+                "full-atlas coverage candidate failed exact validation") from exc
+        expected_witness_rows = certificate["body"]["witness_artifacts"]
+        witness_bytes = {}
+        for row in expected_witness_rows:
+            witness_bytes[row["logical_name"]] = context["resolver"].get(
+                row["artifact"], "full-atlas witness " + row["logical_name"])
+        try:
+            expected_certificate = (
+                F_COVERAGE.build_scalar_fusion_coverage_candidate(
+                    request, proposal_references_in_solver_order,
+                    output["coverage_candidate_payload"], witness_bytes))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise NormalReturnReplayRejected(
+                "full-atlas candidate cannot be reconstructed from returned "
+                "bytes") from exc
+        if expected_certificate != certificate:
+            raise NormalReturnReplayRejected(
+                "full-atlas candidate differs from its return/witnesses")
+    else:
+        if certificate_rows:
+            raise NormalReturnReplayRejected(
+                "empty full-atlas return acquired a positive-family candidate")
+        certificate_reference = None
+        # An empty positive family still has exact elimination witnesses.  It
+        # is not yet an empty-locus verdict, but dropping these bytes would
+        # make the producer's normal return irreplayable and could conceal a
+        # later mismatch in the dedicated empty-domain proof.
+        expected_witness_rows = []
+        try:
+            manifest_rows = F_COVERAGE._witness_reference_rows(
+                output["coverage_candidate_payload"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise NormalReturnReplayRejected(
+                "empty full-atlas return has an invalid witness manifest") \
+                from exc
+        for logical_name, witness_kind, digest in sorted(manifest_rows):
+            artifact_id = F_COVERAGE._witness_artifact_id(
+                logical_name, digest)
+            witness_raw = context["resolver"].get_by_content_address(
+                artifact_id, "empty full-atlas witness " + logical_name)
+            reference = CONTRACT.artifact_reference(
+                artifact_id, "exact-polynomial-witness@v1", witness_raw)
+            if reference["sha256"] != digest:
+                raise NormalReturnReplayRejected(
+                    "empty full-atlas witness differs from its manifest")
+            _canonical_json_bytes(
+                witness_raw, "empty full-atlas witness " + logical_name)
+            expected_witness_rows.append({
+                "logical_name": logical_name,
+                "witness_kind": witness_kind,
+                "artifact": reference,
+            })
+    route_replay = {
+        "kind": "DIRECT_SCALAR_FUSION_ATLAS_NORMAL_RETURN",
+        "producer_mode": "fusion_atlas",
+        "coverage_candidate_artifact": (
+            None if certificate_reference is None else
+            _copy_exact(certificate_reference)),
+        "witness_artifacts": _copy_exact(expected_witness_rows),
+        "all_materialized_presentations_and_witnesses_reopened": True,
+        "coverage_candidate_validated_structurally": True,
+        "coverage_replayed": False,
+        "c8_set_claim_authority": False,
     }
     return reconstruction, route_replay
 
@@ -866,7 +1121,10 @@ def validate_normal_return_replay_receipt(receipt, request, bundle):
     route_kind = body["route_replay"]["kind"]
     expected_kind = {
         FUSION_ROUTE: "DIRECT_SCALAR_FUSION_NORMAL_RETURN",
+        FUSION_ATLAS_ROUTE: "DIRECT_SCALAR_FUSION_ATLAS_NORMAL_RETURN",
         BRAIDING_ROUTE: "DIRECT_SCALAR_BRAIDING_NORMAL_RETURN",
+        BRAIDING_ENUMERATION_ROUTE:
+            "DIRECT_SCALAR_BRAIDING_ENUMERATION_NORMAL_RETURN",
         A1_ROUTE: "A1_SINGLE_PARAMETERIZED_CONSTRUCTOR_NORMAL_RETURN",
     }.get(body["solver_route_profile"])
     if route_kind != expected_kind:
@@ -884,6 +1142,28 @@ def validate_normal_return_replay_receipt(receipt, request, bundle):
                     "a1-wzw-q6j-fr/level-%04d" % route_replay["level"]):
             raise NormalReturnReplayRejected(
                 "A1 receipt changed its one-parameter return binding")
+    if body["solver_route_profile"] == FUSION_ATLAS_ROUTE:
+        route_replay = body["route_replay"]
+        certificates = bundle["body"]["certificate_candidates"]
+        candidate = route_replay["coverage_candidate_artifact"]
+        if (
+                route_replay["producer_mode"] != "fusion_atlas" or
+                route_replay[
+                    "all_materialized_presentations_and_witnesses_reopened"]
+                    is not True or
+                route_replay["coverage_candidate_validated_structurally"]
+                    is not True or
+                route_replay["coverage_replayed"] is not False or
+                route_replay["c8_set_claim_authority"] is not False or
+                ((candidate is None) != (len(reconstructed) == 0)) or
+                (candidate is not None and (
+                    certificates != [{
+                        "certificate_kind": "solution_family_coverage",
+                        "artifact": candidate,
+                        "scientific_authority": False,
+                    }]))):
+            raise NormalReturnReplayRejected(
+                "full-atlas receipt changed its retained evidence boundary")
     return receipt
 
 
@@ -894,7 +1174,17 @@ def replay_normal_return(request, bundle, artifact_resolver):
     if route == FUSION_ROUTE:
         reconstruction, route_replay = _scalar_reconstruction(
             request, bundle, context, "fusion")
-    elif route == BRAIDING_ROUTE:
+    elif route == FUSION_ATLAS_ROUTE:
+        reconstruction, route_replay = _atlas_reconstruction(
+            request, bundle, context)
+        extra = []
+        candidate = route_replay["coverage_candidate_artifact"]
+        if candidate is not None:
+            extra.append(candidate)
+        extra.extend(
+            row["artifact"] for row in route_replay["witness_artifacts"])
+        reconstruction["route_replay_artifacts"] = tuple(extra)
+    elif route in {BRAIDING_ROUTE, BRAIDING_ENUMERATION_ROUTE}:
         reconstruction, route_replay = _scalar_reconstruction(
             request, bundle, context, "braiding")
     elif route == A1_ROUTE:

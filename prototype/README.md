@@ -224,8 +224,10 @@ profile predicates, the topological data and the record model — are what matte
   first check and invoke the separate empty-domain request only if no verified witness was found.
   The empty-domain sidecar retains a C4 proof only as an untrusted certificate candidate;
   no current adapter may promote it to `EMPTY` authority. `Vec(Z_2)` locks lossless
-  early-return accounting, and `R4_010` reproduces the historical proof-grade envelope and
-  witness hashes, not certificate-content replay.
+  early-return accounting.  The `R4_010` native-ingest control now proves that
+  a producer-declared `EMPTY` envelope and its historical compact grade cannot
+  substitute for independent certificate-content replay: no object or event is
+  written when that replay is absent.
   Under amended ADR 0039 D5, a process death before the returned-batch root is
   a no-root `NONTERMINAL` attempt. A route that cannot mechanically reproduce
   complete outputs on exact rerun still needs a durable materialization
@@ -763,8 +765,12 @@ profile predicates, the topological data and the record model — are what matte
   complete `Vec(Z_2)` controls pass without minting identity or product rows.
   These stronger C8/C7 claims run only when requested; one-object discovery
   validity does not schedule them implicitly.
-  `solver_verifier_proposal_adapters.py` and
-  `jl/scientific_scalar_category_proposal_driver.jl` give the ordinary scalar
+  The CR-1-frozen `solver_verifier_proposal_adapters.py` gives the ordinary
+  scalar N-to-F/proved-F-to-R and A1 routes.  The additive
+  `solver_verifier_proposal_adapters_v2_candidate.py` and
+  `jl/scientific_scalar_category_proposal_driver.jl` give the causal/full-
+  atlas finite-domain successor routes without changing those predecessor
+  bytes.  Together they give the ordinary scalar
   N-to-F/proved-F-to-R routes and the A1 family-parameter constructor one
   lossless request/bundle interface.  Every normal-return proposal, origin,
   exact input, and producer output is content-bound before checking.  The
@@ -786,6 +792,28 @@ profile predicates, the topological data and the record model — are what matte
   integration and general legacy activation remain open; an interruption
   before the common batch root is `NONTERMINAL`, not a scientific result.
   These adapters release no rule or data.
+  `solver_verifier_causal_category_attempt.py` consumes that v2 successor and
+  adds a no-authority candidate
+  supervisor that durably publishes an exact prelaunch intent, invokes one
+  scalar F or R producer, publishes and freshly reloads the complete
+  normal-return batch, and only then allows one-object verification.  Its
+  full-atlas control composes every F leaf, one separately requested R family
+  per proved F parent, positive or independently replayed empty C8 receipts,
+  separately archived untrusted F and joint F/R quotient candidates, exact
+  quotient replay, and terminal family accounting.  The source-blind
+  `Vec(Z_2)` vertical closes 2 F and 4 F/R presentations and only afterward
+  matches the frozen `R2_001` coordinate sets; `Vec(S_3)` closes the genuine
+  zero-R branch.  The intent does not close transitive source, native runtime,
+  environment, or failure-model trust and grants no identity, release,
+  admission, writer, product, external-union, or genesis authority.
+  `solver_verifier_empty_solution_domain.py` keeps a completed-zero batch
+  distinct from an empty-locus theorem, while
+  `solver_verifier_postarchive_quotient_candidate.py` archives only an
+  authority-free partition proposal before the existing exact quotient
+  executor recomputes it.  `solver_verifier_transport_batch.py` is a separate
+  lossless lineage for already frozen validated presentations; sharing the
+  closed-object verifier does not let transport claim a solver invocation or
+  normal return.
 - `closed_artifact_closure.py` +
   `schemas/closed_artifact_profile_registry_v1_candidate.schema.json` +
   `schemas/closed_artifact_closure_manifest_v1_candidate.schema.json` — the
@@ -1557,19 +1585,28 @@ profile predicates, the topological data and the record model — are what matte
   routes remain fixture-backed and all producer, four-closure, package, trust,
   replay, and authority claims remain false. Final producer integration must
   reuse the existing source-blind cross-path category solve, freeze both F and
-  all four joint F/R orbits before the A1 comparison, and bridge the
-  post-freeze selected intersection into exact proposal/receipt/CR-1 bytes
-  without deleting sibling evidence.
+  all four joint F/R orbits before the A1 comparison, and retain genuine causal
+  proposal archives from that fresh run.  An already frozen historical release
+  instead crosses the exact no-producer transport/receipt boundary and needs a
+  typed downstream successor; it cannot be retrofitted into proposal/CR-1
+  provenance.  Neither route may delete sibling evidence.
   `scalar_a1_source_blind_postfreeze_bridge.py` now implements that exact
   interface for the already promoted release at no-authority candidate scope.
   It retains the complete release tree and campaign manifest, changes only
   route-local `cat`, rebinds every F/FR orbit, verdict, path and label to the
-  frozen sources, verifies all two F and four joint F/R siblings, and closes
-  only pair 4 plus the independent A1 root. Its hardened test completed in
-  473.25 seconds at 1,461,174,272-byte maximum RSS with zero swap/block I/O.
-  It does not fresh-run the N-only producer or establish typed release-profile,
+  frozen sources, and verifies all two F and four joint F/R siblings.  Category
+  rows use an explicit no-producer transport batch: it contains no solver
+  request, normal-return outcome, raw-engine count, or producer origin, and it
+  cannot be passed to the proposal CR-1 adapter.  The selected pair-4 receipts
+  are retained in a no-authority transport-verification summary while the
+  independently executed A1 constructor still closes through its ordinary
+  current-byte, non-runtime-bound proposal CR-1.  It does not fresh-run the
+  N-only producer or establish the
+  scalar transport-to-release/CR-1 successor, typed release-profile,
   transitive source, execution, package, trust, or authority closure. Those
-  remain the next integration boundary.
+  remain the next integration boundary.  The reminted end-to-end control
+  completed in 269.95 seconds at 1,385,562,112-byte maximum RSS with zero
+  swap/block I/O; these measurements are diagnostic, not scientific limits.
   The separate fixture-input-backed
   `scalar_a1_release_direct_validation_vertical_candidate.py` run now passes
   the selected direct 80/83/85-profile release, qualification, and

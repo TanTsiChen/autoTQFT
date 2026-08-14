@@ -93,6 +93,71 @@
         "raw_cas_candidates_exposed": {"const": false}
       }
     },
+    "scalarBraidingEnumerationReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "producer_mode", "declared_family_quantifier",
+        "legacy_output_count_interpretation", "raw_cas_candidates_exposed",
+        "coverage_replayed", "c8_set_claim_authority"
+      ],
+      "properties": {
+        "kind": {
+          "const": "DIRECT_SCALAR_BRAIDING_ENUMERATION_NORMAL_RETURN"
+        },
+        "producer_mode": {"const": "braiding"},
+        "declared_family_quantifier": {
+          "const": "complete_return_batch_for_declared_finite_r_domain_pending_independent_c8"
+        },
+        "legacy_output_count_interpretation": {
+          "const": "normal_return_complete_presentation_rows_only_no_raw_cas_claim"
+        },
+        "raw_cas_candidates_exposed": {"const": false},
+        "coverage_replayed": {"const": false},
+        "c8_set_claim_authority": {"const": false}
+      }
+    },
+    "scalarFusionAtlasReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "producer_mode", "coverage_candidate_artifact",
+        "witness_artifacts",
+        "all_materialized_presentations_and_witnesses_reopened",
+        "coverage_candidate_validated_structurally", "coverage_replayed",
+        "c8_set_claim_authority"
+      ],
+      "properties": {
+        "kind": {"const": "DIRECT_SCALAR_FUSION_ATLAS_NORMAL_RETURN"},
+        "producer_mode": {"const": "fusion_atlas"},
+        "coverage_candidate_artifact": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/artifactReference"}
+          ]
+        },
+        "witness_artifacts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["logical_name", "witness_kind", "artifact"],
+            "properties": {
+              "logical_name": {"type": "string", "minLength": 1},
+              "witness_kind": {"enum": ["empty", "vdim"]},
+              "artifact": {"$ref": "#/$defs/artifactReference"}
+            }
+          }
+        },
+        "all_materialized_presentations_and_witnesses_reopened": {
+          "const": true
+        },
+        "coverage_candidate_validated_structurally": {"const": true},
+        "coverage_replayed": {"const": false},
+        "c8_set_claim_authority": {"const": false}
+      }
+    },
     "a1Replay": {
       "type": "object",
       "additionalProperties": false,
@@ -166,7 +231,9 @@
         "solver_route_profile": {
           "enum": [
             "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
             "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1",
             "a1-wzw-q6j-fr-constructor@v1"
           ]
         },
@@ -182,7 +249,9 @@
         "route_replay": {
           "oneOf": [
             {"$ref": "#/$defs/scalarFusionReplay"},
+            {"$ref": "#/$defs/scalarFusionAtlasReplay"},
             {"$ref": "#/$defs/scalarBraidingReplay"},
+            {"$ref": "#/$defs/scalarBraidingEnumerationReplay"},
             {"$ref": "#/$defs/a1Replay"}
           ]
         },

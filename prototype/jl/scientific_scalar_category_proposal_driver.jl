@@ -1,12 +1,21 @@
 #!/usr/bin/env julia
 
-"""Proposal-only scalar category-coordinate solver for F or R children."""
+"""Proposal-only scalar category-coordinate solver for F or R children.
+
+The ``fusion_atlas`` mode is a distinct finite-domain producer.  It returns
+every materialized F table together with the untrusted full-ideal coverage
+candidate payload and writes every hash-bound leaf witness below an explicit
+output directory.  Neither the payload nor the witness files carry C8
+authority; the independent coverage executor must replay them later.
+"""
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON
 
 const OUTPUT_SCHEMA = "scientific-scalar-category-proposal-output@v1-candidate"
+const ATLAS_OUTPUT_SCHEMA =
+    "scientific-scalar-fusion-atlas-proposal-output@v1-candidate"
 
 function _spec_document(source, Ftab, Rtab)
     Dict{String,Any}(
@@ -49,7 +58,45 @@ function _result(mode, outcome, detail, proposals, raw_count)
         "product_authority" => false)
 end
 
-function propose(mode, input_path)
+function _atlas_result(outcome, detail, proposals, raw_count, coverage)
+    Dict{String,Any}(
+        "schema" => ATLAS_OUTPUT_SCHEMA,
+        "authority" =>
+            "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer",
+        "mode" => "fusion_atlas",
+        "execution_outcome" => outcome,
+        "detail" => detail,
+        "raw_engine_candidates_seen" => raw_count,
+        "complete_presentations" => proposals,
+        "coverage_candidate_payload" => coverage,
+        "scientific_verdict" => "NONE",
+        "solution_family_exhaustion_authority" => false,
+        "empty_locus_authority" => false,
+        "exact_equivalence_authority" => false,
+        "category_identity_authority" => false,
+        "admission_authority" => false,
+        "writer_authority" => false,
+        "product_authority" => false)
+end
+
+function _producer_materialization_origins(chart_origins)
+    counts = Dict{String,Int}()
+    materialization_origins = String[]
+    for raw_origin in chart_origins
+        leaf_id = String(raw_origin)
+        point_ordinal = get(counts, leaf_id, 0) + 1
+        counts[leaf_id] = point_ordinal
+        push!(materialization_origins,
+              leaf_id * "/point-" * lpad(string(point_ordinal), 6, '0'))
+    end
+    length(materialization_origins) == length(chart_origins) &&
+        length(unique(materialization_origins)) ==
+            length(materialization_origins) ||
+        error("full-ideal producer occurrence origins are not one-to-one")
+    materialization_origins
+end
+
+function propose(mode, input_path, output_directory = nothing)
     source = Solve.Verify.load_spec_document(input_path)
     get(source, "schema", nothing) == "spec@v3" ||
         throw(Solve.Verify.SpecificationInputError(
@@ -60,12 +107,80 @@ function propose(mode, input_path)
         throw(Solve.Verify.SpecificationInputError(
             "category proposal input contains unrecognised coordinates"))
     labels, unit, Nd, Ftab, Rtab = loaded.data
-    if mode == "fusion"
+    if mode == "fusion_atlas"
+        isempty(Ftab) && isempty(Rtab) ||
+            throw(Solve.Verify.SpecificationInputError(
+                "fusion-atlas proposal route requires exact N-only input"))
+        output_directory isa AbstractString &&
+            !isempty(output_directory) ||
+            error("fusion-atlas proposal route requires an output directory")
+        atlas_Nc = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
+        atlas = Solve.enumerate_full_ideal_child_atlas(
+            labels, unit, atlas_Nc, String(output_directory))
+        if atlas isa Solve.FullIdealAtlasSolved
+            materialization_origins =
+                _producer_materialization_origins(atlas.origins)
+            proposals = [
+                Dict{String,Any}(
+                    "origin_id" =>
+                        "full-ideal-atlas/" *
+                        materialization_origins[index],
+                    "spec" => _spec_document(
+                        source, table,
+                        Dict{NTuple{3,String},typeof(Solve.QQBAR(1))}()))
+                for (index, table) in enumerate(atlas.solutions)]
+            coverage = Solve.certify_full_ideal_child_atlas(
+                atlas,
+                Dict{String,Any}(
+                    "total" => length(atlas.solutions),
+                    # Producer-side placeholders deliberately prevent this
+                    # payload from becoming a C8 verdict.  The later exact
+                    # verifier supplies terminal object accounting.
+                    "proved" => 0,
+                    "disproved" => 0,
+                    "unresolved" => length(atlas.solutions)))
+            # Retain the complete replayed algebraic atlas, but keep the
+            # enclosing assertion unproved until every object receipt exists.
+            if get(atlas.certificate, "trivial", false)
+                coverage = Dict{String,Any}(
+                    "scope" => "all_nondegenerate_gauge_orbits",
+                    "certified" => true,
+                    "route" => "trivial",
+                    "reason" =>
+                        "untrusted producer candidate for the unique trivial associator")
+            else
+                certificate = deepcopy(atlas.certificate)
+                certificate["solution_origins"] = [
+                    Dict{String,Any}(
+                        "k" => index,
+                        "leaf_id" => atlas.origins[index])
+                    for index in eachindex(atlas.origins)]
+                coverage = Dict{String,Any}(
+                    "scope" => "all_nondegenerate_gauge_orbits",
+                    "certified" => true,
+                    "route" => "full_ideal_child_chart_atlas",
+                    "reason" =>
+                        "untrusted producer candidate for a replayed full-ideal chart-tree cover",
+                    "atlas" => certificate)
+            end
+            return _atlas_result(
+                "COMPLETED",
+                "the full-ideal atlas normal-return batch and all algebraic witness references were materialized without object verification or C8 authority",
+                proposals, length(atlas.solutions), coverage)
+        end
+        atlas isa Solve.FullIdealAtlasUnresolved ||
+            error("unknown full-ideal atlas outcome")
+        return _atlas_result(
+            "UNSUPPORTED",
+            "the full-ideal atlas did not materialize a closed finite-domain batch: " *
+                atlas.reason,
+            Any[], 0, nothing)
+    elseif mode == "fusion"
         isempty(Ftab) && isempty(Rtab) ||
             throw(Solve.Verify.SpecificationInputError(
                 "fusion proposal route requires exact N-only input"))
-        Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-        outcome = Solve.solve_pentagon(labels, unit, Nc)
+        fusion_Nc = (a, b, c) -> get(Nd, (a, b, c), 0) > 0
+        outcome = Solve.solve_pentagon(labels, unit, fusion_Nc)
         if outcome isa Solve.PentagonSolved
             proposals = [
                 Dict{String,Any}(
@@ -124,18 +239,26 @@ function propose(mode, input_path)
 end
 
 function main()
-    length(ARGS) == 2 || error(
-        "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT")
-    mode, input_path = ARGS
+    length(ARGS) in (2, 3) || error(
+        "usage: scientific_scalar_category_proposal_driver.jl MODE INPUT [OUTPUT_DIRECTORY]")
+    mode, input_path = ARGS[1:2]
+    output_directory = length(ARGS) == 3 ? ARGS[3] : nothing
+    (mode == "fusion_atlas") == (output_directory !== nothing) ||
+        error("only fusion_atlas accepts an output directory")
     result = try
-        propose(mode, input_path)
+        propose(mode, input_path, output_directory)
     catch error
         if error isa Solve.Verify.SpecificationInputError ||
            error isa Solve.Verify.Exact.ExactInputError
-            _result(
-                mode, "UNSUPPORTED",
-                "the proposal input failed its exact scalar presentation contract",
-                Any[], 0)
+            mode == "fusion_atlas" ?
+                _atlas_result(
+                    "UNSUPPORTED",
+                    "the proposal input failed its exact scalar presentation contract",
+                    Any[], 0, nothing) :
+                _result(
+                    mode, "UNSUPPORTED",
+                    "the proposal input failed its exact scalar presentation contract",
+                    Any[], 0)
         elseif error isa InterruptException || error isa OutOfMemoryError
             rethrow()
         else
@@ -143,10 +266,15 @@ function main()
                 showerror(stderr, error, catch_backtrace())
                 println(stderr)
             end
-            _result(
-                mode, "IMPLEMENTATION_FAILURE",
-                "the scalar category proposal process did not close normally",
-                Any[], 0)
+            mode == "fusion_atlas" ?
+                _atlas_result(
+                    "IMPLEMENTATION_FAILURE",
+                    "the scalar fusion-atlas proposal process did not close normally",
+                    Any[], 0, nothing) :
+                _result(
+                    mode, "IMPLEMENTATION_FAILURE",
+                    "the scalar category proposal process did not close normally",
+                    Any[], 0)
         end
     end
     write(stdout, Solve._cjson(result))

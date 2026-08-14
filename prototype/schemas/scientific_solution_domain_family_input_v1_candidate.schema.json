@@ -21,6 +21,7 @@
       "required": [
         "authority", "solver_request", "solver_proposal_bundle",
         "frozen_positive_family", "coverage_certificate_candidate",
+        "coverage_candidate_binding",
         "member_proposition_profile", "proposal_dispositions",
         "positive_subject_ids", "query_kind", "domain_semantics",
         "terminal_disposition_semantics", "positive_family_semantics",
@@ -39,6 +40,12 @@
         "frozen_positive_family": {"$ref": "#/$defs/artifactReference"},
         "coverage_certificate_candidate": {
           "$ref": "#/$defs/artifactReference"
+        },
+        "coverage_candidate_binding": {
+          "enum": [
+            "embedded_in_solver_normal_return_bundle",
+            "post_archive_independent_candidate"
+          ]
         },
         "member_proposition_profile": {"$ref": "#/$defs/profile"},
         "proposal_dispositions": {

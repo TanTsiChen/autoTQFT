@@ -8,7 +8,9 @@ the smallest claim-driven increments.  The amended ADR-0039 D5 boundary and
 the accepted RU-A-prime scalar/A1 release-unit architecture are recorded; the
 out-of-package trust record remains undecided.  This report does not release a
 rule, select a matrix-equivalence algorithm, activate a release, or grant
-product authority.
+product authority.  An additive 2026-08-13 checkpoint has since implemented
+the no-authority causal scalar F/R data plane described below; that checkpoint
+does not change these release nonclaims.
 
 ## Safepoint
 
@@ -118,13 +120,32 @@ private-token implementation defect was fixed: an in-memory closure cannot
 mint archive facts, and every archive/scientific/product authority remains
 false.
 
-The present real scalar/A1 CR-1 routes still do not consume this archive root
-or selection qualification.  Their later additive successor must bind both
-while requiring archive-aware revalidation; standalone content validation is
-non-authoritative.  The committed positive archive control is fusion-shaped,
-so fixed braiding, A1, and empty-return cases remain necessary before claiming
-all-three-route regression closure.  Neither bridge nor archive authenticates
-causal producer execution.
+The release-candidate scalar/A1 CR-1 routes still do not consume this archive
+root or selection qualification.  Their later additive successor must bind
+both while requiring archive-aware revalidation; standalone content validation
+is non-authoritative.  Separately, the candidate causal scalar path now freezes
+and publishes a prelaunch intent, invokes one F or R producer, publishes and
+freshly reloads its complete normal-return batch, and only then permits
+proposal verification.  Fusion, braiding, A1, and completed-empty archive
+controls now pass at candidate scope.  This establishes local data-plane
+ordering, not trusted source-bound producer execution or transitive
+implementation/runtime/environment closure.
+
+The same candidate path now composes the stronger claims without conflating
+them with one-object validity: full-ideal F-atlas coverage, one separately
+declared R family for every proved F parent, positive or independently replayed
+empty R-family C8, exact F and joint F/R quotient replay, and terminal
+per-parent accounting.  A source-blind `Vec(Z_2)` control closes 2 F and 4
+joint F/R presentations; only after that complete new chain closes does a
+hash-pinned frozen `R2_001` differential confirm identical coordinate sets.
+A noncommutative `Vec(S_3)` control closes the zero-R branch.  These are finite
+declared-family propositions, not a rank census, a product row, or a substitute
+for external-union validation.
+
+Already frozen campaign data uses a distinct exact transport boundary.  That
+boundary may reuse the same closed-object verifier, but it claims neither a
+solver invocation nor a normal return and cannot be substituted for causal
+producer provenance.
 
 The amended human
 [ADR 0039](../decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md)
@@ -148,10 +169,10 @@ The other finite solver/verifier release obligations are:
   focused/full validation split is specified in the
   [preactivation audit](scalar-a1-two-route-identical-presentation-preactivation-audit-2026-08-08.md);
 - complete retention of every successful normal-return proposal and origin
-  before selected-owner qualification.  The no-authority archive candidate
-  closes that local physical ordering for its fusion-shaped control, but is not
-  integrated into CR-1 or an authority-bearing production transaction; its
-  proof and residuals are
+  before selected-owner qualification.  The no-authority archive candidate and
+  causal scalar vertical close that local physical ordering for positive and
+  completed-empty F/R controls, but are not integrated into CR-1 or an
+  authority-bearing production transaction; their proof and residuals are
   recorded in the
   [normal-return retention audit](successful-normal-return-batch-preselection-retention-audit-2026-08-08.md);
 - route-scoped immutable identity/profile/component/runtime/environment roots,

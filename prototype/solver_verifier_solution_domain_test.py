@@ -157,6 +157,8 @@ def main():
         })
     DOMAIN.validate_solution_domain_family_input(c8_input)
     assert c8_input["body"]["c8_replay_readiness"] == DOMAIN.READY
+    assert c8_input["body"]["coverage_candidate_binding"] == (
+        DOMAIN.EMBEDDED_CANDIDATE)
     assert c8_input["body"]["positive_subject_ids"] == [
         proposal_a["artifact_id"]]
     assert c8_input["body"]["scientific_verdict"] == "NONE"
@@ -207,6 +209,57 @@ def main():
                 proposal_b["artifact_id"]: receipt_b,
             }),
         "coverage bytes outside the solver bundle")
+
+    external_bundle = CONTRACT.build_solver_proposal_bundle(
+        request=request,
+        execution_outcome="COMPLETED",
+        proposals=proposals,
+        certificate_candidates=[],
+        resume_frontiers=[],
+        raw_engine_candidates_seen=2,
+        complete_presentations_materialized=2,
+        all_raw_candidate_dispositions_accounted=True)
+    external_input = DOMAIN.build_solution_domain_family_input(
+        request, external_bundle, resolved_family,
+        coverage_candidate_bytes=coverage_raw,
+        coverage_candidate_reference=coverage_reference,
+        coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
+        disposition_receipts_by_proposal_id={
+            proposal_a["artifact_id"]: receipt_a,
+            proposal_b["artifact_id"]: receipt_b,
+        })
+    assert external_input["body"]["coverage_candidate_binding"] == (
+        DOMAIN.POST_ARCHIVE_CANDIDATE)
+    external_resolved = DOMAIN.resolve_solution_domain_family_input(
+        external_input,
+        request_bytes=CI.canonical_bytes(request),
+        bundle_bytes=CI.canonical_bytes(external_bundle),
+        resolved_positive_family=resolved_family,
+        coverage_candidate_bytes=coverage_raw,
+        proposal_bytes_by_id={
+            proposal_a["artifact_id"]: raw_a,
+            proposal_b["artifact_id"]: raw_b,
+        },
+        receipt_bytes_by_id={
+            receipt_a["receipt_id"]: CI.canonical_bytes(receipt_a),
+            receipt_b["receipt_id"]: CI.canonical_bytes(receipt_b),
+        },
+        request_domain_bytes_by_id={
+            "domain-input-ring": input_ring_raw,
+            "declared-coordinate-domain": coordinate_domain_raw,
+        })
+    assert external_resolved.document == external_input
+    rejects(
+        lambda: DOMAIN.build_solution_domain_family_input(
+            request, bundle, resolved_family,
+            coverage_candidate_bytes=coverage_raw,
+            coverage_candidate_reference=coverage_reference,
+            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
+            disposition_receipts_by_proposal_id={
+                proposal_a["artifact_id"]: receipt_a,
+                proposal_b["artifact_id"]: receipt_b,
+            }),
+        "a post-archive candidate duplicated inside the solver bundle")
     rejects(
         lambda: DOMAIN.build_solution_domain_family_input(
             request, bundle, resolved_family,

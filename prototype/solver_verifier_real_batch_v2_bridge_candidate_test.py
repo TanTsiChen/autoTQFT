@@ -31,6 +31,17 @@ def unsupported(action, label):
     raise AssertionError("unsupported bridge shape was accepted: " + label)
 
 
+def no_normal_return(action, label):
+    try:
+        action()
+    except BRIDGE.RealBatchV2BridgeNoNormalReturn:
+        return
+    except (TypeError, ValueError, KeyError) as exc:
+        raise AssertionError(
+            "non-normal producer outcome was not typed: " + label) from exc
+    raise AssertionError("non-normal producer outcome was accepted: " + label)
+
+
 def reference(name, schema, document):
     raw = document if isinstance(document, bytes) else CI.canonical_bytes(document)
     return CONTRACT.artifact_reference(name, schema, raw), raw
@@ -220,6 +231,12 @@ def main():
             "focused unsupported empty producer-shaped return")
         empty_unsupported_batch = ADAPTER.propose_scalar_fusion_children(
             n_reference, n_raw, source_mode="synthetic_regression")
+        outputs["fusion"]["execution_outcome"] = "IMPLEMENTATION_FAILURE"
+        outputs["fusion"]["detail"] = (
+            "focused implementation-failure producer diagnostic")
+        empty_implementation_failure_batch = (
+            ADAPTER.propose_scalar_fusion_children(
+                n_reference, n_raw, source_mode="synthetic_regression"))
         parent_receipt_reference, parent_receipt_raw = reference(
             "real-batch-v2-bridge-parent-receipt",
             CONTRACT.RECEIPT_SCHEMA,
@@ -252,7 +269,7 @@ def main():
         ADAPTER.CHILD._validate_parent_execution = original_parent_validator
         ADAPTER.A1.generate_primary = original_generate
 
-    assert calls == {"fusion": 3, "braiding": 1, "a1": 1, "verifier": 0}
+    assert calls == {"fusion": 4, "braiding": 1, "a1": 1, "verifier": 0}
     source_bundle_bytes = {
         id(batch): CI.canonical_bytes(batch.bundle)
         for batch in (fusion_batch, braiding_batch, a1_batch)
@@ -276,14 +293,21 @@ def main():
         a1_bridge = BRIDGE.bridge_resolved_proposal_batch(a1_batch)
         empty_completed_bridge = BRIDGE.bridge_resolved_proposal_batch(
             empty_completed_batch)
-        empty_unsupported_bridge = BRIDGE.bridge_resolved_proposal_batch(
-            empty_unsupported_batch)
+        no_normal_return(
+            lambda: BRIDGE.bridge_resolved_proposal_batch(
+                empty_unsupported_batch),
+            "UNSUPPORTED diagnostic with process-success-shaped bytes")
+        no_normal_return(
+            lambda: BRIDGE.bridge_resolved_proposal_batch(
+                empty_implementation_failure_batch),
+            "IMPLEMENTATION_FAILURE diagnostic with process-success-shaped "
+            "bytes")
     finally:
         ADAPTER._run_category_driver = original_driver
         ADAPTER.A1.generate_primary = original_generate
         ADAPTER.OBJECT.execute_closed_presentation = original_primary_verifier
         ADAPTER.CHILD.execute_braided_child_presentation = original_child_verifier
-    assert calls == {"fusion": 3, "braiding": 1, "a1": 1, "verifier": 0}
+    assert calls == {"fusion": 4, "braiding": 1, "a1": 1, "verifier": 0}
 
     for result, batch in (
             (fusion_bridge, fusion_batch),
@@ -315,9 +339,7 @@ def main():
             BUNDLE_V2.RAW_NOT_APPLICABLE_CONSTRUCTOR)
 
     for result, batch, outcome in (
-            (empty_completed_bridge, empty_completed_batch, "COMPLETED"),
-            (empty_unsupported_bridge, empty_unsupported_batch,
-             "UNSUPPORTED")):
+            (empty_completed_bridge, empty_completed_batch, "COMPLETED"),):
         assert_authority_boundary(result, batch)
         body = result.v2_bundle["body"]
         accounting = body["proposal_accounting"]
@@ -460,7 +482,8 @@ def main():
         "solver_verifier_real_batch_v2_bridge_candidate_test: three synthetic "
         "producer-shaped direct-route closures bridge unchanged v1 bytes to "
         "one exact v2 invocation declaration and producer-specific replay; "
-        "duplicate materializations "
+        "UNSUPPORTED and IMPLEMENTATION_FAILURE diagnostics cannot become "
+        "NORMAL_RETURN invocations, duplicate materializations "
         "are retained, tampering/cross-route/multi-batch inputs fail closed, "
         "and no solver, constructor, category verifier, durability, arbitrary-"
         "interruption, verdict, identity, admission, release, writer, or "

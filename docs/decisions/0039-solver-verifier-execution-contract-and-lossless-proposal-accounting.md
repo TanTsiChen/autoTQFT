@@ -11,9 +11,12 @@ pair-C7 adapters implemented; the candidate scalar-F C8 solution-family
 coverage/global-quotient and scalar-R positive-family, empty-locus, joint
 quotient, and terminal-accounting executors are implemented; common scalar
 category-coordinate and A1 symmetry-coordinate proposal adapters are
-candidate-tested; immutable rule release, general legacy-route rewiring,
-matrix-family census, admission, writer activation, product activation, and
-genesis use deferred
+candidate-tested; a candidate causal prelaunch-intent, normal-return archive,
+post-archive C8-candidate, and archive-before-verification scalar F/R vertical
+is implemented and reproduces the frozen `R2_001` coordinate sets only after
+source-blind closure; immutable rule release, complete source/runtime closure,
+general legacy-route rewiring, matrix-family census, admission, writer
+activation, product activation, and genesis use deferred
 
 **Decision handle:** `SV-EXEC-1`
 
@@ -417,10 +420,12 @@ candidate adapters:
 - A real `Vec(Z_2)` counterexample control proves that the backend returned
   more complete presentations than the verifier checked before its early
   positive return, while every returned member is retained.  A real
-  `R4_010` empty control reproduces the released C4 proof grade and every
-  witness digest exactly while keeping the sidecar empty-locus candidate
-  non-authoritative.  The complete first-positive category/production
-  differential remains green.
+  `R4_010` empty control retains the producer-declared EMPTY result and its
+  exact witnesses while keeping the sidecar empty-locus candidate
+  non-authoritative.  Native KB ingest mechanically refuses that candidate
+  without a separate independent content replay; equality with a historical
+  compact grade is not used as authority.  The complete first-positive
+  category/production differential remains green.
 
 Persistence occurs only before solver entry, once after a complete returned
 batch, and at normal completion.  It does not add I/O to algebraic inner
@@ -642,8 +647,12 @@ ordinary discovery does not inherit their completeness quantifier.
 
 ## Candidate common proposal-adapter checkpoint
 
-`solver_verifier_proposal_adapters.py` now gives the ordinary scalar category
-lane and the A1 symmetry constructor the same request/bundle boundary.  The
+The CR-1-frozen `solver_verifier_proposal_adapters.py` gives the ordinary
+scalar category lane and the A1 symmetry constructor the same request/bundle
+boundary.  The additive
+`solver_verifier_proposal_adapters_v2_candidate.py` preserves that predecessor
+batch type while adding the prelaunch-separable full-ideal F and per-F R
+finite-domain routes used by the causal candidate below.  The
 category lane has two proposal-only stages: N-only to every complete F table in
 the solver's normal-return batch, then one proved F parent to every complete R
 table in the corresponding normal-return batch.  The symmetry lane maps one
@@ -676,10 +685,62 @@ one C4 predicate rather than two.  The A1 proposal retains the exact primary
 constructor output and passes the ordinary closed-object verifier.  This is a
 candidate unchanged-result vertical, not immutable activation, family
 exhaustion, independent-replay substitution, or a release decision.
-The current resolved batch is process-local; durable archive activation must
-add the frozen proposer implementation/runtime closure and close the existing
-solver-return-to-transaction interruption gap without turning either into
-scientific verdict authority.
+The ordinary resolved batch remains process-local and grants no persistence or
+causal authority.  The separate causal candidate below supplies the selected
+normal-return archive ordering, but immutable activation must still close the
+complete proposer/runtime/environment trust unit without turning process
+history into a scientific verdict.
+
+## Candidate causal archive-before-verification checkpoint
+
+`solver_verifier_causal_category_attempt.py` now publishes and freshly reopens
+one exact prelaunch intent before starting the scalar producer.  After a zero
+exit and a typed `COMPLETED` return, it publishes the entire normal-return
+proposal/origin/certificate/witness closure objects-first and root-last,
+freshly reopens that batch, and only then publishes a terminal attempt root.
+The one-object verifier accepts only a fresh archive-qualified proposal handle;
+it cannot receive caller-selected proposal bytes.  Process failure,
+`UNSUPPORTED`, implementation failure, or interruption before the batch root
+remains `NONTERMINAL` and has no scientific disposition.
+
+The full-ideal F route returns every exact atlas point with two distinct origin
+coordinates: mathematical leaf ownership for the cover theorem and a unique
+leaf/point materialization origin for lossless producer accounting.  Every
+leaf witness is retained in the same completed batch before any F object is
+checked.  A later C8 process reconstructs the complete chart tree and point
+counts; only its receipt can establish the declared finite F family.  A
+post-archive quotient proposer then computes an untrusted exact partition,
+archives it separately, and the quotient executor independently recomputes
+Gauge and `Aut(N)` before accepting the partition.
+
+For R, each proved F receipt owns one separately predeclared enumeration
+attempt.  The dependent child verifier runs only C0/C0/C5 and never repeats
+the F parent's C4 proof.  After the complete R batch is archived, a separate
+process reconstructs the hexagon ideal and proposes its exact point count or
+emptiness witness.  Positive and zero-member batches enter different typed C8
+inputs; a zero solver return alone cannot become an empty-locus claim.  The
+positive union receives one separately archived joint F/R quotient candidate,
+and receipt-only accounting requires every F parent exactly once in the
+positive/empty terminal partition.
+
+The nontrivial source-blind `Vec(Z_2)` control closes 2 F presentations, two
+per-parent R families, 4 total F/R presentations, the F and joint F/R
+quotients, and terminal-domain accounting.  Only after that closure does the
+test read the hash-pinned prior `R2_001` release; coordinate-normalized sets
+agree exactly at 2 F and 4 F/R.  The `Vec(S_3)` control closes a real
+zero-member R batch through a separately archived emptiness candidate and C8
+replay.  Missing, changed, duplicate, corrupt, early-verification, direct
+one-R-as-family, and archive-root controls fail closed.
+
+These tests establish candidate data-plane ordering and exact mathematics, not
+trusted production causality.  The intent binds selected supervisor, adapter,
+driver, Julia project, and manifest bytes, but explicitly denies complete
+transitive source, runtime, native dependency, and environment closure.  It
+therefore grants no release, identity, admission, writer, product, genesis, or
+external-validation authority.  `solver_verifier_transport_batch.py` remains
+a separate exact path for already frozen validated presentations and explicitly
+claims no solver invocation or normal return; transport lineage cannot be
+substituted for producer provenance.
 
 ## Required evidence before legacy rewiring or immutable release
 

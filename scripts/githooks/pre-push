@@ -1,7 +1,8 @@
 #!/bin/sh
-# Native git pre-push gate -- vendor-neutral enforcement: any harness, any model, any bare
-# shell that pushes through git meets the SAME shared suites script the ops layer's ship
-# verb runs (one gate, all entrances).  Bypass consciously with
+# Native git development-push gate -- vendor-neutral enforcement: any harness,
+# any model, and any bare shell that pushes through git meets the same shared
+# push proposition.  Scientific-milestone and production-activation gates are
+# separate and stronger.  Bypass consciously with
 # AUTOTQFT_SKIP_PREPUSH_GATE=1 (visible in the transcript, on you).
 [ "$AUTOTQFT_SKIP_PREPUSH_GATE" = "1" ] && exit 0
 exec "$(git rev-parse --show-toplevel)/scripts/prepush_suites.sh"

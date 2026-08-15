@@ -7,13 +7,124 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 
 import ops
 import production_specs as PROD
 import theory_boundary_gate as BOUNDARY
 
 
+class _CommandResult:
+    def __init__(self, returncode=0, stdout="", stderr=""):
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
+def _test_ship_runs_one_gate_on_the_exact_commit():
+    original_work = ops.WORK
+    original_repo = ops.REPO
+    original_sh = ops._sh
+    original_run = ops.subprocess.run
+    calls = []
+    tested_head = "a" * 40
+
+    def fake_run(command, **kwargs):
+        calls.append(("run", command, kwargs))
+        return _CommandResult()
+
+    def fake_sh(command, **kwargs):
+        calls.append(("sh", command, kwargs))
+        if "rev-parse" in command:
+            return _CommandResult(stdout=tested_head + "\n")
+        if "status" in command:
+            return _CommandResult(stdout="")
+        if "push" in command:
+            return _CommandResult(stdout="pushed\n")
+        raise AssertionError("unexpected ship command: %r" % (command,))
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-ship-") as root:
+        ops.WORK = root
+        ops.REPO = "/repository"
+        ops._sh = fake_sh
+        ops.subprocess.run = fake_run
+        try:
+            ops.cmd_ship(SimpleNamespace(
+                files=["prototype/current.py"], message="test checkpoint"))
+        finally:
+            ops.WORK = original_work
+            ops.REPO = original_repo
+            ops._sh = original_sh
+            ops.subprocess.run = original_run
+
+    commands = [row[1] for row in calls]
+    assert commands[0] == [
+        "git", "-C", "/repository", "add", "prototype/current.py"]
+    assert commands[1] == [
+        "git", "-C", "/repository", "commit", "-q", "-m",
+        "test checkpoint"]
+    assert commands[2] == [
+        "git", "-C", "/repository", "rev-parse", "HEAD"]
+    assert commands[3] == [
+        "sh", "/repository/scripts/prepush_suites.sh"]
+    assert commands[4] == [
+        "git", "-C", "/repository", "rev-parse", "HEAD"]
+    push = commands[-1]
+    assert push == [
+        "git", "-C", "/repository", "push", "--no-verify", "origin",
+        tested_head + ":refs/heads/main"]
+    assert sum(
+        command == ["sh", "/repository/scripts/prepush_suites.sh"]
+        for command in commands) == 1
+
+
+def _test_ship_rejects_head_change_during_gate():
+    original_work = ops.WORK
+    original_repo = ops.REPO
+    original_sh = ops._sh
+    original_run = ops.subprocess.run
+    rev_parse_calls = {"count": 0}
+    pushed = {"value": False}
+
+    def fake_run(_command, **_kwargs):
+        return _CommandResult()
+
+    def fake_sh(command, **_kwargs):
+        if "rev-parse" in command:
+            rev_parse_calls["count"] += 1
+            identity = "a" * 40 if rev_parse_calls["count"] == 1 else "b" * 40
+            return _CommandResult(stdout=identity + "\n")
+        if "push" in command:
+            pushed["value"] = True
+            return _CommandResult(stdout="pushed\n")
+        raise AssertionError("unexpected ship command: %r" % (command,))
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-ship-race-") as root:
+        ops.WORK = root
+        ops.REPO = "/repository"
+        ops._sh = fake_sh
+        ops.subprocess.run = fake_run
+        try:
+            try:
+                ops.cmd_ship(SimpleNamespace(
+                    files=["prototype/current.py"], message="test checkpoint"))
+            except SystemExit as exc:
+                assert "HEAD changed" in str(exc)
+            else:
+                raise AssertionError("ship accepted an untested replacement HEAD")
+        finally:
+            ops.WORK = original_work
+            ops.REPO = original_repo
+            ops._sh = original_sh
+            ops.subprocess.run = original_run
+
+    assert rev_parse_calls["count"] == 2
+    assert pushed["value"] is False
+
+
 def main():
+    _test_ship_runs_one_gate_on_the_exact_commit()
+    _test_ship_rejects_head_change_during_gate()
     base_campaign = {
         "kind": "nocat",
         "snap_dir": "/tmp/snapshot",
@@ -226,7 +337,9 @@ def main():
             if proc.poll() is None:
                 proc.wait(timeout=10)
     print(
-        "ops_test: resume resources, retry progress, frozen autonomous "
+        "ops_test: exact-commit single-gate ship and HEAD-race rejection, "
+        "resume resources, retry "
+        "progress, frozen autonomous "
         "manifest/spec binding, no-ingest staging, source/control firewall, "
         "and exact process-group kill pass")
 

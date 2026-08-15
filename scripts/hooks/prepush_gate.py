@@ -1,10 +1,13 @@
-"""PreToolUse hook: the pre-push test gate, mechanized.
+"""PreToolUse hook: the development-push gate, mechanized.
 
 Repository governance (run the tests and checks that currently exist before a push,
 docs/REPOSITORY_GOVERNANCE.md) was previously discipline-only; this hook enforces it.  When
-the agent is about to `git push`, the focused suites run first via scripts/prepush_suites.sh
--- the SHARED gate script that the ops layer's ship verb also runs, so hook and
-nested-subprocess pushes meet one identical gate (one gate, two entrances):
+the agent is about to `git push`, this hook delegates to the installed native
+Git pre-push hook.  If that vendor-neutral hook is not installed, this hook
+runs scripts/prepush_suites.sh once as a fallback.  It never deliberately
+stacks two identical gate executions.  Scientific-milestone and production-
+activation propositions have their own stronger gates; a push pass grants
+neither.
 
     scripts/test_privacy_scan.sh          privacy-rule self-test
     scripts/privacy_scan.sh incremental   content scan against the verified frontier
@@ -13,8 +16,10 @@ nested-subprocess pushes meet one identical gate (one gate, two entrances):
     prototype/negative_test.py            80-case axiom-perturbation rejection
     prototype/metamorphic_test.py         18-invariant relabel/gauge/conjugate sweep
 
-Any failure blocks the push with the failing tail.  Machine-local env setup lives in gitignored
-.autotqft/env.local (the suites script sources it) -- nothing machine-specific is committed.
+Any failure blocks the push.  Output streams while the gate runs so a long exact
+calculation remains observable.  No elapsed-time limit changes a scientific or
+engineering result.  Machine-local env setup lives in gitignored .autotqft/env.local
+(the suites script sources it) -- nothing machine-specific is committed.
 Bypass for emergencies: AUTOTQFT_SKIP_PREPUSH_GATE=1 (visible in the transcript, on you).
 """
 import json
@@ -33,6 +38,28 @@ def repo_root():
     return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+def native_prepush_gate_installed(root):
+    """Return whether this checkout delegates pushes to the committed hook."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", root, "config", "--path", "--get",
+             "core.hooksPath"],
+            capture_output=True, text=True)
+    except OSError:
+        return False
+    if result.returncode != 0:
+        return False
+    configured = (result.stdout or "").strip()
+    if not configured:
+        return False
+    path = configured if os.path.isabs(configured) else os.path.join(
+        root, configured)
+    expected = os.path.join(root, "scripts", "githooks")
+    return (
+        os.path.realpath(path) == os.path.realpath(expected) and
+        os.path.isfile(os.path.join(expected, "pre-push")))
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -47,24 +74,32 @@ def main():
     if os.environ.get("AUTOTQFT_SKIP_PREPUSH_GATE") == "1":
         return 0
     root = repo_root()
+    if native_prepush_gate_installed(root):
+        sys.stderr.write(
+            "development-push gate delegated to the native Git pre-push "
+            "hook; no duplicate harness execution.\n")
+        return 0
     try:
-        proc = subprocess.run(["sh", os.path.join(root, "scripts", "prepush_suites.sh")],
-                              capture_output=True, text=True, cwd=root, timeout=900)
-    except (subprocess.TimeoutExpired, OSError) as exc:
-        # fail CLOSED: a hung or unrunnable gate must block the push, not slip past it
-        sys.stderr.write("PUSH BLOCKED: pre-push gate could not complete (%s). "
+        proc = subprocess.run(
+            ["sh", os.path.join(root, "scripts", "prepush_suites.sh")],
+            cwd=root)
+    except OSError as exc:
+        # Fail closed when the gate cannot be started.  Elapsed time alone is
+        # never a scientific failure and therefore has no hard cutoff here.
+        sys.stderr.write("PUSH BLOCKED: development-push gate could not run (%s). "
                          "Fix the environment or bypass consciously with "
                          "AUTOTQFT_SKIP_PREPUSH_GATE=1.\n" % exc.__class__.__name__)
         return 2
     if proc.returncode != 0:
-        tail = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip().splitlines()[-25:]
         sys.stderr.write(
-            "PUSH BLOCKED: pre-push gate failed (exit %d).\n%s\n"
+            "PUSH BLOCKED: development-push gate failed (exit %d).\n"
             "Fix the failure (or consciously bypass with AUTOTQFT_SKIP_PREPUSH_GATE=1 and "
             "say so in the conversation), then push again.\n"
-            % (proc.returncode, "\n".join(tail)))
+            % proc.returncode)
         return 2
-    sys.stderr.write("pre-push gate: all focused suites passed.\n")
+    sys.stderr.write(
+        "development-push gate passed; no scientific milestone or release "
+        "authority follows.\n")
     return 0
 
 

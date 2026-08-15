@@ -17,7 +17,7 @@ import solver_verifier_category_v2_release_qualification_runtime_record \
 
 RUNTIME_ID = (
     "atlas-category-release-qualification-runtime-sha256-"
-    "3dfe19c32d816a0fbccabf6caad9c0a92dce7055335f3b0af8d106d4b62cf310")
+    "b94324204d3379c03639f474c3ebaad3b9d326f8562d70cb23a93845845ba20a")
 _OLD_RUNTIME_MODULES = {
     "atlas_runtime_contract_v10",
     "atlas_runtime_contract_v11",
@@ -178,7 +178,7 @@ def main():
 
     print(
         "solver_verifier_category_v2_release_qualification_direct_runtime_"
-        "test: frozen d065 provenance, exact direct 85-profile/identity-v19 "
+        "test: frozen e162 provenance, exact direct 85-profile/identity-v19 "
         "snapshot binding without metadata-time compiler/identity-overlay "
         "validation, with an exact 83-profile qualification projection, 388 "
         "component occurrences, 390 collision-checked assignments, measured "

@@ -21,7 +21,7 @@ def main():
     independent = INDEPENDENT.replay(raw, repo=ENVELOPE.REPO)
 
     assert body["file_count"] == len(body["files"]) == 352
-    assert body["total_byte_count"] == 5994625
+    assert body["total_byte_count"] == 6000925
     partitions = body["projection_partitions"]
     assert partitions["registered_only_count"] == 86
     assert partitions["mechanical_reference_only_count"] == 68
@@ -51,7 +51,7 @@ def main():
     assert independent == {
         "envelope_id": document["envelope_id"],
         "file_count": 352,
-        "total_byte_count": 5994625,
+        "total_byte_count": 6000925,
         "exact_named_bytes_replayed": True,
         "partition_accounting_replayed": True,
         "independent_inventory_reconstruction_complete": True,

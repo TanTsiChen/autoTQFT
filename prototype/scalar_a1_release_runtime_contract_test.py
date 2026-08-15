@@ -98,7 +98,7 @@ print(json.dumps({
         "direct_qualification_runtime_record_minted": False,
     }
     assert body["repository_byte_envelope"]["file_count"] == 352
-    assert body["repository_byte_envelope"]["total_byte_count"] == 5994625
+    assert body["repository_byte_envelope"]["total_byte_count"] == 6000925
     assert body["known_repository_surface"] == {
         "static_module_count": 126,
         "static_import_edge_count": 535,

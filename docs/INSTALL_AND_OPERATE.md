@@ -266,9 +266,23 @@ compatible one is selected, and plain Julia otherwise. `msolve` is optional:
 an absent or broken `msolve` produces a warning and leaves that proposal lane
 unavailable; it does not invalidate the exact checker.
 
-The pre-push suite is hermetic with respect to all three external databases.
-It checks the committed engineering and scientific regression surfaces but
-does not claim the open classification window is complete.
+The development-push suite is hermetic with respect to all three external
+databases. It checks the committed repository contracts and conservative
+current scientific kernel but does not claim the open classification window,
+a scientific milestone, or a release is complete.
+
+Before declaring the current scalar/A1 scientific milestone complete, run its
+explicitly selected provenance and independent-replay verticals:
+
+```bash
+./scripts/scientific_milestone_suites.sh
+```
+
+This command has no elapsed-time cutoff. It is still not the source-blind
+empty-state and complete three-database production-activation gate.
+Unreleased candidate versions have no default compatibility promise, so their
+tests are run when their owning implementation or claim changes rather than by
+every installation or push.
 
 The committed scalar/A1 external-runtime inventory is a path-free observation
 of one development environment, not a portable release package. Its normal
@@ -397,6 +411,10 @@ For repository changes, run:
 ```bash
 ./scripts/prepush_suites.sh
 ```
+
+For a scientific milestone, additionally run
+`./scripts/scientific_milestone_suites.sh`. A normal push pass does not satisfy
+that stronger proposition or any production-activation gate.
 
 `"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is a broader repository
 conformance audit:

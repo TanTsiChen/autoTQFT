@@ -13,7 +13,7 @@ import solver_verifier_category_v2_release_qualification_candidate as QUAL
 
 MANIFEST_ID = (
     "closed-artifact-closure-manifest-sha256-"
-    "a0de60a819faecc0a3b5254b80b1da78462b8a6f3c03042232056ef183695249")
+    "b373d5dfada7337dd9b170e5f354f60ba7ff087859a86317fb0392470d448133")
 QUALIFICATION_RUNTIME_ID = (
     "atlas-category-release-qualification-runtime-sha256-"
     "ca3721ca0e2d9a999b981e843f9867316f5120623f1b086aec4dda7382513ba1")
@@ -54,7 +54,7 @@ def main():
     assert body["dependency_occurrence_count"] == len(
         body["dependency_occurrences"]) == 6615
     assert body["roots"] == [
-        "ROQ2-sha256-1b84ba9438d297d817ee7bc1f1418b884b8a380a2ec144ee987db1364cc2c6ca"]
+        "ROQ2-sha256-a2f8d561fd5d56817abe34acb41093e6bce5433bf9ba09d974d2f8fd338069af"]
 
     schema_by_id = {
         row["artifact_id"]: row["artifact_schema"]

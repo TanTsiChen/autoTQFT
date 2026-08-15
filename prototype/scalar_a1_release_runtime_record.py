@@ -27,7 +27,7 @@ RUNTIME_VERSION = "autotqft-scalar-a1-release-runtime@candidate-1"
 RUNTIME_PREFIX = "scalar-a1-release-runtime-sha256-"
 SELECTED_RUNTIME_ID = (
     "scalar-a1-release-runtime-sha256-"
-    "d0658240f267f4b357af375d3339c8fae5cfe3e8d119629a3ee0cee81c2aa638")
+    "e162cf24e352974c9b6885280206990d67bdc3a1990ee81855e6cb69f15c56b8")
 SELECTED_SEMANTIC_SEED_ID = (
     "scalar-a1-release-semantic-seed-sha256-"
     "781c6482279072b745f20248da19bf0c85a7321a17fb68c9b531f92741e14a25")
@@ -175,7 +175,7 @@ _QUALIFICATION_RUNTIME_BRIDGE = {
 
 _REPOSITORY_ENVELOPE = {
     "file_count": 352,
-    "total_byte_count": 5994625,
+    "total_byte_count": 6000925,
     "independent_inventory_reconstruction_scope": (
         "fixed_registered_dependency_plus_mechanical_existing_path_"
         "repository_universe_only"),

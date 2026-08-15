@@ -119,12 +119,26 @@ canonical trees.
 
 First validate the intended local run mode with the
 [installation runbook](docs/INSTALL_AND_OPERATE.md). Then run the shared
-pre-push gate (privacy self-test, incremental content scan against the verified
-frontier, and the focused `prototype/` suites):
+development-push gate (repository checks plus the conservative current
+scientific kernel):
 
 ```bash
 ./scripts/prepush_suites.sh
 ```
+
+Before declaring the current scalar/A1 scientific milestone complete, run its
+explicitly selected provenance and independent-replay verticals as well:
+
+```bash
+./scripts/scientific_milestone_suites.sh
+```
+
+Neither command is the Stage-I production-activation gate. A development-push
+pass grants no scientific release authority; see
+[ADR 0044](docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
+Unreleased candidate versions have no default backward-compatibility promise;
+their focused tests remain available but do not automatically enter either
+fixed gate.
 
 `./scripts/privacy_scan.sh all` is the full audit (worktree + index + history
 blobs and commit messages reachable from every ref). CI runs the incremental

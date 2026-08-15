@@ -6,6 +6,26 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
+> **Claim-scoped validation checkpoint (amended 2026-08-15):** ADR 0044 separates
+> repository/current-kernel development validation from current-provenance,
+> explicit migration/archive, scientific-milestone, and production-activation
+> propositions. The one vendor-neutral push entry now contains repository
+> checks plus a fixed cross-cutting scientific kernel; focused changed-surface
+> tests remain mandatory before commit. Unreleased candidate versions are not
+> compatibility obligations, and whole-repository provenance SHA chains are
+> reminted only for the milestone/release claim that owns them. The
+> harness-specific 900-second cutoff has been removed. A previously overbroad
+> run was interrupted as operationally `INCOMPLETE` after 89,978.33 seconds in
+> final assembly/state identity revalidation, after its new receipt-ordering
+> controls had executed. The isolated v1/v2/v3 receipt-ordering control now
+> passes in 3.53 seconds without changing the downstream scientific replay
+> requirement. The latest direct scalar/A1 route capture remains frozen
+> diagnostic evidence (690 artifacts and 6,615 typed occurrences); its
+> mathematical routes and independent C7 controls pass, while C8, current
+> canon, uniqueness, release, writer, product, external-union, and genesis
+> authority remain false. Its current provenance successor is a milestone task,
+> not an ordinary-push compatibility requirement.
+
 > **Solver-verifier full-validation safepoint (updated 2026-08-08):** the
 > complete current scalar/A1 proposition chain and ADRs 0039--0042 were
 > re-audited before the changed 85-profile full vertical. The audit found no

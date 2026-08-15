@@ -47,8 +47,15 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    [docs/ROADMAP.md](docs/ROADMAP.md) §3 +
    docs/design/ring-pipeline.md. Writers: the kb-ingest and ring-campaign
    playbooks; the ledger CLI.
-3. **All focused suites pass before push** (the pre-push gate runs them). Commit/push
-   cadence owner: [docs/REPOSITORY_GOVERNANCE.md](docs/REPOSITORY_GOVERNANCE.md).
+3. **Focused changed-surface checks pass before commit, and the claim-scoped
+   development gate passes before push** — the shared pre-push entry proves
+   repository integrity and a fixed cross-cutting scientific kernel. It does
+   not promise compatibility with every unreleased candidate or remint a
+   whole-repository provenance chain. Explicit scientific-milestone, supported
+   migration/archive, and production-activation propositions retain their
+   stronger gates; a push pass grants none of those authorities. Owner:
+   [ADR 0044](docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md)
+   + [repository governance](docs/REPOSITORY_GOVERNANCE.md).
 4. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
    operational states, never refutation or acceptance; failure to find a witness is not a
    refutation. Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
@@ -458,8 +465,11 @@ templates.
 - Full repository conformance audit (includes NO-LEAK accounting but is not
   itself the scientific DONE gate or an installation check):
   `"$AUTOTQFT_PYTHON" prototype/ops.py conformance`
-- Focused suites (= the pre-push gate, one script, also run by ship):
+- Development-push suites (one shared push entry, also run by ship):
   `./scripts/prepush_suites.sh`
+- Current scalar/A1 scientific-milestone suites (development gate plus the
+  explicitly selected provenance and independent-replay verticals):
+  `./scripts/scientific_milestone_suites.sh`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
 - Privacy: `./scripts/privacy_scan.sh incremental` — the pre-push current-`HEAD` content
   scan (verified frontier: only unproved reachable blobs re-scanned; ruleset change /
@@ -487,9 +497,9 @@ surface. Single source, generated adapters; enforcement never relies on the agen
   inside conformance. Edit profiles, never the generated files.
 - **Enforcement ladder** — (a) CI + branch protection: authoritative, vendor-proof;
   (b) native git hooks (`scripts/githooks/`, one-time `./scripts/install_githooks.sh`):
-  pre-commit data-path guard + append-only ledger check, pre-push gate — active for ANY
-  process using git; (c) per-vendor niceties (`.claude/settings.json` hooks) are UX only
-  and carry no correctness.
+  pre-commit data-path guard + append-only ledger check, development-push gate — active
+  for ANY process using git; (c) per-vendor niceties (`.claude/settings.json` hooks) are
+  UX only and carry no correctness.
 - **Contracts** — free-form agent reasoning necks down at versioned contracts
   ([harness/contracts/](harness/contracts/) for the realization side, `prototype/db_schema.py`
   for the theory side); validators judge, models propose.

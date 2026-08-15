@@ -53,8 +53,10 @@ with a failing check blocks further commits until the failure is resolved.
 Every push requires:
 
 - a clean working tree;
-- a passing run of the ONE pre-push gate script (`scripts/prepush_suites.sh`;
-  the script owns the exact suite list — see "Current repository validation");
+- a passing run of the one shared development-push gate
+  (`scripts/prepush_suites.sh`; see "Current repository validation");
+- recorded focused validation for the accumulated commits' changed scientific
+  and implementation propositions;
 - an ordinary fast-forward update to the intended branch, unless an explicitly
   reviewed privacy-history replacement is required; such a replacement uses
   lease protection and verifies the remote replacement; and
@@ -62,24 +64,52 @@ Every push requires:
 
 The project uses standard Git and the user's existing authentication. There is
 no credential broker, process supervisor or provider-specific transaction
-protocol; the pre-push GATE, however, is committed machinery: the same suites
-script runs from the native git pre-push hook (scripts/githooks/, installed via
-core.hooksPath — the vendor-neutral floor that meets ANY process pushing
-through git), from the agent-harness Bash hook (scripts/hooks/prepush_gate.py),
-and from the ops layer's ship verb (prototype/ops.py) — one gate, all
-entrances, standard Git underneath.
+protocol; the development-push gate, however, is committed machinery.  The
+native Git pre-push hook (`scripts/githooks/`, installed through
+`core.hooksPath`) is the vendor-neutral default.  The agent-harness hook
+delegates to it and runs the gate only as a fallback when the native hook is
+absent.  The ops `ship` verb commits first, runs the gate once, and pushes the
+exact tested commit without invoking the identical hook again.  Thus every
+entrance proves one push proposition once. Scientific-milestone and production
+activation gates remain separate, stronger propositions under
+[ADR 0044](decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
 
 ## Current repository validation
 
-The repository-LEVEL checks are the privacy scanner and its focused synthetic
-test; the scientific surfaces (prototype/, kb/) carry their own focused suites.
-The pre-push gate is ONE script and every push entrance runs it:
+The repository-level checks are the privacy scanner and its focused synthetic
+test; the scientific surfaces (`prototype/`, `kb/`) carry their own focused
+suites.  The development-push gate is one script and every push entrance runs
+it.  Its fixed suite is a cross-cutting kernel, not a claim that every
+candidate test in the repository is relevant to every change:
 
 ```bash
-./scripts/prepush_suites.sh   # privacy self-test -> privacy_scan.sh incremental
-                              # -> the focused prototype + agent-system suites
-                              #    (the script owns the exact list)
+./scripts/prepush_suites.sh   # repository checks -> conservative current
+                              # scientific kernel -> explicit nonclaim
 ```
+
+Before closing a scientific milestone, run the stronger retained suite:
+
+```bash
+./scripts/scientific_milestone_suites.sh
+```
+
+That command first runs the development gate, then the tests explicitly
+selected for the current scalar/A1 milestone.  It does not aggregate every
+historical candidate version.  It is not the Stage-I production-activation
+gate. Production still requires the repeated source-blind empty-state and
+complete three-database union propositions in the roadmap.
+
+Unreleased `@candidate` formats and provenance observations have no default
+backward-compatibility promise.  Keep or test an older reader only when an
+explicit current migration, frozen scientific archive, or released consumer
+requires it.  Current whole-repository Runtime/provenance SHA chains are
+reminted for the milestone or release claim that owns them, not merely to
+permit an ordinary push.  Per-artifact content validation remains mandatory
+whenever that artifact is created or consumed.
+
+No gate uses elapsed time or memory as a scientific verdict. Resource
+exhaustion remains an incomplete operational result at the applicable layer.
+The agent-harness hook streams the gate and imposes no fixed timeout.
 
 The per-operation content scan is INCREMENTAL against a verified frontier and
 binds the current `HEAD` lineage (only bytes not proved at the prior frontier
@@ -91,7 +121,8 @@ deliberately remains the all-ref full audit: CI re-runs it weekly and on manual
 dispatch. This separation prevents a push status from being attributed to an
 unrelated fetched branch without hiding repository-wide debt.
 Review the final diff and documentation links as part of the milestone review.
-There is no generic repository-validator framework.
+There is no generic repository-validator or pre-release compatibility
+framework.
 
 ## Privacy and history
 

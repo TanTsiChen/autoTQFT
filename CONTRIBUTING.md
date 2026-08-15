@@ -88,14 +88,31 @@ Environment availability is checked independently:
 "$AUTOTQFT_PYTHON" scripts/check_environment.py theory
 ```
 
-Before any push, run the shared gate (every push entrance — the native git
-pre-push hook, the agent-harness hook and `ops.py ship` — runs this same
-script mechanically):
+Before any push, run the shared development gate (every push entrance — the
+native git pre-push hook, the agent-harness hook and `ops.py ship` — runs this
+same proposition mechanically):
 
 ```bash
-./scripts/prepush_suites.sh   # privacy self-test -> incremental content scan
-                              # -> the focused prototype + agent-system suites
+./scripts/prepush_suites.sh   # repository checks -> conservative current
+                              # scientific kernel -> explicit nonclaim
 ```
+
+Before closing a scientific milestone, also run:
+
+```bash
+./scripts/scientific_milestone_suites.sh
+```
+
+The milestone command includes the development gate and the tests explicitly
+selected for the current scalar/A1 claim, including its provenance and
+independent-replay verticals. It is not an automatic all-history compatibility
+suite, and a pass is not immutable release or production activation.
+
+Unreleased `@candidate` schemas, Runtime observations, and registry overlays
+have no default compatibility promise. Run the focused tests for the changed
+scientific or implementation proposition before committing. Preserve an old
+reader or migration only when an explicit supported consumer or frozen archive
+requires it; do not remint whole-repository provenance merely to permit a push.
 
 The content scan is incremental against a verified frontier; a scanner-rule
 change or a missing frontier forces the cold full rescan automatically, and CI
@@ -132,8 +149,11 @@ identified reliably.
 
 The [repository governance policy](docs/REPOSITORY_GOVERNANCE.md) owns the push
 rules — milestone- or commit-count-triggered, with the unpushed-commit ceiling.
-Use standard Git; the committed pre-push gate (`scripts/prepush_suites.sh`, run
-by the harness hook and by `ops.py ship`) is the only machinery in the path.
+Use standard Git; the committed development-push gate
+(`scripts/prepush_suites.sh`, run by the harness hook and by `ops.py ship`) is
+the only machinery in the push path. Stronger scientific gates remain explicit
+commands under ADR 0044 rather than implicit compatibility with every older
+candidate.
 
 ## Repository layout
 

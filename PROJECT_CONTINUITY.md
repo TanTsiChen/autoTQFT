@@ -788,10 +788,16 @@ descendants; a later deletion commit is insufficient.
 
 Commit coherent changes after focused validation. Commit and push cadence
 rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md) and
-are not restated here. Before
-a push, the shared gate (`scripts/prepush_suites.sh`) runs mechanically at
-every entrance. These are execution rules, not a reason to build
-a custom commit or push framework.
+are not restated here. Before a push, the shared development gate
+(`scripts/prepush_suites.sh`) runs mechanically at every entrance. It proves
+repository integrity and a fixed cross-cutting scientific kernel only;
+focused changed-surface tests remain a pre-commit obligation. Unreleased
+candidate versions carry no default compatibility promise. Scientific-
+milestone, explicit migration/archive, and production-activation claims retain
+their stronger gates under
+[ADR 0044](docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
+These are execution rules, not a reason to build a custom commit or push
+framework.
 
 The scanner boundary and history remediation are owned by the
 [privacy policy](docs/PRIVACY_AND_INFORMATION_POLICY.md); commit, push and CI

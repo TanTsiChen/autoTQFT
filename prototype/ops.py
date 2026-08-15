@@ -21,9 +21,9 @@ Verbs:
                                   committed ledger (machine-local paths stay local)
                                   harvest is currently implemented for the two-phase C4
                                   NOCAT campaign: whole-set validation precedes every KB write
-  ship -m <msg> <files...>        privacy scan -> prepush suites -> add -> commit -> push,
-                                  with a serial lock (general harvest remains with the
-                                  kb-ingest playbook; C4 NOCAT has the narrow verb above)
+  ship -m <msg> <files...>        add -> commit -> one development gate -> push the exact
+                                  tested commit, with a serial lock (general harvest remains
+                                  with the kb-ingest playbook; C4 NOCAT has the narrow verb above)
   audit                           the no-leak coverage audit
   query --sql <ro-sql> | --report <name>
                                   analysis face: free READ-ONLY SQL for exploration; NAMED
@@ -781,22 +781,49 @@ def cmd_ship(args):
         raise SystemExit("REFUSED: a ship is in flight (lock held); serialize commits")
     open(lock, "w").write(str(os.getpid()))
     try:
-        r = _sh([os.path.join(REPO, "scripts", "privacy_scan.sh"), "incremental"], cwd=REPO)
-        last = (r.stdout or "").strip().splitlines()[-1] if r.stdout else ""
-        if "PASS" not in last:
-            raise SystemExit("REFUSED: privacy scan did not PASS: %s"
-                             % (last or (r.stderr or "").strip()[-200:]))
-        g = _sh(["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")], cwd=REPO)
-        if g.returncode != 0:                              # one gate, two entrances: a push
-            tail = ((g.stdout or "") + (g.stderr or "")).strip().splitlines()[-10:]
-            raise SystemExit("REFUSED: prepush suites failed:\n%s" % "\n".join(tail))
         subprocess.run(["git", "-C", REPO, "add"] + args.files, check=True)
         subprocess.run(
             ["git", "-C", REPO, "commit", "-q", "-m", args.message],
             check=True)
-        r = _sh(["git", "-C", REPO, "push", "origin", "main"])
-        print(last)
-        print((r.stdout + r.stderr).strip().splitlines()[-1])
+        tested_head_result = _sh(
+            ["git", "-C", REPO, "rev-parse", "HEAD"], cwd=REPO)
+        if tested_head_result.returncode != 0:
+            raise SystemExit(
+                "REFUSED: committed locally, but its object could not be resolved")
+        tested_head = (tested_head_result.stdout or "").strip()
+        g = subprocess.run(
+            ["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")],
+            cwd=REPO)
+        if g.returncode != 0:
+            raise SystemExit(
+                "REFUSED: committed locally, but development-push gate failed "
+                "(exit %d); nothing was pushed" %
+                g.returncode)
+        current_head = _sh(
+            ["git", "-C", REPO, "rev-parse", "HEAD"], cwd=REPO)
+        if current_head.returncode != 0:
+            raise SystemExit(
+                "REFUSED: gate passed but current commit could not be resolved")
+        if (current_head.stdout or "").strip() != tested_head:
+            raise SystemExit(
+                "REFUSED: HEAD changed while the development-push gate ran; "
+                "the current commit was not tested")
+        status = _sh(
+            ["git", "-C", REPO, "status", "--porcelain=v1"], cwd=REPO)
+        if status.returncode != 0 or (status.stdout or "").strip():
+            raise SystemExit(
+                "REFUSED: gate passed but the tested worktree is not clean")
+        # The native hook normally owns direct pushes.  Ship has just run the
+        # same gate after committing, so push the exact tested object and avoid
+        # executing that identical gate a second time.
+        r = _sh([
+            "git", "-C", REPO, "push", "--no-verify", "origin",
+            tested_head + ":refs/heads/main"], cwd=REPO)
+        if r.returncode != 0:
+            raise SystemExit(
+                "REFUSED: exact tested commit was not pushed")
+        lines = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+        print(lines[-1] if lines else "exact tested commit pushed")
     finally:
         os.remove(lock)
 
@@ -820,7 +847,7 @@ def cmd_audit(_args):
 
 
 def cmd_conformance(_args):
-    """One command, any harness, any model vendor: the full contributor gate."""
+    """One command, any harness, any model vendor: broad contributor conformance."""
     checks = []
 
     def run(name, cmd):
@@ -831,8 +858,11 @@ def cmd_conformance(_args):
     run("shell syntax", ["bash", "-n",
                          os.path.join(REPO, "scripts", "privacy_scan.sh"),
                          os.path.join(REPO, "scripts", "test_privacy_scan.sh"),
-                         os.path.join(REPO, "scripts", "prepush_suites.sh")])
-    run("prepush suites (gate)", ["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")])
+                         os.path.join(REPO, "scripts", "prepush_suites.sh"),
+                         os.path.join(
+                             REPO, "scripts", "scientific_milestone_suites.sh")])
+    run("development-push gate", [
+        "sh", os.path.join(REPO, "scripts", "prepush_suites.sh")])
     run("coverage audit", [sys.executable, os.path.join(_HERE, "coverage_audit.py")])
     run("adapter drift", [sys.executable,
                           os.path.join(REPO, "harness", "gen_adapters.py"), "--check"])

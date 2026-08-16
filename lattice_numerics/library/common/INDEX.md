@@ -1,0 +1,19 @@
+# Common Numerical Contracts
+
+The common layer owns method-independent conventions, execution behavior,
+typed artifacts, observable workflows, geometry adapters, and benchmark
+comparison policy.
+
+| Area | Index or contract | Purpose |
+| --- | --- | --- |
+| Conventions | `lattice_numerics/library/common/conventions/INDEX.md` | Indexing, quantum-number, numerical-bound, and provenance rules |
+| Execution | `lattice_numerics/library/common/execution/INDEX.md` | Run lifecycle, tests, monitoring, and transactional outputs |
+| Artifacts | `lattice_numerics/library/common/artifacts/INDEX.md` | Versioned artifact registry and schemas |
+| Observables | `lattice_numerics/library/common/observables/INDEX.md` | Method-independent scientific workflow registry |
+| Geometries | `lattice_numerics/library/common/geometries/INDEX.md` | Cut, homology, and microscopic-operator adapters |
+| Benchmarks | `lattice_numerics/library/common/benchmarks/comparator.md` | Post-seal oracle comparison contract |
+| Workflow manifests | `lattice_numerics/library/common/workflow_manifest.md` | Machine-readable routing and DAG contract |
+
+Load only the common components referenced by the selected workflow manifests.
+The common layer does not choose a model, method implementation, environment,
+or resource.

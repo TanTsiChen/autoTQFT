@@ -1,0 +1,15 @@
+schema_version = "benchmark-profile-v1"
+profile_id = "square_2x2_je1_jm1_smoke"
+model_id = "toric_code"
+purpose = "smoke"
+workflow_id = "square_torus_three_cut_modular_s"
+
+[model_parameters]
+Lx = 2
+Ly = 2
+J_e = 1.0
+J_m = 1.0
+
+[search_requirements]
+minimum_candidate_count = 5
+minimum_candidates_above_detected_ground_group = 1

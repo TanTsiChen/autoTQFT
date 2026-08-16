@@ -1,5 +1,8 @@
 # DMRG Implementation Registry
 
+The machine-readable registry is
+`lattice_numerics/library/dmrg/implementations/registry.toml`.
+
 This registry is the authority for deciding whether an existing implementation
 may be called automatically. A file that is not indexed here is not a promoted
 implementation, even when it previously produced a useful numerical result.
@@ -19,8 +22,11 @@ implementation, even when it previously produced a useful numerical result.
 
 | Capability ID | Entry point | Status | Automatic action |
 | --- | --- | --- | --- |
-| `finite_system_sequential_dmrg` | None | `specification_only` | Generate `generated/main.jl` from the selected model, binding, run configuration, and workflow |
-| `dmrg_modular_s` | None | `specification_only` | Generate a run-local post-processor only after a validated base DMRG result exists |
+| `mps_mapping` | None | `specification_only` | Generate and validate an applicability-matched MPS mapping |
+| `mpo_construction` | None | `specification_only` | Generate and validate the MPO from resolved model terms |
+| `low_energy_search` | None | `specification_only` | Generate the sequential multistart candidate search |
+| `replica_swap` | None | `specification_only` | Generate and validate a four-layer purity evaluator |
+| `three_oriented_mes_bases` | None | `specification_only` | Compose three cuts, MES, and direct Modular-S after parent validation |
 | `transverse_field_ising_example` | `lattice_numerics/library/dmrg/examples/transverse_field_ising.jl` | `educational` | Read only for ITensorMPS API guidance |
 
 ## Resolution algorithm
@@ -51,7 +57,7 @@ Code found in Git history, another branch, an ignored run directory, or an
 unindexed path may be inspected as implementation evidence only when the user
 has authorized that scope. Before reusing any part, audit it for:
 
-- agreement with the current model and method binding;
+- agreement with the current model snapshot and selected adapters;
 - current package APIs and environment declarations;
 - structured parsing rather than regular-expression parsing of JSON;
 - removal of fixed scheduler, accelerator, thread, and absolute-path

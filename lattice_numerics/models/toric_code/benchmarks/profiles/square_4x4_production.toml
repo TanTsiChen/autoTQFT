@@ -1,0 +1,16 @@
+schema_version = "benchmark-profile-v1"
+profile_id = "square_4x4_je1_jm1_production"
+model_id = "toric_code"
+purpose = "production"
+workflow_id = "square_torus_three_cut_modular_s"
+
+[model_parameters]
+Lx = 4
+Ly = 4
+J_e = 1.0
+J_m = 1.0
+
+[search_requirements]
+minimum_candidate_count = 5
+recommended_candidate_count = 12
+minimum_candidates_above_detected_ground_group = 1

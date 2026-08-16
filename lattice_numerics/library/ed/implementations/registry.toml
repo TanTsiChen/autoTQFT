@@ -1,0 +1,32 @@
+schema_version = "implementation-registry-v1"
+method = "ed"
+
+[[implementations]]
+capability_id = "finite_hilbert_matrix_free"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Matrix-free action equals an independent dense reference"
+
+[[implementations]]
+capability_id = "fixed_particle_occupation"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Basis dimension, charge, row maps, and operator action pass"
+
+[[implementations]]
+capability_id = "translation_sector_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Sector orthonormality and dimension sum pass"
+
+[[implementations]]
+capability_id = "sectorwise_lanczos"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Residuals and complete small-system global ordering pass"
+
+[[implementations]]
+capability_id = "fixed_particle_renyi2"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Block purity equals direct small-system purity"

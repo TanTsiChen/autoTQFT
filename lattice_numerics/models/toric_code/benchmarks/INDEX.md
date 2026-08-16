@@ -1,24 +1,24 @@
 # Toric-Code Benchmark Index
 
-Read `lattice_numerics/models/toric_code/model.md` before using any benchmark in
-this directory.
+Read `lattice_numerics/models/toric_code/model.md` first. Profiles are solver
+inputs; oracles are sealed-result expectations. They are deliberately separate.
 
-| Benchmark ID | Observable | Oracle | Use |
-| --- | --- | --- | --- |
-| `toric_code_modular_s_v1` | Modular-S matrix and associated low-energy checks | `lattice_numerics/models/toric_code/benchmarks/modular_s.toml` | Post-computation validation only |
+## Profiles
 
-## Isolation rule
+| Profile ID | Purpose | File |
+| --- | --- | --- |
+| `square_2x2_je1_jm1_smoke` | Small smoke input | `lattice_numerics/models/toric_code/benchmarks/profiles/square_2x2_smoke.toml` |
+| `square_4x4_je1_jm1_production` | Reviewed production input | `lattice_numerics/models/toric_code/benchmarks/profiles/square_4x4_production.toml` |
 
-Benchmark files are blind post-computation oracles. Generated Hamiltonian,
-DMRG, MES, and Modular-S code must not read them. A benchmark may be loaded only
-after the canonical raw result has been written transactionally, read back,
-and content-hashed. Record that hash before opening the oracle.
+## Sealed oracles
 
-The comparator must preserve the raw matrix and report the best allowed row
-permutation, column permutation, and phase gauges. It must not rescale,
-symmetrize, project to the nearest unitary matrix, replace entries, force a
-ground-state count, or rerun the optimizer toward the expected answer.
+| Oracle ID | Objective | File |
+| --- | --- | --- |
+| `toric_code_modular_s_v1` | Modular-S gauge class and matrix invariants | `lattice_numerics/models/toric_code/benchmarks/oracles/modular_s_v1.toml` |
+| `toric_code_spectrum_v1` | Finite-size energies and detected ground-group checks | `lattice_numerics/models/toric_code/benchmarks/oracles/spectrum_v1.toml` |
 
-A failed benchmark is `OUTPUT_INVALID` for the benchmark objective, not proof
-that the physical model lacks the expected phase. Preserve the numerical
-artifacts and optimizer evidence for diagnosis.
+An oracle is opened only after the raw artifact is validated, sealed, read
+back, and hashed. The generic comparator in
+`lattice_numerics/library/common/benchmarks/comparator.md` preserves raw data
+and writes a separate benchmark report. Expected energies and dimensions never
+control candidate search or ground-group selection.

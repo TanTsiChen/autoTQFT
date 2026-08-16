@@ -1,0 +1,45 @@
+schema_version = "environment-registry-v1"
+
+[[environments]]
+id = "ed"
+project = "lattice_numerics/environments/ed/Project.toml"
+methods = ["ed"]
+capabilities = [
+  "generic_linear_map",
+  "matrix_free_eigensolve",
+  "structured_toml",
+  "hdf5_artifact",
+  "json_artifact",
+  "optional_cuda",
+  "optional_mat_v7_3",
+]
+smoke_imports = ["LinearMaps", "KrylovKit", "HDF5", "JSON3"]
+implementation_status = "specification_only"
+
+[environments.capability_probes]
+generic_linear_map = ["LinearMaps"]
+matrix_free_eigensolve = ["KrylovKit"]
+structured_toml = ["TOML"]
+hdf5_artifact = ["HDF5"]
+json_artifact = ["JSON3"]
+optional_cuda = ["CUDA"]
+optional_mat_v7_3 = ["MAT"]
+
+[[environments]]
+id = "dmrg"
+project = "lattice_numerics/environments/dmrg/Project.toml"
+methods = ["dmrg"]
+capabilities = [
+  "itensor_operator_construction",
+  "itensor_mps",
+  "hdf5_artifact",
+  "json_artifact",
+]
+smoke_imports = ["ITensors", "ITensorMPS", "HDF5", "JSON3"]
+implementation_status = "specification_only"
+
+[environments.capability_probes]
+itensor_operator_construction = ["ITensors"]
+itensor_mps = ["ITensorMPS"]
+hdf5_artifact = ["HDF5"]
+json_artifact = ["JSON3"]

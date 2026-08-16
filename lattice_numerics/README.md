@@ -1,171 +1,165 @@
 # Lattice Numerics
 
-`lattice_numerics` is a model-driven workspace for generating, running, and
-validating lattice calculations. The canonical agent entry point is
-`lattice_numerics/agents_numerics.md`.
+`lattice_numerics` is the numerical-realization knowledge base for finite
+lattice calculations. It separates physical model facts, reusable observable
+workflows, numerical-method stages, geometry and representation adapters,
+callable implementations, environments, compute resources, and ignored run
+artifacts.
 
-## Current status
+Read `lattice_numerics/AGENTS.md` before agent-driven work. That file owns the
+global lifecycle and safety rules. Algorithmic details are loaded on demand
+from the library indexes.
 
-- The toric-code model specification is registered in
-  `lattice_numerics/models/toric_code/model.md`; its model-owned numerical
-  bindings are indexed separately under
-  `lattice_numerics/models/toric_code/methods/INDEX.md`.
-- The full-real-space honeycomb hard-core-boson Haldane model at
-  `nu = 1/2` per unit cell is registered in
-  `lattice_numerics/models/honeycomb_hardcore_boson/model.md`. Its model-owned
-  ED representation, two-cut Renyi-2 MES, and modular-diagnostic conventions
-  are indexed under
-  `lattice_numerics/models/honeycomb_hardcore_boson/methods/INDEX.md`, with
-  blind finite-size benchmarks kept separately under its benchmark index.
-- DMRG method guidance, examples, configuration guidance, and output contracts
-  are indexed from `lattice_numerics/library/dmrg/INDEX.md`.
-- ED method guidance is indexed from
-  `lattice_numerics/library/ed/INDEX.md`. ED is currently a specification-only
-  method: it has no promoted implementation or tracked execution environment,
-  so the entry workflow cannot route an ED request to production yet.
-- Model-specific programs are generated on demand under
-  `lattice_numerics/work/`; no generated production program or result is
-  committed.
-- Local execution is the default. Remote schedulers and accelerators are
-  optional capabilities selected explicitly for a run.
+## Source types
 
-## Minimum requirements
+A run may use:
 
-The numerical core of the current DMRG path requires:
+- a built-in model registered in `lattice_numerics/models/INDEX.md`;
+- any repository model document addressed by a normalized `repo://` URI; or
+- an external model document supplied at runtime.
 
-- Julia;
-- `ITensors.jl`;
-- `ITensorMPS.jl`.
+Every source is normalized, copied to the ignored run's `inputs/model/`
+directory, and content-hashed before workflow selection. Downstream code reads
+only the snapshot. External absolute paths are never stored. The complete
+contract is `lattice_numerics/models/MODEL_SPEC.md`.
 
-The reproducible DMRG environment is declared in
-`lattice_numerics/environments/dmrg/Project.toml`. The current production
-artifact contract also uses `HDF5.jl` and `JSON3.jl`. They are workflow I/O
-dependencies, not machine-wide requirements, and belong in the selected
-environment rather than in machine setup notes.
+## Architecture
 
-The following capabilities are optional and must be requested by the selected
-workflow:
+| Layer | Responsibility | Tracked state |
+| --- | --- | --- |
+| `models/` | Canonical physics, geometry, conditional symmetries, optional candidate topology and benchmark entry points | Built-in knowledge |
+| `library/common/observables/` | Method-independent scientific workflows such as ground-space grouping, spatial Renyi-2, MES, modular data, and TEE | Contracts and manifests |
+| `library/ed/` and `library/dmrg/` | Method stages, representation adapters, composite workflows, schemas, and implementation registries | Contracts; status is explicit |
+| `library/common/geometries/` | Geometry-specific cuts, homology frames, and microscopic operators | Applicability-scoped adapters |
+| `environments/` | Portable dependency declarations and capability metadata | Project declarations only |
+| `resources/` | Resource-profile schema, generic examples, probe and remote lifecycle | Real profiles remain ignored |
+| `work/` | Model snapshots, generated code, tests, logs, checkpoints, typed outputs, and provenance | Always ignored |
 
-- `CUDA.jl` for a GPU implementation;
-- `MAT.jl` for MATLAB-compatible ED output;
-- `MKL.jl` for an explicitly selected CPU optimization;
-- SSH and a scheduler client for remote execution.
+The module-local ignore contract is
+`lattice_numerics/.gitignore`; it keeps run workspaces and real resource state
+out of version control.
 
-No cluster, node, accelerator, or local package snapshot is a baseline
-requirement.
+A workflow states an artifact DAG. A stage performs one numerical
+transformation. An adapter maps canonical model objects to a stage interface.
+An implementation is callable code whose registry status determines whether it
+may run automatically.
 
-## Layout
+## Built-in models
 
-| Path | Purpose | Git policy |
-|---|---|---|
-| `lattice_numerics/agents_numerics.md` | Agent entry point and orchestration contract | Tracked |
-| `lattice_numerics/models/` | Physical model specifications and model-owned method bindings | Tracked |
-| `lattice_numerics/library/` | ED/DMRG workflows, examples, templates, configs, and schemas | Tracked |
-| `lattice_numerics/environments/` | Reproducible Julia project declarations | Tracked |
-| `lattice_numerics/resources/examples/` | Generic resource-profile examples | Tracked |
-| `lattice_numerics/resources/local/` | Machine-specific resource profiles | Ignored |
-| `lattice_numerics/tools/` | Portable initialization and maintenance tools | Tracked |
-| `lattice_numerics/work/` | Generated code, inputs, checkpoints, logs, and outputs | Ignored |
+- `toric_code`: square-torus edge qubits with canonical `h[x,y]` and `v[x,y]`
+  labels.
+- `honeycomb_hardcore_boson`: a two-sublattice hard-core-boson Haldane model
+  on a triangular Bravais torus.
 
-Generated runs use:
+Candidate topology files are interpretation context, not solver inputs.
+Benchmark profiles and sealed oracles are separate. Neither may choose states,
+sectors, optimizer seeds, vacuum labels, or chirality.
+
+## Workflow taxonomy
+
+The common observable registry includes:
+
+- torus ground-space degeneracy from a validated low-energy artifact;
+- spatial Renyi-2 entropy;
+- minimum-entangled-state search;
+- Modular-S from two or three MES bases;
+- Modular-T from a validated mapping-class realization;
+- direct TEE from scaling or reviewed region combinations;
+- TEE inferred from a validated Modular-S vacuum entry; and
+- modular-matrix quality and fusion diagnostics.
+
+ED and DMRG composite workflows produce or consume these shared typed
+artifacts. Geometry adapters own only the site-layout-dependent cuts and
+operators.
+
+## Implementation status
+
+- DMRG has a portable ITensor environment declaration and an educational
+  package example. Its reusable production solver and topology
+  post-processors remain `specification_only`; a run-local implementation must
+  pass the current smoke and artifact gates.
+- ED has a dedicated portable environment declaration, but every registered ED
+  capability remains `specification_only`. The environment does not promote an
+  implementation, so production ED remains `UNRESOLVED` until a compatible
+  implementation passes promotion and smoke review.
+
+Always consult the implementation registry rather than inferring availability
+from a file, old run, environment, model, or branch.
+
+## Local-first resources
+
+Local execution is the default. Initialize an ignored profile and selected
+environment copies with:
+
+```bash
+julia lattice_numerics/tools/init_resources.jl --all-environments
+```
+
+To prepare only one environment:
+
+```bash
+julia lattice_numerics/tools/init_resources.jl --environment dmrg
+```
+
+Initialization copies tracked declarations and writes static configuration; it
+does not install packages. Each run performs a fresh ignored capability probe
+with `lattice_numerics/tools/probe_resources.jl`.
+Remote execution is opt-in and follows the same probe, submit, monitor,
+collect, and validate lifecycle.
+
+## Run artifacts
+
+Runs use:
 
 ```text
-lattice_numerics/work/<model>/<method>/<run_id>/
+lattice_numerics/work/<model-or-source-id>/<method>/<run_id>/
 ├── run.toml
 ├── generated/
-├── inputs/
+├── inputs/model/
 ├── checkpoints/
 ├── outputs/
 ├── logs/
 └── scratch/
 ```
 
-The `work` tree is created only when a calculation starts. It has no tracked
-placeholder.
+The base run manifest and each typed stage artifact bind their producer,
+implementation, environment, model snapshot hash, parent hashes, numerical
+controls, limitations, and repository-relative payload paths. Large states and
+tensors stay in HDF5; JSON contains compact metadata, mappings, and diagnostics.
 
-## First use
+## Benchmark firewall
 
-The normal path is agent-driven. Give the agent a request such as:
+Raw outputs are computed, validated, transactionally sealed, read back, and
+hashed before an explicitly selected oracle is opened. Comparison writes a
+separate benchmark report and never repairs or replaces raw data. A mismatch is
+an invalid benchmark objective, not a physical refutation.
 
-```text
-Read lattice_numerics/agents_numerics.md and run a local DMRG calculation for
-toric_code with Lx=4, Ly=4, J_e=1, J_m=1, Dmax=128, and E_cut=4. Continue
-through code generation, smoke, production, monitoring, and output validation.
-```
+## Extending the knowledge base
 
-When Julia is callable, the agent automatically creates the ignored local
-resource profile and local Julia Project copy when they are missing, resolves
-the model and method indexes, prepares `lattice_numerics/work/`, and continues
-through the complete lifecycle. If Julia or a package is missing, or remote
-authentication is required, it explains the external action, obtains the
-necessary authorization, and then resumes the same workflow.
+- Add a built-in model only when its document satisfies `MODEL_SPEC.md`; list
+  it in the model index and keep numerical strategy out of the model layer.
+- Add a workflow with `workflow.md`, `manifest.toml`, explicit applicability,
+  required and produced artifact types, failure semantics, and status.
+- Add an adapter only for a real representation or geometry difference, with
+  applicability stated without relying solely on a model identifier.
+- Add callable code only through an implementation registry entry with
+  dependency identity, version/hash, status, tests, and a smoke gate.
+- Add an environment to `environments/registry.toml`; keep concrete manifests
+  and package resolution under ignored local resources.
 
-The following commands are manual equivalents for setup diagnostics. Run them
-from the Git repository root; they are not prerequisites that must be performed
-before asking the agent.
+Run `julia lattice_numerics/tools/validate_knowledge_base.jl` after structural
+changes.
 
-Create or inspect the default local profile:
+Validate a produced artifact from its selected environment with
+`julia --project=<ignored-environment> lattice_numerics/tools/validate_artifact.jl <artifact.json>`.
+Focused validator regression tests run with
+`julia lattice_numerics/tools/tests/runtests.jl`.
 
-```bash
-julia lattice_numerics/tools/init_resources.jl
-```
+## Privacy and promotion
 
-Instantiate the selected DMRG environment when explicitly authorized:
-
-```bash
-julia --project=lattice_numerics/resources/local/default/environments/dmrg \
-  -e 'using Pkg; Pkg.instantiate()'
-```
-
-Refresh package-visibility hints in the selected DMRG environment:
-
-```bash
-julia --project=lattice_numerics/resources/local/default/environments/dmrg \
-  lattice_numerics/tools/init_resources.jl --force
-```
-
-The profile's package flags describe only the active Julia load path at probe
-time. Every production run still loads and checks its selected project
-directly. Dependency installation and remote authentication are never
-performed silently.
-
-## Resource profiles
-
-The resource knowledge base starts at
-`lattice_numerics/resources/INDEX.md`. On first use, the initializer records
-the local machine as the default execution resource. A remote resource is used
-only when the task selects it explicitly.
-
-Keep credentials, tokens, private keys, user identity, computer identity,
-machine snapshots, real connection details, and machine-specific paths out of
-tracked files. Concrete local and remote profiles remain under
-`lattice_numerics/resources/local/` and are never committed. Remote
-availability is probed for each run; a saved profile is configuration, not
-proof that a resource is currently reachable.
-
-## Path and privacy contract
-
-- Every stored project filesystem path is a POSIX path relative to the Git
-  repository root and begins with `lattice_numerics/`.
-- Runtime code discovers the repository root instead of assuming the current
-  working directory.
-- Absolute home, repository, cluster, and executable paths are not stored in
-  project files.
-- User and computer information is excluded from all project files, including
-  names, email addresses, usernames, hostnames, personal aliases, operating
-  system snapshots, hardware or node models, total capacity, connection
-  details, and installed-package snapshots. Such information is allowed only
-  in ignored files under `lattice_numerics/resources/local/`.
-- Generated run metadata refers to a resource-profile identifier; it does not
-  copy machine identity into `lattice_numerics/work/`. Profile identifiers are
-  opaque role labels and never encode a collaborator, host, cluster,
-  institution, or device name.
-
-## Promotion policy
-
-Calculations never commit their generated code or results. A generally useful
-model, method rule, example, template, schema, or generic resource-profile
-example may be promoted from a completed run only as a separate, reviewed
-project change. Concrete local and remote resource profiles always remain
-under `lattice_numerics/resources/local/`. Every promoted item must be indexed
-and must satisfy the path and privacy contract above.
+Tracked files contain portable contracts, fictitious examples, and no
+personal or machine data. Real profiles, probes, manifests, connection data,
+diagnostics, generated code, logs, checkpoints, and results remain under
+ignored `resources/local/` or `work/`. A reusable item is promoted only by a
+separate reviewed maintenance change and must be reachable from its nearest
+index or manifest registry.

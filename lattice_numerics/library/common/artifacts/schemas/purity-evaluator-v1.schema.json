@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/purity-evaluator-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "purity-evaluator-v1"},
+        "artifact_type": {"const": "purity-evaluator-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evaluator_kind", "ground_space_dimension", "cut_artifact_id", "validation_points", "maximum_relative_error"],
+          "properties": {
+            "evaluator_kind": {"enum": ["fixed_charge_coefficient_blocks", "replica_swap"]},
+            "ground_space_dimension": {"type": "integer", "minimum": 1},
+            "cut_artifact_id": {"type": "string", "minLength": 1},
+            "validation_points": {"type": "integer", "minimum": 1},
+            "maximum_relative_error": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    }
+  ]
+}

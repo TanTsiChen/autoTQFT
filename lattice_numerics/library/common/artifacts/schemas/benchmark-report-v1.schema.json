@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/benchmark-report-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "benchmark-report-v1"},
+        "artifact_type": {"const": "benchmark-report-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["benchmark_id", "oracle_path", "oracle_sha256", "raw_artifact_sha256", "opened_after_seal", "outcome", "transformations", "metrics"],
+          "properties": {
+            "benchmark_id": {"type": "string", "minLength": 1},
+            "oracle_path": {"type": "string", "pattern": "^lattice_numerics/models/[a-z0-9][a-z0-9._-]*/benchmarks/oracles/[A-Za-z0-9][A-Za-z0-9._-]*\\.toml$"},
+            "oracle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "raw_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "opened_after_seal": {"const": true},
+            "outcome": {"enum": ["PASS", "OUTPUT_INVALID", "UNRESOLVED"]},
+            "transformations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "metrics": {"type": "object"}
+          }
+        }
+      }
+    }
+  ]
+}

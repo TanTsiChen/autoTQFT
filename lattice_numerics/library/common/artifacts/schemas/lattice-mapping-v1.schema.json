@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice_numerics/library/common/artifacts/schemas/lattice-mapping-v1.schema.json",
+  "allOf": [
+    {"$ref": "artifact-base-v1.schema.json"},
+    {
+      "properties": {
+        "schema_version": {"const": "lattice-mapping-v1"},
+        "artifact_type": {"const": "lattice-mapping-v1"},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mapping_kind", "canonical_count", "implementation_count", "index_base", "mapping_payload_role", "mapping_sha256", "checks"],
+          "properties": {
+            "mapping_kind": {"type": "string", "minLength": 1},
+            "canonical_count": {"type": "integer", "minimum": 1},
+            "implementation_count": {"type": "integer", "minimum": 1},
+            "index_base": {"type": "integer", "enum": [0, 1]},
+            "mapping_payload_role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "mapping_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "checks": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unique", "complete", "round_trip"],
+              "properties": {
+                "unique": {"const": true},
+                "complete": {"const": true},
+                "round_trip": {"const": true}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

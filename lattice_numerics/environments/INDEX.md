@@ -1,19 +1,17 @@
-# Julia Environment Index
+# Environment Registry
 
-Environment declarations are method- or workflow-specific. They contain
-package identities and compatibility ranges, not machine snapshots, node
-inventories, personal paths, or credentials.
+Tracked environments declare portable dependency sets. Concrete package
+resolution (`Manifest.toml`), caches, and machine details live only in the
+ignored resource tree.
 
-| Environment | Project | Purpose |
-|---|---|---|
-| DMRG | `lattice_numerics/environments/dmrg/Project.toml` | ITensor-based DMRG with the current HDF5 and JSON artifact contract |
+| Environment ID | Methods | Capability families | Project and guide | Implementation status |
+| --- | --- | --- | --- | --- |
+| `ed` | ED | Generic linear map, matrix-free eigensolve, TOML, HDF5/JSON; optional CUDA/MAT | `lattice_numerics/environments/ed/Project.toml`, `lattice_numerics/environments/ed/README.md` | `specification_only` |
+| `dmrg` | DMRG | ITensor MPS/MPO, HDF5/JSON | `lattice_numerics/environments/dmrg/Project.toml`, `lattice_numerics/environments/dmrg/README.md` | `specification_only` plus one educational example |
 
-Read `lattice_numerics/environments/dmrg/README.md` before instantiating the
-DMRG environment. Instantiation is an explicit setup action and may require
-network access.
-
-Tracked Project files are declarations and are never instantiated in place.
-`lattice_numerics/tools/init_resources.jl` copies the selected declaration
-under `lattice_numerics/resources/local/`; concrete resolution state,
-including `Manifest.toml`, remains there and is never promoted into the shared
-environment library or a run result.
+`lattice_numerics/environments/registry.toml` is the machine-readable source
+for initialization and probes. It maps each capability to the imports that
+actually test that capability, so an available core environment cannot imply
+an untested optional accelerator or file format. Package names and versions
+belong in each Project file, never in a model or resource-profile schema.
+Availability is a dynamic probe result, not a tracked declaration.

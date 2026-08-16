@@ -7,8 +7,8 @@
 # lattice_numerics/library/dmrg/examples/transverse_field_ising.jl
 #
 # This example prints diagnostics and writes no artifacts. Production code must
-# be generated under lattice_numerics/work/ and satisfy
-# lattice_numerics/library/dmrg/WORKFLOW.md.
+# be generated under lattice_numerics/work/ and satisfy a selected workflow
+# manifest plus the common execution and artifact contracts.
 
 using ITensors
 using ITensorMPS

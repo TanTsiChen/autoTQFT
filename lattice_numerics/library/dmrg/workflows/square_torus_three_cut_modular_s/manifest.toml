@@ -1,0 +1,54 @@
+schema_version = "workflow-manifest-v1"
+workflow_id = "square_torus_three_cut_modular_s"
+workflow_version = "1"
+kind = "composite"
+status = "specification_only"
+methods = ["dmrg"]
+observables = ["ground_space_dimension", "spatial_renyi2", "minimum_entangled_states", "modular_s", "modular_matrix_quality"]
+
+[applies_when]
+boundary_topologies = ["torus"]
+lattice_families = ["square"]
+local_dof = ["square_torus_horizontal_vertical_edges"]
+required_capabilities = ["mps_mapping", "mpo_construction", "low_energy_search", "replica_swap", "three_oriented_mes_bases"]
+
+[requires_artifacts]
+types = ["model-snapshot-v1"]
+
+[produces_artifacts]
+types = ["lattice-mapping-v1", "low-energy-spectrum-v1", "ground-space-v1", "cut-spec-v1", "purity-evaluator-v1", "mes-basis-v1", "modular-s-v1", "validation-report-v1"]
+
+[[stages]]
+stage_id = "ground_space"
+component = "dmrg_torus_ground_space_degeneracy"
+depends_on = []
+
+[[stages]]
+stage_id = "gram"
+component = "dmrg_gram_orthonormalization_v1"
+depends_on = ["ground_space"]
+
+[[stages]]
+stage_id = "cuts"
+component = "square_torus_edges_three_cuts_v1"
+depends_on = ["ground_space"]
+
+[[stages]]
+stage_id = "purity"
+component = "dmrg_replica_swap_v1"
+depends_on = ["gram", "cuts"]
+
+[[stages]]
+stage_id = "mes"
+component = "mes_search"
+depends_on = ["purity"]
+
+[[stages]]
+stage_id = "modular_s"
+component = "modular_s_three_basis"
+depends_on = ["mes"]
+
+[[stages]]
+stage_id = "quality"
+component = "modular_quality"
+depends_on = ["modular_s"]

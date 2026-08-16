@@ -1,0 +1,65 @@
+schema_version = "artifact-type-registry-v1"
+
+[[artifacts]]
+type = "run-manifest-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/run-manifest-v1.schema.json"
+
+[[artifacts]]
+type = "model-snapshot-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/model-snapshot-v1.schema.json"
+
+[[artifacts]]
+type = "lattice-mapping-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/lattice-mapping-v1.schema.json"
+
+[[artifacts]]
+type = "low-energy-spectrum-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json"
+
+[[artifacts]]
+type = "ground-space-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json"
+
+[[artifacts]]
+type = "cut-spec-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/cut-spec-v1.schema.json"
+
+[[artifacts]]
+type = "purity-evaluator-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/purity-evaluator-v1.schema.json"
+
+[[artifacts]]
+type = "renyi-entropy-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/renyi-entropy-v1.schema.json"
+
+[[artifacts]]
+type = "mes-basis-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/mes-basis-v1.schema.json"
+
+[[artifacts]]
+type = "mapping-class-operator-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/mapping-class-operator-v1.schema.json"
+
+[[artifacts]]
+type = "modular-s-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-s-v1.schema.json"
+
+[[artifacts]]
+type = "modular-t-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/modular-t-v1.schema.json"
+
+[[artifacts]]
+type = "entropy-scaling-series-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/entropy-scaling-series-v1.schema.json"
+
+[[artifacts]]
+type = "tee-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/tee-v1.schema.json"
+
+[[artifacts]]
+type = "validation-report-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/validation-report-v1.schema.json"
+
+[[artifacts]]
+type = "benchmark-report-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/benchmark-report-v1.schema.json"

@@ -1,50 +1,27 @@
-# DMRG Configuration Index
+# DMRG Configuration Contract
 
-## Run configuration
+The authoritative run configuration is
+`lattice_numerics/work/<model>/<method>/<run_id>/run.toml`. It instantiates a
+selected composite manifest without changing its scientific semantics.
 
-Every generated run has one authoritative configuration:
+Required information includes:
 
-`lattice_numerics/work/<model>/dmrg/<run_id>/run.toml`
+- run ID, stage, repository-relative run directory, and workflow ID/version;
+- a `model-snapshot-v1` reference and content hash, including source origin;
+- selected MPS mapping and operator adapters;
+- bond-dimension and sweep schedules, truncation controls, multistart policy,
+  eigensolver controls, orthogonality penalty, clustering tolerances, and seed;
+- static resource-profile ID and dynamic-probe artifact ID;
+- typed output artifact IDs and repository-relative payload paths.
 
-It is generated from the current user request, the model specification, the
-method contract, and the selected resource profile. Submission wrappers may
-reference this file but may not override its scientific or numerical values.
+Every finite bound is named by role. A convergence observer uses a positive
+objective-energy change tolerance and at least two completed sweeps; normal
+solver return or maximum-sweep termination alone is not convergence. Resource
+capacity may constrain execution planning but may not silently alter scientific
+inputs. Configuration fields never contain credentials, identity, or absolute
+paths. Concrete-model facts come only from the sealed model snapshot; there are
+no model-owned method bindings.
 
-## Required sections
-
-| Section | Required content |
-| --- | --- |
-| Top level | `schema_version` |
-| `run` | Model identifier, method, run identifier, execution stage, repository-root-relative run directory |
-| `model` | Model-specification path, model parameters, and lattice inputs |
-| `solver` | `Dmax`, `E_cut`, sweep schedule, cutoff, observer settings, eigensolver settings, orthogonality penalty, energy-clustering tolerance |
-| `random` | Seed or recorded seed-generation policy |
-| `resource` | Selected profile identifier and backend |
-| `output` | Result-schema version and repository-root-relative HDF5, sidecar, and event-log paths |
-
-Every finite bound must be named by role. For example,
-`requested_candidate_count` is clearer than `limit`.
-
-## Review requirements
-
-- Model-scale-dependent settings must be explicit.
-- The convergence observer must be enabled, use a positive objective-energy
-  change tolerance, and require at least two completed sweeps. The total
-  scheduled sweep count must meet that minimum. A normal solver return or
-  maximum-sweep termination is not convergence evidence.
-- Optional acceleration must be explicitly enabled.
-- Resource quantities must not alter the scientific configuration.
-- No field may contain credentials, user or host identity, or an absolute
-  filesystem path.
-- A copied example configuration is not authoritative until reconciled with
-  the selected model and user request.
-
-## Scope boundary
-
-This directory defines model-independent DMRG run-configuration semantics
-only. It must not contain or index files named for concrete models.
-
-Model-specific representation rules belong to the selected model under
-`lattice_numerics/models/<model>/methods/`. Read only the binding listed by
-that model's method-binding index. Physical inputs remain authoritative in
-`model.md`, and run-specific numerical controls remain in `run.toml`.
+After parsing TOML, validate new configurations against
+`lattice_numerics/library/dmrg/schemas/dmrg-run-config-v2.schema.json`. Legacy
+`v1` configurations remain historical and are not silently upgraded in place.

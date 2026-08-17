@@ -477,12 +477,15 @@
       "id": "ghy_online_capture_transport_controls",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "GHY HTTPS capture parallelism, per-attempt timeout, and attempt count affect transport scheduling only. Exhaustion aborts the whole capture and leaves no terminal artifact; none can change listing membership or endpoint coverage.",
-      "current_scope": "CLI defaults: transport_parallelism=4, request_timeout_seconds=60, max_attempts_per_request=3; the pinned capture records the actual operational values used",
+      "summary": "GHY HTTPS listing and current semantic-support capture parallelism, per-attempt timeout, and attempt count affect transport scheduling and observation opportunity only. They cannot alter the committed requested-resource set or URL identity, and a transport failure cannot become a source or semantic verdict. Failed new capture leaves no completed new artifact; failed reauthentication preserves the existing pinned artifact and yields no terminal current-state verdict.",
+      "current_scope": "Both capture CLIs default to transport_parallelism=4, request_timeout_seconds=60, max_attempts_per_request=3; each completed pinned capture records the actual operational values used",
       "locations": [
         "prototype/ghy_online_capture.py",
         "prototype/schemas/ghy_online_capture_v1.schema.json",
         "prototype/ghy_online_capture_test.py",
+        "prototype/ghy_current_semantic_support_capture.py",
+        "prototype/schemas/ghy_current_semantic_support_capture_v1.schema.json",
+        "prototype/ghy_current_semantic_support_capture_test.py",
         "sources/README.md"
       ],
       "source_tokens": [
@@ -501,6 +504,22 @@
         {
           "path": "prototype/schemas/ghy_online_capture_v1.schema.json",
           "token": "CAPTURE_ABORTED_NO_ARTIFACT"
+        },
+        {
+          "path": "prototype/ghy_current_semantic_support_capture.py",
+          "token": "--transport-parallelism"
+        },
+        {
+          "path": "prototype/ghy_current_semantic_support_capture.py",
+          "token": "--request-timeout-seconds"
+        },
+        {
+          "path": "prototype/ghy_current_semantic_support_capture.py",
+          "token": "--max-attempts-per-request"
+        },
+        {
+          "path": "prototype/schemas/ghy_current_semantic_support_capture_v1.schema.json",
+          "token": "CAPTURE_ABORTED_NO_ARTIFACT"
         }
       ],
       "controls": [],
@@ -509,17 +528,18 @@
       "autonomous_db_action": "Retry or relax transport controls without changing the scientific query. Publish a source capture only after every request has a retained terminal response and exact replay passes; final external validation may use larger operational resources as needed.",
       "required_tests": [
         "a transient transport failure is retried without dropping its request",
-        "attempt exhaustion leaves no completed capture directory",
+        "attempt exhaustion leaves no completed new capture directory",
+        "reauthentication transport exhaustion leaves the pinned capture byte-identical and emits neither current-state PASS nor CHANGED",
         "a redirect or unexpected status aborts rather than rebasing URL identity",
-        "changing transport controls leaves the requested URL set invariant"
+        "changing transport controls leaves the committed requested URL set invariant while every successful artifact binds its actual observation interval and bytes"
       ]
     },
     {
       "id": "external_validation_depth_windows",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "Several validation reports deliberately grade only finite reach slices even though source-local ingestion retains all rows.",
-      "current_scope": "Gannon-Hoehn grade_all defaults to full rank 1-5; union ledger labels rank 8-9 and above rather than dropping them",
+      "summary": "Several validation reports and the non-authoritative external multiplicity preflight deliberately grade only finite reach slices even though source-local ingestion retains and explicitly accounts for all rows.",
+      "current_scope": "Gannon-Hoehn grade_all defaults to full rank 1-5; union ledger labels rank 8-9 and above rather than dropping them; the external multiplicity preflight accepts a declared categorical-rank maximum, marks every higher-rank source record outside that finite diagnostic window, and fixes permanent_project_boundary=false",
       "locations": [
         "prototype/db_gannonhoehn.py",
         "prototype/union_ledger.py",
@@ -527,7 +547,9 @@
         "prototype/verify_db_roundtrip.py",
         "prototype/db_closed_loop.py",
         "prototype/verifier_test_harness.py",
-        "prototype/jl/solver_validate.jl"
+        "prototype/jl/solver_validate.jl",
+        "prototype/external_multiplicity_census_preflight.py",
+        "prototype/external_multiplicity_census_preflight_test.py"
       ],
       "source_tokens": [
         {
@@ -565,15 +587,26 @@
         {
           "path": "prototype/jl/solver_validate.jl",
           "token": "lo, hi = parse.(Int, split(get(ARGS, 1, \"1-3\"), \"-\"))"
+        },
+        {
+          "path": "prototype/external_multiplicity_census_preflight.py",
+          "token": "--categorical-rank-max-inclusive"
+        },
+        {
+          "path": "prototype/external_multiplicity_census_preflight.py",
+          "token": "\"permanent_project_boundary\": False"
         }
       ],
       "controls": [],
-      "miss_semantics": "Rows outside a validation depth receive a named boundary; they are not omitted from the three-source union.",
+      "miss_semantics": "Rows outside a validation depth receive a named boundary; they are not omitted from the three-source union, and an outside-window label proves neither absence nor an upper bound on rank or fusion multiplicity. A source occurrence without authenticated exact rank cannot be coerced outside the window; unresolved rank membership or an unresolved in-window exact-N fibre prevents both a COMPLETE census and any terminal external-rank-window multiplicity maximum.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Replace report defaults with a release-bound validation manifest, expand until every union row at genesis has a definitive object-level outcome, and keep per-source inventory invariant.",
       "required_tests": [
         "source row count is independent of validation reach",
         "every out-of-reach row has a typed boundary",
+        "unknown exact rank remains unresolved rather than being assigned outside the declared window",
+        "any unresolved rank membership or in-window exact-N fibre forces census outcome UNRESOLVED and a null external-rank-window multiplicity maximum",
+        "expanding the external multiplicity rank window preserves every previously classified source occurrence and recomputes its window-local status without treating the old endpoint as permanent",
         "genesis union has zero out-of-reach rows"
       ]
     },

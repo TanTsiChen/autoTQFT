@@ -104,6 +104,21 @@ def main():
             max_attempts_per_request=2)
         assert attempts[BASE + "status.txt"] == 2
 
+        def exhausted(_url, **_kwargs):
+            raise CAPTURE.CurrentSemanticSupportTransportError(
+                "synthetic permanent timeout")
+
+        exhausted_root = os.path.join(parent, "exhausted")
+        _must_fail(lambda: CAPTURE.capture(
+            exhausted_root, fetcher=exhausted, clock=_clock(),
+            max_attempts_per_request=2))
+        assert not os.path.exists(exhausted_root)
+        pinned_before_failed_reauthentication = CAPTURE.validate_capture(root)
+        _must_fail(lambda: CAPTURE.reauthenticate_online(
+            root, fetcher=exhausted, max_attempts_per_request=2))
+        assert CAPTURE.validate_capture(root) == (
+            pinned_before_failed_reauthentication)
+
         changed = copy.deepcopy(document)
         changed["body"]["responses"].pop()
         changed["capture_id"] = CAPTURE._capture_id(changed["body"])
@@ -142,7 +157,8 @@ def main():
     print(
         "ghy_current_semantic_support_capture_test=PASS exact seven-page "
         "capture, byte/status/time binding, no-overwrite, online-drift "
-        "detection, and operational-only retry/timeout/parallelism")
+        "detection, and operational-only retry/timeout/parallelism with "
+        "fail-closed capture and non-mutating failed reauthentication")
 
 
 if __name__ == "__main__":

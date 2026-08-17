@@ -55,8 +55,14 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > including the 993 aggregate F/pivotal/optional-R occurrences. Kac now has the
 > same candidate replay for all 426 pinned query records. The real ordered
 > 3,848-record three-source selector membership also passes an independent
-> membership oracle; composed native-union replay and reproduction remain
-> open. The A1 causal path has advanced
+> membership oracle. That exact selector now also drives a process-local
+> streamed composition through the three source-specific primary/independent
+> adapter pairs for all 3,848 records, preserving order and multiplicity and
+> mechanically excluding the 657-profile GHY annex. It writes no persistent
+> artifact and closes no ADR 0031 reproduction or disposition claim; the
+> record assembler, blind-product reproduction, source correctness, exact
+> mappings, external-error adjudication, and union closure remain open. The A1
+> causal path has advanced
 > beyond typed membership:
 > complete logical N/F/R transport, subject-bound F then R validity, primary
 > SP2, and separately implemented per-member local-validity replay pass. The
@@ -1031,9 +1037,18 @@ replay: 130 full S/fusion captures and 296 metadata-depth captures. Its finite
 query projection and `max_primaries` data-depth policy are explicitly not Kac
 capability or source-membership bounds. The exact no-dedup selector passes the
 real ordered 2,745 + 677 + 426 = 3,848-record union membership with an
-implementation-independent membership oracle. The three adapters have not yet
-been composed into one selected-record native replay/assembler; no product
-reproduction, mapping, record-disposition, or union authority follows.
+implementation-independent membership oracle. A real process-local stream now
+also consumes that exact ordered selection and sends every record through its
+source-specific primary and independent adapter once. It accounts 14,477 /
+22,133 / 3,206 native items and 12,007 / 21,315 / 2,354 terminal raw
+occurrences for AnyonWiki/GHY/Kac respectively, rejects identity reuse, retains
+only compact identities until final exactly-once comparison, and makes the
+GHY current-support constructors unreachable. The run passed in 380.659
+seconds with peak RSS 761,839,616 bytes and zero swaps. Those measurements are
+observations, not limits. The result is a process-local candidate diagnostic,
+not a persistent artifact; no product reproduction, source correctness,
+mapping, record-disposition, external-error, release, writer, product, or
+union authority follows.
 
 Source correctness, released exact-negative certificate/record assembly, 22 GHY
 mapping/adjudication residuals, the external rank-at-most-6 multiplicity
@@ -1093,14 +1108,16 @@ product, and union authority all false.
   four-member/eight-subject candidate domain and all six cross-member pairs.
   Its transitive release closure, category membership/admission, release
   qualification, and common-writer traversal remain open.
-- **External native-profile composition is open:** GHY's complete 677-record
-  legacy candidate and its separate 657-profile current support annex have a
-  streamed primary/independent replay. AnyonWiki's complete 2,745-record
-  source-local scope and Kac's complete 426-record pinned query scope now each
-  have their own real streamed replay. The real ordered 3,848-record selector
-  membership passes, but the selected membership has not yet driven one
-  composed per-record native replay and five-disposition assembler. Source-negative
-  assertions retain source polarity. ADR 0045 now has one independently
+- **External selected-native composition passes at candidate scope:** GHY's
+  complete 677-record legacy candidate, AnyonWiki's complete 2,745-record
+  scope, and Kac's complete 426-record pinned query scope each retain their
+  source-local streamed replay. The exact ordered 3,848-record selector now
+  drives all three primary/independent adapter pairs in one process-local
+  stream, with no deduplication or persistent output and with the separate
+  657-profile GHY current-support annex mechanically excluded. This is not
+  native-profile reproduction, a released component/runtime result, or the
+  five-disposition assembler. Source-negative assertions retain source
+  polarity. ADR 0045 now has one independently
   replayed candidate exact-negative route for complete-N noncommutativity, but
   it remains `unresolved` until released source/certificate/applicability and
   five-disposition assembly close. All other negative propositions still need
@@ -1128,18 +1145,15 @@ product, and union authority all false.
    complete normal return and verify each selected positive at its exact local
    profile, but grant no novelty, census, writer, or product authority early.
    Heuristic and AI proposals may add candidates but no coverage claim.
-2. Complete the external native-profile substrate before claiming native union
-   reproduction. Retain the passing source-local streamed replays for all
-   2,745 AnyonWiki, 677 GHY legacy, and 426 Kac records plus the real
-   3,848-record ordered selector. Compose that exact selected membership into
-   one streamed per-record native primary/independent replay, without
-   deduplicating source occurrences or admitting the 657-profile GHY annex.
-   Complete ADR 0045's normalized negative
+2. Retain the passing source-local replays, exact 3,848-record selector, and
+   process-local selected-native composition without promoting them to native-
+   profile reproduction. Complete ADR 0045's normalized negative
    proposition/certificate/applicability framework around the passing narrow
    noncommutative-N candidate: release the required source inventory and
    component/runtime closure, add further proof routes only when demanded, and
-   implement the five-disposition assembler. GHY's 677-record replay is
-   retained; its 657 current annex profiles never enter the union.
+   implement the five-disposition assembler. Every assembler input must retain
+   the exact selected occurrence, source-local replay, and authority ceilings;
+   GHY's 657 current annex profiles never enter the union.
 3. Preserve both passing common-writer controls: the single-package Vec(Z2)
    baseline and real rank-one two-package generation-two extension. Add
    release/bootstrap while retaining the passing package-bound category

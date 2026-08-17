@@ -24,7 +24,8 @@ three concrete candidate-development gaps without upgrading their authority:
 
 1. all three pinned external databases now have source-local native-profile
    construction and separately implemented replay over their current record
-   scopes;
+   scopes, and their exact ordered 3,848-record selector now drives one
+   process-local source-specific primary/independent composition stream;
 2. the category current-view path now has package-bound capability routing for
    its current scalar F/R profile and a cheap, no-write nonterminal result for
    well-formed unsupported profiles; and
@@ -107,12 +108,22 @@ endpoint is a permanent scientific boundary.
 
 The exact no-dedup selector separately replays the ordered
 2,745 + 677 + 426 = 3,848 source-record memberships with an independent
-membership oracle. That closes selector membership only. The three adapters
-have not yet been composed over that selected membership into one native-union
-replay and record assembler. Source correctness, blind-product reproduction,
-record disposition, exact mapping, compatibility-fibre exhaustion,
-external-error adjudication, union closure, writer, and product authority all
-remain false.
+membership oracle. A real current-byte process-local stream now consumes that
+exact ordered selector and dispatches each occurrence once through its source-
+specific primary and independent adapter. It passes all 2,745 AnyonWiki, 677
+GHY legacy, and 426 Kac records; accounts 14,477 / 22,133 / 3,206 native items
+and 12,007 / 21,315 / 2,354 terminal raw occurrences respectively; rejects
+identity reuse; and mechanically makes both GHY current-support annex
+constructors unreachable. The run completed in 380.659 seconds
+(`/usr/bin/time`: real 380.87, user 375.45, sys 4.86), with peak RSS
+761,839,616 bytes and zero swaps. These are measured observations, never
+resource limits. The result retains compact identities only until final
+exactly-once comparison and writes no persistent artifact. It closes the
+candidate selector-to-source-local-adapter composition check, not native-
+profile reproduction, the record assembler, or any record disposition.
+Source correctness, blind-product reproduction, record disposition, exact
+mapping, compatibility-fibre exhaustion, external-error adjudication, union
+closure, release, writer, and product authority all remain false.
 
 ### Package-bound category application routing
 
@@ -180,43 +191,41 @@ infrastructure:
    external databases cannot choose proposals. Freeze any exact positive and
    immediately begin independent validation, exact candidate-specific
    equivalence, finite-database comparison, and scoped literature review.
-2. **Compose the real selected 3,848-record native replay.** Dispatch every
-   selected source occurrence through its source's primary and independent
-   adapter one record at a time, preserve source order and multiplicity, exclude
-   the 657-profile GHY annex, and retain all authority ceilings. Do not dedupe
-   records by guessed category identity.
-3. **Finish ADR 0045 and the five-disposition assembler.** Release the required
+2. **Finish ADR 0045 and the five-disposition assembler.** Retain the passing
+   source-local replays, selector, and process-local selected-native stream as
+   separate candidate evidence. Release the required
    source inventory, component/runtime, and applicability closures around the
    existing exact-negative candidate; add proof routes only for propositions
    that require them; then assemble each record into exactly one existing ADR
    0031 disposition without conflating reproduction, mapping, source
-   correctness, or external error.
-4. **Release the category product boundary.** Add release/bootstrap and
+   correctness, or external error. Do not admit the 657-profile GHY annex or
+   treat process-local composition as a persistent reproduction artifact.
+3. **Release the category product boundary.** Add release/bootstrap and
    immutable activation while retaining the package-bound router. Human-review
    L0 category-census, L1 full-scientific-product, and L2 evidence-adequacy
    equality before implementing the lineage-independent repeated-genesis root.
    A weak category-only match is not equality of the full database.
-5. **Finish the A1 route to the same writer.** Add category/construction
+4. **Finish the A1 route to the same writer.** Add category/construction
    admission, C6/C7 transitive release closure, qualification, symmetry-package
    routing, and common-writer traversal. Preserve the category and symmetry
    origins as separate evidence even at the level-1 exact match.
-6. **Close multiplicity/refinement only when selected claims require it.** Resolve
+5. **Close multiplicity/refinement only when selected claims require it.** Resolve
    the 116 compatible-N fibres and 22 rank memberships in the current external
    preflight, determine its actual `m_external`, and implement general matrix or
    refinement capabilities demanded by discoveries, released windows/families,
    or native assertions. The observed value two is not a permanent bound.
-7. **Run complete source-shaped no-ingest qualification.** Exercise every route
+6. **Run complete source-shaped no-ingest qualification.** Exercise every route
    needed by the three-source native records without using those records as
    proposal answers. Operational stops remain nonterminal. This stage may
    deliberately relax the 8 GiB diagnostic boundary.
-8. **Close the discovery gate for a real positive.** Require fresh independent
+7. **Close the discovery gate for a real positive.** Require fresh independent
    exact verification, exact identity/equivalence, own-canon and three-source
    comparison, and candidate-bound literature review. Database absence and a
    search-engine miss are never novelty proofs.
-9. **Run blind genesis twice.** Start from empty state with external variables
+8. **Run blind genesis twice.** Start from empty state with external variables
    absent; require exactly-once coverage of every released window/family and
    exact agreement under the released human-reviewed L0/L1/L2 roots.
-10. **Freeze, then validate the external union.** Only after product freeze,
+9. **Freeze, then validate the external union.** Only after product freeze,
     construct every supportable exact mapping edge, keep compatible fibres
     separate, independently replay every record disposition, require zero
     unresolved records, and subject any external-error claim to its strict
@@ -250,8 +259,9 @@ The current-byte evidence includes:
 
 - AnyonWiki focused controls and the 2,745-record streamed full replay;
 - Kac focused adversaries and the 426-record streamed full replay;
-- the real 3,848-record selector replay already retained from the preceding
-  checkpoint;
+- the real 3,848-record selector replay and current-byte process-local
+  selected-native stream through all three source-specific primary/independent
+  adapter pairs, with exact item/raw accounting and GHY-annex exclusion;
 - router and release-package focused controls plus the real current-view
   generation-two extension;
 - A1 independent-C7 focused adversaries, independent code re-audit, and the

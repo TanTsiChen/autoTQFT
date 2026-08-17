@@ -55,9 +55,16 @@
 > streamed two-implementation boundary for all 426 pinned query records, with
 > finite query/data-depth scope explicitly non-capability-limiting. The no-
 > dedup selector also passes a real 3,848-record replay with an independent
-> ordered-membership oracle. Composed native-union replay, product
-> reproduction, mapping, external-error adjudication, zero-unresolved union
-> closure, and genesis remain open.
+> ordered-membership oracle. The exact ordered selector now additionally
+> drives one process-local streamed source-specific primary/independent replay
+> for all 3,848 records: AnyonWiki 2,745, GHY legacy 677, and Kac 426. The run
+> accounts respectively for 14,477 / 22,133 / 3,206 native items and 12,007 /
+> 21,315 / 2,354 terminal raw occurrences, and mechanically excludes the 657-
+> profile GHY annex. It writes no persistent artifact and every stronger
+> authority remains false. Native-profile blind-product reproduction, the
+> record assembler and five dispositions, mapping, source correctness,
+> external-error adjudication, zero-unresolved union closure, release, writer,
+> product, and genesis remain open.
 > A first ADR-0045 candidate exact-negative theorem route now independently
 > replays complete exact N noncommutativity and passes one real AnyonWiki
 > `BFC=F` applicability. That applicability remains `unresolved`; it grants no

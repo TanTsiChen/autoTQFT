@@ -1967,8 +1967,22 @@ are separate propositions.
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact
   ordered 2,745 + 677 + 426 membership with an independent membership oracle.
-  This closes the 3,848-record selector envelope only; it does not compose the
-  three source-local adapters into native-union replay or a record assembler.
+  This closes the 3,848-record selector envelope only.
+- `external_record_selected_native_adapter_stream.py` consumes that exact
+  replayed selector and the same three universes, requires each source's
+  primary support set to equal its selected membership, and dispatches every
+  record once through the source-specific primary and independent adapter. It
+  binds each selector ID/locator to the native source occurrence, rejects
+  identity reuse, independently recomputes terminal raw accounting, retains
+  only compact identity receipts until final exactly-once comparison, and
+  writes no persistent artifact. The real current-byte integration passes all
+  3,848 records (2,745 AnyonWiki, 677 GHY legacy, 426 Kac), with native-item
+  counts 14,477 / 22,133 / 3,206 and terminal-raw counts 12,007 / 21,315 /
+  2,354. Both GHY current-support constructors are poisoned and remain
+  unreachable. This is a process-local candidate composition diagnostic, not
+  native-profile reproduction, a record assembler or disposition, source
+  correctness, external-error adjudication, mapping, release, writer,
+  product, or union closure.
 - `source_universe_kac.py` and its independent implementation replay every
   point in the explicit finite Kac v2 query: 426 records, including 130 at
   full-fusion depth and 296 metadata-only records. The finite query is not a

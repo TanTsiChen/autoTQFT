@@ -46,9 +46,14 @@ only the narrative and the working-style distillation.
 > all 426 pinned query records, preserving the 130 full-fusion and 296 metadata-
 > only split without making it a capability limit. The real ordered 3,848-
 > record selector membership also passes an independent oracle. These close
-> candidate source-local adapters and selector membership only; composed
-> native-union replay, the record assembler, blind-product reproduction,
-> dispositions, and exact mappings remain open.
+> candidate source-local adapters and selector membership. The exact selector
+> now additionally drives all 3,848 records through a process-local ordered
+> source-specific primary/independent stream: AnyonWiki 2,745, GHY legacy 677,
+> and Kac 426. It preserves multiplicity, excludes the 657-profile GHY annex,
+> writes no persistent artifact, and keeps every stronger authority false.
+> Blind-product native-profile reproduction, the record assembler,
+> dispositions, source correctness, external-error adjudication, exact
+> mappings, union closure, release, writer, and product remain open.
 > A first candidate ADR-0045 route independently proves the narrow complete-N
 > noncommutativity obstruction and passes candidate-local replay for one real
 > AnyonWiki applicability.
@@ -1017,9 +1022,13 @@ than deleting the stronger capability or bypassing a claim-required check.
   required by a selected claim; final R-spine remint follows the released
   equivalence version. Source-local primary/independent adapters now stream all
   2,745 AnyonWiki, 677 GHY legacy, and 426 Kac records, and the no-dedup selector
-  replays the ordered 3,848-record membership. The composed native-union
-  replayer/record assembler, exact or precision-certified blind-product
-  comparisons, five-disposition accounting, exact Kac S reconstruction where
+  replays the ordered 3,848-record membership. A process-local selected-native
+  stream now also dispatches every selector occurrence through its exact
+  source-specific primary/independent pair, closes its item/raw accounting,
+  and excludes the GHY annex without writing a persistent artifact. Next,
+  release ADR 0045's source inventory/component/runtime/applicability closures
+  and implement the five-disposition record assembler. Exact or precision-
+  certified blind-product comparisons, exact Kac S reconstruction where
   required, legacy-consumer migration, mappings where proved, and reviewed
   mismatch dossiers remain. The old mixed Kac reference, 168-point capture,
   and Verlinde fixture are historical.

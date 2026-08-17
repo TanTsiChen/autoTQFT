@@ -122,9 +122,18 @@ streamed primary/independent native replay for all 426 pinned query records,
 with its finite query and data-depth window explicitly non-capability bounds.
 The no-dedup three-source selector has replayed the real ordered
 2,745 + 677 + 426 = 3,848-record membership with an independent membership
-oracle. These results close each source-local candidate adapter and selector
-membership, not the composed native-union replay, product reproduction,
-record dispositions, or exact cross-source mappings.
+oracle. A process-local streamed composition now also drives that exact
+ordered selection through the corresponding source-specific primary and
+independent adapters one record at a time. The real current-byte run passed all
+3,848 records (AnyonWiki 2,745; GHY legacy 677; Kac 426), accounted 14,477 /
+22,133 / 3,206 native items and 12,007 / 21,315 / 2,354 terminal raw
+occurrences respectively, and mechanically excluded the 657-profile GHY
+current-support annex. It retained compact identities only until final
+exactly-once comparison and produced no persistent artifact. This closes the
+candidate selector-to-source-local-adapter composition check, not
+native-profile reproduction from a blind product, the record assembler,
+record dispositions, source correctness, external-error adjudication, exact
+cross-source mappings, union closure, release, writer, or product authority.
 A first ADR-0045 candidate exact-negative route now also passes focused and
 real-source replay: a complete exact noncommutative fusion tensor cannot be the
 Grothendieck multiplication of a complex braided fusion category. Its

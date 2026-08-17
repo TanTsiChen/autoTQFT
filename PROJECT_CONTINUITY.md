@@ -217,14 +217,20 @@ negative assertion. Kac likewise streams all 426 pinned finite-query records
 through primary and independent source-local replay, preserving the observed
 130 full-fusion and 296 metadata-only depths without treating either the query
 or depth split as a capability boundary. The exact no-dedup selector has
-replayed the real ordered 3,848-record membership. These are candidate source-
-local adapter and membership results, not the still-open composed native-union
-replay, record assembler, blind-product reproduction, source correctness, or
-exact category mapping. Authenticated record-to-
+replayed the real ordered 3,848-record membership. That exact selection now
+also drives a real process-local streamed composition through the three
+source-specific primary/independent adapter pairs. All 2,745 AnyonWiki, 677
+GHY legacy, and 426 Kac records pass in selector order; the 657-profile GHY
+annex is mechanically unreachable, every raw occurrence/item remains exactly
+accounted, and no persistent composition artifact is written. These are
+candidate selector-to-source-local-adapter results, not the still-open record
+assembler, blind-product reproduction, source correctness, external-error
+adjudication, union closure, or exact category mapping. Authenticated record-to-
 presentation mappings and candidate-specific
 pair decisions remain separate proofs. Finite database-universe enumeration,
-source-local native-claim replay, composed native-union/product reproduction,
-and each mapping are distinct; novelty requires every
+source-local native-claim replay, selected-membership adapter composition,
+blind-product native-profile reproduction, and each mapping are distinct;
+novelty requires every
 part applicable to the candidate.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general

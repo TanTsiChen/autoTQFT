@@ -4,12 +4,16 @@
 local primary/independent adapters now stream all 677 GHY legacy records, all
 2,745 AnyonWiki records (including 993 aggregate F/pivotal/optional-R
 occurrences), and all 426 pinned Kac query records. The real ordered 3,848-
-record selector membership also replays independently. These are source-local
-adapter and membership results, not D3 blind-product reproduction. Released
-registries, composed native-union replay, the record assembler, exact or
-precision-certified product comparisons, dispositions, mappings, campaigns,
-public views, complete real-union closure, and product activation remain
-deferred
+record selector membership also replays independently. That exact selector now
+additionally drives a process-local streamed primary/independent adapter
+composition for every selected occurrence, preserving order and multiplicity
+and mechanically excluding the 657-profile GHY annex. It produces no
+persistent artifact. These are source-local adapter, membership, and candidate
+composition results, not D3 blind-product reproduction or a D6 disposition.
+Released registries, the record assembler, exact or precision-certified
+product comparisons, dispositions, mappings, campaigns, public views,
+complete real-union closure, release/writer authority, and product activation
+remain deferred
 
 **Successor clarification:**
 [ADR 0045](0045-source-negative-assertions-and-exact-negative-certificates.md)

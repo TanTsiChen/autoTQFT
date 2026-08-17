@@ -192,10 +192,16 @@ A source-universe replay alone is not native-profile closure. Separately, the
 
 The no-dedup record-union selector separately passes adversarial coverage and a
 real ordered replay of all 3,848 pinned memberships, checked by an independent
-membership oracle. It proves selector membership only. The composed native-
-union replayer/record assembler, blind-product reproduction, assertion
-dispositions, exact or precision-certified comparisons, and stronger mappings
-remain open.
+membership oracle. A real process-local stream now also consumes that exact
+ordered selection and dispatches each record once through its source-specific
+primary and independent adapter. It passes 2,745 AnyonWiki, 677 GHY legacy,
+and 426 Kac records; preserves every source occurrence and selector locator;
+and mechanically excludes the separate 657-profile GHY current-support annex.
+It writes no persistent artifact. This closes a candidate selector-to-source-
+local-adapter composition check, not the record assembler, blind-product
+native-profile reproduction, assertion dispositions, exact or precision-
+certified comparisons, source correctness, external-error adjudication,
+stronger mappings, release, writer, product, or union closure.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not
@@ -220,7 +226,7 @@ prove:
 - source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
 - exact Kac S reconstruction, native-profile reproduction from the blind
-  product, the composed native-union/record assembler, or any stronger exact
+  product, the record assembler and five dispositions, or any stronger exact
   category mapping and cross-source join;
 - correctness of an external claim; or
 - permission to redistribute the source content.

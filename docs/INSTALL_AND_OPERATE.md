@@ -897,12 +897,29 @@ absent optional R remains a typed source absence. Kac likewise streams all
 426 pinned finite-query records through primary and independent replay while
 preserving the observed 130 full-fusion/296 metadata-only split as a query
 fact rather than a capability boundary. The real ordered 3,848-record
-selector membership also passes with an independent membership oracle. These
-results do not establish the composed native-union replay, record assembler,
-blind-product reproduction, dispositions, exact mappings, or source
-correctness. The
+selector membership also passes with an independent membership oracle. A real
+process-local selected-native stream now dispatches that exact ordering through
+the corresponding primary/independent adapter pair for every record and
+mechanically excludes the GHY current-support annex. Its current-byte run
+passes all 3,848 records with no persistent intermediate or authority grant.
+This is not a released runtime artifact and does not establish the record
+assembler, blind-product native-profile reproduction, dispositions, exact
+mappings, source correctness, external-error adjudication, union closure,
+release, writer, or product authority. The
 portable capture and migration procedure and exact current boundaries are specified in
 `sources/README.md`.
+
+After the external profile is green, rerun the current process-local selected-
+native scientific milestone explicitly with:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/external_record_selected_native_adapter_stream_full_integration_test.py
+```
+
+This is a complete 3,848-record run with no elapsed-time or memory cutoff. A
+partial or interrupted execution grants no record-level result.
 
 Kac source capture is protocol-framed: the driver waits for Kac's actual
 interactive response boundary rather than treating a quiet interval as

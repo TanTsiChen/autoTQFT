@@ -9,11 +9,32 @@ verdicts are the trusted E2 lane (ADR 0012); Lean stays the E4 apex; sympy is ke
 independent E3 cross-check.
 Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contracts: `../schemas/`).
 
+The released/frozen Layer37--85 readers below remain point-in-time archive
+validators. `src/ScalarA1ReleaseIndependentCurrent88Replay.jl` is the separate
+flat-current successor. Its 88-profile observation is captured, but full replay
+currently fails closed at the later release-route source-inventory projection.
+The additive reader validates one real relation, all four retained current
+admission receipts, and all four real admission manifests with exact flat-
+current Runtime/components, closed dependency DAGs, accounting, and typed
+occurrences. Frozen Layer80 rejects the flat-current provenance profiles in a
+route source inventory. This is a current-reader integration defect, not a
+Julia category-algebra verdict; add a current-aware route validator without
+loosening exact profile checks or editing any frozen reader.
+See the [repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 ## Files
 - `src/Exact.jl` — algebraic-number core: new `spec@v3` values use a primitive
   irreducible integer minimal polynomial plus an exact public root-order index;
   `serialize_qqbar` emits that identity without a numerical selector, while
   legacy v1/v2 numeric selectors remain fail-closed compatibility inputs only.
+- `src/ScalarA1ReleaseIndependentCurrent88Replay.jl` — composes the current
+  88-profile registry and flat-current bindings. It has no terminal receipt
+  while the exact release-route/current source-inventory projection remains.
+  Its additive manifest validator independently reconstructs four real
+  manifests with record counts `[1,1,2,2]`, dependency-edge counts
+  `[0,0,1,1]`, six typed occurrences, and two dependency edges. The next
+  additive route-manifest dispatch must preserve exact flat-current provenance
+  rather than treating a historical profile set as semantic compatibility.
 - `src/ScalarA1ReleaseIndependentLayer37Replay.jl`,
   `src/ScalarA1ReleaseIndependentLayer49Replay.jl`,
   `src/ScalarA1ReleaseIndependentLayer58Replay.jl`,
@@ -69,6 +90,23 @@ Driven from the Python lane by `ring_pipeline.py` / `verify_parallel.py` (contra
   scientific construction provenance, packaging, trust, fresh release, or any
   authority.
 - `src/Verify.jl` — the checker ladder (pentagon → hexagon → modular, exact over `QQBar`) + the MODULAR CLASSIFIER of ADR 0011 — type lattice, categorical dims, pseudo-unitarity flag. Its matrix lane checks complete multiplicity pentagons and both complete matrix hexagons under the source-row/target-column R convention. It also contains the proposed, non-product-authoritative exact pivotal/spherical, balancing/ribbon, and compatible-unitary metric child predicates from ADR 0022; these predicates require a separately verified parent binding before any future DB admission. The metric checker uses complete positive fusion-space coordinate metrics and all F/R isometry equations, not Euclidean unitarity in the presented gauge.
+- `scientific_symmetry_primary_subject_bound_local_validity_driver.jl` and
+  `symmetry_a1_primary_sp2_bound.jl` check the A1 level-1--4 constructor's
+  losslessly transported N/F/R subjects, fresh F-before-dependent-R local
+  validity, and primary SP2 membership. The separately implemented
+  `scientific_causal_family_independent_c6_driver.jl` rebuilds dense N and
+  evaluates every F pentagon and parent-dependent R hexagon for each member;
+  one Julia process amortizes startup but no result is shared between
+  propositions. These are candidate local-validity paths: their two-path C6
+  assurance join, independent C7, identity, admission, release, and writer
+  traversal remain open.
+- `scientific_local_verification_batch_driver.jl` is the shared-process
+  execution adapter for one immutable homogeneous proposal batch. It reuses
+  only exact C1 under the full N-domain key; each presentation still receives
+  its complete C4 or parent-bound C5 evaluation. A generic backend exception
+  invalidates the whole process, while typed input/capability failures remain
+  item-local. This adapter supplies no independent, set, equivalence, identity,
+  admission, writer, release, or product authority.
 - `src/MatrixFusionScheme.jl` — the no-configured-truncation strict-unit
   symbolic fusion scheme for arbitrary host-addressable multiplicities. It
   creates every matrix F

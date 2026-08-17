@@ -11,8 +11,9 @@ import atlas_f_scalar_subject_test as F_SUBJECT_TEST
 import atlas_r_primary_artifact as R
 import atlas_r_primary_artifact_test as R_TEST
 import atlas_r_scalar_subject as SUBJECT
-import atlas_subject_artifact_registry_v6 as SUBJECTS
-import atlas_validator_component_registry_v6 as COMPONENTS
+import atlas_subject_artifact_current_candidate as SUBJECTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import kb_identity_v2 as K2
 
@@ -66,12 +67,10 @@ def _remint_with_joint_signature(kernel, signature_document):
 
 
 def main():
-    subject_registry, _subject_raw = SUBJECTS.load_registry(
-        expected_semantic_sha256=
-            SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert SUBJECTS.registry_semantic_sha256() == (
-        SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    binding = SUBJECTS.r_binding(subject_registry)
+    subject_registry = (
+        SUBJECTS.open_default_current_subject_artifact_registry())
+    assert subject_registry.registry_sha256 == SUBJECTS.REGISTRY_SHA256
+    binding = subject_registry.resolve_artifact_binding("r_coordinates")
     scalar, matrix = binding["semantic_subject_resolution"]
     assert scalar["status"] == (
         "content_bound_candidate_available_not_released")
@@ -88,15 +87,16 @@ def main():
         "status": "unresolved_general_matrix_equivalence_v2",
         "identity_profile": None,
     }
-    rejects(
-        lambda: SUBJECTS.load_registry(require_released=True),
-        "candidate subject registry was treated as released")
-    changed_subject_registry = copy.deepcopy(subject_registry)
-    changed_subject_registry["replacement_bindings"][0][
-        "scalar_joint_equivalence_profile"]["claim_scope"] = (
+    assert subject_registry.release_authority is False
+    changed_subject_registry = subject_registry.document
+    r_binding = next(
+        row for row in changed_subject_registry["artifact_bindings"]
+        if row["id"] == "r_coordinates")
+    r_binding["scalar_joint_equivalence_profile"]["claim_scope"] = (
             "all-solutions-classified")
     rejects(
-        lambda: SUBJECTS.validate_registry(changed_subject_registry),
+        lambda: SUBJECTS.loads_current_subject_artifact_registry(
+            CI.canonical_bytes(changed_subject_registry) + b"\n"),
         "single-presentation identity was widened to global completeness")
 
     # Dense and compact physical encodings close to the same exact logical R
@@ -289,38 +289,37 @@ def main():
             semion_proposition, semion_f_parent),
         "Julia joint lattice differed from independent Python reconstruction")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert component_registry["product_authority"] is False
-    assert component_registry["partially_implemented_roles"] == [
-        "subject_and_parent_validator"]
-    resolver = COMPONENTS.resolve_component(
+    components = COMPONENTS.open_default_current_validator_callbacks()
+    component_registry = components.component_registry.document
+    assert components.product_authority is False
+    assert component_registry["global_role_completion_claimed"] is False
+    resolver = components.resolve_component(
         "subject_and_parent_validator", scope="r_coordinates_scalar")
     assert resolver is SUBJECT.semantic_subject_from_proposition
-    component_binding = COMPONENTS.component_binding(
+    component_binding = components.callback_binding(
         "subject_and_parent_validator",
         scope="braided_fusion_category_scalar")
-    COMPONENTS.validate_component_binding(
+    components.validate_callback_binding(
         component_binding, "subject_and_parent_validator",
         scope="braided_fusion_category_scalar")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: components.resolve_component(
             "subject_and_parent_validator", scope="r_coordinates_matrix"),
         "scalar joint subject component was resolved for matrix equivalence")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: components.resolve_component(
             "subject_and_parent_validator", scope="global_braiding_census"),
         "single-subject component was resolved for global completeness")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate scalar joint component was treated as released")
+    f_resolver = components.resolve_component(
+        "subject_and_parent_validator", scope="f_coordinates_scalar")
+    assert f_resolver is not resolver
+    assert f_resolver.__module__ == "atlas_f_scalar_subject"
     changed_component_registry = copy.deepcopy(component_registry)
-    changed_component_registry["supplemental_components"][0][
-        "semantic_contract"] = "all-solutions-classified"
+    changed_component_registry["scope_index"].pop()
     rejects(
-        lambda: COMPONENTS.validate_registry(changed_component_registry),
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_component_registry) + b"\n"),
         "component semantics were widened beyond one presentation orbit")
 
     print(

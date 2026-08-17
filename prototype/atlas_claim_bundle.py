@@ -23,7 +23,7 @@ import jsonschema
 
 import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
-import identity_domain_registry_artifact_v12 as IDENTITY
+import identity_domain_registry_current_candidate as IDENTITY
 import kb_identity_v2 as K2
 
 
@@ -181,14 +181,15 @@ _WIRE_PROFILE = {
     "reconstruction": "expand_remint_and_complete_byte_compare",
 }
 
-_IDENTITY_REGISTRY_SHA256 = IDENTITY.PROPOSAL_REGISTRY_SEMANTIC_SHA256
-_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITY.load_registry(
-    expected_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
-_RESOLVED_PROFILES = IDENTITY.resolve_profiles(
-    _IDENTITY_REGISTRY,
-    (BUNDLE_PROFILE,) + tuple(
-        profile for _address, profile in _ITEM_PROFILES.values()),
-    expected_registry_semantic_sha256=_IDENTITY_REGISTRY_SHA256)
+_IDENTITY_REGISTRY = IDENTITY.open_default_current_identity_registry()
+_PROFILE_SEQUENCE = (BUNDLE_PROFILE,) + tuple(
+    profile for _address, profile in _ITEM_PROFILES.values())
+_RESOLVED_PROFILES = {
+    profile["identity_profile"]: entry
+    for profile, entry in zip(
+        _PROFILE_SEQUENCE,
+        _IDENTITY_REGISTRY.resolve_profiles(_PROFILE_SEQUENCE))
+}
 _ITEM_PROFILE_ENTRIES = {
     document_schema: _RESOLVED_PROFILES[profile["identity_profile"]]
     for document_schema, (_address_field, profile) in _ITEM_PROFILES.items()

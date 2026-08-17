@@ -9,7 +9,7 @@ import copy
 
 import jsonschema
 
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_successor_claim_v1 as CLAIMS
 import atlas_support_record_v1 as SUPPORT_V1
 import atlas_support_record_v2 as SUPPORT_V2

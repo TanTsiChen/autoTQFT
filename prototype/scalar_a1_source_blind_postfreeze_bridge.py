@@ -829,8 +829,8 @@ def _validate_transport_rows(
     return n_raw, f_raw_by_k, selected[0], fusion_batch
 
 
-def open_postfreeze_handoff(raw, assignment_rows):
-    """Reopen a handoff exclusively from exact bytes and assignments."""
+def loads_postfreeze_handoff(raw):
+    """Validate one exact handoff envelope without resolving dependencies."""
     try:
         document = CI.loads_exact_json(raw.decode("utf-8"))
     except (AttributeError, UnicodeDecodeError, ValueError) as exc:
@@ -873,6 +873,38 @@ def open_postfreeze_handoff(raw, assignment_rows):
             any(body[field] is not False for field in _FALSE_AUTHORITY_FIELDS)):
         raise ScalarA1PostfreezeBridgeRejected(
             "post-freeze handoff crossed its fixed no-authority boundary")
+    source_rows = body["source_artifacts"]
+    if (
+            not isinstance(source_rows, list) or not source_rows or
+            any(not isinstance(row, dict) or set(row) != {"path", "artifact"}
+                for row in source_rows) or
+            source_rows != sorted(source_rows, key=lambda row: row["path"]) or
+            len({row["path"] for row in source_rows}) != len(source_rows) or
+            body["source_artifact_count"] != len(source_rows) or
+            body["source_artifact_accounting_sha256"] !=
+                _sha256(CI.canonical_bytes(source_rows))):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "post-freeze source-tree accounting changed")
+    for row in source_rows:
+        if (not isinstance(row["path"], str) or
+                CROSSPATH._SAFE_RELATIVE.fullmatch(row["path"]) is None):
+            raise ScalarA1PostfreezeBridgeRejected(
+                "post-freeze source path is not repository relative")
+        try:
+            CONTRACT._validate_artifact_reference(row["artifact"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ScalarA1PostfreezeBridgeRejected(
+                "post-freeze source row has an invalid reference") from exc
+        if row["artifact"]["artifact_schema"] != "json-document-source@v1":
+            raise ScalarA1PostfreezeBridgeRejected(
+                "post-freeze source row changed profile")
+    return document
+
+
+def open_postfreeze_handoff(raw, assignment_rows):
+    """Reopen a handoff exclusively from exact bytes and assignments."""
+    document = loads_postfreeze_handoff(raw)
+    body = document["body"]
 
     assignments = _assignment_map(assignment_rows)
     handoff_reference = CONTRACT.artifact_reference(
@@ -1208,6 +1240,162 @@ def _proved_receipt_reference(execution, label):
     return receipt, reference
 
 
+def _require_reference_profile(reference, profiles, label):
+    try:
+        CONTRACT._validate_artifact_reference(reference)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " reference is invalid") from exc
+    if reference["artifact_schema"] not in profiles:
+        raise ScalarA1PostfreezeBridgeRejected(
+            label + " reference changed profile")
+    return reference
+
+
+def loads_transport_verification_summary(raw):
+    """Load the complete typed scalar sibling-receipt summary."""
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (AttributeError, UnicodeDecodeError, ValueError) as exc:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary is not exact JSON") from exc
+    if CI.canonical_bytes(document) != raw:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary bytes are not canonical")
+    required = {
+        "schema", "canonicalizer", "digest_algorithm", "summary_id", "body"}
+    body_fields = {
+        "activation", "authority", "handoff", "fusion_transport_batch",
+        "fusion_receipts", "braiding_transport_batches",
+        "braiding_receipts", "selected_pair_ordinal", "selected_f_k",
+        "selected_r_k", "all_declared_siblings_verified",
+        "producer_invocation_claimed", "producer_normal_return_claimed",
+        "raw_engine_candidate_accounting_claimed",
+        "proposal_cr1_integration_claimed", "scientific_authority",
+        "category_identity_authority", "equivalence_authority",
+        "admission_authority", "released_authority", "writer_authority",
+        "product_authority",
+    }
+    if (
+            not isinstance(document, dict) or set(document) != required or
+            document.get("schema") != TRANSPORT_VERIFICATION_SCHEMA or
+            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
+            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
+            not isinstance(document.get("body"), dict) or
+            set(document["body"]) != body_fields):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary changed shape")
+    body = document["body"]
+    if (
+            body["activation"] != "transport-verification-only" or
+            body["authority"] != TRANSPORT_VERIFICATION_AUTHORITY or
+            body["all_declared_siblings_verified"] is not True or
+            any(body[field] is not False for field in (
+                "producer_invocation_claimed",
+                "producer_normal_return_claimed",
+                "raw_engine_candidate_accounting_claimed",
+                "proposal_cr1_integration_claimed",
+                "scientific_authority", "category_identity_authority",
+                "equivalence_authority", "admission_authority",
+                "released_authority", "writer_authority",
+                "product_authority"))):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary crossed its authority")
+    _require_reference_profile(
+        body["handoff"], {HANDOFF_SCHEMA}, "transport handoff")
+    _require_reference_profile(
+        body["fusion_transport_batch"], {TRANSPORT.BATCH_SCHEMA},
+        "fusion transport batch")
+
+    fusion_rows = body["fusion_receipts"]
+    batch_rows = body["braiding_transport_batches"]
+    braiding_rows = body["braiding_receipts"]
+    if (
+            not isinstance(fusion_rows, list) or not fusion_rows or
+            not isinstance(batch_rows, list) or not batch_rows or
+            not isinstance(braiding_rows, list) or not braiding_rows or
+            any(not isinstance(row, dict) or
+                set(row) != {"f_k", "presentation", "receipt"}
+                for row in fusion_rows) or
+            any(not isinstance(row, dict) or set(row) != {"f_k", "batch"}
+                for row in batch_rows) or
+            any(not isinstance(row, dict) or set(row) != {
+                "pair_ordinal", "f_k", "presentation", "receipt"}
+                for row in braiding_rows)):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification sibling rows changed shape")
+    if (
+            fusion_rows != sorted(fusion_rows, key=lambda row: row["f_k"]) or
+            batch_rows != sorted(batch_rows, key=lambda row: row["f_k"]) or
+            braiding_rows != sorted(
+                braiding_rows, key=lambda row: row["pair_ordinal"]) or
+            any(not _is_positive_int(row["f_k"]) for row in fusion_rows) or
+            any(not _is_positive_int(row["f_k"]) for row in batch_rows) or
+            any(not _is_positive_int(row["f_k"]) or
+                not _is_positive_int(row["pair_ordinal"])
+                for row in braiding_rows)):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification sibling order or ordinal changed")
+    fusion_keys = [row["f_k"] for row in fusion_rows]
+    batch_keys = [row["f_k"] for row in batch_rows]
+    pair_keys = [row["pair_ordinal"] for row in braiding_rows]
+    if (
+            len(fusion_keys) != len(set(fusion_keys)) or
+            len(batch_keys) != len(set(batch_keys)) or
+            len(pair_keys) != len(set(pair_keys)) or
+            batch_keys != fusion_keys or
+            any(row["f_k"] not in set(fusion_keys)
+                for row in braiding_rows)):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification sibling universe changed")
+    for row in fusion_rows:
+        _require_reference_profile(
+            row["presentation"], {PROPOSAL.FUSION_PRESENTATION_PROFILE},
+            "verified F presentation")
+        _require_reference_profile(
+            row["receipt"], {CONTRACT.RECEIPT_SCHEMA},
+            "verified F receipt")
+    for row in batch_rows:
+        _require_reference_profile(
+            row["batch"], {TRANSPORT.BATCH_SCHEMA},
+            "braiding transport batch")
+    for row in braiding_rows:
+        _require_reference_profile(
+            row["presentation"], {PROPOSAL.BRAIDED_PRESENTATION_PROFILE},
+            "verified F/R presentation")
+        _require_reference_profile(
+            row["receipt"], {CONTRACT.RECEIPT_SCHEMA},
+            "verified F/R receipt")
+    selected = [
+        row for row in braiding_rows
+        if row["pair_ordinal"] == body["selected_pair_ordinal"] and
+            row["f_k"] == body["selected_f_k"]]
+    if (
+            not _is_positive_int(body["selected_pair_ordinal"]) or
+            not _is_positive_int(body["selected_f_k"]) or
+            not _is_positive_int(body["selected_r_k"]) or
+            len(selected) != 1):
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification selected pair changed")
+    expected_id = TRANSPORT_VERIFICATION_PREFIX + _sha256(
+        CI.canonical_bytes([
+            "autotqft-scalar-a1-postfreeze-transport-verification@v1",
+            body,
+        ]))
+    if document["summary_id"] != expected_id:
+        raise ScalarA1PostfreezeBridgeRejected(
+            "transport verification summary identity changed")
+    return document
+
+
+def transport_verification_summary_reference(document):
+    """Return the compact reference of a validated summary."""
+    raw = CI.canonical_bytes(document)
+    exact = loads_transport_verification_summary(raw)
+    return CONTRACT.artifact_reference(
+        exact["summary_id"], TRANSPORT_VERIFICATION_SCHEMA, raw)
+
+
 def _transport_verification_summary(
         handoff_raw, fusion_batch, fusion_executions, braiding_batches,
         braiding_executions, selected):
@@ -1337,6 +1525,7 @@ def _transport_verification_summary(
         "body": body,
     }
     summary_raw = CI.canonical_bytes(document)
+    loads_transport_verification_summary(summary_raw)
     return {
         "document": document,
         "raw": summary_raw,

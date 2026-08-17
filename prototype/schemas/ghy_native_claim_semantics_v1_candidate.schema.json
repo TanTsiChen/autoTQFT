@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-native-claim-semantics@v1-candidate",
+  "title": "Candidate GHY current validation-support semantics",
+  "type": "object",
+  "required": [
+    "schema", "authority", "source_id", "legacy_source_definition_id",
+    "profile_scope", "current_support_roles", "current_support_subject_level",
+    "historical_boundary", "field_semantics", "claim_boundaries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-native-claim-semantics@v1-candidate"},
+    "authority": {
+      "const": "candidate_ghy_source_semantics_no_historical_enrichment_no_category_reference_no_novelty_no_mapping_no_equivalence_no_external_error_no_writer_no_product"
+    },
+    "source_id": {"const": "gannon_hoehn"},
+    "legacy_source_definition_id": {
+      "const": "gannon-hoehn-online-listing-universe-v1"
+    },
+    "profile_scope": {"type": "string", "minLength": 1},
+    "current_support_roles": {
+      "type": "object",
+      "required": [
+        "current_total_catalog_page", "correctness_notice", "database_homepage",
+        "database_status", "known_bugs", "known_mtc_isomorphisms",
+        "mtc_glossary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_total_catalog_page": {"const": "mtc/total-mtc.html"},
+        "correctness_notice": {"const": "correct.txt"},
+        "database_homepage": {"const": "index.html"},
+        "database_status": {"const": "status.txt"},
+        "known_bugs": {"const": "bugs.txt"},
+        "known_mtc_isomorphisms": {"const": "mtc/isomorphisms.txt"},
+        "mtc_glossary": {"const": "mtc/glossary.txt"}
+      }
+    },
+    "current_support_subject_level": {
+      "const": "ghy-current-semantic-support-source-occurrence@v1-candidate"
+    },
+    "historical_boundary": {
+      "type": "object",
+      "required": [
+        "current_pages_may_rewrite_old_capture",
+        "current_pages_may_rewrite_old_record_ids",
+        "old_glossary_current_byte_equality_role",
+        "old_listing_bytes_gain_current_total_catalog_semantics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_pages_may_rewrite_old_capture": {"const": false},
+        "current_pages_may_rewrite_old_record_ids": {"const": false},
+        "old_glossary_current_byte_equality_role": {
+          "const": "cross_time_continuity_only"
+        },
+        "old_listing_bytes_gain_current_total_catalog_semantics": {
+          "const": false
+        }
+      }
+    },
+    "field_semantics": {
+      "type": "object",
+      "required": [
+        "current_database_scope", "current_total_catalog_membership",
+        "id_secondary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_database_scope": {
+          "const": {
+            "assertion_profile": "ghy-current-listed-mtc-scope@v1-candidate",
+            "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+            "scientific_quantity": "source_reported_current_catalog_scope"
+          }
+        },
+        "current_total_catalog_membership": {
+          "const": {
+            "assertion_profile": "ghy-current-total-catalog-mtc-membership@v1-candidate",
+            "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+            "scientific_quantity": "source_listed_current_catalog_mtc_occurrence"
+          }
+        },
+        "id_secondary": {
+          "const": {
+            "assertion_profile": "ghy-source-reported-mtc-isomorphism@v1-candidate",
+            "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+            "scientific_quantity": "source_reported_mtc_isomorphism_relation"
+          }
+        }
+      }
+    },
+    "claim_boundaries": {
+      "type": "object",
+      "required": [
+        "category_reference_authority", "equivalence_authority",
+        "exact_category_mapping_authority", "external_error_authority",
+        "historical_enrichment_authority", "novelty_authority",
+        "product_authority", "source_correctness_authority",
+        "writer_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "category_reference_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "exact_category_mapping_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "historical_enrichment_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "product_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "writer_authority": {"const": false}
+      }
+    }
+  }
+}

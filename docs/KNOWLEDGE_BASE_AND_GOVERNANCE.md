@@ -6,6 +6,22 @@
 > evolution), `kb-entry@v1` operative in `kb/`. This document is retained as
 > draft invariants.
 
+> Current implementation boundary (2026-08-17): `kb/` and the legacy Runtime
+> projection are not the writer for the autonomous theory product. The causal
+> scalar lane emits a qualified finite-family package, and an authority-free
+> current-view/common-writer candidate consumes one complete Vec(Z2) package
+> without repeating solver, category-algebra, or equivalence work. A real two-
+> package rank-one existing-identity extension also passes; release/bootstrap,
+> unsupported-profile no-write behavior, canonical scientific-root comparison,
+> and activation remain open. The A1 symmetry lane has primary N/F/R
+> transport, subject-bound local validity and SP2, plus a separately
+> implemented per-member local-validity replay. Its C6 assurance join,
+> independent C7, category admission, release qualification, and common-writer
+> traversal remain open. This
+> draft's long-term event/materialized-view model must not be mistaken for an
+> implemented Stage-I bridge; see the current
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design
 **Purpose:** identify long-term record invariants for testing in real workloads

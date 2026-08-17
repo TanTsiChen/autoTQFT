@@ -99,14 +99,20 @@ const _BASE_RUNTIME_PATH =
     "prototype/scalar_a1_release_runtime_contract_v1_candidate.json"
 const _EFFECTIVE_PATH =
     "prototype/scalar_a1_release_profile_effective_projection_v1_candidate.json"
-const _IDENTITY_PATH =
+const _HISTORICAL_IDENTITY_PATH =
     "prototype/identity_domain_registry_artifact_v19_candidate.json"
+const _CURRENT_IDENTITY_PATH =
+    "prototype/identity_domain_registry_current_candidate.json"
 const _BOOTSTRAP_PATH =
     "prototype/solver_verifier_category_v2_release_qualification_direct_runtime.py"
-const _BOOTSTRAP_SHA256 =
+const _HISTORICAL_BOOTSTRAP_SHA256 =
     "08bc793072b4b5bd1527f9365e96486690005cb0d8da6892e1e3f76c1f606352"
-const _IDENTITY_SEMANTIC_SHA256 =
+const _CURRENT_BOOTSTRAP_SHA256 =
+    "73557bdfba1947ea98c7e13e8eea667e825f53fef1a01f69b37b1fd721bf6945"
+const _HISTORICAL_IDENTITY_SEMANTIC_SHA256 =
     "c733130d953f1225607cd02cca21a9e49434c8148a0cda5fc5035efc3f98fdb2"
+const _CURRENT_IDENTITY_SEMANTIC_SHA256 =
+    "8eb43f6f6a8d0e79bdad8c539a4837c2880813d3750974e9e464bd0258798387"
 const _EFFECTIVE_ID =
     "scalar-a1-release-profile-effective-sha256-7ba276e2e5738888e6e8f0c13e6274bd1da96619221d7a7e3b1b03197b53a86c"
 const _COMPONENT_ID =
@@ -115,6 +121,91 @@ const _REPOSITORY_PROJECTION_SHA256 =
     "a5c4365d63d524264e6776a4e592c17d1d28eb6faf329b2d7907fba497cbbf7f"
 const _BASE_RUNTIME_ID =
     "scalar-a1-release-runtime-sha256-d0658240f267f4b357af375d3339c8fae5cfe3e8d119629a3ee0cee81c2aa638"
+
+# These are explicitly supported exact evidence roots, not a version fallback.
+# The first is the frozen historical archive selected by the default argument
+# above; the second is the frozen source-aligned G5 milestone; the third is the
+# flat-current Runtime.  Every root remains content-addressed, fully
+# source-resolved, and checked against its complete binding tuple below.
+const _PRE_FLAT_CURRENT_RUNTIME_ID = _RUNTIME_PREFIX *
+    "b94324204d3379c03639f474c3ebaad3b9d326f8562d70cb23a93845845ba20a"
+const _PRE_FLAT_CURRENT_BASE_RUNTIME_ID =
+    "scalar-a1-release-runtime-sha256-e162cf24e352974c9b6885280206990d67bdc3a1990ee81855e6cb69f15c56b8"
+const _PRE_FLAT_CURRENT_EFFECTIVE_ID =
+    "scalar-a1-release-profile-effective-sha256-617ad657f3720c31c4346299fb4d0ef800dcd493cff93d0feba9e6dd5174956d"
+const _PRE_FLAT_CURRENT_COMPONENT_ID =
+    "scalar-a1-release-profile-component-sha256-57babb7567b3c5ced0138c4c2b1db0517f34c5eb75fe3493231d9a2deab62cea"
+const _PRE_FLAT_CURRENT_REPOSITORY_PROJECTION_SHA256 =
+    "834c12178b3a0b20cdf1bbed5be15db03081d05bd2ca778fcb6b29972eb18bc3"
+const _CURRENT_RUNTIME_ID = _RUNTIME_PREFIX *
+    "0b157209eb79e4b4866b5c582716a0032dd797e0e820a7c39e820bbee63683a4"
+const _CURRENT_BASE_RUNTIME_ID =
+    "scalar-a1-release-runtime-sha256-4e9082dc709a80fe53c1f9ab0b3f5dea66207740f17d1f08aa07bd715cd20cf0"
+const _CURRENT_EFFECTIVE_ID =
+    "scalar-a1-release-profile-effective-sha256-ca853e7d730674f91e1243df678fc476d524c141b21e5713466b07b131e92a79"
+const _CURRENT_COMPONENT_ID =
+    "scalar-a1-release-profile-component-sha256-1d48f64cd50739e1c168d0b0ecbdd0068d964b3831da8848d1bed1bef300e64d"
+const _CURRENT_REPOSITORY_PROJECTION_SHA256 =
+    "5a17992b0495f6e7555e8bbdd39b84c92eb8be37429c6a478584ae259038a110"
+const _HISTORICAL_SOURCE_SCHEMA_COUNTS = Dict(
+    "implementation-source@v1" => 3,
+    "json-document-source@v1" => 67,
+    "json-schema-source@v1" => 116,
+    "julia-source@v1" => 43,
+    "python-source@v1" => 159,
+)
+const _CURRENT_SOURCE_SCHEMA_COUNTS = Dict(
+    "implementation-source@v1" => 3,
+    "json-document-source@v1" => 67,
+    "json-schema-source@v1" => 112,
+    "julia-source@v1" => 43,
+    "python-source@v1" => 158,
+)
+const _RUNTIME_BINDINGS = Dict(
+    _RUNTIME_ID => (
+        base_runtime_id=_BASE_RUNTIME_ID,
+        effective_id=_EFFECTIVE_ID,
+        component_id=_COMPONENT_ID,
+        repository_projection_sha256=_REPOSITORY_PROJECTION_SHA256,
+        identity_path=_HISTORICAL_IDENTITY_PATH,
+        identity_semantic_sha256=_HISTORICAL_IDENTITY_SEMANTIC_SHA256,
+        identity_profile=:artifact_v19,
+        bootstrap_sha256=_HISTORICAL_BOOTSTRAP_SHA256,
+        bootstrap_byte_count=21452,
+        component_count=388,
+        component_source_count=387,
+        source_schema_counts=_HISTORICAL_SOURCE_SCHEMA_COUNTS,
+    ),
+    _PRE_FLAT_CURRENT_RUNTIME_ID => (
+        base_runtime_id=_PRE_FLAT_CURRENT_BASE_RUNTIME_ID,
+        effective_id=_PRE_FLAT_CURRENT_EFFECTIVE_ID,
+        component_id=_PRE_FLAT_CURRENT_COMPONENT_ID,
+        repository_projection_sha256=
+            _PRE_FLAT_CURRENT_REPOSITORY_PROJECTION_SHA256,
+        identity_path=_HISTORICAL_IDENTITY_PATH,
+        identity_semantic_sha256=_HISTORICAL_IDENTITY_SEMANTIC_SHA256,
+        identity_profile=:artifact_v19,
+        bootstrap_sha256=_HISTORICAL_BOOTSTRAP_SHA256,
+        bootstrap_byte_count=21452,
+        component_count=388,
+        component_source_count=387,
+        source_schema_counts=_HISTORICAL_SOURCE_SCHEMA_COUNTS,
+    ),
+    _CURRENT_RUNTIME_ID => (
+        base_runtime_id=_CURRENT_BASE_RUNTIME_ID,
+        effective_id=_CURRENT_EFFECTIVE_ID,
+        component_id=_CURRENT_COMPONENT_ID,
+        repository_projection_sha256=_CURRENT_REPOSITORY_PROJECTION_SHA256,
+        identity_path=_CURRENT_IDENTITY_PATH,
+        identity_semantic_sha256=_CURRENT_IDENTITY_SEMANTIC_SHA256,
+        identity_profile=:flat_current,
+        bootstrap_sha256=_CURRENT_BOOTSTRAP_SHA256,
+        bootstrap_byte_count=20804,
+        component_count=383,
+        component_source_count=382,
+        source_schema_counts=_CURRENT_SOURCE_SCHEMA_COUNTS,
+    ),
+)
 
 const _ACTIVATION_BLOCKERS = String[
     "independently_reconstruct_direct_join_repository_source_projection",
@@ -418,7 +509,7 @@ const _RUNTIME_BODY_FIELDS = (
     _RUNTIME_FALSE_AUTHORITY_FIELDS...,
 )
 
-function _validate_component_binding(binding)
+function _validate_component_binding(binding, expected)
     item = _require_keys(binding, (
         "schema", "role", "scope", "effective_id", "component_id",
         "compiler_module", "qualification_compiler_callable",
@@ -434,8 +525,8 @@ function _validate_component_binding(binding)
         item["role"] == "atlas_profile_registry_validator" &&
         item["scope"] ==
             "closed_artifact_scalar_a1_release_origin_support_projection" &&
-        item["effective_id"] == _EFFECTIVE_ID &&
-        item["component_id"] == _COMPONENT_ID &&
+        item["effective_id"] == expected.effective_id &&
+        item["component_id"] == expected.component_id &&
         item["compiler_module"] ==
             "scalar_a1_release_direct_profile_subregistries" &&
         item["qualification_compiler_callable"] ==
@@ -443,8 +534,9 @@ function _validate_component_binding(binding)
         item["origin_support_compiler_callable"] ==
             "compile_direct_origin_support_profile_registry_candidate" &&
         item["repository_source_projection_sha256"] ==
-            _REPOSITORY_PROJECTION_SHA256 &&
-        item["repository_component_source_count"] == 387 &&
+            expected.repository_projection_sha256 &&
+        item["repository_component_source_count"] ==
+            expected.component_source_count &&
         item["bootstrap_source_is_runtime_component"] === false &&
         item["independent_source_reconstruction_complete"] === false &&
         item["scientific_authority"] === false &&
@@ -456,9 +548,9 @@ function _validate_component_binding(binding)
     bootstrap = item["package_bootstrap_source"]
     bootstrap["artifact_id"] ==
             "scalar-a1-release-repository-source/" * _BOOTSTRAP_PATH *
-            "@sha256-" * _BOOTSTRAP_SHA256 &&
-        bootstrap["sha256"] == _BOOTSTRAP_SHA256 &&
-        bootstrap["byte_count"] == 21452 ||
+            "@sha256-" * expected.bootstrap_sha256 &&
+        bootstrap["sha256"] == expected.bootstrap_sha256 &&
+        bootstrap["byte_count"] == expected.bootstrap_byte_count ||
         _reject("qualification Runtime bootstrap reference changed")
     item
 end
@@ -469,16 +561,18 @@ function _validate_runtime(document)
         "qualification Runtime")
     body = _require_keys(
         object["body"], _RUNTIME_BODY_FIELDS, "qualification Runtime body")
+    expected = get(_RUNTIME_BINDINGS, String(object["runtime_id"]), nothing)
+    expected === nothing &&
+        _reject("qualification Runtime is not a selected exact evidence root")
     object["schema"] == RUNTIME_SCHEMA &&
         object["canonicalizer"] == "autotqft-exact-json@v1" &&
         object["digest_algorithm"] == "sha256" &&
-        object["runtime_id"] == _RUNTIME_ID &&
         object["runtime_id"] == _runtime_content_id(body) &&
         body["activation"] == "release-candidate" &&
         body["authority"] == _RUNTIME_AUTHORITY &&
         body["contract_version"] == _RUNTIME_CONTRACT_VERSION &&
         body["identity_registry_semantic_sha256"] ==
-            _IDENTITY_SEMANTIC_SHA256 &&
+            expected.identity_semantic_sha256 &&
         body["execution_runtime_schema"] == L80.RUNTIME_ATTESTATION_SCHEMA &&
         body["activation_blockers"] == _ACTIVATION_BLOCKERS &&
         body["deferred_requirements"] == _DEFERRED_REQUIREMENTS &&
@@ -518,7 +612,8 @@ function _validate_runtime(document)
         _reject("qualification Runtime changed its terminal profile binding")
 
     components = body["components"]
-    components isa AbstractVector && length(components) == 388 ||
+    components isa AbstractVector &&
+        length(components) == expected.component_count ||
         _reject("qualification Runtime component count changed")
     names = String[]
     references = Dict{String,Any}()
@@ -540,17 +635,12 @@ function _validate_runtime(document)
     end
     names == sort(names) ||
         _reject("qualification Runtime sources are not canonically ordered")
-    schema_counts == Dict(
-        "implementation-source@v1" => 3,
-        "json-document-source@v1" => 67,
-        "json-schema-source@v1" => 116,
-        "julia-source@v1" => 43,
-        "python-source@v1" => 159,
-    ) || _reject("qualification Runtime source-profile counts changed")
+    schema_counts == expected.source_schema_counts ||
+        _reject("qualification Runtime source-profile counts changed")
     for (field, name) in (
             ("base_category_release_runtime", _BASE_RUNTIME_PATH),
             ("effective_component_registry", _EFFECTIVE_PATH),
-            ("qualification_identity_registry", _IDENTITY_PATH))
+            ("qualification_identity_registry", expected.identity_path))
         get(references, name, nothing) == body[field] ||
             _reject("qualification Runtime root differs from its source row")
     end
@@ -560,7 +650,8 @@ function _validate_runtime(document)
         alias[field] == body["profile_registry"][field] ||
             _reject("qualification profile alias differs from typed binding")
     end
-    binding = _validate_component_binding(body["profile_component_binding"])
+    binding = _validate_component_binding(
+        body["profile_component_binding"], expected)
     bootstrap_id = String(binding["package_bootstrap_source"]["artifact_id"])
     all(row -> row["artifact"]["artifact_id"] != bootstrap_id, components) ||
         _reject("qualification Runtime bootstrap entered its own components")
@@ -585,7 +676,11 @@ function _parse_json_transport(raw, label)
     document
 end
 
-function _validate_root_documents(body, references, bytes_by_id)
+function _validate_root_documents(
+        body, references, bytes_by_id, runtime_id)
+    expected = get(_RUNTIME_BINDINGS, String(runtime_id), nothing)
+    expected === nothing &&
+        _reject("qualification Runtime root binding is not selected")
     base_ref = body["base_category_release_runtime"]
     effective_ref = body["effective_component_registry"]
     identity_ref = body["qualification_identity_registry"]
@@ -600,33 +695,55 @@ function _validate_root_documents(body, references, bytes_by_id)
 
     get(base, "schema", nothing) ==
             "scalar-a1-release-runtime-contract@v1-candidate" &&
-        get(base, "runtime_id", nothing) == _BASE_RUNTIME_ID &&
+        get(base, "runtime_id", nothing) == expected.base_runtime_id &&
         get(get(base, "body", Dict()), "scientific_authority", nothing) === false &&
         get(get(base, "body", Dict()), "release_authority", nothing) === false ||
         _reject("qualification base Runtime source changed")
     get(effective, "schema", nothing) ==
             "scalar-a1-release-profile-effective-projection@v1-candidate" &&
-        get(effective, "effective_id", nothing) == _EFFECTIVE_ID ||
+        get(effective, "effective_id", nothing) == expected.effective_id ||
         _reject("qualification effective source changed")
     effective_body = _require_dict(
         get(effective, "body", nothing), "qualification effective body")
     get(effective_body, "source_component", nothing) isa AbstractDict &&
         get(effective_body["source_component"], "component_id", nothing) ==
-            _COMPONENT_ID &&
+            expected.component_id &&
         get(effective_body, "scientific_authority", nothing) === false &&
         get(effective_body, "release_authority", nothing) === false ||
         _reject("qualification effective component binding changed")
     _sha256(IR.canonical_stream_bytes(identities)) ==
-        _IDENTITY_SEMANTIC_SHA256 ||
+        expected.identity_semantic_sha256 ||
         _reject("qualification identity semantic digest changed")
-    get(identities, "schema", nothing) ==
-            "identity-domain-artifact-successor-registry@v18" &&
-        get(identities, "profile_set", nothing) ==
-            "autotqft-stage-i-selected-proposal-origin-support-identities@v19-candidate" &&
-        get(identities, "authority", nothing) ==
-            "identity_resolution_only_no_verdict_no_writer" &&
-        get(identities, "product_authority", nothing) === false ||
-        _reject("qualification identity registry source changed")
+    if expected.identity_profile == :artifact_v19
+        get(identities, "schema", nothing) ==
+                "identity-domain-artifact-successor-registry@v18" &&
+            get(identities, "profile_set", nothing) ==
+                "autotqft-stage-i-selected-proposal-origin-support-identities@v19-candidate" &&
+            get(identities, "authority", nothing) ==
+                "identity_resolution_only_no_verdict_no_writer" &&
+            get(identities, "product_authority", nothing) === false ||
+            _reject("historical qualification identity registry changed")
+    elseif expected.identity_profile == :flat_current
+        _require_keys(
+            identities,
+            ("schema", "registry_version", "activation", "profile_set",
+             "file_encoding", "entries"),
+            "flat-current qualification identity registry")
+        get(identities, "schema", nothing) ==
+                "identity-domain-registry@v1" &&
+            get(identities, "registry_version", nothing) ==
+                "autotqft-identity-domains@current-candidate-1" &&
+            get(identities, "activation", nothing) == "proposal-only" &&
+            get(identities, "profile_set", nothing) ==
+                "autotqft-theory-successor-identity-surfaces@v1" &&
+            get(identities, "file_encoding", nothing) ==
+                "autotqft-exact-json-line@v1" &&
+            get(identities, "entries", nothing) isa AbstractVector &&
+            length(identities["entries"]) == 125 ||
+            _reject("flat-current qualification identity registry changed")
+    else
+        _reject("qualification identity profile is not selected")
+    end
     nothing
 end
 
@@ -656,7 +773,8 @@ function _validate_runtime_dependencies(
         push!(component_ids, artifact_id)
     end
     # The loader is an explicitly external bootstrap reference, not one of the
-    # Runtime's 388 archived components and not a terminal-archive artifact.
+    # Runtime's selected archived components and not a terminal-archive
+    # artifact.
     # Its bytes therefore remain a package/trust blocker; accepting the pinned
     # reference here must not be reported as source-byte closure.
 
@@ -674,7 +792,8 @@ function _validate_runtime_dependencies(
     parsed_registry == terminal_registry ||
         _reject("qualification Runtime bound another terminal registry")
     validate_layer83_registry(parsed_registry)
-    _validate_root_documents(body, references, bytes_by_id)
+    _validate_root_documents(
+        body, references, bytes_by_id, runtime["runtime_id"])
     nothing
 end
 
@@ -1479,18 +1598,14 @@ end
 function replay_terminal_layer83(
         archive_directory::AbstractString,
         manifest_id::AbstractString=TERMINAL_MANIFEST_ID)
-    manifest_id == TERMINAL_MANIFEST_ID ||
-        _reject("layer-83 replay selected another terminal manifest")
     predecessor = try
         L80.replay_terminal_layer80(archive_directory, manifest_id)
     catch error
         _reject("fixed layer-80 predecessor replay failed: " *
                 sprint(showerror, error))
     end
-    predecessor.layer_profile_count == 80 &&
-        predecessor.layer_artifact_count == 1007 &&
-        predecessor.layer_occurrence_count == 6173 ||
-        _reject("layer-80 predecessor result changed")
+    predecessor.layer_profile_count == 80 ||
+        _reject("layer-80 predecessor profile scope changed")
 
     archive = try
         IR._assert_real_directory(archive_directory, "archive directory")
@@ -1535,6 +1650,12 @@ function replay_terminal_layer83(
     registry_id = String(registry_reference["artifact_id"])
     registry_id == TERMINAL_PROFILE_REGISTRY_ID ||
         _reject("terminal manifest selected another profile registry")
+    predecessor.manifest_id == manifest_id &&
+        predecessor.terminal_profile_registry_id == registry_id &&
+        predecessor.physical_artifact_count == length(references) &&
+        predecessor.physical_occurrence_count ==
+            length(manifest["body"]["dependency_occurrences"]) ||
+        _reject("layer-80 predecessor selected another terminal root")
     terminal_registry = validate_layer83_registry(
         IR.parse_exact_json_bytes(bytes_by_id[registry_id]))
     descriptors = IR._descriptor_map(terminal_registry)
@@ -1609,9 +1730,12 @@ function replay_terminal_layer83(
         _reject("terminal manifest differs from layer-83 extracted occurrences")
     length(new_artifact_ids) == 3 && length(extracted_new) == 406 ||
         _reject("three assurance-coverage profiles changed surface")
+    expected_layer_artifact_ids = sort(String[
+        artifact_id for (artifact_id, reference) in references
+        if String(reference["artifact_schema"]) in _LAYER83_SCHEMAS])
     length(layer_profiles) == 83 && length(excluded_profiles) == 2 &&
-        length(layer_artifact_ids) == 1010 && length(extracted) == 6579 ||
-        _reject("layer-83 fixed terminal cardinalities changed")
+        layer_artifact_ids == expected_layer_artifact_ids ||
+        _reject("layer-83 terminal profile/artifact projection changed")
 
     Layer83ReplayResult(
         String(manifest_id), registry_id, 83,

@@ -16,11 +16,11 @@ import tempfile
 
 import atlas_f_scalar_subject as F_SUBJECT
 import atlas_r_primary_artifact as R_ARTIFACT
-import atlas_subject_artifact_registry_v6 as ARTIFACT_CONTRACT
+import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 import canonical_gauge_lattice as GAUGE_LATTICE
 import canonical_identity as CI
 import db_schema as DBS
-import identity_domain_registry_artifact_v4 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -46,10 +46,9 @@ JULIA_DRIVER = os.path.join(
 # scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
 # scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
 
-_ARTIFACT_REGISTRY, _ARTIFACT_RAW = ARTIFACT_CONTRACT.load_registry(
-    expected_semantic_sha256=
-        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_R_BINDING = ARTIFACT_CONTRACT.r_binding(_ARTIFACT_REGISTRY)
+_ARTIFACT_REGISTRY = (
+    ARTIFACT_CONTRACT.open_default_current_subject_artifact_registry())
+_R_BINDING = _ARTIFACT_REGISTRY.resolve_artifact_binding("r_coordinates")
 _SCALAR_RESOLUTION, _MATRIX_RESOLUTION = (
     _R_BINDING["semantic_subject_resolution"])
 _SCALAR_PROFILE = _SCALAR_RESOLUTION["identity_profile"]
@@ -89,12 +88,8 @@ if (
     raise RuntimeError(
         "scalar joint F/R identity differs from its artifact contract")
 
-_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
-    expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_SEMANTIC_ENTRY = IDENTITIES.resolve_profile(
-    _IDENTITY_REGISTRY, **_SCALAR_PROFILE,
-    expected_registry_semantic_sha256=
-        IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+_IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
+_SEMANTIC_ENTRY = _IDENTITY_REGISTRY.resolve_profile(_SCALAR_PROFILE)
 
 
 def _copy_exact(value):

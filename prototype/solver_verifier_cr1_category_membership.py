@@ -46,6 +46,13 @@ COMBINED_PROFILE_COUNT = 66
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "372edc98223307f391f696d6973956d98bd4b3a4ba3eb2141db34664b27db823")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "f5fd72404977792dd2938f790db9a7870fc390b4302fc5c9f24109a71e9792fb")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 _RUNTIME_PREFIX = "atlas-category-membership-runtime-sha256-"
 _RUNTIME_TAG = "autotqft-atlas-category-membership-runtime@v1"
@@ -262,10 +269,11 @@ def validate_runtime(document):
             set(body) != required or
             body["activation"] != "release-candidate" or
             body["authority"] != RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or
             body["category_algebra_recomputed"] is not False or
@@ -612,7 +620,7 @@ def _registry_id(resolved):
 
 
 def _require_membership_registry(resolved):
-    if _registry_id(resolved) != COMBINED_PROFILE_REGISTRY_ID:
+    if _registry_id(resolved) not in ACCEPTED_PROFILE_REGISTRY_IDS:
         raise CategoryMembershipRejected(
             "category membership uses a different profile registry")
 
@@ -620,11 +628,16 @@ def _require_membership_registry(resolved):
 def _admission_subclosure(resolved, receipt):
     """Recover one admission receipt's exact immutable 62-profile closure."""
     ADMISSION.validate_receipt(receipt)
-    if _registry_id(resolved) == ADMISSION.COMBINED_PROFILE_REGISTRY_ID:
+    registry_id = _registry_id(resolved)
+    if registry_id in ADMISSION.ACCEPTED_PROFILE_REGISTRY_IDS:
         ADMISSION.validate_resolved_receipt(receipt, resolved)
         return resolved
     _require_membership_registry(resolved)
-    registry = ADMISSION.compile_candidate_admission_profile_registry_candidate()
+    if registry_id == CURRENT_COMBINED_PROFILE_REGISTRY_ID:
+        import scalar_a1_release_current_profile_registry as current_profiles
+        registry = current_profiles.compile_current_admission_profile_registry_candidate()
+    else:
+        registry = ADMISSION.compile_candidate_admission_profile_registry_candidate()
     allowed = set(registry._profiles)
     root = ADMISSION.receipt_reference(receipt)
     outgoing = {}
@@ -1059,8 +1072,13 @@ class CategoryMembershipSession:
                 runtime_capability, ValidatedCategoryMembershipRuntime):
             raise CategoryMembershipRejected(
                 "category membership session lacks its runtime capability")
-        if _registry_id(admission_resolved) != (
-                ADMISSION.COMBINED_PROFILE_REGISTRY_ID):
+        runtime_document = loads_runtime(runtime_capability._raw)
+        current = runtime_document["body"]["profile_registry"][
+            "registry_id"] == CURRENT_COMBINED_PROFILE_REGISTRY_ID
+        expected_admission = (
+            ADMISSION.CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            ADMISSION.COMBINED_PROFILE_REGISTRY_ID)
+        if _registry_id(admission_resolved) != expected_admission:
             raise CategoryMembershipRejected(
                 "category membership construction requires 62-profile evidence")
         object.__setattr__(self, "_admission_resolved", admission_resolved)

@@ -2,9 +2,9 @@
 
 The five records in this module keep exact candidate evidence, one-presentation
 membership, pair disposition, a finite selected scope, and a partition of that
-scope as distinct propositions.  They are content-addressed under the additive
-v16 identity registry and grant no released, census, current-view, writer, or
-product authority.
+scope as distinct propositions.  They are content-addressed through the flat
+current identity capability and grant no released, census, current-view,
+writer, or product authority.
 
 A locally valid genuine-multiplicity presentation may be a pair subject without
 acquiring a permanent category identity.  A pair-search miss is always
@@ -25,7 +25,7 @@ import jsonschema
 import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
-import identity_domain_registry_artifact_v16 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
 
@@ -99,6 +99,8 @@ _PROFILES = {
         "body_schema": PARTITION_BODY_SCHEMA,
     },
 }
+_IDENTITY_SELECTOR_FIELDS = (
+    "object_kind", "identity_profile", "equivalence_ruleset")
 
 _EVIDENCE_ROLES = (
     "candidate_category_membership",
@@ -177,13 +179,16 @@ def _schema_validate(document):
 
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, tuple(_PROFILES.values()),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    profiles = tuple(_PROFILES.values())
+    selectors = tuple({
+        field: profile[field] for field in _IDENTITY_SELECTOR_FIELDS}
+        for profile in profiles)
+    return {
+        profile["identity_profile"]: entry
+        for profile, entry in zip(
+            profiles, registry.resolve_profiles(selectors))
+    }
 
 
 def _profile(document_schema):

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-legacy-native-claim-semantics@v1-candidate",
+  "title": "Candidate time-local GHY legacy native-claim semantics",
+  "type": "object",
+  "required": [
+    "schema", "authority", "source_id", "legacy_source_definition_id",
+    "profile_scope", "temporal_scope", "successor_record_kinds",
+    "subject_level", "systematic_subject_level", "voa_property_subject_level",
+    "glossary_clause_coverage", "field_semantics", "claim_boundaries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-legacy-native-claim-semantics@v1-candidate"},
+    "authority": {"const": "candidate_ghy_legacy_source_semantics_no_historical_enrichment_no_category_reference_no_novelty_no_mapping_no_equivalence_no_external_error_no_writer_no_product"},
+    "source_id": {"const": "gannon_hoehn"},
+    "legacy_source_definition_id": {"const": "gannon-hoehn-online-listing-universe-v1"},
+    "profile_scope": {"type": "string", "minLength": 1},
+    "temporal_scope": {"const": "legacy_capture_only"},
+    "successor_record_kinds": {"const": ["GHY_LISTED_MTC_ENDPOINT_RECORD", "GHY_SYSTEMATIC_FINITE_GROUP_SOURCE_LOCATOR", "GHY_SYSTEMATIC_WZW_SOURCE_LOCATOR"]},
+    "subject_level": {"const": "ghy-listed-mtc-source-occurrence@v1-candidate"},
+    "systematic_subject_level": {"const": "ghy-systematic-catalog-locator-source-occurrence@v1-candidate"},
+    "voa_property_subject_level": {"const": "ghy-listed-voa-property-source-occurrence@v1-candidate"},
+    "glossary_clause_coverage": {"const": ["encoding_utf8", "mtc_over_complex_numbers", "id_primary_filename_and_secondary_isomorphic_ids", "name_primary_and_aliases", "conjugate_mtc", "central_charge_rational_mod_8", "discriminant_totally_positive_cyclotomic_integer", "simple_number_weights_mod_1_qdims", "simpleorbits_number_weights_qdims", "voa_properties_self_conjugate_and_unitary", "genera_genus_central_charge_members", "references_author_title_classic", "source_entry_provenance", "notes"]},
+    "field_semantics": {
+      "type": "object",
+      "required": ["central_charge", "conjugate", "discriminant", "genera", "id_secondary", "legacy_listed_mtc_record", "legacy_systematic_locator_membership", "note", "orbit_simple_object_count", "property_defined", "property_undefined", "qdims", "rank", "representation_only_field", "weights"],
+      "additionalProperties": false,
+      "properties": {
+        "central_charge": {"$ref": "#/$defs/assertionRule"},
+        "conjugate": {"$ref": "#/$defs/assertionRule"},
+        "discriminant": {"$ref": "#/$defs/numericRule"},
+        "genera": {"$ref": "#/$defs/assertionRule"},
+        "id_secondary": {"$ref": "#/$defs/assertionRule"},
+        "legacy_listed_mtc_record": {"$ref": "#/$defs/assertionRule"},
+        "legacy_systematic_locator_membership": {"$ref": "#/$defs/assertionRule"},
+        "note": {"$ref": "#/$defs/unresolvedRule"},
+        "orbit_simple_object_count": {"$ref": "#/$defs/assertionRule"},
+        "property_defined": {"$ref": "#/$defs/assertionRule"},
+        "property_undefined": {"$ref": "#/$defs/unresolvedRule"},
+        "qdims": {"$ref": "#/$defs/numericRule"},
+        "rank": {"$ref": "#/$defs/assertionRule"},
+        "representation_only_field": {"$ref": "#/$defs/unresolvedRule"},
+        "weights": {"$ref": "#/$defs/assertionRule"}
+      }
+    },
+    "claim_boundaries": {
+      "type": "object",
+      "required": ["category_reference_authority", "equivalence_authority", "exact_category_mapping_authority", "external_error_authority", "historical_enrichment_authority", "novelty_authority", "product_authority", "source_correctness_authority", "writer_authority"],
+      "additionalProperties": false,
+      "properties": {
+        "category_reference_authority": {"const": false},
+        "equivalence_authority": {"const": false},
+        "exact_category_mapping_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "historical_enrichment_authority": {"const": false},
+        "novelty_authority": {"const": false},
+        "product_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "writer_authority": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "versionedTerm": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._/-]*@v[0-9]+-candidate$"},
+    "assertionRule": {
+      "type": "object",
+      "required": ["assertion_profile", "comparison_mode", "scientific_quantity"],
+      "additionalProperties": false,
+      "properties": {
+        "assertion_profile": {"$ref": "#/$defs/versionedTerm"},
+        "comparison_mode": {"const": "EXACT_EQUALITY_REQUIRED"},
+        "scientific_quantity": {"type": "string", "minLength": 1}
+      }
+    },
+    "unresolvedRule": {
+      "type": "object",
+      "required": ["detail_profile", "item_kind"],
+      "additionalProperties": false,
+      "properties": {
+        "detail_profile": {"$ref": "#/$defs/versionedTerm"},
+        "item_kind": {"const": "SOURCE_SEMANTICS_UNRESOLVED"}
+      }
+    },
+    "numericRule": {
+      "type": "object",
+      "required": ["exact_literal_assertion_profile", "classification_profile", "comparison_policy", "comparison_scope", "integrity_detail_profile", "scientific_quantity", "unresolved_detail_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "exact_literal_assertion_profile": {"$ref": "#/$defs/versionedTerm"},
+        "classification_profile": {"const": "ghy-legacy-numeric-token-conservative-lexical-classification@v1-candidate"},
+        "comparison_policy": {"const": "exact_only_after_literal_and_translation_authentication"},
+        "comparison_scope": {"const": "future_product_to_source_scientific_quantity"},
+        "integrity_detail_profile": {"$ref": "#/$defs/versionedTerm"},
+        "scientific_quantity": {"type": "string", "minLength": 1},
+        "unresolved_detail_profile": {"$ref": "#/$defs/versionedTerm"}
+      }
+    }
+  }
+}

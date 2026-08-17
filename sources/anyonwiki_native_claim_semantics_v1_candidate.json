@@ -1,0 +1,250 @@
+{
+  "schema": "anyonwiki-native-claim-semantics@v1-candidate",
+  "authority": "candidate_source_semantics_only_no_released_authentication_authority_no_category_reference_no_novelty_no_mapping_no_writer_no_product",
+  "source_id": "anyonwiki",
+  "source_commit_oid": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc",
+  "source_documents": {
+    "ring_list": {
+      "path": "pages/Lists/losmffr.md",
+      "byte_count": 83163,
+      "sha256": "d3dfb3c94b8f910a3181c60a5ec76576896407fab85c61e88838377f5355bcb7"
+    },
+    "category_list": {
+      "path": "pages/Lists/losmffc.md",
+      "byte_count": 485508,
+      "sha256": "a140e137b2ac9b2cd6c4efd80bef36a6d7afc83015b58cc03a2bea76210bca4a"
+    },
+    "s_matrix_concept": {
+      "path": "pages/Concepts/S-Matrix.md",
+      "byte_count": 2646,
+      "sha256": "3c39c4fe9eb21f1aeb2ac6dabf74cdebc8e4cd3f46c3e41277f5e6a507cf9707"
+    }
+  },
+  "ring_status_history_evidence": {
+    "authority": "source_token_semantics_only_no_nonexistence_theorem_authority_no_source_correctness_authority",
+    "path": "pages/Lists/losmffr.md",
+    "diff_protocol": "git-diff-no-ext-no-textconv-binary-full-index-no-renames@v1",
+    "transitions": [
+      {
+        "role": "explicit_false_assignment",
+        "commit_oid": "200191e1678b95c3e6e41081f88c2cf231502e7a",
+        "parent_oid": "b5bad21dca7166873d126134442f4ef720ec4a98",
+        "commit_object": {
+          "oid": "200191e1678b95c3e6e41081f88c2cf231502e7a",
+          "byte_count": 781,
+          "sha256": "25c23bf5478b4795bfb5b697f4add079c099d32cb677abc196c1e2474d318116"
+        },
+        "commit_message": "Set BFC for Pseudo SO(5)_2 to False\n\nThis has been checked using Mathematica.",
+        "before_blob": {
+          "oid": "d21be9b212185284a443cac66e75cfaf8edf790d",
+          "byte_count": 85405,
+          "sha256": "2d88fdd901ca74ce6845f147497cce27a5e29c28e78b5c1e5fcddca12d373fa5"
+        },
+        "after_blob": {
+          "oid": "573ef4dcbd5e62ec26720a8261fe5d0bcbec6140",
+          "byte_count": 85405,
+          "sha256": "3020fea926e562e0c83f6f38e5486acfd19db69680fb22b764c5393ca2f502de"
+        },
+        "diff": {
+          "byte_count": 2218,
+          "sha256": "18754ca6faab27bf37e4dd3c613fc2f0b1f276f8a366948908cb39722a1d03c2"
+        },
+        "only_changed_path": true,
+        "current_source_ancestor_required": true,
+        "transformation": {
+          "kind": "single_ring_status_cell_replacement",
+          "target_row_marker": "pages/FRPages/FR_6_1_2_7.md",
+          "column": "BFC",
+          "before_token": "?",
+          "after_token": "False",
+          "other_lines_byte_identical": true,
+          "other_target_cells_byte_identical": true,
+          "token_counts_before": [
+            {"token": "True", "count": 290},
+            {"token": "False", "count": 185},
+            {"token": "?", "count": 1}
+          ],
+          "token_counts_after": [
+            {"token": "True", "count": 290},
+            {"token": "False", "count": 186},
+            {"token": "?", "count": 0}
+          ]
+        }
+      },
+      {
+        "role": "true_false_to_symbols",
+        "commit_oid": "b3f5fdb14714b50abcc0e0a3e6a1e9742f9cfe1d",
+        "parent_oid": "34385601d95c2c7f88e72de00243bd77d828b2e5",
+        "commit_object": {
+          "oid": "b3f5fdb14714b50abcc0e0a3e6a1e9742f9cfe1d",
+          "byte_count": 260,
+          "sha256": "a916206bf64b157a85c60823b6d77fdade3bfac3026a3411e9b7a6dbb460ace8"
+        },
+        "commit_message": "Replaced True|False",
+        "before_blob": {
+          "oid": "d21be9b212185284a443cac66e75cfaf8edf790d",
+          "byte_count": 85405,
+          "sha256": "2d88fdd901ca74ce6845f147497cce27a5e29c28e78b5c1e5fcddca12d373fa5"
+        },
+        "after_blob": {
+          "oid": "b8d0ff921eb65bc4d11bf5fe389a6dc6ff1a37de",
+          "byte_count": 84745,
+          "sha256": "97763b75c74b7c06c387060304a7d851f3b1be717a334330af948f8ac8bbd95c"
+        },
+        "diff": {
+          "byte_count": 62429,
+          "sha256": "d3081786160de7215f7569ed0339791e1aa3b229a8cccdd1457cadf11eba52b7"
+        },
+        "only_changed_path": true,
+        "current_source_ancestor_required": true,
+        "transformation": {
+          "kind": "whole_blob_token_substitution",
+          "whole_blob_exact_after_required": true,
+          "replacements": [
+            {"before": "True", "after": "✓", "count": 290},
+            {"before": "False", "after": "✗", "count": 185}
+          ]
+        }
+      },
+      {
+        "role": "symbols_to_current_t_f",
+        "commit_oid": "de2ba873293605b5784fc1c7896632b2ee8b1b2d",
+        "parent_oid": "9027d38f43c8759f62b759f92c96012e349e5131",
+        "commit_object": {
+          "oid": "de2ba873293605b5784fc1c7896632b2ee8b1b2d",
+          "byte_count": 258,
+          "sha256": "c535203c0e6e366316d10e7bb6fe7e7867d15f817c537903099717d0da7febb5"
+        },
+        "commit_message": "Update losmffr.md",
+        "before_blob": {
+          "oid": "4fc4bb4b2e6e7e27fe0a49ae2ed6ccd4b8aed846",
+          "byte_count": 85748,
+          "sha256": "0bb7779b5020f3bbf1f9b7018e20f3daa53b149585ee871401bca637539ee50b"
+        },
+        "after_blob": {
+          "oid": "8f90b88e66d4c874116e243e821b0242788f1ca1",
+          "byte_count": 82966,
+          "sha256": "2eedc9cb1c9b155d32376d6118201219524263a7371f1465b339debe1c82ba78"
+        },
+        "diff": {
+          "byte_count": 168354,
+          "sha256": "fb8c0b7431a0120fbb386d6489b0c6c24eabc96d4c62050920f7f5acf0512094"
+        },
+        "only_changed_path": true,
+        "current_source_ancestor_required": true,
+        "transformation": {
+          "kind": "whole_blob_token_substitution",
+          "whole_blob_exact_after_required": true,
+          "replacements": [
+            {"before": "✓", "after": "T", "count": 418},
+            {"before": "✗", "after": "F", "count": 973}
+          ]
+        }
+      }
+    ],
+    "required_transition_ancestry": [
+      {
+        "ancestor_role": "true_false_to_symbols",
+        "descendant_role": "symbols_to_current_t_f"
+      }
+    ]
+  },
+  "ring_categorifiability_status_table": {
+    "subject_level": "based-ring-source-occurrence@v1-candidate",
+    "source_domain": "complex_field",
+    "columns": [
+      {
+        "column": "FC",
+        "structure_profile": "fusion-category@v1",
+        "t_positive_assertion_profile": "fusion-category-existence-over-complex@v1-candidate",
+        "f_negative_assertion_profile": "fusion-category-source-negative-boolean-over-complex@v1-candidate"
+      },
+      {
+        "column": "PFC",
+        "structure_profile": "pivotal-fusion-category@v1",
+        "t_positive_assertion_profile": "pivotal-fusion-category-existence-over-complex@v1-candidate",
+        "f_negative_assertion_profile": "pivotal-fusion-category-source-negative-boolean-over-complex@v1-candidate"
+      },
+      {
+        "column": "UFC",
+        "structure_profile": "unitary-fusion-category@v1",
+        "t_positive_assertion_profile": "unitary-fusion-category-existence-over-complex@v1-candidate",
+        "f_negative_assertion_profile": "unitary-fusion-category-source-negative-boolean-over-complex@v1-candidate"
+      },
+      {
+        "column": "BFC",
+        "structure_profile": "braided-fusion-category@v1",
+        "t_positive_assertion_profile": "braided-fusion-category-existence-over-complex@v1-candidate",
+        "f_negative_assertion_profile": "braided-fusion-category-source-negative-boolean-over-complex@v1-candidate"
+      },
+      {
+        "column": "MFC",
+        "structure_profile": "modular-fusion-category@v1",
+        "t_positive_assertion_profile": "modular-fusion-category-existence-over-complex@v1-candidate",
+        "f_negative_assertion_profile": "modular-fusion-category-source-negative-boolean-over-complex@v1-candidate"
+      }
+    ],
+    "tokens": {"positive_t": "T", "negative_f": "F", "blank": ""},
+    "nonblank_token_semantics": {
+      "T": "SOURCE_POSITIVE_EXISTENTIAL_AT_LEAST_ONE",
+      "F": "SOURCE_NEGATIVE_BOOLEAN_ASSERTION_NO_THEOREM_AUTHORITY"
+    },
+    "quantifier_semantics": "one_independent_positive_existential_assertion_per_T_structure_cell_one_source_nonexistence_assertion_per_F_structure_cell_F_has_no_nonexistence_theorem_proof_or_source_correctness_authority_blank_is_absent_no_same_category_conjunction",
+    "blank_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE"
+  },
+  "listed_category_table": {
+    "subject_level": "listed-fusion-category-source-occurrence@v1-candidate",
+    "row_existence_assertion_profile": "fusion-category-existence-assertion@v1-candidate",
+    "properties": [
+      {
+        "property": "braided",
+        "icon_path": "/images/Braided.png",
+        "assertion_profile": "braided-fusion-category-property-assertion@v1-candidate"
+      },
+      {
+        "property": "unitary",
+        "icon_path": "/images/Unitary.png",
+        "assertion_profile": "unitary-fusion-category-property-assertion@v1-candidate"
+      },
+      {
+        "property": "spherical",
+        "icon_path": "/images/Spherical.png",
+        "assertion_profile": "spherical-fusion-category-property-assertion@v1-candidate"
+      },
+      {
+        "property": "ribbon",
+        "icon_path": "/images/Ribbon.png",
+        "assertion_profile": "ribbon-fusion-category-property-assertion@v1-candidate"
+      },
+      {
+        "property": "modular",
+        "icon_path": "/images/Modular.png",
+        "assertion_profile": "modular-fusion-category-property-assertion@v1-candidate"
+      }
+    ],
+    "present_semantics": "positive_property_of_the_same_listed_source_occurrence",
+    "blank_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE",
+    "aggregate_occurrence_inheritance": false
+  },
+  "fusion_ring_s_t_rows": {
+    "subject_level": "fusion-ring-associated-s-t-row@v1-candidate",
+    "s_matrix_assertion_profile": "fusion-ring-associated-s-matrix-token-assertion@v1-candidate",
+    "twist_row_assertion_profile": "fusion-ring-associated-twist-row-token-assertion@v1-candidate",
+    "comparison_mode": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
+    "concept_document_role": "s_matrix_concept",
+    "category_existence_implied": false,
+    "category_identity_implied": false
+  },
+  "claim_boundaries": {
+    "released_source_authentication_authority": false,
+    "native_profile_completeness_authority": false,
+    "category_reference_role_authority": false,
+    "novelty_role_authority": false,
+    "category_mapping_authority": false,
+    "external_error_authority": false,
+    "source_correctness_authority": false,
+    "nonexistence_theorem_authority": false,
+    "writer_authority": false,
+    "product_authority": false
+  }
+}

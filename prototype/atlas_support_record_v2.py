@@ -23,10 +23,10 @@ import jsonschema
 
 import atlas_fr_context_subject as CONTEXT
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_support_record_v1 as SUPPORT_V1
 import canonical_identity as CI
-import identity_domain_registry_artifact_v11 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -78,14 +78,8 @@ def _load_schema():
 
 @lru_cache(maxsize=1)
 def _profile_entry():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_SUBJECT_PROFILE,),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)[
-                _SUBJECT_PROFILE["identity_profile"]]
+    registry = IDENTITIES.open_default_current_identity_registry()
+    return registry.resolve_profile(_SUBJECT_PROFILE)
 
 
 def _mint(payload):

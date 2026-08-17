@@ -14,9 +14,11 @@ is minted here.
 
 The operational path requires a process-local result credential.  Such a
 credential is issued only by :func:`issue_after_fresh_replay`, after the
-source-bound CR-1 closure and the complete 70-profile independent-C7 manifest
-have been freshly replayed.  Receipt replay and passive MC-5 projection then
-compare exact bytes only and never rerun category algebra.
+source-bound CR-1 closure and the complete selected independent-C7 manifest
+have been freshly replayed.  Historical and flat-current manifests are
+accepted only in their own exact Runtime mode; they can never be mixed.
+Receipt replay and passive MC-5 projection then compare exact bytes only and
+never rerun category algebra.
 """
 
 import hashlib
@@ -131,16 +133,31 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _science_modules():
-    """Load the 66/70 control plane only on heavy credential issuance."""
+def _category_validator_modules():
+    """Load only the two mode-aware category-record validators lazily."""
     return (
         importlib.import_module("solver_verifier_cr1_category_membership"),
         importlib.import_module("solver_verifier_cr1_independent_c7"),
+    )
+
+
+def _science_modules():
+    """Load historical fixed-Runtime dependencies only for that mode."""
+    return (
+        *_category_validator_modules(),
         importlib.import_module("atlas_validator_component_effective_v22"),
         importlib.import_module("atlas_validator_component_registry_v22"),
         importlib.import_module("atlas_runtime_contract_v8"),
         importlib.import_module("atlas_runtime_contract_v9"),
     )
+
+
+def _current_category_runtime_documents():
+    """Return detached exact membership/C7 documents from one current stack."""
+    current = importlib.import_module(
+        "scalar_a1_release_current_control_runtime")
+    stack = current.open_current_control_runtime_stack()
+    return stack.document("membership"), stack.document("independent_c7")
 
 
 @lru_cache(maxsize=1)
@@ -585,7 +602,7 @@ def _source_evidence(source_resolved, independent_resolved):
         expected_ids.add(reference["artifact_id"])
         _resolved_document(
             independent_resolved, reference,
-            "70-profile source " + level + " adapter")
+            "selected independent-C7 source " + level + " adapter")
         adapter_rows.append({"level": level, "artifact": reference})
     present_adapter_ids = {
         artifact_id for artifact_id in independent_resolved.artifact_ids
@@ -593,7 +610,7 @@ def _source_evidence(source_resolved, independent_resolved):
             "artifact_schema"] == ADAPTER.DOCUMENT_SCHEMA}
     if present_adapter_ids != expected_ids:
         raise A1ConstructionBindingRejected(
-            "70-profile closure contains another source adapter universe")
+            "independent-C7 closure contains another source adapter universe")
     return {
         "level": primary["level"],
         "presentation": presentation,
@@ -620,27 +637,44 @@ def _load_reference(resolved, reference, loader, id_field, label):
 
 
 def _validate_fixed_category_runtime_documents(
-        membership_runtime, independent_runtime):
-    """Reject well-formed substitutes for the fixed Runtime-v8/v9 pair."""
-    (
-        _MEMBERSHIP, _INDEPENDENT_C7, _EFFECTIVE, _COMPONENT,
-        RUNTIME_V8, RUNTIME_V9,
-    ) = _science_modules()
-    try:
-        RUNTIME_V8.validate_registry(membership_runtime)
-        RUNTIME_V9.validate_registry(independent_runtime)
-    except (KeyError, TypeError, ValueError) as exc:
+        membership_runtime, independent_runtime, *, registry_id):
+    """Reject substitutes and every historical/current provenance crossing."""
+    _MEMBERSHIP, INDEPENDENT_C7 = _category_validator_modules()
+    if registry_id == INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID:
+        (
+            _MEMBERSHIP, _INDEPENDENT_C7, _EFFECTIVE, _COMPONENT,
+            RUNTIME_V8, RUNTIME_V9,
+        ) = _science_modules()
+        try:
+            RUNTIME_V8.validate_registry(membership_runtime)
+            RUNTIME_V9.validate_registry(independent_runtime)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise A1ConstructionBindingRejected(
+                "category evidence does not use the exact historical "
+                "Runtime-v8/v9 contracts") from exc
+    elif registry_id == INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID:
+        expected_membership, expected_independent = (
+            _current_category_runtime_documents())
+        if (
+                membership_runtime != expected_membership or
+                independent_runtime != expected_independent):
+            raise A1ConstructionBindingRejected(
+                "category evidence does not use the exact flat-current "
+                "membership/independent-C7 Runtime contracts")
+    else:
         raise A1ConstructionBindingRejected(
-            "category evidence does not use the exact fixed Runtime-v8/v9 "
-            "contracts") from exc
+            "category evidence names an unsupported independent-C7 "
+            "Runtime mode")
     return membership_runtime, independent_runtime
 
 
 def _category_evidence(independent_manifest, independent_resolved):
-    (
-        MEMBERSHIP, INDEPENDENT_C7, EFFECTIVE_V22, COMPONENT_V22,
-        RUNTIME_V8, RUNTIME_V9,
-    ) = _science_modules()
+    MEMBERSHIP, INDEPENDENT_C7 = _category_validator_modules()
+    registry_id = INDEPENDENT_C7._registry_id(independent_resolved)
+    if registry_id not in INDEPENDENT_C7.ACCEPTED_PROFILE_REGISTRY_IDS:
+        raise A1ConstructionBindingRejected(
+            "construction binding received an unsupported independent-C7 "
+            "profile registry")
     body = independent_manifest["body"]
     if [row["level"] for row in body["replays"]] != list(_LEVELS):
         raise A1ConstructionBindingRejected(
@@ -687,17 +721,28 @@ def _category_evidence(independent_manifest, independent_resolved):
     membership_runtime = _load_reference(
         independent_resolved, membership["body"]["runtime_contract"],
         MEMBERSHIP.loads_runtime, "runtime_id", "membership runtime")
-    _validate_fixed_category_runtime_documents(membership_runtime, runtime)
+    _validate_fixed_category_runtime_documents(
+        membership_runtime, runtime, registry_id=registry_id)
     if runtime["body"]["base_category_membership_runtime"] != (
             MEMBERSHIP.runtime_reference(membership_runtime)):
         raise A1ConstructionBindingRejected(
             "independent C7 runtime changed its membership parent")
 
-    effective, _raw = EFFECTIVE_V22.load_registry(
-        expected_semantic_sha256=EFFECTIVE_V22.REGISTRY_SEMANTIC_SHA256)
-    expected_component = EFFECTIVE_V22.component_binding(
-        COMPONENT_V22.ROLE, scope=COMPONENT_V22.SCOPE,
-        registry=effective)
+    if registry_id == INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID:
+        (
+            _MEMBERSHIP, _INDEPENDENT_C7, EFFECTIVE_V22, COMPONENT_V22,
+            _RUNTIME_V8, _RUNTIME_V9,
+        ) = _science_modules()
+        effective, _raw = EFFECTIVE_V22.load_registry(
+            expected_semantic_sha256=EFFECTIVE_V22.REGISTRY_SEMANTIC_SHA256)
+        expected_component = EFFECTIVE_V22.component_binding(
+            COMPONENT_V22.ROLE, scope=COMPONENT_V22.SCOPE,
+            registry=effective)
+    else:
+        _expected_membership, expected_independent = (
+            _current_category_runtime_documents())
+        expected_component = expected_independent["body"][
+            "profile_component_binding"]
     if runtime["body"]["profile_component_binding"] != expected_component:
         raise A1ConstructionBindingRejected(
             "independent C7 runtime uses another component binding")
@@ -965,7 +1010,7 @@ def _derive_receipt_after_exact_joins(
             "credential issuance requires a resolved CR-1 source closure")
     if not isinstance(independent_resolved, CLOSURE.ResolvedArtifactClosure):
         raise A1ConstructionBindingRejected(
-            "credential issuance requires a resolved 70-profile closure")
+            "credential issuance requires a resolved independent-C7 closure")
     # Reject cheap exact source/category/family join failures before spending
     # another full independent replay.  No result credential exists yet.
     source = _source_evidence(source_resolved, independent_resolved)
@@ -1055,17 +1100,15 @@ def _build_credential_api():
             independent_manifest)
         if type(independent_resolved) is not CLOSURE.ResolvedArtifactClosure:
             raise A1ConstructionBindingRejected(
-                "fresh-C7 observation requires a resolved 70-profile closure")
+                "fresh-C7 observation requires a resolved independent-C7 "
+                "closure")
         try:
             closure_raw = CI.canonical_bytes(independent_resolved.manifest)
         except (KeyError, TypeError, ValueError) as exc:
             raise A1ConstructionBindingRejected(
                 "fresh-C7 observation inputs are not canonical exact bytes") \
                 from exc
-        (
-            _MEMBERSHIP, INDEPENDENT_C7, _EFFECTIVE, _COMPONENT,
-            _RUNTIME_V8, _RUNTIME_V9,
-        ) = _science_modules()
+        _MEMBERSHIP, INDEPENDENT_C7 = _category_validator_modules()
         INDEPENDENT_C7.validate_resolved_manifest(
             manifest_snapshot, independent_resolved)
         _require_manifest_snapshot(manifest_snapshot, manifest_raw)
@@ -1185,10 +1228,7 @@ def _build_credential_api():
             source_resolved, manifest_snapshot, independent_resolved)
         _require_manifest_snapshot(manifest_snapshot, manifest_raw)
         if fresh_c7_observation is None:
-            (
-                _MEMBERSHIP, INDEPENDENT_C7, _EFFECTIVE, _COMPONENT,
-                _RUNTIME_V8, _RUNTIME_V9,
-            ) = _science_modules()
+            _MEMBERSHIP, INDEPENDENT_C7 = _category_validator_modules()
             INDEPENDENT_C7.validate_resolved_manifest(
                 manifest_snapshot, independent_resolved)
             _require_manifest_snapshot(manifest_snapshot, manifest_raw)

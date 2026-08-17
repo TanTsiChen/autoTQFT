@@ -37,6 +37,19 @@ fail-closed semantics. If the available resources are insufficient, preserve
 the contract and report incomplete work or an operational outcome such as
 `TIMEOUT` or `UNRESOLVED`.
 
+This epistemic order also determines what the project works on. First select
+the scientific objective and its exact claim. Next implement every proof,
+coverage, and data-preservation obligation necessary to make that claim true.
+Then improve the algorithm and execution topology without changing the claim.
+Optional defensive engineering, unreleased-version compatibility, generic
+infrastructure, and speculative tools come afterward unless a released
+consumer, supported scientific archive, or measured selected workload makes
+them necessary. “Science first” therefore means both that the evidence bar is
+never lowered and that engineering activity remains directed at realizing the
+scientific mission. A scientifically necessary calculation is not dropped for
+poor return on effort; an unnecessary defensive mechanism is not promoted
+merely because it can be made comprehensive.
+
 Every proposed, accepted, implemented, or released decision remains
 scientifically auditable. Acceptance records what was authorized at one rule
 gate; it is not immunity from later counterexamples, stronger theorem checks,
@@ -76,7 +89,8 @@ that method choice.
 
 The production theory search maintains two non-substitutable coordinate
 systems. Category-coordinate enumeration owns global completeness over
-declared finite `(rank, max N)` windows. Symmetry-coordinate construction owns
+declared finite `(categorical rank, maximum fusion multiplicity)` windows.
+Symmetry-coordinate construction owns
 coverage of declared root-data/family/operation manifests and may retain
 traceable realization seeds. Both must be built, neither inherits the other's
 coverage claim, and they meet only at exact category equivalence.
@@ -91,6 +105,15 @@ module's versioned assurance bar and in the outcome scheme it carries, never in 
 bare word. Each module places its bar at the highest standard achievable for the
 kind of proposition it decides. [Credibility grading](CREDIBILITY_GRADING.md)
 owns the mechanism.
+
+This is a naming and assurance policy, not a universal Stage-I Lean gate.
+ROADMAP I.i explicitly permits exact E2/E3 entries to ship at their achieved,
+fully disclosed grade and to be upgraded as formal coverage grows. Until an
+E4 theory bar and its view are actually released, current exact results name
+their claim-specific profile and replay/assurance route rather than borrowing
+the bare `VERIFIED` label. Missing E4 therefore cannot delay the causal
+current-view/writer or external-union work unless the selected claim itself
+requires E4.
 
 ### Push judgment into versioned policy
 

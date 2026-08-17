@@ -6,10 +6,11 @@ import itertools
 import jsonschema
 
 import atlas_n_primary_artifact as N
-import atlas_subject_artifact_registry_v2 as SUBJECTS
-import atlas_validator_component_registry_v2 as COMPONENTS
+import atlas_subject_artifact_current_candidate as SUBJECTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
-import identity_domain_registry_artifact_v2 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 
 
 def rejects(action, label):
@@ -107,28 +108,18 @@ def _dense_s3_group_ring():
 
 
 def main():
-    registry, _raw_registry = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert IDENTITIES.registry_semantic_sha256() == (
-        IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert registry["activation"] == "proposal-only"
-    assert registry["product_authority"] is False
-    assert registry["compatibility_dispositions"][0]["status"] == (
-        "compatibility_only_pending_item_accounted_migration")
-    rejects(
-        lambda: IDENTITIES.load_registry(require_released=True),
-        "candidate identity overlay was treated as released")
-    subject_registry, _subject_raw = SUBJECTS.load_registry(
-        expected_semantic_sha256=SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert SUBJECTS.registry_semantic_sha256() == (
-        SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert SUBJECTS.n_binding(subject_registry)[
+    registry = IDENTITIES.open_default_current_identity_registry()
+    assert registry.document["activation"] == "proposal-only"
+    assert registry.entry_count == 125
+    assert registry.product_authority is False
+    assert registry.release_authority is False
+    subject_registry = (
+        SUBJECTS.open_default_current_subject_artifact_registry())
+    assert subject_registry.resolve_artifact_binding("n_coordinates")[
         "artifact_subject_binding_profile"] == (
-            "semantic-subject-only-from-proved-validity@v2")
-    rejects(
-        lambda: SUBJECTS.load_registry(require_released=True),
-        "candidate subject/artifact successor was treated as released")
+            "matching-positive-n-validity-v2-and-complete-canonicalization-"
+            "resolve-unchanged-based-ring@v3")
+    assert subject_registry.release_authority is False
 
     dense_raw = _raw(_dense_fibonacci())
     sparse_raw = _raw(_sparse_fibonacci())
@@ -165,28 +156,18 @@ def main():
         "PROVED")
     subject = N.semantic_subject_from_proposition(dense_proposition)
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert component_registry["product_authority"] is False
-    assert component_registry["scope_completion"] == (
-        "n-scoped-candidate-only-no-global-role-closed")
-    assert {
-        row["role"] for row in component_registry["supplemental_components"]
-    } == {
-        "artifact_parser", "primary_artifact_validator",
-        "proposition_validator", "subject_and_parent_validator",
-    }
-    assert set(component_registry["partially_implemented_roles"]) <= set(
-        component_registry["open_roles"])
-    parser = COMPONENTS.resolve_component(
+    components = COMPONENTS.open_default_current_validator_callbacks()
+    component_registry = components.component_registry.document
+    assert components.product_authority is False
+    assert component_registry["global_role_completion_claimed"] is False
+    assert len(component_registry["scope_index"]) == 57
+    parser = components.resolve_component(
         "artifact_parser", scope="n_coordinates")
-    primary_validator = COMPONENTS.resolve_component(
+    primary_validator = components.resolve_component(
         "primary_artifact_validator", scope="n_coordinates")
-    proposition_validator = COMPONENTS.resolve_component(
+    proposition_validator = components.resolve_component(
         "proposition_validator", scope="based-ring-validity")
-    subject_validator = COMPONENTS.resolve_component(
+    subject_validator = components.resolve_component(
         "subject_and_parent_validator", scope="based_ring")
     component_decoding = parser(dense_raw)
     primary_validator(dense_raw, component_decoding)
@@ -200,12 +181,12 @@ def main():
         ("subject_and_parent_validator", "based_ring"),
     )
     component_bindings = [
-        COMPONENTS.component_binding(role, scope=scope)
+        components.callback_binding(role, scope=scope)
         for role, scope in role_scopes]
     component_ids = [identity["id"] for identity in component_bindings]
     assert len(set(component_ids)) == 4
     for identity, (role, scope) in zip(component_bindings, role_scopes):
-        COMPONENTS.validate_component_binding(
+        components.validate_callback_binding(
             identity, role, scope=scope)
     tampered_component_payload = copy.deepcopy(component_bindings[0]["payload"])
     tampered_component_payload["resolved_scope"] = "f_coordinates"
@@ -213,20 +194,17 @@ def main():
         component_bindings[0]["domain"], component_bindings[0]["namespace"],
         tampered_component_payload)
     rejects(
-        lambda: COMPONENTS.validate_component_binding(
+        lambda: components.validate_callback_binding(
             tampered_component, "artifact_parser", scope="n_coordinates"),
         "self-consistent component remint changed its resolved scope")
     rejects(
-        lambda: COMPONENTS.resolve_component(
+        lambda: components.resolve_component(
             "artifact_locator", scope="n_coordinates"),
         "open component role was resolved")
-    rejects(
-        lambda: COMPONENTS.resolve_component(
-            "artifact_parser", scope="f_coordinates"),
-        "N-scoped component was resolved for an F scope")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "N component overlay was treated as released")
+    f_parser = components.resolve_component(
+        "artifact_parser", scope="f_coordinates")
+    assert f_parser is not parser
+    assert f_parser.__module__ == "atlas_f_primary_artifact"
 
     relabelled = N.decode_n_blob(_raw(_relabelled_fibonacci()))
     assert relabelled["logical_presentation"]["id"] != (
@@ -359,10 +337,10 @@ def main():
         lambda: N.validate_validity_proposition(reminted_tamper),
         "self-consistent hash bypassed proposition replay")
     tampered_registry = copy.deepcopy(component_registry)
-    tampered_registry["supplemental_components"][0][
-        "supported_scopes"].append("f_coordinates")
+    tampered_registry["scope_index"].pop()
     rejects(
-        lambda: COMPONENTS.validate_registry(tampered_registry),
+        lambda: COMPONENT_DESCRIPTORS.loads_current_validator_component_registry(
+            CI.canonical_bytes(tampered_registry) + b"\n"),
         "component scope changed without registry evolution")
 
     original_replay = N.INDEPENDENT.replay

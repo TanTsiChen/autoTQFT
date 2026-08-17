@@ -1,6 +1,6 @@
 """Conservative callback call-reachability audit for ADR 0043.
 
-The direct profile-compiler entrypoint and 170 exact callback slots collapse
+The current direct profile-compiler entrypoint and 176 exact callback slots collapse
 to a fixed set of Python function definitions.  Starting from those execution
 seeds, this audit resolves direct
 same-module calls, direct ``from`` imports, and direct module-attribute calls
@@ -30,7 +30,7 @@ import os
 import jsonschema
 
 import scalar_a1_release_dependency_gap_audit as GAP
-import scalar_a1_release_profile_callback_binding as CALLBACKS
+import scalar_a1_release_current_profile_callback_binding as CALLBACKS
 
 
 SCHEMA = "scalar-a1-release-callback-reachability-audit@v1-candidate"

@@ -461,9 +461,11 @@ def _build_manifest(
             ],
             "union_semantics": (
                 "All three source-local record sets enter the versioned "
-                "object-level union. Exact entity resolution determines "
-                "duplicates; common-mode provenance changes corroboration "
-                "independence, not membership."),
+                "three-source record union without deduplication. Exact "
+                "category mappings, not source-record membership, determine "
+                "any separately claimed object-level resolution; common-mode "
+                "provenance changes corroboration independence, not "
+                "membership."),
         },
         "artifact_layer_contract": {
             "external_source_capture": (

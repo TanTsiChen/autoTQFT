@@ -47,6 +47,13 @@ PROFILE_RUNTIME_AUTHORITY = (
 PROFILE_RUNTIME_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "40ac6e648681512c3ea5d38ea2ae9e6f7f170d66abe532ab898d2be1607109b9")
+CURRENT_PROFILE_RUNTIME_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "5d9fafbb901d7894da5d6f4a6b98f5b086d46151f53fd499594e80397a325c3b")
+ACCEPTED_PROFILE_RUNTIME_REGISTRY_IDS = frozenset({
+    PROFILE_RUNTIME_REGISTRY_ID,
+    CURRENT_PROFILE_RUNTIME_REGISTRY_ID,
+})
 
 PROFILE_SCHEMAS = tuple(sorted((
     RUNTIME.SCHEMA,
@@ -220,10 +227,11 @@ def validate_profile_runtime(document):
     }
     if (set(body) != required or body["activation"] != "release-candidate" or
             body["authority"] != PROFILE_RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": PROFILE_RUNTIME_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_RUNTIME_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["execution_runtime_schema"] != RUNTIME.SCHEMA or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or

@@ -201,7 +201,15 @@ def _fusion_from_structconst(raw, label):
             raise ValueError("%s contains a noninteger label" % label) from exc
         if min(a, b, c) < 1:
             raise ValueError("%s contains a nonpositive label" % label)
-        counts[(a, b, c)] += 1
+        triple = (a, b, c)
+        if triple in counts:
+            raise ValueError(
+                "%s repeats multiplicity-free support triple %s "
+                "(source-shape/integrity residual)" % (label, triple))
+        # AnyonWiki NumericCategories structconst rows list the nonzero
+        # support of a multiplicity-free fusion tensor; row repetition is not
+        # a serialization of a higher fusion multiplicity.
+        counts[triple] = 1
         labels.update((a, b, c))
     if not counts:
         raise ValueError("%s contains no fusion coefficients" % label)

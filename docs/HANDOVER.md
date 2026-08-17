@@ -6,6 +6,37 @@ coordination owner — authority stays where it lives (ROADMAP = map,
 ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
+> **Current successor note (2026-08-17):** use
+> [ROADMAP section 5](ROADMAP.md) and the
+> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+> for current status and full remaining order. Since this narrative, the
+> scalar category lane has acquired a durable causal finite-family package,
+> family-batched independent C6/C7, lossless identity/admission grouping, and a
+> fresh qualification package. An authority-free current-view/common-writer
+> candidate now passes one complete Vec(Z2) package and a real two-package
+> rank-one existing-identity extension through generation two, reopen,
+> recovery, and deterministic clean replay. Release/bootstrap activation,
+> unsupported-profile no-write behavior, and a canonical repeated-genesis
+> comparison root remain open. The A1 symmetry pilot now has raw causal
+> attempt/package archival, four typed construction-presentation memberships,
+> lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
+> separately implemented per-member local-validity replay. The C6 assurance
+> join, independent C7, category identity/admission, release qualification,
+> and common-writer traversal remain open. One current88 relation and
+> all four retained admission receipts pass the additive current validator;
+> all four real admission manifests now also pass their exact closed-DAG,
+> accounting, Runtime, and occurrence replay. Full replay is still blocked
+> later at the frozen Layer80 release-route source-inventory projection; no
+> current88 closure receipt or authority exists. GHY's native adapter has a
+> complete streamed replay for 677 legacy records plus 657 current validation-
+> support annex profiles. AnyonWiki remains an adapter-defined 1,752/2,745
+> partial scope with no real full-slice replay, and Kac native profiles plus the
+> real three-source selector replay remain open.
+> Source-negative assertions carry no theorem authority without the separate
+> exact-certificate path in ADR 0045.
+> Treat all older “next step” and cardinality
+> prose below as point-in-time evidence.
+
 > **NOCAT authority correction (2026-08-05):** every later sentence in this
 > point-in-time narrative that calls the 18 retained C4/EMPTY rows definitive
 > or independently replayed is superseded. The current repository can bind
@@ -641,9 +672,12 @@ writer.
 - Production machinery: ring pipeline + parallel verify + honest lanes +
   dynamic KB (event-sourced, spine canon, witness program 353/353 engine-free
   replays); blind production harvested 14 rings incl. 12 historical engine-cited
-  NOCAT records. **C4 closure (2026-07-26):** all 18 active historical NOCAT records
-  now have globally replayed admission under `autotqft-rules@0.2`; six false NOCAT
-  assertions are separately invalidated by exact positive evidence.
+  NOCAT records. **Historical C4 closure claim (2026-07-26; superseded by the
+  NOCAT authority correction above):** all 18 active historical NOCAT records
+  were then described as globally replayed admission under
+  `autotqft-rules@0.2`. The current consumer cannot replay their certificate
+  content, so all 18 remain `UNDER_REVIEW`; six false NOCAT assertions are
+  separately invalidated by exact positive evidence.
 - Agent system increments 1–5 (loop, supervision, audit kinds, theory-side
   campaign lifecycle, current-state/algorithm/commit closure, and constrained
   main-agent control).
@@ -674,8 +708,10 @@ writer.
   campaign then produced 17 replayed `EMPTY` results plus an honest `MEM_BUDGET` for `R7_029`
   when its worker tree crossed the soft 8 GiB envelope. Resuming that same snapshot at 10 GiB
   reran only `R7_029` and produced the eighteenth replayed `EMPTY`; the resource change altered
-  neither the proposition nor the evidence threshold. The 18-plus-six whole-set barrier passed,
-  the single writer released `autotqft-rules@0.2`, and all 18 active KB entries were upgraded.
+  neither the proposition nor the evidence threshold. The producer-side
+  18-plus-six accounting barrier passed, but the consumer could not replay the
+  certificate content. All 18 NOCAT rows are therefore `UNDER_REVIEW`; the old
+  rules@0.2 record is historical and successor replay/remint is still required.
   The completeness audit also restores
   unbounded exact witness fallback, exact saturation exponents, and deterministic full-rank gauge
   fallback after bounded proposer misses. The e52 snapshot remains audit-only; it was not used
@@ -815,7 +851,7 @@ positive through the frozen verifier; compile matrix-coordinate, braided,
 refinement/unitary, or external-object work only when the selected profile and
 claim require it; and accept nothing until clean replay and the scoped novelty
 dossier close. `T-DISCOVERY` owns that campaign. The complete task-by-task
-classification is ROADMAP §5.1. The detailed bullets below preserve the
+classification is ROADMAP §5.1--5.3. The detailed bullets below preserve the
 claim-required, census, genesis, and maintenance obligations and must not be
 read as universal discovery blockers. ADR 0024 fixes the trigger: the selected
 proposition, not incidental data presence or implementation reach, compiles the

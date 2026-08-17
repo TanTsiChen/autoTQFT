@@ -2843,15 +2843,14 @@ class AgentSystem:
             raise RunnerError(
                 "writer output no longer differs from HEAD at commit time")
 
-        gate = subprocess.run(
-            [self._p("scripts", "prepush_suites.sh")],
-            cwd=self.root, capture_output=True, text=True)
-        if gate.returncode != 0:
-            raise RunnerError("pre-push gate failed before harvest commit")
+        # This capability ends at a local machine-attested commit.  Its exact
+        # accepted whole-set manifest and staged-set guard own this boundary.
+        # The development-push gate belongs to the later push and must run on
+        # that exact commit, not on this still-mutable pre-commit worktree.
         for path, digest in source_doc["commit_files_sha256"].items():
             if self._file_sha256(path) != digest:
                 raise RunnerError(
-                    "writer output changed while the commit gate ran")
+                    "writer output changed before the attested commit")
 
         commit_files = {
             path: self._file_sha256(path)

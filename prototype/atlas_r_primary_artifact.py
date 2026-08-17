@@ -17,10 +17,10 @@ import tempfile
 import jsonschema
 
 import atlas_f_primary_artifact as F_ARTIFACT
-import atlas_subject_artifact_registry_v5 as ARTIFACT_CONTRACT
+import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 import canonical_identity as CI
 import db_schema as DBS
-import identity_domain_registry_artifact_v4 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 
 
 ARTIFACT_PROFILE = "r_coordinates"
@@ -77,17 +77,10 @@ _PROPOSITION_PROFILE = {
         "equality@v1"),
 }
 
-_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
-    expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_ARTIFACT_REGISTRY, _ARTIFACT_REGISTRY_RAW = ARTIFACT_CONTRACT.load_registry(
-    expected_semantic_sha256=
-        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256,
-    identity_document=_IDENTITY_REGISTRY)
-# ``load_registry`` has just validated the complete immutable v5 document and
-# predecessor chain.  Re-entering ``r_binding(document)`` would repeat that
-# same proof before any R mathematics runs.
-_R_BINDING = CI.loads_exact_json(CI.canonical_json(
-    _ARTIFACT_REGISTRY["additional_replacement_bindings"][0]))
+_IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
+_ARTIFACT_REGISTRY = (
+    ARTIFACT_CONTRACT.open_default_current_subject_artifact_registry())
+_R_BINDING = _ARTIFACT_REGISTRY.resolve_artifact_binding("r_coordinates")
 if (
         _R_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
         _R_BINDING["logical_presentation_identity_profile"] !=
@@ -106,12 +99,9 @@ if (
         _R_BINDING["value_language"] != VALUE_LANGUAGE or
         _R_BINDING["coordinate_order"] != COORDINATE_ORDER):
     raise RuntimeError("R implementation differs from its bound artifact contract")
-# The freshly validated identity document adds exactly these three profiles.
-# Select their complete rows once instead of recursively validating the same
-# immutable registry once per profile.
 _PROFILE_ENTRIES = {
-    row["identity_profile"]: CI.loads_exact_json(CI.canonical_json(row))
-    for row in _IDENTITY_REGISTRY["additional_entries"]
+    profile["identity_profile"]: _IDENTITY_REGISTRY.resolve_profile(profile)
+    for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
 }
 if set(_PROFILE_ENTRIES) != {
         profile["identity_profile"]

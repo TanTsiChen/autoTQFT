@@ -78,6 +78,17 @@ milestone records rather than truncation. The structured task ledger now exists
 and Project Status remain the human views (tasks/README.md owns the
 reconciliation rule); generated views (the dashboard) point back at both.
 
+Repository-wide documentation audits inspect the complete Markdown corpus,
+including root entry pages, active policies, runbooks, design notes, dated
+reports, ADRs, tree READMEs, hidden agent profiles/playbooks, and generated
+agent adapters. “Inspect all documents” does not mean rewriting every file.
+Current authorities are reconciled to code and the ledger; historical ADRs and
+dated reports preserve their point-in-time evidence and receive a successor
+note only when their title or status could mislead a current reader. Generated
+views are changed through their source and regenerated. The latest complete
+audit and its corpus classification are recorded in the
+[2026-08-17 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 ## Common header
 
 A project document other than the root landing page makes these facts apparent:

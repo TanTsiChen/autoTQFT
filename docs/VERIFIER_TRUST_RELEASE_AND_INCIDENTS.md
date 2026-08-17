@@ -4,6 +4,19 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
+> **Current implementation boundary (2026-08-16):** this draft is not a
+> prerequisite to invent a general trust framework. The selected Stage-I
+> release needs a minimal authenticated rule/bootstrap record, exact current
+> profiles and components, the causal qualification package, and activation of
+> the common guarded writer. An authority-free writer candidate now passes a
+> real two-package existing-identity extension; release/bootstrap,
+> unsupported-profile no-write behavior, canonical scientific-root comparison,
+> and activation remain open.
+> Implement those concrete claim-required slices first;
+> shared-ledger/adversarial mechanisms below activate only under their stated
+> threat model. See the
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry
 paths, and correctness incidents

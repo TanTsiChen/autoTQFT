@@ -309,8 +309,7 @@ def _poisoned_operational_controls(receipt):
 
 def _fresh_c7_observation_controls(receipt):
     """Exercise the one-shot permit without running the long C7 campaign."""
-    _membership, independent_c7, _effective, _component, _v8, _v9 = (
-        BINDING._science_modules())
+    _membership, independent_c7 = BINDING._category_validator_modules()
     closure_manifest = {
         "schema": "a1-binding-observation-test-closure@v1",
         "manifest_id": "a1-binding-observation-test-closure",
@@ -365,7 +364,7 @@ def _fresh_c7_observation_controls(receipt):
             lambda: BINDING.observe_fresh_independent_c7_for_a1(
                 independent_manifest, object()),
             "a fresh-C7 observation without a resolved closure",
-            "resolved 70-profile closure")
+            "resolved independent-C7 closure")
         assert replay_calls == []
 
         mutation["validator"] = "caller_aba"
@@ -650,17 +649,21 @@ def main():
         "Python-equal but exact-byte-different presentation values",
         "exact bytes")
 
-    MEMBERSHIP, INDEPENDENT_C7, _effective, _component, _v8, _v9 = (
-        BINDING._science_modules())
-    membership_runtime = _runtime_document(
-        "atlas_runtime_contract_v8_candidate.json")
-    independent_runtime = _runtime_document(
-        "atlas_runtime_contract_v9_candidate.json")
+    MEMBERSHIP, INDEPENDENT_C7 = BINDING._category_validator_modules()
+    current_membership, current_independent = (
+        BINDING._current_category_runtime_documents())
     assert BINDING._validate_fixed_category_runtime_documents(
-        membership_runtime, independent_runtime) == (
-            membership_runtime, independent_runtime)
+        current_membership, current_independent,
+        registry_id=INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID) == (
+            current_membership, current_independent)
+    rejects(
+        lambda: BINDING._validate_fixed_category_runtime_documents(
+            current_membership, current_independent,
+            registry_id="closed-artifact-profile-registry-sha256-" +
+                "0" * 64),
+        "an unsupported independent-C7 Runtime mode", "unsupported")
 
-    alternate_membership = copy.deepcopy(membership_runtime)
+    alternate_membership = copy.deepcopy(current_membership)
     alternate_membership["body"]["effective_component_registry"] = (
         _reference(
             "alternate-membership-effective-registry",
@@ -671,10 +674,13 @@ def main():
     MEMBERSHIP.validate_runtime(alternate_membership)
     rejects(
         lambda: BINDING._validate_fixed_category_runtime_documents(
-            alternate_membership, independent_runtime),
-        "a well-formed substitute for fixed Runtime-v8", "Runtime-v8/v9")
+            alternate_membership, current_independent,
+            registry_id=(
+                INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)),
+        "a well-formed substitute for the flat-current membership Runtime",
+        "flat-current")
 
-    alternate_independent = copy.deepcopy(independent_runtime)
+    alternate_independent = copy.deepcopy(current_independent)
     alternate_independent["body"]["effective_component_registry"] = (
         _reference(
             "alternate-independent-effective-registry",
@@ -685,11 +691,13 @@ def main():
     INDEPENDENT_C7.validate_runtime(alternate_independent)
     rejects(
         lambda: BINDING._validate_fixed_category_runtime_documents(
-            membership_runtime, alternate_independent),
-        "a well-formed substitute for fixed Runtime-v9/effective-v22",
-        "Runtime-v8/v9")
+            current_membership, alternate_independent,
+            registry_id=(
+                INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)),
+        "a well-formed substitute for the current independent-C7 Runtime",
+        "flat-current")
 
-    alternate_component_runtime = copy.deepcopy(independent_runtime)
+    alternate_component_runtime = copy.deepcopy(current_independent)
     current_binding = alternate_component_runtime["body"][
         "profile_component_binding"]
     alternate_component_payload = copy.deepcopy(current_binding["payload"])
@@ -705,9 +713,11 @@ def main():
     INDEPENDENT_C7.validate_runtime(alternate_component_runtime)
     rejects(
         lambda: BINDING._validate_fixed_category_runtime_documents(
-            membership_runtime, alternate_component_runtime),
-        "a well-formed substitute for the fixed C7 component",
-        "Runtime-v8/v9")
+            current_membership, alternate_component_runtime,
+            registry_id=(
+                INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)),
+        "a well-formed substitute for the current C7 component",
+        "flat-current")
 
     family_run, family_artifacts, family_persisted = released
     changed_family = copy.deepcopy(family_persisted)

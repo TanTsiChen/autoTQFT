@@ -7,6 +7,7 @@ import tempfile
 import check_environment as envcheck
 
 
+assert envcheck.EXACT_COMMAND_TIMEOUT is None
 pins = envcheck.parse_requirements()
 assert envcheck.DIRECT_PYTHON_DEPS.issubset(pins)
 assert all(pins.values())

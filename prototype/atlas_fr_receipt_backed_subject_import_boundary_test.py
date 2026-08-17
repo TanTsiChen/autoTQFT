@@ -8,7 +8,7 @@ from collections import deque
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT_MODULE = "atlas_fr_receipt_backed_subject_test"
 _DIRECT_ROOT_MODULE = "scalar_a1_release_direct_validation_vertical_candidate"
-_FORBIDDEN_INITIALIZATION_MODULES = frozenset({
+_CATEGORY_RELEASE_FORBIDDEN_MODULES = frozenset({
     "atlas_runtime_contract_v10",
     "atlas_runtime_contract_v11",
     "atlas_runtime_contract_v12",
@@ -18,6 +18,16 @@ _FORBIDDEN_INITIALIZATION_MODULES = frozenset({
     "solver_verifier_category_v2_release_qualification_adapter",
     "solver_verifier_category_v2_release_origin_support_adapter",
 })
+_CONTROL_PLANE_FORBIDDEN_MODULES = frozenset({
+    *("atlas_runtime_contract_v%d" % version for version in range(3, 10)),
+    *("atlas_validator_component_effective_v%d" % version
+      for version in range(18, 23)),
+    *("atlas_validator_component_registry_v%d" % version
+      for version in range(18, 23)),
+})
+_FORBIDDEN_INITIALIZATION_MODULES = (
+    _CATEGORY_RELEASE_FORBIDDEN_MODULES |
+    _CONTROL_PLANE_FORBIDDEN_MODULES)
 
 
 def _initialization_imports(path):
@@ -54,6 +64,23 @@ def _local_module_paths():
     }
 
 
+def _loader_reachability(loader, paths):
+    loader_imports = {
+        alias.name.split(".")[0]
+        for node in ast.walk(loader)
+        if isinstance(node, ast.Import)
+        for alias in node.names}
+    reached = {name for name in loader_imports if name in paths}
+    pending = deque(sorted(reached))
+    while pending:
+        module = pending.popleft()
+        for dependency in sorted(_initialization_imports(paths[module])):
+            if dependency in paths and dependency not in reached:
+                reached.add(dependency)
+                pending.append(dependency)
+    return reached
+
+
 def main():
     paths = _local_module_paths()
     pending = deque((_ROOT_MODULE, _DIRECT_ROOT_MODULE))
@@ -73,42 +100,41 @@ def main():
     functions = {
         node.name: node for node in root_tree.body
         if isinstance(node, ast.FunctionDef)}
-    loader = functions["_load_historical_category_release_dependencies"]
-    loader_imports = {
-        alias.name.split(".")[0]
-        for node in ast.walk(loader)
-        if isinstance(node, ast.Import)
-        for alias in node.names}
-    historical_reached = {name for name in loader_imports if name in paths}
-    pending = deque(sorted(historical_reached))
-    while pending:
-        module = pending.popleft()
-        for dependency in sorted(_initialization_imports(paths[module])):
-            if dependency in paths and dependency not in historical_reached:
-                historical_reached.add(dependency)
-                pending.append(dependency)
-    assert _FORBIDDEN_INITIALIZATION_MODULES.issubset(historical_reached)
+    category_reached = _loader_reachability(
+        functions["_load_historical_category_release_dependencies"], paths)
+    control_reached = _loader_reachability(
+        functions["_load_historical_control_plane_dependencies"], paths)
+    assert _CATEGORY_RELEASE_FORBIDDEN_MODULES.issubset(category_reached)
+    assert _CONTROL_PLANE_FORBIDDEN_MODULES.issubset(control_reached)
     main_function = functions["main"]
-    first = main_function.body[0]
-    assert (
-        isinstance(first, ast.Expr) and isinstance(first.value, ast.Call) and
-        isinstance(first.value.func, ast.Name) and
-        first.value.func.id ==
-            "_load_historical_category_release_dependencies")
+    expected_loaders = (
+        "_load_historical_category_release_dependencies",
+        "_load_historical_control_plane_dependencies",
+    )
+    for statement, expected in zip(main_function.body[:2], expected_loaders):
+        assert (
+            isinstance(statement, ast.Expr) and
+            isinstance(statement.value, ast.Call) and
+            isinstance(statement.value.func, ast.Name) and
+            statement.value.func.id == expected)
 
     direct_path = paths[_DIRECT_ROOT_MODULE]
     direct_tree = ast.parse(
         open(direct_path, "rb").read(), filename=direct_path)
     assert not any(
         isinstance(node, ast.Name) and
-        node.id == "_load_historical_category_release_dependencies"
+        node.id in {
+            "_load_historical_category_release_dependencies",
+            "_load_historical_control_plane_dependencies",
+        }
         for node in ast.walk(direct_tree))
 
     print(
         "atlas_fr_receipt_backed_subject_import_boundary_test: " +
         str(len(reached)) + " initialization-local modules exclude every "
-        "broad predecessor for both reusable and direct roots; all forbidden "
-        "modules remain behind the explicit historical loader")
+        "broad predecessor for both reusable and direct roots; category-"
+        "release and control-plane predecessors remain behind their two "
+        "explicit historical loaders")
 
 
 if __name__ == "__main__":

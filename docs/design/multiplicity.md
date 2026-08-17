@@ -2,15 +2,23 @@
 
 **Audience:** theory-track builders; the genesis gate
 **Status:** open implementation design (first draft 2026-07-24; correctness audit
-2026-07-25; window policy accepted in ADR 0018);
-GENESIS-BLOCKING by the standing ruling
-(2026-07-20: the first public release includes multiplicity). Anchors: ADR 0013 (master
+2026-07-25; window policy accepted in ADR 0018). The first public product is
+intended to include a finite multiplicity window, so every capability required
+by that frozen window is genesis-blocking. Local matrix verification,
+candidate-specific equivalence, global quotient exhaustion, matrix solving,
+and multiplicity L0 are nevertheless different propositions: none is a
+universal prerequisite for a scalar discovery or for a matrix claim that does
+not assert the stronger census. Anchors: ADR 0013 (master
 ordering as refined by ADR 0018: mult-free search architecture first →
 matrix-valued F/R capability → versioned bounded-multiplicity windows with no
 fixed ceiling), ADR 0016 D6 (equivalence@v2 re-key), ROADMAP I.g/W6.
-**Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, max N = 2,
+In this document `m_max` always means the maximum fusion coefficient
+`max_{a,b,c} N^{ab}_c`; it is never an equation truncation or an operational
+budget.
+
+**Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, `m_max = 2`,
 exact-margin modular data, `prototype/fixtures/kac_peterson_mult.json`); the neutral
-rank-5 factor of (A2)_4 (max N = 2,
+rank-5 factor of (A2)_4 (`m_max = 2`,
 `prototype/fixtures/a2_level4_factor_mult.json`); and the union ledger's out-of-window
 `multiplicity` boundary annotations. The latter are validation targets, not a substitute
 for bounded ring enumeration.
@@ -121,8 +129,8 @@ metric checker also passes Rep(A4)'s exact `N^{3,3}_3=2` witness and rejects
 Hermiticity, positivity, completeness, and associator-isometry mutations; failure of
 one supplied metric never proves non-unitarizability. Independent Kac–Peterson/Verlinde
 recomputations determine the N-level data of both multiplicity rows in the current
-committed external-union snapshot: (G2)_3 has rank 6 and max N = 2; the neutral factor
-of (A2)_4 has rank 5, max N = 2, and its sole coefficient greater than one is
+committed external-union snapshot: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
+of (A2)_4 has rank 5, `m_max = 2`, and its sole coefficient greater than one is
 \(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
 independently constructed matrix F/R control now exist; general matrix F/R
 solving remains open.
@@ -271,15 +279,17 @@ common exact input to the quotient pilots, not an `equivalence@v2` result.
 Release = rules@vNEXT (profiles + equivalence@v2 + the new certificates) through the
 rule-evolution human gate; then the enlarged union intersected with the declared window
 re-closes at the 100% bar: blind reproduction or refutation, zero leaks. In the current
-committed union snapshot the two explicitly multiplicity-deferred rows are
-`GH:5fieldsx` and (G2)_3, and both fit the provisional `max N <= 2` hypothesis.
-A regenerated, lossless pinned-source census may expose more rows or a larger
-multiplicity; every such row is accounted for before the first release cap is frozen.
+pre-preflight union snapshot the two explicitly multiplicity-deferred rows
+were `GH:5fieldsx` and (G2)_3, and both fit the historical hypothesis
+`m_external = 2`. That observation did not census every compatible exact-N
+fibre and is not current window evidence. A regenerated, lossless pinned-
+source census may expose more rows or a larger multiplicity; every such row is
+accounted for before the first release cap is frozen.
 
 ### D3.6 The missing first quantifier
 
 Choose and version a finite release window `(rank <= r_max,
-max N^{ab}_c <= m_max)`. Extend the L0 generator from binary orbit cells to
+max_{a,b,c} N^{ab}_c <= m_max)`. Extend the L0 generator from binary orbit cells to
 bounded integer cells with sound associativity/Frobenius/duality propagation,
 canonicalization, durable subtree certificates, and independent replay.
 Reconcile each window first with external lists, then demote those lists to the
@@ -298,17 +308,25 @@ union of AnyonWiki, Gannon--Hoehn--Yamauchi, and the versioned local Kac
 database
 ```
 
-The current committed evidence gives only the provisional hypothesis
-`m_external = 2`: it covers both presently known external multiplicity residuals but has
-no special theoretical status. The lossless census must confirm or increase it. If any
-source row lacks an exact N reconstruction, the census remains incomplete rather than
-assigning a smaller cap.
+The historical pre-preflight evidence suggested `m_external = 2`, but that
+number has no accepted current or theoretical status. The lossless census must
+determine the value from the complete declared slice. If any source row lacks
+an exact N reconstruction, the census remains incomplete rather than assigning
+a smaller cap.
+
+The 2026-08-16 first exact preflight exercises that rule and remains
+`UNRESOLVED`: among 3,848 records, 1,856 are exact-N singletons, 1,854 are
+outside rank at most 6, 116 in-window compatible exact-N fibres remain open,
+and 22 rank memberships remain open. Therefore `m_external` is null. The
+singleton histogram (1,855 at multiplicity one and one at multiplicity two)
+is an observed subset, not the accepted window.
 Kac records are a third external-database membership set, although not a third
 online set. Shared Kac generation provenance lowers corroboration independence
 without removing any source row from the census.
 
 After the external rank-at-most-6 slice re-closes, the project must increase `m_max`
-beyond `m_external` in separately versioned discovery windows. No finite `max N` is a
+beyond `m_external` in separately versioned discovery windows. No finite maximum
+fusion multiplicity is a
 permanent theory boundary. The long-term program has no fixed multiplicity ceiling;
 resource limits may produce `TIMEOUT` or `UNRESOLVED`, never a scientific exclusion of
 larger multiplicities.
@@ -322,11 +340,14 @@ KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
 
 ## 4. Order of work and current position
 
-D3.1 typed input contract → D3.2 checker (+ its three validation vectors) → D3.4
-quotient/completeness mini-trial → equivalence@v2 decision → D3.3 solver
-(behind the W1 preprocessing knife) → D3.6 bounded multiplicity-ring
-enumeration → D3.5 release + re-close. Only the `spec@v2` part of D3.1 has
-landed as a released contract; the proposal-only exact positive parent-witness
+D3.1 typed input contract -> D3.2 checker (+ its three validation vectors) ->
+candidate-specific D3.4 equivalence evidence -> the claim-selected solver or
+completion route. A declared finite multiplicity census additionally requires
+the general quotient/completeness route, D3.6 bounded multiplicity-ring
+enumeration, and D3.5 release/re-close. This distinction preserves the stronger
+programme without forcing global quotient exhaustion into every supplied-
+object verification. Only the `spec@v2` part of D3.1 has landed as a released
+contract; the proposal-only exact positive parent-witness
 replayer, common full-equation/factor artifact, ring-specific Rep(A4)
 exactly-once theorem certificate, and now the proposal-only candidate-pair
 orbit decision have landed, but the released general equivalence rule, the
@@ -338,4 +359,7 @@ solving and complete metric-existence artifacts remain; D3.3/D3.4 computations
 are bounded mini-trials by construction.
 This document closes the "design doc pending" cell at ROADMAP I.g. The window policy is
 accepted; the pinned census that determines `m_external`, the quotient route, and the
-implementation remain open.
+implementation remain open. The next Stage-I decision point is after the
+complete pinned rank-at-most-6 census determines `m_external` and the first
+product window is frozen; that finite proposition selects which open matrix
+capabilities are actual genesis blockers.

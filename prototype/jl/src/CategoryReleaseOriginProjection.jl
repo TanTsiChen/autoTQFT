@@ -1,20 +1,23 @@
 """Independent selected-proposal origin projection for ADR 0042.
 
-This module reuses the fixed CR-1 archive reader and its complete bundle/
-origin owner-map validation.  It adds only the missing projection: select the
-exact proposal named by one route/level support and compare its complete owner
-set with that support.  It performs no category algebra and grants no release,
-scientific, admission, current-view, writer, or product authority.
+This module reuses the independently implemented CR-1 archive readers and
+their complete bundle/origin owner-map validation.  It dispatches explicitly
+between the frozen 30-profile archive and its reviewed flat-current
+33-profile successor by the exact registry identity, then adds only the
+missing selected-owner projection.  It performs no category algebra and
+grants no release, scientific, admission, current-view, writer, or product
+authority.
 """
 module CategoryReleaseOriginProjection
 
 import SHA
 
-include(joinpath(@__DIR__, "CompleteEnvelopeIndependentReplay.jl"))
-using .CompleteEnvelopeIndependentReplay
+include(joinpath(@__DIR__, "ScalarA1ReleaseIndependentCurrent88Replay.jl"))
+using .ScalarA1ReleaseIndependentCurrent88Replay
 
-const IR = CompleteEnvelopeIndependentReplay
-const CI = CompleteEnvelopeIndependentReplay.CanonicalIdentity
+const CURRENT = ScalarA1ReleaseIndependentCurrent88Replay
+const IR = CURRENT.IR
+const CI = CURRENT.CI
 
 export OriginProjectionRejected, verify_archive_projection,
        validate_projection_result, canonical_stream_bytes
@@ -36,6 +39,12 @@ const RESULT_TAG =
 const EXPECTED_CR1_PROFILE_REGISTRY_ID =
     "closed-artifact-profile-registry-sha256-" *
     "2c82ab2b55a7d0b10eddfe43ee8172cec0694d31fbde0fce116a9e607d75e262"
+const CURRENT_CR1_PROFILE_REGISTRY_ID =
+    CURRENT.CURRENT_CR1_PROFILE_REGISTRY_ID
+const ACCEPTED_CR1_PROFILE_REGISTRY_IDS = Set((
+    EXPECTED_CR1_PROFILE_REGISTRY_ID,
+    CURRENT_CR1_PROFILE_REGISTRY_ID,
+))
 
 const SCALAR_ROUTE = "scalar_category"
 const A1_ROUTE = "a1_symmetry"
@@ -256,8 +265,8 @@ function _archive_legacy_root_reference(
 end
 
 function _project_resolved(resolved::IR.ResolvedArchive, support)
-    resolved.registry["registry_id"] == EXPECTED_CR1_PROFILE_REGISTRY_ID ||
-        _reject("origin projection requires the fixed 30-profile CR-1 archive")
+    resolved.registry["registry_id"] in ACCEPTED_CR1_PROFILE_REGISTRY_IDS ||
+        _reject("origin projection requires an exact reviewed CR-1 archive")
     resolved.external_profile_handlers_used === false ||
         _reject("origin projection archive used caller-selected profile handlers")
     document = _validate_support(support)
@@ -422,9 +431,9 @@ function validate_projection_result(document)
         "proposal_bundle", "selected_proposal", "selected_proposal_origins",
         "selected_origin_count", "selected_origin_accounting_sha256"),
         "origin projection replay projection")
-    projection["archive_profile_registry_id"] ==
-        EXPECTED_CR1_PROFILE_REGISTRY_ID ||
-        _reject("origin projection result names another CR-1 registry")
+    projection["archive_profile_registry_id"] in
+        ACCEPTED_CR1_PROFILE_REGISTRY_IDS ||
+        _reject("origin projection result names an unreviewed CR-1 registry")
     projection["selected_origin_count"] isa Integer &&
         !(projection["selected_origin_count"] isa Bool) &&
         projection["selected_origin_count"] ==
@@ -474,11 +483,36 @@ function verify_archive_projection(
         archive_directory::AbstractString, manifest_id::AbstractString,
         support_path::AbstractString)
     _require_fresh_process()
-    resolved = try
-        IR.verify_archive(
-            archive_directory, manifest_id;
-            validate_identities = true)
+    registry_id = try
+        archive = IR._assert_real_directory(
+            archive_directory, "origin projection archive directory")
+        roots = IR._assert_real_directory(
+            joinpath(archive, "roots"), "origin projection roots directory")
+        name = IR.archive_address_filename("manifest", manifest_id, ".json")
+        raw = IR._read_regular_file(
+            joinpath(roots, name), "origin projection manifest")
+        manifest = IR.validate_closure_manifest(IR.parse_exact_json_bytes(raw))
+        manifest["manifest_id"] == manifest_id ||
+            _reject("origin projection root path and manifest differ")
+        String(manifest["body"]["profile_registry"]["artifact_id"])
     catch error
+        error isa OriginProjectionRejected && rethrow()
+        _reject("independent CR-1 archive dispatch failed: " *
+                sprint(showerror, error))
+    end
+    resolved = try
+        if registry_id == EXPECTED_CR1_PROFILE_REGISTRY_ID
+            IR.verify_archive(
+                archive_directory, manifest_id;
+                validate_identities = true)
+        elseif registry_id == CURRENT_CR1_PROFILE_REGISTRY_ID
+            CURRENT.replay_current_cr1_archive(
+                archive_directory, manifest_id)
+        else
+            _reject("origin projection selected an unreviewed CR-1 registry")
+        end
+    catch error
+        error isa OriginProjectionRejected && rethrow()
         _reject("independent CR-1 archive replay failed: " *
                 sprint(showerror, error))
     end

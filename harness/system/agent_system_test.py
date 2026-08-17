@@ -27,6 +27,7 @@ nonblocking, an unresolved proposal cannot enter replay, and an admission
 action remains a mechanical replay rather than an agent verdict.
 """
 import hashlib
+import inspect
 import json
 import os
 import shutil
@@ -799,6 +800,10 @@ def discovery_claim_gate_test(tmp):
 
 
 def machine_attestation_test(tmp):
+    commit_source = inspect.getsource(AgentSystem._post_harvest_commit)
+    assert "prepush_suites.sh" not in commit_source
+    assert "machine_commit_check.py" in commit_source
+
     root = os.path.join(tmp, "machine-attestation")
     os.makedirs(root)
     os.makedirs(os.path.join(root, "scripts", "hooks"))
@@ -924,8 +929,9 @@ def machine_attestation_test(tmp):
         assert "staged set differs" in str(exc)
     else:
         raise AssertionError("machine attestation accepted an extra staged blob")
-    print("machine attestation: native hook accepts exact binding, separates "
-          "human mode, and rejects an extra blob")
+    print("machine attestation: local harvest commit excludes the development-"
+          "push gate; the native pre-commit hook accepts exact binding, "
+          "separates human mode, and rejects an extra blob")
 
 
 def sandbox_wiring_test(tmp):

@@ -9,7 +9,7 @@ and genesis use deferred
 **Decision handle:** `CAT-V2-1`
 
 **Builds on:**
-[ADR 0016](0016-category-equivalence-and-kb-identity.md),
+[ADR 0016](0016-catalogue-equivalence-convention.md),
 [ADR 0023](0023-collision-safe-canonical-scientific-identity.md),
 [ADR 0024](0024-claim-calibrated-verification-lanes.md),
 [ADR 0039](0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md),

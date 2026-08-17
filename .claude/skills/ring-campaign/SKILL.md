@@ -27,7 +27,7 @@ exported shell state, so production launches must leave ALL of these unset.
 ## Production chain — `prototype/ring_pipeline.py`
 
 ```
-python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest] \
+python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget SECONDS|0] [--no-ingest] \
                         [--mem-envelope-gb G] <spec.json | dir> ...
 ```
 
@@ -52,23 +52,31 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
   operational value, never a permanent scientific cap. Zero disables the presolve
   wall-clock or queue-pop control; a partial exact trace still falls through to the
   complete solver.
-- C4 has 18 active targets plus six validity-bound invalidations. The formal frozen no-ingest
-  campaign first produced 17 replayed `EMPTY` results and an honest `MEM_BUDGET` for `R7_029`
-  under the soft 8 GiB pressure envelope. A same-snapshot resume at 10 GiB reran only
-  `R7_029` and produced the eighteenth replayed `EMPTY`. The 18-plus-six whole-set barrier
-  passed, the single writer released `autotqft-rules@0.2`, and all 18 active KB entries were
-  upgraded. The envelope change had no scientific meaning and changed neither the proposition
-  nor the proof-admission threshold.
+- C4 has 18 historical targets plus six exact-positive invalidations. The
+  frozen computation produced 18 engine-side `EMPTY` results after an
+  operational 8-GiB stop and same-snapshot 10-GiB resume, but the consumer
+  cannot independently replay the certificate content. All 18 NOCAT rows are
+  therefore `UNDER_REVIEW`, excluded from product authority and pending
+  successor replay/remint. The six exact positives remain authoritative
+  invalidations. The envelope change had no scientific meaning and changed
+  neither the proposition nor the evidence threshold.
 - In `toric-branch-witness@v3`, `branch_partition_exhaustive=false` is intentional: the replayer
   checks one exact identity in the complete transformed localized ideal instead of claiming an
   exponential branch table. Finite-field support is proposal-only; exact `QQ` re-solving and
   independent replay are mandatory.
 - `--no-ingest` for dry runs; otherwise KB ingestion happens serially in the main thread.
 - Production runs leave every external-source input unset:
-  `ANYONWIKI_DIR`, `GANNONHOEHN_DIR`, `KAC_ARCHIVE`, `KAC_BIN`,
-  `KAC_SOURCE_CAPTURE`, and `KAC_VALIDATION_DERIVED` (the five firewalls:
-  external data never enters or steers production). Only validation or
-  source-capture runs set the relevant variables.
+  `AUTOTQFT_EXTERNAL_DB_ROOT`, `ANYONWIKI_DIR`, `GANNONHOEHN_DIR`,
+  `KAC_ARCHIVE`, `KAC_BIN`, `KAC_SOURCE_CAPTURE`, and
+  `KAC_VALIDATION_DERIVED` (seven firewall variables: external data never
+  enters or steers production). Only validation or source-capture runs set the
+  relevant variables.
+- Legacy `ring_pipeline.py` ingestion writes the debug KB only. It is not the
+  new product current-view/writer. An authority-free common-writer candidate
+  is implemented for complete causal packages and passes a real two-package
+  existing-identity extension. Product activation still requires authenticated
+  release/bootstrap, unsupported-profile no-write behavior, canonical
+  scientific-root comparison, and writer activation.
 - Resume = re-run the same command: terminal rings (OK/GATE_FAILED/UNSUPPORTED/EMPTY) are
   skipped, UNRESOLVED/TIMEOUT re-run, ingestion re-attempts idempotently.
 - Registered production/NOCAT campaigns resume through
@@ -82,7 +90,7 @@ python3 ring_pipeline.py --run <run_dir> [--jobs N] [--budget 1800] [--no-ingest
 
 ```
 python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
-                      --code <snapshot-prototype-dir> [--jobs 0] [--budget 1800] <items...>
+                      --code <snapshot-prototype-dir> [--jobs 0] [--budget SECONDS|0] <items...>
 ```
 
 - `--code` points at a CODE SNAPSHOT (rule 10: campaigns launch from a snapshot, never the
@@ -93,13 +101,17 @@ python3 s2_campaign.py --mode ring|hex|spine|edges --results <results.jsonl> \
 
 ## After any campaign
 
-1. `python3 prototype/coverage_audit.py` — a red audit blocks step closure (NO-LEAK rule);
-   its red list IS the todo inventory. Green is only accounting completeness; named-deferred
-   or operational residuals still block scientific closure.
+1. `python3 prototype/coverage_audit.py` — a red audit blocks a closure only
+   when its declared complete denominator contains those leaks; its red list
+   remains part of the full todo inventory. Green is only accounting
+   completeness; named-deferred or operational residuals required by the
+   selected claim still block that claim.
 2. Witness sweeps → the witness-replay skill.
 3. Update `tasks/` (ledger state + checkpoint): ledger updates go through
    `python3 scripts/task_ledger.py` ONLY (hand edits are hook-blocked). Reconcile
    STATUS/ROADMAP if a milestone moved — a docs edit through the normal review path.
    Never hand-edit kb/, rings/ or fixtures — the drivers write them.
-4. For runs longer than a few minutes, spawn the `campaign-babysitter` agent on the run
-   directory/results file at launch time.
+4. For long runs, monitor the real process and coarse durable outputs while
+   continuing nonconflicting work. Use the available babysitter profile when
+   useful, but do not build an extra monitoring system or add frequent
+   scientific-loop file writes merely to observe progress.

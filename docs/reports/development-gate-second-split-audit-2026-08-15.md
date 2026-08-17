@@ -12,9 +12,21 @@ requires exact validation of the current changed proposition, but preserving
 every pre-release implementation generation is not itself a scientific
 proposition.  Ordinary pushes therefore prove repository integrity and a
 fixed cross-cutting scientific kernel.  Focused tests remain mandatory for the
-changed surface.  Current provenance, explicit migrations, frozen archives,
+changed surface. Current provenance, explicit migrations, frozen archives,
 scientific milestones, and production activation keep separate claim-scoped
 gates.
+
+The follow-up
+[historical gate scientific-yield audit](historical-gate-scientific-yield-audit-2026-08-15.md)
+reconstructs actual command invocations, distinguishes direct scientific tests
+from evidence/release machinery, and identifies the first consolidation set.
+It creates no additional gate.
+
+Status update: the missing current successor was subsequently built, packaged,
+and independently replayed. G5 is now `claim_selected_active`, and the exact
+finite 2026-08-15 scalar/A1 returned-batch package passed. This does not change
+the second-split ruling or make G5 automatic; broader fresh-end-to-end, release,
+external-union, genesis, writer, and product claims remain false.
 
 ## Measured evidence
 
@@ -112,23 +124,91 @@ artifact handling, fail-closed boundary behavior, and representative negative
 and metamorphic controls.  It explicitly grants no scientific milestone,
 release, external-union, genesis, writer, or product authority.
 
-`scripts/scientific_milestone_suites.sh` runs the development gate and the
-tests selected for the current scalar/A1 milestone.  It is not a promise to
-aggregate every historical candidate version.  Tests removed from the fixed
-scripts were not deleted; they remain focused tests for their owning current
-candidate, explicit archive, migration, or future promotion claim.
+The follow-up dependency audit found that
+`scripts/scientific_milestone_suites.sh` still named the frozen predecessor
+downstream observation and all additive layer-37 through layer-85 receipts.
+Every one of those receipts binds the same predecessor manifest, whose source
+inventory records the old 6,374-byte scalar proposal driver rather than the
+current 12,674-byte source. They remain valid historical evidence but cannot
+close the source-aligned milestone. The command now exits `INCOMPLETE` at the
+missing-current-downstream-successor blocker instead of replaying that chain.
+Focused tests remain callable for their owning current candidate, explicit
+archive, migration, or future promotion claim.
 
 No learned, heuristic, or provider-specific test selector is introduced.
 Unknown or cross-cutting changes require explicit dependency review and the
 applicable focused tests before commit.
 
 The push entrances also avoid stacking the same gate.  Direct pushes use the
-native Git hook; the agent-harness hook delegates to it and is only a fallback
-when the native hook is absent.  The ops `ship` path commits first, runs the
-gate once, verifies that `HEAD` did not move while the gate ran, and pushes the
-exact tested commit object without re-running the identical native hook.  This
-removes duplicate execution without creating a reusable pass that could be
-applied to different bytes.
+native Git hook; the agent-harness hook verifies that the native hook is
+installed and delegates to it.  A missing native hook fails closed instead of
+moving a scientific calculation under a harness timeout.  Local
+machine-attested harvest commits run only their strict whole-set and exact
+staged-set predicates; the later push owns validation of the exact commit.  The
+ops `ship` path commits first, runs the gate once, verifies that `HEAD` did not
+move while the gate ran, and pushes the exact tested commit object without
+re-running the identical native hook.  This removes duplicate execution
+without creating a reusable pass that could be applied to different bytes.
+
+## Follow-up residual-path audit
+
+A repository-wide reverse search of push, gate, timeout, milestone, and
+compatibility entrypoints found four additional boundary defects and closed
+them without changing a scientific predicate:
+
+- the native hook formerly ran against the ambient worktree without proving
+  that every pushed object was its unchanged clean `HEAD`; it now binds that
+  exact object before and after the gate;
+- `ops ship` formerly accepted an already populated index, targeted a
+  hard-coded remote branch, and expired its serialization lock after 1,800
+  seconds; it now requires the declared files to be the complete initially
+  unstaged outbound unit, resolves the configured upstream, and holds a
+  process lock for the full operation with no elapsed-time expiry;
+- the installation checker imposed four 900-second limits on exact Julia,
+  source-pin, Kac-replay, and Lean calculations; exact checks now stream with
+  no cutoff, while short software/network liveness probes remain operational
+  availability checks only; and
+- documentation called CI/branch protection authoritative for a scientific
+  gate that remote CI does not run. Current CI enforces privacy only. The
+  exact-commit development result is local recorded evidence until a later
+  explicit remote-enforcement decision.
+
+The remaining fixed timeouts found in default tooling protect short liveness,
+network, sandbox, dashboard, or agent-session operations. Campaign resource
+budgets retain a disable value and yield `TIMEOUT_BUDGET`/incomplete state;
+they cannot establish rejection, nonexistence, equivalence, or completeness.
+No other default path was found replaying the predecessor milestone chain or
+running the development gate twice. This negative audit is an entrypoint
+inventory, not a proof that the 737-second development kernel is performance
+optimal; future profiling may still remove duplicate internal computation
+only under exact differential controls.
+
+## Executable applicability follow-up
+
+The prior split stated the G0--G6 rules in ADR 0044 but left their applicability
+distributed across prose and scripts. The vendor-neutral
+`scripts/validation_gate_policy.json` now provides one mechanically checked
+matrix. It records each layer owner, trigger, phase, execution readiness,
+entrypoint, authority ceiling, positive use, exclusion, and nonclaim. The
+development suite validates this matrix before expensive work and its focused
+adversarial test rejects:
+
+- automatic current-provenance, compatibility/archive, milestone, or
+  production execution;
+- any G5 readiness other than explicit claim-selected execution, or any
+  representation of G6 as implemented;
+- path mapping or learned selection as scientific authority;
+- an unknown change being allowed to skip focused validation;
+- duplicate or reordered G0--G6 ownership; and
+- direct insertion of the stronger milestone entrypoint into ordinary
+  pre-push.
+
+This closes routing drift, not semantic judgement. G2 still requires the
+contributor or main agent to state the changed proposition and conservatively
+review its dependency closure. The validator cannot prove that declaration
+complete, and therefore grants no scientific, milestone, release, writer, or
+product authority. No gate computation, acceptance predicate, completeness
+quantifier, or resource semantics changed.
 
 ## One retained pre-decision observation
 
@@ -166,7 +246,7 @@ make: compatibility with every unreleased experiment and equality with every
 old whole-repository provenance digest.  This improves development throughput
 without trading away correctness, accuracy, completeness, or rigor.
 
-## Remaining work
+## Subsequent status and remaining work
 
 The complete reduced gate passed on this checkpoint in 737.01 seconds of wall
 time, with 806.96 seconds of user CPU, 167.20 seconds of system CPU, maximum
@@ -177,10 +257,14 @@ equivalence, C4, Python/Julia differential checks, negative perturbations, and
 metamorphic invariants.  This is development-gate evidence only and grants no
 milestone, release, completeness, external-union, writer, or product authority.
 
-Remaining work:
+The formerly missing current downstream successor and finite package replay
+are now complete. Remaining work:
 
-1. Keep the current scalar/A1 provenance observations frozen as diagnostic
-   evidence; remint them only when closing the corresponding milestone.
+1. Consolidate the ordinary current identity, subject-artifact,
+   validator-component, Runtime, and artifact-profile interfaces against the
+   frozen G5 baseline, preserving every mathematical projection and distinct
+   proposition without building compatibility facades for unreleased
+   predecessor ladders.
 2. Audit future numbered candidate layers for consolidation when they are next
    changed.  Do not build a repository-wide compatibility framework merely to
    retire pre-release experiments.

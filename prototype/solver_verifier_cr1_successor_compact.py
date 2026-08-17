@@ -52,6 +52,13 @@ COMBINED_PROFILE_COUNT = 37
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "2783edee3dd6e9f59b3cf0d8124c40bf8600a2fd934cd2a64f949f5a6dc9d9ed")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "7b29c848541d65d02e5e2529605f4eb22db3c7184a8521dd0ad2b4146dfcd4e8")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 CONTEXT_COMPATIBILITY_SCOPE = (
     "complete-envelope-atlas-n-context-input@v1-differential")
@@ -552,7 +559,7 @@ def validate_resolved_semantic_subject(document, resolved):
         artifact_schema=SEMANTIC_SUBJECT_SCHEMA,
         label="compact semantic subject")
     registry_reference = resolved.manifest["body"]["profile_registry"]
-    if registry_reference["artifact_id"] != COMBINED_PROFILE_REGISTRY_ID:
+    if registry_reference["artifact_id"] not in ACCEPTED_PROFILE_REGISTRY_IDS:
         raise SuccessorCompactRejected(
             "semantic subject closure uses a different profile registry")
     body = document["body"]
@@ -895,8 +902,8 @@ def _validate_resolved_c7_result(
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         raise SuccessorCompactRejected(
             "compact C7 requires a resolved exact-byte closure")
-    if resolved.manifest["body"]["profile_registry"]["artifact_id"] != (
-            COMBINED_PROFILE_REGISTRY_ID):
+    if resolved.manifest["body"]["profile_registry"]["artifact_id"] not in (
+            ACCEPTED_PROFILE_REGISTRY_IDS):
         raise SuccessorCompactRejected(
             "compact C7 closure uses a different profile registry")
     _resolved_exact_document(
@@ -1205,10 +1212,11 @@ def validate_runtime(document):
             body["activation"] != "release-candidate" or
             body["authority"] !=
                 "combined_exact_byte_runtime_no_verdict_no_writer" or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["compatibility_scopes"] != list(COMPATIBILITY_SCOPES) or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or

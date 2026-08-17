@@ -14,7 +14,26 @@ category-solver cross-path is now writer-released at A1 level 1 with
 solve and exact quotient before reading the symmetry release, and exactly one
 joint-F/R identity matched. Scalable identity before higher-level expansion,
 broader root data, closure operations, and the generic quantum-group
-constructor remain open.
+constructor remain open. The current production gap is narrower and more
+concrete: the A1 family emits source-blind causal attempt archives and one raw
+finite-family package binding the four complete normal returns and origins.
+Four typed construction-presentation memberships bind those exact manifest
+points, presentations, and origins. A primary successor losslessly transports
+complete logical N/F/R, proves fresh subject-bound F then dependent-R local
+validity, and computes SP2 identities. A separately implemented Julia kernel
+rechecks dense N, every F pentagon, and every parent-dependent R hexagon
+exactly once per distinct member. The two-path C6 assurance join, independent
+C7, category identity/admission, release qualification, and traversal of the
+authority-free common current-view/writer remain open; the writer's real
+category two-package extension passes, while release/bootstrap and activation
+remain open.
+
+Older immediate-next statements later in this document that still place N/F/R
+transport, primary SP2, or the separate local-validity kernel before this
+checkpoint are historical. They are superseded only as execution status, not
+as proof obligations. A historical 168-point Kac example remains an
+illustration of the symmetry coordinate and is not the current 426-point
+external query, a producer input, or a family-completeness claim.
 
 **Scope:** Track-T production proposals, their exact admission path, and the
 typed realization seeds that they may supply to Track R. This document does not
@@ -48,7 +67,8 @@ contains `SU(9)_8` with 12,870 primaries. Within the much smaller source-depth
 window for which fusion was requested, `(E8)_5` has 15 primaries and printed
 fusion multiplicity as large as 8. These are external-validation observations,
 not internal construction certificates, but they falsify any intuition that
-low categorical rank or `max N <= 2` is a representative route through the
+low categorical rank or maximum fusion multiplicity at most two is a
+representative route through the
 symmetry-organized landscape.
 
 ## 2. Three meanings of “symmetry”
@@ -498,11 +518,18 @@ level-1 N/F/R plus local-coherence proposition under the final Runtime
 binding. A standalone Julia implementation has since independently resolved
 the old 121-artifact CR-1 archive and exactly compared the complete old
 logical-root stream. This closes only the old closure/round-trip evidence
-scope; the current A1 profile closure still needs the remaining registered
-profile validators and its own independent receipt. High-level activation
-also still requires released admission/current-view and exact category
-identity, convergence on the single guarded-writer path, and a separate
-immutable rule release.
+scope. A later fresh 85-profile finite-G5 package passed its claim-selected
+independent replay. The newer flat-current 88-profile observation is captured,
+and an additive current reader now validates one real relation and all four
+retained admission receipts plus all four real admission manifests. Full replay
+fails closed later when frozen Layer80 rejects flat-current provenance profiles
+in the release-route source inventory. That exact current-replay defect is not
+a category or A1-formula failure. The symmetry-specific causal attempt/origin archives, raw
+finite-family package, and four typed construction-presentation memberships
+also now pass. The membership replay shares `Verify.jl` and grants no
+independent C6; fresh per-member SP2/C6/C7/category-admission/release
+qualification, traversal of the authority-free common writer, and a separate
+immutable rule release remain open.
 Broader root data and construction operations are
 separate versioned family claims, not consequences of this manifest and not
 automatic Stage-I blockers.
@@ -679,7 +706,15 @@ Release is blocked if any of the following occurs:
 
 ## 9. Remaining rule-evolution questions
 
-The following must close before implementation is called production-ready:
+Only a question required by a released Stage-I family manifest, frozen external
+union, or selected discovery claim blocks that claim. Typed construction-
+presentation membership now passes; the immediate production obligations are
+fresh per-member SP2/C6/C7/category-admission/release qualification of the raw
+causal symmetry package, common-writer release/bootstrap, exact current replay,
+and immutable rule release. The other
+questions below remain mandatory before the corresponding stronger
+family, representation, construction, realization-seed, or assurance claim is
+activated; they are not an instruction to expand Stage I without a consumer.
 
 1. whether a future total algorithmic `F/R` presentation may be a canonical
    product representation, or whether every release must also materialize the

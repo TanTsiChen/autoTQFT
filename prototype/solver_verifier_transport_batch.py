@@ -318,6 +318,24 @@ def _validate_lineage(document, mode):
     return document
 
 
+def loads_transport_lineage(raw):
+    """Load one exact source-to-presentation lineage without authority."""
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (AttributeError, UnicodeDecodeError, ValueError) as exc:
+        raise TransportBatchRejected(
+            "transport lineage is not canonical exact JSON") from exc
+    if CI.canonical_bytes(document) != raw:
+        raise TransportBatchRejected(
+            "transport lineage bytes are not canonical")
+    body = document.get("body") if isinstance(document, dict) else None
+    mode = body.get("mode") if isinstance(body, dict) else None
+    if mode not in ROUTES:
+        raise TransportBatchRejected(
+            "transport lineage has an unknown mode")
+    return _validate_lineage(document, mode)
+
+
 class ResolvedTransportBatch:
     """Process-local exact transport graph with no producer semantics."""
 

@@ -35,6 +35,20 @@ def _test_ship_runs_one_gate_on_the_exact_commit():
 
     def fake_sh(command, **kwargs):
         calls.append(("sh", command, kwargs))
+        if "symbolic-ref" in command:
+            return _CommandResult(stdout="symmetry-next\n")
+        if "branch.symmetry-next.remote" in command:
+            return _CommandResult(stdout="origin\n")
+        if "branch.symmetry-next.merge" in command:
+            return _CommandResult(stdout="refs/heads/main\n")
+        if "diff" in command and "--name-only" in command:
+            return _CommandResult(stdout="prototype/current.py\0")
+        if "diff" in command and "--quiet" in command:
+            return _CommandResult()
+        if "ls-files" in command:
+            return _CommandResult(stdout="")
+        if "status" in command and "-z" in command:
+            return _CommandResult(stdout=" M prototype/current.py\0")
         if "rev-parse" in command:
             return _CommandResult(stdout=tested_head + "\n")
         if "status" in command:
@@ -58,17 +72,17 @@ def _test_ship_runs_one_gate_on_the_exact_commit():
             ops.subprocess.run = original_run
 
     commands = [row[1] for row in calls]
-    assert commands[0] == [
-        "git", "-C", "/repository", "add", "prototype/current.py"]
-    assert commands[1] == [
+    assert [
+        "git", "-C", "/repository", "add", "--",
+        "prototype/current.py"] in commands
+    assert [
         "git", "-C", "/repository", "commit", "-q", "-m",
-        "test checkpoint"]
-    assert commands[2] == [
-        "git", "-C", "/repository", "rev-parse", "HEAD"]
-    assert commands[3] == [
-        "sh", "/repository/scripts/prepush_suites.sh"]
-    assert commands[4] == [
-        "git", "-C", "/repository", "rev-parse", "HEAD"]
+        "test checkpoint"] in commands
+    assert commands.count([
+        "git", "-C", "/repository", "rev-parse", "HEAD"]) == 2
+    assert commands.count([
+        "git", "-C", "/repository", "status", "--porcelain=v1"]) == 2
+    assert ["sh", "/repository/scripts/prepush_suites.sh"] in commands
     push = commands[-1]
     assert push == [
         "git", "-C", "/repository", "push", "--no-verify", "origin",
@@ -90,10 +104,26 @@ def _test_ship_rejects_head_change_during_gate():
         return _CommandResult()
 
     def fake_sh(command, **_kwargs):
+        if "symbolic-ref" in command:
+            return _CommandResult(stdout="symmetry-next\n")
+        if "branch.symmetry-next.remote" in command:
+            return _CommandResult(stdout="origin\n")
+        if "branch.symmetry-next.merge" in command:
+            return _CommandResult(stdout="refs/heads/main\n")
+        if "diff" in command and "--name-only" in command:
+            return _CommandResult(stdout="prototype/current.py\0")
+        if "diff" in command and "--quiet" in command:
+            return _CommandResult()
+        if "ls-files" in command:
+            return _CommandResult(stdout="")
+        if "status" in command and "-z" in command:
+            return _CommandResult(stdout=" M prototype/current.py\0")
         if "rev-parse" in command:
             rev_parse_calls["count"] += 1
             identity = "a" * 40 if rev_parse_calls["count"] == 1 else "b" * 40
             return _CommandResult(stdout=identity + "\n")
+        if "status" in command:
+            return _CommandResult(stdout="")
         if "push" in command:
             pushed["value"] = True
             return _CommandResult(stdout="pushed\n")
@@ -122,9 +152,158 @@ def _test_ship_rejects_head_change_during_gate():
     assert pushed["value"] is False
 
 
+def _test_ship_rejects_dirty_worktree_before_gate():
+    original_work = ops.WORK
+    original_repo = ops.REPO
+    original_sh = ops._sh
+    original_run = ops.subprocess.run
+    calls = []
+    status_calls = {"count": 0}
+
+    def fake_run(command, **_kwargs):
+        calls.append(command)
+        return _CommandResult()
+
+    def fake_sh(command, **_kwargs):
+        calls.append(command)
+        if "symbolic-ref" in command:
+            return _CommandResult(stdout="symmetry-next\n")
+        if "branch.symmetry-next.remote" in command:
+            return _CommandResult(stdout="origin\n")
+        if "branch.symmetry-next.merge" in command:
+            return _CommandResult(stdout="refs/heads/main\n")
+        if "diff" in command and "--name-only" in command:
+            return _CommandResult(stdout="prototype/current.py\0")
+        if "diff" in command and "--quiet" in command:
+            return _CommandResult()
+        if "ls-files" in command:
+            return _CommandResult(stdout="")
+        if "status" in command and "-z" in command:
+            return _CommandResult(stdout=" M prototype/current.py\0")
+        if "rev-parse" in command:
+            return _CommandResult(stdout="a" * 40 + "\n")
+        if "status" in command:
+            status_calls["count"] += 1
+            return _CommandResult(stdout=" M unrelated.py\n")
+        raise AssertionError("unexpected ship command: %r" % (command,))
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-ship-dirty-") as root:
+        ops.WORK = root
+        ops.REPO = "/repository"
+        ops._sh = fake_sh
+        ops.subprocess.run = fake_run
+        try:
+            try:
+                ops.cmd_ship(SimpleNamespace(
+                    files=["prototype/current.py"], message="test checkpoint"))
+            except SystemExit as exc:
+                assert "gate was not started" in str(exc)
+            else:
+                raise AssertionError("ship ran a gate on a dirty worktree")
+        finally:
+            ops.WORK = original_work
+            ops.REPO = original_repo
+            ops._sh = original_sh
+            ops.subprocess.run = original_run
+
+    assert ["sh", "/repository/scripts/prepush_suites.sh"] not in calls
+
+
+def _test_ship_rejects_preexisting_index_and_unselected_worktree():
+    original_work = ops.WORK
+    original_repo = ops.REPO
+    original_sh = ops._sh
+    original_run = ops.subprocess.run
+    run_calls = []
+
+    def fake_run(command, **_kwargs):
+        run_calls.append(command)
+        return _CommandResult()
+
+    def base(command, **_kwargs):
+        if "symbolic-ref" in command:
+            return _CommandResult(stdout="symmetry-next\n")
+        if "branch.symmetry-next.remote" in command:
+            return _CommandResult(stdout="origin\n")
+        if "branch.symmetry-next.merge" in command:
+            return _CommandResult(stdout="refs/heads/main\n")
+        raise AssertionError("unexpected ship command: %r" % (command,))
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-ship-scope-") as root:
+        ops.WORK = root
+        ops.REPO = "/repository"
+        ops.subprocess.run = fake_run
+        try:
+            def staged(command, **kwargs):
+                if "diff" in command and "--cached" in command:
+                    return _CommandResult(returncode=1)
+                return base(command, **kwargs)
+
+            ops._sh = staged
+            try:
+                ops.cmd_ship(SimpleNamespace(
+                    files=["prototype/current.py"], message="test checkpoint"))
+            except SystemExit as exc:
+                assert "initially empty index" in str(exc)
+            else:
+                raise AssertionError("ship accepted a preexisting staged set")
+            assert run_calls == []
+
+            def unrelated(command, **kwargs):
+                if "diff" in command and "--cached" in command:
+                    return _CommandResult()
+                if "status" in command and "-z" in command:
+                    if "--" in command:
+                        return _CommandResult(
+                            stdout=" M prototype/current.py\0")
+                    return _CommandResult(
+                        stdout=" M prototype/current.py\0 M unrelated.py\0")
+                return base(command, **kwargs)
+
+            ops._sh = unrelated
+            try:
+                ops.cmd_ship(SimpleNamespace(
+                    files=["prototype/current.py"], message="test checkpoint"))
+            except SystemExit as exc:
+                assert "outside the requested ship files" in str(exc)
+            else:
+                raise AssertionError("ship accepted unselected worktree changes")
+            assert run_calls == []
+        finally:
+            ops.WORK = original_work
+            ops.REPO = original_repo
+            ops._sh = original_sh
+            ops.subprocess.run = original_run
+
+
+def _test_ship_lock_has_no_elapsed_expiry():
+    original_work = ops.WORK
+    with tempfile.TemporaryDirectory(prefix="autotqft-ops-ship-lock-") as root:
+        lock_path = os.path.join(root, "ops_ship.lock")
+        lock = open(lock_path, "a+", encoding="utf-8")
+        ops.fcntl.flock(lock.fileno(), ops.fcntl.LOCK_EX | ops.fcntl.LOCK_NB)
+        os.utime(lock_path, (0, 0))
+        ops.WORK = root
+        try:
+            try:
+                ops.cmd_ship(SimpleNamespace(
+                    files=["prototype/current.py"], message="test checkpoint"))
+            except SystemExit as exc:
+                assert "ship is in flight" in str(exc)
+            else:
+                raise AssertionError("ship ignored a held old-mtime lock")
+        finally:
+            ops.WORK = original_work
+            ops.fcntl.flock(lock.fileno(), ops.fcntl.LOCK_UN)
+            lock.close()
+
+
 def main():
     _test_ship_runs_one_gate_on_the_exact_commit()
     _test_ship_rejects_head_change_during_gate()
+    _test_ship_rejects_dirty_worktree_before_gate()
+    _test_ship_rejects_preexisting_index_and_unselected_worktree()
+    _test_ship_lock_has_no_elapsed_expiry()
     base_campaign = {
         "kind": "nocat",
         "snap_dir": "/tmp/snapshot",
@@ -337,9 +516,9 @@ def main():
             if proc.poll() is None:
                 proc.wait(timeout=10)
     print(
-        "ops_test: exact-commit single-gate ship and HEAD-race rejection, "
-        "resume resources, retry "
-        "progress, frozen autonomous "
+        "ops_test: scoped configured-upstream exact-commit single-gate ship, "
+        "index/worktree/HEAD race rejection, nonexpiring process lock, "
+        "resume resources, retry progress, frozen autonomous "
         "manifest/spec binding, no-ingest staging, source/control firewall, "
         "and exact process-group kill pass")
 

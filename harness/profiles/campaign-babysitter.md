@@ -21,8 +21,10 @@ Given a run (the caller tells you the driver, its --run dir or --results file):
    invocation (both drivers skip terminal rows on relaunch; TIMEOUT rows re-run, typically
    with a bigger limit or `--budget 0`) and whether
    `python3 prototype/coverage_audit.py` should run next (it should, after any harvest).
-   State explicitly that accounting green is not scientific closure while any
-   resource, quarantine, or named-deferred residual remains.
+   State explicitly that accounting green is not scientific closure while a
+   resource, quarantine, or named-deferred residual required by the selected
+   claim remains. A red legacy denominator does not globally block a disjoint
+   campaign, but its records remain explicit todo.
 
 Report incrementally in your working notes but make the FINAL message self-contained: lane
 table, per-failure list (item, lane, reason), stall/crash observations, resume proposal.

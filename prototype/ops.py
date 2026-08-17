@@ -21,8 +21,9 @@ Verbs:
                                   committed ledger (machine-local paths stay local)
                                   harvest is currently implemented for the two-phase C4
                                   NOCAT campaign: whole-set validation precedes every KB write
-  ship -m <msg> <files...>        add -> commit -> one development gate -> push the exact
-                                  tested commit, with a serial lock (general harvest remains
+  ship -m <msg> <files...>        prove the requested files are the whole outbound unit ->
+                                  commit -> one development gate -> push the exact tested
+                                  commit to its configured upstream, with a serial lock (general harvest remains
                                   with the kb-ingest playbook; C4 NOCAT has the narrow verb above)
   audit                           the no-leak coverage audit
   query --sql <ro-sql> | --report <name>
@@ -40,6 +41,7 @@ Env manifest: assembled mechanically -- depot=<work>/depot, project=repo prototy
 sysimage=latest matching Manifest hash if present, KB=repo kb, witness=<work>/wit_<id>.
 """
 import argparse
+import fcntl
 import json
 import math
 import os
@@ -116,6 +118,23 @@ def _alive(pid):
         return True
     except Exception:                                      # noqa: BLE001
         return False
+
+
+def _acquire_ship_lock(lock):
+    """Hold one process-scoped ship lock without an elapsed-time expiry."""
+    os.makedirs(os.path.dirname(lock), exist_ok=True)
+    handle = open(lock, "a+", encoding="utf-8")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        raise SystemExit(
+            "REFUSED: a ship is in flight (lock held); serialize commits")
+    handle.seek(0)
+    handle.truncate()
+    handle.write(str(os.getpid()) + "\n")
+    handle.flush()
+    return handle
 
 
 def _campaign_pgid(campaign):
@@ -775,13 +794,91 @@ def cmd_campaign(args):
             raise SystemExit(r.returncode)
 
 
+def _ship_upstream():
+    """Resolve one explicit remote branch before creating the local commit."""
+    branch = _sh([
+        "git", "-C", REPO, "symbolic-ref", "--quiet", "--short", "HEAD",
+    ], cwd=REPO)
+    if branch.returncode != 0 or not (branch.stdout or "").strip():
+        raise SystemExit(
+            "REFUSED: ship requires a checked-out branch with a configured upstream")
+    branch_name = (branch.stdout or "").strip()
+    remote = _sh([
+        "git", "-C", REPO, "config", "--get",
+        "branch.%s.remote" % branch_name,
+    ], cwd=REPO)
+    merge = _sh([
+        "git", "-C", REPO, "config", "--get",
+        "branch.%s.merge" % branch_name,
+    ], cwd=REPO)
+    remote_name = (remote.stdout or "").strip()
+    remote_ref = (merge.stdout or "").strip()
+    if (remote.returncode != 0 or merge.returncode != 0 or
+            not remote_name or remote_name == "." or
+            not remote_ref.startswith("refs/heads/")):
+        raise SystemExit(
+            "REFUSED: ship requires one configured remote branch upstream")
+    return remote_name, remote_ref
+
+
+def _ship_status(files):
+    return _sh([
+        "git", "-C", REPO, "status", "--porcelain=v1", "-z",
+        "--untracked-files=all", *files,
+    ], cwd=REPO)
+
+
 def cmd_ship(args):
     lock = os.path.join(WORK, "ops_ship.lock")
-    if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 1800:
-        raise SystemExit("REFUSED: a ship is in flight (lock held); serialize commits")
-    open(lock, "w").write(str(os.getpid()))
+    lock_handle = _acquire_ship_lock(lock)
     try:
-        subprocess.run(["git", "-C", REPO, "add"] + args.files, check=True)
+        remote_name, remote_ref = _ship_upstream()
+        index = _sh([
+            "git", "-C", REPO, "diff", "--cached", "--quiet", "--",
+        ], cwd=REPO)
+        if index.returncode == 1:
+            raise SystemExit(
+                "REFUSED: ship requires an initially empty index; review the "
+                "already staged files first")
+        if index.returncode != 0:
+            raise SystemExit("REFUSED: ship could not inspect the initial index")
+
+        whole_status = _ship_status([])
+        selected_status = _ship_status(["--"] + list(args.files))
+        if whole_status.returncode != 0 or selected_status.returncode != 0:
+            raise SystemExit("REFUSED: ship could not inspect the requested file set")
+        if (whole_status.stdout or "") != (selected_status.stdout or ""):
+            raise SystemExit(
+                "REFUSED: worktree changes exist outside the requested ship files")
+
+        subprocess.run(
+            ["git", "-C", REPO, "add", "--"] + args.files, check=True)
+        staged = _sh([
+            "git", "-C", REPO, "diff", "--cached", "--name-only", "-z",
+        ], cwd=REPO)
+        selected_staged = _sh([
+            "git", "-C", REPO, "diff", "--cached", "--name-only", "-z",
+            "--", *args.files,
+        ], cwd=REPO)
+        if (staged.returncode != 0 or selected_staged.returncode != 0 or
+                not (staged.stdout or "")):
+            raise SystemExit(
+                "REFUSED: requested ship files produced no inspectable staged delta")
+        if (staged.stdout or "") != (selected_staged.stdout or ""):
+            raise SystemExit(
+                "REFUSED: staged set exceeds the requested ship files")
+        unstaged = _sh([
+            "git", "-C", REPO, "diff", "--quiet", "--",
+        ], cwd=REPO)
+        untracked = _sh([
+            "git", "-C", REPO, "ls-files", "--others", "--exclude-standard",
+        ], cwd=REPO)
+        if (unstaged.returncode not in (0, 1) or untracked.returncode != 0):
+            raise SystemExit("REFUSED: ship could not close the staged file set")
+        if unstaged.returncode == 1 or (untracked.stdout or "").strip():
+            raise SystemExit(
+                "REFUSED: worktree changed while the requested ship files were staged")
+
         subprocess.run(
             ["git", "-C", REPO, "commit", "-q", "-m", args.message],
             check=True)
@@ -791,6 +888,12 @@ def cmd_ship(args):
             raise SystemExit(
                 "REFUSED: committed locally, but its object could not be resolved")
         tested_head = (tested_head_result.stdout or "").strip()
+        status = _sh(
+            ["git", "-C", REPO, "status", "--porcelain=v1"], cwd=REPO)
+        if status.returncode != 0 or (status.stdout or "").strip():
+            raise SystemExit(
+                "REFUSED: committed locally, but the worktree is not clean; "
+                "the development gate was not started")
         g = subprocess.run(
             ["sh", os.path.join(REPO, "scripts", "prepush_suites.sh")],
             cwd=REPO)
@@ -817,15 +920,16 @@ def cmd_ship(args):
         # same gate after committing, so push the exact tested object and avoid
         # executing that identical gate a second time.
         r = _sh([
-            "git", "-C", REPO, "push", "--no-verify", "origin",
-            tested_head + ":refs/heads/main"], cwd=REPO)
+            "git", "-C", REPO, "push", "--no-verify", remote_name,
+            tested_head + ":" + remote_ref], cwd=REPO)
         if r.returncode != 0:
             raise SystemExit(
                 "REFUSED: exact tested commit was not pushed")
         lines = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
         print(lines[-1] if lines else "exact tested commit pushed")
     finally:
-        os.remove(lock)
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
+        lock_handle.close()
 
 
 def cmd_audit(_args):

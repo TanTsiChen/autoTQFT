@@ -18,9 +18,9 @@ import os
 import jsonschema
 
 import atlas_n_based_ring_independent as INDEPENDENT
-import atlas_subject_artifact_registry_v2 as ARTIFACT_CONTRACT
+import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 import canonical_identity as CI
-import identity_domain_registry_artifact_v2 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 import verify_based_ring as ORDINARY
 
@@ -61,31 +61,39 @@ _PROPOSITION_PROFILE = {
     "equivalence_ruleset":
         "exact-n-presentation-validity-proof-body-equality@v1",
 }
+_CURRENT_SUBJECT_VALIDITY_PROFILE = {
+    "object_kind": "atlas_profile_validity_proposition",
+    "identity_profile": "n-based-ring-validity-proposition-body@v2",
+    "equivalence_ruleset":
+        "exact-n-presentation-validity-replay-body-equality@v2",
+}
 
-_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
-    expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_ARTIFACT_REGISTRY, _ARTIFACT_REGISTRY_RAW = ARTIFACT_CONTRACT.load_registry(
-    expected_semantic_sha256=
-        ARTIFACT_CONTRACT.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_N_BINDING = ARTIFACT_CONTRACT.n_binding(_ARTIFACT_REGISTRY)
+_IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
+_ARTIFACT_REGISTRY = (
+    ARTIFACT_CONTRACT.open_default_current_subject_artifact_registry())
+_N_BINDING = _ARTIFACT_REGISTRY.resolve_artifact_binding("n_coordinates")
 if (
         _N_BINDING["physical_blob_identity_profile"] != _BLOB_PROFILE or
         _N_BINDING["logical_presentation_identity_profile"] !=
             _LOGICAL_PROFILE or
         _N_BINDING["validity_proposition_identity_profile"] !=
-            _PROPOSITION_PROFILE or
+            _CURRENT_SUBJECT_VALIDITY_PROFILE or
         _N_BINDING["encoding_profiles"] != [DENSE_ENCODING, SPARSE_ENCODING] or
         _N_BINDING["coordinate_order_profile"] != COORDINATE_ORDER or
         _N_BINDING["fusion_convention"] != FUSION_CONVENTION or
         _N_BINDING["value_language"] != VALUE_LANGUAGE or
         _N_BINDING["sparse_omission_semantics"] !=
-            SPARSE_OMISSION_SEMANTICS):
+            SPARSE_OMISSION_SEMANTICS or
+        _N_BINDING["validity_profile"] !=
+            "ordinary-plus-independent-exact-based-ring-no-subject@v2" or
+        _N_BINDING["subject_remint_required"] is not True):
     raise RuntimeError("N implementation differs from its bound artifact contract")
+# This module emits the retained local-validity v1 proposition.  The current
+# subject contract deliberately requires the distinct v2 no-subject replay
+# plus canonicalization before reminting a based-ring subject; that stronger
+# proposition is implemented by based_ring_canonical_release_candidate.
 _PROFILE_ENTRIES = {
-    profile["identity_profile"]: IDENTITIES.resolve_profile(
-        _IDENTITY_REGISTRY, **profile,
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    profile["identity_profile"]: _IDENTITY_REGISTRY.resolve_profile(profile)
     for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
 }
 

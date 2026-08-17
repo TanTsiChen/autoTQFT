@@ -14,10 +14,10 @@ from functools import lru_cache
 import jsonschema
 
 import atlas_n_primary_artifact as N_ARTIFACT
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import based_ring_canonical_release_candidate as BASED_RING
 import canonical_identity as CI
-import identity_domain_registry_artifact_v9 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -83,13 +83,13 @@ def _load_schema():
 
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_SUBJECT_PROFILE, _RELATION_PROFILE),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    profiles = (_SUBJECT_PROFILE, _RELATION_PROFILE)
+    return {
+        profile["identity_profile"]: entry
+        for profile, entry in zip(
+            profiles, registry.resolve_profiles(profiles))
+    }
 
 
 def _profile(profile):

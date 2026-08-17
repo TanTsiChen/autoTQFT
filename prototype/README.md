@@ -2,6 +2,27 @@
 
 **Status:** prototype; replaceable; not released authority
 
+**Current causal boundary (audited 2026-08-17):** ADR 0039 supersedes ADR
+0009's monolithic process topology. The scalar multiplicity-free path now
+publishes a durable complete finite-family package, runs one-object validity,
+finite coverage/quotients, primary identity, independently implemented C6/C7,
+lossless admission grouping, and a fresh qualification package as separate
+claims. An authority-free current-view/common-writer candidate that performs
+no category algebra now passes the complete single-package Vec(Z2) vertical.
+Two independently qualified rank-one packages with equal mathematical
+identities and distinct exact memberships also pass generation-two extension,
+reopen, recovery, and deterministic clean replay. Release/bootstrap,
+unsupported-profile no-write behavior, canonical scientific-root comparison,
+and activation remain open. The symmetry A1 family now has raw causal
+attempt/package archival, four typed construction-presentation memberships,
+lossless N/F/R transport, fresh subject-bound F then dependent-R validity,
+primary SP2, and a separately implemented per-member local-validity replay.
+The two-path C6 assurance join, independent C7, category identity/admission,
+release qualification, and common-writer traversal remain open; matrix
+generality remains claim-triggered. The full status and known current88 reader
+defect are in the
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
 (ADR 0012: Singular.jl + Nemo + Hecke) where the trusted checker, the classifier and the
@@ -17,8 +38,11 @@ ring_result@v2 (historical v1 remains read-only),
 the proposal-only collision-safe `canonical-identity@v1`, typed
 `spine-origin@v1`, `spine@v2`, validity-event-v2, and migration contracts from
 ADR 0023,
-kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The verifier's **four certified decisions**
-([ADR 0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md)), each exact,
+kb-entry@v2 — `kb_entry_v2.schema.json` — and kb-entry@v1). The scientific
+system's **four certified decisions** ([ADR
+0009](../docs/decisions/0009-verifier-scope-and-phased-roadmap.md), with
+process boundaries superseded by [ADR
+0039](../docs/decisions/0039-solver-verifier-execution-contract-and-lossless-proposal-accounting.md)), each exact,
 E-graded, with a certificate and a first-class blocker:
 
 The historical `ring_result@v2` positive routing set is frozen by
@@ -716,6 +740,15 @@ profile predicates, the topological data and the record model — are what matte
   no serializer or independent-evidence authority. Standalone rung entrypoints
   remain independent differential oracles, and the matrix braided wrapper
   likewise reuses one parsed document and one pentagon result.
+  `solver_verifier_local_verification_batch.py` is the candidate throughput
+  adapter for one immutable homogeneous proposal batch. It launches one
+  snapshotted Julia kernel, reuses only the exact C1 based-ring proposition
+  under the complete N-domain key, and still evaluates complete coordinates,
+  rigidity, every determinant, and every required pentagon or parent-bound
+  hexagon for each presentation. Unexpected backend failure poisons the whole
+  shared process; typed item-contract/capability failures remain item-local.
+  The cache is nonserializable and supplies no C6/C7, set, identity,
+  admission, writer, release, or product authority.
   `solver_verifier_object_executor.py` now emits a typed primary receipt for
   one complete scalar or genuine-multiplicity `spec@v3`; exact Z3 braided and
   `Rep(A4)` multiplicity-two fusion controls pass.  A separately resolved
@@ -1881,6 +1914,24 @@ are separate propositions.
   `source_universe_ghy.py` adapter covers
   only its pinned local mirror and cannot establish the online listing
   universe.
+- `external_record_native_claim_profile_ghy.py` and its separately implemented
+  replay now stream all 677 legacy source records, plus one global and 656
+  membership profiles from the pinned current validation-support annex. The
+  full streamed integration passed primary/replay equality, unique terminal
+  raw-occurrence partition/accounting, exact sentinels, and annex separation;
+  this is not an ADR 0031 record disposition. The
+  657 annex profiles are not a fourth database or external-union membership;
+  7,940 HTML sections remain rendering evidence with no translation,
+  correlation, completeness, source-correctness, reproduction, or mapping
+  authority.
+- `external_record_native_claim_profile_anyonwiki.py` currently defines a
+  partial native scope of 353 based-ring, 989 listed-category, and 410 S/T
+  records (1,752/2,745). Focused hermetic primary/independent controls pass,
+  but no real 1,752-record streamed integration has run. The 993 aggregate
+  occurrences carrying F, pivotal, and optional R fields remain unadapted.
+- `external_record_union_selector.py` has exact no-dedup union semantics and
+  adversarial synthetic coverage. The real 3,848-record three-source selector
+  and replay envelope has not run, and Kac has no native-profile adapter.
 - `source_universe_kac.py` and its independent implementation replay every
   point in the explicit finite Kac v2 query: 426 records, including 130 at
   full-fusion depth and 296 metadata-only records. The finite query is not a
@@ -1905,6 +1956,14 @@ are separate propositions.
   mapping/adjudication residuals. The v1 dossier therefore remains fail-closed
   and cannot claim novelty, ingest data, write the product, or accuse an
   external source of error.
+
+An explicit source `false` is retained as a source-negative assertion, not
+promoted to mathematical nonexistence or source correctness. Blank, absent,
+unavailable, timed-out, or bounded-miss states are never negative evidence.
+Only a validation-derived exact-negative certificate under
+[ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
+may carry a terminal mathematical negative; that runtime path is not yet
+implemented.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;
@@ -2094,9 +2153,11 @@ quotient is a separate obligation.
   are merged only by an explicit exact gauge witness. Equal `(S,T)` without such a
   witness remains an unresolved quotient collision rather than being silently merged
   (the Mignard–Schauenburg boundary). It emits a characterized candidate cover: each
-  representative is run through R5
-  (`characterize`) for its central charge, named-family / NOVEL placement, Deligne
-  primality and Galois-orbit size. Each ring resolves in a child process; its
+  representative is run through the legacy R5 `characterize` surface for its
+  central charge, Deligne primality, and Galois-orbit size. Historical
+  `named-family` / `NOVEL` output is not a current intrinsic invariant or
+  product claim; construction lineage and novelty require their separate typed
+  successor records. Each ring resolves in a child process; its
   optional wall-clock watchdog defaults to disabled. A positive-watchdog exit
   is reported `UNRESOLVED` and
   counted separately. A global `complete` result requires every layer count and the

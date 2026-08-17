@@ -18,7 +18,7 @@ import jsonschema
 import atlas_fr_context_subject as ATLAS_CONTEXT
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as ATLAS_RUNTIME
+import atlas_runtime_contract_current_candidate as ATLAS_RUNTIME
 import based_ring_canonicalization_integration as CANON
 import based_ring_canonical_release_candidate as BASED_RING
 import canonical_identity as CI
@@ -64,6 +64,13 @@ COMBINED_PROFILE_COUNT = 58
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "9280a66ba9feb8dbff246a05b6dbed6d6601d63b8a513878b8e613d87c91425a")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "09d1815c4ac0660322b6ffa1a74392c465270bbcd9ad708bf3f5305e5d462d7d")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 _RUNTIME_PREFIX = "atlas-native-n-context-runtime-sha256-"
 _RUNTIME_TAG = "autotqft-atlas-native-n-context-runtime@v1"
@@ -1030,10 +1037,11 @@ def validate_runtime(document):
             set(body) != required or
             body["activation"] != "release-candidate" or
             body["authority"] != RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or
             body["category_algebra_recomputed"] is not False):
@@ -1369,8 +1377,8 @@ def _resolved_semantic_identity(document, resolved):
 def _require_native_registry(resolved):
     if (
             not isinstance(resolved, CLOSURE.ResolvedArtifactClosure) or
-            resolved.manifest["body"]["profile_registry"]["artifact_id"] !=
-                COMBINED_PROFILE_REGISTRY_ID):
+            resolved.manifest["body"]["profile_registry"]["artifact_id"] not in
+                ACCEPTED_PROFILE_REGISTRY_IDS):
         raise NativeContextRejected(
             "native N/context evidence uses a different profile registry")
 
@@ -1842,17 +1850,30 @@ class NativeClaimValidationSession:
         if _factory_token is not _SESSION_FACTORY_TOKEN:
             raise NativeContextRejected(
                 "native claim-validation session lacks its validated factory")
+        if not isinstance(runtime_capability, ValidatedNativeContextRuntime):
+            raise NativeContextRejected(
+                "claim-validation lacks its source-bound runtime capability")
+        runtime_document = loads_runtime(runtime_capability._raw)
+        current = runtime_document["body"]["profile_registry"][
+            "registry_id"] == CURRENT_COMBINED_PROFILE_REGISTRY_ID
+        expected_assurance = (
+            ASSURANCE.CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            ASSURANCE.COMBINED_PROFILE_REGISTRY_ID)
+        expected_native = (
+            CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            COMBINED_PROFILE_REGISTRY_ID)
         if (
                 not isinstance(assurance_resolved,
                                CLOSURE.ResolvedArtifactClosure) or
                 assurance_resolved.manifest["body"]["profile_registry"][
-                    "artifact_id"] != ASSURANCE.COMBINED_PROFILE_REGISTRY_ID):
+                    "artifact_id"] != expected_assurance):
             raise NativeContextRejected(
                 "claim-validation assurance evidence is not native 49-profile")
         _require_native_registry(native_resolved)
-        if not isinstance(runtime_capability, ValidatedNativeContextRuntime):
+        if native_resolved.manifest["body"]["profile_registry"][
+                "artifact_id"] != expected_native:
             raise NativeContextRejected(
-                "claim-validation lacks its source-bound runtime capability")
+                "claim-validation native evidence mixes provenance modes")
         self._assurance_resolved = assurance_resolved
         self._native_resolved = native_resolved
         self._runtime_raw = runtime_capability._raw

@@ -165,7 +165,7 @@ sub safe_endpoint {
   # This exact public scientific endpoint is a versioned external-source
   # identity, not an internal service address. Keep the allowlist narrow:
   # other real endpoints still require review.
-  return 1 if $v =~ m{^https://www\.math\.ksu\.edu/~gerald/voas/mtc/$}i;
+  return 1 if $v =~ m{^https://www\.math\.ksu\.edu/~gerald/voas/(?:mtc/)?$}i;
   return 1 if $v eq '{';  # JSON-Schema property declaration, not a value.
   # A field reference contains no endpoint literal. The scanner remains a
   # plaintext lint and judges the referenced literal where it is declared.

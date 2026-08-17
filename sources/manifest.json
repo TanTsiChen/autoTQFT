@@ -27,19 +27,19 @@
    "anyonwiki",
    "gannon_hoehn"
   ],
-  "union_semantics": "All three source-local record sets enter the versioned object-level union. Exact entity resolution determines duplicates; common-mode provenance changes corroboration independence, not membership."
+  "union_semantics": "All three source-local record sets enter the versioned three-source record union without deduplication. Exact category mappings, not source-record membership, determine any separately claimed object-level resolution; common-mode provenance changes corroboration independence, not membership."
  },
  "sources": {
   "anyonwiki": {
    "capture_implementation": {
     "independent_source_universe_replayer": {
      "path": "prototype/source_universe_anyonwiki_independent.py",
-     "sha256": "4f9073e36358b5802b635842b313b0fddbaf0c805a39ce492e631ef582f3a058"
+     "sha256": "54d9ebe4c28b3bb90b0109d39301c81b9bf5b0293bb2dcb2322d82fce80cd22b"
     },
     "role": "Independent implementations replay the public list, data-tree, per-record archive, and aggregate-archive occurrence channels without pre-resolution deduplication.",
     "source_universe_replayer": {
      "path": "prototype/source_universe_anyonwiki.py",
-     "sha256": "3ccdff6cfcf767db2c7ca6d5614c9376557e6a4136495d4a2d28ee323b37c769"
+     "sha256": "6d7924a7e27298fbc549ba2a1cb3aadcac9302833c5a7f857038238528ec721b"
     }
    },
    "env": "ANYONWIKI_DIR",

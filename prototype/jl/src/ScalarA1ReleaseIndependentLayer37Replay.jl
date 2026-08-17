@@ -1942,8 +1942,9 @@ end
 function replay_terminal_layer37(
         archive_directory::AbstractString,
         manifest_id::AbstractString = TERMINAL_MANIFEST_ID)
-    manifest_id == TERMINAL_MANIFEST_ID ||
-        _reject("layer-37 replay selected another terminal manifest")
+    # The caller selects one exact content-addressed root.  Current and frozen
+    # archives are distinguished by that root's bytes, not by treating one
+    # pre-release snapshot SHA as part of the scientific profile semantics.
     archive = try
         IR._assert_real_directory(archive_directory, "archive directory")
     catch error

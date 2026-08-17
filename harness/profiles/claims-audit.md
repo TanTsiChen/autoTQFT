@@ -17,10 +17,18 @@ Method:
    MISMATCH (reproduces to a different number with no supersession trail — this is a finding).
 4. For any MISMATCH, re-check your own operationalization first (the repo's refutation prior:
    first hypothesis is auditor-side error) before reporting it.
+5. Audit negative wording independently of counts. A source-declared `false`
+   reproduces source polarity only; it is not mathematical nonexistence,
+   source correctness, or an external-error verdict. Require the applicable
+   ADR 0045 validation-derived exact-negative certificate before calling a
+   negative terminal. Blank, absent, unavailable, timeout, OOM, and bounded
+   misses remain nonterminal.
 
 Report: a claim-by-claim table (claim, source location, operationalization, actual, verdict),
-then MISMATCHes ranked with evidence, then a 3-sentence verdict. A red coverage audit is
-always a headline finding (it blocks step closures by the NO-LEAK rule). A green audit is
-only accounting completeness: report `deferred_total` separately and never call the
-scientific scope complete unless it is zero. Never modify repo files; you are an
-instrument, not a writer.
+then MISMATCHes ranked with evidence, then a 3-sentence verdict. A red coverage
+audit is a headline finding for every claim whose declared complete denominator
+contains its leaks; do not call it a universal blocker for disjoint discovery
+or family work. A green audit is only accounting completeness: report
+`deferred_total` separately and never call the selected scientific scope
+complete while a required deferred item remains. Never modify repo files; you
+are an instrument, not a writer.

@@ -1,6 +1,6 @@
 """Direct no-authority profile component for the ADR-0043 projection.
 
-The component selects the direct exact 85-profile compiler.  It does not
+The component selects the direct exact current 88-profile compiler.  It does not
 inherit the historical profile-compiler composition or v23--v25 component
 chains, dynamically resolve an implementation, or claim that the compiler's
 execution/source dependencies are closed.  The
@@ -18,8 +18,8 @@ import jsonschema
 
 import canonical_identity as CI
 import scalar_a1_release_dependency_gap_audit as GAP
-import scalar_a1_release_profile_callback_binding as CALLBACKS
-import scalar_a1_release_profile_registry_snapshot as SNAPSHOT
+import scalar_a1_release_current_profile_callback_binding as CALLBACKS
+import scalar_a1_release_current_profile_registry_snapshot as SNAPSHOT
 import scalar_a1_release_repository_byte_envelope as REPOSITORY_ENVELOPE
 
 
@@ -32,9 +32,9 @@ AUTHORITY = "fixed_profile_compiler_resolution_only_no_verdict_or_release"
 ROLE = "atlas_profile_registry_validator"
 SCOPE = "closed_artifact_scalar_a1_release_origin_support_projection"
 ENTRYPOINT_MODULE = (
-    "scalar_a1_release_direct_profile_registry")
+    "scalar_a1_release_current_direct_profile_registry")
 ENTRYPOINT_CALLABLE = (
-    "compile_scalar_a1_release_profile_registry_direct_candidate")
+    "compile_scalar_a1_release_current_profile_registry_direct_candidate")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
@@ -45,7 +45,7 @@ SCHEMA_PATH = os.path.join(
     _HERE, "schemas",
     "scalar_a1_release_profile_component_projection_v1_candidate.schema.json")
 ENTRYPOINT_PATH = (
-    "prototype/scalar_a1_release_direct_profile_registry.py")
+    "prototype/scalar_a1_release_current_direct_profile_registry.py")
 
 _FALSE_AUTHORITY_FIELDS = GAP._FALSE_AUTHORITY_FIELDS
 
@@ -229,7 +229,7 @@ def resolve_component(
     # Keep metadata validation lightweight.  The selected compiler and its
     # module-initialization closure are imported only when the fixed component
     # is actually resolved for execution.
-    import scalar_a1_release_direct_profile_registry as source
+    import scalar_a1_release_current_direct_profile_registry as source
 
     function = getattr(source, ENTRYPOINT_CALLABLE, None)
     if (

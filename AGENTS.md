@@ -36,7 +36,12 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    machine, watchdog, or attempt history; whole-set closure requires zero
    operational residual. Every decision remains auditable after acceptance;
    acceptance never waives a theorem hypothesis, completeness obligation,
-   exact replay, or product-activation gate. Owner:
+   exact replay, or product-activation gate. Science-first work selection is
+   equally strict: after choosing the scientific claim, implement the exact
+   evidence and integrity machinery it needs, then improve its algorithms;
+   optional defense, unreleased compatibility, and generic infrastructure do
+   not outrank realization of the scientific objective. Necessary science is
+   not skipped because its return on effort is low. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
 2. **Mechanized canonical data path** — `kb/`, `rings/`, generated releases
    below `symmetry/`, `prototype/fixtures/`, and `tasks/ledger.jsonl` are
@@ -55,7 +60,11 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    migration/archive, and production-activation propositions retain their
    stronger gates; a push pass grants none of those authorities. Owner:
    [ADR 0044](docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md)
-   + [repository governance](docs/REPOSITORY_GOVERNANCE.md).
+   + [repository governance](docs/REPOSITORY_GOVERNANCE.md). The executable
+   applicability matrix is `scripts/validation_gate_policy.json`; its cheap
+   validator runs before the development suite and permits only G0/G1 to be
+   automatic on an ordinary push. G2--G6 require an explicit semantic scope,
+   G5 is `claim_selected_active`, and G6 remains `not_implemented`.
 4. **No verdict collapse** — TIMEOUT, unsupported input and implementation failure are
    operational states, never refutation or acceptance; failure to find a witness is not a
    refutation. Owner: [PROJECT_CONTINUITY.md](PROJECT_CONTINUITY.md).
@@ -64,11 +73,14 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
 6. **Refutation prior** — on any mismatch vs an external corpus, the first hypothesis is
    our-side error; run the refutation-dossier playbook's ladder before drafting any
    refutation. Owner: [docs/ROADMAP.md](docs/ROADMAP.md) §2.
-7. **NO-LEAK accounting is necessary, not sufficient** — a red
-   `python3 prototype/coverage_audit.py` blocks step closures and the DONE
-   gate; its red list IS part of the todo inventory. Green means every item is
-   accounted for as definitive or named-deferred. It is not scientific
-   completion while any deferred obligation remains.
+7. **NO-LEAK accounting is necessary, not sufficient, and claim-scoped** — a
+   red `python3 prototype/coverage_audit.py` blocks any migration, census,
+   genesis, or release claim whose declared complete denominator contains a
+   listed leak. It does not refute or globally block a disjoint candidate or
+   family claim. Its red list remains part of the full todo inventory. Green
+   means every item in that audit denominator is accounted for as definitive
+   or named-deferred; it is not scientific completion while a deferred
+   obligation required by the selected claim remains.
 8. **Two human gates only** (rule evolution; genesis). LLMs propose, critique and explain;
    they never issue scientific verdicts. Owner:
    [docs/PROJECT_CONSTITUTION.md](docs/PROJECT_CONSTITUTION.md).
@@ -76,9 +88,9 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
    finite proposition, a lossless/exact transformation, a proposer-only search control, or
    an operational stop. Only the first two may support a terminal scientific verdict.
    Every proposer/operational miss remains explicit and has a tested fail-closed path.
-   In particular, fusion `max N` bounds the objects in one versioned
-   multiplicity window but never truncates the equations of an admitted
-   object; `cyclotomic_route_max_conductor` only chooses a coefficient
+   In particular, `fusion_multiplicity_window_max` bounds the objects in one
+   versioned multiplicity window but never truncates the equations of an
+   admitted object; `cyclotomic_route_max_conductor` only chooses a coefficient
    representation and has a complete general-field fallback.
    Public identifiers and configuration keys must name both the quantity and
    its semantic role (for example `fusion_multiplicity_window_max` or
@@ -97,10 +109,12 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     supply source-local membership records. Shared generation provenance, including
     Gannon--Hoehn--Yamauchi `km*` rows derived with Kac, lowers the independence of a
     corroboration edge but never deletes a source row or union obligation. Final validation
-    extracts one immutable native claim profile per record and rederives every authenticated
-    scientific assertion from a complete exact source-blind product subject, with an exact or
-    precision-certified field comparison, or applies the separately reviewed scientific-error
-    or source-integrity disposition. Zero unresolved records is required. Native-profile
+    extracts one immutable native claim profile per record. Positive and value assertions are
+    rederived from a complete exact source-blind product subject with an exact or precision-
+    certified field comparison; a logical negative requires a separately released exact-negative
+    certificate for the identical normalized proposition. Otherwise the applicable reviewed
+    scientific-error or source-integrity disposition is used. Zero unresolved records is
+    required. Native-profile
     reproduction is not exact category identity: exact category mappings and any object-union
     cardinality are stronger separately replayed claims, and fingerprints or source-local
     counts never identify or deduplicate objects. The blind product nevertheless contains every
@@ -108,7 +122,8 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     pair blocks the quantified census or release. Owner:
     [docs/ROADMAP.md](docs/ROADMAP.md) section 2 +
     [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md) +
-    [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md).
+    [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) +
+    [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
 12. **External sources are never completed in place** — preserve exactly what each pinned source
     actually supplies: source-local identity, raw bytes/tokens, declared fields, absences and parse
     state. A missing field remains `SOURCE_FIELD_ABSENT`; an undecidable parse remains unresolved.
@@ -379,6 +394,19 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     and every authority remains false until the separate trust and immutable-
     activation decisions close. Owner:
     [ADR 0043](docs/decisions/0043-exact-authority-projection-and-four-closure-release-unit.md).
+30. **Source polarity is not mathematical truth** — preserve an authenticated
+    source-negative Boolean as a scientific assertion, but grant it no theorem,
+    source-correctness, external-error, or product authority. Blank, absent,
+    unavailable, and parse-unresolved fields are not false. A terminal
+    mathematical negative requires one complete normalized proposition and an
+    independently replayed exact certificate: finite exhaustive zero, exact
+    algebraic emptiness, a theorem/invariant obstruction, or complete pair-
+    inequivalence at the claimed scope. Solver emptiness, bounded misses,
+    resource stops, product/database absence, and adapter-declared completeness
+    remain unresolved. Exact-negative evidence is assertion support; it does
+    not add a sixth ADR-0031 record disposition or bypass the strict external-
+    error dossier. Owner:
+    [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
 
 ## Environment
 
@@ -467,9 +495,13 @@ templates.
   `"$AUTOTQFT_PYTHON" prototype/ops.py conformance`
 - Development-push suites (one shared push entry, also run by ship):
   `./scripts/prepush_suites.sh`
-- Current scalar/A1 scientific-milestone suites (development gate plus the
-  explicitly selected provenance and independent-replay verticals):
-  `./scripts/scientific_milestone_suites.sh`
+- Gate applicability (routing policy only; grants no scientific authority):
+  `"$AUTOTQFT_PYTHON" scripts/validation_gate_policy.py --check`
+- Current scalar/A1 scientific-milestone entrypoint (explicit package and
+  previously absent output only; the finite 2026-08-15 returned-batch package
+  passed, while broader fresh-end-to-end, release, external-union, genesis,
+  writer, and product claims remain false):
+  `./scripts/scientific_milestone_suites.sh --archive-directory PATH --package-id ID --output ABSENT_PATH`
 - Coverage: `python3 prototype/coverage_audit.py [--json out.json]`
 - Privacy: `./scripts/privacy_scan.sh incremental` — the pre-push current-`HEAD` content
   scan (verified frontier: only unproved reachable blobs re-scanned; ruleset change /
@@ -495,11 +527,15 @@ surface. Single source, generated adapters; enforcement never relies on the agen
   `python3 harness/gen_adapters.py` regenerates the vendor surfaces (`.claude/agents/*` and
   `harness/generated/*.system.md` for API-driven runners); `--check` fails on drift and runs
   inside conformance. Edit profiles, never the generated files.
-- **Enforcement ladder** — (a) CI + branch protection: authoritative, vendor-proof;
-  (b) native git hooks (`scripts/githooks/`, one-time `./scripts/install_githooks.sh`):
-  pre-commit data-path guard + append-only ledger check, development-push gate — active
-  for ANY process using git; (c) per-vendor niceties (`.claude/settings.json` hooks) are
-  UX only and carry no correctness.
+- **Enforcement ladder** — remote CI/branch protection is authoritative only for
+  checks actually configured there (currently privacy, not the Python/Julia
+  scientific kernel). Native git hooks (`scripts/githooks/`, one-time
+  `./scripts/install_githooks.sh`) are the vendor-neutral local floor for the
+  pre-commit data-path guard, append-only ledger check, and exact-commit
+  development-push gate. Git's explicit hook bypass remains possible, so a
+  remote commit is not by itself evidence that the scientific gate ran; retain
+  the recorded exact-commit result. Per-vendor niceties
+  (`.claude/settings.json` hooks) are UX only and carry no correctness.
 - **Contracts** — free-form agent reasoning necks down at versioned contracts
   ([harness/contracts/](harness/contracts/) for the realization side, `prototype/db_schema.py`
   for the theory side); validators judge, models propose.
@@ -512,5 +548,7 @@ Playbooks (Claude-skill form under `.claude/skills/`, content vendor-neutral):
 `claims-audit` (counts vs artifacts, run after harvests and before closures),
 `docs-consistency` (after doc-heavy or ADR commits), `campaign-babysitter` (spawn at launch
 for any campaign expected to run more than a few minutes). Claude-specific hooks live in
-`.claude/settings.json` + `scripts/hooks/` (data-path guard, pre-push gate, per-file
-privacy lint) — the same rules the vendor-neutral git hooks enforce for everyone else.
+`.claude/settings.json` + `scripts/hooks/` (data-path guard, native-pre-push
+delegation guard, per-file privacy lint).  The harness never hosts the long
+scientific push calculation: the vendor-neutral native Git hook owns it on the
+exact commit, and a missing native hook fails closed.

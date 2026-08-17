@@ -35,6 +35,13 @@ COMBINED_PROFILE_COUNT = 49
 COMBINED_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "6ba5f29e7e53b1bd5a1c184fb2c8a4d78bba7803700dbb9b0e356c7f1daec612")
+CURRENT_COMBINED_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "5696d4f51e9c1979ebb0c8f51ab37aa39e2873a88b127dac4fbb2ac3653ab166")
+ACCEPTED_PROFILE_REGISTRY_IDS = frozenset({
+    COMBINED_PROFILE_REGISTRY_ID,
+    CURRENT_COMBINED_PROFILE_REGISTRY_ID,
+})
 
 _RUNTIME_PREFIX = "atlas-c6-assurance-runtime-sha256-"
 _RUNTIME_TAG = "autotqft-atlas-c6-assurance-runtime@v1"
@@ -191,10 +198,11 @@ def validate_runtime(document):
             set(body) != required or
             body["activation"] != "release-candidate" or
             body["authority"] != RUNTIME_AUTHORITY or
-            body["profile_registry"] != {
-                "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-                "registry_id": COMBINED_PROFILE_REGISTRY_ID,
-            } or
+            body["profile_registry"].get("schema") !=
+                CLOSURE.PROFILE_REGISTRY_SCHEMA or
+            body["profile_registry"].get("registry_id") not in
+                ACCEPTED_PROFILE_REGISTRY_IDS or
+            set(body["profile_registry"]) != {"schema", "registry_id"} or
             body["exact_source_bytes_required"] is not True or
             body["caller_selected_callbacks"] is not False or
             body["category_algebra_recomputed"] is not False):
@@ -735,23 +743,32 @@ class C6AssuranceSession:
         if not isinstance(c6_resolved, CLOSURE.ResolvedArtifactClosure):
             raise C6AssuranceRejected(
                 "C6 assurance session requires a C6 resolved closure")
+        if not isinstance(
+                assurance_runtime_capability, ValidatedAssuranceRuntime):
+            raise C6AssuranceRejected(
+                "C6 assurance lacks the fixed Runtime-v5 capability")
+        runtime_document = loads_runtime(assurance_runtime_capability._raw)
+        current = runtime_document["body"]["profile_registry"][
+            "registry_id"] == CURRENT_COMBINED_PROFILE_REGISTRY_ID
+        expected_primary = (
+            COMPACT.CURRENT_COMBINED_PROFILE_REGISTRY_ID if current else
+            COMPACT.COMBINED_PROFILE_REGISTRY_ID)
+        expected_c6 = (
+            C6_RECORDS.CURRENT_PROFILE_RUNTIME_REGISTRY_ID if current else
+            C6_COMPACT.COMBINED_PROFILE_REGISTRY_ID)
         if primary_resolved.manifest["body"]["profile_registry"][
-                "artifact_id"] != COMPACT.COMBINED_PROFILE_REGISTRY_ID:
+                "artifact_id"] != expected_primary:
             raise C6AssuranceRejected(
                 "C6 assurance primary evidence uses a different 37-profile "
                 "registry")
         if c6_resolved.manifest["body"]["profile_registry"]["artifact_id"] != (
-                C6_COMPACT.COMBINED_PROFILE_REGISTRY_ID):
+                expected_c6):
             raise C6AssuranceRejected(
                 "C6 assurance independent evidence uses a different "
                 "47-profile registry")
         if not isinstance(runtime_validator, RESOLVED.ValidatedRuntimeResolver):
             raise C6AssuranceRejected(
                 "C6 assurance lacks the fixed Runtime-v3 validator")
-        if not isinstance(
-                assurance_runtime_capability, ValidatedAssuranceRuntime):
-            raise C6AssuranceRejected(
-                "C6 assurance lacks the fixed Runtime-v5 capability")
         self._primary_resolved = primary_resolved
         self._c6_resolved = c6_resolved
         self._runtime_validator = runtime_validator
@@ -808,8 +825,8 @@ def validate_resolved_assurance(document, resolved, _active=None):
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         raise C6AssuranceRejected(
             "resolved C6 assurance requires an exact closure")
-    if resolved.manifest["body"]["profile_registry"]["artifact_id"] != (
-            COMBINED_PROFILE_REGISTRY_ID):
+    if resolved.manifest["body"]["profile_registry"]["artifact_id"] not in (
+            ACCEPTED_PROFILE_REGISTRY_IDS):
         raise C6AssuranceRejected(
             "resolved C6 assurance uses a different 49-profile registry")
     reference = assurance_reference(document)

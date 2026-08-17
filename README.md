@@ -79,6 +79,38 @@ unbounded census outside the released windows, family manifests, and frozen
 union. The [project
 status](STATUS.md) retains finer phase history.
 
+As of the 2026-08-17 repository audit, the finite scalar category path already
+has a durable causal family package, exact finite quotients, primary and
+independent identity/local-validity replay, lossless admission grouping, and a
+fresh qualification package. An authority-free current-view/common-writer
+candidate now consumes it without rerunning category algebra or equivalence
+and passes the complete single-package Vec(Z2) vertical. A second real control
+now sends two independently solved, verified, quotient-complete, and qualified
+rank-one packages with equal mathematical identities but distinct exact
+memberships through generation two, reopen, recovery, and deterministic clean
+replay. Release/bootstrap activation, unsupported-profile no-write behavior,
+and a canonical clean-genesis comparison root remain open. The symmetry lane
+has a rigorous complete A1 levels 1--4 pilot, one level-1 cross-coordinate
+match, raw causal attempt/package archival, four typed construction-
+presentation memberships, lossless N/F/R transport, fresh subject-bound F
+then dependent-R validity, primary SP2 identities, and a separately
+implemented per-member local-validity replay. The two-path C6 assurance join,
+independent C7, category identity/admission, release qualification, and common-
+writer admission remain open.
+
+The external lane now has a full streamed primary/independent native-profile
+replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657
+current validation-support profiles. The latter are an annex, not a fourth
+database and not union membership. AnyonWiki has a focused-tested candidate
+adapter for 1,752 of 2,745 records; its real full-slice replay and the remaining
+993 aggregate occurrences are open. The three-source selector has adversarial
+synthetic coverage, but its real 3,848-record selection/replay is also open.
+No native-profile adapter result proves source correctness, product
+reproduction, exact category mapping, an external error, or union closure. The
+first exact external multiplicity preflight remains unresolved, so
+multiplicity-window closure and complete three-source validation remain open.
+See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 ## Start here
 
 - [Install, configure, and run the repository](docs/INSTALL_AND_OPERATE.md)
@@ -126,19 +158,34 @@ scientific kernel):
 ./scripts/prepush_suites.sh
 ```
 
-Before declaring the current scalar/A1 scientific milestone complete, run its
-explicitly selected provenance and independent-replay verticals as well:
+The suite first checks
+[`scripts/validation_gate_policy.json`](scripts/validation_gate_policy.json):
+only G0/G1 may run automatically on an ordinary push. G2--G6 require an
+explicit semantic scope, and no path or learned selector may silently omit a
+scientific dependency. The checker validates routing, not the adequacy of the
+scientific scope declaration and not any higher scientific claim.
+
+Before declaring the current scalar/A1 scientific milestone complete, its
+separate gate must pass:
 
 ```bash
-./scripts/scientific_milestone_suites.sh
+./scripts/scientific_milestone_suites.sh \
+  --archive-directory ARCHIVE_DIRECTORY \
+  --package-id MILESTONE_PACKAGE_ID \
+  --output ABSENT_RECEIPT_PATH
 ```
 
-Neither command is the Stage-I production-activation gate. A development-push
-pass grants no scientific release authority; see
+The explicit claim-selected entrypoint is active. The finite 2026-08-15
+scalar/A1 returned-batch package passed its independent replay; the exact
+package, receipt, scope, and nonclaims are recorded in the
+[milestone report](docs/reports/fresh-scalar-a1-resumable-milestone-package-design-2026-08-15.md).
+A later milestone requires its own published package and previously absent
+receipt target. Neither command is the Stage-I production-activation gate. A
+development-push or finite-G5 pass grants no scientific release authority; see
 [ADR 0044](docs/decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
 Unreleased candidate versions have no default backward-compatibility promise;
-their focused tests remain available but do not automatically enter either
-fixed gate.
+their focused tests remain available but do not automatically enter a current
+gate.
 
 `./scripts/privacy_scan.sh all` is the full audit (worktree + index + history
 blobs and commit messages reachable from every ref). CI runs the incremental

@@ -166,7 +166,7 @@ def main():
         "qualification and origin algorithms match their reviewed predecessors "
         "after normalizing only prose and compiler selection; old Runtime, old "
         "adapters, and old downstream compilers are absent; fixed capability "
-        "sessions and exact direct 83/85 registries passed")
+        "sessions and exact direct current 86/88 registries passed")
 
 
 if __name__ == "__main__":

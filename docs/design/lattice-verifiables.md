@@ -13,7 +13,7 @@ the datum-by-datum inventory and the bar.
 | datum | extraction | rigor shape |
 |---|---|---|
 | rank = torus GSD | ED; DMRG cylinder degeneracy; PEPS transfer fixed points | integer, gap-protected — cheapest checkpoint |
-| S, T | minimally-entangled-states overlaps (DMRG both cylinder directions); momentum polarization (twists + c- from translation-eigenvalue scaling); small-size ED modular overlaps | h rational mod 1 -> rounding gates make noisy numerics effectively exact |
+| S, T | minimally-entangled-states overlaps (DMRG both cylinder directions); momentum polarization (twists + c- from translation-eigenvalue scaling); small-size ED modular overlaps | a certified error interval plus an explicit denominator/separation hypothesis may isolate an exact candidate; noisy numerics alone are never exact evidence |
 | D (TEE = log D) | Kitaev-Preskill / Levin-Wen subtraction; cylinder-intercept extrapolation; sign-free Monte Carlo swap | scalar, noisy, cheap; checks D^2 = sum d^2 |
 | individual d_a | per-MES topological entropy log(D/d_a) | algebraic targets -> recognition station |
 | twists, c- | momentum polarization; entanglement-spectrum Li-Haldane counting (identifies the chiral CFT, stronger than c) | rational / mod-8 -> rounding gates |
@@ -23,9 +23,12 @@ the datum-by-datum inventory and the bar.
 
 ## Design principles (theory-side philosophy, transferred)
 
-1. QUANTIZED TARGETS FIRST: GSD, N, twist denominators, c mod 8 — rounding gates convert
-   noise into effective exactness (the Verlinde-46/46 pattern); protocols should route through
-   quantized quantities and minimize contact with continuous ones.
+1. QUANTIZED TARGETS FIRST: GSD, N, twist denominators, c mod 8 — a rounding
+   gate may nominate an exact value only when a declared error model and
+   separation/denominator bound prove uniqueness. The exact theory checker
+   must then verify that candidate; finite noisy data never becomes a theorem
+   merely by rounding. Protocols should route through quantized quantities and
+   minimize contact with continuous ones.
 2. THE LEVIN-WEN ACE: LW ground states are EXACT PEPS (fixed-point tensors known) — for
    models built from OUR certified F-data, extraction can be quasi-exact contraction, far
    above generic variational rigor.  The realization closed loop: LW(C) -> extract -> compare

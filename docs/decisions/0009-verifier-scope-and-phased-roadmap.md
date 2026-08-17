@@ -13,6 +13,10 @@ further supersedes only D1's process-topology wording that solver and verifier
 are “ONE engine”: one exact scientific semantics now compiles to separate
 solver, single-object verifier, set/equivalence certifier, receipt-state, and
 guarded-writer execution contracts. The R2–R5 propositions remain unchanged.
+ADRs 0025 and 0028--0033 supersede only R5's storage placement of
+`named-family`/`NOVEL`: construction lineage and novelty are separately typed
+claims, not intrinsic category invariants. The underlying exact
+characterization computations remain retained.
 **Date:** 2026-07-18
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (boundary), [0006](0006-verification-engine.md) (verification engine), [0007](0007-discovery-engine.md) (discovery engine), [0008](0008-layered-search-tooling-assurance.md) (layered search; the four decisions)
 

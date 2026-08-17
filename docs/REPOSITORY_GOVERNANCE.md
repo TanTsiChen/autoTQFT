@@ -8,6 +8,13 @@ repository automation framework
 Repository operations are engineering history. A commit, CI pass or push does
 not establish a scientific TQFT claim.
 
+Governance serves the scientific programme. Focused integrity checks required
+to preserve the selected claim are mandatory; optional compatibility,
+defensive machinery, and release ceremony must not displace implementation or
+validation of that claim. “Focused” always means complete for the declared
+proposition, never a weakened proposition chosen for speed. The work-priority
+owner is the [project constitution](PROJECT_CONSTITUTION.md).
+
 ## Commits
 
 Commits may be created automatically when a coherent unit is complete. Before
@@ -20,6 +27,18 @@ committing:
 5. use an outcome-oriented message.
 
 A commit does not require every repository test when focused coverage is clear.
+Do not keep several already coherent, focused-tested increments in one mutable
+worktree merely to avoid local history. Create a local commit at a semantic
+checkpoint, and in particular before changing work streams, undertaking a
+risky refactor, launching a long computation that should bind an exact source
+state, or ending a work session when the increment is otherwise complete.
+Candidate or authority-free work is commit-worthy when its exact scope and
+nonclaims are explicit; a commit never promotes it to released science.
+
+This is not a clock- or file-count rule. A known-broken intermediate state,
+manual partial canonical-data mutation, or diff whose scientific proposition
+has not yet been reviewed is not made safe by committing it. Keep such an
+increment local only until it reaches the next honest semantic checkpoint.
 The repository does not replace Git with a general custom commit framework.
 One narrow machine path exists for a completed scientific harvest: the
 agent-system `harvest-commit` verb may create a local commit only from an
@@ -35,20 +54,18 @@ configuration. Repository tooling does not fabricate a model/vendor coauthor.
 
 ## Pushes
 
-Pushes may be automatic under either trigger:
+Push when an explicitly declared scientific or engineering checkpoint is
+complete, when collaboration requires a shared branch, or when an intentional
+remote backup checkpoint is needed. A coherent local commit is not by itself a
+push milestone. Batch dependent local commits, use focused tests between them,
+and run the development-push gate once on the exact outbound commit.
 
-- an explicitly declared milestone is complete; or
-- the branch has accumulated at least 15 local commits since its upstream.
-
-A coherent local commit is not by itself a push milestone. Batch dependent
-increments locally and use focused tests between them; do not push merely to
-checkpoint progress. Before a milestone push, name the closed scientific or
-engineering boundary in the roadmap or task ledger and review the accumulated
-commits as one outbound unit.
-
-The branch must never accumulate more than 20 unpushed commits. From 15 onward,
-preparing the next push takes priority over unrelated feature work. Reaching 20
-with a failing check blocks further commits until the failure is resolved.
+There is no commit-count or elapsed-time trigger for publication. Review
+unpushed history periodically so that it remains intelligible and rebases or
+upstream divergence do not become surprising, but do not replace a scientific
+checkpoint decision with an arbitrary count. Before a push, name the closed
+boundary in the roadmap or task ledger and review all accumulated commits as
+one outbound unit.
 
 Every push requires:
 
@@ -67,19 +84,51 @@ no credential broker, process supervisor or provider-specific transaction
 protocol; the development-push gate, however, is committed machinery.  The
 native Git pre-push hook (`scripts/githooks/`, installed through
 `core.hooksPath`) is the vendor-neutral default.  The agent-harness hook
-delegates to it and runs the gate only as a fallback when the native hook is
-absent.  The ops `ship` verb commits first, runs the gate once, and pushes the
-exact tested commit without invoking the identical hook again.  Thus every
-entrance proves one push proposition once. Scientific-milestone and production
+verifies that it is installed and delegates to it; if it is absent, the
+harness fails closed and asks the contributor to install the native hooks.  It
+never hosts the scientific gate under a harness timeout.  The ops `ship` verb
+requires an initially empty index and no worktree changes outside its declared
+file set, resolves the checked-out branch's configured remote upstream before
+committing, runs the gate once, and pushes the exact tested commit without
+invoking the identical hook again.  A local machine-attested harvest commit
+does not run the push gate; it has its own strict whole-set and staged-set
+predicates, and the later push tests the exact commit.  Thus every entrance
+proves one push proposition once. Scientific-milestone and production
 activation gates remain separate, stronger propositions under
 [ADR 0044](decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
+
+## Gate applicability contract
+
+[`scripts/validation_gate_policy.json`](../scripts/validation_gate_policy.json)
+is the single executable routing policy for ADR 0044's G0--G6 layers. Its
+validator runs before the expensive development suite and mechanically fixes
+these boundaries:
+
+- only the fixed G0/G1 development proposition is automatic on an ordinary
+  supported local push;
+- G2 is selected from an explicit declaration of the changed mathematical or
+  implementation proposition and its conservatively known dependencies;
+- G3 and G4 run only for an explicit current-provenance or supported
+  migration/archive claim;
+- G5 runs only to close a named scientific milestone and its explicit
+  claim-selected entrypoint is active; and
+- G6 runs only for Stage-I product activation and is currently
+  `not_implemented`.
+
+The validator rejects automatic G3--G6 escalation, default pre-release
+compatibility, path-based or learned selection authority, and any policy that
+lets an unknown change skip focused validation. It intentionally does not
+infer the actual semantics of a diff or certify that a contributor named the
+complete dependency closure; that remains an explicit scientific review
+obligation. Evolving the matrix is rule evolution, not an incidental test-list
+edit.
 
 ## Current repository validation
 
 The repository-level checks are the privacy scanner and its focused synthetic
 test; the scientific surfaces (`prototype/`, `kb/`) carry their own focused
-suites.  The development-push gate is one script and every push entrance runs
-it.  Its fixed suite is a cross-cutting kernel, not a claim that every
+suites.  The development-push gate is one script and every supported local
+push path runs it.  Its fixed suite is a cross-cutting kernel, not a claim that every
 candidate test in the repository is relevant to every change:
 
 ```bash
@@ -87,17 +136,24 @@ candidate test in the repository is relevant to every change:
                               # scientific kernel -> explicit nonclaim
 ```
 
-Before closing a scientific milestone, run the stronger retained suite:
+Before closing a scientific milestone, its stronger gate must pass:
 
 ```bash
-./scripts/scientific_milestone_suites.sh
+./scripts/scientific_milestone_suites.sh \
+  --archive-directory ARCHIVE_DIRECTORY \
+  --package-id MILESTONE_PACKAGE_ID \
+  --output ABSENT_RECEIPT_PATH
 ```
 
-That command first runs the development gate, then the tests explicitly
-selected for the current scalar/A1 milestone.  It does not aggregate every
-historical candidate version.  It is not the Stage-I production-activation
-gate. Production still requires the repeated source-blind empty-state and
-complete three-database union propositions in the roadmap.
+The entrypoint rejects implicit inputs and consumes exactly one already
+published self-contained package. The finite 2026-08-15 scalar/A1
+returned-batch instance has passed its independent package replay. This closes
+only its declared finite validity, equivalence-partition, A1-intersection, and
+current-terminal propositions. It does not establish the broader
+fresh-end-to-end, immutable-release, external-union, empty-state genesis,
+writer, or product propositions. A later G5 claim requires its own package and
+absent receipt target. G6 still requires the repeated source-blind empty-state
+and complete authenticated three-database union propositions in the roadmap.
 
 Unreleased `@candidate` formats and provenance observations have no default
 backward-compatibility promise.  Keep or test an older reader only when an
@@ -110,6 +166,15 @@ whenever that artifact is created or consumed.
 No gate uses elapsed time or memory as a scientific verdict. Resource
 exhaustion remains an incomplete operational result at the applicable layer.
 The agent-harness hook streams the gate and imposes no fixed timeout.
+
+Git permits an explicit hook bypass, and remote CI currently runs privacy
+checks rather than reinstalling the scientific Python/Julia stack. Therefore
+the native gate is the mechanized floor for supported local push paths, not
+remote proof that every reachable commit was tested. A bypassed push is
+nonconforming unless the exact commit already has a recorded passing gate.
+Whether to promote the development scientific kernel to a required remote CI
+check remains an explicit governance and infrastructure decision; no current
+document may imply that enforcement already exists.
 
 The per-operation content scan is INCREMENTAL against a verified frontier and
 binds the current `HEAD` lineage (only bytes not proved at the prior frontier

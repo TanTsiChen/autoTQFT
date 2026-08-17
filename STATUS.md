@@ -6,6 +6,45 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
+> **Repository-wide successor status (2026-08-17):** the current authoritative
+> position is [ROADMAP section 5](docs/ROADMAP.md) and the
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> The scalar multiplicity-free lane now reaches a causal finite-family package,
+> exact quotients, primary and independent C6/C7 evidence, lossless identity
+> grouping, and a fresh durable qualification package. An authority-free
+> current-view/common-writer candidate now passes the single-package Vec(Z2)
+> vertical, including six exact records and interruption/retry/collision
+> controls. Two separately qualified rank-one packages with equal mathematical
+> identities and distinct memberships also extend the same two records through
+> generation two, reopen, recovery, and deterministic clean replay. Release/
+> bootstrap, unsupported-profile no-write behavior, canonical scientific-root
+> comparison, and activation remain open. The
+> symmetry lane has complete exact A1 levels 1--4, one full category
+> cross-path, raw causal attempt/package archival, four typed construction-
+> presentation memberships, lossless N/F/R transport, fresh subject-bound
+> F-then-R validity, primary SP2 identities, and a separately implemented
+> per-member local-validity replay. The two-path C6 assurance join,
+> independent C7, category identity/admission, release qualification, and
+> common-writer traversal remain open. The
+> new current88 observation has 88 profiles, 788 artifacts, and 4,251 typed
+> occurrences; one current relation and all four retained admission receipts
+> now pass the additive validator. All four real admission manifests also pass
+> exact current Runtime/component, closed dependency-DAG, accounting, and six-
+> occurrence replay. Full replay now fails closed later when the frozen Layer80
+> release-route source-inventory validator rejects flat-current provenance
+> profiles; no current88 closure receipt or authority exists.
+> The GHY native-profile candidate has now completed streamed primary and
+> independent replay for 677 legacy records plus 657 current validation-
+> support annex profiles. The annex is not a fourth external database and has
+> no union-membership authority. AnyonWiki remains a 1,752/2,745 adapter-
+> defined partial scope with only focused hermetic replay; its 993 aggregate
+> occurrences and a real full-slice run are open. The three-source selector is
+> adversarially tested on a synthetic fixture, while real 3,848-record selector
+> replay, Kac native profiles, product reproduction, mapping, external-error
+> adjudication, zero-unresolved union closure, and genesis remain open.
+> The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
+> below are valid point-in-time artifacts, not current aggregate status.
+
 > **Claim-scoped validation checkpoint (amended 2026-08-15):** ADR 0044 separates
 > repository/current-kernel development validation from current-provenance,
 > explicit migration/archive, scientific-milestone, and production-activation
@@ -81,7 +120,10 @@
 > human D5 decision accepts `normal_return_batch_archive_atomic@v1` as the
 > common floor, conditionally requires an acknowledged prefix or smaller
 > atomic batches for non-replayable routes, and keeps C8 checkpoints separate.
-> Its production implementation remains open. The novelty path needs source-specific category-reference
+> Its category and raw A1 causal attempt/package paths now pass their declared
+> deterministic scopes; durable acknowledged-prefix support for any selected
+> non-exactly-replayable route and immutable production activation remain open.
+> The novelty path needs source-specific category-reference
 > roles plus invariant/profile conventions before own-canon-v2 release and a
 > typed consumer. The independently reviewed release-unit audit further
 > separates the mandatory exact-byte portable package from its external trust
@@ -858,7 +900,7 @@
 > equivalence, and a scoped novelty dossier. Historical global
 > completeness/classifier language below belongs to the retained census and
 > genesis program and is not an admission prerequisite for that first
-> discovery. Current gates and order live in ROADMAP §5.1–5.2 and the
+> discovery. Current gates and order live in ROADMAP §5.1--5.3 and the
 > [Stage-1 capability-boundary audit](docs/reports/stage1-theory-capability-boundary-audit-2026-07-27.md).
 
 > **Claim-lane correction (2026-07-27):** ADR 0024 preserves one exact
@@ -975,11 +1017,11 @@ released-science ledger or its one-time genesis; those remain separate deferred
 contracts. The old plan to generate this historical prose view from a future
 ledger is retired.
 
-## At a glance
+## Historical at a glance (superseded by ROADMAP section 5)
 
-| Field | Current state |
+| Field | State at the recorded phase |
 |---|---|
-| Stage at last phase-history update (live position: docs/ROADMAP.md §5) | **P1 (Bar 1) COMPLETE; P2 (E3 + reach) in progress** ([ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md)). The verifier makes all **four certified decisions** — R2 consistency (based-ring → pentagon → hexagon → modular/UMTC), R3 identity, R4 completeness (incl. **stratification**), R5 characterization — exact + E-graded + certificate + blocker, in the one complete-and-verify engine. **Unitarity CLASSIFIED** (ADR 0011); **R5 built** (Tier A+B+C); Singular supports **rational AND number-field Q(a) ideals**. **P2 so far:** a mechanical **DB-validation + verified-local-DB** harness (AnyonWiki 353 rings self-checked, Kac-recomputed answer key) and a **multi-dimensional verifier test campaign** (capability / metamorphic 18-18 / rejection 80-80); **Singular-as-primary-solver** (pentagon via `stdfglm` + shape-position extraction) + **CRootOf quantum dims** broke the **number-field-degree frontier at categorification** (FR_3_1_0_3 cubic now COMPLETE; all categorifications far faster). Object = typed profile family (UMTC+c = the unitary-branch terminal object) |
+| Stage at last phase-history update (live position: docs/ROADMAP.md §5) | **Historical P1/P2 frame:** P1 (Bar 1) complete; P2 (E3 + reach) was in progress. ADR 0009 unified the four scientific decisions, but ADR 0039 supersedes its one-process topology with solver, closed-object verifier, set/equivalence, state, and writer boundaries. The historical classifier, exact-number-field, and validation evidence recorded below remains point-in-time evidence; it is not the current Stage-I blocker list. |
 | Active scientific task | **The verifier as a CLASSIFIER over the categorifiable region** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)). Scope is a hierarchy — `topological matter ⊋ TQFT ≈ (broadly) categorifiable ⊋ v1 (fusion/modular = (2+1)d topological order)`; **theory** (classified) vs **model** (physical); ceiling = any well-defined topo matter ↔ its theory. `DISPROVED` = **inconsistent only**; every self-consistent object is **classified** (R5 first-class), never rejected for being off one profile. **Done:** `verify_modular` is a classifier — ranks 1–5 (279 categorifications) classified with **0 DISPROVED, 0 ERROR** (83 UMTC / 66 pre-modular / 49 fusion / 31 symmetric / 25 MTC_nonunitary / 11 premodular_nonunitary / 2 fusion_nonunitary / 11 INCOMPLETE / 1 UNSUPPORTED), central charges matching physics. **Closed loop — Stage A DONE** (ADR 0010 linchpin): `db_closed_loop.py` / `db_roundtrip_julia.py` read the Julia classifier's derived twist fingerprint (`twist_h`, emitted per braided object) and match it against the DB's own S/T (AnyonWiki `twistfactors`). Ranks 1–5 (279 categorifications): **83/83 unitary UMTC → ROUNDTRIP_CONFIRMED** (our exact (N,F,R)→S/T derivation reproduces the DB's own listed S/T), **25 non-unitary MTC → derived beyond the DB** (AnyonWiki lists only unitary/pseudo-unitary modular data; our exact Yang–Lee derivation `h=4/5=−1/5` verified against M(2,5)), **0 unitary mismatches**; the only DB structures not reproduced (`FR_5_1_0_10`) sit behind the recognition frontier (11th-root field > `recognize_minpoly_hp` maxdeg 8 → honestly INPUT_INCOMPLETE, upgradeable). **Stage B in progress:** the Oscar/Singular-native **categorification solver** (`prototype/jl/src/Solve.jl`) is BUILT — solves the pentagon in-process via Singular.jl `std` (no subprocess; ADR 0012) + Nemo QQBar recursive-triangular root extraction, then hands each candidate to the exact checker (propose→verify); validated on **Fibonacci (2: φ + Yang–Lee) and Ising (2), all checker-PROVED**. Next: complete MISSING F/R for the **20 rank-8/9 DB rings that ship N + S/T but no F/R** → emit `spec@v1` → verify → match the DB's S/T. **DB-pipeline reality:** AnyonWiki self-checked + Kac-verified modular-data union (`verified_local_db`, evidence-tagged) is a DIFFERENT object set from the classified F/R categorifications — Stage A joins the *shipped-F/R* corpus to its own S/T, not yet the union DB; Gannon–Höhn (2nd independent source) still pending. **Engine finalised** ([ADR 0012](docs/decisions/0012-exact-core-julia-oscar-and-structured-cross-stack-contracts.md)): exact core is ONE stack, Julia/Oscar — sympy is not a co-equal exact engine (empirically it cannot root-find over an algebraic tower: `NotImplementedError` even over Q(√2)), demoted to independent E3 oracle + glue; **cross-stack communication is structured-contract-only** (no interleaved cross-stack string calls in the exact core; `spec@v1` / `verdicts@v1` versioned validated contracts, `twist_h` a structured field not a scraped string). **Scope & path fixed** ([ADR 0013](docs/decisions/0013-scope-axes-v1-deliverable-master-ordering-and-certificates.md), refined by ADR 0018): ultimate scope = **three axes** (object breadth × verification depth × autonomy); **v1 deliverable = a certified-complete classification catalogue** (rank ≤ 6 only within explicitly declared and certified multiplicity windows; ranks 7–9 graded coverage; no finite multiplicity cap is permanent); theory-side completion bar INCLUDES **multiplicity N>1** + the productized **autonomous search loop** (NOVEL beyond the published/corpus (rank, multiplicity) frontier); then the **realization side first** (Levin–Wen model factory from verified (N,F) → numerical (S,T,c) extraction identified by the Stage-A fingerprint matcher → chiral later), theory extensions **demand-pulled** (fermionic expected first); **E4 via single-field integer certificates** (Hecke compositum → `Z[a]/(minpoly)` identities → Lean `native_decide`) — which decouples trust from stack choice; at the completion gate a **stack review** (trusted base → minimal `{Lean kernel + cert checker}`; engineering layers → OPTIMAL path by maintainability/extensibility/community/upgrades; **multi-stack coexistence when safe**: contracts + provenance + upgrade re-validation). Architecture: L0 substrate / L1 registry / L2 classifier / L3 KB / L4 model→theory. In parallel: complex-recognition tail, rank 6 |
 | Last completed milestone | On `main` (pushed): **the FULL verifier ladder ported to Julia/Nemo/Hecke/Calcium** ([ADR 0011](docs/decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)) — `prototype/jl/` pentagon (`verify_fusion_category`) → hexagon (`verify_braided`) → modular (`verify_modular`), exact over `QQBar`; a **layered benchmark** settled the engine (Hecke `compositum` builds the degree-6 field in ~0.5s where **sympy AND Sage both stall >200s**), so the **degree≥3 casus-irreducibilis frontier is broken end-to-end** (FR_3_1_0_3 verified a UMTC ~11s; central charge matches Vec c=0 / semion c=1 / Ising c=1/2). **High-precision recognition** (`recognize_minpoly_hp`, real+complex) + the **general DB framework** (`db_verify_julia.py`): a full **ranks 1–5 run** = 279 categorifications, 0 TIMEOUT, **83 verified UMTCs** (pinned Julia env `c5687c2`). Lean stays E4; sympy → E3 oracle. A latent bug it surfaced (FP vs categorical dims → false-DISPROVED non-unitary MTCs) drives the **verifier-as-classifier** reframe. Prior: P1 complete (L5 unitarity, R5, R4 stratification), Singular-as-solver, is_zero on QQbar (`15c391a`) |
 | Released scientific capability | None; the slice is a prototype, not release-graded (no authoritative-source curation or independent review yet) |
@@ -1118,10 +1160,12 @@ multiplicity (N>1), richer/extended profiles, and the E4 (Lean) climb.
 
 ### The four verifier decisions, verified unitarity, and R5 (P1 / Bar 1)
 
-[ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md) pins that the
-verifier is ONE complete-and-verify engine making **four certified decisions**, all
-inside it, and fixes the phased roadmap. All four are now built on `main`, each exact +
-E-graded + certificate + first-class blocker:
+[ADR 0009](docs/decisions/0009-verifier-scope-and-phased-roadmap.md) historically
+pinned one semantics for **four certified decisions**. ADR 0039 later
+superseded the monolithic process topology with solver, closed-object verifier,
+set/equivalence, state, and writer boundaries while preserving those
+scientific questions. At this point in the history all four had exact,
+E-graded, certificate-bearing implementations:
 
 - **R2 consistency** — the exact rung ladder `verify_based_ring` → `verify_fusion_category`
   (pentagon) → `verify_braided` (hexagon) → `verify_modular` (UMTC);

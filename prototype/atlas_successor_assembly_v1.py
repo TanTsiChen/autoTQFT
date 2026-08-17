@@ -22,7 +22,7 @@ import atlas_successor_admission_v3 as ADMISSION
 import atlas_successor_claim_v1 as CLAIMS
 import atlas_successor_state_v1 as STATE
 import canonical_identity as CI
-import identity_domain_registry_artifact_v13 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -65,14 +65,8 @@ def _validate_schema(document):
 
 @lru_cache(maxsize=1)
 def _profile_entry():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_PROFILE,),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)[
-                _PROFILE["identity_profile"]]
+    registry = IDENTITIES.open_default_current_identity_registry()
+    return registry.resolve_profile(_PROFILE)
 
 
 def _mint(payload):

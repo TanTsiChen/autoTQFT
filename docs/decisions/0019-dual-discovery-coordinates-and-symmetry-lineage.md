@@ -8,6 +8,16 @@ answer-key firewall), ADR 0013 (theory-side completion and autonomous search),
 ADR 0016 (exact category equivalence), ADR 0018 (multiplicity windows and
 refinement hierarchy)
 
+> **Implementation checkpoint (2026-08-17):** the A1 pilot has causal
+> attempt/package archival, four typed level-1--4 construction memberships,
+> lossless N/F/R transport, fresh subject-bound F then dependent-R local
+> validity, primary SP2, and a separately implemented per-member local-validity
+> replay. The two paths have not yet been joined into C6 assurance;
+> independent C7, category identity/admission, release qualification, and the
+> common-writer traversal remain open. This advances D7 without claiming the
+> symmetry lane complete or changing the independent family-completeness
+> proposition in D2.
+
 ## Context
 
 The current implementation organizes production search primarily by
@@ -48,8 +58,10 @@ part of theory-side completion.
 ### D2 — Their completeness propositions remain separate
 
 Category-coordinate L0 may earn global completeness only inside its declared
-finite `(rank, max N)` proposition. The symmetry-coordinate lane may earn
-family-parameter completeness only inside its declared construction manifest.
+finite `(categorical_rank_max, fusion_multiplicity_window_max)` proposition,
+where the latter is `max_{a,b,c} N^{ab}_c` over the selected window. The
+symmetry-coordinate lane may earn family-parameter completeness only inside
+its declared construction manifest.
 
 A positive structured construction can enter at any categorical rank. A miss
 or unsupported parameter point makes no negative statement. Family exhaustion

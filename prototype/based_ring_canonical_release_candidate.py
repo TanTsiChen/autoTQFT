@@ -20,7 +20,7 @@ import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_sat as SAT
 import based_ring_canonicalization_integration as INTEGRATION
 import canonical_identity as CI
-import identity_domain_registry_artifact_v8 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -82,20 +82,19 @@ _EVIDENCE_RESULT_PROFILE = {
     "equivalence_ruleset": "exact-evidence-replay-result-body-equality@v1",
 }
 
-_IDENTITY_REGISTRY, _IDENTITY_RAW = IDENTITIES.load_registry(
-    expected_semantic_sha256=IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-_PROFILE_ENTRIES = IDENTITIES.resolve_profiles(
-    _IDENTITY_REGISTRY,
-    (
+_IDENTITY_REGISTRY = IDENTITIES.open_default_current_identity_registry()
+_PROFILE_SELECTORS = (
         _PACKAGE_PROFILE,
         _N_VALIDITY_PROFILE,
         _CANONICAL_PROFILE,
         _CONTEXT_PROFILE,
         _EVIDENCE_RESULT_PROFILE,
-    ),
-    expected_registry_semantic_sha256=
-        IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256,
-)
+    )
+_PROFILE_ENTRIES = {
+    selector["identity_profile"]:
+        _IDENTITY_REGISTRY.resolve_profile(selector)
+    for selector in _PROFILE_SELECTORS
+}
 
 
 class ReleaseCandidateEvidenceRejected(ValueError):

@@ -16,6 +16,7 @@ import solver_verifier_category_v2_release_origin_support_candidate as SUPPORT
 import solver_verifier_category_v2_release_qualification_candidate as QUAL
 import solver_verifier_contract as CONTRACT
 import solver_verifier_cr1_adapter as CR1
+import solver_verifier_cr1_independent_c7 as INDEPENDENT_C7
 import solver_verifier_proposal_adapters as PROPOSAL
 
 
@@ -206,6 +207,23 @@ def exercise_route_field_ownership():
 
 
 def main():
+    SUPPORT._compile_independent_c7_source_registry.cache_clear()
+    historical_registry = SUPPORT._compile_independent_c7_source_registry(
+        INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID)
+    current_registry = SUPPORT._compile_independent_c7_source_registry(
+        INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)
+    assert historical_registry.reference["artifact_id"] == (
+        INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID)
+    assert current_registry.reference["artifact_id"] == (
+        INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)
+    assert SUPPORT._compile_independent_c7_source_registry(
+        INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID) is (
+            current_registry)
+    rejects(
+        lambda: SUPPORT._compile_independent_c7_source_registry(
+            "closed-artifact-profile-registry-sha256-" + "0" * 64),
+        "an unsupported independent-C7 source registry mode")
+
     exercise_route_field_ownership()
     assert "_cache" not in inspect.signature(
         SUPPORT.build_membership_origin_support_candidate).parameters

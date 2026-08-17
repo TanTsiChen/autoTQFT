@@ -34,6 +34,12 @@ A green profile establishes only that its declared environment is available.
 It does not establish database completeness, validate a scientific candidate,
 or close any open roadmap obligation.
 
+Short executable/version probes retain operational liveness timeouts. Exact
+Julia-core replay, external-source pinning, deterministic Kac derivation, and
+the Lean kernel build instead stream output and have no elapsed-time cutoff in
+the environment checker. An operator interruption or resource failure leaves
+that profile unavailable; it is never converted into a scientific verdict.
+
 This runbook owns installation and ordinary operation. Versioned campaign
 manifests own scientific scope and algorithm identity; `docs/ROADMAP.md` and
 the task ledger own current ordering and completion state. The prose in this
@@ -258,6 +264,7 @@ agent vendor. They are repository workflow safeguards, not scientific proof.
 . .autotqft/env.local
 "$AUTOTQFT_PYTHON" scripts/check_environment.py core
 "$AUTOTQFT_PYTHON" scripts/check_environment.py theory
+"$AUTOTQFT_PYTHON" scripts/validation_gate_policy.py --check
 ./scripts/prepush_suites.sh
 ```
 
@@ -270,16 +277,33 @@ The development-push suite is hermetic with respect to all three external
 databases. It checks the committed repository contracts and conservative
 current scientific kernel but does not claim the open classification window,
 a scientific milestone, or a release is complete.
+Its first check validates the G0--G6 applicability matrix. That check is
+deliberately cheap and executes no stronger gate: only G0/G1 is automatic,
+while G2--G6 require an explicit semantic scope. It cannot infer whether the
+declared changed proposition is scientifically complete.
 
-Before declaring the current scalar/A1 scientific milestone complete, run its
-explicitly selected provenance and independent-replay verticals:
+Before declaring the current scalar/A1 scientific milestone complete, its
+separate gate must consume one explicit published package and write one
+previously absent receipt:
 
 ```bash
-./scripts/scientific_milestone_suites.sh
+./scripts/scientific_milestone_suites.sh \
+  --archive-directory ARCHIVE_DIRECTORY \
+  --package-id MILESTONE_PACKAGE_ID \
+  --output ABSENT_RECEIPT_PATH
 ```
 
-This command has no elapsed-time cutoff. It is still not the source-blind
-empty-state and complete three-database production-activation gate.
+The entrypoint is active and intentionally has no implicit archive, package,
+or output default. The 2026-08-15 finite scalar/A1 returned-batch instance
+passed against its fresh self-contained package; its exact package and receipt
+are recorded in the
+[milestone report](reports/fresh-scalar-a1-resumable-milestone-package-design-2026-08-15.md).
+That pass independently verifies the declared finite returned batch, exact
+rank-two equivalence partition, unique A1 intersection, and complete current
+85-profile terminal. It keeps broader fresh-end-to-end, external-union,
+empty-state genesis, release, writer, and product claims false. A later named
+milestone needs its own published package and absent receipt target; an old
+receipt is not a substitute. The exact suite has no elapsed-time cutoff.
 Unreleased candidate versions have no default compatibility promise, so their
 tests are run when their owning implementation or claim changes rather than by
 every installation or push.
@@ -412,9 +436,12 @@ For repository changes, run:
 ./scripts/prepush_suites.sh
 ```
 
-For a scientific milestone, additionally run
-`./scripts/scientific_milestone_suites.sh`. A normal push pass does not satisfy
-that stronger proposition or any production-activation gate.
+For a newly claimed scientific milestone,
+`./scripts/scientific_milestone_suites.sh` must also pass against that
+milestone's explicit package and a previously absent receipt path. The finite
+2026-08-15 scalar/A1 returned-batch instance has passed; a normal push pass
+does not reproduce that evidence and neither pass satisfies the G6
+production-activation proposition.
 
 `"$AUTOTQFT_PYTHON" prototype/ops.py conformance` is a broader repository
 conformance audit:
@@ -424,8 +451,22 @@ be red by design. A red coverage audit is not an installation failure, and it
 must not be hidden or weakened to manufacture a green result. Consult the
 roadmap for the current named gaps.
 Conversely, accounting green only proves that every item is either definitive
-or named-deferred. It is necessary for closure, but scientific completion also
-requires the deferred count for the quantified claim to be zero.
+or named-deferred. Red blocks a closure claim only when its declared complete
+denominator contains those records; it does not globally block a disjoint
+candidate or family. Accounting is necessary for closure, but scientific
+completion also requires the deferred count for the quantified claim to be
+zero.
+
+The current 88-profile scalar/A1 observation has a known exact independent-
+reader failure at the release-route source-inventory projection. One real
+relation, all four retained admission receipts, and all four real admission
+manifests already pass the additive current reader; the manifests contribute
+six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
+flat-current provenance profiles in the route inventory. An environment check
+cannot repair or waive the remaining scientific replay defect. The frozen 85-
+profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+before selecting a milestone package.
 
 ## Scientific run modes
 
@@ -834,10 +875,17 @@ replayed before its portable tree pin is accepted. This proves the frozen GHY
 observation, not equality with the mutable live site at a later time. The
 current repository also binds a recorded-time AnyonWiki online authentication
 and independently replayed source-local universes for AnyonWiki, GHY, and
-finite Kac v2. Those replayers leave 22 GHY mapping/adjudication records
-explicitly nonterminal and grant no source-correctness, equivalence, or
-cross-source entity-resolution claim. The portable capture and migration
-procedure and exact current counts are specified in `sources/README.md`.
+finite Kac v2. Those source-universe replayers grant no source-correctness,
+equivalence, or cross-source entity-resolution claim. The GHY native-profile
+candidate has additionally completed a streamed primary/independent replay of
+all 677 legacy records and 657 separately pinned current-support profiles. The
+current-support profiles are a validation annex, not external-union
+membership; its 7,940 HTML sections remain evidence-only. AnyonWiki has only a
+focused-tested 1,752/2,745 partial native adapter and no real full-slice
+integration, Kac has no native-profile adapter, and the real 3,848-record
+three-source selector/replay remains pending. The portable capture and
+migration procedure and exact current boundaries are specified in
+`sources/README.md`.
 
 Kac source capture is protocol-framed: the driver waits for Kac's actual
 interactive response boundary rather than treating a quiet interval as
@@ -852,6 +900,11 @@ verify and generate its own database; it does not silently rewrite or
 "complete" an external database. An apparent external inconsistency remains a
 finding until exact theorem-level checks, independent replay, provenance
 review, and the external-error dossier procedure all pass.
+
+Likewise, a source-declared `false` is preserved as source semantics and is not
+a mathematical nonexistence certificate. Only the exact-negative routes in
+ADR 0045 may establish such a terminal conclusion; blank, unavailable,
+timeout, and bounded-miss states remain nonterminal.
 
 To return to production mode:
 
@@ -907,9 +960,10 @@ Treat outcomes according to their layer:
   operational outcomes, never refutations;
 - a failed exact checker is meaningful only within that checker's declared
   input and proposition contract;
-- a red coverage audit records incomplete accounting and blocks closure. It
-  does not imply that an already replayed positive or negative theorem is
-  false; and
+- a red coverage audit records incomplete accounting and blocks a closure
+  whose declared complete denominator contains the leaked records. It does
+  not globally block a disjoint claim or imply that an already replayed
+  positive or negative theorem is false; and
 - a green coverage audit records complete accounting, not scientific
   completion, while any named-deferred item remains.
 

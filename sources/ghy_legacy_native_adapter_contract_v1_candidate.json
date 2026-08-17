@@ -1,0 +1,21 @@
+{
+  "authority": "candidate_declarative_legacy_ghy_adapter_contract_no_current_support_no_scientific_verdict",
+  "claim_boundaries": {
+    "current_support_dependency": false,
+    "external_error_authority": false,
+    "product_authority": false,
+    "source_correctness_authority": false,
+    "writer_authority": false
+  },
+  "field_inventory_policy": "unique_terminal_leaf_partition_with_representation_graph_evidence",
+  "legacy_source_definition_id": "gannon-hoehn-online-listing-universe-v1",
+  "numeric_policy": "integer_and_rational_literals_exact_other_tokens_semantics_unresolved",
+  "representation_policy": {
+    "html": "unauthenticated_rendering_closure_and_span_evidence_no_translation_no_correlation_no_completeness_no_external_reproduction_comparison",
+    "mathematica": "closure_and_span_evidence_exact_decoded_discriminant_qdims_correlation_only_other_leaves_explicit_residual",
+    "std": "legacy_glossary_authenticated_native_semantic_leaf_inventory"
+  },
+  "schema": "ghy-legacy-native-adapter-contract@v1-candidate",
+  "source_id": "gannon_hoehn",
+  "temporal_scope": "legacy_capture_only"
+}

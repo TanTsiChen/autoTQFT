@@ -38,9 +38,9 @@ CURRENT_ADAPTER_ROOTS = (
     "solver_verifier_category_v2_release_origin_support_profile_registry",
 )
 PROFILE_COMPILER_SEED = (
-    "scalar_a1_release_direct_profile_registry")
+    "scalar_a1_release_current_direct_profile_registry")
 PROFILE_COMPILER_CALLABLE = (
-    "compile_scalar_a1_release_profile_registry_direct_candidate")
+    "compile_scalar_a1_release_current_profile_registry_direct_candidate")
 
 FORBIDDEN_BROAD_BOOTSTRAP_MODULES = frozenset({
     "atlas_runtime_contract_v10",

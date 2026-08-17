@@ -28,6 +28,7 @@ git -C "$repo" config user.email 'automation@example.invalid' || exit 2
 {
   printf 'API_%s=%s\n' 'KEY' '${API_KEY}'
   printf 'OPENAI_API_%s=%s\n' 'BASE' 'https://example.invalid/v1'
+  printf 'PUBLIC_SOURCE_ROOT_%s=%s\n' 'URL' 'https://www.math.ksu.edu/~gerald/voas/'
   printf 'PUBLIC_SOURCE_BASE_%s=%s\n' 'URL' 'https://www.math.ksu.edu/~gerald/voas/mtc/'
   printf 'derived_base_%s=%s\n' 'url' 'query["base_url"]'
   printf '"base_%s": {\n' 'url'

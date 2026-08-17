@@ -47,18 +47,34 @@ def _same_identity(left, right, label):
             label + " identities differ") from exc
 
 
-def _require_registry(resolved):
+def _require_registry(
+        resolved, *,
+        expected_registry_id=INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID):
+    """Require one explicit historical or current independent-C7 root.
+
+    The default preserves the historical category-v2 lane.  Current callers
+    must name the current registry explicitly; accepting either identity
+    implicitly would permit mixed-provenance adapter chains.
+    """
+    counts = {
+        INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID: 70,
+        INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID: 73,
+    }
+    if expected_registry_id not in counts:
+        raise ScalarA1CategoryV2AdapterRejected(
+            "scalar/A1 category-v2 adapter received an unsupported profile "
+            "registry mode")
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         raise ScalarA1CategoryV2AdapterRejected(
             "scalar/A1 category-v2 adapter requires a resolved closure")
     reference = resolved.manifest["body"]["profile_registry"]
     if (
             reference["artifact_schema"] != CLOSURE.PROFILE_REGISTRY_SCHEMA or
-            reference["artifact_id"] !=
-                INDEPENDENT_C7.COMBINED_PROFILE_REGISTRY_ID or
+            reference["artifact_id"] != expected_registry_id or
             resolved.artifact_reference(reference["artifact_id"]) != reference):
         raise ScalarA1CategoryV2AdapterRejected(
-            "scalar/A1 category-v2 adapter requires the fixed 70-profile "
+            "scalar/A1 category-v2 adapter requires the fixed %d-profile " %
+            counts[expected_registry_id] +
             "independent-C7 registry")
 
 

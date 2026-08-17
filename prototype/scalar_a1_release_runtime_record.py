@@ -27,7 +27,7 @@ RUNTIME_VERSION = "autotqft-scalar-a1-release-runtime@candidate-1"
 RUNTIME_PREFIX = "scalar-a1-release-runtime-sha256-"
 SELECTED_RUNTIME_ID = (
     "scalar-a1-release-runtime-sha256-"
-    "e162cf24e352974c9b6885280206990d67bdc3a1990ee81855e6cb69f15c56b8")
+    "1d5e0b9b4011b1c120b6643075584f403519bff98701106927aed3cbc8cb755f")
 SELECTED_SEMANTIC_SEED_ID = (
     "scalar-a1-release-semantic-seed-sha256-"
     "781c6482279072b745f20248da19bf0c85a7321a17fb68c9b531f92741e14a25")
@@ -72,7 +72,7 @@ _ROOT_SCHEMAS = {
         "scalar-a1-release-semantic-seed-manifest@v1-candidate"),
     "profile_registry_root": "closed-artifact-profile-registry@v1-candidate",
     "callback_binding_root": (
-        "scalar-a1-release-profile-callback-binding@v1-candidate"),
+        "scalar-a1-release-current-profile-callback-binding@v1-candidate"),
     "repository_byte_envelope_root": (
         "scalar-a1-release-repository-byte-envelope@v1-candidate"),
     "component_root": (
@@ -127,10 +127,10 @@ _ACTIVATION_BLOCKERS = [
 ]
 
 _KNOWN_REPOSITORY_SURFACE = {
-    "static_module_count": 126,
-    "static_import_edge_count": 535,
-    "data_driven_dynamic_import_site_count": 16,
-    "mechanical_existing_path_count": 298,
+    "static_module_count": 85,
+    "static_import_edge_count": 430,
+    "data_driven_dynamic_import_site_count": 1,
+    "mechanical_existing_path_count": 187,
     "all_static_module_sources_bound": True,
     "all_mechanical_existing_paths_bound": True,
     "dynamic_execution_influence_closure_complete": False,
@@ -141,8 +141,8 @@ _SELECTED_PROFILE_GRAPH = {
         "scientific-category-release-partition-origin-support-"
         "qualification@v1-candidate",
     ],
-    "reachable_profile_count": 85,
-    "typed_dependency_edge_count": 677,
+    "reachable_profile_count": 88,
+    "typed_dependency_edge_count": 693,
     "all_registered_profiles_reachable": True,
     "selected_component_role": "atlas_profile_registry_validator",
     "selected_component_scope": (
@@ -174,8 +174,8 @@ _QUALIFICATION_RUNTIME_BRIDGE = {
 }
 
 _REPOSITORY_ENVELOPE = {
-    "file_count": 352,
-    "total_byte_count": 6000925,
+    "file_count": 222,
+    "total_byte_count": 5111919,
     "independent_inventory_reconstruction_scope": (
         "fixed_registered_dependency_plus_mechanical_existing_path_"
         "repository_universe_only"),
@@ -388,7 +388,7 @@ def _validate_body(body):
             "Runtime route root differs from its effective-component bytes")
 
     bootstrap = body["bootstrap_sources"]
-    if not isinstance(bootstrap, list) or len(bootstrap) != 29:
+    if not isinstance(bootstrap, list) or len(bootstrap) != 28:
         raise ScalarA1ReleaseRuntimeRecordRejected(
             "Runtime record has the wrong bootstrap-source count")
     paths = []

@@ -1,0 +1,41 @@
+{
+ "authority": "versioned_current_semantic_support_query_no_historical_enrichment_no_source_correctness_no_product_or_verdict_authority",
+ "base_url": "https://www.math.ksu.edu/~gerald/voas/",
+ "id": "gannon-hoehn-current-semantic-support-query-v1",
+ "resources": [
+  {
+   "relative_path": "bugs.txt",
+   "role": "known_bugs"
+  },
+  {
+   "relative_path": "correct.txt",
+   "role": "correctness_notice"
+  },
+  {
+   "relative_path": "index.html",
+   "role": "database_homepage"
+  },
+  {
+   "relative_path": "mtc/glossary.txt",
+   "role": "mtc_glossary"
+  },
+  {
+   "relative_path": "mtc/isomorphisms.txt",
+   "role": "known_mtc_isomorphisms"
+  },
+  {
+   "relative_path": "mtc/total-mtc.html",
+   "role": "complete_mtc_list"
+  },
+  {
+   "relative_path": "status.txt",
+   "role": "database_status"
+  }
+ ],
+ "schema": "ghy-current-semantic-support-query@v1",
+ "source_id": "gannon_hoehn",
+ "support_semantics": "This finite query captures the current official pages that describe database roles, the complete MTC list, known source-reported isomorphisms, the MTC field glossary, database status, correctness qualifications, and known bugs. It is a new observation only. It does not add bytes or semantics to an earlier capture, change earlier membership, authenticate source correctness, or identify a category.",
+ "terminal_http_statuses": [
+  200
+ ]
+}

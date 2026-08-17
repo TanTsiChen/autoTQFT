@@ -15,9 +15,9 @@ current-view, writer, product, census, novelty, or genesis authority.
 
 import copy
 import hashlib
+from functools import lru_cache
 import json
 import os
-from functools import lru_cache
 
 import jsonschema
 
@@ -25,7 +25,7 @@ import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import identity_domain_registry as IDR
-import identity_domain_registry_artifact_v19 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import solver_verifier_category_v2_release_candidate as RELEASE
 import solver_verifier_category_v2_release_qualification_candidate as QUAL
 import solver_verifier_contract as CONTRACT
@@ -81,6 +81,8 @@ _PROFILE_DESCRIPTORS = {
         "body_schema": PARTITION_ORIGIN_SUPPORT_BODY_SCHEMA,
     },
 }
+_IDENTITY_SELECTOR_FIELDS = (
+    "object_kind", "identity_profile", "equivalence_ruleset")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(
@@ -125,16 +127,19 @@ def _profile_key(descriptor):
         descriptor["equivalence_ruleset"], CI.CANONICALIZER)
 
 
+def _identity_selector(descriptor):
+    """Project local record metadata onto the exact registry key contract."""
+    return {
+        field: descriptor[field] for field in _IDENTITY_SELECTOR_FIELDS}
+
+
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    descriptors = tuple(_PROFILE_DESCRIPTORS.values())
-    return IDENTITIES.resolve_profiles(
-        registry, descriptors,
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    selectors = tuple(
+        _identity_selector(descriptor)
+        for descriptor in _PROFILE_DESCRIPTORS.values())
+    return registry.resolve_profile_map(selectors)
 
 
 def _profile(schema):
@@ -401,6 +406,33 @@ def loads_membership_origin_support(raw):
     return _loads(raw, validate_membership_origin_support)
 
 
+@lru_cache(maxsize=2)
+def _compile_independent_c7_source_registry(registry_id):
+    """Reconstruct exactly the historical-70 or current-73 source mode."""
+    import solver_verifier_cr1_independent_c7 as independent_c7
+
+    if registry_id == independent_c7.COMBINED_PROFILE_REGISTRY_ID:
+        registry = (
+            independent_c7.
+            compile_independent_c7_profile_registry_candidate())
+    elif registry_id == independent_c7.CURRENT_COMBINED_PROFILE_REGISTRY_ID:
+        # Lazy import avoids a module-initialization cycle: the current direct
+        # compiler binds callbacks from this module, while this path is needed
+        # only later when an origin-support replay opens an embedded C7 source
+        # closure.
+        import scalar_a1_release_current_direct_profile_registry as current
+        registry = current.compile_current_independent_c7_profile_registry_candidate()
+    else:
+        raise CategoryV2ReleaseOriginSupportRejected(
+            "origin support received an unsupported independent-C7 source "
+            "registry")
+    if registry.reference["artifact_id"] != registry_id:
+        raise CategoryV2ReleaseOriginSupportRejected(
+            "origin support reconstructed another independent-C7 source "
+            "registry")
+    return registry
+
+
 def _source_route_projection(route_manifest, resolved, cache):
     # The deep predecessor stack is loaded only when this scientific replay is
     # actually requested.  Profile-registry compilation needs only the fixed
@@ -445,8 +477,8 @@ def _source_route_projection(route_manifest, resolved, cache):
     source_key = ("source-resolved", manifest_reference["artifact_id"])
     source_resolved = cache.get(source_key)
     if source_resolved is None:
-        source_registry = (
-            INDEPENDENT_C7.compile_independent_c7_profile_registry_candidate())
+        source_registry = _compile_independent_c7_source_registry(
+            source_body["profile_registry"]["artifact_id"])
         if source_body["profile_registry"] != source_registry.reference:
             raise CategoryV2ReleaseOriginSupportRejected(
                 "origin support requires the fixed independent-C7 source "
@@ -1149,7 +1181,7 @@ def validate_origin_support_closure(
 
 
 def artifact_occurrences(document):
-    """Return every exact dependency occurrence for the 85-profile closure."""
+    """Return exact occurrences for the selected origin-support closure."""
     schema = document.get("schema") if isinstance(document, dict) else None
     if schema == ORIGIN_SUPPORT_SCHEMA:
         validate_membership_origin_support(document)

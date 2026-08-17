@@ -18,13 +18,12 @@ from functools import lru_cache
 import jsonschema
 
 import atlas_record_engine as RECORD_ENGINE
-import atlas_runtime_contract_v1 as RUNTIME
+import atlas_runtime_contract_current_candidate as RUNTIME
 import atlas_support_record_v1 as SUPPORT
-import atlas_validator_component_registry_v12 as COMPONENTS
 import based_ring_canonical_evidence_package as PACKAGE
 import based_ring_canonical_release_candidate as BASED_RING
 import canonical_identity as CI
-import identity_domain_registry_artifact_v10 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -131,14 +130,13 @@ def _load_schema():
 
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry,
-        (_ASSURANCE_PROFILE, _RECEIPT_PROFILE, _MANIFEST_PROFILE),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    profiles = (_ASSURANCE_PROFILE, _RECEIPT_PROFILE, _MANIFEST_PROFILE)
+    return {
+        profile["identity_profile"]: entry
+        for profile, entry in zip(
+            profiles, registry.resolve_profiles(profiles))
+    }
 
 
 def _profile(profile):
@@ -365,17 +363,18 @@ def _fresh_e3(record_identity, execution, transaction):
         _validate_e3_artifact_stability(cached, execution)
         return cached
 
-    registry, _raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    locator = COMPONENTS.resolve_component(
-        "artifact_locator", scope="based_ring_canonical_evidence_package",
-        registry=registry)
-    parser = COMPONENTS.resolve_component(
-        "artifact_parser", scope="based_ring_canonical_evidence_package",
-        registry=registry)
-    replayer = COMPONENTS.resolve_component(
-        "evidence_replayer", scope="based_ring_canonicalization_e3",
-        registry=registry)
+    runtime = RUNTIME.open_default_current_runtime_contract()
+    if runtime.component_binding(
+            "evidence_replayer",
+            scope="based_ring_canonicalization_e3") != evidence_component:
+        raise ValueError(
+            "admission Runtime component differs from the record binding")
+    locator = runtime.resolve_component(
+        "artifact_locator", scope="based_ring_canonical_evidence_package")
+    parser = runtime.resolve_component(
+        "artifact_parser", scope="based_ring_canonical_evidence_package")
+    replayer = runtime.resolve_component(
+        "evidence_replayer", scope="based_ring_canonicalization_e3")
     location = locator(manifest, package_root)
     parsed = parser(location, manifest, package_root)
     fresh_e3 = replayer(

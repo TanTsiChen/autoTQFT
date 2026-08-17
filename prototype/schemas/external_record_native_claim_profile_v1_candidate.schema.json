@@ -272,9 +272,10 @@
       "properties": {
         "state": {
           "enum": [
-            "SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED",
+            "SOURCE_FIELD_ABSENT", "SOURCE_NOT_REQUESTED",
+            "SOURCE_PARSE_UNRESOLVED",
             "SOURCE_LOCATOR_UNAVAILABLE", "SOURCE_INTEGRITY_RESIDUAL",
-            "SOURCE_METADATA_NONASSERTION"
+            "SOURCE_SEMANTICS_UNRESOLVED", "SOURCE_METADATA_NONASSERTION"
           ]
         },
         "detail_profile": {"$ref": "#/$defs/profileTerm"},
@@ -317,8 +318,10 @@
             "native_item_key": true,
             "item_kind": {
               "enum": [
-                "SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED",
+                "SOURCE_FIELD_ABSENT", "SOURCE_NOT_REQUESTED",
+                "SOURCE_PARSE_UNRESOLVED",
                 "SOURCE_LOCATOR_UNAVAILABLE", "SOURCE_INTEGRITY_RESIDUAL",
+                "SOURCE_SEMANTICS_UNRESOLVED",
                 "SOURCE_METADATA_NONASSERTION"
               ]
             },
@@ -334,7 +337,8 @@
               "properties": {
                 "item_kind": {
                   "enum": [
-                    "SOURCE_FIELD_ABSENT", "SOURCE_LOCATOR_UNAVAILABLE"
+                    "SOURCE_FIELD_ABSENT", "SOURCE_NOT_REQUESTED",
+                    "SOURCE_LOCATOR_UNAVAILABLE"
                   ]
                 },
                 "raw_field_ids": {"const": []}
@@ -343,7 +347,12 @@
             {
               "type": "object",
               "properties": {
-                "item_kind": {"const": "SOURCE_METADATA_NONASSERTION"},
+                "item_kind": {
+                  "enum": [
+                    "SOURCE_SEMANTICS_UNRESOLVED",
+                    "SOURCE_METADATA_NONASSERTION"
+                  ]
+                },
                 "raw_field_ids": {"minItems": 1}
               }
             },

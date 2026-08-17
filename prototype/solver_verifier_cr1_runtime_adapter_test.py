@@ -2,11 +2,12 @@
 
 import copy
 import os
+import subprocess
 import tempfile
 
 import jsonschema
 
-import atlas_runtime_contract_v2 as RUNTIME
+import atlas_cr1_runtime_contract_current_candidate as RUNTIME
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_cr1_adapter as CR1
@@ -76,7 +77,7 @@ def main():
     assert closed.manifest["body"]["roots"] == [
         closed.assembly["assembly_id"]]
     assert closed.manifest["body"]["profile_registry"]["artifact_id"] == (
-        CR1.FIXED_SCALAR_A1_PROFILE_REGISTRY_ID)
+        CR1.CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID)
     assert closed.category_algebra_evaluations_during_closure == 0
     assert closed.scientific_authority is False
     assert closed.state["body"]["category_algebra_recomputed"] is False
@@ -197,12 +198,55 @@ def main():
             symmetry_execution.receipt["receipt_id"]) == (
                 closed_symmetry.receipt_raw)
 
+        julia = os.environ.get("JULIA_BIN", "").strip()
+        julia_project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
+        if not julia or not julia_project:
+            raise AssertionError(
+                "current CR-1 independent replay requires JULIA_BIN and "
+                "JULIA_VERIFY_PROJECT")
+        driver = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "jl",
+            "current_cr1_archive_independent_replay.jl")
+        completed = subprocess.run([
+            julia, "--project=" + julia_project,
+            "--startup-file=no", "--history-file=no",
+            "--compiled-modules=no", "--pkgimages=no", driver,
+            archive_directory, closed.manifest["manifest_id"],
+            closed_symmetry.manifest["manifest_id"],
+        ], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True)
+        if completed.returncode != 0:
+            raise AssertionError(
+                "independent Julia current CR-1 archive replay failed: " +
+                completed.stderr)
+        independent = CI.loads_exact_json(completed.stdout.strip())
+        assert independent["archive_count"] == 2
+        assert {
+            row["manifest_id"] for row in independent["archives"]
+        } == {
+            closed.manifest["manifest_id"],
+            closed_symmetry.manifest["manifest_id"],
+        }
+        assert all(
+            row["profile_registry_id"] ==
+            CR1.CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID
+            for row in independent["archives"])
+        assert all(row["artifact_count"] > 0
+                   for row in independent["archives"])
+        assert all(row["root_count"] == 1
+                   for row in independent["archives"])
+        assert all(independent[field] is False for field in (
+            "category_algebra_recomputed", "scientific_authority",
+            "release_authority", "admission_authority", "writer_authority",
+            "product_authority"))
+
     print(
-        "solver_verifier_cr1_runtime_adapter_test: one effective-v14 "
+        "solver_verifier_cr1_runtime_adapter_test: one flat-current "
         "profile component, exact RuntimeContract/source closure, unchanged "
         "scalar and A1 receipts, receipt-only state/assembly, same-process "
         "resolution plus fresh-process no-cache replay, root-last durable "
         "archive/idempotent reload, zero category algebra, explicit "
+        "independent Julia replay of both physical current archives, "
         "no-independent-evidence semantics, and no-scientific/product-writer "
         "authority passed")
 

@@ -26,6 +26,24 @@ accounting. An action named “admission” runs only the registered exact
 validator/replayer; neither the main agent nor the action label issues a
 scientific admission verdict.
 
+**Current product correction (2026-08-17):** the controller and these local
+discovery actions are not the autonomous theory database. The admission action
+proves only the selected object-existence proposition; it cannot write
+canonical product state and has no equivalence, novelty, coverage, or external
+reference authority. The category lane now has a causal finite-family
+qualification package and an authority-free current-view/writer candidate. A
+real two-package rank-one existing-identity extension now passes; release/
+bootstrap, unsupported-profile no-write behavior, canonical scientific-root
+comparison, and activation remain open.
+The symmetry lane has raw causal attempt/package archival, typed memberships,
+primary N/F/R transport/local validity/SP2, and separately implemented per-
+member local-validity replay for all four A1 members. Its C6 assurance join,
+independent C7, category identity/admission, release qualification, and writer
+traversal are the next deterministic Stage-I
+integration steps; optional agent-proposal
+experiments must not displace them. See the current
+[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+
 ## The loop
 
 ```
@@ -193,13 +211,6 @@ must content-bind them first.
 | algorithm-proposal | algorithm-proposer | session (Read/Glob/Grep/Bash) | `algorithm_contracts.validate_algorithm_proposal`; advisory only, bound to its wall digest | `proposals/algorithms/` | 2 |
 | theory-reproduction-trial | proposer | session (sandboxed, no tools) | committed based-ring→fusion→braided checker ladder; `PROVED` only, advisory | `test_trials/` (gitignored test artifacts) | 3 |
 | theory-reproduction-trial-assisted | proposer | session (sandboxed, Bash/Read + persistent workspace) | same checker ladder; may self-check in-sandbox first; advisory | `test_trials/` (gitignored test artifacts) | 3 |
-
-The two trial kinds are TEST machinery end to end: their driver
-(`harness/sandbox/trial_breakpoint.py`) also routes every ledger read/write to
-the gitignored `test_trials/ledger.jsonl` via the test-only
-`AUTOTQFT_LEDGER_DIR` override in the committed ledger CLI, so trial tasks,
-verdicts, and manifests (which record endpoint hostnames as evidence) never
-enter the canonical ledger or any committed tree.
 | campaign-retry-wave | orchestrator | verb (zero LLM) | `ops.py campaign resume` + registry pid-live postcondition | `proposals/ops/` | 2 |
 | campaign-next-wave | orchestrator | verb (zero LLM) | current run-summary state + wall digest + bounded diagnostic-escalation policy; enqueues the next typed task through the ledger writer | `proposals/ops/` | 2 |
 | harvest-validate | orchestrator | verb (zero LLM) | default whole-set mode: frozen snapshot + accounting green + zero current residual/deferred obligations + events.jsonl contiguity; optional writer-file hashes bind a later commit | `proposals/ops/` | 2 |
@@ -209,6 +220,13 @@ enter the canonical ledger or any committed tree.
 | discovery-theory-proposal | orchestrator | verb (zero LLM) | frozen first-positive adapter; only exact positives escape, every miss remains unresolved | `proposals/ops/` | 2 |
 | discovery-candidate-replay | orchestrator | verb (zero LLM) | independent fresh-process replay of the bound positive presentation | `proposals/ops/` | 2 |
 | discovery-candidate-admission | orchestrator | verb (zero LLM) | object-existence-only local verifier/replay check; no novelty, ingest, writer, or verdict authority | `proposals/ops/` | 2 |
+
+The two trial kinds are TEST machinery end to end: their driver
+(`harness/sandbox/trial_breakpoint.py`) also routes every ledger read/write to
+the gitignored `test_trials/ledger.jsonl` via the test-only
+`AUTOTQFT_LEDGER_DIR` override in the committed ledger CLI, so trial tasks,
+verdicts, and manifests (which record endpoint hostnames as evidence) never
+enter the canonical ledger or any committed tree.
 
 Registering a kind = (profile, prompt template, adjudicator, destination, tool set,
 budget, attempt budget).  The registry is code (`harness/system/agent_system.py`); a
@@ -326,8 +344,14 @@ untrusted theory-proposal session kinds.
   expiries, zero adjudication rejections, zero gate escalations, and a green
   accounting-green audit after each cycle, all ledger-auditable — make the case
   MECHANICAL; the graduation act itself is a rule-evolution-gate event (the lead
-  flips the flag). The machine builds the dossier; the flip stays human.  Local commits observe the
-  governance unpushed-commit ceiling; reaching it parks the loop at the gate.
+  flips the flag). The machine builds the dossier; the flip stays human. Local
+  commits are cut at coherent semantic checkpoints and before risky or long
+  transitions; there is no arbitrary unpushed-commit count ceiling and no
+  count-triggered publication.
+  A local harvest commit runs the strict whole-set and exact staged-set
+  pre-commit predicates only.  It does not run the development-push suite on a
+  mutable pre-commit worktree.  The later explicit push runs that suite through
+  the native Git hook on the exact commit being published.
 
 A full theory-side cycle is now an ordinary ledger chain (depends-on ordering):
 retry-wave -> campaign-next-wave -> harvest-validate -> audit-claims ->

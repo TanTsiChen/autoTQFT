@@ -1,8 +1,10 @@
 #!/bin/sh
-# prepush_suites: the development-push gate -- one push entry, all entrances.
-# The native git pre-push hook (scripts/githooks/), the Bash-tool hook
-# (scripts/hooks/prepush_gate.py), and the ops layer's ship verb (prototype/ops.py)
-# all run THIS script.  It proves repository hygiene plus a fixed set of
+# prepush_suites: one development proposition for every supported local push path.
+# The native git pre-push hook (scripts/githooks/) and the ops layer's ship verb
+# (prototype/ops.py) run THIS script.  The Bash-tool hook
+# (scripts/hooks/prepush_gate.py) only verifies and delegates to the native
+# hook; it never hosts this potentially long calculation.  This script proves
+# repository hygiene plus a fixed set of
 # cross-cutting scientific-kernel invariants.  It does not re-mint a current
 # provenance closure, replay experimental candidate versions, or claim a
 # scientific milestone, immutable release, or production activation.  A
@@ -20,6 +22,8 @@
 # release verticals do not run here.  Tests outside this fixed kernel remain callable at
 # the claim or implementation boundary they actually validate; no scientific proposition
 # is weakened by a development-push pass.
+# `validation_gate_policy.py` runs first and mechanically prevents a stronger
+# claim-scoped gate from being wired into this ordinary-push entry.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -34,6 +38,10 @@ done
 
 [ -f .autotqft/env.local ] && . .autotqft/env.local
 PY="${AUTOTQFT_PYTHON:-python3}"
+echo "suite: validation_gate_policy.py"
+"$PY" scripts/validation_gate_policy.py --check
+echo "suite: validation_gate_policy_test.py"
+"$PY" scripts/validation_gate_policy_test.py
 echo "suite: privacy self-test"
 ./scripts/test_privacy_scan.sh
 echo "suite: privacy scan (incremental, verified frontier)"
@@ -42,6 +50,8 @@ echo "suite: check_environment_test.py"
 "$PY" scripts/check_environment_test.py
 echo "suite: scripts/hooks/prepush_gate_test.py"
 "$PY" scripts/hooks/prepush_gate_test.py
+echo "suite: scientific_milestone_suites_test.py"
+"$PY" scripts/scientific_milestone_suites_test.py
 echo "suite: scientific_reference_check_test.py"
 "$PY" scripts/scientific_reference_check_test.py
 echo "suite: scientific_reference_check.py"

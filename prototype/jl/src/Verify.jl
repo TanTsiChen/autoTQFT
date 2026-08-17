@@ -689,13 +689,58 @@ function _scalar_metadata_gate(envelope)
     nothing
 end
 
-function _verify_fusion_category_v2_loaded(loaded)
+"""Process-local proof state for one exact, basis-labelled N domain.
+
+The key contains the label order, unit, and complete parsed fusion-coefficient
+dictionary.  It deliberately omits F/R coordinates and presentation metadata.
+Only ``_certify_based_ring_domain_loaded`` can construct a positive state, and
+the fusion verifiers below recompare the complete key before consuming it.
+This permits one C1 evaluation for several closed presentations over exactly
+the same N domain without caching any C3/C4/C5 conclusion.
+"""
+struct _VerifiedBasedRingDomain
+    key::Tuple
+end
+
+function _based_ring_domain_key(loaded)
+    labels, unit, Nd, _, _ = loaded.data
+    # Canonicalise the *complete* coefficient function, rather than the
+    # storage convention used by one presentation.  An omitted coefficient
+    # and an explicitly supplied zero are the same exact N datum throughout
+    # the verifier, so they must name the same reusable C1 domain.
+    rows = [
+        (a, b, c, BigInt(get(Nd, (a, b, c), 0)))
+        for a in labels for b in labels for c in labels]
+    (Tuple(labels), unit, Tuple(rows))
+end
+
+function _certify_based_ring_domain_loaded(loaded)
+    labels, unit, Nd, _, _ = loaded.data
+    verdict = verify_based_ring(labels, unit, Nd)
+    domain = verdict[1] == :PROVED ?
+        _VerifiedBasedRingDomain(_based_ring_domain_key(loaded)) : nothing
+    (verdict = verdict, domain = domain)
+end
+
+function _consume_based_ring_domain(loaded, domain::_VerifiedBasedRingDomain)
+    domain.key == _based_ring_domain_key(loaded) ||
+        error("based-ring proof state belongs to another exact N domain")
+    nothing
+end
+
+function _verify_fusion_category_v2_loaded(
+        loaded,
+        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
     labels, unit, Nd, FM, _ = loaded.data
-    br = verify_based_ring(labels, unit, Nd)           # rung 0 handles N>1 natively
-    br[1] == :PROVED || return br
+    if based_ring === nothing
+        br = verify_based_ring(labels, unit, Nd)       # rung 0 handles N>1 natively
+        br[1] == :PROVED || return br
+    else
+        _consume_based_ring_domain(loaded, based_ring)
+    end
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Nc(a, b, c) = Nv(a, b, c) > 0
     Z = QQb(0); O = QQb(1)
@@ -827,18 +872,22 @@ end
 
 function _verify_fusion_category_loaded(
         loaded,
-        based_ring::Union{Nothing,_VerifiedScalarBasedRingEnvelope} = nothing)
+        based_ring::Union{
+            Nothing,_VerifiedScalarBasedRingEnvelope,
+            _VerifiedBasedRingDomain} = nothing)
     metadata_error = _scalar_metadata_gate(loaded)
     metadata_error === nothing || return metadata_error
     labels, unit, Nd, Ftab, _ = loaded.data
     if based_ring === nothing
         certified = _certify_scalar_based_ring_loaded(loaded)
         certified.object === nothing && return certified.verdict
-    else
+    elseif based_ring isa _VerifiedScalarBasedRingEnvelope
         based_ring.loaded === loaded ||
             error(
                 "based-ring proof state belongs to another loaded " *
                 "scalar presentation")
+    else
+        _consume_based_ring_domain(loaded, based_ring)
     end
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")

@@ -43,7 +43,7 @@ REGISTRY_ID = SNAPSHOT.REGISTRY_ID
 AUTHORITY = "direct_exact_profile_compiler_no_scientific_or_release_authority"
 
 _CR1_FACTORY_MODULE = "solver_verifier_cr1_adapter"
-_CR1_FACTORY_QUALNAME = "compile_scalar_a1_profile_registry_candidate"
+_CR1_FACTORY_QUALNAME = "_compile_scalar_a1_profile_registry_candidate"
 _OVERLAY_FACTORY_MODULE = (
     "solver_verifier_category_v2_release_profile_registry")
 _OVERLAY_FACTORY_QUALNAME = "_overlay_artifact_profiles"
@@ -222,4 +222,3 @@ def compile_scalar_a1_release_profile_registry_direct_candidate():
         raise ScalarA1ReleaseDirectProfileRegistryRejected(
             "direct compiler output differs from the exact snapshot")
     return compiled
-

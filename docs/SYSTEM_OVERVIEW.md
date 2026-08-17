@@ -20,6 +20,9 @@ candidate and witness artifacts
 exact verification authority ----> exact claims / refutations / data
         |                                      |
         |                                      v
+        |                     authenticated current view / writer
+        |                                      |
+        |                                      v
         |                              scientific knowledge base
         |                                      ^
         v                                      |
@@ -36,7 +39,8 @@ experimental method choice
 (`docs/design/agentic-theory-control-and-proposal-experiments.md`). Track T has
 two mandatory production coordinates whose completeness mechanisms are
 mechanical: category-coordinate L0 earns global completeness over a declared
-finite `(rank, max N)` window, while symmetry-coordinate construction earns
+finite `(categorical rank, maximum fusion multiplicity)` window, while
+symmetry-coordinate construction earns
 coverage only over a declared family/operation manifest and may retain a typed
 realization seed
 (`docs/design/symmetry-native-proposal-lane.md`). Neither replaces the other;
@@ -56,6 +60,50 @@ Versioned exact checkers consume canonical inputs and produce replayable proof,
 refutation or diagnostic artifacts. Lean 4 is the highest planned authority.
 Faster symbolic or compiled checkers may sit below it and must state what was
 independently checked.
+
+For a finite solution family, the current scalar architecture separates four
+cost and authority boundaries. The solver publishes a complete durable normal-
+return batch. The one-object verifier checks each complete presentation. The
+set/equivalence layer proves finite-domain coverage and exact quotienting. A
+fresh qualification process independently replays local validity and identity
+and groups equivalent presentations without losing their evidence. This
+causal finite-family package is the solver--verifier handoff. A current view or
+writer must not rerun any of those mathematical stages.
+
+This vertical is implemented for the scalar multiplicity-free category
+control. The symmetry lane has exact A1 family science, raw causal
+attempt/package archival, four typed construction-presentation memberships,
+lossless logical N/F/R transport, fresh subject-bound F then dependent-R
+validity, primary SP2, and a separately implemented per-member local-validity
+replay. The two-path C6 assurance join, independent C7, category identity/
+admission, release qualification, and common-writer traversal remain open.
+Matrix-valued local
+verification exists, while general matrix solving and quotient/census
+capabilities remain claim-triggered open work.
+
+### Current-view and writer layer
+
+The authority-free candidate transaction consumes one freshly reloadable
+qualification package and current candidate snapshot. It loads state once,
+performs cheap exact schema/reference/parent/coverage/collision checks, and
+uses the already proved mathematical identity to decide whether to add a
+category row or only new presentations, assurances, and origins. The complete
+single-package Vec(Z2) vertical and a real two-package rank-one existing-
+identity extension through generation two both pass. Release/bootstrap
+authentication and a typed `INDETERMINATE` no-write result for a missing cross-
+profile identity bridge remain activation work.
+
+One source-blind guarded writer serves both category and symmetry proposals. It
+binds the old head, publishes immutable objects before one new root, retains
+every occurrence, and makes retries idempotent. External database records are
+never inputs; they are compared only with a frozen product in the validation
+annex. This layer is not yet activated as the production current view/writer.
+The candidate implements these mechanics across two real qualified packages,
+including commit-response-loss recovery, collision quarantine, reopen, and
+deterministic clean replay. It is not production authority until the release
+contract is activated, unsupported profile bridges fail without writing, and
+a lineage-independent scientific product projection supports repeated clean-
+genesis comparison.
 
 ### Construction and realization layer
 

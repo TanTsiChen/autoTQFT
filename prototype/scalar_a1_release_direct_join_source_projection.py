@@ -1,6 +1,7 @@
 """Mechanical repository-source projection for the ADR-0043 join worker.
 
-The roots are the three accepted scalar/A1 adapters, the direct 83/85-profile
+The roots are the three accepted scalar/A1 adapters, the direct current
+86/88-profile
 compiler, and the direct qualification Runtime loader.  The projection closes
 ordinary local imports, every repository-local registry entrypoint already
 derived by the dependency-gap audit, every registered source dependency, and

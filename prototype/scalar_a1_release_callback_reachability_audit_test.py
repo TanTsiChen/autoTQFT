@@ -138,19 +138,19 @@ def main():
         "first_line": 195,
         "seed_slots": ["direct-profile-compiler-entrypoint"],
     }]
-    assert graph["reachable_function_count"] == 911
-    assert graph["resolved_call_edge_count"] == 1883
-    assert graph["resolved_runtime_leaf_call_count"] == 1245
-    assert graph["unresolved_call_site_count"] == 2740
+    assert graph["reachable_function_count"] == 856
+    assert graph["resolved_call_edge_count"] == 1730
+    assert graph["resolved_runtime_leaf_call_count"] == 1242
+    assert graph["unresolved_call_site_count"] == 2727
     assert graph["context_guarded_parameter_dispatch_count"] == 1
-    assert graph["reachable_source_module_count"] == 77
-    assert graph["interesting_execution_call_count"] == 109
-    assert graph["fixed_path_context_count"] == 975
-    assert graph["interprocedural_fixed_file_read_count"] == 112
-    assert graph["fixed_callable_context_count"] == 935
+    assert graph["reachable_source_module_count"] == 74
+    assert graph["interesting_execution_call_count"] == 96
+    assert graph["fixed_path_context_count"] == 924
+    assert graph["interprocedural_fixed_file_read_count"] == 99
+    assert graph["fixed_callable_context_count"] == 880
     assert graph["context_bound_callable_edge_count"] == 13
     assert graph["inline_lambda_edge_count"] == 0
-    assert graph["reachable_fixed_path_collection_count"] == 2
+    assert graph["reachable_fixed_path_collection_count"] == 3
     assert graph["direct_static_call_resolution_complete"] is False
     assert graph["unresolved_dispatch_proves_nonreachability"] is False
     assert graph["function_body_calls_only"] is True
@@ -165,22 +165,22 @@ def main():
             row["classification"]
             for row in graph["resolved_runtime_leaf_calls"]}
     } == {
-        "python_builtin_exception_runtime_leaf": 526,
+        "python_builtin_exception_runtime_leaf": 469,
         "repository_exact_module_object_runtime_leaf": 46,
         "repository_plain_dataclass_generated_constructor_runtime_leaf": 21,
-        "repository_plain_value_error_runtime_leaf": 652,
+        "repository_plain_value_error_runtime_leaf": 706,
     }
     assert {
         row["classification"]: row["count"]
         for row in graph["unresolved_dispatch_class_counts"]
     } == {
-        "external_python_module_or_symbol_dispatch_unresolved": 318,
-        "local_value_receiver_dispatch_unresolved": 457,
+        "external_python_module_or_symbol_dispatch_unresolved": 289,
+        "local_value_receiver_dispatch_unresolved": 450,
         "module_bound_object_dispatch_unresolved": 1,
-        "parameter_receiver_method_dispatch_unresolved": 193,
-        "python_builtin_or_runtime_protocol_dispatch_unresolved": 1549,
-        "repository_local_class_construction_dispatch_unresolved": 1,
-        "returned_value_receiver_dispatch_unresolved": 221,
+        "parameter_receiver_method_dispatch_unresolved": 198,
+        "python_builtin_or_runtime_protocol_dispatch_unresolved": 1588,
+        "repository_local_class_construction_dispatch_unresolved": 3,
+        "returned_value_receiver_dispatch_unresolved": 198,
     }
     guarded_dispatch = graph["context_guarded_parameter_dispatches"][0]
     assert guarded_dispatch["caller_module"] == "kb_identity_v2"
@@ -206,7 +206,7 @@ def main():
     same_line_isinstance = [
         row for row in graph["unresolved_call_sites"]
         if row["caller_module"] == "atlas_f_primary_artifact" and
-        row["caller_first_line"] == 126 and row["call_line"] == 127 and
+        row["caller_first_line"] == 121 and row["call_line"] == 122 and
         row["call_expression"] == "isinstance"]
     assert [row["call_column"] for row in same_line_isinstance] == [11, 42]
     assert len({
@@ -216,25 +216,24 @@ def main():
     }) == graph["unresolved_call_site_count"]
 
     fixed = body["fixed_reachable_file_reads"]
-    assert fixed["path_count"] == len(fixed["paths"]) == 101
+    assert fixed["path_count"] == len(fixed["paths"]) == 91
     assert fixed["previously_unclassified_path_count"] == len(
-        fixed["previously_unclassified_paths"]) == 36
+        fixed["previously_unclassified_paths"]) == 34
     assert {
         "prototype/atlas_support_record_v1.py",
         "prototype/atlas_successor_admission_v3.py",
         "prototype/scalar_a1_release_profile_callback_binding_v1_candidate.json",
         "prototype/scalar_a1_release_profile_registry_v1_candidate.json",
-        "prototype/schemas/identity_domain_registry_artifact_v19_candidate.schema.json",
+        "prototype/identity_domain_registry_current_candidate.json",
         "prototype/schemas/scientific_category_v2_release_origin_support_v1_candidate.schema.json",
-        "prototype/identity_domain_registry_artifact_v19_candidate.json",
     } <= set(fixed["previously_unclassified_paths"])
 
     vocabulary = body["reachable_fixed_path_name_vocabulary"]
-    assert vocabulary["path_count"] == len(vocabulary["paths"]) == 86
+    assert vocabulary["path_count"] == len(vocabulary["paths"]) == 95
     assert vocabulary["previously_unclassified_path_count"] == len(
         vocabulary[
             "previously_unclassified_paths_without_fixed_file_read_evidence"
-        ]) == 12
+        ]) == 18
     assert vocabulary["target_file_byte_influence_established"] is False
     assert {
         "prototype/complete_envelope_a1_differential.py",
@@ -245,7 +244,7 @@ def main():
 
     remaining = set(body["remaining_unclassified_source_references"])
     assert body["remaining_unclassified_source_reference_count"] == (
-        len(remaining)) == 20
+        len(remaining)) == 19
     assert {
         "prototype/jl/symmetry_a1_s1_generate.jl",
         "prototype/jl/symmetry_a1_s1_replay.jl",
@@ -285,12 +284,12 @@ def main():
     print(
         "scalar_a1_release_callback_reachability_audit_test: the direct "
         "compiler plus 105 exact callback definitions conservatively reached "
-        "911 functions in 77 modules and proved 36 dependency-table "
+        "856 functions in 74 modules and proved 34 dependency-table "
         "omissions to be fixed "
-        "reachable reads; 12 more old paths are reachable path-name "
+        "reachable reads; 18 more old paths are reachable path-name "
         "vocabulary with target-byte influence unestablished; one exact-None "
         "guard proves a callable parameter unexecuted only in the positive "
-        "resolved contexts, while 2740 dispatch sites and 20 source paths "
+        "resolved contexts, while 2740 dispatch sites and 19 source paths "
         "remain explicit blockers with zero authority")
 
 

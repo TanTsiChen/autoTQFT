@@ -20,24 +20,24 @@ def main():
     body = document["body"]
     independent = INDEPENDENT.replay(raw, repo=ENVELOPE.REPO)
 
-    assert body["file_count"] == len(body["files"]) == 352
-    assert body["total_byte_count"] == 6000925
+    assert body["file_count"] == len(body["files"]) == 222
+    assert body["total_byte_count"] == 5111919
     partitions = body["projection_partitions"]
-    assert partitions["registered_only_count"] == 86
-    assert partitions["mechanical_reference_only_count"] == 68
-    assert partitions["registered_and_mechanical_reference_count"] == 198
+    assert partitions["registered_only_count"] == 65
+    assert partitions["mechanical_reference_only_count"] == 74
+    assert partitions["registered_and_mechanical_reference_count"] == 83
     execution = body["execution_evidence_partitions"]
-    assert execution["selected_fixed_read_path_count"] == 109
-    assert execution["callback_fixed_path_name_vocabulary_count"] == 86
+    assert execution["selected_fixed_read_path_count"] == 24
+    assert execution["callback_fixed_path_name_vocabulary_count"] == 95
     assert execution[
-        "callback_path_names_without_fixed_read_evidence_count"] == 69
-    assert execution["old_projection_path_name_only_omission_count"] == 12
+        "callback_path_names_without_fixed_read_evidence_count"] == 87
+    assert execution["old_projection_path_name_only_omission_count"] == 46
     assert execution["separate_script_fixed_read_path_count"] == 13
     assert execution[
-        "outside_selected_fixed_read_and_path_vocabulary_count"] == 20
+        "outside_selected_fixed_read_and_path_vocabulary_count"] == 22
     assert execution["separate_script_only_residual_path_count"] == 12
     assert execution[
-        "neither_selected_nor_script_fixed_read_path_count"] == 8
+        "neither_selected_nor_script_fixed_read_path_count"] == 10
     assert body[
         "every_current_registered_or_mechanical_path_exact_byte_bound"] is True
     assert body["all_old_unclassified_reference_bytes_retained"] is True
@@ -50,20 +50,22 @@ def main():
     assert body["exact_source_byte_closure_complete"] is False
     assert independent == {
         "envelope_id": document["envelope_id"],
-        "file_count": 352,
-        "total_byte_count": 6000925,
+        "file_count": 222,
+        "total_byte_count": 5111919,
         "exact_named_bytes_replayed": True,
         "partition_accounting_replayed": True,
         "independent_inventory_reconstruction_complete": True,
         "release_authority": False,
     }
     assert {
-        "prototype/atlas_runtime_contract_v2_candidate.json",
         "prototype/jl/l0_exhaustion_campaign.jl",
         "prototype/jl/scientific_scalar_category_proposal_driver.jl",
         "prototype/jl/symmetry_a1_s1_generate.jl",
         "prototype/jl/symmetry_a1_s1_replay.jl",
         "prototype/jl/symmetry_a1_s1_spine_identity.jl",
+        "prototype/scalar_a1_release_profile_callback_binding_v1_candidate.json",
+        "prototype/scalar_a1_release_profile_registry_v1_candidate.json",
+        "prototype/schemas/scalar_a1_release_current_profile_callback_binding_v1_candidate.schema.json",
         "prototype/schemas/scalar_a1_release_profile_callback_binding_v1_candidate.schema.json",
         "prototype/schemas/spine_origin_v1_proposal.schema.json",
     } == set(execution[
@@ -94,8 +96,8 @@ def main():
 
     print(
         "scalar_a1_release_repository_byte_envelope_test: the mechanical "
-        "registered/path-reference union binds 352 exact repository files "
-        "and retains all 68 unclassified references. Independent replay "
+        "registered/path-reference union binds 222 exact repository files "
+        "and retains all 74 reference-only paths. Independent replay "
         "reconstructs the same fixed repository universe and checks every "
         "named byte and partition without claiming execution completeness, "
         "external runtime closure, or authority")

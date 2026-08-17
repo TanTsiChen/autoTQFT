@@ -5,7 +5,7 @@ obtains its three route-manifest roots from the direct scalar/A1 Runtime.  It
 does not import or initialize Runtime-v10 through Runtime-v12, the matrix
 adapter, an ambient registry, caller callbacks, or automatic fallback.
 
-The input remains one already resolved 70-profile independent-C7 closure.
+The input is one already resolved current 73-profile independent-C7 closure.
 Every output remains candidate-only and non-authoritative.  This module alone
 does not close execution influence, source bytes, typed occurrences, package
 trust, fresh release replay, or immutable activation.
@@ -213,7 +213,10 @@ def adapt_membership_chain(
         runtime_capability):
     """Adapt one exact scalar or A1 F[/R] chain without category algebra."""
     root_assignments = _root_assignments(runtime_capability)
-    CANDIDATE_ADAPTER._require_registry(resolved)
+    CANDIDATE_ADAPTER._require_registry(
+        resolved,
+        expected_registry_id=
+            INDEPENDENT_C7.CURRENT_COMBINED_PROFILE_REGISTRY_ID)
     MEMBERSHIP.validate_manifest(membership_manifest)
     INDEPENDENT_C7.validate_manifest(independent_c7_manifest)
     membership_ref = MEMBERSHIP.manifest_reference(membership_manifest)

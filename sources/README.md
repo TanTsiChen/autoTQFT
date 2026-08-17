@@ -44,6 +44,7 @@ copy `.autotqft/env.validation.local.example` to its ignored local name, and
 set these machine-local paths there:
 
 ```text
+AUTOTQFT_EXTERNAL_DB_ROOT  # optional convenience parent, not a source identity
 ANYONWIKI_DIR
 GANNONHOEHN_DIR
 KAC_ARCHIVE
@@ -86,7 +87,10 @@ differ; it is not an external-error verdict.
 ## Migrate without changing identity
 
 1. Copy the same external snapshot bytes to the new data workspace.
-2. Set the six env paths for that machine.
+2. Set the six required source paths for that machine; optionally set the
+   convenience `AUTOTQFT_EXTERNAL_DB_ROOT`. All seven variables are forbidden
+   in blind production, but only the six source paths are external-profile
+   inputs.
 3. From the repository revision that owns the manifest, run:
 
    ```bash
@@ -160,6 +164,34 @@ establish the declared source-local universes for all three external databases:
   metadata-only records retained and adapted at their declared exact-invariant
   depth.
 
+Source-universe replay is not native-profile closure. At the 2026-08-17
+checkpoint:
+
+- the GHY candidate streams all 677 legacy records through independently
+  implemented native-profile construction and replay. It also handles one
+  current global and 656 current membership profiles from a separately pinned
+  validation-support annex. Those 657 profiles are not external-union
+  membership and do not rewrite the legacy records. The annex's 7,940 HTML
+  sections are rendering evidence only; translation, correlation, semantic
+  completeness, source correctness, reproduction, and mapping authority remain
+  false;
+- the AnyonWiki candidate covers 353 based-ring, 989 listed-category, and 410
+  modular-data records, for an adapter-defined partial scope of 1,752/2,745.
+  Focused hermetic semantics and independent replay pass, but no real full-
+  slice integration has replayed those 1,752 records. The remaining 993
+  aggregate occurrences, including their F, pivotal, and optional R fields,
+  are not adapted; and
+- Kac has no native-profile adapter. The record-union selector has structural
+  and adversarial synthetic coverage, but a real selector/replay over all
+  3,848 pinned records has not run.
+
+An explicit source `false` remains a source-negative scientific assertion with
+no theorem or source-correctness authority. Blank or absent content is not
+false. A terminal mathematical negative requires the separate exact-
+certificate path in [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
+None of these candidate adapters proves blind-product reproduction or a record
+disposition.
+
 The AnyonWiki pin also binds the recorded-time official-ref authentication;
 the GHY pin proves that the frozen listing query and all configured responses
 replay exactly. These are source-local claims. They do not by themselves
@@ -177,7 +209,8 @@ prove:
 
 Those are separate I.b obligations in
 [the ROADMAP](../docs/ROADMAP.md). Their final semantics are fixed by
-[ADR 0031](../docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md):
+[ADR 0031](../docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md)
+and [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md):
 source-record reproduction, exact category mapping, compatibility-fiber
 coverage, scientific error, and source integrity remain distinct claims, while
 the product itself contains each category exactly once under its released

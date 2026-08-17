@@ -26,6 +26,10 @@ even be drafted.
    exact theorem or identity that would contradict it. Absence, failed parsing,
    failed recognition, a bounded miss, or a disagreement under one mapping is
    not an external-error proposition.
+   A source Boolean `false` is itself only a source-negative assertion. It is
+   not a mathematical nonexistence certificate and does not establish that the
+   source is correct or wrong. If the project needs a terminal negative, bind
+   the separate validation-derived exact certificate required by ADR 0045.
 3. **Complete the acquisition and interpretation audit**: source/version,
    parser, normalization, entity resolution, every admissible convention,
    solver, and checker must each carry a terminal artifact. A finite

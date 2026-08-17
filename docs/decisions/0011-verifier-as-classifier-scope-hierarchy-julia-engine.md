@@ -8,6 +8,10 @@ superseded by
 the classifier architecture and exact-engine decisions stand. ADR 0024
 clarifies that the single authority executes a claim/profile DAG rather than
 an unconditional linear ladder.
+ADRs 0025 and 0028--0033 further separate construction-family lineage and
+novelty from intrinsic classifier invariants. Historical R5 `named-family /
+NOVEL` wording below records the original design only; it is not current
+product authority.
 **Date:** 2026-07-19
 **Builds on:** [0004](0004-tqft-boundary-and-realizations.md) (terminal object = (2+1)d UMTC + c), [0006](0006-verification-engine.md) (propose/verify, exact→Lean, no external-DB dependency), [0008](0008-layered-search-tooling-assurance.md) (open typed profile family; tooling ladder), [0009](0009-verifier-scope-and-phased-roadmap.md) (four decisions R2–R5; E-ladder bars), [0010](0010-db-answer-key-closed-loop-and-tower-frontier.md) (DBs as a graded answer key; number-field frontier)
 

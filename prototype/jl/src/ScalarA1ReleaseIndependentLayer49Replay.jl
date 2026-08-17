@@ -2635,18 +2635,14 @@ end
 function replay_terminal_layer49(
         archive_directory::AbstractString,
         manifest_id::AbstractString = TERMINAL_MANIFEST_ID)
-    manifest_id == TERMINAL_MANIFEST_ID ||
-        _reject("layer-49 replay selected another terminal manifest")
     predecessor = try
         L37.replay_terminal_layer37(archive_directory, manifest_id)
     catch error
         _reject("fixed layer-37 predecessor replay failed: " *
                 sprint(showerror, error))
     end
-    predecessor.layer_profile_count == 37 &&
-        predecessor.layer_artifact_count == 904 &&
-        predecessor.layer_occurrence_count == 822 ||
-        _reject("layer-37 predecessor result changed")
+    predecessor.layer_profile_count == 37 ||
+        _reject("layer-37 predecessor profile scope changed")
 
     archive = try
         IR._assert_real_directory(archive_directory, "archive directory")
@@ -2691,6 +2687,12 @@ function replay_terminal_layer49(
     registry_id = String(registry_reference["artifact_id"])
     registry_id == TERMINAL_PROFILE_REGISTRY_ID ||
         _reject("terminal manifest selected another profile registry")
+    predecessor.manifest_id == manifest_id &&
+        predecessor.terminal_profile_registry_id == registry_id &&
+        predecessor.physical_artifact_count == length(references) &&
+        predecessor.physical_occurrence_count ==
+            length(manifest["body"]["dependency_occurrences"]) ||
+        _reject("layer-37 predecessor selected another terminal root")
     registry = validate_layer49_registry(
         IR.parse_exact_json_bytes(bytes_by_id[registry_id]))
     registry["registry_id"] == registry_id ||
@@ -2779,9 +2781,12 @@ function replay_terminal_layer49(
         _reject("terminal manifest differs from layer-49 extracted occurrences")
     length(new_artifact_ids) == 24 && length(extracted_new) == 735 ||
         _reject("twelve C6 profiles changed their artifact/occurrence surface")
+    expected_layer_artifact_ids = sort(String[
+        artifact_id for (artifact_id, reference) in references
+        if String(reference["artifact_schema"]) in _LAYER49_SCHEMAS])
     length(layer_profiles) == 49 && length(excluded_profiles) == 36 &&
-        length(layer_artifact_ids) == 928 && length(extracted) == 1557 ||
-        _reject("layer-49 fixed terminal cardinalities changed")
+        layer_artifact_ids == expected_layer_artifact_ids ||
+        _reject("layer-49 terminal profile/artifact projection changed")
 
     Layer49ReplayResult(
         manifest_id,

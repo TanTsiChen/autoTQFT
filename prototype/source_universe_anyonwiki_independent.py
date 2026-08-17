@@ -253,7 +253,7 @@ def _exact_multtab(raw, rank, label):
 
 
 def _exact_struct(raw, label):
-    coefficients = Counter()
+    coefficients = {}
     labels = set()
     for row_index, line in enumerate(raw.decode("utf-8").splitlines(), 1):
         if not line.strip():
@@ -267,7 +267,13 @@ def _exact_struct(raw, label):
             raise ValueError("%s contains a noninteger" % label) from exc
         if min(triple) < 1:
             raise ValueError("%s contains a nonpositive label" % label)
-        coefficients[triple] += 1
+        if triple in coefficients:
+            raise ValueError(
+                "%s has a duplicate multiplicity-free support triple "
+                "(source-shape/integrity residual)" % label)
+        # Independently reconstruct the official support-list encoding:
+        # every present triple denotes exactly one nonzero coefficient.
+        coefficients[triple] = 1
         labels.update(triple)
     rank = max(labels) if labels else 0
     if rank < 1 or labels != set(range(1, rank + 1)):

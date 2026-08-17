@@ -2,7 +2,8 @@
 
 **Audience:** theory-track builders; the D3 station owners
 **Status:** implementation design for a sound, partial candidate-pair procedure
-(first draft 2026-08-04; dual-label-basis successor 2026-08-05).
+(first draft 2026-08-04; dual-label-basis successor 2026-08-05;
+proved-parent-receipt execution surface 2026-08-16).
 Proposal-only until the rule-evolution human gate; this design releases NO
 rule. Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
@@ -39,6 +40,19 @@ non-claims:
   rule-evolution human gate.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
+
+The orchestration-facing route consumes two already positive, exact parent
+receipts from one resolved frozen parent family. It validates the frozen pair,
+profile and exact byte bindings, reconstructs the complete matrix
+presentations, and then executes C7 only. In particular, it does not replay
+either endpoint's C1--C5 based-ring, coordinate-completeness, pentagon or
+hexagon validity predicates. This is reuse of proved dependencies, not a
+weaker pair proposition: C7 still exhausts every unit-fixing based-ring map
+and constructs the full determinant-inverted gauge system for each map, and a
+terminal branch still requires an exactly replayed gauge witness or the
+required exhaustive unit-ideal evidence. The historical standalone route,
+which verifies both endpoints before the same pair engine, remains the
+differential/full-verification oracle.
 
 ## 2. The decision semantics
 
@@ -154,6 +168,14 @@ Galois action permutes embeddings without changing consistency).
 - **UNSUPPORTED / INPUT_INVALID** — capability and contract failures, as in
   the v1 driver.
 
+These terminal semantics are identical on the standalone and proved-parent
+entry points. A frozen parent receipt never substitutes for any C7 evidence:
+an exhaustive enumeration with no completed based-ring map gives an exact
+necessary-invariant exclusion; otherwise `EQUIVALENT` requires a replayed
+exact witness, while `DISTINCT` requires a replayed unit-ideal certificate for
+every exhausted map. Any remaining map with neither proof keeps the pair
+nonterminal.
+
 A multiplicity-free pair is decided by the same code path; the released
 scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and
 serve as the embedding cross-check in tests.
@@ -182,6 +204,25 @@ argument for each verdict, is
   the candidate target basis. A detected replacement is
   `INDETERMINATE`; no per-pair temporary copy is written. Production callers
   are expected to supply content-addressed immutable paths.
+- `MatrixEquivalence.decide_proved_pair` in that module — receipt-bound C7
+  entry point. It consumes the frozen no-verdict pair dependency, checks its
+  exact input/profile bindings, performs the complete duplicate-key, schema,
+  index and exact-root reconstruction needed to interpret the coordinates,
+  and calls the unchanged exhaustive pair engine without invoking endpoint
+  C1--C5 validity. Reconstruction failure is nonterminal and cannot refute
+  either proved parent or the pair proposition.
+- `prototype/jl/matrix_equivalence_parent_receipt_driver.jl` — dedicated
+  fresh-process driver for the proved-parent entry point. It carries pair
+  authority only and explicitly grants no solution-family exhaustion,
+  category identity, C8/global quotient, admission, writer or product
+  authority.
+- `prototype/solver_verifier_matrix_equivalence_executor.py` — validates the
+  resolved frozen-family/positive-receipt dependency, freezes the exact
+  presentation pair, invokes the receipt-bound Julia process, and emits a
+  C0-binding-then-C7 verification receipt. Its implementation record states
+  that the standalone full-verification oracle is retained and that no
+  independent matrix assurance is claimed. Fresh-process execution and
+  content binding are not implementation-independent assurance.
 - `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
   `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
   one serialized terminal result against exact candidate, reference, and
@@ -196,7 +237,14 @@ argument for each verdict, is
   attest launch history, producer/search provenance, or caller isolation.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 127-assertion
+- `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
+  `prototype/solver_verifier_matrix_equivalence_executor_test.py` — focused
+  differential and outer-receipt controls. The Julia test poisons both
+  endpoint validity entry points after running the standalone oracle, then
+  requires the receipt-consuming route to return the same positive and
+  negative proof kinds; this mechanically demonstrates that C1--C5 are not
+  replayed while C7 still runs.
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 148-assertion
   fresh-process battery for all terminal proof kinds, exact envelope/route
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
@@ -266,12 +314,40 @@ Tests, all exact and self-contained:
    exactly two distinct map certificates. Missing, duplicate, mutated,
    cross-profile, wrong-route, and nonterminal persisted artifacts reject.
 
+### 6.1 Receipt-consuming regression evidence
+
+The 2026-08-16 integration worktree produced the following observed results.
+They are focused implementation evidence, not a release, a full-suite pass, a
+performance budget, or an operational limit:
+
+- `prototype/jl/matrix_equivalence_parent_receipt_test.jl`: 16/16 passed.
+  In that run, the positive standalone/receipt-bound observations were
+  2.83 s/0.072 s, and the negative observations were 1.15 s/0.145 s. The
+  timings demonstrate the removed duplicate endpoint work for these fixtures;
+  they make no asymptotic or machine-independent performance claim.
+- `prototype/solver_verifier_matrix_equivalence_executor_test.py`: passed,
+  including exact frozen-parent/receipt closure, the C0-to-C7 trace, terminal
+  witness replay, the genuine A4 nontrivial-cocycle `DISTINCT` route with both
+  required unit-ideal certificates, and absence of C8/global-quotient,
+  identity, admission and writer authority. The changed Python files also
+  passed `py_compile`.
+- The pre-existing exact battery, invoked through
+  `prototype/matrix_equivalence_test.py --julia`, remained green:
+  operational 2/2, result 10/10, pointed Z2 18/18, pointed Z3 10/10, pointed
+  V4 10/10, A4 positive 26/26, A4 negative 7/7, and fail-closed 8/8.
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl`: 148/148 passed
+  in 3 min 36.1 s, preserving the standalone persisted-replay oracle and its
+  fail-closed controls.
+
 ## 7. What this closes and what stays open
 
 Advances the candidate-pair `Aut(N)`-then-`prod GL` station named open in
 D3.1/T-49: the full necessary polynomial proposition is constructed, and both
 terminal outcomes require exact replayable evidence independently of arbitrary
-object-label names. It does **not** close a
+object-label names. The proved-parent surface removes repeated endpoint C1--C5
+work from the candidate-specific hot path without changing that proposition.
+It does not provide independent matrix assurance, C8 family exhaustion, a
+global quotient, or stable category identity. It does **not** close a
 total pair-decision capability because witness extraction is intentionally
 incomplete, and the negative certificate replay does not yet have an
 implementation-independent proposition compiler.

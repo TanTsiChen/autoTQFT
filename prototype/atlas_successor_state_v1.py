@@ -9,6 +9,7 @@ or product authority.
 """
 
 import copy
+import hashlib
 import json
 import os
 from functools import lru_cache
@@ -20,7 +21,7 @@ import atlas_record_state_engine as STATE_ENGINE
 import atlas_successor_admission_v1 as ADMISSION_V1
 import atlas_successor_admission_v3 as ADMISSION
 import canonical_identity as CI
-import identity_domain_registry_artifact_v13 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 
 
@@ -66,14 +67,8 @@ def _validate_schema(document):
 
 @lru_cache(maxsize=1)
 def _profile_entry():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    return IDENTITIES.resolve_profiles(
-        registry, (_PROFILE,),
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)[
-                _PROFILE["identity_profile"]]
+    registry = IDENTITIES.open_default_current_identity_registry()
+    return registry.resolve_profile(_PROFILE)
 
 
 def _mint(payload):
@@ -140,11 +135,14 @@ def state_identity(value):
 
 def identity_registry_binding():
     """Return the exact candidate identity registry bound by this adapter."""
+    registry = IDENTITIES.open_default_current_identity_registry()
+    document = registry.document
     return {
         "schema": REGISTRY_BINDING_SCHEMA,
-        "registry_schema": IDENTITIES.SCHEMA,
-        "registry_version": IDENTITIES.REGISTRY_VERSION,
-        "semantic_sha256": IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256,
+        "registry_schema": document["schema"],
+        "registry_version": document["registry_version"],
+        "semantic_sha256": hashlib.sha256(
+            CI.canonical_bytes(document)).hexdigest(),
     }
 
 

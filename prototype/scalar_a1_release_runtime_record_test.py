@@ -106,7 +106,7 @@ print(json.dumps({"runtime_id": document["runtime_id"], "blocked": blocked,
         "record parser acquired released authority")
 
     print(
-        "scalar_a1_release_runtime_record_test: the selected e162 Runtime "
+        "scalar_a1_release_runtime_record_test: the selected Runtime "
         "record parses under isolated stdlib-only Python without importing "
         "the full Runtime/component/solver stack; exact bytes, duplicate "
         "keys, selected roots, bootstrap shape, open closure fields, and all "

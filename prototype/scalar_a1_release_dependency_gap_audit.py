@@ -1,11 +1,11 @@
 """Fail-closed dependency-gap audit for the ADR-0043 scalar/A1 projection.
 
-This audit starts from the fixed 85-profile compiler seed.  It closes ordinary
-repository-local imports, resolves the component-registry ``entrypoint``
-declarations used by the sixteen data-driven import sites, and applies every
-registered per-module data-dependency rule.  Independently, it projects every
-repository file path that can be evaluated mechanically from the selected
-Python source syntax.
+This audit starts from the fixed current 88-profile compiler seed.  It closes
+ordinary repository-local imports, resolves the component-registry
+``entrypoint`` declarations used by its selected data-driven import site, and
+applies every registered per-module data-dependency rule.  Independently, it
+projects every repository file path that can be evaluated mechanically from
+the selected Python source syntax.
 
 The two projections are deliberately *not* conflated.  A source literal can
 name dormant research code and is not thereby execution-influential; equally,
@@ -43,6 +43,27 @@ _RULE_SOURCE = re.compile(
 _DATA_MAP_NAMES = frozenset({
     "_MODULE_DATA_DEPENDENCIES", "_EXTRA_DATA_DEPENDENCIES"})
 _FALSE_AUTHORITY_FIELDS = BOUNDARY._FALSE_AUTHORITY_FIELDS
+_DYNAMIC_RESOLVER_OVERRIDES = {
+    # The flat callback selector deliberately delegates artifact loading and
+    # exact validation to the current component module.  It therefore has a
+    # registry document plus a Python validator, not a separate JSON Schema.
+    "atlas_validator_component_current_runtime": (
+        ("registry_document",
+         "prototype/atlas_validator_component_current_candidate.json"),
+        ("registry_validator",
+         "prototype/atlas_validator_component_current_candidate.py"),
+        ("selection_document",
+         "prototype/atlas_runtime_contract_current_candidate.json"),
+        ("selection_document",
+         "prototype/atlas_cr1_runtime_contract_current_candidate.json"),
+    ),
+}
+_CURRENT_COMPONENT_REGISTRY = (
+    "prototype/atlas_validator_component_current_candidate.json")
+_CURRENT_RUNTIME_SELECTION_DOCUMENTS = (
+    "prototype/atlas_runtime_contract_current_candidate.json",
+    "prototype/atlas_cr1_runtime_contract_current_candidate.json",
+)
 
 
 class ScalarA1ReleaseDependencyGapRejected(ValueError):
@@ -175,6 +196,18 @@ def _dynamic_registry_files(repo, graph):
         row["module"] for row in graph["dynamic_import_sites"]})
     rows = []
     for module in dynamic_modules:
+        override = _DYNAMIC_RESOLVER_OVERRIDES.get(module)
+        if override is not None:
+            for role, path in override:
+                raw = open(_repo_file(repo, path), "rb").read()
+                rows.append({
+                    "resolver_module": module,
+                    "role": role,
+                    "logical_path": path,
+                    "sha256": _sha256(raw),
+                    "byte_count": len(raw),
+                })
+            continue
         relative, _raw, tree = _module_tree(repo, module)
         environment = _module_path_environment(relative, tree)
         assignments = _assignment_index(tree)
@@ -207,6 +240,80 @@ def _dynamic_registry_files(repo, graph):
     return rows
 
 
+def _current_selected_entrypoints(repo, registry_document):
+    """Resolve only role/scope bindings named by the two current Runtimes."""
+    selections = {}
+    for path in _CURRENT_RUNTIME_SELECTION_DOCUMENTS:
+        raw = open(_repo_file(repo, path), "rb").read()
+        try:
+            document = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ScalarA1ReleaseDependencyGapRejected(
+                "current Runtime selection document is not JSON") from exc
+        if raw != _canonical_bytes(document) + b"\n":
+            raise ScalarA1ReleaseDependencyGapRejected(
+                "current Runtime selection document is not canonical")
+        if path.endswith("atlas_runtime_contract_current_candidate.json"):
+            bindings = [
+                row["component"] for row in
+                document["required_component_scopes"]]
+        else:
+            bindings = [document["body"]["profile_component_binding"]]
+        for binding in bindings:
+            payload = binding["payload"]
+            if payload.get("schema") == (
+                    "atlas-current-validator-callback-binding-body@v1"):
+                descriptor = payload["descriptor_binding"]["payload"]
+            else:
+                descriptor = payload
+            key = descriptor["role"], descriptor["scope"]
+            row = {
+                "implementation_id": descriptor["implementation_id"],
+                "entrypoint": descriptor["component"]["entrypoint"],
+                "selection_document": path,
+            }
+            prior = selections.get(key)
+            if prior is not None and prior != row:
+                raise ScalarA1ReleaseDependencyGapRejected(
+                    "current Runtime selections disagree on one role/scope")
+            selections[key] = row
+    if len(selections) != 10:
+        raise ScalarA1ReleaseDependencyGapRejected(
+            "current Runtime role/scope selection set changed")
+
+    implementations = {
+        row["implementation_id"]: (index, row)
+        for index, row in enumerate(
+            registry_document["scoped_component_implementations"])}
+    scope_index = {
+        (row["role"], row["scope"]): row["implementation_id"]
+        for row in registry_document["scope_index"]}
+    result = []
+    for key in sorted(selections):
+        selected = selections[key]
+        implementation_id = scope_index.get(key)
+        if implementation_id != selected["implementation_id"]:
+            raise ScalarA1ReleaseDependencyGapRejected(
+                "current Runtime selection differs from its component index")
+        index, implementation = implementations[implementation_id]
+        entrypoint = implementation["component"]["entrypoint"]
+        if entrypoint != selected["entrypoint"]:
+            raise ScalarA1ReleaseDependencyGapRejected(
+                "current Runtime selection changed its entrypoint")
+        result.append({
+            "registry_document": _CURRENT_COMPONENT_REGISTRY,
+            "json_pointer": (
+                "/scoped_component_implementations/%d/component/entrypoint" %
+                index),
+            "module": entrypoint["module"],
+            "callable": entrypoint["callable"],
+            "selection_document": selected["selection_document"],
+            "role": key[0],
+            "scope": key[1],
+        })
+    return result
+
+
 def _entrypoint_declarations(repo, registry_rows):
     rows = []
     for source in registry_rows:
@@ -219,6 +326,9 @@ def _entrypoint_declarations(repo, registry_rows):
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ScalarA1ReleaseDependencyGapRejected(
                 "dynamic registry document is not JSON") from exc
+        if path == _CURRENT_COMPONENT_REGISTRY:
+            rows.extend(_current_selected_entrypoints(repo, document))
+            continue
 
         def walk(value, pointer):
             if isinstance(value, dict):
@@ -424,7 +534,7 @@ def expected_document(*, repo=REPO):
             "profile_compiler_module": BOUNDARY.PROFILE_COMPILER_SEED,
             "profile_registry_id": (
                 "closed-artifact-profile-registry-sha256-"
-                "128fa9e2ad3cbfdb445da27b72a1d46a71806b15cbb7d07ac5926796fceb718f"),
+                "1bf070c0684082a4232e29f7f4299920a2a11925bb6e4cb3d78b78cf3a7adde6"),
         },
         "static_seed_projection": {
             "module_count": compiler_graph["module_count"],
@@ -440,7 +550,7 @@ def expected_document(*, repo=REPO):
             "declared_entrypoint_roots": declared_roots,
             "expanded_module_count": expanded_graph["module_count"],
             "expanded_modules": expanded_graph["modules"],
-            "every_dynamic_site_has_registry_and_schema": True,
+            "every_dynamic_site_has_registry_and_validator": True,
             "every_declared_entrypoint_is_repository_local": True,
             "dynamic_call_reachability_classified": False,
         },

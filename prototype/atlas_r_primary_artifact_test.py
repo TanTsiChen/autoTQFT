@@ -14,11 +14,12 @@ import atlas_f_primary_artifact_test as F_TEST
 import atlas_n_primary_artifact as N
 import atlas_n_primary_artifact_test as N_TEST
 import atlas_r_primary_artifact as R
-import atlas_subject_artifact_registry_v5 as SUBJECTS
-import atlas_validator_component_registry_v5 as COMPONENTS
+import atlas_subject_artifact_current_candidate as SUBJECTS
+import atlas_validator_component_current_candidate as COMPONENT_DESCRIPTORS
+import atlas_validator_component_current_runtime as COMPONENTS
 import canonical_identity as CI
 import db_schema as DBS
-import identity_domain_registry_artifact_v4 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -127,36 +128,29 @@ def _a4_gauged_exact_spec():
 
 
 def main():
-    identity_registry, _identity_raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert IDENTITIES.registry_semantic_sha256() == (
-        IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert identity_registry["activation"] == "proposal-only"
-    assert identity_registry["product_authority"] is False
-    assert identity_registry["compatibility_dispositions"][0]["status"] == (
-        "compatibility_only_pending_item_accounted_migration")
+    identity_registry = IDENTITIES.open_default_current_identity_registry()
+    assert identity_registry.document["activation"] == "proposal-only"
+    assert identity_registry.entry_count == 125
+    assert identity_registry.product_authority is False
+    assert identity_registry.release_authority is False
+    changed_identity_registry = identity_registry.document
+    changed_identity_registry["entries"][0]["namespace"] = "PB"
     rejects(
-        lambda: IDENTITIES.load_registry(require_released=True),
-        "candidate R identity overlay was treated as released")
-    changed_identity_registry = copy.deepcopy(identity_registry)
-    changed_identity_registry["additional_entries"][0]["namespace"] = "PB"
-    rejects(
-        lambda: IDENTITIES.validate_registry(changed_identity_registry),
+        lambda: IDENTITIES.loads_current_identity_registry(
+            IDENTITIES.ROOT.registry_file_bytes(changed_identity_registry)),
         "registered R identity entry semantics were mutable")
 
-    subject_registry, _subject_raw = SUBJECTS.load_registry(
-        expected_semantic_sha256=SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    assert SUBJECTS.registry_semantic_sha256() == (
-        SUBJECTS.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    subject_binding = SUBJECTS.r_binding(subject_registry)
+    subject_registry = (
+        SUBJECTS.open_default_current_subject_artifact_registry())
+    subject_binding = subject_registry.resolve_artifact_binding(
+        "r_coordinates")
     assert subject_binding["artifact_subject_binding_profile"] == (
-        "local-braided-validity-precedes-claim-required-joint-equivalence@v1")
+        "local-validity-plus-claim-required-scalar-joint-fr-equivalence@v2")
+    assert subject_binding["semantic_subject_resolution"][0]["status"] == (
+        "content_bound_candidate_available_not_released")
     assert subject_binding["semantic_subject_resolution"][1]["status"] == (
         "unresolved_general_matrix_equivalence_v2")
-    rejects(
-        lambda: SUBJECTS.load_registry(require_released=True),
-        "candidate R subject/artifact overlay was treated as released")
+    assert subject_registry.release_authority is False
 
     # The semion supplies a non-rational exact R root.  Dense and strict-unit
     # encodings are physically distinct but decode to the same complete
@@ -210,25 +204,15 @@ def main():
         lambda: R.semantic_subject_from_proposition(semion_proposition),
         "local validity minted a braided semantic subject without equivalence")
 
-    component_registry, _component_raw = COMPONENTS.load_registry(
-        expected_semantic_sha256=COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert COMPONENTS.registry_semantic_sha256() == (
-        COMPONENTS.REGISTRY_SEMANTIC_SHA256)
-    assert component_registry["product_authority"] is False
-    assert component_registry["scope_completion"] == (
-        "n-and-f-local-validity-plus-scalar-f-subject-and-r-local-"
-        "validity-candidates-no-global-role-closed")
-    assert {
-        row["role"] for row in component_registry["supplemental_components"]
-    } == {
-        "artifact_parser", "primary_artifact_validator",
-        "proposition_validator",
-    }
-    parser = COMPONENTS.resolve_component(
+    components = COMPONENTS.open_default_current_validator_callbacks()
+    component_registry = components.component_registry.document
+    assert components.product_authority is False
+    assert component_registry["global_role_completion_claimed"] is False
+    parser = components.resolve_component(
         "artifact_parser", scope="r_coordinates")
-    primary_validator = COMPONENTS.resolve_component(
+    primary_validator = components.resolve_component(
         "primary_artifact_validator", scope="r_coordinates")
-    proposition_validator = COMPONENTS.resolve_component(
+    proposition_validator = components.resolve_component(
         "proposition_validator",
         scope="braided_fusion_category_local_validity")
     component_decoding = parser(compact_raw)
@@ -240,23 +224,27 @@ def main():
         ("proposition_validator", "braided_fusion_category_local_validity"),
     )
     component_bindings = [
-        COMPONENTS.component_binding(role, scope=scope)
+        components.callback_binding(role, scope=scope)
         for role, scope in role_scopes]
     assert len({identity["id"] for identity in component_bindings}) == 3
     for identity, (role, scope) in zip(component_bindings, role_scopes):
-        COMPONENTS.validate_component_binding(
+        components.validate_callback_binding(
             identity, role, scope=scope)
+    subject_validator = components.resolve_component(
+        "subject_and_parent_validator", scope="r_coordinates_scalar")
+    semantic_subject = subject_validator(semion_proposition)
+    assert semantic_subject["payload"]["level"] == "R"
+    f_parser = components.resolve_component(
+        "artifact_parser", scope="f_coordinates")
+    assert f_parser is not parser
+    assert f_parser.__module__ == "atlas_f_primary_artifact"
+    changed_component_registry = copy.deepcopy(component_registry)
+    changed_component_registry["scope_index"].pop()
     rejects(
-        lambda: COMPONENTS.resolve_component(
-            "subject_and_parent_validator", scope="r_coordinates"),
-        "unimplemented R semantic-subject component was resolved")
-    rejects(
-        lambda: COMPONENTS.resolve_component(
-            "artifact_parser", scope="f_coordinates"),
-        "R-scoped component was resolved for F")
-    rejects(
-        lambda: COMPONENTS.load_registry(require_released=True),
-        "candidate R component overlay was treated as released")
+        lambda: COMPONENT_DESCRIPTORS.
+            loads_current_validator_component_registry(
+                CI.canonical_bytes(changed_component_registry) + b"\n"),
+        "component scope changed without registry evolution")
 
     # Rank one has no independent nonunit R coordinate, but its complete
     # logical function contains the reconstructed unit identity coordinate.

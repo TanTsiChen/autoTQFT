@@ -7,8 +7,11 @@ certificate -> 2 gauge classes -> 16 classified braidings -> 20 debug KB
 entries; gate-failure intake -> quarantine; re-run fully idempotent). That
 historical write result is not current product authority. Public legacy
 category/NOCAT/spine mutation now fails closed; the content-closed successor,
-released admission/current view, and one atomic guarded product writer remain
-open. Batch parallelism landed
+released admission/current view, and product activation remain open. An
+authority-free common-writer candidate now passes one complete causal Vec(Z2)
+package and a real two-package rank-one existing-identity extension.
+Release/bootstrap, unsupported-profile no-write behavior, canonical scientific-
+root comparison, and activation are not yet closed. Batch parallelism landed
 (`ring_pipeline --jobs`, ring-grain worker pool with a serialized ingest tail). Not yet
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role
@@ -742,11 +745,15 @@ with a 10 GiB soft envelope skipped the 17 existing terminal artifacts and recom
 `R7_029`, which finished with driver-recorded peak child RSS 7.839 GiB and the same exact replay
 contract. The variability reinforces that 8 GiB is a pressure profile, not a scientific gate.
 
-Harvest is refused unless the active 18 artifacts are present exactly once,
+The historical harvest was refused unless the active 18 artifacts were present exactly once,
 every witness hash, global pivot manifest, and N payload passes validation, all six excluded
 targets are still bound to their current validity events, and the partition equals the historical
-NOCAT set. The corrected campaign passed this barrier, after which the single committed writer
-released `autotqft-rules@0.2` and upgraded all 18 active entries.
+NOCAT set. That campaign passed its then-current envelope/hash barrier, after
+which the historical writer marked all 18 active entries admitted under
+`autotqft-rules@0.2`. The current authority correction at the top of this
+document supersedes that admission: the consumer did not replay certificate
+content, so all 18 rows are `UNDER_REVIEW` and must be reminted through the
+successor profile/current-view/writer path before any product claim.
 Resume uses the same snapshot and run directory. The already-running e52 snapshot still treats
 `R6_026` as active, so its whole-set barrier is permanently red; it may yield audit evidence but
 cannot be harvested.

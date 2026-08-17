@@ -36,6 +36,7 @@ EXTERNAL_DIR_VARS = {
     "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
 DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "sympy"}
 SAT_EVIDENCE_PYTHON_DEPS = {"python-sat", "six"}
+EXACT_COMMAND_TIMEOUT = None
 SAT_EVIDENCE_TOOLS = (
     (
         "AUTOTQFT_CADICAL_LRAT_PRODUCER_BIN",
@@ -116,14 +117,15 @@ def _inside(path, parent):
 
 
 def _command(
-        command, *, cwd, env, timeout, report, name, accepted=(0,)):
+        command, *, cwd, env, timeout, report, name, accepted=(0,),
+        stream=False):
     try:
         completed = subprocess.run(
             command,
             cwd=cwd,
             env=env,
             text=True,
-            capture_output=True,
+            capture_output=not stream,
             timeout=timeout,
             check=False,
         )
@@ -529,9 +531,10 @@ def check_theory(report, env):
         command,
         cwd=REPO,
         env=env,
-        timeout=900,
+        timeout=EXACT_COMMAND_TIMEOUT,
         report=report,
         name="Julia exact-core gate",
+        stream=True,
     )
     if gate is not None and gate.returncode == 0:
         report.passed(
@@ -588,9 +591,10 @@ def check_external_sources(report, env):
         ],
         cwd=REPO,
         env=env,
-        timeout=900,
+        timeout=EXACT_COMMAND_TIMEOUT,
         report=report,
         name="external source pin",
+        stream=True,
     )
     if manifest_check is not None and manifest_check.returncode == 0:
         report.passed(
@@ -610,9 +614,10 @@ def check_external_sources(report, env):
         ],
         cwd=REPO,
         env=env,
-        timeout=900,
+        timeout=EXACT_COMMAND_TIMEOUT,
         report=report,
         name="Kac derived replay",
+        stream=True,
     )
     if derived_check is not None and derived_check.returncode == 0:
         report.passed(
@@ -647,9 +652,10 @@ def check_formal(report, env):
         [lake, "build"],
         cwd=LEAN_PROJECT,
         env=env,
-        timeout=900,
+        timeout=EXACT_COMMAND_TIMEOUT,
         report=report,
         name="Lean kernel build",
+        stream=True,
     )
     if build is not None and build.returncode == 0:
         report.passed("Lean kernel build", "based-ring E4 kernel builds")

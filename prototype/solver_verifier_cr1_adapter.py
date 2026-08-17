@@ -8,11 +8,14 @@ state fold, writer, or database.  Existing receipt bytes remain unchanged.
 import hashlib
 import re
 
+import atlas_subject_artifact_current_candidate as CURRENT_SUBJECTS
+import atlas_validator_component_current_candidate as CURRENT_COMPONENTS
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import complete_envelope_cr1_bridge as ENVELOPE_BRIDGE
 import db_schema
 import exact_runtime_attestation as RUNTIME
+import identity_domain_registry_current_candidate as CURRENT_IDENTITIES
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_object_executor as OBJECT
@@ -34,6 +37,8 @@ RECEIPT_STATE_SCHEMA = "closed-artifact-receipt-state@v1-candidate"
 RECEIPT_ASSEMBLY_SCHEMA = "closed-artifact-receipt-assembly@v1-candidate"
 CR1_RUNTIME_AUTHORITY = (
     "closed_artifact_runtime_binding_no_verdict_no_admission_no_writer")
+CR1_PROFILE_COMPONENT_ROLE = "atlas_profile_registry_validator"
+CR1_PROFILE_COMPONENT_SCOPE = "closed_artifact_scalar_a1"
 RUNTIME_BOUND_ROOT_AUTHORITY = (
     "runtime_bound_existing_receipt_closure_no_algebra_no_verdict_no_writer")
 
@@ -86,6 +91,9 @@ _FIELD_ROLES = {
     "symmetry_receipt": "symmetry_verification_receipt",
     "base_runtime_contract": "runtime_base_contract",
     "effective_component_registry": "runtime_component_registry",
+    "current_registry": "runtime_component_registry_snapshot",
+    "identity_domain_registry": "identity_domain_registry",
+    "subject_artifact_registry": "subject_artifact_registry",
     "closure_runtime_contract": "closed_artifact_runtime",
     "legacy_root": "legacy_receipt_root",
     "receipt_root": "receipt_root",
@@ -112,6 +120,40 @@ _RUNTIME_SELECTION_FILES = (
     "prototype/atlas_validator_component_effective_v14_candidate.json",
     "prototype/schemas/"
     "atlas_validator_component_effective_v14_candidate.schema.json",
+    "prototype/schemas/atlas_runtime_contract_v2_candidate.schema.json",
+    "prototype/closed_artifact_archive.py",
+    "prototype/solver_verifier_cr1_archive.py",
+    "prototype/solver_verifier_cr1_fresh_replay.py",
+    "prototype/solver_verifier_cr1_runtime_adapter.py",
+    "prototype/complete_envelope_a1_oracle_capture.py",
+    "prototype/complete_envelope_a1_fresh_replay.py",
+    "prototype/complete_envelope_a1_scientific_crosswalk.py",
+    "prototype/complete_envelope_a1_differential.py",
+    "prototype/schemas/"
+    "complete_envelope_a1_differential_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "closed_artifact_fresh_process_replay_request_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "closed_artifact_fresh_process_replay_receipt_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "closed_artifact_durable_archive_result_v1_candidate.schema.json",
+    "prototype/schemas/"
+    "closed_artifact_collision_quarantine_v1_candidate.schema.json",
+)
+
+# Flat-current CR-1 selection surface.  These files replace the numbered
+# Runtime/component roots above for current execution; the historical tuple is
+# retained only for exact replay of already frozen Runtime documents.
+_CURRENT_RUNTIME_SELECTION_FILES = (
+    "prototype/atlas_runtime_contract_current_candidate.py",
+    "prototype/atlas_runtime_contract_current_candidate.json",
+    "prototype/atlas_subject_artifact_current_candidate.py",
+    "prototype/atlas_subject_artifact_current_candidate.json",
+    "prototype/atlas_validator_component_current_candidate.py",
+    "prototype/atlas_validator_component_current_candidate.json",
+    "prototype/atlas_validator_component_current_runtime.py",
+    "prototype/identity_domain_registry_current_candidate.py",
+    "prototype/identity_domain_registry_current_candidate.json",
     "prototype/schemas/atlas_runtime_contract_v2_candidate.schema.json",
     "prototype/closed_artifact_archive.py",
     "prototype/solver_verifier_cr1_archive.py",
@@ -264,6 +306,38 @@ _FIXED_EXACT_JSON_PROFILE_RULES = (
     )),
 )
 
+# The frozen Runtime v2 contract predates the flat semantic-interface
+# artifacts and therefore remains a 30-profile historical object.  A current
+# component binding contains an exact reference to the current component
+# registry; that registry in turn references the current subject and identity
+# registries.  The current compiler closes those three typed references
+# explicitly instead of treating them as opaque source bytes or silently
+# dropping their dependency occurrences.
+_CURRENT_EXACT_JSON_PROFILE_RULES = tuple(
+    (
+        schema_name,
+        rules + ((
+            "runtime_component_registry_snapshot",
+            (CURRENT_COMPONENTS.SCHEMA,),
+        ),) if schema_name == CR1_RUNTIME_SCHEMA else rules,
+    )
+    for schema_name, rules in _FIXED_EXACT_JSON_PROFILE_RULES
+) + (
+    (CURRENT_IDENTITIES.ROOT.SCHEMA, ()),
+    (CURRENT_SUBJECTS.SCHEMA, (
+        ("identity_domain_registry", (CURRENT_IDENTITIES.ROOT.SCHEMA,)),
+    )),
+    (CURRENT_COMPONENTS.SCHEMA, (
+        ("identity_domain_registry", (CURRENT_IDENTITIES.ROOT.SCHEMA,)),
+        ("subject_artifact_registry", (CURRENT_SUBJECTS.SCHEMA,)),
+    )),
+)
+_CURRENT_EXACT_JSON_LINE_SCHEMAS = {
+    CURRENT_IDENTITIES.ROOT.SCHEMA,
+    CURRENT_SUBJECTS.SCHEMA,
+    CURRENT_COMPONENTS.SCHEMA,
+}
+
 _FIXED_OPAQUE_PROFILE_MEDIA = (
     ("implementation-source@v1", "text/plain"),
     ("json-document-source@v1", "application/json"),
@@ -279,6 +353,15 @@ FIXED_SCALAR_A1_PROFILE_SCHEMAS = tuple(sorted(
 FIXED_SCALAR_A1_PROFILE_REGISTRY_ID = (
     "closed-artifact-profile-registry-sha256-"
     "2c82ab2b55a7d0b10eddfe43ee8172cec0694d31fbde0fce116a9e607d75e262")
+CURRENT_SCALAR_A1_PROFILE_SCHEMAS = tuple(sorted(
+    [row[0] for row in _CURRENT_EXACT_JSON_PROFILE_RULES] +
+    [row[0] for row in _FIXED_OPAQUE_PROFILE_MEDIA] +
+    list(ENVELOPE_BRIDGE.PROFILE_SCHEMAS)))
+# Unlike the frozen 30-profile identifier, this is a current candidate and is
+# reminted whenever its explicit typed profile universe changes.
+CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID = (
+    "closed-artifact-profile-registry-sha256-"
+    "49bfafccc3cd0bf52db73af06d8fe2c696e4e244c2671adeb9f11f15b4e71dea")
 
 _CATEGORY_REQUEST_PROFILES = {
     "fusion": {
@@ -991,59 +1074,127 @@ def _validate_cr1_runtime_contract(document):
     _validate_json_reference_profile(
         body["effective_component_registry"], "json-document-source@v1",
         "CR-1 effective component registry")
+    binding = body["profile_component_binding"]
+    if not isinstance(binding, dict):
+        raise CR1AdapterRejected(
+            "CR-1 RuntimeContract component binding is not an identity")
+    binding_domain = binding.get("domain")
+    payload = binding.get("payload")
+    if binding_domain == (
+            "autotqft.validator-component@atlas-effective-candidate-v14"):
+        CI.validate_identity(
+            binding, expected_domain=binding_domain,
+            expected_namespace="VC")
+        required_payload = {
+            "schema", "effective_registry", "source_registry", "role",
+            "scope", "implementation_id", "component",
+            "released_authority", "product_authority",
+        }
+        if (
+                not isinstance(payload, dict) or
+                set(payload) != required_payload or
+                payload["schema"] !=
+                    "atlas-effective-validator-component-body@v2" or
+                payload["role"] != CR1_PROFILE_COMPONENT_ROLE or
+                payload["scope"] != CR1_PROFILE_COMPONENT_SCOPE or
+                payload["released_authority"] is not False or
+                payload["product_authority"] is not False):
+            raise CR1AdapterRejected(
+                "historical CR-1 component binding changed")
+        effective = payload["effective_registry"]
+        if (
+                not isinstance(effective, dict) or set(effective) != {
+                    "schema", "registry_version", "semantic_sha256"} or
+                effective["schema"] !=
+                    "atlas-validator-component-effective-contract@v14-"
+                    "candidate" or
+                effective["registry_version"] !=
+                    "autotqft-atlas-validator-components@effective-"
+                    "candidate-14-v1"):
+            raise CR1AdapterRejected(
+                "historical CR-1 effective component binding changed")
+        selection_files = _RUNTIME_SELECTION_FILES
+        base_runtime_path = (
+            "prototype/atlas_runtime_contract_v1_candidate.json")
+        component_registry_path = (
+            "prototype/atlas_validator_component_effective_v14_"
+            "candidate.json")
+        profile_registry_id = FIXED_SCALAR_A1_PROFILE_REGISTRY_ID
+        compiler_name = "compile_scalar_a1_profile_registry_candidate"
+        current_registry = None
+    elif binding_domain == (
+            "autotqft.validator-component@atlas-current-candidate-v1"):
+        CI.validate_identity(
+            binding, expected_domain=binding_domain,
+            expected_namespace="VC")
+        required_payload = {
+            "schema", "current_registry", "source_registry", "role",
+            "scope", "implementation_id", "component",
+            "callbacks_activated", "released_authority",
+            "product_authority",
+        }
+        if (
+                not isinstance(payload, dict) or
+                set(payload) != required_payload or
+                payload["schema"] !=
+                    "atlas-current-validator-component-binding-body@v1" or
+                payload["role"] != CR1_PROFILE_COMPONENT_ROLE or
+                payload["scope"] != CR1_PROFILE_COMPONENT_SCOPE or
+                payload["callbacks_activated"] is not False or
+                payload["released_authority"] is not False or
+                payload["product_authority"] is not False):
+            raise CR1AdapterRejected(
+                "flat-current CR-1 component binding changed")
+        current_registry = payload["current_registry"]
+        CONTRACT._validate_artifact_reference(current_registry)
+        if (
+                current_registry["artifact_schema"] !=
+                    "atlas-validator-component-current-registry@v1-"
+                    "candidate" or
+                current_registry["media_type"] != "application/json" or
+                current_registry["artifact_id"] !=
+                    "atlas-validator-component-current-sha256-" +
+                    current_registry["sha256"]):
+            raise CR1AdapterRejected(
+                "flat-current CR-1 registry reference changed")
+        selection_files = _CURRENT_RUNTIME_SELECTION_FILES
+        base_runtime_path = (
+            "prototype/atlas_runtime_contract_current_candidate.json")
+        component_registry_path = (
+            "prototype/atlas_validator_component_current_candidate.json")
+        profile_registry_id = CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID
+        compiler_name = (
+            "compile_scalar_a1_profile_registry_current_candidate")
+    else:
+        raise CR1AdapterRejected(
+            "CR-1 RuntimeContract selected an unsupported component surface")
+
     if body["profile_registry"] != {
             "schema": CLOSURE.PROFILE_REGISTRY_SCHEMA,
-            "registry_id": FIXED_SCALAR_A1_PROFILE_REGISTRY_ID,
+            "registry_id": profile_registry_id,
             }:
         raise CR1AdapterRejected(
-            "CR-1 RuntimeContract changed its fixed profile registry")
+            "CR-1 RuntimeContract changed its selected profile registry")
 
-    binding = body["profile_component_binding"]
-    CI.validate_identity(
-        binding,
-        expected_domain=(
-            "autotqft.validator-component@atlas-effective-candidate-v14"),
-        expected_namespace="VC")
-    payload = binding["payload"]
-    required_payload = {
-        "schema", "effective_registry", "source_registry", "role", "scope",
-        "implementation_id", "component", "released_authority",
-        "product_authority",
-    }
-    if (
-            not isinstance(payload, dict) or set(payload) != required_payload or
-            payload["schema"] !=
-            "atlas-effective-validator-component-body@v2" or
-            payload["role"] != "atlas_profile_registry_validator" or
-            payload["scope"] != "closed_artifact_scalar_a1" or
-            payload["released_authority"] is not False or
-            payload["product_authority"] is not False):
-        raise CR1AdapterRejected(
-            "CR-1 RuntimeContract changed its profile component binding")
-    effective = payload["effective_registry"]
     source = payload["source_registry"]
     component = payload["component"]
     if (
-            not isinstance(effective, dict) or set(effective) != {
-                "schema", "registry_version", "semantic_sha256"} or
-            effective["schema"] !=
-            "atlas-validator-component-effective-contract@v14-candidate" or
-            effective["registry_version"] !=
-            "autotqft-atlas-validator-components@effective-candidate-14-v1" or
             not isinstance(source, dict) or set(source) != {
                 "schema", "registry_version", "semantic_sha256"} or
             source["schema"] !=
-            "atlas-validator-component-successor-registry@v14-candidate" or
+                "atlas-validator-component-successor-registry@v14-"
+                "candidate" or
             source["registry_version"] !=
-            "autotqft-atlas-validator-components@candidate-14-cr1-scalar-a1" or
+                "autotqft-atlas-validator-components@candidate-14-cr1-"
+                "scalar-a1" or
             not isinstance(component, dict) or
-            component.get("role") != "atlas_profile_registry_validator" or
+            component.get("role") != CR1_PROFILE_COMPONENT_ROLE or
             component.get("entrypoint") != {
                 "module": "solver_verifier_cr1_adapter",
-                "callable": "compile_scalar_a1_profile_registry_candidate",
+                "callable": compiler_name,
             } or
             component.get("supported_scopes") != [
-                "closed_artifact_scalar_a1"] or
+                CR1_PROFILE_COMPONENT_SCOPE] or
             component.get("unsupported_scope_semantics") != "fail_closed" or
             not isinstance(component.get("dependency_paths"), list) or
             not component["dependency_paths"]):
@@ -1088,7 +1239,7 @@ def _validate_cr1_runtime_contract(document):
         logical_names.append(logical_name)
         references[logical_name] = reference
     expected_names = sorted(set(
-        component["dependency_paths"] + list(_RUNTIME_SELECTION_FILES)))
+        component["dependency_paths"] + list(selection_files)))
     if (
             logical_names != expected_names or
             len(logical_names) != len(set(logical_names))):
@@ -1103,12 +1254,18 @@ def _validate_cr1_runtime_contract(document):
             "CR-1 RuntimeContract source bytes differ from component binding")
     if (
             body["base_runtime_contract"] != references[
-                "prototype/atlas_runtime_contract_v1_candidate.json"] or
+                base_runtime_path] or
             body["effective_component_registry"] != references[
-                "prototype/atlas_validator_component_effective_v14_"
-                "candidate.json"]):
+                component_registry_path]):
         raise CR1AdapterRejected(
             "CR-1 RuntimeContract registry roots differ from source closure")
+    if current_registry is not None and (
+            current_registry["sha256"] !=
+                body["effective_component_registry"]["sha256"] or
+            current_registry["byte_count"] !=
+                body["effective_component_registry"]["byte_count"]):
+        raise CR1AdapterRejected(
+            "flat-current CR-1 binding and registry bytes disagree")
 
     expected_id = _CR1_RUNTIME_PREFIX + _sha256(CI.canonical_bytes([
         _CR1_RUNTIME_TAG, body]))
@@ -1324,6 +1481,17 @@ def _validate_receipt_assembly(document):
 
 
 def _validate_exact_json_artifact(schema_name, raw):
+    # Flat registry artifacts use the repository's canonical JSON-line byte
+    # convention, including one final newline.  Their dedicated loaders bind
+    # that convention and exact reviewed digests.  Other CR-1 JSON artifacts
+    # retain the closure format's canonical JSON bytes without a newline.
+    if schema_name == CURRENT_IDENTITIES.ROOT.SCHEMA:
+        return CURRENT_IDENTITIES.loads_current_identity_registry(raw)
+    if schema_name == CURRENT_SUBJECTS.SCHEMA:
+        return CURRENT_SUBJECTS.loads_current_subject_artifact_registry(raw)
+    if schema_name == CURRENT_COMPONENTS.SCHEMA:
+        return CURRENT_COMPONENTS.loads_current_validator_component_registry(
+            raw)
     document = CLOSURE.parse_canonical_exact_json(raw)
     if schema_name == CONTRACT.REQUEST_SCHEMA:
         CONTRACT.validate_solver_request(document)
@@ -1391,10 +1559,11 @@ def _profile_name(prefix, artifact_schema):
     return prefix + token + "@v1"
 
 
-def compile_scalar_a1_profile_registry_candidate():
-    """Compile the fixed no-authority scalar/A1 CR-1 profile universe."""
+def _compile_scalar_a1_profile_registry_candidate(
+        exact_json_rules, expected_schemas, expected_count,
+        expected_registry_id):
     profiles = []
-    for schema_name, rules in _FIXED_EXACT_JSON_PROFILE_RULES:
+    for schema_name, rules in exact_json_rules:
         def validator(raw, schema_name=schema_name):
             return _validate_exact_json_artifact(schema_name, raw)
 
@@ -1404,7 +1573,10 @@ def compile_scalar_a1_profile_registry_candidate():
         profiles.append(CLOSURE.ArtifactProfile(
             artifact_schema=schema_name,
             media_type="application/json",
-            byte_validation_profile="autotqft-exact-json@v1",
+            byte_validation_profile=(
+                "autotqft-exact-json-line@v1"
+                if schema_name in _CURRENT_EXACT_JSON_LINE_SCHEMAS else
+                "autotqft-exact-json@v1"),
             identity_validation_profile=_profile_name(
                 "existing-exact-document-identity-", schema_name),
             dependency_extraction_profile=(
@@ -1435,19 +1607,40 @@ def compile_scalar_a1_profile_registry_candidate():
 
     profiles.extend(ENVELOPE_BRIDGE.artifact_profiles())
 
-    if (len(FIXED_SCALAR_A1_PROFILE_SCHEMAS) != 30 or
-            len(set(FIXED_SCALAR_A1_PROFILE_SCHEMAS)) != 30):
+    if (
+            len(expected_schemas) != expected_count or
+            len(set(expected_schemas)) != expected_count):
         raise CR1AdapterRejected(
-            "fixed scalar/A1 profile universe changed unexpectedly")
+            "scalar/A1 profile universe changed unexpectedly")
     registry = CLOSURE.compile_candidate_profile_registry(profiles)
     if tuple(sorted(
             row["artifact_schema"]
             for row in registry.document["body"]["profiles"])) != (
-                FIXED_SCALAR_A1_PROFILE_SCHEMAS) or registry.document[
-                    "registry_id"] != FIXED_SCALAR_A1_PROFILE_REGISTRY_ID:
+                expected_schemas):
         raise CR1AdapterRejected(
             "compiled scalar/A1 profile registry changed its exact universe")
+    if (
+            expected_registry_id is not None and
+            registry.document["registry_id"] != expected_registry_id):
+        raise CR1AdapterRejected(
+            "compiled scalar/A1 profile registry changed its exact identity")
     return registry
+
+
+def compile_scalar_a1_profile_registry_candidate():
+    """Compile the frozen 30-profile historical CR-1 universe."""
+    return _compile_scalar_a1_profile_registry_candidate(
+        _FIXED_EXACT_JSON_PROFILE_RULES,
+        FIXED_SCALAR_A1_PROFILE_SCHEMAS, 30,
+        FIXED_SCALAR_A1_PROFILE_REGISTRY_ID)
+
+
+def compile_scalar_a1_profile_registry_current_candidate():
+    """Compile current profiles plus typed flat-interface provenance."""
+    return _compile_scalar_a1_profile_registry_candidate(
+        _CURRENT_EXACT_JSON_PROFILE_RULES,
+        CURRENT_SCALAR_A1_PROFILE_SCHEMAS, 33,
+        CURRENT_SCALAR_A1_PROFILE_REGISTRY_ID)
 
 
 def _resolved_document(resolved, reference):

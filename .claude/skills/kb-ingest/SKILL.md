@@ -5,8 +5,9 @@ description: The only sanctioned write path into kb/ - append-only event-sourced
 
 # Writing to the KB
 
-kb/ is the object-spined verified DB (kb/README.md): one complete record per object,
-append-only events, supersession never erasure, idempotent deterministic ingestion. All writes
+kb/ is the historical object-spined debug/validation DB (kb/README.md), not the
+released product DB: one complete record per object, append-only events,
+supersession never erasure, idempotent deterministic ingestion. All writes
 go through the committed writers below — a hand edit breaks the event log's integrity story
 even when the content is right (the guard hook enforces this; if a writer is wrong, fix the
 writer and re-run it).
@@ -26,9 +27,11 @@ python3 prototype/kb_ingest.py ring-result <ring_result.json> <specs_dir>
   (fingerprint-level match, necessary-not-sufficient; Kac-common-mode flag recorded).
 - `braidings` — RETIRED transitional log-bridge (pre-JSONL hexagon-sweep logs); kept only
   to replay archived historical sweeps, warns on use — forward ingestion is `ring-result`.
-- `ring-result` — the ring_pipeline tail: one native ring_result@v1 artifact -> KB (SOLVED
-  parents per certified F-class, R4 grade, braided child entries, NOCAT theorem entry for
-  a definitive EMPTY); plan-then-commit, idempotent, callers serialize.
+- `ring-result` — the ring_pipeline tail: one native ring result -> debug KB
+  (positive SOLVED parents per certified F-class, R4 grade, and braided child
+  entries). A producer `EMPTY` has no independent certificate-content replay;
+  native ingestion therefore fails closed as `NOCAT_NO_INDEPENDENT_REPLAY` and
+  cannot mint a NOCAT theorem. Plan-then-commit, idempotent, callers serialize.
 
 - Every change appends an intent+commit event pair to kb/events.jsonl pinned by artifact
   sha256; touched entries accumulate `history` items. Re-running the same artifact is a

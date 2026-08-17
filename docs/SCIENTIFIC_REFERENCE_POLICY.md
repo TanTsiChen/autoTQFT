@@ -42,6 +42,9 @@ A binding is required for:
 - a theorem that turns a finite computation into an exhaustive or terminal
   result, including quotient, trace-form, torsion, field, or enumeration
   arguments;
+- a theorem or invariant obstruction used as an ADR 0045 exact-negative proof
+  route, including the hypotheses that make the obstruction complete for the
+  named subject;
 - a paper-derived algorithm whose correctness supplies scientific authority,
   rather than merely implementation speed; and
 - a scientific interpretation of an external field or dataset that is not
@@ -96,7 +99,10 @@ External-database provenance is different from scientific bibliography.
 Snapshot bytes, source-local record identity, field absence, and acquisition
 history remain owned by `sources/` and the source-universe artifacts. A paper
 citation cannot authenticate a database record, and a database pin cannot
-serve as a theorem reference.
+serve as a theorem reference. In particular, a source Boolean `false` records
+source polarity only. If a terminal mathematical negative depends on a cited
+obstruction theorem, the certificate must bind that theorem, its hypotheses,
+the exact subject, and the local checks that discharge those hypotheses.
 
 ## 5. Review and enforcement
 

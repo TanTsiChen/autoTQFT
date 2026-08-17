@@ -31,7 +31,7 @@ import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import db_schema as DBS
 import identity_domain_registry as IDR
-import identity_domain_registry_artifact_v17 as IDENTITIES
+import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
 
@@ -169,6 +169,8 @@ _PROFILE_DESCRIPTORS = {
         "body_schema": PARTITION_BODY_SCHEMA,
     },
 }
+_IDENTITY_SELECTOR_FIELDS = (
+    "object_kind", "identity_profile", "equivalence_ruleset")
 
 _ROLE_SCHEMAS_COMMON = {
     "candidate_admission_receipt": (
@@ -259,16 +261,19 @@ def _profile_key(descriptor):
         descriptor["equivalence_ruleset"], CI.CANONICALIZER)
 
 
+def _identity_selector(descriptor):
+    """Project local record metadata onto the exact registry key contract."""
+    return {
+        field: descriptor[field] for field in _IDENTITY_SELECTOR_FIELDS}
+
+
 @lru_cache(maxsize=1)
 def _profile_entries():
-    registry, _raw = IDENTITIES.load_registry(
-        expected_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
-    descriptors = tuple(_PROFILE_DESCRIPTORS.values())
-    return IDENTITIES.resolve_profiles(
-        registry, descriptors,
-        expected_registry_semantic_sha256=
-            IDENTITIES.PROPOSAL_REGISTRY_SEMANTIC_SHA256)
+    registry = IDENTITIES.open_default_current_identity_registry()
+    selectors = tuple(
+        _identity_selector(descriptor)
+        for descriptor in _PROFILE_DESCRIPTORS.values())
+    return registry.resolve_profile_map(selectors)
 
 
 def _profile(name):

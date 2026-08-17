@@ -62,6 +62,15 @@ results in a reliable knowledge base. The
 Repository, CI, privacy and orchestration support that goal; they must not
 become the main architecture merely because they are the current problem.
 
+Science-first has a work-selection consequence as well as an evidence
+consequence. Once a claim is selected, its exact proof, coverage, and durable
+data path come first; performance work follows without weakening that claim.
+Compatibility between unreleased candidates, generalized defense, and
+framework expansion wait unless a real scientific consumer requires them.
+This does not permit skipping difficult science because its immediate return
+is small. It prevents optional engineering completeness from consuming the
+project before the scientific path exists.
+
 When a local mechanism grows, ask:
 
 - Which scientific or database obligation does it serve?
@@ -71,6 +80,25 @@ When a local mechanism grows, ask:
 
 If those questions have no clear answer, stop expanding the mechanism and
 recheck the project-level design.
+
+## Keep causal scientific results out of historical compatibility ladders
+
+The finite scalar/A1 experience showed that exact category algebra can finish
+well before a cumulative predecessor-registry replay finishes. The scientific
+lesson is not to weaken provenance. It is to make the solver-to-verifier
+handoff a durable causal finite-family package, replay its mathematics once at
+the required independent boundaries, and let the current-view/writer consume
+those results without invoking solver, pentagon/hexagon, orbit, or pairwise
+equivalence work again.
+
+Historical readers remain available for an explicit archive or migration
+claim. They are not automatically a prerequisite for a new production path,
+and an unreleased Runtime identity must not be aliased merely to satisfy an old
+reader. Exact current bindings receive a current-aware validator; frozen
+readers continue to validate their frozen bytes. See the
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+and the
+[causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
 ## Match a component to the whole registered role
 
@@ -167,9 +195,15 @@ from that fact. `theory-candidate@v1`, `discovery-campaign@v1`, first-positive
 exact verification, fresh replay, candidate-centered pair disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
 infrastructure. Candidate comparison against our own canon and the three
-external databases still needs independently released source-local replayers
-and authenticated record-to-presentation mappings. Finite database-universe
-enumeration and each mapping are separate proofs; novelty requires both.
+external databases has independently replayed source-local universes, but
+native-profile adapters remain uneven and unreleased: GHY's 677-record legacy
+candidate has a complete streamed primary/independent replay, AnyonWiki's
+candidate defines only a 1,752/2,745 partial scope and has not run a real full-
+slice replay, and Kac has no native-profile adapter. Authenticated record-to-
+presentation mappings and candidate-specific
+pair decisions remain separate proofs. Finite database-universe enumeration,
+native semantic closure, and each mapping are distinct; novelty requires every
+part applicable to the candidate.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general
 search tools, citation chains, domain knowledge, and human review; the
@@ -602,9 +636,19 @@ Three data layers must remain mechanically distinguishable:
 
 At final validation, distinguish what the source asserts from which category
 it identifies. Every source record has one immutable native claim profile.
-Reproducing that profile requires a complete exact blind-product subject and
-an exact or precision-certified comparison for every authenticated scientific
-assertion. It does not by itself prove an exact category mapping: partial data,
+Positive and value assertions require a complete exact blind-product subject
+and an exact or precision-certified comparison. An authenticated logical
+negative remains a source assertion without theorem authority until an
+identical normalized proposition is supported by a released exact-negative
+certificate. Such a certificate may use complete finite exhaustion, exact
+algebraic emptiness, a theorem obstruction, or complete pair-inequivalence;
+solver emptiness, a bounded miss, resource exhaustion, blank content, parse
+failure, and product absence are never substitutes. Exact-negative evidence
+is item support, not a sixth record disposition or an external-error verdict.
+See [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
+
+Native-profile reproduction does not by itself prove an exact category
+mapping: partial data,
 including complete modular data, may fit several inequivalent categories.
 Retain every proved reproduction edge and report exact mapping and
 compatibility-fiber exhaustion as separate stronger claims. A metadata-only or
@@ -700,7 +744,8 @@ A finite rank or fusion-multiplicity window is a versioned coordinate of a
 completeness theorem, never a permanent theory boundary. For multiplicity, first
 close the losslessly enumerated pinned external slice at the cap its exact
 objects actually require; then expand beyond that corpus frontier in new
-certified windows. Do not fossilize the latest completed `max N` because a
+certified windows. Do not fossilize the latest completed maximum fusion
+multiplicity because a
 higher window is expensive. Resource limits delay an expansion or leave it
 unresolved; they do not justify excluding larger multiplicities from the
 long-term scientific program.
@@ -786,10 +831,17 @@ DLP system, archive parser, credential broker or publication-security runtime.
 If a real leak enters Git history, rewrite the earliest affected commit and its
 descendants; a later deletion commit is insufficient.
 
-Commit coherent changes after focused validation. Commit and push cadence
-rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md) and
-are not restated here. Before a push, the shared development gate
-(`scripts/prepush_suites.sh`) runs mechanically at every entrance. It proves
+Commit coherent changes after focused validation. Do not accumulate several
+closed increments in one mutable worktree: make a local semantic-checkpoint
+commit before changing work streams, a risky refactor, a long exact run, or a
+session handoff whenever the increment is otherwise honest and recoverable.
+Candidate status is acceptable when its authority ceiling is explicit. Push is
+a separate milestone, collaboration, or intentional remote-backup action and
+is not triggered by every commit or by an arbitrary commit count. The full
+rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md).
+Before a push, the shared development gate
+(`scripts/prepush_suites.sh`) runs mechanically on every supported local push
+path. It proves
 repository integrity and a fixed cross-cutting scientific kernel only;
 focused changed-surface tests remain a pre-commit obligation. Unreleased
 candidate versions carry no default compatibility promise. Scientific-

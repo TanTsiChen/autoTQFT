@@ -15,6 +15,17 @@ ADR 0031 additionally requires every product category exactly once under its
 released equivalence and keeps source-record native-profile reproduction
 separate from exact external category mapping.
 
+The new scalar causal qualification path does not make this legacy tree the
+product current view. An authority-free common-writer candidate passes one
+complete causal Vec(Z2) package and a real two-package rank-one extension
+through generation two. Release/bootstrap activation, unsupported-profile
+no-write behavior, and repeated-genesis comparison remain open;
+none writes this legacy tree. The 18 historical C4/EMPTY NOCAT rows remain
+`UNDER_REVIEW` until their certificate content is independently replayed and
+reminted; manifest and witness-hash binding alone grants no product authority.
+A red legacy coverage audit blocks claims that include its records, not
+disjoint discovery or family claims.
+
 ## What this is
 
 One historical or current candidate record per materialized

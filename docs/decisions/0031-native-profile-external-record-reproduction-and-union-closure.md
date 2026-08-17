@@ -1,8 +1,17 @@
 # 0031 — Native-profile external-record reproduction and union closure
 
-**Status:** accepted scientific-design decision, 2026-07-28; registries,
-schemas, adapters, dossiers, campaigns, public views, and product activation
-remain deferred
+**Status:** accepted scientific-design decision, 2026-07-28; candidate native
+schemas/adapters are complete for GHY legacy, partial for AnyonWiki, absent for
+Kac, and the union selector has synthetic coverage only. Released registries,
+record assembler, campaigns, public views, complete real-union closure, and
+product activation remain deferred
+
+**Successor clarification:**
+[ADR 0045](0045-source-negative-assertions-and-exact-negative-certificates.md)
+adds the assertion-level exact-negative evidence path. It supersedes only the
+parts of D3, D6, and D8 that would require a logically negative source
+assertion to be established by a positive blind-product subject. The five D6
+record dispositions and every other requirement below remain unchanged.
 
 **Builds on:**
 [ADR 0010](0010-db-answer-key-closed-loop-and-tower-frontier.md),

@@ -41,6 +41,11 @@ certificates — is [ADR 0006](decisions/0006-verification-engine.md).
 > `docs/design/ring-enumerator.md`,
 > `docs/design/symmetry-native-proposal-lane.md`, and
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
+> ADR 0039 further separates coordinate selection and complete proposal-batch
+> retention from one-object verification, set/equivalence certification, and
+> writing. The implemented scalar causal family package is the current handoff;
+> neither a fitness loop nor the final current-view/writer may recompute or
+> silently replace those exact propositions.
 
 *[Historical protocol: the exact T0 experiment below was never the production
 topology and its nomenclature is obsolete; category-coordinate enumeration

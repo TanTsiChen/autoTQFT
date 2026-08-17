@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghy-current-semantic-support-query@v1",
+  "title": "Versioned current GHY semantic-support query",
+  "type": "object",
+  "required": [
+    "schema", "id", "authority", "source_id", "base_url", "resources",
+    "terminal_http_statuses", "support_semantics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ghy-current-semantic-support-query@v1"},
+    "id": {"const": "gannon-hoehn-current-semantic-support-query-v1"},
+    "authority": {
+      "const": "versioned_current_semantic_support_query_no_historical_enrichment_no_source_correctness_no_product_or_verdict_authority"
+    },
+    "source_id": {"const": "gannon_hoehn"},
+    "base_url": {
+      "const": "https://www.math.ksu.edu/~gerald/voas/"
+    },
+    "resources": {
+      "const": [
+        {"relative_path": "bugs.txt", "role": "known_bugs"},
+        {"relative_path": "correct.txt", "role": "correctness_notice"},
+        {"relative_path": "index.html", "role": "database_homepage"},
+        {"relative_path": "mtc/glossary.txt", "role": "mtc_glossary"},
+        {"relative_path": "mtc/isomorphisms.txt", "role": "known_mtc_isomorphisms"},
+        {"relative_path": "mtc/total-mtc.html", "role": "complete_mtc_list"},
+        {"relative_path": "status.txt", "role": "database_status"}
+      ]
+    },
+    "terminal_http_statuses": {"const": [200]},
+    "support_semantics": {"type": "string", "minLength": 1}
+  }
+}

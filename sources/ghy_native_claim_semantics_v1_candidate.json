@@ -1,0 +1,51 @@
+{
+ "authority": "candidate_ghy_source_semantics_no_historical_enrichment_no_category_reference_no_novelty_no_mapping_no_equivalence_no_external_error_no_writer_no_product",
+ "claim_boundaries": {
+  "category_reference_authority": false,
+  "equivalence_authority": false,
+  "exact_category_mapping_authority": false,
+  "external_error_authority": false,
+  "historical_enrichment_authority": false,
+  "novelty_authority": false,
+  "product_authority": false,
+  "source_correctness_authority": false,
+  "writer_authority": false
+ },
+ "current_support_roles": {
+  "current_total_catalog_page": "mtc/total-mtc.html",
+  "correctness_notice": "correct.txt",
+  "database_homepage": "index.html",
+  "database_status": "status.txt",
+  "known_bugs": "bugs.txt",
+  "known_mtc_isomorphisms": "mtc/isomorphisms.txt",
+  "mtc_glossary": "mtc/glossary.txt"
+ },
+ "current_support_subject_level": "ghy-current-semantic-support-source-occurrence@v1-candidate",
+ "field_semantics": {
+  "current_database_scope": {
+   "assertion_profile": "ghy-current-listed-mtc-scope@v1-candidate",
+   "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+   "scientific_quantity": "source_reported_current_catalog_scope"
+  },
+  "current_total_catalog_membership": {
+   "assertion_profile": "ghy-current-total-catalog-mtc-membership@v1-candidate",
+   "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+   "scientific_quantity": "source_listed_current_catalog_mtc_occurrence"
+  },
+  "id_secondary": {
+   "assertion_profile": "ghy-source-reported-mtc-isomorphism@v1-candidate",
+   "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+   "scientific_quantity": "source_reported_mtc_isomorphism_relation"
+  }
+ },
+ "historical_boundary": {
+  "current_pages_may_rewrite_old_capture": false,
+  "current_pages_may_rewrite_old_record_ids": false,
+  "old_glossary_current_byte_equality_role": "cross_time_continuity_only",
+  "old_listing_bytes_gain_current_total_catalog_semantics": false
+ },
+ "legacy_source_definition_id": "gannon-hoehn-online-listing-universe-v1",
+ "profile_scope": "Semantics only for the separately timed current GHY validation-support annex linked by exact source locator to the pinned 677-record legacy universe. The annex types current catalog membership, current catalog scope, and source-reported isomorphism groups. The known-bugs page remains one global caveat metadata occurrence and does not authenticate or classify any per-record decimal value. No current page rewrites a legacy record or grants a scientific or database verdict.",
+ "schema": "ghy-native-claim-semantics@v1-candidate",
+ "source_id": "gannon_hoehn"
+}

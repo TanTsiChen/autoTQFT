@@ -10,6 +10,11 @@
 > mechanisms remain mechanical). Main-agent control and AI-proposal placement
 > are reviewed in
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
+> ADR 0039 now owns the solver/closed-object/set-equivalence/state/writer
+> process boundaries, and ROADMAP section 5 plus the
+> [2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+> own the current causal-package/current-view/writer status. The exploratory
+> planes below must not be read as an implemented monolith.
 
 **Audience:** system implementers and architecture reviewers
 **Status:** draft exploratory reference design; not an implementation contract
@@ -878,6 +883,14 @@ or other coverage certificate is stored as evidence.
 4. Search systems may consume the negative result as a no-good constraint only
    at the proven scope.
 5. The candidate remains queryable in refuted and historical views.
+
+External source polarity enters a different layer. A native profile may state
+that a source asserted `false`, but that profile has no mathematical truth
+authority. ADR 0045 requires a separate normalized proposition, exact-negative
+certificate, independent replay, and source-item applicability edge before
+the validation annex may support a terminal negative. Missing, blank,
+unavailable, failed, bounded-miss, and resource-stop states never enter this
+path.
 
 ### 7.3 Lattice evidence path
 

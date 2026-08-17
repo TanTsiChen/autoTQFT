@@ -858,6 +858,11 @@ function _layer70_predecessor(predecessor, references)
         artifact_id for artifact_id in predecessor.layer_artifact_ids
         if references[String(artifact_id)]["artifact_schema"] in
             L70._LAYER70_SCHEMAS])
+    expected_ids = sort(String[
+        artifact_id for (artifact_id, reference) in references
+        if reference["artifact_schema"] in L70._LAYER70_SCHEMAS])
+    ids == expected_ids ||
+        _reject("layer-83 predecessor omitted part of the exact layer-70 projection")
     id_set = Set(ids)
     occurrences = IR.DependencyOccurrence[
         row for row in predecessor.layer_occurrences
@@ -865,8 +870,6 @@ function _layer70_predecessor(predecessor, references)
     sort!(occurrences; by=_edge_key)
     all(row -> row.dependency_artifact_id in id_set, occurrences) ||
         _reject("layer-70 predecessor occurrence escapes the projected artifact set")
-    length(ids) == 983 && length(occurrences) == 2966 ||
-        _reject("layer-83 predecessor no longer projects exactly to layer 70")
     (layer_artifact_ids=ids, layer_occurrences=occurrences)
 end
 
@@ -1425,18 +1428,14 @@ end
 function replay_terminal_layer85(
         archive_directory::AbstractString,
         manifest_id::AbstractString=TERMINAL_MANIFEST_ID)
-    manifest_id == TERMINAL_MANIFEST_ID ||
-        _reject("layer-85 replay selected another terminal manifest")
     predecessor = try
         L83.replay_terminal_layer83(archive_directory, manifest_id)
     catch error
         _reject("fixed layer-83 predecessor replay failed: " *
                 sprint(showerror, error))
     end
-    predecessor.layer_profile_count == 83 &&
-        predecessor.layer_artifact_count == 1010 &&
-        predecessor.layer_occurrence_count == 6579 ||
-        _reject("layer-83 predecessor result changed")
+    predecessor.layer_profile_count == 83 ||
+        _reject("layer-83 predecessor profile scope changed")
 
     archive = try
         IR._assert_real_directory(archive_directory, "archive directory")
@@ -1481,6 +1480,12 @@ function replay_terminal_layer85(
     registry_id = String(registry_reference["artifact_id"])
     registry_id == TERMINAL_PROFILE_REGISTRY_ID ||
         _reject("terminal manifest selected another profile registry")
+    predecessor.manifest_id == manifest_id &&
+        predecessor.terminal_profile_registry_id == registry_id &&
+        predecessor.physical_artifact_count == length(references) &&
+        predecessor.physical_occurrence_count ==
+            length(manifest["body"]["dependency_occurrences"]) ||
+        _reject("layer-83 predecessor selected another terminal root")
     terminal_registry = validate_layer85_registry(
         IR.parse_exact_json_bytes(bytes_by_id[registry_id]))
     descriptors = IR._descriptor_map(terminal_registry)
@@ -1554,9 +1559,12 @@ function replay_terminal_layer85(
         _reject("terminal manifest differs from layer-85 extracted occurrences")
     length(new_artifact_ids) == 5 && length(extracted_new) == 60 ||
         _reject("two origin-support profiles changed artifact surface")
+    expected_layer_artifact_ids = sort(String[
+        artifact_id for (artifact_id, reference) in references
+        if String(reference["artifact_schema"]) in _LAYER85_SCHEMAS])
     length(layer_profiles) == 85 && isempty(excluded_profiles) &&
-        length(layer_artifact_ids) == 1015 && length(extracted) == 6639 ||
-        _reject("layer-85 fixed terminal cardinalities changed")
+        layer_artifact_ids == expected_layer_artifact_ids ||
+        _reject("layer-85 terminal profile/artifact projection changed")
 
     Layer85ReplayResult(
         String(manifest_id), registry_id, 85, 0,

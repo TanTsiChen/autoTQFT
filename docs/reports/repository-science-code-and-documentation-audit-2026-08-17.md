@@ -86,7 +86,9 @@ terminal accounting, quotient, and replay evidence.
   implemented C6/C7 evidence, lossless identity grouping, admission and
   qualification candidates. An authority-free current-view/common-writer
   candidate passes a full Vec(Z2) package and a generation-two equal-identity,
-  distinct-membership rank-one extension.
+  distinct-membership rank-one extension. Unavailable or boundary-invalid
+  package input now fails before any product/archive layout is created; typed
+  unsupported-profile routing remains a separate open boundary.
 - The matrix verifier checks complete multiplicity pentagons and both matrix
   hexagons. Exact `Rep(A4)` controls establish that genuine multiplicity is not
   being scalarized. Symbolic full-coordinate construction exists; general
@@ -105,13 +107,17 @@ levels 1--4 construction memberships, lossless N/F/R transport, fresh
 subject-bound F followed by dependent-R local validity, primary SP2, and a
 separately implemented per-member local-validity replay. One Julia process may
 amortize startup, but the replay recomputes dense N, every F pentagon, and all
-parent-dependent R hexagons for each proposition.
+parent-dependent R hexagons for each proposition. A candidate two-path C6
+assurance join now binds every exact primary and independent F/R subject,
+receipt, implementation, runtime, and complete process-local source inventory.
+Poisoned-kernel integration proves that the join and its validator do not
+rerun dense N, pentagons, hexagons, or SP2.
 
-The symmetry lane is not complete. The primary and replay paths have not yet
-been joined into C6 assurance; independent C7, released category identity and
-admission, release qualification, family-manifest closure beyond the pilot,
-and common-writer traversal remain open. Kac remains validation-only and is
-not the production generator.
+The symmetry lane is not complete. The C6 result is candidate evidence and
+explicitly lacks a complete transitive release closure; independent C7,
+released category identity and admission, release qualification, family-
+manifest closure beyond the pilot, and common-writer traversal remain open.
+Kac remains validation-only and is not the production generator.
 
 ### External records
 
@@ -131,12 +137,17 @@ not the production generator.
   source correctness, reproduction, and mapping authority all false.
 - AnyonWiki has a focused-tested native adapter for 353 based-ring, 989
   listed-category, and 410 S/T records: an adapter-defined partial scope of
-  1,752/2,745. No real full-slice 1,752-record integration has run. The 993
-  aggregate occurrences containing F, pivotal, and optional R fields remain
-  unadapted.
+  1,752/2,745. A real streamed integration reconstructs the complete pinned
+  source universe, sends all 1,752 supported records one at a time through the
+  primary and separate replay implementations, and checks exact one-use raw-
+  occurrence accounting. The 993 aggregate occurrences containing F,
+  pivotal, and optional R fields remain explicitly outside adapter v1.
 - Kac has no native-profile adapter. The exact no-dedup record-union selector
-  passes adversarial synthetic `2+3+2` fixtures, but the real 3,848-record
-  selector/replay envelope has not run.
+  passes adversarial synthetic `2+3+2` fixtures and a real ordered 2,745 + 677
+  + 426 = 3,848-record integration. The latter independently reconstructs all
+  three source-local memberships and rejects a consistently forged selector
+  ID/locator projection. This closes selector membership, not native semantic
+  replay for all 3,848 records.
 
 These facts grant no source correctness, complete category mapping,
 compatibility-fibre exhaustion, external-error verdict, record disposition,
@@ -153,9 +164,20 @@ using a sound, scoped route: finite exhaustive zero, exact algebraic emptiness,
 a theorem/invariant obstruction with all hypotheses checked, or complete
 pair-inequivalence. Blank content, unavailable endpoints, parsing failures,
 timeouts, OOM, interruptions, bounded misses, and product absence never become
-negative evidence. The design is accepted; its normalized proposition,
-certificate, applicability, independent replay, record assembly, and public
-view are not implemented.
+negative evidence.
+
+The first narrow candidate vertical is now implemented. It normalizes a
+complete exact fusion tensor, checks all (N_{ab}^{c}=N_{ba}^{c})
+coefficients required by the braided-category Grothendieck-ring theorem, binds
+the pinned EGNO Remark 4.14.9 reference and exact component/runtime bytes, and
+uses a distinct implementation to replay the complete proposition and proof.
+Its applicability replays the exact AnyonWiki profile, item, unique raw `F`
+token, record, mapping, N invariant, and certificate bytes. The real
+`FR_6_1_2_1` item passes with witness
+`N[2,3,5]=0 != N[3,2,5]=1`. The source `F` is never proof, the application is
+forced to `unresolved`, and released source inventory, certificate/runtime,
+five-disposition assembly, public view, source-correctness, external-error,
+writer, product, and union authority remain open.
 
 ## Active defects and honest nonclaims
 
@@ -167,12 +189,16 @@ The active blockers are integration and missing scientific coverage:
   blocker for disjoint discovery or external-adapter work;
 - category release/bootstrap, unsupported-profile no-write behavior, canonical
   scientific-root comparison, immutable activation, and product writer
-  authority are open;
-- symmetry C6 join, C7, admission, qualification, and writer traversal are
-  open;
-- AnyonWiki full native semantics, Kac native semantics, and real union
-  selection/replay are open;
-- the exact-negative runtime path is open;
+  authority are open; unavailable/boundary-invalid package fail-before-write
+  is closed;
+- symmetry C6 transitive release closure, C7, admission, qualification, and
+  writer traversal are open; the candidate no-algebra join passes;
+- AnyonWiki's 993 aggregate native semantics, Kac native semantics, and full
+  native semantic replay of the selected union are open; real ordered selector
+  membership is closed;
+- the first candidate exact-negative theorem route passes, but released source
+  inventory/component/runtime closure, final applicability, five-disposition
+  assembly, further claim-required proof routes, and public view are open;
 - general multiplicity solving/equivalence and refinement profiles remain
   mandatory only for selected candidates, windows, or external records that
   exercise them; and
@@ -191,25 +217,28 @@ boundaries:
    symmetry proposals in parallel with the infrastructure closures below.
    Freeze any exact positive and begin its candidate-specific equivalence and
    novelty work immediately; do not wait for an unrelated global census.
-2. **Close native external qualification.** First run the real streamed
-   primary/independent integration over the currently supported 1,752
-   AnyonWiki records. Then adapt all 993 aggregate F/pivotal/optional-R
-   occurrences and rerun the complete 2,745-record universe. Build and
-   similarly replay the Kac native adapter. Finally execute the real
-   exactly-once 3,848-record selector/replay. Preserve every source occurrence;
-   do not deduplicate records by inferred category identity.
-3. **Implement ADR 0045.** Add normalized negative propositions, exact
-   certificates and independent replay, source-item applicability edges, and
-   deterministic record assembly. This can proceed beside positive/value
-   native-adapter work but must land before any zero-unresolved union claim.
+2. **Close native external qualification.** Retain the passing real streamed
+   1,752-record AnyonWiki replay and real ordered 3,848-record selector. Adapt
+   all 993 aggregate F/pivotal/optional-R occurrences and rerun the complete
+   2,745-record universe. Build and similarly replay the Kac native adapter,
+   then replay native semantics over every selected union occurrence. Preserve
+   every source occurrence; do not deduplicate records by inferred category
+   identity.
+3. **Complete ADR 0045 around the passing narrow theorem candidate.** Release
+   its source inventory, component/runtime and applicability closures; add
+   further exact proof routes only for propositions that require them; and
+   implement deterministic five-disposition record assembly and public-view
+   firewalls. This can proceed beside positive/value native-adapter work but
+   must land before any zero-unresolved union claim.
 4. **Release the category product boundary.** Close category rules/profile
    release, canonical identity/admission, unsupported-profile no-write
    behavior, canonical scientific-root comparison, immutable bootstrap, and
    the single algebra-free common writer. Reuse exact propositions only under
    complete subject/implementation/runtime bindings.
-5. **Finish the A1 symmetry vertical through the same boundary.** Join the two
-   local-validity paths into C6 assurance; add independent C7, category
-   identity/admission, qualification, and common-writer traversal. Then expand
+5. **Finish the A1 symmetry vertical through the same boundary.** Retain the
+   passing candidate C6 join; add its transitive release closure, independent
+   C7, category identity/admission, qualification, and common-writer
+   traversal. Then expand
    versioned family manifests and construction operations only when their
    scientific definitions and exact data routes are ready.
 6. **Close selected multiplicity/refinement obligations.** Determine the real
@@ -277,10 +306,16 @@ also passed for:
 - generic native-profile semantics, AnyonWiki source-universe and focused
   adapter replay, GHY current capture and focused replay, synthetic union
   selection, multiplicity preflight semantics, and recognition;
+- the full real AnyonWiki streamed integration over 1,752 supported records
+  and the real ordered 3,848-record union-selector integration with an
+  independent membership oracle;
+- the focused exact-negative adversarial suite and real AnyonWiki
+  `FR_6_1_2_1` complete-N noncommutativity theorem/applicability integration;
 - the full current-byte GHY streamed integration over 677 legacy plus 657
   annex profiles;
 - the real A1 levels 1--4 construction-membership, primary qualification, and
-  separately implemented local-validity replay integrations;
+  separately implemented local-validity replay integrations, plus the exact
+  no-algebra candidate C6 join with poisoned algebra entrypoints;
 - immutable local-batch execution, causal category archival, complete Vec(Z2)
   full-atlas/C8/quotient/identity/independent-C6/C7/admission/qualification/
   writer traversal, matrix pair equivalence, and real two-package current-view

@@ -222,6 +222,20 @@ def main():
         assert current.records == {}
         assert current.snapshot == empty
 
+        invalid_input_product = os.path.join(
+            temporary, "invalid-input-product")
+        absent_release_archive = os.path.join(
+            temporary, "absent-release-archive")
+        absent_release_id = (
+            PRODUCT.RELEASE_PACKAGE.PACKAGE_PREFIX + "0" * 64)
+        reject(
+            lambda: PRODUCT.apply_release_package(
+                invalid_input_product, absent_release_archive,
+                absent_release_id, expected_head_revision_id=None),
+            "an unavailable release package")
+        assert not os.path.lexists(invalid_input_product)
+        assert not os.path.lexists(absent_release_archive)
+
         malformed = os.path.join(temporary, "malformed-product")
         os.mkdir(malformed)
         os.mkdir(os.path.join(malformed, PRODUCT._OBJECT_DIRECTORY))
@@ -244,7 +258,8 @@ def main():
     print(
         "solver_verifier_causal_product_current_view_test: empty-state, "
         "authority, global ownership, occurrence retention, membership-key "
-        "merge, lineage, and interruption-safe physical-layout controls pass")
+        "merge, lineage, invalid-input fail-before-write, and "
+        "interruption-safe physical-layout controls pass")
 
 
 if __name__ == "__main__":

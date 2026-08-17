@@ -17,15 +17,18 @@
 > controls. Two separately qualified rank-one packages with equal mathematical
 > identities and distinct memberships also extend the same two records through
 > generation two, reopen, recovery, and deterministic clean replay. Release/
-> bootstrap, unsupported-profile no-write behavior, canonical scientific-root
-> comparison, and activation remain open. The
+> bootstrap, typed unsupported-profile routing, canonical scientific-root
+> comparison, and activation remain open; unavailable or boundary-invalid
+> package input now fails before creating product/archive state. The
 > symmetry lane has complete exact A1 levels 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-
 > presentation memberships, lossless N/F/R transport, fresh subject-bound
 > F-then-R validity, primary SP2 identities, and a separately implemented
-> per-member local-validity replay. The two-path C6 assurance join,
-> independent C7, category identity/admission, release qualification, and
-> common-writer traversal remain open. The
+> per-member local-validity replay. A candidate two-path C6 assurance join now
+> binds exact primary/independent subjects and complete execution inventories
+> without rerunning category algebra. Independent C7, category identity/
+> admission, release qualification, and common-writer traversal remain open.
+> The
 > new current88 observation has 88 profiles, 788 artifacts, and 4,251 typed
 > occurrences; one current relation and all four retained admission receipts
 > now pass the additive validator. All four real admission manifests also pass
@@ -37,11 +40,17 @@
 > independent replay for 677 legacy records plus 657 current validation-
 > support annex profiles. The annex is not a fourth external database and has
 > no union-membership authority. AnyonWiki remains a 1,752/2,745 adapter-
-> defined partial scope with only focused hermetic replay; its 993 aggregate
-> occurrences and a real full-slice run are open. The three-source selector is
-> adversarially tested on a synthetic fixture, while real 3,848-record selector
-> replay, Kac native profiles, product reproduction, mapping, external-error
-> adjudication, zero-unresolved union closure, and genesis remain open.
+> defined partial scope, but the whole supported slice now passes a real
+> streamed primary/independent replay; its 993 aggregate occurrences remain
+> open. The no-dedup three-source selector now also passes a real 3,848-record
+> replay with an independent ordered-membership oracle. Kac native profiles,
+> complete native union semantics, product reproduction, mapping, external-
+> error adjudication, zero-unresolved union closure, and genesis remain open.
+> A first ADR-0045 candidate exact-negative theorem route now independently
+> replays complete exact N noncommutativity and passes one real AnyonWiki
+> `BFC=F` applicability. That applicability remains `unresolved`; it grants no
+> released certificate, record disposition, source-correctness, external-error,
+> admission, writer, product, or union authority.
 > The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
 > below are valid point-in-time artifacts, not current aggregate status.
 

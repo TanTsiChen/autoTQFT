@@ -18,8 +18,9 @@ writer candidate with a passing real two-package extension, and the symmetry
 causal package with primary transport/local-validity/SP2 plus separately
 implemented per-member local-validity evidence are described in the current
 [repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).
-The symmetry C6 assurance join, independent C7, admission, release, and writer
-traversal remain open.
+The candidate symmetry C6 assurance join now passes without category-algebra
+recomputation. Its transitive release closure, independent C7, admission,
+release, and writer traversal remain open.
 The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
 

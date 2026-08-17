@@ -15,9 +15,10 @@
 > unsupported-profile no-write behavior, canonical scientific-root comparison,
 > and activation remain open. The A1 symmetry lane has primary N/F/R
 > transport, subject-bound local validity and SP2, plus a separately
-> implemented per-member local-validity replay. Its C6 assurance join,
-> independent C7, category admission, release qualification, and common-writer
-> traversal remain open. This
+> implemented per-member local-validity replay. Its candidate C6 assurance
+> join now binds exact primary/independent evidence without category-algebra
+> recomputation. Independent C7, category admission, release qualification,
+> and common-writer traversal remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
 > implemented Stage-I bridge; see the current
 > [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).

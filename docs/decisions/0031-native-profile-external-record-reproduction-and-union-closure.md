@@ -2,9 +2,12 @@
 
 **Status:** accepted scientific-design decision, 2026-07-28; candidate native
 schemas/adapters are complete for GHY legacy, partial for AnyonWiki, absent for
-Kac, and the union selector has synthetic coverage only. Released registries,
-record assembler, campaigns, public views, complete real-union closure, and
-product activation remain deferred
+Kac. AnyonWiki's complete supported 1,752-record slice and the real ordered
+3,848-record selector membership now replay independently, while 993
+AnyonWiki aggregate records remain outside adapter v1. Released registries,
+Kac native semantics, full native-union replay, record assembler, campaigns,
+public views, complete real-union closure, and product activation remain
+deferred
 
 **Successor clarification:**
 [ADR 0045](0045-source-negative-assertions-and-exact-negative-certificates.md)

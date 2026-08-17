@@ -17,11 +17,13 @@ self-describes its guarantee).
 > scalar lane now terminates in a qualified family package and an authority-
 > free current-view/writer candidate passes one Vec(Z2) package plus a real
 > two-package rank-one existing-identity extension. Release/bootstrap,
-> unsupported-profile no-write behavior, canonical scientific-root comparison,
-> and activation remain open; the symmetry package has primary transport,
+> typed unsupported-profile routing, canonical scientific-root comparison,
+> and activation remain open; unavailable or boundary-invalid package input now fails
+> before state layout. The symmetry package has primary transport,
 > subject-bound local validity and SP2 plus separately implemented per-member
-> local-validity evidence. Its C6 assurance join, independent C7, category
-> admission, release qualification, and writer traversal remain open.
+> local-validity evidence. Its candidate C6 assurance join now binds exact
+> primary/independent evidence without rerunning category algebra. Independent
+> C7, category admission, release qualification, and writer traversal remain open.
 > Migration is required only for a
 > selected released denominator or supported archive, not as unconditional
 > work ahead of the new causal path. See the current

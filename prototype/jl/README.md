@@ -97,9 +97,11 @@ See the [repository audit](../../docs/reports/repository-science-code-and-docume
   `scientific_causal_family_independent_c6_driver.jl` rebuilds dense N and
   evaluates every F pentagon and parent-dependent R hexagon for each member;
   one Julia process amortizes startup but no result is shared between
-  propositions. These are candidate local-validity paths: their two-path C6
-  assurance join, independent C7, identity, admission, release, and writer
-  traversal remain open.
+  propositions. A candidate two-path C6 assurance join now binds these paths
+  at the exact subject/receipt/runtime/implementation/inventory boundary and
+  poison controls prove it reruns no category algebra. Its transitive release
+  closure, independent C7, identity, admission, release, and writer traversal
+  remain open.
 - `scientific_local_verification_batch_driver.jl` is the shared-process
   execution adapter for one immutable homogeneous proposal batch. It reuses
   only exact C1 under the full N-domain key; each presentation still receives

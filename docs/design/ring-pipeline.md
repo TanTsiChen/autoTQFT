@@ -11,7 +11,9 @@ released admission/current view, and product activation remain open. An
 authority-free common-writer candidate now passes one complete causal Vec(Z2)
 package and a real two-package rank-one existing-identity extension.
 Release/bootstrap, unsupported-profile no-write behavior, canonical scientific-
-root comparison, and activation are not yet closed. Batch parallelism landed
+root comparison, and activation are not yet closed. Unavailable or boundary-invalid
+release-package input now fails before product/archive layout creation; this is
+not the still-open typed unsupported-profile router. Batch parallelism landed
 (`ring_pipeline --jobs`, ring-grain worker pool with a serialized ingest tail). Not yet
 wired: ledger/report refresh station, F_PRESENT-lane ingest. Governing rule
 (the mechanization ruling): the entire data path is mechanical — no human and no LLM plays any role

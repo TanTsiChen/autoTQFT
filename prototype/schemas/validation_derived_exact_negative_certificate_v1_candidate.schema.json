@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "validation-derived-exact-negative-certificate@v1-candidate",
+  "title": "Candidate exact-negative certificate with distinct replay",
+  "type": "object",
+  "required": [
+    "schema", "canonicalizer", "digest_algorithm", "certificate_id", "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "validation-derived-exact-negative-certificate@v1-candidate"
+    },
+    "canonicalizer": {"const": "autotqft-exact-json@v1"},
+    "digest_algorithm": {"const": "sha256"},
+    "certificate_id": {
+      "type": "string",
+      "pattern": "^validation-derived-exact-negative-certificate-sha256-[0-9a-f]{64}$"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "authority", "mathematical_evidence_state", "proposition", "proof_route",
+        "primary_proof", "independent_replay",
+        "operational_outcome_used_as_evidence", "claim_boundaries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "const": "validation_derived_candidate_exact_negative_evidence_no_released_certificate_no_source_correctness_no_external_error_no_admission_no_writer_no_product"
+        },
+        "mathematical_evidence_state": {
+          "const": "EXACT_NEGATIVE_PRIMARY_AND_DISTINCT_IMPLEMENTATION_REPLAYED_CANDIDATE"
+        },
+        "proposition": {
+          "type": "object",
+          "required": ["schema", "canonicalizer", "digest_algorithm", "proposition_id", "body"]
+        },
+        "proof_route": {
+          "type": "object",
+          "required": [
+            "route_class", "route_profile", "reference_id",
+            "reference_binding", "reference_artifact"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "route_class": {"const": "THEOREM_OR_INVARIANT_OBSTRUCTION"},
+            "route_profile": {
+              "const": "braided-grothendieck-ring-noncommutativity-obstruction@v1-candidate"
+            },
+            "reference_id": {
+              "const": "EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9"
+            },
+            "reference_binding": {
+              "type": "object",
+              "required": [
+                "schema", "authority", "reference_id", "source", "pin",
+                "locator", "role"
+              ]
+            },
+            "reference_artifact": {
+              "type": "object",
+              "required": ["repo_relative_path", "byte_count", "sha256"],
+              "additionalProperties": false,
+              "properties": {
+                "repo_relative_path": {"type": "string", "minLength": 1},
+                "byte_count": {"type": "integer", "minimum": 1},
+                "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            }
+          }
+        },
+        "primary_proof": {
+          "type": "object",
+          "required": ["schema", "proof_id", "body"],
+          "properties": {
+            "body": {
+              "type": "object",
+              "required": ["local_k0_derivation"],
+              "properties": {
+                "local_k0_derivation": {"$ref": "#/$defs/k0Derivation"}
+              }
+            }
+          }
+        },
+        "independent_replay": {
+          "type": "object",
+          "required": ["schema", "replay_id", "body"],
+          "properties": {
+            "body": {
+              "type": "object",
+              "required": ["local_k0_derivation"],
+              "properties": {
+                "local_k0_derivation": {"$ref": "#/$defs/k0Derivation"}
+              }
+            }
+          }
+        },
+        "operational_outcome_used_as_evidence": {"const": false},
+        "claim_boundaries": {"$ref": "#/$defs/falseBoundaries"}
+      }
+    }
+  },
+  "$defs": {
+    "k0Derivation": {
+      "type": "object",
+      "required": [
+        "registered_premise", "basis_rule", "derived_universal_equation",
+        "checked_coordinate_count", "first_violated_equation",
+        "all_required_equalities_hold"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "registered_premise": {
+          "const": "braided_tensor_category_implies_commutative_grothendieck_ring"
+        },
+        "basis_rule": {
+          "const": "simple_object_classes_are_a_Z_basis_so_equal_products_have_equal_coefficients"
+        },
+        "derived_universal_equation": {"const": "N_ab_to_c_equals_N_ba_to_c"},
+        "checked_coordinate_count": {"type": "integer", "minimum": 1},
+        "first_violated_equation": {
+          "type": "object",
+          "required": ["a", "b", "c", "n_ab_to_c", "n_ba_to_c"],
+          "additionalProperties": false,
+          "properties": {
+            "a": {"type": "string", "minLength": 1},
+            "b": {"type": "string", "minLength": 1},
+            "c": {"type": "string", "minLength": 1},
+            "n_ab_to_c": {"type": "integer", "minimum": 0},
+            "n_ba_to_c": {"type": "integer", "minimum": 0}
+          }
+        },
+        "all_required_equalities_hold": {"const": false}
+      }
+    },
+    "falseBoundaries": {
+      "type": "object",
+      "required": [
+        "released_source_authentication_authority",
+        "released_source_inventory_completeness_authority",
+        "released_exact_negative_certificate_authority",
+        "native_profile_reproduction_authority", "source_correctness_authority",
+        "external_error_authority", "exact_category_mapping_authority",
+        "atlas_claim_authority", "admission_authority", "writer_authority",
+        "product_authority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "released_source_authentication_authority": {"const": false},
+        "released_source_inventory_completeness_authority": {"const": false},
+        "released_exact_negative_certificate_authority": {"const": false},
+        "native_profile_reproduction_authority": {"const": false},
+        "source_correctness_authority": {"const": false},
+        "external_error_authority": {"const": false},
+        "exact_category_mapping_authority": {"const": false},
+        "atlas_claim_authority": {"const": false},
+        "admission_authority": {"const": false},
+        "writer_authority": {"const": false},
+        "product_authority": {"const": false}
+      }
+    }
+  }
+}

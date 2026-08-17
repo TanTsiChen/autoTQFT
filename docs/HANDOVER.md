@@ -20,9 +20,10 @@ only the narrative and the working-style distillation.
 > comparison root remain open. The A1 symmetry pilot now has raw causal
 > attempt/package archival, four typed construction-presentation memberships,
 > lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
-> separately implemented per-member local-validity replay. The C6 assurance
-> join, independent C7, category identity/admission, release qualification,
-> and common-writer traversal remain open. One current88 relation and
+> separately implemented per-member local-validity replay. A candidate C6
+> assurance join now binds exact primary/independent evidence without
+> rerunning category algebra. Independent C7, category identity/admission,
+> release qualification, and common-writer traversal remain open. One current88 relation and
 > all four retained admission receipts pass the additive current validator;
 > all four real admission manifests now also pass their exact closed-DAG,
 > accounting, Runtime, and occurrence replay. Full replay is still blocked
@@ -30,10 +31,16 @@ only the narrative and the working-style distillation.
 > current88 closure receipt or authority exists. GHY's native adapter has a
 > complete streamed replay for 677 legacy records plus 657 current validation-
 > support annex profiles. AnyonWiki remains an adapter-defined 1,752/2,745
-> partial scope with no real full-slice replay, and Kac native profiles plus the
-> real three-source selector replay remain open.
-> Source-negative assertions carry no theorem authority without the separate
-> exact-certificate path in ADR 0045.
+> partial scope, but all 1,752 supported records now pass a real streamed
+> primary/independent replay; the 993 aggregate occurrences remain outside
+> adapter v1. The real ordered 3,848-record selector membership also passes an
+> independent oracle. Kac native profiles and complete native union replay
+> remain open.
+> A first candidate ADR-0045 route independently proves the narrow complete-N
+> noncommutativity obstruction and passes one real AnyonWiki applicability.
+> The source-negative token is not the proof, the applicability remains
+> `unresolved`, and all released certificate/disposition/source-error/product
+> authority remains open.
 > Treat all older “next step” and cardinality
 > prose below as point-in-time evidence.
 

@@ -24,9 +24,11 @@ activation, product activation, and genesis use deferred
 > surviving presentation still receives its own complete C4 or parent-bound C5
 > evaluation, and unexpected backend failure poisons the batch. The A1
 > symmetry pilot separately has primary subject-bound local validity/SP2 and
-> an independently implemented per-member local-validity replay. Neither
-> change establishes the A1 two-path C6 assurance join, C7, set completeness,
-> identity, admission, release, writer, product, or genesis authority.
+> an independently implemented per-member local-validity replay. A successor
+> candidate now joins both exact paths into C6 assurance without recomputing
+> category algebra. This does not establish transitive release closure, C7,
+> set completeness, identity, admission, release, writer, product, or genesis
+> authority.
 
 **Decision handle:** `SV-EXEC-1`
 

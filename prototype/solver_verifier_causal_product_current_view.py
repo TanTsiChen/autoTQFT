@@ -1687,6 +1687,17 @@ def apply_release_package(
     if expected_head_revision_id is not None:
         _validate_prefixed_digest(
             expected_head_revision_id, HEAD_PREFIX, "expected active head")
+    # Resolve and validate the complete immutable input before creating any
+    # candidate-product directories or lock files.  An unavailable, malformed,
+    # or boundary-invalid release package must fail without leaving a
+    # product-shaped filesystem trace that could be mistaken for an initialized
+    # current view.
+    try:
+        resolved_package = RELEASE_PACKAGE.load_package(
+            release_archive_directory, release_package_id)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalProductRejected(
+            "release package failed exact physical replay") from exc
     product, objects, roots, active, locks = _layout(
         product_directory, create=True)
     quarantine = os.path.join(
@@ -1695,12 +1706,6 @@ def apply_release_package(
     with open(lock_path, "a+b") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         current_view = open_current_view(product)
-        try:
-            resolved_package = RELEASE_PACKAGE.load_package(
-                release_archive_directory, release_package_id)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalProductRejected(
-                "release package failed exact physical replay") from exc
         package_ref = _release_package_reference(resolved_package.document)
         if current_view.head_revision_id != expected_head_revision_id:
             if _exact_package_transition_exists(

@@ -7,6 +7,7 @@ import time
 
 import canonical_identity as CI
 import solver_verifier_causal_symmetry_a1_attempt as ATTEMPT
+import solver_verifier_causal_symmetry_a1_c6_assurance as ASSURANCE
 import solver_verifier_causal_symmetry_a1_construction_membership as SOURCE
 import solver_verifier_causal_symmetry_a1_independent_c6 as C6
 import solver_verifier_causal_symmetry_a1_independent_c6_runner as RUNNER
@@ -30,6 +31,11 @@ def _document(execution, reference):
     document = CI.loads_exact_json(raw.decode("utf-8"))
     assert CI.canonical_bytes(document) == raw
     return document
+
+
+def _forbidden_join_algebra(*_args, **_kwargs):
+    raise AssertionError(
+        "the C6 assurance join attempted to replay category algebra")
 
 
 def main():
@@ -80,6 +86,28 @@ def main():
         execution = C6.execute_independent_c6(
             primary, environment=environment)
         stages["independent_c6"] = time.monotonic() - stage_started
+        stage_started = time.monotonic()
+        poisoned = (
+            (PRIMARY, "_validate_execution_closure"),
+            (PRIMARY, "_ordinary_spine_integration_bound"),
+            (PRIMARY.A1, "independent_replay"),
+            (C6, "_validate_execution_closure"),
+            (C6.N_REPLAY, "replay"),
+            (PRIMARY.LOCAL, "_run_kernel"),
+            (PRIMARY.LOCAL, "execute_fusion_parent"),
+            (PRIMARY.LOCAL, "execute_braided_child"),
+            (RUNNER, "run_kernel"),
+        )
+        originals = [getattr(owner, name) for owner, name in poisoned]
+        try:
+            for owner, name in poisoned:
+                setattr(owner, name, _forbidden_join_algebra)
+            assurance = ASSURANCE.execute_c6_assurance(primary, execution)
+            assurance_result = ASSURANCE.validate_execution(assurance)
+        finally:
+            for (owner, name), original in zip(poisoned, originals):
+                setattr(owner, name, original)
+        stages["c6_assurance_join"] = time.monotonic() - stage_started
 
     body = execution.result["body"]
     assert body["levels"] == list(LEVELS)
@@ -161,14 +189,60 @@ def main():
     assert all(name not in RUNNER.scrubbed_environment(environment)
                for name in poison)
 
+    assurance_body = assurance_result["body"]
+    assert assurance_body["levels"] == list(LEVELS)
+    assert assurance_body["ranks"] == list(RANKS)
+    assert assurance_body["member_count"] == 4
+    assert assurance_body["assurance_count"] == 8
+    assert assurance_body["candidate_c6_assurance_established"] is True
+    assert assurance_body["two_path_c6_assurance_established"] is True
+    assert assurance_body["independent_c7_assurance_established"] is False
+    assert assurance_body["category_identity_computed"] is False
+    assert assurance_body["admission_authority"] is False
+    assert assurance_body["release_authority"] is False
+    assert assurance_body["writer_authority"] is False
+    assert assurance_body["product_authority"] is False
+    assert len(assurance.primary_source_artifact_ids) == len(
+        primary.artifact_ids)
+    assert len(assurance.independent_source_artifact_ids) == len(
+        execution.artifact_ids)
+    for level, row in zip(LEVELS, assurance_body["members"]):
+        assert row["level"] == level
+        assert row["rank"] == level + 1
+        member = ASSURANCE.validate_member(_document(
+            assurance, row["assurance_member"]))
+        member_body = member["body"]
+        assert member_body["fusion_c6_assurance_established"] is True
+        assert member_body["braided_c6_assurance_established"] is True
+        assert member_body["braided_path"]["fusion_parent_assurance"] == (
+            member_body["fusion_path"]["assurance_receipt"])
+        for category_level, path_name in (
+                ("F", "fusion_path"), ("R", "braided_path")):
+            path = member_body[path_name]
+            composite = _document(assurance, path["assurance_receipt"])
+            CONTRACT.validate_verification_receipt(composite)
+            assert composite["body"]["verifier_role"] == (
+                "assurance_composite_exact_replay")
+            assert composite["body"]["verification_scope"] == (
+                "one_closed_presentation_assurance")
+            assert composite["body"]["subject"] == path["subject"]
+            assert composite["body"]["proposition_profile"] == (
+                ASSURANCE._PROPOSITION_PROFILE[category_level])
+            assert composite["body"]["outcome"] == "PROVED"
+            assert all(item["cost_class"] in {
+                "C0_contract_bytes", "C6_independent_replay"}
+                for item in composite["body"]["predicate_plan"])
+
     elapsed = time.monotonic() - started
     print(
         "solver_verifier_causal_symmetry_a1_independent_c6_integration_test: "
         "real construction, primary qualification, independent dense N, "
         "four complete F pentagon replays, and four dependent R two-hexagon "
-        "replays passed in %.2fs; exact execution counts, implementation "
-        "independence, subject isolation, source firewall, and all authority "
-        "ceilings passed; stages=%s" % (
+        "replays and the exact no-algebra two-path C6 assurance join passed "
+        "in %.2fs; exact execution counts, implementation independence, "
+        "subject isolation, complete source-execution inventories, source "
+        "firewall, and all C7/identity/admission/release/writer/product "
+        "authority ceilings passed; stages=%s" % (
             elapsed,
             ",".join(
                 "%s=%.2f" % item for item in stages.items())))

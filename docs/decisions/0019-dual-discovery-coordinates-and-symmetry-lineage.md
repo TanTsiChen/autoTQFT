@@ -12,11 +12,13 @@ refinement hierarchy)
 > attempt/package archival, four typed level-1--4 construction memberships,
 > lossless N/F/R transport, fresh subject-bound F then dependent-R local
 > validity, primary SP2, and a separately implemented per-member local-validity
-> replay. The two paths have not yet been joined into C6 assurance;
-> independent C7, category identity/admission, release qualification, and the
-> common-writer traversal remain open. This advances D7 without claiming the
-> symmetry lane complete or changing the independent family-completeness
-> proposition in D2.
+> replay. A candidate two-path C6 assurance join now binds the exact subjects,
+> receipts, runtimes, implementations, and complete process-local source
+> inventories without rerunning category algebra. Its transitive release
+> closure, independent C7, category identity/admission, release qualification,
+> and the common-writer traversal remain open. This advances D7 without
+> claiming the symmetry lane complete or changing the independent family-
+> completeness proposition in D2.
 
 ## Context
 

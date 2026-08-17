@@ -88,23 +88,39 @@ and passes the complete single-package Vec(Z2) vertical. A second real control
 now sends two independently solved, verified, quotient-complete, and qualified
 rank-one packages with equal mathematical identities but distinct exact
 memberships through generation two, reopen, recovery, and deterministic clean
-replay. Release/bootstrap activation, unsupported-profile no-write behavior,
-and a canonical clean-genesis comparison root remain open. The symmetry lane
-has a rigorous complete A1 levels 1--4 pilot, one level-1 cross-coordinate
+replay. Unavailable or boundary-invalid release packages now fail before
+creating the product/archive layout. Release/bootstrap activation, typed
+unsupported-profile routing, and a canonical clean-genesis comparison root
+remain open. The symmetry lane has a rigorous complete A1 levels 1--4 pilot,
+one level-1 cross-coordinate
 match, raw causal attempt/package archival, four typed construction-
 presentation memberships, lossless N/F/R transport, fresh subject-bound F
 then dependent-R validity, primary SP2 identities, and a separately
-implemented per-member local-validity replay. The two-path C6 assurance join,
-independent C7, category identity/admission, release qualification, and common-
-writer admission remain open.
+implemented per-member local-validity replay. A candidate two-path C6
+assurance join now binds the exact subjects, receipts, runtimes,
+implementations, and complete source-execution inventories without rerunning
+category algebra. Independent C7, category identity/admission, release
+qualification, and common-writer admission remain open.
 
 The external lane now has a full streamed primary/independent native-profile
 replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657
 current validation-support profiles. The latter are an annex, not a fourth
 database and not union membership. AnyonWiki has a focused-tested candidate
-adapter for 1,752 of 2,745 records; its real full-slice replay and the remaining
-993 aggregate occurrences are open. The three-source selector has adversarial
-synthetic coverage, but its real 3,848-record selection/replay is also open.
+adapter for 1,752 of 2,745 records. A real streamed run has now replayed all
+1,752 supported records through both native implementations while retaining
+the remaining 993 as open and outside the v1 adapter. The no-dedup three-source
+selector has also replayed the real ordered 2,745 + 677 + 426 = 3,848-record
+membership with an independent membership oracle. This closes real selector
+membership, not
+Kac native semantics, the remaining AnyonWiki native semantics, or union
+reproduction.
+A first ADR-0045 candidate exact-negative route now also passes focused and
+real-source replay: a complete exact noncommutative fusion tensor cannot be the
+Grothendieck multiplication of a complex braided fusion category. Its
+application to one AnyonWiki `BFC=F` record remains deliberately `unresolved`;
+the source token is not the proof, and released inventory, certificate,
+assembler, record-disposition, source-correctness, external-error, and product
+authority remain open.
 No native-profile adapter result proves source correctness, product
 reproduction, exact category mapping, an external error, or union closure. The
 first exact external multiplicity preflight remains unresolved, so

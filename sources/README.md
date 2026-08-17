@@ -177,20 +177,26 @@ checkpoint:
   false;
 - the AnyonWiki candidate covers 353 based-ring, 989 listed-category, and 410
   modular-data records, for an adapter-defined partial scope of 1,752/2,745.
-  Focused hermetic semantics and independent replay pass, but no real full-
-  slice integration has replayed those 1,752 records. The remaining 993
-  aggregate occurrences, including their F, pivotal, and optional R fields,
-  are not adapted; and
-- Kac has no native-profile adapter. The record-union selector has structural
-  and adversarial synthetic coverage, but a real selector/replay over all
-  3,848 pinned records has not run.
+  Focused hermetic semantics pass, and a real streamed integration now replays
+  all 1,752 supported records through the primary and independent adapters.
+  The remaining 993 aggregate occurrences, including their F, pivotal, and
+  optional R fields, remain explicitly outside adapter v1; and
+- Kac has no native-profile adapter. The no-dedup record-union selector now
+  passes both adversarial synthetic coverage and a real ordered replay of all
+  3,848 pinned memberships, checked by an independent membership oracle. That
+  selector result is not native semantic replay for all 3,848 records.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not
 false. A terminal mathematical negative requires the separate exact-
 certificate path in [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
-None of these candidate adapters proves blind-product reproduction or a record
-disposition.
+A first candidate theorem-obstruction route now proves that one supplied
+complete exact noncommutative fusion tensor cannot be the Grothendieck
+multiplication of a complex braided fusion category. Its real AnyonWiki
+applicability independently binds the unique raw `F` token and the exact N
+tensor, but remains `unresolved`; it neither treats the source token as proof
+nor grants a record disposition, source correctness, external-error, blind-
+product reproduction, or union authority.
 
 The AnyonWiki pin also binds the recorded-time official-ref authentication;
 the GHY pin proves that the frozen listing query and all configured responses

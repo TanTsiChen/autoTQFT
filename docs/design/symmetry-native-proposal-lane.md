@@ -22,8 +22,11 @@ points, presentations, and origins. A primary successor losslessly transports
 complete logical N/F/R, proves fresh subject-bound F then dependent-R local
 validity, and computes SP2 identities. A separately implemented Julia kernel
 rechecks dense N, every F pentagon, and every parent-dependent R hexagon
-exactly once per distinct member. The two-path C6 assurance join, independent
-C7, category identity/admission, release qualification, and traversal of the
+exactly once per distinct member. A candidate two-path C6 assurance join now
+binds the primary and independent results to the same exact subjects and
+complete source-execution inventories without rerunning category algebra. Its
+transitive release closure, independent C7, category identity/admission,
+release qualification, and traversal of the
 authority-free common current-view/writer remain open; the writer's real
 category two-package extension passes, while release/bootstrap and activation
 remain open.

@@ -24,10 +24,13 @@ four typed construction-presentation memberships for levels 1--4, lossless
 logical N/F/R transport, fresh subject-bound F then dependent-R validity, and
 primary SP2 identities. A separately implemented Julia kernel replays dense N,
 all F pentagons, and all parent-dependent R hexagons for each distinct member.
-No two-path C6 assurance has yet been assembled from those results, and
-independent C7, category identity/admission, release, current-view, and writer
-authority remain false. Their completion must precede the common writer. The category-lane
-package continues to reject a caller-supplied `symmetry_coordinates` label;
+A candidate two-path C6 assurance join now binds those primary and independent
+results to the same exact F/R subjects, receipts, runtimes, implementations,
+and complete process-local source inventories without recomputing category
+algebra. Independent C7, category identity/admission, release, current-view,
+and writer authority remain false. Their completion must precede the common
+writer. The category-lane package continues to reject a caller-supplied
+`symmetry_coordinates` label;
 the symmetry lane supplies its own causal evidence instead of relabelling
 category evidence. Broader root data and construction operations are selected
 by a released family manifest, frozen-union residual, or discovery claim

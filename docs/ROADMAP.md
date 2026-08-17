@@ -50,15 +50,22 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > and dated reports):** GHY's candidate native adapter has a complete streamed
 > primary/independent replay for 677 legacy union records plus 657 current
 > validation-support annex profiles; the annex is not union membership and its
-> 7,940 HTML sections retain no semantic-completeness authority. AnyonWiki is
-> only an adapter-defined 1,752/2,745 partial scope without a real full-slice
-> replay, Kac has no native-profile adapter, and the real three-source selector
-> replay remains open. The A1 causal path has advanced beyond typed membership:
+> 7,940 HTML sections retain no semantic-completeness authority. AnyonWiki's
+> complete adapter-defined 1,752/2,745 partial scope now has a real streamed
+> primary/independent replay, while 993 aggregate occurrences remain outside
+> adapter v1. The real ordered 3,848-record three-source selector membership
+> also passes an independent membership oracle; Kac native semantics and full
+> native union reproduction remain open. The A1 causal path has advanced
+> beyond typed membership:
 > complete logical N/F/R transport, subject-bound F then R validity, primary
 > SP2, and separately implemented per-member local-validity replay pass. The
-> C6 assurance join, independent C7, category identity/admission, release, and
-> common-writer traversal remain false. Section 5 owns the exact current state
-> and remaining order.
+> candidate two-path C6 assurance join now also passes without rerunning
+> category algebra. Independent C7, category identity/admission, release, and
+> common-writer traversal remain false. ADR 0045 also has a first candidate
+> complete-N noncommutativity theorem route with independent replay and real
+> AnyonWiki applicability; the application remains `unresolved` and grants no
+> record or release authority. Section 5 owns the exact current state and
+> remaining order.
 
 ## 1. Ultimate scope and the three axes
 
@@ -814,7 +821,7 @@ stated generally for this.
 
 | Item | Status |
 |---|---|
-| Mechanized canonical data path (only committed writers/verifiers mutate canon; untrusted human/AI proposals remain outside guarded trees; logs never data carriers) | 🔄 The historical/debug guarded-tree anti-hand-edit tripwire is operative. An authority-free product-current selector, complete head, and atomic common-writer candidate now pass one complete causal Vec(Z2) package plus a real two-package rank-one existing-identity extension through generation two, reopen, recovery, and deterministic clean replay. They are not released or activated; release/bootstrap authentication, unsupported-profile no-write behavior, and the canonical scientific comparison root remain open. Legacy KB writers are compatibility-only and grant no authority. |
+| Mechanized canonical data path (only committed writers/verifiers mutate canon; untrusted human/AI proposals remain outside guarded trees; logs never data carriers) | 🔄 The historical/debug guarded-tree anti-hand-edit tripwire is operative. An authority-free product-current selector, complete head, and atomic common-writer candidate now pass one complete causal Vec(Z2) package plus a real two-package rank-one existing-identity extension through generation two, reopen, recovery, and deterministic clean replay. Unavailable or boundary-invalid package input fails before state-layout creation. They are not released or activated; release/bootstrap authentication, typed unsupported-profile routing, and the canonical scientific comparison root remain open. Legacy KB writers are compatibility-only and grant no authority. |
 | General parallelism rules (correctness first; committed machinery only; jobs = mechanical default, recorded) | ✅ codified + instantiated |
 | Contracts (spec / verdicts / ring_result / kb-entry) | 🔄 `ring_result@v2` is a compatibility/debug boundary. Its six current positive tags are cross-language locked by `ring-result-v2-braided-terminal-routing@v1`; a content-closed successor and release remain open. Schema evolution still uses the rule-evolution gate. |
 | Dynamic KB (intent-first events, plan-then-commit, idempotent) | 🔄 Legacy storage/event machinery exists, but it is not a released product writer/current view. Historical F-spine orbit/equivalence calculations remain candidate routing evidence only; they are not C7 admission or currentness. R-spine canon is ❗QUARANTINED after the relative gauge-character sign correction: all 199 historical R-spines and their edges require remint, and `kb_index` excludes them until stamped `equivalence@v1-joint-fr-gauge@2`. Accepted ADR 0020 additionally requires every F and joint `(F,R)` content key to be reminted under exact-root serialization before genesis; acceptance is prospective, the migration remains open, and no existing debug ID is silently reinterpreted. The 18 historical NOCAT rows are `UNDER_REVIEW` and excluded from spine mint and product coverage until content replay/remint; the six exact positive invalidations remain authoritative. Consequently all older definitive-entry and coverage numerators are stale and must be recomputed before release. The committed `sources-manifest@v3` pins the three external source identities and the Kac query/generator/backend/capture chain. Its AnyonWiki and GHY source-local universes now replay independently; the GHY pin is a complete official-listing capture whose 677 records and 2,037 raw responses yield 655 exact necessary-invariant mappings, 21 listing-only records with all endpoints absent, and one parse-unresolved source inconsistency. GHY universe enumeration is closed but its 22-record mapping/adjudication residual remains nonterminal; exact three-source entity resolution and the post-blind one-by-one union report remain open I.b obligations. |
@@ -992,8 +999,11 @@ validity, and mints primary SP2 identities. A separately implemented Julia
 kernel then rechecks dense N and every F pentagon and parent-dependent R
 hexagon for each of the four distinct subjects in one startup-amortized
 process. These are candidate local-validity results: the explicit two-path C6
-assurance join remains false, and independent C7, category identity/admission,
-release qualification, and writer admission remain open.
+assurance join now binds all eight exact F/R primary/independent propositions
+and complete source-execution inventories without recomputing category algebra.
+It remains candidate evidence, not released assurance; independent C7,
+category identity/admission, release qualification, and writer admission
+remain open.
 
 The external source-local universes are enumerated at 5,040 items/2,745
 records for AnyonWiki, 2,038/677 for GHY, and 426 explicit Kac-v2 query points.
@@ -1004,12 +1014,16 @@ validation-support annex, not a fourth database and not union membership; its
 7,940 HTML sections remain rendering evidence without semantic-completeness,
 reproduction, mapping, or source-correctness authority. The AnyonWiki
 candidate covers 353 ring, 989 listed-category, and 410 modular-data records,
-or 1,752/2,745, under focused hermetic tests; a real full-slice replay and the
-993 aggregate occurrences containing F/pivotal/optional-R fields are open.
-Kac has no native-profile adapter. The three-source selector is structurally
-and adversarially tested, but the real 3,848-record selector replay is open.
+or 1,752/2,745. Its whole supported slice now passes a real one-record-at-a-
+time primary/independent replay with exact raw-occurrence accounting; the 993
+aggregate occurrences containing F/pivotal/optional-R fields remain explicitly
+outside adapter v1. Kac has no native-profile adapter. The exact no-dedup
+selector now passes the real ordered 2,745 + 677 + 426 = 3,848-record union
+membership with an implementation-independent membership oracle. This is not
+native semantic replay of all 3,848 records and grants no reproduction or
+mapping authority.
 
-Source correctness, exact-negative certificate/record assembly, 22 GHY
+Source correctness, released exact-negative certificate/record assembly, 22 GHY
 mapping/adjudication residuals, the external rank-at-most-6 multiplicity
 census, pre-genesis route qualification, frozen-product native-profile
 reproduction, exact mappings where claimed, and the final zero-unresolved
@@ -1020,6 +1034,17 @@ remains `UNRESOLVED`: 1,856 exact-N singletons are known, 1,854 records lie
 outside rank at most 6, 116 in-window exact-N fibres remain unresolved, and 22
 rank memberships remain unauthenticated. Therefore `m_external` is still null;
 the observed singleton maximum of two is not a bound.
+
+ADR 0045's first candidate theorem-obstruction vertical now normalizes one
+complete exact N proposition, checks all Grothendieck-ring commutativity
+coefficients, binds EGNO Remark 4.14.9, and independently replays the complete
+proof and source-applicability byte closure. Real AnyonWiki record
+`FR_6_1_2_1` supplies the exact witness
+`N[2,3,5]=0 != N[3,2,5]=1`. Its raw `F` token only selects the source
+assertion; it is not proof. The application is forced to `unresolved`, with
+released source inventory, component/runtime closure, final applicability and
+five-disposition assembly, source-correctness, external-error, writer,
+product, and union authority all false.
 
 ### 5.2 Active defects and claim-scoped blockers
 
@@ -1046,17 +1071,23 @@ the observed singleton maximum of two is not a bound.
   construction-presentation membership, lossless logical N/F/R transport,
   primary subject-bound F-to-R validity, primary SP2, and separately
   implemented per-member local-validity replay now pass for A1 levels 1--4.
-  The independent results have not yet been joined with the primary receipts
-  into C6 assurance. That join, independent C7, category membership/admission,
-  release qualification, and common-writer traversal remain open.
+  Their candidate two-path C6 assurance join also passes exact subject,
+  receipt, runtime, implementation, and complete-inventory binding without
+  rerunning category algebra. Its transitive release closure, independent C7,
+  category membership/admission, release qualification, and common-writer
+  traversal remain open.
 - **External native-profile closure is partial:** GHY's complete 677-record
   legacy candidate and its separate 657-profile current support annex have a
-  streamed primary/independent replay. AnyonWiki covers only 1,752 of 2,745
-  records and lacks a real full-slice run; its 993 aggregate occurrences remain
-  unadapted. Kac has no native-profile adapter, and the real three-source
-  selector replay is open. Source-negative assertions retain source polarity
-  but need the separate exact-negative certificate and record-assembly path of
-  ADR 0045 before they can close mathematically.
+  streamed primary/independent replay. AnyonWiki's complete supported 1,752-
+  record partial scope also has a real streamed replay; its 993 aggregate
+  occurrences remain unadapted. Kac has no native-profile adapter. The real
+  ordered 3,848-record selector membership now passes, but complete native
+  semantic replay across that selected union remains open. Source-negative
+  assertions retain source polarity. ADR 0045 now has one independently
+  replayed candidate exact-negative route for complete-N noncommutativity, but
+  it remains `unresolved` until released source/certificate/applicability and
+  five-disposition assembly close. All other negative propositions still need
+  their own sound exact route.
 - **Multiplicity scope open:** the exact-N subset contains 1,855 multiplicity-
   one records and one multiplicity-two record, but 116 compatible-N fibres and
   22 rank memberships remain unresolved. Determine `m_external` from the
@@ -1080,14 +1111,16 @@ the observed singleton maximum of two is not a bound.
    complete normal return and verify each selected positive at its exact local
    profile, but grant no novelty, census, writer, or product authority early.
    Heuristic and AI proposals may add candidates but no coverage claim.
-2. Complete the external native-profile substrate before claiming a real union
-   replay: run the real 1,752-record AnyonWiki slice, adapt and independently
-   replay its remaining 993 aggregate occurrences, implement the 426-record Kac
-   native profile, and run the selector over all three real pinned universes.
-   Implement ADR 0045's normalized negative propositions, exact-negative
-   certificates, applicability edges, independent inventory closure, and five-
-   disposition assembler. GHY's 677-record replay is retained; its 657 current
-   annex profiles never enter the union.
+2. Complete the external native-profile substrate before claiming native union
+   reproduction. Retain the passing real 1,752-record AnyonWiki replay and real
+   3,848-record ordered selector; adapt and independently replay AnyonWiki's
+   remaining 993 aggregate occurrences, then implement and fully replay the
+   426-record Kac native profile. Complete ADR 0045's normalized negative
+   proposition/certificate/applicability framework around the passing narrow
+   noncommutative-N candidate: release the required source inventory and
+   component/runtime closure, add further proof routes only when demanded, and
+   implement the five-disposition assembler. GHY's 677-record replay is
+   retained; its 657 current annex profiles never enter the union.
 3. Preserve both passing common-writer controls: the single-package Vec(Z2)
    baseline and real rank-one two-package generation-two extension. Add
    release/bootstrap and unsupported-profile no-write semantics. Human-review
@@ -1095,13 +1128,13 @@ the observed singleton maximum of two is not a bound.
    equality policy before implementing the read-only lineage-independent root
    for repeated clean-genesis comparison; never call a weak category-only match
    the same full DB. Rerun no category algebra in state.
-4. Starting from the passing A1 primary and separately implemented local-
-   validity evidence, build the exact two-path C6 assurance join, independent
-   C7, category/construction membership and admission, and release
-   qualification. Route A1 levels 1--4 through the common writer and reproduce
-   the level-1 cross-path without either lane serving as the other's answer key.
-   Qualify each distinct based-ring/rank member; do not fabricate the category
-   lane's one-shared-F-family quotient shape.
+4. Retain the passing A1 primary, separately implemented local-validity, and
+   candidate two-path C6 assurance join. Add independent C7, category/
+   construction membership and admission, transitive release closure, and
+   release qualification. Route A1 levels 1--4 through the common writer and
+   reproduce the level-1 cross-path without either lane serving as the other's
+   answer key. Qualify each distinct based-ring/rank member; do not fabricate
+   the category lane's one-shared-F-family quotient shape.
 5. Resolve the exact first-product scope: close the 116 compatible-N fibres and
    22 rank memberships, determine `m_external` for the pinned rank-at-most-6
    slice, and implement every matrix solve/equivalence/quotient/L0 capability

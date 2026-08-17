@@ -33,13 +33,15 @@ canonical product state and has no equivalence, novelty, coverage, or external
 reference authority. The category lane now has a causal finite-family
 qualification package and an authority-free current-view/writer candidate. A
 real two-package rank-one existing-identity extension now passes; release/
-bootstrap, unsupported-profile no-write behavior, canonical scientific-root
-comparison, and activation remain open.
+bootstrap, typed unsupported-profile routing, canonical scientific-root
+comparison, and activation remain open. Unavailable or boundary-invalid release-package
+input already fails before any product/archive layout is created.
 The symmetry lane has raw causal attempt/package archival, typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
-member local-validity replay for all four A1 members. Its C6 assurance join,
-independent C7, category identity/admission, release qualification, and writer
-traversal are the next deterministic Stage-I
+member local-validity replay for all four A1 members. Its candidate C6
+assurance join now binds exact primary/independent evidence without rerunning
+category algebra. Independent C7, category identity/admission, release
+qualification, and writer traversal are the next deterministic Stage-I
 integration steps; optional agent-proposal
 experiments must not displace them. See the current
 [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).

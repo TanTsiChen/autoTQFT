@@ -881,10 +881,12 @@ candidate has additionally completed a streamed primary/independent replay of
 all 677 legacy records and 657 separately pinned current-support profiles. The
 current-support profiles are a validation annex, not external-union
 membership; its 7,940 HTML sections remain evidence-only. AnyonWiki has only a
-focused-tested 1,752/2,745 partial native adapter and no real full-slice
-integration, Kac has no native-profile adapter, and the real 3,848-record
-three-source selector/replay remains pending. The portable capture and
-migration procedure and exact current boundaries are specified in
+1,752/2,745 partial native adapter, but its full supported slice now passes a
+real streamed primary/independent replay. The remaining 993 aggregate
+occurrences and Kac native adapter remain pending. The real ordered 3,848-
+record selector membership now also passes with an independent membership
+oracle; this does not establish complete native union reproduction. The
+portable capture and migration procedure and exact current boundaries are specified in
 `sources/README.md`.
 
 Kac source capture is protocol-framed: the driver waits for Kac's actual
@@ -904,7 +906,11 @@ review, and the external-error dossier procedure all pass.
 Likewise, a source-declared `false` is preserved as source semantics and is not
 a mathematical nonexistence certificate. Only the exact-negative routes in
 ADR 0045 may establish such a terminal conclusion; blank, unavailable,
-timeout, and bounded-miss states remain nonterminal.
+timeout, and bounded-miss states remain nonterminal. The first implemented
+candidate route covers only the theorem obstruction from a complete exact
+noncommutative fusion tensor to braided categorification. Its real-source
+applicability still returns `unresolved` and has no released record or product
+authority.
 
 To return to production mode:
 

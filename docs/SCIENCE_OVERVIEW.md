@@ -59,6 +59,10 @@ validation-derived exact-negative certificate routes in
 [ADR 0045](decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
 may make a terminal mathematical negative. Blank content, an unavailable
 endpoint, a timeout, and a bounded search miss remain nonterminal.
+The first candidate route now independently replays the exact obstruction from
+a complete noncommutative fusion tensor to complex braided categorification.
+Its real external-record applicability still remains `unresolved`; it does not
+turn the source token into proof or grant a released record disposition.
 
 The word “TQFT” is used with a type. A claim records the spacetime dimension,
 tangential structure, anomaly or invertible data and the construction that

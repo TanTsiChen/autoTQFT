@@ -34,8 +34,10 @@ Release/bootstrap, unsupported-profile no-write behavior, canonical scientific-
 root comparison, and activation remain open;
 the A1 symmetry constructor has raw causal archival, four typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
-member local-validity replay. Its C6 assurance join, independent C7, category
-identity/admission, release qualification, and writer traversal remain open.
+member local-validity replay. Its candidate C6 assurance join now binds exact
+primary/independent evidence without category-algebra recomputation.
+Independent C7, category identity/admission, release qualification, and writer
+traversal remain open.
 Discovery actions
 that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. See the current

@@ -197,9 +197,12 @@ fail-closed novelty dossier, and claim-gated main-agent actions are launch
 infrastructure. Candidate comparison against our own canon and the three
 external databases has independently replayed source-local universes, but
 native-profile adapters remain uneven and unreleased: GHY's 677-record legacy
-candidate has a complete streamed primary/independent replay, AnyonWiki's
-candidate defines only a 1,752/2,745 partial scope and has not run a real full-
-slice replay, and Kac has no native-profile adapter. Authenticated record-to-
+candidate has a complete streamed primary/independent replay, and AnyonWiki's
+candidate has now streamed its complete supported 1,752/2,745 partial scope
+through both implementations while retaining 993 aggregate occurrences as
+explicitly unsupported. Kac has no native-profile adapter. The exact no-dedup
+selector has replayed the real ordered 3,848-record membership, but that is not
+native semantic replay for every record. Authenticated record-to-
 presentation mappings and candidate-specific
 pair decisions remain separate proofs. Finite database-universe enumeration,
 native semantic closure, and each mapping are distinct; novelty requires every

@@ -75,8 +75,10 @@ control. The symmetry lane has exact A1 family science, raw causal
 attempt/package archival, four typed construction-presentation memberships,
 lossless logical N/F/R transport, fresh subject-bound F then dependent-R
 validity, primary SP2, and a separately implemented per-member local-validity
-replay. The two-path C6 assurance join, independent C7, category identity/
-admission, release qualification, and common-writer traversal remain open.
+replay. A candidate two-path C6 assurance join now binds exact primary/
+independent subjects and complete execution inventories without rerunning
+category algebra. Independent C7, category identity/admission, release
+qualification, and common-writer traversal remain open.
 Matrix-valued local
 verification exists, while general matrix solving and quotient/census
 capabilities remain claim-triggered open work.

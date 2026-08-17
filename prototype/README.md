@@ -12,15 +12,20 @@ no category algebra now passes the complete single-package Vec(Z2) vertical.
 Two independently qualified rank-one packages with equal mathematical
 identities and distinct exact memberships also pass generation-two extension,
 reopen, recovery, and deterministic clean replay. Release/bootstrap,
-unsupported-profile no-write behavior, canonical scientific-root comparison,
-and activation remain open. The symmetry A1 family now has raw causal
+typed unsupported-profile routing, canonical scientific-root comparison, and
+activation remain open; unavailable or boundary-invalid package input now
+fails before any product/archive layout is created. The symmetry A1 family now
+has raw causal
 attempt/package archival, four typed construction-presentation memberships,
 lossless N/F/R transport, fresh subject-bound F then dependent-R validity,
 primary SP2, and a separately implemented per-member local-validity replay.
-The two-path C6 assurance join, independent C7, category identity/admission,
-release qualification, and common-writer traversal remain open; matrix
-generality remains claim-triggered. The full status and known current88 reader
-defect are in the
+A candidate two-path C6 assurance join in
+`solver_verifier_causal_symmetry_a1_c6_assurance.py` now binds every exact primary and
+independent F/R subject, receipt, implementation, runtime, and complete source-
+execution inventory without rerunning category algebra. Independent C7,
+category identity/admission, release qualification, and common-writer
+traversal remain open; matrix generality remains claim-triggered. The full
+status and known current88 reader defect are in the
 [repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
@@ -1926,12 +1931,18 @@ are separate propositions.
   authority.
 - `external_record_native_claim_profile_anyonwiki.py` currently defines a
   partial native scope of 353 based-ring, 989 listed-category, and 410 S/T
-  records (1,752/2,745). Focused hermetic primary/independent controls pass,
-  but no real 1,752-record streamed integration has run. The 993 aggregate
-  occurrences carrying F, pivotal, and optional R fields remain unadapted.
+  records (1,752/2,745). In addition to focused hermetic controls, a real
+  streamed integration now reconstructs the pinned 2,745-record universe and
+  sends every supported record, one at a time, through primary construction,
+  separately implemented replay, and exact raw-occurrence accounting. The 993
+  aggregate occurrences carrying F, pivotal, and optional R fields remain
+  explicitly outside adapter v1 and unadapted.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
-  adversarial synthetic coverage. The real 3,848-record three-source selector
-  and replay envelope has not run, and Kac has no native-profile adapter.
+  adversarial synthetic coverage. A real integration now reconstructs and
+  independently replays the three pinned universes, then checks the exact
+  ordered 2,745 + 677 + 426 membership with an independent membership oracle.
+  This closes the 3,848-record selector envelope, not native-record replay for
+  all 3,848 records; Kac still has no native-profile adapter.
 - `source_universe_kac.py` and its independent implementation replay every
   point in the explicit finite Kac v2 query: 426 records, including 130 at
   full-fusion depth and 296 metadata-only records. The finite query is not a
@@ -1962,8 +1973,17 @@ promoted to mathematical nonexistence or source correctness. Blank, absent,
 unavailable, timed-out, or bounded-miss states are never negative evidence.
 Only a validation-derived exact-negative certificate under
 [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
-may carry a terminal mathematical negative; that runtime path is not yet
-implemented.
+may carry a terminal mathematical negative. A first candidate theorem route
+in `external_exact_negative.py` plus
+`external_exact_negative_independent.py` now checks every coefficient of a
+complete exact fusion tensor against the
+braided-category Grothendieck-ring commutativity obstruction, binds the pinned
+EGNO Remark 4.14.9 reference, and uses a separate implementation to replay the
+whole proposition/certificate closure. Focused adversaries and the real
+AnyonWiki `FR_6_1_2_1` `BFC=F` item pass. The raw source token is used only to
+select applicability, never as the proof. The result remains `unresolved` and
+cannot yet disposition a record or grant released-certificate, source-
+correctness, external-error, admission, writer, product, or union authority.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;

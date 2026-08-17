@@ -1,9 +1,12 @@
 # 0045 — Source-negative assertions and exact-negative certificates
 
 **Status:** accepted human science-first scientific-design decision,
-2026-08-17; normalized-proposition, certificate, applicability, record-
-assembly, independent-replay, public-view, and product-activation
-implementations remain deferred
+2026-08-17; first candidate complete-N noncommutativity theorem obstruction,
+distinct independent replay, and real AnyonWiki source-item applicability
+implemented and tested with disposition forced to `unresolved`; released
+source inventory/component/runtime closure, final applicability, additional
+proof routes, five-disposition record assembly, public view, and product
+activation remain deferred
 
 **Decision handle:** `EXTERNAL-NEGATIVE-EVIDENCE-V1`
 

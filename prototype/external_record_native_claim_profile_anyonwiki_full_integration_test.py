@@ -1,17 +1,17 @@
-"""Full streamed integration for the current AnyonWiki native-claim slice.
+"""Full streamed integration for all current AnyonWiki native-claim records.
 
 This intentionally expensive harness is a scientific-milestone test, not a
 development-push test.  It reconstructs the complete pinned source universe,
-then streams the adapter-defined 1,752-record slice through one primary build
+then streams all 2,745 records through one primary build
 and one independently implemented replay per source-local occurrence.  It
 never builds or retains a candidate batch.
 
 Passing this harness checks only the adapter-defined projection and its raw-
 occurrence accounting.  It grants no source-correctness, native-profile
 reproduction, exact-category-mapping, external-union, writer, or product
-authority.  In particular, the 993 aggregate categorification occurrences are
-counted as outside this adapter version rather than silently inherited from
-the separately listed occurrence channel.
+authority.  Aggregate categorification occurrences remain distinct from the
+listed channel, and their finite-decimal data remain source tokens rather
+than source-exact algebraic values or source-correctness evidence.
 """
 
 from collections import Counter
@@ -39,6 +39,7 @@ PINNED_SOURCE_RECORD_COUNTS = {
     "aggregate_category": 993,
 }
 ADAPTER_PROFILE_COUNTS = {
+    "aggregate_category": 993,
     "based_ring": 353,
     "listed_category": 989,
     "modular_data": 410,
@@ -57,14 +58,18 @@ PINNED_INDEPENDENT_UNIVERSE_SUMMARY = {
     "aggregate_only_categorification_locator_count": 270,
 }
 
-_LANE_ORDER = ("based_ring", "listed_category", "modular_data")
+_LANE_ORDER = (
+    "aggregate_category", "based_ring", "listed_category", "modular_data")
 _EXPECTED_SEMANTIC_SCOPE = {
+    "aggregate_category": (
+        "aggregate_category_numeric_solution_occurrence"),
     "based_ring": "ring_categorifiability_status_cells_only",
     "listed_category": (
         "listed_category_existence_and_positive_properties_only"),
     "modular_data": "fusion_ring_associated_s_t_row_only",
 }
 _EXPECTED_NATIVE_ITEM_COUNT = {
+    "aggregate_category": 6,
     "based_ring": 5,
     "listed_category": 6,
     "modular_data": 2,
@@ -145,7 +150,7 @@ def _assert_adapter_scope(supported_ids, channel_by_record_id):
     unsupported_counts = Counter(
         channel for record_id, channel in channel_by_record_id.items()
         if record_id not in supported)
-    assert unsupported_counts == Counter({"aggregate_category": 993})
+    assert unsupported_counts == Counter()
     return counts, unsupported_counts
 
 
@@ -217,6 +222,40 @@ def _serializable_census(census):
         key: dict(sorted(counter.items()))
         for key, counter in sorted(census.items())
     }
+
+
+def _assert_aggregate_census(census):
+    assert census["semantic_scope"] == Counter({
+        "aggregate_category_numeric_solution_occurrence": 993,
+    })
+    assert census["raw_fields_per_profile"] == Counter({
+        "6": 755,
+        "5": 238,
+    })
+    assert census["item_kind"] == Counter({
+        "SCIENTIFIC_ASSERTION": 4727,
+        "SOURCE_METADATA_NONASSERTION": 993,
+        "SOURCE_FIELD_ABSENT": 238,
+    })
+    assert census["assertion_profile"] == Counter({
+        "aggregate-fusion-category-numeric-solution-occurrence-assertion@v1-candidate": 993,
+        "aggregate-fusion-ring-nonzero-structure-support-assertion@v1-candidate": 993,
+        "aggregate-fusion-category-f-symbol-numeric-token-assertion@v1-candidate": 993,
+        "aggregate-fusion-category-pivotal-symbol-numeric-token-assertion@v1-candidate": 993,
+        "aggregate-fusion-category-r-symbol-numeric-token-assertion@v1-candidate": 755,
+    })
+    assert census["assertion_comparison_mode"] == Counter({
+        "PRECISION_CERTIFIED_AGREEMENT_REQUIRED": 2741,
+        "EXACT_EQUALITY_REQUIRED": 1986,
+    })
+    assert census["non_assertion_detail"] == Counter({
+        (
+            "anyonwiki-aggregate-individual-zip-packaged-copy-metadata-"
+            "not-scientific-assertion@v1-candidate"): 993,
+        (
+            "anyonwiki-aggregate-optional-r-source-field-absent-not-false-"
+            "not-nonexistence@v1-candidate"): 238,
+    })
 
 
 def _framed_update(hasher, raw):
@@ -384,6 +423,7 @@ def main():
             wall_time[lane + "_seconds"] = (
                 time.perf_counter() - lane_started)
 
+        _assert_aggregate_census(censuses["aggregate_category"])
         assert len(seen_source_occurrence_ids) == TOTAL_ADAPTER_PROFILE_COUNT
         del independent, primary, universe
 
@@ -393,15 +433,17 @@ def main():
         "overall": TOTAL_ADAPTER_PROFILE_COUNT,
     }
     assert profile_counts == {
+        "aggregate_category": 993,
         "based_ring": 353,
         "listed_category": 989,
         "modular_data": 410,
-        "overall": 1752,
+        "overall": 2745,
     }
 
     summary = {
         "schema": (
-            "anyonwiki-adapter-slice-full-streamed-integration-result@v1"),
+            "anyonwiki-native-all-records-full-streamed-integration-"
+            "result@v1"),
         "pinned_source_universe": {
             "universe_id": registry["sources"]["anyonwiki"][
                 "source_universe_replay"]["universe_id"],

@@ -15,8 +15,15 @@ refinement hierarchy)
 > replay. A candidate two-path C6 assurance join now binds the exact subjects,
 > receipts, runtimes, implementations, and complete process-local source
 > inventories without rerunning category algebra. Its transitive release
-> closure, independent C7, category identity/admission, release qualification,
-> and the common-writer traversal remain open. This advances D7 without
+> closure remains open. Symmetry-specific independent C7 now passes at strict
+> candidate scope for the four A1 members of ranks 2--5: the separate
+> implementation replays all eight F/R C7 identities, closes all six unordered
+> cross-member pairs by rank-cardinality obstruction, and recovers the unique
+> level-1 full-category cross-path. This is not a family/category census.
+> Released category identity/admission, release qualification, and the common-
+> writer traversal remain open; the current package-bound product
+> router supports only its exact category-coordinate scalar F/R domain, not a
+> symmetry package. This advances D7 without
 > claiming the symmetry lane complete or changing the independent family-
 > completeness proposition in D2.
 

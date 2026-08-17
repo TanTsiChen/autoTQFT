@@ -13,6 +13,7 @@ database transaction, or grant release/writer/product authority.
 
 import hashlib
 import os
+import re
 
 import canonical_identity as CI
 import closed_artifact_archive as ARCHIVE
@@ -29,6 +30,14 @@ AUTHORITY = (
     "no_fresh_process_authority_no_trust_no_current_view_no_writer")
 PACKAGE_PREFIX = "causal-family-release-package-sha256-"
 PACKAGE_TAG = "autotqft-causal-family-release-package@v1"
+PACKAGE_CONTENT_TAG = (
+    "autotqft-causal-family-release-package-content@v1")
+ROUTING_DESCRIPTOR_SCHEMA = (
+    "scientific-causal-product-routing-descriptor@v1-candidate")
+ROUTING_DESCRIPTOR_PREFIX = "causal-product-routing-descriptor-sha256-"
+ROUTING_DESCRIPTOR_TAG = "autotqft-causal-product-routing-descriptor@v1"
+ROUTING_BINDING_SCHEMA = (
+    "scientific-causal-product-routing-binding@v1-candidate")
 
 _ROOT_DIRECTORY = "causal-family-release-qualifications"
 
@@ -36,6 +45,10 @@ _OPAQUE_JSON_SOURCE_SCHEMAS = {
     "json-document-source@v1",
     "json-schema-source@v1",
 }
+
+_LEVEL_TOKEN = re.compile(r"^[A-Z][A-Z0-9_]*$")
+_PROFILE_TOKEN = re.compile(r"^[a-z0-9][a-z0-9._@-]*$")
+_LANE_TOKEN = re.compile(r"^[a-z][a-z0-9_]*$")
 
 _TRUE_FIELDS = (
     "source_family_package_exactly_bound",
@@ -81,8 +94,134 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _descriptor_id(body):
+    return ROUTING_DESCRIPTOR_PREFIX + _sha256(
+        CI.canonical_bytes([ROUTING_DESCRIPTOR_TAG, body]))
+
+
+def _bridge_key(row):
+    return (
+        row["category_level"], row["categorical_profile"],
+        row["mathematical_ruleset"])
+
+
+def validate_routing_descriptor(document):
+    """Validate a path-free package-declared scientific profile domain."""
+    try:
+        exact = _copy_exact(document)
+    except (TypeError, ValueError) as exc:
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor is not exact JSON") from exc
+    if (
+            not isinstance(exact, dict) or
+            set(exact) != {"schema", "descriptor_id", "body"} or
+            exact["schema"] != ROUTING_DESCRIPTOR_SCHEMA or
+            not isinstance(exact["body"], dict)):
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor envelope changed")
+    body = exact["body"]
+    if (
+            set(body) != {
+                "activation", "authority", "release_package_schema",
+                "source_lane", "contained_membership_bridge_domain",
+                "domain_derivation_rule", "category_validity_authority",
+                "category_identity_authority", "released_writer_authority",
+                "product_authority"} or
+            body["activation"] != "scientific-milestone-candidate" or
+            body["authority"] !=
+                "package_declared_profile_routing_only_no_scientific_"
+                "or_writer_authority" or
+            body["release_package_schema"] != SCHEMA or
+            not isinstance(body["source_lane"], str) or
+            _LANE_TOKEN.fullmatch(body["source_lane"]) is None or
+            body["domain_derivation_rule"] !=
+                "qualification-category-classes-exact-projection@v1" or
+            any(body[field] is not False for field in (
+                "category_validity_authority", "category_identity_authority",
+                "released_writer_authority", "product_authority"))):
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor crossed its claim boundary")
+    domain = body["contained_membership_bridge_domain"]
+    if not isinstance(domain, list) or not domain:
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor has an empty profile domain")
+    expected_fields = {
+        "category_level", "categorical_profile", "mathematical_ruleset"}
+    for row in domain:
+        if (
+                not isinstance(row, dict) or set(row) != expected_fields or
+                not isinstance(row["category_level"], str) or
+                _LEVEL_TOKEN.fullmatch(row["category_level"]) is None or
+                not isinstance(row["categorical_profile"], str) or
+                _PROFILE_TOKEN.fullmatch(row["categorical_profile"]) is None or
+                not isinstance(row["mathematical_ruleset"], str) or
+                _PROFILE_TOKEN.fullmatch(row["mathematical_ruleset"]) is None):
+            raise CausalFamilyReleasePackageRejected(
+                "product routing descriptor contains a nonlogical token")
+    keys = [_bridge_key(row) for row in domain]
+    if keys != sorted(keys) or len(keys) != len(set(keys)):
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor domain is not canonical")
+    if exact["descriptor_id"] != _descriptor_id(body):
+        raise CausalFamilyReleasePackageRejected(
+            "product routing descriptor address changed")
+    return exact
+
+
+def _routing_descriptor(qualification):
+    qualification = QUALIFICATION.validate_result(qualification)
+    domain = {}
+    for category in qualification["body"]["category_classes"]:
+        payload = category["mathematical_category_identity"]["payload"]
+        row = {
+            "category_level": category["level"],
+            "categorical_profile": payload["categorical_profile"],
+            "mathematical_ruleset": payload["mathematical_ruleset"],
+        }
+        domain[_bridge_key(row)] = row
+    body = {
+        "activation": "scientific-milestone-candidate",
+        "authority": (
+            "package_declared_profile_routing_only_no_scientific_"
+            "or_writer_authority"),
+        "release_package_schema": SCHEMA,
+        "source_lane": qualification["body"]["source_lane"],
+        "contained_membership_bridge_domain": [
+            domain[key] for key in sorted(domain)],
+        "domain_derivation_rule": (
+            "qualification-category-classes-exact-projection@v1"),
+        "category_validity_authority": False,
+        "category_identity_authority": False,
+        "released_writer_authority": False,
+        "product_authority": False,
+    }
+    return validate_routing_descriptor({
+        "schema": ROUTING_DESCRIPTOR_SCHEMA,
+        "descriptor_id": _descriptor_id(body),
+        "body": body,
+    })
+
+
+def _package_content_root(core_body):
+    return _sha256(CI.canonical_bytes([PACKAGE_CONTENT_TAG, core_body]))
+
+
+def _package_id_from_binding(routing_descriptor, content_root):
+    validate_routing_descriptor(routing_descriptor)
+    if (
+            not isinstance(content_root, str) or len(content_root) != 64 or
+            any(character not in "0123456789abcdef"
+                for character in content_root)):
+        raise CausalFamilyReleasePackageRejected(
+            "release package content root is not SHA-256")
+    return PACKAGE_PREFIX + _sha256(CI.canonical_bytes([
+        PACKAGE_TAG, routing_descriptor, content_root]))
+
+
 def _package_id(body):
-    return PACKAGE_PREFIX + _sha256(CI.canonical_bytes([PACKAGE_TAG, body]))
+    return _package_id_from_binding(
+        body["product_routing_descriptor"],
+        body["package_content_root_sha256"])
 
 
 def _validate_reference(reference, schema, label):
@@ -252,7 +391,8 @@ def validate_package(document):
     fields = {
         "activation", "authority", "source_lane", "source_package",
         "qualification_result", "fresh_verifier_driver",
-        "artifact_index", "artifact_count", *_TRUE_FIELDS, *_FALSE_FIELDS,
+        "artifact_index", "artifact_count", "product_routing_descriptor",
+        "package_content_root_sha256", *_TRUE_FIELDS, *_FALSE_FIELDS,
     }
     if (
             set(body) != fields or
@@ -263,6 +403,19 @@ def validate_package(document):
             any(body[field] is not False for field in _FALSE_FIELDS)):
         raise CausalFamilyReleasePackageRejected(
             "family release package crossed its claim boundary")
+    descriptor = validate_routing_descriptor(
+        body["product_routing_descriptor"])
+    if descriptor["body"]["source_lane"] != body["source_lane"]:
+        raise CausalFamilyReleasePackageRejected(
+            "release package routing descriptor changed source lane")
+    core_body = {
+        key: value for key, value in body.items()
+        if key not in {
+            "product_routing_descriptor", "package_content_root_sha256"}
+    }
+    if body["package_content_root_sha256"] != _package_content_root(core_body):
+        raise CausalFamilyReleasePackageRejected(
+            "release package content root changed")
     _validate_reference(
         body["source_package"], SOURCE_PACKAGE.SCHEMA,
         "release package source family")
@@ -335,7 +488,7 @@ def build_package(qualification_execution, fresh_driver_raw):
     index = _reference_inventory(
         artifacts, (source_ref, qualification_ref, driver_ref),
         source_boundary_ids=_source_boundary_ids(artifacts, source_ref))
-    body = {
+    core_body = {
         "activation": "scientific-milestone-candidate",
         "authority": AUTHORITY,
         "source_lane": qualification["body"]["source_lane"],
@@ -346,6 +499,11 @@ def build_package(qualification_execution, fresh_driver_raw):
         "artifact_count": len(index),
         **{field: True for field in _TRUE_FIELDS},
         **{field: False for field in _FALSE_FIELDS},
+    }
+    body = {
+        **core_body,
+        "product_routing_descriptor": _routing_descriptor(qualification),
+        "package_content_root_sha256": _package_content_root(core_body),
     }
     package = validate_package({
         "schema": SCHEMA,
@@ -441,6 +599,76 @@ class ResolvedCausalFamilyReleasePackage:
         except KeyError as exc:
             raise CausalFamilyReleasePackageRejected(
                 "artifact is outside this family release package") from exc
+
+
+def validate_routing_binding(document):
+    """Validate the small replayable binding used for capability routing."""
+    try:
+        exact = _copy_exact(document)
+    except (TypeError, ValueError) as exc:
+        raise CausalFamilyReleasePackageRejected(
+            "release-package routing binding is not exact JSON") from exc
+    if (
+            not isinstance(exact, dict) or
+            set(exact) != {
+                "schema", "release_package_schema", "release_package_id",
+                "package_content_root_sha256", "routing_descriptor"} or
+            exact["schema"] != ROUTING_BINDING_SCHEMA or
+            exact["release_package_schema"] != SCHEMA):
+        raise CausalFamilyReleasePackageRejected(
+            "release-package routing binding changed shape")
+    descriptor = validate_routing_descriptor(exact["routing_descriptor"])
+    expected_id = _package_id_from_binding(
+        descriptor, exact["package_content_root_sha256"])
+    if exact["release_package_id"] != expected_id:
+        raise CausalFamilyReleasePackageRejected(
+            "release-package routing binding changed package identity")
+    return exact
+
+
+def routing_binding(document):
+    """Project one exact package root to its replayable routing binding."""
+    document = validate_package(document)
+    return validate_routing_binding({
+        "schema": ROUTING_BINDING_SCHEMA,
+        "release_package_schema": SCHEMA,
+        "release_package_id": document["package_id"],
+        "package_content_root_sha256": document["body"][
+            "package_content_root_sha256"],
+        "routing_descriptor": document["body"][
+            "product_routing_descriptor"],
+    })
+
+
+def load_routing_binding(archive_directory, package_id):
+    """Read and validate only the content-addressed package root.
+
+    Indexed qualification artifacts are deliberately not loaded here.  A
+    supported route subsequently performs the complete physical package replay
+    in ``load_package``; an unsupported route remains nonterminal and no-write.
+    """
+    if (
+            not isinstance(package_id, str) or
+            not package_id.startswith(PACKAGE_PREFIX)):
+        raise CausalFamilyReleasePackageRejected(
+            "family release package address is invalid")
+    archive_directory = os.path.abspath(archive_directory)
+    try:
+        raw = ARCHIVE._read_regular(
+            _root_path(archive_directory, package_id),
+            "family release package routing root")
+        document = validate_package(
+            CI.loads_exact_json(raw.decode("utf-8")))
+    except CausalFamilyReleasePackageRejected:
+        raise
+    except (OSError, UnicodeDecodeError, TypeError, ValueError) as exc:
+        raise CausalFamilyReleasePackageRejected(
+            "family release package routing root is unavailable or invalid") \
+            from exc
+    if CI.canonical_bytes(document) != raw or document["package_id"] != package_id:
+        raise CausalFamilyReleasePackageRejected(
+            "family release package routing root changed exact bytes")
+    return routing_binding(document)
 
 
 def publish_package(document, assignments, archive_directory,
@@ -564,4 +792,8 @@ def load_package(archive_directory, package_id):
             qualification["body"]["source_package"] != source_ref):
         raise CausalFamilyReleasePackageRejected(
             "release qualification changed its exact source package")
+    if document["body"]["product_routing_descriptor"] != _routing_descriptor(
+            qualification):
+        raise CausalFamilyReleasePackageRejected(
+            "release package routing domain differs from its qualification")
     return ResolvedCausalFamilyReleasePackage(document, resolver)

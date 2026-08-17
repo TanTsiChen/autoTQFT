@@ -12,9 +12,13 @@ no category algebra now passes the complete single-package Vec(Z2) vertical.
 Two independently qualified rank-one packages with equal mathematical
 identities and distinct exact memberships also pass generation-two extension,
 reopen, recovery, and deterministic clean replay. Release/bootstrap,
-typed unsupported-profile routing, canonical scientific-root comparison, and
-activation remain open; unavailable or boundary-invalid package input now
-fails before any product/archive layout is created. The symmetry A1 family now
+canonical scientific-root comparison, symmetry-package routing, and activation
+remain open; unavailable or boundary-invalid package input now fails before any
+product/archive layout is created. A package-bound category router derives its
+profile domain from the exact package root: current scalar F/R packages proceed
+to the guarded writer, while any other well-formed profile remains no-write
+`INDETERMINATE` before full package replay, product layout, locking, or writer
+invocation. The symmetry A1 family now
 has raw causal
 attempt/package archival, four typed construction-presentation memberships,
 lossless N/F/R transport, fresh subject-bound F then dependent-R validity,
@@ -22,11 +26,16 @@ primary SP2, and a separately implemented per-member local-validity replay.
 A candidate two-path C6 assurance join in
 `solver_verifier_causal_symmetry_a1_c6_assurance.py` now binds every exact primary and
 independent F/R subject, receipt, implementation, runtime, and complete source-
-execution inventory without rerunning category algebra. Independent C7,
-category identity/admission, release qualification, and common-writer
-traversal remain open; matrix generality remains claim-triggered. The full
+execution inventory without rerunning category algebra. Symmetry-specific
+independent C7 now passes at strict candidate scope for the four A1 members of
+ranks 2--5: the separate implementation replays all eight F/R C7 identities,
+closes all six unordered cross-member pairs by simple-object-rank cardinality
+obstruction, and recovers the unique level-1 full-category cross-path. This is
+not a family/category census. Released category identity/admission, transitive
+release qualification, and common-writer traversal remain open; matrix
+generality remains claim-triggered. The full
 status and known current88 reader defect are in the
-[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
@@ -1230,8 +1239,9 @@ profile predicates, the topological data and the record model — are what matte
   1,147,060,224-byte maximum RSS and no swap; these are observations, not
   limits. This candidate grants no independent-C7, C8/global-quotient,
   current-canon, uniqueness, released-equivalence/admission, writer, or product
-  authority. The separately bound independent C7 candidate required before
-  authoritative promotion, deduplication, or writing is the next layer.
+  authority. The separately bound independent C7 candidate described in the
+  next inventory item is required before authoritative promotion,
+  deduplication, or writing.
 - `atlas_fr_independent_c7.py` +
   `solver_verifier_cr1_independent_c7.py` +
   `atlas_validator_component_registry_v22.py` +
@@ -1713,6 +1723,20 @@ profile predicates, the topological data and the record model — are what matte
   sysimage, package-source-tree, and native-library measurements are useful
   exact-runtime machinery but do not yet supply the portable Python/Julia
   package closure.
+- `solver_verifier_causal_product_application_router.py` and its focused
+  adversarial control implement package-bound capability routing at candidate
+  scope. The request names only a package ID and expected current head; the
+  exact package root supplies a content-bound source lane and membership-
+  profile domain. The immutable supported set contains only the current
+  category-coordinate scalar F/R bridges and delegates those packages to the
+  existing full replay/writer. Every other well-formed declared domain returns
+  no-write `INDETERMINATE` after the cheap root decision and before full package
+  replay, product layout, locking, or writer invocation. Missing or
+  malformed roots reject instead of masquerading as unsupported science. Paths
+  never enter request/result identity, and the router grants no category,
+  release, current-view, writer, product, census, novelty, union, or genesis
+  authority. Release/bootstrap activation, canonical scientific-root equality,
+  and symmetry-package routing remain open.
 - `symmetry_a1_s1.py` + `symmetry_a1_s1_campaign.py` +
   `campaigns/symmetry_a1_s1_release_v1.json` +
   `schemas/symmetry_a1_s1_artifact_v1.schema.json` +
@@ -1929,25 +1953,39 @@ are separate propositions.
   7,940 HTML sections remain rendering evidence with no translation,
   correlation, completeness, source-correctness, reproduction, or mapping
   authority.
-- `external_record_native_claim_profile_anyonwiki.py` currently defines a
-  partial native scope of 353 based-ring, 989 listed-category, and 410 S/T
-  records (1,752/2,745). In addition to focused hermetic controls, a real
-  streamed integration now reconstructs the pinned 2,745-record universe and
-  sends every supported record, one at a time, through primary construction,
-  separately implemented replay, and exact raw-occurrence accounting. The 993
-  aggregate occurrences carrying F, pivotal, and optional R fields remain
-  explicitly outside adapter v1 and unadapted.
+- `external_record_native_claim_profile_anyonwiki.py` and its separately
+  implemented replay now stream all 2,745 source-local records: 353 based-ring,
+  989 listed-category, 410 S/T, and 993 aggregate F/pivotal/optional-R
+  occurrences. The real integration reconstructs the pinned universe and sends
+  every record through primary construction, independent replay, and unique
+  terminal raw-occurrence accounting without retaining the full batch. An
+  absent optional R is `SOURCE_FIELD_ABSENT`, not a negative; a nested packaged
+  copy is source metadata, not a second scientific assertion. This is source-
+  local candidate replay, not source correctness, category mapping,
+  reproduction, writer, product, or union authority.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact
   ordered 2,745 + 677 + 426 membership with an independent membership oracle.
-  This closes the 3,848-record selector envelope, not native-record replay for
-  all 3,848 records; Kac still has no native-profile adapter.
+  This closes the 3,848-record selector envelope only; it does not compose the
+  three source-local adapters into native-union replay or a record assembler.
 - `source_universe_kac.py` and its independent implementation replay every
   point in the explicit finite Kac v2 query: 426 records, including 130 at
   full-fusion depth and 296 metadata-only records. The finite query is not a
   Kac capability boundary, and mapping replay does not upgrade metadata-only
   source rows to full category data.
+- `external_record_native_claim_profile_kac.py` and its independent oracle now
+  stream those same 426 source-local records. Each profile terminally accounts
+  for all five logical field states in each retained source observation and
+  assigns every present raw field once; the
+  independent path reparses the retained normalized transcript and verifies
+  the exact query partition without importing the primary adapter, backend,
+  capture generator, or source-universe adapter. Query/generator/backend/schema
+  bindings are construction links rather than scientific assertions. This
+  candidate grants no source correctness, exact S reconstruction, category
+  mapping/equivalence, external-error, reproduction, release, writer, product,
+  or union authority, and the 130/296 data-depth split is not a capability
+  limit.
 - `source_universe_own_canon.py`, its independent implementation, and
   `source_universe_own_canon_release.py` bind the pre-genesis novelty reference
   at 5,569 source items and 5,542 records. This is the historical/debug own

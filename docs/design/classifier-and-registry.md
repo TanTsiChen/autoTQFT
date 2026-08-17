@@ -11,10 +11,13 @@ note (not a decision); the current fusion/modular region is the first registered
 > `named-family` and `NOVEL` are therefore not generic intrinsic invariants of
 > the classifier. The autonomous product has an authority-free current-view/
 > writer candidate whose real two-package rank-one existing-identity extension
-> passes; release/bootstrap, unsupported-profile no-write behavior, activation,
-> and repeated-genesis comparison remain open. Use
+> passes. Its package-bound category router sends current scalar F/R packages
+> to the writer and returns nonterminal no-write `INDETERMINATE` for every
+> other well-formed profile before full replay, product-state access, locking,
+> or writer invocation. Release/bootstrap, symmetry-package routing,
+> activation, and repeated-genesis comparison remain open. Use
 > [characterization-and-construction-lineage.md](characterization-and-construction-lineage.md)
-> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
 > for those boundaries.
 
 ## The profile interface (L1)

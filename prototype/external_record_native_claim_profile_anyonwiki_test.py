@@ -1,4 +1,4 @@
-"""Focused adversarial tests for the partial AnyonWiki native-claim lane."""
+"""Focused adversarial tests for the AnyonWiki native-claim lane."""
 
 import hashlib
 import json
@@ -22,6 +22,7 @@ CATEGORY_ID = "anyonwiki:listed-categorification:%s:%s" % (
 MODULAR_ID = "anyonwiki:modular-data:%s:block-1:row-1" % RING
 AGGREGATE_ID = "anyonwiki:aggregate-categorification:%s:%s" % (
     RING, CATEGORY)
+AGGREGATE_NO_R_ID = "anyonwiki:aggregate-categorification:%s:2_0_1" % RING
 
 
 def _commit(root, message, body=None):
@@ -210,6 +211,16 @@ def _semantic_pages(root, *, ring_tokens=None, category_cells=None):
         "%s |\n" % (RING, " | ".join(ring_tokens)))
     FIXTURE._write(
         os.path.join(root, "pages", "Lists", "losmffc.md"),
+        "All numeric solutions of the pentagon and hexagon equations for all "
+        "multiplicity free fusion categories up to and including rank 7 are "
+        "available here. The numeric solutions are organized as follows. "
+        "For each fusion ring there is a folder corresponding to one of its "
+        "categories where files can be found for the pentagon, hexagon, and "
+        "pivotal structures. The pentsol files contain rows of tab-separated "
+        "numbers of which the first 6 correspond to the object labels and "
+        "the last two to the real and imaginary parts of the corresponding "
+        "F-symbol. A similar convention is used for the solutions to the "
+        "hexagon and pivotal equations.\n\n"
         "* [Numeric solutions]({%% link data/NumericCategories.zip%%})\n\n"
         "| Name | Ring | Rank | FPdim | data | braided | unitary | "
         "spherical | ribbon | modular |\n"
@@ -275,6 +286,11 @@ def _payload(candidate, item):
     reference = item["assertion"]["assertion_payload"]
     return CI.loads_exact_json(
         candidate.artifact_bytes(reference["artifact_id"]).decode("utf-8"))
+
+
+def _raw_bytes(candidate, field):
+    reference = field["raw_field_artifact"]
+    return candidate.artifact_bytes(reference["artifact_id"])
 
 
 def _independent(candidate, universe, root, artifact_root, registry, semantic):
@@ -347,6 +363,63 @@ def _rebind_profile(profile, bindings):
         profile, raw_fields, items, bindings=bindings)
 
 
+def _replace_raw_field(candidate, field_key, replacement):
+    """Build a generically exact one-field forgery for replay controls."""
+    profile = candidate.profile
+    body = profile["body"]
+    prior = next(
+        row for row in body["raw_fields"]
+        if row["source_field_occurrence_key"] == field_key)
+    reference = NATIVE.artifact_reference(
+        prior["raw_field_artifact"]["artifact_schema"], replacement,
+        media_type=prior["raw_field_artifact"]["media_type"])
+    rebuilt = NATIVE.build_raw_field(
+        body["source_occurrence"], body["bindings"], field_key,
+        prior["raw_item_id"], prior["field_locator"], reference)
+    raw_fields = [
+        rebuilt if row["raw_field_id"] == prior["raw_field_id"] else row
+        for row in body["raw_fields"]]
+    items = []
+    for item in body["items"]:
+        if prior["raw_field_id"] not in item["raw_field_ids"]:
+            items.append(item)
+            continue
+        raw_ids = [
+            rebuilt["raw_field_id"]
+            if value == prior["raw_field_id"] else value
+            for value in item["raw_field_ids"]]
+        if item["item_kind"] == "SCIENTIFIC_ASSERTION":
+            assertion = item["assertion"]
+            items.append(NATIVE.build_assertion_item(
+                body["source_occurrence"], body["bindings"],
+                item["native_item_key"],
+                item["source_field_occurrence_keys"], raw_ids,
+                assertion_profile=assertion["assertion_profile"],
+                assertion_payload=assertion["assertion_payload"],
+                subject_level=assertion["subject"]["subject_level"],
+                source_subject_key=assertion["subject"][
+                    "source_subject_key"],
+                epistemic_qualifier=assertion["epistemic_qualifier"],
+                conventions=assertion["conventions"],
+                units=assertion["units"],
+                coordinate_ordering=assertion["coordinate_ordering"],
+                comparison_mode=assertion["comparison_mode"]))
+        else:
+            non_assertion = item["non_assertion"]
+            items.append(NATIVE.build_non_assertion_item(
+                body["source_occurrence"], body["bindings"],
+                item["native_item_key"], item["item_kind"],
+                item["source_field_occurrence_keys"], raw_ids,
+                detail_profile=non_assertion["detail_profile"],
+                evidence_artifacts=non_assertion["evidence_artifacts"]))
+    forged = _profile_from_subset(profile, raw_fields, items)
+    available = candidate.artifact_closure()
+    available[reference["artifact_id"]] = replacement
+    closure = _closure_for(forged, available)
+    NATIVE.validate_artifact_closure(forged, closure)
+    return forged, closure
+
+
 def main():
     with tempfile.TemporaryDirectory() as base:
         root, semantic, registry, artifact_root, universe = _environment(base)
@@ -354,8 +427,12 @@ def main():
             universe, root=root, artifact_root=artifact_root,
             source_registry=registry, semantic_profile_path=semantic)
         assert session.supported_record_ids() == (
-            RING_ID, CATEGORY_ID, MODULAR_ID)
-        bulk = session.build_many([MODULAR_ID, RING_ID, CATEGORY_ID])
+            AGGREGATE_ID, AGGREGATE_NO_R_ID, RING_ID, CATEGORY_ID, MODULAR_ID)
+        bulk = session.build_many([
+            MODULAR_ID, RING_ID, CATEGORY_ID, AGGREGATE_ID,
+            AGGREGATE_NO_R_ID])
+        aggregate = bulk[AGGREGATE_ID]
+        aggregate_no_r = bulk[AGGREGATE_NO_R_ID]
         ring = bulk[RING_ID]
         category = bulk[CATEGORY_ID]
         modular = bulk[MODULAR_ID]
@@ -434,6 +511,171 @@ def main():
             assert item["item_kind"] == "SOURCE_FIELD_ABSENT"
             assert item["raw_field_ids"] == []
 
+        aggregate_summary = replay_session.replay(
+            aggregate.profile_raw, aggregate.artifact_closure())
+        assert aggregate_summary == {
+            "source_id": "anyonwiki",
+            "source_local_occurrence_id": AGGREGATE_ID,
+            "semantic_scope": (
+                "aggregate_category_numeric_solution_occurrence"),
+            "assertion_item_count": 5,
+            "non_assertion_item_count": 1,
+            "raw_field_count": 6,
+            "category_reference_role_granted": False,
+            "novelty_role_granted": False,
+            "writer_authority_granted": False,
+            "product_authority_granted": False,
+        }
+        aggregate_items = {
+            item["native_item_key"]: item
+            for item in aggregate.profile["body"]["items"]}
+        aggregate_fields = {
+            field["source_field_occurrence_key"]: field
+            for field in aggregate.profile["body"]["raw_fields"]}
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/existence"]
+        ) == b"FusionCategories/FR_1_1_0_1/cat_1_1_1"
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/fusion-support"]
+        ) == b"1 1 1\n"
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/f-symbol"]
+        ) == b"1 1 1 1 1 1 1.0 0.0\n"
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/pivotal-symbol"]
+        ) == b"1 1.0 0.0\n"
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/r-symbol"]
+        ) == b"1 1 1 1.0 0.0\n"
+        assert _raw_bytes(
+            aggregate, aggregate_fields["aggregate-category/individual-zip"]
+        ) == b"nested-zip-fixture"
+        assert aggregate_items[
+            "aggregate-category:individual-zip"]["item_kind"] == (
+                "SOURCE_METADATA_NONASSERTION")
+        for key in (
+                "aggregate-category:f-symbol",
+                "aggregate-category:pivotal-symbol",
+                "aggregate-category:r-symbol"):
+            item = aggregate_items[key]
+            assert item["assertion"]["comparison_mode"] == (
+                "PRECISION_CERTIFIED_AGREEMENT_REQUIRED")
+            payload = _payload(aggregate, item)
+            assert payload["finite_decimal_lexemes_preserved_exactly"] is True
+            assert payload["source_exact_algebraic_values_asserted"] is False
+            assert payload["source_correctness_authority_asserted"] is False
+            assert payload["listed_occurrence_inherited"] is False
+            assert payload["category_identity_asserted"] is False
+
+        no_r_summary = replay_session.replay(
+            aggregate_no_r.profile_raw, aggregate_no_r.artifact_closure())
+        assert no_r_summary["assertion_item_count"] == 4
+        assert no_r_summary["non_assertion_item_count"] == 2
+        assert no_r_summary["raw_field_count"] == 5
+        no_r_items = {
+            item["native_item_key"]: item
+            for item in aggregate_no_r.profile["body"]["items"]}
+        absent_r = no_r_items["aggregate-category:r-symbol"]
+        assert absent_r["item_kind"] == "SOURCE_FIELD_ABSENT"
+        assert absent_r["raw_field_ids"] == []
+        assert absent_r["non_assertion"]["detail_profile"] == (
+            "anyonwiki-aggregate-optional-r-source-field-absent-not-false-"
+            "not-nonexistence@v1-candidate")
+
+        # Exact generic closure is insufficient: one changed F-token stream
+        # must fail the independently reconstructed source projection.
+        forged_f, forged_f_artifacts = _replace_raw_field(
+            aggregate, "aggregate-category/f-symbol",
+            b"1 1 1 1 1 1 2.0 0.0\n")
+        _must_fail(lambda: replay_session.replay(
+            forged_f, forged_f_artifacts))
+
+        # Omitting one complete raw field/item pair remains structurally valid
+        # in the generic layer, but source-native completeness replay rejects
+        # the lost aggregate occurrence field.
+        aggregate_body = aggregate.profile["body"]
+        omitted_f_item = next(
+            item for item in aggregate_body["items"]
+            if item["native_item_key"] == "aggregate-category:f-symbol")
+        omitted_f_raw_id = omitted_f_item["raw_field_ids"][0]
+        aggregate_omitted = _profile_from_subset(
+            aggregate.profile,
+            [field for field in aggregate_body["raw_fields"]
+             if field["raw_field_id"] != omitted_f_raw_id],
+            [item for item in aggregate_body["items"]
+             if item["native_item_key"] != "aggregate-category:f-symbol"])
+        aggregate_omitted_artifacts = _closure_for(
+            aggregate_omitted, aggregate.artifact_closure())
+        NATIVE.validate_artifact_closure(
+            aggregate_omitted, aggregate_omitted_artifacts)
+        _must_fail(lambda: replay_session.replay(
+            aggregate_omitted, aggregate_omitted_artifacts))
+
+        # A missing optional R member cannot be rewritten as a negative
+        # scientific assertion, even when every generic ID is rebuilt.
+        no_r_body = aggregate_no_r.profile["body"]
+        archive_item_id = no_r_body["raw_fields"][0]["raw_item_id"]
+        forged_r_raw = b"F"
+        forged_r_reference = NATIVE.artifact_reference(
+            "anyonwiki-source-raw-field@v1-candidate", forged_r_raw,
+            media_type="text/plain")
+        forged_r_field = NATIVE.build_raw_field(
+            no_r_body["source_occurrence"], no_r_body["bindings"],
+            "aggregate-category/r-symbol", archive_item_id,
+            NATIVE.build_field_locator(
+                "source-specific-logical-key@v1",
+                "FusionCategories/FR_1_1_0_1/cat_2_0_1/2_0_1_hexsol.txt"),
+            forged_r_reference)
+        forged_r_payload_raw = CI.canonical_bytes({
+            "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
+            "claim_kind": "forged_absent_r_negative_assertion",
+            "source_boolean": False,
+            "source_nonexistence_asserted": True,
+        })
+        forged_r_payload = NATIVE.artifact_reference(
+            PRIMARY.ASSERTION_PAYLOAD_SCHEMA, forged_r_payload_raw)
+        forged_r_item = NATIVE.build_assertion_item(
+            no_r_body["source_occurrence"], no_r_body["bindings"],
+            "aggregate-category:r-symbol",
+            ["aggregate-category/r-symbol"],
+            [forged_r_field["raw_field_id"]],
+            assertion_profile=(
+                "aggregate-fusion-category-r-symbol-numeric-token-"
+                "assertion@v1-candidate"),
+            assertion_payload=forged_r_payload,
+            subject_level=(
+                "aggregate-fusion-category-source-occurrence@v1-candidate"),
+            source_subject_key=AGGREGATE_NO_R_ID,
+            epistemic_qualifier="source-explicit-assertion@v1-candidate",
+            conventions=NATIVE.explicit_profiles(
+                "DECLARED", ["anyonwiki-forged-r-negative@v1-candidate"]),
+            units=NATIVE.explicit_profiles("NOT_APPLICABLE"),
+            coordinate_ordering=NATIVE.explicit_profiles("NOT_APPLICABLE"),
+            comparison_mode="EXACT_EQUALITY_REQUIRED")
+        forged_r_profile = _profile_from_subset(
+            aggregate_no_r.profile,
+            no_r_body["raw_fields"] + [forged_r_field],
+            [forged_r_item if item["native_item_key"] ==
+             "aggregate-category:r-symbol" else item
+             for item in no_r_body["items"]])
+        forged_r_available = aggregate_no_r.artifact_closure()
+        forged_r_available[forged_r_reference["artifact_id"]] = forged_r_raw
+        forged_r_available[forged_r_payload["artifact_id"]] = (
+            forged_r_payload_raw)
+        forged_r_artifacts = _closure_for(
+            forged_r_profile, forged_r_available)
+        NATIVE.validate_artifact_closure(
+            forged_r_profile, forged_r_artifacts)
+        _must_fail(lambda: replay_session.replay(
+            forged_r_profile, forged_r_artifacts))
+
+        _must_fail(lambda: PRIMARY._numeric_solution_summary(
+            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6,
+            "malformed F fixture"))
+        _must_fail(lambda: REPLAY._independent_numeric_summary(
+            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6,
+            "malformed F fixture"))
+
         modular_summary = replay_session.replay(
             modular.profile_raw, modular.artifact_closure())
         assert modular_summary["semantic_scope"] == (
@@ -473,7 +715,6 @@ def main():
         _must_fail(lambda: replay_session.replay(
             forged_adapter_profile, forged_adapter_artifacts))
 
-        _must_fail(lambda: session.build(AGGREGATE_ID))
         _must_fail(lambda: session.build_many([RING_ID, RING_ID]))
 
         # The generic layer can encode an internally exact but source-incomplete
@@ -628,9 +869,12 @@ def main():
         "T positive existential semantics, history-bound F source-negative "
         "Boolean semantics without theorem/source-correctness authority, "
         "blank-not-false, listed-occurrence-only "
-        "properties, ring-level S/T boundary, partial-lane scope, exact-bound "
-        "bulk session, exact adapter component binding, independent "
-        "completeness replay, and adversarial fail-closure")
+        "properties, aggregate support/F/pivotal/optional-R exact raw "
+        "preservation without algebraic/source-truth promotion, absent-R "
+        "not-negative polarity, packaged-copy metadata, ring-level S/T "
+        "boundary, all-channel scope, exact-bound bulk session, exact adapter "
+        "component binding, independent completeness replay, and adversarial "
+        "one-fault fail-closure")
 
 
 if __name__ == "__main__":

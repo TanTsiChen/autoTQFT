@@ -17,10 +17,17 @@ database union. The causal scalar qualification package, authority-free
 writer candidate with a passing real two-package extension, and the symmetry
 causal package with primary transport/local-validity/SP2 plus separately
 implemented per-member local-validity evidence are described in the current
-[repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+[repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 The candidate symmetry C6 assurance join now passes without category-algebra
-recomputation. Its transitive release closure, independent C7, admission,
-release, and writer traversal remain open.
+recomputation. Independent C7 now passes at strict candidate scope for the four
+A1 members of ranks 2--5: a separate implementation replays all eight F/R C7
+identities, closes all six cross-member pairs by rank-cardinality obstruction,
+and recovers the unique level-1 full-category cross-path. It is not a family/
+category census. Transitive release closure, released admission,
+qualification, release, and writer traversal remain open. The package-bound
+category router supports current scalar F/R packages; every other well-formed
+profile returns early nonterminal no-write `INDETERMINATE`. Release/bootstrap,
+canonical scientific-root equality, and symmetry-package routing remain open.
 The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
 

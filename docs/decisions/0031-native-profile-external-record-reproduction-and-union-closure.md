@@ -1,11 +1,13 @@
 # 0031 — Native-profile external-record reproduction and union closure
 
-**Status:** accepted scientific-design decision, 2026-07-28; candidate native
-schemas/adapters are complete for GHY legacy, partial for AnyonWiki, absent for
-Kac. AnyonWiki's complete supported 1,752-record slice and the real ordered
-3,848-record selector membership now replay independently, while 993
-AnyonWiki aggregate records remain outside adapter v1. Released registries,
-Kac native semantics, full native-union replay, record assembler, campaigns,
+**Status:** accepted scientific-design decision, 2026-07-28; candidate source-
+local primary/independent adapters now stream all 677 GHY legacy records, all
+2,745 AnyonWiki records (including 993 aggregate F/pivotal/optional-R
+occurrences), and all 426 pinned Kac query records. The real ordered 3,848-
+record selector membership also replays independently. These are source-local
+adapter and membership results, not D3 blind-product reproduction. Released
+registries, composed native-union replay, the record assembler, exact or
+precision-certified product comparisons, dispositions, mappings, campaigns,
 public views, complete real-union closure, and product activation remain
 deferred
 

@@ -77,7 +77,11 @@ lossless logical N/F/R transport, fresh subject-bound F then dependent-R
 validity, primary SP2, and a separately implemented per-member local-validity
 replay. A candidate two-path C6 assurance join now binds exact primary/
 independent subjects and complete execution inventories without rerunning
-category algebra. Independent C7, category identity/admission, release
+category algebra. Independent C7 now passes at strict candidate scope for the
+four A1 members of ranks 2--5: the separate path replays all eight F/R C7
+identities, closes all six cross-member pairs by rank-cardinality obstruction,
+and recovers the unique level-1 full-category cross-path. It is not a family or
+category census. Released category identity/admission, transitive release,
 qualification, and common-writer traversal remain open.
 Matrix-valued local
 verification exists, while general matrix solving and quotient/census
@@ -92,10 +96,15 @@ uses the already proved mathematical identity to decide whether to add a
 category row or only new presentations, assurances, and origins. The complete
 single-package Vec(Z2) vertical and a real two-package rank-one existing-
 identity extension through generation two both pass. Release/bootstrap
-authentication and a typed `INDETERMINATE` no-write result for a missing cross-
-profile identity bridge remain activation work.
+authentication, canonical scientific-root equality, symmetry-package routing,
+and activation remain open. The package-bound category router derives its
+domain from the exact package root: current scalar F/R packages traverse the
+writer, while every other well-formed profile returns nonterminal no-write
+`INDETERMINATE` before full package replay, product-state access, locking, or
+writer invocation.
 
-One source-blind guarded writer serves both category and symmetry proposals. It
+One source-blind guarded writer is designed to serve both category and symmetry
+proposals. It
 binds the old head, publishes immutable objects before one new root, retains
 every occurrence, and makes retries idempotent. External database records are
 never inputs; they are compared only with a frozen product in the validation
@@ -103,9 +112,9 @@ annex. This layer is not yet activated as the production current view/writer.
 The candidate implements these mechanics across two real qualified packages,
 including commit-response-loss recovery, collision quarantine, reopen, and
 deterministic clean replay. It is not production authority until the release
-contract is activated, unsupported profile bridges fail without writing, and
-a lineage-independent scientific product projection supports repeated clean-
-genesis comparison.
+contract is activated, canonical scientific-root equality and symmetry-package
+routing are closed, and a lineage-independent scientific product projection
+supports repeated clean-genesis comparison.
 
 ### Construction and realization layer
 

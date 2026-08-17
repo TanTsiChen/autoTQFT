@@ -32,19 +32,26 @@ proves only the selected object-existence proposition; it cannot write
 canonical product state and has no equivalence, novelty, coverage, or external
 reference authority. The category lane now has a causal finite-family
 qualification package and an authority-free current-view/writer candidate. A
-real two-package rank-one existing-identity extension now passes; release/
-bootstrap, typed unsupported-profile routing, canonical scientific-root
-comparison, and activation remain open. Unavailable or boundary-invalid release-package
-input already fails before any product/archive layout is created.
+real two-package rank-one existing-identity extension now passes. A package-
+bound category router sends current scalar F/R packages to the writer and
+returns nonterminal no-write `INDETERMINATE` for every other well-formed
+profile before full package replay, product-state access, locking, or writer
+invocation. Release/bootstrap, canonical scientific-root comparison,
+symmetry-package routing, and activation remain open. Unavailable or boundary-
+invalid release-package input already fails before any product/archive layout
+is created.
 The symmetry lane has raw causal attempt/package archival, typed memberships,
 primary N/F/R transport/local validity/SP2, and separately implemented per-
 member local-validity replay for all four A1 members. Its candidate C6
 assurance join now binds exact primary/independent evidence without rerunning
-category algebra. Independent C7, category identity/admission, release
-qualification, and writer traversal are the next deterministic Stage-I
-integration steps; optional agent-proposal
+category algebra. Independent C7 now passes at strict candidate scope for the
+four ranks 2--5, all eight F/R identities, all six rank-cardinality pair
+obstructions, and the unique level-1 full-category cross-path. It is not a
+family/category census. Released category identity/admission, transitive
+release, qualification, and writer traversal remain the next deterministic
+Stage-I integration steps; optional agent-proposal
 experiments must not displace them. See the current
-[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## The loop
 

@@ -8,7 +8,7 @@
 
 > **Repository-wide successor status (2026-08-17):** the current authoritative
 > position is [ROADMAP section 5](docs/ROADMAP.md) and the
-> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free
@@ -17,17 +17,26 @@
 > controls. Two separately qualified rank-one packages with equal mathematical
 > identities and distinct memberships also extend the same two records through
 > generation two, reopen, recovery, and deterministic clean replay. Release/
-> bootstrap, typed unsupported-profile routing, canonical scientific-root
-> comparison, and activation remain open; unavailable or boundary-invalid
-> package input now fails before creating product/archive state. The
+> bootstrap, canonical scientific-root comparison, symmetry-package routing,
+> and activation remain open; unavailable or boundary-invalid package input
+> now fails before creating product/archive state. Current category release
+> packages now carry a content-bound exact profile descriptor: supported
+> scalar F/R packages traverse the real writer, while a well-formed unsupported
+> profile returns no-write `INDETERMINATE` after only the exact package root;
+> the first package in the real generation-two control traverses this router.
+> The
 > symmetry lane has complete exact A1 levels 1--4, one full category
 > cross-path, raw causal attempt/package archival, four typed construction-
 > presentation memberships, lossless N/F/R transport, fresh subject-bound
 > F-then-R validity, primary SP2 identities, and a separately implemented
 > per-member local-validity replay. A candidate two-path C6 assurance join now
 > binds exact primary/independent subjects and complete execution inventories
-> without rerunning category algebra. Independent C7, category identity/
-> admission, release qualification, and common-writer traversal remain open.
+> without rerunning category algebra. Independent C7 now separately replays
+> all eight F/R subjects for the four ranks, agrees with primary identities,
+> quantifies all six cross-member pairs, and recovers the unique level-1
+> cross-path match. This is candidate identity/equivalence evidence, not a
+> category/family census; admission, transitive release qualification, and
+> common-writer traversal remain open.
 > The
 > new current88 observation has 88 profiles, 788 artifacts, and 4,251 typed
 > occurrences; one current relation and all four retained admission receipts
@@ -39,13 +48,16 @@
 > The GHY native-profile candidate has now completed streamed primary and
 > independent replay for 677 legacy records plus 657 current validation-
 > support annex profiles. The annex is not a fourth external database and has
-> no union-membership authority. AnyonWiki remains a 1,752/2,745 adapter-
-> defined partial scope, but the whole supported slice now passes a real
-> streamed primary/independent replay; its 993 aggregate occurrences remain
-> open. The no-dedup three-source selector now also passes a real 3,848-record
-> replay with an independent ordered-membership oracle. Kac native profiles,
-> complete native union semantics, product reproduction, mapping, external-
-> error adjudication, zero-unresolved union closure, and genesis remain open.
+> no union-membership authority. AnyonWiki now passes streamed primary/
+> independent source-local replay for all 2,745 records, including all 993
+> aggregate F/pivotal/optional-R occurrences; missing optional R is preserved
+> as source absence rather than a negative theorem. Kac now passes the same
+> streamed two-implementation boundary for all 426 pinned query records, with
+> finite query/data-depth scope explicitly non-capability-limiting. The no-
+> dedup selector also passes a real 3,848-record replay with an independent
+> ordered-membership oracle. Composed native-union replay, product
+> reproduction, mapping, external-error adjudication, zero-unresolved union
+> closure, and genesis remain open.
 > A first ADR-0045 candidate exact-negative theorem route now independently
 > replays complete exact N noncommutativity and passes one real AnyonWiki
 > `BFC=F` applicability. That applicability remains `unresolved`; it grants no

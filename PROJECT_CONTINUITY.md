@@ -91,12 +91,23 @@ the required independent boundaries, and let the current-view/writer consume
 those results without invoking solver, pentagon/hexagon, orbit, or pairwise
 equivalence work again.
 
+Capability routing belongs before that expensive consumption boundary. The
+current package-bound application router reads the small content-bound package
+root and derives the contained membership-profile domain from the package,
+never from a caller's claim. A supported category-coordinate scalar F/R domain
+continues to the full package replay and guarded writer; any other well-formed
+domain remains no-write `INDETERMINATE` before full package loading, product
+layout, locking, or writer invocation. This is a cheap routing result, not
+release/bootstrap authority, a canonical scientific-root equality claim, or
+support for a symmetry-coordinate package. Those stronger routes remain
+separate open obligations.
+
 Historical readers remain available for an explicit archive or migration
 claim. They are not automatically a prerequisite for a new production path,
 and an unreleased Runtime identity must not be aliased merely to satisfy an old
 reader. Exact current bindings receive a current-aware validator; frozen
 readers continue to validate their frozen bytes. See the
-[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
 and the
 [causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
@@ -196,16 +207,24 @@ exact verification, fresh replay, candidate-centered pair disposition, the
 fail-closed novelty dossier, and claim-gated main-agent actions are launch
 infrastructure. Candidate comparison against our own canon and the three
 external databases has independently replayed source-local universes, but
-native-profile adapters remain uneven and unreleased: GHY's 677-record legacy
-candidate has a complete streamed primary/independent replay, and AnyonWiki's
-candidate has now streamed its complete supported 1,752/2,745 partial scope
-through both implementations while retaining 993 aggregate occurrences as
-explicitly unsupported. Kac has no native-profile adapter. The exact no-dedup
-selector has replayed the real ordered 3,848-record membership, but that is not
-native semantic replay for every record. Authenticated record-to-
+source-local native-claim adapters remain unreleased and profile-specific:
+GHY's 677-record legacy
+candidate has a complete streamed primary/independent replay. AnyonWiki now
+streams all 2,745 source-local records through primary construction and a
+separately implemented replay, including the 993 aggregate F/pivotal/optional-
+R occurrences; an absent optional R stays a typed source absence rather than a
+negative assertion. Kac likewise streams all 426 pinned finite-query records
+through primary and independent source-local replay, preserving the observed
+130 full-fusion and 296 metadata-only depths without treating either the query
+or depth split as a capability boundary. The exact no-dedup selector has
+replayed the real ordered 3,848-record membership. These are candidate source-
+local adapter and membership results, not the still-open composed native-union
+replay, record assembler, blind-product reproduction, source correctness, or
+exact category mapping. Authenticated record-to-
 presentation mappings and candidate-specific
 pair decisions remain separate proofs. Finite database-universe enumeration,
-native semantic closure, and each mapping are distinct; novelty requires every
+source-local native-claim replay, composed native-union/product reproduction,
+and each mapping are distinct; novelty requires every
 part applicable to the candidate.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general

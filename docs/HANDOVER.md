@@ -8,36 +8,50 @@ only the narrative and the working-style distillation.
 
 > **Current successor note (2026-08-17):** use
 > [ROADMAP section 5](ROADMAP.md) and the
-> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
 > for current status and full remaining order. Since this narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a
 > fresh qualification package. An authority-free current-view/common-writer
 > candidate now passes one complete Vec(Z2) package and a real two-package
 > rank-one existing-identity extension through generation two, reopen,
-> recovery, and deterministic clean replay. Release/bootstrap activation,
-> unsupported-profile no-write behavior, and a canonical repeated-genesis
-> comparison root remain open. The A1 symmetry pilot now has raw causal
+> recovery, and deterministic clean replay. A package-bound category router
+> now derives the exact profile domain from the package root: supported scalar
+> F/R packages continue to the existing writer, while a well-formed unsupported
+> profile returns no-write `INDETERMINATE` before full package replay, product
+> layout, locking, or writer invocation. Release/bootstrap activation, canonical
+> scientific-root equality, and symmetry-package routing remain open. The A1
+> symmetry pilot now has raw causal
 > attempt/package archival, four typed construction-presentation memberships,
 > lossless N/F/R transport, subject-bound F then R validity, primary SP2, and
 > separately implemented per-member local-validity replay. A candidate C6
 > assurance join now binds exact primary/independent evidence without
-> rerunning category algebra. Independent C7, category identity/admission,
-> release qualification, and common-writer traversal remain open. One current88 relation and
+> rerunning category algebra. Independent C7 now passes at strict candidate
+> scope for all four ranks 2--5: its separate implementation replays eight F/R
+> C7 identities, closes all six cross-member pairs by rank-cardinality
+> obstruction, and recovers the unique level-1 full-category cross-path. It is
+> not a family/category census. Released category identity/admission,
+> transitive release qualification, and common-writer traversal remain open.
+> One current88 relation and
 > all four retained admission receipts pass the additive current validator;
 > all four real admission manifests now also pass their exact closed-DAG,
 > accounting, Runtime, and occurrence replay. Full replay is still blocked
 > later at the frozen Layer80 release-route source-inventory projection; no
 > current88 closure receipt or authority exists. GHY's native adapter has a
 > complete streamed replay for 677 legacy records plus 657 current validation-
-> support annex profiles. AnyonWiki remains an adapter-defined 1,752/2,745
-> partial scope, but all 1,752 supported records now pass a real streamed
-> primary/independent replay; the 993 aggregate occurrences remain outside
-> adapter v1. The real ordered 3,848-record selector membership also passes an
-> independent oracle. Kac native profiles and complete native union replay
-> remain open.
+> support annex profiles. AnyonWiki now passes source-local streamed primary/
+> independent replay for all 2,745 records, including the 993 aggregate F/
+> pivotal/optional-R occurrences; missing optional R remains a typed source
+> absence. Kac now passes the same source-local two-implementation boundary for
+> all 426 pinned query records, preserving the 130 full-fusion and 296 metadata-
+> only split without making it a capability limit. The real ordered 3,848-
+> record selector membership also passes an independent oracle. These close
+> candidate source-local adapters and selector membership only; composed
+> native-union replay, the record assembler, blind-product reproduction,
+> dispositions, and exact mappings remain open.
 > A first candidate ADR-0045 route independently proves the narrow complete-N
-> noncommutativity obstruction and passes one real AnyonWiki applicability.
+> noncommutativity obstruction and passes candidate-local replay for one real
+> AnyonWiki applicability.
 > The source-negative token is not the proof, the applicability remains
 > `unresolved`, and all released certificate/disposition/source-error/product
 > authority remains open.
@@ -999,14 +1013,16 @@ than deleting the stronger capability or bypassing a claim-required check.
   remain to be adjudicated by complete certificates on Rep(A4). Arbitrary R
   traces and singular values do not solve the general GL-gauge/unitarity
   problem.
-- Finish the pinned external source audit, native-profile reproduction, and
-  every exact category mapping required by a selected claim; final
-  R-spine remint follows the released equivalence version. The v3 all-source
-  manifest and terminal 168-point lossless Kac source/derived split now exist.
-  Legacy consumers, exact Kac S reconstruction, online every-S-block reruns,
-  complete source inventories, native-profile adapters, exact mappings where
-  proved, and v2 mismatch dossiers
-  remain; the old mixed Kac reference and Verlinde fixture are historical.
+- Finish composed external-union validation and every exact category mapping
+  required by a selected claim; final R-spine remint follows the released
+  equivalence version. Source-local primary/independent adapters now stream all
+  2,745 AnyonWiki, 677 GHY legacy, and 426 Kac records, and the no-dedup selector
+  replays the ordered 3,848-record membership. The composed native-union
+  replayer/record assembler, exact or precision-certified blind-product
+  comparisons, five-disposition accounting, exact Kac S reconstruction where
+  required, legacy-consumer migration, mappings where proved, and reviewed
+  mismatch dossiers remain. The old mixed Kac reference, 168-point capture,
+  and Verlinde fixture are historical.
 - Wall-tail harvest campaign (knife lane end-to-end on the sub-300 rings) —
   ready, awaiting the lead's go; bigger-machine msolve runs per the
   machine-local runbook.

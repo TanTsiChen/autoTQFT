@@ -31,7 +31,7 @@ the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
 census is a Stage-I prerequisite. The current implementation status and full
 remaining order are in the
-[2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+[2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## From fusion rules to TQFT claims
 

@@ -226,6 +226,28 @@
     "blank_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE",
     "aggregate_occurrence_inheritance": false
   },
+  "aggregate_archive_categories": {
+    "archive_path": "data/NumericCategories.zip",
+    "archive_root": "FusionCategories",
+    "subject_level": "aggregate-fusion-category-source-occurrence@v1-candidate",
+    "record_existence_assertion_profile": "aggregate-fusion-category-numeric-solution-occurrence-assertion@v1-candidate",
+    "fusion_support_assertion_profile": "aggregate-fusion-ring-nonzero-structure-support-assertion@v1-candidate",
+    "f_symbol_assertion_profile": "aggregate-fusion-category-f-symbol-numeric-token-assertion@v1-candidate",
+    "pivotal_symbol_assertion_profile": "aggregate-fusion-category-pivotal-symbol-numeric-token-assertion@v1-candidate",
+    "r_symbol_assertion_profile": "aggregate-fusion-category-r-symbol-numeric-token-assertion@v1-candidate",
+    "fusion_support_coordinate_label_count": 3,
+    "f_symbol_coordinate_label_count": 6,
+    "pivotal_symbol_coordinate_label_count": 1,
+    "r_symbol_coordinate_label_count": 3,
+    "integer_support_comparison_mode": "EXACT_EQUALITY_REQUIRED",
+    "numeric_solution_comparison_mode": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
+    "numeric_solution_semantics": "finite_decimal_source_tokens_not_source_exact_algebraic_values",
+    "optional_r_absence_semantics": "SOURCE_FIELD_ABSENT_NOT_FALSE_NOT_NONEXISTENCE",
+    "individual_zip_role": "SOURCE_METADATA_NONASSERTION_PACKAGED_COPY",
+    "listed_occurrence_inheritance": false,
+    "category_identity_implied": false,
+    "source_correctness_implied": false
+  },
   "fusion_ring_s_t_rows": {
     "subject_level": "fusion-ring-associated-s-t-row@v1-candidate",
     "s_matrix_assertion_profile": "fusion-ring-associated-s-matrix-token-assertion@v1-candidate",

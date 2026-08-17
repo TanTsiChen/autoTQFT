@@ -28,6 +28,7 @@ import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_finite_family_package as FAMILY_PACKAGE
 import solver_verifier_causal_full_atlas_test as FULL_ATLAS
+import solver_verifier_causal_product_application_router as ROUTER
 import solver_verifier_causal_product_current_view as PRODUCT
 import solver_verifier_causal_family_release_package as RELEASE_PACKAGE
 import solver_verifier_contract as CONTRACT
@@ -445,9 +446,15 @@ def main():
                 for poison in poison_values)
 
         product_directory = os.path.join(temporary, "candidate-product")
-        first_write = PRODUCT.apply_release_package(
-            product_directory, temporary, first_release_id,
-            expected_head_revision_id=None)
+        first_application = ROUTER.execute(
+            ROUTER.build_request(
+                first_release_id, expected_head_revision_id=None),
+            product_directory, temporary)
+        assert first_application["body"]["outcome"] == (
+            "ROUTED_SUPPORTED_PROFILE")
+        assert first_application["body"]["routing_binding"] == (
+            RELEASE_PACKAGE.routing_binding(first_release.document))
+        first_write = first_application["body"]["write_receipt"]
         assert first_write["body"]["outcome"] == "COMMITTED"
         first_head_id = first_write["body"]["active_head"]["artifact_id"]
         first_view = PRODUCT.open_current_view(

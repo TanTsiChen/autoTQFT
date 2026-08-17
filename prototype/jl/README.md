@@ -20,7 +20,7 @@ occurrences. Frozen Layer80 rejects the flat-current provenance profiles in a
 route source inventory. This is a current-reader integration defect, not a
 Julia category-algebra verdict; add a current-aware route validator without
 loosening exact profile checks or editing any frozen reader.
-See the [repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+See the [repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## Files
 - `src/Exact.jl` — algebraic-number core: new `spec@v3` values use a primitive
@@ -99,9 +99,15 @@ See the [repository audit](../../docs/reports/repository-science-code-and-docume
   one Julia process amortizes startup but no result is shared between
   propositions. A candidate two-path C6 assurance join now binds these paths
   at the exact subject/receipt/runtime/implementation/inventory boundary and
-  poison controls prove it reruns no category algebra. Its transitive release
-  closure, independent C7, identity, admission, release, and writer traversal
-  remain open.
+  poison controls prove it reruns no category algebra. Independent C7 now
+  passes at strict candidate scope for the four A1 members of ranks 2--5: its
+  separate implementation replays all eight F/R C7 identities, closes all six
+  unordered cross-member pairs by simple-object-rank cardinality obstruction,
+  and recovers the unique level-1 full-category cross-path. It grants no family
+  or category census. The final current-byte integration passed in 339.21
+  seconds and independent code re-audit found no P0/P1 defect; the timing is an
+  observation, not a limit. Transitive release closure, released identity/
+  admission, qualification, release, and writer traversal remain open.
 - `scientific_local_verification_batch_driver.jl` is the shared-process
   execution adapter for one immutable homogeneous proposal batch. It reuses
   only exact C1 under the full N-domain key; each presentation still receives

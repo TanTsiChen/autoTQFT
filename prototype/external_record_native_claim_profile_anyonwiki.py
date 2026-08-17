@@ -1,10 +1,12 @@
-"""Candidate AnyonWiki-native source-claim profiles for three exact channels.
+"""Candidate AnyonWiki-native source-claim profiles for four exact channels.
 
 This source-specific adapter consumes the already frozen source-local universe
 and the pinned AnyonWiki bytes.  It inventories only:
 
 * the five independent ring-level FC/PFC/UFC/BFC/MFC status cells;
 * one listed-category existence assertion and its five displayed properties;
+* one aggregate-archive category occurrence, its exact support/F/pivotal/R
+  token streams, and its packaged-copy metadata;
 * one fusion-ring-associated S matrix and one paired twist row.
 
 The last subject is deliberately ring-level.  The AnyonWiki S-matrix concept
@@ -12,7 +14,9 @@ page explicitly says that a fusion-ring S matrix need not be realized by a
 modular category.  No output from this module assigns a category-reference or
 novelty role, identifies a category, maps an external occurrence, or grants
 writer/product authority.  Aggregate-archive category occurrences do not
-inherit properties from the separately listed occurrence.  Exact official
+inherit properties from the separately listed occurrence, and finite decimal
+F/R/pivotal tokens are not promoted to exact algebraic values or source-truth
+authority.  Exact official
 repository history binds T to a positive existential and F to the source's
 negative Boolean nonexistence assertion.  This binding grants that F neither
 theorem/proof authority nor authority that the source is scientifically true.
@@ -25,8 +29,10 @@ import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import subprocess
+import zipfile
 
 import jsonschema
 
@@ -59,11 +65,30 @@ _LISTED_RECORD = re.compile(
     r"^anyonwiki:listed-categorification:"
     r"(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+):"
     r"([0-9]+_[0-9]+_[0-9]+)$")
+_AGGREGATE_RECORD = re.compile(
+    r"^anyonwiki:aggregate-categorification:"
+    r"(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+):"
+    r"([0-9]+_[0-9]+_[0-9]+)$")
 _MODULAR_RECORD = re.compile(
     r"^anyonwiki:modular-data:"
     r"(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+):"
     r"block-([0-9]+):row-([0-9]+)$")
 _ICON = re.compile(r'src="(/images/[A-Za-z]+\.png)"')
+_DECIMAL_TOKEN = re.compile(
+    r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+_AGGREGATE_SEMANTIC_TEXT = (
+    "All numeric solutions of the pentagon and hexagon equations",
+    "files can be found for the pentagon, hexagon, and pivotal structures",
+    "the last two to the real and imaginary parts of the corresponding "
+    "F-symbol",
+    "A similar convention is used for the solutions to the hexagon and "
+    "pivotal equations",
+)
+_PROJECTION_RAW_KEYS = frozenset({
+    "s_raw", "twist_row_raw", "category_path_raw", "structconst_raw",
+    "pentsol_raw", "pivsol_raw", "hexsol_raw", "individual_zip_raw",
+})
 
 _RING_COLUMNS = ["FC", "PFC", "UFC", "BFC", "MFC"]
 _CATEGORY_PROPERTIES = [
@@ -391,7 +416,7 @@ def validate_semantic_profile(document):
 
 
 def load_semantic_profile(root, path=DEFAULT_SEMANTIC_PROFILE_PATH):
-    """Load the versioned semantics and replay all three exact source binds."""
+    """Load the versioned semantics and replay all exact source binds."""
     root = _resolve_root(root)
     raw = _read(path)
     document = validate_semantic_profile(
@@ -409,6 +434,15 @@ def load_semantic_profile(root, path=DEFAULT_SEMANTIC_PROFILE_PATH):
             raise AnyonWikiNativeClaimRejected(
                 "AnyonWiki semantic source bytes changed at " + role)
         source_bytes[role] = content
+    try:
+        category_text = source_bytes["category_list"].decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki category source document is not UTF-8") from exc
+    if any(fragment not in category_text
+           for fragment in _AGGREGATE_SEMANTIC_TEXT):
+        raise AnyonWikiNativeClaimRejected(
+            "the bound category page lacks aggregate numeric-data semantics")
     return document, raw, source_bytes
 
 
@@ -550,8 +584,277 @@ def _modular_projection(
     }
 
 
+def _archive_handle(
+        root, record, semantic, items_by_path, source_cache, archive_cache):
+    relative = semantic["aggregate_archive_categories"]["archive_path"]
+    source_item, raw = _bound_source_item(
+        record, items_by_path, root, relative, source_cache)
+    cached = archive_cache.get(relative)
+    if cached is None:
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(raw))
+            infos = archive.infolist()
+        except (OSError, zipfile.BadZipFile) as exc:
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki aggregate archive is not a readable ZIP") from exc
+        names = [info.filename for info in infos]
+        if len(names) != len(set(names)):
+            raise AnyonWikiNativeClaimRejected(
+                "AnyonWiki aggregate archive repeats a member name")
+        files = set()
+        for info in infos:
+            name = info.filename
+            normalized = posixpath.normpath(name)
+            if (
+                    not name or "\\" in name or name.startswith("/") or
+                    normalized != name.rstrip("/") or
+                    any(part in ("", ".", "..")
+                        for part in normalized.split("/"))):
+                raise AnyonWikiNativeClaimRejected(
+                    "AnyonWiki aggregate archive has a non-portable member")
+            if not info.is_dir():
+                files.add(name)
+        cached = (source_item["item_id"], archive, frozenset(files))
+        archive_cache[relative] = cached
+    if cached[0] != source_item["item_id"]:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki aggregate archive item identity changed")
+    return source_item, cached[1], cached[2]
+
+
+def _archive_member(archive, names, name, label):
+    if name not in names:
+        raise AnyonWikiNativeClaimRejected(label + " is absent")
+    try:
+        return archive.read(name)
+    except (KeyError, OSError, RuntimeError, zipfile.BadZipFile) as exc:
+        raise AnyonWikiNativeClaimRejected(label + " cannot be read") from exc
+
+
+def _support_summary(raw, rank, label):
+    rows = _decoded_lines(raw, label)
+    seen = set()
+    row_count = 0
+    labels = set()
+    for row_index, line in enumerate(rows, 1):
+        if not line.strip():
+            continue
+        tokens = line.split()
+        if len(tokens) != 3:
+            raise AnyonWikiNativeClaimRejected(
+                "%s row %d does not contain three labels" % (
+                    label, row_index))
+        try:
+            triple = tuple(int(token) for token in tokens)
+        except ValueError as exc:
+            raise AnyonWikiNativeClaimRejected(
+                label + " contains a noninteger support label") from exc
+        if any(value < 1 or value > rank for value in triple):
+            raise AnyonWikiNativeClaimRejected(
+                label + " has a support label outside the ring rank")
+        if triple in seen:
+            raise AnyonWikiNativeClaimRejected(
+                label + " repeats a multiplicity-free support triple")
+        seen.add(triple)
+        labels.update(triple)
+        row_count += 1
+    if row_count == 0 or labels != set(range(1, rank + 1)):
+        raise AnyonWikiNativeClaimRejected(
+            label + " has an empty or noncontiguous support-label domain")
+    return {
+        "source_row_count": row_count,
+        "coordinate_label_count": 3,
+        "source_rank": rank,
+        "raw_sha256": _sha256(raw),
+    }
+
+
+def _numeric_solution_summary(raw, rank, coordinate_count, label):
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise AnyonWikiNativeClaimRejected(label + " is not UTF-8") from exc
+    row_count = 0
+    for row_index, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        tokens = line.split()
+        if len(tokens) != coordinate_count + 2:
+            raise AnyonWikiNativeClaimRejected(
+                "%s row %d has the wrong token count" % (
+                    label, row_index))
+        try:
+            coordinates = [int(token) for token in tokens[:coordinate_count]]
+        except ValueError as exc:
+            raise AnyonWikiNativeClaimRejected(
+                label + " contains a noninteger coordinate label") from exc
+        if any(value < 1 or value > rank for value in coordinates):
+            raise AnyonWikiNativeClaimRejected(
+                label + " has a coordinate label outside the ring rank")
+        if any(_DECIMAL_TOKEN.fullmatch(token) is None
+               for token in tokens[coordinate_count:]):
+            raise AnyonWikiNativeClaimRejected(
+                label + " contains a non-decimal numeric component")
+        row_count += 1
+    if row_count == 0:
+        raise AnyonWikiNativeClaimRejected(label + " is empty")
+    return {
+        "source_row_count": row_count,
+        "coordinate_label_count": coordinate_count,
+        "numeric_component_count": 2,
+        "numeric_components": ["real", "imaginary"],
+        "raw_sha256": _sha256(raw),
+    }
+
+
+def _aggregate_projection(
+        root, record, semantic, source_bytes, items_by_path, source_cache,
+        archive_cache, ring, category):
+    rules = semantic["aggregate_archive_categories"]
+    source_item, archive, names = _archive_handle(
+        root, record, semantic, items_by_path, source_cache, archive_cache)
+    archive_path = rules["archive_path"]
+    archive_root = rules["archive_root"]
+    category_path = "%s/%s/cat_%s" % (archive_root, ring, category)
+    struct_path = "%s/%s/%s_structconst.txt" % (
+        archive_root, ring, ring)
+    individual_path = "%s/%s/data_%s.zip" % (
+        archive_root, ring, category)
+    pentsol_path = "%s/%s_pentsol.txt" % (category_path, category)
+    pivsol_path = "%s/%s_pivsol.txt" % (category_path, category)
+    hexsol_path = "%s/%s_hexsol.txt" % (category_path, category)
+    category_members = {
+        name for name in names if name.startswith(category_path + "/")}
+    required = {pentsol_path, pivsol_path}
+    allowed = required | {hexsol_path}
+    if not required.issubset(category_members) or not category_members <= allowed:
+        raise AnyonWikiNativeClaimRejected(
+            "AnyonWiki aggregate category member shape changed")
+    has_hexsol = hexsol_path in category_members
+
+    struct_raw = _archive_member(
+        archive, names, struct_path, "aggregate structconst member")
+    pentsol_raw = _archive_member(
+        archive, names, pentsol_path, "aggregate pentsol member")
+    pivsol_raw = _archive_member(
+        archive, names, pivsol_path, "aggregate pivsol member")
+    hexsol_raw = (
+        _archive_member(archive, names, hexsol_path, "aggregate hexsol member")
+        if has_hexsol else None)
+    individual_zip_raw = _archive_member(
+        archive, names, individual_path, "aggregate individual ZIP member")
+    try:
+        rank = int(ring.split("_")[1])
+    except (IndexError, ValueError) as exc:
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate ring key does not expose its rank") from exc
+    support_summary = _support_summary(
+        struct_raw, rank, "AnyonWiki aggregate structconst")
+    f_summary = _numeric_solution_summary(
+        pentsol_raw, rank, rules["f_symbol_coordinate_label_count"],
+        "AnyonWiki aggregate pentsol")
+    pivotal_summary = _numeric_solution_summary(
+        pivsol_raw, rank, rules["pivotal_symbol_coordinate_label_count"],
+        "AnyonWiki aggregate pivsol")
+    r_summary = (
+        _numeric_solution_summary(
+            hexsol_raw, rank, rules["r_symbol_coordinate_label_count"],
+            "AnyonWiki aggregate hexsol")
+        if hexsol_raw is not None else None)
+
+    expected_assertions = {
+        "archive.category_path": category_path,
+        "archive.structconst_member_sha256": _sha256(struct_raw),
+        "archive.individual_zip_member_sha256": _sha256(individual_zip_raw),
+        "archive.member_sha256:%s" % posixpath.basename(pentsol_path):
+            _sha256(pentsol_raw),
+        "archive.member_sha256:%s" % posixpath.basename(pivsol_path):
+            _sha256(pivsol_raw),
+    }
+    if hexsol_raw is not None:
+        expected_assertions[
+            "archive.member_sha256:%s" % posixpath.basename(hexsol_path)
+        ] = _sha256(hexsol_raw)
+    observed_assertions = {}
+    for assertion in record["source_identity_assertions"]:
+        if assertion["raw_item_id"] != source_item["item_id"]:
+            raise AnyonWikiNativeClaimRejected(
+                "aggregate identity assertion names another raw item")
+        if assertion["field"] in observed_assertions:
+            raise AnyonWikiNativeClaimRejected(
+                "aggregate identity assertion field is duplicated")
+        observed_assertions[assertion["field"]] = assertion["value"]
+    if observed_assertions != expected_assertions:
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate identity assertions differ from archive bytes")
+    expected_locator = "%s!%s" % (archive_path, category_path)
+    if record["source_locator"] != expected_locator:
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate record locator differs from its archive category")
+
+    category_page = semantic["source_documents"]["category_list"]["path"]
+    page_item, _page_raw = _bound_source_item(
+        record, items_by_path, root, category_page, source_cache)
+    if set(record["raw_item_ids"]) != {
+            source_item["item_id"], page_item["item_id"]}:
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate record has an unhandled raw-item role")
+    listed_link = "data/NumericCategories/%s/data_%s.zip" % (
+        ring, category)
+    listed_count = source_bytes["category_list"].count(
+        listed_link.encode("utf-8"))
+    if listed_count not in (0, 1):
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate/listed occurrence relation is ambiguous")
+    expected_diagnostics = [{
+        "code": "FINITE_DECIMAL_F_R_PIVOTAL_DATA_NOT_SOURCE_EXACT",
+        "raw_item_ids": [source_item["item_id"]],
+    }]
+    if not has_hexsol:
+        expected_diagnostics.append({
+            "code": "SOURCE_HEXAGON_PAYLOAD_ABSENT",
+            "raw_item_ids": [source_item["item_id"]],
+        })
+    if listed_count == 0:
+        expected_diagnostics.append({
+            "code": "AGGREGATE_OCCURRENCE_NOT_IN_INDIVIDUAL_CATEGORY_TABLE",
+            "raw_item_ids": sorted([
+                source_item["item_id"], page_item["item_id"]]),
+        })
+    expected_diagnostics.sort(
+        key=lambda value: (value["code"], tuple(value["raw_item_ids"])))
+    if record["source_diagnostics"] != expected_diagnostics:
+        raise AnyonWikiNativeClaimRejected(
+            "aggregate source diagnostics differ from exact source state")
+
+    return {
+        "semantic_scope": "aggregate_category_numeric_solution_occurrence",
+        "ring": ring,
+        "category": category,
+        "archive_path": archive_path,
+        "category_path": category_path,
+        "category_path_raw": category_path.encode("utf-8"),
+        "struct_path": struct_path,
+        "structconst_raw": struct_raw,
+        "support_summary": support_summary,
+        "pentsol_path": pentsol_path,
+        "pentsol_raw": pentsol_raw,
+        "f_summary": f_summary,
+        "pivsol_path": pivsol_path,
+        "pivsol_raw": pivsol_raw,
+        "pivotal_summary": pivotal_summary,
+        "hexsol_path": hexsol_path,
+        "hexsol_raw": hexsol_raw,
+        "r_summary": r_summary,
+        "individual_zip_path": individual_path,
+        "individual_zip_raw": individual_zip_raw,
+        "archive_raw_item_id": source_item["item_id"],
+    }
+
+
 def _record_projection(
-        record, root, semantic, source_bytes, items_by_path, source_cache):
+        record, root, semantic, source_bytes, items_by_path, source_cache,
+        archive_cache):
     record_id = record["record_id"]
     match = _RING_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "based_ring_record":
@@ -560,6 +863,11 @@ def _record_projection(
     if match and record["record_kind"] == "categorification_record":
         return _category_projection(
             match.group(1), match.group(2), semantic, source_bytes)
+    match = _AGGREGATE_RECORD.fullmatch(record_id)
+    if match and record["record_kind"] == "categorification_record":
+        return _aggregate_projection(
+            root, record, semantic, source_bytes, items_by_path,
+            source_cache, archive_cache, match.group(1), match.group(2))
     match = _MODULAR_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "modular_data_record":
         return _modular_projection(
@@ -632,10 +940,10 @@ def _payload(artifacts, body):
 
 def _raw_field(
         artifacts, source_occurrence, bindings, *, key, raw_item_id,
-        locator, raw):
+        locator, raw, media_type="text/plain"):
     reference = _artifact(
         artifacts, "anyonwiki-source-raw-field@v1-candidate", raw,
-        media_type="text/plain")
+        media_type=media_type)
     return NATIVE.build_raw_field(
         source_occurrence, bindings, key, raw_item_id,
         NATIVE.build_field_locator(
@@ -673,6 +981,25 @@ def _blank_item(source_occurrence, bindings, item_key, field_key):
         source_occurrence, bindings, item_key, "SOURCE_FIELD_ABSENT",
         [field_key], [],
         detail_profile="anyonwiki-blank-table-cell-not-false@v1-candidate")
+
+
+def _aggregate_absent_r_item(
+        source_occurrence, bindings, item_key, field_key):
+    return NATIVE.build_non_assertion_item(
+        source_occurrence, bindings, item_key, "SOURCE_FIELD_ABSENT",
+        [field_key], [],
+        detail_profile=(
+            "anyonwiki-aggregate-optional-r-source-field-absent-"
+            "not-false-not-nonexistence@v1-candidate"))
+
+
+def _metadata_item(
+        source_occurrence, bindings, item_key, field, detail_profile):
+    return NATIVE.build_non_assertion_item(
+        source_occurrence, bindings, item_key,
+        "SOURCE_METADATA_NONASSERTION",
+        [field["source_field_occurrence_key"]], [field["raw_field_id"]],
+        detail_profile=detail_profile)
 
 
 def _ring_items(
@@ -827,6 +1154,170 @@ def _category_items(
     return raw_fields, items
 
 
+def _aggregate_items(
+        projection, semantic, source_occurrence, bindings, artifacts,
+        record, items_by_path, root, source_cache):
+    del items_by_path, root, source_cache
+    rules = semantic["aggregate_archive_categories"]
+    subject_level = rules["subject_level"]
+    raw_item_id = projection["archive_raw_item_id"]
+    source_subject_key = record["record_id"]
+    raw_fields = []
+    items = []
+
+    existence_field = _raw_field(
+        artifacts, source_occurrence, bindings,
+        key="aggregate-category/existence",
+        raw_item_id=raw_item_id,
+        locator=projection["category_path"],
+        raw=projection["category_path_raw"])
+    raw_fields.append(existence_field)
+    existence_payload = _payload(artifacts, {
+        "claim_kind": (
+            "aggregate_fusion_category_numeric_solution_source_"
+            "occurrence_exists"),
+        "ring_source_key": projection["ring"],
+        "category_source_key": projection["category"],
+        "source_boolean": True,
+        "listed_occurrence_inherited": False,
+        "category_identity_asserted": False,
+        "source_correctness_authority_asserted": False,
+    })
+    items.append(_assertion(
+        source_occurrence, bindings,
+        item_key="aggregate-category:existence", field=existence_field,
+        payload=existence_payload,
+        assertion_profile=rules["record_existence_assertion_profile"],
+        subject_level=subject_level,
+        source_subject_key=source_subject_key,
+        convention="anyonwiki-aggregate-category-path@v1-candidate"))
+
+    support_field = _raw_field(
+        artifacts, source_occurrence, bindings,
+        key="aggregate-category/fusion-support",
+        raw_item_id=raw_item_id,
+        locator=projection["struct_path"],
+        raw=projection["structconst_raw"])
+    raw_fields.append(support_field)
+    support_payload = _payload(artifacts, {
+        "claim_kind": "aggregate_category_fusion_support_source_tokens",
+        "ring_source_key": projection["ring"],
+        "category_source_key": projection["category"],
+        **projection["support_summary"],
+        "multiplicity_free_nonzero_support_values_implicit_one": True,
+        "listed_occurrence_inherited": False,
+        "category_identity_asserted": False,
+        "source_correctness_authority_asserted": False,
+    })
+    items.append(_assertion(
+        source_occurrence, bindings,
+        item_key="aggregate-category:fusion-support", field=support_field,
+        payload=support_payload,
+        assertion_profile=rules["fusion_support_assertion_profile"],
+        subject_level=subject_level,
+        source_subject_key=source_subject_key,
+        convention="anyonwiki-aggregate-structconst-support@v1-candidate",
+        comparison_mode=rules["integer_support_comparison_mode"],
+        coordinate_ordering=(
+            "anyonwiki-aggregate-fusion-support-row-order@v1-candidate")))
+
+    numeric_specs = (
+        (
+            "f-symbol", "f_symbol_assertion_profile", "pentsol_path",
+            "pentsol_raw", "f_summary",
+            "aggregate_category_f_symbol_finite_decimal_source_tokens",
+            "anyonwiki-aggregate-f-symbol-row-order@v1-candidate"),
+        (
+            "pivotal-symbol", "pivotal_symbol_assertion_profile",
+            "pivsol_path", "pivsol_raw", "pivotal_summary",
+            "aggregate_category_pivotal_finite_decimal_source_tokens",
+            "anyonwiki-aggregate-pivotal-row-order@v1-candidate"),
+    )
+    for (
+            kind, profile_key, path_key, raw_key, summary_key, claim_kind,
+            ordering) in numeric_specs:
+        field = _raw_field(
+            artifacts, source_occurrence, bindings,
+            key="aggregate-category/%s" % kind,
+            raw_item_id=raw_item_id,
+            locator=projection[path_key], raw=projection[raw_key])
+        raw_fields.append(field)
+        payload = _payload(artifacts, {
+            "claim_kind": claim_kind,
+            "ring_source_key": projection["ring"],
+            "category_source_key": projection["category"],
+            **projection[summary_key],
+            "finite_decimal_lexemes_preserved_exactly": True,
+            "source_exact_algebraic_values_asserted": False,
+            "source_correctness_authority_asserted": False,
+            "listed_occurrence_inherited": False,
+            "category_identity_asserted": False,
+        })
+        items.append(_assertion(
+            source_occurrence, bindings,
+            item_key="aggregate-category:%s" % kind, field=field,
+            payload=payload,
+            assertion_profile=rules[profile_key],
+            subject_level=subject_level,
+            source_subject_key=source_subject_key,
+            convention=(
+                "anyonwiki-aggregate-finite-decimal-solution-rows@v1-"
+                "candidate"),
+            comparison_mode=rules["numeric_solution_comparison_mode"],
+            coordinate_ordering=ordering))
+
+    r_field_key = "aggregate-category/r-symbol"
+    if projection["hexsol_raw"] is None:
+        items.append(_aggregate_absent_r_item(
+            source_occurrence, bindings,
+            "aggregate-category:r-symbol", r_field_key))
+    else:
+        r_field = _raw_field(
+            artifacts, source_occurrence, bindings,
+            key=r_field_key, raw_item_id=raw_item_id,
+            locator=projection["hexsol_path"], raw=projection["hexsol_raw"])
+        raw_fields.append(r_field)
+        r_payload = _payload(artifacts, {
+            "claim_kind": (
+                "aggregate_category_r_symbol_finite_decimal_source_tokens"),
+            "ring_source_key": projection["ring"],
+            "category_source_key": projection["category"],
+            **projection["r_summary"],
+            "finite_decimal_lexemes_preserved_exactly": True,
+            "source_exact_algebraic_values_asserted": False,
+            "source_correctness_authority_asserted": False,
+            "listed_occurrence_inherited": False,
+            "category_identity_asserted": False,
+        })
+        items.append(_assertion(
+            source_occurrence, bindings,
+            item_key="aggregate-category:r-symbol", field=r_field,
+            payload=r_payload,
+            assertion_profile=rules["r_symbol_assertion_profile"],
+            subject_level=subject_level,
+            source_subject_key=source_subject_key,
+            convention=(
+                "anyonwiki-aggregate-finite-decimal-solution-rows@v1-"
+                "candidate"),
+            comparison_mode=rules["numeric_solution_comparison_mode"],
+            coordinate_ordering=(
+                "anyonwiki-aggregate-r-symbol-row-order@v1-candidate")))
+
+    packaged_field = _raw_field(
+        artifacts, source_occurrence, bindings,
+        key="aggregate-category/individual-zip",
+        raw_item_id=raw_item_id,
+        locator=projection["individual_zip_path"],
+        raw=projection["individual_zip_raw"], media_type="application/zip")
+    raw_fields.append(packaged_field)
+    items.append(_metadata_item(
+        source_occurrence, bindings,
+        "aggregate-category:individual-zip", packaged_field,
+        "anyonwiki-aggregate-individual-zip-packaged-copy-metadata-"
+        "not-scientific-assertion@v1-candidate"))
+    return raw_fields, items
+
+
 def _modular_items(
         projection, semantic, source_occurrence, bindings, artifacts,
         record, items_by_path, root, source_cache):
@@ -915,12 +1406,13 @@ class AnyonWikiNativeClaimCandidate:
 
 def _build_validated_record_profile(
         universe, record, *, root, semantic, semantic_raw, source_bytes,
-        items_by_path, source_cache, snapshot_raw, semantic_schema_raw,
-        adapter_raw):
+        items_by_path, source_cache, archive_cache, snapshot_raw,
+        semantic_schema_raw, adapter_raw):
     """Build after one exact process-local session validation."""
     record_id = record["record_id"]
     projection = _record_projection(
-        record, root, semantic, source_bytes, items_by_path, source_cache)
+        record, root, semantic, source_bytes, items_by_path, source_cache,
+        archive_cache)
 
     artifacts = {}
     record_raw = CI.canonical_bytes(record)
@@ -944,7 +1436,7 @@ def _build_validated_record_profile(
         "semantic_scope": projection["semantic_scope"],
         "projection": {
             key: value for key, value in projection.items()
-            if key not in {"s_raw", "twist_row_raw"}
+            if key not in _PROJECTION_RAW_KEYS
         },
     })
     bindings = {
@@ -969,6 +1461,11 @@ def _build_validated_record_profile(
     elif projection["semantic_scope"] == (
             "listed_category_existence_and_positive_properties_only"):
         raw_fields, items = _category_items(
+            projection, semantic, source_occurrence, bindings, artifacts,
+            record, items_by_path, root, source_cache)
+    elif projection["semantic_scope"] == (
+            "aggregate_category_numeric_solution_occurrence"):
+        raw_fields, items = _aggregate_items(
             projection, semantic, source_occurrence, bindings, artifacts,
             record, items_by_path, root, source_cache)
     elif projection["semantic_scope"] == (
@@ -1005,15 +1502,15 @@ class AnyonWikiNativeClaimSession:
     validates the three frozen semantic documents, and builds exact indices
     once.  Per-record construction still verifies every used raw source item
     against its source-universe byte length and digest.  This object is not a
-    serialized scientific artifact and does not assert that this partial lane
-    covers all 2745 AnyonWiki source occurrences.
+    serialized scientific artifact and grants no source-correctness or
+    category-identity authority for any of the 2745 source occurrences.
     """
 
     __slots__ = (
         "_universe", "_root", "_semantic", "_semantic_raw",
         "_source_bytes", "_source_cache", "_records_by_id",
         "_items_by_path", "_snapshot_raw", "_semantic_schema_raw",
-        "_adapter_raw")
+        "_adapter_raw", "_archive_cache")
 
     def __init__(
             self, universe, *, root, artifact_root, source_registry,
@@ -1056,19 +1553,22 @@ class AnyonWikiNativeClaimSession:
         }
         self._records_by_id = records_by_id
         self._items_by_path = items_by_path
+        self._archive_cache = {}
         self._snapshot_raw = CI.canonical_bytes(
             exact_universe["body"]["snapshot"])
         self._semantic_schema_raw = _read(SEMANTIC_SCHEMA_PATH)
         self._adapter_raw = _read(__file__)
 
     def supported_record_ids(self):
-        """Return records in the three implemented channels, not all records."""
+        """Return all four implemented source-record channels."""
         supported = []
         for record_id, record in self._records_by_id.items():
             if (
                     (_RING_RECORD.fullmatch(record_id) and
                      record["record_kind"] == "based_ring_record") or
                     (_LISTED_RECORD.fullmatch(record_id) and
+                     record["record_kind"] == "categorification_record") or
+                    (_AGGREGATE_RECORD.fullmatch(record_id) and
                      record["record_kind"] == "categorification_record") or
                     (_MODULAR_RECORD.fullmatch(record_id) and
                      record["record_kind"] == "modular_data_record")):
@@ -1089,6 +1589,7 @@ class AnyonWikiNativeClaimSession:
             source_bytes=self._source_bytes,
             items_by_path=self._items_by_path,
             source_cache=self._source_cache,
+            archive_cache=self._archive_cache,
             snapshot_raw=self._snapshot_raw,
             semantic_schema_raw=self._semantic_schema_raw,
             adapter_raw=self._adapter_raw)
@@ -1125,7 +1626,7 @@ def build_record_profile(
 def build_record_profiles(
         universe, record_ids, *, root, artifact_root, source_registry,
         semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
-    """Validate once, then build an explicit finite set in the partial lane."""
+    """Validate once, then build an explicit finite record set."""
     session = AnyonWikiNativeClaimSession(
         universe, root=root, artifact_root=artifact_root,
         source_registry=source_registry,

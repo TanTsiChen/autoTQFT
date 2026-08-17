@@ -89,9 +89,13 @@ now sends two independently solved, verified, quotient-complete, and qualified
 rank-one packages with equal mathematical identities but distinct exact
 memberships through generation two, reopen, recovery, and deterministic clean
 replay. Unavailable or boundary-invalid release packages now fail before
-creating the product/archive layout. Release/bootstrap activation, typed
-unsupported-profile routing, and a canonical clean-genesis comparison root
-remain open. The symmetry lane has a rigorous complete A1 levels 1--4 pilot,
+creating the product/archive layout. Typed unsupported-profile routing for the
+current category package is now package-bound and returns no-write
+`INDETERMINATE` before full package replay; its real
+generation-two control passes with the first package traversing this router.
+Release/bootstrap activation, a canonical
+clean-genesis comparison root, and symmetry-package routing remain open. The
+symmetry lane has a rigorous complete A1 levels 1--4 pilot,
 one level-1 cross-coordinate
 match, raw causal attempt/package archival, four typed construction-
 presentation memberships, lossless N/F/R transport, fresh subject-bound F
@@ -99,21 +103,28 @@ then dependent-R validity, primary SP2 identities, and a separately
 implemented per-member local-validity replay. A candidate two-path C6
 assurance join now binds the exact subjects, receipts, runtimes,
 implementations, and complete source-execution inventories without rerunning
-category algebra. Independent C7, category identity/admission, release
-qualification, and common-writer admission remain open.
+category algebra. A further independent C7 pass now replays all eight F/R
+subjects, agrees with the primary identities, partitions the four distinct-
+rank members into four singleton classes, quantifies all six cross-member
+pairs, and recovers the unique level-1 category-coordinate match. This is
+candidate identity/equivalence evidence, not a family or category census;
+category admission, transitive release qualification, and common-writer
+admission remain open.
 
 The external lane now has a full streamed primary/independent native-profile
 replay for all 677 pinned Gannon--Hoehn--Yamauchi legacy records plus 657
 current validation-support profiles. The latter are an annex, not a fourth
-database and not union membership. AnyonWiki has a focused-tested candidate
-adapter for 1,752 of 2,745 records. A real streamed run has now replayed all
-1,752 supported records through both native implementations while retaining
-the remaining 993 as open and outside the v1 adapter. The no-dedup three-source
-selector has also replayed the real ordered 2,745 + 677 + 426 = 3,848-record
-membership with an independent membership oracle. This closes real selector
-membership, not
-Kac native semantics, the remaining AnyonWiki native semantics, or union
-reproduction.
+database and not union membership. AnyonWiki now has streamed primary and
+independent source-local native replay for all 2,745 records, including the
+993 aggregate F/pivotal/optional-R occurrences; absent optional R remains a
+typed source absence, never a mathematical negative. Kac likewise has a
+streamed primary/independent native replay for all 426 pinned query records,
+with its finite query and data-depth window explicitly non-capability bounds.
+The no-dedup three-source selector has replayed the real ordered
+2,745 + 677 + 426 = 3,848-record membership with an independent membership
+oracle. These results close each source-local candidate adapter and selector
+membership, not the composed native-union replay, product reproduction,
+record dispositions, or exact cross-source mappings.
 A first ADR-0045 candidate exact-negative route now also passes focused and
 real-source replay: a complete exact noncommutative fusion tensor cannot be the
 Grothendieck multiplication of a complex braided fusion category. Its
@@ -125,7 +136,7 @@ No native-profile adapter result proves source correctness, product
 reproduction, exact category mapping, an external error, or union closure. The
 first exact external multiplicity preflight remains unresolved, so
 multiplicity-window closure and complete three-source validation remain open.
-See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## Start here
 

@@ -1,0 +1,111 @@
+{
+  "schema": "kac-native-claim-semantics@v1-candidate",
+  "authority": "candidate_source_semantics_and_construction_links_only_no_source_correctness_no_exact_s_reconstruction_no_category_mapping_no_equivalence_no_external_error_no_reproduction_no_release_no_writer_no_product_no_union_authority",
+  "source_scope": {
+    "source_database": "Kac",
+    "source_capture_schema": "KacSourceCapture@v1",
+    "query_manifest_schema": "kac-query-manifest@v2",
+    "query_manifest_id": "kac-single-factor-wzw-baseline-plus-ghy-v2",
+    "query_family_source_value": "single_factor_affine_wzw",
+    "query_family_classification_authority": false,
+    "finite_projection_is_capability_boundary": false,
+    "data_depth_is_source_membership_boundary": false
+  },
+  "pinned_artifacts": {
+    "capture_backend": {
+      "path": "prototype/kac_backend.py",
+      "sha256": "f5405e399f289f14a57ea5af3569de17419877f086be190a0779b78c9596fb74",
+      "artifact_role": "pinned_capture_execution_and_raw_parser_implementation"
+    },
+    "capture_generator": {
+      "path": "prototype/gen_kac_reference.py",
+      "sha256": "505c883807aced30d42d1348e35bc162b39d2a65f26f18ca96a1e7173df56907",
+      "artifact_role": "pinned_query_capture_and_source_layer_generator"
+    },
+    "capture_schema": {
+      "path": "prototype/schemas/kac_source_capture_v1.schema.json",
+      "sha256": "c31f3fd31ac495978a6a875e7ef7fd548691a570b9615e537ae82d54e1f9930e",
+      "artifact_role": "pinned_external_source_capture_schema"
+    },
+    "query_manifest": {
+      "path": "sources/kac_query_manifest_v2.json",
+      "sha256": "bcf41dad738b07cbda1fb475e6379c06bba26c48277964bfb4f5524d256f9bef",
+      "artifact_role": "pinned_finite_query_projection_and_data_depth_policy"
+    }
+  },
+  "observation_contract": {
+    "field_order": [
+      "header",
+      "display",
+      "central_charge",
+      "s_matrix",
+      "fusion"
+    ],
+    "logical_field_occurrence_unit": "five_terminally_accounted_logical_field_occurrences_for_each_record_observation",
+    "raw_occurrence_unit": "one_exact_raw_field_object_for_each_source_present_parsed_observation_field",
+    "nonpresent_field_bytes_role": "retained_in_the_exact_source_record_artifact_without_a_second_raw_field_object",
+    "transcript_role": "independent_replay_evidence_not_a_second_scientific_field_occurrence",
+    "field_profiles": {
+      "header": {
+        "assertion_profile": "kac-program-header-source-output@v1-candidate",
+        "subject_level": "kac-query-output-occurrence@v1-candidate",
+        "convention_profile": "kac-header-as-printed@v1-candidate",
+        "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+        "coordinate_ordering_profile": null,
+        "exact_reconstruction_authority": false
+      },
+      "display": {
+        "assertion_profile": "kac-program-display-table-source-output@v1-candidate",
+        "subject_level": "kac-query-output-occurrence@v1-candidate",
+        "convention_profile": "kac-display-label-and-token-columns-as-printed@v1-candidate",
+        "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+        "coordinate_ordering_profile": "kac-display-source-label-order@v1-candidate",
+        "exact_reconstruction_authority": false
+      },
+      "central_charge": {
+        "assertion_profile": "kac-program-central-charge-decimal-source-output@v1-candidate",
+        "subject_level": "kac-query-output-occurrence@v1-candidate",
+        "convention_profile": "kac-central-charge-decimal-as-printed@v1-candidate",
+        "comparison_mode": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
+        "coordinate_ordering_profile": null,
+        "exact_reconstruction_authority": false
+      },
+      "s_matrix": {
+        "assertion_profile": "kac-program-s-matrix-decimal-source-output@v1-candidate",
+        "subject_level": "kac-query-output-occurrence@v1-candidate",
+        "convention_profile": "kac-s-matrix-upper-triangle-as-printed@v1-candidate",
+        "comparison_mode": "PRECISION_CERTIFIED_AGREEMENT_REQUIRED",
+        "coordinate_ordering_profile": "kac-display-source-label-order@v1-candidate",
+        "exact_reconstruction_authority": false
+      },
+      "fusion": {
+        "assertion_profile": "kac-program-fusion-integer-source-output@v1-candidate",
+        "subject_level": "kac-query-output-occurrence@v1-candidate",
+        "convention_profile": "kac-fusion-commutative-pairs-as-printed@v1-candidate",
+        "comparison_mode": "EXACT_EQUALITY_REQUIRED",
+        "coordinate_ordering_profile": "kac-display-source-label-order@v1-candidate",
+        "exact_reconstruction_authority": false
+      }
+    },
+    "state_profiles": {
+      "SOURCE_FIELD_ABSENT": "kac-source-field-absent@v1-candidate",
+      "SOURCE_NOT_REQUESTED": "kac-source-field-not-requested@v1-candidate",
+      "SOURCE_PARSE_UNRESOLVED": "kac-source-field-parse-unresolved@v1-candidate",
+      "SOURCE_CALL_FAILED": "kac-source-call-failed@v1-candidate"
+    }
+  },
+  "authority_boundaries": {
+    "source_correctness_authority": false,
+    "exact_s_reconstruction_authority": false,
+    "category_classification_authority": false,
+    "exact_category_mapping_authority": false,
+    "category_equivalence_authority": false,
+    "external_error_authority": false,
+    "native_profile_reproduction_authority": false,
+    "release_authority": false,
+    "admission_authority": false,
+    "writer_authority": false,
+    "product_authority": false,
+    "external_union_authority": false
+  }
+}

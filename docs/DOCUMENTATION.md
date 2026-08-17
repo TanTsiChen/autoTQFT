@@ -87,7 +87,7 @@ dated reports preserve their point-in-time evidence and receive a successor
 note only when their title or status could mislead a current reader. Generated
 views are changed through their source and regenerated. The latest complete
 audit and its corpus classification are recorded in the
-[2026-08-17 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+[2026-08-17 repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## Common header
 

@@ -16,18 +16,25 @@ self-describes its guarantee).
 > remain calibration/migration inputs without product authority. The causal
 > scalar lane now terminates in a qualified family package and an authority-
 > free current-view/writer candidate passes one Vec(Z2) package plus a real
-> two-package rank-one existing-identity extension. Release/bootstrap,
-> typed unsupported-profile routing, canonical scientific-root comparison,
-> and activation remain open; unavailable or boundary-invalid package input now fails
-> before state layout. The symmetry package has primary transport,
+> two-package rank-one existing-identity extension. A package-bound category
+> router now sends the current scalar F/R profile to that writer and returns
+> no-write `INDETERMINATE` for a well-formed unsupported profile before full
+> package replay or product-state access; the first package in the real
+> generation-two control traverses it. Release/bootstrap, symmetry-package
+> routing, canonical scientific-root comparison, and activation remain open;
+> unavailable or boundary-invalid package input now fails before state layout.
+> The symmetry package has primary transport,
 > subject-bound local validity and SP2 plus separately implemented per-member
 > local-validity evidence. Its candidate C6 assurance join now binds exact
 > primary/independent evidence without rerunning category algebra. Independent
-> C7, category admission, release qualification, and writer traversal remain open.
+> C7 now passes at strict candidate scope for four ranks 2--5, all eight F/R
+> identities, all six rank-cardinality pair obstructions, and the unique level-
+> 1 full-category cross-path. It is not a census. Released category admission,
+> transitive release, qualification, and writer traversal remain open.
 > Migration is required only for a
 > selected released denominator or supported archive, not as unconditional
 > work ahead of the new causal path. See the current
-> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## What v1 looks like today (`kb/objects/*.json`)
 

@@ -11,17 +11,23 @@
 > scalar lane emits a qualified finite-family package, and an authority-free
 > current-view/common-writer candidate consumes one complete Vec(Z2) package
 > without repeating solver, category-algebra, or equivalence work. A real two-
-> package rank-one existing-identity extension also passes; release/bootstrap,
-> unsupported-profile no-write behavior, canonical scientific-root comparison,
-> and activation remain open. The A1 symmetry lane has primary N/F/R
+> package rank-one existing-identity extension also passes. Its package-bound
+> category router sends current scalar F/R packages to the writer and returns
+> nonterminal no-write `INDETERMINATE` for every other well-formed profile
+> before full replay, product-state access, locking, or writer invocation.
+> Release/bootstrap, canonical scientific-root comparison, symmetry-package
+> routing, and activation remain open. The A1 symmetry lane has primary N/F/R
 > transport, subject-bound local validity and SP2, plus a separately
 > implemented per-member local-validity replay. Its candidate C6 assurance
 > join now binds exact primary/independent evidence without category-algebra
-> recomputation. Independent C7, category admission, release qualification,
-> and common-writer traversal remain open. This
+> recomputation. Independent C7 now passes at strict candidate scope for four
+> ranks 2--5, eight F/R identities, all six rank-cardinality pair obstructions,
+> and the unique level-1 full-category cross-path. It is not a census;
+> released category admission, transitive release, qualification, and common-
+> writer traversal remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
 > implemented Stage-I bridge; see the current
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design

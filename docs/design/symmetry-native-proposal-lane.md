@@ -24,12 +24,17 @@ validity, and computes SP2 identities. A separately implemented Julia kernel
 rechecks dense N, every F pentagon, and every parent-dependent R hexagon
 exactly once per distinct member. A candidate two-path C6 assurance join now
 binds the primary and independent results to the same exact subjects and
-complete source-execution inventories without rerunning category algebra. Its
-transitive release closure, independent C7, category identity/admission,
-release qualification, and traversal of the
-authority-free common current-view/writer remain open; the writer's real
-category two-package extension passes, while release/bootstrap and activation
-remain open.
+complete source-execution inventories without rerunning category algebra.
+Independent C7 now passes at strict candidate scope for the four members of
+ranks 2--5: the separate implementation replays all eight F/R C7 identities,
+closes all six unordered cross-member pairs by rank-cardinality obstruction,
+and recovers the unique level-1 full-category cross-path. This is not a family
+or category census. Transitive release closure, released category identity/
+admission, release qualification, and traversal of the authority-free common
+current-view/writer remain open. That writer's real category two-package
+extension and package-bound scalar-F/R-versus-unsupported routing pass, while
+release/bootstrap, canonical scientific-root equality, symmetry-package
+routing, and activation remain open.
 
 Older immediate-next statements later in this document that still place N/F/R
 transport, primary SP2, or the separate local-validity kernel before this
@@ -530,9 +535,11 @@ in the release-route source inventory. That exact current-replay defect is not
 a category or A1-formula failure. The symmetry-specific causal attempt/origin archives, raw
 finite-family package, and four typed construction-presentation memberships
 also now pass. The membership replay shares `Verify.jl` and grants no
-independent C6; fresh per-member SP2/C6/C7/category-admission/release
-qualification, traversal of the authority-free common writer, and a separate
-immutable rule release remain open.
+independent C6 or C7 by itself. The downstream candidate C6 assurance join and
+strict independent C7 candidate now pass at the scopes stated above; released
+category admission, transitive release qualification, traversal of the
+authority-free common writer, and a separate immutable rule release remain
+open.
 Broader root data and construction operations are
 separate versioned family claims, not consequences of this manifest and not
 automatic Stage-I blockers.
@@ -711,10 +718,11 @@ Release is blocked if any of the following occurs:
 
 Only a question required by a released Stage-I family manifest, frozen external
 union, or selected discovery claim blocks that claim. Typed construction-
-presentation membership now passes; the immediate production obligations are
-fresh per-member SP2/C6/C7/category-admission/release qualification of the raw
-causal symmetry package, common-writer release/bootstrap, exact current replay,
-and immutable rule release. The other
+presentation membership and strict candidate C6/C7 now pass; the immediate
+production obligations are released category admission, transitive release
+qualification of the raw causal symmetry package, symmetry traversal of the
+common writer, release/bootstrap, exact current replay, and immutable rule
+release. The other
 questions below remain mandatory before the corresponding stronger
 family, representation, construction, realization-seed, or assurance claim is
 activated; they are not an instruction to expand Stage I without a consumer.

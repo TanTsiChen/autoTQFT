@@ -11,7 +11,7 @@
 > mandatory only where a released claim profile selects it; this exploratory
 > document must not make universal formalization a prerequisite for the causal
 > current-view/writer bridge, source-blind discovery, or three-source union
-> validation. See the current [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> validation. See the current [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 Scope: how every result — exact-algebraic, exact-finite, numerical-lattice, or
 human/LLM judgment — is graded for credibility, and what the single word

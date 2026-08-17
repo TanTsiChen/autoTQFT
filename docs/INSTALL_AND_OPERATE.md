@@ -308,6 +308,16 @@ Unreleased candidate versions have no default compatibility promise, so their
 tests are run when their owning implementation or claim changes rather than by
 every installation or push.
 
+The authority-free package application router is an internal candidate
+boundary, not a release command. It first reads the content-bound routing
+descriptor from the named package root. A current category-coordinate scalar
+F/R package proceeds to the complete package replay and guarded writer; any
+other well-formed profile returns no-write `INDETERMINATE` before full package
+loading, product layout, locking, or writer invocation. A missing or malformed
+root rejects. This behavior grants no category, release, writer, product, or
+genesis authority; release/bootstrap activation, canonical scientific-root
+equality, and symmetry-package routing remain open.
+
 The committed scalar/A1 external-runtime inventory is a path-free observation
 of one development environment, not a portable release package. Its normal
 test validates the recorded exact structure without requiring another
@@ -465,7 +475,7 @@ six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
 flat-current provenance profiles in the route inventory. An environment check
 cannot repair or waive the remaining scientific replay defect. The frozen 85-
 profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
-[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md)
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
 before selecting a milestone package.
 
 ## Scientific run modes
@@ -880,12 +890,17 @@ equivalence, or cross-source entity-resolution claim. The GHY native-profile
 candidate has additionally completed a streamed primary/independent replay of
 all 677 legacy records and 657 separately pinned current-support profiles. The
 current-support profiles are a validation annex, not external-union
-membership; its 7,940 HTML sections remain evidence-only. AnyonWiki has only a
-1,752/2,745 partial native adapter, but its full supported slice now passes a
-real streamed primary/independent replay. The remaining 993 aggregate
-occurrences and Kac native adapter remain pending. The real ordered 3,848-
-record selector membership now also passes with an independent membership
-oracle; this does not establish complete native union reproduction. The
+membership; its 7,940 HTML sections remain evidence-only. AnyonWiki now
+streams all 2,745 source-local records through primary and independent
+adapters, including all 993 aggregate F/pivotal/optional-R occurrences;
+absent optional R remains a typed source absence. Kac likewise streams all
+426 pinned finite-query records through primary and independent replay while
+preserving the observed 130 full-fusion/296 metadata-only split as a query
+fact rather than a capability boundary. The real ordered 3,848-record
+selector membership also passes with an independent membership oracle. These
+results do not establish the composed native-union replay, record assembler,
+blind-product reproduction, dispositions, exact mappings, or source
+correctness. The
 portable capture and migration procedure and exact current boundaries are specified in
 `sources/README.md`.
 

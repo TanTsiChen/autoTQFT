@@ -164,8 +164,8 @@ establish the declared source-local universes for all three external databases:
   metadata-only records retained and adapted at their declared exact-invariant
   depth.
 
-Source-universe replay is not native-profile closure. At the 2026-08-17
-checkpoint:
+A source-universe replay alone is not native-profile closure. Separately, the
+2026-08-17 candidate source-local adapter checkpoint establishes:
 
 - the GHY candidate streams all 677 legacy records through independently
   implemented native-profile construction and replay. It also handles one
@@ -175,16 +175,27 @@ checkpoint:
   sections are rendering evidence only; translation, correlation, semantic
   completeness, source correctness, reproduction, and mapping authority remain
   false;
-- the AnyonWiki candidate covers 353 based-ring, 989 listed-category, and 410
-  modular-data records, for an adapter-defined partial scope of 1,752/2,745.
-  Focused hermetic semantics pass, and a real streamed integration now replays
-  all 1,752 supported records through the primary and independent adapters.
-  The remaining 993 aggregate occurrences, including their F, pivotal, and
-  optional R fields, remain explicitly outside adapter v1; and
-- Kac has no native-profile adapter. The no-dedup record-union selector now
-  passes both adversarial synthetic coverage and a real ordered replay of all
-  3,848 pinned memberships, checked by an independent membership oracle. That
-  selector result is not native semantic replay for all 3,848 records.
+- the AnyonWiki candidate streams all 2,745 records through primary construction
+  and a separately implemented replay: 353 based-ring, 989 listed-category,
+  410 modular-data, and 993 aggregate F/pivotal/optional-R occurrences. Each raw
+  occurrence belongs to exactly one terminal item. An absent optional R remains
+  `SOURCE_FIELD_ABSENT`, and a nested packaged copy remains metadata rather than
+  a second scientific assertion; and
+- the Kac candidate streams all 426 pinned query records through primary and
+  independent source/transcript replay. Every retained source observation
+  accounts for its five logical field states, and every present raw field is
+  assigned exactly once, while
+  the query manifest, generator, backend, and capture schema are exact
+  construction links rather than scientific assertions. The observed 130
+  full-fusion and 296 metadata-only split is a property of this finite query,
+  not a Kac capability or source-membership boundary.
+
+The no-dedup record-union selector separately passes adversarial coverage and a
+real ordered replay of all 3,848 pinned memberships, checked by an independent
+membership oracle. It proves selector membership only. The composed native-
+union replayer/record assembler, blind-product reproduction, assertion
+dispositions, exact or precision-certified comparisons, and stronger mappings
+remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not
@@ -208,7 +219,8 @@ prove:
   candidate-bound open-literature review required for a frozen positive;
 - source correctness, category validity, or category equivalence;
 - that the finite Kac query manifest exhausts Kac's capabilities;
-- native-profile reproduction from the blind product, or any stronger exact
+- exact Kac S reconstruction, native-profile reproduction from the blind
+  product, the composed native-union/record assembler, or any stronger exact
   category mapping and cross-source join;
 - correctness of an external claim; or
 - permission to redistribute the source content.

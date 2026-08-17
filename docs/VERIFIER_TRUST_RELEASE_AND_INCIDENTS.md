@@ -4,18 +4,21 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
-> **Current implementation boundary (2026-08-16):** this draft is not a
+> **Current implementation boundary (2026-08-17):** this draft is not a
 > prerequisite to invent a general trust framework. The selected Stage-I
 > release needs a minimal authenticated rule/bootstrap record, exact current
 > profiles and components, the causal qualification package, and activation of
 > the common guarded writer. An authority-free writer candidate now passes a
-> real two-package existing-identity extension; release/bootstrap,
-> unsupported-profile no-write behavior, canonical scientific-root comparison,
-> and activation remain open.
+> real two-package existing-identity extension. Its package-bound category
+> router sends current scalar F/R packages to the writer and returns
+> nonterminal no-write `INDETERMINATE` for every other well-formed profile
+> before full replay, product-state access, locking, or writer invocation.
+> Release/bootstrap, canonical scientific-root comparison, symmetry-package
+> routing, and activation remain open.
 > Implement those concrete claim-required slices first;
 > shared-ledger/adversarial mechanisms below activate only under their stated
 > threat model. See the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry

@@ -1,6 +1,12 @@
 # Repository science, code, and documentation audit — 2026-08-17
 
-**Status:** current repository-wide audit and execution handoff
+> **Historical checkpoint.** The current status, defect list, evidence, and
+> ordered todo are in the
+> [native/C7 successor audit](repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> This report preserves the earlier point-in-time audit and is no longer the
+> current execution handoff.
+
+**Status:** historical repository-wide audit; superseded for current state
 
 **Scope:** Stage-I theory science, solver/verifier execution, both discovery
 coordinates, external-validation closure, database production, validation

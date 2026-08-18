@@ -1,6 +1,21 @@
 # Repository science, code, and documentation audit — 2026-08-18
 
-**Status:** current repository-wide audit and theory execution handoff
+> **Current-byte successor notice:** this report remains the point-in-time
+> audit of its stated base. Its P1-A implementation findings are superseded by
+> the v2 exact-negative item interface (`OPEN`, no record disposition) and the
+> typed external-error admission candidate, which has passed only a synthetic
+> route and admits no real dossier. Its P1-B implementation finding is
+> superseded by restoration of legacy v1 plus a separate structural claim-
+> scope candidate whose `scope_policy` remains unresolved and which is never
+> launch-ready pending human freeze of typed subjects and deterministic scope
+> compilers. The full 353-page source-local science-inventory candidate also
+> now passes; source truth, reproduction, dispositions, and the listed
+> residual science remain open. Read the body below as historical audit
+> evidence, not the current defect or launch-readiness verdict.
+
+**Status:** point-in-time repository-wide audit and theory execution handoff;
+the successor notice above and [ROADMAP section 5](../ROADMAP.md) own current
+implementation status and remaining order
 
 **Base:** `symmetry-next` at `a15c095` before this documentation checkpoint.
 This audit does not inspect or merge other contributor branches.

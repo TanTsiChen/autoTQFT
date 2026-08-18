@@ -7,8 +7,9 @@
 > Consult ROADMAP first.
 
 > **Repository-wide successor status (2026-08-18):** the current authoritative
-> position is [ROADMAP section 5](docs/ROADMAP.md) and the
-> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> position is [ROADMAP section 5](docs/ROADMAP.md). The
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+> is point-in-time evidence with a current-byte successor banner.
 > Complete three-database scientific capability validation is the active
 > priority, followed by improved unknown-category search coverage and
 > efficiency. External records are validation targets, never proposal or
@@ -104,23 +105,34 @@
 > preserving all 3,061 matching symbolic rows and 6,142 decimal controls. The
 > candidates grant no external-error, source-correctness, disposition,
 > reproduction, release, writer, or product authority; joint human review and
-> released record-level assembly remain open. Characters, modular data,
-> categorification assertions,
-> and successor-profile assembly are pending. Therefore the predecessor
-> 2,745/3,848
-> passes are not complete external scientific validation.
-> A first ADR-0045 candidate exact-negative theorem route now independently
-> replays complete exact N noncommutativity and passes one real AnyonWiki
-> `BFC=F` applicability. That applicability remains `unresolved`; it grants no
-> released certificate, record disposition, source-correctness, external-error,
-> admission, writer, product, or union authority.
-> Before record-level assembly, assertion artifacts must cease carrying any
-> record disposition, and reviewed error dossiers must enter only through a
-> content-bound independent admission replay rather than the structural
-> `release_admissible()` Boolean. Before blind genesis, the boundary registry
-> and phase gate must also be reconciled and made exact-manifest/claim scoped:
-> all selected transitive obligations block, while unrelated future
-> capabilities cannot become global prerequisites.
+> released record-level assembly remain open. The first page-science candidate
+> now passes primary and independent replay across all 353 pages: 1,493
+> assertion and 5,078 nonassertion items; 353 symbolic and 353 numeric page
+> character-token sections; 346 parsed `chars.csv` tables and seven parse-
+> reconstruction residuals; 307 source SL2-unavailable states and 46 unresolved displayed SL2
+> values; and categorification states partitioned into 214 absent, 134 source
+> criterion-negative, and five manual/positive residuals. Exact raw accounting
+> is 351 records with five attachments and two with six. This closes source-
+> local token/availability/polarity inventory only: character or SL2 truth,
+> manual claims, parse reconstruction, source correctness, reproduction, and
+> disposition remain open.
+> ADR 0045's v2 item candidate returns `OPEN` without any record disposition,
+> and its real `FR_6_1_2_1` complete-N noncommutativity replay passes. The typed
+> external-error admission route passes only a synthetic fixture. All real
+> grading and Frobenius--Perron dossiers remain `PENDING` and cannot enter the
+> assembler; released human identity, external-error admission, primary/
+> independent execution, route/runtime closure, source inventory/profile, and
+> five-disposition assembly remain six explicit blockers.
+> The legacy all-entry boundary gate is restored. Its claim-scope successor is
+> exact only relative to caller-declared boundary IDs and edges; typed subject
+> schemas and deterministic dependency compilers are not human-frozen. It
+> therefore reports unresolved `scope_policy`, is never launch-ready, and is
+> an explicit pending decision rather than a closed production gate.
+> The active order is external-benchmark profile/comparison completeness,
+> released item evidence plus five-disposition assembly and exact product
+> scopes, one source-blind genesis and freeze, zero-unresolved three-source
+> post-freeze validation, an independent repeat of genesis plus validation,
+> and only then improved unknown-category search.
 > The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
 > below are valid point-in-time artifacts, not current aggregate status.
 

@@ -50,8 +50,9 @@ obstructions, and the unique level-1 full-category cross-path. It is not a
 family/category census. Released category identity/admission, transitive
 release, qualification, and writer traversal remain the next deterministic
 Stage-I integration steps; optional agent-proposal
-experiments must not displace them. See the current
-[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+experiments must not displace them. [ROADMAP section 5](../ROADMAP.md) owns
+current status; the [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+is point-in-time evidence with a successor banner.
 The main agent now schedules complete three-source scientific capability
 validation ahead of search-policy optimization. It cannot use external rows as
 proposal answers, decide an external-error dossier, or bypass the complete

@@ -269,9 +269,18 @@ Two source-bound candidate certificates retain the complete 353-record
 projections and are freshly replayed into ten strictly `PENDING` dossiers,
 with all 3,061 matching symbolic rows and 6,142 decimal controls preserved.
 Joint human review and released record-level assembly remain open, so these
-are not external-error verdicts. Characters, modular data, categorification assertions,
-successor profiles, and the final zero-unresolved union validation remain
-ahead of renewed unknown-category search as the primary development objective.
+are not external-error verdicts. A full 353-page science-inventory candidate
+now passes primary and independent replay: 1,493 assertion plus 5,078
+nonassertion items, 353 symbolic plus 353 numeric page character-token
+sections, 346 parsed `chars.csv` tables with seven reconstruction residuals, 307 source SL2-
+unavailable states with 46 displayed values unresolved, and categorification
+content split into 214 absent, 134 source criterion-negative, and five manual/
+positive residuals. Its raw partition is exactly 351 records with five
+attachments and two with six. These are source-local token/availability/
+polarity facts, not character/SL2 truth, source correctness, reproduction, or
+disposition. The 46 SL2 values, five manual claims, seven reconstructions,
+successor profiles, and final zero-unresolved union validation remain ahead of
+renewed unknown-category search as the primary development objective.
 The candidate-bound literature audit is a separate open-world scientific
 review performed only after a candidate is frozen. It uses available general
 search tools, citation chains, domain knowledge, and human review; the
@@ -716,12 +725,15 @@ is item support, not a sixth record disposition or an external-error verdict.
 See [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
 
 An item-level support artifact must not mint a record disposition, even an
-`unresolved` one. The deterministic record assembler alone may issue exactly
-one of the five dispositions after consuming every scientific item and typed
-absence for the record. Likewise, a reviewed external-error dossier reaches
-that assembler only through a content-bound admission receipt that freshly
-replays its mathematical, source, component, runtime, and review closure. A
-shape-valid or human-status Boolean is not such a receipt.
+`unresolved` one. The current exact-negative v2 candidate obeys that boundary:
+its real `FR_6_1_2_1` item is `OPEN` and has no disposition. The deterministic
+record assembler alone may issue exactly one of the five dispositions after
+consuming every scientific item and typed absence for the record. A typed
+content-bound external-error admission candidate passes one synthetic route,
+but its receipt has no assembler authority and no real dossier is admitted.
+Released human identity, external-error admission, primary/independent
+execution, route/runtime closure, source inventory/profile, and the assembler
+remain blockers; all real dossiers remain `PENDING`.
 
 Native-profile reproduction does not by itself prove an exact category
 mapping: partial data,
@@ -840,9 +852,14 @@ A phase gate must compile this inventory against the exact product manifest
 and validation proposition. It must include every transitive in-scope
 boundary, reject unknown or stale entries, and block on every selected open
 gap. It must not turn an unrelated future capability into a global launch
-prerequisite merely because both live in the repository-wide inventory. This
-claim-scoped applicability rule narrows no scientific denominator; it makes
-the denominator explicit and mechanically complete.
+prerequisite merely because both live in the repository-wide inventory. The
+legacy v1 all-entry validator is currently restored. A separate structural
+claim-scope candidate enforces closure only relative to caller-declared roots
+and edges; it remains `scope_policy` unresolved and never ready until humans
+freeze typed subject schemas and deterministic dependency compilers. This
+pending decision must close before the candidate can implement the durable
+rule described here. The rule narrows no scientific denominator; it makes the
+denominator explicit and mechanically complete.
 A positive-dimensional raw solution set likewise cannot be made complete by
 sampling finitely many points, and a zero-dimensional count does not replace
 construction and exact verification of every distinct table. Those are

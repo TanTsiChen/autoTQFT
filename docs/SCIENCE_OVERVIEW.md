@@ -29,9 +29,10 @@ close its novelty claim, and the project must twice generate its own
 exactly-once database from an empty state and then disposition every record in
 the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
-census is a Stage-I prerequisite. The current implementation status and full
-remaining order are in the
-[2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+census is a Stage-I prerequisite. [ROADMAP section 5](ROADMAP.md) owns current
+implementation status and the full remaining order. The
+[2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+is point-in-time evidence with a current-byte successor banner.
 The active implementation order first proves source-blind system correctness
 against the complete scientific content of the selected three-database
 benchmark; improved unknown-category proposal coverage and efficiency become
@@ -64,10 +65,12 @@ validation-derived exact-negative certificate routes in
 [ADR 0045](decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
 may make a terminal mathematical negative. Blank content, an unavailable
 endpoint, a timeout, and a bounded search miss remain nonterminal.
-The first candidate route now independently replays the exact obstruction from
-a complete noncommutative fusion tensor to complex braided categorification.
-Its real external-record applicability still remains `unresolved`; it does not
-turn the source token into proof or grant a released record disposition.
+The v2 candidate route independently replays the exact obstruction from a
+complete noncommutative fusion tensor to complex braided categorification. Its
+real `FR_6_1_2_1` source-item applicability is `OPEN`, carries no record
+disposition, and does not turn the source token into proof. A typed external-
+error admission candidate passes only a synthetic route; no real dossier is
+admitted or eligible for assembly, and all six release blockers remain.
 Assertion-level support never owns a record disposition. The deterministic
 assembler may issue one of the five record dispositions only after consuming
 the complete scientific-item and typed-absence inventory for that record.

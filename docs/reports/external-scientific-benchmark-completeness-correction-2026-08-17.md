@@ -1,8 +1,10 @@
 # External scientific benchmark completeness correction — 2026-08-17
 
-**Status:** accepted scope correction; current implementation status and todo
-are owned by the
+**Status:** accepted scope correction and finite-source inventory evidence;
+current implementation status and todo are owned by
+[ROADMAP section 5](../ROADMAP.md). The
 [2026-08-18 repository audit](repository-science-code-and-documentation-audit-2026-08-18.md)
+is a point-in-time audit with a current-byte successor banner.
 
 **Supersedes:** any current-status statement that treats source-local record
 loading, an adapter-defined partial projection, or the 3,848-record
@@ -70,7 +72,7 @@ has one additional `References` section:
 | source preamble/title | 353 each | separate source identity and scientific labels from rendering metadata; names never establish category equality |
 | Fusion Rules | 353 | exact (N_{ab}^{c}), unit/duals, ring automorphisms, and complete subfusion-ring inventory |
 | Frobenius–Perron Dimensions | 353 | exact algebraic dimensions and total dimension derived from (N), plus precision-declared numeric comparison |
-| Characters | 353 | complete irreducible character table with exact row/column convention; numeric display compared separately |
+| Characters | 353 | preserve every source-designated symbolic, numeric, and CSV token-table occurrence; establish any exact character-table, common-eigenvector, completeness, or cross-occurrence row/column interpretation only through a separately justified source-semantic and mathematical route |
 | Representations of \(SL_2(\mathbb Z)\) | 353 | every displayed S/twist datum, or typed source unavailability without a nonexistence inference |
 | Adjoint Subring | 353 | adjoint subring and complete upper central series derived from (N) |
 | Universal grading | 353 | degree map and grading-group multiplication derived from (N) |
@@ -220,10 +222,16 @@ review and deterministic released record assembly remain mandatory. Source corre
 disposition, reproduction, release, writer, product, novelty, and census
 authority remain false.
 
-This checkpoint does not complete the AnyonWiki pages. Complete character
-semantics, every displayed modular datum or typed unavailability assertion,
-and every categorification assertion still need their own source-blind
-derivation or rigorous disposition.
+This checkpoint does not complete the AnyonWiki pages. A later 353-page
+successor now accounts for every character-token occurrence, modular-data
+availability branch, and categorification source branch under separate primary
+and independent replay, but deliberately grants no exact character-table,
+common-eigenvector, table-completeness, cross-occurrence alignment, modular-
+value, categorification-truth, source-correctness, reproduction, or disposition
+authority. Seven character CSV reconstructions, 46 displayed modular-value
+semantics, and five manual or positive categorification propositions remain
+open. Every terminal comparison still needs its own source-blind derivation or
+rigorous disposition.
 The successor native profile and the full 2,745/3,848 reruns remain deferred
 until those semantics freeze.
 

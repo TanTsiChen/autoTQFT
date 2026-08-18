@@ -2,12 +2,13 @@
 
 > **Current correction (2026-08-18):** this report's inventory/classification
 > method remains useful, but its phase-blocking policy is not current. The
-> repository-wide registry must be compiled against an exact product manifest
-> and validation proposition: every transitive selected open gap blocks,
-> unknown/stale entries fail closed, and unrelated future capabilities are not
-> global prerequisites. Several entry statuses also require reconciliation with
-> released ranks-1--7 and A1 levels-1--4 evidence. See the
-> [current repository audit](repository-science-code-and-documentation-audit-2026-08-18.md).
+> legacy v1 all-entry validator is restored. A separate structural claim-scope
+> candidate checks selected dependency closure relative to caller-declared
+> roots, but remains `scope_policy` unresolved and never launch-ready until
+> humans freeze typed product/validation subjects and deterministic scope
+> compilers. [ROADMAP section 5](../ROADMAP.md) owns current status; the
+> [2026-08-18 repository audit](repository-science-code-and-documentation-audit-2026-08-18.md)
+> is point-in-time evidence with a current-byte successor banner.
 
 > **Subsequent implementation note (2026-07-28):** this dated audit preserves
 > the state it inspected. The first finite A1 S1 manifest now provides complete

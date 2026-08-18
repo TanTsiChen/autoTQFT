@@ -7,9 +7,9 @@ ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
 > **Current successor note (2026-08-18):** use
-> [ROADMAP section 5](ROADMAP.md) and the
-> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> for current status and full remaining order. Since this narrative, the
+> [ROADMAP section 5](ROADMAP.md) for current status and full remaining order.
+> The [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+> is point-in-time evidence with a current-byte successor banner. Since this narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a
 > fresh qualification package. An authority-free current-view/common-writer
@@ -54,12 +54,13 @@ only the narrative and the working-style distillation.
 > Blind-product native-profile reproduction, the record assembler,
 > dispositions, source correctness, external-error adjudication, exact
 > mappings, union closure, release, writer, and product remain open.
-> A first candidate ADR-0045 route independently proves the narrow complete-N
-> noncommutativity obstruction and passes candidate-local replay for one real
-> AnyonWiki applicability.
-> The source-negative token is not the proof, the applicability remains
-> `unresolved`, and all released certificate/disposition/source-error/product
-> authority remains open.
+> ADR 0045's v2 candidate independently proves the narrow complete-N
+> noncommutativity obstruction and passes the real AnyonWiki `FR_6_1_2_1`
+> item. The source-negative token is not the proof; the item is `OPEN`, carries
+> no record disposition, and grants no released certificate/source-error/
+> product authority. A typed external-error admission candidate passes only a
+> synthetic route. No real dossier is admitted or assembler-eligible; six
+> release blockers remain.
 > The external-science successor also binds all 353 AnyonWiki based-ring detail
 > pages and independently derives their complete exact-N structural profiles.
 > The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
@@ -80,14 +81,22 @@ only the narrative and the working-style distillation.
 > 353-record projections, and fresh replay generates ten strictly `PENDING`
 > dossiers with every passing control retained. Joint human review and
 > released record-level assembly remain open; no external-error verdict exists.
-> Complete page science, successor profiles, blind genesis, and zero-unresolved
-> three-source validation remain the active priority before improved unknown-
-> category search.
-> The next code repairs are semantic, not cosmetic: released assertion items
-> must not own a record disposition; reviewed error dossiers need an
-> independently replayed content-bound admission receipt; and the production
-> phase gate must compile exact manifest/claim applicability rather than block
-> on unrelated repository-wide future capabilities.
+> The first full page-science inventory candidate also passes all 353 pages:
+> 1,493 assertion plus 5,078 nonassertion items; 353 symbolic plus 353 numeric
+> page character-token sections; 346 parsed CSV tables with seven reconstruction
+> residuals; 307 source SL2-unavailable states with 46 displayed values unresolved; and
+> 214 absent, 134 source criterion-negative, and five manual/positive
+> categorification states. Exact raw accounting is 351 records with five
+> attachments and two with six. This is source-local token/availability/
+> polarity inventory only, not source truth, reproduction, or disposition.
+> The legacy v1 boundary validator is restored. The separate claim-scope
+> candidate remains `scope_policy` unresolved and never launch-ready until
+> typed subject schemas and deterministic compilers receive a human freeze.
+> Complete benchmark profiles/comparison routes, released item evidence plus
+> the five-disposition assembler and exact product scopes, one source-blind
+> genesis and freeze, zero-unresolved post-freeze three-source validation, and
+> an independent repeat of genesis plus validation remain ahead of improved
+> unknown-category search.
 > Treat all older “next step” and cardinality
 > prose below as point-in-time evidence.
 

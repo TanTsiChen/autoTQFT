@@ -24,6 +24,11 @@
 > must replay and content-bind the mathematical certificate, source inventory,
 > component/runtime closure, and review event before the deterministic record
 > assembler may consume it.
+> The current typed admission candidate demonstrates that boundary only on a
+> synthetic route. It does not authenticate human identity, establish released
+> primary/independent execution, close transitive runtime or source-profile
+> release, admit any real `PENDING` dossier, or authorize the assembler. Those
+> six blockers remain explicit.
 
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry

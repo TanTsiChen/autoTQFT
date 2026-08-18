@@ -77,21 +77,19 @@ neither is an optimization or fallback for the other.
 
 ### Blind-product launch authority
 
-`production-campaign@v2` is the only autonomous own-canon launch contract.
-It binds the exact ruleset registry, categorical-rank and fusion-multiplicity
-windows, every deterministic spec byte, a strict solver/thread environment,
-and a phase disposition derived from the complete
-`theory-boundary-registry@v1` bytes. Every non-retired boundary appears exactly
-once. The current `theory_boundary_gate.py` still treats every non-diagnostic
-repository-wide open gap as a blind-generation blocker. That behavior is
-fail-closed but scientifically over-broad: it can make an unrelated future
-capability a prerequisite for a product that does not consume it. Before
-autonomous launch, replace it with an exact manifest/claim applicability
-closure. Every transitive boundary actually consumed by the product or final
-external-validation proposition must appear and block while open; unknown or
-stale entries fail closed; unrelated gaps remain outside that exact claim and
-gain no authority. Reconcile stale registry status prose at the same
-checkpoint.
+`production-campaign@v2` remains the autonomous own-canon launch contract. Its
+historical validator is the restored legacy v1 all-entry gate, which binds the
+complete `theory-boundary-registry@v1` bytes and fails closed on every non-
+retired entry. A separate structural claim-scope candidate now rejects
+missing, duplicate, stale, cyclic, and cross-registry selected dependency
+closures and blocks every selected open gap. It is exact only relative to
+caller-declared roots and edges: typed clean-product/external-validation
+subject schemas and deterministic scope compilers are not human-frozen.
+Consequently its `scope_policy` is unresolved, `ready` is always false, and it
+cannot replace v1 or authorize autonomous launch. The pending human decision
+must freeze those subjects and compilers so every transitive boundary actually
+consumed by the product or final-validation proposition appears and blocks
+while open, while unrelated gaps gain no authority.
 
 `ops launch production` accepts no free-form item list. It requires a committed
 manifest and its exact generated spec directory, verifies both against a clean

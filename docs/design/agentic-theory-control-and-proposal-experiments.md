@@ -16,8 +16,9 @@ writer, decide category equivalence or novelty, or validate the external
 database union. The causal scalar qualification package, authority-free
 writer candidate with a passing real two-package extension, and the symmetry
 causal package with primary transport/local-validity/SP2 plus separately
-implemented per-member local-validity evidence are described in the current
-[repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+implemented per-member local-validity evidence are summarized in the
+[point-in-time repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md);
+[ROADMAP section 5](../ROADMAP.md) owns current status and order.
 The candidate symmetry C6 assurance join now passes without category-algebra
 recomputation. Independent C7 now passes at strict candidate scope for the four
 A1 members of ranks 2--5: a separate implementation replays all eight F/R C7

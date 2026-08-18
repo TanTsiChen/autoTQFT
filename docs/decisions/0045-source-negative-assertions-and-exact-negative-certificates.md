@@ -1,19 +1,24 @@
 # 0045 — Source-negative assertions and exact-negative certificates
 
 **Status:** accepted human science-first scientific-design decision,
-2026-08-17; first candidate complete-N noncommutativity theorem obstruction,
-distinct independent replay, and real AnyonWiki source-item applicability
-implemented and tested with disposition forced to `unresolved`; released
-source inventory/component/runtime closure, final applicability, additional
-proof routes, five-disposition record assembly, public view, and product
-activation remain deferred
+2026-08-17; the v2 candidate complete-N noncommutativity route, distinct
+independent replay, and real AnyonWiki `FR_6_1_2_1` applicability pass at item
+scope with state `OPEN` and no record disposition. Released source inventory,
+component/runtime closure, final applicability, additional proof routes, five-
+disposition record assembly, public view, and product activation remain
+deferred
 
-**Implementation correction required before release (2026-08-18):** the
-candidate applicability document currently carries
-`record_disposition=unresolved`. This is a no-authority self-limitation, but it
-must not survive into the released assertion interface because this ADR adds
-no record disposition. The released artifact reports assertion support only;
-the complete-record assembler alone mints one existing ADR-0031 disposition.
+**Current successor checkpoint (2026-08-18):** a typed content-bound external-
+error admission candidate passes only a synthetic route and admits no real
+dossier. Its six blockers are `AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
+`RELEASED_EXTERNAL_ERROR_ADMISSION`,
+`RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
+`RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
+`RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
+`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. Real grading and Frobenius--Perron
+dossiers remain `PENDING`. This does not alter the normative decision below: exact-negative
+evidence is item support, and only the complete-record assembler mints an
+ADR-0031 disposition.
 
 **Decision handle:** `EXTERNAL-NEGATIVE-EVIDENCE-V1`
 
@@ -112,6 +117,15 @@ the exact source item, source-semantic translation, normalized proposition,
 certificate, source snapshot, and final comparison context. A final-union
 application also binds the frozen product snapshot even when the mathematical
 certificate is reusable independently of that snapshot.
+
+**Candidate schema successor (2026-08-18):** the v1 applicability document is
+now a historical compatibility and explicit migration input only. Current
+candidate construction and validation use
+`external_record_assertion_certificate_applicability@v2-candidate`, whose
+item state is `OPEN` and which contains no record disposition. Migration first
+validates the complete v1 closure and then remints the current primary proof,
+independent replay, certificate, and v2 applicability under current bytes; no
+v1 proof or authority is inherited.
 
 Neither artifact mutates the native claim profile. Neither may enter
 source-blind proposal, scheduling, construction, genesis, category identity,

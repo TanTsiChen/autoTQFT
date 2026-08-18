@@ -77,7 +77,9 @@ become the primary target. Stage-I activation ultimately requires both this
 external gate and at least one exactly verified, independently replayed,
 previously uncatalogued complete category. Neither gate requires an unbounded
 census outside the released windows, family manifests, and frozen union. See
-the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+[ROADMAP section 5](docs/ROADMAP.md) for current status and the
+[2026-08-18 point-in-time repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+for its recorded evidence and successor banner.
 The [project
 status](STATUS.md) retains finer phase history.
 
@@ -179,28 +181,51 @@ symbolic siblings and 6,142 decimal controls. Those ten are not external-error
 verdicts: joint human review, released record-level assembly, and every
 source-correctness or error authority remain open. These checks validate
 derivations after an external exact-N input; they do not establish blind-product
-generation of that N. Characters, modular data, and
-categorification assertions remain pending, so the predecessor 2,745/3,848
-executions are not complete external scientific validation and must be rerun
-only after the successor profiles freeze.
-A first ADR-0045 candidate exact-negative route now also passes focused and
-real-source replay: a complete exact noncommutative fusion tensor cannot be the
-Grothendieck multiplication of a complex braided fusion category. Its
-application to one AnyonWiki `BFC=F` record remains deliberately `unresolved`;
-the source token is not the proof, and released inventory, certificate,
-assembler, record-disposition, source-correctness, external-error, and product
-authority remain open.
+generation of that N. The first full page-science candidate also passes all
+353 pages under primary and independently implemented replay. It inventories
+1,493 assertion items and 5,078 nonassertion items; binds 353 symbolic and 353
+numeric page character-token sections; parses 346 `chars.csv` tables while
+retaining seven parse-reconstruction residuals; and preserves 307 source-declared SL2-
+unavailable states while leaving 46 displayed SL2 values unresolved.
+Categorification content is partitioned as 214 absent fields, 134 source
+criterion-negative assertions, and five manual/positive prose residuals.
+Every record occurrence is exact-once accounted (351 records with five raw
+attachments and two with six). This is only source-local token/availability/
+polarity inventory: character and SL2 truth, the five manual claims, the seven
+parse reconstructions, source correctness, native-profile reproduction, and
+record disposition remain open. Therefore the predecessor 2,745/3,848
+executions are not complete external scientific validation.
+
+ADR 0045's v2 candidate exact-negative route now also passes focused and real-
+source replay: a complete exact noncommutative fusion tensor cannot be the
+Grothendieck multiplication of a complex braided fusion category. The real
+AnyonWiki `FR_6_1_2_1` item result is `OPEN`, carries no record disposition,
+and uses the source token only to select the proposition, never as proof. A
+separate typed external-error admission candidate passes its synthetic route,
+but no real dossier is admitted: the grading and Frobenius--Perron dossiers
+remain `PENDING`, and released human identity, external-error admission,
+primary/independent execution, route/runtime closure, source inventory/profile,
+and five-disposition assembly are all still blockers. Candidate receipts
+cannot enter the assembler.
 No native-profile adapter result proves source correctness, product
 reproduction, exact category mapping, an external error, or union closure. The
 first exact external multiplicity preflight remains unresolved, so
 multiplicity-window closure and complete three-source validation remain open.
-Before the released external-record assembler, two semantics defects must be
-closed: assertion-level evidence must not own a record disposition, and an
-external-error dossier must reach the assembler only through an independently
-replayed content-bound admission receipt. The boundary phase gate must also be
-made exact-claim scoped so every selected obligation blocks while unrelated
-future capabilities do not become global prerequisites.
-See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+The legacy all-entry theory-boundary v1 validator is restored. A separate
+claim-scope candidate checks a caller-declared transitive dependency graph,
+but does not yet replay typed clean-product/external-validation subjects or
+compile their dependencies. Its `scope_policy` is unresolved and it is never
+launch-ready. Human freeze of typed subject schemas and deterministic
+compilers is an explicit pending decision, not a closed production gate.
+
+The scientific order remains: finish the external benchmark's scientific
+profiles and comparison routes; release assertion-level evidence, the five-
+disposition assembler, and the exact product scopes; generate and freeze a
+source-blind product; validate the complete three-source union with zero
+unresolved records; independently repeat clean genesis and post-freeze
+validation; only then make unknown-category search the primary target.
+See the [full point-in-time audit and its current-byte successor banner](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md);
+[ROADMAP section 5](docs/ROADMAP.md) owns the current order.
 
 ## Start here
 

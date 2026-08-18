@@ -8,8 +8,9 @@
 source snapshot is moved or versioned without rebasing its identity
 
 Current scientific coverage, defects, and the ordered path from these pins to
-complete external validation are in the
-[2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+complete external validation are owned by [ROADMAP section 5](../docs/ROADMAP.md).
+The [2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+is point-in-time evidence with a current-byte successor banner.
 
 ## Tracked and external layers
 
@@ -238,26 +239,35 @@ writer, or product authority follows. Two source-bound candidate certificates
 retain the complete 353-record projections, and fresh replay composes the ten
 conflicts into strictly `PENDING` dossiers while preserving all passing
 symbolic and decimal controls. Joint human review and released record-level
-assembly remain open. Characters, modular data, categorification
-assertions, successor-profile assembly, and the complete post-freeze
-comparison remain open.
+assembly remain open. A full 353-page science-inventory candidate now passes
+primary and independent replay. It accounts 1,493 assertion and 5,078
+nonassertion items; 353 symbolic and 353 numeric page character-token sections;
+346 parsed `chars.csv` tables and seven parse-reconstruction residuals; 307 source SL2-
+unavailable states and 46 unresolved displayed SL2 values; and 214 absent, 134
+source criterion-negative, and five manual/positive categorification states.
+The raw attachment partition is exact: 351 records have five occurrences and
+two have six. This is source-local token/availability/polarity inventory, not
+character or SL2 truth, source correctness, reproduction, or disposition. The
+46 SL2 values, five manual claims, seven reconstructions, remaining profile
+science, and complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not
 false. A terminal mathematical negative requires the separate exact-
 certificate path in [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
-A first candidate theorem-obstruction route now proves that one supplied
+A v2 candidate theorem-obstruction route now proves that one supplied
 complete exact noncommutative fusion tensor cannot be the Grothendieck
 multiplication of a complex braided fusion category. Its real AnyonWiki
-applicability independently binds the unique raw `F` token and the exact N
-tensor, but remains `unresolved`; it neither treats the source token as proof
-nor grants a record disposition, source correctness, external-error, blind-
-product reproduction, or union authority.
-The released successor must remove that candidate record-disposition field:
-assertion-level support is assembled only after the complete record inventory
-is known. A human-reviewed error dossier likewise requires a separately
-content-bound independent admission replay before the record assembler may use
-it.
+applicability independently binds the unique raw `F` token and exact N tensor.
+The item is `OPEN` and carries no record disposition; it neither treats the
+source token as proof nor grants source correctness, external-error, blind-
+product reproduction, or union authority. A separately typed, content-bound
+external-error admission candidate passes only a synthetic route. No real
+grading or Frobenius--Perron dossier is admitted: all remain `PENDING`, and
+released human identity, external-error admission, primary/independent
+execution, route/runtime closure, source inventory/profile, and five-
+disposition assembly are still blockers. Candidate receipts cannot be used by
+the assembler.
 
 The AnyonWiki pin also binds the recorded-time official-ref authentication;
 the GHY pin proves that the frozen listing query and all configured responses

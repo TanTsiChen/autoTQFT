@@ -33,9 +33,10 @@ closes all six unordered cross-member pairs by simple-object-rank cardinality
 obstruction, and recovers the unique level-1 full-category cross-path. This is
 not a family/category census. Released category identity/admission, transitive
 release qualification, and common-writer traversal remain open; matrix
-generality remains claim-triggered. The full
-status and known current88 reader defect are in the
-[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+generality remains claim-triggered. [ROADMAP section 5](../docs/ROADMAP.md)
+owns current status and the current88 reader's claim-scoped place; the
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+is point-in-time evidence with a successor banner.
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
@@ -210,14 +211,16 @@ profile predicates, the topological data and the record model — are what matte
   and consumer-bypass mutations pass. The governed CLIs reject every
   external-source variable and the prior-product `KB_DIR` before generation,
   replay, or promotion.
-- `theory_boundary_gate.py` + `production_specs.py` — exact pre-autonomous
-  launch gate and own-canon spec writer. The candidate manifest binds all
-  non-retired boundary dispositions, registry/ruleset bytes, scientific
-  windows, strict solver/thread environment, and every deterministic spec
-  byte. Current open gaps make autonomous authority fail closed; the
-  development-candidate mode is non-launchable. Production waves are
-  no-ingest and use an isolated staging KB; product minting remains behind a
-  future whole-set barrier and dedicated single writer.
+- `theory_boundary_gate.py` + `production_specs.py` — legacy v1 all-entry
+  boundary validation and own-canon spec writing. V1 is restored as the
+  historical launch surface and remains fail-closed on its proposition. The
+  separate `theory_boundary_claim_applicability_candidate.py` enforces an exact
+  selected graph relative to caller-declared roots/edges, but does not replay
+  typed clean-product/external-validation subjects or compile their
+  dependencies. Its `scope_policy` is unresolved and `ready` is always false
+  until humans freeze those subject schemas and deterministic compilers. It is
+  not a production launch gate. Production waves remain no-ingest and product
+  minting remains behind a whole-set barrier and dedicated single writer.
 - `ring_pipeline.py` — the one-command orchestrator (intake → solve → certify → classify → ingest), optional per-ring watchdog (`0` disables it), quarantine, idempotent resume, `--jobs`. New NOCAT attempts also compile the candidate ADR 0039 find-one and empty-domain requests into an append-only `solver_contract_attempts/attempt-NNNNNN/` archive. These sidecars carry no verdict, identity, admission, writer, or product authority.
 - `rank_one_braided_replay_test.py` — environment-dependent strict N-only
   producer-to-independent-replayer regression. It locks the certified
@@ -2009,6 +2012,19 @@ are separate propositions.
   No candidate becomes an external-error verdict without joint human review
   and released record-level assembly; every source-correctness, disposition,
   reproduction, release, writer, and product authority remains false.
+- `anyonwiki_based_ring_page_science_profile.py` and its separately implemented
+  replayer stream all 353 detail pages into a source-local science inventory.
+  The real full run passes with 1,493 assertion and 5,078 nonassertion items;
+  353 symbolic and 353 numeric page character-token sections; 346 parsed
+  `chars.csv` tables plus seven parse-reconstruction residuals; 307 source SL2-unavailable states
+  plus 46 unresolved displayed values; and categorification content split into
+  214 absent, 134 source criterion-negative, and five manual/positive
+  residuals. The exact raw partition is 351 records with five attachments and
+  two with six. This candidate records tokens, availability, and source
+  polarity only. It grants no character/SL2 truth, source correctness,
+  native-profile reproduction, record disposition, writer, product, or union
+  authority; the 46 values, five manual claims, and seven reconstructions stay
+  open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact
@@ -2071,7 +2087,7 @@ promoted to mathematical nonexistence or source correctness. Blank, absent,
 unavailable, timed-out, or bounded-miss states are never negative evidence.
 Only a validation-derived exact-negative certificate under
 [ADR 0045](../docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md)
-may carry a terminal mathematical negative. A first candidate theorem route
+may carry a terminal mathematical negative. A v2 candidate theorem route
 in `external_exact_negative.py` plus
 `external_exact_negative_independent.py` now checks every coefficient of a
 complete exact fusion tensor against the
@@ -2079,9 +2095,13 @@ braided-category Grothendieck-ring commutativity obstruction, binds the pinned
 EGNO Remark 4.14.9 reference, and uses a separate implementation to replay the
 whole proposition/certificate closure. Focused adversaries and the real
 AnyonWiki `FR_6_1_2_1` `BFC=F` item pass. The raw source token is used only to
-select applicability, never as the proof. The result remains `unresolved` and
-cannot yet disposition a record or grant released-certificate, source-
-correctness, external-error, admission, writer, product, or union authority.
+select applicability, never as proof. The v2 item is `OPEN` and carries no
+record disposition. `external_error_dossier_admission.py` separately validates
+a typed content-bound synthetic route, but no real dossier is admitted and its
+receipt cannot feed the assembler. Released human identity, external-error
+admission, primary/independent execution, route/runtime closure, source
+inventory/profile, and the five-disposition assembler remain blockers; every
+real grading and Frobenius--Perron dossier is still `PENDING`.
 
 The positive solver still consumes the complete solution lists returned by
 the current exact solver APIs before selecting the first verified witness;

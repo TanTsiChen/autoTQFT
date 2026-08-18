@@ -5,6 +5,16 @@
 immutable release, production activation, and any automated impact selector
 remain deferred
 
+**Current production-boundary checkpoint (2026-08-18):** this ADR's
+development-gate layering is unchanged. The separate theory-boundary legacy v1
+all-entry validator has been restored. A structural claim-scope candidate now
+validates caller-declared dependency graphs, but typed clean-product/external-
+validation subject schemas and deterministic scope compilers are not human-
+frozen. Its `scope_policy` remains unresolved, `ready` is always false, and it
+grants no launch authority. Freezing those schemas and compilers is an
+explicit pending human decision, not an implementation closure inferred from
+this ADR.
+
 **Decision handle:** `VALIDATION-LAYERS-V1`
 
 **Builds on:**

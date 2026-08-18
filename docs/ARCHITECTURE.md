@@ -11,9 +11,10 @@
 > are reviewed in
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
 > ADR 0039 now owns the solver/closed-object/set-equivalence/state/writer
-> process boundaries, and ROADMAP section 5 plus the
+> process boundaries, and [ROADMAP section 5](ROADMAP.md) owns current causal-
+> package/current-view/writer status. The
 > [2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> own the current causal-package/current-view/writer status. The exploratory
+> is point-in-time evidence with a current-byte successor banner. The exploratory
 > planes below must not be read as an implemented monolith.
 
 **Audience:** system implementers and architecture reviewers

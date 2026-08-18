@@ -96,6 +96,21 @@ error dossier is not sufficient by itself: its exact mathematical, source,
 component, runtime, and review closure must first receive an independently
 replayed content-bound admission receipt.
 
+At the current candidate boundary, the real `FR_6_1_2_1` exact-negative v2
+item is `OPEN` and owns no record disposition. The typed admission replayer
+passes only a synthetic fixture; no real `PENDING` dossier is admitted, its
+six release blockers remain, and no candidate receipt may feed the assembler.
+The 353-page AnyonWiki science profile likewise closes only source-local token,
+availability, and polarity inventory. Its 46 displayed SL2 values, five manual
+categorification claims, and seven character-table reconstructions remain
+open, with source truth, reproduction, and disposition authority false.
+
+The legacy all-entry theory-boundary v1 validator is restored. A separate
+claim-scope candidate validates caller-declared selected graphs, but has no
+human-frozen typed subject schemas or deterministic dependency compilers. It
+therefore remains `scope_policy` unresolved and never launch-ready; it is not a
+production authority path.
+
 ### Current-view and writer layer
 
 The authority-free candidate transaction consumes one freshly reloadable

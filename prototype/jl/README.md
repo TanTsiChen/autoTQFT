@@ -20,7 +20,9 @@ occurrences. Frozen Layer80 rejects the flat-current provenance profiles in a
 route source inventory. This is a current-reader integration defect, not a
 Julia category-algebra verdict; add a current-aware route validator without
 loosening exact profile checks or editing any frozen reader.
-See the [repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+See [ROADMAP section 5](../../docs/ROADMAP.md) for current status and the
+[point-in-time repository audit](../../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+for recorded evidence and its successor banner.
 
 ## Files
 - `src/Exact.jl` — algebraic-number core: new `spec@v3` values use a primitive

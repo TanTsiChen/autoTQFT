@@ -26,12 +26,17 @@
 > released category admission, transitive release, qualification, and common-
 > writer traversal remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
-> implemented Stage-I bridge; see the current
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> implemented Stage-I bridge; [ROADMAP section 5](ROADMAP.md) owns current
+> status, while the [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+> is point-in-time evidence with a successor banner.
 > The next external-record writer boundary is stricter: assertion artifacts
 > never own a record disposition, and the deterministic assembler consumes a
 > complete item inventory plus independently replayed admission receipts
 > before minting exactly one of the five dispositions.
+> Current candidates respect only the first interface boundary: exact-negative
+> v2 items are `OPEN` with no disposition. The typed admission route has passed
+> a synthetic fixture only; no real dossier is admitted, six release blockers
+> remain, and no candidate receipt is an assembler input.
 
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design

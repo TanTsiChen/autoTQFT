@@ -673,9 +673,14 @@ may be generated in an empty external work directory for contract inspection:
 ```
 
 It cannot be launched as an autonomous product campaign. The command records
-the current boundary blockers instead of hiding them. Once every
-blind-product blocker is actually closed and the resulting manifest is frozen
-as a committed repository artifact, the autonomous form uses
+the current legacy-v1 all-entry blockers instead of hiding them. A separate
+claim-scope candidate exists, but its selected roots/edges are caller-declared;
+typed clean-product/external-validation subject schemas and deterministic
+dependency compilers are not human-frozen. It therefore reports unresolved
+`scope_policy`, is never launch-ready, and must not be substituted for v1.
+Once the governing subject/compiler decision and every selected blind-product
+blocker are actually closed and the resulting manifest is frozen as a
+committed repository artifact, the autonomous form uses
 `--authority autonomous_blind_product`; `prototype/ops.py launch production`
 then requires exactly that committed manifest and the matching external spec
 directory. It refuses a dirty worktree, a stale registry or ruleset digest, a
@@ -684,12 +689,13 @@ development-only authority. The frozen launcher removes all external-source
 variables and every registered solver/thread override before installing the
 manifest profile. The current repository is expected to refuse autonomous
 emission. Some listed capabilities are genuine dependencies of the first
-product; others are repository-wide future gaps that the current phase gate
-does not yet distinguish from the selected manifest. Do not bypass or edit out
-those blockers manually. Before autonomous launch, implement and validate the
-exact manifest/claim applicability closure described in ROADMAP section 5 so
-every selected transitive obligation remains blocking and unrelated gaps gain
-no authority.
+product; others are repository-wide future gaps that legacy v1 does not
+distinguish from the selected manifest. Do not bypass or edit out those
+blockers manually, and do not hand-author a convenient claim graph. Before
+autonomous launch, humans must freeze the typed subjects and deterministic
+claim-scope compilers described in ROADMAP section 5; only their mechanically
+compiled transitive closure may make every selected obligation block while
+leaving unrelated gaps without authority.
 
 The production wave is deliberately `--no-ingest`. Its `KB_DIR` points to a
 fresh staging directory under the run, never the current debug KB. A green
@@ -935,8 +941,10 @@ Frobenius--Perron values from every exact N tensor and closes 3,061 symbolic
 equalities plus all 6,142 strict unique-nearest decimal comparisons. Their ten
 exact symbolic conflicts now have separate source-bound candidate certificates
 and ten strictly `PENDING` dossiers under complete-projection fresh replay.
-Joint human review and released record-level assembly remain open. Complete page science and the
-successor full replay remain open. The claim-scoped real-source checks are:
+Joint human review and released record-level assembly remain open. The full
+page-science inventory candidate passes, but its explicitly typed residuals
+and the successor full replay remain open. The claim-scoped real-source checks
+are:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \
@@ -958,7 +966,20 @@ PYTHONDONTWRITEBYTECODE=1 \
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
   prototype/anyonwiki_fp_dimension_conflict_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_based_ring_page_science_profile_integration_test.py
 ```
+
+The final command has passed all 353 pages: 1,493 assertion plus 5,078
+nonassertion items, 353 symbolic plus 353 numeric page character-token sections,
+346 parsed `chars.csv` tables with seven reconstruction residuals, 307 source SL2-
+unavailable states with 46 displayed values unresolved, and 214 absent, 134
+source criterion-negative, and five manual/positive categorification states.
+The exact raw partition is 351 records with five attachments and two with six.
+It is source-local token/availability/polarity inventory only; source truth,
+native-profile reproduction, dispositions, and those residuals remain open.
 
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned 353-record census is a snapshot regression fact, not a capability
@@ -995,15 +1016,15 @@ a mathematical nonexistence certificate. Only the exact-negative routes in
 ADR 0045 may establish such a terminal conclusion; blank, unavailable,
 timeout, and bounded-miss states remain nonterminal. The first implemented
 candidate route covers only the theorem obstruction from a complete exact
-noncommutative fusion tensor to braided categorification. Its real-source
-applicability still returns `unresolved` and has no released record or product
-authority.
-That candidate field is not an assembler input. The released successor must
-remove record-disposition ownership from assertion-level artifacts; exactly one
+noncommutative fusion tensor to braided categorification. Its real
+`FR_6_1_2_1` v2 item is `OPEN`, carries no record disposition, and has no
+released record or product authority. A typed, content-bound external-error
+admission candidate passes only a synthetic route. It admits no real dossier
+and is not an assembler input: released human identity, external-error
+admission, primary/independent execution, route/runtime closure, source
+inventory/profile, and five-disposition assembly remain blockers. Exactly one
 record disposition is minted only after the assembler consumes the complete
-record inventory. A reviewed mismatch likewise requires an independently
-replayed, content-bound admission receipt rather than the dossier helper's
-structural Boolean.
+record inventory.
 
 To return to production mode:
 

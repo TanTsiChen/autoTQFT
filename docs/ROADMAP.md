@@ -72,7 +72,8 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > category cross-path match. Admission, transitive release, and common-writer
 > traversal remain false. ADR 0045 also has a first candidate
 > complete-N noncommutativity theorem route with independent replay and real
-> AnyonWiki applicability; the application remains `unresolved` and grants no
+> AnyonWiki applicability; the v2 item result is `OPEN`, owns no record
+> disposition, and grants no
 > record or release authority. Section 5 owns the exact current state and
 > remaining order.
 
@@ -101,20 +102,24 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > Two source-bound candidate certificates retain the complete 353-record
 > projections; fresh replay generates ten strictly `PENDING` dossiers with all
 > passing controls retained. Joint human review and released record-level
-> assembly remain open. All other
-> remaining detail-page science and the successor
-> 2,745/3,848 full reruns remain open.
+> assembly remain open. A successor full page-science inventory candidate now
+> passes all 353 pages, but it is limited to source-local token/availability/
+> polarity accounting: 46 displayed SL2 values, five manual categorification
+> claims, and seven character-table reconstructions remain unresolved, and no
+> source truth, reproduction, or disposition authority follows. Remaining exact
+> detail-page comparisons and successor full-union validation remain open.
 
-> **Repository-wide science/code correction (2026-08-18):** the
-> [current full audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
-> supersedes all earlier defect lists and todo ordering. No P0 mathematical
-> defect is known in the focused finite candidate scopes. Before released
-> record assembly, assertion-level artifacts must lose record-disposition
-> ownership and reviewed error dossiers must receive content-bound independent
-> admission replay. Before blind genesis, the boundary registry must be
-> reconciled and phase applicability must be compiled from the exact product
-> manifest and validation claim rather than treating every unrelated future
-> `open_gap` as a global prerequisite. Section 5 gives the full current order.
+> **Repository-wide science/code correction (2026-08-18; current-byte
+> successor):** the
+> [point-in-time full audit and current-byte successor banner](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
+> supersedes all earlier defect lists and todo ordering, but its P1-A/P1-B
+> implementation findings are point-in-time. The current v2 exact-negative
+> item interface owns no record disposition, and a typed external-error
+> admission candidate closes only a synthetic fixture; no real dossier is
+> admitted. The legacy v1 boundary validator is restored, while the separate
+> claim-scope candidate remains non-launchable until humans freeze typed
+> subjects and deterministic dependency compilers. Section 5 gives the exact
+> current boundaries and remaining order.
 
 ## 1. Ultimate scope and the three axes
 
@@ -1129,9 +1134,18 @@ decimal comparisons, while retaining ten exact symbolic conflict candidates.
 Separate source-bound candidate certificates retain the complete 353-record
 projections and freshly replay into ten strictly `PENDING` dossiers, with all
 matching symbolic and decimal controls retained. Joint human review and
-released record-level assembly remain open. Characters, modular data or typed
-unavailability, categorification assertions, and the successor native/full-
-union replay remain open.
+released record-level assembly remain open. The first complete page-science
+candidate also passes primary and independent replay for all 353 pages. It
+contains 1,493 assertion items and 5,078 nonassertion items; 353 symbolic and
+353 numeric page character-token sections; 346 parsed `chars.csv` tables plus
+seven parse-reconstruction residuals; 307 source SL2-unavailable states plus 46 unresolved
+displayed SL2 values; and categorification content partitioned into 214 absent,
+134 source criterion-negative, and five manual/positive residuals. The exact
+raw partition is 351 records with five attachments and two with six. This is a
+source-local token/availability/polarity inventory, not character or SL2 truth,
+source correctness, native-profile reproduction, or record disposition. The
+46 SL2 values, five manual claims, seven parse reconstructions, remaining exact
+page comparisons, and successor full-union replay stay open.
 
 These algorithms isolate the structural/FP derivations from the remaining page
 answers after taking pinned external N as input. They do not establish that the
@@ -1156,33 +1170,36 @@ coefficients, binds EGNO Remark 4.14.9, and independently replays the complete
 proof and source-applicability byte closure. Real AnyonWiki record
 `FR_6_1_2_1` supplies the exact witness
 `N[2,3,5]=0 != N[3,2,5]=1`. Its raw `F` token only selects the source
-assertion; it is not proof. The application is forced to `unresolved`, with
-released source inventory, component/runtime closure, final applicability and
-five-disposition assembly, source-correctness, external-error, writer,
-product, and union authority all false.
+assertion; it is not proof. The v2 application item is `OPEN` and contains no
+record disposition. A typed external-error admission candidate separately
+passes one synthetic route, but all real grading and Frobenius--Perron dossiers
+remain `PENDING` and cannot feed the assembler. Its six explicit blockers are
+`AUTHENTICATED_HUMAN_REVIEW_IDENTITY`,
+`RELEASED_EXTERNAL_ERROR_ADMISSION`,
+`RELEASED_PRIMARY_AND_INDEPENDENT_PROOF_IMPLEMENTATION_EXECUTION`,
+`RELEASED_ROUTE_SPECIFIC_VALIDATOR_AND_TRANSITIVE_RUNTIME_CLOSURE`,
+`RELEASED_SOURCE_INVENTORY_AND_SEMANTIC_PROFILE`, and
+`RELEASED_FIVE_DISPOSITION_ASSEMBLER`. Source-
+correctness, external-error, writer, product, and union authority remain false.
 
-### 5.2 Active defects and claim-scoped blockers
+### 5.2 Active blockers, residuals, and decision points
 
-- **Record disposition is not an item-level property:** the current
-  exact-negative applicability candidate safely self-limits with an
-  `unresolved` record-disposition field, but a released assertion artifact
-  must not mint any record disposition. The deterministic assembler alone may
-  emit exactly one of the five ADR-0031 record dispositions after consuming
-  every scientific item and typed absence. Likewise,
-  `external_error_dossier.release_admissible()` validates dossier shape and a
-  human state but does not replay the mathematical/source/component/runtime
-  closure. The assembler must consume a separately content-bound,
-  independently replayed admission receipt, never that Boolean.
-- **Theory-boundary phase applicability is too broad:** the current phase gate
-  turns every repository-wide non-diagnostic `open_gap` into a blind-product
-  blocker, even when the exact product manifest and external-validation
-  proposition do not consume that capability. Repair it by binding a complete
-  transitive claim-specific applicability manifest: every in-scope gap remains
-  blocking, unknown/stale entries fail closed, and unrelated future
-  capabilities gain no authority. Reconcile stale registry prose at the same
-  checkpoint, including the already released ranks-1--7 L0 campaign and the
-  released finite A1 levels-1--4 evidence versus genuinely open broader
-  families.
+- **Record disposition remains assembler-owned:** v2 exact-negative
+  applicability now reports only item support (`OPEN`) and carries no record
+  disposition. A content-bound typed admission candidate also replaces the
+  dossier helper Boolean for its synthetic test route. This closes the two
+  candidate-interface defects, not release: its six blockers above remain,
+  every real dossier stays `PENDING`, and no admission receipt is currently an
+  assembler input. The deterministic assembler alone may emit exactly one of
+  the five ADR-0031 dispositions after consuming every item and typed absence.
+- **Claim-scope policy requires a human freeze:** the legacy v1 all-entry
+  theory-boundary validator is restored as the historical launch surface. A
+  separate candidate rejects missing, duplicate, stale, cyclic, or cross-
+  registry selected dependency closures and blocks every selected open gap,
+  but its roots and edges are still caller declarations. Until typed clean-
+  product and external-validation subject schemas plus deterministic scope
+  compilers are human-frozen, `scope_policy` remains unresolved and the
+  candidate is never ready. It grants no phase-launch authority.
 
 - **Current88 exact-reader defect is claim-scoped:** the 88-profile, 788-artifact, 4,251-
   occurrence current observation is captured, but independent replay fails
@@ -1226,10 +1243,10 @@ product, and union authority all false.
   657-profile GHY current-support annex mechanically excluded. This is not
   native-profile reproduction, a released component/runtime result, or the
   five-disposition assembler. Source-negative assertions retain source
-  polarity. ADR 0045 now has one independently
-  replayed candidate exact-negative route for complete-N noncommutativity, but
-  it remains `unresolved` until released source/certificate/applicability and
-  five-disposition assembly close. All other negative propositions still need
+  polarity. ADR 0045 now has one independently replayed v2 item candidate for
+  complete-N noncommutativity; its state is `OPEN`, not a record disposition,
+  until released source/certificate/applicability and five-disposition
+  assembly close. All other negative propositions still need
   their own sound exact route.
 - **Multiplicity scope open:** the exact-N subset contains 1,855 multiplicity-
   one records and one multiplicity-two record, but 116 compatible-N fibres and
@@ -1249,12 +1266,15 @@ product, and union authority all false.
 
 ### 5.3 Full remaining order
 
-1. Repair the record-assembler authority interfaces and the phase-applicability
-   gate described in section 5.2. These are scientific-semantics repairs, not
-   optional defensive infrastructure: one prevents an item from deciding a
-   record, and the other prevents unrelated capabilities from displacing the
-   exact benchmark dependencies.
-2. Complete the scientific-field inventory and native profile for every record
+The governing sequence is complete external-benchmark scientific profiles and
+comparison routes; released item evidence, five-disposition assembly, and
+exact product scopes; one source-blind genesis and product freeze; complete
+post-freeze three-source validation with zero unresolved obligations; an
+independent repeat of clean genesis plus validation; and only then unknown-
+category search as the primary target. The numbered engineering dependencies
+below refine that sequence without changing it.
+
+1. Complete the scientific-field inventory and native profile for every record
    in AnyonWiki, GHY, and Kac. Treat the existing 3,848-record stream as valid
    dispatch/source-local evidence only. AnyonWiki's 353 based-ring detail pages
    are the first active closure: their exact section inventory is finite, their
@@ -1271,24 +1291,30 @@ product, and union authority all false.
    3,061 exact symbolic matches, 6,142 strict unique-nearest decimal matches,
    and ten exact symbolic conflict candidates. Retain the passing source-bound
    primary and independent candidate certificates, their complete 353-record
-   projections, and ten strictly `PENDING` dossiers. Perform joint human review
-   and released record-level assembly before assigning any verdict. Characters, modular data,
-   categorification assertions, and all other remaining page science stay
-   explicitly pending.
-3. Implement and independently verify every exact derivation, precision model,
+   projections, and ten strictly `PENDING` dossiers. Complete the 46 displayed
+   SL2 values, five manual/positive categorification claims, seven character-
+   CSV parse reconstructions, and every remaining exact page comparison. The
+   passing 353-page candidate is an inventory boundary, not source truth.
+2. Implement and independently verify every exact derivation, precision model,
    identity/equivalence decision, compatible fibre, multiplicity/refinement
    route, and source-shaped comparison demanded by the complete profiles.
    Share exact derivations across repeated source presentations; never shrink
    the scientific denominator for runtime or memory.
-4. Retain the passing source-local replays, exact 3,848-record selector, and
+3. Retain the passing source-local replays, exact 3,848-record selector, and
    process-local selected-native composition without promoting them to native-
    profile reproduction. Complete ADR 0045's normalized negative
    proposition/certificate/applicability framework around the passing narrow
-   noncommutative-N candidate: release the required source inventory and
-   component/runtime closure, add further proof routes only when demanded, and
-   implement the five-disposition assembler. Every assembler input must retain
+   noncommutative-N v2 `OPEN` item: close all six admission blockers, release
+   the required source inventory and component/runtime closure, add further
+   proof routes only when demanded, and implement the five-disposition
+   assembler. Every assembler input must retain
    the exact selected occurrence, source-local replay, and authority ceilings;
    GHY's 657 current annex profiles never enter the union.
+4. Freeze the typed clean-product and external-validation subject schemas and
+   deterministic claim-scope compilers by explicit human decision. Until then,
+   retain legacy v1 for its historical all-entry proposition and keep the
+   claim-scope candidate non-launchable; never hand-author roots or edges to
+   obtain readiness.
 5. Preserve both passing common-writer controls: the single-package Vec(Z2)
    baseline and real rank-one two-package generation-two extension. Add
    release/bootstrap while retaining the passing package-bound category

@@ -269,7 +269,7 @@ def validate(document: Any) -> dict:
     return exact
 
 
-def build(
+def build_with_alias_values(
         *, ring: str, page_raw: bytes, multtab_raw: bytes,
         page_source_artifact: dict, multtab_source_artifact: dict,
         julia_bin: str | None = None, julia_project: str | None = None,
@@ -299,8 +299,24 @@ def build(
         request, julia_bin=julia_bin, julia_project=julia_project)
     if len(result["results"]) != 1:
         _reject("independent N/FP kernel changed task cardinality")
-    projection = result["results"][0]
+    kernel_result = result["results"][0]
+    if not isinstance(kernel_result, dict) or (
+            "alias_expression_exact_values" not in kernel_result):
+        _reject("independent N/FP kernel omitted alias root translation")
+    projection = dict(kernel_result)
+    alias_values = projection.pop("alias_expression_exact_values")
     _validate_projection(projection, ring, rank)
+    if (
+        not isinstance(alias_values, list) or
+        [row.get("object_ordinal") for row in alias_values] != list(
+            range(1, rank + 1)) or
+        [row.get("basis_label") for row in alias_values] !=
+            [str(index) for index in range(1, rank + 1)] or
+        any(not isinstance(row, dict) or set(row) != {
+            "object_ordinal", "basis_label", "exact_value"}
+            for row in alias_values)
+    ):
+        _reject("independent N/FP alias root translations are incomplete")
     body = {
         "authority": AUTHORITY,
         "source_id": "anyonwiki",
@@ -319,7 +335,20 @@ def build(
         "derivation_id": derivation_id(body),
         "body": body,
     }
-    return validate(document)
+    return validate(document), CI.loads_exact_json(CI.canonical_json(alias_values))
+
+
+def build(
+        *, ring: str, page_raw: bytes, multtab_raw: bytes,
+        page_source_artifact: dict, multtab_source_artifact: dict,
+        julia_bin: str | None = None, julia_project: str | None = None,
+) -> dict:
+    document, _alias_values = build_with_alias_values(
+        ring=ring, page_raw=page_raw, multtab_raw=multtab_raw,
+        page_source_artifact=page_source_artifact,
+        multtab_source_artifact=multtab_source_artifact,
+        julia_bin=julia_bin, julia_project=julia_project)
+    return document
 
 
 def artifact(document: dict) -> tuple[dict, bytes]:

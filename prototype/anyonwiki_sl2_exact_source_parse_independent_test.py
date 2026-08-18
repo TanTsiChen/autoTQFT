@@ -84,6 +84,8 @@ def main() -> None:
         r"\text{Root}\left[x^2-2,2\right]",
         r"\text{Root}\left[x^2+1,1\right]",
         r"e^{\frac{1}{3} (2 i \pi )} \phi",
+        (r"(\frac{1}{\sqrt{\frac{3 \sqrt{5}}{2}+\frac{15}{2}}})*"
+         r"(e^{-\frac{1}{3} (2 i \pi )})"),
         r"\text{Root}\left[x^4+1,1\right]",
         "-d2",
         r"4^{2/3}",
@@ -126,6 +128,14 @@ def main() -> None:
     assert expressions == primary_expressions
     assert h_coordinates == primary_h
     assert independent_artifacts == primary_artifacts
+    globally_ordered = expressions[tokens.index(
+        (r"(\frac{1}{\sqrt{\frac{3 \sqrt{5}}{2}+\frac{15}{2}}})*"
+         r"(e^{-\frac{1}{3} (2 i \pi )})"))]
+    assert globally_ordered["exact_value"] == {
+        "coeffs": [1, 0, 15, 0, 180, 0, 675, 0, 2025],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 3,
+    }
 
     bad_span = dict(expression_tasks[0]["source_span"])
     bad_span["sha256"] = "0" * 64

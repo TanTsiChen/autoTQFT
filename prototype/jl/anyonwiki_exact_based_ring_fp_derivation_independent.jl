@@ -3,6 +3,7 @@
 """Independent per-record exact N/FP derivation for the S+h replay lane."""
 
 include(joinpath(@__DIR__, "anyonwiki_fp_dimensions_independent.jl"))
+include(joinpath(@__DIR__, "anyonwiki_sl2_exact_source_parse_independent.jl"))
 
 const REQUEST_SCHEMA =
     "anyonwiki-exact-based-ring-fp-independent-request@v1-candidate"
@@ -42,6 +43,13 @@ function derive_task(task)
             "object_ordinal" => index,
             "basis_label" => label,
             "exact_value" => real_root_identity(dimensions[label]),
+        ) for (index, label) in enumerate(labels)],
+        "alias_expression_exact_values" => [Dict(
+            "object_ordinal" => index,
+            "basis_label" => label,
+            "exact_value" =>
+                AnyonWikiSL2ExactIndependent.serialize_exact(
+                    dimensions[label]),
         ) for (index, label) in enumerate(labels)],
         "total_fp_dimension_squared" => real_root_identity(total),
         "derivation_state" => "EXACT_FROM_COMPLETE_N",

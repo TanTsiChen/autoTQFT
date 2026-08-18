@@ -117,9 +117,11 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > binding pass focused and pinned-source checks. The separate exact-parser and
 > independent-replay design is now science-audited; three polynomial families
 > with multiple complex-conjugate pairs remain typed unresolved because the
-> source does not order those pairs. Exact parsing, both distinct
-> scientific replays, blind-product projection/comparison, and every result
-> authority remain open. Five manual
+> source does not order those pairs. Corrected Python/SymPy and separate
+> Julia/Nemo implementations now exact-join the complete current 46-record
+> source-value domain; the independent route exposed and repaired a primary
+> canonical-root-order defect. Both distinct scientific propositions, blind-
+> product projection/comparison, and every result authority remain open. Five manual
 > categorification claims and seven multiline character grids' numeric semantics remain unresolved, and no
 > source truth, reproduction, or disposition authority follows. Remaining exact
 > detail-page comparisons and successor full-union validation remain open.
@@ -1167,8 +1169,9 @@ dual-first-index category convention, complete comparison quantifier,
 authority ceiling, rejected shortcuts, and implementation order are isolated
 in the
 [accepted S/h semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
-Acceptance fixes the interpretation only: parser, validity/reproduction
-receipts, comparison results, and release authority remain open. The first
+Acceptance by itself fixed the interpretation only; the later candidate parser
+replay below does not close validity/reproduction receipts, comparison results,
+or release authority. The first
 machine profile now binds the complete equation list, two propositions,
 relabelling quantifier, six pinned evidence files, and all-false authority
 ceiling; it produces no scientific result. The
@@ -1176,9 +1179,12 @@ ceiling; it produces no scientific result. The
 fixes a closed expression language, source-root/branch/alias proof obligations,
 two genuinely separate implementations, disjoint unresolved/operational/
 rejected/disagreement states, and the required adversarial evidence. That
-design is not an implemented parser or value receipt, and it explicitly leaves
-the three underdetermined multi-complex-pair root families unresolved pending a
-separate accepted ordering rule.
+design is now implemented at candidate scope: corrected Python/SymPy and
+separate Julia/Nemo paths exact-join all 46 current source-value projections.
+The replay exposed and repaired a primary canonical-root-order defect. It
+persists no join artifact, grants no result authority, and explicitly leaves
+the three underdetermined multi-complex-pair source-root families unresolved
+pending a separate accepted ordering rule.
 Categorification content partitions into 214 absent,
 134 source criterion-negative, and five manual/positive residuals. The exact
 raw partition is 351 records with five attachments and two with six. This is a
@@ -1341,12 +1347,15 @@ below refine that sequence without changing it.
    Retain the passing 46-record lossless SL2 source-occurrence replay and the
    [accepted S/h source-semantics decision](reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
    Retain its passing versioned exact equation profile and source-evidence
-   binding. Implement two independent source parsers according to the
+   binding. Retain the corrected Python/SymPy and separate Julia/Nemo exact
+   source parsers and their complete current-domain process-local join under the
    [science-audited exact-parser design](design/anyonwiki-sl2-exact-source-parser-and-replay.md),
-   then exact standard-EGNO plus
-   dual-first-index product projection,
-   independent product replay, and complete relabelling-fibre comparator in
-   that order. Keep every mathematical-value item unresolved until the
+   including the independently exposed
+   [canonical-root correction](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
+   Next implement the primary and independent complete source-datum-validity
+   proposition, then exact standard-EGNO plus dual-first-index product
+   projection, independent product replay, and the complete relabelling-fibre
+   comparator in that order. Keep every downstream result unresolved until the
    applicable implementation and evidence gates pass; decision acceptance is
    not a comparison result.
    Complete five manual/positive categorification claims, seven multiline

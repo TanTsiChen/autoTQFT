@@ -173,12 +173,12 @@ def _compare_real_root_with_complex_root(
     """Compare one real root with one nonreal root in exact ``(Re, Im)`` order.
 
     SymPy 1.14 defines two exact ordered subsequences for ``ComplexRootOf``:
-    increasing real roots, followed by complex roots ordered by increasing
-    real part and then increasing imaginary part.  The repository contract is
-    instead one global ``(Re, Im)`` order.  Consequently only a real root and
-    the real part of a complex root ever need a new comparison here; comparing
-    two complex roots again would repeat expensive algebra that the exact
-    isolator has already performed.
+    increasing real roots, followed by conjugate-pair groups.  In particular,
+    the latter sequence is not in general globally ordered by increasing real
+    part.  The repository contract is instead one global ``(Re, Im)`` order,
+    so this helper performs the exact real-versus-complex part of that merge;
+    complex-versus-complex ordering is established separately from a
+    resultant projection of every nonreal root's real part.
     """
     if real_root.is_real is not True or complex_root.is_real is not False:
         _reject("exact root merge received roots of the wrong kind")
@@ -222,32 +222,126 @@ def _compare_real_root_with_complex_root(
         complex_interval = complex_interval.refine()
 
 
+@functools.lru_cache(maxsize=None)
+def _complex_realpart_polynomial(
+        coefficients: tuple[int, ...]) -> sympy.Poly:
+    """Return a square-free polynomial containing every complex-root real part."""
+    u = sympy.Symbol("_anyonwiki_complex_root_real_part", real=True)
+    v = sympy.Symbol("_anyonwiki_complex_root_imag_part", real=True)
+    expression = sum(
+        sympy.Integer(coefficient) * _MINPOLY_X ** exponent
+        for exponent, coefficient in enumerate(coefficients))
+    try:
+        substituted = sympy.expand_complex(
+            expression.subs(_MINPOLY_X, u + sympy.I * v))
+        real_part, imaginary_part = substituted.as_real_imag()
+        real_polynomial = sympy.Poly(
+            sympy.expand(real_part), u, v, domain=sympy.QQ)
+        imaginary_quotient = sympy.Poly(
+            sympy.cancel(sympy.expand(imaginary_part) / v),
+            u, v, domain=sympy.QQ)
+        resultant = sympy.Poly(sympy.resultant(
+            real_polynomial.as_expr(), imaginary_quotient.as_expr(), v),
+            u, domain=sympy.QQ).sqf_part()
+        if resultant.degree() < 1:
+            raise ValueError("complex-root real-part resultant is constant")
+        return resultant
+    except (NotImplementedError, sympy.PolynomialError, TypeError,
+            ValueError, ZeroDivisionError) as exc:
+        raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+            "exact complex-root real-part projection is unavailable") from exc
+
+
+def _complex_realpart_ordinal(
+        projection: sympy.Poly, root: Any) -> int:
+    """Locate one nonreal root's real part in an exact resultant-root census."""
+    interval = root._get_interval()
+    while True:
+        lower, upper = _interval_real_bounds(root, interval)
+        width = upper - lower
+        if width <= 0:
+            raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+                "complex-root real isolator has nonpositive width")
+        try:
+            projected = projection.intervals(eps=width / 4)
+        except (NotImplementedError, sympy.PolynomialError, TypeError,
+                ValueError) as exc:
+            raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+                "complex-root real-part isolation is unavailable") from exc
+        if any(multiplicity != 1 for _bounds, multiplicity in projected):
+            raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+                "complex-root real-part projection is not square-free")
+        candidates = [
+            index for index, ((left, right), _multiplicity) in
+            enumerate(projected, 1)
+            if not (upper < left or right < lower)]
+        if len(candidates) == 1:
+            return candidates[0]
+        if not candidates:
+            raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+                "complex-root real part escaped its exact projection")
+        interval = interval.refine()
+
+
+def _compare_complex_roots(
+        left: Any, right: Any, realpart_ordinals: dict[Any, int]) -> int:
+    """Compare two distinct nonreal roots in exact global ``(Re, Im)`` order."""
+    if left.is_real is not False or right.is_real is not False:
+        _reject("exact complex-root comparison received a real root")
+    if left == right:
+        return 0
+    left_ordinal = realpart_ordinals[left]
+    right_ordinal = realpart_ordinals[right]
+    if left_ordinal != right_ordinal:
+        return -1 if left_ordinal < right_ordinal else 1
+    left_interval = left._get_interval()
+    right_interval = right._get_interval()
+    while True:
+        left_lower, left_upper = _interval_imag_bounds(left, left_interval)
+        right_lower, right_upper = _interval_imag_bounds(
+            right, right_interval)
+        if left_upper < right_lower:
+            return -1
+        if right_upper < left_lower:
+            return 1
+        left_interval = left_interval.refine()
+        right_interval = right_interval.refine()
+
+
+def _compare_canonical_roots(
+        polynomial: sympy.Poly, left: Any, right: Any,
+        realpart_ordinals: dict[Any, int]) -> int:
+    if left == right:
+        return 0
+    if left.is_real is True and right.is_real is True:
+        return -1 if left < right else 1
+    if left.is_real is True and right.is_real is False:
+        return _compare_real_root_with_complex_root(polynomial, left, right)
+    if left.is_real is False and right.is_real is True:
+        return -_compare_real_root_with_complex_root(polynomial, right, left)
+    if left.is_real is False and right.is_real is False:
+        return _compare_complex_roots(left, right, realpart_ordinals)
+    raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
+        "exact root reality classification is incomplete")
+
+
 def _canonical_exact_roots(polynomial: sympy.Poly) -> list[Any]:
     """Return every root in the repository's exact global ``(Re, Im)`` order."""
     backend_roots = _exact_root_objects(polynomial)
-    real_roots = [root for root in backend_roots if root.is_real is True]
-    complex_roots = [root for root in backend_roots if root.is_real is False]
-    if len(real_roots) + len(complex_roots) != len(backend_roots):
-        raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
-            "exact root reality classification is incomplete")
-    if backend_roots != real_roots + complex_roots:
-        raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
-            "exact backend root-order contract changed")
-
-    ordered: list[Any] = []
-    real_index = 0
-    complex_index = 0
-    while real_index < len(real_roots) and complex_index < len(complex_roots):
-        comparison = _compare_real_root_with_complex_root(
-            polynomial, real_roots[real_index], complex_roots[complex_index])
-        if comparison < 0:
-            ordered.append(real_roots[real_index])
-            real_index += 1
-        else:
-            ordered.append(complex_roots[complex_index])
-            complex_index += 1
-    ordered.extend(real_roots[real_index:])
-    ordered.extend(complex_roots[complex_index:])
+    coefficients = tuple(
+        int(coefficient) for coefficient in reversed(
+            polynomial.all_coeffs()))
+    nonreal_roots = [root for root in backend_roots if root.is_real is False]
+    projection = (
+        _complex_realpart_polynomial(coefficients) if nonreal_roots else None)
+    realpart_ordinals = {
+        root: _complex_realpart_ordinal(projection, root)
+        for root in nonreal_roots}
+    ordered = sorted(
+        backend_roots,
+        key=functools.cmp_to_key(
+            lambda left, right: _compare_canonical_roots(
+                polynomial, left, right, realpart_ordinals)))
     if len(ordered) != polynomial.degree():
         raise AnyonWikiSL2PrimaryParseOperationalUnavailable(
             "exact canonical root merge is incomplete")

@@ -1247,6 +1247,30 @@ class AnyonWikiSL2InventoryReplaySession:
         self._records = records
         self._items = items
 
+    def supported_record_ids(self):
+        parents = {
+            record["parent_record_ids"][0]
+            for record in self._records.values()
+            if record["record_kind"] == "modular_data_record" and
+            len(record["parent_record_ids"]) == 1
+        }
+        return tuple(sorted(
+            record_id for record_id in parents
+            if _BASE_RECORD.fullmatch(record_id) is not None and
+            record_id in self._records and
+            self._records[record_id]["record_kind"] == "based_ring_record"))
+
+    def reconstruct(self, record_id):
+        """Independently rebuild one inventory without a primary candidate."""
+        try:
+            record = self._records[record_id]
+        except KeyError as exc:
+            raise AnyonWikiSL2InventoryIndependentRejected(
+                "requested independent based-ring record is absent") from exc
+        projected = _project(
+            record, self._records, self._items, self._root)
+        return _expected(projected, self._universe)
+
     def replay(self, profile_or_raw, artifacts):
         if isinstance(profile_or_raw, bytes):
             profile = NATIVE.loads_exact_profile(profile_or_raw)

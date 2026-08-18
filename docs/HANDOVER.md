@@ -96,8 +96,10 @@ only the narrative and the working-style distillation.
 > numeric/character semantics; and 307 source SL2-unavailable states. A
 > separate 46-record lossless source-occurrence replay passes for 97 physical S
 > blocks and 410 S+h ordinal pairings. The exact dual-first-index S/h convention
-> is accepted, but its parser, validity/reproduction propositions, comparison,
-> and mathematical-value results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
+> is accepted. Corrected Python/SymPy and separate Julia/Nemo implementations
+> now exact-join the complete 46-record source-value projection and have
+> repaired a primary canonical-root-order defect. Validity/reproduction
+> propositions, comparison, and stronger results remain open. The inventory also has 214 absent, 134 source criterion-negative, and five manual/positive
 > categorification states. Exact raw accounting is 351 records with five
 > attachments and two with six. This is source-local token/availability/
 > polarity inventory only, not source truth, reproduction, or disposition.

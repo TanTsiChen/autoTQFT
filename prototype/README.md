@@ -2046,15 +2046,18 @@ are separate propositions.
   [exact source-parser and independent-replay design](../docs/design/anyonwiki-sl2-exact-source-parser-and-replay.md)
   now fixes the closed expression grammar, exact root/branch/alias proof
   obligations, Python-versus-Julia/Nemo independence boundary, disjoint failure
-  states, streaming contract, and mandatory one-fault evidence. It is an
-  implementation specification, not a parser pass or mathematical-value result.
+  states, streaming contract, and mandatory one-fault evidence. The corrected
+  Python/SymPy primary and separate Julia/Nemo complete-record builder now
+  exact-join all 46 current source-value projections. That replay exposed and
+  repaired a primary canonical-root-order defect; it remains process-local
+  candidate parser evidence, not source-datum validity or product reproduction.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and
   two with six. This candidate records tokens, availability, and source
   polarity only. It grants no character/SL2 truth, source correctness,
   native-profile reproduction, record disposition, writer, product, or union
-  authority; S/h exact parser implementations, scientific replay/comparison/results, five manual claims, and the seven
+  authority; S/h scientific validity/reproduction/comparison results, five manual claims, and the seven
   multiline grids' numeric/character semantics stay open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and

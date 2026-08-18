@@ -1016,6 +1016,31 @@ PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_integration_test.py
 ```
 
+The exact source-value candidate has a corrected Python/SymPy primary path and
+a separately written Julia/Nemo whole-record replayer. Run the focused layers
+first, then the complete current supported-domain join when its scientific
+evidence is required:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_primary_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_profile_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_exact_source_parse_independent_profile_integration_test.py
+```
+
+The last command streams the domain derived from the authenticated inventory;
+its current 46-record, 97-block, and 410-pair counts are snapshot sentinels,
+not loop or capability limits. A PASS is process-local parser agreement. It is
+not source-datum validity, blind-product reproduction, mapping, external error,
+record disposition, release, writer, product, or union authority. The
+[separate correction report](reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
+records the canonical-root defect that the independent route exposed and the
+exact repair.
+
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability
 boundaries.

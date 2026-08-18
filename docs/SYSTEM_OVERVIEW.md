@@ -107,9 +107,11 @@ availability, and polarity inventory. Seven multiline character tables now
 have lossless token-grid reconstruction but unresolved numeric semantics. The
 46 data-present SL2 records separately pass lossless source-occurrence replay
 for 97 physical S blocks and 410 S+h ordinal pairings. Their dual-first-index
-source convention is accepted, while exact parsing, independently replayed
-validity/reproduction propositions, comparison, and mathematical-value results
-remain open. Five manual categorification claims stay open,
+source convention is accepted. Corrected Python/SymPy and separate Julia/Nemo
+paths now exact-join every current source-value projection; the replay found
+and repaired a primary canonical-root-order defect. Independently replayed
+validity/reproduction propositions, comparison, and stronger results remain
+open. Five manual categorification claims stay open,
 with source truth, reproduction, and disposition authority false.
 
 The legacy all-entry theory-boundary v1 validator is restored. A separate

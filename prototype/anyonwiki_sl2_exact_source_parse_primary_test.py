@@ -158,6 +158,15 @@ def main() -> None:
     assert positive_phase_golden["parse_state"] == "PARSED_EXACT"
     assert positive_phase_golden["exact_value"]["root_index"] == 2
 
+    globally_ordered_complex_product, _ = _parse(
+        r"(\frac{1}{\sqrt{\frac{3 \sqrt{5}}{2}+\frac{15}{2}}})*"
+        r"(e^{-\frac{1}{3} (2 i \pi )})")
+    assert globally_ordered_complex_product["exact_value"] == {
+        "coeffs": [1, 0, 15, 0, 180, 0, 675, 0, 2025],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 3,
+    }
+
     unordered_pairs, unordered_artifacts = _parse(
         r"\text{Root}\left[x^4+1,1\right]")
     assert unordered_pairs["parse_state"] == "TYPED_UNRESOLVED"

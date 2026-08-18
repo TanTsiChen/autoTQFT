@@ -111,6 +111,23 @@ def main() -> None:
             "root_index": 2,
             "root_order": "ascending_real_roots_exact@v1",
         }
+    page_reference = _ref(
+        "anyonwiki-based-ring-page-occurrence@v1-candidate",
+        PAGE_TWO, "text/plain")
+    multtab_reference = _ref(
+        "anyonwiki-multtab-source-occurrence@v1-candidate",
+        MULTTAB_TWO, "text/csv")
+    translated_document, translated_aliases = (
+        INDEPENDENT.build_with_alias_values(
+            ring=RING_TWO, page_raw=PAGE_TWO, multtab_raw=MULTTAB_TWO,
+            page_source_artifact=page_reference,
+            multtab_source_artifact=multtab_reference))
+    assert translated_document == rank_two_primary
+    assert translated_aliases[1]["exact_value"] == {
+        "coeffs": [-1, -1, 1],
+        "root_index": 2,
+        "root_order": "real_imag_lex_exact@v1",
+    }
 
     detached = _ref(
         "anyonwiki-based-ring-page-occurrence@v1-candidate",

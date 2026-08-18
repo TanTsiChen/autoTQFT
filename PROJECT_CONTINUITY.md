@@ -282,8 +282,11 @@ sections, 346 standard `chars.csv` tables plus seven unique lossless multiline
 token grids with zero lexical residual and unresolved numeric/character semantics, and 307 source SL2-
 unavailable states. A separate 46-record lossless source-occurrence replay
 passes for 97 physical S blocks and 410 S+h ordinal pairings. Its exact
-dual-first-index convention is accepted, but every parser, validity/
-reproduction result, and comparison remains open. Categorification
+dual-first-index convention is accepted. Corrected Python/SymPy and separate
+Julia/Nemo implementations now exact-join all 46 source-value projections;
+the independent route exposed and repaired a primary canonical-root-order
+defect. Source-datum validity, product reproduction/comparison, and every
+stronger result remain open. Categorification
 content split into 214 absent, 134 source criterion-negative, and five manual/
 positive residuals. Its raw partition is exactly 351 records with five
 attachments and two with six. These are source-local token/availability/

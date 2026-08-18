@@ -14,9 +14,11 @@
 > lossless token-grid reconstruction with zero lexical residual, while numeric/
 > character semantics remain unresolved. A separate 46-record SL2 source-
 > occurrence inventory now passes primary and independent replay. A successor
-> human decision accepts the exact dual-first-index source convention, while
-> its parser, two independently replayed propositions, comparison, and all
-> mathematical-value results remain open. The ten FP equality conflicts have
+> human decision accepts the exact dual-first-index source convention. Corrected
+> Python/SymPy and separate Julia/Nemo implementations now exact-join all 46
+> current source-value projections; that replay exposed and repaired a primary
+> canonical-root-order defect. Both independently replayed scientific
+> propositions, comparison, and every stronger result remain open. The ten FP equality conflicts have
 > also received a separate
 > [accepted assertion-scoped human scientific review](anyonwiki-fp-symbolic-assertion-human-review-2026-08-18.md);
 > the historical predecessor bytes remain immutable `PENDING` evidence, while

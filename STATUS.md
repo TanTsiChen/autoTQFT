@@ -121,9 +121,12 @@
 > S blocks and 410 S+h ordinal pairings. Human review has accepted the explicit
 > dual-first-index source convention. A versioned candidate contract now binds
 > its complete equation list, source and reference evidence, two separate
-> propositions, full relabelling quantifier, and all-false authority ceiling;
-> exact parsers, both independent replays, product comparison, and every
-> mathematical-value result remain open. Categorification states partition into 214 absent, 134 source
+> propositions, full relabelling quantifier, and all-false authority ceiling.
+> Corrected Python/SymPy and separate Julia/Nemo implementations now exact-
+> join all 46 source-value projections; the replay exposed and repaired a
+> primary canonical-root-order defect. This is candidate parser evidence, not
+> source-datum validity. Both independent scientific propositions, product
+> comparison, and every stronger result remain open. Categorification states partition into 214 absent, 134 source
 > criterion-negative, and five manual/positive residuals. Exact raw accounting
 > is 351 records with five attachments and two with six. This closes source-
 > local token/availability/polarity inventory only: character or SL2 truth,

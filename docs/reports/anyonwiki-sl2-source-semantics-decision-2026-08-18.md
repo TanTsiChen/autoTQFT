@@ -7,6 +7,15 @@ lead authorization on 2026-08-18; implementation is authorized, but no source-
 datum result, product-comparison result, release, or record authority exists
 until its separately named mechanical gates pass
 
+**Implementation successor (2026-08-18):** authorized step 2 and the streamed
+source-side part of step 6 now pass for the complete current 46-record domain
+through distinct Python/SymPy and Julia/Nemo implementations. The replay also
+found and corrected a primary canonical-root-order defect; see the
+[separate correction report](anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md).
+Steps 3--5, the product-side part of step 6, and step 7 remain open, so no
+source-datum-validity, reproduction, mapping, disposition, or release authority
+follows.
+
 **Purpose:** define the exact proposition exposed by the 46 AnyonWiki
 data-present `S`/twist occurrences, without treating source data as truth or
 modular data as category identity

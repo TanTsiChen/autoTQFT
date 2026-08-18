@@ -201,9 +201,12 @@ and 410 S+h ordinal pairings. The source convention is now accepted as
 `theta=exp(2*pi*i*h)` with `S_AW(a,b)=s_EGNO(dual(a),b)/D`. Its versioned
 machine profile now binds the accepted decision, complete equation list, six
 pinned source-evidence files, two distinct propositions, complete relabelling
-quantifier, and all-false authority ceiling. Exact parsing, both independent
-scientific replays, blind-product projection/comparison, and every
-mathematical-value result remain unimplemented or unresolved.
+quantifier, and all-false authority ceiling. The corrected Python/SymPy primary
+and separately written Julia/Nemo path now exact-join source-value projections
+for all 46 records; that replay found and repaired a primary canonical-root-
+ordering defect. This is a process-local parser candidate, not source-datum
+validity. Both independent scientific propositions, blind-product projection/
+comparison, and every stronger result remain open.
 Categorification content is partitioned as 214 absent fields, 134 source
 criterion-negative assertions, and five manual/positive prose residuals.
 Every record occurrence is exact-once accounted (351 records with five raw

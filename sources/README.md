@@ -251,8 +251,9 @@ nonassertion items; 353 symbolic and 353 numeric page character-token sections;
 346 standard `chars.csv` tables and seven unique lossless multiline token grids
 with zero lexical residual and unresolved numeric/character semantics; and 307 source SL2-
 unavailable states. A separate 46-record lossless source-occurrence replay
-passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
-mathematical values remain unresolved. The separate
+passes for 97 physical S blocks and 410 S+h ordinal pairings. Corrected Python/
+SymPy and separate Julia/Nemo implementations now exact-join every supported
+source-value projection, retaining 361 typed-unresolved S coordinates. The separate
 [accepted semantics decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md)
 freezes the dual-first-index convention and comparison proposition, but grants
 no source-value, comparison-result, or release authority. The versioned
@@ -265,12 +266,14 @@ The separate
 [exact source-parser and independent-replay design](../docs/design/anyonwiki-sl2-exact-source-parser-and-replay.md)
 defines the closed source language and two independent implementations without
 promoting CSV decimals, guessed aliases, ambiguous branches, or computer-
-algebra root ordering into source semantics. The design is complete; both
-parser implementations and all value/scientific receipts remain open.
+algebra root ordering into source semantics. Both parser implementations and
+the current process-local complete-domain join pass. Source-datum validity,
+product reproduction/comparison, and all released scientific receipts remain
+open.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The
-S/h parsing/replay/comparison/results, five manual claims, seven multiline grids' numeric semantics, remaining profile
+S/h validity/reproduction/comparison results, five manual claims, seven multiline grids' numeric semantics, remaining profile
 science, and complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with

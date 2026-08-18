@@ -3,15 +3,13 @@
 **Audience:** external-validation implementers and scientific reviewers
 
 **Status:** accepted implementation design after source-grammar and science-
-boundary audit on 2026-08-18; the closed Python exact-expression parser and
-authenticated primary candidate-receipt path are implemented and focused-
-tested, and the complete current-snapshot primary stream has passed; the
-separately written Julia/Nemo exact-expression kernel and its process-local
-transport adapter are focused-tested against representative exact and typed-
-unresolved cases; a separately invoked Julia/Nemo complete-`N`/FP derivation
-also remints the same primary artifact for nontrivial focused controls;
-independent physical-inventory reconstruction, the complete independent
-receipt, exact join, and both later scientific propositions remain open
+boundary audit on 2026-08-18; the closed Python primary and separately written
+Julia/Nemo independent paths now reconstruct complete candidate receipts and
+pass an exact streamed join over all 46 currently supported records. The
+[canonical-root correction report](../reports/anyonwiki-sl2-canonical-root-order-correction-and-independent-replay-2026-08-18.md)
+supersedes the earlier primary-only algebraic-value evidence. Source-datum
+validity, blind-product reproduction/comparison, released transitive closure,
+record disposition, and every product authority remain open
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -273,8 +271,9 @@ containing:
 - exact implementation, dependency, and runtime references with every
   scientific/release authority false.
 
-The current-snapshot primary integration streamed all 46 inventory-selected
-records and reconstructed 97 blocks, 5,298 physical `S` coordinates, 410
+The corrected current-snapshot primary/independent integration streamed all 46
+inventory-selected records and reconstructed 97 blocks, 5,298 physical `S`
+coordinates, 410
 `h` vectors, and 3,048 `h` coordinates. It produced 4,937 exact `S`
 coordinates, 360 typed-unresolved coordinates from the three underdetermined
 multi-conjugate-pair root families, and one typed-unresolved `d2` coordinate.
@@ -284,7 +283,11 @@ the coordinate residuals above, the six-versus-five column declaration, and
 the extra Markdown delimiter all remain visible rather than being repaired.
 These counts are current pinned-snapshot evidence only; they do not define the
 parser's domain or grant any source-datum, reproduction, or downstream
-authority.
+authority. The earlier primary-only run used an incorrect assumption about
+SymPy's nonreal-root iteration order for some canonical algebraic values. Its
+affected identities are superseded; the corrected primary uses exact
+resultant projection of complex-root real parts and agrees with the independent
+Julia/Nemo global `(Re, Im)` ordering.
 
 ### 4.2 Independent path
 
@@ -296,15 +299,15 @@ ordering procedure, and exact evaluator, then reconstructs the complete
 candidate receipt and compares canonical mathematical outputs and residual
 states.
 
-The implemented first slice is a closed Julia/Nemo expression kernel plus a
-Python transport adapter that does not import the primary parser. Focused
-evidence currently establishes exact byte-for-byte agreement with the primary
-projection for representative integer, rational, nested-radical,
-rational-angle trigonometric, exact phase, golden-ratio, page-bound FP-alias,
-source-`Root`, `2/3` branch, and rational-`h` cases, together with the known
-typed residual classes. Branch-proof artifacts are independently reminted and
-agree by content identity. Missing Julia/runtime inputs remain operational,
-not scientific rejections.
+The independent route is a closed Julia/Nemo expression kernel plus a Python
+transport and complete-receipt builder that does not import the primary parser
+or receipt builder. Focused evidence establishes exact byte-for-byte agreement
+with the primary projection for representative integer, rational, nested-
+radical, rational-angle trigonometric, exact phase, golden-ratio, page-bound
+FP-alias, source-`Root`, `2/3` branch, rational-`h`, and nontrivially reordered
+complex-root cases, together with the known typed residual classes. Branch-
+proof artifacts are independently reminted and agree by content identity.
+Missing Julia/runtime inputs remain operational, not scientific rejections.
 
 The independent alias predecessor is also implemented at focused scope. It
 reparses the page fusion table and `multtab.csv`, requires their complete exact
@@ -315,12 +318,13 @@ adapter does not import the Python derivation implementation. This proves an
 independent candidate derivation route, not source truth or category
 existence.
 
-That slice is not yet an independent record replay. It has not independently
-reconstructed the physical block/span inventory, the page-bound alias
-definition spans, the whole candidate receipt, or its recursive runtime
-closure. Consequently it cannot yet satisfy the primary/independent join or
-upgrade any 46-record result. Calling these focused kernel results a complete
-independent replay would be a scientific overclaim.
+The complete route now independently reconstructs the physical block/span
+inventory, page-bound alias-definition spans, complete `N`/FP predecessor,
+whole candidate receipt, selected direct component/runtime closure, and exact
+mathematical projection. Six-record focused evidence and the complete
+46-record streamed current-snapshot integration pass the primary/independent
+join. This is still a process-local candidate replay: it persists no join
+artifact and explicitly does not claim a complete transitive release closure.
 
 A single long-lived Julia process may serve a streamed source lane so that
 startup is amortized. This changes no proof obligation. A process cache is
@@ -409,9 +413,11 @@ weaken or replace the page-exact route.
 
 The implementation streams records and keeps one primary and one independent
 source session per lane. Page definitions and exact FP aliases are parsed once
-per record; exact polynomial/root enumeration is cached by complete polynomial
-identity; Julia startup is amortized across records. Full profile/closure
-objects are released after their exact join and downstream handoff.
+per record; primary source-expression results are reused only under complete
+token-plus-alias identity. Full profile/closure objects are released after
+their exact join. The present independent candidate starts Julia/Nemo kernels
+per record, so cross-record Julia startup amortization remains a legitimate
+performance improvement rather than a completed property.
 
 These choices avoid redundant algebra without trading time for lossy state.
 The implementation must not introduce a record-count, rank, token-count,
@@ -470,12 +476,13 @@ Implement in this order:
    current-snapshot primary integration passed at the stated candidate-only
    boundary**);
 3. implement the Julia/Nemo parser/evaluator without importing the primary
-   grammar or AST (**exact-expression kernel and process-local adapter
-   implemented and focused-tested; independent exact `N`/FP remint is also
-   focused-tested; physical source-span/alias reconstruction and whole-receipt
-   reconstruction remain open**);
+   grammar or AST (**implemented, including independent exact `N`/FP remint,
+   physical source-span and alias reconstruction, and whole-receipt
+   reconstruction**);
 4. reconstruct the complete independent receipt, close exact primary/
-   independent joins, and run the real complete-source streamed integration;
+   independent joins, and run the real complete-source streamed integration
+   (**implemented and passed for the current 46-record pinned domain; candidate
+   and process-local only**);
 5. implement the two separate source-datum-validity checkers;
 6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
    replay;

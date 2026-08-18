@@ -155,7 +155,7 @@
             "UNSUPPORTED_SOURCE_TOKEN", "UNDEFINED_FP_ALIAS",
             "AMBIGUOUS_EXACT_BRANCH", "UNRESOLVED_SOURCE_ROOT_ORDER",
             "DECLARED_PHYSICAL_SHAPE_MISMATCH", "NONRATIONAL_H_TOKEN",
-            "NONZERO_UNIT_H", "PRIMARY_INDEPENDENT_DISAGREEMENT"
+            "UNSUPPORTED_GLOBAL_PREFACTOR"
           ]
         },
         "detail": {"$ref": "#/$defs/nonempty"},
@@ -164,19 +164,14 @@
         }
       }
     },
-    "exactSCoordinate": {
+    "exactSourceExpression": {
       "type": "object",
       "required": [
-        "coordinate_kind", "row_ordinal", "column_ordinal",
-        "predecessor_occurrence_key", "source_token", "source_span",
+        "source_token", "source_span",
         "parse_state", "postfix_instructions", "exact_value"
       ],
       "additionalProperties": false,
       "properties": {
-        "coordinate_kind": {"const": "S"},
-        "row_ordinal": {"type": "integer", "minimum": 1},
-        "column_ordinal": {"type": "integer", "minimum": 1},
-        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
         "source_token": {"$ref": "#/$defs/nonempty"},
         "source_span": {"$ref": "#/$defs/sourceSpanReference"},
         "parse_state": {"const": "PARSED_EXACT"},
@@ -188,12 +183,52 @@
         "exact_value": {"$ref": "#/$defs/exactValue"}
       }
     },
-    "unresolvedSCoordinate": {
+    "unresolvedSourceExpression": {
+      "type": "object",
+      "required": [
+        "source_token", "source_span", "parse_state", "residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_token": {"$ref": "#/$defs/nonempty"},
+        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
+        "parse_state": {"const": "TYPED_UNRESOLVED"},
+        "residuals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/residual"}
+        }
+      }
+    },
+    "sourceExpression": {
+      "oneOf": [
+        {"$ref": "#/$defs/exactSourceExpression"},
+        {"$ref": "#/$defs/unresolvedSourceExpression"}
+      ]
+    },
+    "globalPrefactor": {
+      "type": "object",
+      "required": [
+        "origin", "predecessor_occurrence_key", "expression"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "enum": [
+            "EXPLICIT_SOURCE_EXPRESSION",
+            "IMPLICIT_IDENTITY_ANCHORED_TO_OPENING_WRAPPER"
+          ]
+        },
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "expression": {"$ref": "#/$defs/sourceExpression"}
+      }
+    },
+    "exactSCoordinate": {
       "type": "object",
       "required": [
         "coordinate_kind", "row_ordinal", "column_ordinal",
-        "predecessor_occurrence_key", "source_token", "source_span",
-        "parse_state", "residuals"
+        "predecessor_occurrence_key", "cell_expression",
+        "s_parse_state", "s_postfix_instructions", "s_exact_value"
       ],
       "additionalProperties": false,
       "properties": {
@@ -201,10 +236,32 @@
         "row_ordinal": {"type": "integer", "minimum": 1},
         "column_ordinal": {"type": "integer", "minimum": 1},
         "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
-        "source_token": {"$ref": "#/$defs/nonempty"},
-        "source_span": {"$ref": "#/$defs/sourceSpanReference"},
-        "parse_state": {"const": "TYPED_UNRESOLVED"},
-        "residuals": {
+        "cell_expression": {"$ref": "#/$defs/sourceExpression"},
+        "s_parse_state": {"const": "PARSED_EXACT"},
+        "s_postfix_instructions": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"$ref": "#/$defs/instruction"}
+        },
+        "s_exact_value": {"$ref": "#/$defs/exactValue"}
+      }
+    },
+    "unresolvedSCoordinate": {
+      "type": "object",
+      "required": [
+        "coordinate_kind", "row_ordinal", "column_ordinal",
+        "predecessor_occurrence_key", "cell_expression",
+        "s_parse_state", "s_residuals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_kind": {"const": "S"},
+        "row_ordinal": {"type": "integer", "minimum": 1},
+        "column_ordinal": {"type": "integer", "minimum": 1},
+        "predecessor_occurrence_key": {"$ref": "#/$defs/nonempty"},
+        "cell_expression": {"$ref": "#/$defs/sourceExpression"},
+        "s_parse_state": {"const": "TYPED_UNRESOLVED"},
+        "s_residuals": {
           "type": "array",
           "minItems": 1,
           "items": {"$ref": "#/$defs/residual"}
@@ -282,8 +339,8 @@
       "type": "object",
       "required": [
         "block_ordinal", "source_block_id", "block_state",
-        "declared_shape_matches_physical_shape", "s_coordinates", "h_vectors",
-        "residuals"
+        "declared_shape_matches_physical_shape", "global_prefactor",
+        "s_coordinates", "h_vectors", "residuals"
       ],
       "additionalProperties": false,
       "properties": {
@@ -291,6 +348,7 @@
         "source_block_id": {"type": "integer", "minimum": 1},
         "block_state": {"enum": ["PARSED_EXACT", "TYPED_UNRESOLVED"]},
         "declared_shape_matches_physical_shape": {"type": "boolean"},
+        "global_prefactor": {"$ref": "#/$defs/globalPrefactor"},
         "s_coordinates": {
           "type": "array",
           "minItems": 1,
@@ -329,7 +387,9 @@
       "required": [
         "block_count", "s_coordinate_count", "h_vector_count",
         "h_coordinate_count", "parsed_exact_coordinate_count",
-        "typed_unresolved_coordinate_count"
+        "typed_unresolved_coordinate_count", "parsed_exact_s_cell_count",
+        "typed_unresolved_s_cell_count", "parsed_exact_global_prefactor_count",
+        "typed_unresolved_global_prefactor_count"
       ],
       "additionalProperties": false,
       "properties": {
@@ -338,7 +398,11 @@
         "h_vector_count": {"type": "integer", "minimum": 1},
         "h_coordinate_count": {"type": "integer", "minimum": 1},
         "parsed_exact_coordinate_count": {"type": "integer", "minimum": 0},
-        "typed_unresolved_coordinate_count": {"type": "integer", "minimum": 0}
+        "typed_unresolved_coordinate_count": {"type": "integer", "minimum": 0},
+        "parsed_exact_s_cell_count": {"type": "integer", "minimum": 0},
+        "typed_unresolved_s_cell_count": {"type": "integer", "minimum": 0},
+        "parsed_exact_global_prefactor_count": {"type": "integer", "minimum": 0},
+        "typed_unresolved_global_prefactor_count": {"type": "integer", "minimum": 0}
       }
     },
     "authorityBoundaries": {

@@ -363,24 +363,98 @@ def _validate_residuals(residuals: Any) -> None:
         _reject("parse residuals are repeated or not canonical-order unique")
 
 
-def _validate_coordinate(coordinate: dict[str, Any], kind: str) -> None:
-    if coordinate["coordinate_kind"] != kind:
-        _reject("coordinate kind differs from its containing field")
+def _validate_source_expression(expression: dict[str, Any]) -> str:
+    _validate_span(expression["source_span"])
+    token = expression["source_token"]
+    if not isinstance(token, str) or not token:
+        _reject("source expression token is empty")
+    if expression["source_span"]["sha256"] != hashlib.sha256(
+            token.encode("utf-8")).hexdigest():
+        _reject("source expression token differs from its exact span digest")
+    if expression["parse_state"] == "PARSED_EXACT":
+        _validate_postfix(expression["postfix_instructions"])
+        _validate_algnum(expression["exact_value"])
+    else:
+        _validate_residuals(expression["residuals"])
+    return expression["parse_state"]
+
+
+def _validate_global_prefactor(
+        prefactor: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    expression = prefactor["expression"]
+    state = _validate_source_expression(expression)
+    if prefactor["origin"] == (
+            "IMPLICIT_IDENTITY_ANCHORED_TO_OPENING_WRAPPER"):
+        if (
+                state != "PARSED_EXACT" or
+                expression["source_token"] != r"\left(" or
+                expression["postfix_instructions"] != [
+                    {"opcode": "INTEGER", "integer": 1}] or
+                expression["exact_value"] != {"rat": [1, 1]}
+        ):
+            _reject("implicit global prefactor is not the wrapper-anchored identity")
+    elif expression["source_token"] == r"\left(":
+        _reject("bare matrix wrapper was mislabeled as an explicit prefactor")
+    return expression, state
+
+
+def _validate_s_coordinate(
+        coordinate: dict[str, Any], prefactor_expression: dict[str, Any]) -> str:
+    if coordinate["coordinate_kind"] != "S":
+        _reject("S coordinate kind differs from its containing field")
+    cell = coordinate["cell_expression"]
+    cell_state = _validate_source_expression(cell)
+    s_state = coordinate["s_parse_state"]
+    inputs_exact = (
+        prefactor_expression["parse_state"] == "PARSED_EXACT" and
+        cell_state == "PARSED_EXACT")
+    if s_state == "PARSED_EXACT":
+        if not inputs_exact:
+            _reject("full S value is exact while prefactor or cell is unresolved")
+        _validate_postfix(coordinate["s_postfix_instructions"])
+        _validate_algnum(coordinate["s_exact_value"])
+        expected_postfix = (
+            prefactor_expression["postfix_instructions"] +
+            cell["postfix_instructions"] +
+            [{"opcode": "MULTIPLY", "arity": 2}])
+        if coordinate["s_postfix_instructions"] != expected_postfix:
+            _reject("full S postfix is not prefactor times the physical cell")
+    else:
+        _validate_residuals(coordinate["s_residuals"])
+        if inputs_exact:
+            _reject("full S value is unresolved despite two exact factors")
+    return cell_state
+
+
+def _validate_h_coordinate(coordinate: dict[str, Any]) -> None:
+    if coordinate["coordinate_kind"] != "H":
+        _reject("h coordinate kind differs from its containing field")
     _validate_span(coordinate["source_span"])
     token = coordinate["source_token"]
     if not isinstance(token, str) or not token:
-        _reject("source coordinate token is empty")
+        _reject("source h token is empty")
     if coordinate["source_span"]["sha256"] != hashlib.sha256(
             token.encode("utf-8")).hexdigest():
-        _reject("source coordinate token differs from its exact span digest")
+        _reject("source h token differs from its exact span digest")
     if coordinate["parse_state"] == "PARSED_EXACT":
-        if kind == "S":
-            _validate_postfix(coordinate["postfix_instructions"])
-            _validate_algnum(coordinate["exact_value"])
-        else:
-            _validate_h_value(coordinate["exact_value"])
+        _validate_h_value(coordinate["exact_value"])
     else:
         _validate_residuals(coordinate["residuals"])
+
+
+def _register_physical_occurrence(
+        key: str, span: dict[str, Any], occurrence_keys: set[str],
+        intervals: dict[str, list[tuple[int, int]]]) -> None:
+    if key in occurrence_keys:
+        _reject("source expression occurrence key is reused")
+    occurrence_keys.add(key)
+    artifact_id = span["source_artifact_id"]
+    start = span["byte_start"]
+    end = span["byte_end_exclusive"]
+    for other_start, other_end in intervals.setdefault(artifact_id, []):
+        if max(start, other_start) < min(end, other_end):
+            _reject("physical source-expression spans overlap")
+    intervals[artifact_id].append((start, end))
 
 
 def mathematical_projection(body: dict[str, Any]) -> dict[str, Any]:
@@ -441,8 +515,19 @@ def validate_receipt(document: dict[str, Any]) -> None:
         _reject("parse blocks repeat a source block identity")
 
     s_count = h_vector_count = h_count = exact_count = unresolved_count = 0
+    exact_cells = unresolved_cells = exact_prefactors = unresolved_prefactors = 0
     occurrence_keys = set()
+    physical_intervals: dict[str, list[tuple[int, int]]] = {}
     for block in blocks:
+        prefactor = block["global_prefactor"]
+        prefactor_expression, prefactor_state = _validate_global_prefactor(
+            prefactor)
+        exact_prefactors += prefactor_state == "PARSED_EXACT"
+        unresolved_prefactors += prefactor_state == "TYPED_UNRESOLVED"
+        _register_physical_occurrence(
+            prefactor["predecessor_occurrence_key"],
+            prefactor_expression["source_span"], occurrence_keys,
+            physical_intervals)
         s_coordinates = block["s_coordinates"]
         expected_s = [
             (row, column) for row in range(1, rank + 1)
@@ -454,13 +539,17 @@ def validate_receipt(document: dict[str, Any]) -> None:
             _reject("S coordinate projection is not complete row-major rank square")
         s_count += len(s_coordinates)
         for coordinate in s_coordinates:
-            _validate_coordinate(coordinate, "S")
-            key = coordinate["predecessor_occurrence_key"]
-            if key in occurrence_keys:
-                _reject("source coordinate occurrence key is reused")
-            occurrence_keys.add(key)
-            exact_count += coordinate["parse_state"] == "PARSED_EXACT"
-            unresolved_count += coordinate["parse_state"] == "TYPED_UNRESOLVED"
+            cell_state = _validate_s_coordinate(
+                coordinate, prefactor_expression)
+            exact_cells += cell_state == "PARSED_EXACT"
+            unresolved_cells += cell_state == "TYPED_UNRESOLVED"
+            exact_count += coordinate["s_parse_state"] == "PARSED_EXACT"
+            unresolved_count += coordinate[
+                "s_parse_state"] == "TYPED_UNRESOLVED"
+            _register_physical_occurrence(
+                coordinate["predecessor_occurrence_key"],
+                coordinate["cell_expression"]["source_span"], occurrence_keys,
+                physical_intervals)
 
         vectors = block["h_vectors"]
         if [row["pair_ordinal_within_block"] for row in vectors] != list(
@@ -479,18 +568,19 @@ def validate_receipt(document: dict[str, Any]) -> None:
                 _reject("h coordinate projection is not one complete rank vector")
             h_count += len(coordinates)
             for coordinate in coordinates:
-                _validate_coordinate(coordinate, "H")
-                key = coordinate["predecessor_occurrence_key"]
-                if key in occurrence_keys:
-                    _reject("source coordinate occurrence key is reused")
-                occurrence_keys.add(key)
+                _validate_h_coordinate(coordinate)
+                _register_physical_occurrence(
+                    coordinate["predecessor_occurrence_key"],
+                    coordinate["source_span"], occurrence_keys,
+                    physical_intervals)
                 exact_count += coordinate["parse_state"] == "PARSED_EXACT"
                 unresolved_count += coordinate[
                     "parse_state"] == "TYPED_UNRESOLVED"
 
         exact_block = (
             block["declared_shape_matches_physical_shape"] and
-            all(row["parse_state"] == "PARSED_EXACT"
+            prefactor_state == "PARSED_EXACT" and
+            all(row["s_parse_state"] == "PARSED_EXACT"
                 for row in s_coordinates) and
             all(row["parse_state"] == "PARSED_EXACT"
                 for vector in vectors for row in vector["coordinates"]) and
@@ -508,6 +598,10 @@ def validate_receipt(document: dict[str, Any]) -> None:
         "h_coordinate_count": h_count,
         "parsed_exact_coordinate_count": exact_count,
         "typed_unresolved_coordinate_count": unresolved_count,
+        "parsed_exact_s_cell_count": exact_cells,
+        "typed_unresolved_s_cell_count": unresolved_cells,
+        "parsed_exact_global_prefactor_count": exact_prefactors,
+        "typed_unresolved_global_prefactor_count": unresolved_prefactors,
     }
     if body["counts"] != expected_counts or any(
             not _is_int(value) for value in body["counts"].values()):

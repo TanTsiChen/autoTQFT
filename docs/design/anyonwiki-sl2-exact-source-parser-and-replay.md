@@ -72,6 +72,23 @@ The current `S` tokens use only the following audited semantic constructs:
 - 4,824 `Root[p,k]` occurrences drawn from 62 distinct primitive, irreducible,
   square-free integer polynomials.
 
+Every inventoried page `S` expression has two mathematical layers: a
+block-global prefactor and a displayed array of cells. Across the current 97
+blocks there are 38 distinct prefix spellings: 96 blocks contain an explicit
+prefactor and one begins directly with the matrix-opening `\left(` wrapper,
+which means the implicit multiplicative identity. The mathematical coordinate
+is therefore
+
+\[
+  S_{ab}=P_{\mathrm{block}}\,C_{ab},
+\]
+
+not the bare cell `C_ab`. A parser receipt that records only cell tokens, or
+silently distributes an explicit prefactor without preserving its own physical
+span, is incomplete even when all cell expressions are exact. Conversely, the
+bare-wrapper case must not invent a zero-length or synthetic source token for
+the number one.
+
 Fifty-nine of those polynomials have only real roots. Three have only complex
 roots and more than one conjugate pair; they occur in `FR_7_1_6_1`,
 `FR_9_1_6_10`, and `FR_9_1_8_1`. The pinned `RootObjects` page says that real
@@ -138,11 +155,50 @@ floating approximation, a principal-complex-power library default, or a match
 to the CSV decimal is not a proof of the branch.
 
 An FP-dimension alias is resolved only from the authenticated same-record page
-definition and exact label ordinal. The parser must distinguish the source's
-explicit lowercase aliases from uppercase indexed aliases. Similar spelling,
-nearby prose, and a numerically compatible value do not authorize a repair.
+definition, exact label ordinal, and the separately content-bound
+`anyonwiki-exact-based-ring-fp-derivation@v1-candidate` artifact. The page span
+binds the source spelling and object designation; the exact value is derived
+mechanically from the complete exact source `multtab` tensor and does not come
+from a validation-derived source-universe comparison mapping. The parser must
+distinguish the source's explicit lowercase aliases from uppercase indexed
+aliases. Similar spelling, nearby prose, and a numerically compatible value do
+not authorize a repair.
 
-### 3.3 Source `Root[p,k]` ordering
+### 3.3 Global-prefactor, cell, and complete-coordinate contract
+
+Each block records the global prefactor in one of two disjoint ways. An explicit
+factor has its own source-expression token and byte span. An implicit identity
+is fixed exactly to one and anchored to the physical matrix-opening `\left(`
+span; the wrapper is evidence that no explicit factor precedes the array, not
+a numeric source token. Each matrix coordinate separately records its physical
+cell expression. The complete `S_ab` value is a third, mathematical layer
+rather than a third physical occurrence.
+
+An exact complete coordinate must bind the canonical postfix composition
+
+```
+prefactor_instructions || cell_instructions || MULTIPLY(arity=2)
+```
+
+and its evaluated exact value. It is `PARSED_EXACT` if and only if both source
+factors are exact. If either factor is unresolved, the cell evidence remains
+available but the complete coordinate and whole block are typed unresolved.
+The contract separately counts prefactor states, cell-expression states, and
+complete-coordinate states so that a whole-block verdict cannot hide a
+partially parsed layer.
+
+Explicit-prefactor or implicit-wrapper evidence and cell spans must be disjoint
+physical occurrences. Repeating a prefactor in every cell would double-count
+source evidence; omitting an explicit factor would change the mathematical
+matrix; inventing an explicit `1` for the bare-wrapper case would fabricate
+source bytes. The current candidate contract mechanically checks the schema,
+exact postfix composition, disjoint source spans, count accounting, primary/
+independent projection equality, and authority ceiling.
+The parser implementations remain responsible for independently evaluating
+the postfix programs and proving that their serialized exact values are the
+values of those programs.
+
+### 3.4 Source `Root[p,k]` ordering
 
 The source root-order contract is part of the input semantics. Each
 implementation must independently:
@@ -194,6 +250,8 @@ containing:
 - the exact semantic/equation-profile reference;
 - every source token, byte span, physical row/column ordinal, and normalized
   AST node;
+- the separately parsed global prefactor, physical cell value, and composed
+  complete `S_ab=P_block C_ab` value without duplicating the prefactor span;
 - every alias definition and resolved object ordinal;
 - every root polynomial, source index, exact isolating evidence, and translated
   canonical algebraic value;
@@ -243,11 +301,13 @@ The source-value layer uses disjoint states:
 | `REJECTED` | the supplied envelope, snapshot binding, shape, or content-address contract is malformed | reject that artifact; do not judge the source proposition |
 | `PRIMARY_INDEPENDENT_DISAGREEMENT` | both paths ran but did not reconstruct the same exact result | preserve both diagnostics; no source/error/disposition verdict |
 
-An individual coordinate may be `PARSED_EXACT` and retained as assertion-level
-evidence while its whole row or block remains unresolved. A whole exact matrix
-receipt exists only when every coordinate, declared/physical shape, alias,
-and source-order obligation closes. Partial values must not be padded,
-autocorrected, or used as if they formed a complete source datum.
+An individual cell expression may be `PARSED_EXACT` and retained as
+assertion-level evidence while its complete `S` coordinate, row, or block
+remains unresolved because the block prefactor is unresolved. A whole exact
+matrix receipt exists only when every prefactor, cell, complete coordinate,
+declared/physical shape, alias, and source-order obligation closes. Partial
+values must not be padded, autocorrected, or used as if they formed a complete
+source datum.
 
 Every parser artifact keeps source-value truth, source correctness,
 source-datum validity result, blind-product reproduction, mapping, equivalence,
@@ -314,12 +374,18 @@ record remains owed.
 Focused one-fault tests must independently reject or classify at least:
 
 - token, delimiter, span, row/column ordinal, and declared-shape mutation;
+- explicit global-prefactor omission, span overlap, value mutation, a valid
+  cell paired with an unresolved prefactor, and an implicit identity that is
+  not exactly one or is not anchored to the bare opening wrapper;
 - unsupported command/identifier and the known `d2` alias residual;
 - alias definition, object ordinal, and uppercase/lowercase substitution;
 - root polynomial, coefficient, index, source ordering, conjugate-pair order,
   and canonical-translation mutation;
 - a rational-power input whose real/nonnegative branch is not exactly proved;
-- a nonrational `h`, a nonzero unit `h`, and an out-of-range source root index;
+- a nonrational `h` and an out-of-range source root index;
+- a nonzero unit `h` that is parsed exactly and passed to the later
+  source-datum validity proposition rather than misclassified as a parse
+  residual;
 - a missing source/runtime dependency as operational rather than rejected or
   false;
 - primary/independent parser disagreement without verdict collapse;

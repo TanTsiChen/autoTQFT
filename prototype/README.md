@@ -2036,14 +2036,19 @@ are separate propositions.
   authority ceiling are recorded in the
   [separate accepted decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md).
   That decision authorizes implementation but is not itself a parser,
-  comparison result, source-truth statement, or release artifact.
+  comparison result, source-truth statement, or release artifact. The
+  `anyonwiki_sl2_source_semantics.py` loader plus candidate schema now bind the
+  complete equation list, accepted dual-first-index translation, six pinned
+  source-evidence files, two distinct propositions, complete relabelling fibre,
+  and every false authority boundary. Focused mutations and the configured
+  pinned-source binding pass; neither test interprets a detail-page value.
   Categorification content splits into
   214 absent, 134 source criterion-negative, and five manual/positive
   residuals. The exact raw partition is 351 records with five attachments and
   two with six. This candidate records tokens, availability, and source
   polarity only. It grants no character/SL2 truth, source correctness,
   native-profile reproduction, record disposition, writer, product, or union
-  authority; S/h implementation/results, five manual claims, and the seven
+  authority; S/h exact parsing/replay/comparison/results, five manual claims, and the seven
   multiline grids' numeric/character semantics stay open.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and

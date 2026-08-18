@@ -255,12 +255,16 @@ passes for 97 physical S blocks and 410 S+h ordinal pairings, while S/h
 mathematical values remain unresolved. The separate
 [accepted semantics decision](../docs/reports/anyonwiki-sl2-source-semantics-decision-2026-08-18.md)
 freezes the dual-first-index convention and comparison proposition, but grants
-no source-value, comparison-result, or release authority. It also records 214 absent, 134
+no source-value, comparison-result, or release authority. The versioned
+`anyonwiki_sl2_source_semantics_v1_candidate.json` contract now binds that
+decision, the full equation and comparison policy, six exact source-evidence
+files, and the all-false authority boundary; its focused and configured pinned-
+source binding checks pass. It is not an exact parser or a value result. It also records 214 absent, 134
 source criterion-negative, and five manual/positive categorification states.
 The raw attachment partition is exact: 351 records have five occurrences and
 two have six. This is source-local token/availability/polarity inventory, not
 character or SL2 truth, source correctness, reproduction, or disposition. The
-S/h implementation/results, five manual claims, seven multiline grids' numeric semantics, remaining profile
+S/h parsing/replay/comparison/results, five manual claims, seven multiline grids' numeric semantics, remaining profile
 science, and complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with

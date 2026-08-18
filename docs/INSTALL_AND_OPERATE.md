@@ -1005,6 +1005,17 @@ PYTHONDONTWRITEBYTECODE=1 \
   prototype/anyonwiki_sl2_source_occurrence_inventory_integration_test.py
 ```
 
+The accepted convention contract has separate cheap focused and source-binding
+checks. They validate the fixed proposition and evidence only; they do not
+parse or compare the 410 mathematical-value rows:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_test.py
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" prototype/anyonwiki_sl2_source_semantics_integration_test.py
+```
+
 None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned record counts are snapshot regression facts, not capability
 boundaries.

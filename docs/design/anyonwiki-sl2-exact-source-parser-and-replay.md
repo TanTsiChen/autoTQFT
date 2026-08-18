@@ -6,8 +6,11 @@
 boundary audit on 2026-08-18; the closed Python exact-expression parser and
 authenticated primary candidate-receipt path are implemented and focused-
 tested, and the complete current-snapshot primary stream has passed; the
-independent Julia/Nemo replay, exact join, and both later scientific
-propositions remain open
+separately written Julia/Nemo exact-expression kernel and its process-local
+transport adapter are focused-tested against representative exact and typed-
+unresolved cases; independent physical-inventory reconstruction, the complete
+independent receipt, exact join, and both later scientific propositions remain
+open
 
 **Purpose:** specify how the 46 inventoried AnyonWiki `S+h` records may acquire
 exact mathematical source values without guessing syntax, using a numeric
@@ -292,6 +295,23 @@ ordering procedure, and exact evaluator, then reconstructs the complete
 candidate receipt and compares canonical mathematical outputs and residual
 states.
 
+The implemented first slice is a closed Julia/Nemo expression kernel plus a
+Python transport adapter that does not import the primary parser. Focused
+evidence currently establishes exact byte-for-byte agreement with the primary
+projection for representative integer, rational, nested-radical,
+rational-angle trigonometric, exact phase, golden-ratio, page-bound FP-alias,
+source-`Root`, `2/3` branch, and rational-`h` cases, together with the known
+typed residual classes. Branch-proof artifacts are independently reminted and
+agree by content identity. Missing Julia/runtime inputs remain operational,
+not scientific rejections.
+
+That slice is not yet an independent record replay. It has not independently
+reconstructed the physical block/span inventory, the complete source-derived
+`N`/FP-alias derivation, the whole candidate receipt, or its recursive runtime
+closure. Consequently it cannot yet satisfy the primary/independent join or
+upgrade any 46-record result. Calling this focused kernel evidence a complete
+independent replay would be a scientific overclaim.
+
 A single long-lived Julia process may serve a streamed source lane so that
 startup is amortized. This changes no proof obligation. A process cache is
 keyed by the complete exact polynomial or page-definition identity and may
@@ -440,9 +460,11 @@ Implement in this order:
    current-snapshot primary integration passed at the stated candidate-only
    boundary**);
 3. implement the Julia/Nemo parser/evaluator without importing the primary
-   grammar or AST;
-4. close exact primary/independent joins and the real complete-source streamed
-   integration;
+   grammar or AST (**exact-expression kernel and process-local adapter
+   implemented and focused-tested; independent source inventory, exact
+   `N`/FP-alias derivation, and whole-receipt reconstruction remain open**);
+4. reconstruct the complete independent receipt, close exact primary/
+   independent joins, and run the real complete-source streamed integration;
 5. implement the two separate source-datum-validity checkers;
 6. add the labelled exact product `s_EGNO`/`S_AW` projection and distinct
    replay;

@@ -914,20 +914,29 @@ detail pages and passes the source field inventory, page/CSV exact-N
 correlation, and two source-blind exact-N structural derivations. All 353
 upper-central rank sequences agree; later labels in 47 multi-transition chains
 remain exact inter-presentation-map obligations rather than mismatches. Three
-grading-table comparisons remain candidate residuals rather than external-
-error verdicts. Complete page science and the successor full replay remain
+grading-table comparisons now pass primary and separately implemented exact
+candidate replay, all 350 sibling controls, exhaustive group-relabeling
+exclusion, exact checks of every displayed group-name token against its named
+Cayley table, and strictly `PENDING` dossier generation. They remain candidate
+residuals rather than external-error verdicts until human review and record
+assembly close. Complete page science and the successor full replay remain
 open. The claim-scoped real-source checks are:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
   prototype/anyonwiki_based_ring_scientific_inventory_integration_test.py
+
+PYTHONDONTWRITEBYTECODE=1 \
+  "$AUTOTQFT_PYTHON" \
+  prototype/anyonwiki_grading_conflict_integration_test.py
+
 PYTHONDONTWRITEBYTECODE=1 \
   "$AUTOTQFT_PYTHON" \
   prototype/based_ring_exact_structure_anyonwiki_integration_test.py
 ```
 
-Neither command has an elapsed-time, memory, rank, or multiplicity cutoff.
+None of these commands has an elapsed-time, memory, rank, or multiplicity cutoff.
 Their pinned 353-record census is a snapshot regression fact, not a capability
 boundary.
 

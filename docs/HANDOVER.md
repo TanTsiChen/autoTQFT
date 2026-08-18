@@ -65,8 +65,11 @@ only the narrative and the working-style distillation.
 > The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
 > subsets, upper-central rank sequences, and grading partitions close. Later
 > labels in 47 multi-transition upper-central chains remain exact-map
-> obligations, not mismatches; 3 grading-table comparisons remain candidate
-> residuals with no external-error verdict.
+> obligations, not mismatches. The 3 grading-table comparisons now pass two
+> content-bound exact candidate replays, all 350 sibling controls, exhaustive
+> named-group/Cayley-table and relabeling checks, and `PENDING` dossier
+> generation; human review and record assembly remain open, with no
+> external-error verdict.
 > Complete page science, successor profiles, blind genesis, and zero-unresolved
 > three-source validation remain the active priority before improved unknown-
 > category search.

@@ -1973,9 +1973,15 @@ are separate propositions.
   proper subrings, 1,242 linked subring/adjoint claims, all adjoint subsets, and
   all upper-central rank sequences and grading partitions. Later labels in 47
   multi-transition upper-central chains remain exact inter-presentation-map
-  obligations, not mismatches. Three grading-table mismatches remain candidate
-  residuals under strict review; no external-error or reproduction authority
-  is granted.
+  obligations, not mismatches. `anyonwiki_grading_conflict.py` and its
+  separately implemented replayer retain all 353 source records, recheck the
+  page/CSV exact-N relation, replay the grading-homogeneity theorem, and
+  construct and compare exact Cayley tables for every displayed group-name
+  token before exhausting every group relabeling. The 350 sibling controls
+  pass; the three grading-table candidates generate strictly `PENDING` v2
+  dossier candidates.
+  Human review and record assembly remain open, and no external-error or
+  reproduction authority is granted.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact

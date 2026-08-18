@@ -81,9 +81,11 @@
 > adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
 > partitions. Later labels in 47 multi-transition upper-central chains are
 > local to successive presentations and remain exact-map obligations, not
-> mismatches. Three grading-table mismatches remain candidate residuals with
-> zero external-error verdicts; strict dossiers and human review are still
-> required. The
+> mismatches. The three grading-table candidates now have content-bound primary
+> and independent exact replay, 350 same-theorem sibling controls, exhaustive
+> named-group/Cayley-table and relabeling checks, and strictly `PENDING`
+> dossier candidates. Human review and record assembly remain open, with zero
+> external-error verdicts. The
 > remaining page science is pending. Therefore the predecessor 2,745/3,848
 > passes are not complete external scientific validation.
 > A first ADR-0045 candidate exact-negative theorem route now independently

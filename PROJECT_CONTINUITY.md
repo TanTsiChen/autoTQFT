@@ -238,8 +238,13 @@ Every displayed automorphism, proper subring, linked subring/adjoint claim,
 adjoint subset, upper-central rank sequence, and grading partition closes
 exactly. Later labels in 47 multi-transition upper-central chains remain exact
 inter-presentation-map obligations and are not mismatch candidates. Three
-grading-table comparisons remain candidate residuals with no external-error
-verdict. Frobenius--Perron dimensions, characters, modular data,
+grading-table comparisons now have two exact candidate certificates, all 350
+passing sibling controls, exhaustive group-relabeling exclusion, and three
+strictly `PENDING` dossiers; all 353 displayed group-name tokens also match
+exact named Cayley tables. They remain candidate residuals with no
+external-error verdict until human review and record assembly close.
+Frobenius--Perron
+dimensions, characters, modular data,
 categorification assertions, successor profiles, and the final zero-unresolved
 union validation remain ahead of renewed unknown-category search as the primary
 development objective.

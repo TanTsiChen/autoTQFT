@@ -86,8 +86,12 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > native reconstruction. Two source-blind implementations also agree on the
 > complete exact-N structural profile for all 353 rings. All 353 upper-central
 > rank sequences agree; later labels in 47 multi-transition chains remain
-> exact inter-presentation-map obligations, not mismatches. Three grading-table
-> comparisons remain candidate residuals, not external-error verdicts. All
+> exact inter-presentation-map obligations, not mismatches. The three
+> grading-table comparisons now pass two content-bound exact candidate replays, 350
+> sibling controls, exact named-group/Cayley-table checks, exhaustive
+> relabeling exclusion, and `PENDING` dossier
+> generation. Human review and record assembly remain open; they are not
+> external-error verdicts. All
 > remaining detail-page science and the successor
 > 2,745/3,848 full reruns remain open.
 
@@ -1079,11 +1083,14 @@ through explicit coefficient-wise isomorphisms, all 353 adjoint subsets, and
 all 353 upper-central rank sequences and grading partitions. Later labels in
 47 multi-transition upper-central chains remain exact inter-presentation-map
 obligations and are not mismatch candidates. It retains 3 grading-table
-candidate residuals. No external-error verdict follows: each residual still
-requires a content-bound certificate, independent dossier replay, the full
-audit sequence, and human review. Frobenius--Perron dimensions, characters,
-modular data or typed unavailability, categorification assertions, and the
-successor native/full-union replay remain open.
+candidate residuals. Two content-bound implementations now freshly parse page
+and CSV, rederive the exact grading theorem across all 353 rings, retain 350
+passing sibling controls, prove every displayed group-name token against an
+exact named Cayley table, and exhaust every abstract group isomorphism. They
+generate three strictly `PENDING` dossiers. No external-error verdict follows:
+human review and the record assembler remain open. Frobenius--Perron
+dimensions, characters, modular data or typed unavailability, categorification
+assertions, and the successor native/full-union replay remain open.
 
 Source correctness, released exact-negative certificate/record assembly, 22 GHY
 mapping/adjudication residuals, the external rank-at-most-6 multiplicity
@@ -1183,10 +1190,12 @@ product, and union authority all false.
    complete N-derived structural layer now passes under two implementations.
    Build exact inter-presentation maps for the later local labels in all 47
    multi-transition upper-central chains; do not classify those obligations as
-   mismatches. Retain only the 3 grading-table mismatches as candidate
-   residuals until strict external-error review closes them. Frobenius--Perron
-   dimensions, characters, modular data, categorification assertions, and all
-   other remaining page science stay explicitly pending.
+   mismatches. Retain the passing two-path certificates, 350 sibling controls,
+   exhaustive relabeling census, and `PENDING` dossiers for the 3 grading-table
+   candidates; perform human review together before any external-error verdict,
+   then pass any reviewed result through the still-open record assembler.
+   Frobenius--Perron dimensions, characters, modular data, categorification
+   assertions, and all other remaining page science stay explicitly pending.
 2. Implement and independently verify every exact derivation, precision model,
    identity/equivalence decision, compatible fibre, multiplicity/refinement
    route, and source-shaped comparison demanded by the complete profiles.

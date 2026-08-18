@@ -144,12 +144,26 @@ table. Each displayed table is abstractly isomorphic to the exact grading
 group, but no group isomorphism is compatible with the page's displayed degree
 map; this excludes a harmless simultaneous relabelling as the explanation.
 
+The strict candidate route now replays successfully. A primary implementation
+and a separately written page/CSV/parser/derivation implementation each retain
+all 353 records, prove all 353 page/CSV fusion-tensor correlations, check every
+displayed grading table is a group, construct the named group for every source
+token and prove the two Cayley tables isomorphic, and replay the exact
+homogeneity relation.
+The 350 nonconflicting records pass as same-theorem sibling controls. For each
+of the three candidates, exhaustive group-isomorphism enumeration finds the
+displayed and derived groups abstractly isomorphic but finds no isomorphism
+compatible with the displayed degree map. Three
+`external-error-dossier@v2` candidates are generated with review strictly
+`PENDING`.
+
 No external-error verdict has been issued. The generator implementation offers
 a plausible relabelling explanation, but a cause hypothesis is neither a proof
-nor a release condition. These three residuals require content-bound candidate
-certificates, fresh independent replay, the complete external-error dossier,
-the prescribed audit stations, and human review before any external record may
-be called wrong. Until then they remain unresolved benchmark obligations.
+nor a release condition. Human expert review and the later deterministic
+record assembler remain open before any external record may be called wrong or
+receive a terminal disposition. Until then the three rows remain unresolved
+benchmark obligations and every source-correctness, error, disposition,
+release, writer, and product authority remains false.
 
 This checkpoint does not complete the AnyonWiki pages. Exact and numerical
 Frobenius--Perron dimensions, complete character semantics, every displayed

@@ -42,7 +42,9 @@ without upgrading their authority:
    the complete exact-N based-ring structural profile for all 353 rings while
    closing all 353 upper-central rank sequences, retaining 47 exact
    inter-presentation-map obligations for later transition-local labels, and
-   retaining 3 grading-table candidate residuals for strict review.
+   retaining 3 grading-table candidate residuals whose two-path exact replay,
+   350 sibling controls, exhaustive relabeling exclusion, and `PENDING`
+   dossiers now pass while human review remains open.
 
 The governing order is unchanged:
 
@@ -158,9 +160,12 @@ presentation. All 353 rank sequences agree; 47 multi-transition records still
 need exact inter-presentation maps before their later labels can be compared.
 Those are mapping obligations, not error candidates. Three displayed grading-
 table mismatches remain exact candidate residuals. No external-error verdict
-was issued; those three candidates still need content-bound certificates,
-fresh independent dossier replay, the complete audit sequence, and human
-review.
+was issued. Two content-bound implementations now independently parse the page
+and CSV, replay exact grading homogeneity over all 353 records, retain all 350
+passing siblings, prove all 353 displayed group-name tokens against exact
+named Cayley tables, and exclude every compatible group relabelling. Three
+strictly `PENDING` v2 dossier candidates are generated; human review and the
+record assembler remain open.
 
 This is one benchmark-required scientific capability layer, not complete
 AnyonWiki reproduction. Exact/numerical Frobenius--Perron dimensions,
@@ -318,7 +323,8 @@ The current-byte evidence includes:
   comparison, focused exact-structure controls, and the real two-implementation
   353-ring structural run with all rank sequences closed, 47 transition-local
   inter-presentation-map obligations, 3 retained grading-table candidate
-  residuals, and zero external-error verdicts;
+  residuals with two-path replay plus `PENDING` dossiers, and zero
+  external-error verdicts;
 - AnyonWiki focused controls and the 2,745-record streamed full replay;
 - Kac focused adversaries and the 426-record streamed full replay;
 - the real 3,848-record selector replay and current-byte process-local

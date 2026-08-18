@@ -214,10 +214,13 @@ claims, every adjoint subset, and every grading partition. Eleven displayed
 upper-series steps were rejected as spurious global-label comparisons: all 353
 upper-central rank sequences agree, while later labels in 47 multi-transition
 chains require exact inter-presentation maps and are not mismatch candidates.
-Three displayed grading tables remain candidate residuals, not external-error
-verdicts. Frobenius--Perron dimensions,
-characters, modular data, categorification assertions, successor profile
-assembly, and the complete post-freeze comparison remain open.
+The three displayed grading-table candidates now have primary and separately
+implemented exact replay across all 353 rings, exhaustive relabeling exclusion,
+exact named-group/Cayley-table checks, and strictly `PENDING` dossier
+candidates. They are still not external-error
+verdicts; human review and record assembly remain open. Frobenius--Perron
+dimensions, characters, modular data, categorification assertions, successor
+profile assembly, and the complete post-freeze comparison remain open.
 
 An explicit source `false` remains a source-negative scientific assertion with
 no theorem or source-correctness authority. Blank or absent content is not

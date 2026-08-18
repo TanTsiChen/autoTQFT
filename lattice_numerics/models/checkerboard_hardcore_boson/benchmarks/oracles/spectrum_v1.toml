@@ -1,0 +1,35 @@
+schema_version = "benchmark-oracle-v1"
+oracle_id = "checkerboard_hardcore_boson_spectrum_v1"
+model_id = "checkerboard_hardcore_boson"
+profile_id = "checkerboard_4x5_nu_quarter_reference"
+observable = "low_energy_spectrum"
+load_policy = "post_seal_only"
+reference_kind = "published_finite_size_reference"
+reference_url = "https://arxiv.org/abs/1305.2255"
+source_locator = "Supplement text below Eq. (6)"
+
+[published_finite_size_reference]
+fixed_particle_dimension = 658008
+candidate_ground_group_dimension = 4
+reported_momentum_sectors = [[0, 0], [1, 0], [2, 0], [3, 0]]
+absolute_energies_reported = false
+next_state_energy_reported = false
+
+[comparison_requirements]
+global_sector_coverage_required = true
+sector_dimension_sum_must_match = true
+ground_group_must_be_selected_without_oracle = true
+compare_next_state_separation_only_if_covered = true
+
+[acceptance]
+maximum_reported_residual = 0.00000001
+momentum_sector_set_exact = true
+
+[equivalence]
+integer_momentum_origin_shift = false
+documented_sector_eigenvalue_to_physical_momentum_map = true
+
+[firewall]
+may_select_sector_search = false
+may_select_ground_group_dimension = false
+may_supply_missing_energies = false

@@ -14,10 +14,34 @@ entry_point = ""
 smoke_gate = "Basis dimension, charge, row maps, and operator action pass"
 
 [[implementations]]
+capability_id = "fixed_particle_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Statistics-specific fixed-particle basis dimension, charge, and mappings pass"
+
+[[implementations]]
+capability_id = "fixed_particle_spinless_fermion"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Fermionic hopping signs agree with an independent dense second-quantized reference"
+
+[[implementations]]
+capability_id = "runtime_translation_validation"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Resolved coefficient maps commute with every admitted translation action"
+
+[[implementations]]
 capability_id = "translation_sector_basis"
 status = "specification_only"
 entry_point = ""
 smoke_gate = "Sector orthonormality and dimension sum pass"
+
+[[implementations]]
+capability_id = "statistics_aware_translation_sector_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Bosonic and fermionic lifted translations pass group, covariance, and sector-sum controls"
 
 [[implementations]]
 capability_id = "sectorwise_lanczos"
@@ -26,7 +50,25 @@ entry_point = ""
 smoke_gate = "Residuals and complete small-system global ordering pass"
 
 [[implementations]]
+capability_id = "state_reconstruction"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Sector states reconstruct into one normalized common basis with exact mapping hashes"
+
+[[implementations]]
 capability_id = "fixed_particle_renyi2"
 status = "specification_only"
 entry_point = ""
 smoke_gate = "Block purity equals direct small-system purity"
+
+[[implementations]]
+capability_id = "statistics_aware_fixed_particle_renyi2"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Bosonic and fermionic block purities equal independent direct partial traces"
+
+[[implementations]]
+capability_id = "two_oriented_noncontractible_cuts"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Selected concrete cut adapter emits complete oriented site partitions"

@@ -1,0 +1,62 @@
+schema_version = "implementation-registry-v1"
+method = "common"
+
+[[implementations]]
+capability_id = "torus_ground_space_degeneracy"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Ground grouping agrees with independent covered-spectrum controls"
+
+[[implementations]]
+capability_id = "spatial_renyi2"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Purity and entropy agree with direct small-system contraction"
+
+[[implementations]]
+capability_id = "mes_search"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Complete stable minima are recovered from independent starts"
+
+[[implementations]]
+capability_id = "modular_s_two_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Raw overlap and reported gauge alignment replay"
+
+[[implementations]]
+capability_id = "modular_s_three_basis"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Three-basis consistency and orientation checks pass"
+
+[[implementations]]
+capability_id = "modular_quality"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Matrix and fusion diagnostics pass independent controls"
+
+[[implementations]]
+capability_id = "modular_t_mapping_class"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Mapping-class parent and ambiguity retention replay"
+
+[[implementations]]
+capability_id = "tee_from_scaling"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Scaling or region-combination estimator passes synthetic controls"
+
+[[implementations]]
+capability_id = "tee_from_modular_s"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Vacuum-dependent inference preserves label ambiguity"
+
+[[implementations]]
+capability_id = "single_particle_band_geometry"
+status = "specification_only"
+entry_point = ""
+smoke_gate = "Real-space/Bloch, Hermiticity, gap, and Chern controls pass"

@@ -29,6 +29,7 @@ contract is `lattice_numerics/models/MODEL_SPEC.md`.
 | --- | --- | --- |
 | `models/` | Canonical physics, geometry, conditional symmetries, optional candidate topology and benchmark entry points | Built-in knowledge |
 | `library/common/observables/` | Method-independent scientific workflows such as ground-space grouping, spatial Renyi-2, MES, modular data, and TEE | Contracts and manifests |
+| `library/common/implementations/` | Callable common post-processing capability registry | Truthful promotion status and smoke gates |
 | `library/ed/` and `library/dmrg/` | Method stages, representation adapters, composite workflows, schemas, and implementation registries | Contracts; status is explicit |
 | `library/common/geometries/` | Geometry-specific cuts, homology frames, and microscopic operators | Applicability-scoped adapters |
 | `environments/` | Portable dependency declarations and capability metadata | Project declarations only |
@@ -50,15 +51,27 @@ may run automatically.
   labels.
 - `honeycomb_hardcore_boson`: a two-sublattice hard-core-boson Haldane model
   on a triangular Bravais torus.
+- `honeycomb_spinless_fermion`: the full two-sublattice Haldane model for
+  spinless fermions at target filling `nu = 1/3`, with a published two-cut
+  Modular-S reference.
+- `checkerboard_hardcore_boson`: the two-band checkerboard model for
+  hard-core bosons at target filling `nu = 1/4`, with a published two-cut
+  Modular-S reference.
 
 Candidate topology files are interpretation context, not solver inputs.
 Benchmark profiles and sealed oracles are separate. Neither may choose states,
 sectors, optimizer seeds, vacuum labels, or chirality.
 
+The two added fractional-Chern-insulator models remain calculation
+specifications until compatible statistics-aware ED implementations are
+promoted. Their paper-scale benchmark profiles are not ordinary smoke jobs.
+
 ## Workflow taxonomy
 
 The common observable registry includes:
 
+- single-particle band identity and Chern-sign checks reconstructed from the
+  canonical real-space bond map;
 - torus ground-space degeneracy from a validated low-energy artifact;
 - spatial Renyi-2 entropy;
 - minimum-entangled-state search;
@@ -82,6 +95,9 @@ operators.
   capability remains `specification_only`. The environment does not promote an
   implementation, so production ED remains `UNRESOLVED` until a compatible
   implementation passes promotion and smoke review.
+- Common post-processing has its own implementation registry. Every current
+  common capability is also `specification_only`; a workflow document alone is
+  never a callable implementation.
 
 Always consult the implementation registry rather than inferring availability
 from a file, old run, environment, model, or branch.

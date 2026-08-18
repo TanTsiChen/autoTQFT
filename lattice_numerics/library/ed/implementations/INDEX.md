@@ -10,9 +10,16 @@ Status values are `production`, `experimental`, `specification_only`, and
 | --- | --- | --- | --- |
 | `finite_hilbert_matrix_free` | None | `specification_only` | Matrix-free action equals an independent small dense reference |
 | `fixed_particle_occupation` | None | `specification_only` | Basis dimension, charge, row maps, and operator action pass |
+| `fixed_particle_basis` | None | `specification_only` | Statistics-specific fixed-particle basis and mappings pass |
+| `fixed_particle_spinless_fermion` | None | `specification_only` | Fermionic signs match an independent dense reference |
+| `runtime_translation_validation` | None | `specification_only` | Resolved Hamiltonian commutes with admitted translations |
 | `translation_sector_basis` | None | `specification_only` | Sector orthonormality and dimension sum pass |
+| `statistics_aware_translation_sector_basis` | None | `specification_only` | Bosonic and fermionic lifted translations pass group and sector controls |
 | `sectorwise_lanczos` | None | `specification_only` | Residuals and complete small-system global ordering pass |
+| `state_reconstruction` | None | `specification_only` | Reconstructed common-basis states retain exact mapping hashes |
 | `fixed_particle_renyi2` | None | `specification_only` | Block purity equals direct small-system purity |
+| `statistics_aware_fixed_particle_renyi2` | None | `specification_only` | Statistics-aware blocks equal independent direct partial traces |
+| `two_oriented_noncontractible_cuts` | None | `specification_only` | Concrete cut routing emits complete oriented partitions |
 
 No compatible callable entry exists. A tracked ED environment does not change
 these statuses. Run-local generated code is unpromoted and cannot make the

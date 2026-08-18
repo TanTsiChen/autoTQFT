@@ -10,7 +10,7 @@ observables = ["ground_space_dimension", "spatial_renyi2", "minimum_entangled_st
 boundary_topologies = ["torus"]
 lattice_families = ["honeycomb"]
 local_dof = ["hardcore_boson_occupation"]
-required_capabilities = ["finite_hilbert_matrix_free", "fixed_particle_occupation", "translation_sector_basis", "sectorwise_lanczos", "fixed_particle_renyi2"]
+required_capabilities = ["finite_hilbert_matrix_free", "fixed_particle_basis", "runtime_translation_validation", "statistics_aware_translation_sector_basis", "sectorwise_lanczos", "state_reconstruction", "statistics_aware_fixed_particle_renyi2", "two_oriented_noncontractible_cuts"]
 
 [requires_artifacts]
 types = ["model-snapshot-v1"]
@@ -26,55 +26,20 @@ stage_id = "tee_direct_optional"
 types = ["entropy-scaling-series-v1"]
 
 [[stages]]
-stage_id = "ground_space"
-component = "ed_torus_ground_space_degeneracy"
+stage_id = "two_cut_topology"
+component = "two_cut_torus_fci_topology"
 depends_on = []
-
-[[stages]]
-stage_id = "reconstruct"
-component = "ed_state_reconstruction_v1"
-depends_on = ["ground_space"]
-
-[[stages]]
-stage_id = "cuts"
-component = "honeycomb_torus_two_half_cuts_v1"
-depends_on = ["reconstruct"]
-
-[[stages]]
-stage_id = "purity"
-component = "ed_fixed_particle_purity_v1"
-depends_on = ["reconstruct", "cuts"]
-
-[[stages]]
-stage_id = "renyi2"
-component = "spatial_renyi2"
-depends_on = ["purity"]
-
-[[stages]]
-stage_id = "mes"
-component = "mes_search"
-depends_on = ["purity"]
-
-[[stages]]
-stage_id = "modular_s"
-component = "modular_s_two_basis"
-depends_on = ["mes"]
-
-[[stages]]
-stage_id = "modular_quality"
-component = "modular_quality"
-depends_on = ["modular_s"]
 
 [[stages]]
 stage_id = "rotation_q_optional"
 component = "honeycomb_square_4x4_rotation_q_v1"
-depends_on = ["reconstruct", "cuts", "mes"]
+depends_on = ["two_cut_topology"]
 optional = true
 
 [[stages]]
 stage_id = "modular_t_optional"
 component = "modular_t_mapping_class"
-depends_on = ["ground_space", "rotation_q_optional"]
+depends_on = ["two_cut_topology", "rotation_q_optional"]
 optional = true
 
 [[stages]]
@@ -86,5 +51,5 @@ optional = true
 [[stages]]
 stage_id = "tee_inferred_optional"
 component = "tee_from_modular_s"
-depends_on = ["modular_s", "modular_quality"]
+depends_on = ["two_cut_topology"]
 optional = true

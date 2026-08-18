@@ -11,9 +11,11 @@ comparison policy.
 | Artifacts | `lattice_numerics/library/common/artifacts/INDEX.md` | Versioned artifact registry and schemas |
 | Observables | `lattice_numerics/library/common/observables/INDEX.md` | Method-independent scientific workflow registry |
 | Geometries | `lattice_numerics/library/common/geometries/INDEX.md` | Cut, homology, and microscopic-operator adapters |
+| Implementations | `lattice_numerics/library/common/implementations/INDEX.md` | Callable common post-processing status and promotion gates |
 | Benchmarks | `lattice_numerics/library/common/benchmarks/comparator.md` | Post-seal oracle comparison contract |
 | Workflow manifests | `lattice_numerics/library/common/workflow_manifest.md` | Machine-readable routing and DAG contract |
 
 Load only the common components referenced by the selected workflow manifests.
 The common layer does not choose a model, method implementation, environment,
-or resource.
+or resource. Automatic invocation resolves the common implementation registry;
+the existence of an observable contract does not imply executable code.

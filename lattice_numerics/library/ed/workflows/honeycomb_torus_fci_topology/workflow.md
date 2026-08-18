@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Compose fixed-particle, number-conserving ED with reusable two-cut topology
-workflows while preserving independent S, T, and TEE evidence boundaries.
+Bind the generic statistics-aware two-cut torus ED composite to canonical
+honeycomb cuts while preserving independent S, T, and TEE evidence boundaries.
 
 ## Applicability
 
@@ -29,12 +29,9 @@ passed.
 
 ## Algorithm stages
 
-Use the hard-core occupation and number-conserving action adapters, validate
-both translations from resolved terms, enumerate all compatible momentum
-sectors, solve and merge global low energy, apply the common ground grouping,
-reconstruct selected states into one fixed-particle basis, generate the two
-honeycomb cuts, evaluate fixed-particle purity and Renyi-2, find MES for each
-cut, derive two-basis Modular-S, and run common quality checks.
+Resolve the hard-core occupation, bosonic operator, and
+`honeycomb_torus_two_half_cuts_v1` adapters, then delegate the complete
+ground-space through Modular-S path to `two_cut_torus_fci_topology`.
 
 When explicitly requested and exactly applicable, validate `Q`, emit a
 mapping-class artifact, and run Modular-T candidate analysis. Direct TEE needs
@@ -83,4 +80,5 @@ TEE without requiring T.
 
 ## Implementation status
 
-The complete workflow remains `specification_only`.
+This compatibility wrapper and its generic parent remain
+`specification_only`.

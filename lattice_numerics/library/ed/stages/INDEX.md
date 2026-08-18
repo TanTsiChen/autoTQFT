@@ -9,7 +9,7 @@
 | `ed_eigensolve_v1` | `lattice_numerics/library/ed/stages/eigensolve.md` | Matrix-free sector actions | Sector eigenpairs |
 | `ed_global_low_energy_merge_v1` | `lattice_numerics/library/ed/stages/global_low_energy_merge.md` | All sector results | `low-energy-spectrum-v1` |
 | `ed_state_reconstruction_v1` | `lattice_numerics/library/ed/stages/state_reconstruction.md` | Selected sector states and basis maps | Common-basis state payload |
-| `ed_fixed_particle_purity_v1` | `lattice_numerics/library/ed/stages/fixed_particle_purity.md` | Common fixed-particle states and cut | `purity-evaluator-v1` |
+| `ed_fixed_particle_purity_v1` | `lattice_numerics/library/ed/stages/fixed_particle_purity.md` | Common fixed-particle states, particle statistics, canonical mode mapping, and cut | `purity-evaluator-v1` |
 | `ed_result_validation_v1` | `lattice_numerics/library/ed/stages/result_validation.md` | ED artifacts | `validation-report-v1` |
 
 Stages define transformations, not complete physical objectives.

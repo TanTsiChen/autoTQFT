@@ -903,7 +903,7 @@ end
 
 function validate_implementation_registries!(toml_documents, errors)
   capabilities_by_method = Dict{String, Set{String}}()
-  for method in ("ed", "dmrg")
+  for method in ("common", "ed", "dmrg")
     relative_path =
       "lattice_numerics/library/$(method)/implementations/registry.toml"
     haskey(toml_documents, relative_path) || begin
@@ -921,6 +921,12 @@ function validate_implementation_registries!(toml_documents, errors)
       push!(capabilities, capability_id)
       String(get(entry, "status", "")) in ALLOWED_WORKFLOW_STATUSES ||
         add_error!(errors, relative_path, "invalid implementation status for $(capability_id)")
+      status = String(get(entry, "status", ""))
+      entry_point = String(get(entry, "entry_point", ""))
+      status == "specification_only" && !isempty(entry_point) &&
+        add_error!(errors, relative_path, "specification-only capability $(capability_id) has an entry point")
+      status in ("production", "experimental") && isempty(entry_point) &&
+        add_error!(errors, relative_path, "callable capability $(capability_id) lacks an entry point")
       isempty(String(get(entry, "smoke_gate", ""))) &&
         add_error!(errors, relative_path, "missing smoke gate for $(capability_id)")
     end

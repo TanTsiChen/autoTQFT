@@ -2,6 +2,7 @@
 
 | Workflow ID | Observable | Methods | Applicability | Status | Manifest |
 | --- | --- | --- | --- | --- | --- |
+| `single_particle_band_geometry` | Canonical one-body band identity, flatness, and Chern sign | Common, ED, DMRG | Periodic model with an explicit canonical one-body bond map | `specification_only` | `lattice_numerics/library/common/observables/single_particle_band_geometry/manifest.toml` |
 | `torus_ground_space_degeneracy` | Numerical ground-group dimension, spread, and separation | ED, DMRG | Torus with covered low-energy states | `specification_only` | `lattice_numerics/library/common/observables/torus_ground_space_degeneracy/manifest.toml` |
 | `spatial_renyi2` | Spatial Renyi-2 entropy | ED, DMRG | Valid spatial bipartition and purity evaluator | `specification_only` | `lattice_numerics/library/common/observables/spatial_renyi2/manifest.toml` |
 | `mes_search` | Complete minimum-entangled-state basis | ED, DMRG | Orthonormal ground space, cut, and purity evaluator | `specification_only` | `lattice_numerics/library/common/observables/mes_search/manifest.toml` |

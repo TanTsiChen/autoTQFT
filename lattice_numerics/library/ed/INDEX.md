@@ -22,6 +22,10 @@ ED uses a backend-neutral, matrix-free operator interface over a deterministic
 finite basis. It may exploit only symmetries validated from the resolved
 Hamiltonian, enumerates every allowed sector, retains residual and coverage
 evidence, and reconstructs selected states into one recorded common basis.
+The reusable `two_cut_torus_fci_topology` composite binds these stages to
+statistics-aware occupation, translation, and purity adapters for hard-core
+bosons or spinless fermions; model-specific workflows remain thin geometry
+and species bindings.
 
 ## Implementation status
 

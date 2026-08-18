@@ -10,6 +10,7 @@ object without copying large state payloads into JSON.
 | `run-manifest-v1` | `lattice_numerics/library/common/artifacts/schemas/run-manifest-v1.schema.json` |
 | `model-snapshot-v1` | `lattice_numerics/library/common/artifacts/schemas/model-snapshot-v1.schema.json` |
 | `lattice-mapping-v1` | `lattice_numerics/library/common/artifacts/schemas/lattice-mapping-v1.schema.json` |
+| `single-particle-band-v1` | `lattice_numerics/library/common/artifacts/schemas/single-particle-band-v1.schema.json` |
 | `low-energy-spectrum-v1` | `lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json` |
 | `ground-space-v1` | `lattice_numerics/library/common/artifacts/schemas/ground-space-v1.schema.json` |
 | `cut-spec-v1` | `lattice_numerics/library/common/artifacts/schemas/cut-spec-v1.schema.json` |

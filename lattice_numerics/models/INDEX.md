@@ -10,6 +10,8 @@ need an entry here; they are resolved and snapshotted under
 | --- | --- | --- | --- | --- | --- |
 | `toric_code` | `lattice_numerics/models/toric_code/model.md` | Square torus; qubits on horizontal and vertical edges | Pauli operators, periodic translations, commuting star/plaquette integrals, noncontractible loop diagnostics | `lattice_numerics/models/toric_code/topology_candidates.md` | `lattice_numerics/models/toric_code/benchmarks/INDEX.md` |
 | `honeycomb_hardcore_boson` | `lattice_numerics/models/honeycomb_hardcore_boson/model.md` | Honeycomb torus; hard-core occupation on A/B sites | Fixed particle number, conditional primitive translations, geometry-dependent microscopic actions | `lattice_numerics/models/honeycomb_hardcore_boson/topology_candidates.md` | `lattice_numerics/models/honeycomb_hardcore_boson/benchmarks/INDEX.md` |
+| `honeycomb_spinless_fermion` | `lattice_numerics/models/honeycomb_spinless_fermion/model.md` | Honeycomb torus; spinless-fermion occupation on A/B sites | Fixed particle number, conditional primitive translations, fermionic Fock action | `lattice_numerics/models/honeycomb_spinless_fermion/topology_candidates.md` | `lattice_numerics/models/honeycomb_spinless_fermion/benchmarks/INDEX.md` |
+| `checkerboard_hardcore_boson` | `lattice_numerics/models/checkerboard_hardcore_boson/model.md` | Checkerboard torus; hard-core occupation on two offset sublattices | Fixed particle number, conditional primitive translations, explicit complex NN and staggered NNN channels | `lattice_numerics/models/checkerboard_hardcore_boson/topology_candidates.md` | `lattice_numerics/models/checkerboard_hardcore_boson/benchmarks/INDEX.md` |
 
 ## Registration requirements
 

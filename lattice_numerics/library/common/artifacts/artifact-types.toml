@@ -13,6 +13,10 @@ type = "lattice-mapping-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/lattice-mapping-v1.schema.json"
 
 [[artifacts]]
+type = "single-particle-band-v1"
+schema = "lattice_numerics/library/common/artifacts/schemas/single-particle-band-v1.schema.json"
+
+[[artifacts]]
 type = "low-energy-spectrum-v1"
 schema = "lattice_numerics/library/common/artifacts/schemas/low-energy-spectrum-v1.schema.json"
 

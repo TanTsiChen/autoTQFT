@@ -8,6 +8,10 @@ Base.find_package("JSON3") === nothing && error(
 )
 import JSON3
 
+if Base.find_package("HDF5") !== nothing
+  import HDF5
+end
+
 function file_sha256(path)
   return open(path, "r") do io
     bytes2hex(sha256(io))
@@ -434,7 +438,9 @@ function validate_artifact_semantics(artifact)
     length(data["state_mappings"]) == count ||
       error("Spectrum energies and state mappings must have equal length.")
     issorted(data["energies"]) || error("Spectrum energies must be sorted.")
-    sorted_indices = sort(Int(mapping["sorted_index"]) for mapping in data["state_mappings"])
+    sorted_indices = sort([
+      Int(mapping["sorted_index"]) for mapping in data["state_mappings"]
+    ])
     sorted_indices == collect(0:(count - 1)) ||
       error("Spectrum sorted_index values must be a complete zero-based permutation.")
     discovery_indices = [Int(mapping["discovery_index"]) for mapping in data["state_mappings"]]
@@ -460,6 +466,40 @@ function validate_artifact_semantics(artifact)
       error("Lattice mapping must bind exactly one mapping payload role.")
     String(only(payloads)["sha256"]) == String(data["mapping_sha256"]) ||
       error("Lattice mapping hash must match its declared payload hash.")
+  elseif artifact_type == "single-particle-band-v1"
+    band_count = Int(data["band_count"])
+    target_band_index = Int(data["target_band_index"])
+    0 <= target_band_index < band_count ||
+      error("Single-particle target band index is out of range.")
+    if haskey(data, "ordered_band_energies")
+      for energies in data["ordered_band_energies"]
+        length(energies) == band_count ||
+          error("Every single-particle energy row must contain every band.")
+        issorted(Float64.(energies)) ||
+          error("Single-particle energies must be ordered at each momentum.")
+      end
+    else
+      role = String(data["band_energy_payload_role"])
+      payloads = filter(payload -> String(payload["role"]) == role, artifact["payloads"])
+      length(payloads) == 1 ||
+        error("Single-particle band energies must bind exactly one declared payload role.")
+    end
+    bandwidth = Float64(data["target_band_bandwidth"])
+    direct_gap = Float64(data["minimum_direct_gap"])
+    flatness = Float64(data["flatness_ratio"])
+    energy_uncertainty = Float64(data["numerical_uncertainty"]["energy_absolute"])
+    if bandwidth > 0
+      expected_flatness = direct_gap / bandwidth
+      flatness_tolerance = max(1.0e-10, 4 * energy_uncertainty / bandwidth)
+      isapprox(flatness, expected_flatness; atol = flatness_tolerance, rtol = 1.0e-10) ||
+        error("Single-particle flatness must equal direct gap divided by bandwidth.")
+    elseif direct_gap > 0
+      error("A zero-bandwidth artifact cannot encode finite flatness as a JSON number.")
+    end
+    chern = Float64(data["chern_number"])
+    chern_uncertainty = Float64(data["numerical_uncertainty"]["chern_absolute"])
+    abs(chern - round(chern)) <= chern_uncertainty ||
+      error("Single-particle Chern number is not integer within declared uncertainty.")
   elseif artifact_type == "ground-space-v1"
     Int(data["dimension"]) == length(data["member_indices"]) ||
       error("Ground-space dimension must equal the number of member indices.")
@@ -636,10 +676,9 @@ function compare_hdf5_json_values(dataset_name, dataset_value, json_value)
 end
 
 function validate_hdf5_payload(payload_path, datasets, artifact)
-  Base.find_package("HDF5") === nothing && error(
+  isdefined(@__MODULE__, :HDF5) || error(
     "HDF5.jl is required to validate an HDF5 payload in the selected environment.",
   )
-  @eval import HDF5
   HDF5.h5open(payload_path, "r") do handle
     for declaration in datasets
       require_keys(

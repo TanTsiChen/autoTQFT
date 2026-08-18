@@ -82,9 +82,16 @@ It binds the exact ruleset registry, categorical-rank and fusion-multiplicity
 windows, every deterministic spec byte, a strict solver/thread environment,
 and a phase disposition derived from the complete
 `theory-boundary-registry@v1` bytes. Every non-retired boundary appears exactly
-once. An open diagnostic scope may be deferred to the post-product validation
-phase, but it has no product authority; every other open boundary blocks blind
-generation. At genesis, every open non-retired boundary blocks.
+once. The current `theory_boundary_gate.py` still treats every non-diagnostic
+repository-wide open gap as a blind-generation blocker. That behavior is
+fail-closed but scientifically over-broad: it can make an unrelated future
+capability a prerequisite for a product that does not consume it. Before
+autonomous launch, replace it with an exact manifest/claim applicability
+closure. Every transitive boundary actually consumed by the product or final
+external-validation proposition must appear and block while open; unknown or
+stale entries fail closed; unrelated gaps remain outside that exact claim and
+gain no authority. Reconcile stale registry status prose at the same
+checkpoint.
 
 `ops launch production` accepts no free-form item list. It requires a committed
 manifest and its exact generated spec directory, verifies both against a clean
@@ -182,8 +189,13 @@ declared exact equivalence.
   every hexagon stage, records `pipeline_status=COUNTEREXAMPLE`, and never offers the artifact to
   production ingest. Historical correction proceeds only through an exact-evidence-bound,
   append-only validity event.
-- **UNSUPPORTED** (multiplicity > 1, until that capability lands) and **UNRESOLVED**
-  (budget/frontier walls) are honest, resumable lanes — never silent drops.
+- **UNSUPPORTED** in the legacy scalar runner (including multiplicity greater
+  than one there) and **UNRESOLVED** (budget/frontier walls) are honest,
+  resumable lanes — never silent drops. This is not a repository-wide claim
+  that multiplicity is absent: exact matrix local verification, a genuine
+  multiplicity-two Rep(A4) control, and candidate-specific matrix equivalence
+  exist, while the general matrix solver, product-GL quotient, multiplicity
+  L0, child quotient, and released `equivalence@v2` remain open.
 
 Completions are a **set** with two separate proof obligations. R4 counts the solutions in one
 declared gauge chart; global F completeness proves that the chart cover reaches every

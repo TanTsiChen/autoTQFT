@@ -107,7 +107,7 @@ claim. They are not automatically a prerequisite for a new production path,
 and an unreleased Runtime identity must not be aliased merely to satisfy an old
 reader. Exact current bindings receive a current-aware validator; frozen
 readers continue to validate their frozen bytes. See the
-[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
+[repository-wide science/code audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md)
 and the
 [causal bridge audit](docs/reports/causal-full-atlas-to-database-bridge-audit-2026-08-15.md).
 
@@ -193,9 +193,21 @@ equivalence. External Kac records validate the frozen result and never seed the
 symmetry-coordinate producer. The full contract is
 [symmetry-native-proposal-lane.md](docs/design/symmetry-native-proposal-lane.md).
 
+## Validate the instrument before optimizing discovery
+
+The external databases are benchmark targets, not sources of proposals or
+solver answers. Current work first proves that the source-blind system can
+produce scientific data covering every assertion in all three external
+databases, or, in the rare contrary case, support a theorem-level refutation
+through independent replay and strict human review. Only after this benchmark
+closes should improved unknown-category proposal coverage and search
+efficiency become the primary development target. This order tests the
+instrument before optimizing its search policy; it does not waive the later
+unknown-category activation gate.
+
 ## Separate discovery closure from census and genesis closure
 
-The immediate theory discovery milestone is candidate-scoped: one complete
+The later unknown-category discovery milestone is candidate-scoped: one complete
 exact category at its declared profile, independently replayed, with exact
 equivalence against the versioned known-reference universe and a documented
 literature/novelty audit. A complete candidate is not a complete search window,
@@ -703,6 +715,14 @@ failure, and product absence are never substitutes. Exact-negative evidence
 is item support, not a sixth record disposition or an external-error verdict.
 See [ADR 0045](docs/decisions/0045-source-negative-assertions-and-exact-negative-certificates.md).
 
+An item-level support artifact must not mint a record disposition, even an
+`unresolved` one. The deterministic record assembler alone may issue exactly
+one of the five dispositions after consuming every scientific item and typed
+absence for the record. Likewise, a reviewed external-error dossier reaches
+that assembler only through a content-bound admission receipt that freshly
+replays its mathematical, source, component, runtime, and review closure. A
+shape-valid or human-status Boolean is not such a receipt.
+
 Native-profile reproduction does not by itself prove an exact category
 mapping: partial data,
 including complete modular data, may fit several inequivalent categories.
@@ -816,6 +836,13 @@ misses through a complete exact path; test both sides of lossless route
 switches; prove theorem-derived bounds; and relax operational stops for final
 validation. In particular, finite external decimals do not become exact source
 claims merely by increasing a recognition degree or denominator search.
+A phase gate must compile this inventory against the exact product manifest
+and validation proposition. It must include every transitive in-scope
+boundary, reject unknown or stale entries, and block on every selected open
+gap. It must not turn an unrelated future capability into a global launch
+prerequisite merely because both live in the repository-wide inventory. This
+claim-scoped applicability rule narrows no scientific denominator; it makes
+the denominator explicit and mechanically complete.
 A positive-dimensional raw solution set likewise cannot be made complete by
 sampling finitely many points, and a zero-dimensional count does not replace
 construction and exact verification of every distinct table. Those are

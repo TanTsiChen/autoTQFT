@@ -23,7 +23,7 @@ head. Public positive minting is additionally fail-closed before planning
 because the current ruleset and payload envelope cannot type the new category
 records truthfully; only isolated fault-injected tests exercise this candidate.
 
-The causal scalar path, extended at the 2026-08-17 checkpoint, supplies a
+The causal scalar path, extended through the 2026-08-18 checkpoint, supplies a
 stronger admissible input than the old debug-KB transaction: one freshly reloadable finite-family
 qualification package with complete identities, independent C6/C7 assurance,
 memberships, and origins. An authority-free minimal current-view/common-writer

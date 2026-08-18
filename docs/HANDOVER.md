@@ -6,9 +6,9 @@ coordination owner — authority stays where it lives (ROADMAP = map,
 ledger = execution state, ADRs = decisions, design/ = designs). This file owns
 only the narrative and the working-style distillation.
 
-> **Current successor note (2026-08-17):** use
+> **Current successor note (2026-08-18):** use
 > [ROADMAP section 5](ROADMAP.md) and the
-> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
+> [repository science/code/documentation audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
 > for current status and full remaining order. Since this narrative, the
 > scalar category lane has acquired a durable causal finite-family package,
 > family-batched independent C6/C7, lossless identity/admission grouping, and a
@@ -83,6 +83,11 @@ only the narrative and the working-style distillation.
 > Complete page science, successor profiles, blind genesis, and zero-unresolved
 > three-source validation remain the active priority before improved unknown-
 > category search.
+> The next code repairs are semantic, not cosmetic: released assertion items
+> must not own a record disposition; reviewed error dossiers need an
+> independently replayed content-bound admission receipt; and the production
+> phase gate must compile exact manifest/claim applicability rather than block
+> on unrelated repository-wide future capabilities.
 > Treat all older “next step” and cardinality
 > prose below as point-in-time evidence.
 

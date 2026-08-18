@@ -1,6 +1,6 @@
 # Scientific overview
 
-> **Current scope note (audited 2026-08-17):** this is the active scientific
+> **Current scope note (audited 2026-08-18):** this is the active scientific
 > overview. Historical passages are labelled locally. Current execution order
 > and implementation status live in
 > `docs/ROADMAP.md` (stage map; Stage-I scope = the full type lattice, unitary
@@ -31,7 +31,7 @@ the frozen three-source union. Every released finite category window and
 symmetry-family manifest is exhaustive, but no unbounded all-rank category
 census is a Stage-I prerequisite. The current implementation status and full
 remaining order are in the
-[2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 The active implementation order first proves source-blind system correctness
 against the complete scientific content of the selected three-database
 benchmark; improved unknown-category proposal coverage and efficiency become
@@ -68,6 +68,9 @@ The first candidate route now independently replays the exact obstruction from
 a complete noncommutative fusion tensor to complex braided categorification.
 Its real external-record applicability still remains `unresolved`; it does not
 turn the source token into proof or grant a released record disposition.
+Assertion-level support never owns a record disposition. The deterministic
+assembler may issue one of the five record dispositions only after consuming
+the complete scientific-item and typed-absence inventory for that record.
 
 The word “TQFT” is used with a type. A claim records the spacetime dimension,
 tangential structure, anomaly or invertible data and the construction that

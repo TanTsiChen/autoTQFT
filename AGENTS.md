@@ -119,7 +119,13 @@ the legacy sympy lane's historical L5 gate is annotated as superseded E3-oracle 
     cardinality are stronger separately replayed claims, and fingerprints or source-local
     counts never identify or deduplicate objects. The blind product nevertheless contains every
     category exactly once under each released exact equivalence; an unresolved product-identity
-    pair blocks the quantified census or release. Owner:
+    pair blocks the quantified census or release. Assertion-level evidence never owns a record
+    disposition; the deterministic complete-record assembler alone mints one of the five
+    dispositions after consuming every item and typed absence. A reviewed error dossier enters
+    only through a content-bound independent replay of its proof/source/component/runtime/review
+    closure. The current execution order proves this complete external scientific benchmark
+    before making unknown-category proposal coverage and search efficiency the primary target;
+    external rows never seed blind proposals. Owner:
     [docs/ROADMAP.md](docs/ROADMAP.md) section 2 +
     [ADR 0010](docs/decisions/0010-db-answer-key-closed-loop-and-tower-frontier.md) +
     [ADR 0031](docs/decisions/0031-native-profile-external-record-reproduction-and-union-closure.md) +

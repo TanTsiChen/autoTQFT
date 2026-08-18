@@ -15,6 +15,16 @@ product comparisons, dispositions, mappings, campaigns, public views,
 complete real-union closure, release/writer authority, and product activation
 remain deferred
 
+**Current implementation defect (2026-08-18):** the candidate exact-negative
+applicability document still carries an item-local
+`record_disposition=unresolved`. That is a safe candidate ceiling, not the
+released interface. Assertion artifacts must lose record-disposition ownership
+before assembly. Exactly one D6 disposition is minted only by the deterministic
+assembler after it consumes the complete item/absence inventory. A reviewed
+external-error dossier also enters only through a content-bound admission
+receipt that independently replays its full proof and source/component/runtime
+closure; the dossier helper's structural Boolean is not assembler evidence.
+
 **Successor clarification:**
 [ADR 0045](0045-source-negative-assertions-and-exact-negative-certificates.md)
 adds the assertion-level exact-negative evidence path. It supersedes only the

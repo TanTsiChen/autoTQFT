@@ -1,5 +1,14 @@
 # Theory boundary and truncation audit — 2026-07-27
 
+> **Current correction (2026-08-18):** this report's inventory/classification
+> method remains useful, but its phase-blocking policy is not current. The
+> repository-wide registry must be compiled against an exact product manifest
+> and validation proposition: every transitive selected open gap blocks,
+> unknown/stale entries fail closed, and unrelated future capabilities are not
+> global prerequisites. Several entry statuses also require reconciliation with
+> released ranks-1--7 and A1 levels-1--4 evidence. See the
+> [current repository audit](repository-science-code-and-documentation-audit-2026-08-18.md).
+
 > **Subsequent implementation note (2026-07-28):** this dated audit preserves
 > the state it inspected. The first finite A1 S1 manifest now provides complete
 > exact `N/F/R` for levels 1--4 with independent formula and general identity

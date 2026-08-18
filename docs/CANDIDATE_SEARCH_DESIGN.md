@@ -59,6 +59,12 @@ protocol in the agentic-control design. It holds the canonical input and exact
 verifier fixed and separately compares mechanical generation, main-agent
 direct proposal, on-demand delegation, and specialized proposal.
 
+This experiment is retained but is not the current critical path. First prove
+the system's scientific correctness over the complete three-source external
+benchmark without using external rows as proposal answers. Only after that gate
+closes should proposal coverage and search efficiency for unknown categories
+become the primary optimization target.
+
 The central boundaries are:
 
 ```text

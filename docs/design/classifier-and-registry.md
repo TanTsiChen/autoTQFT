@@ -5,7 +5,7 @@ concrete sketch of the L1 profile interface and the L2 classifier, so a new math
 plugs in without touching the exact substrate (L0) or the classifier driver (L2). This is a design
 note (not a decision); the current fusion/modular region is the first registered profile.
 
-> **Successor boundary (2026-08-17):** this early sketch is not the current
+> **Successor boundary (2026-08-18):** this early sketch is not the current
 > product schema. ADRs 0025 and 0028--0033 separate intrinsic typed claims,
 > construction/family lineage, external-source assessments, and novelty;
 > `named-family` and `NOVEL` are therefore not generic intrinsic invariants of
@@ -17,7 +17,7 @@ note (not a decision); the current fusion/modular region is the first registered
 > or writer invocation. Release/bootstrap, symmetry-package routing,
 > activation, and repeated-genesis comparison remain open. Use
 > [characterization-and-construction-lineage.md](characterization-and-construction-lineage.md)
-> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
+> and the current [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md)
 > for those boundaries.
 
 ## The profile interface (L1)

@@ -26,7 +26,7 @@ accounting. An action named “admission” runs only the registered exact
 validator/replayer; neither the main agent nor the action label issues a
 scientific admission verdict.
 
-**Current product correction (2026-08-17):** the controller and these local
+**Current product correction (2026-08-18):** the controller and these local
 discovery actions are not the autonomous theory database. The admission action
 proves only the selected object-existence proposition; it cannot write
 canonical product state and has no equivalence, novelty, coverage, or external
@@ -51,7 +51,11 @@ family/category census. Released category identity/admission, transitive
 release, qualification, and writer traversal remain the next deterministic
 Stage-I integration steps; optional agent-proposal
 experiments must not displace them. See the current
-[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+The main agent now schedules complete three-source scientific capability
+validation ahead of search-policy optimization. It cannot use external rows as
+proposal answers, decide an external-error dossier, or bypass the complete
+record assembler and exact claim-applicability gate.
 
 ## The loop
 

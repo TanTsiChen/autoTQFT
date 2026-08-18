@@ -10,6 +10,13 @@ autoTQFT needs several scientifically different collections. A single folder
 called `tests` cannot simultaneously serve correctness, regression, search
 evaluation, novelty assessment, and numerical inference.
 
+The current scientific validation benchmark is the complete native scientific
+content of the selected AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac record
+union. It validates a source-blind product and does not provide proposal or
+solver inputs. Search-method evaluation and protected holdouts become primary
+only after this correctness benchmark closes; neither benchmark substitutes
+for the other.
+
 Every released collection snapshot is defined by an immutable,
 content-addressed manifest. Where the collection policy permits manual addition,
 removal, correction, or relabeling, the change creates a new snapshot. The

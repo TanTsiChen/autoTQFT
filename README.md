@@ -66,24 +66,22 @@ search is not part of the current implementation.
 ## Current status
 
 The [roadmap](docs/ROADMAP.md) is the canonical map of scope, stages, current
-status and todo. The immediate theory milestone is candidate-scoped: discover,
-exactly verify, independently replay, and establish the novelty of at least one
-previously uncatalogued complete category at its claimed profile. Exhausting
-every category in a finite window remains a stronger retained census goal, not
-an admission prerequisite for that first discovery. Theory-side production
-nevertheless requires a second, separate gate: repeatable source-blind
-generation from an empty product DB followed, after freezing, by complete
-record-level validation against the authenticated union of all three external
-databases. Both gates are required for activation; neither requires an
-unbounded census outside the released windows, family manifests, and frozen
-union. The current priority is to prove the system against the complete
-scientific content of that three-database benchmark before making improved
-unknown-category proposal coverage or search efficiency the primary target;
-see the [external scientific benchmark correction](docs/reports/external-scientific-benchmark-completeness-correction-2026-08-17.md).
+status and todo. The current theory milestone is to prove the system's
+scientific correctness against the complete scientific content of AnyonWiki,
+Gannon--Hoehn--Yamauchi, and Kac. External records are validation targets, not
+proposal or solver answers: the source-blind product must cover their data, or
+exceptionally reject a source assertion through an independently replayed
+theorem-level certificate and strict human adjudication. After that benchmark
+closes, improved unknown-category proposal coverage and search efficiency
+become the primary target. Stage-I activation ultimately requires both this
+external gate and at least one exactly verified, independently replayed,
+previously uncatalogued complete category. Neither gate requires an unbounded
+census outside the released windows, family manifests, and frozen union. See
+the [current repository audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 The [project
 status](STATUS.md) retains finer phase history.
 
-As of the 2026-08-17 repository audit, the finite scalar category path already
+As of the 2026-08-18 repository audit, the finite scalar category path already
 has a durable causal family package, exact finite quotients, primary and
 independent identity/local-validity replay, lossless admission grouping, and a
 fresh qualification package. An authority-free current-view/common-writer
@@ -144,8 +142,9 @@ A successor AnyonWiki source universe now additionally binds all 353
 based-ring detail pages: 5,393 source items and the same 2,745 records replay
 under two implementations. A lossless inventory covers all 3,531 page
 field-family occurrences, and the based-ring native profile now reconstructs
-exact integer \(N_{ab}^{c}\) independently. Two source-blind exact-structure
-implementations now agree for all 353 rings on the based-ring axioms, complete
+exact integer \(N_{ab}^{c}\) independently. Two validation-derived
+exact-structure implementations, each consuming the pinned external \(N\) at
+its input boundary, now agree for all 353 rings on the based-ring axioms, complete
 basis-subset subring census, adjoint subring, upper central series, and
 universal grading. They close all 723 displayed N-automorphisms, all 1,145
 displayed proper subrings, all 1,242 displayed subring/adjoint links, all 353
@@ -155,7 +154,7 @@ as normalized values while their exact bytes remain in the lossless page
 field. For all 172 transitions, primary and independent implementations
 construct the complete coordinate-identification fibre in exact factorized
 form; 53 fibres are non-unique, and every map in every fibre carries the local
-subset to the same source-blind subring in the original presentation. This
+subset to the same exact-N-derived subring in the original presentation. This
 closes the presentation-independent structural comparison for all 47
 multi-transition chains without choosing an arbitrary map. It does not
 reconstruct a unique generator-internal presentation or validate display-name
@@ -166,7 +165,7 @@ group-name/Cayley-table checks, relabeling exclusion, and generation of three
 strictly `PENDING` dossiers.
 They remain candidate residuals, not external-error verdicts; human review and
 the later record assembler remain open. Frobenius--Perron dimensions now have
-a separate two-engine source-blind comparison over all 353 pages. Both paths
+a separate two-engine exact-N comparison over all 353 pages. Both paths
 first prove that the page fusion table equals the pinned `multtab.csv` tensor,
 derive every exact Perron root from that tensor, and compare the page and
 `qdims.csv` fields. They agree on 3,061 exact symbolic equalities, all 3,071
@@ -178,7 +177,9 @@ separate Python/SymPy and Julia/Nemo implementations; fresh replay composes
 the ten conflicts into strictly `PENDING` dossiers while retaining all 3,061
 symbolic siblings and 6,142 decimal controls. Those ten are not external-error
 verdicts: joint human review, released record-level assembly, and every
-source-correctness or error authority remain open. Characters, modular data, and
+source-correctness or error authority remain open. These checks validate
+derivations after an external exact-N input; they do not establish blind-product
+generation of that N. Characters, modular data, and
 categorification assertions remain pending, so the predecessor 2,745/3,848
 executions are not complete external scientific validation and must be rerun
 only after the successor profiles freeze.
@@ -193,7 +194,13 @@ No native-profile adapter result proves source correctness, product
 reproduction, exact category mapping, an external error, or union closure. The
 first exact external multiplicity preflight remains unresolved, so
 multiplicity-window closure and complete three-source validation remain open.
-See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+Before the released external-record assembler, two semantics defects must be
+closed: assertion-level evidence must not own a record disposition, and an
+external-error dossier must reach the assembler only through an independently
+replayed content-bound admission receipt. The boundary phase gate must also be
+made exact-claim scoped so every selected obligation blocks while unrelated
+future capabilities do not become global prerequisites.
+See the [current full audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 
 ## Start here
 

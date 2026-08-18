@@ -8,7 +8,7 @@ specialized AI topological-data proposer remains an experimental decision
 **Purpose:** separate the required main-agent control architecture from the
 open question of whether a theory-proposal subagent improves scientific search
 
-**Current Stage-I boundary (2026-08-17):** the control plane is implemented,
+**Current Stage-I boundary (2026-08-18):** the control plane is implemented,
 but autonomous theory-product genesis is not. The registered discovery
 actions terminate at an object-existence-only local admission check. They do
 not create an authenticated product current view, invoke a common guarded
@@ -17,7 +17,7 @@ database union. The causal scalar qualification package, authority-free
 writer candidate with a passing real two-package extension, and the symmetry
 causal package with primary transport/local-validity/SP2 plus separately
 implemented per-member local-validity evidence are described in the current
-[repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[repository science/code audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 The candidate symmetry C6 assurance join now passes without category-algebra
 recomputation. Independent C7 now passes at strict candidate scope for the four
 A1 members of ranks 2--5: a separate implementation replays all eight F/R C7
@@ -30,6 +30,9 @@ profile returns early nonterminal no-write `INDETERMINATE`. Release/bootstrap,
 canonical scientific-root equality, and symmetry-package routing remain open.
 The AI proposal-placement experiment is scientifically useful, but it is not a
 prerequisite for closing that deterministic product path.
+Nor is it ahead of the active external benchmark: first prove the system's
+scientific correctness over all three complete external profiles, then compare
+proposal strategies for unknown-category yield and efficiency.
 
 ## Conclusion of the architecture review
 

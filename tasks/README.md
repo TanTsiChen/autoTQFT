@@ -34,3 +34,9 @@ ROADMAP section 5 classifies work by the selected discovery, family, census,
 external-union, or genesis claim. Preserve every open ledger item, but execute
 it as a hard prerequisite only when the selected claim contains its proof
 denominator.
+
+The current active theory task is `T-EXT-OBJECT`: complete the scientific
+content and successor profiles of all three external databases, then validate
+the source-blind product against them. Unknown-category search optimization
+follows that correctness gate; both it and a real discovery remain required
+for Stage-I activation.

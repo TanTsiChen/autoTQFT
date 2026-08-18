@@ -475,7 +475,7 @@ six typed receipt occurrences and two dependency edges. Frozen Layer80 rejects
 flat-current provenance profiles in the route inventory. An environment check
 cannot repair or waive the remaining scientific replay defect. The frozen 85-
 profile and fresh finite-G5 receipts remain separately valid point-in-time evidence; consult the
-[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
+[repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
 before selecting a milestone package.
 
 ## Scientific run modes
@@ -683,7 +683,13 @@ missing/reordered spec, an unresolved non-diagnostic boundary, or a
 development-only authority. The frozen launcher removes all external-source
 variables and every registered solver/thread override before installing the
 manifest profile. The current repository is expected to refuse autonomous
-emission because the listed theory capabilities are not yet closed.
+emission. Some listed capabilities are genuine dependencies of the first
+product; others are repository-wide future gaps that the current phase gate
+does not yet distinguish from the selected manifest. Do not bypass or edit out
+those blockers manually. Before autonomous launch, implement and validate the
+exact manifest/claim applicability closure described in ROADMAP section 5 so
+every selected transitive obligation remains blocking and unrelated gaps gain
+no authority.
 
 The production wave is deliberately `--no-ingest`. Its `KB_DIR` points to a
 fresh staging directory under the run, never the current debug KB. A green
@@ -911,7 +917,9 @@ portable capture and migration procedure and exact current boundaries are specif
 
 The AnyonWiki scientific successor additionally binds all 353 based-ring
 detail pages and passes the source field inventory, page/CSV exact-N
-correlation, and two source-blind exact-N structural derivations. All 353
+correlation, and two validation-derived exact-N structural derivations. Each
+consumes pinned external N at its input boundary; neither proves blind-product
+generation of N. All 353
 upper-central rank sequences agree. Two implementations retain all 284 ring
 display tokens and construct complete exact factorized coordinate fibres for
 all 172 transitions; this closes all 47 multi-transition chains modulo
@@ -990,6 +998,12 @@ candidate route covers only the theorem obstruction from a complete exact
 noncommutative fusion tensor to braided categorification. Its real-source
 applicability still returns `unresolved` and has no released record or product
 authority.
+That candidate field is not an assembler input. The released successor must
+remove record-disposition ownership from assertion-level artifacts; exactly one
+record disposition is minted only after the assembler consumes the complete
+record inventory. A reviewed mismatch likewise requires an independently
+replayed, content-bound admission receipt rather than the dossier helper's
+structural Boolean.
 
 To return to production mode:
 

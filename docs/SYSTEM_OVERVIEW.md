@@ -87,6 +87,15 @@ Matrix-valued local
 verification exists, while general matrix solving and quotient/census
 capabilities remain claim-triggered open work.
 
+The active external-validation milestone is a separate scientific capability
+test. External source records never seed proposals or solver answers. After a
+blind product freezes, assertion-level comparators and exact-negative routes
+support individual source items; only a deterministic complete-record
+assembler may mint one of the five record dispositions. A human-confirmed
+error dossier is not sufficient by itself: its exact mathematical, source,
+component, runtime, and review closure must first receive an independently
+replayed content-bound admission receipt.
+
 ### Current-view and writer layer
 
 The authority-free candidate transaction consumes one freshly reloadable

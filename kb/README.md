@@ -1,5 +1,9 @@
 # kb/ — the structured debug knowledge base
 
+Current product and external-validation status are owned by
+[ROADMAP section 5](../docs/ROADMAP.md) and the
+[2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+
 **Status: `phase = debug` — a debug-phase snapshot, NOT a released scientific capability.**
 The verifier is still being validated against three external answer keys:
 online AnyonWiki, online Gannon--Hoehn--Yamauchi, and the versioned local Kac

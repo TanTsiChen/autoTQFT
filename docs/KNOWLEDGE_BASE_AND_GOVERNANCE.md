@@ -6,7 +6,7 @@
 > evolution), `kb-entry@v1` operative in `kb/`. This document is retained as
 > draft invariants.
 
-> Current implementation boundary (2026-08-17): `kb/` and the legacy Runtime
+> Current implementation boundary (2026-08-18): `kb/` and the legacy Runtime
 > projection are not the writer for the autonomous theory product. The causal
 > scalar lane emits a qualified finite-family package, and an authority-free
 > current-view/common-writer candidate consumes one complete Vec(Z2) package
@@ -27,7 +27,11 @@
 > writer traversal remain open. This
 > draft's long-term event/materialized-view model must not be mistaken for an
 > implemented Stage-I bridge; see the current
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> The next external-record writer boundary is stricter: assertion artifacts
+> never own a record disposition, and the deterministic assembler consumes a
+> complete item inventory plus independently replayed admission receipts
+> before minting exactly one of the five dispositions.
 
 **Audience:** scientific-data, API and storage contributors
 **Status:** draft exploratory governance and reference design

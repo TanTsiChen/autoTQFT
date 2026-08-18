@@ -1,6 +1,7 @@
 # Repository science/code/documentation audit — native/C7 checkpoint, 2026-08-17
 
-**Status:** current repository-wide audit and execution handoff
+**Status:** historical checkpoint; superseded for current status and todo by
+the [2026-08-18 repository audit](repository-science-code-and-documentation-audit-2026-08-18.md)
 
 > **External-validation priority correction:** the
 > [external scientific benchmark completeness correction](external-scientific-benchmark-completeness-correction-2026-08-17.md)

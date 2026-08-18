@@ -8,6 +8,13 @@ source inventory/component/runtime closure, final applicability, additional
 proof routes, five-disposition record assembly, public view, and product
 activation remain deferred
 
+**Implementation correction required before release (2026-08-18):** the
+candidate applicability document currently carries
+`record_disposition=unresolved`. This is a no-authority self-limitation, but it
+must not survive into the released assertion interface because this ADR adds
+no record disposition. The released artifact reports assertion support only;
+the complete-record assembler alone mints one existing ADR-0031 disposition.
+
 **Decision handle:** `EXTERNAL-NEGATIVE-EVIDENCE-V1`
 
 **Builds on:**

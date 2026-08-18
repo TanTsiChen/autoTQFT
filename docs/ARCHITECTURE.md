@@ -12,7 +12,7 @@
 > `docs/design/agentic-theory-control-and-proposal-experiments.md`.
 > ADR 0039 now owns the solver/closed-object/set-equivalence/state/writer
 > process boundaries, and ROADMAP section 5 plus the
-> [2026-08-17 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md)
+> [2026-08-18 repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md)
 > own the current causal-package/current-view/writer status. The exploratory
 > planes below must not be read as an implemented monolith.
 

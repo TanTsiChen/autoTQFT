@@ -25,7 +25,7 @@ explicit package/replay interface, while G6 remains `not_implemented`. This is
 not a path-based impact selector and
 does not replace scientific dependency review.
 
-**Current theory-product boundary (2026-08-17):** this harness supplies a
+**Current theory-product boundary (2026-08-18):** this harness supplies a
 control and capability boundary, not a database-release proof. The causal
 scalar solver/verifier emits a content-bound qualification package and an
 authority-free current-view/writer candidate passes one complete Vec(Z2)
@@ -47,7 +47,11 @@ qualification, and writer traversal remain open.
 Discovery actions
 that stop at local object-existence checks therefore have no product-admission,
 equivalence, novelty, or external-union authority. See the current
-[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+The active order is complete three-source scientific capability validation
+before optimizing unknown-category proposal coverage; no agent may use an
+external record as a proposal answer or mint a record disposition from a
+partial item.
 
 ## The inter-side interface (the load-bearing fact)
 

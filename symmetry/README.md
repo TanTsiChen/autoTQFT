@@ -1,5 +1,8 @@
 # Symmetry-coordinate releases
 
+Current lane status and its join into the external-first Stage-I order are in
+the [2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+
 This tree contains writer-produced, source-blind construction releases. It is
 not an external database mirror and must never be populated from AnyonWiki,
 Gannon--Hoehn--Yamauchi, or Kac.

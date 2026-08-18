@@ -1,13 +1,15 @@
 # External scientific benchmark completeness correction — 2026-08-17
 
-**Status:** current scope and priority correction for Stage-I theory
+**Status:** accepted scope correction; current implementation status and todo
+are owned by the
+[2026-08-18 repository audit](repository-science-code-and-documentation-audit-2026-08-18.md)
 
 **Supersedes:** any current-status statement that treats source-local record
 loading, an adapter-defined partial projection, or the 3,848-record
 process-local composition pass as complete scientific validation of the three
 external databases. It does not erase the valid transport, accounting, or
 source-replay evidence in the
-[native/C7 repository audit](repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[historical native/C7 repository audit](repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
 
 ## Correct scientific role of the external databases
 
@@ -101,17 +103,21 @@ comparison is now implemented separately from that predecessor native profile,
 as described below. A new full 2,745-record run is required only after the
 successor profile bytes are frozen.
 
-## Exact-N structural checkpoint and retained residuals
+## Exact-N validation checkpoint and retained residuals
 
-The first source-blind scientific derivation layer now starts from the complete
-integer fusion tensor, without reading the external detail page. A primary
+The first validation-derived scientific layer now starts from the pinned
+complete integer fusion tensor, without reading the remaining external detail
+page fields. A primary
 implementation and a separately written replayer independently check the
 based-ring axioms and reconstruct the duals, every basis-subset fusion subring,
 the adjoint subring, the upper central series, and the universal grading. The
 grading computation derives both the homogeneous partition and its exact group
 law; it does not assume that the group is abelian. The finite snapshot tests
 every one of the 353 tensors, but neither rank nine nor the current record count
-is a capability boundary.
+is a capability boundary. Because pinned external N is the input, this
+checkpoint validates downstream exact derivations and comparisons; it does not
+establish blind-product generation of N. Final reproduction must run those
+propositions on the frozen product subject.
 
 The exact comparison currently establishes:
 
@@ -123,9 +129,9 @@ The exact comparison currently establishes:
   exhaustive exact subset census;
 - all 1,145 subfusion-ring links and 97 adjoint-subring links have an explicit
   coefficient-wise exact isomorphism witness to the linked pinned ring;
-- all 353 displayed adjoint subsets equal the source-blind derivation; and
+- all 353 displayed adjoint subsets equal the exact-N derivation; and
 - all 353 displayed universal-grading partitions and degree assignments equal
-  the source-blind derivation.
+  the exact-N derivation.
 
 The upper-central display requires a presentation-sensitive reading. The
 generator iterates `AdjointFusionRing`, and every underset after the first uses

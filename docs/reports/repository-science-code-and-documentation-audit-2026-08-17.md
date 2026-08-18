@@ -2,7 +2,7 @@
 
 > **Historical checkpoint.** The current status, defect list, evidence, and
 > ordered todo are in the
-> [native/C7 successor audit](repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> [2026-08-18 successor audit](repository-science-code-and-documentation-audit-2026-08-18.md).
 > This report preserves the earlier point-in-time audit and is no longer the
 > current execution handoff.
 

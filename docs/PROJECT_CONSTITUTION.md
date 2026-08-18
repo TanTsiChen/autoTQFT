@@ -25,6 +25,16 @@ not compute.
 The current project ends at lattice proposals and numerical evidence. Material
 proposals belong to a later version.
 
+The current theory execution order first validates the instrument against the
+complete scientific content of the three selected external databases. Those
+records are answer keys used only after source-blind generation. Passing means
+the system's own product covers every assertion, or exceptionally that an
+independently replayed theorem-level certificate and strict human review reject
+a source assertion. After this gate, unknown-category proposal coverage and
+search efficiency become the primary target. Stage-I activation still requires
+both the external benchmark and one real source-blind unknown-category result;
+neither substitutes for the other.
+
 ## Decision order
 
 When goals conflict, use this strict order: scientific correctness, then

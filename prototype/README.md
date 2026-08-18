@@ -2,7 +2,7 @@
 
 **Status:** prototype; replaceable; not released authority
 
-**Current causal boundary (audited 2026-08-17):** ADR 0039 supersedes ADR
+**Current causal boundary (audited 2026-08-18):** ADR 0039 supersedes ADR
 0009's monolithic process topology. The scalar multiplicity-free path now
 publishes a durable complete finite-family package, runs one-object validity,
 finite coverage/quotients, primary identity, independently implemented C6/C7,
@@ -35,7 +35,7 @@ not a family/category census. Released category identity/admission, transitive
 release qualification, and common-writer traversal remain open; matrix
 generality remains claim-triggered. The full
 status and known current88 reader defect are in the
-[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+[repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 
 This directory holds the PYTHON LANE — the E3 oracle, recognition (validation annex), corpus
 adapters, KB machinery, and orchestration glue — plus, under `jl/`, the JULIA EXACT CORE
@@ -1922,7 +1922,8 @@ are separate propositions.
   primary and independent replayer must rescan every source item and
   authenticate each mapping.
 - `source_universe_anyonwiki.py` and its independent implementation release
-  the frozen public-membership universe at 5,040 items and 2,745 records. Every
+  the frozen public-membership universe at 5,393 items and 2,745 records after
+  binding all 353 based-ring detail pages. Every
   record has a terminal exact rank and integer-fusion-tensor comparison
   profile. The separately pinned online authentication proves only that the
   local commit matched the official refs at the recorded observation time.

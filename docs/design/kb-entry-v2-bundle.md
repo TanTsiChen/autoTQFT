@@ -11,7 +11,7 @@ payloads, supersession migration), ADR 0016 (equivalence convention; D7 orbit en
 0014 (canonical text + derived index), the kb-schema design, and the S3 goal (the DB
 self-describes its guarantee).
 
-> **Successor boundary (2026-08-17):** this is the historical debug-KB v2
+> **Successor boundary (2026-08-18):** this is the historical debug-KB v2
 > bundle, not the autonomous theory-product contract. All current v1/v2 rows
 > remain calibration/migration inputs without product authority. The causal
 > scalar lane now terminates in a qualified family package and an authority-
@@ -34,7 +34,7 @@ self-describes its guarantee).
 > Migration is required only for a
 > selected released denominator or supported archive, not as unconditional
 > work ahead of the new causal path. See the current
-> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> [repository audit](../reports/repository-science-code-and-documentation-audit-2026-08-18.md).
 
 ## What v1 looks like today (`kb/objects/*.json`)
 

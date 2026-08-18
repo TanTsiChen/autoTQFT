@@ -4,7 +4,7 @@
 **Status:** draft future-policy design; no verifier release process exists yet
 **Purpose:** collect trust failures and candidate controls for later executable slices
 
-> **Current implementation boundary (2026-08-17):** this draft is not a
+> **Current implementation boundary (2026-08-18):** this draft is not a
 > prerequisite to invent a general trust framework. The selected Stage-I
 > release needs a minimal authenticated rule/bootstrap record, exact current
 > profiles and components, the causal qualification package, and activation of
@@ -18,7 +18,12 @@
 > Implement those concrete claim-required slices first;
 > shared-ledger/adversarial mechanisms below activate only under their stated
 > threat model. See the
-> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
+> [repository audit](reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> For external-error assembly, a dossier's structural validation and human
+> state are not release evidence by themselves. A separate admission receipt
+> must replay and content-bind the mathematical certificate, source inventory,
+> component/runtime closure, and review event before the deterministic record
+> assembler may consume it.
 
 Scope: exact verifiers, certificate checkers, Hamiltonian implementation
 checkers, numerical evaluators, their release identities, production entry

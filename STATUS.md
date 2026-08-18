@@ -6,13 +6,14 @@
 > (ADR 0012), the catalogue equivalence convention (ADR 0016) and the S-track (#46–#49).
 > Consult ROADMAP first.
 
-> **Repository-wide successor status (2026-08-17):** the current authoritative
+> **Repository-wide successor status (2026-08-18):** the current authoritative
 > position is [ROADMAP section 5](docs/ROADMAP.md) and the
-> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-17-native-c7-checkpoint.md).
-> The [external scientific benchmark completeness correction](docs/reports/external-scientific-benchmark-completeness-correction-2026-08-17.md)
-> supersedes its discovery-first ordering: complete three-database scientific
-> capability validation is the active priority, followed by improved unknown-
-> category search coverage and efficiency.
+> [science/code/documentation audit](docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+> Complete three-database scientific capability validation is the active
+> priority, followed by improved unknown-category search coverage and
+> efficiency. External records are validation targets, never proposal or
+> solver answers; Stage-I activation still requires both this benchmark and a
+> real source-blind unknown-category discovery.
 > The scalar multiplicity-free lane now reaches a causal finite-family package,
 > exact quotients, primary and independent C6/C7 evidence, lossless identity
 > grouping, and a fresh durable qualification package. An authority-free
@@ -74,7 +75,8 @@
 > pages (5,393 source items total), and two implementations replay that
 > universe. The lossless page inventory covers 3,531 field-family occurrences;
 > exact integer N now has primary/independent native reconstruction. Separate
-> source-blind structural implementations agree for all 353 rings on the
+> validation-derived structural implementations, each consuming pinned exact N
+> at its input boundary, agree for all 353 rings on the
 > based-ring axioms, exhaustive basis-subset subrings, adjoint subring, upper
 > central series, and universal grading. Exact comparison closes 723 displayed
 > N-automorphisms, 1,145 proper subrings, 1,242 subring/adjoint links, all 353
@@ -84,7 +86,9 @@
 > all 172 transitions. Fifty-three fibres are non-unique, but every compatible
 > map has the same original-presentation subring image. This closes the
 > presentation-independent comparison for all 47 multi-transition chains
-> without claiming a unique generator presentation or display-name truth. The
+> without claiming a unique generator presentation or display-name truth. This
+> validates derivations after external-N input; it is not blind-product N
+> generation. The
 > three grading-table candidates now have content-bound primary
 > and independent exact replay, 350 same-theorem sibling controls, exhaustive
 > named-group/Cayley-table and relabeling checks, and strictly `PENDING`
@@ -110,6 +114,13 @@
 > `BFC=F` applicability. That applicability remains `unresolved`; it grants no
 > released certificate, record disposition, source-correctness, external-error,
 > admission, writer, product, or union authority.
+> Before record-level assembly, assertion artifacts must cease carrying any
+> record disposition, and reviewed error dossiers must enter only through a
+> content-bound independent admission replay rather than the structural
+> `release_admissible()` Boolean. Before blind genesis, the boundary registry
+> and phase gate must also be reconciled and made exact-manifest/claim scoped:
+> all selected transitive obligations block, while unrelated future
+> capabilities cannot become global prerequisites.
 > The older 690-, 85-profile, 1,015-artifact, and fresh 1,019-artifact numbers
 > below are valid point-in-time artifacts, not current aggregate status.
 

@@ -7,6 +7,10 @@
 **Purpose:** define what the repository pins, what remains external, and how a
 source snapshot is moved or versioned without rebasing its identity
 
+Current scientific coverage, defects, and the ordered path from these pins to
+complete external validation are in the
+[2026-08-18 repository audit](../docs/reports/repository-science-code-and-documentation-audit-2026-08-18.md).
+
 ## Tracked and external layers
 
 The repository tracks:
@@ -249,6 +253,11 @@ applicability independently binds the unique raw `F` token and the exact N
 tensor, but remains `unresolved`; it neither treats the source token as proof
 nor grants a record disposition, source correctness, external-error, blind-
 product reproduction, or union authority.
+The released successor must remove that candidate record-disposition field:
+assertion-level support is assembled only after the complete record inventory
+is known. A human-reviewed error dossier likewise requires a separately
+content-bound independent admission replay before the record assembler may use
+it.
 
 The AnyonWiki pin also binds the recorded-time official-ref authentication;
 the GHY pin proves that the frozen listing query and all configured responses

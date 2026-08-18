@@ -920,7 +920,9 @@ commit before changing work streams, a risky refactor, a long exact run, or a
 session handoff whenever the increment is otherwise honest and recoverable.
 Candidate status is acceptable when its authority ceiling is explicit. Push is
 a separate milestone, collaboration, or intentional remote-backup action and
-is not triggered by every commit or by an arbitrary commit count. The full
+is not triggered by every commit or by an arbitrary commit count. A milestone
+push may batch several reviewed local commits; the shared gate runs once on the
+clean final outbound tip OID/tree, not once per commit. The full
 rules are owned by [repository governance](docs/REPOSITORY_GOVERNANCE.md).
 Before a push, the shared development gate
 (`scripts/prepush_suites.sh`) runs mechanically on every supported local push

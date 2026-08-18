@@ -97,7 +97,9 @@ and the worktree remain unchanged while the gate runs. The harness only
 verifies and delegates to that native hook. The `ops ship` path separately
 runs the same proposition once on an initially unstaged, declared whole
 outbound file set, resolves the branch's configured upstream, and then pushes
-that exact commit without repeating the hook. This is a development-push gate,
+that exact final tip snapshot without repeating the hook. A single push may
+batch several local commits; exactness binds the final tip OID/tree, not the
+number of commits in its unpublished history. This is a development-push gate,
 not an alias for every scientific acceptance test. Remote CI currently
 rechecks privacy only; it must not be described as remote enforcement of this
 scientific kernel unless a later explicit decision actually installs it.

@@ -58,7 +58,10 @@ Push when an explicitly declared scientific or engineering checkpoint is
 complete, when collaboration requires a shared branch, or when an intentional
 remote backup checkpoint is needed. A coherent local commit is not by itself a
 push milestone. Batch dependent local commits, use focused tests between them,
-and run the development-push gate once on the exact outbound commit.
+and run the development-push gate once on the clean final outbound tip snapshot
+(`HEAD`). One push may therefore contain several reviewed local commits;
+“exact” identifies the one final tip OID and tree being tested, not a
+one-commit-per-push rule.
 
 There is no commit-count or elapsed-time trigger for publication. Review
 unpushed history periodically so that it remains intelligible and rebases or
@@ -77,7 +80,7 @@ Every push requires:
 - an ordinary fast-forward update to the intended branch, unless an explicitly
   reviewed privacy-history replacement is required; such a replacement uses
   lease protection and verifies the remote replacement; and
-- confirmation that the remote branch contains the pushed commit.
+- confirmation that the remote branch contains the pushed final tip.
 
 The project uses standard Git and the user's existing authentication. There is
 no credential broker, process supervisor or provider-specific transaction
@@ -89,10 +92,11 @@ harness fails closed and asks the contributor to install the native hooks.  It
 never hosts the scientific gate under a harness timeout.  The ops `ship` verb
 requires an initially empty index and no worktree changes outside its declared
 file set, resolves the checked-out branch's configured remote upstream before
-committing, runs the gate once, and pushes the exact tested commit without
+committing, runs the gate once, and pushes the exact tested final tip without
 invoking the identical hook again.  A local machine-attested harvest commit
 does not run the push gate; it has its own strict whole-set and staged-set
-predicates, and the later push tests the exact commit.  Thus every entrance
+predicates, and the later push tests the exact final outbound tip snapshot.
+Thus every entrance
 proves one push proposition once. Scientific-milestone and production
 activation gates remain separate, stronger propositions under
 [ADR 0044](decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
@@ -171,7 +175,8 @@ Git permits an explicit hook bypass, and remote CI currently runs privacy
 checks rather than reinstalling the scientific Python/Julia stack. Therefore
 the native gate is the mechanized floor for supported local push paths, not
 remote proof that every reachable commit was tested. A bypassed push is
-nonconforming unless the exact commit already has a recorded passing gate.
+nonconforming unless the exact final outbound tip already has a recorded
+passing gate.
 Whether to promote the development scientific kernel to a required remote CI
 check remains an explicit governance and infrastructure decision; no current
 document may imply that enforcement already exists.

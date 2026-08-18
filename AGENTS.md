@@ -537,10 +537,12 @@ surface. Single source, generated adapters; enforcement never relies on the agen
   checks actually configured there (currently privacy, not the Python/Julia
   scientific kernel). Native git hooks (`scripts/githooks/`, one-time
   `./scripts/install_githooks.sh`) are the vendor-neutral local floor for the
-  pre-commit data-path guard, append-only ledger check, and exact-commit
+  pre-commit data-path guard, append-only ledger check, and exact-final-tip
   development-push gate. Git's explicit hook bypass remains possible, so a
   remote commit is not by itself evidence that the scientific gate ran; retain
-  the recorded exact-commit result. Per-vendor niceties
+  the recorded final-tip result. One push may batch several reviewed local
+  commits; the gate binds the clean checked-out tip OID/tree once. Per-vendor
+  niceties
   (`.claude/settings.json` hooks) are UX only and carry no correctness.
 - **Contracts** — free-form agent reasoning necks down at versioned contracts
   ([harness/contracts/](harness/contracts/) for the realization side, `prototype/db_schema.py`
@@ -557,4 +559,4 @@ for any campaign expected to run more than a few minutes). Claude-specific hooks
 `.claude/settings.json` + `scripts/hooks/` (data-path guard, native-pre-push
 delegation guard, per-file privacy lint).  The harness never hosts the long
 scientific push calculation: the vendor-neutral native Git hook owns it on the
-exact commit, and a missing native hook fails closed.
+clean final outbound tip snapshot, and a missing native hook fails closed.

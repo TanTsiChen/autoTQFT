@@ -185,8 +185,10 @@ rules. Push at a declared scientific/engineering checkpoint or when an
 intentional shared/backup checkpoint is required, not after every local commit
 and not at an arbitrary commit count.
 Use standard Git; the committed development-push gate
-(`scripts/prepush_suites.sh`) is owned by the native Git hook on the exact
-checked-out commit and by the exact-commit `ops.py ship` path. The harness only
+(`scripts/prepush_suites.sh`) is owned by the native Git hook on the clean final
+outbound tip snapshot and by the exact-tip `ops.py ship` path. One push may
+batch several reviewed local commits; the gate runs once for the final tip
+OID/tree. The harness only
 verifies and delegates to the native hook. Stronger scientific gates remain
 explicit commands under ADR 0044 rather than implicit compatibility with every
 older candidate.

@@ -125,21 +125,28 @@ The exact comparison currently establishes:
 - all 353 displayed universal-grading partitions and degree assignments equal
   the source-blind derivation.
 
-Fourteen exact mismatches remain candidate residuals under the strict external-
-error procedure. Eleven concern a displayed upper-central-series step:
-`FR_6_1_0_4`, `FR_7_1_2_3`, `FR_7_1_4_3`, `FR_8_1_4_9`,
-`FR_9_1_0_14`, `FR_9_1_0_4`, `FR_9_1_0_5`, `FR_9_1_2_5`,
-`FR_9_1_2_6`, `FR_9_1_2_8`, and `FR_9_1_4_10`. Three concern the
-displayed universal-grading multiplication table despite a correct displayed
-degree partition: `FR_9_1_4_3`, `FR_9_1_4_4`, and `FR_9_1_6_5`. Each grading
-residual has an exact nonzero fusion-coefficient witness whose derived output
-degree differs from the displayed table. Several upper-series source steps are
-not even subsets of their displayed predecessors, but that observation still
-does not bypass the error-review policy.
+The upper-central display requires a presentation-sensitive reading. The
+generator iterates `AdjointFusionRing`, and every underset after the first uses
+labels local to the immediately preceding child presentation rather than the
+original parent basis. An initial global-label comparison therefore produced
+11 spurious mismatches and is rejected. Under the correct semantics, all 353
+displayed rank sequences equal the exact derivation. Forty-seven pages contain
+more than one transition; their later label-level comparisons remain open
+until exact inter-presentation maps are supplied. They are not error
+candidates.
+
+Three exact mismatches remain candidate residuals under the strict external-
+error procedure. They concern a displayed universal-grading multiplication
+table despite a correct displayed degree partition: `FR_9_1_4_3`,
+`FR_9_1_4_4`, and `FR_9_1_6_5`. Each residual has an exact nonzero fusion-
+coefficient witness whose derived output degree differs from the displayed
+table. Each displayed table is abstractly isomorphic to the exact grading
+group, but no group isomorphism is compatible with the page's displayed degree
+map; this excludes a harmless simultaneous relabelling as the explanation.
 
 No external-error verdict has been issued. The generator implementation offers
 a plausible relabelling explanation, but a cause hypothesis is neither a proof
-nor a release condition. These residuals require content-bound candidate
+nor a release condition. These three residuals require content-bound candidate
 certificates, fresh independent replay, the complete external-error dossier,
 the prescribed audit stations, and human review before any external record may
 be called wrong. Until then they remain unresolved benchmark obligations.

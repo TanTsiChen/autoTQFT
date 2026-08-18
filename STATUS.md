@@ -78,9 +78,12 @@
 > based-ring axioms, exhaustive basis-subset subrings, adjoint subring, upper
 > central series, and universal grading. Exact comparison closes 723 displayed
 > N-automorphisms, 1,145 proper subrings, 1,242 subring/adjoint links, all 353
-> adjoint subsets, and all 353 grading partitions. Eleven upper-series and
-> three grading-table mismatches remain candidate residuals with zero external-
-> error verdicts; strict dossiers and human review are still required. The
+> adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
+> partitions. Later labels in 47 multi-transition upper-central chains are
+> local to successive presentations and remain exact-map obligations, not
+> mismatches. Three grading-table mismatches remain candidate residuals with
+> zero external-error verdicts; strict dossiers and human review are still
+> required. The
 > remaining page science is pending. Therefore the predecessor 2,745/3,848
 > passes are not complete external scientific validation.
 > A first ADR-0045 candidate exact-negative theorem route now independently

@@ -1971,9 +1971,11 @@ are separate propositions.
   all basis-subset subrings, adjoint/upper-central structure, and universal
   grading. The real comparison closes 723 displayed N-automorphisms, 1,145
   proper subrings, 1,242 linked subring/adjoint claims, all adjoint subsets, and
-  all grading partitions. Eleven upper-series and three grading-table
-  mismatches remain candidate residuals under strict review; no external-error
-  or reproduction authority is granted.
+  all upper-central rank sequences and grading partitions. Later labels in 47
+  multi-transition upper-central chains remain exact inter-presentation-map
+  obligations, not mismatches. Three grading-table mismatches remain candidate
+  residuals under strict review; no external-error or reproduction authority
+  is granted.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact

@@ -84,9 +84,11 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > source universe now binds all 353 based-ring detail pages, a lossless census
 > covers 3,531 field-family occurrences, and exact integer N has independent
 > native reconstruction. Two source-blind implementations also agree on the
-> complete exact-N structural profile for all 353 rings. Eleven upper-series
-> and three grading-table comparisons remain candidate residuals, not external-
-> error verdicts. All remaining detail-page science and the successor
+> complete exact-N structural profile for all 353 rings. All 353 upper-central
+> rank sequences agree; later labels in 47 multi-transition chains remain
+> exact inter-presentation-map obligations, not mismatches. Three grading-table
+> comparisons remain candidate residuals, not external-error verdicts. All
+> remaining detail-page science and the successor
 > 2,745/3,848 full reruns remain open.
 
 ## 1. Ultimate scope and the three axes
@@ -1074,7 +1076,9 @@ central series, and the possibly nonabelian universal grading. Exact source
 comparison closes all 723 displayed N-preserving permutations, all 1,145
 displayed proper nontrivial subrings, all 1,242 displayed subring/adjoint links
 through explicit coefficient-wise isomorphisms, all 353 adjoint subsets, and
-all 353 grading partitions. It retains 11 upper-series and 3 grading-table
+all 353 upper-central rank sequences and grading partitions. Later labels in
+47 multi-transition upper-central chains remain exact inter-presentation-map
+obligations and are not mismatch candidates. It retains 3 grading-table
 candidate residuals. No external-error verdict follows: each residual still
 requires a content-bound certificate, independent dossier replay, the full
 audit sequence, and human review. Frobenius--Perron dimensions, characters,
@@ -1177,7 +1181,9 @@ product, and union authority all false.
    are the first active closure: their exact section inventory is finite, their
    page tree is now source-bound, exact integer N is implemented, and the
    complete N-derived structural layer now passes under two implementations.
-   Retain the 11 upper-series and 3 grading-table mismatches as candidate
+   Build exact inter-presentation maps for the later local labels in all 47
+   multi-transition upper-central chains; do not classify those obligations as
+   mismatches. Retain only the 3 grading-table mismatches as candidate
    residuals until strict external-error review closes them. Frobenius--Perron
    dimensions, characters, modular data, categorification assertions, and all
    other remaining page science stay explicitly pending.

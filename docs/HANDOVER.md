@@ -63,8 +63,10 @@ only the narrative and the working-style distillation.
 > The external-science successor also binds all 353 AnyonWiki based-ring detail
 > pages and independently derives their complete exact-N structural profiles.
 > The displayed automorphisms, proper subrings, subring/adjoint links, adjoint
-> subsets, and grading partitions close; 11 upper-series and 3 grading-table
-> comparisons remain candidate residuals with no external-error verdict.
+> subsets, upper-central rank sequences, and grading partitions close. Later
+> labels in 47 multi-transition upper-central chains remain exact-map
+> obligations, not mismatches; 3 grading-table comparisons remain candidate
+> residuals with no external-error verdict.
 > Complete page science, successor profiles, blind genesis, and zero-unresolved
 > three-source validation remain the active priority before improved unknown-
 > category search.

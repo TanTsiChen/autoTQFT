@@ -18,11 +18,6 @@ import based_ring_exact_structure_independent as INDEPENDENT
 
 
 # Snapshot regression facts, never rank, capability, or search bounds.
-EXPECTED_UPPER_SERIES_RESIDUAL_RECORDS = {
-    "FR_6_1_0_4", "FR_7_1_2_3", "FR_7_1_4_3", "FR_8_1_4_9",
-    "FR_9_1_0_14", "FR_9_1_0_4", "FR_9_1_0_5", "FR_9_1_2_5",
-    "FR_9_1_2_6", "FR_9_1_2_8", "FR_9_1_4_10",
-}
 EXPECTED_GRADING_TABLE_RESIDUAL_RECORDS = {
     "FR_9_1_4_3", "FR_9_1_4_4", "FR_9_1_6_5",
 }
@@ -107,7 +102,8 @@ def main():
     displayed_automorphism_record_count = 0
     displayed_subring_count = 0
     adjoint_link_count = 0
-    upper_residuals = {}
+    upper_transition_count = 0
+    upper_multistep_record_count = 0
     grading_residuals = {}
 
     for ring in rings:
@@ -158,22 +154,15 @@ def main():
             grading_residuals[ring] = _first_grading_witness(
                 tensor, source_grading, exact_grading)
 
-        if assertions["upper_central_series"] != primary[
-                "upper_central_series"]:
-            displayed = assertions["upper_central_series"]
-            exact = primary["upper_central_series"]
-            step = next(
-                index for index, (left, right) in enumerate(zip(displayed, exact))
-                if left != right)
-            upper_residuals[ring] = {
-                "first_mismatch_step": step,
-                "source_basis_labels": displayed[step],
-                "derived_basis_labels": exact[step],
-                "source_step_is_subset_of_predecessor": (
-                    set(displayed[step]) <= set(displayed[step - 1])),
-                "source_step_is_a_fusion_subring": displayed[step] in primary[
-                    "fusion_subrings"],
-            }
+        source_upper = assertions["upper_central_series_display"]
+        exact_rank_sequence = [
+            len(subset) for subset in primary["upper_central_series"]]
+        if source_upper["rank_sequence"] != exact_rank_sequence:
+            raise AssertionError(
+                "source upper-central rank sequence differs from exact N")
+        transitions = source_upper["transition_basis_labels"]
+        upper_transition_count += len(transitions)
+        upper_multistep_record_count += int(len(transitions) > 1)
 
         tensors[ring] = tensor
         derived[ring] = primary
@@ -205,8 +194,6 @@ def main():
             if any(left != right for left, right in witness):
                 nonidentity_link_witness_count += 1
 
-    if set(upper_residuals) != EXPECTED_UPPER_SERIES_RESIDUAL_RECORDS:
-        raise AssertionError("upper-series candidate residual census changed")
     if set(grading_residuals) != EXPECTED_GRADING_TABLE_RESIDUAL_RECORDS:
         raise AssertionError("grading-table candidate residual census changed")
 
@@ -216,7 +203,8 @@ def main():
     assert adjoint_link_count == 97
     assert link_witness_count == 1242
     assert nonidentity_link_witness_count > 0
-    assert len(upper_residuals) == 11
+    assert upper_transition_count == 172
+    assert upper_multistep_record_count == 47
     assert len(grading_residuals) == 3
 
     print(
@@ -224,7 +212,8 @@ def main():
         "pages=353 independent_source_blind_derivations=353 "
         "listed_N_automorphisms=723 exact_subfusion_inventory=1145 "
         "exact_subring_link_witnesses=1242 exact_adjoint=353 "
-        "exact_grading_partitions=353 upper_series_candidate_residuals=11 "
+        "exact_grading_partitions=353 exact_upper_series_rank_sequences=353 "
+        "upper_series_transition_local_label_records=47 "
         "grading_table_candidate_residuals=3 external_error_verdicts=0 "
         "reproduction_authority=false")
 

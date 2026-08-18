@@ -379,25 +379,42 @@ def _source_adjoint_and_upper_series(body, labels):
         raise AnyonWikiBasedRingInventoryRejected(
             "adjoint-subring assertion leaves the ring basis")
     if b"is trivial." in upper_tail:
-        upper = [list(labels)]
+        transitions = []
     elif b"is the following:" in upper_tail:
         steps = re.findall(
             rb"\\underset\{(.*?)\}\{\\supset\}", upper_tail, re.S)
         if not steps:
             raise AnyonWikiBasedRingInventoryRejected(
                 "upper central series has no displayed transition")
-        upper = [list(labels)]
+        transitions = []
+        parent_rank = len(labels)
         for step in steps:
             subset = _displayed_object_labels(
                 step, label="upper-central-series transition")
-            if any(value not in labels for value in subset) or "1" not in subset:
+            local_labels = {
+                str(value) for value in range(1, parent_rank + 1)}
+            if (
+                    any(value not in local_labels for value in subset) or
+                    "1" not in subset):
                 raise AnyonWikiBasedRingInventoryRejected(
-                    "upper-central-series transition leaves the parent basis")
-            upper.append(subset)
+                    "upper-central-series transition leaves its local parent "
+                    "presentation")
+            transitions.append(subset)
+            parent_rank = len(subset)
     else:
         raise AnyonWikiBasedRingInventoryRejected(
             "upper central series escaped its registered branch grammar")
-    return adjoint, adjoint_link, upper
+    if transitions and transitions[0] != adjoint:
+        raise AnyonWikiBasedRingInventoryRejected(
+            "first upper-central transition differs from the displayed "
+            "adjoint subset")
+    return adjoint, adjoint_link, {
+        "transition_basis_labels": transitions,
+        "rank_sequence": [len(labels)] + [
+            len(subset) for subset in transitions],
+        "transition_labels_are_local_to_each_parent_presentation": True,
+        "inter_presentation_maps_supplied_by_source": False,
+    }
 
 
 def _source_universal_grading(body, labels):
@@ -502,7 +519,7 @@ def scientific_structure_assertions_from_page(raw, ring):
         "subfusion_inventory_displayed": subrings_displayed,
         "adjoint_subring": adjoint,
         "adjoint_linked_ring": adjoint_link,
-        "upper_central_series": upper,
+        "upper_central_series_display": upper,
         "universal_grading": grading,
         "source_assertions_validated": False,
         "external_reproduction_authority_granted": False,

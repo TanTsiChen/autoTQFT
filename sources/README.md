@@ -211,8 +211,11 @@ on based-ring validity, exhaustive basis-subset fusion subrings, adjoint and
 upper-central structure, and universal grading. Exact comparison closes 723
 displayed N-automorphisms, 1,145 proper subrings, 1,242 linked subring/adjoint
 claims, every adjoint subset, and every grading partition. Eleven displayed
-upper-series steps and three displayed grading tables remain candidate
-residuals, not external-error verdicts. Frobenius--Perron dimensions,
+upper-series steps were rejected as spurious global-label comparisons: all 353
+upper-central rank sequences agree, while later labels in 47 multi-transition
+chains require exact inter-presentation maps and are not mismatch candidates.
+Three displayed grading tables remain candidate residuals, not external-error
+verdicts. Frobenius--Perron dimensions,
 characters, modular data, categorification assertions, successor profile
 assembly, and the complete post-freeze comparison remain open.
 

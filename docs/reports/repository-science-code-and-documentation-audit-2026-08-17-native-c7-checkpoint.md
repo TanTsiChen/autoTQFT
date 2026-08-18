@@ -40,7 +40,9 @@ without upgrading their authority:
    identity partition after its C6 assurance join; and
 4. the first AnyonWiki scientific successor derives and independently replays
    the complete exact-N based-ring structural profile for all 353 rings while
-   retaining 14 source-comparison residuals for strict review.
+   closing all 353 upper-central rank sequences, retaining 47 exact
+   inter-presentation-map obligations for later transition-local labels, and
+   retaining 3 grading-table candidate residuals for strict review.
 
 The governing order is unchanged:
 
@@ -148,11 +150,17 @@ possibly nonabelian universal grading from N alone.
 The real 353-ring comparison closes 723 displayed N-preserving permutations,
 the complete displayed inventory of 1,145 proper nontrivial subrings, 1,242
 subring/adjoint links by explicit coefficient-wise isomorphism witnesses, all
-353 adjoint subsets, and all 353 grading partitions. It retains 11 displayed
-upper-series and 3 displayed grading-table mismatches as exact candidate
-residuals. No external-error verdict was issued; those candidates still need
-content-bound certificates, fresh independent dossier replay, the complete
-audit sequence, and human review.
+353 adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
+partitions. The 11 initially reported upper-series mismatches were subsequently
+rejected as a global-label misreading: every later transition is labelled in
+its immediate parent
+presentation. All 353 rank sequences agree; 47 multi-transition records still
+need exact inter-presentation maps before their later labels can be compared.
+Those are mapping obligations, not error candidates. Three displayed grading-
+table mismatches remain exact candidate residuals. No external-error verdict
+was issued; those three candidates still need content-bound certificates,
+fresh independent dossier replay, the complete audit sequence, and human
+review.
 
 This is one benchmark-required scientific capability layer, not complete
 AnyonWiki reproduction. Exact/numerical Frobenius--Perron dimensions,
@@ -308,8 +316,9 @@ The current-byte evidence includes:
 
 - the complete 353-page AnyonWiki scientific-field inventory, page/CSV exact-N
   comparison, focused exact-structure controls, and the real two-implementation
-  353-ring structural run with 14 retained candidate residuals and zero
-  external-error verdicts;
+  353-ring structural run with all rank sequences closed, 47 transition-local
+  inter-presentation-map obligations, 3 retained grading-table candidate
+  residuals, and zero external-error verdicts;
 - AnyonWiki focused controls and the 2,745-record streamed full replay;
 - Kac focused adversaries and the 426-record streamed full replay;
 - the real 3,848-record selector replay and current-byte process-local

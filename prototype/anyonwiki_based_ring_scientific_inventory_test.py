@@ -69,7 +69,12 @@ def main():
     assert structure["proper_nontrivial_subfusion_inventory"] == []
     assert structure["subfusion_inventory_displayed"] is False
     assert structure["adjoint_subring"] == ["1"]
-    assert structure["upper_central_series"] == [["1"]]
+    assert structure["upper_central_series_display"] == {
+        "transition_basis_labels": [],
+        "rank_sequence": [1],
+        "transition_labels_are_local_to_each_parent_presentation": True,
+        "inter_presentation_maps_supplied_by_source": False,
+    }
     assert structure["universal_grading"]["multiplication_table"] == [["1"]]
     assert structure["source_assertions_validated"] is False
     assert [row["field_family"] for row in result["field_families"]] == [

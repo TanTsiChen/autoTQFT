@@ -149,10 +149,13 @@ implementations now agree for all 353 rings on the based-ring axioms, complete
 basis-subset subring census, adjoint subring, upper central series, and
 universal grading. They close all 723 displayed N-automorphisms, all 1,145
 displayed proper subrings, all 1,242 displayed subring/adjoint links, all 353
-adjoint subsets, and all 353 grading partitions. Eleven displayed upper-series
-steps and three displayed grading tables remain exact candidate residuals;
-they are not external-error verdicts and require the strict dossier plus human
-review. Frobenius--Perron dimensions, characters, modular data, and
+adjoint subsets, all 353 upper-central rank sequences, and all 353 grading
+partitions. Forty-seven multi-transition upper-central chains still require
+exact inter-presentation maps before their later local labels can be compared;
+they are mapping obligations, not mismatch candidates. Three displayed
+grading tables remain exact candidate residuals; they are not external-error
+verdicts and require the strict dossier plus human review. Frobenius--Perron
+dimensions, characters, modular data, and
 categorification assertions remain pending, so the predecessor 2,745/3,848
 executions are not complete external scientific validation and must be rerun
 only after the successor profiles freeze.

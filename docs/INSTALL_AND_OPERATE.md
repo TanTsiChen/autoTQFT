@@ -911,10 +911,12 @@ portable capture and migration procedure and exact current boundaries are specif
 
 The AnyonWiki scientific successor additionally binds all 353 based-ring
 detail pages and passes the source field inventory, page/CSV exact-N
-correlation, and two source-blind exact-N structural derivations. Eleven upper-
-series and three grading-table comparisons remain candidate residuals rather
-than external-error verdicts. Complete page science and the successor full
-replay remain open. The claim-scoped real-source checks are:
+correlation, and two source-blind exact-N structural derivations. All 353
+upper-central rank sequences agree; later labels in 47 multi-transition chains
+remain exact inter-presentation-map obligations rather than mismatches. Three
+grading-table comparisons remain candidate residuals rather than external-
+error verdicts. Complete page science and the successor full replay remain
+open. The claim-scoped real-source checks are:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \

@@ -235,9 +235,11 @@ part applicable to the candidate.
 The active external-science successor now binds all 353 AnyonWiki based-ring
 detail pages and reconstructs the complete exact-N structural layer twice.
 Every displayed automorphism, proper subring, linked subring/adjoint claim,
-adjoint subset, and grading partition closes exactly. Eleven upper-series and
-three grading-table comparisons remain candidate residuals with no external-
-error verdict. Frobenius--Perron dimensions, characters, modular data,
+adjoint subset, upper-central rank sequence, and grading partition closes
+exactly. Later labels in 47 multi-transition upper-central chains remain exact
+inter-presentation-map obligations and are not mismatch candidates. Three
+grading-table comparisons remain candidate residuals with no external-error
+verdict. Frobenius--Perron dimensions, characters, modular data,
 categorification assertions, successor profiles, and the final zero-unresolved
 union validation remain ahead of renewed unknown-category search as the primary
 development objective.

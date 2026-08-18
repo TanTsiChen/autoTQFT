@@ -230,8 +230,11 @@ the exact Perron values, agree on 3,061 symbolic equalities, and accept all
 3,071 page plus 3,071 CSV decimals only under strict unique-nearest half-ULP
 comparison. They retain the same ten exact symbolic conflict candidates; no
 source correctness, external-error, disposition, reproduction, release,
-writer, or product authority follows. Released certificate/dossier closure and
-human review remain open. Characters, modular data, categorification
+writer, or product authority follows. Two source-bound candidate certificates
+retain the complete 353-record projections, and fresh replay composes the ten
+conflicts into strictly `PENDING` dossiers while preserving all passing
+symbolic and decimal controls. Joint human review and released record-level
+assembly remain open. Characters, modular data, categorification
 assertions, successor-profile assembly, and the complete post-freeze
 comparison remain open.
 

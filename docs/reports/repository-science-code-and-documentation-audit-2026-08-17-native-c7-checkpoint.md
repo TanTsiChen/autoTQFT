@@ -177,7 +177,9 @@ AnyonWiki reproduction. A successor checkpoint now closes candidate-level
 exact/numerical Frobenius--Perron comparison under two implementations for all
 353 pages: 3,061 symbolic equalities and all 6,142 strict unique-nearest decimal
 comparisons pass, while ten exact symbolic conflict candidates remain without
-an error verdict. Released source/certificate closure, dossiers, human review,
+an error verdict. Separate source-bound candidate certificates now retain and
+freshly replay the complete 353-record projections into ten strictly `PENDING`
+dossiers. Joint human review and released record-level assembly,
 characters, modular data or typed source unavailability, categorification
 assertions, and successor native-profile assembly remain open. The predecessor
 2,745/3,848 source-local executions therefore remain valid infrastructure
@@ -250,9 +252,10 @@ infrastructure:
    complete scientific reproduction. AnyonWiki detail-page completion is the
    first active vertical. Its exact-N structural layer now passes twice. Its
    two-engine FP comparison closes 3,061 symbolic equalities and 6,142 decimal
-   comparisons while retaining ten exact symbolic conflict candidates; those
-   candidates still need released certificates, dossiers, human review, and
-   record assembly. Characters, modular data, categorification assertions,
+   comparisons while retaining ten exact symbolic conflict candidates. Two
+   source-bound candidate certificates and ten strict `PENDING` dossiers now
+   pass complete-projection fresh replay; joint human review and released
+   record-level assembly remain open. Characters, modular data, categorification assertions,
    and the pre-existing unresolved structural comparisons remain. No difficult
    field may be silently called metadata.
 2. **Close every benchmark-required mathematical capability.** Derive shared

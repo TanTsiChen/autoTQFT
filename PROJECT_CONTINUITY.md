@@ -253,9 +253,11 @@ A Python/SymPy primary and separately written Julia/Nemo implementation now
 also derive every exact Frobenius--Perron value from N and compare all 353 page
 and CSV fields. They agree on 3,061 symbolic equalities, all 6,142 strict
 unique-nearest decimal checks, and ten exact symbolic conflict candidates.
-Those candidates still require released source/certificate closure, strict
-dossiers, human review, and record assembly and therefore are not external-
-error verdicts. Characters, modular data, categorification assertions,
+Two source-bound candidate certificates retain the complete 353-record
+projections and are freshly replayed into ten strictly `PENDING` dossiers,
+with all 3,061 matching symbolic rows and 6,142 decimal controls preserved.
+Joint human review and released record-level assembly remain open, so these
+are not external-error verdicts. Characters, modular data, categorification assertions,
 successor profiles, and the final zero-unresolved union validation remain
 ahead of renewed unknown-category search as the primary development objective.
 The candidate-bound literature audit is a separate open-world scientific

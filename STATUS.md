@@ -94,10 +94,14 @@
 > 353 pages: both bind the page fusion table to exact `multtab.csv` N, derive
 > exact Perron roots, agree on 3,061 symbolic equalities, accept all 3,071 page
 > and 3,071 CSV decimals only by strict unique-nearest half-ULP comparison, and
-> retain the same ten exact symbolic conflict candidates. The candidates grant
-> no external-error, source-correctness, disposition, reproduction, release,
-> writer, or product authority; released certificate/dossier closure and human
-> review remain open. Characters, modular data, categorification assertions,
+> retain the same ten exact symbolic conflict candidates. Two source-bound
+> candidate certificates retain and freshly replay the complete 353-record
+> projections, and a strict composer generates ten `PENDING` dossiers while
+> preserving all 3,061 matching symbolic rows and 6,142 decimal controls. The
+> candidates grant no external-error, source-correctness, disposition,
+> reproduction, release, writer, or product authority; joint human review and
+> released record-level assembly remain open. Characters, modular data,
+> categorification assertions,
 > and successor-profile assembly are pending. Therefore the predecessor
 > 2,745/3,848
 > passes are not complete external scientific validation.

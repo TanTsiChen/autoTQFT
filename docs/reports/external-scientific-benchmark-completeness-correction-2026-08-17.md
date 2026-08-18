@@ -202,10 +202,15 @@ Both implementations independently retain the same ten exact symbolic
 conflict candidates. Four are total-dimension formulas on `FR_3_1_0_3`,
 `FR_5_1_0_10`, `FR_6_1_0_14`, and `FR_8_1_0_36`; six are the object formulas
 for labels 2, 3, 4, 5, 7, and 8 on `FR_8_1_0_36`. This is strong mathematical
-candidate evidence, not an external-error verdict. Before adjudication, each
-candidate still needs content-addressed source and certificate closure,
-independent released replay, a strict `PENDING` dossier, joint human review,
-and the deterministic record assembler. Source correctness, record
+candidate evidence, not an external-error verdict. Two source-bound candidate
+certificates now content-bind the complete ordered 353-record projections,
+the exact page/`multtab.csv`/`qdims.csv` source artifacts, the implementation
+components, and the registered scientific reference. Fresh replay of both
+certificates agrees on every record and generates ten strictly `PENDING`
+`external-error-dossier@v2` documents while retaining all 3,061 symbolic
+siblings and 6,142 decimal controls. Exact roots are identified by primitive
+minimal polynomial and `ascending_real_roots_exact@v1` index. Joint human
+review and deterministic released record assembly remain mandatory. Source correctness, record
 disposition, reproduction, release, writer, product, novelty, and census
 authority remain false.
 

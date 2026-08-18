@@ -490,6 +490,26 @@ function nearest_decimal(exact, token::AbstractString)
     return places
 end
 
+function real_root_identity(value)
+    ring, _ = polynomial_ring(ZZ, "_fp_compare")
+    polynomial = minpoly(ring, value)
+    leading_coefficient(polynomial) > 0 ||
+        (polynomial = -polynomial)
+    reals = sort([
+        root_value for root_value in roots(Verify.QQBAR, polynomial)
+        if isreal(root_value)])
+    matches = findall(root_value -> root_value == value, reals)
+    length(matches) == 1 || fail(
+        "independent algebraic value lacks one isolated real root")
+    return Dict(
+        "minimal_polynomial_coefficients" => [
+            Int(coeff(polynomial, index))
+            for index in degree(polynomial):-1:0],
+        "root_index" => matches[1],
+        "root_order" => "ascending_real_roots_exact@v1",
+    )
+end
+
 function parse_multtab(raw::String, ring::String)
     occursin(RING_RE, ring) || fail("independent ring key is malformed")
     rank = parse(Int, split(ring, '_')[2])
@@ -610,6 +630,9 @@ function validate_record(root::String, ring::String)
                 "kind" => "SOURCE_SYMBOLIC_OBJECT_FP_CONFLICT_CANDIDATE",
                 "object_label" => labels[index],
                 "source_token" => rows[index][3],
+                "source_exact_identity" => real_root_identity(source_value),
+                "derived_exact_identity" => real_root_identity(
+                    dimensions[labels[index]]),
             ))
         end
         places = nearest_decimal(dimensions[labels[index]], rows[index][2])
@@ -622,6 +645,9 @@ function validate_record(root::String, ring::String)
     total_equal || push!(residuals, Dict(
         "kind" => "SOURCE_SYMBOLIC_TOTAL_FP_CONFLICT_CANDIDATE",
         "source_token" => rows[end][3],
+        "source_exact_identity" => real_root_identity(
+            parse_tex(rows[end][3])),
+        "derived_exact_identity" => real_root_identity(total),
     ))
     places = nearest_decimal(total, rows[end][2])
     page_places[places] = get(page_places, places, 0) + 1
@@ -630,14 +656,18 @@ function validate_record(root::String, ring::String)
     return Dict(
         "ring" => ring,
         "rank" => rank,
-        "objects" => rank,
-        "symbolic_equal" => symbolic_equal + Int(total_equal),
-        "phi_definition" => Int(phi_prose),
-        "page_decimals" => rank + 1,
-        "csv_decimals" => rank + 1,
-        "page_places" => page_places,
-        "csv_places" => csv_places,
-        "residuals" => residuals,
+        "source_record_id" => "anyonwiki:based-ring:" * ring,
+        "source_locator" => "pages/Lists/losmffr.md#" * ring,
+        "object_count" => rank,
+        "exact_symbolic_equality_count" => symbolic_equal + Int(total_equal),
+        "golden_ratio_definition_proved" => phi_prose,
+        "page_decimal_unique_nearest_count" => rank + 1,
+        "csv_decimal_unique_nearest_count" => rank + 1,
+        "page_decimal_places" => Dict(
+            string(key) => value for (key, value) in page_places),
+        "csv_decimal_places" => Dict(
+            string(key) => value for (key, value) in csv_places),
+        "scientific_residuals" => residuals,
     )
 end
 
@@ -659,23 +689,30 @@ function main()
     page_places = Dict{Int,Int}()
     csv_places = Dict{Int,Int}()
     residuals = Vector{Dict{String,Any}}()
+    record_results = Vector{Dict{String,Any}}()
     for ring in records
         result = validate_record(root, ring)
         counts["records"] += 1
-        counts["objects"] += result["objects"]
-        counts["symbolic"] += result["symbolic_equal"]
-        counts["page_decimals"] += result["page_decimals"]
-        counts["csv_decimals"] += result["csv_decimals"]
-        counts["phi_definitions"] += result["phi_definition"]
-        for (places, count) in result["page_places"]
-            page_places[places] = get(page_places, places, 0) + count
+        counts["objects"] += result["object_count"]
+        counts["symbolic"] += result["exact_symbolic_equality_count"]
+        counts["page_decimals"] += result[
+            "page_decimal_unique_nearest_count"]
+        counts["csv_decimals"] += result[
+            "csv_decimal_unique_nearest_count"]
+        counts["phi_definitions"] += Int(result[
+            "golden_ratio_definition_proved"])
+        for (places, count) in result["page_decimal_places"]
+            place = parse(Int, places)
+            page_places[place] = get(page_places, place, 0) + count
         end
-        for (places, count) in result["csv_places"]
-            csv_places[places] = get(csv_places, places, 0) + count
+        for (places, count) in result["csv_decimal_places"]
+            place = parse(Int, places)
+            csv_places[place] = get(csv_places, place, 0) + count
         end
-        for residual in result["residuals"]
+        for residual in result["scientific_residuals"]
             push!(residuals, Dict("ring" => ring, residual...))
         end
+        push!(record_results, result)
     end
     kinds = Dict{String,Int}()
     for residual in residuals
@@ -695,6 +732,7 @@ function main()
         "scientific_residual_candidate_count" => length(residuals),
         "scientific_residual_candidate_kinds" => kinds,
         "scientific_residual_candidates" => residuals,
+        "record_results" => record_results,
         "all_selected_records_processed" => true,
         "pinned_counts_are_capability_limits" => false,
         "decimal_values_are_exact_claims" => false,

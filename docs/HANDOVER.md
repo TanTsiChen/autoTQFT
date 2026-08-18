@@ -76,8 +76,10 @@ only the narrative and the working-style distillation.
 > The Frobenius--Perron field now also passes a separate two-engine exact
 > comparison on every page: 3,061 symbolic equalities and all 6,142 strict
 > unique-nearest decimal checks close, while ten symbolic conflicts remain
-> candidate residuals pending released certificate/dossier closure and human
-> review.
+> candidate residuals. Separate source-bound certificates retain the complete
+> 353-record projections, and fresh replay generates ten strictly `PENDING`
+> dossiers with every passing control retained. Joint human review and
+> released record-level assembly remain open; no external-error verdict exists.
 > Complete page science, successor profiles, blind genesis, and zero-unresolved
 > three-source validation remain the active priority before improved unknown-
 > category search.

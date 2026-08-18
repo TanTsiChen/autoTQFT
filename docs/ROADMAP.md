@@ -98,7 +98,10 @@ historical design record of phases I.a/I.c) and supersedes `STATUS.md` as the st
 > two-engine exact comparison over all 353 pages. It derives the Perron values
 > from N, closes all 6,142 precision-declared decimal comparisons, and retains
 > ten exact symbolic conflict candidates without granting an error verdict.
-> Released certificate/dossier closure and human review remain open. All other
+> Two source-bound candidate certificates retain the complete 353-record
+> projections; fresh replay generates ten strictly `PENDING` dossiers with all
+> passing controls retained. Joint human review and released record-level
+> assembly remain open. All other
 > remaining detail-page science and the successor
 > 2,745/3,848 full reruns remain open.
 
@@ -1104,8 +1107,10 @@ comparison now independently derives exact Perron roots from each complete N
 tensor and checks every page and `qdims.csv` occurrence. Two implementations
 agree on 3,061 exact symbolic equalities and all 6,142 strict unique-nearest
 decimal comparisons, while retaining ten exact symbolic conflict candidates.
-Those candidates still need released source/certificate closure, strict
-dossiers, human review, and record assembly. Characters, modular data or typed
+Separate source-bound candidate certificates retain the complete 353-record
+projections and freshly replay into ten strictly `PENDING` dossiers, with all
+matching symbolic and decimal controls retained. Joint human review and
+released record-level assembly remain open. Characters, modular data or typed
 unavailability, categorification assertions, and the successor native/full-
 union replay remain open.
 
@@ -1214,9 +1219,10 @@ product, and union authority all false.
    then pass any reviewed result through the still-open record assembler.
    Retain the passing two-engine Frobenius--Perron comparison over every page:
    3,061 exact symbolic matches, 6,142 strict unique-nearest decimal matches,
-   and ten exact symbolic conflict candidates. Close those candidates through
-   released source/certificate bindings, strict dossiers, joint human review,
-   and record assembly before assigning any verdict. Characters, modular data,
+   and ten exact symbolic conflict candidates. Retain the passing source-bound
+   primary and independent candidate certificates, their complete 353-record
+   projections, and ten strictly `PENDING` dossiers. Perform joint human review
+   and released record-level assembly before assigning any verdict. Characters, modular data,
    categorification assertions, and all other remaining page science stay
    explicitly pending.
 2. Implement and independently verify every exact derivation, precision model,

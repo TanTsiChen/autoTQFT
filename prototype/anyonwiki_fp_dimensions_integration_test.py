@@ -116,6 +116,7 @@ def main():
 
     assert independent["profile"] != primary["profile"]
     assert _residual_projection(independent) == _residual_projection(primary)
+    assert independent["record_results"] == primary["record_results"]
     assert {
         key: independent[key] for key in (
             "pinned_snapshot_record_count",

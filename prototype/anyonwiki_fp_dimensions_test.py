@@ -130,7 +130,7 @@ def main():
     assert identity == {
         "minimal_polynomial_coefficients": [1, -1, -1],
         "root_index": 2,
-        "root_order": "real_imag_lex_exact@v1",
+        "root_order": "ascending_real_roots_exact@v1",
     }
     print(
         "anyonwiki_fp_dimensions_test=PASS exact_symbolic_decimal "

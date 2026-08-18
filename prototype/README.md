@@ -1997,8 +1997,17 @@ are separate propositions.
   precision. Both implementations retain the same ten symbolic conflict
   candidates: four total-dimension formulas and six object formulas. Decimal
   tokens are never promoted to exact values, a half-ULP tie fails closed, and
-  no candidate becomes an external-error verdict without released source and
-  certificate closure, a strict dossier, human review, and record assembly.
+  exact algebraic values use primitive minimal polynomials plus
+  `ascending_real_roots_exact@v1` root indices.
+- `anyonwiki_fp_dimension_conflict_evidence.py` builds separate source-bound
+  Python/SymPy and Julia/Nemo candidate certificates over the complete ordered
+  353-record projections. `anyonwiki_fp_dimension_conflict_dossier.py` freshly
+  replays each certificate exactly once and generates ten
+  `external-error-dossier@v2` documents with review strictly `PENDING`, while
+  retaining all 3,061 matching symbolic rows and 6,142 decimal controls.
+  No candidate becomes an external-error verdict without joint human review
+  and released record-level assembly; every source-correctness, disposition,
+  reproduction, release, writer, and product authority remains false.
 - `external_record_union_selector.py` has exact no-dedup union semantics and
   adversarial synthetic coverage. A real integration now reconstructs and
   independently replays the three pinned universes, then checks the exact

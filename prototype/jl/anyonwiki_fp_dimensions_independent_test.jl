@@ -28,6 +28,11 @@ phi = (QQBar(1) + root(QQBar(5), 2)) / 2
     sinpi(QQBar(1) / 17)^2
 
 @assert nearest_decimal(phi, "1.61803") == 5
+@assert real_root_identity(phi) == Dict(
+    "minimal_polynomial_coefficients" => [1, -1, -1],
+    "root_index" => 2,
+    "root_order" => "ascending_real_roots_exact@v1",
+)
 must_fail(() -> nearest_decimal(QQBar(3) / 2, "1."))
 must_fail(() -> nearest_decimal(phi, "1.70000"))
 must_fail(() -> parse_tex("\\cos(\\pi/7)"))

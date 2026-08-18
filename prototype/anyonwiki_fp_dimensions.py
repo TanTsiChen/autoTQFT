@@ -127,7 +127,7 @@ def _real_root_identity(value):
         "minimal_polynomial_coefficients": [
             int(coefficient) for coefficient in primitive.all_coeffs()],
         "root_index": matches[0],
-        "root_order": "real_imag_lex_exact@v1",
+        "root_order": "ascending_real_roots_exact@v1",
     }
 
 
@@ -675,6 +675,7 @@ def validate_pinned_corpus(configured_root):
     page_places = Counter()
     csv_places = Counter()
     residual_records = []
+    record_results = []
     for ring in rings:
         base = os.path.join(root, "data", "FusionRings", ring)
         result = validate_record(
@@ -700,6 +701,29 @@ def validate_pinned_corpus(configured_root):
             "csv_decimal_unique_nearest_count"]
         page_places.update(result["page_decimal_places"])
         csv_places.update(result["csv_decimal_places"])
+        record_results.append({
+            "ring": result["ring"],
+            "source_record_id": "anyonwiki:based-ring:" + ring,
+            "source_locator": "pages/Lists/losmffr.md#" + ring,
+            "rank": result["rank"],
+            "object_count": result["object_count"],
+            "exact_symbolic_equality_count": (
+                result["symbolic_object_equalities_proved"] +
+                int(result["symbolic_total_equality_proved"])),
+            "golden_ratio_definition_proved": result[
+                "golden_ratio_definition_proved"],
+            "page_decimal_unique_nearest_count": result[
+                "page_decimal_unique_nearest_count"],
+            "csv_decimal_unique_nearest_count": result[
+                "csv_decimal_unique_nearest_count"],
+            "page_decimal_places": {
+                str(key): value for key, value in
+                result["page_decimal_places"].items()},
+            "csv_decimal_places": {
+                str(key): value for key, value in
+                result["csv_decimal_places"].items()},
+            "scientific_residuals": result["scientific_residuals"],
+        })
         del result
     return {
         "profile": PROFILE,
@@ -712,6 +736,7 @@ def validate_pinned_corpus(configured_root):
             if key.startswith("SOURCE_")
         },
         "scientific_residual_candidates": residual_records,
+        "record_results": record_results,
         "golden_ratio_definition_count": totals["phi_definitions"],
         "page_decimal_unique_nearest_count": totals["page_decimals"],
         "csv_decimal_unique_nearest_count": totals["csv_decimals"],
